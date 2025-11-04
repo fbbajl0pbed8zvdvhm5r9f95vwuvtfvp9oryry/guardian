@@ -15,43 +15,41 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockRotProcessor extends StructureProcessor {
     public static final MapCodec<BlockRotProcessor> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                RegistryCodecs.homogeneousList(Registries.BLOCK)
-                    .optionalFieldOf("rottable_blocks")
-                    .forGetter(blockRotProcessor -> blockRotProcessor.rottableBlocks),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("integrity").forGetter(blockRotProcessor -> blockRotProcessor.integrity)
+        i -> i.group(
+                RegistryCodecs.homogeneousList(Registries.BLOCK).optionalFieldOf("rottable_blocks").forGetter(t -> t.rottableBlocks),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("integrity").forGetter(t -> t.integrity)
             )
-            .apply(instance, BlockRotProcessor::new)
+            .apply(i, BlockRotProcessor::new)
     );
     private final Optional<HolderSet<Block>> rottableBlocks;
     private final float integrity;
 
-    public BlockRotProcessor(HolderSet<Block> holderSet, float f) {
-        this(Optional.of(holderSet), f);
+    public BlockRotProcessor(final HolderSet<Block> tag, final float integrity) {
+        this(Optional.of(tag), integrity);
     }
 
-    public BlockRotProcessor(float f) {
-        this(Optional.empty(), f);
+    public BlockRotProcessor(final float integrity) {
+        this(Optional.empty(), integrity);
     }
 
-    private BlockRotProcessor(Optional<HolderSet<Block>> optional, float f) {
-        this.integrity = f;
-        this.rottableBlocks = optional;
+    private BlockRotProcessor(final Optional<HolderSet<Block>> blockTagKey, final float integrity) {
+        this.integrity = integrity;
+        this.rottableBlocks = blockTagKey;
     }
 
     @Override
     public StructureTemplate.@Nullable StructureBlockInfo processBlock(
-        LevelReader levelReader,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
-        StructurePlaceSettings structurePlaceSettings
+        final LevelReader level,
+        final BlockPos targetPosition,
+        final BlockPos referencePos,
+        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final StructureTemplate.StructureBlockInfo processedBlockInfo,
+        final StructurePlaceSettings settings
     ) {
-        RandomSource randomSource = structurePlaceSettings.getRandom(structureBlockInfo2.pos());
-        return (!this.rottableBlocks.isPresent() || structureBlockInfo.state().is(this.rottableBlocks.get())) && !(randomSource.nextFloat() <= this.integrity)
+        RandomSource random = settings.getRandom(processedBlockInfo.pos());
+        return (!this.rottableBlocks.isPresent() || originalBlockInfo.state().is(this.rottableBlocks.get())) && !(random.nextFloat() <= this.integrity)
             ? null
-            : structureBlockInfo2;
+            : processedBlockInfo;
     }
 
     @Override

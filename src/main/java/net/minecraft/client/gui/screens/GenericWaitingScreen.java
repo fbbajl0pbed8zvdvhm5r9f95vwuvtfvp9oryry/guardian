@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.TextAlignment;
@@ -10,6 +9,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -24,20 +24,24 @@ public class GenericWaitingScreen extends Screen {
     private Button button;
     private int disableButtonTicks;
 
-    public static GenericWaitingScreen createWaiting(Component component, Component component2, Runnable runnable) {
-        return new GenericWaitingScreen(component, null, component2, runnable, 0);
+    public static GenericWaitingScreen createWaiting(final Component title, final Component buttonLabel, final Runnable buttonCallback) {
+        return new GenericWaitingScreen(title, null, buttonLabel, buttonCallback, 0);
     }
 
-    public static GenericWaitingScreen createCompleted(Component component, Component component2, Component component3, Runnable runnable) {
-        return new GenericWaitingScreen(component, component2, component3, runnable, 20);
+    public static GenericWaitingScreen createCompleted(
+        final Component title, final Component messageText, final Component buttonLabel, final Runnable buttonCallback
+    ) {
+        return new GenericWaitingScreen(title, messageText, buttonLabel, buttonCallback, 20);
     }
 
-    protected GenericWaitingScreen(Component component, @Nullable Component component2, Component component3, Runnable runnable, int i) {
-        super(component);
-        this.messageText = component2;
-        this.buttonLabel = component3;
-        this.buttonCallback = runnable;
-        this.disableButtonTicks = i;
+    protected GenericWaitingScreen(
+        final Component title, final @Nullable Component messageText, final Component buttonLabel, final Runnable buttonCallback, final int disableButtonTicks
+    ) {
+        super(title);
+        this.messageText = messageText;
+        this.buttonLabel = buttonLabel;
+        this.buttonCallback = buttonCallback;
+        this.disableButtonTicks = disableButtonTicks;
     }
 
     @Override
@@ -47,12 +51,12 @@ public class GenericWaitingScreen extends Screen {
             this.message = MultiLineLabel.create(this.font, this.messageText, 360);
         }
 
-        int i = 150;
-        int j = 20;
-        int k = this.message != null ? this.message.getLineCount() : 1;
-        int l = Math.max(k, 5) * 9;
-        int m = Math.min(120 + l, this.height - 40);
-        this.button = this.addRenderableWidget(Button.builder(this.buttonLabel, button -> this.onClose()).bounds((this.width - 150) / 2, m, 150, 20).build());
+        int buttonWidth = 150;
+        int buttonHeight = 20;
+        int lineCount = this.message != null ? this.message.getLineCount() : 1;
+        int messageButtonSpacing = Math.max(lineCount, 5) * 9;
+        int buttonY = Math.min(120 + messageButtonSpacing, this.height - 40);
+        this.button = this.addRenderableWidget(Button.builder(this.buttonLabel, b -> this.onClose()).bounds((this.width - 150) / 2, buttonY, 150, 20).build());
     }
 
     @Override
@@ -65,15 +69,15 @@ public class GenericWaitingScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 80, -1);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        ActiveTextCollector textRenderer = graphics.textRenderer();
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 80, -1);
         if (this.message == null) {
-            String string = LoadingDotsText.get(Util.getMillis());
-            guiGraphics.drawCenteredString(this.font, string, this.width / 2, 120, -6250336);
+            String loadingDots = LoadingDotsText.get(Util.getMillis());
+            graphics.drawCenteredString(this.font, loadingDots, this.width / 2, 120, -6250336);
         } else {
-            this.message.visitLines(TextAlignment.CENTER, this.width / 2, 120, 9, activeTextCollector);
+            this.message.visitLines(TextAlignment.CENTER, this.width / 2, 120, 9, textRenderer);
         }
     }
 

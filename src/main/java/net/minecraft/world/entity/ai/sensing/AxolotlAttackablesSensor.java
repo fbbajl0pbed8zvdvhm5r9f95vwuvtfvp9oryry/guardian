@@ -9,24 +9,23 @@ public class AxolotlAttackablesSensor extends NearestVisibleLivingEntitySensor {
     public static final float TARGET_DETECTION_DISTANCE = 8.0F;
 
     @Override
-    protected boolean isMatchingEntity(ServerLevel serverLevel, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return this.isClose(livingEntity, livingEntity2)
-            && livingEntity2.isInWater()
-            && (this.isHostileTarget(livingEntity2) || this.isHuntTarget(livingEntity, livingEntity2))
-            && Sensor.isEntityAttackable(serverLevel, livingEntity, livingEntity2);
+    protected boolean isMatchingEntity(final ServerLevel level, final LivingEntity body, final LivingEntity mob) {
+        return this.isClose(body, mob)
+            && mob.isInWater()
+            && (this.isHostileTarget(mob) || this.isHuntTarget(body, mob))
+            && Sensor.isEntityAttackable(level, body, mob);
     }
 
-    private boolean isHuntTarget(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return !livingEntity.getBrain().hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)
-            && livingEntity2.getType().is(EntityTypeTags.AXOLOTL_HUNT_TARGETS);
+    private boolean isHuntTarget(final LivingEntity body, final LivingEntity mob) {
+        return !body.getBrain().hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN) && mob.getType().is(EntityTypeTags.AXOLOTL_HUNT_TARGETS);
     }
 
-    private boolean isHostileTarget(LivingEntity livingEntity) {
-        return livingEntity.getType().is(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES);
+    private boolean isHostileTarget(final LivingEntity mob) {
+        return mob.getType().is(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES);
     }
 
-    private boolean isClose(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity2.distanceToSqr(livingEntity) <= 64.0;
+    private boolean isClose(final LivingEntity body, final LivingEntity mob) {
+        return mob.distanceToSqr(body) <= 64.0;
     }
 
     @Override

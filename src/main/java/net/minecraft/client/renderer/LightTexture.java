@@ -13,11 +13,14 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -40,7 +43,6 @@ public class LightTexture implements AutoCloseable {
         .putVec3()
         .putVec3()
         .get();
-    private static final Vector3f END_FLASH_SKY_LIGHT_COLOR = new Vector3f(0.9F, 0.5F, 1.0F);
     private final GpuTexture texture;
     private final GpuTextureView textureView;
     private boolean updateLightTexture;
@@ -49,13 +51,13 @@ public class LightTexture implements AutoCloseable {
     private final Minecraft minecraft;
     private final MappableRingBuffer ubo;
 
-    public LightTexture(GameRenderer gameRenderer, Minecraft minecraft) {
-        this.renderer = gameRenderer;
+    public LightTexture(final GameRenderer renderer, final Minecraft minecraft) {
+        this.renderer = renderer;
         this.minecraft = minecraft;
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1, 1);
-        this.textureView = gpuDevice.createTextureView(this.texture);
-        gpuDevice.createCommandEncoder().clearColorTexture(this.texture, -1);
+        GpuDevice device = RenderSystem.getDevice();
+        this.texture = device.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1, 1);
+        this.textureView = device.createTextureView(this.texture);
+        device.createCommandEncoder().clearColorTexture(this.texture, -1);
         this.ubo = new MappableRingBuffer(() -> "Lightmap UBO", 130, LIGHTMAP_UBO_SIZE);
     }
 
@@ -76,79 +78,66 @@ public class LightTexture implements AutoCloseable {
         this.updateLightTexture = true;
     }
 
-    private float calculateDarknessScale(LivingEntity livingEntity, float f, float g) {
-        float h = 0.45F * f;
-        return Math.max(0.0F, Mth.cos((livingEntity.tickCount - g) * (float) Math.PI * 0.025F) * h);
+    private float calculateDarknessScale(final LivingEntity camera, final float darknessGamma, final float partialTickTime) {
+        float darkness = 0.45F * darknessGamma;
+        return Math.max(0.0F, Mth.cos((camera.tickCount - partialTickTime) * (float) Math.PI * 0.025F) * darkness);
     }
 
-    public void updateLightTexture(float f) {
+    public void updateLightTexture(final float partialTicks) {
         if (this.updateLightTexture) {
             this.updateLightTexture = false;
-            ProfilerFiller profilerFiller = Profiler.get();
-            profilerFiller.push("lightTex");
-            ClientLevel clientLevel = this.minecraft.level;
-            if (clientLevel != null) {
-                float g = clientLevel.getSkyDarken(1.0F);
-                float i;
-                Vector3f vector3f;
-                if (clientLevel.effects().hasEndFlashes()) {
-                    vector3f = new Vector3f(0.99F, 1.12F, 1.0F);
-                    EndFlashState endFlashState = clientLevel.endFlashState();
-                    if (endFlashState != null && !this.minecraft.options.hideLightningFlash().get()) {
-                        float h = endFlashState.getIntensity(f);
+            ProfilerFiller profiler = Profiler.get();
+            profiler.push("lightTex");
+            ClientLevel level = this.minecraft.level;
+            if (level != null) {
+                Camera camera = this.minecraft.gameRenderer.getMainCamera();
+                int skyLightColor = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_COLOR, partialTicks);
+                float ambientLight = level.dimensionType().ambientLight();
+                float skyFactor = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_LIGHT_FACTOR, partialTicks);
+                EndFlashState endFlashState = level.endFlashState();
+                Vector3f ambientColor;
+                if (endFlashState != null) {
+                    ambientColor = new Vector3f(0.99F, 1.12F, 1.0F);
+                    if (!this.minecraft.options.hideLightningFlash().get()) {
+                        float intensity = endFlashState.getIntensity(partialTicks);
                         if (this.minecraft.gui.getBossOverlay().shouldCreateWorldFog()) {
-                            i = h / 3.0F;
+                            skyFactor += intensity / 3.0F;
                         } else {
-                            i = h;
+                            skyFactor += intensity;
                         }
-                    } else {
-                        i = 0.0F;
                     }
                 } else {
-                    vector3f = new Vector3f(1.0F, 1.0F, 1.0F);
-                    if (clientLevel.getSkyFlashTime() > 0) {
-                        i = 1.0F;
-                    } else {
-                        i = g * 0.95F + 0.05F;
-                    }
+                    ambientColor = new Vector3f(1.0F, 1.0F, 1.0F);
                 }
 
-                float n = this.minecraft.options.darknessEffectScale().get().floatValue();
-                float o = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, f) * n;
-                float p = this.calculateDarknessScale(this.minecraft.player, o, f) * n;
-                float q = this.minecraft.player.getWaterVision();
-                float r;
+                float darknessEffectScale = this.minecraft.options.darknessEffectScale().get().floatValue();
+                float darknessGamma = this.minecraft.player.getEffectBlendFactor(MobEffects.DARKNESS, partialTicks) * darknessEffectScale;
+                float darknessScale = this.calculateDarknessScale(this.minecraft.player, darknessGamma, partialTicks) * darknessEffectScale;
+                float waterVision = this.minecraft.player.getWaterVision();
+                float nightVision;
                 if (this.minecraft.player.hasEffect(MobEffects.NIGHT_VISION)) {
-                    r = GameRenderer.getNightVisionScale(this.minecraft.player, f);
-                } else if (q > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
-                    r = q;
+                    nightVision = GameRenderer.getNightVisionScale(this.minecraft.player, partialTicks);
+                } else if (waterVision > 0.0F && this.minecraft.player.hasEffect(MobEffects.CONDUIT_POWER)) {
+                    nightVision = waterVision;
                 } else {
-                    r = 0.0F;
+                    nightVision = 0.0F;
                 }
 
-                Vector3f vector3f3;
-                if (clientLevel.effects().hasEndFlashes()) {
-                    vector3f3 = END_FLASH_SKY_LIGHT_COLOR;
-                } else {
-                    vector3f3 = new Vector3f(g, g, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
-                }
-
-                float u = this.blockLightRedFlicker + 1.5F;
-                float v = clientLevel.dimensionType().ambientLight();
-                float w = this.minecraft.options.gamma().get().floatValue();
+                float blockFactor = this.blockLightRedFlicker + 1.5F;
+                float brightness = this.minecraft.options.gamma().get().floatValue();
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
-                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.ubo.currentBuffer(), false, true)) {
-                    Std140Builder.intoBuffer(mappedView.data())
-                        .putFloat(v)
-                        .putFloat(i)
-                        .putFloat(u)
-                        .putFloat(r)
-                        .putFloat(p)
-                        .putFloat(this.renderer.getDarkenWorldAmount(f))
-                        .putFloat(Math.max(0.0F, w - o))
-                        .putVec3(vector3f3)
-                        .putVec3(vector3f);
+                try (GpuBuffer.MappedView view = commandEncoder.mapBuffer(this.ubo.currentBuffer(), false, true)) {
+                    Std140Builder.intoBuffer(view.data())
+                        .putFloat(ambientLight)
+                        .putFloat(skyFactor)
+                        .putFloat(blockFactor)
+                        .putFloat(nightVision)
+                        .putFloat(darknessScale)
+                        .putFloat(this.renderer.getDarkenWorldAmount(partialTicks))
+                        .putFloat(Math.max(0.0F, brightness - darknessGamma))
+                        .putVec3(ARGB.vector3fFromRGB24(skyLightColor))
+                        .putVec3(ambientColor);
                 }
 
                 try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "Update light", this.textureView, OptionalInt.empty())) {
@@ -159,41 +148,41 @@ public class LightTexture implements AutoCloseable {
                 }
 
                 this.ubo.rotate();
-                profilerFiller.pop();
+                profiler.pop();
             }
         }
     }
 
-    public static float getBrightness(DimensionType dimensionType, int i) {
-        return getBrightness(dimensionType.ambientLight(), i);
+    public static float getBrightness(final DimensionType dimensionType, final int level) {
+        return getBrightness(dimensionType.ambientLight(), level);
     }
 
-    public static float getBrightness(float f, int i) {
-        float g = i / 15.0F;
-        float h = g / (4.0F - 3.0F * g);
-        return Mth.lerp(f, h, 1.0F);
+    public static float getBrightness(final float ambientLight, final int level) {
+        float v = level / 15.0F;
+        float curvedV = v / (4.0F - 3.0F * v);
+        return Mth.lerp(ambientLight, curvedV, 1.0F);
     }
 
-    public static int pack(int i, int j) {
-        return i << 4 | j << 20;
+    public static int pack(final int block, final int sky) {
+        return block << 4 | sky << 20;
     }
 
-    public static int block(int i) {
-        return i >>> 4 & 15;
+    public static int block(final int lightCoords) {
+        return lightCoords >>> 4 & 15;
     }
 
-    public static int sky(int i) {
-        return i >>> 20 & 15;
+    public static int sky(final int lightCoords) {
+        return lightCoords >>> 20 & 15;
     }
 
-    public static int lightCoordsWithEmission(int i, int j) {
-        if (j == 0) {
-            return i;
+    public static int lightCoordsWithEmission(final int lightCoords, final int emission) {
+        if (emission == 0) {
+            return lightCoords;
         }
 
-        int k = Math.max(sky(i), j);
-        int l = Math.max(block(i), j);
-        return pack(l, k);
+        int sky = Math.max(sky(lightCoords), emission);
+        int block = Math.max(block(lightCoords), emission);
+        return pack(block, sky);
     }
 }
 

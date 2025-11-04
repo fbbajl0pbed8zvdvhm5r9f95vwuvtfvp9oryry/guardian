@@ -5,8 +5,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 
 public class ClientboundBundlePacket extends BundlePacket<ClientGamePacketListener> {
-    public ClientboundBundlePacket(Iterable<Packet<? super ClientGamePacketListener>> iterable) {
-        super(iterable);
+    public ClientboundBundlePacket(final Iterable<Packet<? super ClientGamePacketListener>> packets) {
+        super(packets);
     }
 
     @Override
@@ -14,8 +14,8 @@ public class ClientboundBundlePacket extends BundlePacket<ClientGamePacketListen
         return GamePacketTypes.CLIENTBOUND_BUNDLE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleBundlePacket(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleBundlePacket(this);
     }
 }
 

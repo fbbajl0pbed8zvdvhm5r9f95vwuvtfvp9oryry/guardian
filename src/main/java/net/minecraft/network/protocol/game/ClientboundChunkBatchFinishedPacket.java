@@ -10,12 +10,12 @@ public record ClientboundChunkBatchFinishedPacket(int batchSize) implements Pack
         ClientboundChunkBatchFinishedPacket::write, ClientboundChunkBatchFinishedPacket::new
     );
 
-    private ClientboundChunkBatchFinishedPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt());
+    private ClientboundChunkBatchFinishedPacket(final FriendlyByteBuf input) {
+        this(input.readVarInt());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.batchSize);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.batchSize);
     }
 
     @Override
@@ -23,8 +23,8 @@ public record ClientboundChunkBatchFinishedPacket(int batchSize) implements Pack
         return GamePacketTypes.CLIENTBOUND_CHUNK_BATCH_FINISHED;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleChunkBatchFinished(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleChunkBatchFinished(this);
     }
 }
 

@@ -15,7 +15,6 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
-import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -92,27 +92,27 @@ public class EndDragonFight {
     private int respawnTime;
     private @Nullable List<EndCrystal> respawnCrystals;
 
-    public EndDragonFight(ServerLevel serverLevel, long l, EndDragonFight.Data data) {
-        this(serverLevel, l, data, BlockPos.ZERO);
+    public EndDragonFight(final ServerLevel level, final long seed, final EndDragonFight.Data dragonFightData) {
+        this(level, seed, dragonFightData, BlockPos.ZERO);
     }
 
-    public EndDragonFight(ServerLevel serverLevel, long l, EndDragonFight.Data data, BlockPos blockPos) {
-        this.level = serverLevel;
-        this.origin = blockPos;
-        this.validPlayer = EntitySelector.ENTITY_STILL_ALIVE.and(EntitySelector.withinDistance(blockPos.getX(), 128 + blockPos.getY(), blockPos.getZ(), 192.0));
-        this.needsStateScanning = data.needsStateScanning;
-        this.dragonUUID = data.dragonUUID.orElse(null);
-        this.dragonKilled = data.dragonKilled;
-        this.previouslyKilled = data.previouslyKilled;
-        if (data.isRespawning) {
+    public EndDragonFight(final ServerLevel level, final long seed, final EndDragonFight.Data dragonFightData, final BlockPos origin) {
+        this.level = level;
+        this.origin = origin;
+        this.validPlayer = EntitySelector.ENTITY_STILL_ALIVE.and(EntitySelector.withinDistance(origin.getX(), 128 + origin.getY(), origin.getZ(), 192.0));
+        this.needsStateScanning = dragonFightData.needsStateScanning;
+        this.dragonUUID = dragonFightData.dragonUUID.orElse(null);
+        this.dragonKilled = dragonFightData.dragonKilled;
+        this.previouslyKilled = dragonFightData.previouslyKilled;
+        if (dragonFightData.isRespawning) {
             this.respawnStage = DragonRespawnAnimation.START;
         }
 
-        this.portalLocation = data.exitPortalLocation.orElse(null);
-        this.gateways.addAll(data.gateways.orElseGet(() -> {
-            ObjectArrayList<Integer> objectArrayList = new ObjectArrayList<>(ContiguousSet.create(Range.closedOpen(0, 20), DiscreteDomain.integers()));
-            Util.shuffle(objectArrayList, RandomSource.create(l));
-            return objectArrayList;
+        this.portalLocation = dragonFightData.exitPortalLocation.orElse(null);
+        this.gateways.addAll(dragonFightData.gateways.orElseGet(() -> {
+            ObjectArrayList<Integer> gateways = new ObjectArrayList<>(ContiguousSet.create(Range.closedOpen(0, 20), DiscreteDomain.integers()));
+            Util.shuffle(gateways, RandomSource.create(seed));
+            return gateways;
         }));
         this.exitPortalPattern = BlockPatternBuilder.start()
             .aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ")
@@ -151,14 +151,14 @@ public class EndDragonFight {
 
         if (!this.dragonEvent.getPlayers().isEmpty()) {
             this.level.getChunkSource().addTicketWithRadius(TicketType.DRAGON, new ChunkPos(0, 0), 9);
-            boolean bl = this.isArenaLoaded();
-            if (this.needsStateScanning && bl) {
+            boolean arenaLoaded = this.isArenaLoaded();
+            if (this.needsStateScanning && arenaLoaded) {
                 this.scanState();
                 this.needsStateScanning = false;
             }
 
             if (this.respawnStage != null) {
-                if (this.respawnCrystals == null && bl) {
+                if (this.respawnCrystals == null && arenaLoaded) {
                     this.respawnStage = null;
                     this.tryRespawn();
                 }
@@ -167,12 +167,12 @@ public class EndDragonFight {
             }
 
             if (!this.dragonKilled) {
-                if ((this.dragonUUID == null || ++this.ticksSinceDragonSeen >= 1200) && bl) {
+                if ((this.dragonUUID == null || ++this.ticksSinceDragonSeen >= 1200) && arenaLoaded) {
                     this.findOrCreateDragon();
                     this.ticksSinceDragonSeen = 0;
                 }
 
-                if (++this.ticksSinceCrystalsScanned >= 100 && bl) {
+                if (++this.ticksSinceCrystalsScanned >= 100 && arenaLoaded) {
                     this.updateCrystalCount();
                     this.ticksSinceCrystalsScanned = 0;
                 }
@@ -184,8 +184,8 @@ public class EndDragonFight {
 
     private void scanState() {
         LOGGER.info("Scanning for legacy world dragon fight...");
-        boolean bl = this.hasActiveExitPortal();
-        if (bl) {
+        boolean activePortalExists = this.hasActiveExitPortal();
+        if (activePortalExists) {
             LOGGER.info("Found that the dragon has been killed in this world already.");
             this.previouslyKilled = true;
         } else {
@@ -196,17 +196,17 @@ public class EndDragonFight {
             }
         }
 
-        List<? extends EnderDragon> list = this.level.getDragons();
-        if (list.isEmpty()) {
+        List<? extends EnderDragon> entities = this.level.getDragons();
+        if (entities.isEmpty()) {
             this.dragonKilled = true;
         } else {
-            EnderDragon enderDragon = list.get(0);
-            this.dragonUUID = enderDragon.getUUID();
-            LOGGER.info("Found that there's a dragon still alive ({})", enderDragon);
+            EnderDragon dragon = entities.get(0);
+            this.dragonUUID = dragon.getUUID();
+            LOGGER.info("Found that there's a dragon still alive ({})", dragon);
             this.dragonKilled = false;
-            if (!bl) {
+            if (!activePortalExists) {
                 LOGGER.info("But we didn't have a portal, let's remove it.");
-                enderDragon.discard();
+                dragon.discard();
                 this.dragonUUID = null;
             }
         }
@@ -217,42 +217,42 @@ public class EndDragonFight {
     }
 
     private void findOrCreateDragon() {
-        List<? extends EnderDragon> list = this.level.getDragons();
-        if (list.isEmpty()) {
+        List<? extends EnderDragon> entities = this.level.getDragons();
+        if (entities.isEmpty()) {
             LOGGER.debug("Haven't seen the dragon, respawning it");
             this.createNewDragon();
         } else {
             LOGGER.debug("Haven't seen our dragon, but found another one to use.");
-            this.dragonUUID = list.get(0).getUUID();
+            this.dragonUUID = entities.get(0).getUUID();
         }
     }
 
-    protected void setRespawnStage(DragonRespawnAnimation dragonRespawnAnimation) {
+    protected void setRespawnStage(final DragonRespawnAnimation stage) {
         if (this.respawnStage == null) {
             throw new IllegalStateException("Dragon respawn isn't in progress, can't skip ahead in the animation.");
         }
 
         this.respawnTime = 0;
-        if (dragonRespawnAnimation == DragonRespawnAnimation.END) {
+        if (stage == DragonRespawnAnimation.END) {
             this.respawnStage = null;
             this.dragonKilled = false;
-            EnderDragon enderDragon = this.createNewDragon();
-            if (enderDragon != null) {
-                for (ServerPlayer serverPlayer : this.dragonEvent.getPlayers()) {
-                    CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer, enderDragon);
+            EnderDragon dragon = this.createNewDragon();
+            if (dragon != null) {
+                for (ServerPlayer player : this.dragonEvent.getPlayers()) {
+                    CriteriaTriggers.SUMMONED_ENTITY.trigger(player, dragon);
                 }
             }
         } else {
-            this.respawnStage = dragonRespawnAnimation;
+            this.respawnStage = stage;
         }
     }
 
     private boolean hasActiveExitPortal() {
-        for (int i = -8; i <= 8; i++) {
-            for (int j = -8; j <= 8; j++) {
-                LevelChunk levelChunk = this.level.getChunk(i, j);
+        for (int x = -8; x <= 8; x++) {
+            for (int z = -8; z <= 8; z++) {
+                LevelChunk chunk = this.level.getChunk(x, z);
 
-                for (BlockEntity blockEntity : levelChunk.getBlockEntities().values()) {
+                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
                     if (blockEntity instanceof TheEndPortalBlockEntity) {
                         return true;
                     }
@@ -264,39 +264,39 @@ public class EndDragonFight {
     }
 
     private BlockPattern.@Nullable BlockPatternMatch findExitPortal() {
-        ChunkPos chunkPos = new ChunkPos(this.origin);
+        ChunkPos chunkOrigin = new ChunkPos(this.origin);
 
-        for (int i = -8 + chunkPos.x; i <= 8 + chunkPos.x; i++) {
-            for (int j = -8 + chunkPos.z; j <= 8 + chunkPos.z; j++) {
-                LevelChunk levelChunk = this.level.getChunk(i, j);
+        for (int x = -8 + chunkOrigin.x; x <= 8 + chunkOrigin.x; x++) {
+            for (int z = -8 + chunkOrigin.z; z <= 8 + chunkOrigin.z; z++) {
+                LevelChunk chunk = this.level.getChunk(x, z);
 
-                for (BlockEntity blockEntity : levelChunk.getBlockEntities().values()) {
+                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
                     if (blockEntity instanceof TheEndPortalBlockEntity) {
-                        BlockPattern.BlockPatternMatch blockPatternMatch = this.exitPortalPattern.find(this.level, blockEntity.getBlockPos());
-                        if (blockPatternMatch != null) {
-                            BlockPos blockPos = blockPatternMatch.getBlock(3, 3, 3).getPos();
+                        BlockPattern.BlockPatternMatch match = this.exitPortalPattern.find(this.level, blockEntity.getBlockPos());
+                        if (match != null) {
+                            BlockPos posInWorld = match.getBlock(3, 3, 3).getPos();
                             if (this.portalLocation == null) {
-                                this.portalLocation = blockPos;
+                                this.portalLocation = posInWorld;
                             }
 
-                            return blockPatternMatch;
+                            return match;
                         }
                     }
                 }
             }
         }
 
-        BlockPos blockPos2 = EndPodiumFeature.getLocation(this.origin);
-        int k = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos2).getY();
+        BlockPos endPodiumLocation = EndPodiumFeature.getLocation(this.origin);
+        int maxY = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, endPodiumLocation).getY();
 
-        for (int l = k; l >= this.level.getMinY(); l--) {
-            BlockPattern.BlockPatternMatch blockPatternMatch2 = this.exitPortalPattern.find(this.level, new BlockPos(blockPos2.getX(), l, blockPos2.getZ()));
-            if (blockPatternMatch2 != null) {
+        for (int y = maxY; y >= this.level.getMinY(); y--) {
+            BlockPattern.BlockPatternMatch match = this.exitPortalPattern.find(this.level, new BlockPos(endPodiumLocation.getX(), y, endPodiumLocation.getZ()));
+            if (match != null) {
                 if (this.portalLocation == null) {
-                    this.portalLocation = blockPatternMatch2.getBlock(3, 3, 3).getPos();
+                    this.portalLocation = match.getBlock(3, 3, 3).getPos();
                 }
 
-                return blockPatternMatch2;
+                return match;
             }
         }
 
@@ -308,17 +308,17 @@ public class EndDragonFight {
             return true;
         }
 
-        ChunkPos chunkPos = new ChunkPos(this.origin);
+        ChunkPos chunkOrigin = new ChunkPos(this.origin);
 
-        for (int i = -8 + chunkPos.x; i <= 8 + chunkPos.x; i++) {
-            for (int j = 8 + chunkPos.z; j <= 8 + chunkPos.z; j++) {
-                ChunkAccess chunkAccess = this.level.getChunk(i, j, ChunkStatus.FULL, false);
-                if (!(chunkAccess instanceof LevelChunk)) {
+        for (int x = -8 + chunkOrigin.x; x <= 8 + chunkOrigin.x; x++) {
+            for (int z = 8 + chunkOrigin.z; z <= 8 + chunkOrigin.z; z++) {
+                ChunkAccess chunk = this.level.getChunk(x, z, ChunkStatus.FULL, false);
+                if (!(chunk instanceof LevelChunk)) {
                     return false;
                 }
 
-                FullChunkStatus fullChunkStatus = ((LevelChunk)chunkAccess).getFullStatus();
-                if (!fullChunkStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
+                FullChunkStatus status = ((LevelChunk)chunk).getFullStatus();
+                if (!status.isOrAfter(FullChunkStatus.BLOCK_TICKING)) {
                     return false;
                 }
             }
@@ -328,18 +328,18 @@ public class EndDragonFight {
     }
 
     private void updatePlayers() {
-        Set<ServerPlayer> set = Sets.newHashSet();
+        Set<ServerPlayer> newPlayers = Sets.newHashSet();
 
-        for (ServerPlayer serverPlayer : this.level.getPlayers(this.validPlayer)) {
-            this.dragonEvent.addPlayer(serverPlayer);
-            set.add(serverPlayer);
+        for (ServerPlayer player : this.level.getPlayers(this.validPlayer)) {
+            this.dragonEvent.addPlayer(player);
+            newPlayers.add(player);
         }
 
-        Set<ServerPlayer> set2 = Sets.newHashSet(this.dragonEvent.getPlayers());
-        set2.removeAll(set);
+        Set<ServerPlayer> toRemove = Sets.newHashSet(this.dragonEvent.getPlayers());
+        toRemove.removeAll(newPlayers);
 
-        for (ServerPlayer serverPlayer2 : set2) {
-            this.dragonEvent.removePlayer(serverPlayer2);
+        for (ServerPlayer player : toRemove) {
+            this.dragonEvent.removePlayer(player);
         }
     }
 
@@ -347,15 +347,15 @@ public class EndDragonFight {
         this.ticksSinceCrystalsScanned = 0;
         this.crystalsAlive = 0;
 
-        for (SpikeFeature.EndSpike endSpike : SpikeFeature.getSpikesForLevel(this.level)) {
-            this.crystalsAlive = this.crystalsAlive + this.level.getEntitiesOfClass(EndCrystal.class, endSpike.getTopBoundingBox()).size();
+        for (SpikeFeature.EndSpike spike : SpikeFeature.getSpikesForLevel(this.level)) {
+            this.crystalsAlive = this.crystalsAlive + this.level.getEntitiesOfClass(EndCrystal.class, spike.getTopBoundingBox()).size();
         }
 
         LOGGER.debug("Found {} end crystals still alive", this.crystalsAlive);
     }
 
-    public void setDragonKilled(EnderDragon enderDragon) {
-        if (enderDragon.getUUID().equals(this.dragonUUID)) {
+    public void setDragonKilled(final EnderDragon dragon) {
+        if (dragon.getUUID().equals(this.dragonUUID)) {
             this.dragonEvent.setProgress(0.0F);
             this.dragonEvent.setVisible(false);
             this.spawnExitPortal(true);
@@ -381,24 +381,24 @@ public class EndDragonFight {
 
     private void spawnNewGateway() {
         if (!this.gateways.isEmpty()) {
-            int i = this.gateways.remove(this.gateways.size() - 1);
-            int j = Mth.floor(96.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 20) * i)));
-            int k = Mth.floor(96.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 20) * i)));
-            this.spawnNewGateway(new BlockPos(j, 75, k));
+            int gateway = this.gateways.remove(this.gateways.size() - 1);
+            int x = Mth.floor(96.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 20) * gateway)));
+            int z = Mth.floor(96.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 20) * gateway)));
+            this.spawnNewGateway(new BlockPos(x, 75, z));
         }
     }
 
-    private void spawnNewGateway(BlockPos blockPos) {
-        this.level.levelEvent(3000, blockPos, 0);
+    private void spawnNewGateway(final BlockPos pos) {
+        this.level.levelEvent(3000, pos, 0);
         this.level
             .registryAccess()
             .lookup(Registries.CONFIGURED_FEATURE)
             .flatMap(registry -> registry.get(EndFeatures.END_GATEWAY_DELAYED))
-            .ifPresent(reference -> reference.value().place(this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), blockPos));
+            .ifPresent(endGateway -> endGateway.value().place(this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), pos));
     }
 
-    private void spawnExitPortal(boolean bl) {
-        EndPodiumFeature endPodiumFeature = new EndPodiumFeature(bl);
+    private void spawnExitPortal(final boolean activated) {
+        EndPodiumFeature feature = new EndPodiumFeature(activated);
         if (this.portalLocation == null) {
             this.portalLocation = this.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.origin)).below();
 
@@ -409,35 +409,33 @@ public class EndDragonFight {
             this.portalLocation = this.portalLocation.atY(Math.max(this.level.getMinY() + 1, this.portalLocation.getY()));
         }
 
-        if (endPodiumFeature.place(
-            FeatureConfiguration.NONE, this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), this.portalLocation
-        )) {
-            int i = Mth.positiveCeilDiv(4, 16);
-            this.level.getChunkSource().chunkMap.waitForLightBeforeSending(new ChunkPos(this.portalLocation), i);
+        if (feature.place(FeatureConfiguration.NONE, this.level, this.level.getChunkSource().getGenerator(), RandomSource.create(), this.portalLocation)) {
+            int chunkRadius = Mth.positiveCeilDiv(4, 16);
+            this.level.getChunkSource().chunkMap.waitForLightBeforeSending(new ChunkPos(this.portalLocation), chunkRadius);
         }
     }
 
     private @Nullable EnderDragon createNewDragon() {
         this.level.getChunkAt(new BlockPos(this.origin.getX(), 128 + this.origin.getY(), this.origin.getZ()));
-        EnderDragon enderDragon = EntityType.ENDER_DRAGON.create(this.level, EntitySpawnReason.EVENT);
-        if (enderDragon != null) {
-            enderDragon.setDragonFight(this);
-            enderDragon.setFightOrigin(this.origin);
-            enderDragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
-            enderDragon.snapTo(this.origin.getX(), 128 + this.origin.getY(), this.origin.getZ(), this.level.random.nextFloat() * 360.0F, 0.0F);
-            this.level.addFreshEntity(enderDragon);
-            this.dragonUUID = enderDragon.getUUID();
+        EnderDragon dragon = EntityType.ENDER_DRAGON.create(this.level, EntitySpawnReason.EVENT);
+        if (dragon != null) {
+            dragon.setDragonFight(this);
+            dragon.setFightOrigin(this.origin);
+            dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
+            dragon.snapTo(this.origin.getX(), 128 + this.origin.getY(), this.origin.getZ(), this.level.random.nextFloat() * 360.0F, 0.0F);
+            this.level.addFreshEntity(dragon);
+            this.dragonUUID = dragon.getUUID();
         }
 
-        return enderDragon;
+        return dragon;
     }
 
-    public void updateDragon(EnderDragon enderDragon) {
-        if (enderDragon.getUUID().equals(this.dragonUUID)) {
-            this.dragonEvent.setProgress(enderDragon.getHealth() / enderDragon.getMaxHealth());
+    public void updateDragon(final EnderDragon dragon) {
+        if (dragon.getUUID().equals(this.dragonUUID)) {
+            this.dragonEvent.setProgress(dragon.getHealth() / dragon.getMaxHealth());
             this.ticksSinceDragonSeen = 0;
-            if (enderDragon.hasCustomName()) {
-                this.dragonEvent.setName(enderDragon.getDisplayName());
+            if (dragon.hasCustomName()) {
+                this.dragonEvent.setName(dragon.getDisplayName());
             }
         }
     }
@@ -446,8 +444,8 @@ public class EndDragonFight {
         return this.crystalsAlive;
     }
 
-    public void onCrystalDestroyed(EndCrystal endCrystal, DamageSource damageSource) {
-        if (this.respawnStage != null && this.respawnCrystals.contains(endCrystal)) {
+    public void onCrystalDestroyed(final EndCrystal crystal, final DamageSource source) {
+        if (this.respawnStage != null && this.respawnCrystals.contains(crystal)) {
             LOGGER.debug("Aborting respawn sequence");
             this.respawnStage = null;
             this.respawnTime = 0;
@@ -455,8 +453,8 @@ public class EndDragonFight {
             this.spawnExitPortal(true);
         } else {
             this.updateCrystalCount();
-            if (this.level.getEntity(this.dragonUUID) instanceof EnderDragon enderDragon) {
-                enderDragon.onCrystalDestroyed(this.level, endCrystal, endCrystal.blockPosition(), damageSource);
+            if (this.level.getEntity(this.dragonUUID) instanceof EnderDragon actuallyDragon) {
+                actuallyDragon.onCrystalDestroyed(this.level, crystal, crystal.blockPosition(), source);
             }
         }
     }
@@ -467,46 +465,46 @@ public class EndDragonFight {
 
     public void tryRespawn() {
         if (this.dragonKilled && this.respawnStage == null) {
-            BlockPos blockPos = this.portalLocation;
-            if (blockPos == null) {
+            BlockPos location = this.portalLocation;
+            if (location == null) {
                 LOGGER.debug("Tried to respawn, but need to find the portal first.");
-                BlockPattern.BlockPatternMatch blockPatternMatch = this.findExitPortal();
-                if (blockPatternMatch == null) {
+                BlockPattern.BlockPatternMatch match = this.findExitPortal();
+                if (match == null) {
                     LOGGER.debug("Couldn't find a portal, so we made one.");
                     this.spawnExitPortal(true);
                 } else {
                     LOGGER.debug("Found the exit portal & saved its location for next time.");
                 }
 
-                blockPos = this.portalLocation;
+                location = this.portalLocation;
             }
 
-            List<EndCrystal> list = Lists.newArrayList();
-            BlockPos blockPos2 = blockPos.above(1);
+            List<EndCrystal> crystals = Lists.newArrayList();
+            BlockPos center = location.above(1);
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                List<EndCrystal> list2 = this.level.getEntitiesOfClass(EndCrystal.class, new AABB(blockPos2.relative(direction, 2)));
-                if (list2.isEmpty()) {
+                List<EndCrystal> found = this.level.getEntitiesOfClass(EndCrystal.class, new AABB(center.relative(direction, 2)));
+                if (found.isEmpty()) {
                     return;
                 }
 
-                list.addAll(list2);
+                crystals.addAll(found);
             }
 
             LOGGER.debug("Found all crystals, respawning dragon.");
-            this.respawnDragon(list);
+            this.respawnDragon(crystals);
         }
     }
 
-    private void respawnDragon(List<EndCrystal> list) {
+    private void respawnDragon(final List<EndCrystal> crystals) {
         if (this.dragonKilled && this.respawnStage == null) {
-            for (BlockPattern.BlockPatternMatch blockPatternMatch = this.findExitPortal(); blockPatternMatch != null; blockPatternMatch = this.findExitPortal()) {
-                for (int i = 0; i < this.exitPortalPattern.getWidth(); i++) {
-                    for (int j = 0; j < this.exitPortalPattern.getHeight(); j++) {
-                        for (int k = 0; k < this.exitPortalPattern.getDepth(); k++) {
-                            BlockInWorld blockInWorld = blockPatternMatch.getBlock(i, j, k);
-                            if (blockInWorld.getState().is(Blocks.BEDROCK) || blockInWorld.getState().is(Blocks.END_PORTAL)) {
-                                this.level.setBlockAndUpdate(blockInWorld.getPos(), Blocks.END_STONE.defaultBlockState());
+            for (BlockPattern.BlockPatternMatch portal = this.findExitPortal(); portal != null; portal = this.findExitPortal()) {
+                for (int x = 0; x < this.exitPortalPattern.getWidth(); x++) {
+                    for (int y = 0; y < this.exitPortalPattern.getHeight(); y++) {
+                        for (int z = 0; z < this.exitPortalPattern.getDepth(); z++) {
+                            BlockInWorld block = portal.getBlock(x, y, z);
+                            if (block.getState().is(Blocks.BEDROCK) || block.getState().is(Blocks.END_PORTAL)) {
+                                this.level.setBlockAndUpdate(block.getPos(), Blocks.END_STONE.defaultBlockState());
                             }
                         }
                     }
@@ -516,15 +514,15 @@ public class EndDragonFight {
             this.respawnStage = DragonRespawnAnimation.START;
             this.respawnTime = 0;
             this.spawnExitPortal(false);
-            this.respawnCrystals = list;
+            this.respawnCrystals = crystals;
         }
     }
 
     public void resetSpikeCrystals() {
-        for (SpikeFeature.EndSpike endSpike : SpikeFeature.getSpikesForLevel(this.level)) {
-            for (EndCrystal endCrystal : this.level.getEntitiesOfClass(EndCrystal.class, endSpike.getTopBoundingBox())) {
-                endCrystal.setInvulnerable(false);
-                endCrystal.setBeamTarget(null);
+        for (SpikeFeature.EndSpike spike : SpikeFeature.getSpikesForLevel(this.level)) {
+            for (EndCrystal crystal : this.level.getEntitiesOfClass(EndCrystal.class, spike.getTopBoundingBox())) {
+                crystal.setInvulnerable(false);
+                crystal.setBeamTarget(null);
             }
         }
     }
@@ -543,7 +541,7 @@ public class EndDragonFight {
         Optional<List<Integer>> gateways
     ) {
         public static final Codec<EndDragonFight.Data> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.BOOL.fieldOf("NeedsStateScanning").orElse(true).forGetter(EndDragonFight.Data::needsStateScanning),
                     Codec.BOOL.fieldOf("DragonKilled").orElse(false).forGetter(EndDragonFight.Data::dragonKilled),
                     Codec.BOOL.fieldOf("PreviouslyKilled").orElse(false).forGetter(EndDragonFight.Data::previouslyKilled),
@@ -552,7 +550,7 @@ public class EndDragonFight {
                     BlockPos.CODEC.lenientOptionalFieldOf("ExitPortalLocation").forGetter(EndDragonFight.Data::exitPortalLocation),
                     Codec.list(Codec.INT).lenientOptionalFieldOf("Gateways").forGetter(EndDragonFight.Data::gateways)
                 )
-                .apply(instance, EndDragonFight.Data::new)
+                .apply(i, EndDragonFight.Data::new)
         );
         public static final EndDragonFight.Data DEFAULT = new EndDragonFight.Data(
             true, false, false, false, Optional.empty(), Optional.empty(), Optional.empty()

@@ -9,34 +9,34 @@ public class NetworkDataOutputStream {
     private final ByteArrayOutputStream outputStream;
     private final DataOutputStream dataOutputStream;
 
-    public NetworkDataOutputStream(int i) {
-        this.outputStream = new ByteArrayOutputStream(i);
+    public NetworkDataOutputStream(final int size) {
+        this.outputStream = new ByteArrayOutputStream(size);
         this.dataOutputStream = new DataOutputStream(this.outputStream);
     }
 
-    public void writeBytes(byte[] bs) throws IOException {
-        this.dataOutputStream.write(bs, 0, bs.length);
+    public void writeBytes(final byte[] data) throws IOException {
+        this.dataOutputStream.write(data, 0, data.length);
     }
 
-    public void writeString(String string) throws IOException {
-        this.dataOutputStream.write(string.getBytes(StandardCharsets.UTF_8));
+    public void writeString(final String data) throws IOException {
+        this.dataOutputStream.write(data.getBytes(StandardCharsets.UTF_8));
         this.dataOutputStream.write(0);
     }
 
-    public void write(int i) throws IOException {
-        this.dataOutputStream.write(i);
+    public void write(final int data) throws IOException {
+        this.dataOutputStream.write(data);
     }
 
-    public void writeShort(short s) throws IOException {
-        this.dataOutputStream.writeShort(Short.reverseBytes(s));
+    public void writeShort(final short data) throws IOException {
+        this.dataOutputStream.writeShort(Short.reverseBytes(data));
     }
 
-    public void writeInt(int i) throws IOException {
-        this.dataOutputStream.writeInt(Integer.reverseBytes(i));
+    public void writeInt(final int data) throws IOException {
+        this.dataOutputStream.writeInt(Integer.reverseBytes(data));
     }
 
-    public void writeFloat(float f) throws IOException {
-        this.dataOutputStream.writeInt(Integer.reverseBytes(Float.floatToIntBits(f)));
+    public void writeFloat(final float data) throws IOException {
+        this.dataOutputStream.writeInt(Integer.reverseBytes(Float.floatToIntBits(data)));
     }
 
     public byte[] toByteArray() {

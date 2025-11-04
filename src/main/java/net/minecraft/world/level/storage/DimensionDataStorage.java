@@ -19,7 +19,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -30,6 +29,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.FastBufferedInputStream;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -44,127 +44,125 @@ public class DimensionDataStorage implements AutoCloseable {
     private final Path dataFolder;
     private CompletableFuture<?> pendingWriteFuture = CompletableFuture.completedFuture(null);
 
-    public DimensionDataStorage(Path path, DataFixer dataFixer, HolderLookup.Provider provider) {
-        this.fixerUpper = dataFixer;
-        this.dataFolder = path;
-        this.registries = provider;
+    public DimensionDataStorage(final Path dataFolder, final DataFixer fixerUpper, final HolderLookup.Provider registries) {
+        this.fixerUpper = fixerUpper;
+        this.dataFolder = dataFolder;
+        this.registries = registries;
     }
 
-    private Path getDataFile(String string) {
-        return this.dataFolder.resolve(string + ".dat");
+    private Path getDataFile(final String id) {
+        return this.dataFolder.resolve(id + ".dat");
     }
 
-    public <T extends SavedData> T computeIfAbsent(SavedDataType<T> savedDataType) {
-        T savedData = this.get(savedDataType);
-        if (savedData != null) {
-            return savedData;
+    public <T extends SavedData> T computeIfAbsent(final SavedDataType<T> type) {
+        T data = this.get(type);
+        if (data != null) {
+            return data;
         }
 
-        T savedData2 = (T)savedDataType.constructor().get();
-        this.set(savedDataType, savedData2);
-        return savedData2;
+        T newData = (T)type.constructor().get();
+        this.set(type, newData);
+        return newData;
     }
 
-    public <T extends SavedData> @Nullable T get(SavedDataType<T> savedDataType) {
-        Optional<SavedData> optional = this.cache.get(savedDataType);
-        if (optional == null) {
-            optional = Optional.ofNullable(this.readSavedData(savedDataType));
-            this.cache.put(savedDataType, optional);
+    public <T extends SavedData> @Nullable T get(final SavedDataType<T> type) {
+        Optional<SavedData> data = this.cache.get(type);
+        if (data == null) {
+            data = Optional.ofNullable(this.readSavedData(type));
+            this.cache.put(type, data);
         }
 
-        return (T)optional.orElse(null);
+        return (T)data.orElse(null);
     }
 
-    private <T extends SavedData> @Nullable T readSavedData(SavedDataType<T> savedDataType) {
+    private <T extends SavedData> @Nullable T readSavedData(final SavedDataType<T> type) {
         try {
-            Path path = this.getDataFile(savedDataType.id());
-            if (Files.exists(path)) {
-                CompoundTag compoundTag = this.readTagFromDisk(
-                    savedDataType.id(), savedDataType.dataFixType(), SharedConstants.getCurrentVersion().dataVersion().version()
-                );
-                RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
-                return savedDataType.codec()
-                    .parse(registryOps, compoundTag.get("data"))
-                    .resultOrPartial(string -> LOGGER.error("Failed to parse saved data for '{}': {}", savedDataType, string))
+            Path file = this.getDataFile(type.id());
+            if (Files.exists(file)) {
+                CompoundTag tag = this.readTagFromDisk(type.id(), type.dataFixType(), SharedConstants.getCurrentVersion().dataVersion().version());
+                RegistryOps<Tag> ops = this.registries.createSerializationContext(NbtOps.INSTANCE);
+                return type.codec()
+                    .parse(ops, tag.get("data"))
+                    .resultOrPartial(error -> LOGGER.error("Failed to parse saved data for '{}': {}", type, error))
                     .orElse(null);
             }
-        } catch (Exception exception) {
-            LOGGER.error("Error loading saved data: {}", savedDataType, exception);
+        } catch (Exception e) {
+            LOGGER.error("Error loading saved data: {}", type, e);
         }
 
         return null;
     }
 
-    public <T extends SavedData> void set(SavedDataType<T> savedDataType, T savedData) {
-        this.cache.put(savedDataType, Optional.of(savedData));
-        savedData.setDirty();
+    public <T extends SavedData> void set(final SavedDataType<T> type, final T data) {
+        this.cache.put(type, Optional.of(data));
+        data.setDirty();
     }
 
-    public CompoundTag readTagFromDisk(String string, DataFixTypes dataFixTypes, int i) throws IOException {
+    public CompoundTag readTagFromDisk(final String id, final DataFixTypes type, final int newVersion) throws IOException {
         try (
-            InputStream inputStream = Files.newInputStream(this.getDataFile(string));
-            PushbackInputStream pushbackInputStream = new PushbackInputStream(new FastBufferedInputStream(inputStream), 2);
+            InputStream in = Files.newInputStream(this.getDataFile(id));
+            PushbackInputStream inputStream = new PushbackInputStream(new FastBufferedInputStream(in), 2);
         ) {
-            CompoundTag compoundTag;
-            if (this.isGzip(pushbackInputStream)) {
-                compoundTag = NbtIo.readCompressed(pushbackInputStream, NbtAccounter.unlimitedHeap());
+            CompoundTag tag;
+            if (this.isGzip(inputStream)) {
+                tag = NbtIo.readCompressed(inputStream, NbtAccounter.unlimitedHeap());
             } else {
-                try (DataInputStream dataInputStream = new DataInputStream(pushbackInputStream)) {
-                    compoundTag = NbtIo.read(dataInputStream);
+                try (DataInputStream dis = new DataInputStream(inputStream)) {
+                    tag = NbtIo.read(dis);
                 }
             }
 
-            int j = NbtUtils.getDataVersion(compoundTag, 1343);
-            return dataFixTypes.update(this.fixerUpper, compoundTag, j, i);
+            int version = NbtUtils.getDataVersion(tag, 1343);
+            return type.update(this.fixerUpper, tag, version, newVersion);
         }
     }
 
-    private boolean isGzip(PushbackInputStream pushbackInputStream) throws IOException {
-        byte[] bs = new byte[2];
-        boolean bl = false;
-        int i = pushbackInputStream.read(bs, 0, 2);
-        if (i == 2) {
-            int j = (bs[1] & 255) << 8 | bs[0] & 255;
-            if (j == 35615) {
-                bl = true;
+    private boolean isGzip(final PushbackInputStream inputStream) throws IOException {
+        byte[] header = new byte[2];
+        boolean gzip = false;
+        int read = inputStream.read(header, 0, 2);
+        if (read == 2) {
+            int fullHeader = (header[1] & 255) << 8 | header[0] & 255;
+            if (fullHeader == 35615) {
+                gzip = true;
             }
         }
 
-        if (i != 0) {
-            pushbackInputStream.unread(bs, 0, i);
+        if (read != 0) {
+            inputStream.unread(header, 0, read);
         }
 
-        return bl;
+        return gzip;
     }
 
     public CompletableFuture<?> scheduleSave() {
-        Map<SavedDataType<?>, CompoundTag> map = this.collectDirtyTagsToSave();
-        if (map.isEmpty()) {
+        Map<SavedDataType<?>, CompoundTag> tagsToSave = this.collectDirtyTagsToSave();
+        if (tagsToSave.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
 
-        int i = Util.maxAllowedExecutorThreads();
-        int j = map.size();
-        if (j > i) {
-            this.pendingWriteFuture = this.pendingWriteFuture.thenCompose(object -> {
-                List<CompletableFuture<?>> list = new ArrayList<>(i);
-                int k = Mth.positiveCeilDiv(j, i);
+        int threads = Util.maxAllowedExecutorThreads();
+        int taskCount = tagsToSave.size();
+        if (taskCount > threads) {
+            this.pendingWriteFuture = this.pendingWriteFuture.thenCompose(ignored -> {
+                List<CompletableFuture<?>> tasks = new ArrayList<>(threads);
+                int bucketSize = Mth.positiveCeilDiv(taskCount, threads);
 
-                for (List<Entry<SavedDataType<?>, CompoundTag>> list2 : Iterables.partition(map.entrySet(), k)) {
-                    list.add(CompletableFuture.runAsync(() -> {
-                        for (Entry<SavedDataType<?>, CompoundTag> entry : list2) {
+                for (List<Entry<SavedDataType<?>, CompoundTag>> entries : Iterables.partition(tagsToSave.entrySet(), bucketSize)) {
+                    tasks.add(CompletableFuture.runAsync(() -> {
+                        for (Entry<SavedDataType<?>, CompoundTag> entry : entries) {
                             this.tryWrite(entry.getKey(), entry.getValue());
                         }
                     }, Util.ioPool()));
                 }
 
-                return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
+                return CompletableFuture.allOf(tasks.toArray(CompletableFuture[]::new));
             });
         } else {
             this.pendingWriteFuture = this.pendingWriteFuture
                 .thenCompose(
-                    object -> CompletableFuture.allOf(
-                        map.entrySet()
+                    ignored -> CompletableFuture.allOf(
+                        tagsToSave.entrySet()
                             .stream()
                             .map(entry -> CompletableFuture.runAsync(() -> this.tryWrite(entry.getKey(), entry.getValue()), Util.ioPool()))
                             .toArray(CompletableFuture[]::new)
@@ -176,30 +174,30 @@ public class DimensionDataStorage implements AutoCloseable {
     }
 
     private Map<SavedDataType<?>, CompoundTag> collectDirtyTagsToSave() {
-        Map<SavedDataType<?>, CompoundTag> map = new Object2ObjectArrayMap<>();
-        RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
-        this.cache.forEach((savedDataType, optional) -> optional.filter(SavedData::isDirty).ifPresent(savedData -> {
-            map.put(savedDataType, this.encodeUnchecked(savedDataType, savedData, registryOps));
-            savedData.setDirty(false);
+        Map<SavedDataType<?>, CompoundTag> tagsToSave = new Object2ObjectArrayMap<>();
+        RegistryOps<Tag> ops = this.registries.createSerializationContext(NbtOps.INSTANCE);
+        this.cache.forEach((type, optional) -> optional.filter(SavedData::isDirty).ifPresent(data -> {
+            tagsToSave.put(type, this.encodeUnchecked(type, data, ops));
+            data.setDirty(false);
         }));
-        return map;
+        return tagsToSave;
     }
 
-    private <T extends SavedData> CompoundTag encodeUnchecked(SavedDataType<T> savedDataType, SavedData savedData, RegistryOps<Tag> registryOps) {
-        Codec<T> codec = savedDataType.codec();
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.put("data", codec.encodeStart(registryOps, (T)savedData).getOrThrow());
-        NbtUtils.addCurrentDataVersion(compoundTag);
-        return compoundTag;
+    private <T extends SavedData> CompoundTag encodeUnchecked(final SavedDataType<T> type, final SavedData data, final RegistryOps<Tag> ops) {
+        Codec<T> codec = type.codec();
+        CompoundTag tag = new CompoundTag();
+        tag.put("data", codec.encodeStart(ops, (T)data).getOrThrow());
+        NbtUtils.addCurrentDataVersion(tag);
+        return tag;
     }
 
-    private void tryWrite(SavedDataType<?> savedDataType, CompoundTag compoundTag) {
-        Path path = this.getDataFile(savedDataType.id());
+    private void tryWrite(final SavedDataType<?> type, final CompoundTag tag) {
+        Path path = this.getDataFile(type.id());
 
         try {
-            NbtIo.writeCompressed(compoundTag, path);
-        } catch (IOException iOException) {
-            LOGGER.error("Could not save data to {}", path.getFileName(), iOException);
+            NbtIo.writeCompressed(tag, path);
+        } catch (IOException e) {
+            LOGGER.error("Could not save data to {}", path.getFileName(), e);
         }
     }
 

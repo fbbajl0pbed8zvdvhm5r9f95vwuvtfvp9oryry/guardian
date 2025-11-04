@@ -141,37 +141,41 @@ public class V704 extends Schema {
     });
     protected static final HookFunction ADD_NAMES = new HookFunction() {
         @Override
-        public <T> T apply(DynamicOps<T> dynamicOps, T object) {
-            return V99.addNames(new Dynamic<>(dynamicOps, object), V704.ITEM_TO_BLOCKENTITY, V99.ITEM_TO_ENTITY);
+        public <T> T apply(final DynamicOps<T> ops, final T value) {
+            return V99.addNames(new Dynamic<>(ops, value), V704.ITEM_TO_BLOCKENTITY, V99.ITEM_TO_ENTITY);
         }
     };
 
-    public V704(int i, Schema schema) {
-        super(i, schema);
+    public V704(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Type<?> getChoiceType(TypeReference typeReference, String string) {
-        return Objects.equals(typeReference.typeName(), References.BLOCK_ENTITY.typeName())
-            ? super.getChoiceType(typeReference, NamespacedSchema.ensureNamespaced(string))
-            : super.getChoiceType(typeReference, string);
+    public Type<?> getChoiceType(final TypeReference type, final String choiceName) {
+        return Objects.equals(type.typeName(), References.BLOCK_ENTITY.typeName())
+            ? super.getChoiceType(type, NamespacedSchema.ensureNamespaced(choiceName))
+            : super.getChoiceType(type, choiceName);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
         BlockEntityIdFix.ID_MAP
-            .forEach((string, string2) -> map.put(string2, Objects.requireNonNull(map.remove(string), () -> "Didn't find " + string + " in schema")));
+            .forEach((oldId, newId) -> map.put(newId, Objects.requireNonNull(map.remove(oldId), () -> "Didn't find " + oldId + " in schema")));
         return map;
     }
 
     @Override
-    public void registerTypes(Schema schema, Map<String, Supplier<TypeTemplate>> map, Map<String, Supplier<TypeTemplate>> map2) {
-        super.registerTypes(schema, map, map2);
+    public void registerTypes(
+        final Schema schema, final Map<String, Supplier<TypeTemplate>> entityTypes, final Map<String, Supplier<TypeTemplate>> blockEntityTypes
+    ) {
+        super.registerTypes(schema, entityTypes, blockEntityTypes);
         schema.registerType(
             true,
             References.BLOCK_ENTITY,
-            () -> DSL.optionalFields("components", References.DATA_COMPONENTS.in(schema), DSL.taggedChoiceLazy("id", NamespacedSchema.namespacedString(), map2))
+            () -> DSL.optionalFields(
+                "components", References.DATA_COMPONENTS.in(schema), DSL.taggedChoiceLazy("id", NamespacedSchema.namespacedString(), blockEntityTypes)
+            )
         );
         schema.registerType(
             true,

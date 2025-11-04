@@ -80,8 +80,8 @@ public class Sniffer extends Animal {
         return Animal.createAnimalAttributes().add(Attributes.MOVEMENT_SPEED, 0.1F).add(Attributes.MAX_HEALTH, 14.0);
     }
 
-    public Sniffer(EntityType<? extends Animal> entityType, Level level) {
-        super(entityType, level);
+    public Sniffer(final EntityType<? extends Animal> type, final Level level) {
+        super(type, level);
         this.getNavigation().setCanFloat(true);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.DANGER_POWDER_SNOW, -1.0F);
@@ -89,10 +89,10 @@ public class Sniffer extends Animal {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_STATE, Sniffer.State.IDLING);
-        builder.define(DATA_DROP_SEED_AT_TICK, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_STATE, Sniffer.State.IDLING);
+        entityData.define(DATA_DROP_SEED_AT_TICK, 0);
     }
 
     @Override
@@ -109,7 +109,7 @@ public class Sniffer extends Animal {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.getState() == Sniffer.State.DIGGING ? DIGGING_DIMENSIONS.scale(this.getAgeScale()) : super.getDefaultDimensions(pose);
     }
 
@@ -130,8 +130,8 @@ public class Sniffer extends Animal {
     }
 
     private BlockPos getHeadBlock() {
-        Vec3 vec3 = this.getHeadPosition();
-        return BlockPos.containing(vec3.x(), this.getY() + 0.2F, vec3.z());
+        Vec3 position = this.getHeadPosition();
+        return BlockPos.containing(position.x(), this.getY() + 0.2F, position.z());
     }
 
     private Vec3 getHeadPosition() {
@@ -152,14 +152,14 @@ public class Sniffer extends Animal {
         return this.entityData.get(DATA_STATE);
     }
 
-    private Sniffer setState(Sniffer.State state) {
+    private Sniffer setState(final Sniffer.State state) {
         this.entityData.set(DATA_STATE, state);
         return this;
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (DATA_STATE.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (DATA_STATE.equals(accessor)) {
             Sniffer.State state = this.getState();
             this.resetAnimations();
             switch (state) {
@@ -184,7 +184,7 @@ public class Sniffer extends Animal {
             this.refreshDimensions();
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     private void resetAnimations() {
@@ -195,7 +195,7 @@ public class Sniffer extends Animal {
         this.scentingAnimationState.stop();
     }
 
-    public Sniffer transitionTo(Sniffer.State state) {
+    public Sniffer transitionTo(final Sniffer.State state) {
         switch (state) {
             case IDLING:
                 this.setState(Sniffer.State.IDLING);
@@ -236,8 +236,8 @@ public class Sniffer extends Animal {
         return this;
     }
 
-    public Sniffer onDiggingComplete(boolean bl) {
-        if (bl) {
+    public Sniffer onDiggingComplete(final boolean success) {
+        if (success) {
             this.storeExploredPosition(this.getOnPos());
         }
 
@@ -246,10 +246,10 @@ public class Sniffer extends Animal {
 
     Optional<BlockPos> calculateDigPosition() {
         return IntStream.range(0, 5)
-            .mapToObj(i -> LandRandomPos.getPos(this, 10 + 2 * i, 3))
+            .mapToObj(idx -> LandRandomPos.getPos(this, 10 + 2 * idx, 3))
             .filter(Objects::nonNull)
             .map(BlockPos::containing)
-            .filter(blockPos -> this.level().getWorldBorder().isWithinBounds(blockPos))
+            .filter(position -> this.level().getWorldBorder().isWithinBounds(position))
             .map(BlockPos::below)
             .filter(this::canDig)
             .findFirst();
@@ -265,39 +265,39 @@ public class Sniffer extends Animal {
             && this.canDig(this.getHeadBlock().below());
     }
 
-    private boolean canDig(BlockPos blockPos) {
-        return this.level().getBlockState(blockPos).is(BlockTags.SNIFFER_DIGGABLE_BLOCK)
-            && this.getExploredPositions().noneMatch(globalPos -> GlobalPos.of(this.level().dimension(), blockPos).equals(globalPos))
-            && Optional.ofNullable(this.getNavigation().createPath(blockPos, 1)).map(Path::canReach).orElse(false);
+    private boolean canDig(final BlockPos position) {
+        return this.level().getBlockState(position).is(BlockTags.SNIFFER_DIGGABLE_BLOCK)
+            && this.getExploredPositions().noneMatch(explored -> GlobalPos.of(this.level().dimension(), position).equals(explored))
+            && Optional.ofNullable(this.getNavigation().createPath(position, 1)).map(Path::canReach).orElse(false);
     }
 
     private void dropSeed() {
-        if (this.level() instanceof ServerLevel serverLevel && this.entityData.get(DATA_DROP_SEED_AT_TICK) == this.tickCount) {
-            BlockPos blockPos = this.getHeadBlock();
-            this.dropFromGiftLootTable(serverLevel, BuiltInLootTables.SNIFFER_DIGGING, (serverLevelx, itemStack) -> {
-                ItemEntity itemEntity = new ItemEntity(this.level(), blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack);
-                itemEntity.setDefaultPickUpDelay();
-                serverLevelx.addFreshEntity(itemEntity);
+        if (this.level() instanceof ServerLevel level && this.entityData.get(DATA_DROP_SEED_AT_TICK) == this.tickCount) {
+            BlockPos head = this.getHeadBlock();
+            this.dropFromGiftLootTable(level, BuiltInLootTables.SNIFFER_DIGGING, (l, itemStack) -> {
+                ItemEntity entity = new ItemEntity(this.level(), head.getX(), head.getY(), head.getZ(), itemStack);
+                entity.setDefaultPickUpDelay();
+                l.addFreshEntity(entity);
             });
             this.playSound(SoundEvents.SNIFFER_DROP_SEED, 1.0F, 1.0F);
         }
     }
 
-    private Sniffer emitDiggingParticles(AnimationState animationState) {
-        boolean bl = animationState.getTimeInMillis(this.tickCount) > 1700L && animationState.getTimeInMillis(this.tickCount) < 6000L;
-        if (bl) {
-            BlockPos blockPos = this.getHeadBlock();
-            BlockState blockState = this.level().getBlockState(blockPos.below());
-            if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
+    private Sniffer emitDiggingParticles(final AnimationState state) {
+        boolean emit = state.getTimeInMillis(this.tickCount) > 1700L && state.getTimeInMillis(this.tickCount) < 6000L;
+        if (emit) {
+            BlockPos head = this.getHeadBlock();
+            BlockState stateBelow = this.level().getBlockState(head.below());
+            if (stateBelow.getRenderShape() != RenderShape.INVISIBLE) {
                 for (int i = 0; i < 30; i++) {
-                    Vec3 vec3 = Vec3.atCenterOf(blockPos).add(0.0, -0.65F, 0.0);
-                    this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, blockState), vec3.x, vec3.y, vec3.z, 0.0, 0.0, 0.0);
+                    Vec3 centered = Vec3.atCenterOf(head).add(0.0, -0.65F, 0.0);
+                    this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, stateBelow), centered.x, centered.y, centered.z, 0.0, 0.0, 0.0);
                 }
 
                 if (this.tickCount % 10 == 0) {
                     this.level()
                         .playLocalSound(
-                            this.getX(), this.getY(), this.getZ(), blockState.getSoundType().getHitSound(), this.getSoundSource(), 0.5F, 0.5F, false
+                            this.getX(), this.getY(), this.getZ(), stateBelow.getSoundType().getHitSound(), this.getSoundSource(), 0.5F, 0.5F, false
                         );
                 }
             }
@@ -310,10 +310,10 @@ public class Sniffer extends Animal {
         return this;
     }
 
-    private Sniffer storeExploredPosition(BlockPos blockPos) {
-        List<GlobalPos> list = this.getExploredPositions().limit(20L).collect(Collectors.toList());
-        list.add(0, GlobalPos.of(this.level().dimension(), blockPos));
-        this.getBrain().setMemory(MemoryModuleType.SNIFFER_EXPLORED_POSITIONS, list);
+    private Sniffer storeExploredPosition(final BlockPos position) {
+        List<GlobalPos> updated = this.getExploredPositions().limit(20L).collect(Collectors.toList());
+        updated.add(0, GlobalPos.of(this.level().dimension(), position));
+        this.getBrain().setMemory(MemoryModuleType.SNIFFER_EXPLORED_POSITIONS, updated);
         return this;
     }
 
@@ -324,29 +324,29 @@ public class Sniffer extends Animal {
     @Override
     public void jumpFromGround() {
         super.jumpFromGround();
-        double d = this.moveControl.getSpeedModifier();
-        if (d > 0.0) {
-            double e = this.getDeltaMovement().horizontalDistanceSqr();
-            if (e < 0.01) {
+        double speedModifier = this.moveControl.getSpeedModifier();
+        if (speedModifier > 0.0) {
+            double current = this.getDeltaMovement().horizontalDistanceSqr();
+            if (current < 0.01) {
                 this.moveRelative(0.1F, new Vec3(0.0, 0.0, 1.0));
             }
         }
     }
 
     @Override
-    public void spawnChildFromBreeding(ServerLevel serverLevel, Animal animal) {
+    public void spawnChildFromBreeding(final ServerLevel level, final Animal partner) {
         ItemStack itemStack = new ItemStack(Items.SNIFFER_EGG);
-        ItemEntity itemEntity = new ItemEntity(serverLevel, this.position().x(), this.position().y(), this.position().z(), itemStack);
-        itemEntity.setDefaultPickUpDelay();
-        this.finalizeSpawnChildFromBreeding(serverLevel, animal, null);
+        ItemEntity entity = new ItemEntity(level, this.position().x(), this.position().y(), this.position().z(), itemStack);
+        entity.setDefaultPickUpDelay();
+        this.finalizeSpawnChildFromBreeding(level, partner, null);
         this.playSound(SoundEvents.SNIFFER_EGG_PLOP, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 0.5F);
-        serverLevel.addFreshEntity(itemEntity);
+        level.addFreshEntity(entity);
     }
 
     @Override
-    public void die(DamageSource damageSource) {
+    public void die(final DamageSource source) {
         this.transitionTo(Sniffer.State.IDLING);
-        super.die(damageSource);
+        super.die(source);
     }
 
     @Override
@@ -363,11 +363,11 @@ public class Sniffer extends Animal {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        boolean bl = this.isFood(itemStack);
-        InteractionResult interactionResult = super.mobInteract(player, interactionHand);
-        if (interactionResult.consumesAction() && bl) {
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack heldItem = player.getItemInHand(hand);
+        boolean isFood = this.isFood(heldItem);
+        InteractionResult interactionResult = super.mobInteract(player, hand);
+        if (interactionResult.consumesAction() && isFood) {
             this.playEatingSound();
         }
 
@@ -386,7 +386,7 @@ public class Sniffer extends Animal {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.SNIFFER_STEP, 0.15F, 1.0F);
     }
 
@@ -396,7 +396,7 @@ public class Sniffer extends Animal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.SNIFFER_HURT;
     }
 
@@ -411,33 +411,33 @@ public class Sniffer extends Animal {
     }
 
     @Override
-    public void setBaby(boolean bl) {
-        this.setAge(bl ? -48000 : 0);
+    public void setBaby(final boolean baby) {
+        this.setAge(baby ? -48000 : 0);
     }
 
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.SNIFFER.create(serverLevel, EntitySpawnReason.BREEDING);
+    public AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.SNIFFER.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
-    public boolean canMate(Animal animal) {
-        if (!(animal instanceof Sniffer sniffer)) {
+    public boolean canMate(final Animal partner) {
+        if (!(partner instanceof Sniffer snifferPartner)) {
             return false;
         } else {
-            Set<Sniffer.State> set = Set.of(Sniffer.State.IDLING, Sniffer.State.SCENTING, Sniffer.State.FEELING_HAPPY);
-            return set.contains(this.getState()) && set.contains(sniffer.getState()) && super.canMate(animal);
+            Set<Sniffer.State> states = Set.of(Sniffer.State.IDLING, Sniffer.State.SCENTING, Sniffer.State.FEELING_HAPPY);
+            return states.contains(this.getState()) && states.contains(snifferPartner.getState()) && super.canMate(partner);
         }
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.SNIFFER_FOOD);
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return SnifferAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return SnifferAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
@@ -451,14 +451,14 @@ public class Sniffer extends Animal {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("snifferBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.popPush("snifferActivityUpdate");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("snifferBrain");
+        this.getBrain().tick(level, this);
+        profiler.popPush("snifferActivityUpdate");
         SnifferAi.updateActivity(this);
-        profilerFiller.pop();
-        super.customServerAiStep(serverLevel);
+        profiler.pop();
+        super.customServerAiStep(level);
     }
 
     public enum State {
@@ -474,8 +474,8 @@ public class Sniffer extends Animal {
         public static final StreamCodec<ByteBuf, Sniffer.State> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Sniffer.State::id);
         private final int id;
 
-        State(final int i) {
-            this.id = i;
+        State(final int id) {
+            this.id = id;
         }
 
         public int id() {

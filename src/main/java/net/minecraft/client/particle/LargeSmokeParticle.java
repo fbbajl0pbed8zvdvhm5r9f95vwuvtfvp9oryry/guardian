@@ -8,30 +8,32 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class LargeSmokeParticle extends SmokeParticle {
-    protected LargeSmokeParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, g, h, i, 2.5F, spriteSet);
+    protected LargeSmokeParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, xa, ya, za, 2.5F, sprites);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new LargeSmokeParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+            return new LargeSmokeParticle(level, x, y, z, xAux, yAux, zAux, this.sprites);
         }
     }
 }

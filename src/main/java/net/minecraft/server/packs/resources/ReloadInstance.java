@@ -12,9 +12,9 @@ public interface ReloadInstance {
     }
 
     default void checkExceptions() {
-        CompletableFuture<?> completableFuture = this.done();
-        if (completableFuture.isCompletedExceptionally()) {
-            completableFuture.join();
+        CompletableFuture<?> done = this.done();
+        if (done.isCompletedExceptionally()) {
+            done.join();
         }
     }
 }

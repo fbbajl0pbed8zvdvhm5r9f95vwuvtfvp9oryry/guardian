@@ -36,36 +36,29 @@ public class VaultBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    public VaultBlock(BlockBehaviour.Properties properties) {
+    public VaultBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STATE, VaultState.INACTIVE).setValue(OMINOUS, false));
     }
 
     @Override
     public InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        if (!itemStack.isEmpty() && blockState.getValue(STATE) == VaultState.ACTIVE) {
+        if (!itemStack.isEmpty() && state.getValue(STATE) == VaultState.ACTIVE) {
             if (level instanceof ServerLevel serverLevel) {
-                if (!(serverLevel.getBlockEntity(blockPos) instanceof VaultBlockEntity vaultBlockEntity)) {
+                if (!(serverLevel.getBlockEntity(pos) instanceof VaultBlockEntity vault)) {
                     return InteractionResult.TRY_WITH_EMPTY_HAND;
                 }
 
                 VaultBlockEntity.Server.tryInsertKey(
-                    serverLevel,
-                    blockPos,
-                    blockState,
-                    vaultBlockEntity.getConfig(),
-                    vaultBlockEntity.getServerData(),
-                    vaultBlockEntity.getSharedData(),
-                    player,
-                    itemStack
+                    serverLevel, pos, state, vault.getConfig(), vault.getServerData(), vault.getSharedData(), player, itemStack
                 );
             }
 
@@ -76,47 +69,45 @@ public class VaultBlock extends BaseEntityBlock {
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new VaultBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos pos, final BlockState state) {
+        return new VaultBlockEntity(pos, state);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, STATE, OMINOUS);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
         return level instanceof ServerLevel serverLevel
             ? createTickerHelper(
-                blockEntityType,
+                type,
                 BlockEntityType.VAULT,
-                (levelx, blockPos, blockStatex, vaultBlockEntity) -> VaultBlockEntity.Server.tick(
-                    serverLevel, blockPos, blockStatex, vaultBlockEntity.getConfig(), vaultBlockEntity.getServerData(), vaultBlockEntity.getSharedData()
+                (innerLevel, pos, state, entity) -> VaultBlockEntity.Server.tick(
+                    serverLevel, pos, state, entity.getConfig(), entity.getServerData(), entity.getSharedData()
                 )
             )
             : createTickerHelper(
-                blockEntityType,
+                type,
                 BlockEntityType.VAULT,
-                (levelx, blockPos, blockStatex, vaultBlockEntity) -> VaultBlockEntity.Client.tick(
-                    levelx, blockPos, blockStatex, vaultBlockEntity.getClientData(), vaultBlockEntity.getSharedData()
-                )
+                (innerLevel, pos, state, entity) -> VaultBlockEntity.Client.tick(innerLevel, pos, state, entity.getClientData(), entity.getSharedData())
             );
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    public BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    public BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 }
 

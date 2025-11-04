@@ -6,8 +6,8 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.TerrainProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -66,60 +66,51 @@ public class NoiseRouterData {
     private static final ResourceKey<DensityFunction> SPAGHETTI_2D_THICKNESS_MODULATOR = createKey("overworld/caves/spaghetti_2d_thickness_modulator");
     private static final ResourceKey<DensityFunction> SPAGHETTI_2D = createKey("overworld/caves/spaghetti_2d");
 
-    private static ResourceKey<DensityFunction> createKey(String string) {
-        return ResourceKey.create(Registries.DENSITY_FUNCTION, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<DensityFunction> createKey(final String name) {
+        return ResourceKey.create(Registries.DENSITY_FUNCTION, Identifier.withDefaultNamespace(name));
     }
 
-    public static Holder<? extends DensityFunction> bootstrap(BootstrapContext<DensityFunction> bootstrapContext) {
-        HolderGetter<NormalNoise.NoiseParameters> holderGetter = bootstrapContext.lookup(Registries.NOISE);
-        HolderGetter<DensityFunction> holderGetter2 = bootstrapContext.lookup(Registries.DENSITY_FUNCTION);
-        bootstrapContext.register(ZERO, DensityFunctions.zero());
-        int i = DimensionType.MIN_Y * 2;
-        int j = DimensionType.MAX_Y * 2;
-        bootstrapContext.register(Y, DensityFunctions.yClampedGradient(i, j, i, j));
-        DensityFunction densityFunction = registerAndWrap(
-            bootstrapContext, SHIFT_X, DensityFunctions.flatCache(DensityFunctions.cache2d(DensityFunctions.shiftA(holderGetter.getOrThrow(Noises.SHIFT))))
+    public static Holder<? extends DensityFunction> bootstrap(final BootstrapContext<DensityFunction> context) {
+        HolderGetter<NormalNoise.NoiseParameters> noises = context.lookup(Registries.NOISE);
+        HolderGetter<DensityFunction> functions = context.lookup(Registries.DENSITY_FUNCTION);
+        context.register(ZERO, DensityFunctions.zero());
+        int belowBottom = DimensionType.MIN_Y * 2;
+        int aboveTop = DimensionType.MAX_Y * 2;
+        context.register(Y, DensityFunctions.yClampedGradient(belowBottom, aboveTop, belowBottom, aboveTop));
+        DensityFunction shiftX = registerAndWrap(
+            context, SHIFT_X, DensityFunctions.flatCache(DensityFunctions.cache2d(DensityFunctions.shiftA(noises.getOrThrow(Noises.SHIFT))))
         );
-        DensityFunction densityFunction2 = registerAndWrap(
-            bootstrapContext, SHIFT_Z, DensityFunctions.flatCache(DensityFunctions.cache2d(DensityFunctions.shiftB(holderGetter.getOrThrow(Noises.SHIFT))))
+        DensityFunction shiftZ = registerAndWrap(
+            context, SHIFT_Z, DensityFunctions.flatCache(DensityFunctions.cache2d(DensityFunctions.shiftB(noises.getOrThrow(Noises.SHIFT))))
         );
-        bootstrapContext.register(BASE_3D_NOISE_OVERWORLD, BlendedNoise.createUnseeded(0.25, 0.125, 80.0, 160.0, 8.0));
-        bootstrapContext.register(BASE_3D_NOISE_NETHER, BlendedNoise.createUnseeded(0.25, 0.375, 80.0, 60.0, 8.0));
-        bootstrapContext.register(BASE_3D_NOISE_END, BlendedNoise.createUnseeded(0.25, 0.25, 80.0, 160.0, 4.0));
-        Holder<DensityFunction> holder = bootstrapContext.register(
-            CONTINENTS,
-            DensityFunctions.flatCache(
-                DensityFunctions.shiftedNoise2d(densityFunction, densityFunction2, 0.25, holderGetter.getOrThrow(Noises.CONTINENTALNESS))
-            )
+        context.register(BASE_3D_NOISE_OVERWORLD, BlendedNoise.createUnseeded(0.25, 0.125, 80.0, 160.0, 8.0));
+        context.register(BASE_3D_NOISE_NETHER, BlendedNoise.createUnseeded(0.25, 0.375, 80.0, 60.0, 8.0));
+        context.register(BASE_3D_NOISE_END, BlendedNoise.createUnseeded(0.25, 0.25, 80.0, 160.0, 4.0));
+        Holder<DensityFunction> continents = context.register(
+            CONTINENTS, DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25, noises.getOrThrow(Noises.CONTINENTALNESS)))
         );
-        Holder<DensityFunction> holder2 = bootstrapContext.register(
-            EROSION,
-            DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(densityFunction, densityFunction2, 0.25, holderGetter.getOrThrow(Noises.EROSION)))
+        Holder<DensityFunction> erosion = context.register(
+            EROSION, DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25, noises.getOrThrow(Noises.EROSION)))
         );
-        DensityFunction densityFunction3 = registerAndWrap(
-            bootstrapContext,
-            RIDGES,
-            DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(densityFunction, densityFunction2, 0.25, holderGetter.getOrThrow(Noises.RIDGE)))
+        DensityFunction ridge = registerAndWrap(
+            context, RIDGES, DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25, noises.getOrThrow(Noises.RIDGE)))
         );
-        bootstrapContext.register(RIDGES_FOLDED, peaksAndValleys(densityFunction3));
-        DensityFunction densityFunction4 = DensityFunctions.noise(holderGetter.getOrThrow(Noises.JAGGED), 1500.0, 0.0);
-        registerTerrainNoises(bootstrapContext, holderGetter2, densityFunction4, holder, holder2, OFFSET, FACTOR, JAGGEDNESS, DEPTH, SLOPED_CHEESE, false);
-        Holder<DensityFunction> holder3 = bootstrapContext.register(
+        context.register(RIDGES_FOLDED, peaksAndValleys(ridge));
+        DensityFunction jaggedNoise = DensityFunctions.noise(noises.getOrThrow(Noises.JAGGED), 1500.0, 0.0);
+        registerTerrainNoises(context, functions, jaggedNoise, continents, erosion, OFFSET, FACTOR, JAGGEDNESS, DEPTH, SLOPED_CHEESE, false);
+        Holder<DensityFunction> continentsLarge = context.register(
             CONTINENTS_LARGE,
-            DensityFunctions.flatCache(
-                DensityFunctions.shiftedNoise2d(densityFunction, densityFunction2, 0.25, holderGetter.getOrThrow(Noises.CONTINENTALNESS_LARGE))
-            )
+            DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25, noises.getOrThrow(Noises.CONTINENTALNESS_LARGE)))
         );
-        Holder<DensityFunction> holder4 = bootstrapContext.register(
-            EROSION_LARGE,
-            DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(densityFunction, densityFunction2, 0.25, holderGetter.getOrThrow(Noises.EROSION_LARGE)))
+        Holder<DensityFunction> erosionLarge = context.register(
+            EROSION_LARGE, DensityFunctions.flatCache(DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25, noises.getOrThrow(Noises.EROSION_LARGE)))
         );
         registerTerrainNoises(
-            bootstrapContext,
-            holderGetter2,
-            densityFunction4,
-            holder3,
-            holder4,
+            context,
+            functions,
+            jaggedNoise,
+            continentsLarge,
+            erosionLarge,
             OFFSET_LARGE,
             FACTOR_LARGE,
             JAGGEDNESS_LARGE,
@@ -128,11 +119,11 @@ public class NoiseRouterData {
             false
         );
         registerTerrainNoises(
-            bootstrapContext,
-            holderGetter2,
-            densityFunction4,
-            holder,
-            holder2,
+            context,
+            functions,
+            jaggedNoise,
+            continents,
+            erosion,
             OFFSET_AMPLIFIED,
             FACTOR_AMPLIFIED,
             JAGGEDNESS_AMPLIFIED,
@@ -140,326 +131,315 @@ public class NoiseRouterData {
             SLOPED_CHEESE_AMPLIFIED,
             true
         );
-        bootstrapContext.register(SLOPED_CHEESE_END, DensityFunctions.add(DensityFunctions.endIslands(0L), getFunction(holderGetter2, BASE_3D_NOISE_END)));
-        bootstrapContext.register(SPAGHETTI_ROUGHNESS_FUNCTION, spaghettiRoughnessFunction(holderGetter));
-        bootstrapContext.register(
+        context.register(SLOPED_CHEESE_END, DensityFunctions.add(DensityFunctions.endIslands(0L), getFunction(functions, BASE_3D_NOISE_END)));
+        context.register(SPAGHETTI_ROUGHNESS_FUNCTION, spaghettiRoughnessFunction(noises));
+        context.register(
             SPAGHETTI_2D_THICKNESS_MODULATOR,
-            DensityFunctions.cacheOnce(DensityFunctions.mappedNoise(holderGetter.getOrThrow(Noises.SPAGHETTI_2D_THICKNESS), 2.0, 1.0, -0.6, -1.3))
+            DensityFunctions.cacheOnce(DensityFunctions.mappedNoise(noises.getOrThrow(Noises.SPAGHETTI_2D_THICKNESS), 2.0, 1.0, -0.6, -1.3))
         );
-        bootstrapContext.register(SPAGHETTI_2D, spaghetti2D(holderGetter2, holderGetter));
-        bootstrapContext.register(ENTRANCES, entrances(holderGetter2, holderGetter));
-        bootstrapContext.register(NOODLE, noodle(holderGetter2, holderGetter));
-        return bootstrapContext.register(PILLARS, pillars(holderGetter));
+        context.register(SPAGHETTI_2D, spaghetti2D(functions, noises));
+        context.register(ENTRANCES, entrances(functions, noises));
+        context.register(NOODLE, noodle(functions, noises));
+        return context.register(PILLARS, pillars(noises));
     }
 
     private static void registerTerrainNoises(
-        BootstrapContext<DensityFunction> bootstrapContext,
-        HolderGetter<DensityFunction> holderGetter,
-        DensityFunction densityFunction,
-        Holder<DensityFunction> holder,
-        Holder<DensityFunction> holder2,
-        ResourceKey<DensityFunction> resourceKey,
-        ResourceKey<DensityFunction> resourceKey2,
-        ResourceKey<DensityFunction> resourceKey3,
-        ResourceKey<DensityFunction> resourceKey4,
-        ResourceKey<DensityFunction> resourceKey5,
-        boolean bl
+        final BootstrapContext<DensityFunction> context,
+        final HolderGetter<DensityFunction> functions,
+        final DensityFunction jaggedNoise,
+        final Holder<DensityFunction> continentsFunction,
+        final Holder<DensityFunction> erosionFunction,
+        final ResourceKey<DensityFunction> offsetName,
+        final ResourceKey<DensityFunction> factorName,
+        final ResourceKey<DensityFunction> jaggednessName,
+        final ResourceKey<DensityFunction> depthName,
+        final ResourceKey<DensityFunction> slopedCheeseName,
+        final boolean amplified
     ) {
-        DensityFunctions.Spline.Coordinate coordinate = new DensityFunctions.Spline.Coordinate(holder);
-        DensityFunctions.Spline.Coordinate coordinate2 = new DensityFunctions.Spline.Coordinate(holder2);
-        DensityFunctions.Spline.Coordinate coordinate3 = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(RIDGES));
-        DensityFunctions.Spline.Coordinate coordinate4 = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(RIDGES_FOLDED));
-        DensityFunction densityFunction2 = registerAndWrap(
-            bootstrapContext,
-            resourceKey,
+        DensityFunctions.Spline.Coordinate continents = new DensityFunctions.Spline.Coordinate(continentsFunction);
+        DensityFunctions.Spline.Coordinate erosion = new DensityFunctions.Spline.Coordinate(erosionFunction);
+        DensityFunctions.Spline.Coordinate weirdness = new DensityFunctions.Spline.Coordinate(functions.getOrThrow(RIDGES));
+        DensityFunctions.Spline.Coordinate ridges = new DensityFunctions.Spline.Coordinate(functions.getOrThrow(RIDGES_FOLDED));
+        DensityFunction offset = registerAndWrap(
+            context,
+            offsetName,
             splineWithBlending(
                 DensityFunctions.add(
-                    DensityFunctions.constant(-0.50375F), DensityFunctions.spline(TerrainProvider.overworldOffset(coordinate, coordinate2, coordinate4, bl))
+                    DensityFunctions.constant(-0.50375F), DensityFunctions.spline(TerrainProvider.overworldOffset(continents, erosion, ridges, amplified))
                 ),
                 DensityFunctions.blendOffset()
             )
         );
-        DensityFunction densityFunction3 = registerAndWrap(
-            bootstrapContext,
-            resourceKey2,
-            splineWithBlending(DensityFunctions.spline(TerrainProvider.overworldFactor(coordinate, coordinate2, coordinate3, coordinate4, bl)), BLENDING_FACTOR)
+        DensityFunction factor = registerAndWrap(
+            context,
+            factorName,
+            splineWithBlending(DensityFunctions.spline(TerrainProvider.overworldFactor(continents, erosion, weirdness, ridges, amplified)), BLENDING_FACTOR)
         );
-        DensityFunction densityFunction4 = registerAndWrap(bootstrapContext, resourceKey4, offsetToDepth(densityFunction2));
-        DensityFunction densityFunction5 = registerAndWrap(
-            bootstrapContext,
-            resourceKey3,
+        DensityFunction depth = registerAndWrap(context, depthName, offsetToDepth(offset));
+        DensityFunction unscaledJaggedness = registerAndWrap(
+            context,
+            jaggednessName,
             splineWithBlending(
-                DensityFunctions.spline(TerrainProvider.overworldJaggedness(coordinate, coordinate2, coordinate3, coordinate4, bl)), BLENDING_JAGGEDNESS
+                DensityFunctions.spline(TerrainProvider.overworldJaggedness(continents, erosion, weirdness, ridges, amplified)), BLENDING_JAGGEDNESS
             )
         );
-        DensityFunction densityFunction6 = DensityFunctions.mul(densityFunction5, densityFunction.halfNegative());
-        DensityFunction densityFunction7 = noiseGradientDensity(densityFunction3, DensityFunctions.add(densityFunction4, densityFunction6));
-        bootstrapContext.register(resourceKey5, DensityFunctions.add(densityFunction7, getFunction(holderGetter, BASE_3D_NOISE_OVERWORLD)));
+        DensityFunction jaggedness = DensityFunctions.mul(unscaledJaggedness, jaggedNoise.halfNegative());
+        DensityFunction initialDensity = noiseGradientDensity(factor, DensityFunctions.add(depth, jaggedness));
+        context.register(slopedCheeseName, DensityFunctions.add(initialDensity, getFunction(functions, BASE_3D_NOISE_OVERWORLD)));
     }
 
-    private static DensityFunction offsetToDepth(DensityFunction densityFunction) {
-        return DensityFunctions.add(DensityFunctions.yClampedGradient(-64, 320, 1.5, -1.5), densityFunction);
+    private static DensityFunction offsetToDepth(final DensityFunction offset) {
+        return DensityFunctions.add(DensityFunctions.yClampedGradient(-64, 320, 1.5, -1.5), offset);
     }
 
     private static DensityFunction registerAndWrap(
-        BootstrapContext<DensityFunction> bootstrapContext, ResourceKey<DensityFunction> resourceKey, DensityFunction densityFunction
+        final BootstrapContext<DensityFunction> context, final ResourceKey<DensityFunction> name, final DensityFunction value
     ) {
-        return new DensityFunctions.HolderHolder(bootstrapContext.register(resourceKey, densityFunction));
+        return new DensityFunctions.HolderHolder(context.register(name, value));
     }
 
-    private static DensityFunction getFunction(HolderGetter<DensityFunction> holderGetter, ResourceKey<DensityFunction> resourceKey) {
-        return new DensityFunctions.HolderHolder(holderGetter.getOrThrow(resourceKey));
+    private static DensityFunction getFunction(final HolderGetter<DensityFunction> functions, final ResourceKey<DensityFunction> name) {
+        return new DensityFunctions.HolderHolder(functions.getOrThrow(name));
     }
 
-    private static DensityFunction peaksAndValleys(DensityFunction densityFunction) {
+    private static DensityFunction peaksAndValleys(final DensityFunction weirdness) {
         return DensityFunctions.mul(
             DensityFunctions.add(
-                DensityFunctions.add(densityFunction.abs(), DensityFunctions.constant(-0.6666666666666666)).abs(),
-                DensityFunctions.constant(-0.3333333333333333)
+                DensityFunctions.add(weirdness.abs(), DensityFunctions.constant(-0.6666666666666666)).abs(), DensityFunctions.constant(-0.3333333333333333)
             ),
             DensityFunctions.constant(-3.0)
         );
     }
 
-    public static float peaksAndValleys(float f) {
-        return -(Math.abs(Math.abs(f) - 0.6666667F) - 0.33333334F) * 3.0F;
+    public static float peaksAndValleys(final float weirdness) {
+        return -(Math.abs(Math.abs(weirdness) - 0.6666667F) - 0.33333334F) * 3.0F;
     }
 
-    private static DensityFunction spaghettiRoughnessFunction(HolderGetter<NormalNoise.NoiseParameters> holderGetter) {
-        DensityFunction densityFunction = DensityFunctions.noise(holderGetter.getOrThrow(Noises.SPAGHETTI_ROUGHNESS));
-        DensityFunction densityFunction2 = DensityFunctions.mappedNoise(holderGetter.getOrThrow(Noises.SPAGHETTI_ROUGHNESS_MODULATOR), 0.0, -0.1);
-        return DensityFunctions.cacheOnce(DensityFunctions.mul(densityFunction2, DensityFunctions.add(densityFunction.abs(), DensityFunctions.constant(-0.4))));
-    }
-
-    private static DensityFunction entrances(HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2) {
-        DensityFunction densityFunction = DensityFunctions.cacheOnce(DensityFunctions.noise(holderGetter2.getOrThrow(Noises.SPAGHETTI_3D_RARITY), 2.0, 1.0));
-        DensityFunction densityFunction2 = DensityFunctions.mappedNoise(holderGetter2.getOrThrow(Noises.SPAGHETTI_3D_THICKNESS), -0.065, -0.088);
-        DensityFunction densityFunction3 = DensityFunctions.weirdScaledSampler(
-            densityFunction, holderGetter2.getOrThrow(Noises.SPAGHETTI_3D_1), DensityFunctions.WeirdScaledSampler.RarityValueMapper.TYPE1
-        );
-        DensityFunction densityFunction4 = DensityFunctions.weirdScaledSampler(
-            densityFunction, holderGetter2.getOrThrow(Noises.SPAGHETTI_3D_2), DensityFunctions.WeirdScaledSampler.RarityValueMapper.TYPE1
-        );
-        DensityFunction densityFunction5 = DensityFunctions.add(DensityFunctions.max(densityFunction3, densityFunction4), densityFunction2).clamp(-1.0, 1.0);
-        DensityFunction densityFunction6 = getFunction(holderGetter, SPAGHETTI_ROUGHNESS_FUNCTION);
-        DensityFunction densityFunction7 = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.CAVE_ENTRANCE), 0.75, 0.5);
-        DensityFunction densityFunction8 = DensityFunctions.add(
-            DensityFunctions.add(densityFunction7, DensityFunctions.constant(0.37)), DensityFunctions.yClampedGradient(-10, 30, 0.3, 0.0)
-        );
-        return DensityFunctions.cacheOnce(DensityFunctions.min(densityFunction8, DensityFunctions.add(densityFunction6, densityFunction5)));
-    }
-
-    private static DensityFunction noodle(HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2) {
-        DensityFunction densityFunction = getFunction(holderGetter, Y);
-        int i = -64;
-        int j = -60;
-        int k = 320;
-        DensityFunction densityFunction2 = yLimitedInterpolatable(
-            densityFunction, DensityFunctions.noise(holderGetter2.getOrThrow(Noises.NOODLE), 1.0, 1.0), -60, 320, -1
-        );
-        DensityFunction densityFunction3 = yLimitedInterpolatable(
-            densityFunction, DensityFunctions.mappedNoise(holderGetter2.getOrThrow(Noises.NOODLE_THICKNESS), 1.0, 1.0, -0.05, -0.1), -60, 320, 0
-        );
-        double d = 2.6666666666666665;
-        DensityFunction densityFunction4 = yLimitedInterpolatable(
-            densityFunction, DensityFunctions.noise(holderGetter2.getOrThrow(Noises.NOODLE_RIDGE_A), 2.6666666666666665, 2.6666666666666665), -60, 320, 0
-        );
-        DensityFunction densityFunction5 = yLimitedInterpolatable(
-            densityFunction, DensityFunctions.noise(holderGetter2.getOrThrow(Noises.NOODLE_RIDGE_B), 2.6666666666666665, 2.6666666666666665), -60, 320, 0
-        );
-        DensityFunction densityFunction6 = DensityFunctions.mul(
-            DensityFunctions.constant(1.5), DensityFunctions.max(densityFunction4.abs(), densityFunction5.abs())
-        );
-        return DensityFunctions.rangeChoice(
-            densityFunction2, -1000000.0, 0.0, DensityFunctions.constant(64.0), DensityFunctions.add(densityFunction3, densityFunction6)
+    private static DensityFunction spaghettiRoughnessFunction(final HolderGetter<NormalNoise.NoiseParameters> noises) {
+        DensityFunction spaghettiRoughnessNoise = DensityFunctions.noise(noises.getOrThrow(Noises.SPAGHETTI_ROUGHNESS));
+        DensityFunction spaghettiRoughnessModulator = DensityFunctions.mappedNoise(noises.getOrThrow(Noises.SPAGHETTI_ROUGHNESS_MODULATOR), 0.0, -0.1);
+        return DensityFunctions.cacheOnce(
+            DensityFunctions.mul(spaghettiRoughnessModulator, DensityFunctions.add(spaghettiRoughnessNoise.abs(), DensityFunctions.constant(-0.4)))
         );
     }
 
-    private static DensityFunction pillars(HolderGetter<NormalNoise.NoiseParameters> holderGetter) {
-        double d = 25.0;
-        double e = 0.3;
-        DensityFunction densityFunction = DensityFunctions.noise(holderGetter.getOrThrow(Noises.PILLAR), 25.0, 0.3);
-        DensityFunction densityFunction2 = DensityFunctions.mappedNoise(holderGetter.getOrThrow(Noises.PILLAR_RARENESS), 0.0, -2.0);
-        DensityFunction densityFunction3 = DensityFunctions.mappedNoise(holderGetter.getOrThrow(Noises.PILLAR_THICKNESS), 0.0, 1.1);
-        DensityFunction densityFunction4 = DensityFunctions.add(DensityFunctions.mul(densityFunction, DensityFunctions.constant(2.0)), densityFunction2);
-        return DensityFunctions.cacheOnce(DensityFunctions.mul(densityFunction4, densityFunction3.cube()));
+    private static DensityFunction entrances(final HolderGetter<DensityFunction> functions, final HolderGetter<NormalNoise.NoiseParameters> noises) {
+        DensityFunction spaghetti3DRarityModulator = DensityFunctions.cacheOnce(DensityFunctions.noise(noises.getOrThrow(Noises.SPAGHETTI_3D_RARITY), 2.0, 1.0));
+        DensityFunction spaghetti3DThicknessModulator = DensityFunctions.mappedNoise(noises.getOrThrow(Noises.SPAGHETTI_3D_THICKNESS), -0.065, -0.088);
+        DensityFunction spaghetti3DCave1 = DensityFunctions.weirdScaledSampler(
+            spaghetti3DRarityModulator, noises.getOrThrow(Noises.SPAGHETTI_3D_1), DensityFunctions.WeirdScaledSampler.RarityValueMapper.TYPE1
+        );
+        DensityFunction spaghetti3DCave2 = DensityFunctions.weirdScaledSampler(
+            spaghetti3DRarityModulator, noises.getOrThrow(Noises.SPAGHETTI_3D_2), DensityFunctions.WeirdScaledSampler.RarityValueMapper.TYPE1
+        );
+        DensityFunction spaghetti3DFunction = DensityFunctions.add(DensityFunctions.max(spaghetti3DCave1, spaghetti3DCave2), spaghetti3DThicknessModulator)
+            .clamp(-1.0, 1.0);
+        DensityFunction spaghettiRoughnessFunction = getFunction(functions, SPAGHETTI_ROUGHNESS_FUNCTION);
+        DensityFunction bigEntranceNoiseSource = DensityFunctions.noise(noises.getOrThrow(Noises.CAVE_ENTRANCE), 0.75, 0.5);
+        DensityFunction bigEntrancesFunction = DensityFunctions.add(
+            DensityFunctions.add(bigEntranceNoiseSource, DensityFunctions.constant(0.37)), DensityFunctions.yClampedGradient(-10, 30, 0.3, 0.0)
+        );
+        return DensityFunctions.cacheOnce(DensityFunctions.min(bigEntrancesFunction, DensityFunctions.add(spaghettiRoughnessFunction, spaghetti3DFunction)));
     }
 
-    private static DensityFunction spaghetti2D(HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2) {
-        DensityFunction densityFunction = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.SPAGHETTI_2D_MODULATOR), 2.0, 1.0);
-        DensityFunction densityFunction2 = DensityFunctions.weirdScaledSampler(
-            densityFunction, holderGetter2.getOrThrow(Noises.SPAGHETTI_2D), DensityFunctions.WeirdScaledSampler.RarityValueMapper.TYPE2
+    private static DensityFunction noodle(final HolderGetter<DensityFunction> functions, final HolderGetter<NormalNoise.NoiseParameters> noises) {
+        DensityFunction y = getFunction(functions, Y);
+        int minBlockY = -64;
+        int noodleMinY = -60;
+        int noodleMaxY = 320;
+        DensityFunction noodleToggle = yLimitedInterpolatable(y, DensityFunctions.noise(noises.getOrThrow(Noises.NOODLE), 1.0, 1.0), -60, 320, -1);
+        DensityFunction noodleThickness = yLimitedInterpolatable(
+            y, DensityFunctions.mappedNoise(noises.getOrThrow(Noises.NOODLE_THICKNESS), 1.0, 1.0, -0.05, -0.1), -60, 320, 0
         );
-        DensityFunction densityFunction3 = DensityFunctions.mappedNoise(
-            holderGetter2.getOrThrow(Noises.SPAGHETTI_2D_ELEVATION), 0.0, Math.floorDiv(-64, 8), 8.0
+        double noodleRidgeFrequency = 2.6666666666666665;
+        DensityFunction noodleRidgeA = yLimitedInterpolatable(
+            y, DensityFunctions.noise(noises.getOrThrow(Noises.NOODLE_RIDGE_A), 2.6666666666666665, 2.6666666666666665), -60, 320, 0
         );
-        DensityFunction densityFunction4 = getFunction(holderGetter, SPAGHETTI_2D_THICKNESS_MODULATOR);
-        DensityFunction densityFunction5 = DensityFunctions.add(densityFunction3, DensityFunctions.yClampedGradient(-64, 320, 8.0, -40.0)).abs();
-        DensityFunction densityFunction6 = DensityFunctions.add(densityFunction5, densityFunction4).cube();
-        double d = 0.083;
-        DensityFunction densityFunction7 = DensityFunctions.add(densityFunction2, DensityFunctions.mul(DensityFunctions.constant(0.083), densityFunction4));
-        return DensityFunctions.max(densityFunction7, densityFunction6).clamp(-1.0, 1.0);
+        DensityFunction noodleRidgeB = yLimitedInterpolatable(
+            y, DensityFunctions.noise(noises.getOrThrow(Noises.NOODLE_RIDGE_B), 2.6666666666666665, 2.6666666666666665), -60, 320, 0
+        );
+        DensityFunction noodleRidged = DensityFunctions.mul(DensityFunctions.constant(1.5), DensityFunctions.max(noodleRidgeA.abs(), noodleRidgeB.abs()));
+        return DensityFunctions.rangeChoice(noodleToggle, -1000000.0, 0.0, DensityFunctions.constant(64.0), DensityFunctions.add(noodleThickness, noodleRidged));
+    }
+
+    private static DensityFunction pillars(final HolderGetter<NormalNoise.NoiseParameters> noises) {
+        double xzFrequency = 25.0;
+        double yFrequency = 0.3;
+        DensityFunction pillarNoiseSource = DensityFunctions.noise(noises.getOrThrow(Noises.PILLAR), 25.0, 0.3);
+        DensityFunction pillarRarenessModulator = DensityFunctions.mappedNoise(noises.getOrThrow(Noises.PILLAR_RARENESS), 0.0, -2.0);
+        DensityFunction pillarThicknessModulator = DensityFunctions.mappedNoise(noises.getOrThrow(Noises.PILLAR_THICKNESS), 0.0, 1.1);
+        DensityFunction pillarsWithRareness = DensityFunctions.add(
+            DensityFunctions.mul(pillarNoiseSource, DensityFunctions.constant(2.0)), pillarRarenessModulator
+        );
+        return DensityFunctions.cacheOnce(DensityFunctions.mul(pillarsWithRareness, pillarThicknessModulator.cube()));
+    }
+
+    private static DensityFunction spaghetti2D(final HolderGetter<DensityFunction> functions, final HolderGetter<NormalNoise.NoiseParameters> noises) {
+        DensityFunction spaghetti2DRarityModulator = DensityFunctions.noise(noises.getOrThrow(Noises.SPAGHETTI_2D_MODULATOR), 2.0, 1.0);
+        DensityFunction spaghetti2DCave = DensityFunctions.weirdScaledSampler(
+            spaghetti2DRarityModulator, noises.getOrThrow(Noises.SPAGHETTI_2D), DensityFunctions.WeirdScaledSampler.RarityValueMapper.TYPE2
+        );
+        DensityFunction spaghetti2DElevationModulator = DensityFunctions.mappedNoise(
+            noises.getOrThrow(Noises.SPAGHETTI_2D_ELEVATION), 0.0, Math.floorDiv(-64, 8), 8.0
+        );
+        DensityFunction spaghetti2DThicknessModulator = getFunction(functions, SPAGHETTI_2D_THICKNESS_MODULATOR);
+        DensityFunction slopedSpaghetti = DensityFunctions.add(spaghetti2DElevationModulator, DensityFunctions.yClampedGradient(-64, 320, 8.0, -40.0)).abs();
+        DensityFunction layerRidged = DensityFunctions.add(slopedSpaghetti, spaghetti2DThicknessModulator).cube();
+        double ridgeOffset = 0.083;
+        DensityFunction caveNoise = DensityFunctions.add(spaghetti2DCave, DensityFunctions.mul(DensityFunctions.constant(0.083), spaghetti2DThicknessModulator));
+        return DensityFunctions.max(caveNoise, layerRidged).clamp(-1.0, 1.0);
     }
 
     private static DensityFunction underground(
-        HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2, DensityFunction densityFunction
+        final HolderGetter<DensityFunction> functions, final HolderGetter<NormalNoise.NoiseParameters> noises, final DensityFunction slopedCheese
     ) {
-        DensityFunction densityFunction2 = getFunction(holderGetter, SPAGHETTI_2D);
-        DensityFunction densityFunction3 = getFunction(holderGetter, SPAGHETTI_ROUGHNESS_FUNCTION);
-        DensityFunction densityFunction4 = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.CAVE_LAYER), 8.0);
-        DensityFunction densityFunction5 = DensityFunctions.mul(DensityFunctions.constant(4.0), densityFunction4.square());
-        DensityFunction densityFunction6 = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.CAVE_CHEESE), 0.6666666666666666);
-        DensityFunction densityFunction7 = DensityFunctions.add(
-            DensityFunctions.add(DensityFunctions.constant(0.27), densityFunction6).clamp(-1.0, 1.0),
-            DensityFunctions.add(DensityFunctions.constant(1.5), DensityFunctions.mul(DensityFunctions.constant(-0.64), densityFunction)).clamp(0.0, 0.5)
+        DensityFunction spaghetti2DFunction = getFunction(functions, SPAGHETTI_2D);
+        DensityFunction spaghettiRoughnessFunction = getFunction(functions, SPAGHETTI_ROUGHNESS_FUNCTION);
+        DensityFunction layerNoiseSource = DensityFunctions.noise(noises.getOrThrow(Noises.CAVE_LAYER), 8.0);
+        DensityFunction layerizedCavernsFunction = DensityFunctions.mul(DensityFunctions.constant(4.0), layerNoiseSource.square());
+        DensityFunction cheese = DensityFunctions.noise(noises.getOrThrow(Noises.CAVE_CHEESE), 0.6666666666666666);
+        DensityFunction solidifedCheeseWithTopSlide = DensityFunctions.add(
+            DensityFunctions.add(DensityFunctions.constant(0.27), cheese).clamp(-1.0, 1.0),
+            DensityFunctions.add(DensityFunctions.constant(1.5), DensityFunctions.mul(DensityFunctions.constant(-0.64), slopedCheese)).clamp(0.0, 0.5)
         );
-        DensityFunction densityFunction8 = DensityFunctions.add(densityFunction5, densityFunction7);
-        DensityFunction densityFunction9 = DensityFunctions.min(
-            DensityFunctions.min(densityFunction8, getFunction(holderGetter, ENTRANCES)), DensityFunctions.add(densityFunction2, densityFunction3)
+        DensityFunction baseCaveDensity = DensityFunctions.add(layerizedCavernsFunction, solidifedCheeseWithTopSlide);
+        DensityFunction undergroundSubtractions = DensityFunctions.min(
+            DensityFunctions.min(baseCaveDensity, getFunction(functions, ENTRANCES)), DensityFunctions.add(spaghetti2DFunction, spaghettiRoughnessFunction)
         );
-        DensityFunction densityFunction10 = getFunction(holderGetter, PILLARS);
-        DensityFunction densityFunction11 = DensityFunctions.rangeChoice(
-            densityFunction10, -1000000.0, 0.03, DensityFunctions.constant(-1000000.0), densityFunction10
+        DensityFunction pillarsWithoutCutoff = getFunction(functions, PILLARS);
+        DensityFunction pillars = DensityFunctions.rangeChoice(
+            pillarsWithoutCutoff, -1000000.0, 0.03, DensityFunctions.constant(-1000000.0), pillarsWithoutCutoff
         );
-        return DensityFunctions.max(densityFunction9, densityFunction11);
+        return DensityFunctions.max(undergroundSubtractions, pillars);
     }
 
-    private static DensityFunction postProcess(DensityFunction densityFunction) {
-        DensityFunction densityFunction2 = DensityFunctions.blendDensity(densityFunction);
-        return DensityFunctions.mul(DensityFunctions.interpolated(densityFunction2), DensityFunctions.constant(0.64)).squeeze();
+    private static DensityFunction postProcess(final DensityFunction slide) {
+        DensityFunction blended = DensityFunctions.blendDensity(slide);
+        return DensityFunctions.mul(DensityFunctions.interpolated(blended), DensityFunctions.constant(0.64)).squeeze();
     }
 
-    private static DensityFunction remap(DensityFunction densityFunction, double d, double e, double f, double g) {
-        double h = (g - f) / (e - d);
-        double i = f - d * h;
-        return DensityFunctions.add(DensityFunctions.mul(densityFunction, DensityFunctions.constant(h)), DensityFunctions.constant(i));
+    private static DensityFunction remap(final DensityFunction input, final double fromMin, final double fromMax, final double toMin, final double toMax) {
+        double factor = (toMax - toMin) / (fromMax - fromMin);
+        double offset = toMin - fromMin * factor;
+        return DensityFunctions.add(DensityFunctions.mul(input, DensityFunctions.constant(factor)), DensityFunctions.constant(offset));
     }
 
     protected static NoiseRouter overworld(
-        HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2, boolean bl, boolean bl2
+        final HolderGetter<DensityFunction> functions,
+        final HolderGetter<NormalNoise.NoiseParameters> noises,
+        final boolean largeBiomes,
+        final boolean amplified
     ) {
-        DensityFunction densityFunction = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.AQUIFER_BARRIER), 0.5);
-        DensityFunction densityFunction2 = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.AQUIFER_FLUID_LEVEL_FLOODEDNESS), 0.67);
-        DensityFunction densityFunction3 = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.AQUIFER_FLUID_LEVEL_SPREAD), 0.7142857142857143);
-        DensityFunction densityFunction4 = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.AQUIFER_LAVA));
-        DensityFunction densityFunction5 = getFunction(holderGetter, SHIFT_X);
-        DensityFunction densityFunction6 = getFunction(holderGetter, SHIFT_Z);
-        DensityFunction densityFunction7 = DensityFunctions.shiftedNoise2d(
-            densityFunction5, densityFunction6, 0.25, holderGetter2.getOrThrow(bl ? Noises.TEMPERATURE_LARGE : Noises.TEMPERATURE)
+        DensityFunction barrierNoise = DensityFunctions.noise(noises.getOrThrow(Noises.AQUIFER_BARRIER), 0.5);
+        DensityFunction fluidLevelFloodednessNoise = DensityFunctions.noise(noises.getOrThrow(Noises.AQUIFER_FLUID_LEVEL_FLOODEDNESS), 0.67);
+        DensityFunction fluidLevelSpreadNoise = DensityFunctions.noise(noises.getOrThrow(Noises.AQUIFER_FLUID_LEVEL_SPREAD), 0.7142857142857143);
+        DensityFunction lavaNoise = DensityFunctions.noise(noises.getOrThrow(Noises.AQUIFER_LAVA));
+        DensityFunction shiftX = getFunction(functions, SHIFT_X);
+        DensityFunction shiftZ = getFunction(functions, SHIFT_Z);
+        DensityFunction temperature = DensityFunctions.shiftedNoise2d(
+            shiftX, shiftZ, 0.25, noises.getOrThrow(largeBiomes ? Noises.TEMPERATURE_LARGE : Noises.TEMPERATURE)
         );
-        DensityFunction densityFunction8 = DensityFunctions.shiftedNoise2d(
-            densityFunction5, densityFunction6, 0.25, holderGetter2.getOrThrow(bl ? Noises.VEGETATION_LARGE : Noises.VEGETATION)
+        DensityFunction vegetation = DensityFunctions.shiftedNoise2d(
+            shiftX, shiftZ, 0.25, noises.getOrThrow(largeBiomes ? Noises.VEGETATION_LARGE : Noises.VEGETATION)
         );
-        DensityFunction densityFunction9 = getFunction(holderGetter, bl ? OFFSET_LARGE : (bl2 ? OFFSET_AMPLIFIED : OFFSET));
-        DensityFunction densityFunction10 = getFunction(holderGetter, bl ? FACTOR_LARGE : (bl2 ? FACTOR_AMPLIFIED : FACTOR));
-        DensityFunction densityFunction11 = getFunction(holderGetter, bl ? DEPTH_LARGE : (bl2 ? DEPTH_AMPLIFIED : DEPTH));
-        DensityFunction densityFunction12 = preliminarySurfaceLevel(densityFunction9, densityFunction10, bl2);
-        DensityFunction densityFunction13 = getFunction(holderGetter, bl ? SLOPED_CHEESE_LARGE : (bl2 ? SLOPED_CHEESE_AMPLIFIED : SLOPED_CHEESE));
-        DensityFunction densityFunction14 = DensityFunctions.min(
-            densityFunction13, DensityFunctions.mul(DensityFunctions.constant(5.0), getFunction(holderGetter, ENTRANCES))
+        DensityFunction offset = getFunction(functions, largeBiomes ? OFFSET_LARGE : (amplified ? OFFSET_AMPLIFIED : OFFSET));
+        DensityFunction factor = getFunction(functions, largeBiomes ? FACTOR_LARGE : (amplified ? FACTOR_AMPLIFIED : FACTOR));
+        DensityFunction depth = getFunction(functions, largeBiomes ? DEPTH_LARGE : (amplified ? DEPTH_AMPLIFIED : DEPTH));
+        DensityFunction preliminarySurfaceLevel = preliminarySurfaceLevel(offset, factor, amplified);
+        DensityFunction slopedCheese = getFunction(functions, largeBiomes ? SLOPED_CHEESE_LARGE : (amplified ? SLOPED_CHEESE_AMPLIFIED : SLOPED_CHEESE));
+        DensityFunction surfaceWithEntrances = DensityFunctions.min(
+            slopedCheese, DensityFunctions.mul(DensityFunctions.constant(5.0), getFunction(functions, ENTRANCES))
         );
-        DensityFunction densityFunction15 = DensityFunctions.rangeChoice(
-            densityFunction13, -1000000.0, 1.5625, densityFunction14, underground(holderGetter, holderGetter2, densityFunction13)
+        DensityFunction caves = DensityFunctions.rangeChoice(
+            slopedCheese, -1000000.0, 1.5625, surfaceWithEntrances, underground(functions, noises, slopedCheese)
         );
-        DensityFunction densityFunction16 = DensityFunctions.min(postProcess(slideOverworld(bl2, densityFunction15)), getFunction(holderGetter, NOODLE));
-        DensityFunction densityFunction17 = getFunction(holderGetter, Y);
-        int i = Stream.of(OreVeinifier.VeinType.values()).mapToInt(veinType -> veinType.minY).min().orElse(-DimensionType.MIN_Y * 2);
-        int j = Stream.of(OreVeinifier.VeinType.values()).mapToInt(veinType -> veinType.maxY).max().orElse(-DimensionType.MIN_Y * 2);
-        DensityFunction densityFunction18 = yLimitedInterpolatable(
-            densityFunction17, DensityFunctions.noise(holderGetter2.getOrThrow(Noises.ORE_VEININESS), 1.5, 1.5), i, j, 0
-        );
-        float f = 4.0F;
-        DensityFunction densityFunction19 = yLimitedInterpolatable(
-                densityFunction17, DensityFunctions.noise(holderGetter2.getOrThrow(Noises.ORE_VEIN_A), 4.0, 4.0), i, j, 0
-            )
-            .abs();
-        DensityFunction densityFunction20 = yLimitedInterpolatable(
-                densityFunction17, DensityFunctions.noise(holderGetter2.getOrThrow(Noises.ORE_VEIN_B), 4.0, 4.0), i, j, 0
-            )
-            .abs();
-        DensityFunction densityFunction21 = DensityFunctions.add(DensityFunctions.constant(-0.08F), DensityFunctions.max(densityFunction19, densityFunction20));
-        DensityFunction densityFunction22 = DensityFunctions.noise(holderGetter2.getOrThrow(Noises.ORE_GAP));
+        DensityFunction fullNoise = DensityFunctions.min(postProcess(slideOverworld(amplified, caves)), getFunction(functions, NOODLE));
+        DensityFunction y = getFunction(functions, Y);
+        int veinMinY = Stream.of(OreVeinifier.VeinType.values()).mapToInt(t -> t.minY).min().orElse(-DimensionType.MIN_Y * 2);
+        int veinMaxY = Stream.of(OreVeinifier.VeinType.values()).mapToInt(t -> t.maxY).max().orElse(-DimensionType.MIN_Y * 2);
+        DensityFunction veinToggle = yLimitedInterpolatable(y, DensityFunctions.noise(noises.getOrThrow(Noises.ORE_VEININESS), 1.5, 1.5), veinMinY, veinMaxY, 0);
+        float oreRidgeFrequency = 4.0F;
+        DensityFunction veinA = yLimitedInterpolatable(y, DensityFunctions.noise(noises.getOrThrow(Noises.ORE_VEIN_A), 4.0, 4.0), veinMinY, veinMaxY, 0).abs();
+        DensityFunction veinB = yLimitedInterpolatable(y, DensityFunctions.noise(noises.getOrThrow(Noises.ORE_VEIN_B), 4.0, 4.0), veinMinY, veinMaxY, 0).abs();
+        DensityFunction veinRidged = DensityFunctions.add(DensityFunctions.constant(-0.08F), DensityFunctions.max(veinA, veinB));
+        DensityFunction veinGap = DensityFunctions.noise(noises.getOrThrow(Noises.ORE_GAP));
         return new NoiseRouter(
-            densityFunction,
-            densityFunction2,
-            densityFunction3,
-            densityFunction4,
-            densityFunction7,
-            densityFunction8,
-            getFunction(holderGetter, bl ? CONTINENTS_LARGE : CONTINENTS),
-            getFunction(holderGetter, bl ? EROSION_LARGE : EROSION),
-            densityFunction11,
-            getFunction(holderGetter, RIDGES),
-            densityFunction12,
-            densityFunction16,
-            densityFunction18,
-            densityFunction21,
-            densityFunction22
+            barrierNoise,
+            fluidLevelFloodednessNoise,
+            fluidLevelSpreadNoise,
+            lavaNoise,
+            temperature,
+            vegetation,
+            getFunction(functions, largeBiomes ? CONTINENTS_LARGE : CONTINENTS),
+            getFunction(functions, largeBiomes ? EROSION_LARGE : EROSION),
+            depth,
+            getFunction(functions, RIDGES),
+            preliminarySurfaceLevel,
+            fullNoise,
+            veinToggle,
+            veinRidged,
+            veinGap
         );
     }
 
     private static NoiseRouter noNewCaves(
-        HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2, DensityFunction densityFunction
+        final HolderGetter<DensityFunction> functions, final HolderGetter<NormalNoise.NoiseParameters> noises, final DensityFunction slide
     ) {
-        DensityFunction densityFunction2 = getFunction(holderGetter, SHIFT_X);
-        DensityFunction densityFunction3 = getFunction(holderGetter, SHIFT_Z);
-        DensityFunction densityFunction4 = DensityFunctions.shiftedNoise2d(
-            densityFunction2, densityFunction3, 0.25, holderGetter2.getOrThrow(Noises.TEMPERATURE)
-        );
-        DensityFunction densityFunction5 = DensityFunctions.shiftedNoise2d(
-            densityFunction2, densityFunction3, 0.25, holderGetter2.getOrThrow(Noises.VEGETATION)
-        );
-        DensityFunction densityFunction6 = postProcess(densityFunction);
+        DensityFunction shiftX = getFunction(functions, SHIFT_X);
+        DensityFunction shiftZ = getFunction(functions, SHIFT_Z);
+        DensityFunction temperature = DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25, noises.getOrThrow(Noises.TEMPERATURE));
+        DensityFunction vegetation = DensityFunctions.shiftedNoise2d(shiftX, shiftZ, 0.25, noises.getOrThrow(Noises.VEGETATION));
+        DensityFunction fullNoise = postProcess(slide);
         return new NoiseRouter(
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero(),
-            densityFunction4,
-            densityFunction5,
+            temperature,
+            vegetation,
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero(),
-            densityFunction6,
+            fullNoise,
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero()
         );
     }
 
-    private static DensityFunction slideOverworld(boolean bl, DensityFunction densityFunction) {
-        return slide(densityFunction, -64, 384, bl ? 16 : 80, bl ? 0 : 64, -0.078125, 0, 24, bl ? 0.4 : 0.1171875);
+    private static DensityFunction slideOverworld(final boolean isAmplified, final DensityFunction caves) {
+        return slide(caves, -64, 384, isAmplified ? 16 : 80, isAmplified ? 0 : 64, -0.078125, 0, 24, isAmplified ? 0.4 : 0.1171875);
     }
 
-    private static DensityFunction slideNetherLike(HolderGetter<DensityFunction> holderGetter, int i, int j) {
-        return slide(getFunction(holderGetter, BASE_3D_NOISE_NETHER), i, j, 24, 0, 0.9375, -8, 24, 2.5);
+    private static DensityFunction slideNetherLike(final HolderGetter<DensityFunction> functions, final int minY, final int height) {
+        return slide(getFunction(functions, BASE_3D_NOISE_NETHER), minY, height, 24, 0, 0.9375, -8, 24, 2.5);
     }
 
-    private static DensityFunction slideEndLike(DensityFunction densityFunction, int i, int j) {
-        return slide(densityFunction, i, j, 72, -184, -23.4375, 4, 32, -0.234375);
+    private static DensityFunction slideEndLike(final DensityFunction caves, final int minY, final int height) {
+        return slide(caves, minY, height, 72, -184, -23.4375, 4, 32, -0.234375);
     }
 
-    protected static NoiseRouter nether(HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2) {
-        return noNewCaves(holderGetter, holderGetter2, slideNetherLike(holderGetter, 0, 128));
+    protected static NoiseRouter nether(final HolderGetter<DensityFunction> functions, final HolderGetter<NormalNoise.NoiseParameters> noises) {
+        return noNewCaves(functions, noises, slideNetherLike(functions, 0, 128));
     }
 
-    protected static NoiseRouter caves(HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2) {
-        return noNewCaves(holderGetter, holderGetter2, slideNetherLike(holderGetter, -64, 192));
+    protected static NoiseRouter caves(final HolderGetter<DensityFunction> functions, final HolderGetter<NormalNoise.NoiseParameters> noises) {
+        return noNewCaves(functions, noises, slideNetherLike(functions, -64, 192));
     }
 
-    protected static NoiseRouter floatingIslands(HolderGetter<DensityFunction> holderGetter, HolderGetter<NormalNoise.NoiseParameters> holderGetter2) {
-        return noNewCaves(holderGetter, holderGetter2, slideEndLike(getFunction(holderGetter, BASE_3D_NOISE_END), 0, 256));
+    protected static NoiseRouter floatingIslands(final HolderGetter<DensityFunction> functions, final HolderGetter<NormalNoise.NoiseParameters> noises) {
+        return noNewCaves(functions, noises, slideEndLike(getFunction(functions, BASE_3D_NOISE_END), 0, 256));
     }
 
-    private static DensityFunction slideEnd(DensityFunction densityFunction) {
-        return slideEndLike(densityFunction, 0, 128);
+    private static DensityFunction slideEnd(final DensityFunction caves) {
+        return slideEndLike(caves, 0, 128);
     }
 
-    protected static NoiseRouter end(HolderGetter<DensityFunction> holderGetter) {
-        DensityFunction densityFunction = DensityFunctions.cache2d(DensityFunctions.endIslands(0L));
-        DensityFunction densityFunction2 = postProcess(slideEnd(getFunction(holderGetter, SLOPED_CHEESE_END)));
+    protected static NoiseRouter end(final HolderGetter<DensityFunction> functions) {
+        DensityFunction islands = DensityFunctions.cache2d(DensityFunctions.endIslands(0L));
+        DensityFunction fullNoise = postProcess(slideEnd(getFunction(functions, SLOPED_CHEESE_END)));
         return new NoiseRouter(
             DensityFunctions.zero(),
             DensityFunctions.zero(),
@@ -468,11 +448,11 @@ public class NoiseRouterData {
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero(),
-            densityFunction,
+            islands,
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero(),
-            densityFunction2,
+            fullNoise,
             DensityFunctions.zero(),
             DensityFunctions.zero(),
             DensityFunctions.zero()
@@ -499,73 +479,86 @@ public class NoiseRouterData {
         );
     }
 
-    private static DensityFunction splineWithBlending(DensityFunction densityFunction, DensityFunction densityFunction2) {
-        DensityFunction densityFunction3 = DensityFunctions.lerp(DensityFunctions.blendAlpha(), densityFunction2, densityFunction);
-        return DensityFunctions.flatCache(DensityFunctions.cache2d(densityFunction3));
+    private static DensityFunction splineWithBlending(final DensityFunction spline, final DensityFunction blendingTarget) {
+        DensityFunction blendedSpline = DensityFunctions.lerp(DensityFunctions.blendAlpha(), blendingTarget, spline);
+        return DensityFunctions.flatCache(DensityFunctions.cache2d(blendedSpline));
     }
 
-    private static DensityFunction noiseGradientDensity(DensityFunction densityFunction, DensityFunction densityFunction2) {
-        DensityFunction densityFunction3 = DensityFunctions.mul(densityFunction2, densityFunction);
-        return DensityFunctions.mul(DensityFunctions.constant(4.0), densityFunction3.quarterNegative());
+    private static DensityFunction noiseGradientDensity(final DensityFunction factor, final DensityFunction depthWithJaggedness) {
+        DensityFunction gradientUnscaled = DensityFunctions.mul(depthWithJaggedness, factor);
+        return DensityFunctions.mul(DensityFunctions.constant(4.0), gradientUnscaled.quarterNegative());
     }
 
-    private static DensityFunction preliminarySurfaceLevel(DensityFunction densityFunction, DensityFunction densityFunction2, boolean bl) {
-        DensityFunction densityFunction3 = DensityFunctions.cache2d(densityFunction2);
-        DensityFunction densityFunction4 = DensityFunctions.cache2d(densityFunction);
-        DensityFunction densityFunction5 = remap(
+    private static DensityFunction preliminarySurfaceLevel(final DensityFunction offset, final DensityFunction factor, final boolean amplified) {
+        DensityFunction cachedFactor = DensityFunctions.cache2d(factor);
+        DensityFunction cachedOffset = DensityFunctions.cache2d(offset);
+        DensityFunction upperBound = remap(
             DensityFunctions.add(
-                DensityFunctions.mul(DensityFunctions.constant(0.2734375), densityFunction3.invert()),
-                DensityFunctions.mul(DensityFunctions.constant(-1.0), densityFunction4)
+                DensityFunctions.mul(DensityFunctions.constant(0.2734375), cachedFactor.invert()),
+                DensityFunctions.mul(DensityFunctions.constant(-1.0), cachedOffset)
             ),
             1.5,
             -1.5,
             -64.0,
             320.0
         );
-        densityFunction5 = densityFunction5.clamp(-40.0, 320.0);
-        DensityFunction densityFunction6 = DensityFunctions.add(
+        upperBound = upperBound.clamp(-40.0, 320.0);
+        DensityFunction density = DensityFunctions.add(
             slideOverworld(
-                bl,
-                DensityFunctions.add(noiseGradientDensity(densityFunction3, offsetToDepth(densityFunction4)), DensityFunctions.constant(-0.703125))
-                    .clamp(-64.0, 64.0)
+                amplified,
+                DensityFunctions.add(noiseGradientDensity(cachedFactor, offsetToDepth(cachedOffset)), DensityFunctions.constant(-0.703125)).clamp(-64.0, 64.0)
             ),
             DensityFunctions.constant(-0.390625)
         );
-        return DensityFunctions.findTopSurface(densityFunction6, densityFunction5, -64, NoiseSettings.OVERWORLD_NOISE_SETTINGS.getCellHeight());
+        return DensityFunctions.findTopSurface(density, upperBound, -64, NoiseSettings.OVERWORLD_NOISE_SETTINGS.getCellHeight());
     }
 
-    private static DensityFunction yLimitedInterpolatable(DensityFunction densityFunction, DensityFunction densityFunction2, int i, int j, int k) {
-        return DensityFunctions.interpolated(DensityFunctions.rangeChoice(densityFunction, i, j + 1, densityFunction2, DensityFunctions.constant(k)));
+    private static DensityFunction yLimitedInterpolatable(
+        final DensityFunction y, final DensityFunction whenInRange, final int minYInclusive, final int maxYInclusive, final int whenOutOfRange
+    ) {
+        return DensityFunctions.interpolated(
+            DensityFunctions.rangeChoice(y, minYInclusive, maxYInclusive + 1, whenInRange, DensityFunctions.constant(whenOutOfRange))
+        );
     }
 
-    private static DensityFunction slide(DensityFunction densityFunction, int i, int j, int k, int l, double d, int m, int n, double e) {
-        DensityFunction densityFunction2 = densityFunction;
-        DensityFunction densityFunction3 = DensityFunctions.yClampedGradient(i + j - k, i + j - l, 1.0, 0.0);
-        densityFunction2 = DensityFunctions.lerp(densityFunction3, d, densityFunction2);
-        DensityFunction densityFunction4 = DensityFunctions.yClampedGradient(i + m, i + n, 0.0, 1.0);
-        return DensityFunctions.lerp(densityFunction4, e, densityFunction2);
+    private static DensityFunction slide(
+        final DensityFunction caves,
+        final int minY,
+        final int height,
+        final int topStartY,
+        final int topEndY,
+        final double topTarget,
+        final int bottomStartY,
+        final int bottomEndY,
+        final double bottomTarget
+    ) {
+        DensityFunction noiseValue = caves;
+        DensityFunction topFactor = DensityFunctions.yClampedGradient(minY + height - topStartY, minY + height - topEndY, 1.0, 0.0);
+        noiseValue = DensityFunctions.lerp(topFactor, topTarget, noiseValue);
+        DensityFunction bottomFactor = DensityFunctions.yClampedGradient(minY + bottomStartY, minY + bottomEndY, 0.0, 1.0);
+        return DensityFunctions.lerp(bottomFactor, bottomTarget, noiseValue);
     }
 
     protected static final class QuantizedSpaghettiRarity {
-        protected static double getSphaghettiRarity2D(double d) {
-            if (d < -0.75) {
+        protected static double getSphaghettiRarity2D(final double rarityFactor) {
+            if (rarityFactor < -0.75) {
                 return 0.5;
-            } else if (d < -0.5) {
+            } else if (rarityFactor < -0.5) {
                 return 0.75;
-            } else if (d < 0.5) {
+            } else if (rarityFactor < 0.5) {
                 return 1.0;
             } else {
-                return d < 0.75 ? 2.0 : 3.0;
+                return rarityFactor < 0.75 ? 2.0 : 3.0;
             }
         }
 
-        protected static double getSpaghettiRarity3D(double d) {
-            if (d < -0.5) {
+        protected static double getSpaghettiRarity3D(final double rarityFactor) {
+            if (rarityFactor < -0.5) {
                 return 0.75;
-            } else if (d < 0.0) {
+            } else if (rarityFactor < 0.0) {
                 return 1.0;
             } else {
-                return d < 0.5 ? 1.5 : 2.0;
+                return rarityFactor < 0.5 ? 1.5 : 2.0;
             }
         }
     }

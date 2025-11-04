@@ -37,138 +37,140 @@ public abstract class LeavesBlock extends Block implements SimpleWaterloggedBloc
     @Override
     public abstract MapCodec<? extends LeavesBlock> codec();
 
-    public LeavesBlock(float f, BlockBehaviour.Properties properties) {
+    public LeavesBlock(final float leafParticleChance, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.leafParticleChance = f;
+        this.leafParticleChance = leafParticleChance;
         this.registerDefaultState(this.stateDefinition.any().setValue(DISTANCE, 7).setValue(PERSISTENT, false).setValue(WATERLOGGED, false));
     }
 
     @Override
-    protected VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    protected VoxelShape getBlockSupportShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return Shapes.empty();
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.getValue(DISTANCE) == 7 && !blockState.getValue(PERSISTENT);
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return state.getValue(DISTANCE) == 7 && !state.getValue(PERSISTENT);
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (this.decaying(blockState)) {
-            dropResources(blockState, serverLevel, blockPos);
-            serverLevel.removeBlock(blockPos, false);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (this.decaying(state)) {
+            dropResources(state, level, pos);
+            level.removeBlock(pos, false);
         }
     }
 
-    protected boolean decaying(BlockState blockState) {
-        return !blockState.getValue(PERSISTENT) && blockState.getValue(DISTANCE) == 7;
+    protected boolean decaying(final BlockState state) {
+        return !state.getValue(PERSISTENT) && state.getValue(DISTANCE) == 7;
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        serverLevel.setBlock(blockPos, updateDistance(blockState, serverLevel, blockPos), 3);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        level.setBlock(pos, updateDistance(state, level, pos), 3);
     }
 
     @Override
-    protected int getLightBlock(BlockState blockState) {
+    protected int getLightBlock(final BlockState state) {
         return 1;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        int i = getDistanceAt(blockState2) + 1;
-        if (i != 1 || blockState.getValue(DISTANCE) != i) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        int distanceFromNeighbor = getDistanceAt(neighbourState) + 1;
+        if (distanceFromNeighbor != 1 || state.getValue(DISTANCE) != distanceFromNeighbor) {
+            ticks.scheduleTick(pos, this, 1);
         }
 
-        return blockState;
+        return state;
     }
 
-    private static BlockState updateDistance(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
-        int i = 7;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    private static BlockState updateDistance(final BlockState state, final LevelAccessor level, final BlockPos pos) {
+        int newDistance = 7;
+        BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
 
         for (Direction direction : Direction.values()) {
-            mutableBlockPos.setWithOffset(blockPos, direction);
-            i = Math.min(i, getDistanceAt(levelAccessor.getBlockState(mutableBlockPos)) + 1);
-            if (i == 1) {
+            neighborPos.setWithOffset(pos, direction);
+            newDistance = Math.min(newDistance, getDistanceAt(level.getBlockState(neighborPos)) + 1);
+            if (newDistance == 1) {
                 break;
             }
         }
 
-        return blockState.setValue(DISTANCE, i);
+        return state.setValue(DISTANCE, newDistance);
     }
 
-    private static int getDistanceAt(BlockState blockState) {
-        return getOptionalDistanceAt(blockState).orElse(7);
+    private static int getDistanceAt(final BlockState state) {
+        return getOptionalDistanceAt(state).orElse(7);
     }
 
-    public static OptionalInt getOptionalDistanceAt(BlockState blockState) {
-        if (blockState.is(BlockTags.LOGS)) {
+    public static OptionalInt getOptionalDistanceAt(final BlockState state) {
+        if (state.is(BlockTags.LOGS)) {
             return OptionalInt.of(0);
         } else {
-            return blockState.hasProperty(DISTANCE) ? OptionalInt.of(blockState.getValue(DISTANCE)) : OptionalInt.empty();
+            return state.hasProperty(DISTANCE) ? OptionalInt.of(state.getValue(DISTANCE)) : OptionalInt.empty();
         }
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        super.animateTick(blockState, level, blockPos, randomSource);
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState2 = level.getBlockState(blockPos2);
-        makeDrippingWaterParticles(level, blockPos, randomSource, blockState2, blockPos2);
-        this.makeFallingLeavesParticles(level, blockPos, randomSource, blockState2, blockPos2);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        super.animateTick(state, level, pos, random);
+        BlockPos below = pos.below();
+        BlockState belowState = level.getBlockState(below);
+        makeDrippingWaterParticles(level, pos, random, belowState, below);
+        this.makeFallingLeavesParticles(level, pos, random, belowState, below);
     }
 
-    private static void makeDrippingWaterParticles(Level level, BlockPos blockPos, RandomSource randomSource, BlockState blockState, BlockPos blockPos2) {
-        if (level.isRainingAt(blockPos.above())) {
-            if (randomSource.nextInt(15) == 1) {
-                if (!blockState.canOcclude() || !blockState.isFaceSturdy(level, blockPos2, Direction.UP)) {
-                    ParticleUtils.spawnParticleBelow(level, blockPos, randomSource, ParticleTypes.DRIPPING_WATER);
+    private static void makeDrippingWaterParticles(
+        final Level level, final BlockPos pos, final RandomSource random, final BlockState belowState, final BlockPos below
+    ) {
+        if (level.isRainingAt(pos.above())) {
+            if (random.nextInt(15) == 1) {
+                if (!belowState.canOcclude() || !belowState.isFaceSturdy(level, below, Direction.UP)) {
+                    ParticleUtils.spawnParticleBelow(level, pos, random, ParticleTypes.DRIPPING_WATER);
                 }
             }
         }
     }
 
-    private void makeFallingLeavesParticles(Level level, BlockPos blockPos, RandomSource randomSource, BlockState blockState, BlockPos blockPos2) {
-        if (!(randomSource.nextFloat() >= this.leafParticleChance)) {
-            if (!isFaceFull(blockState.getCollisionShape(level, blockPos2), Direction.UP)) {
-                this.spawnFallingLeavesParticle(level, blockPos, randomSource);
+    private void makeFallingLeavesParticles(final Level level, final BlockPos pos, final RandomSource random, final BlockState belowState, final BlockPos below) {
+        if (!(random.nextFloat() >= this.leafParticleChance)) {
+            if (!isFaceFull(belowState.getCollisionShape(level, below), Direction.UP)) {
+                this.spawnFallingLeavesParticle(level, pos, random);
             }
         }
     }
 
-    protected abstract void spawnFallingLeavesParticle(Level level, BlockPos blockPos, RandomSource randomSource);
+    protected abstract void spawnFallingLeavesParticle(Level level, BlockPos pos, RandomSource random);
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(DISTANCE, PERSISTENT, WATERLOGGED);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        BlockState blockState = this.defaultBlockState().setValue(PERSISTENT, true).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
-        return updateDistance(blockState, blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        BlockState state = this.defaultBlockState().setValue(PERSISTENT, true).setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
+        return updateDistance(state, context.getLevel(), context.getClickedPos());
     }
 }
 

@@ -33,27 +33,29 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
     public static final int MAX_LEVEL = 15;
     public static final IntegerProperty LEVEL = BlockStateProperties.LEVEL;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-    public static final ToIntFunction<BlockState> LIGHT_EMISSION = blockState -> blockState.getValue(LEVEL);
+    public static final ToIntFunction<BlockState> LIGHT_EMISSION = state -> state.getValue(LEVEL);
 
     @Override
     public MapCodec<LightBlock> codec() {
         return CODEC;
     }
 
-    public LightBlock(BlockBehaviour.Properties properties) {
+    public LightBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 15).setValue(WATERLOGGED, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LEVEL, WATERLOGGED);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (!level.isClientSide() && player.canUseGameMasterBlocks()) {
-            level.setBlock(blockPos, blockState.cycle(LEVEL), 2);
+            level.setBlock(pos, state.cycle(LEVEL), 2);
             return InteractionResult.SUCCESS_SERVER;
         } else {
             return InteractionResult.CONSUME;
@@ -61,56 +63,56 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return collisionContext.isHoldingItem(Items.LIGHT) ? Shapes.block() : Shapes.empty();
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return context.isHoldingItem(Items.LIGHT) ? Shapes.block() : Shapes.empty();
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
-        return blockState.getFluidState().isEmpty();
+    protected boolean propagatesSkylightDown(final BlockState state) {
+        return state.getFluidState().isEmpty();
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
+    protected RenderShape getRenderShape(final BlockState state) {
         return RenderShape.INVISIBLE;
     }
 
     @Override
-    protected float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    protected float getShadeBrightness(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return 1.0F;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction direction,
+        final BlockPos neighbourPos,
+        final BlockState neighbour,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, direction, neighbourPos, neighbour, random);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return setLightOnStack(super.getCloneItemStack(levelReader, blockPos, blockState, bl), blockState.getValue(LEVEL));
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
+        return setLightOnStack(super.getCloneItemStack(level, pos, state, includeData), state.getValue(LEVEL));
     }
 
-    public static ItemStack setLightOnStack(ItemStack itemStack, int i) {
-        itemStack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(LEVEL, i));
-        return itemStack;
+    public static ItemStack setLightOnStack(final ItemStack result, final int lightLevel) {
+        result.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(LEVEL, lightLevel));
+        return result;
     }
 }
 

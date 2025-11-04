@@ -6,15 +6,15 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 
 public record SimpleBlockConfiguration(BlockStateProvider toPlace, boolean scheduleTick) implements FeatureConfiguration {
     public static final Codec<SimpleBlockConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("to_place").forGetter(simpleBlockConfiguration -> simpleBlockConfiguration.toPlace),
-                Codec.BOOL.optionalFieldOf("schedule_tick", false).forGetter(simpleBlockConfiguration -> simpleBlockConfiguration.scheduleTick)
+        i -> i.group(
+                BlockStateProvider.CODEC.fieldOf("to_place").forGetter(c -> c.toPlace),
+                Codec.BOOL.optionalFieldOf("schedule_tick", false).forGetter(c -> c.scheduleTick)
             )
-            .apply(instance, SimpleBlockConfiguration::new)
+            .apply(i, SimpleBlockConfiguration::new)
     );
 
-    public SimpleBlockConfiguration(BlockStateProvider blockStateProvider) {
-        this(blockStateProvider, false);
+    public SimpleBlockConfiguration(final BlockStateProvider toPlace) {
+        this(toPlace, false);
     }
 }
 

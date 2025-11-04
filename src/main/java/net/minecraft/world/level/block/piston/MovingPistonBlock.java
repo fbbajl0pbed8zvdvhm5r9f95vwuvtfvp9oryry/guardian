@@ -44,40 +44,47 @@ public class MovingPistonBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    public MovingPistonBlock(BlockBehaviour.Properties properties) {
+    public MovingPistonBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TYPE, PistonType.DEFAULT));
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
         return null;
     }
 
     public static BlockEntity newMovingBlockEntity(
-        BlockPos blockPos, BlockState blockState, BlockState blockState2, Direction direction, boolean bl, boolean bl2
+        final BlockPos position,
+        final BlockState blockState,
+        final BlockState movedState,
+        final Direction direction,
+        final boolean extending,
+        final boolean isSourcePiston
     ) {
-        return new PistonMovingBlockEntity(blockPos, blockState, blockState2, direction, bl, bl2);
+        return new PistonMovingBlockEntity(position, blockState, movedState, direction, extending, isSourcePiston);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return createTickerHelper(blockEntityType, BlockEntityType.PISTON, PistonMovingBlockEntity::tick);
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return createTickerHelper(type, BlockEntityType.PISTON, PistonMovingBlockEntity::tick);
     }
 
     @Override
-    public void destroy(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING).getOpposite());
-        BlockState blockState2 = levelAccessor.getBlockState(blockPos2);
-        if (blockState2.getBlock() instanceof PistonBaseBlock && blockState2.getValue(PistonBaseBlock.EXTENDED)) {
-            levelAccessor.removeBlock(blockPos2, false);
+    public void destroy(final LevelAccessor level, final BlockPos pos, final BlockState state) {
+        BlockPos relative = pos.relative(state.getValue(FACING).getOpposite());
+        BlockState blockState = level.getBlockState(relative);
+        if (blockState.getBlock() instanceof PistonBaseBlock && blockState.getValue(PistonBaseBlock.EXTENDED)) {
+            level.removeBlock(relative, false);
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!level.isClientSide() && level.getBlockEntity(blockPos) == null) {
-            level.removeBlock(blockPos, false);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) == null) {
+            level.removeBlock(pos, false);
             return InteractionResult.CONSUME;
         } else {
             return InteractionResult.PASS;
@@ -85,56 +92,54 @@ public class MovingPistonBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected List<ItemStack> getDrops(BlockState blockState, LootParams.Builder builder) {
-        PistonMovingBlockEntity pistonMovingBlockEntity = this.getBlockEntity(
-            builder.getLevel(), BlockPos.containing(builder.getParameter(LootContextParams.ORIGIN))
-        );
-        return pistonMovingBlockEntity == null ? Collections.emptyList() : pistonMovingBlockEntity.getMovedState().getDrops(builder);
+    protected List<ItemStack> getDrops(final BlockState state, final LootParams.Builder params) {
+        PistonMovingBlockEntity entity = this.getBlockEntity(params.getLevel(), BlockPos.containing(params.getParameter(LootContextParams.ORIGIN)));
+        return entity == null ? Collections.emptyList() : entity.getMovedState().getDrops(params);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return Shapes.empty();
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        PistonMovingBlockEntity pistonMovingBlockEntity = this.getBlockEntity(blockGetter, blockPos);
-        return pistonMovingBlockEntity != null ? pistonMovingBlockEntity.getCollisionShape(blockGetter, blockPos) : Shapes.empty();
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        PistonMovingBlockEntity blockEntity = this.getBlockEntity(level, pos);
+        return blockEntity != null ? blockEntity.getCollisionShape(level, pos) : Shapes.empty();
     }
 
-    private @Nullable PistonMovingBlockEntity getBlockEntity(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
+    private @Nullable PistonMovingBlockEntity getBlockEntity(final BlockGetter level, final BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof PistonMovingBlockEntity ? (PistonMovingBlockEntity)blockEntity : null;
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
+    protected RenderShape getRenderShape(final BlockState state) {
         return RenderShape.INVISIBLE;
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, TYPE);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

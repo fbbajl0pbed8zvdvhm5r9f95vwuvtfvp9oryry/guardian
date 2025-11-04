@@ -23,143 +23,143 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class PostChain implements AutoCloseable {
-    public static final ResourceLocation MAIN_TARGET_ID = ResourceLocation.withDefaultNamespace("main");
+    public static final Identifier MAIN_TARGET_ID = Identifier.withDefaultNamespace("main");
     private final List<PostPass> passes;
-    private final Map<ResourceLocation, PostChainConfig.InternalTarget> internalTargets;
-    private final Set<ResourceLocation> externalTargets;
-    private final Map<ResourceLocation, RenderTarget> persistentTargets = new HashMap<>();
+    private final Map<Identifier, PostChainConfig.InternalTarget> internalTargets;
+    private final Set<Identifier> externalTargets;
+    private final Map<Identifier, RenderTarget> persistentTargets = new HashMap<>();
     private final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer;
 
     private PostChain(
-        List<PostPass> list,
-        Map<ResourceLocation, PostChainConfig.InternalTarget> map,
-        Set<ResourceLocation> set,
-        CachedOrthoProjectionMatrixBuffer cachedOrthoProjectionMatrixBuffer
+        final List<PostPass> passes,
+        final Map<Identifier, PostChainConfig.InternalTarget> internalTargets,
+        final Set<Identifier> externalTargets,
+        final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer
     ) {
-        this.passes = list;
-        this.internalTargets = map;
-        this.externalTargets = set;
-        this.projectionMatrixBuffer = cachedOrthoProjectionMatrixBuffer;
+        this.passes = passes;
+        this.internalTargets = internalTargets;
+        this.externalTargets = externalTargets;
+        this.projectionMatrixBuffer = projectionMatrixBuffer;
     }
 
     public static PostChain load(
-        PostChainConfig postChainConfig,
-        TextureManager textureManager,
-        Set<ResourceLocation> set,
-        ResourceLocation resourceLocation,
-        CachedOrthoProjectionMatrixBuffer cachedOrthoProjectionMatrixBuffer
+        final PostChainConfig config,
+        final TextureManager textureManager,
+        final Set<Identifier> allowedExternalTargets,
+        final Identifier id,
+        final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer
     ) throws ShaderManager.CompilationException {
-        Stream<ResourceLocation> stream = postChainConfig.passes().stream().flatMap(PostChainConfig.Pass::referencedTargets);
-        Set<ResourceLocation> set2 = stream.filter(resourceLocationx -> !postChainConfig.internalTargets().containsKey(resourceLocationx))
+        Stream<Identifier> referencedTargets = config.passes().stream().flatMap(PostChainConfig.Pass::referencedTargets);
+        Set<Identifier> referencedExternalTargets = referencedTargets.filter(targetId -> !config.internalTargets().containsKey(targetId))
             .collect(Collectors.toSet());
-        Set<ResourceLocation> set3 = Sets.difference(set2, set);
-        if (!set3.isEmpty()) {
-            throw new ShaderManager.CompilationException("Referenced external targets are not available in this context: " + set3);
+        Set<Identifier> invalidExternalTargets = Sets.difference(referencedExternalTargets, allowedExternalTargets);
+        if (!invalidExternalTargets.isEmpty()) {
+            throw new ShaderManager.CompilationException("Referenced external targets are not available in this context: " + invalidExternalTargets);
         }
 
-        Builder<PostPass> builder = ImmutableList.builder();
+        Builder<PostPass> passes = ImmutableList.builder();
 
-        for (int i = 0; i < postChainConfig.passes().size(); i++) {
-            PostChainConfig.Pass pass = postChainConfig.passes().get(i);
-            builder.add(createPass(textureManager, pass, resourceLocation.withSuffix("/" + i)));
+        for (int i = 0; i < config.passes().size(); i++) {
+            PostChainConfig.Pass pass = config.passes().get(i);
+            passes.add(createPass(textureManager, pass, id.withSuffix("/" + i)));
         }
 
-        return new PostChain(builder.build(), postChainConfig.internalTargets(), set2, cachedOrthoProjectionMatrixBuffer);
+        return new PostChain(passes.build(), config.internalTargets(), referencedExternalTargets, projectionMatrixBuffer);
     }
 
-    private static PostPass createPass(TextureManager textureManager, PostChainConfig.Pass pass, ResourceLocation resourceLocation) throws ShaderManager.CompilationException {
-        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
-            .withFragmentShader(pass.fragmentShaderId())
-            .withVertexShader(pass.vertexShaderId())
-            .withLocation(resourceLocation);
+    private static PostPass createPass(final TextureManager textureManager, final PostChainConfig.Pass config, final Identifier id) throws ShaderManager.CompilationException {
+        RenderPipeline.Builder pipelineBuilder = RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
+            .withFragmentShader(config.fragmentShaderId())
+            .withVertexShader(config.vertexShaderId())
+            .withLocation(id);
 
-        for (PostChainConfig.Input input : pass.inputs()) {
-            builder.withSampler(input.samplerName() + "Sampler");
+        for (PostChainConfig.Input input : config.inputs()) {
+            pipelineBuilder.withSampler(input.samplerName() + "Sampler");
         }
 
-        builder.withUniform("SamplerInfo", UniformType.UNIFORM_BUFFER);
+        pipelineBuilder.withUniform("SamplerInfo", UniformType.UNIFORM_BUFFER);
 
-        for (String string : pass.uniforms().keySet()) {
-            builder.withUniform(string, UniformType.UNIFORM_BUFFER);
+        for (String uniformGroupName : config.uniforms().keySet()) {
+            pipelineBuilder.withUniform(uniformGroupName, UniformType.UNIFORM_BUFFER);
         }
 
-        RenderPipeline renderPipeline = builder.build();
-        List<PostPass.Input> list = new ArrayList<>();
+        RenderPipeline pipeline = pipelineBuilder.build();
+        List<PostPass.Input> inputs = new ArrayList<>();
 
-        for (PostChainConfig.Input input2 : pass.inputs()) {
-            switch (input2) {
-                case PostChainConfig.TextureInput(String string2, ResourceLocation resourceLocation2, int i, int j, boolean bl):
-                    AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation2.withPath(string -> "textures/effect/" + string + ".png"));
-                    list.add(new PostPass.TextureInput(string2, abstractTexture, i, j, bl));
+        for (PostChainConfig.Input input : config.inputs()) {
+            switch (input) {
+                case PostChainConfig.TextureInput(String samplerName, Identifier location, int width, int height, boolean bilinear):
+                    AbstractTexture texture = textureManager.getTexture(location.withPath(path -> "textures/effect/" + path + ".png"));
+                    inputs.add(new PostPass.TextureInput(samplerName, texture, width, height, bilinear));
                     break;
-                case PostChainConfig.TargetInput(String string3, ResourceLocation resourceLocation3, boolean bl2, boolean bl3):
-                    list.add(new PostPass.TargetInput(string3, resourceLocation3, bl2, bl3));
+                case PostChainConfig.TargetInput(String samplerName, Identifier targetId, boolean useDepthBuffer, boolean bilinear):
+                    inputs.add(new PostPass.TargetInput(samplerName, targetId, useDepthBuffer, bilinear));
                     break;
                 default:
                     throw new MatchException(null, null);
             }
         }
 
-        return new PostPass(renderPipeline, pass.outputTarget(), pass.uniforms(), list);
+        return new PostPass(pipeline, config.outputTarget(), config.uniforms(), inputs);
     }
 
-    public void addToFrame(FrameGraphBuilder frameGraphBuilder, int i, int j, PostChain.TargetBundle targetBundle) {
-        GpuBufferSlice gpuBufferSlice = this.projectionMatrixBuffer.getBuffer(i, j);
-        Map<ResourceLocation, ResourceHandle<RenderTarget>> map = new HashMap<>(this.internalTargets.size() + this.externalTargets.size());
+    public void addToFrame(final FrameGraphBuilder frame, final int screenWidth, final int screenHeight, final PostChain.TargetBundle providedTargets) {
+        GpuBufferSlice projectionBuffer = this.projectionMatrixBuffer.getBuffer(screenWidth, screenHeight);
+        Map<Identifier, ResourceHandle<RenderTarget>> targets = new HashMap<>(this.internalTargets.size() + this.externalTargets.size());
 
-        for (ResourceLocation resourceLocation : this.externalTargets) {
-            map.put(resourceLocation, targetBundle.getOrThrow(resourceLocation));
+        for (Identifier id : this.externalTargets) {
+            targets.put(id, providedTargets.getOrThrow(id));
         }
 
-        for (Entry<ResourceLocation, PostChainConfig.InternalTarget> entry : this.internalTargets.entrySet()) {
-            ResourceLocation resourceLocation2 = entry.getKey();
-            PostChainConfig.InternalTarget internalTarget = entry.getValue();
-            RenderTargetDescriptor renderTargetDescriptor = new RenderTargetDescriptor(
-                internalTarget.width().orElse(i), internalTarget.height().orElse(j), true, internalTarget.clearColor()
+        for (Entry<Identifier, PostChainConfig.InternalTarget> entry : this.internalTargets.entrySet()) {
+            Identifier id = entry.getKey();
+            PostChainConfig.InternalTarget target = entry.getValue();
+            RenderTargetDescriptor descriptor = new RenderTargetDescriptor(
+                target.width().orElse(screenWidth), target.height().orElse(screenHeight), true, target.clearColor()
             );
-            if (internalTarget.persistent()) {
-                RenderTarget renderTarget = this.getOrCreatePersistentTarget(resourceLocation2, renderTargetDescriptor);
-                map.put(resourceLocation2, frameGraphBuilder.importExternal(resourceLocation2.toString(), renderTarget));
+            if (target.persistent()) {
+                RenderTarget persistentTarget = this.getOrCreatePersistentTarget(id, descriptor);
+                targets.put(id, frame.importExternal(id.toString(), persistentTarget));
             } else {
-                map.put(resourceLocation2, frameGraphBuilder.createInternal(resourceLocation2.toString(), renderTargetDescriptor));
+                targets.put(id, frame.createInternal(id.toString(), descriptor));
             }
         }
 
-        for (PostPass postPass : this.passes) {
-            postPass.addToFrame(frameGraphBuilder, map, gpuBufferSlice);
+        for (PostPass pass : this.passes) {
+            pass.addToFrame(frame, targets, projectionBuffer);
         }
 
-        for (ResourceLocation resourceLocation3 : this.externalTargets) {
-            targetBundle.replace(resourceLocation3, map.get(resourceLocation3));
+        for (Identifier id : this.externalTargets) {
+            providedTargets.replace(id, targets.get(id));
         }
     }
 
     @Deprecated
-    public void process(RenderTarget renderTarget, GraphicsResourceAllocator graphicsResourceAllocator) {
-        FrameGraphBuilder frameGraphBuilder = new FrameGraphBuilder();
-        PostChain.TargetBundle targetBundle = PostChain.TargetBundle.of(MAIN_TARGET_ID, frameGraphBuilder.importExternal("main", renderTarget));
-        this.addToFrame(frameGraphBuilder, renderTarget.width, renderTarget.height, targetBundle);
-        frameGraphBuilder.execute(graphicsResourceAllocator);
+    public void process(final RenderTarget mainTarget, final GraphicsResourceAllocator resourceAllocator) {
+        FrameGraphBuilder frame = new FrameGraphBuilder();
+        PostChain.TargetBundle targets = PostChain.TargetBundle.of(MAIN_TARGET_ID, frame.importExternal("main", mainTarget));
+        this.addToFrame(frame, mainTarget.width, mainTarget.height, targets);
+        frame.execute(resourceAllocator);
     }
 
-    private RenderTarget getOrCreatePersistentTarget(ResourceLocation resourceLocation, RenderTargetDescriptor renderTargetDescriptor) {
-        RenderTarget renderTarget = this.persistentTargets.get(resourceLocation);
-        if (renderTarget == null || renderTarget.width != renderTargetDescriptor.width() || renderTarget.height != renderTargetDescriptor.height()) {
-            if (renderTarget != null) {
-                renderTarget.destroyBuffers();
+    private RenderTarget getOrCreatePersistentTarget(final Identifier id, final RenderTargetDescriptor descriptor) {
+        RenderTarget target = this.persistentTargets.get(id);
+        if (target == null || target.width != descriptor.width() || target.height != descriptor.height()) {
+            if (target != null) {
+                target.destroyBuffers();
             }
 
-            renderTarget = renderTargetDescriptor.allocate();
-            renderTargetDescriptor.prepare(renderTarget);
-            this.persistentTargets.put(resourceLocation, renderTarget);
+            target = descriptor.allocate();
+            descriptor.prepare(target);
+            this.persistentTargets.put(id, target);
         }
 
-        return renderTarget;
+        return target;
     }
 
     @Override
@@ -167,43 +167,43 @@ public class PostChain implements AutoCloseable {
         this.persistentTargets.values().forEach(RenderTarget::destroyBuffers);
         this.persistentTargets.clear();
 
-        for (PostPass postPass : this.passes) {
-            postPass.close();
+        for (PostPass pass : this.passes) {
+            pass.close();
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface TargetBundle {
-        static PostChain.TargetBundle of(final ResourceLocation resourceLocation, final ResourceHandle<RenderTarget> resourceHandle) {
+        static PostChain.TargetBundle of(final Identifier targetId, final ResourceHandle<RenderTarget> target) {
             return new PostChain.TargetBundle() {
-                private ResourceHandle<RenderTarget> handle = resourceHandle;
+                private ResourceHandle<RenderTarget> handle = target;
 
                 @Override
-                public void replace(ResourceLocation resourceLocationx, ResourceHandle<RenderTarget> resourceHandlex) {
-                    if (resourceLocation.equals(resourceLocation)) {
-                        this.handle = resourceHandle;
+                public void replace(final Identifier id, final ResourceHandle<RenderTarget> handle) {
+                    if (id.equals(targetId)) {
+                        this.handle = handle;
                     } else {
-                        throw new IllegalArgumentException("No target with id " + resourceLocation);
+                        throw new IllegalArgumentException("No target with id " + id);
                     }
                 }
 
                 @Override
-                public @Nullable ResourceHandle<RenderTarget> get(ResourceLocation resourceLocationx) {
-                    return resourceLocation.equals(resourceLocation) ? this.handle : null;
+                public @Nullable ResourceHandle<RenderTarget> get(final Identifier id) {
+                    return id.equals(targetId) ? this.handle : null;
                 }
             };
         }
 
-        void replace(ResourceLocation resourceLocation, ResourceHandle<RenderTarget> resourceHandle);
+        void replace(Identifier id, ResourceHandle<RenderTarget> handle);
 
-        @Nullable ResourceHandle<RenderTarget> get(ResourceLocation resourceLocation);
+        @Nullable ResourceHandle<RenderTarget> get(Identifier id);
 
-        default ResourceHandle<RenderTarget> getOrThrow(ResourceLocation resourceLocation) {
-            ResourceHandle<RenderTarget> resourceHandle = this.get(resourceLocation);
-            if (resourceHandle == null) {
-                throw new IllegalArgumentException("Missing target with id " + resourceLocation);
+        default ResourceHandle<RenderTarget> getOrThrow(final Identifier id) {
+            ResourceHandle<RenderTarget> handle = this.get(id);
+            if (handle == null) {
+                throw new IllegalArgumentException("Missing target with id " + id);
             } else {
-                return resourceHandle;
+                return handle;
             }
         }
     }

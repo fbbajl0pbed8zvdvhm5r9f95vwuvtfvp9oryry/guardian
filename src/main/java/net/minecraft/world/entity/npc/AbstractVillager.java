@@ -35,7 +35,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public abstract class AbstractVillager extends AgeableMob implements InventoryCarrier, Npc, Merchant {
+public abstract class AbstractVillager extends AgeableMob implements Npc, Merchant, InventoryCarrier {
     private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(AbstractVillager.class, EntityDataSerializers.INT);
     public static final int VILLAGER_SLOT_OFFSET = 300;
     private static final int VILLAGER_INVENTORY_SIZE = 8;
@@ -43,32 +43,29 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     protected @Nullable MerchantOffers offers;
     private final SimpleContainer inventory = new SimpleContainer(8);
 
-    public AbstractVillager(EntityType<? extends AbstractVillager> entityType, Level level) {
-        super(entityType, level);
+    public AbstractVillager(final EntityType<? extends AbstractVillager> type, final Level level) {
+        super(type, level);
         this.setPathfindingMalus(PathType.DANGER_FIRE, 16.0F);
         this.setPathfindingMalus(PathType.DAMAGE_FIRE, -1.0F);
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        if (spawnGroupData == null) {
-            spawnGroupData = new AgeableMob.AgeableMobGroupData(false);
+        if (groupData == null) {
+            groupData = new AgeableMob.AgeableMobGroupData(false);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     public int getUnhappyCounter() {
         return this.entityData.get(DATA_UNHAPPY_COUNTER);
     }
 
-    public void setUnhappyCounter(int i) {
-        this.entityData.set(DATA_UNHAPPY_COUNTER, i);
+    public void setUnhappyCounter(final int value) {
+        this.entityData.set(DATA_UNHAPPY_COUNTER, value);
     }
 
     @Override
@@ -77,13 +74,13 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_UNHAPPY_COUNTER, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_UNHAPPY_COUNTER, 0);
     }
 
     @Override
-    public void setTradingPlayer(@Nullable Player player) {
+    public void setTradingPlayer(final @Nullable Player player) {
         this.tradingPlayer = player;
     }
 
@@ -111,24 +108,24 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    public void overrideOffers(@Nullable MerchantOffers merchantOffers) {
+    public void overrideOffers(final @Nullable MerchantOffers offers) {
     }
 
     @Override
-    public void overrideXp(int i) {
+    public void overrideXp(final int xp) {
     }
 
     @Override
-    public void notifyTrade(MerchantOffer merchantOffer) {
-        merchantOffer.increaseUses();
+    public void notifyTrade(final MerchantOffer offer) {
+        offer.increaseUses();
         this.ambientSoundTime = -this.getAmbientSoundInterval();
-        this.rewardTradeXp(merchantOffer);
+        this.rewardTradeXp(offer);
         if (this.tradingPlayer instanceof ServerPlayer) {
-            CriteriaTriggers.TRADE.trigger((ServerPlayer)this.tradingPlayer, this, merchantOffer.getResult());
+            CriteriaTriggers.TRADE.trigger((ServerPlayer)this.tradingPlayer, this, offer.getResult());
         }
     }
 
-    protected abstract void rewardTradeXp(MerchantOffer merchantOffer);
+    protected abstract void rewardTradeXp(final MerchantOffer offer);
 
     @Override
     public boolean showProgressBar() {
@@ -136,7 +133,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    public void notifyTradeUpdated(ItemStack itemStack) {
+    public void notifyTradeUpdated(final ItemStack itemStack) {
         if (!this.level().isClientSide() && this.ambientSoundTime > -this.getAmbientSoundInterval() + 20) {
             this.ambientSoundTime = -this.getAmbientSoundInterval();
             this.makeSound(this.getTradeUpdatedSound(!itemStack.isEmpty()));
@@ -148,8 +145,8 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         return SoundEvents.VILLAGER_YES;
     }
 
-    protected SoundEvent getTradeUpdatedSound(boolean bl) {
-        return bl ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO;
+    protected SoundEvent getTradeUpdatedSound(final boolean validTrade) {
+        return validTrade ? SoundEvents.VILLAGER_YES : SoundEvents.VILLAGER_NO;
     }
 
     public void playCelebrateSound() {
@@ -157,29 +154,29 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
         if (!this.level().isClientSide()) {
-            MerchantOffers merchantOffers = this.getOffers();
-            if (!merchantOffers.isEmpty()) {
-                valueOutput.store("Offers", MerchantOffers.CODEC, merchantOffers);
+            MerchantOffers offers = this.getOffers();
+            if (!offers.isEmpty()) {
+                output.store("Offers", MerchantOffers.CODEC, offers);
             }
         }
 
-        this.writeInventoryToTag(valueOutput);
+        this.writeInventoryToTag(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.offers = valueInput.read("Offers", MerchantOffers.CODEC).orElse(null);
-        this.readInventoryFromTag(valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.offers = input.read("Offers", MerchantOffers.CODEC).orElse(null);
+        this.readInventoryFromTag(input);
     }
 
     @Override
-    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
+    public @Nullable Entity teleport(final TeleportTransition transition) {
         this.stopTrading();
-        return super.teleport(teleportTransition);
+        return super.teleport(transition);
     }
 
     protected void stopTrading() {
@@ -187,17 +184,17 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        super.die(damageSource);
+    public void die(final DamageSource source) {
+        super.die(source);
         this.stopTrading();
     }
 
-    protected void addParticlesAroundSelf(ParticleOptions particleOptions) {
+    protected void addParticlesAroundSelf(final ParticleOptions particle) {
         for (int i = 0; i < 5; i++) {
-            double d = this.random.nextGaussian() * 0.02;
-            double e = this.random.nextGaussian() * 0.02;
-            double f = this.random.nextGaussian() * 0.02;
-            this.level().addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 1.0, this.getRandomZ(1.0), d, e, f);
+            double xa = this.random.nextGaussian() * 0.02;
+            double ya = this.random.nextGaussian() * 0.02;
+            double za = this.random.nextGaussian() * 0.02;
+            this.level().addParticle(particle, this.getRandomX(1.0), this.getRandomY() + 1.0, this.getRandomZ(1.0), xa, ya, za);
         }
     }
 
@@ -212,31 +209,33 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    public @Nullable SlotAccess getSlot(int i) {
-        int j = i - 300;
-        return j >= 0 && j < this.inventory.getContainerSize() ? this.inventory.getSlot(j) : super.getSlot(i);
+    public @Nullable SlotAccess getSlot(final int slot) {
+        int inventorySlot = slot - 300;
+        return inventorySlot >= 0 && inventorySlot < this.inventory.getContainerSize() ? this.inventory.getSlot(inventorySlot) : super.getSlot(slot);
     }
 
-    protected abstract void updateTrades(ServerLevel serverLevel);
+    protected abstract void updateTrades(ServerLevel level);
 
-    protected void addOffersFromItemListings(ServerLevel serverLevel, MerchantOffers merchantOffers, VillagerTrades.ItemListing[] itemListings, int i) {
-        ArrayList<VillagerTrades.ItemListing> arrayList = Lists.newArrayList(itemListings);
-        int j = 0;
+    protected void addOffersFromItemListings(
+        final ServerLevel level, final MerchantOffers merchantOffers, final VillagerTrades.ItemListing[] itemListings, final int numberOfOffers
+    ) {
+        ArrayList<VillagerTrades.ItemListing> potentialOffers = Lists.newArrayList(itemListings);
+        int offersFound = 0;
 
-        while (j < i && !arrayList.isEmpty()) {
-            MerchantOffer merchantOffer = arrayList.remove(this.random.nextInt(arrayList.size())).getOffer(serverLevel, this, this.random);
-            if (merchantOffer != null) {
-                merchantOffers.add(merchantOffer);
-                j++;
+        while (offersFound < numberOfOffers && !potentialOffers.isEmpty()) {
+            MerchantOffer offer = potentialOffers.remove(this.random.nextInt(potentialOffers.size())).getOffer(level, this, this.random);
+            if (offer != null) {
+                merchantOffers.add(offer);
+                offersFound++;
             }
         }
     }
 
     @Override
-    public Vec3 getRopeHoldPosition(float f) {
-        float g = Mth.lerp(f, this.yBodyRotO, this.yBodyRot) * (float) (Math.PI / 180.0);
-        Vec3 vec3 = new Vec3(0.0, this.getBoundingBox().getYsize() - 1.0, 0.2);
-        return this.getPosition(f).add(vec3.yRot(-g));
+    public Vec3 getRopeHoldPosition(final float partialTickTime) {
+        float yRot = Mth.lerp(partialTickTime, this.yBodyRotO, this.yBodyRot) * (float) (Math.PI / 180.0);
+        Vec3 offset = new Vec3(0.0, this.getBoundingBox().getYsize() - 1.0, 0.2);
+        return this.getPosition(partialTickTime).add(offset.yRot(-yRot));
     }
 
     @Override
@@ -245,7 +244,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.getTradingPlayer() == player && this.isAlive() && player.canInteractWithEntity(this, 4.0);
     }
 }

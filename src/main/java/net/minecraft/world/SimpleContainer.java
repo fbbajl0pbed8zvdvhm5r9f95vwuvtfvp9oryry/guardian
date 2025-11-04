@@ -18,115 +18,115 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     private final NonNullList<ItemStack> items;
     private @Nullable List<ContainerListener> listeners;
 
-    public SimpleContainer(int i) {
-        this.size = i;
-        this.items = NonNullList.withSize(i, ItemStack.EMPTY);
+    public SimpleContainer(final int size) {
+        this.size = size;
+        this.items = NonNullList.withSize(size, ItemStack.EMPTY);
     }
 
-    public SimpleContainer(ItemStack... itemStacks) {
-        this.size = itemStacks.length;
-        this.items = NonNullList.of(ItemStack.EMPTY, itemStacks);
+    public SimpleContainer(final ItemStack... itemstacks) {
+        this.size = itemstacks.length;
+        this.items = NonNullList.of(ItemStack.EMPTY, itemstacks);
     }
 
-    public void addListener(ContainerListener containerListener) {
+    public void addListener(final ContainerListener listener) {
         if (this.listeners == null) {
             this.listeners = Lists.newArrayList();
         }
 
-        this.listeners.add(containerListener);
+        this.listeners.add(listener);
     }
 
-    public void removeListener(ContainerListener containerListener) {
+    public void removeListener(final ContainerListener listener) {
         if (this.listeners != null) {
-            this.listeners.remove(containerListener);
+            this.listeners.remove(listener);
         }
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        return i >= 0 && i < this.items.size() ? this.items.get(i) : ItemStack.EMPTY;
+    public ItemStack getItem(final int slot) {
+        return slot >= 0 && slot < this.items.size() ? this.items.get(slot) : ItemStack.EMPTY;
     }
 
     public List<ItemStack> removeAllItems() {
-        List<ItemStack> list = this.items.stream().filter(itemStack -> !itemStack.isEmpty()).collect(Collectors.toList());
+        List<ItemStack> itemsRemoved = this.items.stream().filter(item -> !item.isEmpty()).collect(Collectors.toList());
         this.clearContent();
-        return list;
+        return itemsRemoved;
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
-        ItemStack itemStack = ContainerHelper.removeItem(this.items, i, j);
-        if (!itemStack.isEmpty()) {
+    public ItemStack removeItem(final int slot, final int count) {
+        ItemStack result = ContainerHelper.removeItem(this.items, slot, count);
+        if (!result.isEmpty()) {
             this.setChanged();
         }
 
-        return itemStack;
+        return result;
     }
 
-    public ItemStack removeItemType(Item item, int i) {
-        ItemStack itemStack = new ItemStack(item, 0);
+    public ItemStack removeItemType(final Item itemType, final int count) {
+        ItemStack removed = new ItemStack(itemType, 0);
 
-        for (int j = this.size - 1; j >= 0; j--) {
-            ItemStack itemStack2 = this.getItem(j);
-            if (itemStack2.getItem().equals(item)) {
-                int k = i - itemStack.getCount();
-                ItemStack itemStack3 = itemStack2.split(k);
-                itemStack.grow(itemStack3.getCount());
-                if (itemStack.getCount() == i) {
+        for (int slot = this.size - 1; slot >= 0; slot--) {
+            ItemStack current = this.getItem(slot);
+            if (current.getItem().equals(itemType)) {
+                int stillNeeded = count - removed.getCount();
+                ItemStack removedFromThisSlot = current.split(stillNeeded);
+                removed.grow(removedFromThisSlot.getCount());
+                if (removed.getCount() == count) {
                     break;
                 }
             }
         }
 
-        if (!itemStack.isEmpty()) {
+        if (!removed.isEmpty()) {
             this.setChanged();
         }
 
-        return itemStack;
+        return removed;
     }
 
-    public ItemStack addItem(ItemStack itemStack) {
+    public ItemStack addItem(final ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             return ItemStack.EMPTY;
         }
 
-        ItemStack itemStack2 = itemStack.copy();
-        this.moveItemToOccupiedSlotsWithSameType(itemStack2);
-        if (itemStack2.isEmpty()) {
+        ItemStack remainingItems = itemStack.copy();
+        this.moveItemToOccupiedSlotsWithSameType(remainingItems);
+        if (remainingItems.isEmpty()) {
             return ItemStack.EMPTY;
         }
 
-        this.moveItemToEmptySlots(itemStack2);
-        return itemStack2.isEmpty() ? ItemStack.EMPTY : itemStack2;
+        this.moveItemToEmptySlots(remainingItems);
+        return remainingItems.isEmpty() ? ItemStack.EMPTY : remainingItems;
     }
 
-    public boolean canAddItem(ItemStack itemStack) {
-        boolean bl = false;
+    public boolean canAddItem(final ItemStack itemStack) {
+        boolean hasSpace = false;
 
-        for (ItemStack itemStack2 : this.items) {
-            if (itemStack2.isEmpty() || ItemStack.isSameItemSameComponents(itemStack2, itemStack) && itemStack2.getCount() < itemStack2.getMaxStackSize()) {
-                bl = true;
+        for (ItemStack targetStack : this.items) {
+            if (targetStack.isEmpty() || ItemStack.isSameItemSameComponents(targetStack, itemStack) && targetStack.getCount() < targetStack.getMaxStackSize()) {
+                hasSpace = true;
                 break;
             }
         }
 
-        return bl;
+        return hasSpace;
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int i) {
-        ItemStack itemStack = this.items.get(i);
+    public ItemStack removeItemNoUpdate(final int slot) {
+        ItemStack itemStack = this.items.get(slot);
         if (itemStack.isEmpty()) {
             return ItemStack.EMPTY;
         }
 
-        this.items.set(i, ItemStack.EMPTY);
+        this.items.set(slot, ItemStack.EMPTY);
         return itemStack;
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
-        this.items.set(i, itemStack);
+    public void setItem(final int slot, final ItemStack itemStack) {
+        this.items.set(slot, itemStack);
         itemStack.limitSize(this.getMaxStackSize(itemStack));
         this.setChanged();
     }
@@ -150,14 +150,14 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     @Override
     public void setChanged() {
         if (this.listeners != null) {
-            for (ContainerListener containerListener : this.listeners) {
-                containerListener.containerChanged(this);
+            for (ContainerListener listener : this.listeners) {
+                listener.containerChanged(this);
             }
         }
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return true;
     }
 
@@ -168,62 +168,62 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     @Override
-    public void fillStackedContents(StackedItemContents stackedItemContents) {
+    public void fillStackedContents(final StackedItemContents contents) {
         for (ItemStack itemStack : this.items) {
-            stackedItemContents.accountStack(itemStack);
+            contents.accountStack(itemStack);
         }
     }
 
     @Override
     public String toString() {
-        return this.items.stream().filter(itemStack -> !itemStack.isEmpty()).collect(Collectors.toList()).toString();
+        return this.items.stream().filter(item -> !item.isEmpty()).collect(Collectors.toList()).toString();
     }
 
-    private void moveItemToEmptySlots(ItemStack itemStack) {
-        for (int i = 0; i < this.size; i++) {
-            ItemStack itemStack2 = this.getItem(i);
-            if (itemStack2.isEmpty()) {
-                this.setItem(i, itemStack.copyAndClear());
+    private void moveItemToEmptySlots(final ItemStack sourceStack) {
+        for (int slot = 0; slot < this.size; slot++) {
+            ItemStack targetStack = this.getItem(slot);
+            if (targetStack.isEmpty()) {
+                this.setItem(slot, sourceStack.copyAndClear());
                 return;
             }
         }
     }
 
-    private void moveItemToOccupiedSlotsWithSameType(ItemStack itemStack) {
-        for (int i = 0; i < this.size; i++) {
-            ItemStack itemStack2 = this.getItem(i);
-            if (ItemStack.isSameItemSameComponents(itemStack2, itemStack)) {
-                this.moveItemsBetweenStacks(itemStack, itemStack2);
-                if (itemStack.isEmpty()) {
+    private void moveItemToOccupiedSlotsWithSameType(final ItemStack sourceStack) {
+        for (int slot = 0; slot < this.size; slot++) {
+            ItemStack targetStack = this.getItem(slot);
+            if (ItemStack.isSameItemSameComponents(targetStack, sourceStack)) {
+                this.moveItemsBetweenStacks(sourceStack, targetStack);
+                if (sourceStack.isEmpty()) {
                     return;
                 }
             }
         }
     }
 
-    private void moveItemsBetweenStacks(ItemStack itemStack, ItemStack itemStack2) {
-        int i = this.getMaxStackSize(itemStack2);
-        int j = Math.min(itemStack.getCount(), i - itemStack2.getCount());
-        if (j > 0) {
-            itemStack2.grow(j);
-            itemStack.shrink(j);
+    private void moveItemsBetweenStacks(final ItemStack sourceStack, final ItemStack targetStack) {
+        int maxCount = this.getMaxStackSize(targetStack);
+        int diff = Math.min(sourceStack.getCount(), maxCount - targetStack.getCount());
+        if (diff > 0) {
+            targetStack.grow(diff);
+            sourceStack.shrink(diff);
             this.setChanged();
         }
     }
 
-    public void fromItemList(ValueInput.TypedInputList<ItemStack> typedInputList) {
+    public void fromItemList(final ValueInput.TypedInputList<ItemStack> items) {
         this.clearContent();
 
-        for (ItemStack itemStack : typedInputList) {
-            this.addItem(itemStack);
+        for (ItemStack stack : items) {
+            this.addItem(stack);
         }
     }
 
-    public void storeAsItemList(ValueOutput.TypedOutputList<ItemStack> typedOutputList) {
+    public void storeAsItemList(final ValueOutput.TypedOutputList<ItemStack> output) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             ItemStack itemStack = this.getItem(i);
             if (!itemStack.isEmpty()) {
-                typedOutputList.add(itemStack);
+                output.add(itemStack);
             }
         }
     }

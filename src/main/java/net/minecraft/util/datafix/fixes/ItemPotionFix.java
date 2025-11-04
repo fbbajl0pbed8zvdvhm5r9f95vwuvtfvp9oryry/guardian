@@ -17,179 +17,179 @@ import org.jspecify.annotations.Nullable;
 
 public class ItemPotionFix extends DataFix {
     private static final int SPLASH = 16384;
-    private static final @Nullable String[] POTIONS = DataFixUtils.make(new String[128], strings -> {
-        strings[0] = "minecraft:water";
-        strings[1] = "minecraft:regeneration";
-        strings[2] = "minecraft:swiftness";
-        strings[3] = "minecraft:fire_resistance";
-        strings[4] = "minecraft:poison";
-        strings[5] = "minecraft:healing";
-        strings[6] = "minecraft:night_vision";
-        strings[7] = null;
-        strings[8] = "minecraft:weakness";
-        strings[9] = "minecraft:strength";
-        strings[10] = "minecraft:slowness";
-        strings[11] = "minecraft:leaping";
-        strings[12] = "minecraft:harming";
-        strings[13] = "minecraft:water_breathing";
-        strings[14] = "minecraft:invisibility";
-        strings[15] = null;
-        strings[16] = "minecraft:awkward";
-        strings[17] = "minecraft:regeneration";
-        strings[18] = "minecraft:swiftness";
-        strings[19] = "minecraft:fire_resistance";
-        strings[20] = "minecraft:poison";
-        strings[21] = "minecraft:healing";
-        strings[22] = "minecraft:night_vision";
-        strings[23] = null;
-        strings[24] = "minecraft:weakness";
-        strings[25] = "minecraft:strength";
-        strings[26] = "minecraft:slowness";
-        strings[27] = "minecraft:leaping";
-        strings[28] = "minecraft:harming";
-        strings[29] = "minecraft:water_breathing";
-        strings[30] = "minecraft:invisibility";
-        strings[31] = null;
-        strings[32] = "minecraft:thick";
-        strings[33] = "minecraft:strong_regeneration";
-        strings[34] = "minecraft:strong_swiftness";
-        strings[35] = "minecraft:fire_resistance";
-        strings[36] = "minecraft:strong_poison";
-        strings[37] = "minecraft:strong_healing";
-        strings[38] = "minecraft:night_vision";
-        strings[39] = null;
-        strings[40] = "minecraft:weakness";
-        strings[41] = "minecraft:strong_strength";
-        strings[42] = "minecraft:slowness";
-        strings[43] = "minecraft:strong_leaping";
-        strings[44] = "minecraft:strong_harming";
-        strings[45] = "minecraft:water_breathing";
-        strings[46] = "minecraft:invisibility";
-        strings[47] = null;
-        strings[48] = null;
-        strings[49] = "minecraft:strong_regeneration";
-        strings[50] = "minecraft:strong_swiftness";
-        strings[51] = "minecraft:fire_resistance";
-        strings[52] = "minecraft:strong_poison";
-        strings[53] = "minecraft:strong_healing";
-        strings[54] = "minecraft:night_vision";
-        strings[55] = null;
-        strings[56] = "minecraft:weakness";
-        strings[57] = "minecraft:strong_strength";
-        strings[58] = "minecraft:slowness";
-        strings[59] = "minecraft:strong_leaping";
-        strings[60] = "minecraft:strong_harming";
-        strings[61] = "minecraft:water_breathing";
-        strings[62] = "minecraft:invisibility";
-        strings[63] = null;
-        strings[64] = "minecraft:mundane";
-        strings[65] = "minecraft:long_regeneration";
-        strings[66] = "minecraft:long_swiftness";
-        strings[67] = "minecraft:long_fire_resistance";
-        strings[68] = "minecraft:long_poison";
-        strings[69] = "minecraft:healing";
-        strings[70] = "minecraft:long_night_vision";
-        strings[71] = null;
-        strings[72] = "minecraft:long_weakness";
-        strings[73] = "minecraft:long_strength";
-        strings[74] = "minecraft:long_slowness";
-        strings[75] = "minecraft:long_leaping";
-        strings[76] = "minecraft:harming";
-        strings[77] = "minecraft:long_water_breathing";
-        strings[78] = "minecraft:long_invisibility";
-        strings[79] = null;
-        strings[80] = "minecraft:awkward";
-        strings[81] = "minecraft:long_regeneration";
-        strings[82] = "minecraft:long_swiftness";
-        strings[83] = "minecraft:long_fire_resistance";
-        strings[84] = "minecraft:long_poison";
-        strings[85] = "minecraft:healing";
-        strings[86] = "minecraft:long_night_vision";
-        strings[87] = null;
-        strings[88] = "minecraft:long_weakness";
-        strings[89] = "minecraft:long_strength";
-        strings[90] = "minecraft:long_slowness";
-        strings[91] = "minecraft:long_leaping";
-        strings[92] = "minecraft:harming";
-        strings[93] = "minecraft:long_water_breathing";
-        strings[94] = "minecraft:long_invisibility";
-        strings[95] = null;
-        strings[96] = "minecraft:thick";
-        strings[97] = "minecraft:regeneration";
-        strings[98] = "minecraft:swiftness";
-        strings[99] = "minecraft:long_fire_resistance";
-        strings[100] = "minecraft:poison";
-        strings[101] = "minecraft:strong_healing";
-        strings[102] = "minecraft:long_night_vision";
-        strings[103] = null;
-        strings[104] = "minecraft:long_weakness";
-        strings[105] = "minecraft:strength";
-        strings[106] = "minecraft:long_slowness";
-        strings[107] = "minecraft:leaping";
-        strings[108] = "minecraft:strong_harming";
-        strings[109] = "minecraft:long_water_breathing";
-        strings[110] = "minecraft:long_invisibility";
-        strings[111] = null;
-        strings[112] = null;
-        strings[113] = "minecraft:regeneration";
-        strings[114] = "minecraft:swiftness";
-        strings[115] = "minecraft:long_fire_resistance";
-        strings[116] = "minecraft:poison";
-        strings[117] = "minecraft:strong_healing";
-        strings[118] = "minecraft:long_night_vision";
-        strings[119] = null;
-        strings[120] = "minecraft:long_weakness";
-        strings[121] = "minecraft:strength";
-        strings[122] = "minecraft:long_slowness";
-        strings[123] = "minecraft:leaping";
-        strings[124] = "minecraft:strong_harming";
-        strings[125] = "minecraft:long_water_breathing";
-        strings[126] = "minecraft:long_invisibility";
-        strings[127] = null;
+    private static final @Nullable String[] POTIONS = DataFixUtils.make(new String[128], map -> {
+        map[0] = "minecraft:water";
+        map[1] = "minecraft:regeneration";
+        map[2] = "minecraft:swiftness";
+        map[3] = "minecraft:fire_resistance";
+        map[4] = "minecraft:poison";
+        map[5] = "minecraft:healing";
+        map[6] = "minecraft:night_vision";
+        map[7] = null;
+        map[8] = "minecraft:weakness";
+        map[9] = "minecraft:strength";
+        map[10] = "minecraft:slowness";
+        map[11] = "minecraft:leaping";
+        map[12] = "minecraft:harming";
+        map[13] = "minecraft:water_breathing";
+        map[14] = "minecraft:invisibility";
+        map[15] = null;
+        map[16] = "minecraft:awkward";
+        map[17] = "minecraft:regeneration";
+        map[18] = "minecraft:swiftness";
+        map[19] = "minecraft:fire_resistance";
+        map[20] = "minecraft:poison";
+        map[21] = "minecraft:healing";
+        map[22] = "minecraft:night_vision";
+        map[23] = null;
+        map[24] = "minecraft:weakness";
+        map[25] = "minecraft:strength";
+        map[26] = "minecraft:slowness";
+        map[27] = "minecraft:leaping";
+        map[28] = "minecraft:harming";
+        map[29] = "minecraft:water_breathing";
+        map[30] = "minecraft:invisibility";
+        map[31] = null;
+        map[32] = "minecraft:thick";
+        map[33] = "minecraft:strong_regeneration";
+        map[34] = "minecraft:strong_swiftness";
+        map[35] = "minecraft:fire_resistance";
+        map[36] = "minecraft:strong_poison";
+        map[37] = "minecraft:strong_healing";
+        map[38] = "minecraft:night_vision";
+        map[39] = null;
+        map[40] = "minecraft:weakness";
+        map[41] = "minecraft:strong_strength";
+        map[42] = "minecraft:slowness";
+        map[43] = "minecraft:strong_leaping";
+        map[44] = "minecraft:strong_harming";
+        map[45] = "minecraft:water_breathing";
+        map[46] = "minecraft:invisibility";
+        map[47] = null;
+        map[48] = null;
+        map[49] = "minecraft:strong_regeneration";
+        map[50] = "minecraft:strong_swiftness";
+        map[51] = "minecraft:fire_resistance";
+        map[52] = "minecraft:strong_poison";
+        map[53] = "minecraft:strong_healing";
+        map[54] = "minecraft:night_vision";
+        map[55] = null;
+        map[56] = "minecraft:weakness";
+        map[57] = "minecraft:strong_strength";
+        map[58] = "minecraft:slowness";
+        map[59] = "minecraft:strong_leaping";
+        map[60] = "minecraft:strong_harming";
+        map[61] = "minecraft:water_breathing";
+        map[62] = "minecraft:invisibility";
+        map[63] = null;
+        map[64] = "minecraft:mundane";
+        map[65] = "minecraft:long_regeneration";
+        map[66] = "minecraft:long_swiftness";
+        map[67] = "minecraft:long_fire_resistance";
+        map[68] = "minecraft:long_poison";
+        map[69] = "minecraft:healing";
+        map[70] = "minecraft:long_night_vision";
+        map[71] = null;
+        map[72] = "minecraft:long_weakness";
+        map[73] = "minecraft:long_strength";
+        map[74] = "minecraft:long_slowness";
+        map[75] = "minecraft:long_leaping";
+        map[76] = "minecraft:harming";
+        map[77] = "minecraft:long_water_breathing";
+        map[78] = "minecraft:long_invisibility";
+        map[79] = null;
+        map[80] = "minecraft:awkward";
+        map[81] = "minecraft:long_regeneration";
+        map[82] = "minecraft:long_swiftness";
+        map[83] = "minecraft:long_fire_resistance";
+        map[84] = "minecraft:long_poison";
+        map[85] = "minecraft:healing";
+        map[86] = "minecraft:long_night_vision";
+        map[87] = null;
+        map[88] = "minecraft:long_weakness";
+        map[89] = "minecraft:long_strength";
+        map[90] = "minecraft:long_slowness";
+        map[91] = "minecraft:long_leaping";
+        map[92] = "minecraft:harming";
+        map[93] = "minecraft:long_water_breathing";
+        map[94] = "minecraft:long_invisibility";
+        map[95] = null;
+        map[96] = "minecraft:thick";
+        map[97] = "minecraft:regeneration";
+        map[98] = "minecraft:swiftness";
+        map[99] = "minecraft:long_fire_resistance";
+        map[100] = "minecraft:poison";
+        map[101] = "minecraft:strong_healing";
+        map[102] = "minecraft:long_night_vision";
+        map[103] = null;
+        map[104] = "minecraft:long_weakness";
+        map[105] = "minecraft:strength";
+        map[106] = "minecraft:long_slowness";
+        map[107] = "minecraft:leaping";
+        map[108] = "minecraft:strong_harming";
+        map[109] = "minecraft:long_water_breathing";
+        map[110] = "minecraft:long_invisibility";
+        map[111] = null;
+        map[112] = null;
+        map[113] = "minecraft:regeneration";
+        map[114] = "minecraft:swiftness";
+        map[115] = "minecraft:long_fire_resistance";
+        map[116] = "minecraft:poison";
+        map[117] = "minecraft:strong_healing";
+        map[118] = "minecraft:long_night_vision";
+        map[119] = null;
+        map[120] = "minecraft:long_weakness";
+        map[121] = "minecraft:strength";
+        map[122] = "minecraft:long_slowness";
+        map[123] = "minecraft:leaping";
+        map[124] = "minecraft:strong_harming";
+        map[125] = "minecraft:long_water_breathing";
+        map[126] = "minecraft:long_invisibility";
+        map[127] = null;
     });
     public static final String DEFAULT = "minecraft:water";
 
-    public ItemPotionFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemPotionFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("tag");
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> tagFinder = itemStackType.findField("tag");
         return this.fixTypeEverywhereTyped(
             "ItemPotionFix",
-            type,
-            typed -> {
-                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-                if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:potion")) {
-                    Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-                    Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
-                    short s = dynamic.get("Damage").asShort((short)0);
-                    if (optional2.isPresent()) {
-                        Typed<?> typed2 = typed;
-                        Dynamic<?> dynamic2 = optional2.get().get(DSL.remainderFinder());
-                        Optional<String> optional3 = dynamic2.get("Potion").asString().result();
-                        if (optional3.isEmpty()) {
-                            String string = POTIONS[s & 127];
-                            Typed<?> typed3 = optional2.get()
-                                .set(DSL.remainderFinder(), dynamic2.set("Potion", dynamic2.createString(string == null ? "minecraft:water" : string)));
-                            typed2 = typed2.set(opticFinder2, typed3);
-                            if ((s & 16384) == 16384) {
-                                typed2 = typed2.set(opticFinder, Pair.of(References.ITEM_NAME.typeName(), "minecraft:splash_potion"));
+            itemStackType,
+            input -> {
+                Optional<Pair<String, String>> id = input.getOptional(idFinder);
+                if (id.isPresent() && Objects.equals(id.get().getSecond(), "minecraft:potion")) {
+                    Dynamic<?> rest = input.get(DSL.remainderFinder());
+                    Optional<? extends Typed<?>> tag = input.getOptionalTyped(tagFinder);
+                    short damage = rest.get("Damage").asShort((short)0);
+                    if (tag.isPresent()) {
+                        Typed<?> output = input;
+                        Dynamic<?> tagRest = tag.get().get(DSL.remainderFinder());
+                        Optional<String> potion = tagRest.get("Potion").asString().result();
+                        if (potion.isEmpty()) {
+                            String potionName = POTIONS[damage & 127];
+                            Typed<?> newTag = tag.get()
+                                .set(DSL.remainderFinder(), tagRest.set("Potion", tagRest.createString(potionName == null ? "minecraft:water" : potionName)));
+                            output = output.set(tagFinder, newTag);
+                            if ((damage & 16384) == 16384) {
+                                output = output.set(idFinder, Pair.of(References.ITEM_NAME.typeName(), "minecraft:splash_potion"));
                             }
                         }
 
-                        if (s != 0) {
-                            dynamic = dynamic.set("Damage", dynamic.createShort((short)0));
+                        if (damage != 0) {
+                            rest = rest.set("Damage", rest.createShort((short)0));
                         }
 
-                        return typed2.set(DSL.remainderFinder(), dynamic);
+                        return output.set(DSL.remainderFinder(), rest);
                     }
                 }
 
-                return typed;
+                return input;
             }
         );
     }

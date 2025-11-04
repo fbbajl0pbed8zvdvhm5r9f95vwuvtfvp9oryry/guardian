@@ -18,12 +18,12 @@ import org.jspecify.annotations.Nullable;
 public record BlockElementFace(@Nullable Direction cullForDirection, int tintIndex, String texture, BlockElementFace.@Nullable UVs uvs, Quadrant rotation) {
     public static final int NO_TINT = -1;
 
-    public static float getU(BlockElementFace.UVs uVs, Quadrant quadrant, int i) {
-        return uVs.getVertexU(quadrant.rotateVertexIndex(i)) / 16.0F;
+    public static float getU(final BlockElementFace.UVs uvs, final Quadrant rotation, final int vertex) {
+        return uvs.getVertexU(rotation.rotateVertexIndex(vertex)) / 16.0F;
     }
 
-    public static float getV(BlockElementFace.UVs uVs, Quadrant quadrant, int i) {
-        return uVs.getVertexV(quadrant.rotateVertexIndex(i)) / 16.0F;
+    public static float getV(final BlockElementFace.UVs uvs, final Quadrant rotation, final int index) {
+        return uvs.getVertexV(rotation.rotateVertexIndex(index)) / 16.0F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -31,60 +31,60 @@ public record BlockElementFace(@Nullable Direction cullForDirection, int tintInd
         private static final int DEFAULT_TINT_INDEX = -1;
         private static final int DEFAULT_ROTATION = 0;
 
-        public BlockElementFace deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            Direction direction = getCullFacing(jsonObject);
-            int i = getTintIndex(jsonObject);
-            String string = getTexture(jsonObject);
-            BlockElementFace.UVs uVs = getUVs(jsonObject);
-            Quadrant quadrant = getRotation(jsonObject);
-            return new BlockElementFace(direction, i, string, uVs, quadrant);
+        public BlockElementFace deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context) throws JsonParseException {
+            JsonObject object = json.getAsJsonObject();
+            Direction cullDirection = getCullFacing(object);
+            int tintIndex = getTintIndex(object);
+            String texture = getTexture(object);
+            BlockElementFace.UVs uvs = getUVs(object);
+            Quadrant rotation = getRotation(object);
+            return new BlockElementFace(cullDirection, tintIndex, texture, uvs, rotation);
         }
 
-        private static int getTintIndex(JsonObject jsonObject) {
-            return GsonHelper.getAsInt(jsonObject, "tintindex", -1);
+        private static int getTintIndex(final JsonObject object) {
+            return GsonHelper.getAsInt(object, "tintindex", -1);
         }
 
-        private static String getTexture(JsonObject jsonObject) {
-            return GsonHelper.getAsString(jsonObject, "texture");
+        private static String getTexture(final JsonObject object) {
+            return GsonHelper.getAsString(object, "texture");
         }
 
-        private static @Nullable Direction getCullFacing(JsonObject jsonObject) {
-            String string = GsonHelper.getAsString(jsonObject, "cullface", "");
-            return Direction.byName(string);
+        private static @Nullable Direction getCullFacing(final JsonObject object) {
+            String cullFace = GsonHelper.getAsString(object, "cullface", "");
+            return Direction.byName(cullFace);
         }
 
-        private static Quadrant getRotation(JsonObject jsonObject) {
-            int i = GsonHelper.getAsInt(jsonObject, "rotation", 0);
-            return Quadrant.parseJson(i);
+        private static Quadrant getRotation(final JsonObject object) {
+            int rotation = GsonHelper.getAsInt(object, "rotation", 0);
+            return Quadrant.parseJson(rotation);
         }
 
-        private static BlockElementFace.@Nullable UVs getUVs(JsonObject jsonObject) {
-            if (!jsonObject.has("uv")) {
+        private static BlockElementFace.@Nullable UVs getUVs(final JsonObject object) {
+            if (!object.has("uv")) {
                 return null;
             }
 
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "uv");
-            if (jsonArray.size() != 4) {
-                throw new JsonParseException("Expected 4 uv values, found: " + jsonArray.size());
+            JsonArray uvArray = GsonHelper.getAsJsonArray(object, "uv");
+            if (uvArray.size() != 4) {
+                throw new JsonParseException("Expected 4 uv values, found: " + uvArray.size());
             }
 
-            float f = GsonHelper.convertToFloat(jsonArray.get(0), "minU");
-            float g = GsonHelper.convertToFloat(jsonArray.get(1), "minV");
-            float h = GsonHelper.convertToFloat(jsonArray.get(2), "maxU");
-            float i = GsonHelper.convertToFloat(jsonArray.get(3), "maxV");
-            return new BlockElementFace.UVs(f, g, h, i);
+            float minU = GsonHelper.convertToFloat(uvArray.get(0), "minU");
+            float minV = GsonHelper.convertToFloat(uvArray.get(1), "minV");
+            float maxU = GsonHelper.convertToFloat(uvArray.get(2), "maxU");
+            float maxV = GsonHelper.convertToFloat(uvArray.get(3), "maxV");
+            return new BlockElementFace.UVs(minU, minV, maxU, maxV);
         }
     }
 
     @Environment(EnvType.CLIENT)
     public record UVs(float minU, float minV, float maxU, float maxV) {
-        public float getVertexU(int i) {
-            return i != 0 && i != 1 ? this.maxU : this.minU;
+        public float getVertexU(final int index) {
+            return index != 0 && index != 1 ? this.maxU : this.minU;
         }
 
-        public float getVertexV(int i) {
-            return i != 0 && i != 3 ? this.maxV : this.minV;
+        public float getVertexV(final int index) {
+            return index != 0 && index != 3 ? this.maxV : this.minV;
         }
     }
 }

@@ -15,25 +15,25 @@ public class ClientboundLevelEventPacket implements Packet<ClientGamePacketListe
     private final int data;
     private final boolean globalEvent;
 
-    public ClientboundLevelEventPacket(int i, BlockPos blockPos, int j, boolean bl) {
-        this.type = i;
-        this.pos = blockPos.immutable();
-        this.data = j;
-        this.globalEvent = bl;
+    public ClientboundLevelEventPacket(final int type, final BlockPos pos, final int data, final boolean globalEvent) {
+        this.type = type;
+        this.pos = pos.immutable();
+        this.data = data;
+        this.globalEvent = globalEvent;
     }
 
-    private ClientboundLevelEventPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.type = friendlyByteBuf.readInt();
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.data = friendlyByteBuf.readInt();
-        this.globalEvent = friendlyByteBuf.readBoolean();
+    private ClientboundLevelEventPacket(final FriendlyByteBuf input) {
+        this.type = input.readInt();
+        this.pos = input.readBlockPos();
+        this.data = input.readInt();
+        this.globalEvent = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeInt(this.type);
-        friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeInt(this.data);
-        friendlyByteBuf.writeBoolean(this.globalEvent);
+    private void write(final FriendlyByteBuf output) {
+        output.writeInt(this.type);
+        output.writeBlockPos(this.pos);
+        output.writeInt(this.data);
+        output.writeBoolean(this.globalEvent);
     }
 
     @Override
@@ -41,8 +41,8 @@ public class ClientboundLevelEventPacket implements Packet<ClientGamePacketListe
         return GamePacketTypes.CLIENTBOUND_LEVEL_EVENT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleLevelEvent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleLevelEvent(this);
     }
 
     public boolean isGlobalEvent() {

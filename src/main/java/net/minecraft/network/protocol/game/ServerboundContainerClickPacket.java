@@ -45,8 +45,8 @@ public record ServerboundContainerClickPacket(
         return GamePacketTypes.SERVERBOUND_CONTAINER_CLICK;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleContainerClick(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleContainerClick(this);
     }
 }
 

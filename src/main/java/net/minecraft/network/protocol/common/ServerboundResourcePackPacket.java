@@ -11,13 +11,13 @@ public record ServerboundResourcePackPacket(UUID id, ServerboundResourcePackPack
         ServerboundResourcePackPacket::write, ServerboundResourcePackPacket::new
     );
 
-    private ServerboundResourcePackPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readUUID(), friendlyByteBuf.readEnum(ServerboundResourcePackPacket.Action.class));
+    private ServerboundResourcePackPacket(final FriendlyByteBuf input) {
+        this(input.readUUID(), input.readEnum(ServerboundResourcePackPacket.Action.class));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUUID(this.id);
-        friendlyByteBuf.writeEnum(this.action);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUUID(this.id);
+        output.writeEnum(this.action);
     }
 
     @Override
@@ -25,8 +25,8 @@ public record ServerboundResourcePackPacket(UUID id, ServerboundResourcePackPack
         return CommonPacketTypes.SERVERBOUND_RESOURCE_PACK;
     }
 
-    public void handle(ServerCommonPacketListener serverCommonPacketListener) {
-        serverCommonPacketListener.handleResourcePackResponse(this);
+    public void handle(final ServerCommonPacketListener listener) {
+        listener.handleResourcePackResponse(this);
     }
 
     public enum Action {

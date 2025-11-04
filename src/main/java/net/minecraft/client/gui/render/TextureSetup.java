@@ -22,23 +22,23 @@ public record TextureSetup(
     private static final TextureSetup NO_TEXTURE_SETUP = new TextureSetup(null, null, null, null, null, null);
     private static int sortKeySeed;
 
-    public static TextureSetup singleTexture(GpuTextureView gpuTextureView, GpuSampler gpuSampler) {
-        return new TextureSetup(gpuTextureView, null, null, gpuSampler, null, null);
+    public static TextureSetup singleTexture(final GpuTextureView texture, final GpuSampler sampler) {
+        return new TextureSetup(texture, null, null, sampler, null, null);
     }
 
-    public static TextureSetup singleTextureWithLightmap(GpuTextureView gpuTextureView, GpuSampler gpuSampler) {
+    public static TextureSetup singleTextureWithLightmap(final GpuTextureView texture, final GpuSampler sampler) {
         return new TextureSetup(
-            gpuTextureView,
+            texture,
             null,
             Minecraft.getInstance().gameRenderer.lightTexture().getTextureView(),
-            gpuSampler,
+            sampler,
             null,
             RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR)
         );
     }
 
-    public static TextureSetup doubleTexture(GpuTextureView gpuTextureView, GpuSampler gpuSampler, GpuTextureView gpuTextureView2, GpuSampler gpuSampler2) {
-        return new TextureSetup(gpuTextureView, gpuTextureView2, null, gpuSampler, gpuSampler2, null);
+    public static TextureSetup doubleTexture(final GpuTextureView texture0, final GpuSampler sampler0, final GpuTextureView texture1, final GpuSampler sampler1) {
+        return new TextureSetup(texture0, texture1, null, sampler0, sampler1, null);
     }
 
     public static TextureSetup noTexture() {

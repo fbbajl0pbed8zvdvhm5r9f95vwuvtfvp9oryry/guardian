@@ -11,7 +11,7 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public interface TextRenderable {
-    void render(Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl);
+    void render(Matrix4f pose, VertexConsumer buffer, int packedLightCoords, boolean flat);
 
     RenderType renderType(Font.DisplayMode displayMode);
 
@@ -28,7 +28,7 @@ public interface TextRenderable {
     float bottom();
 
     @Environment(EnvType.CLIENT)
-    interface Styled extends ActiveArea, TextRenderable {
+    interface Styled extends TextRenderable, ActiveArea {
         @Override
         default float activeLeft() {
             return this.left();

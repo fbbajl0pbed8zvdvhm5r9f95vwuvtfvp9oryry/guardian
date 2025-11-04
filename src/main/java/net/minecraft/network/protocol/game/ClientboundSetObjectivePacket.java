@@ -26,35 +26,35 @@ public class ClientboundSetObjectivePacket implements Packet<ClientGamePacketLis
     private final Optional<NumberFormat> numberFormat;
     private final int method;
 
-    public ClientboundSetObjectivePacket(Objective objective, int i) {
+    public ClientboundSetObjectivePacket(final Objective objective, final int method) {
         this.objectiveName = objective.getName();
         this.displayName = objective.getDisplayName();
         this.renderType = objective.getRenderType();
         this.numberFormat = Optional.ofNullable(objective.numberFormat());
-        this.method = i;
+        this.method = method;
     }
 
-    private ClientboundSetObjectivePacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.objectiveName = registryFriendlyByteBuf.readUtf();
-        this.method = registryFriendlyByteBuf.readByte();
+    private ClientboundSetObjectivePacket(final RegistryFriendlyByteBuf input) {
+        this.objectiveName = input.readUtf();
+        this.method = input.readByte();
         if (this.method != 0 && this.method != 2) {
             this.displayName = CommonComponents.EMPTY;
             this.renderType = ObjectiveCriteria.RenderType.INTEGER;
             this.numberFormat = Optional.empty();
         } else {
-            this.displayName = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
-            this.renderType = registryFriendlyByteBuf.readEnum(ObjectiveCriteria.RenderType.class);
-            this.numberFormat = NumberFormatTypes.OPTIONAL_STREAM_CODEC.decode(registryFriendlyByteBuf);
+            this.displayName = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(input);
+            this.renderType = input.readEnum(ObjectiveCriteria.RenderType.class);
+            this.numberFormat = NumberFormatTypes.OPTIONAL_STREAM_CODEC.decode(input);
         }
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeUtf(this.objectiveName);
-        registryFriendlyByteBuf.writeByte(this.method);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeUtf(this.objectiveName);
+        output.writeByte(this.method);
         if (this.method == 0 || this.method == 2) {
-            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.displayName);
-            registryFriendlyByteBuf.writeEnum(this.renderType);
-            NumberFormatTypes.OPTIONAL_STREAM_CODEC.encode(registryFriendlyByteBuf, this.numberFormat);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(output, this.displayName);
+            output.writeEnum(this.renderType);
+            NumberFormatTypes.OPTIONAL_STREAM_CODEC.encode(output, this.numberFormat);
         }
     }
 
@@ -63,8 +63,8 @@ public class ClientboundSetObjectivePacket implements Packet<ClientGamePacketLis
         return GamePacketTypes.CLIENTBOUND_SET_OBJECTIVE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleAddObjective(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleAddObjective(this);
     }
 
     public String getObjectiveName() {

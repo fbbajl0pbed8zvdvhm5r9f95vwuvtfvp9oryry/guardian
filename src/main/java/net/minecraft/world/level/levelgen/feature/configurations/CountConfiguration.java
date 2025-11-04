@@ -11,12 +11,12 @@ public class CountConfiguration implements FeatureConfiguration {
         .codec();
     private final IntProvider count;
 
-    public CountConfiguration(int i) {
-        this.count = ConstantInt.of(i);
+    public CountConfiguration(final int count) {
+        this.count = ConstantInt.of(count);
     }
 
-    public CountConfiguration(IntProvider intProvider) {
-        this.count = intProvider;
+    public CountConfiguration(final IntProvider count) {
+        this.count = count;
     }
 
     public IntProvider count() {

@@ -10,15 +10,15 @@ public class ChunkLoadCounter {
     private final List<ChunkHolder> pendingChunks = new ArrayList<>();
     private int totalChunks;
 
-    public void track(ServerLevel serverLevel, Runnable runnable) {
-        ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-        LongSet longSet = new LongOpenHashSet();
-        serverChunkCache.runDistanceManagerUpdates();
-        serverChunkCache.chunkMap.allChunksWithAtLeastStatus(ChunkStatus.FULL).forEach(chunkHolder -> longSet.add(chunkHolder.getPos().toLong()));
-        runnable.run();
-        serverChunkCache.runDistanceManagerUpdates();
-        serverChunkCache.chunkMap.allChunksWithAtLeastStatus(ChunkStatus.FULL).forEach(chunkHolder -> {
-            if (!longSet.contains(chunkHolder.getPos().toLong())) {
+    public void track(final ServerLevel level, final Runnable scheduler) {
+        ServerChunkCache chunkSource = level.getChunkSource();
+        LongSet alreadyLoadedChunks = new LongOpenHashSet();
+        chunkSource.runDistanceManagerUpdates();
+        chunkSource.chunkMap.allChunksWithAtLeastStatus(ChunkStatus.FULL).forEach(chunkHolder -> alreadyLoadedChunks.add(chunkHolder.getPos().toLong()));
+        scheduler.run();
+        chunkSource.runDistanceManagerUpdates();
+        chunkSource.chunkMap.allChunksWithAtLeastStatus(ChunkStatus.FULL).forEach(chunkHolder -> {
+            if (!alreadyLoadedChunks.contains(chunkHolder.getPos().toLong())) {
                 this.pendingChunks.add(chunkHolder);
                 this.totalChunks++;
             }

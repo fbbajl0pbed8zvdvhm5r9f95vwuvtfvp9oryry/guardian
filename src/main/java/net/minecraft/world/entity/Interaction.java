@@ -37,41 +37,41 @@ public class Interaction extends Entity implements Attackable, Targeting {
     private Interaction.@Nullable PlayerAction attack;
     private Interaction.@Nullable PlayerAction interaction;
 
-    public Interaction(EntityType<?> entityType, Level level) {
-        super(entityType, level);
+    public Interaction(final EntityType<?> type, final Level level) {
+        super(type, level);
         this.noPhysics = true;
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_WIDTH_ID, 1.0F);
-        builder.define(DATA_HEIGHT_ID, 1.0F);
-        builder.define(DATA_RESPONSE_ID, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_WIDTH_ID, 1.0F);
+        entityData.define(DATA_HEIGHT_ID, 1.0F);
+        entityData.define(DATA_RESPONSE_ID, false);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setWidth(valueInput.getFloatOr("width", 1.0F));
-        this.setHeight(valueInput.getFloatOr("height", 1.0F));
-        this.attack = valueInput.read("attack", Interaction.PlayerAction.CODEC).orElse(null);
-        this.interaction = valueInput.read("interaction", Interaction.PlayerAction.CODEC).orElse(null);
-        this.setResponse(valueInput.getBooleanOr("response", false));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.setWidth(input.getFloatOr("width", 1.0F));
+        this.setHeight(input.getFloatOr("height", 1.0F));
+        this.attack = input.read("attack", Interaction.PlayerAction.CODEC).orElse(null);
+        this.interaction = input.read("interaction", Interaction.PlayerAction.CODEC).orElse(null);
+        this.setResponse(input.getBooleanOr("response", false));
         this.setBoundingBox(this.makeBoundingBox());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putFloat("width", this.getWidth());
-        valueOutput.putFloat("height", this.getHeight());
-        valueOutput.storeNullable("attack", Interaction.PlayerAction.CODEC, this.attack);
-        valueOutput.storeNullable("interaction", Interaction.PlayerAction.CODEC, this.interaction);
-        valueOutput.putBoolean("response", this.getResponse());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.putFloat("width", this.getWidth());
+        output.putFloat("height", this.getHeight());
+        output.storeNullable("attack", Interaction.PlayerAction.CODEC, this.attack);
+        output.storeNullable("interaction", Interaction.PlayerAction.CODEC, this.interaction);
+        output.putBoolean("response", this.getResponse());
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (DATA_HEIGHT_ID.equals(entityDataAccessor) || DATA_WIDTH_ID.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_HEIGHT_ID.equals(accessor) || DATA_WIDTH_ID.equals(accessor)) {
             this.refreshDimensions();
         }
     }
@@ -97,8 +97,8 @@ public class Interaction extends Entity implements Attackable, Targeting {
     }
 
     @Override
-    public boolean skipAttackInteraction(Entity entity) {
-        if (entity instanceof Player player) {
+    public boolean skipAttackInteraction(final Entity source) {
+        if (source instanceof Player player) {
             this.attack = new Interaction.PlayerAction(player.getUUID(), this.level().getGameTime());
             if (player instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(serverPlayer, this, player.damageSources().generic(), 1.0F, 1.0F, false);
@@ -111,12 +111,12 @@ public class Interaction extends Entity implements Attackable, Targeting {
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         return false;
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
         if (this.level().isClientSide()) {
             return this.getResponse() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
@@ -139,24 +139,24 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return this.interaction != null ? this.level().getPlayerByUUID(this.interaction.player()) : null;
     }
 
-    private void setWidth(float f) {
-        this.entityData.set(DATA_WIDTH_ID, f);
+    private void setWidth(final float width) {
+        this.entityData.set(DATA_WIDTH_ID, width);
     }
 
     private float getWidth() {
         return this.entityData.get(DATA_WIDTH_ID);
     }
 
-    private void setHeight(float f) {
-        this.entityData.set(DATA_HEIGHT_ID, f);
+    private void setHeight(final float width) {
+        this.entityData.set(DATA_HEIGHT_ID, width);
     }
 
     private float getHeight() {
         return this.entityData.get(DATA_HEIGHT_ID);
     }
 
-    private void setResponse(boolean bl) {
-        this.entityData.set(DATA_RESPONSE_ID, bl);
+    private void setResponse(final boolean response) {
+        this.entityData.set(DATA_RESPONSE_ID, response);
     }
 
     private boolean getResponse() {
@@ -168,22 +168,22 @@ public class Interaction extends Entity implements Attackable, Targeting {
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    public EntityDimensions getDimensions(final Pose pose) {
         return this.getDimensions();
     }
 
     @Override
-    protected AABB makeBoundingBox(Vec3 vec3) {
-        return this.getDimensions().makeBoundingBox(vec3);
+    protected AABB makeBoundingBox(final Vec3 position) {
+        return this.getDimensions().makeBoundingBox(position);
     }
 
-    record PlayerAction(UUID player, long timestamp) {
+    private record PlayerAction(UUID player, long timestamp) {
         public static final Codec<Interaction.PlayerAction> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     UUIDUtil.CODEC.fieldOf("player").forGetter(Interaction.PlayerAction::player),
                     Codec.LONG.fieldOf("timestamp").forGetter(Interaction.PlayerAction::timestamp)
                 )
-                .apply(instance, Interaction.PlayerAction::new)
+                .apply(i, Interaction.PlayerAction::new)
         );
     }
 }

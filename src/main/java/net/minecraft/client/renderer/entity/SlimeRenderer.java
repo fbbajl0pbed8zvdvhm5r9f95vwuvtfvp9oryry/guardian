@@ -7,34 +7,34 @@ import net.minecraft.client.model.SlimeModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.SlimeOuterLayer;
 import net.minecraft.client.renderer.entity.state.SlimeRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.Slime;
 
 @Environment(EnvType.CLIENT)
 public class SlimeRenderer extends MobRenderer<Slime, SlimeRenderState, SlimeModel> {
-    public static final ResourceLocation SLIME_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/slime/slime.png");
+    public static final Identifier SLIME_LOCATION = Identifier.withDefaultNamespace("textures/entity/slime/slime.png");
 
-    public SlimeRenderer(EntityRendererProvider.Context context) {
+    public SlimeRenderer(final EntityRendererProvider.Context context) {
         super(context, new SlimeModel(context.bakeLayer(ModelLayers.SLIME)), 0.25F);
         this.addLayer(new SlimeOuterLayer(this, context.getModelSet()));
     }
 
-    protected float getShadowRadius(SlimeRenderState slimeRenderState) {
-        return slimeRenderState.size * 0.25F;
+    protected float getShadowRadius(final SlimeRenderState state) {
+        return state.size * 0.25F;
     }
 
-    protected void scale(SlimeRenderState slimeRenderState, PoseStack poseStack) {
-        float f = 0.999F;
+    protected void scale(final SlimeRenderState state, final PoseStack poseStack) {
+        float s = 0.999F;
         poseStack.scale(0.999F, 0.999F, 0.999F);
         poseStack.translate(0.0F, 0.001F, 0.0F);
-        float g = slimeRenderState.size;
-        float h = slimeRenderState.squish / (g * 0.5F + 1.0F);
-        float i = 1.0F / (h + 1.0F);
-        poseStack.scale(i * g, 1.0F / i * g, i * g);
+        float size = state.size;
+        float ss = state.squish / (size * 0.5F + 1.0F);
+        float w = 1.0F / (ss + 1.0F);
+        poseStack.scale(w * size, 1.0F / w * size, w * size);
     }
 
-    public ResourceLocation getTextureLocation(SlimeRenderState slimeRenderState) {
+    public Identifier getTextureLocation(final SlimeRenderState state) {
         return SLIME_LOCATION;
     }
 
@@ -42,10 +42,10 @@ public class SlimeRenderer extends MobRenderer<Slime, SlimeRenderState, SlimeMod
         return new SlimeRenderState();
     }
 
-    public void extractRenderState(Slime slime, SlimeRenderState slimeRenderState, float f) {
-        super.extractRenderState(slime, slimeRenderState, f);
-        slimeRenderState.squish = Mth.lerp(f, slime.oSquish, slime.squish);
-        slimeRenderState.size = slime.getSize();
+    public void extractRenderState(final Slime entity, final SlimeRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.squish = Mth.lerp(partialTicks, entity.oSquish, entity.squish);
+        state.size = entity.getSize();
     }
 }
 

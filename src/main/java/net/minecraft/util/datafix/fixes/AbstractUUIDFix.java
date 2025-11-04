@@ -15,41 +15,38 @@ import java.util.function.Function;
 public abstract class AbstractUUIDFix extends DataFix {
     protected TypeReference typeReference;
 
-    public AbstractUUIDFix(Schema schema, TypeReference typeReference) {
-        super(schema, false);
+    public AbstractUUIDFix(final Schema outputSchema, final TypeReference typeReference) {
+        super(outputSchema, false);
         this.typeReference = typeReference;
     }
 
-    protected Typed<?> updateNamedChoice(Typed<?> typed, String string, Function<Dynamic<?>, Dynamic<?>> function) {
-        Type<?> type = this.getInputSchema().getChoiceType(this.typeReference, string);
-        Type<?> type2 = this.getOutputSchema().getChoiceType(this.typeReference, string);
-        return typed.updateTyped(DSL.namedChoice(string, type), type2, typedx -> typedx.update(DSL.remainderFinder(), function));
+    protected Typed<?> updateNamedChoice(final Typed<?> input, final String name, final Function<Dynamic<?>, Dynamic<?>> function) {
+        Type<?> oldType = this.getInputSchema().getChoiceType(this.typeReference, name);
+        Type<?> newType = this.getOutputSchema().getChoiceType(this.typeReference, name);
+        return input.updateTyped(DSL.namedChoice(name, oldType), newType, typedTag -> typedTag.update(DSL.remainderFinder(), function));
     }
 
-    protected static Optional<Dynamic<?>> replaceUUIDString(Dynamic<?> dynamic, String string, String string2) {
-        return createUUIDFromString(dynamic, string).map(dynamic2 -> dynamic.remove(string).set(string2, (Dynamic<?>)dynamic2));
+    protected static Optional<Dynamic<?>> replaceUUIDString(final Dynamic<?> tag, final String oldKey, final String newKey) {
+        return createUUIDFromString(tag, oldKey).map(uuidTag -> tag.remove(oldKey).set(newKey, (Dynamic<?>)uuidTag));
     }
 
-    protected static Optional<Dynamic<?>> replaceUUIDMLTag(Dynamic<?> dynamic, String string, String string2) {
-        return dynamic.get(string)
-            .result()
-            .flatMap(AbstractUUIDFix::createUUIDFromML)
-            .map(dynamic2 -> dynamic.remove(string).set(string2, (Dynamic<?>)dynamic2));
+    protected static Optional<Dynamic<?>> replaceUUIDMLTag(final Dynamic<?> tag, final String oldKey, final String newKey) {
+        return tag.get(oldKey).result().flatMap(AbstractUUIDFix::createUUIDFromML).map(uuidTag -> tag.remove(oldKey).set(newKey, (Dynamic<?>)uuidTag));
     }
 
-    protected static Optional<Dynamic<?>> replaceUUIDLeastMost(Dynamic<?> dynamic, String string, String string2) {
-        String string3 = string + "Most";
-        String string4 = string + "Least";
-        return createUUIDFromLongs(dynamic, string3, string4).map(dynamic2 -> dynamic.remove(string3).remove(string4).set(string2, (Dynamic<?>)dynamic2));
+    protected static Optional<Dynamic<?>> replaceUUIDLeastMost(final Dynamic<?> tag, final String oldKey, final String newKey) {
+        String mostKey = oldKey + "Most";
+        String leastKey = oldKey + "Least";
+        return createUUIDFromLongs(tag, mostKey, leastKey).map(uuidTag -> tag.remove(mostKey).remove(leastKey).set(newKey, (Dynamic<?>)uuidTag));
     }
 
-    protected static Optional<Dynamic<?>> createUUIDFromString(Dynamic<?> dynamic, String string) {
-        return dynamic.get(string).result().flatMap(dynamic2 -> {
-            String stringx = dynamic2.asString(null);
-            if (stringx != null) {
+    protected static Optional<Dynamic<?>> createUUIDFromString(final Dynamic<?> tag, final String oldKey) {
+        return tag.get(oldKey).result().flatMap(uuidStringTag -> {
+            String uuidString = uuidStringTag.asString(null);
+            if (uuidString != null) {
                 try {
-                    UUID uUID = UUID.fromString(stringx);
-                    return createUUIDTag(dynamic, uUID.getMostSignificantBits(), uUID.getLeastSignificantBits());
+                    UUID uuid = UUID.fromString(uuidString);
+                    return createUUIDTag(tag, uuid.getMostSignificantBits(), uuid.getLeastSignificantBits());
                 } catch (IllegalArgumentException var4) {
                 }
             }
@@ -58,18 +55,24 @@ public abstract class AbstractUUIDFix extends DataFix {
         });
     }
 
-    protected static Optional<Dynamic<?>> createUUIDFromML(Dynamic<?> dynamic) {
-        return createUUIDFromLongs(dynamic, "M", "L");
+    protected static Optional<Dynamic<?>> createUUIDFromML(final Dynamic<?> tag) {
+        return createUUIDFromLongs(tag, "M", "L");
     }
 
-    protected static Optional<Dynamic<?>> createUUIDFromLongs(Dynamic<?> dynamic, String string, String string2) {
-        long l = dynamic.get(string).asLong(0L);
-        long m = dynamic.get(string2).asLong(0L);
-        return l != 0L && m != 0L ? createUUIDTag(dynamic, l, m) : Optional.empty();
+    protected static Optional<Dynamic<?>> createUUIDFromLongs(final Dynamic<?> tag, final String mostKey, final String leastKey) {
+        long mostSignificantBits = tag.get(mostKey).asLong(0L);
+        long leastSignificantBits = tag.get(leastKey).asLong(0L);
+        return mostSignificantBits != 0L && leastSignificantBits != 0L ? createUUIDTag(tag, mostSignificantBits, leastSignificantBits) : Optional.empty();
     }
 
-    protected static Optional<Dynamic<?>> createUUIDTag(Dynamic<?> dynamic, long l, long m) {
-        return Optional.of(dynamic.createIntList(Arrays.stream(new int[]{(int)(l >> 32), (int)l, (int)(m >> 32), (int)m})));
+    protected static Optional<Dynamic<?>> createUUIDTag(final Dynamic<?> tag, final long mostSignificantBits, final long leastSignificantBits) {
+        return Optional.of(
+            tag.createIntList(
+                Arrays.stream(
+                    new int[]{(int)(mostSignificantBits >> 32), (int)mostSignificantBits, (int)(leastSignificantBits >> 32), (int)leastSignificantBits}
+                )
+            )
+        );
     }
 }
 

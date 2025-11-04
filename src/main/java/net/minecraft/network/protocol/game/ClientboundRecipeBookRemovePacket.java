@@ -18,8 +18,8 @@ public record ClientboundRecipeBookRemovePacket(List<RecipeDisplayId> recipes) i
         return GamePacketTypes.CLIENTBOUND_RECIPE_BOOK_REMOVE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleRecipeBookRemove(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleRecipeBookRemove(this);
     }
 }
 

@@ -110,37 +110,37 @@ public final class ItemStack implements DataComponentHolder {
     private static final Component INTANGIBLE_TOOLTIP = Component.translatable("item.intangible").withStyle(ChatFormatting.GRAY);
     public static final MapCodec<ItemStack> MAP_CODEC = MapCodec.recursive(
         "ItemStack",
-        codec -> RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+        subCodec -> RecordCodecBuilder.mapCodec(
+            i -> i.group(
                     Item.CODEC.fieldOf("id").forGetter(ItemStack::getItemHolder),
                     ExtraCodecs.intRange(1, 99).fieldOf("count").orElse(1).forGetter(ItemStack::getCount),
-                    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(itemStack -> itemStack.components.asPatch())
+                    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(s -> s.components.asPatch())
                 )
-                .apply(instance, ItemStack::new)
+                .apply(i, ItemStack::new)
         )
     );
     public static final Codec<ItemStack> CODEC = Codec.lazyInitialized(MAP_CODEC::codec);
     public static final Codec<ItemStack> SINGLE_ITEM_CODEC = Codec.lazyInitialized(
         () -> RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Item.CODEC.fieldOf("id").forGetter(ItemStack::getItemHolder),
-                    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(itemStack -> itemStack.components.asPatch())
+                    DataComponentPatch.CODEC.optionalFieldOf("components", DataComponentPatch.EMPTY).forGetter(s -> s.components.asPatch())
                 )
-                .apply(instance, (holder, dataComponentPatch) -> new ItemStack(holder, 1, dataComponentPatch))
+                .apply(i, (item, components) -> new ItemStack(item, 1, components))
         )
     );
     public static final Codec<ItemStack> STRICT_CODEC = CODEC.validate(ItemStack::validateStrict);
     public static final Codec<ItemStack> STRICT_SINGLE_ITEM_CODEC = SINGLE_ITEM_CODEC.validate(ItemStack::validateStrict);
     public static final Codec<ItemStack> OPTIONAL_CODEC = ExtraCodecs.optionalEmptyMap(CODEC)
-        .xmap(optional -> optional.orElse(ItemStack.EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
+        .xmap(itemStack -> itemStack.orElse(ItemStack.EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
     public static final Codec<ItemStack> SIMPLE_ITEM_CODEC = Item.CODEC.xmap(ItemStack::new, ItemStack::getItemHolder);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_STREAM_CODEC = createOptionalStreamCodec(DataComponentPatch.STREAM_CODEC);
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> OPTIONAL_UNTRUSTED_STREAM_CODEC = createOptionalStreamCodec(
         DataComponentPatch.DELIMITED_STREAM_CODEC
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemStack> STREAM_CODEC = new StreamCodec<RegistryFriendlyByteBuf, ItemStack>() {
-        public ItemStack decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            ItemStack itemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(registryFriendlyByteBuf);
+        public ItemStack decode(final RegistryFriendlyByteBuf input) {
+            ItemStack itemStack = ItemStack.OPTIONAL_STREAM_CODEC.decode(input);
             if (itemStack.isEmpty()) {
                 throw new DecoderException("Empty ItemStack not allowed");
             } else {
@@ -148,12 +148,12 @@ public final class ItemStack implements DataComponentHolder {
             }
         }
 
-        public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, ItemStack itemStack) {
+        public void encode(final RegistryFriendlyByteBuf output, final ItemStack itemStack) {
             if (itemStack.isEmpty()) {
                 throw new EncoderException("Empty ItemStack not allowed");
             }
 
-            ItemStack.OPTIONAL_STREAM_CODEC.encode(registryFriendlyByteBuf, itemStack);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(output, itemStack);
         }
     };
     public static final StreamCodec<RegistryFriendlyByteBuf, List<ItemStack>> OPTIONAL_LIST_STREAM_CODEC = OPTIONAL_STREAM_CODEC.apply(
@@ -166,13 +166,13 @@ public final class ItemStack implements DataComponentHolder {
     private int popTime;
     @Deprecated
     private final @Nullable Item item;
-    final PatchedDataComponentMap components;
+    private final PatchedDataComponentMap components;
     private @Nullable Entity entityRepresentation;
 
-    public static DataResult<ItemStack> validateStrict(ItemStack itemStack) {
-        DataResult<Unit> dataResult = validateComponents(itemStack.getComponents());
-        if (dataResult.isError()) {
-            return dataResult.map(unit -> itemStack);
+    public static DataResult<ItemStack> validateStrict(final ItemStack itemStack) {
+        DataResult<Unit> result = validateComponents(itemStack.getComponents());
+        if (result.isError()) {
+            return result.map(unit -> itemStack);
         } else {
             return itemStack.getCount() > itemStack.getMaxStackSize()
                 ? DataResult.error(() -> "Item stack with stack size of " + itemStack.getCount() + " was larger than maximum: " + itemStack.getMaxStackSize())
@@ -181,46 +181,46 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     private static StreamCodec<RegistryFriendlyByteBuf, ItemStack> createOptionalStreamCodec(
-        final StreamCodec<RegistryFriendlyByteBuf, DataComponentPatch> streamCodec
+        final StreamCodec<RegistryFriendlyByteBuf, DataComponentPatch> patchCodec
     ) {
         return new StreamCodec<RegistryFriendlyByteBuf, ItemStack>() {
-            public ItemStack decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-                int i = registryFriendlyByteBuf.readVarInt();
-                if (i <= 0) {
+            public ItemStack decode(final RegistryFriendlyByteBuf input) {
+                int count = input.readVarInt();
+                if (count <= 0) {
                     return ItemStack.EMPTY;
                 }
 
-                Holder<Item> holder = Item.STREAM_CODEC.decode(registryFriendlyByteBuf);
-                DataComponentPatch dataComponentPatch = streamCodec.decode(registryFriendlyByteBuf);
-                return new ItemStack(holder, i, dataComponentPatch);
+                Holder<Item> item = Item.STREAM_CODEC.decode(input);
+                DataComponentPatch patch = patchCodec.decode(input);
+                return new ItemStack(item, count, patch);
             }
 
-            public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, ItemStack itemStack) {
+            public void encode(final RegistryFriendlyByteBuf output, final ItemStack itemStack) {
                 if (itemStack.isEmpty()) {
-                    registryFriendlyByteBuf.writeVarInt(0);
+                    output.writeVarInt(0);
                 } else {
-                    registryFriendlyByteBuf.writeVarInt(itemStack.getCount());
-                    Item.STREAM_CODEC.encode(registryFriendlyByteBuf, itemStack.getItemHolder());
-                    streamCodec.encode(registryFriendlyByteBuf, itemStack.components.asPatch());
+                    output.writeVarInt(itemStack.getCount());
+                    Item.STREAM_CODEC.encode(output, itemStack.getItemHolder());
+                    patchCodec.encode(output, itemStack.components.asPatch());
                 }
             }
         };
     }
 
-    public static StreamCodec<RegistryFriendlyByteBuf, ItemStack> validatedStreamCodec(final StreamCodec<RegistryFriendlyByteBuf, ItemStack> streamCodec) {
+    public static StreamCodec<RegistryFriendlyByteBuf, ItemStack> validatedStreamCodec(final StreamCodec<RegistryFriendlyByteBuf, ItemStack> codec) {
         return new StreamCodec<RegistryFriendlyByteBuf, ItemStack>() {
-            public ItemStack decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-                ItemStack itemStack = streamCodec.decode(registryFriendlyByteBuf);
+            public ItemStack decode(final RegistryFriendlyByteBuf input) {
+                ItemStack itemStack = codec.decode(input);
                 if (!itemStack.isEmpty()) {
-                    RegistryOps<Unit> registryOps = registryFriendlyByteBuf.registryAccess().createSerializationContext(NullOps.INSTANCE);
-                    ItemStack.CODEC.encodeStart(registryOps, itemStack).getOrThrow(DecoderException::new);
+                    RegistryOps<Unit> ops = input.registryAccess().createSerializationContext(NullOps.INSTANCE);
+                    ItemStack.CODEC.encodeStart(ops, itemStack).getOrThrow(DecoderException::new);
                 }
 
                 return itemStack;
             }
 
-            public void encode(RegistryFriendlyByteBuf registryFriendlyByteBuf, ItemStack itemStack) {
-                streamCodec.encode(registryFriendlyByteBuf, itemStack);
+            public void encode(final RegistryFriendlyByteBuf output, final ItemStack value) {
+                codec.encode(output, value);
             }
         };
     }
@@ -246,53 +246,53 @@ public final class ItemStack implements DataComponentHolder {
         return !this.isEmpty() ? this.components.toImmutableMap() : DataComponentMap.EMPTY;
     }
 
-    public boolean hasNonDefault(DataComponentType<?> dataComponentType) {
-        return !this.isEmpty() && this.components.hasNonDefault(dataComponentType);
+    public boolean hasNonDefault(final DataComponentType<?> type) {
+        return !this.isEmpty() && this.components.hasNonDefault(type);
     }
 
-    public ItemStack(ItemLike itemLike) {
-        this(itemLike, 1);
+    public ItemStack(final ItemLike item) {
+        this(item, 1);
     }
 
-    public ItemStack(Holder<Item> holder) {
-        this(holder.value(), 1);
+    public ItemStack(final Holder<Item> item) {
+        this(item.value(), 1);
     }
 
-    public ItemStack(Holder<Item> holder, int i, DataComponentPatch dataComponentPatch) {
-        this(holder.value(), i, PatchedDataComponentMap.fromPatch(holder.value().components(), dataComponentPatch));
+    public ItemStack(final Holder<Item> item, final int count, final DataComponentPatch components) {
+        this(item.value(), count, PatchedDataComponentMap.fromPatch(item.value().components(), components));
     }
 
-    public ItemStack(Holder<Item> holder, int i) {
-        this(holder.value(), i);
+    public ItemStack(final Holder<Item> item, final int count) {
+        this(item.value(), count);
     }
 
-    public ItemStack(ItemLike itemLike, int i) {
-        this(itemLike, i, new PatchedDataComponentMap(itemLike.asItem().components()));
+    public ItemStack(final ItemLike item, final int count) {
+        this(item, count, new PatchedDataComponentMap(item.asItem().components()));
     }
 
-    private ItemStack(ItemLike itemLike, int i, PatchedDataComponentMap patchedDataComponentMap) {
-        this.item = itemLike.asItem();
-        this.count = i;
-        this.components = patchedDataComponentMap;
+    private ItemStack(final ItemLike item, final int count, final PatchedDataComponentMap components) {
+        this.item = item.asItem();
+        this.count = count;
+        this.components = components;
     }
 
-    private ItemStack(@Nullable Void void_) {
+    private ItemStack(final @Nullable Void nullMarker) {
         this.item = null;
         this.components = new PatchedDataComponentMap(DataComponentMap.EMPTY);
     }
 
-    public static DataResult<Unit> validateComponents(DataComponentMap dataComponentMap) {
-        if (dataComponentMap.has(DataComponents.MAX_DAMAGE) && dataComponentMap.getOrDefault(DataComponents.MAX_STACK_SIZE, 1) > 1) {
+    public static DataResult<Unit> validateComponents(final DataComponentMap components) {
+        if (components.has(DataComponents.MAX_DAMAGE) && components.getOrDefault(DataComponents.MAX_STACK_SIZE, 1) > 1) {
             return DataResult.error(() -> "Item cannot be both damageable and stackable");
         }
 
-        ItemContainerContents itemContainerContents = dataComponentMap.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        ItemContainerContents container = components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
 
-        for (ItemStack itemStack : itemContainerContents.nonEmptyItems()) {
-            int i = itemStack.getCount();
-            int j = itemStack.getMaxStackSize();
-            if (i > j) {
-                return DataResult.error(() -> "Item stack with count of " + i + " was larger than maximum: " + j);
+        for (ItemStack item : container.nonEmptyItems()) {
+            int itemCount = item.getCount();
+            int maxStackSize = item.getMaxStackSize();
+            if (itemCount > maxStackSize) {
+                return DataResult.error(() -> "Item stack with count of " + itemCount + " was larger than maximum: " + maxStackSize);
             }
         }
 
@@ -303,15 +303,15 @@ public final class ItemStack implements DataComponentHolder {
         return this == EMPTY || this.item == Items.AIR || this.count <= 0;
     }
 
-    public boolean isItemEnabled(FeatureFlagSet featureFlagSet) {
-        return this.isEmpty() || this.getItem().isEnabled(featureFlagSet);
+    public boolean isItemEnabled(final FeatureFlagSet enabledFeatures) {
+        return this.isEmpty() || this.getItem().isEnabled(enabledFeatures);
     }
 
-    public ItemStack split(int i) {
-        int j = Math.min(i, this.getCount());
-        ItemStack itemStack = this.copyWithCount(j);
-        this.shrink(j);
-        return itemStack;
+    public ItemStack split(final int amount) {
+        int realAmount = Math.min(amount, this.getCount());
+        ItemStack result = this.copyWithCount(realAmount);
+        this.shrink(realAmount);
+        return result;
     }
 
     public ItemStack copyAndClear() {
@@ -319,9 +319,9 @@ public final class ItemStack implements DataComponentHolder {
             return EMPTY;
         }
 
-        ItemStack itemStack = this.copy();
+        ItemStack result = this.copy();
         this.setCount(0);
-        return itemStack;
+        return result;
     }
 
     public Item getItem() {
@@ -332,85 +332,83 @@ public final class ItemStack implements DataComponentHolder {
         return this.getItem().builtInRegistryHolder();
     }
 
-    public boolean is(TagKey<Item> tagKey) {
-        return this.getItem().builtInRegistryHolder().is(tagKey);
+    public boolean is(final TagKey<Item> tag) {
+        return this.getItem().builtInRegistryHolder().is(tag);
     }
 
-    public boolean is(Item item) {
+    public boolean is(final Item item) {
         return this.getItem() == item;
     }
 
-    public boolean is(Predicate<Holder<Item>> predicate) {
-        return predicate.test(this.getItem().builtInRegistryHolder());
+    public boolean is(final Predicate<Holder<Item>> item) {
+        return item.test(this.getItem().builtInRegistryHolder());
     }
 
-    public boolean is(Holder<Item> holder) {
-        return this.getItem().builtInRegistryHolder() == holder;
+    public boolean is(final Holder<Item> item) {
+        return this.getItem().builtInRegistryHolder() == item;
     }
 
-    public boolean is(HolderSet<Item> holderSet) {
-        return holderSet.contains(this.getItemHolder());
+    public boolean is(final HolderSet<Item> set) {
+        return set.contains(this.getItemHolder());
     }
 
     public Stream<TagKey<Item>> getTags() {
         return this.getItem().builtInRegistryHolder().tags();
     }
 
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Player player = useOnContext.getPlayer();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        if (player != null
-            && !player.getAbilities().mayBuild
-            && !this.canPlaceOnBlockInAdventureMode(new BlockInWorld(useOnContext.getLevel(), blockPos, false))) {
+    public InteractionResult useOn(final UseOnContext context) {
+        Player player = context.getPlayer();
+        BlockPos pos = context.getClickedPos();
+        if (player != null && !player.getAbilities().mayBuild && !this.canPlaceOnBlockInAdventureMode(new BlockInWorld(context.getLevel(), pos, false))) {
             return InteractionResult.PASS;
         }
 
-        Item item = this.getItem();
-        InteractionResult interactionResult = item.useOn(useOnContext);
-        if (player != null && interactionResult instanceof InteractionResult.Success success && success.wasItemInteraction()) {
-            player.awardStat(Stats.ITEM_USED.get(item));
+        Item usedItem = this.getItem();
+        InteractionResult result = usedItem.useOn(context);
+        if (player != null && result instanceof InteractionResult.Success success && success.wasItemInteraction()) {
+            player.awardStat(Stats.ITEM_USED.get(usedItem));
         }
 
-        return interactionResult;
+        return result;
     }
 
-    public float getDestroySpeed(BlockState blockState) {
-        return this.getItem().getDestroySpeed(this, blockState);
+    public float getDestroySpeed(final BlockState state) {
+        return this.getItem().getDestroySpeed(this, state);
     }
 
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = this.copy();
-        boolean bl = this.getUseDuration(player) <= 0;
-        InteractionResult interactionResult = this.getItem().use(level, player, interactionHand);
-        return bl && interactionResult instanceof InteractionResult.Success success
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack stackBeforeUse = this.copy();
+        boolean isInstantlyUsed = this.getUseDuration(player) <= 0;
+        InteractionResult result = this.getItem().use(level, player, hand);
+        return isInstantlyUsed && result instanceof InteractionResult.Success success
             ? success.heldItemTransformedTo(
                 success.heldItemTransformedTo() == null
-                    ? this.applyAfterUseComponentSideEffects(player, itemStack)
-                    : success.heldItemTransformedTo().applyAfterUseComponentSideEffects(player, itemStack)
+                    ? this.applyAfterUseComponentSideEffects(player, stackBeforeUse)
+                    : success.heldItemTransformedTo().applyAfterUseComponentSideEffects(player, stackBeforeUse)
             )
-            : interactionResult;
+            : result;
     }
 
-    public ItemStack finishUsingItem(Level level, LivingEntity livingEntity) {
-        ItemStack itemStack = this.copy();
-        ItemStack itemStack2 = this.getItem().finishUsingItem(this, level, livingEntity);
-        return itemStack2.applyAfterUseComponentSideEffects(livingEntity, itemStack);
+    public ItemStack finishUsingItem(final Level level, final LivingEntity livingEntity) {
+        ItemStack stackBeforeUse = this.copy();
+        ItemStack result = this.getItem().finishUsingItem(this, level, livingEntity);
+        return result.applyAfterUseComponentSideEffects(livingEntity, stackBeforeUse);
     }
 
-    private ItemStack applyAfterUseComponentSideEffects(LivingEntity livingEntity, ItemStack itemStack) {
-        UseRemainder useRemainder = itemStack.get(DataComponents.USE_REMAINDER);
-        UseCooldown useCooldown = itemStack.get(DataComponents.USE_COOLDOWN);
-        int i = itemStack.getCount();
-        ItemStack itemStack2 = this;
+    private ItemStack applyAfterUseComponentSideEffects(final LivingEntity user, final ItemStack stackBeforeUsing) {
+        UseRemainder useRemainder = stackBeforeUsing.get(DataComponents.USE_REMAINDER);
+        UseCooldown useCooldown = stackBeforeUsing.get(DataComponents.USE_COOLDOWN);
+        int stackCountBeforeUsing = stackBeforeUsing.getCount();
+        ItemStack result = this;
         if (useRemainder != null) {
-            itemStack2 = useRemainder.convertIntoRemainder(itemStack2, i, livingEntity.hasInfiniteMaterials(), livingEntity::handleExtraItemsCreatedOnUse);
+            result = useRemainder.convertIntoRemainder(result, stackCountBeforeUsing, user.hasInfiniteMaterials(), user::handleExtraItemsCreatedOnUse);
         }
 
         if (useCooldown != null) {
-            useCooldown.apply(itemStack, livingEntity);
+            useCooldown.apply(stackBeforeUsing, user);
         }
 
-        return itemStack2;
+        return result;
     }
 
     public int getMaxStackSize() {
@@ -433,8 +431,8 @@ public final class ItemStack implements DataComponentHolder {
         return Mth.clamp(this.getOrDefault(DataComponents.DAMAGE, 0), 0, this.getMaxDamage());
     }
 
-    public void setDamageValue(int i) {
-        this.set(DataComponents.DAMAGE, Mth.clamp(i, 0, this.getMaxDamage()));
+    public void setDamageValue(final int value) {
+        this.set(DataComponents.DAMAGE, Mth.clamp(value, 0, this.getMaxDamage()));
     }
 
     public int getMaxDamage() {
@@ -449,72 +447,69 @@ public final class ItemStack implements DataComponentHolder {
         return this.isDamageableItem() && this.getDamageValue() >= this.getMaxDamage() - 1;
     }
 
-    public void hurtAndBreak(int i, ServerLevel serverLevel, @Nullable ServerPlayer serverPlayer, Consumer<Item> consumer) {
-        int j = this.processDurabilityChange(i, serverLevel, serverPlayer);
-        if (j != 0) {
-            this.applyDamage(this.getDamageValue() + j, serverPlayer, consumer);
+    public void hurtAndBreak(final int amount, final ServerLevel level, final @Nullable ServerPlayer player, final Consumer<Item> onBreak) {
+        int newAmount = this.processDurabilityChange(amount, level, player);
+        if (newAmount != 0) {
+            this.applyDamage(this.getDamageValue() + newAmount, player, onBreak);
         }
     }
 
-    private int processDurabilityChange(int i, ServerLevel serverLevel, @Nullable ServerPlayer serverPlayer) {
+    private int processDurabilityChange(final int amount, final ServerLevel level, final @Nullable ServerPlayer player) {
         if (!this.isDamageableItem()) {
             return 0;
-        } else if (serverPlayer != null && serverPlayer.hasInfiniteMaterials()) {
+        } else if (player != null && player.hasInfiniteMaterials()) {
             return 0;
         } else {
-            return i > 0 ? EnchantmentHelper.processDurabilityChange(serverLevel, this, i) : i;
+            return amount > 0 ? EnchantmentHelper.processDurabilityChange(level, this, amount) : amount;
         }
     }
 
-    private void applyDamage(int i, @Nullable ServerPlayer serverPlayer, Consumer<Item> consumer) {
-        if (serverPlayer != null) {
-            CriteriaTriggers.ITEM_DURABILITY_CHANGED.trigger(serverPlayer, this, i);
+    private void applyDamage(final int newDamage, final @Nullable ServerPlayer player, final Consumer<Item> onBreak) {
+        if (player != null) {
+            CriteriaTriggers.ITEM_DURABILITY_CHANGED.trigger(player, this, newDamage);
         }
 
-        this.setDamageValue(i);
+        this.setDamageValue(newDamage);
         if (this.isBroken()) {
             Item item = this.getItem();
             this.shrink(1);
-            consumer.accept(item);
+            onBreak.accept(item);
         }
     }
 
-    public void hurtWithoutBreaking(int i, Player player) {
+    public void hurtWithoutBreaking(final int amount, final Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            int j = this.processDurabilityChange(i, serverPlayer.level(), serverPlayer);
-            if (j == 0) {
+            int newAmount = this.processDurabilityChange(amount, serverPlayer.level(), serverPlayer);
+            if (newAmount == 0) {
                 return;
             }
 
-            int k = Math.min(this.getDamageValue() + j, this.getMaxDamage() - 1);
-            this.applyDamage(k, serverPlayer, item -> {});
+            int newDamage = Math.min(this.getDamageValue() + newAmount, this.getMaxDamage() - 1);
+            this.applyDamage(newDamage, serverPlayer, i -> {});
         }
     }
 
-    public void hurtAndBreak(int i, LivingEntity livingEntity, InteractionHand interactionHand) {
-        this.hurtAndBreak(i, livingEntity, interactionHand.asEquipmentSlot());
+    public void hurtAndBreak(final int amount, final LivingEntity owner, final InteractionHand hand) {
+        this.hurtAndBreak(amount, owner, hand.asEquipmentSlot());
     }
 
-    public void hurtAndBreak(int i, LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
-        if (livingEntity.level() instanceof ServerLevel serverLevel) {
+    public void hurtAndBreak(final int amount, final LivingEntity owner, final EquipmentSlot slot) {
+        if (owner.level() instanceof ServerLevel serverLevel) {
             this.hurtAndBreak(
-                i,
-                serverLevel,
-                livingEntity instanceof ServerPlayer serverPlayer ? serverPlayer : null,
-                item -> livingEntity.onEquippedItemBroken(item, equipmentSlot)
+                amount, serverLevel, owner instanceof ServerPlayer player ? player : null, brokenItem -> owner.onEquippedItemBroken(brokenItem, slot)
             );
         }
     }
 
-    public ItemStack hurtAndConvertOnBreak(int i, ItemLike itemLike, LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
-        this.hurtAndBreak(i, livingEntity, equipmentSlot);
+    public ItemStack hurtAndConvertOnBreak(final int amount, final ItemLike newItem, final LivingEntity owner, final EquipmentSlot slot) {
+        this.hurtAndBreak(amount, owner, slot);
         if (this.isEmpty()) {
-            ItemStack itemStack = this.transmuteCopyIgnoreEmpty(itemLike, 1);
-            if (itemStack.isDamageableItem()) {
-                itemStack.setDamageValue(0);
+            ItemStack replacement = this.transmuteCopyIgnoreEmpty(newItem, 1);
+            if (replacement.isDamageableItem()) {
+                replacement.setDamageValue(0);
             }
 
-            return itemStack;
+            return replacement;
         } else {
             return this;
         }
@@ -532,20 +527,22 @@ public final class ItemStack implements DataComponentHolder {
         return this.getItem().getBarColor(this);
     }
 
-    public boolean overrideStackedOnOther(Slot slot, ClickAction clickAction, Player player) {
+    public boolean overrideStackedOnOther(final Slot slot, final ClickAction clickAction, final Player player) {
         return this.getItem().overrideStackedOnOther(this, slot, clickAction, player);
     }
 
-    public boolean overrideOtherStackedOnMe(ItemStack itemStack, Slot slot, ClickAction clickAction, Player player, SlotAccess slotAccess) {
-        return this.getItem().overrideOtherStackedOnMe(this, itemStack, slot, clickAction, player, slotAccess);
+    public boolean overrideOtherStackedOnMe(
+        final ItemStack other, final Slot slot, final ClickAction clickAction, final Player player, final SlotAccess carriedItem
+    ) {
+        return this.getItem().overrideOtherStackedOnMe(this, other, slot, clickAction, player, carriedItem);
     }
 
-    public boolean hurtEnemy(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        Item item = this.getItem();
-        item.hurtEnemy(this, livingEntity, livingEntity2);
+    public boolean hurtEnemy(final LivingEntity mob, final LivingEntity attacker) {
+        Item usedItem = this.getItem();
+        usedItem.hurtEnemy(this, mob, attacker);
         if (this.has(DataComponents.WEAPON)) {
-            if (livingEntity2 instanceof Player player) {
-                player.awardStat(Stats.ITEM_USED.get(item));
+            if (attacker instanceof Player player) {
+                player.awardStat(Stats.ITEM_USED.get(usedItem));
             }
 
             return true;
@@ -554,35 +551,35 @@ public final class ItemStack implements DataComponentHolder {
         }
     }
 
-    public void postHurtEnemy(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        this.getItem().postHurtEnemy(this, livingEntity, livingEntity2);
+    public void postHurtEnemy(final LivingEntity mob, final LivingEntity attacker) {
+        this.getItem().postHurtEnemy(this, mob, attacker);
         Weapon weapon = this.get(DataComponents.WEAPON);
         if (weapon != null) {
-            this.hurtAndBreak(weapon.itemDamagePerAttack(), livingEntity2, EquipmentSlot.MAINHAND);
+            this.hurtAndBreak(weapon.itemDamagePerAttack(), attacker, EquipmentSlot.MAINHAND);
         }
     }
 
-    public void mineBlock(Level level, BlockState blockState, BlockPos blockPos, Player player) {
-        Item item = this.getItem();
-        if (item.mineBlock(this, level, blockState, blockPos, player)) {
-            player.awardStat(Stats.ITEM_USED.get(item));
+    public void mineBlock(final Level level, final BlockState state, final BlockPos pos, final Player owner) {
+        Item usedItem = this.getItem();
+        if (usedItem.mineBlock(this, level, state, pos, owner)) {
+            owner.awardStat(Stats.ITEM_USED.get(usedItem));
         }
     }
 
-    public boolean isCorrectToolForDrops(BlockState blockState) {
-        return this.getItem().isCorrectToolForDrops(this, blockState);
+    public boolean isCorrectToolForDrops(final BlockState state) {
+        return this.getItem().isCorrectToolForDrops(this, state);
     }
 
-    public InteractionResult interactLivingEntity(Player player, LivingEntity livingEntity, InteractionHand interactionHand) {
+    public InteractionResult interactLivingEntity(final Player player, final LivingEntity target, final InteractionHand hand) {
         Equippable equippable = this.get(DataComponents.EQUIPPABLE);
         if (equippable != null && equippable.equipOnInteract()) {
-            InteractionResult interactionResult = equippable.equipOnTarget(player, livingEntity, this);
-            if (interactionResult != InteractionResult.PASS) {
-                return interactionResult;
+            InteractionResult result = equippable.equipOnTarget(player, target, this);
+            if (result != InteractionResult.PASS) {
+                return result;
             }
         }
 
-        return this.getItem().interactLivingEntity(this, player, livingEntity, interactionHand);
+        return this.getItem().interactLivingEntity(this, player, target, hand);
     }
 
     public ItemStack copy() {
@@ -590,49 +587,49 @@ public final class ItemStack implements DataComponentHolder {
             return EMPTY;
         }
 
-        ItemStack itemStack = new ItemStack(this.getItem(), this.count, this.components.copy());
-        itemStack.setPopTime(this.getPopTime());
-        return itemStack;
+        ItemStack copy = new ItemStack(this.getItem(), this.count, this.components.copy());
+        copy.setPopTime(this.getPopTime());
+        return copy;
     }
 
-    public ItemStack copyWithCount(int i) {
+    public ItemStack copyWithCount(final int count) {
         if (this.isEmpty()) {
             return EMPTY;
         }
 
-        ItemStack itemStack = this.copy();
-        itemStack.setCount(i);
-        return itemStack;
+        ItemStack copy = this.copy();
+        copy.setCount(count);
+        return copy;
     }
 
-    public ItemStack transmuteCopy(ItemLike itemLike) {
-        return this.transmuteCopy(itemLike, this.getCount());
+    public ItemStack transmuteCopy(final ItemLike newItem) {
+        return this.transmuteCopy(newItem, this.getCount());
     }
 
-    public ItemStack transmuteCopy(ItemLike itemLike, int i) {
-        return this.isEmpty() ? EMPTY : this.transmuteCopyIgnoreEmpty(itemLike, i);
+    public ItemStack transmuteCopy(final ItemLike newItem, final int newCount) {
+        return this.isEmpty() ? EMPTY : this.transmuteCopyIgnoreEmpty(newItem, newCount);
     }
 
-    private ItemStack transmuteCopyIgnoreEmpty(ItemLike itemLike, int i) {
-        return new ItemStack(itemLike.asItem().builtInRegistryHolder(), i, this.components.asPatch());
+    private ItemStack transmuteCopyIgnoreEmpty(final ItemLike newItem, final int newCount) {
+        return new ItemStack(newItem.asItem().builtInRegistryHolder(), newCount, this.components.asPatch());
     }
 
-    public static boolean matches(ItemStack itemStack, ItemStack itemStack2) {
-        if (itemStack == itemStack2) {
+    public static boolean matches(final ItemStack a, final ItemStack b) {
+        if (a == b) {
             return true;
         } else {
-            return itemStack.getCount() != itemStack2.getCount() ? false : isSameItemSameComponents(itemStack, itemStack2);
+            return a.getCount() != b.getCount() ? false : isSameItemSameComponents(a, b);
         }
     }
 
     @Deprecated
-    public static boolean listMatches(List<ItemStack> list, List<ItemStack> list2) {
-        if (list.size() != list2.size()) {
+    public static boolean listMatches(final List<ItemStack> left, final List<ItemStack> right) {
+        if (left.size() != right.size()) {
             return false;
         }
 
-        for (int i = 0; i < list.size(); i++) {
-            if (!matches(list.get(i), list2.get(i))) {
+        for (int i = 0; i < left.size(); i++) {
+            if (!matches(left.get(i), right.get(i))) {
                 return false;
             }
         }
@@ -640,47 +637,47 @@ public final class ItemStack implements DataComponentHolder {
         return true;
     }
 
-    public static boolean isSameItem(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.is(itemStack2.getItem());
+    public static boolean isSameItem(final ItemStack a, final ItemStack b) {
+        return a.is(b.getItem());
     }
 
-    public static boolean isSameItemSameComponents(ItemStack itemStack, ItemStack itemStack2) {
-        if (!itemStack.is(itemStack2.getItem())) {
+    public static boolean isSameItemSameComponents(final ItemStack a, final ItemStack b) {
+        if (!a.is(b.getItem())) {
             return false;
         } else {
-            return itemStack.isEmpty() && itemStack2.isEmpty() ? true : Objects.equals(itemStack.components, itemStack2.components);
+            return a.isEmpty() && b.isEmpty() ? true : Objects.equals(a.components, b.components);
         }
     }
 
-    public static boolean matchesIgnoringComponents(ItemStack itemStack, ItemStack itemStack2, Predicate<DataComponentType<?>> predicate) {
-        if (itemStack == itemStack2) {
+    public static boolean matchesIgnoringComponents(final ItemStack a, final ItemStack b, final Predicate<DataComponentType<?>> ignoredPredicate) {
+        if (a == b) {
             return true;
         }
 
-        if (itemStack.getCount() != itemStack2.getCount()) {
+        if (a.getCount() != b.getCount()) {
             return false;
         }
 
-        if (!itemStack.is(itemStack2.getItem())) {
+        if (!a.is(b.getItem())) {
             return false;
         }
 
-        if (itemStack.isEmpty() && itemStack2.isEmpty()) {
+        if (a.isEmpty() && b.isEmpty()) {
             return true;
         }
 
-        if (itemStack.components.size() != itemStack2.components.size()) {
+        if (a.components.size() != b.components.size()) {
             return false;
         }
 
-        for (DataComponentType<?> dataComponentType : itemStack.components.keySet()) {
-            Object object = itemStack.components.get(dataComponentType);
-            Object object2 = itemStack2.components.get(dataComponentType);
-            if (object == null || object2 == null) {
+        for (DataComponentType<?> type : a.components.keySet()) {
+            Object componentA = a.components.get(type);
+            Object componentB = b.components.get(type);
+            if (componentA == null || componentB == null) {
                 return false;
             }
 
-            if (!Objects.equals(object, object2) && !predicate.test(dataComponentType)) {
+            if (!Objects.equals(componentA, componentB) && !ignoredPredicate.test(type)) {
                 return false;
             }
         }
@@ -688,29 +685,29 @@ public final class ItemStack implements DataComponentHolder {
         return true;
     }
 
-    public static MapCodec<ItemStack> lenientOptionalFieldOf(String string) {
-        return CODEC.lenientOptionalFieldOf(string)
-            .xmap(optional -> optional.orElse(EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
+    public static MapCodec<ItemStack> lenientOptionalFieldOf(final String name) {
+        return CODEC.lenientOptionalFieldOf(name)
+            .xmap(itemStack -> itemStack.orElse(EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
     }
 
-    public static int hashItemAndComponents(@Nullable ItemStack itemStack) {
-        if (itemStack != null) {
-            int i = 31 + itemStack.getItem().hashCode();
-            return 31 * i + itemStack.getComponents().hashCode();
+    public static int hashItemAndComponents(final @Nullable ItemStack item) {
+        if (item != null) {
+            int result = 31 + item.getItem().hashCode();
+            return 31 * result + item.getComponents().hashCode();
         } else {
             return 0;
         }
     }
 
     @Deprecated
-    public static int hashStackList(List<ItemStack> list) {
-        int i = 0;
+    public static int hashStackList(final List<ItemStack> items) {
+        int result = 0;
 
-        for (ItemStack itemStack : list) {
-            i = i * 31 + hashItemAndComponents(itemStack);
+        for (ItemStack item : items) {
+            result = result * 31 + hashItemAndComponents(item);
         }
 
-        return i;
+        return result;
     }
 
     @Override
@@ -718,39 +715,39 @@ public final class ItemStack implements DataComponentHolder {
         return this.getCount() + " " + this.getItem();
     }
 
-    public void inventoryTick(Level level, Entity entity, @Nullable EquipmentSlot equipmentSlot) {
+    public void inventoryTick(final Level level, final Entity owner, final @Nullable EquipmentSlot slot) {
         if (this.popTime > 0) {
             this.popTime--;
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            this.getItem().inventoryTick(this, serverLevel, entity, equipmentSlot);
+            this.getItem().inventoryTick(this, serverLevel, owner, slot);
         }
     }
 
-    public void onCraftedBy(Player player, int i) {
-        player.awardStat(Stats.ITEM_CRAFTED.get(this.getItem()), i);
+    public void onCraftedBy(final Player player, final int craftCount) {
+        player.awardStat(Stats.ITEM_CRAFTED.get(this.getItem()), craftCount);
         this.getItem().onCraftedBy(this, player);
     }
 
-    public void onCraftedBySystem(Level level) {
+    public void onCraftedBySystem(final Level level) {
         this.getItem().onCraftedPostProcess(this, level);
     }
 
-    public int getUseDuration(LivingEntity livingEntity) {
-        return this.getItem().getUseDuration(this, livingEntity);
+    public int getUseDuration(final LivingEntity user) {
+        return this.getItem().getUseDuration(this, user);
     }
 
     public ItemUseAnimation getUseAnimation() {
         return this.getItem().getUseAnimation(this);
     }
 
-    public void releaseUsing(Level level, LivingEntity livingEntity, int i) {
-        ItemStack itemStack = this.copy();
-        if (this.getItem().releaseUsing(this, level, livingEntity, i)) {
-            ItemStack itemStack2 = this.applyAfterUseComponentSideEffects(livingEntity, itemStack);
-            if (itemStack2 != this) {
-                livingEntity.setItemInHand(livingEntity.getUsedItemHand(), itemStack2);
+    public void releaseUsing(final Level level, final LivingEntity entity, final int remainingTime) {
+        ItemStack stackBeforeUsing = this.copy();
+        if (this.getItem().releaseUsing(this, level, entity, remainingTime)) {
+            ItemStack withSideEffects = this.applyAfterUseComponentSideEffects(entity, stackBeforeUsing);
+            if (withSideEffects != this) {
+                entity.setItemInHand(entity.getUsedItemHand(), withSideEffects);
             }
         }
     }
@@ -759,65 +756,65 @@ public final class ItemStack implements DataComponentHolder {
         return this.getItem().useOnRelease(this);
     }
 
-    public <T> @Nullable T set(DataComponentType<T> dataComponentType, @Nullable T object) {
-        return this.components.set(dataComponentType, object);
+    public <T> @Nullable T set(final DataComponentType<T> type, final @Nullable T value) {
+        return this.components.set(type, value);
     }
 
-    public <T> @Nullable T set(TypedDataComponent<T> typedDataComponent) {
-        return this.components.set(typedDataComponent);
+    public <T> @Nullable T set(final TypedDataComponent<T> value) {
+        return this.components.set(value);
     }
 
-    public <T> void copyFrom(DataComponentType<T> dataComponentType, DataComponentGetter dataComponentGetter) {
-        this.set(dataComponentType, dataComponentGetter.get(dataComponentType));
+    public <T> void copyFrom(final DataComponentType<T> type, final DataComponentGetter source) {
+        this.set(type, source.get(type));
     }
 
-    public <T, U> @Nullable T update(DataComponentType<T> dataComponentType, T object, U object2, BiFunction<T, U, T> biFunction) {
-        return this.set(dataComponentType, biFunction.apply(this.getOrDefault(dataComponentType, object), object2));
+    public <T, U> @Nullable T update(final DataComponentType<T> type, final T defaultValue, final U value, final BiFunction<T, U, T> combiner) {
+        return this.set(type, combiner.apply(this.getOrDefault(type, defaultValue), value));
     }
 
-    public <T> @Nullable T update(DataComponentType<T> dataComponentType, T object, UnaryOperator<T> unaryOperator) {
-        T object2 = this.getOrDefault(dataComponentType, object);
-        return this.set(dataComponentType, unaryOperator.apply(object2));
+    public <T> @Nullable T update(final DataComponentType<T> type, final T defaultValue, final UnaryOperator<T> function) {
+        T value = this.getOrDefault(type, defaultValue);
+        return this.set(type, function.apply(value));
     }
 
-    public <T> @Nullable T remove(DataComponentType<? extends T> dataComponentType) {
-        return this.components.remove(dataComponentType);
+    public <T> @Nullable T remove(final DataComponentType<? extends T> type) {
+        return this.components.remove(type);
     }
 
-    public void applyComponentsAndValidate(DataComponentPatch dataComponentPatch) {
-        DataComponentPatch dataComponentPatch2 = this.components.asPatch();
-        this.components.applyPatch(dataComponentPatch);
-        Optional<Error<ItemStack>> optional = validateStrict(this).error();
-        if (optional.isPresent()) {
-            LOGGER.error("Failed to apply component patch '{}' to item: '{}'", dataComponentPatch, optional.get().message());
-            this.components.restorePatch(dataComponentPatch2);
+    public void applyComponentsAndValidate(final DataComponentPatch patch) {
+        DataComponentPatch oldPatch = this.components.asPatch();
+        this.components.applyPatch(patch);
+        Optional<Error<ItemStack>> validationError = validateStrict(this).error();
+        if (validationError.isPresent()) {
+            LOGGER.error("Failed to apply component patch '{}' to item: '{}'", patch, validationError.get().message());
+            this.components.restorePatch(oldPatch);
         }
     }
 
-    public void applyComponents(DataComponentPatch dataComponentPatch) {
-        this.components.applyPatch(dataComponentPatch);
+    public void applyComponents(final DataComponentPatch patch) {
+        this.components.applyPatch(patch);
     }
 
-    public void applyComponents(DataComponentMap dataComponentMap) {
-        this.components.setAll(dataComponentMap);
+    public void applyComponents(final DataComponentMap components) {
+        this.components.setAll(components);
     }
 
     public Component getHoverName() {
-        Component component = this.getCustomName();
-        return component != null ? component : this.getItemName();
+        Component customName = this.getCustomName();
+        return customName != null ? customName : this.getItemName();
     }
 
     public @Nullable Component getCustomName() {
-        Component component = this.get(DataComponents.CUSTOM_NAME);
-        if (component != null) {
-            return component;
+        Component customName = this.get(DataComponents.CUSTOM_NAME);
+        if (customName != null) {
+            return customName;
         }
 
-        WrittenBookContent writtenBookContent = this.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        if (writtenBookContent != null) {
-            String string = writtenBookContent.title().raw();
-            if (!StringUtil.isBlank(string)) {
-                return Component.literal(string);
+        WrittenBookContent content = this.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        if (content != null) {
+            String title = content.title().raw();
+            if (!StringUtil.isBlank(title)) {
+                return Component.literal(title);
             }
         }
 
@@ -829,133 +826,137 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public Component getStyledHoverName() {
-        MutableComponent mutableComponent = Component.empty().append(this.getHoverName()).withStyle(this.getRarity().color());
+        MutableComponent hoverName = Component.empty().append(this.getHoverName()).withStyle(this.getRarity().color());
         if (this.has(DataComponents.CUSTOM_NAME)) {
-            mutableComponent.withStyle(ChatFormatting.ITALIC);
+            hoverName.withStyle(ChatFormatting.ITALIC);
         }
 
-        return mutableComponent;
+        return hoverName;
     }
 
     public <T extends TooltipProvider> void addToTooltip(
-        DataComponentType<T> dataComponentType,
-        Item.TooltipContext tooltipContext,
-        TooltipDisplay tooltipDisplay,
-        Consumer<Component> consumer,
-        TooltipFlag tooltipFlag
+        final DataComponentType<T> type,
+        final Item.TooltipContext context,
+        final TooltipDisplay display,
+        final Consumer<Component> consumer,
+        final TooltipFlag flag
     ) {
-        T tooltipProvider = (T)this.get(dataComponentType);
-        if (tooltipProvider != null && tooltipDisplay.shows(dataComponentType)) {
-            tooltipProvider.addToTooltip(tooltipContext, consumer, tooltipFlag, this.components);
+        T component = (T)this.get(type);
+        if (component != null && display.shows(type)) {
+            component.addToTooltip(context, consumer, flag, this.components);
         }
     }
 
-    public List<Component> getTooltipLines(Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
-        TooltipDisplay tooltipDisplay = this.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
-        if (!tooltipFlag.isCreative() && tooltipDisplay.hideTooltip()) {
-            boolean bl = this.getItem().shouldPrintOpWarning(this, player);
-            return bl ? OP_NBT_WARNING : List.of();
+    public List<Component> getTooltipLines(final Item.TooltipContext context, final @Nullable Player player, final TooltipFlag tooltipFlag) {
+        TooltipDisplay display = this.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        if (!tooltipFlag.isCreative() && display.hideTooltip()) {
+            boolean shouldPrintOpWarning = this.getItem().shouldPrintOpWarning(this, player);
+            return shouldPrintOpWarning ? OP_NBT_WARNING : List.of();
         } else {
-            List<Component> list = Lists.newArrayList();
-            list.add(this.getStyledHoverName());
-            this.addDetailsToTooltip(tooltipContext, tooltipDisplay, player, tooltipFlag, list::add);
-            return list;
+            List<Component> lines = Lists.newArrayList();
+            lines.add(this.getStyledHoverName());
+            this.addDetailsToTooltip(context, display, player, tooltipFlag, lines::add);
+            return lines;
         }
     }
 
     public void addDetailsToTooltip(
-        Item.TooltipContext tooltipContext, TooltipDisplay tooltipDisplay, @Nullable Player player, TooltipFlag tooltipFlag, Consumer<Component> consumer
+        final Item.TooltipContext context,
+        final TooltipDisplay display,
+        final @Nullable Player player,
+        final TooltipFlag tooltipFlag,
+        final Consumer<Component> builder
     ) {
-        this.getItem().appendHoverText(this, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.TROPICAL_FISH_PATTERN, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.INSTRUMENT, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.MAP_ID, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.BEES, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.CONTAINER_LOOT, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.CONTAINER, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.BANNER_PATTERNS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.POT_DECORATIONS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.WRITTEN_BOOK_CONTENT, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.CHARGED_PROJECTILES, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.FIREWORKS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.FIREWORK_EXPLOSION, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.POTION_CONTENTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.JUKEBOX_PLAYABLE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.TRIM, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.STORED_ENCHANTMENTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.ENCHANTMENTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.DYED_COLOR, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.PROFILE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.LORE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addAttributeTooltips(consumer, tooltipDisplay, player);
-        this.addUnitComponentToTooltip(DataComponents.INTANGIBLE_PROJECTILE, INTANGIBLE_TOOLTIP, tooltipDisplay, consumer);
-        this.addUnitComponentToTooltip(DataComponents.UNBREAKABLE, UNBREAKABLE_TOOLTIP, tooltipDisplay, consumer);
-        this.addToTooltip(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.SUSPICIOUS_STEW_EFFECTS, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.BLOCK_STATE, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        this.addToTooltip(DataComponents.ENTITY_DATA, tooltipContext, tooltipDisplay, consumer, tooltipFlag);
-        if ((this.is(Items.SPAWNER) || this.is(Items.TRIAL_SPAWNER)) && tooltipDisplay.shows(DataComponents.BLOCK_ENTITY_DATA)) {
-            TypedEntityData<BlockEntityType<?>> typedEntityData = this.get(DataComponents.BLOCK_ENTITY_DATA);
-            Spawner.appendHoverText(typedEntityData, consumer, "SpawnData");
+        this.getItem().appendHoverText(this, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.TROPICAL_FISH_PATTERN, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.INSTRUMENT, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.MAP_ID, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.BEES, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.CONTAINER_LOOT, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.CONTAINER, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.BANNER_PATTERNS, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.POT_DECORATIONS, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.WRITTEN_BOOK_CONTENT, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.CHARGED_PROJECTILES, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.FIREWORKS, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.FIREWORK_EXPLOSION, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.POTION_CONTENTS, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.JUKEBOX_PLAYABLE, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.TRIM, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.STORED_ENCHANTMENTS, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.ENCHANTMENTS, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.DYED_COLOR, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.PROFILE, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.LORE, context, display, builder, tooltipFlag);
+        this.addAttributeTooltips(builder, display, player);
+        this.addUnitComponentToTooltip(DataComponents.INTANGIBLE_PROJECTILE, INTANGIBLE_TOOLTIP, display, builder);
+        this.addUnitComponentToTooltip(DataComponents.UNBREAKABLE, UNBREAKABLE_TOOLTIP, display, builder);
+        this.addToTooltip(DataComponents.OMINOUS_BOTTLE_AMPLIFIER, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.SUSPICIOUS_STEW_EFFECTS, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.BLOCK_STATE, context, display, builder, tooltipFlag);
+        this.addToTooltip(DataComponents.ENTITY_DATA, context, display, builder, tooltipFlag);
+        if ((this.is(Items.SPAWNER) || this.is(Items.TRIAL_SPAWNER)) && display.shows(DataComponents.BLOCK_ENTITY_DATA)) {
+            TypedEntityData<BlockEntityType<?>> blockEntityData = this.get(DataComponents.BLOCK_ENTITY_DATA);
+            Spawner.appendHoverText(blockEntityData, builder, "SpawnData");
         }
 
-        AdventureModePredicate adventureModePredicate = this.get(DataComponents.CAN_BREAK);
-        if (adventureModePredicate != null && tooltipDisplay.shows(DataComponents.CAN_BREAK)) {
-            consumer.accept(CommonComponents.EMPTY);
-            consumer.accept(AdventureModePredicate.CAN_BREAK_HEADER);
-            adventureModePredicate.addToTooltip(consumer);
+        AdventureModePredicate canBreak = this.get(DataComponents.CAN_BREAK);
+        if (canBreak != null && display.shows(DataComponents.CAN_BREAK)) {
+            builder.accept(CommonComponents.EMPTY);
+            builder.accept(AdventureModePredicate.CAN_BREAK_HEADER);
+            canBreak.addToTooltip(builder);
         }
 
-        AdventureModePredicate adventureModePredicate2 = this.get(DataComponents.CAN_PLACE_ON);
-        if (adventureModePredicate2 != null && tooltipDisplay.shows(DataComponents.CAN_PLACE_ON)) {
-            consumer.accept(CommonComponents.EMPTY);
-            consumer.accept(AdventureModePredicate.CAN_PLACE_HEADER);
-            adventureModePredicate2.addToTooltip(consumer);
+        AdventureModePredicate canPlaceOn = this.get(DataComponents.CAN_PLACE_ON);
+        if (canPlaceOn != null && display.shows(DataComponents.CAN_PLACE_ON)) {
+            builder.accept(CommonComponents.EMPTY);
+            builder.accept(AdventureModePredicate.CAN_PLACE_HEADER);
+            canPlaceOn.addToTooltip(builder);
         }
 
         if (tooltipFlag.isAdvanced()) {
-            if (this.isDamaged() && tooltipDisplay.shows(DataComponents.DAMAGE)) {
-                consumer.accept(Component.translatable("item.durability", this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()));
+            if (this.isDamaged() && display.shows(DataComponents.DAMAGE)) {
+                builder.accept(Component.translatable("item.durability", this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()));
             }
 
-            consumer.accept(Component.literal(BuiltInRegistries.ITEM.getKey(this.getItem()).toString()).withStyle(ChatFormatting.DARK_GRAY));
-            int i = this.components.size();
-            if (i > 0) {
-                consumer.accept(Component.translatable("item.components", i).withStyle(ChatFormatting.DARK_GRAY));
+            builder.accept(Component.literal(BuiltInRegistries.ITEM.getKey(this.getItem()).toString()).withStyle(ChatFormatting.DARK_GRAY));
+            int count = this.components.size();
+            if (count > 0) {
+                builder.accept(Component.translatable("item.components", count).withStyle(ChatFormatting.DARK_GRAY));
             }
         }
 
         if (player != null && !this.getItem().isEnabled(player.level().enabledFeatures())) {
-            consumer.accept(DISABLED_ITEM_TOOLTIP);
+            builder.accept(DISABLED_ITEM_TOOLTIP);
         }
 
-        boolean bl = this.getItem().shouldPrintOpWarning(this, player);
-        if (bl) {
-            OP_NBT_WARNING.forEach(consumer);
+        boolean shouldPrintOpWarning = this.getItem().shouldPrintOpWarning(this, player);
+        if (shouldPrintOpWarning) {
+            OP_NBT_WARNING.forEach(builder);
         }
     }
 
     private void addUnitComponentToTooltip(
-        DataComponentType<?> dataComponentType, Component component, TooltipDisplay tooltipDisplay, Consumer<Component> consumer
+        final DataComponentType<?> dataComponentType, final Component component, final TooltipDisplay display, final Consumer<Component> builder
     ) {
-        if (this.has(dataComponentType) && tooltipDisplay.shows(dataComponentType)) {
-            consumer.accept(component);
+        if (this.has(dataComponentType) && display.shows(dataComponentType)) {
+            builder.accept(component);
         }
     }
 
-    private void addAttributeTooltips(Consumer<Component> consumer, TooltipDisplay tooltipDisplay, @Nullable Player player) {
-        if (tooltipDisplay.shows(DataComponents.ATTRIBUTE_MODIFIERS)) {
-            for (EquipmentSlotGroup equipmentSlotGroup : EquipmentSlotGroup.values()) {
-                MutableBoolean mutableBoolean = new MutableBoolean(true);
-                this.forEachModifier(equipmentSlotGroup, (holder, attributeModifier, display) -> {
-                    if (display != ItemAttributeModifiers.Display.hidden()) {
-                        if (mutableBoolean.isTrue()) {
+    private void addAttributeTooltips(final Consumer<Component> consumer, final TooltipDisplay display, final @Nullable Player player) {
+        if (display.shows(DataComponents.ATTRIBUTE_MODIFIERS)) {
+            for (EquipmentSlotGroup slot : EquipmentSlotGroup.values()) {
+                MutableBoolean first = new MutableBoolean(true);
+                this.forEachModifier(slot, (attribute, modifier, tooltip) -> {
+                    if (tooltip != ItemAttributeModifiers.Display.hidden()) {
+                        if (first.isTrue()) {
                             consumer.accept(CommonComponents.EMPTY);
-                            consumer.accept(Component.translatable("item.modifiers." + equipmentSlotGroup.getSerializedName()).withStyle(ChatFormatting.GRAY));
-                            mutableBoolean.setFalse();
+                            consumer.accept(Component.translatable("item.modifiers." + slot.getSerializedName()).withStyle(ChatFormatting.GRAY));
+                            first.setFalse();
                         }
 
-                        display.apply(consumer, player, holder, attributeModifier);
+                        tooltip.apply(consumer, player, attribute, modifier);
                     }
                 });
             }
@@ -963,20 +964,20 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public boolean hasFoil() {
-        Boolean boolean_ = this.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
-        return boolean_ != null ? boolean_ : this.getItem().isFoil(this);
+        Boolean enchantmentGlintOverride = this.get(DataComponents.ENCHANTMENT_GLINT_OVERRIDE);
+        return enchantmentGlintOverride != null ? enchantmentGlintOverride : this.getItem().isFoil(this);
     }
 
     public Rarity getRarity() {
-        Rarity rarity = this.getOrDefault(DataComponents.RARITY, Rarity.COMMON);
+        Rarity baseRarity = this.getOrDefault(DataComponents.RARITY, Rarity.COMMON);
         if (!this.isEnchanted()) {
-            return rarity;
+            return baseRarity;
         }
 
-        return switch (rarity) {
+        return switch (baseRarity) {
             case COMMON, UNCOMMON -> Rarity.RARE;
             case RARE -> Rarity.EPIC;
-            default -> rarity;
+            default -> baseRarity;
         };
     }
 
@@ -985,12 +986,12 @@ public final class ItemStack implements DataComponentHolder {
             return false;
         }
 
-        ItemEnchantments itemEnchantments = this.get(DataComponents.ENCHANTMENTS);
-        return itemEnchantments != null && itemEnchantments.isEmpty();
+        ItemEnchantments enchantments = this.get(DataComponents.ENCHANTMENTS);
+        return enchantments != null && enchantments.isEmpty();
     }
 
-    public void enchant(Holder<Enchantment> holder, int i) {
-        EnchantmentHelper.updateEnchantments(this, mutable -> mutable.upgrade(holder, i));
+    public void enchant(final Holder<Enchantment> enchantment, final int level) {
+        EnchantmentHelper.updateEnchantments(this, enchantments -> enchantments.upgrade(enchantment, level));
     }
 
     public boolean isEnchanted() {
@@ -1005,7 +1006,7 @@ public final class ItemStack implements DataComponentHolder {
         return this.entityRepresentation instanceof ItemFrame;
     }
 
-    public void setEntityRepresentation(@Nullable Entity entity) {
+    public void setEntityRepresentation(final @Nullable Entity entity) {
         if (!this.isEmpty()) {
             this.entityRepresentation = entity;
         }
@@ -1019,132 +1020,126 @@ public final class ItemStack implements DataComponentHolder {
         return !this.isEmpty() ? this.entityRepresentation : null;
     }
 
-    public void forEachModifier(
-        EquipmentSlotGroup equipmentSlotGroup, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> triConsumer
-    ) {
-        ItemAttributeModifiers itemAttributeModifiers = this.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        itemAttributeModifiers.forEach(equipmentSlotGroup, triConsumer);
-        EnchantmentHelper.forEachModifier(
-            this,
-            equipmentSlotGroup,
-            (holder, attributeModifier) -> triConsumer.accept(holder, attributeModifier, ItemAttributeModifiers.Display.attributeModifiers())
-        );
+    public void forEachModifier(final EquipmentSlotGroup slot, final TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer) {
+        ItemAttributeModifiers modifiers = this.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        modifiers.forEach(slot, consumer);
+        EnchantmentHelper.forEachModifier(this, slot, (a, b) -> consumer.accept(a, b, ItemAttributeModifiers.Display.attributeModifiers()));
     }
 
-    public void forEachModifier(EquipmentSlot equipmentSlot, BiConsumer<Holder<Attribute>, AttributeModifier> biConsumer) {
-        ItemAttributeModifiers itemAttributeModifiers = this.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        itemAttributeModifiers.forEach(equipmentSlot, biConsumer);
-        EnchantmentHelper.forEachModifier(this, equipmentSlot, biConsumer);
+    public void forEachModifier(final EquipmentSlot slot, final BiConsumer<Holder<Attribute>, AttributeModifier> consumer) {
+        ItemAttributeModifiers modifiers = this.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        modifiers.forEach(slot, consumer);
+        EnchantmentHelper.forEachModifier(this, slot, consumer);
     }
 
     public Component getDisplayName() {
-        MutableComponent mutableComponent = Component.empty().append(this.getHoverName());
+        MutableComponent hoverName = Component.empty().append(this.getHoverName());
         if (this.has(DataComponents.CUSTOM_NAME)) {
-            mutableComponent.withStyle(ChatFormatting.ITALIC);
+            hoverName.withStyle(ChatFormatting.ITALIC);
         }
 
-        MutableComponent mutableComponent2 = ComponentUtils.wrapInSquareBrackets(mutableComponent);
+        MutableComponent result = ComponentUtils.wrapInSquareBrackets(hoverName);
         if (!this.isEmpty()) {
-            mutableComponent2.withStyle(this.getRarity().color()).withStyle(style -> style.withHoverEvent(new HoverEvent.ShowItem(this)));
+            result.withStyle(this.getRarity().color()).withStyle(s -> s.withHoverEvent(new HoverEvent.ShowItem(this)));
         }
 
-        return mutableComponent2;
+        return result;
     }
 
     public SwingAnimation getSwingAnimation() {
         return this.getOrDefault(DataComponents.SWING_ANIMATION, SwingAnimation.DEFAULT);
     }
 
-    public boolean canPlaceOnBlockInAdventureMode(BlockInWorld blockInWorld) {
-        AdventureModePredicate adventureModePredicate = this.get(DataComponents.CAN_PLACE_ON);
-        return adventureModePredicate != null && adventureModePredicate.test(blockInWorld);
+    public boolean canPlaceOnBlockInAdventureMode(final BlockInWorld blockInWorld) {
+        AdventureModePredicate canPlaceOn = this.get(DataComponents.CAN_PLACE_ON);
+        return canPlaceOn != null && canPlaceOn.test(blockInWorld);
     }
 
-    public boolean canBreakBlockInAdventureMode(BlockInWorld blockInWorld) {
-        AdventureModePredicate adventureModePredicate = this.get(DataComponents.CAN_BREAK);
-        return adventureModePredicate != null && adventureModePredicate.test(blockInWorld);
+    public boolean canBreakBlockInAdventureMode(final BlockInWorld blockInWorld) {
+        AdventureModePredicate canBreak = this.get(DataComponents.CAN_BREAK);
+        return canBreak != null && canBreak.test(blockInWorld);
     }
 
     public int getPopTime() {
         return this.popTime;
     }
 
-    public void setPopTime(int i) {
-        this.popTime = i;
+    public void setPopTime(final int popTime) {
+        this.popTime = popTime;
     }
 
     public int getCount() {
         return this.isEmpty() ? 0 : this.count;
     }
 
-    public void setCount(int i) {
-        this.count = i;
+    public void setCount(final int count) {
+        this.count = count;
     }
 
-    public void limitSize(int i) {
-        if (!this.isEmpty() && this.getCount() > i) {
-            this.setCount(i);
+    public void limitSize(final int maxStackSize) {
+        if (!this.isEmpty() && this.getCount() > maxStackSize) {
+            this.setCount(maxStackSize);
         }
     }
 
-    public void grow(int i) {
-        this.setCount(this.getCount() + i);
+    public void grow(final int amount) {
+        this.setCount(this.getCount() + amount);
     }
 
-    public void shrink(int i) {
-        this.grow(-i);
+    public void shrink(final int amount) {
+        this.grow(-amount);
     }
 
-    public void consume(int i, @Nullable LivingEntity livingEntity) {
-        if (livingEntity == null || !livingEntity.hasInfiniteMaterials()) {
-            this.shrink(i);
+    public void consume(final int amount, final @Nullable LivingEntity owner) {
+        if (owner == null || !owner.hasInfiniteMaterials()) {
+            this.shrink(amount);
         }
     }
 
-    public ItemStack consumeAndReturn(int i, @Nullable LivingEntity livingEntity) {
-        ItemStack itemStack = this.copyWithCount(i);
-        this.consume(i, livingEntity);
-        return itemStack;
+    public ItemStack consumeAndReturn(final int amount, final @Nullable LivingEntity owner) {
+        ItemStack split = this.copyWithCount(amount);
+        this.consume(amount, owner);
+        return split;
     }
 
-    public void onUseTick(Level level, LivingEntity livingEntity, int i) {
+    public void onUseTick(final Level level, final LivingEntity livingEntity, final int ticksRemaining) {
         Consumable consumable = this.get(DataComponents.CONSUMABLE);
-        if (consumable != null && consumable.shouldEmitParticlesAndSounds(i)) {
+        if (consumable != null && consumable.shouldEmitParticlesAndSounds(ticksRemaining)) {
             consumable.emitParticlesAndSounds(livingEntity.getRandom(), livingEntity, this, 5);
         }
 
         KineticWeapon kineticWeapon = this.get(DataComponents.KINETIC_WEAPON);
         if (kineticWeapon != null && !level.isClientSide()) {
-            kineticWeapon.damageEntities(this, i, livingEntity, livingEntity.getUsedItemHand().asEquipmentSlot());
+            kineticWeapon.damageEntities(this, ticksRemaining, livingEntity, livingEntity.getUsedItemHand().asEquipmentSlot());
         } else {
-            this.getItem().onUseTick(level, livingEntity, this, i);
+            this.getItem().onUseTick(level, livingEntity, this, ticksRemaining);
         }
     }
 
-    public void onDestroyed(ItemEntity itemEntity) {
+    public void onDestroyed(final ItemEntity itemEntity) {
         this.getItem().onDestroyed(itemEntity);
     }
 
-    public boolean canBeHurtBy(DamageSource damageSource) {
+    public boolean canBeHurtBy(final DamageSource source) {
         DamageResistant damageResistant = this.get(DataComponents.DAMAGE_RESISTANT);
-        return damageResistant == null || !damageResistant.isResistantTo(damageSource);
+        return damageResistant == null || !damageResistant.isResistantTo(source);
     }
 
-    public boolean isValidRepairItem(ItemStack itemStack) {
+    public boolean isValidRepairItem(final ItemStack repairItem) {
         Repairable repairable = this.get(DataComponents.REPAIRABLE);
-        return repairable != null && repairable.isValidRepairItem(itemStack);
+        return repairable != null && repairable.isValidRepairItem(repairItem);
     }
 
-    public boolean canDestroyBlock(BlockState blockState, Level level, BlockPos blockPos, Player player) {
-        return this.getItem().canDestroyBlock(this, blockState, level, blockPos, player);
+    public boolean canDestroyBlock(final BlockState state, final Level level, final BlockPos pos, final Player player) {
+        return this.getItem().canDestroyBlock(this, state, level, pos, player);
     }
 
-    public DamageSource getDamageSource(LivingEntity livingEntity, Supplier<DamageSource> supplier) {
+    public DamageSource getDamageSource(final LivingEntity attacker, final Supplier<DamageSource> defaultSource) {
         return Optional.ofNullable(this.get(DataComponents.DAMAGE_TYPE))
-            .flatMap(eitherHolder -> eitherHolder.unwrap(livingEntity.registryAccess()))
-            .map(holder -> new DamageSource((Holder<DamageType>)holder, livingEntity))
-            .or(() -> Optional.ofNullable(this.getItem().getItemDamageSource(livingEntity)))
-            .orElseGet(supplier);
+            .flatMap(holder -> holder.unwrap(attacker.registryAccess()))
+            .map(type -> new DamageSource((Holder<DamageType>)type, attacker))
+            .or(() -> Optional.ofNullable(this.getItem().getItemDamageSource(attacker)))
+            .orElseGet(defaultSource);
     }
 }
 

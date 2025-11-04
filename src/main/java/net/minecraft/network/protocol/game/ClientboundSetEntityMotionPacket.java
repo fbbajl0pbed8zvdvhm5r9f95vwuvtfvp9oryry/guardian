@@ -14,23 +14,23 @@ public class ClientboundSetEntityMotionPacket implements Packet<ClientGamePacket
     private final int id;
     private final Vec3 movement;
 
-    public ClientboundSetEntityMotionPacket(Entity entity) {
+    public ClientboundSetEntityMotionPacket(final Entity entity) {
         this(entity.getId(), entity.getDeltaMovement());
     }
 
-    public ClientboundSetEntityMotionPacket(int i, Vec3 vec3) {
-        this.id = i;
-        this.movement = vec3;
+    public ClientboundSetEntityMotionPacket(final int id, final Vec3 movement) {
+        this.id = id;
+        this.movement = movement;
     }
 
-    private ClientboundSetEntityMotionPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
-        this.movement = friendlyByteBuf.readLpVec3();
+    private ClientboundSetEntityMotionPacket(final FriendlyByteBuf input) {
+        this.id = input.readVarInt();
+        this.movement = input.readLpVec3();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.id);
-        friendlyByteBuf.writeLpVec3(this.movement);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        output.writeLpVec3(this.movement);
     }
 
     @Override
@@ -38,8 +38,8 @@ public class ClientboundSetEntityMotionPacket implements Packet<ClientGamePacket
         return GamePacketTypes.CLIENTBOUND_SET_ENTITY_MOTION;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetEntityMotion(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetEntityMotion(this);
     }
 
     public int getId() {

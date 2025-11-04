@@ -23,7 +23,12 @@ public class ClientboundLightUpdatePacketData {
     private final List<byte[]> skyUpdates;
     private final List<byte[]> blockUpdates;
 
-    public ClientboundLightUpdatePacketData(ChunkPos chunkPos, LevelLightEngine levelLightEngine, @Nullable BitSet bitSet, @Nullable BitSet bitSet2) {
+    public ClientboundLightUpdatePacketData(
+        final ChunkPos chunkPos,
+        final LevelLightEngine lightEngine,
+        final @Nullable BitSet skyChangedLightSectionFilter,
+        final @Nullable BitSet blockChangedLightSectionFilter
+    ) {
         this.skyYMask = new BitSet();
         this.blockYMask = new BitSet();
         this.emptySkyYMask = new BitSet();
@@ -31,46 +36,51 @@ public class ClientboundLightUpdatePacketData {
         this.skyUpdates = Lists.newArrayList();
         this.blockUpdates = Lists.newArrayList();
 
-        for (int i = 0; i < levelLightEngine.getLightSectionCount(); i++) {
-            if (bitSet == null || bitSet.get(i)) {
-                this.prepareSectionData(chunkPos, levelLightEngine, LightLayer.SKY, i, this.skyYMask, this.emptySkyYMask, this.skyUpdates);
+        for (int sectionIndex = 0; sectionIndex < lightEngine.getLightSectionCount(); sectionIndex++) {
+            if (skyChangedLightSectionFilter == null || skyChangedLightSectionFilter.get(sectionIndex)) {
+                this.prepareSectionData(chunkPos, lightEngine, LightLayer.SKY, sectionIndex, this.skyYMask, this.emptySkyYMask, this.skyUpdates);
             }
 
-            if (bitSet2 == null || bitSet2.get(i)) {
-                this.prepareSectionData(chunkPos, levelLightEngine, LightLayer.BLOCK, i, this.blockYMask, this.emptyBlockYMask, this.blockUpdates);
+            if (blockChangedLightSectionFilter == null || blockChangedLightSectionFilter.get(sectionIndex)) {
+                this.prepareSectionData(chunkPos, lightEngine, LightLayer.BLOCK, sectionIndex, this.blockYMask, this.emptyBlockYMask, this.blockUpdates);
             }
         }
     }
 
-    public ClientboundLightUpdatePacketData(FriendlyByteBuf friendlyByteBuf, int i, int j) {
-        this.skyYMask = friendlyByteBuf.readBitSet();
-        this.blockYMask = friendlyByteBuf.readBitSet();
-        this.emptySkyYMask = friendlyByteBuf.readBitSet();
-        this.emptyBlockYMask = friendlyByteBuf.readBitSet();
-        this.skyUpdates = friendlyByteBuf.readList(DATA_LAYER_STREAM_CODEC);
-        this.blockUpdates = friendlyByteBuf.readList(DATA_LAYER_STREAM_CODEC);
+    public ClientboundLightUpdatePacketData(final FriendlyByteBuf input, final int x, final int z) {
+        this.skyYMask = input.readBitSet();
+        this.blockYMask = input.readBitSet();
+        this.emptySkyYMask = input.readBitSet();
+        this.emptyBlockYMask = input.readBitSet();
+        this.skyUpdates = input.readList(DATA_LAYER_STREAM_CODEC);
+        this.blockUpdates = input.readList(DATA_LAYER_STREAM_CODEC);
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBitSet(this.skyYMask);
-        friendlyByteBuf.writeBitSet(this.blockYMask);
-        friendlyByteBuf.writeBitSet(this.emptySkyYMask);
-        friendlyByteBuf.writeBitSet(this.emptyBlockYMask);
-        friendlyByteBuf.writeCollection(this.skyUpdates, DATA_LAYER_STREAM_CODEC);
-        friendlyByteBuf.writeCollection(this.blockUpdates, DATA_LAYER_STREAM_CODEC);
+    public void write(final FriendlyByteBuf output) {
+        output.writeBitSet(this.skyYMask);
+        output.writeBitSet(this.blockYMask);
+        output.writeBitSet(this.emptySkyYMask);
+        output.writeBitSet(this.emptyBlockYMask);
+        output.writeCollection(this.skyUpdates, DATA_LAYER_STREAM_CODEC);
+        output.writeCollection(this.blockUpdates, DATA_LAYER_STREAM_CODEC);
     }
 
     private void prepareSectionData(
-        ChunkPos chunkPos, LevelLightEngine levelLightEngine, LightLayer lightLayer, int i, BitSet bitSet, BitSet bitSet2, List<byte[]> list
+        final ChunkPos pos,
+        final LevelLightEngine lightEngine,
+        final LightLayer layer,
+        final int sectionIndex,
+        final BitSet mask,
+        final BitSet emptyMask,
+        final List<byte[]> updates
     ) {
-        DataLayer dataLayer = levelLightEngine.getLayerListener(lightLayer)
-            .getDataLayerData(SectionPos.of(chunkPos, levelLightEngine.getMinLightSection() + i));
-        if (dataLayer != null) {
-            if (dataLayer.isEmpty()) {
-                bitSet2.set(i);
+        DataLayer data = lightEngine.getLayerListener(layer).getDataLayerData(SectionPos.of(pos, lightEngine.getMinLightSection() + sectionIndex));
+        if (data != null) {
+            if (data.isEmpty()) {
+                emptyMask.set(sectionIndex);
             } else {
-                bitSet.set(i);
-                list.add(dataLayer.copy().getData());
+                mask.set(sectionIndex);
+                updates.add(data.copy().getData());
             }
         }
     }

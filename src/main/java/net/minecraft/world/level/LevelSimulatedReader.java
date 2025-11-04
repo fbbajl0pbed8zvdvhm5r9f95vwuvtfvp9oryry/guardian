@@ -10,12 +10,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 
 public interface LevelSimulatedReader {
-    boolean isStateAtPosition(BlockPos blockPos, Predicate<BlockState> predicate);
+    boolean isStateAtPosition(final BlockPos pos, final Predicate<BlockState> predicate);
 
-    boolean isFluidAtPosition(BlockPos blockPos, Predicate<FluidState> predicate);
+    boolean isFluidAtPosition(final BlockPos pos, final Predicate<FluidState> predicate);
 
-    <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos blockPos, BlockEntityType<T> blockEntityType);
+    <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos pos, BlockEntityType<T> type);
 
-    BlockPos getHeightmapPos(Heightmap.Types types, BlockPos blockPos);
+    BlockPos getHeightmapPos(final Heightmap.Types type, final BlockPos pos);
 }
 

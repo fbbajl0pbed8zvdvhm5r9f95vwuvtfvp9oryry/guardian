@@ -7,11 +7,11 @@ import net.minecraft.world.item.slot.SlotCollection;
 import org.jspecify.annotations.Nullable;
 
 public interface SlotProvider {
-    @Nullable SlotAccess getSlot(int i);
+    @Nullable SlotAccess getSlot(int slot);
 
-    default SlotCollection getSlotsFromRange(IntList intList) {
-        List<SlotAccess> list = intList.intStream().mapToObj(this::getSlot).filter(Objects::nonNull).toList();
-        return SlotCollection.of(list);
+    default SlotCollection getSlotsFromRange(final IntList slots) {
+        List<SlotAccess> slotList = slots.intStream().mapToObj(this::getSlot).filter(Objects::nonNull).toList();
+        return SlotCollection.of(slotList);
     }
 }
 

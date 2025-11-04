@@ -13,32 +13,37 @@ public class PacketEncoder<T extends PacketListener> extends MessageToByteEncode
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ProtocolInfo<T> protocolInfo;
 
-    public PacketEncoder(ProtocolInfo<T> protocolInfo) {
+    public PacketEncoder(final ProtocolInfo<T> protocolInfo) {
         this.protocolInfo = protocolInfo;
     }
 
-    protected void encode(ChannelHandlerContext channelHandlerContext, Packet<T> packet, ByteBuf byteBuf) throws Exception {
-        PacketType<? extends Packet<? super T>> packetType = packet.type();
+    protected void encode(final ChannelHandlerContext ctx, final Packet<T> packet, final ByteBuf output) throws Exception {
+        PacketType<? extends Packet<? super T>> packetId = packet.type();
 
         try {
-            this.protocolInfo.codec().encode(byteBuf, packet);
-            int i = byteBuf.readableBytes();
+            this.protocolInfo.codec().encode(output, packet);
+            int writtenBytes = output.readableBytes();
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug(
-                    Connection.PACKET_SENT_MARKER, "OUT: [{}:{}] {} -> {} bytes", this.protocolInfo.id().id(), packetType, packet.getClass().getName(), i
+                    Connection.PACKET_SENT_MARKER,
+                    "OUT: [{}:{}] {} -> {} bytes",
+                    this.protocolInfo.id().id(),
+                    packetId,
+                    packet.getClass().getName(),
+                    writtenBytes
                 );
             }
 
-            JvmProfiler.INSTANCE.onPacketSent(this.protocolInfo.id(), packetType, channelHandlerContext.channel().remoteAddress(), i);
-        } catch (Throwable throwable) {
-            LOGGER.error("Error sending packet {}", packetType, throwable);
+            JvmProfiler.INSTANCE.onPacketSent(this.protocolInfo.id(), packetId, ctx.channel().remoteAddress(), writtenBytes);
+        } catch (Throwable t) {
+            LOGGER.error("Error sending packet {}", packetId, t);
             if (packet.isSkippable()) {
-                throw new SkipPacketEncoderException(throwable);
+                throw new SkipPacketEncoderException(t);
             }
 
-            throw throwable;
+            throw t;
         } finally {
-            ProtocolSwapHandler.handleOutboundTerminalPacket(channelHandlerContext, packet);
+            ProtocolSwapHandler.handleOutboundTerminalPacket(ctx, packet);
         }
     }
 }

@@ -11,16 +11,16 @@ public class ClientboundSetChunkCacheRadiusPacket implements Packet<ClientGamePa
     );
     private final int radius;
 
-    public ClientboundSetChunkCacheRadiusPacket(int i) {
-        this.radius = i;
+    public ClientboundSetChunkCacheRadiusPacket(final int radius) {
+        this.radius = radius;
     }
 
-    private ClientboundSetChunkCacheRadiusPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.radius = friendlyByteBuf.readVarInt();
+    private ClientboundSetChunkCacheRadiusPacket(final FriendlyByteBuf input) {
+        this.radius = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.radius);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.radius);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ClientboundSetChunkCacheRadiusPacket implements Packet<ClientGamePa
         return GamePacketTypes.CLIENTBOUND_SET_CHUNK_CACHE_RADIUS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetChunkCacheRadius(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetChunkCacheRadius(this);
     }
 
     public int getRadius() {

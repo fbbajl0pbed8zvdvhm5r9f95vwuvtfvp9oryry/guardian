@@ -27,110 +27,101 @@ import net.minecraft.network.chat.Component;
 public class BuildContexts<T extends ExecutionCommandSource<T>> {
     @VisibleForTesting
     public static final DynamicCommandExceptionType ERROR_FORK_LIMIT_REACHED = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("command.forkLimit", object)
+        limit -> Component.translatableEscape("command.forkLimit", limit)
     );
     private final String commandInput;
     private final ContextChain<T> command;
 
-    public BuildContexts(String string, ContextChain<T> contextChain) {
-        this.commandInput = string;
-        this.command = contextChain;
+    public BuildContexts(final String commandInput, final ContextChain<T> command) {
+        this.commandInput = commandInput;
+        this.command = command;
     }
 
-    protected void execute(T executionCommandSource, List<T> list, ExecutionContext<T> executionContext, Frame frame, ChainModifiers chainModifiers) {
-        ContextChain<T> contextChain = this.command;
-        ChainModifiers chainModifiers2 = chainModifiers;
-        List<T> list2 = list;
-        if (contextChain.getStage() != Stage.EXECUTE) {
-            executionContext.profiler().push(() -> "prepare " + this.commandInput);
+    protected void execute(
+        final T originalSource, final List<T> initialSources, final ExecutionContext<T> context, final Frame frame, final ChainModifiers initialModifiers
+    ) {
+        ContextChain<T> currentStage = this.command;
+        ChainModifiers modifiers = initialModifiers;
+        List<T> currentSources = initialSources;
+        if (currentStage.getStage() != Stage.EXECUTE) {
+            context.profiler().push(() -> "prepare " + this.commandInput);
 
             try {
-                int i = executionContext.forkLimit();
+                int forkLimit = context.forkLimit();
 
-                while (contextChain.getStage() != Stage.EXECUTE) {
-                    CommandContext<T> commandContext = contextChain.getTopContext();
-                    if (commandContext.isForked()) {
-                        chainModifiers2 = chainModifiers2.setForked();
+                while (currentStage.getStage() != Stage.EXECUTE) {
+                    CommandContext<T> contextToRun = currentStage.getTopContext();
+                    if (contextToRun.isForked()) {
+                        modifiers = modifiers.setForked();
                     }
 
-                    RedirectModifier<T> redirectModifier = commandContext.getRedirectModifier();
-                    if (redirectModifier instanceof CustomModifierExecutor<T> customModifierExecutor) {
-                        customModifierExecutor.apply(
-                            executionCommandSource, list2, contextChain, chainModifiers2, ExecutionControl.create(executionContext, frame)
-                        );
+                    RedirectModifier<T> modifier = contextToRun.getRedirectModifier();
+                    if (modifier instanceof CustomModifierExecutor<T> customModifierExecutor) {
+                        customModifierExecutor.apply(originalSource, currentSources, currentStage, modifiers, ExecutionControl.create(context, frame));
                         return;
                     }
 
-                    if (redirectModifier != null) {
-                        executionContext.incrementCost();
-                        boolean bl = chainModifiers2.isForked();
-                        List<T> list3 = new ObjectArrayList<>();
+                    if (modifier != null) {
+                        context.incrementCost();
+                        boolean forkedMode = modifiers.isForked();
+                        List<T> nextSources = new ObjectArrayList<>();
 
-                        for (T executionCommandSource2 : list2) {
+                        for (T source : currentSources) {
                             try {
-                                Collection<T> collection = ContextChain.runModifier(
-                                    commandContext, executionCommandSource2, (commandContextx, blx, ix) -> {}, bl
-                                );
-                                if (list3.size() + collection.size() >= i) {
-                                    executionCommandSource.handleError(ERROR_FORK_LIMIT_REACHED.create(i), bl, executionContext.tracer());
+                                Collection<T> newSources = ContextChain.runModifier(contextToRun, source, (c, s, r) -> {}, forkedMode);
+                                if (nextSources.size() + newSources.size() >= forkLimit) {
+                                    originalSource.handleError(ERROR_FORK_LIMIT_REACHED.create(forkLimit), forkedMode, context.tracer());
                                     return;
                                 }
 
-                                list3.addAll(collection);
-                            } catch (CommandSyntaxException commandSyntaxException) {
-                                executionCommandSource2.handleError(commandSyntaxException, bl, executionContext.tracer());
-                                if (!bl) {
+                                nextSources.addAll(newSources);
+                            } catch (CommandSyntaxException e) {
+                                source.handleError(e, forkedMode, context.tracer());
+                                if (!forkedMode) {
                                     return;
                                 }
                             }
                         }
 
-                        list2 = list3;
+                        currentSources = nextSources;
                     }
 
-                    contextChain = contextChain.nextStage();
+                    currentStage = currentStage.nextStage();
                 }
             } finally {
-                executionContext.profiler().pop();
+                context.profiler().pop();
             }
         }
 
-        if (list2.isEmpty()) {
-            if (chainModifiers2.isReturn()) {
-                executionContext.queueNext(new CommandQueueEntry<>(frame, FallthroughTask.instance()));
+        if (currentSources.isEmpty()) {
+            if (modifiers.isReturn()) {
+                context.queueNext(new CommandQueueEntry<>(frame, FallthroughTask.instance()));
             }
         } else {
-            CommandContext<T> commandContext2 = contextChain.getTopContext();
-            if (commandContext2.getCommand() instanceof CustomCommandExecutor<T> customCommandExecutor) {
-                ExecutionControl<T> executionControl = ExecutionControl.create(executionContext, frame);
+            CommandContext<T> executeContext = currentStage.getTopContext();
+            if (executeContext.getCommand() instanceof CustomCommandExecutor<T> customCommandExecutor) {
+                ExecutionControl<T> executionControl = ExecutionControl.create(context, frame);
 
-                for (T executionCommandSource3 : list2) {
-                    customCommandExecutor.run(executionCommandSource3, contextChain, chainModifiers2, executionControl);
+                for (T executionSource : currentSources) {
+                    customCommandExecutor.run(executionSource, currentStage, modifiers, executionControl);
                 }
             } else {
-                if (chainModifiers2.isReturn()) {
-                    T executionCommandSource4 = list2.get(0);
-                    executionCommandSource4 = executionCommandSource4.withCallback(
-                        CommandResultCallback.chain(executionCommandSource4.callback(), frame.returnValueConsumer())
-                    );
-                    list2 = List.of(executionCommandSource4);
+                if (modifiers.isReturn()) {
+                    T returningSource = currentSources.get(0);
+                    returningSource = returningSource.withCallback(CommandResultCallback.chain(returningSource.callback(), frame.returnValueConsumer()));
+                    currentSources = List.of(returningSource);
                 }
 
-                ExecuteCommand<T> executeCommand = new ExecuteCommand<>(this.commandInput, chainModifiers2, commandContext2);
-                ContinuationTask.schedule(
-                    executionContext,
-                    frame,
-                    list2,
-                    (framex, executionCommandSourcex) -> new CommandQueueEntry<>(framex, executeCommand.bind((T)executionCommandSourcex))
-                );
+                ExecuteCommand<T> action = new ExecuteCommand<>(this.commandInput, modifiers, executeContext);
+                ContinuationTask.schedule(context, frame, currentSources, (frame1, entrySource) -> new CommandQueueEntry<>(frame1, action.bind(entrySource)));
             }
         }
     }
 
-    protected void traceCommandStart(ExecutionContext<T> executionContext, Frame frame) {
-        TraceCallbacks traceCallbacks = executionContext.tracer();
-        if (traceCallbacks != null) {
-            traceCallbacks.onCommand(frame.depth(), this.commandInput);
+    protected void traceCommandStart(final ExecutionContext<T> context, final Frame frame) {
+        TraceCallbacks tracer = context.tracer();
+        if (tracer != null) {
+            tracer.onCommand(frame.depth(), this.commandInput);
         }
     }
 
@@ -144,42 +135,44 @@ public class BuildContexts<T extends ExecutionCommandSource<T>> {
         private final T originalSource;
         private final List<T> sources;
 
-        public Continuation(String string, ContextChain<T> contextChain, ChainModifiers chainModifiers, T executionCommandSource, List<T> list) {
-            super(string, contextChain);
-            this.originalSource = executionCommandSource;
-            this.sources = list;
-            this.modifiers = chainModifiers;
+        public Continuation(
+            final String commandInput, final ContextChain<T> command, final ChainModifiers modifiers, final T originalSource, final List<T> sources
+        ) {
+            super(commandInput, command);
+            this.originalSource = originalSource;
+            this.sources = sources;
+            this.modifiers = modifiers;
         }
 
         @Override
-        public void execute(ExecutionContext<T> executionContext, Frame frame) {
-            this.execute(this.originalSource, this.sources, executionContext, frame, this.modifiers);
+        public void execute(final ExecutionContext<T> context, final Frame frame) {
+            this.execute(this.originalSource, this.sources, context, frame, this.modifiers);
         }
     }
 
     public static class TopLevel<T extends ExecutionCommandSource<T>> extends BuildContexts<T> implements EntryAction<T> {
         private final T source;
 
-        public TopLevel(String string, ContextChain<T> contextChain, T executionCommandSource) {
-            super(string, contextChain);
-            this.source = executionCommandSource;
+        public TopLevel(final String commandInput, final ContextChain<T> command, final T source) {
+            super(commandInput, command);
+            this.source = source;
         }
 
         @Override
-        public void execute(ExecutionContext<T> executionContext, Frame frame) {
-            this.traceCommandStart(executionContext, frame);
-            this.execute(this.source, List.of(this.source), executionContext, frame, ChainModifiers.DEFAULT);
+        public void execute(final ExecutionContext<T> context, final Frame frame) {
+            this.traceCommandStart(context, frame);
+            this.execute(this.source, List.of(this.source), context, frame, ChainModifiers.DEFAULT);
         }
     }
 
     public static class Unbound<T extends ExecutionCommandSource<T>> extends BuildContexts<T> implements UnboundEntryAction<T> {
-        public Unbound(String string, ContextChain<T> contextChain) {
-            super(string, contextChain);
+        public Unbound(final String commandInput, final ContextChain<T> command) {
+            super(commandInput, command);
         }
 
-        public void execute(T executionCommandSource, ExecutionContext<T> executionContext, Frame frame) {
-            this.traceCommandStart(executionContext, frame);
-            this.execute(executionCommandSource, List.of(executionCommandSource), executionContext, frame, ChainModifiers.DEFAULT);
+        public void execute(final T sender, final ExecutionContext<T> context, final Frame frame) {
+            this.traceCommandStart(context, frame);
+            this.execute(sender, List.of(sender), context, frame, ChainModifiers.DEFAULT);
         }
     }
 }

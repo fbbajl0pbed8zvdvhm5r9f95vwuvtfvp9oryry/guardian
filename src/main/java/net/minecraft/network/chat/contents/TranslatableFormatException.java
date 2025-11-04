@@ -3,16 +3,16 @@ package net.minecraft.network.chat.contents;
 import java.util.Locale;
 
 public class TranslatableFormatException extends IllegalArgumentException {
-    public TranslatableFormatException(TranslatableContents translatableContents, String string) {
-        super(String.format(Locale.ROOT, "Error parsing: %s: %s", translatableContents, string));
+    public TranslatableFormatException(final TranslatableContents component, final String message) {
+        super(String.format(Locale.ROOT, "Error parsing: %s: %s", component, message));
     }
 
-    public TranslatableFormatException(TranslatableContents translatableContents, int i) {
-        super(String.format(Locale.ROOT, "Invalid index %d requested for %s", i, translatableContents));
+    public TranslatableFormatException(final TranslatableContents component, final int index) {
+        super(String.format(Locale.ROOT, "Invalid index %d requested for %s", index, component));
     }
 
-    public TranslatableFormatException(TranslatableContents translatableContents, Throwable throwable) {
-        super(String.format(Locale.ROOT, "Error while parsing: %s", translatableContents), throwable);
+    public TranslatableFormatException(final TranslatableContents component, final Throwable t) {
+        super(String.format(Locale.ROOT, "Error while parsing: %s", component), t);
     }
 }
 

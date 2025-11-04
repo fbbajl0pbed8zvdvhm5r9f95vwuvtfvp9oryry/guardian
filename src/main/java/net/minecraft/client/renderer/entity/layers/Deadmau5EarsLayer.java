@@ -18,23 +18,23 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 public class Deadmau5EarsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private final HumanoidModel<AvatarRenderState> model;
 
-    public Deadmau5EarsLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
-        this.model = new PlayerEarsModel(entityModelSet.bakeLayer(ModelLayers.PLAYER_EARS));
+    public Deadmau5EarsLayer(final RenderLayerParent<AvatarRenderState, PlayerModel> renderer, final EntityModelSet modelSet) {
+        super(renderer);
+        this.model = new PlayerEarsModel(modelSet.bakeLayer(ModelLayers.PLAYER_EARS));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
-        if (avatarRenderState.showExtraEars && !avatarRenderState.isInvisible) {
-            int j = LivingEntityRenderer.getOverlayCoords(avatarRenderState, 0.0F);
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final AvatarRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        if (state.showExtraEars && !state.isInvisible) {
+            int overlayCoords = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
             submitNodeCollector.submitModel(
-                this.model,
-                avatarRenderState,
-                poseStack,
-                RenderTypes.entitySolid(avatarRenderState.skin.body().texturePath()),
-                i,
-                j,
-                avatarRenderState.outlineColor,
-                null
+                this.model, state, poseStack, RenderTypes.entitySolid(state.skin.body().texturePath()), lightCoords, overlayCoords, state.outlineColor, null
             );
         }
     }

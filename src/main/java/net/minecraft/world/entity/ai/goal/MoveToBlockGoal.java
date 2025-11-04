@@ -20,16 +20,16 @@ public abstract class MoveToBlockGoal extends Goal {
     private final int verticalSearchRange;
     protected int verticalSearchStart;
 
-    public MoveToBlockGoal(PathfinderMob pathfinderMob, double d, int i) {
-        this(pathfinderMob, d, i, 1);
+    public MoveToBlockGoal(final PathfinderMob mob, final double speedModifier, final int searchRange) {
+        this(mob, speedModifier, searchRange, 1);
     }
 
-    public MoveToBlockGoal(PathfinderMob pathfinderMob, double d, int i, int j) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.searchRange = i;
+    public MoveToBlockGoal(final PathfinderMob mob, final double speedModifier, final int searchRange, final int verticalSearchRange) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.searchRange = searchRange;
         this.verticalSearchStart = 0;
-        this.verticalSearchRange = j;
+        this.verticalSearchRange = verticalSearchRange;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.JUMP));
     }
 
@@ -44,8 +44,8 @@ public abstract class MoveToBlockGoal extends Goal {
         }
     }
 
-    protected int nextStartTick(PathfinderMob pathfinderMob) {
-        return reducedTickDelay(200 + pathfinderMob.getRandom().nextInt(200));
+    protected int nextStartTick(final PathfinderMob mob) {
+        return reducedTickDelay(200 + mob.getRandom().nextInt(200));
     }
 
     @Override
@@ -79,12 +79,12 @@ public abstract class MoveToBlockGoal extends Goal {
 
     @Override
     public void tick() {
-        BlockPos blockPos = this.getMoveToTarget();
-        if (!blockPos.closerToCenterThan(this.mob.position(), this.acceptedDistance())) {
+        BlockPos moveToTarget = this.getMoveToTarget();
+        if (!moveToTarget.closerToCenterThan(this.mob.position(), this.acceptedDistance())) {
             this.reachedTarget = false;
             this.tryTicks++;
             if (this.shouldRecalculatePath()) {
-                this.mob.getNavigation().moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, this.speedModifier);
+                this.mob.getNavigation().moveTo(moveToTarget.getX() + 0.5, moveToTarget.getY(), moveToTarget.getZ() + 0.5, this.speedModifier);
             }
         } else {
             this.reachedTarget = true;
@@ -101,18 +101,18 @@ public abstract class MoveToBlockGoal extends Goal {
     }
 
     protected boolean findNearestBlock() {
-        int i = this.searchRange;
-        int j = this.verticalSearchRange;
-        BlockPos blockPos = this.mob.blockPosition();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int horizontalSearch = this.searchRange;
+        int verticalSearch = this.verticalSearchRange;
+        BlockPos mobPos = this.mob.blockPosition();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int k = this.verticalSearchStart; k <= j; k = k > 0 ? -k : 1 - k) {
-            for (int l = 0; l < i; l++) {
-                for (int m = 0; m <= l; m = m > 0 ? -m : 1 - m) {
-                    for (int n = m < l && m > -l ? l : 0; n <= l; n = n > 0 ? -n : 1 - n) {
-                        mutableBlockPos.setWithOffset(blockPos, m, k - 1, n);
-                        if (this.mob.isWithinHome(mutableBlockPos) && this.isValidTarget(this.mob.level(), mutableBlockPos)) {
-                            this.blockPos = mutableBlockPos;
+        for (int y = this.verticalSearchStart; y <= verticalSearch; y = y > 0 ? -y : 1 - y) {
+            for (int r = 0; r < horizontalSearch; r++) {
+                for (int x = 0; x <= r; x = x > 0 ? -x : 1 - x) {
+                    for (int z = x < r && x > -r ? r : 0; z <= r; z = z > 0 ? -z : 1 - z) {
+                        pos.setWithOffset(mobPos, x, y - 1, z);
+                        if (this.mob.isWithinHome(pos) && this.isValidTarget(this.mob.level(), pos)) {
+                            this.blockPos = pos;
                             return true;
                         }
                     }
@@ -123,6 +123,6 @@ public abstract class MoveToBlockGoal extends Goal {
         return false;
     }
 
-    protected abstract boolean isValidTarget(LevelReader levelReader, BlockPos blockPos);
+    protected abstract boolean isValidTarget(LevelReader level, BlockPos pos);
 }
 

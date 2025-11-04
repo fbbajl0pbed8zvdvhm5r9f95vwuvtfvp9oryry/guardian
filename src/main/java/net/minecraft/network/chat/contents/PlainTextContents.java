@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Style;
 
 public interface PlainTextContents extends ComponentContents {
     MapCodec<PlainTextContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.STRING.fieldOf("text").forGetter(PlainTextContents::text)).apply(instance, PlainTextContents::create)
+        i -> i.group(Codec.STRING.fieldOf("text").forGetter(PlainTextContents::text)).apply(i, PlainTextContents::create)
     );
     PlainTextContents EMPTY = new PlainTextContents() {
         @Override
@@ -24,8 +24,8 @@ public interface PlainTextContents extends ComponentContents {
         }
     };
 
-    static PlainTextContents create(String string) {
-        return string.isEmpty() ? EMPTY : new PlainTextContents.LiteralContents(string);
+    static PlainTextContents create(final String text) {
+        return text.isEmpty() ? EMPTY : new PlainTextContents.LiteralContents(text);
     }
 
     String text();
@@ -37,13 +37,13 @@ public interface PlainTextContents extends ComponentContents {
 
     record LiteralContents(String text) implements PlainTextContents {
         @Override
-        public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
-            return contentConsumer.accept(this.text);
+        public <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output) {
+            return output.accept(this.text);
         }
 
         @Override
-        public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
-            return styledContentConsumer.accept(style, this.text);
+        public <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style currentStyle) {
+            return output.accept(currentStyle, this.text);
         }
 
         @Override

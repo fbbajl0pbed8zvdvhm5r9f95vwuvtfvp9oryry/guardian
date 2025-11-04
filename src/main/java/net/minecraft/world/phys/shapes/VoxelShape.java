@@ -6,12 +6,12 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -22,16 +22,16 @@ public abstract class VoxelShape {
     protected final DiscreteVoxelShape shape;
     private @Nullable VoxelShape @Nullable [] faces;
 
-    protected VoxelShape(DiscreteVoxelShape discreteVoxelShape) {
-        this.shape = discreteVoxelShape;
+    protected VoxelShape(final DiscreteVoxelShape shape) {
+        this.shape = shape;
     }
 
-    public double min(Direction.Axis axis) {
+    public double min(final Direction.Axis axis) {
         int i = this.shape.firstFull(axis);
         return i >= this.shape.getSize(axis) ? Double.POSITIVE_INFINITY : this.get(axis, i);
     }
 
-    public double max(Direction.Axis axis) {
+    public double max(final Direction.Axis axis) {
         int i = this.shape.lastFull(axis);
         return i <= 0 ? Double.NEGATIVE_INFINITY : this.get(axis, i);
     }
@@ -64,69 +64,69 @@ public abstract class VoxelShape {
             );
     }
 
-    protected double get(Direction.Axis axis, int i) {
+    protected double get(final Direction.Axis axis, final int i) {
         return this.getCoords(axis).getDouble(i);
     }
 
-    public abstract DoubleList getCoords(Direction.Axis axis);
+    public abstract DoubleList getCoords(final Direction.Axis axis);
 
     public boolean isEmpty() {
         return this.shape.isEmpty();
     }
 
-    public VoxelShape move(Vec3 vec3) {
-        return this.move(vec3.x, vec3.y, vec3.z);
+    public VoxelShape move(final Vec3 delta) {
+        return this.move(delta.x, delta.y, delta.z);
     }
 
-    public VoxelShape move(Vec3i vec3i) {
-        return this.move(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    public VoxelShape move(final Vec3i delta) {
+        return this.move(delta.getX(), delta.getY(), delta.getZ());
     }
 
-    public VoxelShape move(double d, double e, double f) {
+    public VoxelShape move(final double dx, final double dy, final double dz) {
         return this.isEmpty()
             ? Shapes.empty()
             : new ArrayVoxelShape(
                 this.shape,
-                new OffsetDoubleList(this.getCoords(Direction.Axis.X), d),
-                new OffsetDoubleList(this.getCoords(Direction.Axis.Y), e),
-                new OffsetDoubleList(this.getCoords(Direction.Axis.Z), f)
+                new OffsetDoubleList(this.getCoords(Direction.Axis.X), dx),
+                new OffsetDoubleList(this.getCoords(Direction.Axis.Y), dy),
+                new OffsetDoubleList(this.getCoords(Direction.Axis.Z), dz)
             );
     }
 
     public VoxelShape optimize() {
-        VoxelShape[] voxelShapes = new VoxelShape[]{Shapes.empty()};
-        this.forAllBoxes((d, e, f, g, h, i) -> voxelShapes[0] = Shapes.joinUnoptimized(voxelShapes[0], Shapes.box(d, e, f, g, h, i), BooleanOp.OR));
-        return voxelShapes[0];
+        VoxelShape[] result = new VoxelShape[]{Shapes.empty()};
+        this.forAllBoxes((x1, y1, z1, x2, y2, z2) -> result[0] = Shapes.joinUnoptimized(result[0], Shapes.box(x1, y1, z1, x2, y2, z2), BooleanOp.OR));
+        return result[0];
     }
 
-    public void forAllEdges(Shapes.DoubleLineConsumer doubleLineConsumer) {
+    public void forAllEdges(final Shapes.DoubleLineConsumer consumer) {
         this.shape
             .forAllEdges(
-                (i, j, k, l, m, n) -> doubleLineConsumer.consume(
-                    this.get(Direction.Axis.X, i),
-                    this.get(Direction.Axis.Y, j),
-                    this.get(Direction.Axis.Z, k),
-                    this.get(Direction.Axis.X, l),
-                    this.get(Direction.Axis.Y, m),
-                    this.get(Direction.Axis.Z, n)
+                (xi1, yi1, zi1, xi2, yi2, zi2) -> consumer.consume(
+                    this.get(Direction.Axis.X, xi1),
+                    this.get(Direction.Axis.Y, yi1),
+                    this.get(Direction.Axis.Z, zi1),
+                    this.get(Direction.Axis.X, xi2),
+                    this.get(Direction.Axis.Y, yi2),
+                    this.get(Direction.Axis.Z, zi2)
                 ),
                 true
             );
     }
 
-    public void forAllBoxes(Shapes.DoubleLineConsumer doubleLineConsumer) {
-        DoubleList doubleList = this.getCoords(Direction.Axis.X);
-        DoubleList doubleList2 = this.getCoords(Direction.Axis.Y);
-        DoubleList doubleList3 = this.getCoords(Direction.Axis.Z);
+    public void forAllBoxes(final Shapes.DoubleLineConsumer consumer) {
+        DoubleList xCoords = this.getCoords(Direction.Axis.X);
+        DoubleList yCoords = this.getCoords(Direction.Axis.Y);
+        DoubleList zCoords = this.getCoords(Direction.Axis.Z);
         this.shape
             .forAllBoxes(
-                (i, j, k, l, m, n) -> doubleLineConsumer.consume(
-                    doubleList.getDouble(i),
-                    doubleList2.getDouble(j),
-                    doubleList3.getDouble(k),
-                    doubleList.getDouble(l),
-                    doubleList2.getDouble(m),
-                    doubleList3.getDouble(n)
+                (xi1, yi1, zi1, xi2, yi2, zi2) -> consumer.consume(
+                    xCoords.getDouble(xi1),
+                    yCoords.getDouble(yi1),
+                    zCoords.getDouble(zi1),
+                    xCoords.getDouble(xi2),
+                    yCoords.getDouble(yi2),
+                    zCoords.getDouble(zi2)
                 ),
                 true
             );
@@ -134,102 +134,102 @@ public abstract class VoxelShape {
 
     public List<AABB> toAabbs() {
         List<AABB> list = Lists.newArrayList();
-        this.forAllBoxes((d, e, f, g, h, i) -> list.add(new AABB(d, e, f, g, h, i)));
+        this.forAllBoxes((x1, y1, z1, x2, y2, z2) -> list.add(new AABB(x1, y1, z1, x2, y2, z2)));
         return list;
     }
 
-    public double min(Direction.Axis axis, double d, double e) {
-        Direction.Axis axis2 = AxisCycle.FORWARD.cycle(axis);
-        Direction.Axis axis3 = AxisCycle.BACKWARD.cycle(axis);
-        int i = this.findIndex(axis2, d);
-        int j = this.findIndex(axis3, e);
-        int k = this.shape.firstFull(axis, i, j);
-        return k >= this.shape.getSize(axis) ? Double.POSITIVE_INFINITY : this.get(axis, k);
+    public double min(final Direction.Axis aAxis, final double b, final double c) {
+        Direction.Axis bAxis = AxisCycle.FORWARD.cycle(aAxis);
+        Direction.Axis cAxis = AxisCycle.BACKWARD.cycle(aAxis);
+        int bi = this.findIndex(bAxis, b);
+        int ci = this.findIndex(cAxis, c);
+        int i = this.shape.firstFull(aAxis, bi, ci);
+        return i >= this.shape.getSize(aAxis) ? Double.POSITIVE_INFINITY : this.get(aAxis, i);
     }
 
-    public double max(Direction.Axis axis, double d, double e) {
-        Direction.Axis axis2 = AxisCycle.FORWARD.cycle(axis);
-        Direction.Axis axis3 = AxisCycle.BACKWARD.cycle(axis);
-        int i = this.findIndex(axis2, d);
-        int j = this.findIndex(axis3, e);
-        int k = this.shape.lastFull(axis, i, j);
-        return k <= 0 ? Double.NEGATIVE_INFINITY : this.get(axis, k);
+    public double max(final Direction.Axis aAxis, final double b, final double c) {
+        Direction.Axis bAxis = AxisCycle.FORWARD.cycle(aAxis);
+        Direction.Axis cAxis = AxisCycle.BACKWARD.cycle(aAxis);
+        int bi = this.findIndex(bAxis, b);
+        int ci = this.findIndex(cAxis, c);
+        int i = this.shape.lastFull(aAxis, bi, ci);
+        return i <= 0 ? Double.NEGATIVE_INFINITY : this.get(aAxis, i);
     }
 
-    protected int findIndex(Direction.Axis axis, double d) {
-        return Mth.binarySearch(0, this.shape.getSize(axis) + 1, i -> d < this.get(axis, i)) - 1;
+    protected int findIndex(final Direction.Axis axis, final double coord) {
+        return Mth.binarySearch(0, this.shape.getSize(axis) + 1, index -> coord < this.get(axis, index)) - 1;
     }
 
-    public @Nullable BlockHitResult clip(Vec3 vec3, Vec3 vec32, BlockPos blockPos) {
+    public @Nullable BlockHitResult clip(final Vec3 from, final Vec3 to, final BlockPos pos) {
         if (this.isEmpty()) {
             return null;
         }
 
-        Vec3 vec33 = vec32.subtract(vec3);
-        if (vec33.lengthSqr() < 1.0E-7) {
+        Vec3 diff = to.subtract(from);
+        if (diff.lengthSqr() < 1.0E-7) {
             return null;
         }
 
-        Vec3 vec34 = vec3.add(vec33.scale(0.001));
+        Vec3 testPoint = from.add(diff.scale(0.001));
         return this.shape
                 .isFullWide(
-                    this.findIndex(Direction.Axis.X, vec34.x - blockPos.getX()),
-                    this.findIndex(Direction.Axis.Y, vec34.y - blockPos.getY()),
-                    this.findIndex(Direction.Axis.Z, vec34.z - blockPos.getZ())
+                    this.findIndex(Direction.Axis.X, testPoint.x - pos.getX()),
+                    this.findIndex(Direction.Axis.Y, testPoint.y - pos.getY()),
+                    this.findIndex(Direction.Axis.Z, testPoint.z - pos.getZ())
                 )
-            ? new BlockHitResult(vec34, Direction.getApproximateNearest(vec33.x, vec33.y, vec33.z).getOpposite(), blockPos, true)
-            : AABB.clip(this.toAabbs(), vec3, vec32, blockPos);
+            ? new BlockHitResult(testPoint, Direction.getApproximateNearest(diff.x, diff.y, diff.z).getOpposite(), pos, true)
+            : AABB.clip(this.toAabbs(), from, to, pos);
     }
 
-    public Optional<Vec3> closestPointTo(Vec3 vec3) {
+    public Optional<Vec3> closestPointTo(final Vec3 point) {
         if (this.isEmpty()) {
             return Optional.empty();
         }
 
-        MutableObject<Vec3> mutableObject = new MutableObject<>();
-        this.forAllBoxes((d, e, f, g, h, i) -> {
-            double j = Mth.clamp(vec3.x(), d, g);
-            double k = Mth.clamp(vec3.y(), e, h);
-            double l = Mth.clamp(vec3.z(), f, i);
-            Vec3 vec32 = mutableObject.get();
-            if (vec32 == null || vec3.distanceToSqr(j, k, l) < vec3.distanceToSqr(vec32)) {
-                mutableObject.setValue(new Vec3(j, k, l));
+        MutableObject<Vec3> closest = new MutableObject<>();
+        this.forAllBoxes((x1, y1, z1, x2, y2, z2) -> {
+            double x = Mth.clamp(point.x(), x1, x2);
+            double y = Mth.clamp(point.y(), y1, y2);
+            double z = Mth.clamp(point.z(), z1, z2);
+            Vec3 currentClosest = closest.get();
+            if (currentClosest == null || point.distanceToSqr(x, y, z) < point.distanceToSqr(currentClosest)) {
+                closest.setValue(new Vec3(x, y, z));
             }
         });
-        return Optional.of(Objects.requireNonNull(mutableObject.get()));
+        return Optional.of(Objects.requireNonNull(closest.get()));
     }
 
-    public VoxelShape getFaceShape(Direction direction) {
+    public VoxelShape getFaceShape(final Direction direction) {
         if (!this.isEmpty() && this != Shapes.block()) {
             if (this.faces != null) {
-                VoxelShape voxelShape = this.faces[direction.ordinal()];
-                if (voxelShape != null) {
-                    return voxelShape;
+                VoxelShape face = this.faces[direction.ordinal()];
+                if (face != null) {
+                    return face;
                 }
             } else {
                 this.faces = new VoxelShape[6];
             }
 
-            VoxelShape voxelShape2 = this.calculateFace(direction);
-            this.faces[direction.ordinal()] = voxelShape2;
-            return voxelShape2;
+            VoxelShape face = this.calculateFace(direction);
+            this.faces[direction.ordinal()] = face;
+            return face;
         } else {
             return this;
         }
     }
 
-    private VoxelShape calculateFace(Direction direction) {
+    private VoxelShape calculateFace(final Direction direction) {
         Direction.Axis axis = direction.getAxis();
         if (this.isCubeLikeAlong(axis)) {
             return this;
         } else {
-            Direction.AxisDirection axisDirection = direction.getAxisDirection();
-            int i = this.findIndex(axis, axisDirection == Direction.AxisDirection.POSITIVE ? 0.9999999 : 1.0E-7);
-            SliceShape sliceShape = new SliceShape(this, axis, i);
-            if (sliceShape.isEmpty()) {
+            Direction.AxisDirection sign = direction.getAxisDirection();
+            int index = this.findIndex(axis, sign == Direction.AxisDirection.POSITIVE ? 0.9999999 : 1.0E-7);
+            SliceShape slice = new SliceShape(this, axis, index);
+            if (slice.isEmpty()) {
                 return Shapes.empty();
             } else {
-                return sliceShape.isCubeLike() ? Shapes.block() : sliceShape;
+                return slice.isCubeLike() ? Shapes.block() : slice;
             }
         }
     }
@@ -244,77 +244,75 @@ public abstract class VoxelShape {
         return true;
     }
 
-    private boolean isCubeLikeAlong(Direction.Axis axis) {
-        DoubleList doubleList = this.getCoords(axis);
-        return doubleList.size() == 2
-            && DoubleMath.fuzzyEquals(doubleList.getDouble(0), 0.0, 1.0E-7)
-            && DoubleMath.fuzzyEquals(doubleList.getDouble(1), 1.0, 1.0E-7);
+    private boolean isCubeLikeAlong(final Direction.Axis axis) {
+        DoubleList coords = this.getCoords(axis);
+        return coords.size() == 2 && DoubleMath.fuzzyEquals(coords.getDouble(0), 0.0, 1.0E-7) && DoubleMath.fuzzyEquals(coords.getDouble(1), 1.0, 1.0E-7);
     }
 
-    public double collide(Direction.Axis axis, AABB aABB, double d) {
-        return this.collideX(AxisCycle.between(axis, Direction.Axis.X), aABB, d);
+    public double collide(final Direction.Axis axis, final AABB moving, final double distance) {
+        return this.collideX(AxisCycle.between(axis, Direction.Axis.X), moving, distance);
     }
 
-    protected double collideX(AxisCycle axisCycle, AABB aABB, double d) {
+    protected double collideX(final AxisCycle transform, final AABB moving, double distance) {
         if (this.isEmpty()) {
-            return d;
+            return distance;
         }
 
-        if (Math.abs(d) < 1.0E-7) {
+        if (Math.abs(distance) < 1.0E-7) {
             return 0.0;
         }
 
-        AxisCycle axisCycle2 = axisCycle.inverse();
-        Direction.Axis axis = axisCycle2.cycle(Direction.Axis.X);
-        Direction.Axis axis2 = axisCycle2.cycle(Direction.Axis.Y);
-        Direction.Axis axis3 = axisCycle2.cycle(Direction.Axis.Z);
-        double e = aABB.max(axis);
-        double f = aABB.min(axis);
-        int i = this.findIndex(axis, f + 1.0E-7);
-        int j = this.findIndex(axis, e - 1.0E-7);
-        int k = Math.max(0, this.findIndex(axis2, aABB.min(axis2) + 1.0E-7));
-        int l = Math.min(this.shape.getSize(axis2), this.findIndex(axis2, aABB.max(axis2) - 1.0E-7) + 1);
-        int m = Math.max(0, this.findIndex(axis3, aABB.min(axis3) + 1.0E-7));
-        int n = Math.min(this.shape.getSize(axis3), this.findIndex(axis3, aABB.max(axis3) - 1.0E-7) + 1);
-        int o = this.shape.getSize(axis);
-        if (d > 0.0) {
-            for (int p = j + 1; p < o; p++) {
-                for (int q = k; q < l; q++) {
-                    for (int r = m; r < n; r++) {
-                        if (this.shape.isFullWide(axisCycle2, p, q, r)) {
-                            double g = this.get(axis, p) - e;
-                            if (g >= -1.0E-7) {
-                                d = Math.min(d, g);
+        AxisCycle inverse = transform.inverse();
+        Direction.Axis aAxis = inverse.cycle(Direction.Axis.X);
+        Direction.Axis bAxis = inverse.cycle(Direction.Axis.Y);
+        Direction.Axis cAxis = inverse.cycle(Direction.Axis.Z);
+        double maxA = moving.max(aAxis);
+        double minA = moving.min(aAxis);
+        int aMin = this.findIndex(aAxis, minA + 1.0E-7);
+        int aMax = this.findIndex(aAxis, maxA - 1.0E-7);
+        int bMin = Math.max(0, this.findIndex(bAxis, moving.min(bAxis) + 1.0E-7));
+        int bMax = Math.min(this.shape.getSize(bAxis), this.findIndex(bAxis, moving.max(bAxis) - 1.0E-7) + 1);
+        int cMin = Math.max(0, this.findIndex(cAxis, moving.min(cAxis) + 1.0E-7));
+        int cMax = Math.min(this.shape.getSize(cAxis), this.findIndex(cAxis, moving.max(cAxis) - 1.0E-7) + 1);
+        int aSize = this.shape.getSize(aAxis);
+        if (distance > 0.0) {
+            for (int a = aMax + 1; a < aSize; a++) {
+                for (int b = bMin; b < bMax; b++) {
+                    for (int c = cMin; c < cMax; c++) {
+                        if (this.shape.isFullWide(inverse, a, b, c)) {
+                            double newDistance = this.get(aAxis, a) - maxA;
+                            if (newDistance >= -1.0E-7) {
+                                distance = Math.min(distance, newDistance);
                             }
 
-                            return d;
+                            return distance;
                         }
                     }
                 }
             }
-        } else if (d < 0.0) {
-            for (int s = i - 1; s >= 0; s--) {
-                for (int t = k; t < l; t++) {
-                    for (int u = m; u < n; u++) {
-                        if (this.shape.isFullWide(axisCycle2, s, t, u)) {
-                            double h = this.get(axis, s + 1) - f;
-                            if (h <= 1.0E-7) {
-                                d = Math.max(d, h);
+        } else if (distance < 0.0) {
+            for (int a = aMin - 1; a >= 0; a--) {
+                for (int b = bMin; b < bMax; b++) {
+                    for (int c = cMin; c < cMax; c++) {
+                        if (this.shape.isFullWide(inverse, a, b, c)) {
+                            double newDistance = this.get(aAxis, a + 1) - minA;
+                            if (newDistance <= 1.0E-7) {
+                                distance = Math.max(distance, newDistance);
                             }
 
-                            return d;
+                            return distance;
                         }
                     }
                 }
             }
         }
 
-        return d;
+        return distance;
     }
 
     @Override
-    public boolean equals(Object object) {
-        return super.equals(object);
+    public boolean equals(final Object obj) {
+        return super.equals(obj);
     }
 
     @Override

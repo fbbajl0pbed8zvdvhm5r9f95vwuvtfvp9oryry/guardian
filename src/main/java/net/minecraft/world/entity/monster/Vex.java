@@ -52,8 +52,8 @@ public class Vex extends Monster implements TraceableEntity {
     private boolean hasLimitedLife;
     private int limitedLifeTicks;
 
-    public Vex(EntityType<? extends Vex> entityType, Level level) {
-        super(entityType, level);
+    public Vex(final EntityType<? extends Vex> type, final Level level) {
+        super(type, level);
         this.moveControl = new Vex.VexMoveControl(this);
         this.xpReward = 3;
     }
@@ -98,36 +98,36 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_FLAGS_ID, (byte)0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_FLAGS_ID, (byte)0);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.boundOrigin = valueInput.read("bound_pos", BlockPos.CODEC).orElse(null);
-        valueInput.getInt("life_ticks").ifPresentOrElse(this::setLimitedLife, () -> this.hasLimitedLife = false);
-        this.owner = EntityReference.read(valueInput, "owner");
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.boundOrigin = input.read("bound_pos", BlockPos.CODEC).orElse(null);
+        input.getInt("life_ticks").ifPresentOrElse(this::setLimitedLife, () -> this.hasLimitedLife = false);
+        this.owner = EntityReference.read(input, "owner");
     }
 
     @Override
-    public void restoreFrom(Entity entity) {
-        super.restoreFrom(entity);
-        if (entity instanceof Vex vex) {
+    public void restoreFrom(final Entity oldEntity) {
+        super.restoreFrom(oldEntity);
+        if (oldEntity instanceof Vex vex) {
             this.owner = vex.owner;
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.storeNullable("bound_pos", BlockPos.CODEC, this.boundOrigin);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("bound_pos", BlockPos.CODEC, this.boundOrigin);
         if (this.hasLimitedLife) {
-            valueOutput.putInt("life_ticks", this.limitedLifeTicks);
+            output.putInt("life_ticks", this.limitedLifeTicks);
         }
 
-        EntityReference.store(this.owner, valueOutput, "owner");
+        EntityReference.store(this.owner, output, "owner");
     }
 
     public @Nullable Mob getOwner() {
@@ -138,41 +138,41 @@ public class Vex extends Monster implements TraceableEntity {
         return this.boundOrigin;
     }
 
-    public void setBoundOrigin(@Nullable BlockPos blockPos) {
-        this.boundOrigin = blockPos;
+    public void setBoundOrigin(final @Nullable BlockPos boundOrigin) {
+        this.boundOrigin = boundOrigin;
     }
 
-    private boolean getVexFlag(int i) {
-        int j = this.entityData.get(DATA_FLAGS_ID);
-        return (j & i) != 0;
+    private boolean getVexFlag(final int flag) {
+        int flags = this.entityData.get(DATA_FLAGS_ID);
+        return (flags & flag) != 0;
     }
 
-    private void setVexFlag(int i, boolean bl) {
-        int j = this.entityData.get(DATA_FLAGS_ID);
-        if (bl) {
-            j |= i;
+    private void setVexFlag(final int flag, final boolean value) {
+        int flags = this.entityData.get(DATA_FLAGS_ID);
+        if (value) {
+            flags |= flag;
         } else {
-            j &= ~i;
+            flags &= ~flag;
         }
 
-        this.entityData.set(DATA_FLAGS_ID, (byte)(j & 0xFF));
+        this.entityData.set(DATA_FLAGS_ID, (byte)(flags & 0xFF));
     }
 
     public boolean isCharging() {
         return this.getVexFlag(1);
     }
 
-    public void setIsCharging(boolean bl) {
-        this.setVexFlag(1, bl);
+    public void setIsCharging(final boolean value) {
+        this.setVexFlag(1, value);
     }
 
-    public void setOwner(Mob mob) {
-        this.owner = EntityReference.of(mob);
+    public void setOwner(final Mob owner) {
+        this.owner = EntityReference.of(owner);
     }
 
-    public void setLimitedLife(int i) {
+    public void setLimitedLife(final int lifeTicks) {
         this.hasLimitedLife = true;
-        this.limitedLifeTicks = i;
+        this.limitedLifeTicks = lifeTicks;
     }
 
     @Override
@@ -186,7 +186,7 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.VEX_HURT;
     }
 
@@ -197,36 +197,30 @@ public class Vex extends Monster implements TraceableEntity {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        this.populateDefaultEquipmentSlots(randomSource, difficultyInstance);
-        this.populateDefaultEquipmentEnchantments(serverLevelAccessor, randomSource, difficultyInstance);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        RandomSource random = level.getRandom();
+        this.populateDefaultEquipmentSlots(random, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, random, difficulty);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
-    class VexChargeAttackGoal extends Goal {
+    private class VexChargeAttackGoal extends Goal {
         public VexChargeAttackGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
         @Override
         public boolean canUse() {
-            LivingEntity livingEntity = Vex.this.getTarget();
-            return livingEntity != null
-                    && livingEntity.isAlive()
-                    && !Vex.this.getMoveControl().hasWanted()
-                    && Vex.this.random.nextInt(reducedTickDelay(7)) == 0
-                ? Vex.this.distanceToSqr(livingEntity) > 4.0
+            LivingEntity target = Vex.this.getTarget();
+            return target != null && target.isAlive() && !Vex.this.getMoveControl().hasWanted() && Vex.this.random.nextInt(reducedTickDelay(7)) == 0
+                ? Vex.this.distanceToSqr(target) > 4.0
                 : false;
         }
 
@@ -237,10 +231,10 @@ public class Vex extends Monster implements TraceableEntity {
 
         @Override
         public void start() {
-            LivingEntity livingEntity = Vex.this.getTarget();
-            if (livingEntity != null) {
-                Vec3 vec3 = livingEntity.getEyePosition();
-                Vex.this.moveControl.setWantedPosition(vec3.x, vec3.y, vec3.z, 1.0);
+            LivingEntity attackTarget = Vex.this.getTarget();
+            if (attackTarget != null) {
+                Vec3 eyePosition = attackTarget.getEyePosition();
+                Vex.this.moveControl.setWantedPosition(eyePosition.x, eyePosition.y, eyePosition.z, 1.0);
             }
 
             Vex.this.setIsCharging(true);
@@ -259,44 +253,44 @@ public class Vex extends Monster implements TraceableEntity {
 
         @Override
         public void tick() {
-            LivingEntity livingEntity = Vex.this.getTarget();
-            if (livingEntity != null) {
-                if (Vex.this.getBoundingBox().intersects(livingEntity.getBoundingBox())) {
-                    Vex.this.doHurtTarget(getServerLevel(Vex.this.level()), livingEntity);
+            LivingEntity attackTarget = Vex.this.getTarget();
+            if (attackTarget != null) {
+                if (Vex.this.getBoundingBox().intersects(attackTarget.getBoundingBox())) {
+                    Vex.this.doHurtTarget(getServerLevel(Vex.this.level()), attackTarget);
                     Vex.this.setIsCharging(false);
                 } else {
-                    double d = Vex.this.distanceToSqr(livingEntity);
-                    if (d < 9.0) {
-                        Vec3 vec3 = livingEntity.getEyePosition();
-                        Vex.this.moveControl.setWantedPosition(vec3.x, vec3.y, vec3.z, 1.0);
+                    double distance = Vex.this.distanceToSqr(attackTarget);
+                    if (distance < 9.0) {
+                        Vec3 eyePosition = attackTarget.getEyePosition();
+                        Vex.this.moveControl.setWantedPosition(eyePosition.x, eyePosition.y, eyePosition.z, 1.0);
                     }
                 }
             }
         }
     }
 
-    class VexCopyOwnerTargetGoal extends TargetGoal {
+    private class VexCopyOwnerTargetGoal extends TargetGoal {
         private final TargetingConditions copyOwnerTargeting = TargetingConditions.forNonCombat().ignoreLineOfSight().ignoreInvisibilityTesting();
 
-        public VexCopyOwnerTargetGoal(final PathfinderMob pathfinderMob) {
-            super(pathfinderMob, false);
+        public VexCopyOwnerTargetGoal(final PathfinderMob mob) {
+            super(mob, false);
         }
 
         @Override
         public boolean canUse() {
-            Mob mob = Vex.this.getOwner();
-            return mob != null && mob.getTarget() != null && this.canAttack(mob.getTarget(), this.copyOwnerTargeting);
+            Mob owner = Vex.this.getOwner();
+            return owner != null && owner.getTarget() != null && this.canAttack(owner.getTarget(), this.copyOwnerTargeting);
         }
 
         @Override
         public void start() {
-            Mob mob = Vex.this.getOwner();
-            Vex.this.setTarget(mob != null ? mob.getTarget() : null);
+            Mob owner = Vex.this.getOwner();
+            Vex.this.setTarget(owner != null ? owner.getTarget() : null);
             super.start();
         }
     }
 
-    class VexMoveControl extends MoveControl {
+    private class VexMoveControl extends MoveControl {
         public VexMoveControl(final Vex vex) {
             super(vex);
         }
@@ -304,21 +298,21 @@ public class Vex extends Monster implements TraceableEntity {
         @Override
         public void tick() {
             if (this.operation == MoveControl.Operation.MOVE_TO) {
-                Vec3 vec3 = new Vec3(this.wantedX - Vex.this.getX(), this.wantedY - Vex.this.getY(), this.wantedZ - Vex.this.getZ());
-                double d = vec3.length();
-                if (d < Vex.this.getBoundingBox().getSize()) {
+                Vec3 delta = new Vec3(this.wantedX - Vex.this.getX(), this.wantedY - Vex.this.getY(), this.wantedZ - Vex.this.getZ());
+                double deltaLength = delta.length();
+                if (deltaLength < Vex.this.getBoundingBox().getSize()) {
                     this.operation = MoveControl.Operation.WAIT;
                     Vex.this.setDeltaMovement(Vex.this.getDeltaMovement().scale(0.5));
                 } else {
-                    Vex.this.setDeltaMovement(Vex.this.getDeltaMovement().add(vec3.scale(this.speedModifier * 0.05 / d)));
+                    Vex.this.setDeltaMovement(Vex.this.getDeltaMovement().add(delta.scale(this.speedModifier * 0.05 / deltaLength)));
                     if (Vex.this.getTarget() == null) {
-                        Vec3 vec32 = Vex.this.getDeltaMovement();
-                        Vex.this.setYRot(-((float)Mth.atan2(vec32.x, vec32.z)) * (180.0F / (float)Math.PI));
+                        Vec3 movement = Vex.this.getDeltaMovement();
+                        Vex.this.setYRot(-((float)Mth.atan2(movement.x, movement.z)) * (180.0F / (float)Math.PI));
                         Vex.this.yBodyRot = Vex.this.getYRot();
                     } else {
-                        double e = Vex.this.getTarget().getX() - Vex.this.getX();
-                        double f = Vex.this.getTarget().getZ() - Vex.this.getZ();
-                        Vex.this.setYRot(-((float)Mth.atan2(e, f)) * (180.0F / (float)Math.PI));
+                        double tx = Vex.this.getTarget().getX() - Vex.this.getX();
+                        double tz = Vex.this.getTarget().getZ() - Vex.this.getZ();
+                        Vex.this.setYRot(-((float)Mth.atan2(tx, tz)) * (180.0F / (float)Math.PI));
                         Vex.this.yBodyRot = Vex.this.getYRot();
                     }
                 }
@@ -326,7 +320,7 @@ public class Vex extends Monster implements TraceableEntity {
         }
     }
 
-    class VexRandomMoveGoal extends Goal {
+    private class VexRandomMoveGoal extends Goal {
         public VexRandomMoveGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
@@ -343,17 +337,17 @@ public class Vex extends Monster implements TraceableEntity {
 
         @Override
         public void tick() {
-            BlockPos blockPos = Vex.this.getBoundOrigin();
-            if (blockPos == null) {
-                blockPos = Vex.this.blockPosition();
+            BlockPos boundOrigin = Vex.this.getBoundOrigin();
+            if (boundOrigin == null) {
+                boundOrigin = Vex.this.blockPosition();
             }
 
-            for (int i = 0; i < 3; i++) {
-                BlockPos blockPos2 = blockPos.offset(Vex.this.random.nextInt(15) - 7, Vex.this.random.nextInt(11) - 5, Vex.this.random.nextInt(15) - 7);
-                if (Vex.this.level().isEmptyBlock(blockPos2)) {
-                    Vex.this.moveControl.setWantedPosition(blockPos2.getX() + 0.5, blockPos2.getY() + 0.5, blockPos2.getZ() + 0.5, 0.25);
+            for (int attempts = 0; attempts < 3; attempts++) {
+                BlockPos testPos = boundOrigin.offset(Vex.this.random.nextInt(15) - 7, Vex.this.random.nextInt(11) - 5, Vex.this.random.nextInt(15) - 7);
+                if (Vex.this.level().isEmptyBlock(testPos)) {
+                    Vex.this.moveControl.setWantedPosition(testPos.getX() + 0.5, testPos.getY() + 0.5, testPos.getZ() + 0.5, 0.25);
                     if (Vex.this.getTarget() == null) {
-                        Vex.this.getLookControl().setLookAt(blockPos2.getX() + 0.5, blockPos2.getY() + 0.5, blockPos2.getZ() + 0.5, 180.0F, 20.0F);
+                        Vex.this.getLookControl().setLookAt(testPos.getX() + 0.5, testPos.getY() + 0.5, testPos.getZ() + 0.5, 180.0F, 20.0F);
                     }
                     break;
                 }

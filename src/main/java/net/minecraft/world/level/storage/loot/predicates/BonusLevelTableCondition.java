@@ -17,11 +17,11 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public record BonusLevelTableCondition(Holder<Enchantment> enchantment, List<Float> values) implements LootItemCondition {
     public static final MapCodec<BonusLevelTableCondition> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Enchantment.CODEC.fieldOf("enchantment").forGetter(BonusLevelTableCondition::enchantment),
                 ExtraCodecs.nonEmptyList(Codec.FLOAT.listOf()).fieldOf("chances").forGetter(BonusLevelTableCondition::values)
             )
-            .apply(instance, BonusLevelTableCondition::new)
+            .apply(i, BonusLevelTableCondition::new)
     );
 
     @Override
@@ -34,21 +34,21 @@ public record BonusLevelTableCondition(Holder<Enchantment> enchantment, List<Flo
         return Set.of(LootContextParams.TOOL);
     }
 
-    public boolean test(LootContext lootContext) {
-        ItemStack itemStack = lootContext.getOptionalParameter(LootContextParams.TOOL);
-        int i = itemStack != null ? EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, itemStack) : 0;
-        float f = this.values.get(Math.min(i, this.values.size() - 1));
-        return lootContext.getRandom().nextFloat() < f;
+    public boolean test(final LootContext context) {
+        ItemStack tool = context.getOptionalParameter(LootContextParams.TOOL);
+        int level = tool != null ? EnchantmentHelper.getItemEnchantmentLevel(this.enchantment, tool) : 0;
+        float chance = this.values.get(Math.min(level, this.values.size() - 1));
+        return context.getRandom().nextFloat() < chance;
     }
 
-    public static LootItemCondition.Builder bonusLevelFlatChance(Holder<Enchantment> holder, float... fs) {
-        List<Float> list = new ArrayList<>(fs.length);
+    public static LootItemCondition.Builder bonusLevelFlatChance(final Holder<Enchantment> enchantment, final float... chances) {
+        List<Float> chancesList = new ArrayList<>(chances.length);
 
-        for (float f : fs) {
-            list.add(f);
+        for (float chance : chances) {
+            chancesList.add(chance);
         }
 
-        return () -> new BonusLevelTableCondition(holder, list);
+        return () -> new BonusLevelTableCondition(enchantment, chancesList);
     }
 }
 

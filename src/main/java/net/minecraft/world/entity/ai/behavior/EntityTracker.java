@@ -13,14 +13,14 @@ public class EntityTracker implements PositionTracker {
     private final boolean trackEyeHeight;
     private final boolean targetEyeHeight;
 
-    public EntityTracker(Entity entity, boolean bl) {
-        this(entity, bl, false);
+    public EntityTracker(final Entity entity, final boolean trackEyeHeight) {
+        this(entity, trackEyeHeight, false);
     }
 
-    public EntityTracker(Entity entity, boolean bl, boolean bl2) {
+    public EntityTracker(final Entity entity, final boolean trackEyeHeight, final boolean targetEyeHeight) {
         this.entity = entity;
-        this.trackEyeHeight = bl;
-        this.targetEyeHeight = bl2;
+        this.trackEyeHeight = trackEyeHeight;
+        this.targetEyeHeight = targetEyeHeight;
     }
 
     @Override
@@ -34,14 +34,14 @@ public class EntityTracker implements PositionTracker {
     }
 
     @Override
-    public boolean isVisibleBy(LivingEntity livingEntity) {
-        if (this.entity instanceof LivingEntity livingEntity2) {
-            if (!livingEntity2.isAlive()) {
+    public boolean isVisibleBy(final LivingEntity body) {
+        if (this.entity instanceof LivingEntity livingEntity) {
+            if (!livingEntity.isAlive()) {
                 return false;
             }
 
-            Optional<NearestVisibleLivingEntities> optional = livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
-            return optional.isPresent() && optional.get().contains(livingEntity2);
+            Optional<NearestVisibleLivingEntities> visibleEntities = body.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+            return visibleEntities.isPresent() && visibleEntities.get().contains(livingEntity);
         } else {
             return true;
         }

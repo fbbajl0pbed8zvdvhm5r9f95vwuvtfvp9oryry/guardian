@@ -25,26 +25,28 @@ import org.jspecify.annotations.Nullable;
 public class EntityHitboxDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     final Minecraft minecraft;
 
-    public EntityHitboxDebugRenderer(Minecraft minecraft) {
+    public EntityHitboxDebugRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
         if (this.minecraft.level != null) {
             for (Entity entity : this.minecraft.level.entitiesForRendering()) {
                 if (!entity.isInvisible()
                     && frustum.isVisible(entity.getBoundingBox())
                     && (entity != this.minecraft.getCameraEntity() || this.minecraft.options.getCameraType() != CameraType.FIRST_PERSON)) {
-                    this.showHitboxes(entity, g, false);
+                    this.showHitboxes(entity, partialTicks, false);
                     if (SharedConstants.DEBUG_SHOW_LOCAL_SERVER_ENTITY_HIT_BOXES) {
-                        Entity entity2 = this.getServerEntity(entity);
-                        if (entity2 != null) {
-                            this.showHitboxes(entity, g, true);
+                        Entity serverEntity = this.getServerEntity(entity);
+                        if (serverEntity != null) {
+                            this.showHitboxes(entity, partialTicks, true);
                         } else {
                             Gizmos.billboardText(
                                 "Missing Server Entity",
-                                entity.getPosition(g).add(0.0, entity.getBoundingBox().getYsize() + 1.5, 0.0),
+                                entity.getPosition(partialTicks).add(0.0, entity.getBoundingBox().getYsize() + 1.5, 0.0),
                                 TextGizmo.Style.forColorAndCentered(-65536)
                             );
                         }
@@ -54,57 +56,60 @@ public class EntityHitboxDebugRenderer implements DebugRenderer.SimpleDebugRende
         }
     }
 
-    private @Nullable Entity getServerEntity(Entity entity) {
-        IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        if (integratedServer != null) {
-            ServerLevel serverLevel = integratedServer.getLevel(entity.level().dimension());
-            if (serverLevel != null) {
-                return serverLevel.getEntity(entity.getId());
+    private @Nullable Entity getServerEntity(final Entity entity) {
+        IntegratedServer server = this.minecraft.getSingleplayerServer();
+        if (server != null) {
+            ServerLevel level = server.getLevel(entity.level().dimension());
+            if (level != null) {
+                return level.getEntity(entity.getId());
             }
         }
 
         return null;
     }
 
-    private void showHitboxes(Entity entity, float f, boolean bl) {
-        Vec3 vec3 = entity.position();
-        Vec3 vec32 = entity.getPosition(f);
-        Vec3 vec33 = vec32.subtract(vec3);
-        int i = bl ? -16711936 : -1;
-        Gizmos.cuboid(entity.getBoundingBox().move(vec33), GizmoStyle.stroke(i));
-        Gizmos.point(vec32, i, 2.0F);
-        Entity entity2 = entity.getVehicle();
-        if (entity2 != null) {
-            float g = Math.min(entity2.getBbWidth(), entity.getBbWidth()) / 2.0F;
-            float h = 0.0625F;
-            Vec3 vec34 = entity2.getPassengerRidingPosition(entity).add(vec33);
-            Gizmos.cuboid(new AABB(vec34.x - g, vec34.y, vec34.z - g, vec34.x + g, vec34.y + 0.0625, vec34.z + g), GizmoStyle.stroke(-256));
+    private void showHitboxes(final Entity entity, final float partialTicks, final boolean isServerEntity) {
+        Vec3 latestPosition = entity.position();
+        Vec3 currentPosition = entity.getPosition(partialTicks);
+        Vec3 offset = currentPosition.subtract(latestPosition);
+        int mainColor = isServerEntity ? -16711936 : -1;
+        Gizmos.cuboid(entity.getBoundingBox().move(offset), GizmoStyle.stroke(mainColor));
+        Gizmos.point(currentPosition, mainColor, 2.0F);
+        Entity vehicle = entity.getVehicle();
+        if (vehicle != null) {
+            float width = Math.min(vehicle.getBbWidth(), entity.getBbWidth()) / 2.0F;
+            float height = 0.0625F;
+            Vec3 position = vehicle.getPassengerRidingPosition(entity).add(offset);
+            Gizmos.cuboid(
+                new AABB(position.x - width, position.y, position.z - width, position.x + width, position.y + 0.0625, position.z + width),
+                GizmoStyle.stroke(-256)
+            );
         }
 
         if (entity instanceof LivingEntity) {
-            AABB aABB = entity.getBoundingBox().move(vec33);
-            float j = 0.01F;
+            AABB bb = entity.getBoundingBox().move(offset);
+            float padding = 0.01F;
             Gizmos.cuboid(
-                new AABB(aABB.minX, aABB.minY + entity.getEyeHeight() - 0.01F, aABB.minZ, aABB.maxX, aABB.minY + entity.getEyeHeight() + 0.01F, aABB.maxZ),
+                new AABB(bb.minX, bb.minY + entity.getEyeHeight() - 0.01F, bb.minZ, bb.maxX, bb.minY + entity.getEyeHeight() + 0.01F, bb.maxZ),
                 GizmoStyle.stroke(-65536)
             );
         }
 
-        if (entity instanceof EnderDragon enderDragon) {
-            for (EnderDragonPart enderDragonPart : enderDragon.getSubEntities()) {
-                Vec3 vec35 = enderDragonPart.position();
-                Vec3 vec36 = enderDragonPart.getPosition(f);
-                Vec3 vec37 = vec36.subtract(vec35);
-                Gizmos.cuboid(enderDragonPart.getBoundingBox().move(vec37), GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 0.25F, 1.0F, 0.0F)));
+        if (entity instanceof EnderDragon dragon) {
+            for (EnderDragonPart subEntity : dragon.getSubEntities()) {
+                Vec3 latestSubPosition = subEntity.position();
+                Vec3 currentSubPosition = subEntity.getPosition(partialTicks);
+                Vec3 subOffset = currentSubPosition.subtract(latestSubPosition);
+                Gizmos.cuboid(subEntity.getBoundingBox().move(subOffset), GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 0.25F, 1.0F, 0.0F)));
             }
         }
 
-        Vec3 vec38 = vec32.add(0.0, entity.getEyeHeight(), 0.0);
-        Vec3 vec39 = entity.getViewVector(f);
-        Gizmos.arrow(vec38, vec38.add(vec39.scale(2.0)), -16776961);
-        if (bl) {
-            Vec3 vec310 = entity.getDeltaMovement();
-            Gizmos.arrow(vec32, vec32.add(vec310), -256);
+        Vec3 eyePosition = currentPosition.add(0.0, entity.getEyeHeight(), 0.0);
+        Vec3 viewVector = entity.getViewVector(partialTicks);
+        Gizmos.arrow(eyePosition, eyePosition.add(viewVector.scale(2.0)), -16776961);
+        if (isServerEntity) {
+            Vec3 deltaMovement = entity.getDeltaMovement();
+            Gizmos.arrow(currentPosition, currentPosition.add(deltaMovement), -256);
         }
     }
 }

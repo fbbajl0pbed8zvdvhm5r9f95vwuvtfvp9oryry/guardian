@@ -10,8 +10,8 @@ import net.minecraft.world.level.LevelReader;
 public class CatLieOnBedGoal extends MoveToBlockGoal {
     private final Cat cat;
 
-    public CatLieOnBedGoal(Cat cat, double d, int i) {
-        super(cat, d, i, 6);
+    public CatLieOnBedGoal(final Cat cat, final double speedModifier, final int searchRange) {
+        super(cat, speedModifier, searchRange, 6);
         this.cat = cat;
         this.verticalSearchStart = -2;
         this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
@@ -29,7 +29,7 @@ public class CatLieOnBedGoal extends MoveToBlockGoal {
     }
 
     @Override
-    protected int nextStartTick(PathfinderMob pathfinderMob) {
+    protected int nextStartTick(final PathfinderMob mob) {
         return 40;
     }
 
@@ -51,8 +51,8 @@ public class CatLieOnBedGoal extends MoveToBlockGoal {
     }
 
     @Override
-    protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.isEmptyBlock(blockPos.above()) && levelReader.getBlockState(blockPos).is(BlockTags.BEDS);
+    protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
+        return level.isEmptyBlock(pos.above()) && level.getBlockState(pos).is(BlockTags.BEDS);
     }
 }
 

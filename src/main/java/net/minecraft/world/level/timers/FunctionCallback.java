@@ -4,23 +4,19 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 
-public record FunctionCallback(ResourceLocation functionId) implements TimerCallback<MinecraftServer> {
+public record FunctionCallback(Identifier functionId) implements TimerCallback<MinecraftServer> {
     public static final MapCodec<FunctionCallback> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ResourceLocation.CODEC.fieldOf("Name").forGetter(FunctionCallback::functionId)).apply(instance, FunctionCallback::new)
+        i -> i.group(Identifier.CODEC.fieldOf("Name").forGetter(FunctionCallback::functionId)).apply(i, FunctionCallback::new)
     );
 
-    public void handle(MinecraftServer minecraftServer, TimerQueue<MinecraftServer> timerQueue, long l) {
-        ServerFunctionManager serverFunctionManager = minecraftServer.getFunctions();
-        serverFunctionManager.get(this.functionId)
-            .ifPresent(
-                commandFunction -> serverFunctionManager.execute(
-                    (CommandFunction<CommandSourceStack>)commandFunction, serverFunctionManager.getGameLoopSender()
-                )
-            );
+    public void handle(final MinecraftServer server, final TimerQueue<MinecraftServer> queue, final long time) {
+        ServerFunctionManager functionManager = server.getFunctions();
+        functionManager.get(this.functionId)
+            .ifPresent(function -> functionManager.execute((CommandFunction<CommandSourceStack>)function, functionManager.getGameLoopSender()));
     }
 
     @Override

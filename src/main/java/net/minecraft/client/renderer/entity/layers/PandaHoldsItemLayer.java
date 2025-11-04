@@ -13,23 +13,30 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class PandaHoldsItemLayer extends RenderLayer<PandaRenderState, PandaModel> {
-    public PandaHoldsItemLayer(RenderLayerParent<PandaRenderState, PandaModel> renderLayerParent) {
-        super(renderLayerParent);
+    public PandaHoldsItemLayer(final RenderLayerParent<PandaRenderState, PandaModel> renderer) {
+        super(renderer);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, PandaRenderState pandaRenderState, float f, float g) {
-        ItemStackRenderState itemStackRenderState = pandaRenderState.heldItem;
-        if (!itemStackRenderState.isEmpty() && pandaRenderState.isSitting && !pandaRenderState.isScared) {
-            float h = -0.6F;
-            float j = 1.4F;
-            if (pandaRenderState.isEating) {
-                h -= 0.2F * Mth.sin(pandaRenderState.ageInTicks * 0.6F) + 0.2F;
-                j -= 0.09F * Mth.sin(pandaRenderState.ageInTicks * 0.6F);
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final PandaRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        ItemStackRenderState item = state.heldItem;
+        if (!item.isEmpty() && state.isSitting && !state.isScared) {
+            float z = -0.6F;
+            float y = 1.4F;
+            if (state.isEating) {
+                z -= 0.2F * Mth.sin(state.ageInTicks * 0.6F) + 0.2F;
+                y -= 0.09F * Mth.sin(state.ageInTicks * 0.6F);
             }
 
             poseStack.pushPose();
-            poseStack.translate(0.1F, j, h);
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, pandaRenderState.outlineColor);
+            poseStack.translate(0.1F, y, z);
+            item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }

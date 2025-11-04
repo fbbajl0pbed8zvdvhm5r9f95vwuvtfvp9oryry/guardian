@@ -23,41 +23,43 @@ public class EntityRenderers {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<EntityType<?>, EntityRendererProvider<?>> PROVIDERS = new Object2ObjectOpenHashMap<>();
 
-    private static <T extends Entity> void register(EntityType<? extends T> entityType, EntityRendererProvider<T> entityRendererProvider) {
-        PROVIDERS.put(entityType, entityRendererProvider);
+    private static <T extends Entity> void register(final EntityType<? extends T> type, final EntityRendererProvider<T> renderer) {
+        PROVIDERS.put(type, renderer);
     }
 
-    public static Map<EntityType<?>, EntityRenderer<?, ?>> createEntityRenderers(EntityRendererProvider.Context context) {
-        Builder<EntityType<?>, EntityRenderer<?, ?>> builder = ImmutableMap.builder();
-        PROVIDERS.forEach((entityType, entityRendererProvider) -> {
+    public static Map<EntityType<?>, EntityRenderer<?, ?>> createEntityRenderers(final EntityRendererProvider.Context context) {
+        Builder<EntityType<?>, EntityRenderer<?, ?>> result = ImmutableMap.builder();
+        PROVIDERS.forEach((type, provider) -> {
             try {
-                builder.put((EntityType<?>)entityType, entityRendererProvider.create(context));
-            } catch (Exception exception) {
-                throw new IllegalArgumentException("Failed to create model for " + BuiltInRegistries.ENTITY_TYPE.getKey((EntityType<?>)entityType), exception);
+                result.put((EntityType<?>)type, provider.create(context));
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Failed to create model for " + BuiltInRegistries.ENTITY_TYPE.getKey((EntityType<?>)type), e);
             }
         });
-        return builder.build();
+        return result.build();
     }
 
-    public static <T extends Avatar & ClientAvatarEntity> Map<PlayerModelType, AvatarRenderer<T>> createAvatarRenderers(EntityRendererProvider.Context context) {
+    public static <T extends Avatar & ClientAvatarEntity> Map<PlayerModelType, AvatarRenderer<T>> createAvatarRenderers(
+        final EntityRendererProvider.Context context
+    ) {
         try {
             return Map.of(PlayerModelType.WIDE, new AvatarRenderer<>(context, false), PlayerModelType.SLIM, new AvatarRenderer<>(context, true));
-        } catch (Exception exception) {
-            throw new IllegalArgumentException("Failed to create avatar models", exception);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Failed to create avatar models", e);
         }
     }
 
     public static boolean validateRegistrations() {
-        boolean bl = true;
+        boolean hasAllModels = true;
 
-        for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
-            if (entityType != EntityType.PLAYER && entityType != EntityType.MANNEQUIN && !PROVIDERS.containsKey(entityType)) {
-                LOGGER.warn("No renderer registered for {}", BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
-                bl = false;
+        for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+            if (type != EntityType.PLAYER && type != EntityType.MANNEQUIN && !PROVIDERS.containsKey(type)) {
+                LOGGER.warn("No renderer registered for {}", BuiltInRegistries.ENTITY_TYPE.getKey(type));
+                hasAllModels = false;
             }
         }
 
-        return !bl;
+        return !hasAllModels;
     }
 
     static {
@@ -155,7 +157,7 @@ public class EntityRenderers {
         register(EntityType.MINECART, context -> new MinecartRenderer(context, ModelLayers.MINECART));
         register(EntityType.MOOSHROOM, MushroomCowRenderer::new);
         register(EntityType.MULE, context -> new DonkeyRenderer<>(context, DonkeyRenderer.Type.MULE));
-        register(EntityType.NAUTILUS, context -> new NautilusRenderer<>(context, NautilusRenderer.Type.NAUTILUS));
+        register(EntityType.NAUTILUS, NautilusRenderer::new);
         register(EntityType.OAK_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_BOAT));
         register(EntityType.OAK_CHEST_BOAT, context -> new BoatRenderer(context, ModelLayers.OAK_CHEST_BOAT));
         register(EntityType.OCELOT, OcelotRenderer::new);
@@ -231,7 +233,7 @@ public class EntityRenderers {
         register(EntityType.ZOGLIN, ZoglinRenderer::new);
         register(EntityType.ZOMBIE, ZombieRenderer::new);
         register(EntityType.ZOMBIE_HORSE, context -> new UndeadHorseRenderer(context, UndeadHorseRenderer.Type.ZOMBIE));
-        register(EntityType.ZOMBIE_NAUTILUS, context -> new NautilusRenderer<>(context, NautilusRenderer.Type.ZOMBIE_NAUTILUS));
+        register(EntityType.ZOMBIE_NAUTILUS, ZombieNautilusRenderer::new);
         register(EntityType.ZOMBIE_VILLAGER, ZombieVillagerRenderer::new);
         register(
             EntityType.ZOMBIFIED_PIGLIN,

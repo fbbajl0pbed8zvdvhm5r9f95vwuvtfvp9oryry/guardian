@@ -11,13 +11,13 @@ public record ClientboundResetScorePacket(String owner, @Nullable String objecti
         ClientboundResetScorePacket::write, ClientboundResetScorePacket::new
     );
 
-    private ClientboundResetScorePacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readUtf(), friendlyByteBuf.readNullable(FriendlyByteBuf::readUtf));
+    private ClientboundResetScorePacket(final FriendlyByteBuf input) {
+        this(input.readUtf(), input.readNullable(FriendlyByteBuf::readUtf));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.owner);
-        friendlyByteBuf.writeNullable(this.objectiveName, FriendlyByteBuf::writeUtf);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.owner);
+        output.writeNullable(this.objectiveName, FriendlyByteBuf::writeUtf);
     }
 
     @Override
@@ -25,8 +25,8 @@ public record ClientboundResetScorePacket(String owner, @Nullable String objecti
         return GamePacketTypes.CLIENTBOUND_RESET_SCORE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleResetScore(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleResetScore(this);
     }
 }
 

@@ -8,51 +8,48 @@ import java.util.function.Function;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.NbtPathArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.CommandStorage;
 
 public class StorageDataAccessor implements DataAccessor {
-    static final SuggestionProvider<CommandSourceStack> SUGGEST_STORAGE = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
-        getGlobalTags(commandContext).keys(), suggestionsBuilder
-    );
-    public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_STORAGE = (c, p) -> SharedSuggestionProvider.suggestResource(getGlobalTags(c).keys(), p);
+    public static final Function<String, DataCommands.DataProvider> PROVIDER = arg -> new DataCommands.DataProvider() {
         @Override
-        public DataAccessor access(CommandContext<CommandSourceStack> commandContext) {
-            return new StorageDataAccessor(StorageDataAccessor.getGlobalTags(commandContext), ResourceLocationArgument.getId(commandContext, string));
+        public DataAccessor access(final CommandContext<CommandSourceStack> context) {
+            return new StorageDataAccessor(StorageDataAccessor.getGlobalTags(context), IdentifierArgument.getId(context, arg));
         }
 
         @Override
         public ArgumentBuilder<CommandSourceStack, ?> wrap(
-            ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
-            Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
+            final ArgumentBuilder<CommandSourceStack, ?> parent,
+            final Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
         ) {
-            return argumentBuilder.then(
-                Commands.literal("storage")
-                    .then(function.apply(Commands.argument(string, ResourceLocationArgument.id()).suggests(StorageDataAccessor.SUGGEST_STORAGE)))
+            return parent.then(
+                Commands.literal("storage").then(function.apply(Commands.argument(arg, IdentifierArgument.id()).suggests(StorageDataAccessor.SUGGEST_STORAGE)))
             );
         }
     };
     private final CommandStorage storage;
-    private final ResourceLocation id;
+    private final Identifier id;
 
-    static CommandStorage getGlobalTags(CommandContext<CommandSourceStack> commandContext) {
-        return commandContext.getSource().getServer().getCommandStorage();
+    private static CommandStorage getGlobalTags(final CommandContext<CommandSourceStack> context) {
+        return context.getSource().getServer().getCommandStorage();
     }
 
-    StorageDataAccessor(CommandStorage commandStorage, ResourceLocation resourceLocation) {
-        this.storage = commandStorage;
-        this.id = resourceLocation;
+    private StorageDataAccessor(final CommandStorage storage, final Identifier id) {
+        this.storage = storage;
+        this.id = id;
     }
 
     @Override
-    public void setData(CompoundTag compoundTag) {
-        this.storage.set(this.id, compoundTag);
+    public void setData(final CompoundTag tag) {
+        this.storage.set(this.id, tag);
     }
 
     @Override
@@ -66,14 +63,14 @@ public class StorageDataAccessor implements DataAccessor {
     }
 
     @Override
-    public Component getPrintSuccess(Tag tag) {
-        return Component.translatable("commands.data.storage.query", Component.translationArg(this.id), NbtUtils.toPrettyComponent(tag));
+    public Component getPrintSuccess(final Tag data) {
+        return Component.translatable("commands.data.storage.query", Component.translationArg(this.id), NbtUtils.toPrettyComponent(data));
     }
 
     @Override
-    public Component getPrintSuccess(NbtPathArgument.NbtPath nbtPath, double d, int i) {
+    public Component getPrintSuccess(final NbtPathArgument.NbtPath path, final double scale, final int value) {
         return Component.translatable(
-            "commands.data.storage.get", nbtPath.asString(), Component.translationArg(this.id), String.format(Locale.ROOT, "%.2f", d), i
+            "commands.data.storage.get", path.asString(), Component.translationArg(this.id), String.format(Locale.ROOT, "%.2f", scale), value
         );
     }
 }

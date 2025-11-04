@@ -27,23 +27,23 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         @Override
-        protected void onOpen(Level level, BlockPos blockPos, BlockState blockState) {
-            BarrelBlockEntity.this.playSound(blockState, SoundEvents.BARREL_OPEN);
-            BarrelBlockEntity.this.updateBlockState(blockState, true);
+        protected void onOpen(final Level level, final BlockPos pos, final BlockState state) {
+            BarrelBlockEntity.this.playSound(state, SoundEvents.BARREL_OPEN);
+            BarrelBlockEntity.this.updateBlockState(state, true);
         }
 
         @Override
-        protected void onClose(Level level, BlockPos blockPos, BlockState blockState) {
-            BarrelBlockEntity.this.playSound(blockState, SoundEvents.BARREL_CLOSE);
-            BarrelBlockEntity.this.updateBlockState(blockState, false);
+        protected void onClose(final Level level, final BlockPos pos, final BlockState state) {
+            BarrelBlockEntity.this.playSound(state, SoundEvents.BARREL_CLOSE);
+            BarrelBlockEntity.this.updateBlockState(state, false);
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
+        protected void openerCountChanged(final Level level, final BlockPos pos, final BlockState blockState, final int previous, final int current) {
         }
 
         @Override
-        public boolean isOwnContainer(Player player) {
+        public boolean isOwnContainer(final Player player) {
             if (player.containerMenu instanceof ChestMenu) {
                 Container container = ((ChestMenu)player.containerMenu).getContainer();
                 return container == BarrelBlockEntity.this;
@@ -53,24 +53,24 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         }
     };
 
-    public BarrelBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BARREL, blockPos, blockState);
+    public BarrelBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.BARREL, worldPosition, blockState);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        if (!this.trySaveLootTable(valueOutput)) {
-            ContainerHelper.saveAllItems(valueOutput, this.items);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        if (!this.trySaveLootTable(output)) {
+            ContainerHelper.saveAllItems(output, this.items);
         }
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            ContainerHelper.loadAllItems(valueInput, this.items);
+        if (!this.tryLoadLootTable(input)) {
+            ContainerHelper.loadAllItems(input, this.items);
         }
     }
 
@@ -85,8 +85,8 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected void setItems(NonNullList<ItemStack> nonNullList) {
-        this.items = nonNullList;
+    protected void setItems(final NonNullList<ItemStack> items) {
+        this.items = items;
     }
 
     @Override
@@ -95,12 +95,12 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return ChestMenu.threeRows(i, inventory, this);
+    protected AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return ChestMenu.threeRows(containerId, inventory, this);
     }
 
     @Override
-    public void startOpen(ContainerUser containerUser) {
+    public void startOpen(final ContainerUser containerUser) {
         if (!this.remove && !containerUser.getLivingEntity().isSpectator()) {
             this.openersCounter
                 .incrementOpeners(
@@ -110,7 +110,7 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     @Override
-    public void stopOpen(ContainerUser containerUser) {
+    public void stopOpen(final ContainerUser containerUser) {
         if (!this.remove && !containerUser.getLivingEntity().isSpectator()) {
             this.openersCounter.decrementOpeners(containerUser.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState());
         }
@@ -127,16 +127,16 @@ public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
         }
     }
 
-    void updateBlockState(BlockState blockState, boolean bl) {
-        this.level.setBlock(this.getBlockPos(), blockState.setValue(BarrelBlock.OPEN, bl), 3);
+    private void updateBlockState(final BlockState state, final boolean isOpen) {
+        this.level.setBlock(this.getBlockPos(), state.setValue(BarrelBlock.OPEN, isOpen), 3);
     }
 
-    void playSound(BlockState blockState, SoundEvent soundEvent) {
-        Vec3i vec3i = blockState.getValue(BarrelBlock.FACING).getUnitVec3i();
-        double d = this.worldPosition.getX() + 0.5 + vec3i.getX() / 2.0;
-        double e = this.worldPosition.getY() + 0.5 + vec3i.getY() / 2.0;
-        double f = this.worldPosition.getZ() + 0.5 + vec3i.getZ() / 2.0;
-        this.level.playSound(null, d, e, f, soundEvent, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
+    private void playSound(final BlockState state, final SoundEvent event) {
+        Vec3i direction = state.getValue(BarrelBlock.FACING).getUnitVec3i();
+        double x = this.worldPosition.getX() + 0.5 + direction.getX() / 2.0;
+        double y = this.worldPosition.getY() + 0.5 + direction.getY() / 2.0;
+        double z = this.worldPosition.getZ() + 0.5 + direction.getZ() / 2.0;
+        this.level.playSound(null, x, y, z, event, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
     }
 }
 

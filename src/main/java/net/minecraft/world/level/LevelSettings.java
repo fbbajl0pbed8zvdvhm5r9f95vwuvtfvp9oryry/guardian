@@ -17,30 +17,33 @@ public final class LevelSettings {
     private final WorldDataConfiguration dataConfiguration;
 
     public LevelSettings(
-        String string, GameType gameType, boolean bl, Difficulty difficulty, boolean bl2, GameRules gameRules, WorldDataConfiguration worldDataConfiguration
+        final String levelName,
+        final GameType gameType,
+        final boolean hardcore,
+        final Difficulty difficulty,
+        final boolean allowCommands,
+        final GameRules gameRules,
+        final WorldDataConfiguration dataConfiguration
     ) {
-        this.levelName = string;
+        this.levelName = levelName;
         this.gameType = gameType;
-        this.hardcore = bl;
+        this.hardcore = hardcore;
         this.difficulty = difficulty;
-        this.allowCommands = bl2;
+        this.allowCommands = allowCommands;
         this.gameRules = gameRules;
-        this.dataConfiguration = worldDataConfiguration;
+        this.dataConfiguration = dataConfiguration;
     }
 
-    public static LevelSettings parse(Dynamic<?> dynamic, WorldDataConfiguration worldDataConfiguration) {
-        GameType gameType = GameType.byId(dynamic.get("GameType").asInt(0));
+    public static LevelSettings parse(final Dynamic<?> input, final WorldDataConfiguration loadConfig) {
+        GameType gameType = GameType.byId(input.get("GameType").asInt(0));
         return new LevelSettings(
-            dynamic.get("LevelName").asString(""),
+            input.get("LevelName").asString(""),
             gameType,
-            dynamic.get("hardcore").asBoolean(false),
-            dynamic.get("Difficulty").asNumber().map(number -> Difficulty.byId(number.byteValue())).result().orElse(Difficulty.NORMAL),
-            dynamic.get("allowCommands").asBoolean(gameType == GameType.CREATIVE),
-            GameRules.codec(worldDataConfiguration.enabledFeatures())
-                .parse(dynamic.get("game_rules").orElseEmptyMap())
-                .resultOrPartial(LOGGER::warn)
-                .orElseThrow(),
-            worldDataConfiguration
+            input.get("hardcore").asBoolean(false),
+            input.get("Difficulty").asNumber().map(n -> Difficulty.byId(n.byteValue())).result().orElse(Difficulty.NORMAL),
+            input.get("allowCommands").asBoolean(gameType == GameType.CREATIVE),
+            GameRules.codec(loadConfig.enabledFeatures()).parse(input.get("game_rules").orElseEmptyMap()).resultOrPartial(LOGGER::warn).orElseThrow(),
+            loadConfig
         );
     }
 
@@ -72,16 +75,16 @@ public final class LevelSettings {
         return this.dataConfiguration;
     }
 
-    public LevelSettings withGameType(GameType gameType) {
+    public LevelSettings withGameType(final GameType gameType) {
         return new LevelSettings(this.levelName, gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules, this.dataConfiguration);
     }
 
-    public LevelSettings withDifficulty(Difficulty difficulty) {
+    public LevelSettings withDifficulty(final Difficulty difficulty) {
         return new LevelSettings(this.levelName, this.gameType, this.hardcore, difficulty, this.allowCommands, this.gameRules, this.dataConfiguration);
     }
 
-    public LevelSettings withDataConfiguration(WorldDataConfiguration worldDataConfiguration) {
-        return new LevelSettings(this.levelName, this.gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules, worldDataConfiguration);
+    public LevelSettings withDataConfiguration(final WorldDataConfiguration dataConfiguration) {
+        return new LevelSettings(this.levelName, this.gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules, dataConfiguration);
     }
 
     public LevelSettings copy() {

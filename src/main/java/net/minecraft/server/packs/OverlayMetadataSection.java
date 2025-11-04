@@ -17,47 +17,45 @@ public record OverlayMetadataSection(List<OverlayMetadataSection.OverlayEntry> o
     );
     public static final MetadataSectionType<OverlayMetadataSection> SERVER_TYPE = new MetadataSectionType<>("overlays", codecForPackType(PackType.SERVER_DATA));
 
-    private static DataResult<String> validateOverlayDir(String string) {
-        return !DIR_VALIDATOR.matcher(string).matches() ? DataResult.error(() -> string + " is not accepted directory name") : DataResult.success(string);
+    private static DataResult<String> validateOverlayDir(final String path) {
+        return !DIR_VALIDATOR.matcher(path).matches() ? DataResult.error(() -> path + " is not accepted directory name") : DataResult.success(path);
     }
 
     @VisibleForTesting
-    public static Codec<OverlayMetadataSection> codecForPackType(PackType packType) {
+    public static Codec<OverlayMetadataSection> codecForPackType(final PackType packType) {
         return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    OverlayMetadataSection.OverlayEntry.listCodecForPackType(packType).fieldOf("entries").forGetter(OverlayMetadataSection::overlays)
-                )
-                .apply(instance, OverlayMetadataSection::new)
+            i -> i.group(OverlayMetadataSection.OverlayEntry.listCodecForPackType(packType).fieldOf("entries").forGetter(OverlayMetadataSection::overlays))
+                .apply(i, OverlayMetadataSection::new)
         );
     }
 
-    public static MetadataSectionType<OverlayMetadataSection> forPackType(PackType packType) {
+    public static MetadataSectionType<OverlayMetadataSection> forPackType(final PackType packType) {
         return switch (packType) {
             case CLIENT_RESOURCES -> CLIENT_TYPE;
             case SERVER_DATA -> SERVER_TYPE;
         };
     }
 
-    public List<String> overlaysForVersion(PackFormat packFormat) {
-        return this.overlays.stream().filter(overlayEntry -> overlayEntry.isApplicable(packFormat)).map(OverlayMetadataSection.OverlayEntry::overlay).toList();
+    public List<String> overlaysForVersion(final PackFormat version) {
+        return this.overlays.stream().filter(entry -> entry.isApplicable(version)).map(OverlayMetadataSection.OverlayEntry::overlay).toList();
     }
 
     public record OverlayEntry(InclusiveRange<PackFormat> format, String overlay) {
-        static Codec<List<OverlayMetadataSection.OverlayEntry>> listCodecForPackType(PackType packType) {
-            int i = PackFormat.lastPreMinorVersion(packType);
+        private static Codec<List<OverlayMetadataSection.OverlayEntry>> listCodecForPackType(final PackType packType) {
+            int lastPreMinorVersion = PackFormat.lastPreMinorVersion(packType);
             return OverlayMetadataSection.OverlayEntry.IntermediateEntry.CODEC
                 .listOf()
                 .flatXmap(
                     list -> PackFormat.validateHolderList(
                         (List<OverlayMetadataSection.OverlayEntry.IntermediateEntry>)list,
-                        i,
-                        (intermediateEntry, inclusiveRange) -> new OverlayMetadataSection.OverlayEntry(inclusiveRange, intermediateEntry.overlay())
+                        lastPreMinorVersion,
+                        (entry, formats) -> new OverlayMetadataSection.OverlayEntry(formats, entry.overlay())
                     ),
                     list -> DataResult.success(
                         list.stream()
                             .map(
-                                overlayEntry -> new OverlayMetadataSection.OverlayEntry.IntermediateEntry(
-                                    PackFormat.IntermediaryFormat.fromRange(overlayEntry.format(), i), overlayEntry.overlay()
+                                entry -> new OverlayMetadataSection.OverlayEntry.IntermediateEntry(
+                                    PackFormat.IntermediaryFormat.fromRange(entry.format(), lastPreMinorVersion), entry.overlay()
                                 )
                             )
                             .toList()
@@ -65,20 +63,20 @@ public record OverlayMetadataSection(List<OverlayMetadataSection.OverlayEntry> o
                 );
         }
 
-        public boolean isApplicable(PackFormat packFormat) {
-            return this.format.isValueInRange(packFormat);
+        public boolean isApplicable(final PackFormat formatToTest) {
+            return this.format.isValueInRange(formatToTest);
         }
 
-        record IntermediateEntry(PackFormat.IntermediaryFormat format, String overlay) implements PackFormat.IntermediaryFormatHolder {
-            static final Codec<OverlayMetadataSection.OverlayEntry.IntermediateEntry> CODEC = RecordCodecBuilder.create(
-                instance -> instance.group(
+        private record IntermediateEntry(PackFormat.IntermediaryFormat format, String overlay) implements PackFormat.IntermediaryFormatHolder {
+            private static final Codec<OverlayMetadataSection.OverlayEntry.IntermediateEntry> CODEC = RecordCodecBuilder.create(
+                i -> i.group(
                         PackFormat.IntermediaryFormat.OVERLAY_CODEC.forGetter(OverlayMetadataSection.OverlayEntry.IntermediateEntry::format),
                         Codec.STRING
                             .validate(OverlayMetadataSection::validateOverlayDir)
                             .fieldOf("directory")
                             .forGetter(OverlayMetadataSection.OverlayEntry.IntermediateEntry::overlay)
                     )
-                    .apply(instance, OverlayMetadataSection.OverlayEntry.IntermediateEntry::new)
+                    .apply(i, OverlayMetadataSection.OverlayEntry.IntermediateEntry::new)
             );
 
             @Override

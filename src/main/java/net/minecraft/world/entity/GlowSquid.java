@@ -23,8 +23,8 @@ public class GlowSquid extends Squid {
     private static final EntityDataAccessor<Integer> DATA_DARK_TICKS_REMAINING = SynchedEntityData.defineId(GlowSquid.class, EntityDataSerializers.INT);
     private static final int DEFAULT_DARK_TICKS_REMAINING = 0;
 
-    public GlowSquid(EntityType<? extends GlowSquid> entityType, Level level) {
-        super(entityType, level);
+    public GlowSquid(final EntityType<? extends GlowSquid> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -33,14 +33,14 @@ public class GlowSquid extends Squid {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_DARK_TICKS_REMAINING, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_DARK_TICKS_REMAINING, 0);
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.GLOW_SQUID.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.GLOW_SQUID.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -54,7 +54,7 @@ public class GlowSquid extends Squid {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.GLOW_SQUID_HURT;
     }
 
@@ -64,40 +64,40 @@ public class GlowSquid extends Squid {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("DarkTicksRemaining", this.getDarkTicksRemaining());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("DarkTicksRemaining", this.getDarkTicksRemaining());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setDarkTicks(valueInput.getIntOr("DarkTicksRemaining", 0));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setDarkTicks(input.getIntOr("DarkTicksRemaining", 0));
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
-        int i = this.getDarkTicksRemaining();
-        if (i > 0) {
-            this.setDarkTicks(i - 1);
+        int darkTicks = this.getDarkTicksRemaining();
+        if (darkTicks > 0) {
+            this.setDarkTicks(darkTicks - 1);
         }
 
         this.level().addParticle(ParticleTypes.GLOW, this.getRandomX(0.6), this.getRandomY(), this.getRandomZ(0.6), 0.0, 0.0, 0.0);
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        boolean bl = super.hurtServer(serverLevel, damageSource, f);
-        if (bl) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        boolean hurt = super.hurtServer(level, source, damage);
+        if (hurt) {
             this.setDarkTicks(100);
         }
 
-        return bl;
+        return hurt;
     }
 
-    private void setDarkTicks(int i) {
-        this.entityData.set(DATA_DARK_TICKS_REMAINING, i);
+    private void setDarkTicks(final int ticks) {
+        this.entityData.set(DATA_DARK_TICKS_REMAINING, ticks);
     }
 
     public int getDarkTicksRemaining() {
@@ -105,15 +105,13 @@ public class GlowSquid extends Squid {
     }
 
     public static boolean checkGlowSquidSpawnRules(
-        EntityType<? extends LivingEntity> entityType,
-        ServerLevelAccessor serverLevelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<? extends LivingEntity> type,
+        final ServerLevelAccessor level,
+        final EntitySpawnReason spawnReason,
+        final BlockPos pos,
+        final RandomSource random
     ) {
-        return blockPos.getY() <= serverLevelAccessor.getSeaLevel() - 33
-            && serverLevelAccessor.getRawBrightness(blockPos, 0) == 0
-            && serverLevelAccessor.getBlockState(blockPos).is(Blocks.WATER);
+        return pos.getY() <= level.getSeaLevel() - 33 && level.getRawBrightness(pos, 0) == 0 && level.getBlockState(pos).is(Blocks.WATER);
     }
 }
 

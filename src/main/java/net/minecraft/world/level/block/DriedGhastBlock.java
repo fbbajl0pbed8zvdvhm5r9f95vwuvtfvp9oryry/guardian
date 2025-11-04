@@ -48,110 +48,110 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
         return CODEC;
     }
 
-    public DriedGhastBlock(BlockBehaviour.Properties properties) {
+    public DriedGhastBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HYDRATION_LEVEL, 0).setValue(WATERLOGGED, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, HYDRATION_LEVEL, WATERLOGGED);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    public VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
-    public int getHydrationLevel(BlockState blockState) {
-        return blockState.getValue(HYDRATION_LEVEL);
+    public int getHydrationLevel(final BlockState state) {
+        return state.getValue(HYDRATION_LEVEL);
     }
 
-    private boolean isReadyToSpawn(BlockState blockState) {
-        return this.getHydrationLevel(blockState) == 3;
-    }
-
-    @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(WATERLOGGED)) {
-            this.tickWaterlogged(blockState, serverLevel, blockPos, randomSource);
-        } else {
-            int i = this.getHydrationLevel(blockState);
-            if (i > 0) {
-                serverLevel.setBlock(blockPos, blockState.setValue(HYDRATION_LEVEL, i - 1), 2);
-                serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
-            }
-        }
-    }
-
-    private void tickWaterlogged(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!this.isReadyToSpawn(blockState)) {
-            serverLevel.playSound(null, blockPos, SoundEvents.DRIED_GHAST_TRANSITION, SoundSource.BLOCKS, 1.0F, 1.0F);
-            serverLevel.setBlock(blockPos, blockState.setValue(HYDRATION_LEVEL, this.getHydrationLevel(blockState) + 1), 2);
-            serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
-        } else {
-            this.spawnGhastling(serverLevel, blockPos, blockState);
-        }
-    }
-
-    private void spawnGhastling(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState) {
-        serverLevel.removeBlock(blockPos, false);
-        HappyGhast happyGhast = EntityType.HAPPY_GHAST.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (happyGhast != null) {
-            Vec3 vec3 = blockPos.getBottomCenter();
-            happyGhast.setBaby(true);
-            float f = Direction.getYRot(blockState.getValue(FACING));
-            happyGhast.setYHeadRot(f);
-            happyGhast.snapTo(vec3.x(), vec3.y(), vec3.z(), f, 0.0F);
-            serverLevel.addFreshEntity(happyGhast);
-            serverLevel.playSound(null, happyGhast, SoundEvents.GHASTLING_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F);
-        }
+    private boolean isReadyToSpawn(final BlockState state) {
+        return this.getHydrationLevel(state) == 3;
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        double d = blockPos.getX() + 0.5;
-        double e = blockPos.getY() + 0.5;
-        double f = blockPos.getZ() + 0.5;
-        if (!blockState.getValue(WATERLOGGED)) {
-            if (randomSource.nextInt(40) == 0 && level.getBlockState(blockPos.below()).is(BlockTags.TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS)) {
-                level.playLocalSound(d, e, f, SoundEvents.DRIED_GHAST_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos position, final RandomSource random) {
+        if (state.getValue(WATERLOGGED)) {
+            this.tickWaterlogged(state, level, position, random);
+        } else {
+            int hydrationLevel = this.getHydrationLevel(state);
+            if (hydrationLevel > 0) {
+                level.setBlock(position, state.setValue(HYDRATION_LEVEL, hydrationLevel - 1), 2);
+                level.gameEvent(GameEvent.BLOCK_CHANGE, position, GameEvent.Context.of(state));
+            }
+        }
+    }
+
+    private void tickWaterlogged(final BlockState state, final ServerLevel level, final BlockPos position, final RandomSource random) {
+        if (!this.isReadyToSpawn(state)) {
+            level.playSound(null, position, SoundEvents.DRIED_GHAST_TRANSITION, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.setBlock(position, state.setValue(HYDRATION_LEVEL, this.getHydrationLevel(state) + 1), 2);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, position, GameEvent.Context.of(state));
+        } else {
+            this.spawnGhastling(level, position, state);
+        }
+    }
+
+    private void spawnGhastling(final ServerLevel level, final BlockPos position, final BlockState state) {
+        level.removeBlock(position, false);
+        HappyGhast ghastling = EntityType.HAPPY_GHAST.create(level, EntitySpawnReason.BREEDING);
+        if (ghastling != null) {
+            Vec3 spawnAt = position.getBottomCenter();
+            ghastling.setBaby(true);
+            float blockRotation = Direction.getYRot(state.getValue(FACING));
+            ghastling.setYHeadRot(blockRotation);
+            ghastling.snapTo(spawnAt.x(), spawnAt.y(), spawnAt.z(), blockRotation, 0.0F);
+            level.addFreshEntity(ghastling);
+            level.playSound(null, ghastling, SoundEvents.GHASTLING_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+    }
+
+    @Override
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 0.5;
+        double z = pos.getZ() + 0.5;
+        if (!state.getValue(WATERLOGGED)) {
+            if (random.nextInt(40) == 0 && level.getBlockState(pos.below()).is(BlockTags.TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS)) {
+                level.playLocalSound(x, y, z, SoundEvents.DRIED_GHAST_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
-            if (randomSource.nextInt(6) == 0) {
-                level.addParticle(ParticleTypes.WHITE_SMOKE, d, e, f, 0.0, 0.02, 0.0);
+            if (random.nextInt(6) == 0) {
+                level.addParticle(ParticleTypes.WHITE_SMOKE, x, y, z, 0.0, 0.02, 0.0);
             }
         } else {
-            if (randomSource.nextInt(40) == 0) {
-                level.playLocalSound(d, e, f, SoundEvents.DRIED_GHAST_AMBIENT_WATER, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+            if (random.nextInt(40) == 0) {
+                level.playLocalSound(x, y, z, SoundEvents.DRIED_GHAST_AMBIENT_WATER, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
-            if (randomSource.nextInt(6) == 0) {
+            if (random.nextInt(6) == 0) {
                 level.addParticle(
                     ParticleTypes.HAPPY_VILLAGER,
-                    d + (randomSource.nextFloat() * 2.0F - 1.0F) / 3.0F,
-                    e + 0.4,
-                    f + (randomSource.nextFloat() * 2.0F - 1.0F) / 3.0F,
+                    x + (random.nextFloat() * 2.0F - 1.0F) / 3.0F,
+                    y + 0.4,
+                    z + (random.nextFloat() * 2.0F - 1.0F) / 3.0F,
                     0.0,
-                    randomSource.nextFloat(),
+                    random.nextFloat(),
                     0.0
                 );
             }
@@ -159,33 +159,31 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if ((blockState.getValue(WATERLOGGED) || blockState.getValue(HYDRATION_LEVEL) > 0) && !serverLevel.getBlockTicks().hasScheduledTick(blockPos, this)) {
-            serverLevel.scheduleTick(blockPos, this, 5000);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if ((state.getValue(WATERLOGGED) || state.getValue(HYDRATION_LEVEL) > 0) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+            level.scheduleTick(pos, this, 5000);
         }
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        boolean bl = fluidState.getType() == Fluids.WATER;
-        return super.getStateForPlacement(blockPlaceContext)
-            .setValue(WATERLOGGED, bl)
-            .setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        boolean isWaterSource = replacedFluidState.getType() == Fluids.WATER;
+        return super.getStateForPlacement(context).setValue(WATERLOGGED, isWaterSource).setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.getValue(BlockStateProperties.WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
-            if (!levelAccessor.isClientSide()) {
-                levelAccessor.setBlock(blockPos, blockState.setValue(BlockStateProperties.WATERLOGGED, true), 3);
-                levelAccessor.scheduleTick(blockPos, fluidState.getType(), fluidState.getType().getTickDelay(levelAccessor));
-                levelAccessor.playSound(null, blockPos, SoundEvents.DRIED_GHAST_PLACE_IN_WATER, SoundSource.BLOCKS, 1.0F, 1.0F);
+    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluidState) {
+        if (!state.getValue(BlockStateProperties.WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, true), 3);
+                level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
+                level.playSound(null, pos, SoundEvents.DRIED_GHAST_PLACE_IN_WATER, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
 
             return true;
@@ -195,20 +193,15 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        super.setPlacedBy(level, blockPos, blockState, livingEntity, itemStack);
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        super.setPlacedBy(level, pos, state, by, itemStack);
         level.playSound(
-            null,
-            blockPos,
-            blockState.getValue(WATERLOGGED) ? SoundEvents.DRIED_GHAST_PLACE_IN_WATER : SoundEvents.DRIED_GHAST_PLACE,
-            SoundSource.BLOCKS,
-            1.0F,
-            1.0F
+            null, pos, state.getValue(WATERLOGGED) ? SoundEvents.DRIED_GHAST_PLACE_IN_WATER : SoundEvents.DRIED_GHAST_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F
         );
     }
 
     @Override
-    public boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    public boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

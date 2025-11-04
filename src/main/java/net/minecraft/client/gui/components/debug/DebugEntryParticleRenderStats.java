@@ -10,8 +10,13 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntryParticleRenderStats implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
-        debugScreenDisplayer.addLine("P: " + Minecraft.getInstance().particleEngine.countParticles());
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
+        displayer.addLine("P: " + Minecraft.getInstance().particleEngine.countParticles());
     }
 }
 

@@ -17,37 +17,37 @@ import net.minecraft.world.level.gamerules.GameRules;
 class WeavingMobEffect extends MobEffect {
     private final ToIntFunction<RandomSource> maxCobwebs;
 
-    protected WeavingMobEffect(MobEffectCategory mobEffectCategory, int i, ToIntFunction<RandomSource> toIntFunction) {
-        super(mobEffectCategory, i, ParticleTypes.ITEM_COBWEB);
-        this.maxCobwebs = toIntFunction;
+    protected WeavingMobEffect(final MobEffectCategory category, final int color, final ToIntFunction<RandomSource> maxCobwebs) {
+        super(category, color, ParticleTypes.ITEM_COBWEB);
+        this.maxCobwebs = maxCobwebs;
     }
 
     @Override
-    public void onMobRemoved(ServerLevel serverLevel, LivingEntity livingEntity, int i, Entity.RemovalReason removalReason) {
-        if (removalReason == Entity.RemovalReason.KILLED && (livingEntity instanceof Player || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING))) {
-            this.spawnCobwebsRandomlyAround(serverLevel, livingEntity.getRandom(), livingEntity.blockPosition());
+    public void onMobRemoved(final ServerLevel level, final LivingEntity mob, final int amplifier, final Entity.RemovalReason reason) {
+        if (reason == Entity.RemovalReason.KILLED && (mob instanceof Player || level.getGameRules().get(GameRules.MOB_GRIEFING))) {
+            this.spawnCobwebsRandomlyAround(level, mob.getRandom(), mob.blockPosition());
         }
     }
 
-    private void spawnCobwebsRandomlyAround(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos) {
-        Set<BlockPos> set = Sets.newHashSet();
-        int i = this.maxCobwebs.applyAsInt(randomSource);
+    private void spawnCobwebsRandomlyAround(final ServerLevel level, final RandomSource random, final BlockPos pos) {
+        Set<BlockPos> positionsToTransform = Sets.newHashSet();
+        int cobwebCount = this.maxCobwebs.applyAsInt(random);
 
-        for (BlockPos blockPos2 : BlockPos.randomInCube(randomSource, 15, blockPos, 1)) {
-            BlockPos blockPos3 = blockPos2.below();
-            if (!set.contains(blockPos2)
-                && serverLevel.getBlockState(blockPos2).canBeReplaced()
-                && serverLevel.getBlockState(blockPos3).isFaceSturdy(serverLevel, blockPos3, Direction.UP)) {
-                set.add(blockPos2.immutable());
-                if (set.size() >= i) {
+        for (BlockPos blockPos : BlockPos.randomInCube(random, 15, pos, 1)) {
+            BlockPos below = blockPos.below();
+            if (!positionsToTransform.contains(blockPos)
+                && level.getBlockState(blockPos).canBeReplaced()
+                && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+                positionsToTransform.add(blockPos.immutable());
+                if (positionsToTransform.size() >= cobwebCount) {
                     break;
                 }
             }
         }
 
-        for (BlockPos blockPos4 : set) {
-            serverLevel.setBlock(blockPos4, Blocks.COBWEB.defaultBlockState(), 3);
-            serverLevel.levelEvent(3018, blockPos4, 0);
+        for (BlockPos blockPos : positionsToTransform) {
+            level.setBlock(blockPos, Blocks.COBWEB.defaultBlockState(), 3);
+            level.levelEvent(3018, blockPos, 0);
         }
     }
 }

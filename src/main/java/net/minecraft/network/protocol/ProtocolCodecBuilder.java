@@ -9,16 +9,16 @@ public class ProtocolCodecBuilder<B extends ByteBuf, L extends PacketListener> {
     private final IdDispatchCodec.Builder<B, Packet<? super L>, PacketType<? extends Packet<? super L>>> dispatchBuilder = IdDispatchCodec.builder(Packet::type);
     private final PacketFlow flow;
 
-    public ProtocolCodecBuilder(PacketFlow packetFlow) {
-        this.flow = packetFlow;
+    public ProtocolCodecBuilder(final PacketFlow flow) {
+        this.flow = flow;
     }
 
-    public <T extends Packet<? super L>> ProtocolCodecBuilder<B, L> add(PacketType<T> packetType, StreamCodec<? super B, T> streamCodec) {
-        if (packetType.flow() != this.flow) {
-            throw new IllegalArgumentException("Invalid packet flow for packet " + packetType + ", expected " + this.flow.name());
+    public <T extends Packet<? super L>> ProtocolCodecBuilder<B, L> add(final PacketType<T> type, final StreamCodec<? super B, T> serializer) {
+        if (type.flow() != this.flow) {
+            throw new IllegalArgumentException("Invalid packet flow for packet " + type + ", expected " + this.flow.name());
         }
 
-        this.dispatchBuilder.add(packetType, streamCodec);
+        this.dispatchBuilder.add(type, serializer);
         return this;
     }
 

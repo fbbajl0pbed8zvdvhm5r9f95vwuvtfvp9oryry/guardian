@@ -19,43 +19,43 @@ public class DemoMode extends ServerPlayerGameMode {
     private int demoEndedReminder;
     private int gameModeTicks;
 
-    public DemoMode(ServerPlayer serverPlayer) {
-        super(serverPlayer);
+    public DemoMode(final ServerPlayer player) {
+        super(player);
     }
 
     @Override
     public void tick() {
         super.tick();
         this.gameModeTicks++;
-        long l = this.level.getGameTime();
-        long m = l / 24000L + 1L;
+        long time = this.level.getGameTime();
+        long day = time / 24000L + 1L;
         if (!this.displayedIntro && this.gameModeTicks > 20) {
             this.displayedIntro = true;
             this.player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.DEMO_EVENT, 0.0F));
         }
 
-        this.demoHasEnded = l > 120500L;
+        this.demoHasEnded = time > 120500L;
         if (this.demoHasEnded) {
             this.demoEndedReminder++;
         }
 
-        if (l % 24000L == 500L) {
-            if (m <= 6L) {
-                if (m == 6L) {
+        if (time % 24000L == 500L) {
+            if (day <= 6L) {
+                if (day == 6L) {
                     this.player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.DEMO_EVENT, 104.0F));
                 } else {
-                    this.player.sendSystemMessage(Component.translatable("demo.day." + m));
+                    this.player.sendSystemMessage(Component.translatable("demo.day." + day));
                 }
             }
-        } else if (m == 1L) {
-            if (l == 100L) {
+        } else if (day == 1L) {
+            if (time == 100L) {
                 this.player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.DEMO_EVENT, 101.0F));
-            } else if (l == 175L) {
+            } else if (time == 175L) {
                 this.player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.DEMO_EVENT, 102.0F));
-            } else if (l == 250L) {
+            } else if (time == 250L) {
                 this.player.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.DEMO_EVENT, 103.0F));
             }
-        } else if (m == 5L && l % 24000L == 22000L) {
+        } else if (day == 5L && time % 24000L == 22000L) {
             this.player.sendSystemMessage(Component.translatable("demo.day.warning"));
         }
     }
@@ -68,33 +68,35 @@ public class DemoMode extends ServerPlayerGameMode {
     }
 
     @Override
-    public void handleBlockBreakAction(BlockPos blockPos, ServerboundPlayerActionPacket.Action action, Direction direction, int i, int j) {
+    public void handleBlockBreakAction(
+        final BlockPos pos, final ServerboundPlayerActionPacket.Action action, final Direction direction, final int maxY, final int sequence
+    ) {
         if (this.demoHasEnded) {
             this.outputDemoReminder();
         } else {
-            super.handleBlockBreakAction(blockPos, action, direction, i, j);
+            super.handleBlockBreakAction(pos, action, direction, maxY, sequence);
         }
     }
 
     @Override
-    public InteractionResult useItem(ServerPlayer serverPlayer, Level level, ItemStack itemStack, InteractionHand interactionHand) {
+    public InteractionResult useItem(final ServerPlayer player, final Level level, final ItemStack itemStack, final InteractionHand hand) {
         if (this.demoHasEnded) {
             this.outputDemoReminder();
             return InteractionResult.PASS;
         } else {
-            return super.useItem(serverPlayer, level, itemStack, interactionHand);
+            return super.useItem(player, level, itemStack, hand);
         }
     }
 
     @Override
     public InteractionResult useItemOn(
-        ServerPlayer serverPlayer, Level level, ItemStack itemStack, InteractionHand interactionHand, BlockHitResult blockHitResult
+        final ServerPlayer player, final Level level, final ItemStack itemStack, final InteractionHand hand, final BlockHitResult hitResult
     ) {
         if (this.demoHasEnded) {
             this.outputDemoReminder();
             return InteractionResult.PASS;
         } else {
-            return super.useItemOn(serverPlayer, level, itemStack, interactionHand, blockHitResult);
+            return super.useItemOn(player, level, itemStack, hand, hitResult);
         }
     }
 }

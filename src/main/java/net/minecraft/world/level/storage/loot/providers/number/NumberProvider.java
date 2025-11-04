@@ -4,10 +4,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootContextUser;
 
 public interface NumberProvider extends LootContextUser {
-    float getFloat(LootContext lootContext);
+    float getFloat(final LootContext context);
 
-    default int getInt(LootContext lootContext) {
-        return Math.round(this.getFloat(lootContext));
+    default int getInt(final LootContext context) {
+        return Math.round(this.getFloat(context));
     }
 
     LootNumberProviderType getType();

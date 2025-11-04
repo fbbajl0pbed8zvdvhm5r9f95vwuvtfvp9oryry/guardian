@@ -25,24 +25,22 @@ public class PiglinBruteSpecificSensor extends Sensor<LivingEntity> {
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        Brain<?> brain = livingEntity.getBrain();
-        List<AbstractPiglin> list = Lists.newArrayList();
-        NearestVisibleLivingEntities nearestVisibleLivingEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        Brain<?> brain = body.getBrain();
+        List<AbstractPiglin> adultPiglins = Lists.newArrayList();
+        NearestVisibleLivingEntities visibleLivingEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             .orElse(NearestVisibleLivingEntities.empty());
-        Optional<Mob> optional = nearestVisibleLivingEntities.findClosest(
-                livingEntityx -> livingEntityx instanceof WitherSkeleton || livingEntityx instanceof WitherBoss
-            )
+        Optional<Mob> nemesis = visibleLivingEntities.findClosest(entityx -> entityx instanceof WitherSkeleton || entityx instanceof WitherBoss)
             .map(Mob.class::cast);
 
-        for (LivingEntity livingEntity2 : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {
-            if (livingEntity2 instanceof AbstractPiglin && ((AbstractPiglin)livingEntity2).isAdult()) {
-                list.add((AbstractPiglin)livingEntity2);
+        for (LivingEntity entity : brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).orElse(ImmutableList.of())) {
+            if (entity instanceof AbstractPiglin && ((AbstractPiglin)entity).isAdult()) {
+                adultPiglins.add((AbstractPiglin)entity);
             }
         }
 
-        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS, optional);
-        brain.setMemory(MemoryModuleType.NEARBY_ADULT_PIGLINS, list);
+        brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_NEMESIS, nemesis);
+        brain.setMemory(MemoryModuleType.NEARBY_ADULT_PIGLINS, adultPiglins);
     }
 }
 

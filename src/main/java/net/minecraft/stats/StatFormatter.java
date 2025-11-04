@@ -8,33 +8,33 @@ import java.util.Locale;
 public interface StatFormatter {
     DecimalFormat DECIMAL_FORMAT = new DecimalFormat("########0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
     StatFormatter DEFAULT = NumberFormat.getIntegerInstance(Locale.US)::format;
-    StatFormatter DIVIDE_BY_TEN = i -> DECIMAL_FORMAT.format(i * 0.1);
-    StatFormatter DISTANCE = i -> {
-        double d = i / 100.0;
-        double e = d / 1000.0;
-        if (e > 0.5) {
-            return DECIMAL_FORMAT.format(e) + " km";
+    StatFormatter DIVIDE_BY_TEN = value -> DECIMAL_FORMAT.format(value * 0.1);
+    StatFormatter DISTANCE = cm -> {
+        double meters = cm / 100.0;
+        double kilometers = meters / 1000.0;
+        if (kilometers > 0.5) {
+            return DECIMAL_FORMAT.format(kilometers) + " km";
         } else {
-            return d > 0.5 ? DECIMAL_FORMAT.format(d) + " m" : i + " cm";
+            return meters > 0.5 ? DECIMAL_FORMAT.format(meters) + " m" : cm + " cm";
         }
     };
-    StatFormatter TIME = i -> {
-        double d = i / 20.0;
-        double e = d / 60.0;
-        double f = e / 60.0;
-        double g = f / 24.0;
-        double h = g / 365.0;
-        if (h > 0.5) {
-            return DECIMAL_FORMAT.format(h) + " y";
-        } else if (g > 0.5) {
-            return DECIMAL_FORMAT.format(g) + " d";
-        } else if (f > 0.5) {
-            return DECIMAL_FORMAT.format(f) + " h";
+    StatFormatter TIME = value -> {
+        double seconds = value / 20.0;
+        double minutes = seconds / 60.0;
+        double hours = minutes / 60.0;
+        double days = hours / 24.0;
+        double years = days / 365.0;
+        if (years > 0.5) {
+            return DECIMAL_FORMAT.format(years) + " y";
+        } else if (days > 0.5) {
+            return DECIMAL_FORMAT.format(days) + " d";
+        } else if (hours > 0.5) {
+            return DECIMAL_FORMAT.format(hours) + " h";
         } else {
-            return e > 0.5 ? DECIMAL_FORMAT.format(e) + " min" : d + " s";
+            return minutes > 0.5 ? DECIMAL_FORMAT.format(minutes) + " min" : seconds + " s";
         }
     };
 
-    String format(int i);
+    String format(int value);
 }
 

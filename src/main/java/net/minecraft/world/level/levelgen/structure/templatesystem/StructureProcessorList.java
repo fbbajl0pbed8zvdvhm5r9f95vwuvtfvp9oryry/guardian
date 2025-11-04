@@ -5,7 +5,7 @@ import java.util.List;
 public class StructureProcessorList {
     private final List<StructureProcessor> list;
 
-    public StructureProcessorList(List<StructureProcessor> list) {
+    public StructureProcessorList(final List<StructureProcessor> list) {
         this.list = list;
     }
 

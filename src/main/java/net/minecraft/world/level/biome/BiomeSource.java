@@ -41,60 +41,72 @@ public abstract class BiomeSource implements BiomeResolver {
         return this.possibleBiomes.get();
     }
 
-    public Set<Holder<Biome>> getBiomesWithin(int i, int j, int k, int l, Climate.Sampler sampler) {
-        int m = QuartPos.fromBlock(i - l);
-        int n = QuartPos.fromBlock(j - l);
-        int o = QuartPos.fromBlock(k - l);
-        int p = QuartPos.fromBlock(i + l);
-        int q = QuartPos.fromBlock(j + l);
-        int r = QuartPos.fromBlock(k + l);
-        int s = p - m + 1;
-        int t = q - n + 1;
-        int u = r - o + 1;
-        Set<Holder<Biome>> set = Sets.newHashSet();
+    public Set<Holder<Biome>> getBiomesWithin(final int x, final int y, final int z, final int r, final Climate.Sampler sampler) {
+        int x0 = QuartPos.fromBlock(x - r);
+        int y0 = QuartPos.fromBlock(y - r);
+        int z0 = QuartPos.fromBlock(z - r);
+        int x1 = QuartPos.fromBlock(x + r);
+        int y1 = QuartPos.fromBlock(y + r);
+        int z1 = QuartPos.fromBlock(z + r);
+        int w = x1 - x0 + 1;
+        int d = y1 - y0 + 1;
+        int h = z1 - z0 + 1;
+        Set<Holder<Biome>> biomeSet = Sets.newHashSet();
 
-        for (int v = 0; v < u; v++) {
-            for (int w = 0; w < s; w++) {
-                for (int x = 0; x < t; x++) {
-                    int y = m + w;
-                    int z = n + x;
-                    int ab = o + v;
-                    set.add(this.getNoiseBiome(y, z, ab, sampler));
+        for (int row = 0; row < h; row++) {
+            for (int column = 0; column < w; column++) {
+                for (int depth = 0; depth < d; depth++) {
+                    int noiseX = x0 + column;
+                    int noiseY = y0 + depth;
+                    int noiseZ = z0 + row;
+                    biomeSet.add(this.getNoiseBiome(noiseX, noiseY, noiseZ, sampler));
                 }
             }
         }
 
-        return set;
+        return biomeSet;
     }
 
     public @Nullable Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
-        int i, int j, int k, int l, Predicate<Holder<Biome>> predicate, RandomSource randomSource, Climate.Sampler sampler
+        final int x,
+        final int y,
+        final int z,
+        final int searchRadius,
+        final Predicate<Holder<Biome>> allowed,
+        final RandomSource random,
+        final Climate.Sampler sampler
     ) {
-        return this.findBiomeHorizontal(i, j, k, l, 1, predicate, randomSource, false, sampler);
+        return this.findBiomeHorizontal(x, y, z, searchRadius, 1, allowed, random, false, sampler);
     }
 
     public @Nullable Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
-        BlockPos blockPos, int i, int j, int k, Predicate<Holder<Biome>> predicate, Climate.Sampler sampler, LevelReader levelReader
+        final BlockPos origin,
+        final int searchRadius,
+        final int sampleResolutionHorizontal,
+        final int sampleResolutionVertical,
+        final Predicate<Holder<Biome>> allowed,
+        final Climate.Sampler sampler,
+        final LevelReader level
     ) {
-        Set<Holder<Biome>> set = this.possibleBiomes().stream().filter(predicate).collect(Collectors.toUnmodifiableSet());
-        if (set.isEmpty()) {
+        Set<Holder<Biome>> candidateBiomes = this.possibleBiomes().stream().filter(allowed).collect(Collectors.toUnmodifiableSet());
+        if (candidateBiomes.isEmpty()) {
             return null;
         }
 
-        int l = Math.floorDiv(i, j);
-        int[] is = Mth.outFromOrigin(blockPos.getY(), levelReader.getMinY() + 1, levelReader.getMaxY() + 1, k).toArray();
+        int sampleRadius = Math.floorDiv(searchRadius, sampleResolutionHorizontal);
+        int[] sampleYs = Mth.outFromOrigin(origin.getY(), level.getMinY() + 1, level.getMaxY() + 1, sampleResolutionVertical).toArray();
 
-        for (BlockPos.MutableBlockPos mutableBlockPos : BlockPos.spiralAround(BlockPos.ZERO, l, Direction.EAST, Direction.SOUTH)) {
-            int m = blockPos.getX() + mutableBlockPos.getX() * j;
-            int n = blockPos.getZ() + mutableBlockPos.getZ() * j;
-            int o = QuartPos.fromBlock(m);
-            int p = QuartPos.fromBlock(n);
+        for (BlockPos.MutableBlockPos sampleColumn : BlockPos.spiralAround(BlockPos.ZERO, sampleRadius, Direction.EAST, Direction.SOUTH)) {
+            int blockX = origin.getX() + sampleColumn.getX() * sampleResolutionHorizontal;
+            int blockZ = origin.getZ() + sampleColumn.getZ() * sampleResolutionHorizontal;
+            int noiseX = QuartPos.fromBlock(blockX);
+            int noiseZ = QuartPos.fromBlock(blockZ);
 
-            for (int q : is) {
-                int r = QuartPos.fromBlock(q);
-                Holder<Biome> holder = this.getNoiseBiome(o, r, p, sampler);
-                if (set.contains(holder)) {
-                    return Pair.of(new BlockPos(m, q, n), holder);
+            for (int blockY : sampleYs) {
+                int noiseY = QuartPos.fromBlock(blockY);
+                Holder<Biome> biome = this.getNoiseBiome(noiseX, noiseY, noiseZ, sampler);
+                if (candidateBiomes.contains(biome)) {
+                    return Pair.of(new BlockPos(blockX, blockY, blockZ), biome);
                 }
             }
         }
@@ -103,60 +115,68 @@ public abstract class BiomeSource implements BiomeResolver {
     }
 
     public @Nullable Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
-        int i, int j, int k, int l, int m, Predicate<Holder<Biome>> predicate, RandomSource randomSource, boolean bl, Climate.Sampler sampler
+        final int originX,
+        final int originY,
+        final int originZ,
+        final int searchRadius,
+        final int skipSteps,
+        final Predicate<Holder<Biome>> allowed,
+        final RandomSource random,
+        final boolean findClosest,
+        final Climate.Sampler sampler
     ) {
-        int n = QuartPos.fromBlock(i);
-        int o = QuartPos.fromBlock(k);
-        int p = QuartPos.fromBlock(l);
-        int q = QuartPos.fromBlock(j);
-        Pair<BlockPos, Holder<Biome>> pair = null;
-        int r = 0;
-        int s = bl ? 0 : p;
-        int t = s;
+        int noiseCenterX = QuartPos.fromBlock(originX);
+        int noiseCenterZ = QuartPos.fromBlock(originZ);
+        int noiseRadius = QuartPos.fromBlock(searchRadius);
+        int noiseY = QuartPos.fromBlock(originY);
+        Pair<BlockPos, Holder<Biome>> result = null;
+        int found = 0;
+        int startRadius = findClosest ? 0 : noiseRadius;
+        int currentRadius = startRadius;
 
-        while (t <= p) {
-            for (int u = !SharedConstants.DEBUG_ONLY_GENERATE_HALF_THE_WORLD && !SharedConstants.debugGenerateSquareTerrainWithoutNoise ? -t : 0;
-                u <= t;
-                u += m
+        while (currentRadius <= noiseRadius) {
+            for (int z = !SharedConstants.DEBUG_ONLY_GENERATE_HALF_THE_WORLD && !SharedConstants.debugGenerateSquareTerrainWithoutNoise ? -currentRadius : 0;
+                z <= currentRadius;
+                z += skipSteps
             ) {
-                boolean bl2 = Math.abs(u) == t;
+                boolean zEdge = Math.abs(z) == currentRadius;
 
-                for (int v = -t; v <= t; v += m) {
-                    if (bl) {
-                        boolean bl3 = Math.abs(v) == t;
-                        if (!bl3 && !bl2) {
+                for (int x = -currentRadius; x <= currentRadius; x += skipSteps) {
+                    if (findClosest) {
+                        boolean xEdge = Math.abs(x) == currentRadius;
+                        if (!xEdge && !zEdge) {
                             continue;
                         }
                     }
 
-                    int w = n + v;
-                    int x = o + u;
-                    Holder<Biome> holder = this.getNoiseBiome(w, q, x, sampler);
-                    if (predicate.test(holder)) {
-                        if (pair == null || randomSource.nextInt(r + 1) == 0) {
-                            BlockPos blockPos = new BlockPos(QuartPos.toBlock(w), j, QuartPos.toBlock(x));
-                            if (bl) {
-                                return Pair.of(blockPos, holder);
+                    int noiseX = noiseCenterX + x;
+                    int noiseZ = noiseCenterZ + z;
+                    Holder<Biome> biome = this.getNoiseBiome(noiseX, noiseY, noiseZ, sampler);
+                    if (allowed.test(biome)) {
+                        if (result == null || random.nextInt(found + 1) == 0) {
+                            BlockPos resultPos = new BlockPos(QuartPos.toBlock(noiseX), originY, QuartPos.toBlock(noiseZ));
+                            if (findClosest) {
+                                return Pair.of(resultPos, biome);
                             }
 
-                            pair = Pair.of(blockPos, holder);
+                            result = Pair.of(resultPos, biome);
                         }
 
-                        r++;
+                        found++;
                     }
                 }
             }
 
-            t += m;
+            currentRadius += skipSteps;
         }
 
-        return pair;
+        return result;
     }
 
     @Override
-    public abstract Holder<Biome> getNoiseBiome(int i, int j, int k, Climate.Sampler sampler);
+    public abstract Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ, final Climate.Sampler sampler);
 
-    public void addDebugInfo(List<String> list, BlockPos blockPos, Climate.Sampler sampler) {
+    public void addDebugInfo(final List<String> result, final BlockPos feetPos, final Climate.Sampler sampler) {
     }
 }
 

@@ -5,8 +5,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 
 public abstract class AmbientCreature extends Mob {
-    protected AmbientCreature(EntityType<? extends AmbientCreature> entityType, Level level) {
-        super(entityType, level);
+    protected AmbientCreature(final EntityType<? extends AmbientCreature> type, final Level level) {
+        super(type, level);
     }
 
     @Override

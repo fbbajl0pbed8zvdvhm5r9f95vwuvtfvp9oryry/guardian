@@ -18,8 +18,8 @@ public class RecipeCommand {
     private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.give.failed"));
     private static final SimpleCommandExceptionType ERROR_TAKE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.take.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("recipe")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -29,20 +29,20 @@ public class RecipeCommand {
                                 .then(
                                     Commands.argument("recipe", ResourceKeyArgument.key(Registries.RECIPE))
                                         .executes(
-                                            commandContext -> giveRecipes(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                Collections.singleton(ResourceKeyArgument.getRecipe(commandContext, "recipe"))
+                                            c -> giveRecipes(
+                                                c.getSource(),
+                                                EntityArgument.getPlayers(c, "targets"),
+                                                Collections.singleton(ResourceKeyArgument.getRecipe(c, "recipe"))
                                             )
                                         )
                                 )
                                 .then(
                                     Commands.literal("*")
                                         .executes(
-                                            commandContext -> giveRecipes(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                commandContext.getSource().getServer().getRecipeManager().getRecipes()
+                                            c -> giveRecipes(
+                                                c.getSource(),
+                                                EntityArgument.getPlayers(c, "targets"),
+                                                c.getSource().getServer().getRecipeManager().getRecipes()
                                             )
                                         )
                                 )
@@ -55,20 +55,20 @@ public class RecipeCommand {
                                 .then(
                                     Commands.argument("recipe", ResourceKeyArgument.key(Registries.RECIPE))
                                         .executes(
-                                            commandContext -> takeRecipes(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                Collections.singleton(ResourceKeyArgument.getRecipe(commandContext, "recipe"))
+                                            c -> takeRecipes(
+                                                c.getSource(),
+                                                EntityArgument.getPlayers(c, "targets"),
+                                                Collections.singleton(ResourceKeyArgument.getRecipe(c, "recipe"))
                                             )
                                         )
                                 )
                                 .then(
                                     Commands.literal("*")
                                         .executes(
-                                            commandContext -> takeRecipes(
-                                                commandContext.getSource(),
-                                                EntityArgument.getPlayers(commandContext, "targets"),
-                                                commandContext.getSource().getServer().getRecipeManager().getRecipes()
+                                            c -> takeRecipes(
+                                                c.getSource(),
+                                                EntityArgument.getPlayers(c, "targets"),
+                                                c.getSource().getServer().getRecipeManager().getRecipes()
                                             )
                                         )
                                 )
@@ -77,48 +77,48 @@ public class RecipeCommand {
         );
     }
 
-    private static int giveRecipes(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Collection<RecipeHolder<?>> collection2) throws CommandSyntaxException {
-        int i = 0;
+    private static int giveRecipes(final CommandSourceStack source, final Collection<ServerPlayer> players, final Collection<RecipeHolder<?>> recipes) throws CommandSyntaxException {
+        int success = 0;
 
-        for (ServerPlayer serverPlayer : collection) {
-            i += serverPlayer.awardRecipes(collection2);
+        for (ServerPlayer player : players) {
+            success += player.awardRecipes(recipes);
         }
 
-        if (i == 0) {
+        if (success == 0) {
             throw ERROR_GIVE_FAILED.create();
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.recipe.give.success.single", collection2.size(), collection.iterator().next().getDisplayName()), true
+        if (players.size() == 1) {
+            source.sendSuccess(
+                () -> Component.translatable("commands.recipe.give.success.single", recipes.size(), players.iterator().next().getDisplayName()), true
             );
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.recipe.give.success.multiple", collection2.size(), collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.recipe.give.success.multiple", recipes.size(), players.size()), true);
         }
 
-        return i;
+        return success;
     }
 
-    private static int takeRecipes(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Collection<RecipeHolder<?>> collection2) throws CommandSyntaxException {
-        int i = 0;
+    private static int takeRecipes(final CommandSourceStack source, final Collection<ServerPlayer> players, final Collection<RecipeHolder<?>> recipes) throws CommandSyntaxException {
+        int success = 0;
 
-        for (ServerPlayer serverPlayer : collection) {
-            i += serverPlayer.resetRecipes(collection2);
+        for (ServerPlayer player : players) {
+            success += player.resetRecipes(recipes);
         }
 
-        if (i == 0) {
+        if (success == 0) {
             throw ERROR_TAKE_FAILED.create();
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.recipe.take.success.single", collection2.size(), collection.iterator().next().getDisplayName()), true
+        if (players.size() == 1) {
+            source.sendSuccess(
+                () -> Component.translatable("commands.recipe.take.success.single", recipes.size(), players.iterator().next().getDisplayName()), true
             );
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.recipe.take.success.multiple", collection2.size(), collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.recipe.take.success.multiple", recipes.size(), players.size()), true);
         }
 
-        return i;
+        return success;
     }
 }
 

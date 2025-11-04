@@ -13,22 +13,22 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BundleSelectedItemSpecialRenderer implements ItemModel {
-    static final ItemModel INSTANCE = new BundleSelectedItemSpecialRenderer();
+    private static final ItemModel INSTANCE = new BundleSelectedItemSpecialRenderer();
 
     @Override
     public void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        final ItemStackRenderState output,
+        final ItemStack item,
+        final ItemModelResolver resolver,
+        final ItemDisplayContext displayContext,
+        final @Nullable ClientLevel level,
+        final @Nullable ItemOwner owner,
+        final int seed
     ) {
-        itemStackRenderState.appendModelIdentityElement(this);
-        ItemStack itemStack2 = BundleItem.getSelectedItemStack(itemStack);
-        if (!itemStack2.isEmpty()) {
-            itemModelResolver.appendItemLayers(itemStackRenderState, itemStack2, itemDisplayContext, clientLevel, itemOwner, i);
+        output.appendModelIdentityElement(this);
+        ItemStack selectedItemStack = BundleItem.getSelectedItemStack(item);
+        if (!selectedItemStack.isEmpty()) {
+            resolver.appendItemLayers(output, selectedItemStack, displayContext, level, owner, seed);
         }
     }
 
@@ -42,12 +42,12 @@ public class BundleSelectedItemSpecialRenderer implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext bakingContext) {
+        public ItemModel bake(final ItemModel.BakingContext context) {
             return BundleSelectedItemSpecialRenderer.INSTANCE;
         }
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
         }
     }
 }

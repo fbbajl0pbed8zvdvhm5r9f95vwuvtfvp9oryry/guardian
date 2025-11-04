@@ -34,34 +34,34 @@ public class Roar extends Behavior<Warden> {
         );
     }
 
-    protected void start(ServerLevel serverLevel, Warden warden, long l) {
-        Brain<Warden> brain = warden.getBrain();
+    protected void start(final ServerLevel level, final Warden body, final long timestamp) {
+        Brain<Warden> brain = body.getBrain();
         brain.setMemoryWithExpiry(MemoryModuleType.ROAR_SOUND_DELAY, Unit.INSTANCE, 25L);
         brain.eraseMemory(MemoryModuleType.WALK_TARGET);
-        LivingEntity livingEntity = warden.getBrain().getMemory(MemoryModuleType.ROAR_TARGET).get();
-        BehaviorUtils.lookAtEntity(warden, livingEntity);
-        warden.setPose(Pose.ROARING);
-        warden.increaseAngerAt(livingEntity, 20, false);
+        LivingEntity target = body.getBrain().getMemory(MemoryModuleType.ROAR_TARGET).get();
+        BehaviorUtils.lookAtEntity(body, target);
+        body.setPose(Pose.ROARING);
+        body.increaseAngerAt(target, 20, false);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Warden warden, long l) {
+    protected boolean canStillUse(final ServerLevel level, final Warden body, final long timestamp) {
         return true;
     }
 
-    protected void tick(ServerLevel serverLevel, Warden warden, long l) {
-        if (!warden.getBrain().hasMemoryValue(MemoryModuleType.ROAR_SOUND_DELAY) && !warden.getBrain().hasMemoryValue(MemoryModuleType.ROAR_SOUND_COOLDOWN)) {
-            warden.getBrain().setMemoryWithExpiry(MemoryModuleType.ROAR_SOUND_COOLDOWN, Unit.INSTANCE, WardenAi.ROAR_DURATION - 25);
-            warden.playSound(SoundEvents.WARDEN_ROAR, 3.0F, 1.0F);
+    protected void tick(final ServerLevel level, final Warden body, final long timestamp) {
+        if (!body.getBrain().hasMemoryValue(MemoryModuleType.ROAR_SOUND_DELAY) && !body.getBrain().hasMemoryValue(MemoryModuleType.ROAR_SOUND_COOLDOWN)) {
+            body.getBrain().setMemoryWithExpiry(MemoryModuleType.ROAR_SOUND_COOLDOWN, Unit.INSTANCE, WardenAi.ROAR_DURATION - 25);
+            body.playSound(SoundEvents.WARDEN_ROAR, 3.0F, 1.0F);
         }
     }
 
-    protected void stop(ServerLevel serverLevel, Warden warden, long l) {
-        if (warden.hasPose(Pose.ROARING)) {
-            warden.setPose(Pose.STANDING);
+    protected void stop(final ServerLevel level, final Warden body, final long timestamp) {
+        if (body.hasPose(Pose.ROARING)) {
+            body.setPose(Pose.STANDING);
         }
 
-        warden.getBrain().getMemory(MemoryModuleType.ROAR_TARGET).ifPresent(warden::setAttackTarget);
-        warden.getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET);
+        body.getBrain().getMemory(MemoryModuleType.ROAR_TARGET).ifPresent(body::setAttackTarget);
+        body.getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET);
     }
 }
 

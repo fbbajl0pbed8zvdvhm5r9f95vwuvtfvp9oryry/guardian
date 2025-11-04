@@ -9,41 +9,41 @@ import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class Column {
-    public static Column.Range around(int i, int j) {
-        return new Column.Range(i - 1, j + 1);
+    public static Column.Range around(final int lowest, final int highest) {
+        return new Column.Range(lowest - 1, highest + 1);
     }
 
-    public static Column.Range inside(int i, int j) {
-        return new Column.Range(i, j);
+    public static Column.Range inside(final int floor, final int ceiling) {
+        return new Column.Range(floor, ceiling);
     }
 
-    public static Column below(int i) {
-        return new Column.Ray(i, false);
+    public static Column below(final int ceiling) {
+        return new Column.Ray(ceiling, false);
     }
 
-    public static Column fromHighest(int i) {
-        return new Column.Ray(i + 1, false);
+    public static Column fromHighest(final int highest) {
+        return new Column.Ray(highest + 1, false);
     }
 
-    public static Column above(int i) {
-        return new Column.Ray(i, true);
+    public static Column above(final int floor) {
+        return new Column.Ray(floor, true);
     }
 
-    public static Column fromLowest(int i) {
-        return new Column.Ray(i - 1, true);
+    public static Column fromLowest(final int lowest) {
+        return new Column.Ray(lowest - 1, true);
     }
 
     public static Column line() {
         return Column.Line.INSTANCE;
     }
 
-    public static Column create(OptionalInt optionalInt, OptionalInt optionalInt2) {
-        if (optionalInt.isPresent() && optionalInt2.isPresent()) {
-            return inside(optionalInt.getAsInt(), optionalInt2.getAsInt());
-        } else if (optionalInt.isPresent()) {
-            return above(optionalInt.getAsInt());
+    public static Column create(final OptionalInt floor, final OptionalInt ceiling) {
+        if (floor.isPresent() && ceiling.isPresent()) {
+            return inside(floor.getAsInt(), ceiling.getAsInt());
+        } else if (floor.isPresent()) {
+            return above(floor.getAsInt());
         } else {
-            return optionalInt2.isPresent() ? below(optionalInt2.getAsInt()) : line();
+            return ceiling.isPresent() ? below(ceiling.getAsInt()) : line();
         }
     }
 
@@ -53,48 +53,52 @@ public abstract class Column {
 
     public abstract OptionalInt getHeight();
 
-    public Column withFloor(OptionalInt optionalInt) {
-        return create(optionalInt, this.getCeiling());
+    public Column withFloor(final OptionalInt floor) {
+        return create(floor, this.getCeiling());
     }
 
-    public Column withCeiling(OptionalInt optionalInt) {
-        return create(this.getFloor(), optionalInt);
+    public Column withCeiling(final OptionalInt ceiling) {
+        return create(this.getFloor(), ceiling);
     }
 
     public static Optional<Column> scan(
-        LevelSimulatedReader levelSimulatedReader, BlockPos blockPos, int i, Predicate<BlockState> predicate, Predicate<BlockState> predicate2
+        final LevelSimulatedReader level,
+        final BlockPos pos,
+        final int searchRange,
+        final Predicate<BlockState> insideColumn,
+        final Predicate<BlockState> validEdge
     ) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        if (!levelSimulatedReader.isStateAtPosition(blockPos, predicate)) {
+        BlockPos.MutableBlockPos mutablePos = pos.mutable();
+        if (!level.isStateAtPosition(pos, insideColumn)) {
             return Optional.empty();
         }
 
-        int j = blockPos.getY();
-        OptionalInt optionalInt = scanDirection(levelSimulatedReader, i, predicate, predicate2, mutableBlockPos, j, Direction.UP);
-        OptionalInt optionalInt2 = scanDirection(levelSimulatedReader, i, predicate, predicate2, mutableBlockPos, j, Direction.DOWN);
-        return Optional.of(create(optionalInt2, optionalInt));
+        int nearestEmptyY = pos.getY();
+        OptionalInt ceiling = scanDirection(level, searchRange, insideColumn, validEdge, mutablePos, nearestEmptyY, Direction.UP);
+        OptionalInt floor = scanDirection(level, searchRange, insideColumn, validEdge, mutablePos, nearestEmptyY, Direction.DOWN);
+        return Optional.of(create(floor, ceiling));
     }
 
     private static OptionalInt scanDirection(
-        LevelSimulatedReader levelSimulatedReader,
-        int i,
-        Predicate<BlockState> predicate,
-        Predicate<BlockState> predicate2,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        int j,
-        Direction direction
+        final LevelSimulatedReader level,
+        final int searchRange,
+        final Predicate<BlockState> insideColumn,
+        final Predicate<BlockState> validEdge,
+        final BlockPos.MutableBlockPos mutablePos,
+        final int nearestEmptyY,
+        final Direction direction
     ) {
-        mutableBlockPos.setY(j);
+        mutablePos.setY(nearestEmptyY);
 
-        for (int k = 1; k < i && levelSimulatedReader.isStateAtPosition(mutableBlockPos, predicate); k++) {
-            mutableBlockPos.move(direction);
+        for (int i = 1; i < searchRange && level.isStateAtPosition(mutablePos, insideColumn); i++) {
+            mutablePos.move(direction);
         }
 
-        return levelSimulatedReader.isStateAtPosition(mutableBlockPos, predicate2) ? OptionalInt.of(mutableBlockPos.getY()) : OptionalInt.empty();
+        return level.isStateAtPosition(mutablePos, validEdge) ? OptionalInt.of(mutablePos.getY()) : OptionalInt.empty();
     }
 
     public static final class Line extends Column {
-        static final Column.Line INSTANCE = new Column.Line();
+        private static final Column.Line INSTANCE = new Column.Line();
 
         private Line() {
         }
@@ -124,9 +128,9 @@ public abstract class Column {
         private final int floor;
         private final int ceiling;
 
-        protected Range(int i, int j) {
-            this.floor = i;
-            this.ceiling = j;
+        protected Range(final int floor, final int ceiling) {
+            this.floor = floor;
+            this.ceiling = ceiling;
             if (this.height() < 0) {
                 throw new IllegalArgumentException("Column of negative height: " + this);
             }
@@ -169,9 +173,9 @@ public abstract class Column {
         private final int edge;
         private final boolean pointingUp;
 
-        public Ray(int i, boolean bl) {
-            this.edge = i;
-            this.pointingUp = bl;
+        public Ray(final int edge, final boolean pointingUp) {
+            this.edge = edge;
+            this.pointingUp = pointingUp;
         }
 
         @Override

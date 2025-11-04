@@ -7,22 +7,22 @@ import net.minecraft.world.item.Items;
 public class FurnaceFuelSlot extends Slot {
     private final AbstractFurnaceMenu menu;
 
-    public FurnaceFuelSlot(AbstractFurnaceMenu abstractFurnaceMenu, Container container, int i, int j, int k) {
-        super(container, i, j, k);
-        this.menu = abstractFurnaceMenu;
+    public FurnaceFuelSlot(final AbstractFurnaceMenu menu, final Container container, final int slot, final int x, final int y) {
+        super(container, slot, x, y);
+        this.menu = menu;
     }
 
     @Override
-    public boolean mayPlace(ItemStack itemStack) {
+    public boolean mayPlace(final ItemStack itemStack) {
         return this.menu.isFuel(itemStack) || isBucket(itemStack);
     }
 
     @Override
-    public int getMaxStackSize(ItemStack itemStack) {
+    public int getMaxStackSize(final ItemStack itemStack) {
         return isBucket(itemStack) ? 1 : super.getMaxStackSize(itemStack);
     }
 
-    public static boolean isBucket(ItemStack itemStack) {
+    public static boolean isBucket(final ItemStack itemStack) {
         return itemStack.is(Items.BUCKET);
     }
 }

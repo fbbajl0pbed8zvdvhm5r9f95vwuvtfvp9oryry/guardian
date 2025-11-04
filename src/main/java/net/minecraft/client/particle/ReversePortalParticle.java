@@ -9,16 +9,25 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class ReversePortalParticle extends PortalParticle {
-    ReversePortalParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
+    private ReversePortalParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, xd, yd, zd, sprite);
         this.quadSize *= 1.5F;
         this.lifetime = (int)(Math.random() * 2.0) + 60;
     }
 
     @Override
-    public float getQuadSize(float f) {
-        float g = 1.0F - (this.age + f) / (this.lifetime * 1.5F);
-        return this.quadSize * g;
+    public float getQuadSize(final float a) {
+        float s = 1.0F - (this.age + a) / (this.lifetime * 1.5F);
+        return this.quadSize * s;
     }
 
     @Override
@@ -29,10 +38,10 @@ public class ReversePortalParticle extends PortalParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         } else {
-            float f = (float)this.age / this.lifetime;
-            this.x = this.x + this.xd * f;
-            this.y = this.y + this.yd * f;
-            this.z = this.z + this.zd * f;
+            float speedMultiplier = (float)this.age / this.lifetime;
+            this.x = this.x + this.xd * speedMultiplier;
+            this.y = this.y + this.yd * speedMultiplier;
+            this.z = this.z + this.zd * speedMultiplier;
         }
     }
 
@@ -40,22 +49,22 @@ public class ReversePortalParticle extends PortalParticle {
     public static class ReversePortalProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public ReversePortalProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public ReversePortalProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new ReversePortalParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
+            return new ReversePortalParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
         }
     }
 }

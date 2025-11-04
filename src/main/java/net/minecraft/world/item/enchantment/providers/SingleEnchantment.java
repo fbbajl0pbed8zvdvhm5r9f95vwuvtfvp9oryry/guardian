@@ -13,17 +13,17 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public record SingleEnchantment(Holder<Enchantment> enchantment, IntProvider level) implements EnchantmentProvider {
     public static final MapCodec<SingleEnchantment> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Enchantment.CODEC.fieldOf("enchantment").forGetter(SingleEnchantment::enchantment),
                 IntProvider.CODEC.fieldOf("level").forGetter(SingleEnchantment::level)
             )
-            .apply(instance, SingleEnchantment::new)
+            .apply(i, SingleEnchantment::new)
     );
 
     @Override
-    public void enchant(ItemStack itemStack, ItemEnchantments.Mutable mutable, RandomSource randomSource, DifficultyInstance difficultyInstance) {
-        mutable.upgrade(
-            this.enchantment, Mth.clamp(this.level.sample(randomSource), this.enchantment.value().getMinLevel(), this.enchantment.value().getMaxLevel())
+    public void enchant(final ItemStack item, final ItemEnchantments.Mutable itemEnchantments, final RandomSource random, final DifficultyInstance difficulty) {
+        itemEnchantments.upgrade(
+            this.enchantment, Mth.clamp(this.level.sample(random), this.enchantment.value().getMinLevel(), this.enchantment.value().getMaxLevel())
         );
     }
 

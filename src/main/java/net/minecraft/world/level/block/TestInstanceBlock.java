@@ -15,24 +15,26 @@ import org.jspecify.annotations.Nullable;
 public class TestInstanceBlock extends BaseEntityBlock implements GameMasterBlock {
     public static final MapCodec<TestInstanceBlock> CODEC = simpleCodec(TestInstanceBlock::new);
 
-    public TestInstanceBlock(BlockBehaviour.Properties properties) {
+    public TestInstanceBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TestInstanceBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new TestInstanceBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (level.getBlockEntity(blockPos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (level.getBlockEntity(pos) instanceof TestInstanceBlockEntity testInstance) {
             if (!player.canUseGameMasterBlocks()) {
                 return InteractionResult.PASS;
             }
 
             if (player.level().isClientSide()) {
-                player.openTestInstanceBlock(testInstanceBlockEntity);
+                player.openTestInstanceBlock(testInstance);
             }
 
             return InteractionResult.SUCCESS;

@@ -19,20 +19,25 @@ public class WebBlock extends Block {
         return CODEC;
     }
 
-    public WebBlock(BlockBehaviour.Properties properties) {
+    public WebBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
-        Vec3 vec3 = new Vec3(0.25, 0.05F, 0.25);
+        Vec3 speedMultiplier = new Vec3(0.25, 0.05F, 0.25);
         if (entity instanceof LivingEntity livingEntity && livingEntity.hasEffect(MobEffects.WEAVING)) {
-            vec3 = new Vec3(0.5, 0.25, 0.5);
+            speedMultiplier = new Vec3(0.5, 0.25, 0.5);
         }
 
-        entity.makeStuckInBlock(blockState, vec3);
+        entity.makeStuckInBlock(state, speedMultiplier);
     }
 }
 

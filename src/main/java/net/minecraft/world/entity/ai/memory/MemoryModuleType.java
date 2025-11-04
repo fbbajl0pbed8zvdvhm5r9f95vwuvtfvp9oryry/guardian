@@ -13,7 +13,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -148,8 +148,8 @@ public class MemoryModuleType<U> {
     private final Optional<Codec<ExpirableValue<U>>> codec;
 
     @VisibleForTesting
-    public MemoryModuleType(Optional<Codec<U>> optional) {
-        this.codec = optional.map(ExpirableValue::codec);
+    public MemoryModuleType(final Optional<Codec<U>> codec) {
+        this.codec = codec.map(ExpirableValue::codec);
     }
 
     @Override
@@ -161,14 +161,12 @@ public class MemoryModuleType<U> {
         return this.codec;
     }
 
-    private static <U> MemoryModuleType<U> register(String string, Codec<U> codec) {
-        return Registry.register(
-            BuiltInRegistries.MEMORY_MODULE_TYPE, ResourceLocation.withDefaultNamespace(string), new MemoryModuleType<>(Optional.of(codec))
-        );
+    private static <U> MemoryModuleType<U> register(final String name, final Codec<U> codec) {
+        return Registry.register(BuiltInRegistries.MEMORY_MODULE_TYPE, Identifier.withDefaultNamespace(name), new MemoryModuleType<>(Optional.of(codec)));
     }
 
-    private static <U> MemoryModuleType<U> register(String string) {
-        return Registry.register(BuiltInRegistries.MEMORY_MODULE_TYPE, ResourceLocation.withDefaultNamespace(string), new MemoryModuleType<>(Optional.empty()));
+    private static <U> MemoryModuleType<U> register(final String name) {
+        return Registry.register(BuiltInRegistries.MEMORY_MODULE_TYPE, Identifier.withDefaultNamespace(name), new MemoryModuleType<>(Optional.empty()));
     }
 }
 

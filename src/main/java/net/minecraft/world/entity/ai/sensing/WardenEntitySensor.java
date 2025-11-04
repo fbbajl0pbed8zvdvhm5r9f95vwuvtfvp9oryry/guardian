@@ -19,23 +19,23 @@ public class WardenEntitySensor extends NearestLivingEntitySensor<Warden> {
         return ImmutableSet.copyOf(Iterables.concat(super.requires(), List.of(MemoryModuleType.NEAREST_ATTACKABLE)));
     }
 
-    protected void doTick(ServerLevel serverLevel, Warden warden) {
-        super.doTick(serverLevel, warden);
-        getClosest(warden, livingEntity -> livingEntity.getType() == EntityType.PLAYER)
-            .or(() -> getClosest(warden, livingEntity -> livingEntity.getType() != EntityType.PLAYER))
+    protected void doTick(final ServerLevel level, final Warden body) {
+        super.doTick(level, body);
+        getClosest(body, e -> e.getType() == EntityType.PLAYER)
+            .or(() -> getClosest(body, e -> e.getType() != EntityType.PLAYER))
             .ifPresentOrElse(
-                livingEntity -> warden.getBrain().setMemory(MemoryModuleType.NEAREST_ATTACKABLE, livingEntity),
-                () -> warden.getBrain().eraseMemory(MemoryModuleType.NEAREST_ATTACKABLE)
+                entity -> body.getBrain().setMemory(MemoryModuleType.NEAREST_ATTACKABLE, entity),
+                () -> body.getBrain().eraseMemory(MemoryModuleType.NEAREST_ATTACKABLE)
             );
     }
 
-    private static Optional<LivingEntity> getClosest(Warden warden, Predicate<LivingEntity> predicate) {
-        return warden.getBrain()
+    private static Optional<LivingEntity> getClosest(final Warden body, final Predicate<LivingEntity> test) {
+        return body.getBrain()
             .getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
             .stream()
             .flatMap(Collection::stream)
-            .filter(warden::canTargetEntity)
-            .filter(predicate)
+            .filter(body::canTargetEntity)
+            .filter(test)
             .findFirst();
     }
 }

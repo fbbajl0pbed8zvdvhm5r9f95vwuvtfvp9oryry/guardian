@@ -14,16 +14,16 @@ public abstract class ShoulderRidingEntity extends TamableAnimal {
     private static final int RIDE_COOLDOWN = 100;
     private int rideCooldownCounter;
 
-    protected ShoulderRidingEntity(EntityType<? extends ShoulderRidingEntity> entityType, Level level) {
-        super(entityType, level);
+    protected ShoulderRidingEntity(final EntityType<? extends ShoulderRidingEntity> type, final Level level) {
+        super(type, level);
     }
 
-    public boolean setEntityOnShoulder(ServerPlayer serverPlayer) {
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, this.registryAccess());
-            this.saveWithoutId(tagValueOutput);
-            tagValueOutput.putString("id", this.getEncodeId());
-            if (serverPlayer.setEntityOnShoulder(tagValueOutput.buildResult())) {
+    public boolean setEntityOnShoulder(final ServerPlayer player) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, this.registryAccess());
+            this.saveWithoutId(output);
+            output.putString("id", this.getEncodeId());
+            if (player.setEntityOnShoulder(output.buildResult())) {
                 this.discard();
                 return true;
             }

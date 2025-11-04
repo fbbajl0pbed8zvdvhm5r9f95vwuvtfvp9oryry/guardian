@@ -10,32 +10,34 @@ public class BlockHitResult extends HitResult {
     private final boolean inside;
     private final boolean worldBorderHit;
 
-    public static BlockHitResult miss(Vec3 vec3, Direction direction, BlockPos blockPos) {
-        return new BlockHitResult(true, vec3, direction, blockPos, false, false);
+    public static BlockHitResult miss(final Vec3 location, final Direction direction, final BlockPos pos) {
+        return new BlockHitResult(true, location, direction, pos, false, false);
     }
 
-    public BlockHitResult(Vec3 vec3, Direction direction, BlockPos blockPos, boolean bl) {
-        this(false, vec3, direction, blockPos, bl, false);
+    public BlockHitResult(final Vec3 location, final Direction direction, final BlockPos pos, final boolean inside) {
+        this(false, location, direction, pos, inside, false);
     }
 
-    public BlockHitResult(Vec3 vec3, Direction direction, BlockPos blockPos, boolean bl, boolean bl2) {
-        this(false, vec3, direction, blockPos, bl, bl2);
+    public BlockHitResult(final Vec3 location, final Direction direction, final BlockPos pos, final boolean inside, final boolean worldBorderHit) {
+        this(false, location, direction, pos, inside, worldBorderHit);
     }
 
-    private BlockHitResult(boolean bl, Vec3 vec3, Direction direction, BlockPos blockPos, boolean bl2, boolean bl3) {
-        super(vec3);
-        this.miss = bl;
+    private BlockHitResult(
+        final boolean miss, final Vec3 location, final Direction direction, final BlockPos blockPos, final boolean inside, final boolean worldBorderHit
+    ) {
+        super(location);
+        this.miss = miss;
         this.direction = direction;
         this.blockPos = blockPos;
-        this.inside = bl2;
-        this.worldBorderHit = bl3;
+        this.inside = inside;
+        this.worldBorderHit = worldBorderHit;
     }
 
-    public BlockHitResult withDirection(Direction direction) {
+    public BlockHitResult withDirection(final Direction direction) {
         return new BlockHitResult(this.miss, this.location, direction, this.blockPos, this.inside, this.worldBorderHit);
     }
 
-    public BlockHitResult withPosition(BlockPos blockPos) {
+    public BlockHitResult withPosition(final BlockPos blockPos) {
         return new BlockHitResult(this.miss, this.location, this.direction, blockPos, this.inside, this.worldBorderHit);
     }
 

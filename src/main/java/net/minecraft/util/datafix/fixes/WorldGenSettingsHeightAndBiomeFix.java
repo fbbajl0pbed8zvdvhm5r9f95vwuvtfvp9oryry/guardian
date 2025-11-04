@@ -10,84 +10,84 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.OptionalDynamic;
 import java.util.stream.Stream;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public class WorldGenSettingsHeightAndBiomeFix extends DataFix {
     private static final String NAME = "WorldGenSettingsHeightAndBiomeFix";
     public static final String WAS_PREVIOUSLY_INCREASED_KEY = "has_increased_height_already";
 
-    public WorldGenSettingsHeightAndBiomeFix(Schema schema) {
-        super(schema, true);
+    public WorldGenSettingsHeightAndBiomeFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.WORLD_GEN_SETTINGS);
-        OpticFinder<?> opticFinder = type.findField("dimensions");
-        Type<?> type2 = this.getOutputSchema().getType(References.WORLD_GEN_SETTINGS);
-        Type<?> type3 = type2.findFieldType("dimensions");
+        Type<?> worldGenSettingsType = this.getInputSchema().getType(References.WORLD_GEN_SETTINGS);
+        OpticFinder<?> dimensionsFinder = worldGenSettingsType.findField("dimensions");
+        Type<?> worldGenSettingsTypeNew = this.getOutputSchema().getType(References.WORLD_GEN_SETTINGS);
+        Type<?> dimensionsType = worldGenSettingsTypeNew.findFieldType("dimensions");
         return this.fixTypeEverywhereTyped(
             "WorldGenSettingsHeightAndBiomeFix",
-            type,
-            type2,
-            typed -> {
-                OptionalDynamic<?> optionalDynamic = typed.get(DSL.remainderFinder()).get("has_increased_height_already");
-                boolean bl = optionalDynamic.result().isEmpty();
-                boolean bl2 = optionalDynamic.asBoolean(true);
-                return typed.update(DSL.remainderFinder(), dynamic -> dynamic.remove("has_increased_height_already"))
+            worldGenSettingsType,
+            worldGenSettingsTypeNew,
+            input -> {
+                OptionalDynamic<?> wasIncreasedOpt = input.get(DSL.remainderFinder()).get("has_increased_height_already");
+                boolean wasExpSnap = wasIncreasedOpt.result().isEmpty();
+                boolean wasPreviouslyIncreased = wasIncreasedOpt.asBoolean(true);
+                return input.update(DSL.remainderFinder(), tag -> tag.remove("has_increased_height_already"))
                     .updateTyped(
-                        opticFinder,
-                        type3,
-                        typedx -> Util.writeAndReadTypedOrThrow(
-                            typedx,
-                            type3,
-                            dynamic -> dynamic.update(
+                        dimensionsFinder,
+                        dimensionsType,
+                        dimensions -> Util.writeAndReadTypedOrThrow(
+                            dimensions,
+                            dimensionsType,
+                            dimensionsTag -> dimensionsTag.update(
                                 "minecraft:overworld",
-                                dynamicx -> dynamicx.update(
+                                overworldTag -> overworldTag.update(
                                     "generator",
-                                    dynamicxx -> {
-                                        String string = dynamicxx.get("type").asString("");
-                                        if ("minecraft:noise".equals(string)) {
-                                            MutableBoolean mutableBoolean = new MutableBoolean();
-                                            dynamicxx = dynamicxx.update(
+                                    generator -> {
+                                        String generatorType = generator.get("type").asString("");
+                                        if ("minecraft:noise".equals(generatorType)) {
+                                            MutableBoolean isLargeBiomes = new MutableBoolean();
+                                            generator = generator.update(
                                                 "biome_source",
-                                                dynamicxxx -> {
-                                                    String stringx = dynamicxxx.get("type").asString("");
-                                                    if ("minecraft:vanilla_layered".equals(stringx) || bl && "minecraft:multi_noise".equals(stringx)) {
-                                                        if (dynamicxxx.get("large_biomes").asBoolean(false)) {
-                                                            mutableBoolean.setTrue();
+                                                biomeSource -> {
+                                                    String type = biomeSource.get("type").asString("");
+                                                    if ("minecraft:vanilla_layered".equals(type) || wasExpSnap && "minecraft:multi_noise".equals(type)) {
+                                                        if (biomeSource.get("large_biomes").asBoolean(false)) {
+                                                            isLargeBiomes.setTrue();
                                                         }
 
-                                                        return dynamicxxx.createMap(
+                                                        return biomeSource.createMap(
                                                             ImmutableMap.of(
-                                                                dynamicxxx.createString("preset"),
-                                                                dynamicxxx.createString("minecraft:overworld"),
-                                                                dynamicxxx.createString("type"),
-                                                                dynamicxxx.createString("minecraft:multi_noise")
+                                                                biomeSource.createString("preset"),
+                                                                biomeSource.createString("minecraft:overworld"),
+                                                                biomeSource.createString("type"),
+                                                                biomeSource.createString("minecraft:multi_noise")
                                                             )
                                                         );
                                                     } else {
-                                                        return dynamicxxx;
+                                                        return biomeSource;
                                                     }
                                                 }
                                             );
-                                            return mutableBoolean.booleanValue()
-                                                ? dynamicxx.update(
+                                            return isLargeBiomes.booleanValue()
+                                                ? generator.update(
                                                     "settings",
-                                                    dynamicxxx -> "minecraft:overworld".equals(dynamicxxx.asString(""))
-                                                        ? dynamicxxx.createString("minecraft:large_biomes")
-                                                        : dynamicxxx
+                                                    settings -> "minecraft:overworld".equals(settings.asString(""))
+                                                        ? settings.createString("minecraft:large_biomes")
+                                                        : settings
                                                 )
-                                                : dynamicxx;
-                                        } else if ("minecraft:flat".equals(string)) {
-                                            return bl2
-                                                ? dynamicxx
-                                                : dynamicxx.update(
-                                                    "settings", dynamicxxx -> dynamicxxx.update("layers", WorldGenSettingsHeightAndBiomeFix::updateLayers)
+                                                : generator;
+                                        } else if ("minecraft:flat".equals(generatorType)) {
+                                            return wasPreviouslyIncreased
+                                                ? generator
+                                                : generator.update(
+                                                    "settings", settings -> settings.update("layers", WorldGenSettingsHeightAndBiomeFix::updateLayers)
                                                 );
                                         } else {
-                                            return dynamicxx;
+                                            return generator;
                                         }
                                     }
                                 )
@@ -98,11 +98,11 @@ public class WorldGenSettingsHeightAndBiomeFix extends DataFix {
         );
     }
 
-    private static Dynamic<?> updateLayers(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = dynamic.createMap(
-            ImmutableMap.of(dynamic.createString("height"), dynamic.createInt(64), dynamic.createString("block"), dynamic.createString("minecraft:air"))
+    private static Dynamic<?> updateLayers(final Dynamic<?> layers) {
+        Dynamic<?> airLayer = layers.createMap(
+            ImmutableMap.of(layers.createString("height"), layers.createInt(64), layers.createString("block"), layers.createString("minecraft:air"))
         );
-        return dynamic.createList(Stream.concat(Stream.of(dynamic2), dynamic.asStream()));
+        return layers.createList(Stream.concat(Stream.of(airLayer), layers.asStream()));
     }
 }
 

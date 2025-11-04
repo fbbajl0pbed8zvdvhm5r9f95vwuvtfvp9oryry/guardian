@@ -18,13 +18,13 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     private final boolean allowBreaching;
     private final Long2ObjectMap<PathType> pathTypesByPosCache = new Long2ObjectOpenHashMap<>();
 
-    public SwimNodeEvaluator(boolean bl) {
-        this.allowBreaching = bl;
+    public SwimNodeEvaluator(final boolean allowBreaching) {
+        this.allowBreaching = allowBreaching;
     }
 
     @Override
-    public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
-        super.prepare(pathNavigationRegion, mob);
+    public void prepare(final PathNavigationRegion level, final Mob entity) {
+        super.prepare(level, entity);
         this.pathTypesByPosCache.clear();
     }
 
@@ -42,81 +42,81 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public Target getTarget(double d, double e, double f) {
-        return this.getTargetNodeAt(d, e, f);
+    public Target getTarget(final double x, final double y, final double z) {
+        return this.getTargetNodeAt(x, y, z);
     }
 
     @Override
-    public int getNeighbors(Node[] nodes, Node node) {
-        int i = 0;
-        Map<Direction, Node> map = Maps.newEnumMap(Direction.class);
+    public int getNeighbors(final Node[] neighbors, final Node pos) {
+        int count = 0;
+        Map<Direction, Node> nodes = Maps.newEnumMap(Direction.class);
 
         for (Direction direction : Direction.values()) {
-            Node node2 = this.findAcceptedNode(node.x + direction.getStepX(), node.y + direction.getStepY(), node.z + direction.getStepZ());
-            map.put(direction, node2);
-            if (this.isNodeValid(node2)) {
-                nodes[i++] = node2;
+            Node node = this.findAcceptedNode(pos.x + direction.getStepX(), pos.y + direction.getStepY(), pos.z + direction.getStepZ());
+            nodes.put(direction, node);
+            if (this.isNodeValid(node)) {
+                neighbors[count++] = node;
             }
         }
 
-        for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            Direction direction3 = direction2.getClockWise();
-            if (hasMalus(map.get(direction2)) && hasMalus(map.get(direction3))) {
-                Node node3 = this.findAcceptedNode(
-                    node.x + direction2.getStepX() + direction3.getStepX(), node.y, node.z + direction2.getStepZ() + direction3.getStepZ()
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            Direction secondDirection = direction.getClockWise();
+            if (hasMalus(nodes.get(direction)) && hasMalus(nodes.get(secondDirection))) {
+                Node diagonalNode = this.findAcceptedNode(
+                    pos.x + direction.getStepX() + secondDirection.getStepX(), pos.y, pos.z + direction.getStepZ() + secondDirection.getStepZ()
                 );
-                if (this.isNodeValid(node3)) {
-                    nodes[i++] = node3;
+                if (this.isNodeValid(diagonalNode)) {
+                    neighbors[count++] = diagonalNode;
                 }
             }
         }
 
-        return i;
+        return count;
     }
 
-    protected boolean isNodeValid(@Nullable Node node) {
+    protected boolean isNodeValid(final @Nullable Node node) {
         return node != null && !node.closed;
     }
 
-    private static boolean hasMalus(@Nullable Node node) {
+    private static boolean hasMalus(final @Nullable Node node) {
         return node != null && node.costMalus >= 0.0F;
     }
 
-    protected @Nullable Node findAcceptedNode(int i, int j, int k) {
-        Node node = null;
-        PathType pathType = this.getCachedBlockType(i, j, k);
+    protected @Nullable Node findAcceptedNode(final int x, final int y, final int z) {
+        Node best = null;
+        PathType pathType = this.getCachedBlockType(x, y, z);
         if (this.allowBreaching && pathType == PathType.BREACH || pathType == PathType.WATER) {
-            float f = this.mob.getPathfindingMalus(pathType);
-            if (f >= 0.0F) {
-                node = this.getNode(i, j, k);
-                node.type = pathType;
-                node.costMalus = Math.max(node.costMalus, f);
-                if (this.currentContext.level().getFluidState(new BlockPos(i, j, k)).isEmpty()) {
-                    node.costMalus += 8.0F;
+            float pathCost = this.mob.getPathfindingMalus(pathType);
+            if (pathCost >= 0.0F) {
+                best = this.getNode(x, y, z);
+                best.type = pathType;
+                best.costMalus = Math.max(best.costMalus, pathCost);
+                if (this.currentContext.level().getFluidState(new BlockPos(x, y, z)).isEmpty()) {
+                    best.costMalus += 8.0F;
                 }
             }
         }
 
-        return node;
+        return best;
     }
 
-    protected PathType getCachedBlockType(int i, int j, int k) {
-        return this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(i, j, k), l -> this.getPathType(this.currentContext, i, j, k));
-    }
-
-    @Override
-    public PathType getPathType(PathfindingContext pathfindingContext, int i, int j, int k) {
-        return this.getPathTypeOfMob(pathfindingContext, i, j, k, this.mob);
+    protected PathType getCachedBlockType(final int x, final int y, final int z) {
+        return this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), k -> this.getPathType(this.currentContext, x, y, z));
     }
 
     @Override
-    public PathType getPathTypeOfMob(PathfindingContext pathfindingContext, int i, int j, int k, Mob mob) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public PathType getPathType(final PathfindingContext context, final int x, final int y, final int z) {
+        return this.getPathTypeOfMob(context, x, y, z, this.mob);
+    }
 
-        for (int l = i; l < i + this.entityWidth; l++) {
-            for (int m = j; m < j + this.entityHeight; m++) {
-                for (int n = k; n < k + this.entityDepth; n++) {
-                    BlockState blockState = pathfindingContext.getBlockState(mutableBlockPos.set(l, m, n));
+    @Override
+    public PathType getPathTypeOfMob(final PathfindingContext context, final int x, final int y, final int z, final Mob mob) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+
+        for (int xx = x; xx < x + this.entityWidth; xx++) {
+            for (int yy = y; yy < y + this.entityHeight; yy++) {
+                for (int zz = z; zz < z + this.entityDepth; zz++) {
+                    BlockState blockState = context.getBlockState(pos.set(xx, yy, zz));
                     FluidState fluidState = blockState.getFluidState();
                     if (fluidState.isEmpty() && blockState.isPathfindable(PathComputationType.WATER) && blockState.isAir()) {
                         return PathType.BREACH;
@@ -129,8 +129,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             }
         }
 
-        BlockState blockState2 = pathfindingContext.getBlockState(mutableBlockPos);
-        return blockState2.isPathfindable(PathComputationType.WATER) ? PathType.WATER : PathType.BLOCKED;
+        BlockState blockState = context.getBlockState(pos);
+        return blockState.isPathfindable(PathComputationType.WATER) ? PathType.WATER : PathType.BLOCKED;
     }
 }
 

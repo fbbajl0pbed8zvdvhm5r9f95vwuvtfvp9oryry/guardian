@@ -15,7 +15,7 @@ public interface EnchantmentLocationBasedEffect {
         .byNameCodec()
         .dispatch(EnchantmentLocationBasedEffect::codec, Function.identity());
 
-    static MapCodec<? extends EnchantmentLocationBasedEffect> bootstrap(Registry<MapCodec<? extends EnchantmentLocationBasedEffect>> registry) {
+    static MapCodec<? extends EnchantmentLocationBasedEffect> bootstrap(final Registry<MapCodec<? extends EnchantmentLocationBasedEffect>> registry) {
         Registry.register(registry, "all_of", AllOf.LocationBasedEffects.CODEC);
         Registry.register(registry, "apply_mob_effect", ApplyMobEffect.CODEC);
         Registry.register(registry, "attribute", EnchantmentAttributeEffect.CODEC);
@@ -34,9 +34,9 @@ public interface EnchantmentLocationBasedEffect {
         return Registry.register(registry, "summon_entity", SummonEntityEffect.CODEC);
     }
 
-    void onChangedBlock(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3, boolean bl);
+    void onChangedBlock(ServerLevel serverLevel, int enchantmentLevel, EnchantedItemInUse item, Entity entity, Vec3 position, boolean becameActive);
 
-    default void onDeactivated(EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3, int i) {
+    default void onDeactivated(final EnchantedItemInUse item, final Entity entity, final Vec3 position, final int level) {
     }
 
     MapCodec<? extends EnchantmentLocationBasedEffect> codec();

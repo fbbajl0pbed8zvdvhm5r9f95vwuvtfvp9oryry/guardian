@@ -25,95 +25,95 @@ public enum Relative {
     private final int bit;
 
     @SafeVarargs
-    public static Set<Relative> union(Set<Relative>... sets) {
-        HashSet<Relative> hashSet = new HashSet<>();
+    public static Set<Relative> union(final Set<Relative>... sets) {
+        HashSet<Relative> set = new HashSet<>();
 
-        for (Set<Relative> set : sets) {
-            hashSet.addAll(set);
-        }
-
-        return hashSet;
-    }
-
-    public static Set<Relative> rotation(boolean bl, boolean bl2) {
-        Set<Relative> set = EnumSet.noneOf(Relative.class);
-        if (bl) {
-            set.add(Y_ROT);
-        }
-
-        if (bl2) {
-            set.add(X_ROT);
+        for (Set<Relative> s : sets) {
+            set.addAll(s);
         }
 
         return set;
     }
 
-    public static Set<Relative> position(boolean bl, boolean bl2, boolean bl3) {
-        Set<Relative> set = EnumSet.noneOf(Relative.class);
-        if (bl) {
-            set.add(X);
+    public static Set<Relative> rotation(final boolean relativeYRot, final boolean relativeXRot) {
+        Set<Relative> relatives = EnumSet.noneOf(Relative.class);
+        if (relativeYRot) {
+            relatives.add(Y_ROT);
         }
 
-        if (bl2) {
-            set.add(Y);
+        if (relativeXRot) {
+            relatives.add(X_ROT);
         }
 
-        if (bl3) {
-            set.add(Z);
-        }
-
-        return set;
+        return relatives;
     }
 
-    public static Set<Relative> direction(boolean bl, boolean bl2, boolean bl3) {
-        Set<Relative> set = EnumSet.noneOf(Relative.class);
-        if (bl) {
-            set.add(DELTA_X);
+    public static Set<Relative> position(final boolean relativeX, final boolean relativeY, final boolean relativeZ) {
+        Set<Relative> relatives = EnumSet.noneOf(Relative.class);
+        if (relativeX) {
+            relatives.add(X);
         }
 
-        if (bl2) {
-            set.add(DELTA_Y);
+        if (relativeY) {
+            relatives.add(Y);
         }
 
-        if (bl3) {
-            set.add(DELTA_Z);
+        if (relativeZ) {
+            relatives.add(Z);
         }
 
-        return set;
+        return relatives;
     }
 
-    Relative(final int i) {
-        this.bit = i;
+    public static Set<Relative> direction(final boolean relativeX, final boolean relativeY, final boolean relativeZ) {
+        Set<Relative> relatives = EnumSet.noneOf(Relative.class);
+        if (relativeX) {
+            relatives.add(DELTA_X);
+        }
+
+        if (relativeY) {
+            relatives.add(DELTA_Y);
+        }
+
+        if (relativeZ) {
+            relatives.add(DELTA_Z);
+        }
+
+        return relatives;
+    }
+
+    Relative(final int bit) {
+        this.bit = bit;
     }
 
     private int getMask() {
         return 1 << this.bit;
     }
 
-    private boolean isSet(int i) {
-        return (i & this.getMask()) == this.getMask();
+    private boolean isSet(final int value) {
+        return (value & this.getMask()) == this.getMask();
     }
 
-    public static Set<Relative> unpack(int i) {
-        Set<Relative> set = EnumSet.noneOf(Relative.class);
+    public static Set<Relative> unpack(final int value) {
+        Set<Relative> result = EnumSet.noneOf(Relative.class);
 
-        for (Relative relative : values()) {
-            if (relative.isSet(i)) {
-                set.add(relative);
+        for (Relative argument : values()) {
+            if (argument.isSet(value)) {
+                result.add(argument);
             }
         }
 
-        return set;
+        return result;
     }
 
-    public static int pack(Set<Relative> set) {
-        int i = 0;
+    public static int pack(final Set<Relative> set) {
+        int result = 0;
 
-        for (Relative relative : set) {
-            i |= relative.getMask();
+        for (Relative argument : set) {
+            result |= argument.getMask();
         }
 
-        return i;
+        return result;
     }
 }
 

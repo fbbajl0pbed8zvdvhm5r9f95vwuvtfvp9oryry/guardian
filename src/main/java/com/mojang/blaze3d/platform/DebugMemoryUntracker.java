@@ -15,30 +15,30 @@ public class DebugMemoryUntracker {
     private static final @Nullable MethodHandle UNTRACK = GLX.make(() -> {
         try {
             Lookup lookup = MethodHandles.lookup();
-            Class<?> class_ = Class.forName("org.lwjgl.system.MemoryManage$DebugAllocator");
-            Method method = class_.getDeclaredMethod("untrack", long.class);
-            method.setAccessible(true);
-            Field field = Class.forName("org.lwjgl.system.MemoryUtil$LazyInit").getDeclaredField("ALLOCATOR");
-            field.setAccessible(true);
-            Object object = field.get(null);
-            return class_.isInstance(object) ? lookup.unreflect(method) : null;
-        } catch (ClassNotFoundException | NoSuchMethodException | NoSuchFieldException | IllegalAccessException reflectiveOperationException) {
-            throw new RuntimeException(reflectiveOperationException);
+            Class<?> debugAllocator = Class.forName("org.lwjgl.system.MemoryManage$DebugAllocator");
+            Method reflectionUntrack = debugAllocator.getDeclaredMethod("untrack", long.class);
+            reflectionUntrack.setAccessible(true);
+            Field allocatorField = Class.forName("org.lwjgl.system.MemoryUtil$LazyInit").getDeclaredField("ALLOCATOR");
+            allocatorField.setAccessible(true);
+            Object allocator = allocatorField.get(null);
+            return debugAllocator.isInstance(allocator) ? lookup.unreflect(reflectionUntrack) : null;
+        } catch (ClassNotFoundException | NoSuchMethodException | NoSuchFieldException | IllegalAccessException e) {
+            throw new RuntimeException(e);
         }
     });
 
-    public static void untrack(long l) {
+    public static void untrack(final long address) {
         if (UNTRACK != null) {
             try {
-                UNTRACK.invoke((long)l);
+                UNTRACK.invoke((long)address);
             } catch (Throwable throwable) {
                 throw new RuntimeException(throwable);
             }
         }
     }
 
-    public static void untrack(Pointer pointer) {
-        untrack(pointer.address());
+    public static void untrack(final Pointer ptr) {
+        untrack(ptr.address());
     }
 }
 

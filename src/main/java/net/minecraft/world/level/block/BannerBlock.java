@@ -23,8 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BannerBlock extends AbstractBannerBlock {
     public static final MapCodec<BannerBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(DyeColor.CODEC.fieldOf("color").forGetter(AbstractBannerBlock::getColor), propertiesCodec())
-            .apply(instance, BannerBlock::new)
+        i -> i.group(DyeColor.CODEC.fieldOf("color").forGetter(AbstractBannerBlock::getColor), propertiesCodec()).apply(i, BannerBlock::new)
     );
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
     private static final Map<DyeColor, Block> BY_COLOR = Maps.newHashMap();
@@ -35,60 +34,60 @@ public class BannerBlock extends AbstractBannerBlock {
         return CODEC;
     }
 
-    public BannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
-        super(dyeColor, properties);
+    public BannerBlock(final DyeColor color, final BlockBehaviour.Properties properties) {
+        super(color, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0));
-        BY_COLOR.put(dyeColor, this);
+        BY_COLOR.put(color, this);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.getBlockState(blockPos.below()).isSolid();
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return level.getBlockState(pos.below()).isSolid();
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(ROTATION, RotationSegment.convertToSegment(blockPlaceContext.getRotation() + 180.0F));
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(ROTATION, RotationSegment.convertToSegment(context.getRotation() + 180.0F));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.DOWN && !blockState.canSurvive(levelReader, blockPos)
+        return directionToNeighbour == Direction.DOWN && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(ROTATION, rotation.rotate(blockState.getValue(ROTATION), 16));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(ROTATION, rotation.rotate(state.getValue(ROTATION), 16));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.setValue(ROTATION, mirror.mirror(blockState.getValue(ROTATION), 16));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.setValue(ROTATION, mirror.mirror(state.getValue(ROTATION), 16));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ROTATION);
     }
 
-    public static Block byColor(DyeColor dyeColor) {
-        return BY_COLOR.getOrDefault(dyeColor, Blocks.WHITE_BANNER);
+    public static Block byColor(final DyeColor color) {
+        return BY_COLOR.getOrDefault(color, Blocks.WHITE_BANNER);
     }
 }
 

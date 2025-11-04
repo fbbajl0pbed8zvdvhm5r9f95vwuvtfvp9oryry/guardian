@@ -9,28 +9,28 @@ public class Crackiness {
     private final float fractionMedium;
     private final float fractionHigh;
 
-    private Crackiness(float f, float g, float h) {
-        this.fractionLow = f;
-        this.fractionMedium = g;
-        this.fractionHigh = h;
+    private Crackiness(final float fractionLow, final float fractionMedium, final float fractionHigh) {
+        this.fractionLow = fractionLow;
+        this.fractionMedium = fractionMedium;
+        this.fractionHigh = fractionHigh;
     }
 
-    public Crackiness.Level byFraction(float f) {
-        if (f < this.fractionHigh) {
+    public Crackiness.Level byFraction(final float fraction) {
+        if (fraction < this.fractionHigh) {
             return Crackiness.Level.HIGH;
-        } else if (f < this.fractionMedium) {
+        } else if (fraction < this.fractionMedium) {
             return Crackiness.Level.MEDIUM;
         } else {
-            return f < this.fractionLow ? Crackiness.Level.LOW : Crackiness.Level.NONE;
+            return fraction < this.fractionLow ? Crackiness.Level.LOW : Crackiness.Level.NONE;
         }
     }
 
-    public Crackiness.Level byDamage(ItemStack itemStack) {
-        return !itemStack.isDamageableItem() ? Crackiness.Level.NONE : this.byDamage(itemStack.getDamageValue(), itemStack.getMaxDamage());
+    public Crackiness.Level byDamage(final ItemStack item) {
+        return !item.isDamageableItem() ? Crackiness.Level.NONE : this.byDamage(item.getDamageValue(), item.getMaxDamage());
     }
 
-    public Crackiness.Level byDamage(int i, int j) {
-        return this.byFraction((float)(j - i) / j);
+    public Crackiness.Level byDamage(final int damage, final int maxDamage) {
+        return this.byFraction((float)(maxDamage - damage) / maxDamage);
     }
 
     public enum Level {

@@ -7,10 +7,10 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TextureTarget extends RenderTarget {
-    public TextureTarget(@Nullable String string, int i, int j, boolean bl) {
-        super(string, bl);
+    public TextureTarget(final @Nullable String label, final int width, final int height, final boolean useDepth) {
+        super(label, useDepth);
         RenderSystem.assertOnRenderThread();
-        this.resize(i, j);
+        this.resize(width, height);
     }
 }
 

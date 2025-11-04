@@ -17,56 +17,73 @@ import org.jspecify.annotations.Nullable;
 public interface NeighborUpdater {
     Direction[] UPDATE_ORDER = new Direction[]{Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH};
 
-    void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j);
+    void shapeUpdate(
+        final Direction direction, final BlockState neighborState, final BlockPos pos, final BlockPos neighborPos, final int updateFlags, final int updateLimit
+    );
 
-    void neighborChanged(BlockPos blockPos, Block block, @Nullable Orientation orientation);
+    void neighborChanged(final BlockPos pos, final Block changedBlock, final @Nullable Orientation orientation);
 
-    void neighborChanged(BlockState blockState, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl);
+    void neighborChanged(
+        final BlockState state, final BlockPos pos, final Block changedBlock, final @Nullable Orientation orientation, final boolean movedByPiston
+    );
 
-    default void updateNeighborsAtExceptFromFacing(BlockPos blockPos, Block block, @Nullable Direction direction, @Nullable Orientation orientation) {
-        for (Direction direction2 : UPDATE_ORDER) {
-            if (direction2 != direction) {
-                this.neighborChanged(blockPos.relative(direction2), block, null);
+    default void updateNeighborsAtExceptFromFacing(
+        final BlockPos pos, final Block block, final @Nullable Direction skipDirection, final @Nullable Orientation orientation
+    ) {
+        for (Direction direction : UPDATE_ORDER) {
+            if (direction != skipDirection) {
+                this.neighborChanged(pos.relative(direction), block, null);
             }
         }
     }
 
     static void executeShapeUpdate(
-        LevelAccessor levelAccessor, Direction direction, BlockPos blockPos, BlockPos blockPos2, BlockState blockState, @Block.UpdateFlags int i, int j
+        final LevelAccessor level,
+        final Direction direction,
+        final BlockPos pos,
+        final BlockPos neighborPos,
+        final BlockState neighborState,
+        @Block.UpdateFlags final int updateFlags,
+        final int updateLimit
     ) {
-        BlockState blockState2 = levelAccessor.getBlockState(blockPos);
-        if ((i & 128) == 0 || !blockState2.is(Blocks.REDSTONE_WIRE)) {
-            BlockState blockState3 = blockState2.updateShape(
-                levelAccessor, levelAccessor, blockPos, direction, blockPos2, blockState, levelAccessor.getRandom()
-            );
-            Block.updateOrDestroy(blockState2, blockState3, levelAccessor, blockPos, i, j);
+        BlockState currentState = level.getBlockState(pos);
+        if ((updateFlags & 128) == 0 || !currentState.is(Blocks.REDSTONE_WIRE)) {
+            BlockState newState = currentState.updateShape(level, level, pos, direction, neighborPos, neighborState, level.getRandom());
+            Block.updateOrDestroy(currentState, newState, level, pos, updateFlags, updateLimit);
         }
     }
 
-    static void executeUpdate(Level level, BlockState blockState, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
+    static void executeUpdate(
+        final Level level,
+        final BlockState state,
+        final BlockPos pos,
+        final Block changedBlock,
+        final @Nullable Orientation orientation,
+        final boolean movedByPiston
+    ) {
         try {
-            blockState.handleNeighborChanged(level, blockPos, block, orientation, bl);
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while updating neighbours");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
-            crashReportCategory.setDetail(
+            state.handleNeighborChanged(level, pos, changedBlock, orientation, movedByPiston);
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Exception while updating neighbours");
+            CrashReportCategory category = report.addCategory("Block being updated");
+            category.setDetail(
                 "Source block type",
                 () -> {
                     try {
                         return String.format(
                             Locale.ROOT,
                             "ID #%s (%s // %s)",
-                            BuiltInRegistries.BLOCK.getKey(block),
-                            block.getDescriptionId(),
-                            block.getClass().getCanonicalName()
+                            BuiltInRegistries.BLOCK.getKey(changedBlock),
+                            changedBlock.getDescriptionId(),
+                            changedBlock.getClass().getCanonicalName()
                         );
-                    } catch (Throwable throwablex) {
-                        return "ID #" + BuiltInRegistries.BLOCK.getKey(block);
+                    } catch (Throwable ignored) {
+                        return "ID #" + BuiltInRegistries.BLOCK.getKey(changedBlock);
                     }
                 }
             );
-            CrashReportCategory.populateBlockDetails(crashReportCategory, level, blockPos, blockState);
-            throw new ReportedException(crashReport);
+            CrashReportCategory.populateBlockDetails(category, level, pos, state);
+            throw new ReportedException(report);
         }
     }
 }

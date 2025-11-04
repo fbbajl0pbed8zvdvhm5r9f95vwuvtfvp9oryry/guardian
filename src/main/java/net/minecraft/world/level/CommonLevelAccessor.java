@@ -11,25 +11,25 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-public interface CommonLevelAccessor extends EntityGetter, LevelReader, LevelSimulatedRW {
+public interface CommonLevelAccessor extends LevelReader, LevelSimulatedRW, EntityGetter {
     @Override
-    default <T extends BlockEntity> Optional<T> getBlockEntity(BlockPos blockPos, BlockEntityType<T> blockEntityType) {
-        return LevelReader.super.getBlockEntity(blockPos, blockEntityType);
+    default <T extends BlockEntity> Optional<T> getBlockEntity(final BlockPos pos, final BlockEntityType<T> type) {
+        return LevelReader.super.getBlockEntity(pos, type);
     }
 
     @Override
-    default List<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB) {
-        return EntityGetter.super.getEntityCollisions(entity, aABB);
+    default List<VoxelShape> getEntityCollisions(final @Nullable Entity source, final AABB testArea) {
+        return EntityGetter.super.getEntityCollisions(source, testArea);
     }
 
     @Override
-    default boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
-        return EntityGetter.super.isUnobstructed(entity, voxelShape);
+    default boolean isUnobstructed(final @Nullable Entity source, final VoxelShape shape) {
+        return EntityGetter.super.isUnobstructed(source, shape);
     }
 
     @Override
-    default BlockPos getHeightmapPos(Heightmap.Types types, BlockPos blockPos) {
-        return LevelReader.super.getHeightmapPos(types, blockPos);
+    default BlockPos getHeightmapPos(final Heightmap.Types type, final BlockPos pos) {
+        return LevelReader.super.getHeightmapPos(type, pos);
     }
 }
 

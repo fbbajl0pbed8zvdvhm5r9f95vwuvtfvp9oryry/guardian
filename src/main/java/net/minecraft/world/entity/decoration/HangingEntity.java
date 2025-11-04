@@ -26,24 +26,24 @@ public abstract class HangingEntity extends BlockAttachedEntity {
     private static final EntityDataAccessor<Direction> DATA_DIRECTION = SynchedEntityData.defineId(HangingEntity.class, EntityDataSerializers.DIRECTION);
     private static final Direction DEFAULT_DIRECTION = Direction.SOUTH;
 
-    protected HangingEntity(EntityType<? extends HangingEntity> entityType, Level level) {
-        super(entityType, level);
+    protected HangingEntity(final EntityType<? extends HangingEntity> type, final Level level) {
+        super(type, level);
     }
 
-    protected HangingEntity(EntityType<? extends HangingEntity> entityType, Level level, BlockPos blockPos) {
-        this(entityType, level);
-        this.pos = blockPos;
-    }
-
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_DIRECTION, DEFAULT_DIRECTION);
+    protected HangingEntity(final EntityType<? extends HangingEntity> type, final Level level, final BlockPos pos) {
+        this(type, level);
+        this.pos = pos;
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (entityDataAccessor.equals(DATA_DIRECTION)) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_DIRECTION, DEFAULT_DIRECTION);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (accessor.equals(DATA_DIRECTION)) {
             this.setDirection(this.getDirection());
         }
     }
@@ -53,11 +53,11 @@ public abstract class HangingEntity extends BlockAttachedEntity {
         return this.entityData.get(DATA_DIRECTION);
     }
 
-    protected void setDirectionRaw(Direction direction) {
+    protected void setDirectionRaw(final Direction direction) {
         this.entityData.set(DATA_DIRECTION, direction);
     }
 
-    protected void setDirection(Direction direction) {
+    protected void setDirection(final Direction direction) {
         Objects.requireNonNull(direction);
         Validate.isTrue(direction.getAxis().isHorizontal());
         this.setDirectionRaw(direction);
@@ -69,14 +69,14 @@ public abstract class HangingEntity extends BlockAttachedEntity {
     @Override
     protected void recalculateBoundingBox() {
         if (this.getDirection() != null) {
-            AABB aABB = this.calculateBoundingBox(this.pos, this.getDirection());
-            Vec3 vec3 = aABB.getCenter();
-            this.setPosRaw(vec3.x, vec3.y, vec3.z);
-            this.setBoundingBox(aABB);
+            AABB aabb = this.calculateBoundingBox(this.pos, this.getDirection());
+            Vec3 center = aabb.getCenter();
+            this.setPosRaw(center.x, center.y, center.z);
+            this.setBoundingBox(aabb);
         }
     }
 
-    protected abstract AABB calculateBoundingBox(BlockPos blockPos, Direction direction);
+    protected abstract AABB calculateBoundingBox(BlockPos pos, Direction direction);
 
     @Override
     public boolean survives() {
@@ -84,24 +84,24 @@ public abstract class HangingEntity extends BlockAttachedEntity {
             return false;
         }
 
-        boolean bl = BlockPos.betweenClosedStream(this.calculateSupportBox()).allMatch(blockPos -> {
-            BlockState blockState = this.level().getBlockState(blockPos);
-            return blockState.isSolid() || DiodeBlock.isDiode(blockState);
+        boolean isSupported = BlockPos.betweenClosedStream(this.calculateSupportBox()).allMatch(pos -> {
+            BlockState state = this.level().getBlockState(pos);
+            return state.isSolid() || DiodeBlock.isDiode(state);
         });
-        return bl && this.canCoexist(false);
+        return isSupported && this.canCoexist(false);
     }
 
     protected AABB calculateSupportBox() {
         return this.getBoundingBox().move(this.getDirection().step().mul(-0.5F)).deflate(1.0E-7);
     }
 
-    protected boolean canCoexist(boolean bl) {
-        Predicate<HangingEntity> predicate = hangingEntity -> {
-            boolean bl2 = !bl && hangingEntity.getType() == this.getType();
-            boolean bl3 = hangingEntity.getDirection() == this.getDirection();
-            return hangingEntity != this && (bl2 || bl3);
+    protected boolean canCoexist(final boolean allowIntersectingSameType) {
+        Predicate<HangingEntity> nonIntersectable = hangingEntity -> {
+            boolean intersectsSameType = !allowIntersectingSameType && hangingEntity.getType() == this.getType();
+            boolean isSameDirection = hangingEntity.getDirection() == this.getDirection();
+            return hangingEntity != this && (intersectsSameType || isSameDirection);
         };
-        return !this.level().hasEntities(EntityTypeTest.forClass(HangingEntity.class), this.getPopBox(), predicate);
+        return !this.level().hasEntities(EntityTypeTest.forClass(HangingEntity.class), this.getPopBox(), nonIntersectable);
     }
 
     protected AABB getPopBox() {
@@ -111,21 +111,21 @@ public abstract class HangingEntity extends BlockAttachedEntity {
     public abstract void playPlacementSound();
 
     @Override
-    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, float f) {
-        ItemEntity itemEntity = new ItemEntity(
+    public ItemEntity spawnAtLocation(final ServerLevel level, final ItemStack itemStack, final float yOffs) {
+        ItemEntity entity = new ItemEntity(
             this.level(),
             this.getX() + this.getDirection().getStepX() * 0.15F,
-            this.getY() + f,
+            this.getY() + yOffs,
             this.getZ() + this.getDirection().getStepZ() * 0.15F,
             itemStack
         );
-        itemEntity.setDefaultPickUpDelay();
-        this.level().addFreshEntity(itemEntity);
-        return itemEntity;
+        entity.setDefaultPickUpDelay();
+        this.level().addFreshEntity(entity);
+        return entity;
     }
 
     @Override
-    public float rotate(Rotation rotation) {
+    public float rotate(final Rotation rotation) {
         Direction direction = this.getDirection();
         if (direction.getAxis() != Direction.Axis.Y) {
             switch (rotation) {
@@ -142,18 +142,18 @@ public abstract class HangingEntity extends BlockAttachedEntity {
             this.setDirection(direction);
         }
 
-        float f = Mth.wrapDegrees(this.getYRot());
+        float angle = Mth.wrapDegrees(this.getYRot());
 
         return switch (rotation) {
-            case CLOCKWISE_180 -> f + 180.0F;
-            case COUNTERCLOCKWISE_90 -> f + 90.0F;
-            case CLOCKWISE_90 -> f + 270.0F;
-            default -> f;
+            case CLOCKWISE_180 -> angle + 180.0F;
+            case COUNTERCLOCKWISE_90 -> angle + 90.0F;
+            case CLOCKWISE_90 -> angle + 270.0F;
+            default -> angle;
         };
     }
 
     @Override
-    public float mirror(Mirror mirror) {
+    public float mirror(final Mirror mirror) {
         return this.rotate(mirror.getRotation(this.getDirection()));
     }
 }

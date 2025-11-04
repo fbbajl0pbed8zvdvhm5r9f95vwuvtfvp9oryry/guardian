@@ -9,17 +9,15 @@ import java.util.stream.Stream;
 public class PoiTypeRenameFix extends AbstractPoiSectionFix {
     private final Function<String, String> renamer;
 
-    public PoiTypeRenameFix(Schema schema, String string, Function<String, String> function) {
-        super(schema, string);
-        this.renamer = function;
+    public PoiTypeRenameFix(final Schema outputSchema, final String name, final Function<String, String> renamer) {
+        super(outputSchema, name);
+        this.renamer = renamer;
     }
 
     @Override
-    protected <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> stream) {
+    protected <T> Stream<Dynamic<T>> processRecords(final Stream<Dynamic<T>> stream) {
         return stream.map(
-            dynamic -> dynamic.update(
-                "type", dynamicx -> DataFixUtils.orElse(dynamicx.asString().map(this.renamer).map(dynamicx::createString).result(), dynamicx)
-            )
+            element -> element.update("type", type -> DataFixUtils.orElse(type.asString().map(this.renamer).map(type::createString).result(), type))
         );
     }
 }

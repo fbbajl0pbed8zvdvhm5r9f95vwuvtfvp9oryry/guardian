@@ -17,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ConversionParams;
@@ -59,8 +60,8 @@ public class Slime extends Mob implements Enemy {
     public float oSquish;
     private boolean wasOnGround = false;
 
-    public Slime(EntityType<? extends Slime> entityType, Level level) {
-        super(entityType, level);
+    public Slime(final EntityType<? extends Slime> type, final Level level) {
+        super(type, level);
         this.fixupDimensions();
         this.moveControl = new Slime.SlimeMoveControl(this);
     }
@@ -72,12 +73,7 @@ public class Slime extends Mob implements Enemy {
         this.goalSelector.addGoal(3, new Slime.SlimeRandomDirectionGoal(this));
         this.goalSelector.addGoal(5, new Slime.SlimeKeepOnJumpingGoal(this));
         this.targetSelector
-            .addGoal(
-                1,
-                new NearestAttackableTargetGoal<>(
-                    this, Player.class, 10, true, false, (livingEntity, serverLevel) -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0
-                )
-            );
+            .addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target, level) -> Math.abs(target.getY() - this.getY()) <= 4.0));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
 
@@ -87,25 +83,25 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(ID_SIZE, 1);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(ID_SIZE, 1);
     }
 
     @VisibleForTesting
-    public void setSize(int i, boolean bl) {
-        int j = Mth.clamp(i, 1, 127);
-        this.entityData.set(ID_SIZE, j);
+    public void setSize(final int size, final boolean updateHealth) {
+        int actualSize = Mth.clamp(size, 1, 127);
+        this.entityData.set(ID_SIZE, actualSize);
         this.reapplyPosition();
         this.refreshDimensions();
-        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(j * j);
-        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.2F + 0.1F * j);
-        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(j);
-        if (bl) {
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(actualSize * actualSize);
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.2F + 0.1F * actualSize);
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(actualSize);
+        if (updateHealth) {
             this.setHealth(this.getMaxHealth());
         }
 
-        this.xpReward = j;
+        this.xpReward = actualSize;
     }
 
     public int getSize() {
@@ -113,17 +109,17 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Size", this.getSize() - 1);
-        valueOutput.putBoolean("wasOnGround", this.wasOnGround);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Size", this.getSize() - 1);
+        output.putBoolean("wasOnGround", this.wasOnGround);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setSize(valueInput.getIntOr("Size", 0) + 1, false);
-        super.readAdditionalSaveData(valueInput);
-        this.wasOnGround = valueInput.getBooleanOr("wasOnGround", false);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.setSize(input.getIntOr("Size", 0) + 1, false);
+        super.readAdditionalSaveData(input);
+        this.wasOnGround = input.getBooleanOr("wasOnGround", false);
     }
 
     public boolean isTiny() {
@@ -140,15 +136,15 @@ public class Slime extends Mob implements Enemy {
         this.squish = this.squish + (this.targetSquish - this.squish) * 0.5F;
         super.tick();
         if (this.onGround() && !this.wasOnGround) {
-            float f = this.getDimensions(this.getPose()).width() * 2.0F;
-            float g = f / 2.0F;
+            float size = this.getDimensions(this.getPose()).width() * 2.0F;
+            float radius = size / 2.0F;
 
-            for (int i = 0; i < f * 16.0F; i++) {
-                float h = this.random.nextFloat() * (float) (Math.PI * 2);
-                float j = this.random.nextFloat() * 0.5F + 0.5F;
-                float k = Mth.sin(h) * g * j;
-                float l = Mth.cos(h) * g * j;
-                this.level().addParticle(this.getParticleType(), this.getX() + k, this.getY(), this.getZ() + l, 0.0, 0.0, 0.0);
+            for (int i = 0; i < size * 16.0F; i++) {
+                float dir = this.random.nextFloat() * (float) (Math.PI * 2);
+                float d = this.random.nextFloat() * 0.5F + 0.5F;
+                float xd = Mth.sin(dir) * radius * d;
+                float zd = Mth.cos(dir) * radius * d;
+                this.level().addParticle(this.getParticleType(), this.getX() + xd, this.getY(), this.getZ() + zd, 0.0, 0.0, 0.0);
             }
 
             this.playSound(this.getSquishSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
@@ -171,16 +167,16 @@ public class Slime extends Mob implements Enemy {
 
     @Override
     public void refreshDimensions() {
-        double d = this.getX();
-        double e = this.getY();
-        double f = this.getZ();
+        double oldX = this.getX();
+        double oldY = this.getY();
+        double oldZ = this.getZ();
         super.refreshDimensions();
-        this.setPos(d, e, f);
+        this.setPos(oldX, oldY, oldZ);
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (ID_SIZE.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (ID_SIZE.equals(accessor)) {
             this.refreshDimensions();
             this.setYRot(this.yHeadRot);
             this.yBodyRot = this.yHeadRot;
@@ -189,7 +185,7 @@ public class Slime extends Mob implements Enemy {
             }
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
@@ -198,32 +194,30 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    public void remove(Entity.RemovalReason removalReason) {
-        int i = this.getSize();
-        if (!this.level().isClientSide() && i > 1 && this.isDeadOrDying()) {
-            float f = this.getDimensions(this.getPose()).width();
-            float g = f / 2.0F;
-            int j = i / 2;
-            int k = 2 + this.random.nextInt(3);
-            PlayerTeam playerTeam = this.getTeam();
+    public void remove(final Entity.RemovalReason reason) {
+        int size = this.getSize();
+        if (!this.level().isClientSide() && size > 1 && this.isDeadOrDying()) {
+            float width = this.getDimensions(this.getPose()).width();
+            float xzSlimeSpawnOffset = width / 2.0F;
+            int halfSize = size / 2;
+            int count = 2 + this.random.nextInt(3);
+            PlayerTeam team = this.getTeam();
 
-            for (int l = 0; l < k; l++) {
-                float h = (l % 2 - 0.5F) * g;
-                float m = (l / 2 - 0.5F) * g;
-                this.convertTo(
-                    this.getType(), new ConversionParams(ConversionType.SPLIT_ON_DEATH, false, false, playerTeam), EntitySpawnReason.TRIGGERED, slime -> {
-                        slime.setSize(j, true);
-                        slime.snapTo(this.getX() + h, this.getY() + 0.5, this.getZ() + m, this.random.nextFloat() * 360.0F, 0.0F);
-                    }
-                );
+            for (int i = 0; i < count; i++) {
+                float xd = (i % 2 - 0.5F) * xzSlimeSpawnOffset;
+                float zd = (i / 2 - 0.5F) * xzSlimeSpawnOffset;
+                this.convertTo(this.getType(), new ConversionParams(ConversionType.SPLIT_ON_DEATH, false, false, team), EntitySpawnReason.TRIGGERED, slime -> {
+                    slime.setSize(halfSize, true);
+                    slime.snapTo(this.getX() + xd, this.getY() + 0.5, this.getZ() + zd, this.random.nextFloat() * 360.0F, 0.0F);
+                });
             }
         }
 
-        super.remove(removalReason);
+        super.remove(reason);
     }
 
     @Override
-    public void push(Entity entity) {
+    public void push(final Entity entity) {
         super.push(entity);
         if (entity instanceof IronGolem && this.isDealsDamage()) {
             this.dealDamage((LivingEntity)entity);
@@ -231,28 +225,25 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    public void playerTouch(Player player) {
+    public void playerTouch(final Player player) {
         if (this.isDealsDamage()) {
             this.dealDamage(player);
         }
     }
 
-    protected void dealDamage(LivingEntity livingEntity) {
-        if (this.level() instanceof ServerLevel serverLevel
-            && this.isAlive()
-            && this.isWithinMeleeAttackRange(livingEntity)
-            && this.hasLineOfSight(livingEntity)) {
+    protected void dealDamage(final LivingEntity target) {
+        if (this.level() instanceof ServerLevel level && this.isAlive() && this.isWithinMeleeAttackRange(target) && this.hasLineOfSight(target)) {
             DamageSource damageSource = this.damageSources().mobAttack(this);
-            if (livingEntity.hurtServer(serverLevel, damageSource, this.getAttackDamage())) {
+            if (target.hurtServer(level, damageSource, this.getAttackDamage())) {
                 this.playSound(SoundEvents.SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource);
+                EnchantmentHelper.doPostAttackEffects(level, target, damageSource);
             }
         }
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
-        return new Vec3(0.0, entityDimensions.height() - 0.015625 * this.getSize() * f, 0.0);
+    protected Vec3 getPassengerAttachmentPoint(final Entity passenger, final EntityDimensions dimensions, final float scale) {
+        return new Vec3(0.0, dimensions.height() - 0.015625 * this.getSize() * scale, 0.0);
     }
 
     protected boolean isDealsDamage() {
@@ -264,7 +255,7 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isTiny() ? SoundEvents.SLIME_HURT_SMALL : SoundEvents.SLIME_HURT;
     }
 
@@ -278,28 +269,28 @@ public class Slime extends Mob implements Enemy {
     }
 
     public static boolean checkSlimeSpawnRules(
-        EntityType<Slime> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Slime> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        if (levelAccessor.getDifficulty() != Difficulty.PEACEFUL) {
-            if (EntitySpawnReason.isSpawner(entitySpawnReason)) {
-                return checkMobSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource);
+        if (level.getDifficulty() != Difficulty.PEACEFUL) {
+            if (EntitySpawnReason.isSpawner(spawnReason)) {
+                return checkMobSpawnRules(type, level, spawnReason, pos, random);
             }
 
-            if (levelAccessor.getBiome(blockPos).is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS) && blockPos.getY() > 50 && blockPos.getY() < 70) {
-                float f = levelAccessor.getMoonBrightness() * 0.5F;
-                if (randomSource.nextFloat() < f && levelAccessor.getMaxLocalRawBrightness(blockPos) <= randomSource.nextInt(8)) {
-                    return checkMobSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource);
+            if (level.getBiome(pos).is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS) && pos.getY() > 50 && pos.getY() < 70) {
+                float surfaceSlimeSpawnChance = level.environmentAttributes().getValue(EnvironmentAttributes.SURFACE_SLIME_SPAWN_CHANCE, pos);
+                if (random.nextFloat() < surfaceSlimeSpawnChance && level.getMaxLocalRawBrightness(pos) <= random.nextInt(8)) {
+                    return checkMobSpawnRules(type, level, spawnReason, pos, random);
                 }
             }
 
-            if (!(levelAccessor instanceof WorldGenLevel)) {
+            if (!(level instanceof WorldGenLevel)) {
                 return false;
             }
 
-            ChunkPos chunkPos = new ChunkPos(blockPos);
-            boolean bl = WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, ((WorldGenLevel)levelAccessor).getSeed(), 987234911L).nextInt(10) == 0;
-            if (randomSource.nextInt(10) == 0 && bl && blockPos.getY() < 40) {
-                return checkMobSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource);
+            ChunkPos chunkPos = new ChunkPos(pos);
+            boolean slimeChunk = WorldgenRandom.seedSlimeChunk(chunkPos.x, chunkPos.z, ((WorldGenLevel)level).getSeed(), 987234911L).nextInt(10) == 0;
+            if (random.nextInt(10) == 0 && slimeChunk && pos.getY() < 40) {
+                return checkMobSpawnRules(type, level, spawnReason, pos, random);
             }
         }
 
@@ -322,32 +313,29 @@ public class Slime extends Mob implements Enemy {
 
     @Override
     public void jumpFromGround() {
-        Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.x, this.getJumpPower(), vec3.z);
-        this.hasImpulse = true;
+        Vec3 movement = this.getDeltaMovement();
+        this.setDeltaMovement(movement.x, this.getJumpPower(), movement.z);
+        this.needsSync = true;
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        int i = randomSource.nextInt(3);
-        if (i < 2 && randomSource.nextFloat() < 0.5F * difficultyInstance.getSpecialMultiplier()) {
-            i++;
+        RandomSource random = level.getRandom();
+        int sizeScale = random.nextInt(3);
+        if (sizeScale < 2 && random.nextFloat() < 0.5F * difficulty.getSpecialMultiplier()) {
+            sizeScale++;
         }
 
-        int j = 1 << i;
-        this.setSize(j, true);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        int size = 1 << sizeScale;
+        this.setSize(size, true);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
-    float getSoundPitch() {
-        float f = this.isTiny() ? 1.4F : 0.8F;
-        return ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * f;
+    private float getSoundPitch() {
+        float pitchAdjuster = this.isTiny() ? 1.4F : 0.8F;
+        return ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * pitchAdjuster;
     }
 
     protected SoundEvent getJumpSound() {
@@ -355,26 +343,26 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return super.getDefaultDimensions(pose).scale(this.getSize());
     }
 
-    static class SlimeAttackGoal extends Goal {
+    private static class SlimeAttackGoal extends Goal {
         private final Slime slime;
         private int growTiredTimer;
 
-        public SlimeAttackGoal(Slime slime) {
+        public SlimeAttackGoal(final Slime slime) {
             this.slime = slime;
             this.setFlags(EnumSet.of(Goal.Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            LivingEntity livingEntity = this.slime.getTarget();
-            if (livingEntity == null) {
+            LivingEntity target = this.slime.getTarget();
+            if (target == null) {
                 return false;
             } else {
-                return !this.slime.canAttack(livingEntity) ? false : this.slime.getMoveControl() instanceof Slime.SlimeMoveControl;
+                return !this.slime.canAttack(target) ? false : this.slime.getMoveControl() instanceof Slime.SlimeMoveControl;
             }
         }
 
@@ -386,11 +374,11 @@ public class Slime extends Mob implements Enemy {
 
         @Override
         public boolean canContinueToUse() {
-            LivingEntity livingEntity = this.slime.getTarget();
-            if (livingEntity == null) {
+            LivingEntity target = this.slime.getTarget();
+            if (target == null) {
                 return false;
             } else {
-                return !this.slime.canAttack(livingEntity) ? false : --this.growTiredTimer > 0;
+                return !this.slime.canAttack(target) ? false : --this.growTiredTimer > 0;
             }
         }
 
@@ -401,9 +389,9 @@ public class Slime extends Mob implements Enemy {
 
         @Override
         public void tick() {
-            LivingEntity livingEntity = this.slime.getTarget();
-            if (livingEntity != null) {
-                this.slime.lookAt(livingEntity, 10.0F, 10.0F);
+            LivingEntity target = this.slime.getTarget();
+            if (target != null) {
+                this.slime.lookAt(target, 10.0F, 10.0F);
             }
 
             if (this.slime.getMoveControl() instanceof Slime.SlimeMoveControl slimeMoveControl) {
@@ -412,13 +400,13 @@ public class Slime extends Mob implements Enemy {
         }
     }
 
-    static class SlimeFloatGoal extends Goal {
+    private static class SlimeFloatGoal extends Goal {
         private final Slime slime;
 
-        public SlimeFloatGoal(Slime slime) {
-            this.slime = slime;
+        public SlimeFloatGoal(final Slime mob) {
+            this.slime = mob;
             this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
-            slime.getNavigation().setCanFloat(true);
+            mob.getNavigation().setCanFloat(true);
         }
 
         @Override
@@ -443,11 +431,11 @@ public class Slime extends Mob implements Enemy {
         }
     }
 
-    static class SlimeKeepOnJumpingGoal extends Goal {
+    private static class SlimeKeepOnJumpingGoal extends Goal {
         private final Slime slime;
 
-        public SlimeKeepOnJumpingGoal(Slime slime) {
-            this.slime = slime;
+        public SlimeKeepOnJumpingGoal(final Slime mob) {
+            this.slime = mob;
             this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
         }
 
@@ -464,25 +452,25 @@ public class Slime extends Mob implements Enemy {
         }
     }
 
-    static class SlimeMoveControl extends MoveControl {
+    private static class SlimeMoveControl extends MoveControl {
         private float yRot;
         private int jumpDelay;
         private final Slime slime;
         private boolean isAggressive;
 
-        public SlimeMoveControl(Slime slime) {
+        public SlimeMoveControl(final Slime slime) {
             super(slime);
             this.slime = slime;
             this.yRot = 180.0F * slime.getYRot() / (float) Math.PI;
         }
 
-        public void setDirection(float f, boolean bl) {
-            this.yRot = f;
-            this.isAggressive = bl;
+        public void setDirection(final float yRot, final boolean isAggressive) {
+            this.yRot = yRot;
+            this.isAggressive = isAggressive;
         }
 
-        public void setWantedMovement(double d) {
-            this.speedModifier = d;
+        public void setWantedMovement(final double speedModifier) {
+            this.speedModifier = speedModifier;
             this.operation = MoveControl.Operation.MOVE_TO;
         }
 
@@ -519,12 +507,12 @@ public class Slime extends Mob implements Enemy {
         }
     }
 
-    static class SlimeRandomDirectionGoal extends Goal {
+    private static class SlimeRandomDirectionGoal extends Goal {
         private final Slime slime;
         private float chosenDegrees;
         private int nextRandomizeTime;
 
-        public SlimeRandomDirectionGoal(Slime slime) {
+        public SlimeRandomDirectionGoal(final Slime slime) {
             this.slime = slime;
             this.setFlags(EnumSet.of(Goal.Flag.LOOK));
         }

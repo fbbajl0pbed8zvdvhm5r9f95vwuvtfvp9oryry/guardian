@@ -2,12 +2,12 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -277,32 +277,32 @@ public class BlockEntityType<T extends BlockEntity> {
     private final Set<Block> validBlocks;
     private final Holder.Reference<BlockEntityType<?>> builtInRegistryHolder = BuiltInRegistries.BLOCK_ENTITY_TYPE.createIntrusiveHolder(this);
 
-    public static @Nullable ResourceLocation getKey(BlockEntityType<?> blockEntityType) {
-        return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType);
+    public static @Nullable Identifier getKey(final BlockEntityType<?> type) {
+        return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type);
     }
 
     private static <T extends BlockEntity> BlockEntityType<T> register(
-        String string, BlockEntityType.BlockEntitySupplier<? extends T> blockEntitySupplier, Block... blocks
+        final String name, final BlockEntityType.BlockEntitySupplier<? extends T> factory, final Block... validBlocks
     ) {
-        if (blocks.length == 0) {
-            LOGGER.warn("Block entity type {} requires at least one valid block to be defined!", string);
+        if (validBlocks.length == 0) {
+            LOGGER.warn("Block entity type {} requires at least one valid block to be defined!", name);
         }
 
-        Util.fetchChoiceType(References.BLOCK_ENTITY, string);
-        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, string, new BlockEntityType<>(blockEntitySupplier, Set.of(blocks)));
+        Util.fetchChoiceType(References.BLOCK_ENTITY, name);
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, name, new BlockEntityType<>(factory, Set.of(validBlocks)));
     }
 
-    private BlockEntityType(BlockEntityType.BlockEntitySupplier<? extends T> blockEntitySupplier, Set<Block> set) {
-        this.factory = blockEntitySupplier;
-        this.validBlocks = set;
+    private BlockEntityType(final BlockEntityType.BlockEntitySupplier<? extends T> factory, final Set<Block> validBlocks) {
+        this.factory = factory;
+        this.validBlocks = validBlocks;
     }
 
-    public T create(BlockPos blockPos, BlockState blockState) {
-        return (T)this.factory.create(blockPos, blockState);
+    public T create(final BlockPos worldPosition, final BlockState blockState) {
+        return (T)this.factory.create(worldPosition, blockState);
     }
 
-    public boolean isValid(BlockState blockState) {
-        return this.validBlocks.contains(blockState.getBlock());
+    public boolean isValid(final BlockState state) {
+        return this.validBlocks.contains(state.getBlock());
     }
 
     @Deprecated
@@ -310,9 +310,9 @@ public class BlockEntityType<T extends BlockEntity> {
         return this.builtInRegistryHolder;
     }
 
-    public @Nullable T getBlockEntity(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
-        return (T)(blockEntity != null && blockEntity.getType() == this ? blockEntity : null);
+    public @Nullable T getBlockEntity(final BlockGetter level, final BlockPos pos) {
+        BlockEntity entity = level.getBlockEntity(pos);
+        return (T)(entity != null && entity.getType() == this ? entity : null);
     }
 
     public boolean onlyOpCanSetNbt() {
@@ -320,8 +320,8 @@ public class BlockEntityType<T extends BlockEntity> {
     }
 
     @FunctionalInterface
-    interface BlockEntitySupplier<T extends BlockEntity> {
-        T create(BlockPos blockPos, BlockState blockState);
+    private interface BlockEntitySupplier<T extends BlockEntity> {
+        T create(BlockPos worldPosition, BlockState blockState);
     }
 }
 

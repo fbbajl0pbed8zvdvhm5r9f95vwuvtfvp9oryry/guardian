@@ -8,16 +8,16 @@ import net.minecraft.world.entity.schedule.Activity;
 
 public class ResetRaidStatus {
     public static BehaviorControl<LivingEntity> create() {
-        return BehaviorBuilder.create(instance -> instance.point((serverLevel, livingEntity, l) -> {
-            if (serverLevel.random.nextInt(20) != 0) {
+        return BehaviorBuilder.create(i -> i.point((level, body, timestamp) -> {
+            if (level.random.nextInt(20) != 0) {
                 return false;
             }
 
-            Brain<?> brain = livingEntity.getBrain();
-            Raid raid = serverLevel.getRaidAt(livingEntity.blockPosition());
-            if (raid == null || raid.isStopped() || raid.isLoss()) {
+            Brain<?> brain = body.getBrain();
+            Raid nearbyRaid = level.getRaidAt(body.blockPosition());
+            if (nearbyRaid == null || nearbyRaid.isStopped() || nearbyRaid.isLoss()) {
                 brain.setDefaultActivity(Activity.IDLE);
-                brain.updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
+                brain.updateActivityFromSchedule(level.environmentAttributes(), level.getGameTime(), body.position());
             }
 
             return true;

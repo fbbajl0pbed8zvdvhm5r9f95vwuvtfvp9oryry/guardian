@@ -9,13 +9,13 @@ import org.lwjgl.openal.AL10;
 public class Listener {
     private ListenerTransform transform = ListenerTransform.INITIAL;
 
-    public void setTransform(ListenerTransform listenerTransform) {
-        this.transform = listenerTransform;
-        Vec3 vec3 = listenerTransform.position();
-        Vec3 vec32 = listenerTransform.forward();
-        Vec3 vec33 = listenerTransform.up();
-        AL10.alListener3f(4100, (float)vec3.x, (float)vec3.y, (float)vec3.z);
-        AL10.alListenerfv(4111, new float[]{(float)vec32.x, (float)vec32.y, (float)vec32.z, (float)vec33.x(), (float)vec33.y(), (float)vec33.z()});
+    public void setTransform(final ListenerTransform transform) {
+        this.transform = transform;
+        Vec3 position = transform.position();
+        Vec3 forward = transform.forward();
+        Vec3 up = transform.up();
+        AL10.alListener3f(4100, (float)position.x, (float)position.y, (float)position.z);
+        AL10.alListenerfv(4111, new float[]{(float)forward.x, (float)forward.y, (float)forward.z, (float)up.x(), (float)up.y(), (float)up.z()});
     }
 
     public void reset() {

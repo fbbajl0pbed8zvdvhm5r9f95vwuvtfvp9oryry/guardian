@@ -33,60 +33,60 @@ public class WitherSkullBlock extends SkullBlock {
         return CODEC;
     }
 
-    protected WitherSkullBlock(BlockBehaviour.Properties properties) {
+    protected WitherSkullBlock(final BlockBehaviour.Properties properties) {
         super(SkullBlock.Types.WITHER_SKELETON, properties);
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        checkSpawn(level, blockPos);
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        checkSpawn(level, pos);
     }
 
-    public static void checkSpawn(Level level, BlockPos blockPos) {
-        if (level.getBlockEntity(blockPos) instanceof SkullBlockEntity skullBlockEntity) {
-            checkSpawn(level, blockPos, skullBlockEntity);
+    public static void checkSpawn(final Level level, final BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof SkullBlockEntity placedSkull) {
+            checkSpawn(level, pos, placedSkull);
         }
     }
 
-    public static void checkSpawn(Level level, BlockPos blockPos, SkullBlockEntity skullBlockEntity) {
+    public static void checkSpawn(final Level level, final BlockPos pos, final SkullBlockEntity placedSkull) {
         if (!level.isClientSide()) {
-            BlockState blockState = skullBlockEntity.getBlockState();
-            boolean bl = blockState.is(Blocks.WITHER_SKELETON_SKULL) || blockState.is(Blocks.WITHER_SKELETON_WALL_SKULL);
-            if (bl && blockPos.getY() >= level.getMinY() && level.getDifficulty() != Difficulty.PEACEFUL) {
-                BlockPattern.BlockPatternMatch blockPatternMatch = getOrCreateWitherFull().find(level, blockPos);
-                if (blockPatternMatch != null) {
+            BlockState blockState = placedSkull.getBlockState();
+            boolean correctBlock = blockState.is(Blocks.WITHER_SKELETON_SKULL) || blockState.is(Blocks.WITHER_SKELETON_WALL_SKULL);
+            if (correctBlock && pos.getY() >= level.getMinY() && level.getDifficulty() != Difficulty.PEACEFUL) {
+                BlockPattern.BlockPatternMatch match = getOrCreateWitherFull().find(level, pos);
+                if (match != null) {
                     WitherBoss witherBoss = EntityType.WITHER.create(level, EntitySpawnReason.TRIGGERED);
                     if (witherBoss != null) {
-                        CarvedPumpkinBlock.clearPatternBlocks(level, blockPatternMatch);
-                        BlockPos blockPos2 = blockPatternMatch.getBlock(1, 2, 0).getPos();
+                        CarvedPumpkinBlock.clearPatternBlocks(level, match);
+                        BlockPos spawnPos = match.getBlock(1, 2, 0).getPos();
                         witherBoss.snapTo(
-                            blockPos2.getX() + 0.5,
-                            blockPos2.getY() + 0.55,
-                            blockPos2.getZ() + 0.5,
-                            blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F,
+                            spawnPos.getX() + 0.5,
+                            spawnPos.getY() + 0.55,
+                            spawnPos.getZ() + 0.5,
+                            match.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F,
                             0.0F
                         );
-                        witherBoss.yBodyRot = blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F;
+                        witherBoss.yBodyRot = match.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F;
                         witherBoss.makeInvulnerable();
 
-                        for (ServerPlayer serverPlayer : level.getEntitiesOfClass(ServerPlayer.class, witherBoss.getBoundingBox().inflate(50.0))) {
-                            CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer, witherBoss);
+                        for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, witherBoss.getBoundingBox().inflate(50.0))) {
+                            CriteriaTriggers.SUMMONED_ENTITY.trigger(player, witherBoss);
                         }
 
                         level.addFreshEntity(witherBoss);
-                        CarvedPumpkinBlock.updatePatternBlocks(level, blockPatternMatch);
+                        CarvedPumpkinBlock.updatePatternBlocks(level, match);
                     }
                 }
             }
         }
     }
 
-    public static boolean canSpawnMob(Level level, BlockPos blockPos, ItemStack itemStack) {
+    public static boolean canSpawnMob(final Level level, final BlockPos pos, final ItemStack itemStack) {
         return itemStack.is(Items.WITHER_SKELETON_SKULL)
-                && blockPos.getY() >= level.getMinY() + 2
+                && pos.getY() >= level.getMinY() + 2
                 && level.getDifficulty() != Difficulty.PEACEFUL
                 && !level.isClientSide()
-            ? getOrCreateWitherBase().find(level, blockPos) != null
+            ? getOrCreateWitherBase().find(level, pos) != null
             : false;
     }
 
@@ -94,14 +94,14 @@ public class WitherSkullBlock extends SkullBlock {
         if (witherPatternFull == null) {
             witherPatternFull = BlockPatternBuilder.start()
                 .aisle("^^^", "###", "~#~")
-                .where('#', blockInWorld -> blockInWorld.getState().is(BlockTags.WITHER_SUMMON_BASE_BLOCKS))
+                .where('#', block -> block.getState().is(BlockTags.WITHER_SUMMON_BASE_BLOCKS))
                 .where(
                     '^',
                     BlockInWorld.hasState(
                         BlockStatePredicate.forBlock(Blocks.WITHER_SKELETON_SKULL).or(BlockStatePredicate.forBlock(Blocks.WITHER_SKELETON_WALL_SKULL))
                     )
                 )
-                .where('~', blockInWorld -> blockInWorld.getState().isAir())
+                .where('~', block -> block.getState().isAir())
                 .build();
         }
 
@@ -112,8 +112,8 @@ public class WitherSkullBlock extends SkullBlock {
         if (witherPatternBase == null) {
             witherPatternBase = BlockPatternBuilder.start()
                 .aisle("   ", "###", "~#~")
-                .where('#', blockInWorld -> blockInWorld.getState().is(BlockTags.WITHER_SUMMON_BASE_BLOCKS))
-                .where('~', blockInWorld -> blockInWorld.getState().isAir())
+                .where('#', block -> block.getState().is(BlockTags.WITHER_SUMMON_BASE_BLOCKS))
+                .where('~', block -> block.getState().isAir())
                 .build();
         }
 

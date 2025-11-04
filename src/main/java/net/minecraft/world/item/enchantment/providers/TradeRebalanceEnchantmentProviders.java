@@ -46,66 +46,44 @@ public interface TradeRebalanceEnchantmentProviders {
     ResourceKey<EnchantmentProvider> TRADES_TAIGA_ARMORER_LEGGINGS_5 = VanillaEnchantmentProviders.create("trades/taiga_armorer_leggings_5");
     ResourceKey<EnchantmentProvider> TRADES_TAIGA_ARMORER_CHESTPLATE_5 = VanillaEnchantmentProviders.create("trades/taiga_armorer_chestplate_5");
 
-    static void bootstrap(BootstrapContext<EnchantmentProvider> bootstrapContext) {
-        HolderGetter<Enchantment> holderGetter = bootstrapContext.lookup(Registries.ENCHANTMENT);
-        bootstrapContext.register(TRADES_DESERT_ARMORER_BOOTS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_DESERT_ARMORER_LEGGINGS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_DESERT_ARMORER_CHESTPLATE_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_DESERT_ARMORER_HELMET_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_DESERT_ARMORER_LEGGINGS_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_DESERT_ARMORER_CHESTPLATE_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_PLAINS_ARMORER_BOOTS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_PLAINS_ARMORER_LEGGINGS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
-        bootstrapContext.register(
-            TRADES_PLAINS_ARMORER_CHESTPLATE_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1))
-        );
-        bootstrapContext.register(TRADES_PLAINS_ARMORER_HELMET_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_PLAINS_ARMORER_BOOTS_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_PLAINS_ARMORER_LEGGINGS_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SAVANNA_ARMORER_BOOTS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1)));
-        bootstrapContext.register(
-            TRADES_SAVANNA_ARMORER_LEGGINGS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1))
-        );
-        bootstrapContext.register(
-            TRADES_SAVANNA_ARMORER_CHESTPLATE_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1))
-        );
-        bootstrapContext.register(
-            TRADES_SAVANNA_ARMORER_HELMET_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1))
-        );
-        bootstrapContext.register(
-            TRADES_SAVANNA_ARMORER_CHESTPLATE_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1))
-        );
-        bootstrapContext.register(
-            TRADES_SAVANNA_ARMORER_HELMET_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1))
-        );
-        bootstrapContext.register(TRADES_SNOW_ARMORER_BOOTS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.FROST_WALKER), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SNOW_ARMORER_HELMET_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.AQUA_AFFINITY), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SNOW_ARMORER_BOOTS_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.FROST_WALKER), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SNOW_ARMORER_HELMET_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.AQUA_AFFINITY), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_JUNGLE_ARMORER_BOOTS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.UNBREAKING), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_JUNGLE_ARMORER_LEGGINGS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.UNBREAKING), ConstantInt.of(1)));
-        bootstrapContext.register(
-            TRADES_JUNGLE_ARMORER_CHESTPLATE_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.UNBREAKING), ConstantInt.of(1))
-        );
-        bootstrapContext.register(TRADES_JUNGLE_ARMORER_HELMET_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.UNBREAKING), ConstantInt.of(1)));
-        bootstrapContext.register(
-            TRADES_JUNGLE_ARMORER_BOOTS_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.FEATHER_FALLING), ConstantInt.of(1))
-        );
-        bootstrapContext.register(
-            TRADES_JUNGLE_ARMORER_HELMET_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.PROJECTILE_PROTECTION), ConstantInt.of(1))
-        );
-        bootstrapContext.register(TRADES_SWAMP_ARMORER_BOOTS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.MENDING), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SWAMP_ARMORER_LEGGINGS_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.MENDING), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SWAMP_ARMORER_CHESTPLATE_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.MENDING), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SWAMP_ARMORER_HELMET_4, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.MENDING), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SWAMP_ARMORER_BOOTS_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.DEPTH_STRIDER), ConstantInt.of(1)));
-        bootstrapContext.register(TRADES_SWAMP_ARMORER_HELMET_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.RESPIRATION), ConstantInt.of(1)));
-        bootstrapContext.register(
-            TRADES_TAIGA_ARMORER_LEGGINGS_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.BLAST_PROTECTION), ConstantInt.of(1))
-        );
-        bootstrapContext.register(
-            TRADES_TAIGA_ARMORER_CHESTPLATE_5, new SingleEnchantment(holderGetter.getOrThrow(Enchantments.BLAST_PROTECTION), ConstantInt.of(1))
-        );
+    static void bootstrap(final BootstrapContext<EnchantmentProvider> context) {
+        HolderGetter<Enchantment> enchantments = context.lookup(Registries.ENCHANTMENT);
+        context.register(TRADES_DESERT_ARMORER_BOOTS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
+        context.register(TRADES_DESERT_ARMORER_LEGGINGS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
+        context.register(TRADES_DESERT_ARMORER_CHESTPLATE_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
+        context.register(TRADES_DESERT_ARMORER_HELMET_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
+        context.register(TRADES_DESERT_ARMORER_LEGGINGS_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
+        context.register(TRADES_DESERT_ARMORER_CHESTPLATE_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.THORNS), ConstantInt.of(1)));
+        context.register(TRADES_PLAINS_ARMORER_BOOTS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
+        context.register(TRADES_PLAINS_ARMORER_LEGGINGS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
+        context.register(TRADES_PLAINS_ARMORER_CHESTPLATE_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
+        context.register(TRADES_PLAINS_ARMORER_HELMET_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
+        context.register(TRADES_PLAINS_ARMORER_BOOTS_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
+        context.register(TRADES_PLAINS_ARMORER_LEGGINGS_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.PROTECTION), ConstantInt.of(1)));
+        context.register(TRADES_SAVANNA_ARMORER_BOOTS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1)));
+        context.register(TRADES_SAVANNA_ARMORER_LEGGINGS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1)));
+        context.register(TRADES_SAVANNA_ARMORER_CHESTPLATE_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1)));
+        context.register(TRADES_SAVANNA_ARMORER_HELMET_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1)));
+        context.register(TRADES_SAVANNA_ARMORER_CHESTPLATE_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1)));
+        context.register(TRADES_SAVANNA_ARMORER_HELMET_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.BINDING_CURSE), ConstantInt.of(1)));
+        context.register(TRADES_SNOW_ARMORER_BOOTS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.FROST_WALKER), ConstantInt.of(1)));
+        context.register(TRADES_SNOW_ARMORER_HELMET_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.AQUA_AFFINITY), ConstantInt.of(1)));
+        context.register(TRADES_SNOW_ARMORER_BOOTS_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.FROST_WALKER), ConstantInt.of(1)));
+        context.register(TRADES_SNOW_ARMORER_HELMET_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.AQUA_AFFINITY), ConstantInt.of(1)));
+        context.register(TRADES_JUNGLE_ARMORER_BOOTS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.UNBREAKING), ConstantInt.of(1)));
+        context.register(TRADES_JUNGLE_ARMORER_LEGGINGS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.UNBREAKING), ConstantInt.of(1)));
+        context.register(TRADES_JUNGLE_ARMORER_CHESTPLATE_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.UNBREAKING), ConstantInt.of(1)));
+        context.register(TRADES_JUNGLE_ARMORER_HELMET_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.UNBREAKING), ConstantInt.of(1)));
+        context.register(TRADES_JUNGLE_ARMORER_BOOTS_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.FEATHER_FALLING), ConstantInt.of(1)));
+        context.register(TRADES_JUNGLE_ARMORER_HELMET_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.PROJECTILE_PROTECTION), ConstantInt.of(1)));
+        context.register(TRADES_SWAMP_ARMORER_BOOTS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.MENDING), ConstantInt.of(1)));
+        context.register(TRADES_SWAMP_ARMORER_LEGGINGS_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.MENDING), ConstantInt.of(1)));
+        context.register(TRADES_SWAMP_ARMORER_CHESTPLATE_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.MENDING), ConstantInt.of(1)));
+        context.register(TRADES_SWAMP_ARMORER_HELMET_4, new SingleEnchantment(enchantments.getOrThrow(Enchantments.MENDING), ConstantInt.of(1)));
+        context.register(TRADES_SWAMP_ARMORER_BOOTS_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.DEPTH_STRIDER), ConstantInt.of(1)));
+        context.register(TRADES_SWAMP_ARMORER_HELMET_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.RESPIRATION), ConstantInt.of(1)));
+        context.register(TRADES_TAIGA_ARMORER_LEGGINGS_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.BLAST_PROTECTION), ConstantInt.of(1)));
+        context.register(TRADES_TAIGA_ARMORER_CHESTPLATE_5, new SingleEnchantment(enchantments.getOrThrow(Enchantments.BLAST_PROTECTION), ConstantInt.of(1)));
     }
 }
 

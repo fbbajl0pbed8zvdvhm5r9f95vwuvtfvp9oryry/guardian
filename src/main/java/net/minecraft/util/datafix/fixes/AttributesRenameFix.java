@@ -14,10 +14,10 @@ public class AttributesRenameFix extends DataFix {
     private final String name;
     private final UnaryOperator<String> renames;
 
-    public AttributesRenameFix(Schema schema, String string, UnaryOperator<String> unaryOperator) {
-        super(schema, false);
-        this.name = string;
-        this.renames = unaryOperator;
+    public AttributesRenameFix(final Schema outputSchema, final String name, final UnaryOperator<String> renames) {
+        super(outputSchema, false);
+        this.name = name;
+        this.renames = renames;
     }
 
     @Override
@@ -29,36 +29,38 @@ public class AttributesRenameFix extends DataFix {
         );
     }
 
-    private Typed<?> fixDataComponents(Typed<?> typed) {
-        return typed.update(
+    private Typed<?> fixDataComponents(final Typed<?> components) {
+        return components.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.update(
+            componentData -> componentData.update(
                 "minecraft:attribute_modifiers",
-                dynamicx -> dynamicx.update(
+                attributeModifiers -> attributeModifiers.update(
                     "modifiers",
-                    dynamicxx -> DataFixUtils.orElse(
-                        dynamicxx.asStreamOpt().result().map(stream -> stream.map(this::fixTypeField)).map(dynamicxx::createList), dynamicxx
+                    modifiers -> DataFixUtils.orElse(
+                        modifiers.asStreamOpt().result().map(modifierStream -> modifierStream.map(this::fixTypeField)).map(modifiers::createList), modifiers
                     )
                 )
             )
         );
     }
 
-    private Typed<?> fixEntity(Typed<?> typed) {
-        return typed.update(
+    private Typed<?> fixEntity(final Typed<?> entity) {
+        return entity.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.update(
+            tag -> tag.update(
                 "attributes",
-                dynamicx -> DataFixUtils.orElse(dynamicx.asStreamOpt().result().map(stream -> stream.map(this::fixIdField)).map(dynamicx::createList), dynamicx)
+                attributeList -> DataFixUtils.orElse(
+                    attributeList.asStreamOpt().result().map(s -> s.map(this::fixIdField)).map(attributeList::createList), attributeList
+                )
             )
         );
     }
 
-    private Dynamic<?> fixIdField(Dynamic<?> dynamic) {
+    private Dynamic<?> fixIdField(final Dynamic<?> dynamic) {
         return ExtraDataFixUtils.fixStringField(dynamic, "id", this.renames);
     }
 
-    private Dynamic<?> fixTypeField(Dynamic<?> dynamic) {
+    private Dynamic<?> fixTypeField(final Dynamic<?> dynamic) {
         return ExtraDataFixUtils.fixStringField(dynamic, "type", this.renames);
     }
 }

@@ -7,14 +7,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
@@ -50,116 +50,101 @@ public class RuinedPortalStructure extends Structure {
     private static final int MIN_Y_INDEX = 15;
     private final List<RuinedPortalStructure.Setup> setups;
     public static final MapCodec<RuinedPortalStructure> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                settingsCodec(instance),
-                ExtraCodecs.nonEmptyList(RuinedPortalStructure.Setup.CODEC.listOf())
-                    .fieldOf("setups")
-                    .forGetter(ruinedPortalStructure -> ruinedPortalStructure.setups)
-            )
-            .apply(instance, RuinedPortalStructure::new)
+        i -> i.group(settingsCodec(i), ExtraCodecs.nonEmptyList(RuinedPortalStructure.Setup.CODEC.listOf()).fieldOf("setups").forGetter(s -> s.setups))
+            .apply(i, RuinedPortalStructure::new)
     );
 
-    public RuinedPortalStructure(Structure.StructureSettings structureSettings, List<RuinedPortalStructure.Setup> list) {
-        super(structureSettings);
-        this.setups = list;
+    public RuinedPortalStructure(final Structure.StructureSettings settings, final List<RuinedPortalStructure.Setup> setups) {
+        super(settings);
+        this.setups = setups;
     }
 
-    public RuinedPortalStructure(Structure.StructureSettings structureSettings, RuinedPortalStructure.Setup setup) {
-        this(structureSettings, List.of(setup));
+    public RuinedPortalStructure(final Structure.StructureSettings settings, final RuinedPortalStructure.Setup setup) {
+        this(settings, List.of(setup));
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
         RuinedPortalPiece.Properties properties = new RuinedPortalPiece.Properties();
-        WorldgenRandom worldgenRandom = generationContext.random();
-        RuinedPortalStructure.Setup setup = null;
+        WorldgenRandom random = context.random();
+        RuinedPortalStructure.Setup chosenSetup = null;
         if (this.setups.size() > 1) {
-            float f = 0.0F;
+            float total = 0.0F;
 
-            for (RuinedPortalStructure.Setup setup2 : this.setups) {
-                f += setup2.weight();
+            for (RuinedPortalStructure.Setup s : this.setups) {
+                total += s.weight();
             }
 
-            float g = worldgenRandom.nextFloat();
+            float pick = random.nextFloat();
 
-            for (RuinedPortalStructure.Setup setup3 : this.setups) {
-                g -= setup3.weight() / f;
-                if (g < 0.0F) {
-                    setup = setup3;
+            for (RuinedPortalStructure.Setup s : this.setups) {
+                pick -= s.weight() / total;
+                if (pick < 0.0F) {
+                    chosenSetup = s;
                     break;
                 }
             }
         } else {
-            setup = this.setups.get(0);
+            chosenSetup = this.setups.get(0);
         }
 
-        if (setup == null) {
+        if (chosenSetup == null) {
             throw new IllegalStateException();
         }
 
-        RuinedPortalStructure.Setup setup4 = setup;
-        properties.airPocket = sample(worldgenRandom, setup4.airPocketProbability());
-        properties.mossiness = setup4.mossiness();
-        properties.overgrown = setup4.overgrown();
-        properties.vines = setup4.vines();
-        properties.replaceWithBlackstone = setup4.replaceWithBlackstone();
-        ResourceLocation resourceLocation;
-        if (worldgenRandom.nextFloat() < 0.05F) {
-            resourceLocation = ResourceLocation.withDefaultNamespace(
-                STRUCTURE_LOCATION_GIANT_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_GIANT_PORTALS.length)]
-            );
+        RuinedPortalStructure.Setup setup = chosenSetup;
+        properties.airPocket = sample(random, setup.airPocketProbability());
+        properties.mossiness = setup.mossiness();
+        properties.overgrown = setup.overgrown();
+        properties.vines = setup.vines();
+        properties.replaceWithBlackstone = setup.replaceWithBlackstone();
+        Identifier templateLocation;
+        if (random.nextFloat() < 0.05F) {
+            templateLocation = Identifier.withDefaultNamespace(STRUCTURE_LOCATION_GIANT_PORTALS[random.nextInt(STRUCTURE_LOCATION_GIANT_PORTALS.length)]);
         } else {
-            resourceLocation = ResourceLocation.withDefaultNamespace(STRUCTURE_LOCATION_PORTALS[worldgenRandom.nextInt(STRUCTURE_LOCATION_PORTALS.length)]);
+            templateLocation = Identifier.withDefaultNamespace(STRUCTURE_LOCATION_PORTALS[random.nextInt(STRUCTURE_LOCATION_PORTALS.length)]);
         }
 
-        StructureTemplate structureTemplate = generationContext.structureTemplateManager().getOrCreate(resourceLocation);
-        Rotation rotation = Util.getRandom(Rotation.values(), worldgenRandom);
-        Mirror mirror = worldgenRandom.nextFloat() < 0.5F ? Mirror.NONE : Mirror.FRONT_BACK;
-        BlockPos blockPos = new BlockPos(structureTemplate.getSize().getX() / 2, 0, structureTemplate.getSize().getZ() / 2);
-        ChunkGenerator chunkGenerator = generationContext.chunkGenerator();
-        LevelHeightAccessor levelHeightAccessor = generationContext.heightAccessor();
-        RandomState randomState = generationContext.randomState();
-        BlockPos blockPos2 = generationContext.chunkPos().getWorldPosition();
-        BoundingBox boundingBox = structureTemplate.getBoundingBox(blockPos2, rotation, blockPos, mirror);
-        BlockPos blockPos3 = boundingBox.getCenter();
-        int i = chunkGenerator.getBaseHeight(
-                blockPos3.getX(), blockPos3.getZ(), RuinedPortalPiece.getHeightMapType(setup4.placement()), levelHeightAccessor, randomState
+        StructureTemplate template = context.structureTemplateManager().getOrCreate(templateLocation);
+        Rotation rotation = Util.getRandom(Rotation.values(), random);
+        Mirror mirror = random.nextFloat() < 0.5F ? Mirror.NONE : Mirror.FRONT_BACK;
+        BlockPos pivot = new BlockPos(template.getSize().getX() / 2, 0, template.getSize().getZ() / 2);
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        LevelHeightAccessor heightAccessor = context.heightAccessor();
+        RandomState randomState = context.randomState();
+        BlockPos basePosition = context.chunkPos().getWorldPosition();
+        BoundingBox boundingBox = template.getBoundingBox(basePosition, rotation, pivot, mirror);
+        BlockPos center = boundingBox.getCenter();
+        int surfaceY = chunkGenerator.getBaseHeight(
+                center.getX(), center.getZ(), RuinedPortalPiece.getHeightMapType(setup.placement()), heightAccessor, randomState
             )
             - 1;
-        int j = findSuitableY(
-            worldgenRandom, chunkGenerator, setup4.placement(), properties.airPocket, i, boundingBox.getYSpan(), boundingBox, levelHeightAccessor, randomState
+        int projectedY = findSuitableY(
+            random, chunkGenerator, setup.placement(), properties.airPocket, surfaceY, boundingBox.getYSpan(), boundingBox, heightAccessor, randomState
         );
-        BlockPos blockPos4 = new BlockPos(blockPos2.getX(), j, blockPos2.getZ());
+        BlockPos origin = new BlockPos(basePosition.getX(), projectedY, basePosition.getZ());
         return Optional.of(
             new Structure.GenerationStub(
-                blockPos4,
-                structurePiecesBuilder -> {
-                    if (setup4.canBeCold()) {
+                origin,
+                builder -> {
+                    if (setup.canBeCold()) {
                         properties.cold = isCold(
-                            blockPos4,
-                            generationContext.chunkGenerator()
+                            origin,
+                            context.chunkGenerator()
                                 .getBiomeSource()
                                 .getNoiseBiome(
-                                    QuartPos.fromBlock(blockPos4.getX()),
-                                    QuartPos.fromBlock(blockPos4.getY()),
-                                    QuartPos.fromBlock(blockPos4.getZ()),
+                                    QuartPos.fromBlock(origin.getX()),
+                                    QuartPos.fromBlock(origin.getY()),
+                                    QuartPos.fromBlock(origin.getZ()),
                                     randomState.sampler()
                                 ),
                             chunkGenerator.getSeaLevel()
                         );
                     }
 
-                    structurePiecesBuilder.addPiece(
+                    builder.addPiece(
                         new RuinedPortalPiece(
-                            generationContext.structureTemplateManager(),
-                            blockPos4,
-                            setup4.placement(),
-                            properties,
-                            resourceLocation,
-                            structureTemplate,
-                            rotation,
-                            mirror,
-                            blockPos
+                            context.structureTemplateManager(), origin, setup.placement(), properties, templateLocation, template, rotation, mirror, pivot
                         )
                     );
                 }
@@ -167,81 +152,81 @@ public class RuinedPortalStructure extends Structure {
         );
     }
 
-    private static boolean sample(WorldgenRandom worldgenRandom, float f) {
-        if (f == 0.0F) {
+    private static boolean sample(final WorldgenRandom random, final float limit) {
+        if (limit == 0.0F) {
             return false;
         } else {
-            return f == 1.0F ? true : worldgenRandom.nextFloat() < f;
+            return limit == 1.0F ? true : random.nextFloat() < limit;
         }
     }
 
-    private static boolean isCold(BlockPos blockPos, Holder<Biome> holder, int i) {
-        return holder.value().coldEnoughToSnow(blockPos, i);
+    private static boolean isCold(final BlockPos pos, final Holder<Biome> biome, final int seaLevel) {
+        return biome.value().coldEnoughToSnow(pos, seaLevel);
     }
 
     private static int findSuitableY(
-        RandomSource randomSource,
-        ChunkGenerator chunkGenerator,
-        RuinedPortalPiece.VerticalPlacement verticalPlacement,
-        boolean bl,
-        int i,
-        int j,
-        BoundingBox boundingBox,
-        LevelHeightAccessor levelHeightAccessor,
-        RandomState randomState
+        final RandomSource random,
+        final ChunkGenerator generator,
+        final RuinedPortalPiece.VerticalPlacement verticalPlacement,
+        final boolean airPocket,
+        final int surfaceYAtCenter,
+        final int ySpan,
+        final BoundingBox boundingBox,
+        final LevelHeightAccessor heightAccessor,
+        final RandomState randomState
     ) {
-        int k = levelHeightAccessor.getMinY() + 15;
-        int l;
+        int minY = heightAccessor.getMinY() + 15;
+        int newY;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
-            if (bl) {
-                l = Mth.randomBetweenInclusive(randomSource, 32, 100);
-            } else if (randomSource.nextFloat() < 0.5F) {
-                l = Mth.randomBetweenInclusive(randomSource, 27, 29);
+            if (airPocket) {
+                newY = Mth.randomBetweenInclusive(random, 32, 100);
+            } else if (random.nextFloat() < 0.5F) {
+                newY = Mth.randomBetweenInclusive(random, 27, 29);
             } else {
-                l = Mth.randomBetweenInclusive(randomSource, 29, 100);
+                newY = Mth.randomBetweenInclusive(random, 29, 100);
             }
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN) {
-            int o = i - j;
-            l = getRandomWithinInterval(randomSource, 70, o);
+            int maxY = surfaceYAtCenter - ySpan;
+            newY = getRandomWithinInterval(random, 70, maxY);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.UNDERGROUND) {
-            int q = i - j;
-            l = getRandomWithinInterval(randomSource, k, q);
+            int maxY = surfaceYAtCenter - ySpan;
+            newY = getRandomWithinInterval(random, minY, maxY);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED) {
-            l = i - j + Mth.randomBetweenInclusive(randomSource, 2, 8);
+            newY = surfaceYAtCenter - ySpan + Mth.randomBetweenInclusive(random, 2, 8);
         } else {
-            l = i;
+            newY = surfaceYAtCenter;
         }
 
-        List<BlockPos> list = ImmutableList.of(
+        List<BlockPos> bottomCorners = ImmutableList.of(
             new BlockPos(boundingBox.minX(), 0, boundingBox.minZ()),
             new BlockPos(boundingBox.maxX(), 0, boundingBox.minZ()),
             new BlockPos(boundingBox.minX(), 0, boundingBox.maxZ()),
             new BlockPos(boundingBox.maxX(), 0, boundingBox.maxZ())
         );
-        List<NoiseColumn> list2 = list.stream()
-            .map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ(), levelHeightAccessor, randomState))
+        List<NoiseColumn> columns = bottomCorners.stream()
+            .map(p -> generator.getBaseColumn(p.getX(), p.getZ(), heightAccessor, randomState))
             .collect(Collectors.toList());
-        Heightmap.Types types = verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR
+        Heightmap.Types heightmap = verticalPlacement == RuinedPortalPiece.VerticalPlacement.ON_OCEAN_FLOOR
             ? Heightmap.Types.OCEAN_FLOOR_WG
             : Heightmap.Types.WORLD_SURFACE_WG;
 
-        int u;
-        for (u = l; u > k; u--) {
-            int v = 0;
+        int projectedY;
+        for (projectedY = newY; projectedY > minY; projectedY--) {
+            int cornersOnSolidGround = 0;
 
-            for (NoiseColumn noiseColumn : list2) {
-                BlockState blockState = noiseColumn.getBlock(u);
-                if (types.isOpaque().test(blockState) && ++v == 3) {
-                    return u;
+            for (NoiseColumn column : columns) {
+                BlockState blockState = column.getBlock(projectedY);
+                if (heightmap.isOpaque().test(blockState) && ++cornersOnSolidGround == 3) {
+                    return projectedY;
                 }
             }
         }
 
-        return u;
+        return projectedY;
     }
 
-    private static int getRandomWithinInterval(RandomSource randomSource, int i, int j) {
-        return i < j ? Mth.randomBetweenInclusive(randomSource, i, j) : j;
+    private static int getRandomWithinInterval(final RandomSource random, final int minPreferred, final int max) {
+        return minPreferred < max ? Mth.randomBetweenInclusive(random, minPreferred, max) : max;
     }
 
     @Override
@@ -260,7 +245,7 @@ public class RuinedPortalStructure extends Structure {
         float weight
     ) {
         public static final Codec<RuinedPortalStructure.Setup> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     RuinedPortalPiece.VerticalPlacement.CODEC.fieldOf("placement").forGetter(RuinedPortalStructure.Setup::placement),
                     Codec.floatRange(0.0F, 1.0F).fieldOf("air_pocket_probability").forGetter(RuinedPortalStructure.Setup::airPocketProbability),
                     Codec.floatRange(0.0F, 1.0F).fieldOf("mossiness").forGetter(RuinedPortalStructure.Setup::mossiness),
@@ -270,7 +255,7 @@ public class RuinedPortalStructure extends Structure {
                     Codec.BOOL.fieldOf("replace_with_blackstone").forGetter(RuinedPortalStructure.Setup::replaceWithBlackstone),
                     ExtraCodecs.POSITIVE_FLOAT.fieldOf("weight").forGetter(RuinedPortalStructure.Setup::weight)
                 )
-                .apply(instance, RuinedPortalStructure.Setup::new)
+                .apply(i, RuinedPortalStructure.Setup::new)
         );
     }
 }

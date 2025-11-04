@@ -12,19 +12,19 @@ public class ClientboundSetChunkCacheCenterPacket implements Packet<ClientGamePa
     private final int x;
     private final int z;
 
-    public ClientboundSetChunkCacheCenterPacket(int i, int j) {
-        this.x = i;
-        this.z = j;
+    public ClientboundSetChunkCacheCenterPacket(final int x, final int z) {
+        this.x = x;
+        this.z = z;
     }
 
-    private ClientboundSetChunkCacheCenterPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.x = friendlyByteBuf.readVarInt();
-        this.z = friendlyByteBuf.readVarInt();
+    private ClientboundSetChunkCacheCenterPacket(final FriendlyByteBuf input) {
+        this.x = input.readVarInt();
+        this.z = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.x);
-        friendlyByteBuf.writeVarInt(this.z);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.x);
+        output.writeVarInt(this.z);
     }
 
     @Override
@@ -32,8 +32,8 @@ public class ClientboundSetChunkCacheCenterPacket implements Packet<ClientGamePa
         return GamePacketTypes.CLIENTBOUND_SET_CHUNK_CACHE_CENTER;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetChunkCacheCenter(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetChunkCacheCenter(this);
     }
 
     public int getX() {

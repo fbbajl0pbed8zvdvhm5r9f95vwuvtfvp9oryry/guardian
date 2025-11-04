@@ -24,11 +24,11 @@ import org.jspecify.annotations.Nullable;
 
 public record ScoreContents(Either<SelectorPattern, String> name, String objective) implements ComponentContents {
     public static final MapCodec<ScoreContents> INNER_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.either(SelectorPattern.CODEC, Codec.STRING).fieldOf("name").forGetter(ScoreContents::name),
                 Codec.STRING.fieldOf("objective").forGetter(ScoreContents::objective)
             )
-            .apply(instance, ScoreContents::new)
+            .apply(i, ScoreContents::new)
     );
     public static final MapCodec<ScoreContents> MAP_CODEC = INNER_CODEC.fieldOf("score");
 
@@ -37,33 +37,33 @@ public record ScoreContents(Either<SelectorPattern, String> name, String objecti
         return MAP_CODEC;
     }
 
-    private ScoreHolder findTargetName(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        Optional<SelectorPattern> optional = this.name.left();
-        if (optional.isPresent()) {
-            List<? extends Entity> list = optional.get().resolved().findEntities(commandSourceStack);
-            if (!list.isEmpty()) {
-                if (list.size() != 1) {
+    private ScoreHolder findTargetName(final CommandSourceStack source) throws CommandSyntaxException {
+        Optional<SelectorPattern> selector = this.name.left();
+        if (selector.isPresent()) {
+            List<? extends Entity> entities = selector.get().resolved().findEntities(source);
+            if (!entities.isEmpty()) {
+                if (entities.size() != 1) {
                     throw EntityArgument.ERROR_NOT_SINGLE_ENTITY.create();
                 } else {
-                    return list.getFirst();
+                    return entities.getFirst();
                 }
             } else {
-                return ScoreHolder.forNameOnly(optional.get().pattern());
+                return ScoreHolder.forNameOnly(selector.get().pattern());
             }
         } else {
             return ScoreHolder.forNameOnly(this.name.right().orElseThrow());
         }
     }
 
-    private MutableComponent getScore(ScoreHolder scoreHolder, CommandSourceStack commandSourceStack) {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (minecraftServer != null) {
-            Scoreboard scoreboard = minecraftServer.getScoreboard();
+    private MutableComponent getScore(final ScoreHolder name, final CommandSourceStack source) {
+        MinecraftServer server = source.getServer();
+        if (server != null) {
+            Scoreboard scoreboard = server.getScoreboard();
             Objective objective = scoreboard.getObjective(this.objective);
             if (objective != null) {
-                ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
-                if (readOnlyScoreInfo != null) {
-                    return readOnlyScoreInfo.formatValue(objective.numberFormatOrDefault(StyledFormat.NO_STYLE));
+                ReadOnlyScoreInfo scoreInfo = scoreboard.getPlayerScoreInfo(name, objective);
+                if (scoreInfo != null) {
+                    return scoreInfo.formatValue(objective.numberFormatOrDefault(StyledFormat.NO_STYLE));
                 }
             }
         }
@@ -72,14 +72,14 @@ public record ScoreContents(Either<SelectorPattern, String> name, String objecti
     }
 
     @Override
-    public MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
-        if (commandSourceStack == null) {
+    public MutableComponent resolve(final @Nullable CommandSourceStack source, final @Nullable Entity entity, final int recursionDepth) throws CommandSyntaxException {
+        if (source == null) {
             return Component.empty();
         }
 
-        ScoreHolder scoreHolder = this.findTargetName(commandSourceStack);
-        ScoreHolder scoreHolder2 = entity != null && scoreHolder.equals(ScoreHolder.WILDCARD) ? entity : scoreHolder;
-        return this.getScore(scoreHolder2, commandSourceStack);
+        ScoreHolder scoreHolder = this.findTargetName(source);
+        ScoreHolder scoreName = entity != null && scoreHolder.equals(ScoreHolder.WILDCARD) ? entity : scoreHolder;
+        return this.getScore(scoreName, source);
     }
 
     @Override

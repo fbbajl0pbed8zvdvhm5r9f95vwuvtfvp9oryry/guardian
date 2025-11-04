@@ -4,24 +4,25 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
+import com.mojang.serialization.Dynamic;
 
 public class GossipUUIDFix extends NamedEntityFix {
-    public GossipUUIDFix(Schema schema, String string) {
-        super(schema, false, "Gossip for for " + string, References.ENTITY, string);
+    public GossipUUIDFix(final Schema outputSchema, final String entityName) {
+        super(outputSchema, false, "Gossip for for " + entityName, References.ENTITY, entityName);
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.update(
+            tag -> tag.update(
                 "Gossips",
-                dynamicx -> DataFixUtils.orElse(
-                    dynamicx.asStreamOpt()
+                gossips -> DataFixUtils.orElse(
+                    gossips.asStreamOpt()
                         .result()
-                        .map(stream -> stream.map(dynamicxx -> AbstractUUIDFix.replaceUUIDLeastMost(dynamicxx, "Target", "Target").orElse(dynamicxx)))
-                        .map(dynamicx::createList),
-                    dynamicx
+                        .map(s -> s.map(gossip -> AbstractUUIDFix.replaceUUIDLeastMost((Dynamic<?>)gossip, "Target", "Target").orElse((Dynamic<?>)gossip)))
+                        .map(gossips::createList),
+                    gossips
                 )
             )
         );

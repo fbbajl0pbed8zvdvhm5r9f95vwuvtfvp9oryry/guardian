@@ -21,20 +21,20 @@ public class DirectJoinServerScreen extends Screen {
     private final BooleanConsumer callback;
     private final Screen lastScreen;
 
-    public DirectJoinServerScreen(Screen screen, BooleanConsumer booleanConsumer, ServerData serverData) {
+    public DirectJoinServerScreen(final Screen lastScreen, final BooleanConsumer callback, final ServerData serverData) {
         super(Component.translatable("selectServer.direct"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.serverData = serverData;
-        this.callback = booleanConsumer;
+        this.callback = callback;
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (this.selectButton.active && this.getFocused() == this.ipEdit && keyEvent.isConfirmation()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.selectButton.active && this.getFocused() == this.ipEdit && event.isConfirmation()) {
             this.onSelect();
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
@@ -43,7 +43,7 @@ public class DirectJoinServerScreen extends Screen {
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 116, 200, 20, ENTER_IP_LABEL);
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setValue(this.minecraft.options.lastMpIp);
-        this.ipEdit.setResponder(string -> this.updateSelectButtonStatus());
+        this.ipEdit.setResponder(value -> this.updateSelectButtonStatus());
         this.addWidget(this.ipEdit);
         this.selectButton = this.addRenderableWidget(
             Button.builder(Component.translatable("selectServer.select"), button -> this.onSelect())
@@ -64,10 +64,10 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
-        String string = this.ipEdit.getValue();
-        this.init(i, j);
-        this.ipEdit.setValue(string);
+    public void resize(final int width, final int height) {
+        String oldEdit = this.ipEdit.getValue();
+        this.init(width, height);
+        this.ipEdit.setValue(oldEdit);
     }
 
     private void onSelect() {
@@ -91,11 +91,11 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, -1);
-        guiGraphics.drawString(this.font, ENTER_IP_LABEL, this.width / 2 - 100 + 1, 100, -6250336);
-        this.ipEdit.render(guiGraphics, i, j, f);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 20, -1);
+        graphics.drawString(this.font, ENTER_IP_LABEL, this.width / 2 - 100 + 1, 100, -6250336);
+        this.ipEdit.render(graphics, mouseX, mouseY, a);
     }
 }
 

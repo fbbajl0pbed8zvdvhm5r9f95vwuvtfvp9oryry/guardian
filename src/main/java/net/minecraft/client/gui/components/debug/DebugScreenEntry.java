@@ -8,10 +8,10 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface DebugScreenEntry {
-    void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2);
+    void display(DebugScreenDisplayer displayer, @Nullable Level serverOrClientLevel, @Nullable LevelChunk clientChunk, @Nullable LevelChunk serverChunk);
 
-    default boolean isAllowed(boolean bl) {
-        return !bl;
+    default boolean isAllowed(final boolean reducedDebugInfo) {
+        return !reducedDebugInfo;
     }
 
     default DebugEntryCategory category() {

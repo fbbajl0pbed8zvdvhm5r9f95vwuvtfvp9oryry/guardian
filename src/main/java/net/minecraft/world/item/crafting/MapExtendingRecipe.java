@@ -11,44 +11,44 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public class MapExtendingRecipe extends ShapedRecipe {
-    public MapExtendingRecipe(CraftingBookCategory craftingBookCategory) {
+    public MapExtendingRecipe(final CraftingBookCategory category) {
         super(
             "",
-            craftingBookCategory,
+            category,
             ShapedRecipePattern.of(Map.of('#', Ingredient.of(Items.PAPER), 'x', Ingredient.of(Items.FILLED_MAP)), "###", "#x#", "###"),
             new ItemStack(Items.MAP)
         );
     }
 
     @Override
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (!super.matches(craftingInput, level)) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (!super.matches(input, level)) {
             return false;
         } else {
-            ItemStack itemStack = findFilledMap(craftingInput);
-            if (itemStack.isEmpty()) {
+            ItemStack map = findFilledMap(input);
+            if (map.isEmpty()) {
                 return false;
             } else {
-                MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, level);
-                if (mapItemSavedData == null) {
+                MapItemSavedData data = MapItem.getSavedData(map, level);
+                if (data == null) {
                     return false;
                 } else {
-                    return mapItemSavedData.isExplorationMap() ? false : mapItemSavedData.scale < 4;
+                    return data.isExplorationMap() ? false : data.scale < 4;
                 }
             }
         }
     }
 
     @Override
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        ItemStack itemStack = findFilledMap(craftingInput).copyWithCount(1);
-        itemStack.set(DataComponents.MAP_POST_PROCESSING, MapPostProcessing.SCALE);
-        return itemStack;
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+        ItemStack map = findFilledMap(input).copyWithCount(1);
+        map.set(DataComponents.MAP_POST_PROCESSING, MapPostProcessing.SCALE);
+        return map;
     }
 
-    private static ItemStack findFilledMap(CraftingInput craftingInput) {
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+    private static ItemStack findFilledMap(final CraftingInput input) {
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack = input.getItem(i);
             if (itemStack.has(DataComponents.MAP_ID)) {
                 return itemStack;
             }

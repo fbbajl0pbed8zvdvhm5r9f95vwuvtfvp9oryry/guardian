@@ -28,7 +28,7 @@ public record TrialSpawnerConfig(
 ) {
     public static final TrialSpawnerConfig DEFAULT = builder().build();
     public static final Codec<TrialSpawnerConfig> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.intRange(1, 128).optionalFieldOf("spawn_range", DEFAULT.spawnRange).forGetter(TrialSpawnerConfig::spawnRange),
                 Codec.floatRange(0.0F, Float.MAX_VALUE).optionalFieldOf("total_mobs", DEFAULT.totalMobs).forGetter(TrialSpawnerConfig::totalMobs),
                 Codec.floatRange(0.0F, Float.MAX_VALUE)
@@ -51,16 +51,16 @@ public record TrialSpawnerConfig(
                     .optionalFieldOf("items_to_drop_when_ominous", DEFAULT.itemsToDropWhenOminous)
                     .forGetter(TrialSpawnerConfig::itemsToDropWhenOminous)
             )
-            .apply(instance, TrialSpawnerConfig::new)
+            .apply(i, TrialSpawnerConfig::new)
     );
     public static final Codec<Holder<TrialSpawnerConfig>> CODEC = RegistryFileCodec.create(Registries.TRIAL_SPAWNER_CONFIG, DIRECT_CODEC);
 
-    public int calculateTargetTotalMobs(int i) {
-        return (int)Math.floor(this.totalMobs + this.totalMobsAddedPerPlayer * i);
+    public int calculateTargetTotalMobs(final int additionalPlayers) {
+        return (int)Math.floor(this.totalMobs + this.totalMobsAddedPerPlayer * additionalPlayers);
     }
 
-    public int calculateTargetSimultaneousMobs(int i) {
-        return (int)Math.floor(this.simultaneousMobs + this.simultaneousMobsAddedPerPlayer * i);
+    public int calculateTargetSimultaneousMobs(final int additionalPlayers) {
+        return (int)Math.floor(this.simultaneousMobs + this.simultaneousMobsAddedPerPlayer * additionalPlayers);
     }
 
     public long ticksBetweenItemSpawners() {
@@ -71,10 +71,10 @@ public record TrialSpawnerConfig(
         return new TrialSpawnerConfig.Builder();
     }
 
-    public TrialSpawnerConfig withSpawning(EntityType<?> entityType) {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(entityType).toString());
-        SpawnData spawnData = new SpawnData(compoundTag, Optional.empty(), Optional.empty());
+    public TrialSpawnerConfig withSpawning(final EntityType<?> type) {
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(type).toString());
+        SpawnData spawnData = new SpawnData(tag, Optional.empty(), Optional.empty());
         return new TrialSpawnerConfig(
             this.spawnRange,
             this.totalMobs,
@@ -102,48 +102,48 @@ public record TrialSpawnerConfig(
             .build();
         private ResourceKey<LootTable> itemsToDropWhenOminous = BuiltInLootTables.SPAWNER_TRIAL_ITEMS_TO_DROP_WHEN_OMINOUS;
 
-        public TrialSpawnerConfig.Builder spawnRange(int i) {
-            this.spawnRange = i;
+        public TrialSpawnerConfig.Builder spawnRange(final int spawnRange) {
+            this.spawnRange = spawnRange;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder totalMobs(float f) {
-            this.totalMobs = f;
+        public TrialSpawnerConfig.Builder totalMobs(final float totalMobs) {
+            this.totalMobs = totalMobs;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder simultaneousMobs(float f) {
-            this.simultaneousMobs = f;
+        public TrialSpawnerConfig.Builder simultaneousMobs(final float simultaneousMobs) {
+            this.simultaneousMobs = simultaneousMobs;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder totalMobsAddedPerPlayer(float f) {
-            this.totalMobsAddedPerPlayer = f;
+        public TrialSpawnerConfig.Builder totalMobsAddedPerPlayer(final float totalMobsAddedPerPlayer) {
+            this.totalMobsAddedPerPlayer = totalMobsAddedPerPlayer;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder simultaneousMobsAddedPerPlayer(float f) {
-            this.simultaneousMobsAddedPerPlayer = f;
+        public TrialSpawnerConfig.Builder simultaneousMobsAddedPerPlayer(final float simultaneousMobsAddedPerPlayer) {
+            this.simultaneousMobsAddedPerPlayer = simultaneousMobsAddedPerPlayer;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder ticksBetweenSpawn(int i) {
-            this.ticksBetweenSpawn = i;
+        public TrialSpawnerConfig.Builder ticksBetweenSpawn(final int ticksBetweenSpawn) {
+            this.ticksBetweenSpawn = ticksBetweenSpawn;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder spawnPotentialsDefinition(WeightedList<SpawnData> weightedList) {
-            this.spawnPotentialsDefinition = weightedList;
+        public TrialSpawnerConfig.Builder spawnPotentialsDefinition(final WeightedList<SpawnData> spawnPotentialsDefinition) {
+            this.spawnPotentialsDefinition = spawnPotentialsDefinition;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder lootTablesToEject(WeightedList<ResourceKey<LootTable>> weightedList) {
-            this.lootTablesToEject = weightedList;
+        public TrialSpawnerConfig.Builder lootTablesToEject(final WeightedList<ResourceKey<LootTable>> lootTablesToEject) {
+            this.lootTablesToEject = lootTablesToEject;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder itemsToDropWhenOminous(ResourceKey<LootTable> resourceKey) {
-            this.itemsToDropWhenOminous = resourceKey;
+        public TrialSpawnerConfig.Builder itemsToDropWhenOminous(final ResourceKey<LootTable> itemsToDropWhenOminous) {
+            this.itemsToDropWhenOminous = itemsToDropWhenOminous;
             return this;
         }
 

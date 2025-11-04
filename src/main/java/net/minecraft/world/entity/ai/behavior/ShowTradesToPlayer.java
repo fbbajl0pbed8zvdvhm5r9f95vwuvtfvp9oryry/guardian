@@ -24,68 +24,62 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
     private int displayIndex;
     private int lookTime;
 
-    public ShowTradesToPlayer(int i, int j) {
-        super(ImmutableMap.of(MemoryModuleType.INTERACTION_TARGET, MemoryStatus.VALUE_PRESENT), i, j);
+    public ShowTradesToPlayer(final int minDuration, final int maxDuration) {
+        super(ImmutableMap.of(MemoryModuleType.INTERACTION_TARGET, MemoryStatus.VALUE_PRESENT), minDuration, maxDuration);
     }
 
-    public boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        Brain<?> brain = villager.getBrain();
+    public boolean checkExtraStartConditions(final ServerLevel level, final Villager body) {
+        Brain<?> brain = body.getBrain();
         if (brain.getMemory(MemoryModuleType.INTERACTION_TARGET).isEmpty()) {
             return false;
         }
 
-        LivingEntity livingEntity = brain.getMemory(MemoryModuleType.INTERACTION_TARGET).get();
-        return livingEntity.getType() == EntityType.PLAYER
-            && villager.isAlive()
-            && livingEntity.isAlive()
-            && !villager.isBaby()
-            && villager.distanceToSqr(livingEntity) <= 17.0;
+        LivingEntity target = brain.getMemory(MemoryModuleType.INTERACTION_TARGET).get();
+        return target.getType() == EntityType.PLAYER && body.isAlive() && target.isAlive() && !body.isBaby() && body.distanceToSqr(target) <= 17.0;
     }
 
-    public boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
-        return this.checkExtraStartConditions(serverLevel, villager)
-            && this.lookTime > 0
-            && villager.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).isPresent();
+    public boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
+        return this.checkExtraStartConditions(level, body) && this.lookTime > 0 && body.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).isPresent();
     }
 
-    public void start(ServerLevel serverLevel, Villager villager, long l) {
-        super.start(serverLevel, villager, l);
-        this.lookAtTarget(villager);
+    public void start(final ServerLevel level, final Villager body, final long timestamp) {
+        super.start(level, body, timestamp);
+        this.lookAtTarget(body);
         this.cycleCounter = 0;
         this.displayIndex = 0;
         this.lookTime = 40;
     }
 
-    public void tick(ServerLevel serverLevel, Villager villager, long l) {
-        LivingEntity livingEntity = this.lookAtTarget(villager);
-        this.findItemsToDisplay(livingEntity, villager);
+    public void tick(final ServerLevel level, final Villager body, final long timestamp) {
+        LivingEntity target = this.lookAtTarget(body);
+        this.findItemsToDisplay(target, body);
         if (!this.displayItems.isEmpty()) {
-            this.displayCyclingItems(villager);
+            this.displayCyclingItems(body);
         } else {
-            clearHeldItem(villager);
+            clearHeldItem(body);
             this.lookTime = Math.min(this.lookTime, 40);
         }
 
         this.lookTime--;
     }
 
-    public void stop(ServerLevel serverLevel, Villager villager, long l) {
-        super.stop(serverLevel, villager, l);
-        villager.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
-        clearHeldItem(villager);
+    public void stop(final ServerLevel level, final Villager body, final long timestamp) {
+        super.stop(level, body, timestamp);
+        body.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
+        clearHeldItem(body);
         this.playerItemStack = null;
     }
 
-    private void findItemsToDisplay(LivingEntity livingEntity, Villager villager) {
-        boolean bl = false;
-        ItemStack itemStack = livingEntity.getMainHandItem();
-        if (this.playerItemStack == null || !ItemStack.isSameItem(this.playerItemStack, itemStack)) {
-            this.playerItemStack = itemStack;
-            bl = true;
+    private void findItemsToDisplay(final LivingEntity player, final Villager villager) {
+        boolean changed = false;
+        ItemStack currentPlayerItemStack = player.getMainHandItem();
+        if (this.playerItemStack == null || !ItemStack.isSameItem(this.playerItemStack, currentPlayerItemStack)) {
+            this.playerItemStack = currentPlayerItemStack;
+            changed = true;
             this.displayItems.clear();
         }
 
-        if (bl && !this.playerItemStack.isEmpty()) {
+        if (changed && !this.playerItemStack.isEmpty()) {
             this.updateDisplayItems(villager);
             if (!this.displayItems.isEmpty()) {
                 this.lookTime = 900;
@@ -94,40 +88,40 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
         }
     }
 
-    private void displayFirstItem(Villager villager) {
+    private void displayFirstItem(final Villager villager) {
         displayAsHeldItem(villager, this.displayItems.get(0));
     }
 
-    private void updateDisplayItems(Villager villager) {
-        for (MerchantOffer merchantOffer : villager.getOffers()) {
-            if (!merchantOffer.isOutOfStock() && this.playerItemStackMatchesCostOfOffer(merchantOffer)) {
-                this.displayItems.add(merchantOffer.assemble());
+    private void updateDisplayItems(final Villager villager) {
+        for (MerchantOffer offer : villager.getOffers()) {
+            if (!offer.isOutOfStock() && this.playerItemStackMatchesCostOfOffer(offer)) {
+                this.displayItems.add(offer.assemble());
             }
         }
     }
 
-    private boolean playerItemStackMatchesCostOfOffer(MerchantOffer merchantOffer) {
-        return ItemStack.isSameItem(this.playerItemStack, merchantOffer.getCostA()) || ItemStack.isSameItem(this.playerItemStack, merchantOffer.getCostB());
+    private boolean playerItemStackMatchesCostOfOffer(final MerchantOffer offer) {
+        return ItemStack.isSameItem(this.playerItemStack, offer.getCostA()) || ItemStack.isSameItem(this.playerItemStack, offer.getCostB());
     }
 
-    private static void clearHeldItem(Villager villager) {
-        villager.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-        villager.setDropChance(EquipmentSlot.MAINHAND, 0.085F);
+    private static void clearHeldItem(final Villager body) {
+        body.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        body.setDropChance(EquipmentSlot.MAINHAND, 0.085F);
     }
 
-    private static void displayAsHeldItem(Villager villager, ItemStack itemStack) {
-        villager.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
-        villager.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    private static void displayAsHeldItem(final Villager body, final ItemStack itemStack) {
+        body.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+        body.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
-    private LivingEntity lookAtTarget(Villager villager) {
-        Brain<?> brain = villager.getBrain();
-        LivingEntity livingEntity = brain.getMemory(MemoryModuleType.INTERACTION_TARGET).get();
-        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntity, true));
-        return livingEntity;
+    private LivingEntity lookAtTarget(final Villager myBody) {
+        Brain<?> brain = myBody.getBrain();
+        LivingEntity target = brain.getMemory(MemoryModuleType.INTERACTION_TARGET).get();
+        brain.setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(target, true));
+        return target;
     }
 
-    private void displayCyclingItems(Villager villager) {
+    private void displayCyclingItems(final Villager villager) {
         if (this.displayItems.size() >= 2 && ++this.cycleCounter >= 40) {
             this.displayIndex++;
             this.cycleCounter = 0;

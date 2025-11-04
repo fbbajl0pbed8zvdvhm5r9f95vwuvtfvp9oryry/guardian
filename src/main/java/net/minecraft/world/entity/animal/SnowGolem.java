@@ -42,13 +42,13 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackMob {
+public class SnowGolem extends AbstractGolem implements RangedAttackMob, Shearable {
     private static final EntityDataAccessor<Byte> DATA_PUMPKIN_ID = SynchedEntityData.defineId(SnowGolem.class, EntityDataSerializers.BYTE);
     private static final byte PUMPKIN_FLAG = 16;
     private static final boolean DEFAULT_PUMPKIN = true;
 
-    public SnowGolem(EntityType<? extends SnowGolem> entityType, Level level) {
-        super(entityType, level);
+    public SnowGolem(final EntityType<? extends SnowGolem> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -57,8 +57,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 1.0, 1.0000001E-5F));
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 6.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
-        this.targetSelector
-            .addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, (livingEntity, serverLevel) -> livingEntity instanceof Enemy));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false, (target, level) -> target instanceof Enemy));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -66,21 +65,21 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_PUMPKIN_ID, (byte)16);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_PUMPKIN_ID, (byte)16);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("Pumpkin", this.hasPumpkin());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Pumpkin", this.hasPumpkin());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setPumpkin(valueInput.getBooleanOr("Pumpkin", true));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setPumpkin(input.getBooleanOr("Pumpkin", true));
     }
 
     @Override
@@ -100,31 +99,34 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
                 return;
             }
 
-            BlockState blockState = Blocks.SNOW.defaultBlockState();
+            BlockState snow = Blocks.SNOW.defaultBlockState();
 
             for (int i = 0; i < 4; i++) {
-                int j = Mth.floor(this.getX() + (i % 2 * 2 - 1) * 0.25F);
-                int k = Mth.floor(this.getY());
-                int l = Mth.floor(this.getZ() + (i / 2 % 2 * 2 - 1) * 0.25F);
-                BlockPos blockPos = new BlockPos(j, k, l);
-                if (this.level().getBlockState(blockPos).isAir() && blockState.canSurvive(this.level(), blockPos)) {
-                    this.level().setBlockAndUpdate(blockPos, blockState);
-                    this.level().gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(this, blockState));
+                int xx = Mth.floor(this.getX() + (i % 2 * 2 - 1) * 0.25F);
+                int yy = Mth.floor(this.getY());
+                int zz = Mth.floor(this.getZ() + (i / 2 % 2 * 2 - 1) * 0.25F);
+                BlockPos snowPos = new BlockPos(xx, yy, zz);
+                if (this.level().getBlockState(snowPos).isAir() && snow.canSurvive(this.level(), snowPos)) {
+                    this.level().setBlockAndUpdate(snowPos, snow);
+                    this.level().gameEvent(GameEvent.BLOCK_PLACE, snowPos, GameEvent.Context.of(this, snow));
                 }
             }
         }
     }
 
     @Override
-    public void performRangedAttack(LivingEntity livingEntity, float f) {
-        double d = livingEntity.getX() - this.getX();
-        double e = livingEntity.getEyeY() - 1.1F;
-        double g = livingEntity.getZ() - this.getZ();
-        double h = Math.sqrt(d * d + g * g) * 0.2F;
+    public void performRangedAttack(final LivingEntity target, final float power) {
+        double xd = target.getX() - this.getX();
+        double yd = target.getEyeY() - 1.1F;
+        double zd = target.getZ() - this.getZ();
+        double yo = Math.sqrt(xd * xd + zd * zd) * 0.2F;
         if (this.level() instanceof ServerLevel serverLevel) {
             ItemStack itemStack = new ItemStack(Items.SNOWBALL);
             Projectile.spawnProjectile(
-                new Snowball(serverLevel, this, itemStack), serverLevel, itemStack, snowball -> snowball.shoot(d, e + h - snowball.getY(), g, 1.6F, 12.0F)
+                new Snowball(serverLevel, this, itemStack),
+                serverLevel,
+                itemStack,
+                projectile -> projectile.shoot(xd, yd + yo - projectile.getY(), zd, 1.6F, 12.0F)
             );
         }
 
@@ -132,13 +134,13 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.is(Items.SHEARS) && this.readyForShearing()) {
-            if (this.level() instanceof ServerLevel serverLevel) {
-                this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
+            if (this.level() instanceof ServerLevel level) {
+                this.shear(level, SoundSource.PLAYERS, itemStack);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
+                itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
             }
 
             return InteractionResult.SUCCESS;
@@ -148,15 +150,10 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
     }
 
     @Override
-    public void shear(ServerLevel serverLevel, SoundSource soundSource, ItemStack itemStack) {
-        serverLevel.playSound(null, this, SoundEvents.SNOW_GOLEM_SHEAR, soundSource, 1.0F, 1.0F);
+    public void shear(final ServerLevel level, final SoundSource soundSource, final ItemStack tool) {
+        level.playSound(null, this, SoundEvents.SNOW_GOLEM_SHEAR, soundSource, 1.0F, 1.0F);
         this.setPumpkin(false);
-        this.dropFromShearingLootTable(
-            serverLevel,
-            BuiltInLootTables.SHEAR_SNOW_GOLEM,
-            itemStack,
-            (serverLevelx, itemStackx) -> this.spawnAtLocation(serverLevelx, itemStackx, this.getEyeHeight())
-        );
+        this.dropFromShearingLootTable(level, BuiltInLootTables.SHEAR_SNOW_GOLEM, tool, (l, drop) -> this.spawnAtLocation(l, drop, this.getEyeHeight()));
     }
 
     @Override
@@ -168,12 +165,12 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
         return (this.entityData.get(DATA_PUMPKIN_ID) & 16) != 0;
     }
 
-    public void setPumpkin(boolean bl) {
-        byte b = this.entityData.get(DATA_PUMPKIN_ID);
-        if (bl) {
-            this.entityData.set(DATA_PUMPKIN_ID, (byte)(b | 16));
+    public void setPumpkin(final boolean pumpkin) {
+        byte current = this.entityData.get(DATA_PUMPKIN_ID);
+        if (pumpkin) {
+            this.entityData.set(DATA_PUMPKIN_ID, (byte)(current | 16));
         } else {
-            this.entityData.set(DATA_PUMPKIN_ID, (byte)(b & -17));
+            this.entityData.set(DATA_PUMPKIN_ID, (byte)(current & -17));
         }
     }
 
@@ -183,7 +180,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
     }
 
     @Override
-    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
+    protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.SNOW_GOLEM_HURT;
     }
 

@@ -7,23 +7,23 @@ import net.minecraft.client.model.LavaSlimeModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.SlimeRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.MagmaCube;
 
 @Environment(EnvType.CLIENT)
 public class MagmaCubeRenderer extends MobRenderer<MagmaCube, SlimeRenderState, LavaSlimeModel> {
-    private static final ResourceLocation MAGMACUBE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/slime/magmacube.png");
+    private static final Identifier MAGMACUBE_LOCATION = Identifier.withDefaultNamespace("textures/entity/slime/magmacube.png");
 
-    public MagmaCubeRenderer(EntityRendererProvider.Context context) {
+    public MagmaCubeRenderer(final EntityRendererProvider.Context context) {
         super(context, new LavaSlimeModel(context.bakeLayer(ModelLayers.MAGMA_CUBE)), 0.25F);
     }
 
-    protected int getBlockLightLevel(MagmaCube magmaCube, BlockPos blockPos) {
+    protected int getBlockLightLevel(final MagmaCube entity, final BlockPos blockPos) {
         return 15;
     }
 
-    public ResourceLocation getTextureLocation(SlimeRenderState slimeRenderState) {
+    public Identifier getTextureLocation(final SlimeRenderState state) {
         return MAGMACUBE_LOCATION;
     }
 
@@ -31,21 +31,21 @@ public class MagmaCubeRenderer extends MobRenderer<MagmaCube, SlimeRenderState, 
         return new SlimeRenderState();
     }
 
-    public void extractRenderState(MagmaCube magmaCube, SlimeRenderState slimeRenderState, float f) {
-        super.extractRenderState(magmaCube, slimeRenderState, f);
-        slimeRenderState.squish = Mth.lerp(f, magmaCube.oSquish, magmaCube.squish);
-        slimeRenderState.size = magmaCube.getSize();
+    public void extractRenderState(final MagmaCube entity, final SlimeRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.squish = Mth.lerp(partialTicks, entity.oSquish, entity.squish);
+        state.size = entity.getSize();
     }
 
-    protected float getShadowRadius(SlimeRenderState slimeRenderState) {
-        return slimeRenderState.size * 0.25F;
+    protected float getShadowRadius(final SlimeRenderState state) {
+        return state.size * 0.25F;
     }
 
-    protected void scale(SlimeRenderState slimeRenderState, PoseStack poseStack) {
-        int i = slimeRenderState.size;
-        float f = slimeRenderState.squish / (i * 0.5F + 1.0F);
-        float g = 1.0F / (f + 1.0F);
-        poseStack.scale(g * i, 1.0F / g * i, g * i);
+    protected void scale(final SlimeRenderState state, final PoseStack poseStack) {
+        int size = state.size;
+        float ss = state.squish / (size * 0.5F + 1.0F);
+        float w = 1.0F / (ss + 1.0F);
+        poseStack.scale(w * size, 1.0F / w * size, w * size);
     }
 }
 

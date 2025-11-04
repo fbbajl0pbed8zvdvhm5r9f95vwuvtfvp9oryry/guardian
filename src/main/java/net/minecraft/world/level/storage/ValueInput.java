@@ -7,46 +7,46 @@ import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 
 public interface ValueInput {
-    <T> Optional<T> read(String string, Codec<T> codec);
+    <T> Optional<T> read(String name, Codec<T> codec);
 
     @Deprecated
-    <T> Optional<T> read(MapCodec<T> mapCodec);
+    <T> Optional<T> read(MapCodec<T> codec);
 
-    Optional<ValueInput> child(String string);
+    Optional<ValueInput> child(String name);
 
-    ValueInput childOrEmpty(String string);
+    ValueInput childOrEmpty(String name);
 
-    Optional<ValueInput.ValueInputList> childrenList(String string);
+    Optional<ValueInput.ValueInputList> childrenList(String name);
 
-    ValueInput.ValueInputList childrenListOrEmpty(String string);
+    ValueInput.ValueInputList childrenListOrEmpty(String name);
 
-    <T> Optional<ValueInput.TypedInputList<T>> list(String string, Codec<T> codec);
+    <T> Optional<ValueInput.TypedInputList<T>> list(String name, Codec<T> codec);
 
-    <T> ValueInput.TypedInputList<T> listOrEmpty(String string, Codec<T> codec);
+    <T> ValueInput.TypedInputList<T> listOrEmpty(String name, Codec<T> codec);
 
-    boolean getBooleanOr(String string, boolean bl);
+    boolean getBooleanOr(String name, boolean defaultValue);
 
-    byte getByteOr(String string, byte b);
+    byte getByteOr(String name, byte defaultValue);
 
-    int getShortOr(String string, short s);
+    int getShortOr(String name, short defaultValue);
 
-    Optional<Integer> getInt(String string);
+    Optional<Integer> getInt(String name);
 
-    int getIntOr(String string, int i);
+    int getIntOr(String name, int defaultValue);
 
-    long getLongOr(String string, long l);
+    long getLongOr(String name, long defaultValue);
 
-    Optional<Long> getLong(String string);
+    Optional<Long> getLong(String name);
 
-    float getFloatOr(String string, float f);
+    float getFloatOr(String name, float defaultValue);
 
-    double getDoubleOr(String string, double d);
+    double getDoubleOr(String name, double defaultValue);
 
-    Optional<String> getString(String string);
+    Optional<String> getString(String name);
 
-    String getStringOr(String string, String string2);
+    String getStringOr(String name, String defaultValue);
 
-    Optional<int[]> getIntArray(String string);
+    Optional<int[]> getIntArray(String name);
 
     @Deprecated
     HolderLookup.Provider lookup();

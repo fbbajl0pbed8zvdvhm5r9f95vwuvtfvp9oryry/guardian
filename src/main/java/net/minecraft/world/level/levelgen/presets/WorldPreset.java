@@ -17,27 +17,23 @@ import net.minecraft.world.level.levelgen.WorldDimensions;
 
 public class WorldPreset {
     public static final Codec<WorldPreset> DIRECT_CODEC = RecordCodecBuilder.<WorldPreset>create(
-            instance -> instance.group(
-                    Codec.unboundedMap(ResourceKey.codec(Registries.LEVEL_STEM), LevelStem.CODEC)
-                        .fieldOf("dimensions")
-                        .forGetter(worldPreset -> worldPreset.dimensions)
-                )
-                .apply(instance, WorldPreset::new)
+            i -> i.group(Codec.unboundedMap(ResourceKey.codec(Registries.LEVEL_STEM), LevelStem.CODEC).fieldOf("dimensions").forGetter(e -> e.dimensions))
+                .apply(i, WorldPreset::new)
         )
         .validate(WorldPreset::requireOverworld);
     public static final Codec<Holder<WorldPreset>> CODEC = RegistryFileCodec.create(Registries.WORLD_PRESET, DIRECT_CODEC);
     private final Map<ResourceKey<LevelStem>, LevelStem> dimensions;
 
-    public WorldPreset(Map<ResourceKey<LevelStem>, LevelStem> map) {
-        this.dimensions = map;
+    public WorldPreset(final Map<ResourceKey<LevelStem>, LevelStem> dimensions) {
+        this.dimensions = dimensions;
     }
 
     private ImmutableMap<ResourceKey<LevelStem>, LevelStem> dimensionsInOrder() {
         Builder<ResourceKey<LevelStem>, LevelStem> builder = ImmutableMap.builder();
-        WorldDimensions.keysInOrder(this.dimensions.keySet().stream()).forEach(resourceKey -> {
-            LevelStem levelStem = this.dimensions.get(resourceKey);
+        WorldDimensions.keysInOrder(this.dimensions.keySet().stream()).forEach(key -> {
+            LevelStem levelStem = this.dimensions.get(key);
             if (levelStem != null) {
-                builder.put((ResourceKey<LevelStem>)resourceKey, levelStem);
+                builder.put((ResourceKey<LevelStem>)key, levelStem);
             }
         });
         return builder.build();
@@ -51,8 +47,8 @@ public class WorldPreset {
         return Optional.ofNullable(this.dimensions.get(LevelStem.OVERWORLD));
     }
 
-    private static DataResult<WorldPreset> requireOverworld(WorldPreset worldPreset) {
-        return worldPreset.overworld().isEmpty() ? DataResult.error(() -> "Missing overworld dimension") : DataResult.success(worldPreset, Lifecycle.stable());
+    private static DataResult<WorldPreset> requireOverworld(final WorldPreset preset) {
+        return preset.overworld().isEmpty() ? DataResult.error(() -> "Missing overworld dimension") : DataResult.success(preset, Lifecycle.stable());
     }
 }
 

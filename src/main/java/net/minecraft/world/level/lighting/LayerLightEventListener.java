@@ -7,25 +7,25 @@ import net.minecraft.world.level.chunk.DataLayer;
 import org.jspecify.annotations.Nullable;
 
 public interface LayerLightEventListener extends LightEventListener {
-    @Nullable DataLayer getDataLayerData(SectionPos sectionPos);
+    @Nullable DataLayer getDataLayerData(final SectionPos pos);
 
-    int getLightValue(BlockPos blockPos);
+    int getLightValue(final BlockPos pos);
 
     enum DummyLightLayerEventListener implements LayerLightEventListener {
         INSTANCE;
 
         @Override
-        public @Nullable DataLayer getDataLayerData(SectionPos sectionPos) {
+        public @Nullable DataLayer getDataLayerData(final SectionPos pos) {
             return null;
         }
 
         @Override
-        public int getLightValue(BlockPos blockPos) {
+        public int getLightValue(final BlockPos pos) {
             return 0;
         }
 
         @Override
-        public void checkBlock(BlockPos blockPos) {
+        public void checkBlock(final BlockPos pos) {
         }
 
         @Override
@@ -39,15 +39,15 @@ public interface LayerLightEventListener extends LightEventListener {
         }
 
         @Override
-        public void updateSectionStatus(SectionPos sectionPos, boolean bl) {
+        public void updateSectionStatus(final SectionPos pos, final boolean sectionEmpty) {
         }
 
         @Override
-        public void setLightEnabled(ChunkPos chunkPos, boolean bl) {
+        public void setLightEnabled(final ChunkPos pos, final boolean enable) {
         }
 
         @Override
-        public void propagateLightSources(ChunkPos chunkPos) {
+        public void propagateLightSources(final ChunkPos pos) {
         }
     }
 }

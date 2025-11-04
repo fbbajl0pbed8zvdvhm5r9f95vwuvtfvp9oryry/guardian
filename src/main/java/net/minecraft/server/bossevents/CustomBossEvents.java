@@ -5,38 +5,36 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.Collection;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class CustomBossEvents {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Codec<Map<ResourceLocation, CustomBossEvent.Packed>> EVENTS_CODEC = Codec.unboundedMap(
-        ResourceLocation.CODEC, CustomBossEvent.Packed.CODEC
-    );
-    private final Map<ResourceLocation, CustomBossEvent> events = Maps.newHashMap();
+    private static final Codec<Map<Identifier, CustomBossEvent.Packed>> EVENTS_CODEC = Codec.unboundedMap(Identifier.CODEC, CustomBossEvent.Packed.CODEC);
+    private final Map<Identifier, CustomBossEvent> events = Maps.newHashMap();
 
-    public @Nullable CustomBossEvent get(ResourceLocation resourceLocation) {
-        return this.events.get(resourceLocation);
+    public @Nullable CustomBossEvent get(final Identifier id) {
+        return this.events.get(id);
     }
 
-    public CustomBossEvent create(ResourceLocation resourceLocation, Component component) {
-        CustomBossEvent customBossEvent = new CustomBossEvent(resourceLocation, component);
-        this.events.put(resourceLocation, customBossEvent);
-        return customBossEvent;
+    public CustomBossEvent create(final Identifier id, final Component name) {
+        CustomBossEvent result = new CustomBossEvent(id, name);
+        this.events.put(id, result);
+        return result;
     }
 
-    public void remove(CustomBossEvent customBossEvent) {
-        this.events.remove(customBossEvent.getTextId());
+    public void remove(final CustomBossEvent event) {
+        this.events.remove(event.getTextId());
     }
 
-    public Collection<ResourceLocation> getIds() {
+    public Collection<Identifier> getIds() {
         return this.events.keySet();
     }
 
@@ -44,27 +42,27 @@ public class CustomBossEvents {
         return this.events.values();
     }
 
-    public CompoundTag save(HolderLookup.Provider provider) {
-        Map<ResourceLocation, CustomBossEvent.Packed> map = Util.mapValues(this.events, CustomBossEvent::pack);
-        return (CompoundTag)EVENTS_CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), map).getOrThrow();
+    public CompoundTag save(final HolderLookup.Provider registries) {
+        Map<Identifier, CustomBossEvent.Packed> packedEvents = Util.mapValues(this.events, CustomBossEvent::pack);
+        return (CompoundTag)EVENTS_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), packedEvents).getOrThrow();
     }
 
-    public void load(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        Map<ResourceLocation, CustomBossEvent.Packed> map = EVENTS_CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), compoundTag)
-            .resultOrPartial(string -> LOGGER.error("Failed to parse boss bar events: {}", string))
+    public void load(final CompoundTag tag, final HolderLookup.Provider registries) {
+        Map<Identifier, CustomBossEvent.Packed> events = EVENTS_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
+            .resultOrPartial(error -> LOGGER.error("Failed to parse boss bar events: {}", error))
             .orElse(Map.of());
-        map.forEach((resourceLocation, packed) -> this.events.put(resourceLocation, CustomBossEvent.load(resourceLocation, packed)));
+        events.forEach((id, packed) -> this.events.put(id, CustomBossEvent.load(id, packed)));
     }
 
-    public void onPlayerConnect(ServerPlayer serverPlayer) {
-        for (CustomBossEvent customBossEvent : this.events.values()) {
-            customBossEvent.onPlayerConnect(serverPlayer);
+    public void onPlayerConnect(final ServerPlayer player) {
+        for (CustomBossEvent event : this.events.values()) {
+            event.onPlayerConnect(player);
         }
     }
 
-    public void onPlayerDisconnect(ServerPlayer serverPlayer) {
-        for (CustomBossEvent customBossEvent : this.events.values()) {
-            customBossEvent.onPlayerDisconnect(serverPlayer);
+    public void onPlayerDisconnect(final ServerPlayer player) {
+        for (CustomBossEvent event : this.events.values()) {
+            event.onPlayerDisconnect(player);
         }
     }
 }

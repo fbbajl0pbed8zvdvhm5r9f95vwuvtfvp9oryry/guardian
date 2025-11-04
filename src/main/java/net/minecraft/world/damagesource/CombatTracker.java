@@ -30,18 +30,18 @@ public class CombatTracker {
     private boolean inCombat;
     private boolean takingDamage;
 
-    public CombatTracker(LivingEntity livingEntity) {
-        this.mob = livingEntity;
+    public CombatTracker(final LivingEntity mob) {
+        this.mob = mob;
     }
 
-    public void recordDamage(DamageSource damageSource, float f) {
+    public void recordDamage(final DamageSource source, final float damage) {
         this.recheckStatus();
         FallLocation fallLocation = FallLocation.getCurrentFallLocation(this.mob);
-        CombatEntry combatEntry = new CombatEntry(damageSource, f, fallLocation, (float)this.mob.fallDistance);
-        this.entries.add(combatEntry);
+        CombatEntry entry = new CombatEntry(source, damage, fallLocation, (float)this.mob.fallDistance);
+        this.entries.add(entry);
         this.lastDamageTime = this.mob.tickCount;
         this.takingDamage = true;
-        if (!this.inCombat && this.mob.isAlive() && shouldEnterCombat(damageSource)) {
+        if (!this.inCombat && this.mob.isAlive() && shouldEnterCombat(source)) {
             this.inCombat = true;
             this.combatStartTime = this.mob.tickCount;
             this.combatEndTime = this.combatStartTime;
@@ -49,37 +49,39 @@ public class CombatTracker {
         }
     }
 
-    private static boolean shouldEnterCombat(DamageSource damageSource) {
-        return damageSource.getEntity() instanceof LivingEntity;
+    private static boolean shouldEnterCombat(final DamageSource source) {
+        return source.getEntity() instanceof LivingEntity;
     }
 
-    private Component getMessageForAssistedFall(Entity entity, Component component, String string, String string2) {
-        ItemStack itemStack = entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY;
-        return !itemStack.isEmpty() && itemStack.has(DataComponents.CUSTOM_NAME)
-            ? Component.translatable(string, this.mob.getDisplayName(), component, itemStack.getDisplayName())
-            : Component.translatable(string2, this.mob.getDisplayName(), component);
+    private Component getMessageForAssistedFall(
+        final Entity attackerEntity, final Component attackerName, final String messageWithItem, final String messageWithoutItem
+    ) {
+        ItemStack attackerItem = attackerEntity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY;
+        return !attackerItem.isEmpty() && attackerItem.has(DataComponents.CUSTOM_NAME)
+            ? Component.translatable(messageWithItem, this.mob.getDisplayName(), attackerName, attackerItem.getDisplayName())
+            : Component.translatable(messageWithoutItem, this.mob.getDisplayName(), attackerName);
     }
 
-    private Component getFallMessage(CombatEntry combatEntry, @Nullable Entity entity) {
-        DamageSource damageSource = combatEntry.source();
-        if (!damageSource.is(DamageTypeTags.IS_FALL) && !damageSource.is(DamageTypeTags.ALWAYS_MOST_SIGNIFICANT_FALL)) {
-            Component component = getDisplayName(entity);
-            Entity entity2 = damageSource.getEntity();
-            Component component2 = getDisplayName(entity2);
-            if (component2 != null && !component2.equals(component)) {
-                return this.getMessageForAssistedFall(entity2, component2, "death.fell.assist.item", "death.fell.assist");
+    private Component getFallMessage(final CombatEntry knockOffEntry, final @Nullable Entity killingEntity) {
+        DamageSource knockOffSource = knockOffEntry.source();
+        if (!knockOffSource.is(DamageTypeTags.IS_FALL) && !knockOffSource.is(DamageTypeTags.ALWAYS_MOST_SIGNIFICANT_FALL)) {
+            Component killerName = getDisplayName(killingEntity);
+            Entity attackerEntity = knockOffSource.getEntity();
+            Component attackerName = getDisplayName(attackerEntity);
+            if (attackerName != null && !attackerName.equals(killerName)) {
+                return this.getMessageForAssistedFall(attackerEntity, attackerName, "death.fell.assist.item", "death.fell.assist");
             } else {
-                return component != null
-                    ? this.getMessageForAssistedFall(entity, component, "death.fell.finish.item", "death.fell.finish")
+                return killerName != null
+                    ? this.getMessageForAssistedFall(killingEntity, killerName, "death.fell.finish.item", "death.fell.finish")
                     : Component.translatable("death.fell.killer", this.mob.getDisplayName());
             }
         } else {
-            FallLocation fallLocation = Objects.requireNonNullElse(combatEntry.fallLocation(), FallLocation.GENERIC);
+            FallLocation fallLocation = Objects.requireNonNullElse(knockOffEntry.fallLocation(), FallLocation.GENERIC);
             return Component.translatable(fallLocation.languageKey(), this.mob.getDisplayName());
         }
     }
 
-    private static @Nullable Component getDisplayName(@Nullable Entity entity) {
+    private static @Nullable Component getDisplayName(final @Nullable Entity entity) {
         return entity == null ? null : entity.getDisplayName();
     }
 
@@ -87,54 +89,54 @@ public class CombatTracker {
         if (this.entries.isEmpty()) {
             return Component.translatable("death.attack.generic", this.mob.getDisplayName());
         } else {
-            CombatEntry combatEntry = this.entries.get(this.entries.size() - 1);
-            DamageSource damageSource = combatEntry.source();
-            CombatEntry combatEntry2 = this.getMostSignificantFall();
-            DeathMessageType deathMessageType = damageSource.type().deathMessageType();
-            if (deathMessageType == DeathMessageType.FALL_VARIANTS && combatEntry2 != null) {
-                return this.getFallMessage(combatEntry2, damageSource.getEntity());
-            } else if (deathMessageType == DeathMessageType.INTENTIONAL_GAME_DESIGN) {
-                String string = "death.attack." + damageSource.getMsgId();
-                Component component = ComponentUtils.wrapInSquareBrackets(Component.translatable(string + ".link")).withStyle(INTENTIONAL_GAME_DESIGN_STYLE);
-                return Component.translatable(string + ".message", this.mob.getDisplayName(), component);
+            CombatEntry killingBlow = this.entries.get(this.entries.size() - 1);
+            DamageSource killingSource = killingBlow.source();
+            CombatEntry knockOffEntry = this.getMostSignificantFall();
+            DeathMessageType messageType = killingSource.type().deathMessageType();
+            if (messageType == DeathMessageType.FALL_VARIANTS && knockOffEntry != null) {
+                return this.getFallMessage(knockOffEntry, killingSource.getEntity());
+            } else if (messageType == DeathMessageType.INTENTIONAL_GAME_DESIGN) {
+                String deathMsg = "death.attack." + killingSource.getMsgId();
+                Component link = ComponentUtils.wrapInSquareBrackets(Component.translatable(deathMsg + ".link")).withStyle(INTENTIONAL_GAME_DESIGN_STYLE);
+                return Component.translatable(deathMsg + ".message", this.mob.getDisplayName(), link);
             } else {
-                return damageSource.getLocalizedDeathMessage(this.mob);
+                return killingSource.getLocalizedDeathMessage(this.mob);
             }
         }
     }
 
     private @Nullable CombatEntry getMostSignificantFall() {
-        CombatEntry combatEntry = null;
-        CombatEntry combatEntry2 = null;
-        float f = 0.0F;
-        float g = 0.0F;
+        CombatEntry result = null;
+        CombatEntry alternative = null;
+        float altDamage = 0.0F;
+        float bestFall = 0.0F;
 
         for (int i = 0; i < this.entries.size(); i++) {
-            CombatEntry combatEntry3 = this.entries.get(i);
-            CombatEntry combatEntry4 = i > 0 ? this.entries.get(i - 1) : null;
-            DamageSource damageSource = combatEntry3.source();
-            boolean bl = damageSource.is(DamageTypeTags.ALWAYS_MOST_SIGNIFICANT_FALL);
-            float h = bl ? Float.MAX_VALUE : combatEntry3.fallDistance();
-            if ((damageSource.is(DamageTypeTags.IS_FALL) || bl) && h > 0.0F && (combatEntry == null || h > g)) {
+            CombatEntry entry = this.entries.get(i);
+            CombatEntry previous = i > 0 ? this.entries.get(i - 1) : null;
+            DamageSource source = entry.source();
+            boolean isFakeFall = source.is(DamageTypeTags.ALWAYS_MOST_SIGNIFICANT_FALL);
+            float fallDistance = isFakeFall ? Float.MAX_VALUE : entry.fallDistance();
+            if ((source.is(DamageTypeTags.IS_FALL) || isFakeFall) && fallDistance > 0.0F && (result == null || fallDistance > bestFall)) {
                 if (i > 0) {
-                    combatEntry = combatEntry4;
+                    result = previous;
                 } else {
-                    combatEntry = combatEntry3;
+                    result = entry;
                 }
 
-                g = h;
+                bestFall = fallDistance;
             }
 
-            if (combatEntry3.fallLocation() != null && (combatEntry2 == null || combatEntry3.damage() > f)) {
-                combatEntry2 = combatEntry3;
-                f = combatEntry3.damage();
+            if (entry.fallLocation() != null && (alternative == null || entry.damage() > altDamage)) {
+                alternative = entry;
+                altDamage = entry.damage();
             }
         }
 
-        if (g > 5.0F && combatEntry != null) {
-            return combatEntry;
+        if (bestFall > 5.0F && result != null) {
+            return result;
         } else {
-            return f > 5.0F && combatEntry2 != null ? combatEntry2 : null;
+            return altDamage > 5.0F && alternative != null ? alternative : null;
         }
     }
 
@@ -143,13 +145,13 @@ public class CombatTracker {
     }
 
     public void recheckStatus() {
-        int i = this.inCombat ? 300 : 100;
-        if (this.takingDamage && (!this.mob.isAlive() || this.mob.tickCount - this.lastDamageTime > i)) {
-            boolean bl = this.inCombat;
+        int reset = this.inCombat ? 300 : 100;
+        if (this.takingDamage && (!this.mob.isAlive() || this.mob.tickCount - this.lastDamageTime > reset)) {
+            boolean wasInCombat = this.inCombat;
             this.takingDamage = false;
             this.inCombat = false;
             this.combatEndTime = this.mob.tickCount;
-            if (bl) {
+            if (wasInCombat) {
                 this.mob.onLeaveCombat();
             }
 

@@ -9,29 +9,29 @@ import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ImageWidget extends AbstractWidget {
-    ImageWidget(int i, int j, int k, int l) {
-        super(i, j, k, l, CommonComponents.EMPTY);
+    private ImageWidget(final int x, final int y, final int width, final int height) {
+        super(x, y, width, height, CommonComponents.EMPTY);
     }
 
-    public static ImageWidget texture(int i, int j, ResourceLocation resourceLocation, int k, int l) {
-        return new ImageWidget.Texture(0, 0, i, j, resourceLocation, k, l);
+    public static ImageWidget texture(final int width, final int height, final Identifier texture, final int textureWidth, final int textureHeight) {
+        return new ImageWidget.Texture(0, 0, width, height, texture, textureWidth, textureHeight);
     }
 
-    public static ImageWidget sprite(int i, int j, ResourceLocation resourceLocation) {
-        return new ImageWidget.Sprite(0, 0, i, j, resourceLocation);
-    }
-
-    @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+    public static ImageWidget sprite(final int width, final int height, final Identifier sprite) {
+        return new ImageWidget.Sprite(0, 0, width, height, sprite);
     }
 
     @Override
-    public void playDownSound(SoundManager soundManager) {
+    protected void updateWidgetNarration(final NarrationElementOutput output) {
+    }
+
+    @Override
+    public void playDownSound(final SoundManager soundManager) {
     }
 
     @Override
@@ -39,49 +39,49 @@ public abstract class ImageWidget extends AbstractWidget {
         return false;
     }
 
-    public abstract void updateResource(ResourceLocation resourceLocation);
+    public abstract void updateResource(Identifier identifier);
 
     @Override
-    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
-    static class Sprite extends ImageWidget {
-        private ResourceLocation sprite;
+    private static class Sprite extends ImageWidget {
+        private Identifier sprite;
 
-        public Sprite(int i, int j, int k, int l, ResourceLocation resourceLocation) {
-            super(i, j, k, l);
-            this.sprite = resourceLocation;
+        public Sprite(final int x, final int y, final int width, final int height, final Identifier sprite) {
+            super(x, y, width, height);
+            this.sprite = sprite;
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+        public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
         }
 
         @Override
-        public void updateResource(ResourceLocation resourceLocation) {
-            this.sprite = resourceLocation;
+        public void updateResource(final Identifier identifier) {
+            this.sprite = identifier;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Texture extends ImageWidget {
-        private ResourceLocation texture;
+    private static class Texture extends ImageWidget {
+        private Identifier texture;
         private final int textureWidth;
         private final int textureHeight;
 
-        public Texture(int i, int j, int k, int l, ResourceLocation resourceLocation, int m, int n) {
-            super(i, j, k, l);
-            this.texture = resourceLocation;
-            this.textureWidth = m;
-            this.textureHeight = n;
+        public Texture(final int x, final int y, final int width, final int height, final Identifier texture, final int textureWidth, final int textureHeight) {
+            super(x, y, width, height);
+            this.texture = texture;
+            this.textureWidth = textureWidth;
+            this.textureHeight = textureHeight;
         }
 
         @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-            guiGraphics.blit(
+        protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+            graphics.blit(
                 RenderPipelines.GUI_TEXTURED,
                 this.texture,
                 this.getX(),
@@ -96,8 +96,8 @@ public abstract class ImageWidget extends AbstractWidget {
         }
 
         @Override
-        public void updateResource(ResourceLocation resourceLocation) {
-            this.texture = resourceLocation;
+        public void updateResource(final Identifier identifier) {
+            this.texture = identifier;
         }
     }
 }

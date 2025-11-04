@@ -7,21 +7,21 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class ReplaceSphereConfiguration implements FeatureConfiguration {
     public static final Codec<ReplaceSphereConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockState.CODEC.fieldOf("target").forGetter(replaceSphereConfiguration -> replaceSphereConfiguration.targetState),
-                BlockState.CODEC.fieldOf("state").forGetter(replaceSphereConfiguration -> replaceSphereConfiguration.replaceState),
-                IntProvider.codec(0, 12).fieldOf("radius").forGetter(replaceSphereConfiguration -> replaceSphereConfiguration.radius)
+        i -> i.group(
+                BlockState.CODEC.fieldOf("target").forGetter(c -> c.targetState),
+                BlockState.CODEC.fieldOf("state").forGetter(c -> c.replaceState),
+                IntProvider.codec(0, 12).fieldOf("radius").forGetter(c -> c.radius)
             )
-            .apply(instance, ReplaceSphereConfiguration::new)
+            .apply(i, ReplaceSphereConfiguration::new)
     );
     public final BlockState targetState;
     public final BlockState replaceState;
     private final IntProvider radius;
 
-    public ReplaceSphereConfiguration(BlockState blockState, BlockState blockState2, IntProvider intProvider) {
-        this.targetState = blockState;
-        this.replaceState = blockState2;
-        this.radius = intProvider;
+    public ReplaceSphereConfiguration(final BlockState targetState, final BlockState replaceState, final IntProvider radius) {
+        this.targetState = targetState;
+        this.replaceState = replaceState;
+        this.radius = radius;
     }
 
     public IntProvider radius() {

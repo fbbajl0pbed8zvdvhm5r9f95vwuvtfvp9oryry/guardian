@@ -29,39 +29,39 @@ public class SugarCaneBlock extends Block {
         return CODEC;
     }
 
-    protected SugarCaneBlock(BlockBehaviour.Properties properties) {
+    protected SugarCaneBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!blockState.canSurvive(serverLevel, blockPos)) {
-            serverLevel.destroyBlock(blockPos, true);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!state.canSurvive(level, pos)) {
+            level.destroyBlock(pos, true);
         }
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.isEmptyBlock(blockPos.above())) {
-            int i = 1;
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.isEmptyBlock(pos.above())) {
+            int height = 1;
 
-            while (serverLevel.getBlockState(blockPos.below(i)).is(this)) {
-                i++;
+            while (level.getBlockState(pos.below(height)).is(this)) {
+                height++;
             }
 
-            if (i < 3) {
-                int j = blockState.getValue(AGE);
-                if (j == 15) {
-                    serverLevel.setBlockAndUpdate(blockPos.above(), this.defaultBlockState());
-                    serverLevel.setBlock(blockPos, blockState.setValue(AGE, 0), 260);
+            if (height < 3) {
+                int age = state.getValue(AGE);
+                if (age == 15) {
+                    level.setBlockAndUpdate(pos.above(), this.defaultBlockState());
+                    level.setBlock(pos, state.setValue(AGE, 0), 260);
                 } else {
-                    serverLevel.setBlock(blockPos, blockState.setValue(AGE, j + 1), 260);
+                    level.setBlock(pos, state.setValue(AGE, age + 1), 260);
                 }
             }
         }
@@ -69,36 +69,36 @@ public class SugarCaneBlock extends Block {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (!blockState.canSurvive(levelReader, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (!state.canSurvive(level, pos)) {
+            ticks.scheduleTick(pos, this, 1);
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        if (blockState2.is(this)) {
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockState stateBelow = level.getBlockState(pos.below());
+        if (stateBelow.is(this)) {
             return true;
         }
 
-        if (blockState2.is(BlockTags.DIRT) || blockState2.is(BlockTags.SAND)) {
-            BlockPos blockPos2 = blockPos.below();
+        if (stateBelow.is(BlockTags.DIRT) || stateBelow.is(BlockTags.SAND)) {
+            BlockPos below = pos.below();
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                BlockState blockState3 = levelReader.getBlockState(blockPos2.relative(direction));
-                FluidState fluidState = levelReader.getFluidState(blockPos2.relative(direction));
-                if (fluidState.is(FluidTags.WATER) || blockState3.is(Blocks.FROSTED_ICE)) {
+                BlockState blockState = level.getBlockState(below.relative(direction));
+                FluidState fluidState = level.getFluidState(below.relative(direction));
+                if (fluidState.is(FluidTags.WATER) || blockState.is(Blocks.FROSTED_ICE)) {
                     return true;
                 }
             }
@@ -108,7 +108,7 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
 }

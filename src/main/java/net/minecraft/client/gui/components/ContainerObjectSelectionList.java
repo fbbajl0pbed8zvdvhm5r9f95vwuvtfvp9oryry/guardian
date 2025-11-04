@@ -21,53 +21,53 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public abstract class ContainerObjectSelectionList<E extends ContainerObjectSelectionList.Entry<E>> extends AbstractSelectionList<E> {
-    public ContainerObjectSelectionList(Minecraft minecraft, int i, int j, int k, int l) {
-        super(minecraft, i, j, k, l);
+    public ContainerObjectSelectionList(final Minecraft minecraft, final int width, final int height, final int y, final int itemHeight) {
+        super(minecraft, width, height, y, itemHeight);
     }
 
     @Override
-    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
         if (this.getItemCount() == 0) {
             return null;
-        } else if (!(focusNavigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation)) {
-            return super.nextFocusPath(focusNavigationEvent);
+        } else if (!(navigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation)) {
+            return super.nextFocusPath(navigationEvent);
         } else {
-            E entry = this.getFocused();
-            if (arrowNavigation.direction().getAxis() == ScreenAxis.HORIZONTAL && entry != null) {
-                return ComponentPath.path(this, entry.nextFocusPath(focusNavigationEvent));
+            E focused = this.getFocused();
+            if (arrowNavigation.direction().getAxis() == ScreenAxis.HORIZONTAL && focused != null) {
+                return ComponentPath.path(this, focused.nextFocusPath(navigationEvent));
             }
 
-            int i = -1;
-            ScreenDirection screenDirection = arrowNavigation.direction();
-            if (entry != null) {
-                i = entry.children().indexOf(entry.getFocused());
+            int index = -1;
+            ScreenDirection direction = arrowNavigation.direction();
+            if (focused != null) {
+                index = focused.children().indexOf(focused.getFocused());
             }
 
-            if (i == -1) {
-                switch (screenDirection) {
+            if (index == -1) {
+                switch (direction) {
                     case LEFT:
-                        i = Integer.MAX_VALUE;
-                        screenDirection = ScreenDirection.DOWN;
+                        index = Integer.MAX_VALUE;
+                        direction = ScreenDirection.DOWN;
                         break;
                     case RIGHT:
-                        i = 0;
-                        screenDirection = ScreenDirection.DOWN;
+                        index = 0;
+                        direction = ScreenDirection.DOWN;
                         break;
                     default:
-                        i = 0;
+                        index = 0;
                 }
             }
 
-            E entry2 = entry;
+            E entry = focused;
 
             ComponentPath componentPath;
             do {
-                entry2 = this.nextEntry(screenDirection, entryx -> !entryx.children().isEmpty(), entry2);
-                if (entry2 == null) {
+                entry = this.nextEntry(direction, e -> !e.children().isEmpty(), entry);
+                if (entry == null) {
                     return null;
                 }
 
-                componentPath = entry2.focusPathAtIndex(arrowNavigation, i);
+                componentPath = entry.focusPathAtIndex(arrowNavigation, index);
             } while (componentPath == null);
 
             return ComponentPath.path(this, componentPath);
@@ -75,10 +75,10 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
     }
 
     @Override
-    public void setFocused(@Nullable GuiEventListener guiEventListener) {
-        if (this.getFocused() != guiEventListener) {
-            super.setFocused(guiEventListener);
-            if (guiEventListener == null) {
+    public void setFocused(final @Nullable GuiEventListener focused) {
+        if (this.getFocused() != focused) {
+            super.setFocused(focused);
+            if (focused == null) {
                 this.setSelected(null);
             }
         }
@@ -95,13 +95,13 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
     }
 
     @Override
-    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        if (this.getHovered() instanceof E entry) {
-            entry.updateNarration(narrationElementOutput.nest());
-            this.narrateListElementPosition(narrationElementOutput, entry);
-        } else if (this.getFocused() instanceof E entry2) {
-            entry2.updateNarration(narrationElementOutput.nest());
-            this.narrateListElementPosition(narrationElementOutput, entry2);
+    public void updateWidgetNarration(final NarrationElementOutput output) {
+        if (this.getHovered() instanceof E hovered) {
+            hovered.updateNarration(output.nest());
+            this.narrateListElementPosition(output, hovered);
+        } else if (this.getFocused() instanceof E focused) {
+            focused.updateNarration(output.nest());
+            this.narrateListElementPosition(output, focused);
         }
     }
 
@@ -117,26 +117,26 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         }
 
         @Override
-        public void setDragging(boolean bl) {
-            this.dragging = bl;
+        public void setDragging(final boolean dragging) {
+            this.dragging = dragging;
         }
 
         @Override
-        public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-            return ContainerEventHandler.super.mouseClicked(mouseButtonEvent, bl);
+        public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+            return ContainerEventHandler.super.mouseClicked(event, doubleClick);
         }
 
         @Override
-        public void setFocused(@Nullable GuiEventListener guiEventListener) {
+        public void setFocused(final @Nullable GuiEventListener focused) {
             if (this.focused != null) {
                 this.focused.setFocused(false);
             }
 
-            if (guiEventListener != null) {
-                guiEventListener.setFocused(true);
+            if (focused != null) {
+                focused.setFocused(true);
             }
 
-            this.focused = guiEventListener;
+            this.focused = focused;
         }
 
         @Override
@@ -144,58 +144,56 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             return this.focused;
         }
 
-        public @Nullable ComponentPath focusPathAtIndex(FocusNavigationEvent focusNavigationEvent, int i) {
+        public @Nullable ComponentPath focusPathAtIndex(final FocusNavigationEvent navigationEvent, final int currentIndex) {
             if (this.children().isEmpty()) {
                 return null;
             }
 
-            ComponentPath componentPath = this.children().get(Math.min(i, this.children().size() - 1)).nextFocusPath(focusNavigationEvent);
+            ComponentPath componentPath = this.children().get(Math.min(currentIndex, this.children().size() - 1)).nextFocusPath(navigationEvent);
             return ComponentPath.path(this, componentPath);
         }
 
         @Override
-        public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
-            if (focusNavigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
-                int i = switch (arrowNavigation.direction()) {
+        public @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
+            if (navigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation) {
+                int delta = switch (arrowNavigation.direction()) {
                     case LEFT -> -1;
                     case RIGHT -> 1;
                     case UP, DOWN -> 0;
                 };
-                if (i == 0) {
+                if (delta == 0) {
                     return null;
                 }
 
-                int j = Mth.clamp(i + this.children().indexOf(this.getFocused()), 0, this.children().size() - 1);
+                int index = Mth.clamp(delta + this.children().indexOf(this.getFocused()), 0, this.children().size() - 1);
 
-                for (int k = j; k >= 0 && k < this.children().size(); k += i) {
-                    GuiEventListener guiEventListener = this.children().get(k);
-                    ComponentPath componentPath = guiEventListener.nextFocusPath(focusNavigationEvent);
+                for (int i = index; i >= 0 && i < this.children().size(); i += delta) {
+                    GuiEventListener child = this.children().get(i);
+                    ComponentPath componentPath = child.nextFocusPath(navigationEvent);
                     if (componentPath != null) {
                         return ComponentPath.path(this, componentPath);
                     }
                 }
             }
 
-            return ContainerEventHandler.super.nextFocusPath(focusNavigationEvent);
+            return ContainerEventHandler.super.nextFocusPath(navigationEvent);
         }
 
         public abstract List<? extends NarratableEntry> narratables();
 
-        void updateNarration(NarrationElementOutput narrationElementOutput) {
-            List<? extends NarratableEntry> list = this.narratables();
-            Screen.NarratableSearchResult narratableSearchResult = Screen.findNarratableWidget(list, this.lastNarratable);
-            if (narratableSearchResult != null) {
-                if (narratableSearchResult.priority().isTerminal()) {
-                    this.lastNarratable = narratableSearchResult.entry();
+        void updateNarration(final NarrationElementOutput output) {
+            List<? extends NarratableEntry> narratables = this.narratables();
+            Screen.NarratableSearchResult result = Screen.findNarratableWidget(narratables, this.lastNarratable);
+            if (result != null) {
+                if (result.priority().isTerminal()) {
+                    this.lastNarratable = result.entry();
                 }
 
-                if (list.size() > 1) {
-                    narrationElementOutput.add(
-                        NarratedElementType.POSITION, Component.translatable("narrator.position.object_list", narratableSearchResult.index() + 1, list.size())
-                    );
+                if (narratables.size() > 1) {
+                    output.add(NarratedElementType.POSITION, Component.translatable("narrator.position.object_list", result.index() + 1, narratables.size()));
                 }
 
-                narratableSearchResult.entry().updateNarration(narrationElementOutput.nest());
+                result.entry().updateNarration(output.nest());
             }
         }
     }

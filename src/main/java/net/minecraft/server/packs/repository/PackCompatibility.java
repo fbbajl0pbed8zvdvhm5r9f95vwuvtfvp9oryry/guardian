@@ -15,22 +15,22 @@ public enum PackCompatibility {
     private final Component description;
     private final Component confirmation;
 
-    PackCompatibility(final String string) {
-        this.description = Component.translatable("pack.incompatible." + string).withStyle(ChatFormatting.GRAY);
-        this.confirmation = Component.translatable("pack.incompatible.confirm." + string);
+    PackCompatibility(final String key) {
+        this.description = Component.translatable("pack.incompatible." + key).withStyle(ChatFormatting.GRAY);
+        this.confirmation = Component.translatable("pack.incompatible.confirm." + key);
     }
 
     public boolean isCompatible() {
         return this == COMPATIBLE;
     }
 
-    public static PackCompatibility forVersion(InclusiveRange<PackFormat> inclusiveRange, PackFormat packFormat) {
-        if (inclusiveRange.minInclusive().major() == Integer.MAX_VALUE) {
+    public static PackCompatibility forVersion(final InclusiveRange<PackFormat> packDeclaredVersions, final PackFormat gameSupportedVersion) {
+        if (packDeclaredVersions.minInclusive().major() == Integer.MAX_VALUE) {
             return UNKNOWN;
-        } else if (inclusiveRange.maxInclusive().compareTo(packFormat) < 0) {
+        } else if (packDeclaredVersions.maxInclusive().compareTo(gameSupportedVersion) < 0) {
             return TOO_OLD;
         } else {
-            return packFormat.compareTo(inclusiveRange.minInclusive()) < 0 ? TOO_NEW : COMPATIBLE;
+            return gameSupportedVersion.compareTo(packDeclaredVersions.minInclusive()) < 0 ? TOO_NEW : COMPATIBLE;
         }
     }
 

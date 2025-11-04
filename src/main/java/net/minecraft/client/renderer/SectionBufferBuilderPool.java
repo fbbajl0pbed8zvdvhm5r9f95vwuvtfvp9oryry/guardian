@@ -16,44 +16,44 @@ public class SectionBufferBuilderPool {
     private final Queue<SectionBufferBuilderPack> freeBuffers;
     private volatile int freeBufferCount;
 
-    private SectionBufferBuilderPool(List<SectionBufferBuilderPack> list) {
-        this.freeBuffers = Queues.newArrayDeque(list);
+    private SectionBufferBuilderPool(final List<SectionBufferBuilderPack> buffers) {
+        this.freeBuffers = Queues.newArrayDeque(buffers);
         this.freeBufferCount = this.freeBuffers.size();
     }
 
-    public static SectionBufferBuilderPool allocate(int i) {
-        int j = Math.max(1, (int)(Runtime.getRuntime().maxMemory() * 0.3) / SectionBufferBuilderPack.TOTAL_BUFFERS_SIZE);
-        int k = Math.max(1, Math.min(i, j));
-        List<SectionBufferBuilderPack> list = new ArrayList<>(k);
+    public static SectionBufferBuilderPool allocate(final int maxWorkers) {
+        int maxBuffers = Math.max(1, (int)(Runtime.getRuntime().maxMemory() * 0.3) / SectionBufferBuilderPack.TOTAL_BUFFERS_SIZE);
+        int targetBufferCount = Math.max(1, Math.min(maxWorkers, maxBuffers));
+        List<SectionBufferBuilderPack> buffers = new ArrayList<>(targetBufferCount);
 
         try {
-            for (int l = 0; l < k; l++) {
-                list.add(new SectionBufferBuilderPack());
+            for (int i = 0; i < targetBufferCount; i++) {
+                buffers.add(new SectionBufferBuilderPack());
             }
-        } catch (OutOfMemoryError outOfMemoryError) {
-            LOGGER.warn("Allocated only {}/{} buffers", list.size(), k);
-            int m = Math.min(list.size() * 2 / 3, list.size() - 1);
+        } catch (OutOfMemoryError e) {
+            LOGGER.warn("Allocated only {}/{} buffers", buffers.size(), targetBufferCount);
+            int buffersToDrop = Math.min(buffers.size() * 2 / 3, buffers.size() - 1);
 
-            for (int n = 0; n < m; n++) {
-                list.remove(list.size() - 1).close();
+            for (int i = 0; i < buffersToDrop; i++) {
+                buffers.remove(buffers.size() - 1).close();
             }
         }
 
-        return new SectionBufferBuilderPool(list);
+        return new SectionBufferBuilderPool(buffers);
     }
 
     public @Nullable SectionBufferBuilderPack acquire() {
-        SectionBufferBuilderPack sectionBufferBuilderPack = this.freeBuffers.poll();
-        if (sectionBufferBuilderPack != null) {
+        SectionBufferBuilderPack buffer = this.freeBuffers.poll();
+        if (buffer != null) {
             this.freeBufferCount = this.freeBuffers.size();
-            return sectionBufferBuilderPack;
+            return buffer;
         } else {
             return null;
         }
     }
 
-    public void release(SectionBufferBuilderPack sectionBufferBuilderPack) {
-        this.freeBuffers.add(sectionBufferBuilderPack);
+    public void release(final SectionBufferBuilderPack buffer) {
+        this.freeBuffers.add(buffer);
         this.freeBufferCount = this.freeBuffers.size();
     }
 

@@ -12,17 +12,17 @@ public enum EmptyBlockGetter implements BlockGetter {
     INSTANCE;
 
     @Override
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {
         return null;
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
+    public BlockState getBlockState(final BlockPos pos) {
         return Blocks.AIR.defaultBlockState();
     }
 
     @Override
-    public FluidState getFluidState(BlockPos blockPos) {
+    public FluidState getFluidState(final BlockPos pos) {
         return Fluids.EMPTY.defaultFluidState();
     }
 

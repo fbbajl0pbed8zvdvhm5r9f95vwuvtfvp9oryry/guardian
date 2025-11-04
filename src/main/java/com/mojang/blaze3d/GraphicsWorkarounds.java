@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -41,19 +41,19 @@ public class GraphicsWorkarounds {
     private final boolean alwaysCreateFreshImmediateBuffer;
     private final boolean isGlOnDx12;
 
-    private GraphicsWorkarounds(GpuDevice gpuDevice) {
+    private GraphicsWorkarounds(final GpuDevice gpuDevice) {
         this.gpuDevice = new WeakReference<>(gpuDevice);
         this.alwaysCreateFreshImmediateBuffer = isIntelGen11(gpuDevice);
         this.isGlOnDx12 = isGlOnDx12(gpuDevice);
     }
 
-    public static GraphicsWorkarounds get(GpuDevice gpuDevice) {
-        GraphicsWorkarounds graphicsWorkarounds = instance;
-        if (graphicsWorkarounds == null || graphicsWorkarounds.gpuDevice.get() != gpuDevice) {
-            instance = graphicsWorkarounds = new GraphicsWorkarounds(gpuDevice);
+    public static GraphicsWorkarounds get(final GpuDevice gpuDevice) {
+        GraphicsWorkarounds instance = GraphicsWorkarounds.instance;
+        if (instance == null || instance.gpuDevice.get() != gpuDevice) {
+            GraphicsWorkarounds.instance = instance = new GraphicsWorkarounds(gpuDevice);
         }
 
-        return graphicsWorkarounds;
+        return instance;
     }
 
     public boolean alwaysCreateFreshImmediateBuffer() {
@@ -64,26 +64,26 @@ public class GraphicsWorkarounds {
         return this.isGlOnDx12;
     }
 
-    private static boolean isIntelGen11(GpuDevice gpuDevice) {
-        String string = GLX._getCpuInfo().toLowerCase(Locale.ROOT);
-        String string2 = gpuDevice.getRenderer().toLowerCase(Locale.ROOT);
-        if (!string.contains("intel") || !string2.contains("intel") || string2.contains("mesa")) {
+    private static boolean isIntelGen11(final GpuDevice gpuDevice) {
+        String cpuInfo = GLX._getCpuInfo().toLowerCase(Locale.ROOT);
+        String renderer = gpuDevice.getRenderer().toLowerCase(Locale.ROOT);
+        if (!cpuInfo.contains("intel") || !renderer.contains("intel") || renderer.contains("mesa")) {
             return false;
-        } else if (string2.endsWith("gen11")) {
+        } else if (renderer.endsWith("gen11")) {
             return true;
         } else {
-            return !string2.contains("uhd graphics") && !string2.contains("iris")
+            return !renderer.contains("uhd graphics") && !renderer.contains("iris")
                 ? false
-                : string.contains("atom") && INTEL_GEN11_ATOM.stream().anyMatch(string::contains)
-                    || string.contains("celeron") && INTEL_GEN11_CELERON.stream().anyMatch(string::contains)
-                    || string.contains("pentium") && INTEL_GEN11_PENTIUM.stream().anyMatch(string::contains)
-                    || INTEL_GEN11_CORE.stream().anyMatch(string::contains);
+                : cpuInfo.contains("atom") && INTEL_GEN11_ATOM.stream().anyMatch(cpuInfo::contains)
+                    || cpuInfo.contains("celeron") && INTEL_GEN11_CELERON.stream().anyMatch(cpuInfo::contains)
+                    || cpuInfo.contains("pentium") && INTEL_GEN11_PENTIUM.stream().anyMatch(cpuInfo::contains)
+                    || INTEL_GEN11_CORE.stream().anyMatch(cpuInfo::contains);
         }
     }
 
-    private static boolean isGlOnDx12(GpuDevice gpuDevice) {
-        boolean bl = Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64();
-        return bl || gpuDevice.getRenderer().startsWith("D3D12");
+    private static boolean isGlOnDx12(final GpuDevice gpuDevice) {
+        boolean isWindowsArm64 = Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64();
+        return isWindowsArm64 || gpuDevice.getRenderer().startsWith("D3D12");
     }
 }
 

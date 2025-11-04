@@ -41,7 +41,7 @@ public class GiveGiftToHero extends Behavior<Villager> {
     private boolean giftGivenDuringThisRun;
     private long timeSinceStart;
 
-    public GiveGiftToHero(int i) {
+    public GiveGiftToHero(final int timeout) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.WALK_TARGET,
@@ -53,12 +53,12 @@ public class GiveGiftToHero extends Behavior<Villager> {
                 MemoryModuleType.NEAREST_VISIBLE_PLAYER,
                 MemoryStatus.VALUE_PRESENT
             ),
-            i
+            timeout
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        if (!this.isHeroVisible(villager)) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Villager body) {
+        if (!this.isHeroVisible(body)) {
             return false;
         } else if (this.timeUntilNextGift > 0) {
             this.timeUntilNextGift--;
@@ -68,24 +68,24 @@ public class GiveGiftToHero extends Behavior<Villager> {
         }
     }
 
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
+    protected void start(final ServerLevel level, final Villager body, final long timestamp) {
         this.giftGivenDuringThisRun = false;
-        this.timeSinceStart = l;
-        Player player = this.getNearestTargetableHero(villager).get();
-        villager.getBrain().setMemory(MemoryModuleType.INTERACTION_TARGET, player);
-        BehaviorUtils.lookAtEntity(villager, player);
+        this.timeSinceStart = timestamp;
+        Player player = this.getNearestTargetableHero(body).get();
+        body.getBrain().setMemory(MemoryModuleType.INTERACTION_TARGET, player);
+        BehaviorUtils.lookAtEntity(body, player);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
-        return this.isHeroVisible(villager) && !this.giftGivenDuringThisRun;
+    protected boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
+        return this.isHeroVisible(body) && !this.giftGivenDuringThisRun;
     }
 
-    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
+    protected void tick(final ServerLevel level, final Villager villager, final long timestamp) {
         Player player = this.getNearestTargetableHero(villager).get();
         BehaviorUtils.lookAtEntity(villager, player);
         if (this.isWithinThrowingDistance(villager, player)) {
-            if (l - this.timeSinceStart > 20L) {
-                this.throwGift(serverLevel, villager, player);
+            if (timestamp - this.timeSinceStart > 20L) {
+                this.throwGift(level, villager, player);
                 this.giftGivenDuringThisRun = true;
             }
         } else {
@@ -93,48 +93,46 @@ public class GiveGiftToHero extends Behavior<Villager> {
         }
     }
 
-    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
-        this.timeUntilNextGift = calculateTimeUntilNextGift(serverLevel);
-        villager.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
-        villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        villager.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+    protected void stop(final ServerLevel level, final Villager body, final long timestamp) {
+        this.timeUntilNextGift = calculateTimeUntilNextGift(level);
+        body.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
+        body.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        body.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
 
-    private void throwGift(ServerLevel serverLevel, Villager villager, LivingEntity livingEntity) {
-        villager.dropFromGiftLootTable(
-            serverLevel, getLootTableToThrow(villager), (serverLevelx, itemStack) -> BehaviorUtils.throwItem(villager, itemStack, livingEntity.position())
-        );
+    private void throwGift(final ServerLevel level, final Villager villager, final LivingEntity target) {
+        villager.dropFromGiftLootTable(level, getLootTableToThrow(villager), (l, itemStack) -> BehaviorUtils.throwItem(villager, itemStack, target.position()));
     }
 
-    private static ResourceKey<LootTable> getLootTableToThrow(Villager villager) {
+    private static ResourceKey<LootTable> getLootTableToThrow(final Villager villager) {
         if (villager.isBaby()) {
             return BuiltInLootTables.BABY_VILLAGER_GIFT;
         }
 
-        Optional<ResourceKey<VillagerProfession>> optional = villager.getVillagerData().profession().unwrapKey();
-        return optional.isEmpty() ? BuiltInLootTables.UNEMPLOYED_GIFT : GIFTS.getOrDefault(optional.get(), BuiltInLootTables.UNEMPLOYED_GIFT);
+        Optional<ResourceKey<VillagerProfession>> profession = villager.getVillagerData().profession().unwrapKey();
+        return profession.isEmpty() ? BuiltInLootTables.UNEMPLOYED_GIFT : GIFTS.getOrDefault(profession.get(), BuiltInLootTables.UNEMPLOYED_GIFT);
     }
 
-    private boolean isHeroVisible(Villager villager) {
-        return this.getNearestTargetableHero(villager).isPresent();
+    private boolean isHeroVisible(final Villager body) {
+        return this.getNearestTargetableHero(body).isPresent();
     }
 
-    private Optional<Player> getNearestTargetableHero(Villager villager) {
-        return villager.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER).filter(this::isHero);
+    private Optional<Player> getNearestTargetableHero(final Villager body) {
+        return body.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_PLAYER).filter(this::isHero);
     }
 
-    private boolean isHero(Player player) {
+    private boolean isHero(final Player player) {
         return player.hasEffect(MobEffects.HERO_OF_THE_VILLAGE);
     }
 
-    private boolean isWithinThrowingDistance(Villager villager, Player player) {
-        BlockPos blockPos = player.blockPosition();
-        BlockPos blockPos2 = villager.blockPosition();
-        return blockPos2.closerThan(blockPos, 5.0);
+    private boolean isWithinThrowingDistance(final Villager villager, final Player player) {
+        BlockPos playerPos = player.blockPosition();
+        BlockPos villagerPos = villager.blockPosition();
+        return villagerPos.closerThan(playerPos, 5.0);
     }
 
-    private static int calculateTimeUntilNextGift(ServerLevel serverLevel) {
-        return 600 + serverLevel.random.nextInt(6001);
+    private static int calculateTimeUntilNextGift(final ServerLevel level) {
+        return 600 + level.random.nextInt(6001);
     }
 }
 

@@ -8,11 +8,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.CriterionTrigger;
-import net.minecraft.advancements.critereon.EntitySubPredicate;
-import net.minecraft.advancements.critereon.EntitySubPredicates;
+import net.minecraft.advancements.criterion.EntitySubPredicate;
+import net.minecraft.advancements.criterion.EntitySubPredicates;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.DefaultedMappedRegistry;
@@ -34,8 +33,8 @@ import net.minecraft.gametest.framework.GameTestInstance;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.network.chat.numbers.NumberFormatType;
 import net.minecraft.network.chat.numbers.NumberFormatTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.DialogTypes;
@@ -58,6 +57,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.StatType;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.Util;
 import net.minecraft.util.debug.DebugSubscription;
 import net.minecraft.util.debug.DebugSubscriptions;
 import net.minecraft.util.valueproviders.FloatProviderType;
@@ -78,7 +78,6 @@ import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.schedule.Activity;
-import net.minecraft.world.entity.schedule.Schedule;
 import net.minecraft.world.entity.variant.SpawnCondition;
 import net.minecraft.world.entity.variant.SpawnConditions;
 import net.minecraft.world.inventory.MenuType;
@@ -165,7 +164,7 @@ import org.slf4j.Logger;
 
 public class BuiltInRegistries {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<ResourceLocation, Supplier<?>> LOADERS = Maps.newLinkedHashMap();
+    private static final Map<Identifier, Supplier<?>> LOADERS = Maps.newLinkedHashMap();
     private static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry<>(
         ResourceKey.createRegistryKey(Registries.ROOT_REGISTRY_NAME), Lifecycle.stable()
     );
@@ -184,7 +183,7 @@ public class BuiltInRegistries {
     public static final Registry<BlockEntityType<?>> BLOCK_ENTITY_TYPE = registerSimpleWithIntrusiveHolders(
         Registries.BLOCK_ENTITY_TYPE, registry -> BlockEntityType.FURNACE
     );
-    public static final Registry<ResourceLocation> CUSTOM_STAT = registerSimple(Registries.CUSTOM_STAT, registry -> Stats.JUMP);
+    public static final Registry<Identifier> CUSTOM_STAT = registerSimple(Registries.CUSTOM_STAT, registry -> Stats.JUMP);
     public static final DefaultedRegistry<ChunkStatus> CHUNK_STATUS = registerDefaulted(Registries.CHUNK_STATUS, "empty", registry -> ChunkStatus.EMPTY);
     public static final Registry<RuleTestType<?>> RULE_TEST = registerSimple(Registries.RULE_TEST, registry -> RuleTestType.ALWAYS_TRUE_TEST);
     public static final Registry<RuleBlockEntityModifierType<?>> RULE_BLOCK_ENTITY_MODIFIER = registerSimple(
@@ -211,7 +210,6 @@ public class BuiltInRegistries {
         Registries.MEMORY_MODULE_TYPE, "dummy", registry -> MemoryModuleType.DUMMY
     );
     public static final DefaultedRegistry<SensorType<?>> SENSOR_TYPE = registerDefaulted(Registries.SENSOR_TYPE, "dummy", registry -> SensorType.DUMMY);
-    public static final Registry<Schedule> SCHEDULE = registerSimple(Registries.SCHEDULE, registry -> Schedule.EMPTY);
     public static final Registry<Activity> ACTIVITY = registerSimple(Registries.ACTIVITY, registry -> Activity.IDLE);
     public static final Registry<LootPoolEntryType> LOOT_POOL_ENTRY_TYPE = registerSimple(Registries.LOOT_POOL_ENTRY_TYPE, registry -> LootPoolEntries.EMPTY);
     public static final Registry<LootItemFunctionType<?>> LOOT_FUNCTION_TYPE = registerSimple(
@@ -359,36 +357,36 @@ public class BuiltInRegistries {
     public static final Registry<Consumer<GameTestHelper>> TEST_FUNCTION = registerSimple(Registries.TEST_FUNCTION, BuiltinTestFunctions::bootstrap);
     public static final Registry<? extends Registry<?>> REGISTRY = WRITABLE_REGISTRY;
 
-    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, BuiltInRegistries.RegistryBootstrap<T> registryBootstrap) {
-        return internalRegister(resourceKey, new MappedRegistry<>(resourceKey, Lifecycle.stable(), false), registryBootstrap);
+    private static <T> Registry<T> registerSimple(final ResourceKey<? extends Registry<T>> name, final BuiltInRegistries.RegistryBootstrap<T> loader) {
+        return internalRegister(name, new MappedRegistry<>(name, Lifecycle.stable(), false), loader);
     }
 
     private static <T> Registry<T> registerSimpleWithIntrusiveHolders(
-        ResourceKey<? extends Registry<T>> resourceKey, BuiltInRegistries.RegistryBootstrap<T> registryBootstrap
+        final ResourceKey<? extends Registry<T>> name, final BuiltInRegistries.RegistryBootstrap<T> loader
     ) {
-        return internalRegister(resourceKey, new MappedRegistry<>(resourceKey, Lifecycle.stable(), true), registryBootstrap);
+        return internalRegister(name, new MappedRegistry<>(name, Lifecycle.stable(), true), loader);
     }
 
     private static <T> DefaultedRegistry<T> registerDefaulted(
-        ResourceKey<? extends Registry<T>> resourceKey, String string, BuiltInRegistries.RegistryBootstrap<T> registryBootstrap
+        final ResourceKey<? extends Registry<T>> name, final String defaultKey, final BuiltInRegistries.RegistryBootstrap<T> loader
     ) {
-        return internalRegister(resourceKey, new DefaultedMappedRegistry<>(string, resourceKey, Lifecycle.stable(), false), registryBootstrap);
+        return internalRegister(name, new DefaultedMappedRegistry<>(defaultKey, name, Lifecycle.stable(), false), loader);
     }
 
     private static <T> DefaultedRegistry<T> registerDefaultedWithIntrusiveHolders(
-        ResourceKey<? extends Registry<T>> resourceKey, String string, BuiltInRegistries.RegistryBootstrap<T> registryBootstrap
+        final ResourceKey<? extends Registry<T>> name, final String defaultKey, final BuiltInRegistries.RegistryBootstrap<T> loader
     ) {
-        return internalRegister(resourceKey, new DefaultedMappedRegistry<>(string, resourceKey, Lifecycle.stable(), true), registryBootstrap);
+        return internalRegister(name, new DefaultedMappedRegistry<>(defaultKey, name, Lifecycle.stable(), true), loader);
     }
 
     private static <T, R extends WritableRegistry<T>> R internalRegister(
-        ResourceKey<? extends Registry<T>> resourceKey, R writableRegistry, BuiltInRegistries.RegistryBootstrap<T> registryBootstrap
+        final ResourceKey<? extends Registry<T>> name, final R registry, final BuiltInRegistries.RegistryBootstrap<T> loader
     ) {
-        Bootstrap.checkBootstrapCalled(() -> "registry " + resourceKey.location());
-        ResourceLocation resourceLocation = resourceKey.location();
-        LOADERS.put(resourceLocation, () -> registryBootstrap.run(writableRegistry));
-        WRITABLE_REGISTRY.register((ResourceKey<WritableRegistry<?>>)resourceKey, writableRegistry, RegistrationInfo.BUILT_IN);
-        return writableRegistry;
+        Bootstrap.checkBootstrapCalled(() -> "registry " + name.identifier());
+        Identifier key = name.identifier();
+        LOADERS.put(key, () -> loader.run(registry));
+        WRITABLE_REGISTRY.register((ResourceKey<WritableRegistry<?>>)name, registry, RegistrationInfo.BUILT_IN);
+        return registry;
     }
 
     public static void bootStrap() {
@@ -398,9 +396,9 @@ public class BuiltInRegistries {
     }
 
     private static void createContents() {
-        LOADERS.forEach((resourceLocation, supplier) -> {
-            if (supplier.get() == null) {
-                LOGGER.error("Unable to bootstrap registry '{}'", resourceLocation);
+        LOADERS.forEach((key, value) -> {
+            if (value.get() == null) {
+                LOGGER.error("Unable to bootstrap registry '{}'", key);
             }
         });
     }
@@ -414,29 +412,29 @@ public class BuiltInRegistries {
         }
     }
 
-    private static <T extends Registry<?>> void validate(Registry<T> registry) {
-        registry.forEach(registry2 -> {
-            if (registry2.keySet().isEmpty()) {
-                Util.logAndPauseIfInIde("Registry '" + registry.getKey((T)registry2) + "' was empty after loading");
+    private static <T extends Registry<?>> void validate(final Registry<T> registry) {
+        registry.forEach(r -> {
+            if (r.keySet().isEmpty()) {
+                Util.logAndPauseIfInIde("Registry '" + registry.getKey((T)r) + "' was empty after loading");
             }
 
-            if (registry2 instanceof DefaultedRegistry) {
-                ResourceLocation resourceLocation = ((DefaultedRegistry)registry2).getDefaultKey();
-                Objects.requireNonNull(registry2.getValue(resourceLocation), "Missing default of DefaultedMappedRegistry: " + resourceLocation);
+            if (r instanceof DefaultedRegistry) {
+                Identifier key = ((DefaultedRegistry)r).getDefaultKey();
+                Objects.requireNonNull(r.getValue(key), "Missing default of DefaultedMappedRegistry: " + key);
             }
         });
     }
 
-    public static <T> HolderGetter<T> acquireBootstrapRegistrationLookup(Registry<T> registry) {
+    public static <T> HolderGetter<T> acquireBootstrapRegistrationLookup(final Registry<T> registry) {
         return ((WritableRegistry)registry).createRegistrationLookup();
     }
 
-    private static void bindBootstrappedTagsToEmpty(Registry<?> registry) {
+    private static void bindBootstrappedTagsToEmpty(final Registry<?> registry) {
         ((MappedRegistry)registry).bindAllTagsToEmpty();
     }
 
     @FunctionalInterface
-    interface RegistryBootstrap<T> {
+    private interface RegistryBootstrap<T> {
         Object run(Registry<T> registry);
     }
 }

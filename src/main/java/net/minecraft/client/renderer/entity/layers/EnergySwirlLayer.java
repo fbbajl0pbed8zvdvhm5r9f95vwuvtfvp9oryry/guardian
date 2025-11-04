@@ -9,40 +9,42 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class EnergySwirlLayer<S extends EntityRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
-    public EnergySwirlLayer(RenderLayerParent<S, M> renderLayerParent) {
-        super(renderLayerParent);
+    public EnergySwirlLayer(final RenderLayerParent<S, M> renderer) {
+        super(renderer);
     }
 
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S entityRenderState, float f, float g) {
-        if (this.isPowered(entityRenderState)) {
-            float h = entityRenderState.ageInTicks;
-            M entityModel = this.model();
+    public void submit(
+        final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords, final S state, final float yRot, final float xRot
+    ) {
+        if (this.isPowered(state)) {
+            float t = state.ageInTicks;
+            M model = this.model();
             submitNodeCollector.order(1)
                 .submitModel(
-                    entityModel,
-                    entityRenderState,
+                    model,
+                    state,
                     poseStack,
-                    RenderTypes.energySwirl(this.getTextureLocation(), this.xOffset(h) % 1.0F, h * 0.01F % 1.0F),
-                    i,
+                    RenderTypes.energySwirl(this.getTextureLocation(), this.xOffset(t) % 1.0F, t * 0.01F % 1.0F),
+                    lightCoords,
                     OverlayTexture.NO_OVERLAY,
                     -8355712,
                     null,
-                    entityRenderState.outlineColor,
+                    state.outlineColor,
                     null
                 );
         }
     }
 
-    protected abstract boolean isPowered(S entityRenderState);
+    protected abstract boolean isPowered(S state);
 
-    protected abstract float xOffset(float f);
+    protected abstract float xOffset(final float t);
 
-    protected abstract ResourceLocation getTextureLocation();
+    protected abstract Identifier getTextureLocation();
 
     protected abstract M model();
 }

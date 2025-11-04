@@ -27,8 +27,8 @@ public class TraderLlama extends Llama {
     private static final int DEFAULT_DESPAWN_DELAY = 47999;
     private int despawnDelay = 47999;
 
-    public TraderLlama(EntityType<? extends TraderLlama> entityType, Level level) {
-        super(entityType, level);
+    public TraderLlama(final EntityType<? extends TraderLlama> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -42,15 +42,15 @@ public class TraderLlama extends Llama {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("DespawnDelay", this.despawnDelay);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("DespawnDelay", this.despawnDelay);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.despawnDelay = valueInput.getIntOr("DespawnDelay", 47999);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.despawnDelay = input.getIntOr("DespawnDelay", 47999);
     }
 
     @Override
@@ -59,23 +59,18 @@ public class TraderLlama extends Llama {
         this.goalSelector.addGoal(1, new PanicGoal(this, 2.0));
         this.targetSelector.addGoal(1, new TraderLlama.TraderLlamaDefendWanderingTraderGoal(this));
         this.targetSelector
-            .addGoal(
-                2,
-                new NearestAttackableTargetGoal<>(
-                    this, Zombie.class, true, (livingEntity, serverLevel) -> livingEntity.getType() != EntityType.ZOMBIFIED_PIGLIN
-                )
-            );
+            .addGoal(2, new NearestAttackableTargetGoal<>(this, Zombie.class, true, (target, level) -> target.getType() != EntityType.ZOMBIFIED_PIGLIN));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, AbstractIllager.class, true));
     }
 
-    public void setDespawnDelay(int i) {
-        this.despawnDelay = i;
+    public void setDespawnDelay(final int despawnDelay) {
+        this.despawnDelay = despawnDelay;
     }
 
     @Override
-    protected void doPlayerRide(Player player) {
-        Entity entity = this.getLeashHolder();
-        if (!(entity instanceof WanderingTrader)) {
+    protected void doPlayerRide(final Player player) {
+        Entity leashHolder = this.getLeashHolder();
+        if (!(leashHolder instanceof WanderingTrader)) {
             super.doPlayerRide(player);
         }
     }
@@ -112,20 +107,17 @@ public class TraderLlama extends Llama {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        if (entitySpawnReason == EntitySpawnReason.EVENT) {
+        if (spawnReason == EntitySpawnReason.EVENT) {
             this.setAge(0);
         }
 
-        if (spawnGroupData == null) {
-            spawnGroupData = new AgeableMob.AgeableMobGroupData(false);
+        if (groupData == null) {
+            groupData = new AgeableMob.AgeableMobGroupData(false);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     protected static class TraderLlamaDefendWanderingTraderGoal extends TargetGoal {
@@ -133,9 +125,9 @@ public class TraderLlama extends Llama {
         private LivingEntity ownerLastHurtBy;
         private int timestamp;
 
-        public TraderLlamaDefendWanderingTraderGoal(Llama llama) {
-            super(llama, false);
-            this.llama = llama;
+        public TraderLlamaDefendWanderingTraderGoal(final Llama tameAnimal) {
+            super(tameAnimal, false);
+            this.llama = tameAnimal;
             this.setFlags(EnumSet.of(Goal.Flag.TARGET));
         }
 
@@ -143,21 +135,21 @@ public class TraderLlama extends Llama {
         public boolean canUse() {
             if (!this.llama.isLeashed()) {
                 return false;
-            } else if (!(this.llama.getLeashHolder() instanceof WanderingTrader wanderingTrader)) {
+            } else if (!(this.llama.getLeashHolder() instanceof WanderingTrader owner)) {
                 return false;
             } else {
-                this.ownerLastHurtBy = wanderingTrader.getLastHurtByMob();
-                int i = wanderingTrader.getLastHurtByMobTimestamp();
-                return i != this.timestamp && this.canAttack(this.ownerLastHurtBy, TargetingConditions.DEFAULT);
+                this.ownerLastHurtBy = owner.getLastHurtByMob();
+                int timeStamp = owner.getLastHurtByMobTimestamp();
+                return timeStamp != this.timestamp && this.canAttack(this.ownerLastHurtBy, TargetingConditions.DEFAULT);
             }
         }
 
         @Override
         public void start() {
             this.mob.setTarget(this.ownerLastHurtBy);
-            Entity entity = this.llama.getLeashHolder();
-            if (entity instanceof WanderingTrader) {
-                this.timestamp = ((WanderingTrader)entity).getLastHurtByMobTimestamp();
+            Entity leashHolder = this.llama.getLeashHolder();
+            if (leashHolder instanceof WanderingTrader) {
+                this.timestamp = ((WanderingTrader)leashHolder).getLastHurtByMobTimestamp();
             }
 
             super.start();

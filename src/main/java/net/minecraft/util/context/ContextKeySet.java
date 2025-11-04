@@ -8,9 +8,9 @@ public class ContextKeySet {
     private final Set<ContextKey<?>> required;
     private final Set<ContextKey<?>> allowed;
 
-    ContextKeySet(Set<ContextKey<?>> set, Set<ContextKey<?>> set2) {
-        this.required = Set.copyOf(set);
-        this.allowed = Set.copyOf(Sets.union(set, set2));
+    private ContextKeySet(final Set<ContextKey<?>> required, final Set<ContextKey<?>> optional) {
+        this.required = Set.copyOf(required);
+        this.allowed = Set.copyOf(Sets.union(required, optional));
     }
 
     public Set<ContextKey<?>> required() {
@@ -23,30 +23,28 @@ public class ContextKeySet {
 
     @Override
     public String toString() {
-        return "["
-            + Joiner.on(", ").join(this.allowed.stream().map(contextKey -> (this.required.contains(contextKey) ? "!" : "") + contextKey.name()).iterator())
-            + "]";
+        return "[" + Joiner.on(", ").join(this.allowed.stream().map(k -> (this.required.contains(k) ? "!" : "") + k.name()).iterator()) + "]";
     }
 
     public static class Builder {
         private final Set<ContextKey<?>> required = Sets.newIdentityHashSet();
         private final Set<ContextKey<?>> optional = Sets.newIdentityHashSet();
 
-        public ContextKeySet.Builder required(ContextKey<?> contextKey) {
-            if (this.optional.contains(contextKey)) {
-                throw new IllegalArgumentException("Parameter " + contextKey.name() + " is already optional");
+        public ContextKeySet.Builder required(final ContextKey<?> param) {
+            if (this.optional.contains(param)) {
+                throw new IllegalArgumentException("Parameter " + param.name() + " is already optional");
             }
 
-            this.required.add(contextKey);
+            this.required.add(param);
             return this;
         }
 
-        public ContextKeySet.Builder optional(ContextKey<?> contextKey) {
-            if (this.required.contains(contextKey)) {
-                throw new IllegalArgumentException("Parameter " + contextKey.name() + " is already required");
+        public ContextKeySet.Builder optional(final ContextKey<?> param) {
+            if (this.required.contains(param)) {
+                throw new IllegalArgumentException("Parameter " + param.name() + " is already required");
             }
 
-            this.optional.add(contextKey);
+            this.optional.add(param);
             return this;
         }
 

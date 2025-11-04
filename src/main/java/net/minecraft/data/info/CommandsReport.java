@@ -15,22 +15,20 @@ public class CommandsReport implements DataProvider {
     private final PackOutput output;
     private final CompletableFuture<HolderLookup.Provider> registries;
 
-    public CommandsReport(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        this.output = packOutput;
-        this.registries = completableFuture;
+    public CommandsReport(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
+        this.output = output;
+        this.registries = registries;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(final CachedOutput cache) {
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("commands.json");
         return this.registries
             .thenCompose(
                 provider -> {
-                    CommandDispatcher<CommandSourceStack> commandDispatcher = new Commands(
-                            Commands.CommandSelection.ALL, Commands.createValidationContext(provider)
-                        )
+                    CommandDispatcher<CommandSourceStack> dispatcher = new Commands(Commands.CommandSelection.ALL, Commands.createValidationContext(provider))
                         .getDispatcher();
-                    return DataProvider.saveStable(cachedOutput, ArgumentUtils.serializeNodeToJson(commandDispatcher, commandDispatcher.getRoot()), path);
+                    return DataProvider.saveStable(cache, ArgumentUtils.serializeNodeToJson(dispatcher, dispatcher.getRoot()), path);
                 }
             );
     }

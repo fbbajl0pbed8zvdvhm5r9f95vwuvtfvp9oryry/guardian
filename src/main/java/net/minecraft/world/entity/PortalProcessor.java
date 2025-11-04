@@ -12,23 +12,23 @@ public class PortalProcessor {
     private int portalTime;
     private boolean insidePortalThisTick;
 
-    public PortalProcessor(Portal portal, BlockPos blockPos) {
+    public PortalProcessor(final Portal portal, final BlockPos portalEntryPosition) {
         this.portal = portal;
-        this.entryPosition = blockPos;
+        this.entryPosition = portalEntryPosition;
         this.insidePortalThisTick = true;
     }
 
-    public boolean processPortalTeleportation(ServerLevel serverLevel, Entity entity, boolean bl) {
+    public boolean processPortalTeleportation(final ServerLevel serverLevel, final Entity entity, final boolean allowedToTeleport) {
         if (!this.insidePortalThisTick) {
             this.decayTick();
             return false;
         } else {
             this.insidePortalThisTick = false;
-            return bl && this.portalTime++ >= this.portal.getPortalTransitionTime(serverLevel, entity);
+            return allowedToTeleport && this.portalTime++ >= this.portal.getPortalTransitionTime(serverLevel, entity);
         }
     }
 
-    public @Nullable TeleportTransition getPortalDestination(ServerLevel serverLevel, Entity entity) {
+    public @Nullable TeleportTransition getPortalDestination(final ServerLevel serverLevel, final Entity entity) {
         return this.portal.getPortalDestination(serverLevel, entity, this.entryPosition);
     }
 
@@ -48,8 +48,8 @@ public class PortalProcessor {
         return this.entryPosition;
     }
 
-    public void updateEntryPosition(BlockPos blockPos) {
-        this.entryPosition = blockPos;
+    public void updateEntryPosition(final BlockPos entryPosition) {
+        this.entryPosition = entryPosition;
     }
 
     public int getPortalTime() {
@@ -60,11 +60,11 @@ public class PortalProcessor {
         return this.insidePortalThisTick;
     }
 
-    public void setAsInsidePortalThisTick(boolean bl) {
-        this.insidePortalThisTick = bl;
+    public void setAsInsidePortalThisTick(final boolean insidePortal) {
+        this.insidePortalThisTick = insidePortal;
     }
 
-    public boolean isSamePortal(Portal portal) {
+    public boolean isSamePortal(final Portal portal) {
         return this.portal == portal;
     }
 }

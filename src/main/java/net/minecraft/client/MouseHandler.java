@@ -15,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -25,6 +24,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.util.Mth;
 import net.minecraft.util.SmoothDouble;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import org.joml.Vector2i;
 import org.jspecify.annotations.Nullable;
@@ -56,27 +56,27 @@ public class MouseHandler {
     private double lastHandleMovementTime = Double.MIN_VALUE;
     private boolean mouseGrabbed;
 
-    public MouseHandler(Minecraft minecraft) {
+    public MouseHandler(final Minecraft minecraft) {
         this.minecraft = minecraft;
         this.scrollWheelHandler = new ScrollWheelHandler();
     }
 
-    private void onButton(long l, MouseButtonInfo mouseButtonInfo, @MouseButtonInfo.Action int i) {
+    private void onButton(final long handle, final MouseButtonInfo rawButtonInfo, @MouseButtonInfo.Action final int action) {
         Window window = this.minecraft.getWindow();
-        if (l == window.handle()) {
+        if (handle == window.handle()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();
             if (this.minecraft.screen != null) {
                 this.minecraft.setLastInputType(InputType.MOUSE);
             }
 
-            boolean bl = i == 1;
-            MouseButtonInfo mouseButtonInfo2 = this.simulateRightClick(mouseButtonInfo, bl);
-            if (bl) {
+            boolean pressed = action == 1;
+            MouseButtonInfo buttonInfo = this.simulateRightClick(rawButtonInfo, pressed);
+            if (pressed) {
                 if (this.minecraft.options.touchscreen().get() && this.clickDepth++ > 0) {
                     return;
                 }
 
-                this.activeButton = mouseButtonInfo2;
+                this.activeButton = buttonInfo;
                 this.mousePressedTime = Blaze3D.getTime();
             } else if (this.activeButton != null) {
                 if (this.minecraft.options.touchscreen().get() && --this.clickDepth > 0) {
@@ -88,95 +88,95 @@ public class MouseHandler {
 
             if (this.minecraft.getOverlay() == null) {
                 if (this.minecraft.screen == null) {
-                    if (!this.mouseGrabbed && bl) {
+                    if (!this.mouseGrabbed && pressed) {
                         this.grabMouse();
                     }
                 } else {
-                    double d = this.getScaledXPos(window);
-                    double e = this.getScaledYPos(window);
+                    double xm = this.getScaledXPos(window);
+                    double ym = this.getScaledYPos(window);
                     Screen screen = this.minecraft.screen;
-                    MouseButtonEvent mouseButtonEvent = new MouseButtonEvent(d, e, mouseButtonInfo2);
-                    if (bl) {
+                    MouseButtonEvent event = new MouseButtonEvent(xm, ym, buttonInfo);
+                    if (pressed) {
                         screen.afterMouseAction();
 
                         try {
-                            long m = Util.getMillis();
-                            boolean bl2 = this.lastClick != null
-                                && m - this.lastClick.time() < 250L
+                            long currentTime = Util.getMillis();
+                            boolean doubleClick = this.lastClick != null
+                                && currentTime - this.lastClick.time() < 250L
                                 && this.lastClick.screen() == screen
-                                && this.lastClickButton == mouseButtonEvent.button();
-                            if (screen.mouseClicked(mouseButtonEvent, bl2)) {
-                                this.lastClick = new MouseHandler.LastClick(m, screen);
-                                this.lastClickButton = mouseButtonInfo2.button();
+                                && this.lastClickButton == event.button();
+                            if (screen.mouseClicked(event, doubleClick)) {
+                                this.lastClick = new MouseHandler.LastClick(currentTime, screen);
+                                this.lastClickButton = buttonInfo.button();
                                 return;
                             }
-                        } catch (Throwable throwable) {
-                            CrashReport crashReport = CrashReport.forThrowable(throwable, "mouseClicked event handler");
-                            screen.fillCrashDetails(crashReport);
-                            CrashReportCategory crashReportCategory = crashReport.addCategory("Mouse");
-                            this.fillMousePositionDetails(crashReportCategory, window);
-                            crashReportCategory.setDetail("Button", mouseButtonEvent.button());
-                            throw new ReportedException(crashReport);
+                        } catch (Throwable t) {
+                            CrashReport report = CrashReport.forThrowable(t, "mouseClicked event handler");
+                            screen.fillCrashDetails(report);
+                            CrashReportCategory mouseDetails = report.addCategory("Mouse");
+                            this.fillMousePositionDetails(mouseDetails, window);
+                            mouseDetails.setDetail("Button", event.button());
+                            throw new ReportedException(report);
                         }
                     } else {
                         try {
-                            if (screen.mouseReleased(mouseButtonEvent)) {
+                            if (screen.mouseReleased(event)) {
                                 return;
                             }
-                        } catch (Throwable throwable2) {
-                            CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "mouseReleased event handler");
-                            screen.fillCrashDetails(crashReport2);
-                            CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Mouse");
-                            this.fillMousePositionDetails(crashReportCategory2, window);
-                            crashReportCategory2.setDetail("Button", mouseButtonEvent.button());
-                            throw new ReportedException(crashReport2);
+                        } catch (Throwable t) {
+                            CrashReport report = CrashReport.forThrowable(t, "mouseReleased event handler");
+                            screen.fillCrashDetails(report);
+                            CrashReportCategory mouseDetails = report.addCategory("Mouse");
+                            this.fillMousePositionDetails(mouseDetails, window);
+                            mouseDetails.setDetail("Button", event.button());
+                            throw new ReportedException(report);
                         }
                     }
                 }
             }
 
             if (this.minecraft.screen == null && this.minecraft.getOverlay() == null) {
-                if (mouseButtonInfo2.button() == 0) {
-                    this.isLeftPressed = bl;
-                } else if (mouseButtonInfo2.button() == 2) {
-                    this.isMiddlePressed = bl;
-                } else if (mouseButtonInfo2.button() == 1) {
-                    this.isRightPressed = bl;
+                if (buttonInfo.button() == 0) {
+                    this.isLeftPressed = pressed;
+                } else if (buttonInfo.button() == 2) {
+                    this.isMiddlePressed = pressed;
+                } else if (buttonInfo.button() == 1) {
+                    this.isRightPressed = pressed;
                 }
 
-                InputConstants.Key key = InputConstants.Type.MOUSE.getOrCreate(mouseButtonInfo2.button());
-                KeyMapping.set(key, bl);
-                if (bl) {
-                    KeyMapping.click(key);
+                InputConstants.Key mouseKey = InputConstants.Type.MOUSE.getOrCreate(buttonInfo.button());
+                KeyMapping.set(mouseKey, pressed);
+                if (pressed) {
+                    KeyMapping.click(mouseKey);
                 }
             }
         }
     }
 
-    private MouseButtonInfo simulateRightClick(MouseButtonInfo mouseButtonInfo, boolean bl) {
-        if (InputQuirks.SIMULATE_RIGHT_CLICK_WITH_LONG_LEFT_CLICK && mouseButtonInfo.button() == 0) {
-            if (bl) {
-                if ((mouseButtonInfo.modifiers() & 2) == 2) {
+    private MouseButtonInfo simulateRightClick(final MouseButtonInfo info, final boolean pressed) {
+        if (InputQuirks.SIMULATE_RIGHT_CLICK_WITH_LONG_LEFT_CLICK && info.button() == 0) {
+            if (pressed) {
+                if ((info.modifiers() & 2) == 2) {
                     this.fakeRightMouse++;
-                    return new MouseButtonInfo(1, mouseButtonInfo.modifiers());
+                    return new MouseButtonInfo(1, info.modifiers());
                 }
             } else if (this.fakeRightMouse > 0) {
                 this.fakeRightMouse--;
-                return new MouseButtonInfo(1, mouseButtonInfo.modifiers());
+                return new MouseButtonInfo(1, info.modifiers());
             }
         }
 
-        return mouseButtonInfo;
+        return info;
     }
 
-    public void fillMousePositionDetails(CrashReportCategory crashReportCategory, Window window) {
-        crashReportCategory.setDetail(
+    public void fillMousePositionDetails(final CrashReportCategory category, final Window window) {
+        category.setDetail(
             "Mouse location",
             () -> String.format(
                 Locale.ROOT, "Scaled: (%f, %f). Absolute: (%f, %f)", getScaledXPos(window, this.xpos), getScaledYPos(window, this.ypos), this.xpos, this.ypos
             )
         );
-        crashReportCategory.setDetail(
+        category.setDetail(
             "Screen size",
             () -> String.format(
                 Locale.ROOT,
@@ -190,135 +190,139 @@ public class MouseHandler {
         );
     }
 
-    private void onScroll(long l, double d, double e) {
-        if (l == this.minecraft.getWindow().handle()) {
+    private void onScroll(final long handle, final double xoffset, final double yoffset) {
+        if (handle == this.minecraft.getWindow().handle()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();
-            boolean bl = this.minecraft.options.discreteMouseScroll().get();
-            double f = this.minecraft.options.mouseWheelSensitivity().get();
-            double g = (bl ? Math.signum(d) : d) * f;
-            double h = (bl ? Math.signum(e) : e) * f;
+            boolean discreteScroll = this.minecraft.options.discreteMouseScroll().get();
+            double scrollSensitivity = this.minecraft.options.mouseWheelSensitivity().get();
+            double scaledXOffset = (discreteScroll ? Math.signum(xoffset) : xoffset) * scrollSensitivity;
+            double scaledYOffset = (discreteScroll ? Math.signum(yoffset) : yoffset) * scrollSensitivity;
             if (this.minecraft.getOverlay() == null) {
                 if (this.minecraft.screen != null) {
-                    double i = this.getScaledXPos(this.minecraft.getWindow());
-                    double j = this.getScaledYPos(this.minecraft.getWindow());
-                    this.minecraft.screen.mouseScrolled(i, j, g, h);
+                    double xm = this.getScaledXPos(this.minecraft.getWindow());
+                    double ym = this.getScaledYPos(this.minecraft.getWindow());
+                    this.minecraft.screen.mouseScrolled(xm, ym, scaledXOffset, scaledYOffset);
                     this.minecraft.screen.afterMouseAction();
                 } else if (this.minecraft.player != null) {
-                    Vector2i vector2i = this.scrollWheelHandler.onMouseScroll(g, h);
-                    if (vector2i.x == 0 && vector2i.y == 0) {
+                    Vector2i wheelXY = this.scrollWheelHandler.onMouseScroll(scaledXOffset, scaledYOffset);
+                    if (wheelXY.x == 0 && wheelXY.y == 0) {
                         return;
                     }
 
-                    int k = vector2i.y == 0 ? -vector2i.x : vector2i.y;
+                    int wheel = wheelXY.y == 0 ? -wheelXY.x : wheelXY.y;
                     if (this.minecraft.player.isSpectator()) {
                         if (this.minecraft.gui.getSpectatorGui().isMenuActive()) {
-                            this.minecraft.gui.getSpectatorGui().onMouseScrolled(-k);
+                            this.minecraft.gui.getSpectatorGui().onMouseScrolled(-wheel);
                         } else {
-                            float m = Mth.clamp(this.minecraft.player.getAbilities().getFlyingSpeed() + vector2i.y * 0.005F, 0.0F, 0.2F);
-                            this.minecraft.player.getAbilities().setFlyingSpeed(m);
+                            float speed = Mth.clamp(this.minecraft.player.getAbilities().getFlyingSpeed() + wheelXY.y * 0.005F, 0.0F, 0.2F);
+                            this.minecraft.player.getAbilities().setFlyingSpeed(speed);
                         }
                     } else {
                         Inventory inventory = this.minecraft.player.getInventory();
-                        inventory.setSelectedSlot(ScrollWheelHandler.getNextScrollWheelSelection(k, inventory.getSelectedSlot(), Inventory.getSelectionSize()));
+                        inventory.setSelectedSlot(
+                            ScrollWheelHandler.getNextScrollWheelSelection(wheel, inventory.getSelectedSlot(), Inventory.getSelectionSize())
+                        );
                     }
                 }
             }
         }
     }
 
-    private void onDrop(long l, List<Path> list, int i) {
+    private void onDrop(final long handle, final List<Path> files, final int failedCount) {
         this.minecraft.getFramerateLimitTracker().onInputReceived();
         if (this.minecraft.screen != null) {
-            this.minecraft.screen.onFilesDrop(list);
+            this.minecraft.screen.onFilesDrop(files);
         }
 
-        if (i > 0) {
-            SystemToast.onFileDropFailure(this.minecraft, i);
+        if (failedCount > 0) {
+            SystemToast.onFileDropFailure(this.minecraft, failedCount);
         }
     }
 
-    public void setup(Window window) {
-        InputConstants.setupMouseCallbacks(window, (l, d, e) -> this.minecraft.execute(() -> this.onMove(l, d, e)), (l, i, j, k) -> {
-            MouseButtonInfo mouseButtonInfo = new MouseButtonInfo(i, k);
-            this.minecraft.execute(() -> this.onButton(l, mouseButtonInfo, j));
-        }, (l, d, e) -> this.minecraft.execute(() -> this.onScroll(l, d, e)), (l, i, m) -> {
-            List<Path> list = new ArrayList<>(i);
-            int j = 0;
+    public void setup(final Window window) {
+        InputConstants.setupMouseCallbacks(
+            window, (window1, xpos, ypos) -> this.minecraft.execute(() -> this.onMove(window1, xpos, ypos)), (window1, button, action, mods) -> {
+                MouseButtonInfo buttonInfo = new MouseButtonInfo(button, mods);
+                this.minecraft.execute(() -> this.onButton(window1, buttonInfo, action));
+            }, (window1, xoffset, yoffset) -> this.minecraft.execute(() -> this.onScroll(window1, xoffset, yoffset)), (window1, count, namesPtr) -> {
+                List<Path> names = new ArrayList<>(count);
+                int failedCount = 0;
 
-            for (int k = 0; k < i; k++) {
-                String string = GLFWDropCallback.getName(m, k);
+                for (int i = 0; i < count; i++) {
+                    String name = GLFWDropCallback.getName(namesPtr, i);
 
-                try {
-                    list.add(Paths.get(string));
-                } catch (InvalidPathException invalidPathException) {
-                    j++;
-                    LOGGER.error("Failed to parse path '{}'", string, invalidPathException);
+                    try {
+                        names.add(Paths.get(name));
+                    } catch (InvalidPathException e) {
+                        failedCount++;
+                        LOGGER.error("Failed to parse path '{}'", name, e);
+                    }
+                }
+
+                if (!names.isEmpty()) {
+                    int finalFailedCount = failedCount;
+                    this.minecraft.execute(() -> this.onDrop(window1, names, finalFailedCount));
                 }
             }
-
-            if (!list.isEmpty()) {
-                int n = j;
-                this.minecraft.execute(() -> this.onDrop(l, list, n));
-            }
-        });
+        );
     }
 
-    private void onMove(long l, double d, double e) {
-        if (l == this.minecraft.getWindow().handle()) {
+    private void onMove(final long handle, final double xpos, final double ypos) {
+        if (handle == this.minecraft.getWindow().handle()) {
             if (this.ignoreFirstMove) {
-                this.xpos = d;
-                this.ypos = e;
+                this.xpos = xpos;
+                this.ypos = ypos;
                 this.ignoreFirstMove = false;
             } else {
                 if (this.minecraft.isWindowActive()) {
-                    this.accumulatedDX = this.accumulatedDX + (d - this.xpos);
-                    this.accumulatedDY = this.accumulatedDY + (e - this.ypos);
+                    this.accumulatedDX = this.accumulatedDX + (xpos - this.xpos);
+                    this.accumulatedDY = this.accumulatedDY + (ypos - this.ypos);
                 }
 
-                this.xpos = d;
-                this.ypos = e;
+                this.xpos = xpos;
+                this.ypos = ypos;
             }
         }
     }
 
     public void handleAccumulatedMovement() {
-        double d = Blaze3D.getTime();
-        double e = d - this.lastHandleMovementTime;
-        this.lastHandleMovementTime = d;
+        double time = Blaze3D.getTime();
+        double mousea = time - this.lastHandleMovementTime;
+        this.lastHandleMovementTime = time;
         if (this.minecraft.isWindowActive()) {
             Screen screen = this.minecraft.screen;
-            boolean bl = this.accumulatedDX != 0.0 || this.accumulatedDY != 0.0;
-            if (bl) {
+            boolean mouseMoved = this.accumulatedDX != 0.0 || this.accumulatedDY != 0.0;
+            if (mouseMoved) {
                 this.minecraft.getFramerateLimitTracker().onInputReceived();
             }
 
-            if (screen != null && this.minecraft.getOverlay() == null && bl) {
+            if (screen != null && this.minecraft.getOverlay() == null && mouseMoved) {
                 Window window = this.minecraft.getWindow();
-                double f = this.getScaledXPos(window);
-                double g = this.getScaledYPos(window);
+                double xm = this.getScaledXPos(window);
+                double ym = this.getScaledYPos(window);
 
                 try {
-                    screen.mouseMoved(f, g);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.forThrowable(throwable, "mouseMoved event handler");
-                    screen.fillCrashDetails(crashReport);
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Mouse");
-                    this.fillMousePositionDetails(crashReportCategory, window);
-                    throw new ReportedException(crashReport);
+                    screen.mouseMoved(xm, ym);
+                } catch (Throwable t) {
+                    CrashReport report = CrashReport.forThrowable(t, "mouseMoved event handler");
+                    screen.fillCrashDetails(report);
+                    CrashReportCategory mouseDetails = report.addCategory("Mouse");
+                    this.fillMousePositionDetails(mouseDetails, window);
+                    throw new ReportedException(report);
                 }
 
                 if (this.activeButton != null && this.mousePressedTime > 0.0) {
-                    double h = getScaledXPos(window, this.accumulatedDX);
-                    double i = getScaledYPos(window, this.accumulatedDY);
+                    double dx = getScaledXPos(window, this.accumulatedDX);
+                    double dy = getScaledYPos(window, this.accumulatedDY);
 
                     try {
-                        screen.mouseDragged(new MouseButtonEvent(f, g, this.activeButton), h, i);
-                    } catch (Throwable throwable2) {
-                        CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "mouseDragged event handler");
-                        screen.fillCrashDetails(crashReport2);
-                        CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Mouse");
-                        this.fillMousePositionDetails(crashReportCategory2, window);
-                        throw new ReportedException(crashReport2);
+                        screen.mouseDragged(new MouseButtonEvent(xm, ym, this.activeButton), dx, dy);
+                    } catch (Throwable t) {
+                        CrashReport report = CrashReport.forThrowable(t, "mouseDragged event handler");
+                        screen.fillCrashDetails(report);
+                        CrashReportCategory mouseDetails = report.addCategory("Mouse");
+                        this.fillMousePositionDetails(mouseDetails, window);
+                        throw new ReportedException(report);
                     }
                 }
 
@@ -326,7 +330,7 @@ public class MouseHandler {
             }
 
             if (this.isMouseGrabbed() && this.minecraft.player != null) {
-                this.turnPlayer(e);
+                this.turnPlayer(mousea);
             }
         }
 
@@ -334,48 +338,48 @@ public class MouseHandler {
         this.accumulatedDY = 0.0;
     }
 
-    public static double getScaledXPos(Window window, double d) {
-        return d * window.getGuiScaledWidth() / window.getScreenWidth();
+    public static double getScaledXPos(final Window window, final double x) {
+        return x * window.getGuiScaledWidth() / window.getScreenWidth();
     }
 
-    public double getScaledXPos(Window window) {
+    public double getScaledXPos(final Window window) {
         return getScaledXPos(window, this.xpos);
     }
 
-    public static double getScaledYPos(Window window, double d) {
-        return d * window.getGuiScaledHeight() / window.getScreenHeight();
+    public static double getScaledYPos(final Window window, final double y) {
+        return y * window.getGuiScaledHeight() / window.getScreenHeight();
     }
 
-    public double getScaledYPos(Window window) {
+    public double getScaledYPos(final Window window) {
         return getScaledYPos(window, this.ypos);
     }
 
-    private void turnPlayer(double d) {
-        double e = this.minecraft.options.sensitivity().get() * 0.6F + 0.2F;
-        double f = e * e * e;
-        double g = f * 8.0;
-        double j;
-        double k;
+    private void turnPlayer(final double mousea) {
+        double ss = this.minecraft.options.sensitivity().get() * 0.6F + 0.2F;
+        double sensitivityMod = ss * ss * ss;
+        double sens = sensitivityMod * 8.0;
+        double xo;
+        double yo;
         if (this.minecraft.options.smoothCamera) {
-            double h = this.smoothTurnX.getNewDeltaValue(this.accumulatedDX * g, d * g);
-            double i = this.smoothTurnY.getNewDeltaValue(this.accumulatedDY * g, d * g);
-            j = h;
-            k = i;
+            double dx = this.smoothTurnX.getNewDeltaValue(this.accumulatedDX * sens, mousea * sens);
+            double dy = this.smoothTurnY.getNewDeltaValue(this.accumulatedDY * sens, mousea * sens);
+            xo = dx;
+            yo = dy;
         } else if (this.minecraft.options.getCameraType().isFirstPerson() && this.minecraft.player.isScoping()) {
             this.smoothTurnX.reset();
             this.smoothTurnY.reset();
-            j = this.accumulatedDX * f;
-            k = this.accumulatedDY * f;
+            xo = this.accumulatedDX * sensitivityMod;
+            yo = this.accumulatedDY * sensitivityMod;
         } else {
             this.smoothTurnX.reset();
             this.smoothTurnY.reset();
-            j = this.accumulatedDX * g;
-            k = this.accumulatedDY * g;
+            xo = this.accumulatedDX * sens;
+            yo = this.accumulatedDY * sens;
         }
 
-        this.minecraft.getTutorial().onMouse(j, k);
+        this.minecraft.getTutorial().onMouse(xo, yo);
         if (this.minecraft.player != null) {
-            this.minecraft.player.turn(this.minecraft.options.invertMouseX().get() ? -j : j, this.minecraft.options.invertMouseY().get() ? -k : k);
+            this.minecraft.player.turn(this.minecraft.options.invertMouseX().get() ? -xo : xo, this.minecraft.options.invertMouseY().get() ? -yo : yo);
         }
     }
 
@@ -438,16 +442,16 @@ public class MouseHandler {
         this.ignoreFirstMove = true;
     }
 
-    public void drawDebugMouseInfo(Font font, GuiGraphics guiGraphics) {
+    public void drawDebugMouseInfo(final Font font, final GuiGraphics graphics) {
         Window window = this.minecraft.getWindow();
-        double d = this.getScaledXPos(window);
-        double e = this.getScaledYPos(window) - 8.0;
-        String string = String.format(Locale.ROOT, "%.0f,%.0f", d, e);
-        guiGraphics.drawString(font, string, (int)d, (int)e, -1);
+        double x = this.getScaledXPos(window);
+        double y = this.getScaledYPos(window) - 8.0;
+        String text = String.format(Locale.ROOT, "%.0f,%.0f", x, y);
+        graphics.drawString(font, text, (int)x, (int)y, -1);
     }
 
     @Environment(EnvType.CLIENT)
-    record LastClick(long time, Screen screen) {
+    private record LastClick(long time, Screen screen) {
     }
 }
 

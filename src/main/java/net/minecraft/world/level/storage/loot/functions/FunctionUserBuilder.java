@@ -6,18 +6,18 @@ import java.util.function.Function;
 public interface FunctionUserBuilder<T extends FunctionUserBuilder<T>> {
     T apply(LootItemFunction.Builder builder);
 
-    default <E> T apply(Iterable<E> iterable, Function<E, LootItemFunction.Builder> function) {
-        T functionUserBuilder = this.unwrap();
+    default <E> T apply(final Iterable<E> collection, final Function<E, LootItemFunction.Builder> functionProvider) {
+        T result = this.unwrap();
 
-        for (E object : iterable) {
-            functionUserBuilder = functionUserBuilder.apply(function.apply(object));
+        for (E value : collection) {
+            result = result.apply(functionProvider.apply(value));
         }
 
-        return functionUserBuilder;
+        return result;
     }
 
-    default <E> T apply(E[] objects, Function<E, LootItemFunction.Builder> function) {
-        return this.apply(Arrays.asList(objects), function);
+    default <E> T apply(final E[] collection, final Function<E, LootItemFunction.Builder> functionProvider) {
+        return this.apply(Arrays.asList(collection), functionProvider);
     }
 
     T unwrap();

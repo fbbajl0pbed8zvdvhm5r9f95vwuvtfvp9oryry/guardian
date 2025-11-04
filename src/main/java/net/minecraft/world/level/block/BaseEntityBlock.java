@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public abstract class BaseEntityBlock extends Block implements EntityBlock {
-    protected BaseEntityBlock(BlockBehaviour.Properties properties) {
+    protected BaseEntityBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -20,22 +20,22 @@ public abstract class BaseEntityBlock extends Block implements EntityBlock {
     protected abstract MapCodec<? extends BaseEntityBlock> codec();
 
     @Override
-    protected boolean triggerEvent(BlockState blockState, Level level, BlockPos blockPos, int i, int j) {
-        super.triggerEvent(blockState, level, blockPos, i, j);
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        return blockEntity == null ? false : blockEntity.triggerEvent(i, j);
+    protected boolean triggerEvent(final BlockState state, final Level level, final BlockPos pos, final int b0, final int b1) {
+        super.triggerEvent(state, level, pos, b0, b1);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity == null ? false : blockEntity.triggerEvent(b0, b1);
     }
 
     @Override
-    protected @Nullable MenuProvider getMenuProvider(BlockState blockState, Level level, BlockPos blockPos) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    protected @Nullable MenuProvider getMenuProvider(final BlockState state, final Level level, final BlockPos pos) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof MenuProvider ? (MenuProvider)blockEntity : null;
     }
 
     protected static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
-        BlockEntityType<A> blockEntityType, BlockEntityType<E> blockEntityType2, BlockEntityTicker<? super E> blockEntityTicker
+        final BlockEntityType<A> actual, final BlockEntityType<E> expected, final BlockEntityTicker<? super E> ticker
     ) {
-        return blockEntityType2 == blockEntityType ? blockEntityTicker : null;
+        return expected == actual ? ticker : null;
     }
 }
 

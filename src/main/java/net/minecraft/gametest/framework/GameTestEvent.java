@@ -6,17 +6,17 @@ class GameTestEvent {
     public final @Nullable Long expectedDelay;
     public final Runnable assertion;
 
-    private GameTestEvent(@Nullable Long long_, Runnable runnable) {
-        this.expectedDelay = long_;
-        this.assertion = runnable;
+    private GameTestEvent(final @Nullable Long expectedDelay, final Runnable assertion) {
+        this.expectedDelay = expectedDelay;
+        this.assertion = assertion;
     }
 
-    static GameTestEvent create(Runnable runnable) {
+    static GameTestEvent create(final Runnable runnable) {
         return new GameTestEvent(null, runnable);
     }
 
-    static GameTestEvent create(long l, Runnable runnable) {
-        return new GameTestEvent(l, runnable);
+    static GameTestEvent create(final long expectedTick, final Runnable runnable) {
+        return new GameTestEvent(expectedTick, runnable);
     }
 }
 

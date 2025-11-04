@@ -6,19 +6,19 @@ import java.util.function.Supplier;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.ItemLike;
 import org.jspecify.annotations.Nullable;
 
 public class CreativeModeTab {
-    static final ResourceLocation DEFAULT_BACKGROUND = createTextureLocation("items");
+    private static final Identifier DEFAULT_BACKGROUND = createTextureLocation("items");
     private final Component displayName;
-    ResourceLocation backgroundTexture = DEFAULT_BACKGROUND;
-    boolean canScroll = true;
-    boolean showTitle = true;
-    boolean alignedRight = false;
+    private Identifier backgroundTexture = DEFAULT_BACKGROUND;
+    private boolean canScroll = true;
+    private boolean showTitle = true;
+    private boolean alignedRight = false;
     private final CreativeModeTab.Row row;
     private final int column;
     private final CreativeModeTab.Type type;
@@ -28,28 +28,28 @@ public class CreativeModeTab {
     private final Supplier<ItemStack> iconGenerator;
     private final CreativeModeTab.DisplayItemsGenerator displayItemsGenerator;
 
-    CreativeModeTab(
-        CreativeModeTab.Row row,
-        int i,
-        CreativeModeTab.Type type,
-        Component component,
-        Supplier<ItemStack> supplier,
-        CreativeModeTab.DisplayItemsGenerator displayItemsGenerator
+    private CreativeModeTab(
+        final CreativeModeTab.Row row,
+        final int column,
+        final CreativeModeTab.Type type,
+        final Component displayName,
+        final Supplier<ItemStack> iconGenerator,
+        final CreativeModeTab.DisplayItemsGenerator displayItemsGenerator
     ) {
         this.row = row;
-        this.column = i;
-        this.displayName = component;
-        this.iconGenerator = supplier;
+        this.column = column;
+        this.displayName = displayName;
+        this.iconGenerator = iconGenerator;
         this.displayItemsGenerator = displayItemsGenerator;
         this.type = type;
     }
 
-    public static ResourceLocation createTextureLocation(String string) {
-        return ResourceLocation.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + string + ".png");
+    public static Identifier createTextureLocation(final String name) {
+        return Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_" + name + ".png");
     }
 
-    public static CreativeModeTab.Builder builder(CreativeModeTab.Row row, int i) {
-        return new CreativeModeTab.Builder(row, i);
+    public static CreativeModeTab.Builder builder(final CreativeModeTab.Row row, final int column) {
+        return new CreativeModeTab.Builder(row, column);
     }
 
     public Component getDisplayName() {
@@ -64,7 +64,7 @@ public class CreativeModeTab {
         return this.iconItemStack;
     }
 
-    public ResourceLocation getBackgroundTexture() {
+    public Identifier getBackgroundTexture() {
         return this.backgroundTexture;
     }
 
@@ -100,14 +100,14 @@ public class CreativeModeTab {
         return this.type;
     }
 
-    public void buildContents(CreativeModeTab.ItemDisplayParameters itemDisplayParameters) {
-        CreativeModeTab.ItemDisplayBuilder itemDisplayBuilder = new CreativeModeTab.ItemDisplayBuilder(this, itemDisplayParameters.enabledFeatures);
-        ResourceKey<CreativeModeTab> resourceKey = BuiltInRegistries.CREATIVE_MODE_TAB
+    public void buildContents(final CreativeModeTab.ItemDisplayParameters parameters) {
+        CreativeModeTab.ItemDisplayBuilder displayList = new CreativeModeTab.ItemDisplayBuilder(this, parameters.enabledFeatures);
+        ResourceKey<CreativeModeTab> key = BuiltInRegistries.CREATIVE_MODE_TAB
             .getResourceKey(this)
             .orElseThrow(() -> new IllegalStateException("Unregistered creative tab: " + this));
-        this.displayItemsGenerator.accept(itemDisplayParameters, itemDisplayBuilder);
-        this.displayItems = itemDisplayBuilder.tabContents;
-        this.displayItemsSearchTab = itemDisplayBuilder.searchTabContents;
+        this.displayItemsGenerator.accept(parameters, displayList);
+        this.displayItems = displayList.tabContents;
+        this.displayItemsSearchTab = displayList.searchTabContents;
     }
 
     public Collection<ItemStack> getDisplayItems() {
@@ -118,12 +118,12 @@ public class CreativeModeTab {
         return this.displayItemsSearchTab;
     }
 
-    public boolean contains(ItemStack itemStack) {
-        return this.displayItemsSearchTab.contains(itemStack);
+    public boolean contains(final ItemStack stack) {
+        return this.displayItemsSearchTab.contains(stack);
     }
 
     public static class Builder {
-        private static final CreativeModeTab.DisplayItemsGenerator EMPTY_GENERATOR = (itemDisplayParameters, output) -> {};
+        private static final CreativeModeTab.DisplayItemsGenerator EMPTY_GENERATOR = (parameters, output) -> {};
         private final CreativeModeTab.Row row;
         private final int column;
         private Component displayName = Component.empty();
@@ -133,24 +133,24 @@ public class CreativeModeTab {
         private boolean showTitle = true;
         private boolean alignedRight = false;
         private CreativeModeTab.Type type = CreativeModeTab.Type.CATEGORY;
-        private ResourceLocation backgroundTexture = CreativeModeTab.DEFAULT_BACKGROUND;
+        private Identifier backgroundTexture = CreativeModeTab.DEFAULT_BACKGROUND;
 
-        public Builder(CreativeModeTab.Row row, int i) {
+        public Builder(final CreativeModeTab.Row row, final int column) {
             this.row = row;
-            this.column = i;
+            this.column = column;
         }
 
-        public CreativeModeTab.Builder title(Component component) {
-            this.displayName = component;
+        public CreativeModeTab.Builder title(final Component displayName) {
+            this.displayName = displayName;
             return this;
         }
 
-        public CreativeModeTab.Builder icon(Supplier<ItemStack> supplier) {
-            this.iconGenerator = supplier;
+        public CreativeModeTab.Builder icon(final Supplier<ItemStack> iconGenerator) {
+            this.iconGenerator = iconGenerator;
             return this;
         }
 
-        public CreativeModeTab.Builder displayItems(CreativeModeTab.DisplayItemsGenerator displayItemsGenerator) {
+        public CreativeModeTab.Builder displayItems(final CreativeModeTab.DisplayItemsGenerator displayItemsGenerator) {
             this.displayItemsGenerator = displayItemsGenerator;
             return this;
         }
@@ -170,13 +170,13 @@ public class CreativeModeTab {
             return this;
         }
 
-        protected CreativeModeTab.Builder type(CreativeModeTab.Type type) {
+        protected CreativeModeTab.Builder type(final CreativeModeTab.Type type) {
             this.type = type;
             return this;
         }
 
-        public CreativeModeTab.Builder backgroundTexture(ResourceLocation resourceLocation) {
-            this.backgroundTexture = resourceLocation;
+        public CreativeModeTab.Builder backgroundTexture(final Identifier backgroundTexture) {
+            this.backgroundTexture = backgroundTexture;
             return this;
         }
 
@@ -185,92 +185,90 @@ public class CreativeModeTab {
                 throw new IllegalStateException("Special tabs can't have display items");
             }
 
-            CreativeModeTab creativeModeTab = new CreativeModeTab(
-                this.row, this.column, this.type, this.displayName, this.iconGenerator, this.displayItemsGenerator
-            );
-            creativeModeTab.alignedRight = this.alignedRight;
-            creativeModeTab.showTitle = this.showTitle;
-            creativeModeTab.canScroll = this.canScroll;
-            creativeModeTab.backgroundTexture = this.backgroundTexture;
-            return creativeModeTab;
+            CreativeModeTab tab = new CreativeModeTab(this.row, this.column, this.type, this.displayName, this.iconGenerator, this.displayItemsGenerator);
+            tab.alignedRight = this.alignedRight;
+            tab.showTitle = this.showTitle;
+            tab.canScroll = this.canScroll;
+            tab.backgroundTexture = this.backgroundTexture;
+            return tab;
         }
     }
 
     @FunctionalInterface
     public interface DisplayItemsGenerator {
-        void accept(CreativeModeTab.ItemDisplayParameters itemDisplayParameters, CreativeModeTab.Output output);
+        void accept(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output);
     }
 
-    static class ItemDisplayBuilder implements CreativeModeTab.Output {
+    private static class ItemDisplayBuilder implements CreativeModeTab.Output {
         public final Collection<ItemStack> tabContents = ItemStackLinkedSet.createTypeAndComponentsSet();
         public final Set<ItemStack> searchTabContents = ItemStackLinkedSet.createTypeAndComponentsSet();
         private final CreativeModeTab tab;
         private final FeatureFlagSet featureFlagSet;
 
-        public ItemDisplayBuilder(CreativeModeTab creativeModeTab, FeatureFlagSet featureFlagSet) {
-            this.tab = creativeModeTab;
+        public ItemDisplayBuilder(final CreativeModeTab tab, final FeatureFlagSet featureFlagSet) {
+            this.tab = tab;
             this.featureFlagSet = featureFlagSet;
         }
 
         @Override
-        public void accept(ItemStack itemStack, CreativeModeTab.TabVisibility tabVisibility) {
-            if (itemStack.getCount() != 1) {
+        public void accept(final ItemStack stack, final CreativeModeTab.TabVisibility tabVisibility) {
+            if (stack.getCount() != 1) {
                 throw new IllegalArgumentException("Stack size must be exactly 1");
             }
 
-            boolean bl = this.tabContents.contains(itemStack) && tabVisibility != CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY;
-            if (bl) {
+            boolean foundDuplicateStack = this.tabContents.contains(stack) && tabVisibility != CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY;
+            if (foundDuplicateStack) {
                 throw new IllegalStateException(
                     "Accidentally adding the same item stack twice "
-                        + itemStack.getDisplayName().getString()
+                        + stack.getDisplayName().getString()
                         + " to a Creative Mode Tab: "
                         + this.tab.getDisplayName().getString()
                 );
             }
 
-            if (itemStack.getItem().isEnabled(this.featureFlagSet)) {
+            if (stack.getItem().isEnabled(this.featureFlagSet)) {
                 switch (tabVisibility) {
                     case PARENT_AND_SEARCH_TABS:
-                        this.tabContents.add(itemStack);
-                        this.searchTabContents.add(itemStack);
+                        this.tabContents.add(stack);
+                        this.searchTabContents.add(stack);
                         break;
                     case PARENT_TAB_ONLY:
-                        this.tabContents.add(itemStack);
+                        this.tabContents.add(stack);
                         break;
                     case SEARCH_TAB_ONLY:
-                        this.searchTabContents.add(itemStack);
+                        this.searchTabContents.add(stack);
                 }
             }
         }
     }
 
     public record ItemDisplayParameters(FeatureFlagSet enabledFeatures, boolean hasPermissions, HolderLookup.Provider holders) {
-        public boolean needsUpdate(FeatureFlagSet featureFlagSet, boolean bl, HolderLookup.Provider provider) {
-            return !this.enabledFeatures.equals(featureFlagSet) || this.hasPermissions != bl || this.holders != provider;
+        public boolean needsUpdate(final FeatureFlagSet enabledFeatures, final boolean hasPermissions, final HolderLookup.Provider holders) {
+            return !this.enabledFeatures.equals(enabledFeatures) || this.hasPermissions != hasPermissions || this.holders != holders;
         }
     }
 
     public interface Output {
-        void accept(ItemStack itemStack, CreativeModeTab.TabVisibility tabVisibility);
+        void accept(final ItemStack stack, final CreativeModeTab.TabVisibility tabVisibility);
 
-        default void accept(ItemStack itemStack) {
-            this.accept(itemStack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        default void accept(final ItemStack stack) {
+            this.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
 
-        default void accept(ItemLike itemLike, CreativeModeTab.TabVisibility tabVisibility) {
-            this.accept(new ItemStack(itemLike), tabVisibility);
+        default void accept(final ItemLike item, final CreativeModeTab.TabVisibility tabVisibility) {
+            this.accept(new ItemStack(item), tabVisibility);
         }
 
-        default void accept(ItemLike itemLike) {
-            this.accept(new ItemStack(itemLike), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        default void accept(final ItemLike item) {
+            this.accept(new ItemStack(item), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
 
-        default void acceptAll(Collection<ItemStack> collection, CreativeModeTab.TabVisibility tabVisibility) {
-            collection.forEach(itemStack -> this.accept(itemStack, tabVisibility));
+        default void acceptAll(final Collection<ItemStack> stacks, final CreativeModeTab.TabVisibility tabVisibility) {
+            stacks.forEach(stack -> this.accept(stack, tabVisibility));
         }
 
-        default void acceptAll(Collection<ItemStack> collection) {
-            this.acceptAll(collection, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+        default void acceptAll(final Collection<ItemStack> stacks) {
+            this.acceptAll(stacks, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
         }
     }
 

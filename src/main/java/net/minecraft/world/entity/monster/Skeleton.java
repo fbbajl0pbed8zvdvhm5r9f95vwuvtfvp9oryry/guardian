@@ -21,22 +21,22 @@ public class Skeleton extends AbstractSkeleton {
     private int inPowderSnowTime;
     private int conversionTime;
 
-    public Skeleton(EntityType<? extends Skeleton> entityType, Level level) {
-        super(entityType, level);
+    public Skeleton(final EntityType<? extends Skeleton> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_STRAY_CONVERSION_ID, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_STRAY_CONVERSION_ID, false);
     }
 
     public boolean isFreezeConverting() {
         return this.getEntityData().get(DATA_STRAY_CONVERSION_ID);
     }
 
-    public void setFreezeConverting(boolean bl) {
-        this.entityData.set(DATA_STRAY_CONVERSION_ID, bl);
+    public void setFreezeConverting(final boolean isConverting) {
+        this.entityData.set(DATA_STRAY_CONVERSION_ID, isConverting);
     }
 
     @Override
@@ -69,25 +69,25 @@ public class Skeleton extends AbstractSkeleton {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("StrayConversionTime", this.isFreezeConverting() ? this.conversionTime : -1);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("StrayConversionTime", this.isFreezeConverting() ? this.conversionTime : -1);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        int i = valueInput.getIntOr("StrayConversionTime", -1);
-        if (i != -1) {
-            this.startFreezeConversion(i);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        int conversionTime = input.getIntOr("StrayConversionTime", -1);
+        if (conversionTime != -1) {
+            this.startFreezeConversion(conversionTime);
         } else {
             this.setFreezeConverting(false);
         }
     }
 
     @VisibleForTesting
-    public void startFreezeConversion(int i) {
-        this.conversionTime = i;
+    public void startFreezeConversion(final int time) {
+        this.conversionTime = time;
         this.setFreezeConverting(true);
     }
 
@@ -110,7 +110,7 @@ public class Skeleton extends AbstractSkeleton {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.SKELETON_HURT;
     }
 

@@ -5,36 +5,36 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class PanoramaRenderer {
-    public static final ResourceLocation PANORAMA_OVERLAY = ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
+    public static final Identifier PANORAMA_OVERLAY = Identifier.withDefaultNamespace("textures/gui/title/background/panorama_overlay.png");
     private final Minecraft minecraft;
     private final CubeMap cubeMap;
     private float spin;
 
-    public PanoramaRenderer(CubeMap cubeMap) {
+    public PanoramaRenderer(final CubeMap cubeMap) {
         this.cubeMap = cubeMap;
         this.minecraft = Minecraft.getInstance();
     }
 
-    public void render(GuiGraphics guiGraphics, int i, int j, boolean bl) {
-        if (bl) {
-            float f = this.minecraft.getDeltaTracker().getRealtimeDeltaTicks();
-            float g = (float)(f * this.minecraft.options.panoramaSpeed().get());
-            this.spin = wrap(this.spin + g * 0.1F, 360.0F);
+    public void render(final GuiGraphics graphics, final int width, final int height, final boolean shouldSpin) {
+        if (shouldSpin) {
+            float a = this.minecraft.getDeltaTracker().getRealtimeDeltaTicks();
+            float delta = (float)(a * this.minecraft.options.panoramaSpeed().get());
+            this.spin = wrap(this.spin + delta * 0.1F, 360.0F);
         }
 
         this.cubeMap.render(this.minecraft, 10.0F, -this.spin);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, PANORAMA_OVERLAY, 0, 0, 0.0F, 0.0F, i, j, 16, 128, 16, 128);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, PANORAMA_OVERLAY, 0, 0, 0.0F, 0.0F, width, height, 16, 128, 16, 128);
     }
 
-    private static float wrap(float f, float g) {
-        return f > g ? f - g : f;
+    private static float wrap(final float value, final float limit) {
+        return value > limit ? value - limit : value;
     }
 
-    public void registerTextures(TextureManager textureManager) {
+    public void registerTextures(final TextureManager textureManager) {
         this.cubeMap.registerTextures(textureManager);
     }
 }

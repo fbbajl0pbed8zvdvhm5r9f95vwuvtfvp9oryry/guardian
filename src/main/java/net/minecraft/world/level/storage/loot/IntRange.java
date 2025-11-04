@@ -19,100 +19,97 @@ import org.jspecify.annotations.Nullable;
 
 public class IntRange {
     private static final Codec<IntRange> RECORD_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                NumberProviders.CODEC.optionalFieldOf("min").forGetter(intRange -> Optional.ofNullable(intRange.min)),
-                NumberProviders.CODEC.optionalFieldOf("max").forGetter(intRange -> Optional.ofNullable(intRange.max))
+        i -> i.group(
+                NumberProviders.CODEC.optionalFieldOf("min").forGetter(r -> Optional.ofNullable(r.min)),
+                NumberProviders.CODEC.optionalFieldOf("max").forGetter(r -> Optional.ofNullable(r.max))
             )
-            .apply(instance, IntRange::new)
+            .apply(i, IntRange::new)
     );
-    public static final Codec<IntRange> CODEC = Codec.either(Codec.INT, RECORD_CODEC)
-        .xmap(either -> either.map(IntRange::exact, Function.identity()), intRange -> {
-            OptionalInt optionalInt = intRange.unpackExact();
-            return optionalInt.isPresent() ? Either.left(optionalInt.getAsInt()) : Either.right(intRange);
-        });
+    public static final Codec<IntRange> CODEC = Codec.either(Codec.INT, RECORD_CODEC).xmap(e -> e.map(IntRange::exact, Function.identity()), range -> {
+        OptionalInt exact = range.unpackExact();
+        return exact.isPresent() ? Either.left(exact.getAsInt()) : Either.right(range);
+    });
     private final @Nullable NumberProvider min;
     private final @Nullable NumberProvider max;
     private final IntRange.IntLimiter limiter;
     private final IntRange.IntChecker predicate;
 
     public Set<ContextKey<?>> getReferencedContextParams() {
-        Builder<ContextKey<?>> builder = ImmutableSet.builder();
+        Builder<ContextKey<?>> result = ImmutableSet.builder();
         if (this.min != null) {
-            builder.addAll(this.min.getReferencedContextParams());
+            result.addAll(this.min.getReferencedContextParams());
         }
 
         if (this.max != null) {
-            builder.addAll(this.max.getReferencedContextParams());
+            result.addAll(this.max.getReferencedContextParams());
         }
 
-        return builder.build();
+        return result.build();
     }
 
-    private IntRange(Optional<NumberProvider> optional, Optional<NumberProvider> optional2) {
-        this(optional.orElse(null), optional2.orElse(null));
+    private IntRange(final Optional<NumberProvider> min, final Optional<NumberProvider> max) {
+        this(min.orElse(null), max.orElse(null));
     }
 
-    private IntRange(@Nullable NumberProvider numberProvider, @Nullable NumberProvider numberProvider2) {
-        this.min = numberProvider;
-        this.max = numberProvider2;
-        if (numberProvider == null) {
-            if (numberProvider2 == null) {
-                this.limiter = (lootContext, i) -> i;
-                this.predicate = (lootContext, i) -> true;
+    private IntRange(final @Nullable NumberProvider min, final @Nullable NumberProvider max) {
+        this.min = min;
+        this.max = max;
+        if (min == null) {
+            if (max == null) {
+                this.limiter = (context, value) -> value;
+                this.predicate = (context, value) -> true;
             } else {
-                this.limiter = (lootContext, i) -> Math.min(numberProvider2.getInt(lootContext), i);
-                this.predicate = (lootContext, i) -> i <= numberProvider2.getInt(lootContext);
+                this.limiter = (context, value) -> Math.min(max.getInt(context), value);
+                this.predicate = (context, value) -> value <= max.getInt(context);
             }
-        } else if (numberProvider2 == null) {
-            this.limiter = (lootContext, i) -> Math.max(numberProvider.getInt(lootContext), i);
-            this.predicate = (lootContext, i) -> i >= numberProvider.getInt(lootContext);
+        } else if (max == null) {
+            this.limiter = (context, value) -> Math.max(min.getInt(context), value);
+            this.predicate = (context, value) -> value >= min.getInt(context);
         } else {
-            this.limiter = (lootContext, i) -> Mth.clamp(i, numberProvider.getInt(lootContext), numberProvider2.getInt(lootContext));
-            this.predicate = (lootContext, i) -> i >= numberProvider.getInt(lootContext) && i <= numberProvider2.getInt(lootContext);
+            this.limiter = (context, value) -> Mth.clamp(value, min.getInt(context), max.getInt(context));
+            this.predicate = (context, value) -> value >= min.getInt(context) && value <= max.getInt(context);
         }
     }
 
-    public static IntRange exact(int i) {
-        ConstantValue constantValue = ConstantValue.exactly(i);
-        return new IntRange(Optional.of(constantValue), Optional.of(constantValue));
+    public static IntRange exact(final int value) {
+        ConstantValue c = ConstantValue.exactly(value);
+        return new IntRange(Optional.of(c), Optional.of(c));
     }
 
-    public static IntRange range(int i, int j) {
-        return new IntRange(Optional.of(ConstantValue.exactly(i)), Optional.of(ConstantValue.exactly(j)));
+    public static IntRange range(final int min, final int max) {
+        return new IntRange(Optional.of(ConstantValue.exactly(min)), Optional.of(ConstantValue.exactly(max)));
     }
 
-    public static IntRange lowerBound(int i) {
-        return new IntRange(Optional.of(ConstantValue.exactly(i)), Optional.empty());
+    public static IntRange lowerBound(final int value) {
+        return new IntRange(Optional.of(ConstantValue.exactly(value)), Optional.empty());
     }
 
-    public static IntRange upperBound(int i) {
-        return new IntRange(Optional.empty(), Optional.of(ConstantValue.exactly(i)));
+    public static IntRange upperBound(final int value) {
+        return new IntRange(Optional.empty(), Optional.of(ConstantValue.exactly(value)));
     }
 
-    public int clamp(LootContext lootContext, int i) {
-        return this.limiter.apply(lootContext, i);
+    public int clamp(final LootContext context, final int value) {
+        return this.limiter.apply(context, value);
     }
 
-    public boolean test(LootContext lootContext, int i) {
-        return this.predicate.test(lootContext, i);
+    public boolean test(final LootContext context, final int value) {
+        return this.predicate.test(context, value);
     }
 
     private OptionalInt unpackExact() {
-        return Objects.equals(this.min, this.max)
-                && this.min instanceof ConstantValue constantValue
-                && Math.floor(constantValue.value()) == constantValue.value()
-            ? OptionalInt.of((int)constantValue.value())
+        return Objects.equals(this.min, this.max) && this.min instanceof ConstantValue constant && Math.floor(constant.value()) == constant.value()
+            ? OptionalInt.of((int)constant.value())
             : OptionalInt.empty();
     }
 
     @FunctionalInterface
-    interface IntChecker {
-        boolean test(LootContext lootContext, int i);
+    private interface IntChecker {
+        boolean test(LootContext context, int value);
     }
 
     @FunctionalInterface
-    interface IntLimiter {
-        int apply(LootContext lootContext, int i);
+    private interface IntLimiter {
+        int apply(LootContext context, int value);
     }
 }
 

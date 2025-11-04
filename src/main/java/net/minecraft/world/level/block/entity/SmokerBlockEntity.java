@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class SmokerBlockEntity extends AbstractFurnaceBlockEntity {
     private static final Component DEFAULT_NAME = Component.translatable("container.smoker");
 
-    public SmokerBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SMOKER, blockPos, blockState, RecipeType.SMOKING);
+    public SmokerBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.SMOKER, worldPosition, blockState, RecipeType.SMOKING);
     }
 
     @Override
@@ -22,13 +22,13 @@ public class SmokerBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
-    protected int getBurnDuration(FuelValues fuelValues, ItemStack itemStack) {
+    protected int getBurnDuration(final FuelValues fuelValues, final ItemStack itemStack) {
         return super.getBurnDuration(fuelValues, itemStack) / 2;
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return new SmokerMenu(i, inventory, this, this.dataAccess);
+    protected AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return new SmokerMenu(containerId, inventory, this, this.dataAccess);
     }
 }
 

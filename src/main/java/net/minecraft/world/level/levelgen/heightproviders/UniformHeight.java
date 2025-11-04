@@ -13,38 +13,38 @@ import org.slf4j.Logger;
 
 public class UniformHeight extends HeightProvider {
     public static final MapCodec<UniformHeight> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter(uniformHeight -> uniformHeight.minInclusive),
-                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter(uniformHeight -> uniformHeight.maxInclusive)
+        i -> i.group(
+                VerticalAnchor.CODEC.fieldOf("min_inclusive").forGetter(u -> u.minInclusive),
+                VerticalAnchor.CODEC.fieldOf("max_inclusive").forGetter(u -> u.maxInclusive)
             )
-            .apply(instance, UniformHeight::new)
+            .apply(i, UniformHeight::new)
     );
     private static final Logger LOGGER = LogUtils.getLogger();
     private final VerticalAnchor minInclusive;
     private final VerticalAnchor maxInclusive;
     private final LongSet warnedFor = new LongOpenHashSet();
 
-    private UniformHeight(VerticalAnchor verticalAnchor, VerticalAnchor verticalAnchor2) {
-        this.minInclusive = verticalAnchor;
-        this.maxInclusive = verticalAnchor2;
+    private UniformHeight(final VerticalAnchor minInclusive, final VerticalAnchor maxInclusive) {
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
-    public static UniformHeight of(VerticalAnchor verticalAnchor, VerticalAnchor verticalAnchor2) {
-        return new UniformHeight(verticalAnchor, verticalAnchor2);
+    public static UniformHeight of(final VerticalAnchor minInclusive, final VerticalAnchor maxInclusive) {
+        return new UniformHeight(minInclusive, maxInclusive);
     }
 
     @Override
-    public int sample(RandomSource randomSource, WorldGenerationContext worldGenerationContext) {
-        int i = this.minInclusive.resolveY(worldGenerationContext);
-        int j = this.maxInclusive.resolveY(worldGenerationContext);
-        if (i > j) {
-            if (this.warnedFor.add((long)i << 32 | j)) {
+    public int sample(final RandomSource random, final WorldGenerationContext context) {
+        int min = this.minInclusive.resolveY(context);
+        int max = this.maxInclusive.resolveY(context);
+        if (min > max) {
+            if (this.warnedFor.add((long)min << 32 | max)) {
                 LOGGER.warn("Empty height range: {}", this);
             }
 
-            return i;
+            return min;
         } else {
-            return Mth.randomBetweenInclusive(randomSource, i, j);
+            return Mth.randomBetweenInclusive(random, min, max);
         }
     }
 

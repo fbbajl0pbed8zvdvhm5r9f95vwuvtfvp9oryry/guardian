@@ -26,15 +26,15 @@ public class ShootWhenStuck extends Behavior<Breeze> {
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Breeze breeze) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Breeze breeze) {
         return breeze.isPassenger() || breeze.isInWater() || breeze.getEffect(MobEffects.LEVITATION) != null;
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Breeze breeze, long l) {
+    protected boolean canStillUse(final ServerLevel level, final Breeze body, final long timestamp) {
         return false;
     }
 
-    protected void start(ServerLevel serverLevel, Breeze breeze, long l) {
+    protected void start(final ServerLevel level, final Breeze breeze, final long timestamp) {
         breeze.getBrain().setMemoryWithExpiry(MemoryModuleType.BREEZE_SHOOT, Unit.INSTANCE, 60L);
     }
 }

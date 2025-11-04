@@ -7,8 +7,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import net.minecraft.Util;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
@@ -18,83 +18,97 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
     private final Stopwatch total = Stopwatch.createUnstarted();
 
     public static ReloadInstance of(
-        ResourceManager resourceManager, List<PreparableReloadListener> list, Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture
+        final ResourceManager resourceManager,
+        final List<PreparableReloadListener> listeners,
+        final Executor taskExecutor,
+        final Executor mainThreadExecutor,
+        final CompletableFuture<Unit> initialTask
     ) {
-        ProfiledReloadInstance profiledReloadInstance = new ProfiledReloadInstance(list);
-        profiledReloadInstance.startTasks(
-            executor,
-            executor2,
+        ProfiledReloadInstance result = new ProfiledReloadInstance(listeners);
+        result.startTasks(
+            taskExecutor,
+            mainThreadExecutor,
             resourceManager,
-            list,
-            (sharedState, preparationBarrier, preparableReloadListener, executor2x, executor3) -> {
-                AtomicLong atomicLong = new AtomicLong();
-                AtomicLong atomicLong2 = new AtomicLong();
-                AtomicLong atomicLong3 = new AtomicLong();
-                AtomicLong atomicLong4 = new AtomicLong();
-                CompletableFuture<Void> completableFuturex = preparableReloadListener.reload(
-                    sharedState,
-                    profiledExecutor(executor2x, atomicLong, atomicLong2, preparableReloadListener.getName()),
-                    preparationBarrier,
-                    profiledExecutor(executor3, atomicLong3, atomicLong4, preparableReloadListener.getName())
+            listeners,
+            (currentReload, previousStep, listener, parentTaskExecutor, parentReloadExecutor) -> {
+                AtomicLong preparationNanos = new AtomicLong();
+                AtomicLong preparationCount = new AtomicLong();
+                AtomicLong reloadNanos = new AtomicLong();
+                AtomicLong reloadCount = new AtomicLong();
+                CompletableFuture<Void> reload = listener.reload(
+                    currentReload,
+                    profiledExecutor(parentTaskExecutor, preparationNanos, preparationCount, listener.getName()),
+                    previousStep,
+                    profiledExecutor(parentReloadExecutor, reloadNanos, reloadCount, listener.getName())
                 );
-                return completableFuturex.thenApplyAsync(void_ -> {
-                    LOGGER.debug("Finished reloading {}", preparableReloadListener.getName());
-                    return new ProfiledReloadInstance.State(preparableReloadListener.getName(), atomicLong, atomicLong2, atomicLong3, atomicLong4);
-                }, executor2);
+                return reload.thenApplyAsync(v -> {
+                    LOGGER.debug("Finished reloading {}", listener.getName());
+                    return new ProfiledReloadInstance.State(listener.getName(), preparationNanos, preparationCount, reloadNanos, reloadCount);
+                }, mainThreadExecutor);
             },
-            completableFuture
+            initialTask
         );
-        return profiledReloadInstance;
+        return result;
     }
 
-    private ProfiledReloadInstance(List<PreparableReloadListener> list) {
-        super(list);
+    private ProfiledReloadInstance(final List<PreparableReloadListener> listeners) {
+        super(listeners);
         this.total.start();
     }
 
     @Override
     protected CompletableFuture<List<ProfiledReloadInstance.State>> prepareTasks(
-        Executor executor,
-        Executor executor2,
-        ResourceManager resourceManager,
-        List<PreparableReloadListener> list,
-        SimpleReloadInstance.StateFactory<ProfiledReloadInstance.State> stateFactory,
-        CompletableFuture<?> completableFuture
+        final Executor taskExecutor,
+        final Executor mainThreadExecutor,
+        final ResourceManager resourceManager,
+        final List<PreparableReloadListener> listeners,
+        final SimpleReloadInstance.StateFactory<ProfiledReloadInstance.State> stateFactory,
+        final CompletableFuture<?> initialTask
     ) {
-        return super.prepareTasks(executor, executor2, resourceManager, list, stateFactory, completableFuture).thenApplyAsync(this::finish, executor2);
+        return super.prepareTasks(taskExecutor, mainThreadExecutor, resourceManager, listeners, stateFactory, initialTask)
+            .thenApplyAsync(this::finish, mainThreadExecutor);
     }
 
-    private static Executor profiledExecutor(Executor executor, AtomicLong atomicLong, AtomicLong atomicLong2, String string) {
-        return runnable -> executor.execute(() -> {
-            ProfilerFiller profilerFiller = Profiler.get();
-            profilerFiller.push(string);
-            long l = Util.getNanos();
-            runnable.run();
-            atomicLong.addAndGet(Util.getNanos() - l);
-            atomicLong2.incrementAndGet();
-            profilerFiller.pop();
+    private static Executor profiledExecutor(final Executor executor, final AtomicLong accumulatedNanos, final AtomicLong taskCount, final String name) {
+        return r -> executor.execute(() -> {
+            ProfilerFiller profiler = Profiler.get();
+            profiler.push(name);
+            long nanos = Util.getNanos();
+            r.run();
+            accumulatedNanos.addAndGet(Util.getNanos() - nanos);
+            taskCount.incrementAndGet();
+            profiler.pop();
         });
     }
 
-    private List<ProfiledReloadInstance.State> finish(List<ProfiledReloadInstance.State> list) {
+    private List<ProfiledReloadInstance.State> finish(final List<ProfiledReloadInstance.State> result) {
         this.total.stop();
-        long l = 0L;
+        long blockingTime = 0L;
         LOGGER.info("Resource reload finished after {} ms", this.total.elapsed(TimeUnit.MILLISECONDS));
 
-        for (ProfiledReloadInstance.State state : list) {
-            long m = TimeUnit.NANOSECONDS.toMillis(state.preparationNanos.get());
-            long n = state.preparationCount.get();
-            long o = TimeUnit.NANOSECONDS.toMillis(state.reloadNanos.get());
-            long p = state.reloadCount.get();
-            long q = m + o;
-            long r = n + p;
-            String string = state.name;
-            LOGGER.info("{} took approximately {} tasks/{} ms ({} tasks/{} ms preparing, {} tasks/{} ms applying)", string, r, q, n, m, p, o);
-            l += o;
+        for (ProfiledReloadInstance.State state : result) {
+            long prepTime = TimeUnit.NANOSECONDS.toMillis(state.preparationNanos.get());
+            long prepCount = state.preparationCount.get();
+            long reloadTime = TimeUnit.NANOSECONDS.toMillis(state.reloadNanos.get());
+            long reloadCount = state.reloadCount.get();
+            long totalTime = prepTime + reloadTime;
+            long totalCount = prepCount + reloadCount;
+            String name = state.name;
+            LOGGER.info(
+                "{} took approximately {} tasks/{} ms ({} tasks/{} ms preparing, {} tasks/{} ms applying)",
+                name,
+                totalCount,
+                totalTime,
+                prepCount,
+                prepTime,
+                reloadCount,
+                reloadTime
+            );
+            blockingTime += reloadTime;
         }
 
-        LOGGER.info("Total blocking time: {} ms", l);
-        return list;
+        LOGGER.info("Total blocking time: {} ms", blockingTime);
+        return result;
     }
 
     public record State(String name, AtomicLong preparationNanos, AtomicLong preparationCount, AtomicLong reloadNanos, AtomicLong reloadCount) {

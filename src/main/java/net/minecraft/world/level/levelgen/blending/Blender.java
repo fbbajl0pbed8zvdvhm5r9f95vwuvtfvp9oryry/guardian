@@ -36,17 +36,17 @@ import org.jspecify.annotations.Nullable;
 public class Blender {
     private static final Blender EMPTY = new Blender(new Long2ObjectOpenHashMap(), new Long2ObjectOpenHashMap()) {
         @Override
-        public Blender.BlendingOutput blendOffsetAndFactor(int i, int j) {
+        public Blender.BlendingOutput blendOffsetAndFactor(final int blockX, final int blockZ) {
             return new Blender.BlendingOutput(1.0, 0.0);
         }
 
         @Override
-        public double blendDensity(DensityFunction.FunctionContext functionContext, double d) {
-            return d;
+        public double blendDensity(final DensityFunction.FunctionContext context, final double noiseValue) {
+            return noiseValue;
         }
 
         @Override
-        public BiomeResolver getBiomeResolver(BiomeResolver biomeResolver) {
+        public BiomeResolver getBiomeResolver(final BiomeResolver biomeResolver) {
             return biomeResolver;
         }
     };
@@ -63,231 +63,239 @@ public class Blender {
         return EMPTY;
     }
 
-    public static Blender of(@Nullable WorldGenRegion worldGenRegion) {
-        if (!SharedConstants.DEBUG_DISABLE_BLENDING && worldGenRegion != null) {
-            ChunkPos chunkPos = worldGenRegion.getCenter();
-            if (!worldGenRegion.isOldChunkAround(chunkPos, HEIGHT_BLENDING_RANGE_CHUNKS)) {
+    public static Blender of(final @Nullable WorldGenRegion region) {
+        if (!SharedConstants.DEBUG_DISABLE_BLENDING && region != null) {
+            ChunkPos centerPos = region.getCenter();
+            if (!region.isOldChunkAround(centerPos, HEIGHT_BLENDING_RANGE_CHUNKS)) {
                 return EMPTY;
             }
 
-            Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
-            Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap2 = new Long2ObjectOpenHashMap<>();
-            int i = Mth.square(HEIGHT_BLENDING_RANGE_CHUNKS + 1);
+            Long2ObjectOpenHashMap<BlendingData> heightAndBiomeData = new Long2ObjectOpenHashMap<>();
+            Long2ObjectOpenHashMap<BlendingData> densityData = new Long2ObjectOpenHashMap<>();
+            int maxDistSq = Mth.square(HEIGHT_BLENDING_RANGE_CHUNKS + 1);
 
-            for (int j = -HEIGHT_BLENDING_RANGE_CHUNKS; j <= HEIGHT_BLENDING_RANGE_CHUNKS; j++) {
-                for (int k = -HEIGHT_BLENDING_RANGE_CHUNKS; k <= HEIGHT_BLENDING_RANGE_CHUNKS; k++) {
-                    if (j * j + k * k <= i) {
-                        int l = chunkPos.x + j;
-                        int m = chunkPos.z + k;
-                        BlendingData blendingData = BlendingData.getOrUpdateBlendingData(worldGenRegion, l, m);
+            for (int dx = -HEIGHT_BLENDING_RANGE_CHUNKS; dx <= HEIGHT_BLENDING_RANGE_CHUNKS; dx++) {
+                for (int dz = -HEIGHT_BLENDING_RANGE_CHUNKS; dz <= HEIGHT_BLENDING_RANGE_CHUNKS; dz++) {
+                    if (dx * dx + dz * dz <= maxDistSq) {
+                        int chunkX = centerPos.x + dx;
+                        int chunkZ = centerPos.z + dz;
+                        BlendingData blendingData = BlendingData.getOrUpdateBlendingData(region, chunkX, chunkZ);
                         if (blendingData != null) {
-                            long2ObjectOpenHashMap.put(ChunkPos.asLong(l, m), blendingData);
-                            if (j >= -DENSITY_BLENDING_RANGE_CHUNKS
-                                && j <= DENSITY_BLENDING_RANGE_CHUNKS
-                                && k >= -DENSITY_BLENDING_RANGE_CHUNKS
-                                && k <= DENSITY_BLENDING_RANGE_CHUNKS) {
-                                long2ObjectOpenHashMap2.put(ChunkPos.asLong(l, m), blendingData);
+                            heightAndBiomeData.put(ChunkPos.asLong(chunkX, chunkZ), blendingData);
+                            if (dx >= -DENSITY_BLENDING_RANGE_CHUNKS
+                                && dx <= DENSITY_BLENDING_RANGE_CHUNKS
+                                && dz >= -DENSITY_BLENDING_RANGE_CHUNKS
+                                && dz <= DENSITY_BLENDING_RANGE_CHUNKS) {
+                                densityData.put(ChunkPos.asLong(chunkX, chunkZ), blendingData);
                             }
                         }
                     }
                 }
             }
 
-            return long2ObjectOpenHashMap.isEmpty() && long2ObjectOpenHashMap2.isEmpty() ? EMPTY : new Blender(long2ObjectOpenHashMap, long2ObjectOpenHashMap2);
+            return heightAndBiomeData.isEmpty() && densityData.isEmpty() ? EMPTY : new Blender(heightAndBiomeData, densityData);
         } else {
             return EMPTY;
         }
     }
 
-    Blender(Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap, Long2ObjectOpenHashMap<BlendingData> long2ObjectOpenHashMap2) {
-        this.heightAndBiomeBlendingData = long2ObjectOpenHashMap;
-        this.densityBlendingData = long2ObjectOpenHashMap2;
+    private Blender(final Long2ObjectOpenHashMap<BlendingData> heightAndBiomeBlendingData, final Long2ObjectOpenHashMap<BlendingData> densityBlendingData) {
+        this.heightAndBiomeBlendingData = heightAndBiomeBlendingData;
+        this.densityBlendingData = densityBlendingData;
     }
 
     public boolean isEmpty() {
         return this.heightAndBiomeBlendingData.isEmpty() && this.densityBlendingData.isEmpty();
     }
 
-    public Blender.BlendingOutput blendOffsetAndFactor(int i, int j) {
-        int k = QuartPos.fromBlock(i);
-        int l = QuartPos.fromBlock(j);
-        double d = this.getBlendingDataValue(k, 0, l, BlendingData::getHeight);
-        if (d != Double.MAX_VALUE) {
-            return new Blender.BlendingOutput(0.0, heightToOffset(d));
+    public Blender.BlendingOutput blendOffsetAndFactor(final int blockX, final int blockZ) {
+        int cellX = QuartPos.fromBlock(blockX);
+        int cellZ = QuartPos.fromBlock(blockZ);
+        double fixedHeight = this.getBlendingDataValue(cellX, 0, cellZ, BlendingData::getHeight);
+        if (fixedHeight != Double.MAX_VALUE) {
+            return new Blender.BlendingOutput(0.0, heightToOffset(fixedHeight));
         }
 
-        MutableDouble mutableDouble = new MutableDouble(0.0);
-        MutableDouble mutableDouble2 = new MutableDouble(0.0);
-        MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
+        MutableDouble totalWeight = new MutableDouble(0.0);
+        MutableDouble weightedHeights = new MutableDouble(0.0);
+        MutableDouble closestDistance = new MutableDouble(Double.POSITIVE_INFINITY);
         this.heightAndBiomeBlendingData
             .forEach(
-                (lx, blendingData) -> blendingData.iterateHeights(
-                    QuartPos.fromSection(ChunkPos.getX(lx)), QuartPos.fromSection(ChunkPos.getZ(lx)), (kx, lxx, dx) -> {
-                        double ex = Mth.length(k - kx, l - lxx);
-                        if (!(ex > HEIGHT_BLENDING_RANGE_CELLS)) {
-                            if (ex < mutableDouble3.doubleValue()) {
-                                mutableDouble3.setValue(ex);
+                (chunkPos, blendingData) -> blendingData.iterateHeights(
+                    QuartPos.fromSection(ChunkPos.getX(chunkPos)), QuartPos.fromSection(ChunkPos.getZ(chunkPos)), (testCellX, testCellZ, height) -> {
+                        double distance = Mth.length(cellX - testCellX, cellZ - testCellZ);
+                        if (!(distance > HEIGHT_BLENDING_RANGE_CELLS)) {
+                            if (distance < closestDistance.doubleValue()) {
+                                closestDistance.setValue(distance);
                             }
 
-                            double fx = 1.0 / (ex * ex * ex * ex);
-                            mutableDouble2.add(dx * fx);
-                            mutableDouble.add(fx);
+                            double weight = 1.0 / (distance * distance * distance * distance);
+                            weightedHeights.add(height * weight);
+                            totalWeight.add(weight);
                         }
                     }
                 )
             );
-        if (mutableDouble3.doubleValue() == Double.POSITIVE_INFINITY) {
+        if (closestDistance.doubleValue() == Double.POSITIVE_INFINITY) {
             return new Blender.BlendingOutput(1.0, 0.0);
         }
 
-        double e = mutableDouble2.doubleValue() / mutableDouble.doubleValue();
-        double f = Mth.clamp(mutableDouble3.doubleValue() / (HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
-        f = 3.0 * f * f - 2.0 * f * f * f;
-        return new Blender.BlendingOutput(f, heightToOffset(e));
+        double averageHeight = weightedHeights.doubleValue() / totalWeight.doubleValue();
+        double alpha = Mth.clamp(closestDistance.doubleValue() / (HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
+        alpha = 3.0 * alpha * alpha - 2.0 * alpha * alpha * alpha;
+        return new Blender.BlendingOutput(alpha, heightToOffset(averageHeight));
     }
 
-    private static double heightToOffset(double d) {
-        double e = 1.0;
-        double f = d + 0.5;
-        double g = Mth.positiveModulo(f, 8.0);
-        return 1.0 * (32.0 * (f - 128.0) - 3.0 * (f - 120.0) * g + 3.0 * g * g) / (128.0 * (32.0 - 3.0 * g));
+    private static double heightToOffset(final double height) {
+        double dimensionFactor = 1.0;
+        double targetY = height + 0.5;
+        double targetYMod = Mth.positiveModulo(targetY, 8.0);
+        return 1.0 * (32.0 * (targetY - 128.0) - 3.0 * (targetY - 120.0) * targetYMod + 3.0 * targetYMod * targetYMod) / (128.0 * (32.0 - 3.0 * targetYMod));
     }
 
-    public double blendDensity(DensityFunction.FunctionContext functionContext, double d) {
-        int i = QuartPos.fromBlock(functionContext.blockX());
-        int j = functionContext.blockY() / 8;
-        int k = QuartPos.fromBlock(functionContext.blockZ());
-        double e = this.getBlendingDataValue(i, j, k, BlendingData::getDensity);
-        if (e != Double.MAX_VALUE) {
-            return e;
+    public double blendDensity(final DensityFunction.FunctionContext context, final double noiseValue) {
+        int cellX = QuartPos.fromBlock(context.blockX());
+        int cellY = context.blockY() / 8;
+        int cellZ = QuartPos.fromBlock(context.blockZ());
+        double fixedDensity = this.getBlendingDataValue(cellX, cellY, cellZ, BlendingData::getDensity);
+        if (fixedDensity != Double.MAX_VALUE) {
+            return fixedDensity;
         }
 
-        MutableDouble mutableDouble = new MutableDouble(0.0);
-        MutableDouble mutableDouble2 = new MutableDouble(0.0);
-        MutableDouble mutableDouble3 = new MutableDouble(Double.POSITIVE_INFINITY);
+        MutableDouble totalWeight = new MutableDouble(0.0);
+        MutableDouble weightedHeights = new MutableDouble(0.0);
+        MutableDouble closestDistance = new MutableDouble(Double.POSITIVE_INFINITY);
         this.densityBlendingData
             .forEach(
-                (l, blendingData) -> blendingData.iterateDensities(
-                    QuartPos.fromSection(ChunkPos.getX(l)), QuartPos.fromSection(ChunkPos.getZ(l)), j - 1, j + 1, (lx, m, n, dx) -> {
-                        double ex = Mth.length(i - lx, (j - m) * 2, k - n);
-                        if (!(ex > 2.0)) {
-                            if (ex < mutableDouble3.doubleValue()) {
-                                mutableDouble3.setValue(ex);
+                (chunkPos, blendingData) -> blendingData.iterateDensities(
+                    QuartPos.fromSection(ChunkPos.getX(chunkPos)),
+                    QuartPos.fromSection(ChunkPos.getZ(chunkPos)),
+                    cellY - 1,
+                    cellY + 1,
+                    (testCellX, testCellY, testCellZ, density) -> {
+                        double distance = Mth.length(cellX - testCellX, (cellY - testCellY) * 2, cellZ - testCellZ);
+                        if (!(distance > 2.0)) {
+                            if (distance < closestDistance.doubleValue()) {
+                                closestDistance.setValue(distance);
                             }
 
-                            double fx = 1.0 / (ex * ex * ex * ex);
-                            mutableDouble2.add(dx * fx);
-                            mutableDouble.add(fx);
+                            double weight = 1.0 / (distance * distance * distance * distance);
+                            weightedHeights.add(density * weight);
+                            totalWeight.add(weight);
                         }
                     }
                 )
             );
-        if (mutableDouble3.doubleValue() == Double.POSITIVE_INFINITY) {
-            return d;
+        if (closestDistance.doubleValue() == Double.POSITIVE_INFINITY) {
+            return noiseValue;
         }
 
-        double f = mutableDouble2.doubleValue() / mutableDouble.doubleValue();
-        double g = Mth.clamp(mutableDouble3.doubleValue() / 3.0, 0.0, 1.0);
-        return Mth.lerp(g, f, d);
+        double averageDensity = weightedHeights.doubleValue() / totalWeight.doubleValue();
+        double alpha = Mth.clamp(closestDistance.doubleValue() / 3.0, 0.0, 1.0);
+        return Mth.lerp(alpha, averageDensity, noiseValue);
     }
 
-    private double getBlendingDataValue(int i, int j, int k, Blender.CellValueGetter cellValueGetter) {
-        int l = QuartPos.toSection(i);
-        int m = QuartPos.toSection(k);
-        boolean bl = (i & 3) == 0;
-        boolean bl2 = (k & 3) == 0;
-        double d = this.getBlendingDataValue(cellValueGetter, l, m, i, j, k);
-        if (d == Double.MAX_VALUE) {
-            if (bl && bl2) {
-                d = this.getBlendingDataValue(cellValueGetter, l - 1, m - 1, i, j, k);
+    private double getBlendingDataValue(final int cellX, final int cellY, final int cellZ, final Blender.CellValueGetter cellValueGetter) {
+        int chunkX = QuartPos.toSection(cellX);
+        int chunkZ = QuartPos.toSection(cellZ);
+        boolean minX = (cellX & 3) == 0;
+        boolean minZ = (cellZ & 3) == 0;
+        double value = this.getBlendingDataValue(cellValueGetter, chunkX, chunkZ, cellX, cellY, cellZ);
+        if (value == Double.MAX_VALUE) {
+            if (minX && minZ) {
+                value = this.getBlendingDataValue(cellValueGetter, chunkX - 1, chunkZ - 1, cellX, cellY, cellZ);
             }
 
-            if (d == Double.MAX_VALUE) {
-                if (bl) {
-                    d = this.getBlendingDataValue(cellValueGetter, l - 1, m, i, j, k);
+            if (value == Double.MAX_VALUE) {
+                if (minX) {
+                    value = this.getBlendingDataValue(cellValueGetter, chunkX - 1, chunkZ, cellX, cellY, cellZ);
                 }
 
-                if (d == Double.MAX_VALUE && bl2) {
-                    d = this.getBlendingDataValue(cellValueGetter, l, m - 1, i, j, k);
+                if (value == Double.MAX_VALUE && minZ) {
+                    value = this.getBlendingDataValue(cellValueGetter, chunkX, chunkZ - 1, cellX, cellY, cellZ);
                 }
             }
         }
 
-        return d;
+        return value;
     }
 
-    private double getBlendingDataValue(Blender.CellValueGetter cellValueGetter, int i, int j, int k, int l, int m) {
-        BlendingData blendingData = this.heightAndBiomeBlendingData.get(ChunkPos.asLong(i, j));
-        return blendingData != null ? cellValueGetter.get(blendingData, k - QuartPos.fromSection(i), l, m - QuartPos.fromSection(j)) : Double.MAX_VALUE;
+    private double getBlendingDataValue(
+        final Blender.CellValueGetter cellValueGetter, final int chunkX, final int chunkZ, final int cellX, final int cellY, final int cellZ
+    ) {
+        BlendingData blendingData = this.heightAndBiomeBlendingData.get(ChunkPos.asLong(chunkX, chunkZ));
+        return blendingData != null
+            ? cellValueGetter.get(blendingData, cellX - QuartPos.fromSection(chunkX), cellY, cellZ - QuartPos.fromSection(chunkZ))
+            : Double.MAX_VALUE;
     }
 
-    public BiomeResolver getBiomeResolver(BiomeResolver biomeResolver) {
-        return (i, j, k, sampler) -> {
-            Holder<Biome> holder = this.blendBiome(i, j, k);
-            return holder == null ? biomeResolver.getNoiseBiome(i, j, k, sampler) : holder;
+    public BiomeResolver getBiomeResolver(final BiomeResolver biomeResolver) {
+        return (quartX, quartY, quartZ, sampler) -> {
+            Holder<Biome> biome = this.blendBiome(quartX, quartY, quartZ);
+            return biome == null ? biomeResolver.getNoiseBiome(quartX, quartY, quartZ, sampler) : biome;
         };
     }
 
-    private Holder<Biome> blendBiome(int i, int j, int k) {
-        MutableDouble mutableDouble = new MutableDouble(Double.POSITIVE_INFINITY);
-        MutableObject<Holder<Biome>> mutableObject = new MutableObject<>();
+    private Holder<Biome> blendBiome(final int quartX, final int quartY, final int quartZ) {
+        MutableDouble closestDistance = new MutableDouble(Double.POSITIVE_INFINITY);
+        MutableObject<Holder<Biome>> closestBiome = new MutableObject<>();
         this.heightAndBiomeBlendingData
             .forEach(
-                (l, blendingData) -> blendingData.iterateBiomes(
-                    QuartPos.fromSection(ChunkPos.getX(l)), j, QuartPos.fromSection(ChunkPos.getZ(l)), (kxx, lx, holder) -> {
-                        double dx = Mth.length(i - kxx, k - lx);
-                        if (!(dx > HEIGHT_BLENDING_RANGE_CELLS)) {
-                            if (dx < mutableDouble.doubleValue()) {
-                                mutableObject.setValue(holder);
-                                mutableDouble.setValue(dx);
+                (chunkPos, blendingData) -> blendingData.iterateBiomes(
+                    QuartPos.fromSection(ChunkPos.getX(chunkPos)), quartY, QuartPos.fromSection(ChunkPos.getZ(chunkPos)), (testCellX, testCellZ, biome) -> {
+                        double distance = Mth.length(quartX - testCellX, quartZ - testCellZ);
+                        if (!(distance > HEIGHT_BLENDING_RANGE_CELLS)) {
+                            if (distance < closestDistance.doubleValue()) {
+                                closestBiome.setValue(biome);
+                                closestDistance.setValue(distance);
                             }
                         }
                     }
                 )
             );
-        if (mutableDouble.doubleValue() == Double.POSITIVE_INFINITY) {
+        if (closestDistance.doubleValue() == Double.POSITIVE_INFINITY) {
             return null;
         }
 
-        double d = SHIFT_NOISE.getValue(i, 0.0, k) * 12.0;
-        double e = Mth.clamp((mutableDouble.doubleValue() + d) / (HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
-        return e > 0.5 ? null : mutableObject.get();
+        double shiftNoise = SHIFT_NOISE.getValue(quartX, 0.0, quartZ) * 12.0;
+        double alpha = Mth.clamp((closestDistance.doubleValue() + shiftNoise) / (HEIGHT_BLENDING_RANGE_CELLS + 1), 0.0, 1.0);
+        return alpha > 0.5 ? null : closestBiome.get();
     }
 
-    public static void generateBorderTicks(WorldGenRegion worldGenRegion, ChunkAccess chunkAccess) {
+    public static void generateBorderTicks(final WorldGenRegion region, final ChunkAccess chunk) {
         if (!SharedConstants.DEBUG_DISABLE_BLENDING) {
-            ChunkPos chunkPos = chunkAccess.getPos();
-            boolean bl = chunkAccess.isOldNoiseGeneration();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-            BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 0, chunkPos.getMinBlockZ());
-            BlendingData blendingData = chunkAccess.getBlendingData();
+            ChunkPos chunkPos = chunk.getPos();
+            boolean oldNoiseGeneration = chunk.isOldNoiseGeneration();
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+            BlockPos chunkOrigin = new BlockPos(chunkPos.getMinBlockX(), 0, chunkPos.getMinBlockZ());
+            BlendingData blendingData = chunk.getBlendingData();
             if (blendingData != null) {
-                int i = blendingData.getAreaWithOldGeneration().getMinY();
-                int j = blendingData.getAreaWithOldGeneration().getMaxY();
-                if (bl) {
-                    for (int k = 0; k < 16; k++) {
-                        for (int l = 0; l < 16; l++) {
-                            generateBorderTick(chunkAccess, mutableBlockPos.setWithOffset(blockPos, k, i - 1, l));
-                            generateBorderTick(chunkAccess, mutableBlockPos.setWithOffset(blockPos, k, i, l));
-                            generateBorderTick(chunkAccess, mutableBlockPos.setWithOffset(blockPos, k, j, l));
-                            generateBorderTick(chunkAccess, mutableBlockPos.setWithOffset(blockPos, k, j + 1, l));
+                int oldMinY = blendingData.getAreaWithOldGeneration().getMinY();
+                int oldMaxY = blendingData.getAreaWithOldGeneration().getMaxY();
+                if (oldNoiseGeneration) {
+                    for (int x = 0; x < 16; x++) {
+                        for (int z = 0; z < 16; z++) {
+                            generateBorderTick(chunk, pos.setWithOffset(chunkOrigin, x, oldMinY - 1, z));
+                            generateBorderTick(chunk, pos.setWithOffset(chunkOrigin, x, oldMinY, z));
+                            generateBorderTick(chunk, pos.setWithOffset(chunkOrigin, x, oldMaxY, z));
+                            generateBorderTick(chunk, pos.setWithOffset(chunkOrigin, x, oldMaxY + 1, z));
                         }
                     }
                 }
 
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    if (worldGenRegion.getChunk(chunkPos.x + direction.getStepX(), chunkPos.z + direction.getStepZ()).isOldNoiseGeneration() != bl) {
-                        int m = direction == Direction.EAST ? 15 : 0;
-                        int n = direction == Direction.WEST ? 0 : 15;
-                        int o = direction == Direction.SOUTH ? 15 : 0;
-                        int p = direction == Direction.NORTH ? 0 : 15;
+                    if (region.getChunk(chunkPos.x + direction.getStepX(), chunkPos.z + direction.getStepZ()).isOldNoiseGeneration() != oldNoiseGeneration) {
+                        int minX = direction == Direction.EAST ? 15 : 0;
+                        int maxX = direction == Direction.WEST ? 0 : 15;
+                        int minZ = direction == Direction.SOUTH ? 15 : 0;
+                        int maxZ = direction == Direction.NORTH ? 0 : 15;
 
-                        for (int q = m; q <= n; q++) {
-                            for (int r = o; r <= p; r++) {
-                                int s = Math.min(j, chunkAccess.getHeight(Heightmap.Types.MOTION_BLOCKING, q, r)) + 1;
+                        for (int x = minX; x <= maxX; x++) {
+                            for (int z = minZ; z <= maxZ; z++) {
+                                int maxY = Math.min(oldMaxY, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z)) + 1;
 
-                                for (int t = i; t < s; t++) {
-                                    generateBorderTick(chunkAccess, mutableBlockPos.setWithOffset(blockPos, q, t, r));
+                                for (int y = oldMinY; y < maxY; y++) {
+                                    generateBorderTick(chunk, pos.setWithOffset(chunkOrigin, x, y, z));
                                 }
                             }
                         }
@@ -297,100 +305,102 @@ public class Blender {
         }
     }
 
-    private static void generateBorderTick(ChunkAccess chunkAccess, BlockPos blockPos) {
-        BlockState blockState = chunkAccess.getBlockState(blockPos);
+    private static void generateBorderTick(final ChunkAccess chunk, final BlockPos pos) {
+        BlockState blockState = chunk.getBlockState(pos);
         if (blockState.is(BlockTags.LEAVES)) {
-            chunkAccess.markPosForPostprocessing(blockPos);
+            chunk.markPosForPostprocessing(pos);
         }
 
-        FluidState fluidState = chunkAccess.getFluidState(blockPos);
+        FluidState fluidState = chunk.getFluidState(pos);
         if (!fluidState.isEmpty()) {
-            chunkAccess.markPosForPostprocessing(blockPos);
+            chunk.markPosForPostprocessing(pos);
         }
     }
 
-    public static void addAroundOldChunksCarvingMaskFilter(WorldGenLevel worldGenLevel, ProtoChunk protoChunk) {
+    public static void addAroundOldChunksCarvingMaskFilter(final WorldGenLevel region, final ProtoChunk chunk) {
         if (!SharedConstants.DEBUG_DISABLE_BLENDING) {
-            ChunkPos chunkPos = protoChunk.getPos();
+            ChunkPos chunkPos = chunk.getPos();
             Builder<Direction8, BlendingData> builder = ImmutableMap.builder();
 
             for (Direction8 direction8 : Direction8.values()) {
-                int i = chunkPos.x + direction8.getStepX();
-                int j = chunkPos.z + direction8.getStepZ();
-                BlendingData blendingData = worldGenLevel.getChunk(i, j).getBlendingData();
+                int testChunkX = chunkPos.x + direction8.getStepX();
+                int testChunkZ = chunkPos.z + direction8.getStepZ();
+                BlendingData blendingData = region.getChunk(testChunkX, testChunkZ).getBlendingData();
                 if (blendingData != null) {
                     builder.put(direction8, blendingData);
                 }
             }
 
-            ImmutableMap<Direction8, BlendingData> immutableMap = builder.build();
-            if (protoChunk.isOldNoiseGeneration() || !immutableMap.isEmpty()) {
-                Blender.DistanceGetter distanceGetter = makeOldChunkDistanceGetter(protoChunk.getBlendingData(), immutableMap);
-                CarvingMask.Mask mask = (ix, jx, k) -> {
-                    double d = ix + 0.5 + SHIFT_NOISE.getValue(ix, jx, k) * 4.0;
-                    double e = jx + 0.5 + SHIFT_NOISE.getValue(jx, k, ix) * 4.0;
-                    double f = k + 0.5 + SHIFT_NOISE.getValue(k, ix, jx) * 4.0;
-                    return distanceGetter.getDistance(d, e, f) < 4.0;
+            ImmutableMap<Direction8, BlendingData> oldSidesBlendingData = builder.build();
+            if (chunk.isOldNoiseGeneration() || !oldSidesBlendingData.isEmpty()) {
+                Blender.DistanceGetter distanceGetter = makeOldChunkDistanceGetter(chunk.getBlendingData(), oldSidesBlendingData);
+                CarvingMask.Mask filter = (x, y, z) -> {
+                    double shiftedX = x + 0.5 + SHIFT_NOISE.getValue(x, y, z) * 4.0;
+                    double shiftedY = y + 0.5 + SHIFT_NOISE.getValue(y, z, x) * 4.0;
+                    double shiftedZ = z + 0.5 + SHIFT_NOISE.getValue(z, x, y) * 4.0;
+                    return distanceGetter.getDistance(shiftedX, shiftedY, shiftedZ) < 4.0;
                 };
-                protoChunk.getOrCreateCarvingMask().setAdditionalMask(mask);
+                chunk.getOrCreateCarvingMask().setAdditionalMask(filter);
             }
         }
     }
 
-    public static Blender.DistanceGetter makeOldChunkDistanceGetter(@Nullable BlendingData blendingData, Map<Direction8, BlendingData> map) {
-        List<Blender.DistanceGetter> list = Lists.newArrayList();
-        if (blendingData != null) {
-            list.add(makeOffsetOldChunkDistanceGetter(null, blendingData));
+    public static Blender.DistanceGetter makeOldChunkDistanceGetter(
+        final @Nullable BlendingData centerBlendingData, final Map<Direction8, BlendingData> oldSidesBlendingData
+    ) {
+        List<Blender.DistanceGetter> distanceGetters = Lists.newArrayList();
+        if (centerBlendingData != null) {
+            distanceGetters.add(makeOffsetOldChunkDistanceGetter(null, centerBlendingData));
         }
 
-        map.forEach((direction8, blendingDatax) -> list.add(makeOffsetOldChunkDistanceGetter(direction8, blendingDatax)));
-        return (d, e, f) -> {
-            double g = Double.POSITIVE_INFINITY;
+        oldSidesBlendingData.forEach((side, blendingData) -> distanceGetters.add(makeOffsetOldChunkDistanceGetter(side, blendingData)));
+        return (x, y, z) -> {
+            double closest = Double.POSITIVE_INFINITY;
 
-            for (Blender.DistanceGetter distanceGetter : list) {
-                double h = distanceGetter.getDistance(d, e, f);
-                if (h < g) {
-                    g = h;
+            for (Blender.DistanceGetter getter : distanceGetters) {
+                double distance = getter.getDistance(x, y, z);
+                if (distance < closest) {
+                    closest = distance;
                 }
             }
 
-            return g;
+            return closest;
         };
     }
 
-    private static Blender.DistanceGetter makeOffsetOldChunkDistanceGetter(@Nullable Direction8 direction8, BlendingData blendingData) {
-        double d = 0.0;
-        double e = 0.0;
-        if (direction8 != null) {
-            for (Direction direction : direction8.getDirections()) {
-                d += direction.getStepX() * 16;
-                e += direction.getStepZ() * 16;
+    private static Blender.DistanceGetter makeOffsetOldChunkDistanceGetter(final @Nullable Direction8 offset, final BlendingData blendingData) {
+        double offsetX = 0.0;
+        double offsetZ = 0.0;
+        if (offset != null) {
+            for (Direction direction : offset.getDirections()) {
+                offsetX += direction.getStepX() * 16;
+                offsetZ += direction.getStepZ() * 16;
             }
         }
 
-        double f = d;
-        double g = e;
-        double h = blendingData.getAreaWithOldGeneration().getHeight() / 2.0;
-        double i = blendingData.getAreaWithOldGeneration().getMinY() + h;
-        return (hx, ix, j) -> distanceToCube(hx - 8.0 - f, ix - i, j - 8.0 - g, 8.0, h, 8.0);
+        double finalOffsetX = offsetX;
+        double finalOffsetZ = offsetZ;
+        double oldChunkYRadius = blendingData.getAreaWithOldGeneration().getHeight() / 2.0;
+        double oldChunkCenterY = blendingData.getAreaWithOldGeneration().getMinY() + oldChunkYRadius;
+        return (x, y, z) -> distanceToCube(x - 8.0 - finalOffsetX, y - oldChunkCenterY, z - 8.0 - finalOffsetZ, 8.0, oldChunkYRadius, 8.0);
     }
 
-    private static double distanceToCube(double d, double e, double f, double g, double h, double i) {
-        double j = Math.abs(d) - g;
-        double k = Math.abs(e) - h;
-        double l = Math.abs(f) - i;
-        return Mth.length(Math.max(0.0, j), Math.max(0.0, k), Math.max(0.0, l));
+    private static double distanceToCube(final double x, final double y, final double z, final double radiusX, final double radiusY, final double radiusZ) {
+        double deltaX = Math.abs(x) - radiusX;
+        double deltaY = Math.abs(y) - radiusY;
+        double deltaZ = Math.abs(z) - radiusZ;
+        return Mth.length(Math.max(0.0, deltaX), Math.max(0.0, deltaY), Math.max(0.0, deltaZ));
     }
 
     public record BlendingOutput(double alpha, double blendingOffset) {
     }
 
-    interface CellValueGetter {
-        double get(BlendingData blendingData, int i, int j, int k);
+    private interface CellValueGetter {
+        double get(BlendingData data, int cellX, int cellY, int cellZ);
     }
 
     public interface DistanceGetter {
-        double getDistance(double d, double e, double f);
+        double getDistance(double x, double y, double z);
     }
 }
 

@@ -7,16 +7,16 @@ import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.CraftingMenu;
 
 @Environment(EnvType.CLIENT)
 public class CraftingScreen extends AbstractRecipeBookScreen<CraftingMenu> {
-    private static final ResourceLocation CRAFTING_TABLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/crafting_table.png");
+    private static final Identifier CRAFTING_TABLE_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/crafting_table.png");
 
-    public CraftingScreen(CraftingMenu craftingMenu, Inventory inventory, Component component) {
-        super(craftingMenu, new CraftingRecipeBookComponent(craftingMenu), inventory, component);
+    public CraftingScreen(final CraftingMenu menu, final Inventory inventory, final Component title) {
+        super(menu, new CraftingRecipeBookComponent(menu), inventory, title);
     }
 
     @Override
@@ -31,10 +31,10 @@ public class CraftingScreen extends AbstractRecipeBookScreen<CraftingMenu> {
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        int k = this.leftPos;
-        int l = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CRAFTING_TABLE_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+    protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
+        int xo = this.leftPos;
+        int yo = (this.height - this.imageHeight) / 2;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CRAFTING_TABLE_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
     }
 }
 

@@ -34,8 +34,7 @@ public class TicketStorage extends SavedData {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Codec<Pair<ChunkPos, Ticket>> TICKET_ENTRY = Codec.mapPair(ChunkPos.CODEC.fieldOf("chunk_pos"), Ticket.CODEC).codec();
     public static final Codec<TicketStorage> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(TICKET_ENTRY.listOf().optionalFieldOf("tickets", List.of()).forGetter(TicketStorage::packTickets))
-            .apply(instance, TicketStorage::fromPacked)
+        i -> i.group(TICKET_ENTRY.listOf().optionalFieldOf("tickets", List.of()).forGetter(TicketStorage::packTickets)).apply(i, TicketStorage::fromPacked)
     );
     public static final SavedDataType<TicketStorage> TYPE = new SavedDataType<>("chunks", TicketStorage::new, CODEC, DataFixTypes.SAVED_DATA_FORCED_CHUNKS);
     private final Long2ObjectOpenHashMap<List<Ticket>> tickets;
@@ -44,9 +43,9 @@ public class TicketStorage extends SavedData {
     private TicketStorage.@Nullable ChunkUpdated loadingChunkUpdatedListener;
     private TicketStorage.@Nullable ChunkUpdated simulationChunkUpdatedListener;
 
-    private TicketStorage(Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap, Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap2) {
-        this.tickets = long2ObjectOpenHashMap;
-        this.deactivatedTickets = long2ObjectOpenHashMap2;
+    private TicketStorage(final Long2ObjectOpenHashMap<List<Ticket>> tickets, final Long2ObjectOpenHashMap<List<Ticket>> deactivatedTickets) {
+        this.tickets = tickets;
+        this.deactivatedTickets = deactivatedTickets;
         this.updateForcedChunks();
     }
 
@@ -54,39 +53,39 @@ public class TicketStorage extends SavedData {
         this(new Long2ObjectOpenHashMap<>(4), new Long2ObjectOpenHashMap<>());
     }
 
-    private static TicketStorage fromPacked(List<Pair<ChunkPos, Ticket>> list) {
-        Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap = new Long2ObjectOpenHashMap<>();
+    private static TicketStorage fromPacked(final List<Pair<ChunkPos, Ticket>> tickets) {
+        Long2ObjectOpenHashMap<List<Ticket>> ticketsToLoad = new Long2ObjectOpenHashMap<>();
 
-        for (Pair<ChunkPos, Ticket> pair : list) {
-            ChunkPos chunkPos = pair.getFirst();
-            List<Ticket> list2 = long2ObjectOpenHashMap.computeIfAbsent(chunkPos.toLong(), l -> new ObjectArrayList<>(4));
-            list2.add(pair.getSecond());
+        for (Pair<ChunkPos, Ticket> ticket : tickets) {
+            ChunkPos pos = ticket.getFirst();
+            List<Ticket> ticketsInChunk = ticketsToLoad.computeIfAbsent(pos.toLong(), k -> new ObjectArrayList<>(4));
+            ticketsInChunk.add(ticket.getSecond());
         }
 
-        return new TicketStorage(new Long2ObjectOpenHashMap<>(4), long2ObjectOpenHashMap);
+        return new TicketStorage(new Long2ObjectOpenHashMap<>(4), ticketsToLoad);
     }
 
     private List<Pair<ChunkPos, Ticket>> packTickets() {
-        List<Pair<ChunkPos, Ticket>> list = new ArrayList<>();
-        this.forEachTicket((chunkPos, ticket) -> {
+        List<Pair<ChunkPos, Ticket>> tickets = new ArrayList<>();
+        this.forEachTicket((pos, ticket) -> {
             if (ticket.getType().persist()) {
-                list.add(new Pair<>(chunkPos, ticket));
+                tickets.add(new Pair<>(pos, ticket));
             }
         });
-        return list;
+        return tickets;
     }
 
-    private void forEachTicket(BiConsumer<ChunkPos, Ticket> biConsumer) {
-        forEachTicket(biConsumer, this.tickets);
-        forEachTicket(biConsumer, this.deactivatedTickets);
+    private void forEachTicket(final BiConsumer<ChunkPos, Ticket> output) {
+        forEachTicket(output, this.tickets);
+        forEachTicket(output, this.deactivatedTickets);
     }
 
-    private static void forEachTicket(BiConsumer<ChunkPos, Ticket> biConsumer, Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap) {
-        for (Entry<List<Ticket>> entry : Long2ObjectMaps.fastIterable(long2ObjectOpenHashMap)) {
+    private static void forEachTicket(final BiConsumer<ChunkPos, Ticket> output, final Long2ObjectOpenHashMap<List<Ticket>> tickets) {
+        for (Entry<List<Ticket>> entry : Long2ObjectMaps.fastIterable(tickets)) {
             ChunkPos chunkPos = new ChunkPos(entry.getLongKey());
 
             for (Ticket ticket : entry.getValue()) {
-                biConsumer.accept(chunkPos, ticket);
+                output.accept(chunkPos, ticket);
             }
         }
     }
@@ -101,12 +100,12 @@ public class TicketStorage extends SavedData {
         this.deactivatedTickets.clear();
     }
 
-    public void setLoadingChunkUpdatedListener(TicketStorage.@Nullable ChunkUpdated chunkUpdated) {
-        this.loadingChunkUpdatedListener = chunkUpdated;
+    public void setLoadingChunkUpdatedListener(final TicketStorage.@Nullable ChunkUpdated loadingChunkUpdatedListener) {
+        this.loadingChunkUpdatedListener = loadingChunkUpdatedListener;
     }
 
-    public void setSimulationChunkUpdatedListener(TicketStorage.@Nullable ChunkUpdated chunkUpdated) {
-        this.simulationChunkUpdatedListener = chunkUpdated;
+    public void setSimulationChunkUpdatedListener(final TicketStorage.@Nullable ChunkUpdated simulationChunkUpdatedListener) {
+        this.simulationChunkUpdatedListener = simulationChunkUpdatedListener;
     }
 
     public boolean hasTickets() {
@@ -114,8 +113,8 @@ public class TicketStorage extends SavedData {
     }
 
     public boolean shouldKeepDimensionActive() {
-        for (List<Ticket> list : this.tickets.values()) {
-            for (Ticket ticket : list) {
+        for (List<Ticket> group : this.tickets.values()) {
+            for (Ticket ticket : group) {
                 if (ticket.getType().shouldKeepDimensionActive()) {
                     return true;
                 }
@@ -125,135 +124,135 @@ public class TicketStorage extends SavedData {
         return false;
     }
 
-    public List<Ticket> getTickets(long l) {
-        return this.tickets.getOrDefault(l, List.of());
+    public List<Ticket> getTickets(final long key) {
+        return this.tickets.getOrDefault(key, List.of());
     }
 
-    private List<Ticket> getOrCreateTickets(long l) {
-        return this.tickets.computeIfAbsent(l, lx -> new ObjectArrayList<>(4));
+    private List<Ticket> getOrCreateTickets(final long key) {
+        return this.tickets.computeIfAbsent(key, k -> new ObjectArrayList<>(4));
     }
 
-    public void addTicketWithRadius(TicketType ticketType, ChunkPos chunkPos, int i) {
-        Ticket ticket = new Ticket(ticketType, ChunkLevel.byStatus(FullChunkStatus.FULL) - i);
+    public void addTicketWithRadius(final TicketType type, final ChunkPos chunkPos, final int radius) {
+        Ticket ticket = new Ticket(type, ChunkLevel.byStatus(FullChunkStatus.FULL) - radius);
         this.addTicket(chunkPos.toLong(), ticket);
     }
 
-    public void addTicket(Ticket ticket, ChunkPos chunkPos) {
+    public void addTicket(final Ticket ticket, final ChunkPos chunkPos) {
         this.addTicket(chunkPos.toLong(), ticket);
     }
 
-    public boolean addTicket(long l, Ticket ticket) {
-        List<Ticket> list = this.getOrCreateTickets(l);
+    public boolean addTicket(final long key, final Ticket ticket) {
+        List<Ticket> tickets = this.getOrCreateTickets(key);
 
-        for (Ticket ticket2 : list) {
-            if (isTicketSameTypeAndLevel(ticket, ticket2)) {
-                ticket2.resetTicksLeft();
+        for (Ticket t : tickets) {
+            if (isTicketSameTypeAndLevel(ticket, t)) {
+                t.resetTicksLeft();
                 this.setDirty();
                 return false;
             }
         }
 
-        int i = getTicketLevelAt(list, true);
-        int j = getTicketLevelAt(list, false);
-        list.add(ticket);
+        int oldSimulationTicketLevel = getTicketLevelAt(tickets, true);
+        int oldLoadingTicketLevel = getTicketLevelAt(tickets, false);
+        tickets.add(ticket);
         if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
-            LOGGER.debug("ATI {} {}", new ChunkPos(l), ticket);
+            LOGGER.debug("ATI {} {}", new ChunkPos(key), ticket);
         }
 
-        if (ticket.getType().doesSimulate() && ticket.getTicketLevel() < i && this.simulationChunkUpdatedListener != null) {
-            this.simulationChunkUpdatedListener.update(l, ticket.getTicketLevel(), true);
+        if (ticket.getType().doesSimulate() && ticket.getTicketLevel() < oldSimulationTicketLevel && this.simulationChunkUpdatedListener != null) {
+            this.simulationChunkUpdatedListener.update(key, ticket.getTicketLevel(), true);
         }
 
-        if (ticket.getType().doesLoad() && ticket.getTicketLevel() < j && this.loadingChunkUpdatedListener != null) {
-            this.loadingChunkUpdatedListener.update(l, ticket.getTicketLevel(), true);
+        if (ticket.getType().doesLoad() && ticket.getTicketLevel() < oldLoadingTicketLevel && this.loadingChunkUpdatedListener != null) {
+            this.loadingChunkUpdatedListener.update(key, ticket.getTicketLevel(), true);
         }
 
         if (ticket.getType().equals(TicketType.FORCED)) {
-            this.chunksWithForcedTickets.add(l);
+            this.chunksWithForcedTickets.add(key);
         }
 
         this.setDirty();
         return true;
     }
 
-    private static boolean isTicketSameTypeAndLevel(Ticket ticket, Ticket ticket2) {
-        return ticket2.getType() == ticket.getType() && ticket2.getTicketLevel() == ticket.getTicketLevel();
+    private static boolean isTicketSameTypeAndLevel(final Ticket ticket, final Ticket t) {
+        return t.getType() == ticket.getType() && t.getTicketLevel() == ticket.getTicketLevel();
     }
 
-    public int getTicketLevelAt(long l, boolean bl) {
-        return getTicketLevelAt(this.getTickets(l), bl);
+    public int getTicketLevelAt(final long key, final boolean simulation) {
+        return getTicketLevelAt(this.getTickets(key), simulation);
     }
 
-    private static int getTicketLevelAt(List<Ticket> list, boolean bl) {
-        Ticket ticket = getLowestTicket(list, bl);
-        return ticket == null ? ChunkLevel.MAX_LEVEL + 1 : ticket.getTicketLevel();
+    private static int getTicketLevelAt(final List<Ticket> tickets, final boolean simulation) {
+        Ticket lowestTicket = getLowestTicket(tickets, simulation);
+        return lowestTicket == null ? ChunkLevel.MAX_LEVEL + 1 : lowestTicket.getTicketLevel();
     }
 
-    private static @Nullable Ticket getLowestTicket(@Nullable List<Ticket> list, boolean bl) {
-        if (list == null) {
+    private static @Nullable Ticket getLowestTicket(final @Nullable List<Ticket> tickets, final boolean simulation) {
+        if (tickets == null) {
             return null;
         }
 
-        Ticket ticket = null;
+        Ticket t = null;
 
-        for (Ticket ticket2 : list) {
-            if (ticket == null || ticket2.getTicketLevel() < ticket.getTicketLevel()) {
-                if (bl && ticket2.getType().doesSimulate()) {
-                    ticket = ticket2;
-                } else if (!bl && ticket2.getType().doesLoad()) {
-                    ticket = ticket2;
+        for (Ticket ticket : tickets) {
+            if (t == null || ticket.getTicketLevel() < t.getTicketLevel()) {
+                if (simulation && ticket.getType().doesSimulate()) {
+                    t = ticket;
+                } else if (!simulation && ticket.getType().doesLoad()) {
+                    t = ticket;
                 }
             }
         }
 
-        return ticket;
+        return t;
     }
 
-    public void removeTicketWithRadius(TicketType ticketType, ChunkPos chunkPos, int i) {
-        Ticket ticket = new Ticket(ticketType, ChunkLevel.byStatus(FullChunkStatus.FULL) - i);
+    public void removeTicketWithRadius(final TicketType type, final ChunkPos chunkPos, final int radius) {
+        Ticket ticket = new Ticket(type, ChunkLevel.byStatus(FullChunkStatus.FULL) - radius);
         this.removeTicket(chunkPos.toLong(), ticket);
     }
 
-    public void removeTicket(Ticket ticket, ChunkPos chunkPos) {
+    public void removeTicket(final Ticket ticket, final ChunkPos chunkPos) {
         this.removeTicket(chunkPos.toLong(), ticket);
     }
 
-    public boolean removeTicket(long l, Ticket ticket) {
-        List<Ticket> list = this.tickets.get(l);
-        if (list == null) {
+    public boolean removeTicket(final long key, final Ticket ticket) {
+        List<Ticket> tickets = this.tickets.get(key);
+        if (tickets == null) {
             return false;
         }
 
-        boolean bl = false;
-        Iterator<Ticket> iterator = list.iterator();
+        boolean found = false;
+        Iterator<Ticket> iterator = tickets.iterator();
 
         while (iterator.hasNext()) {
-            Ticket ticket2 = iterator.next();
-            if (isTicketSameTypeAndLevel(ticket, ticket2)) {
+            Ticket t = iterator.next();
+            if (isTicketSameTypeAndLevel(ticket, t)) {
                 iterator.remove();
                 if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
-                    LOGGER.debug("RTI {} {}", new ChunkPos(l), ticket2);
+                    LOGGER.debug("RTI {} {}", new ChunkPos(key), t);
                 }
 
-                bl = true;
+                found = true;
                 break;
             }
         }
 
-        if (!bl) {
+        if (!found) {
             return false;
         }
 
-        if (list.isEmpty()) {
-            this.tickets.remove(l);
+        if (tickets.isEmpty()) {
+            this.tickets.remove(key);
         }
 
         if (ticket.getType().doesSimulate() && this.simulationChunkUpdatedListener != null) {
-            this.simulationChunkUpdatedListener.update(l, getTicketLevelAt(list, true), false);
+            this.simulationChunkUpdatedListener.update(key, getTicketLevelAt(tickets, true), false);
         }
 
         if (ticket.getType().doesLoad() && this.loadingChunkUpdatedListener != null) {
-            this.loadingChunkUpdatedListener.update(l, getTicketLevelAt(list, false), false);
+            this.loadingChunkUpdatedListener.update(key, getTicketLevelAt(tickets, false), false);
         }
 
         if (ticket.getType().equals(TicketType.FORCED)) {
@@ -265,18 +264,18 @@ public class TicketStorage extends SavedData {
     }
 
     private void updateForcedChunks() {
-        this.chunksWithForcedTickets = this.getAllChunksWithTicketThat(ticket -> ticket.getType().equals(TicketType.FORCED));
+        this.chunksWithForcedTickets = this.getAllChunksWithTicketThat(t -> t.getType().equals(TicketType.FORCED));
     }
 
-    public String getTicketDebugString(long l, boolean bl) {
-        List<Ticket> list = this.getTickets(l);
-        Ticket ticket = getLowestTicket(list, bl);
-        return ticket == null ? "no_ticket" : ticket.toString();
+    public String getTicketDebugString(final long key, final boolean simulation) {
+        List<Ticket> tickets = this.getTickets(key);
+        Ticket lowestTicket = getLowestTicket(tickets, simulation);
+        return lowestTicket == null ? "no_ticket" : lowestTicket.toString();
     }
 
-    public void purgeStaleTickets(ChunkMap chunkMap) {
-        this.removeTicketIf((ticket, l) -> {
-            if (this.canTicketExpire(chunkMap, ticket, l)) {
+    public void purgeStaleTickets(final ChunkMap chunkMap) {
+        this.removeTicketIf((ticket, chunkPos) -> {
+            if (this.canTicketExpire(chunkMap, ticket, chunkPos)) {
                 ticket.decreaseTicksLeft();
                 return ticket.isTimedOut();
             } else {
@@ -286,7 +285,7 @@ public class TicketStorage extends SavedData {
         this.setDirty();
     }
 
-    private boolean canTicketExpire(ChunkMap chunkMap, Ticket ticket, long l) {
+    private boolean canTicketExpire(final ChunkMap chunkMap, final Ticket ticket, final long chunkPos) {
         if (!ticket.getType().hasTimeout()) {
             return false;
         }
@@ -295,120 +294,120 @@ public class TicketStorage extends SavedData {
             return true;
         }
 
-        ChunkHolder chunkHolder = chunkMap.getUpdatingChunkIfPresent(l);
-        return chunkHolder == null || chunkHolder.isReadyForSaving();
+        ChunkHolder updatingChunk = chunkMap.getUpdatingChunkIfPresent(chunkPos);
+        return updatingChunk == null || updatingChunk.isReadyForSaving();
     }
 
     public void deactivateTicketsOnClosing() {
-        this.removeTicketIf((ticket, l) -> ticket.getType() != TicketType.UNKNOWN, this.deactivatedTickets);
+        this.removeTicketIf((ticket, chunkPos) -> ticket.getType() != TicketType.UNKNOWN, this.deactivatedTickets);
     }
 
-    public void removeTicketIf(TicketStorage.TicketPredicate ticketPredicate, @Nullable Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap) {
-        ObjectIterator<Entry<List<Ticket>>> objectIterator = this.tickets.long2ObjectEntrySet().fastIterator();
-        boolean bl = false;
+    public void removeTicketIf(final TicketStorage.TicketPredicate predicate, final @Nullable Long2ObjectOpenHashMap<List<Ticket>> removedTickets) {
+        ObjectIterator<Entry<List<Ticket>>> ticketsPerChunkIterator = this.tickets.long2ObjectEntrySet().fastIterator();
+        boolean removedForced = false;
 
-        while (objectIterator.hasNext()) {
-            Entry<List<Ticket>> entry = objectIterator.next();
-            Iterator<Ticket> iterator = entry.getValue().iterator();
-            long l = entry.getLongKey();
-            boolean bl2 = false;
-            boolean bl3 = false;
+        while (ticketsPerChunkIterator.hasNext()) {
+            Entry<List<Ticket>> entry = ticketsPerChunkIterator.next();
+            Iterator<Ticket> chunkTicketsIterator = entry.getValue().iterator();
+            long chunkPos = entry.getLongKey();
+            boolean removedSimulation = false;
+            boolean removedLoading = false;
 
-            while (iterator.hasNext()) {
-                Ticket ticket = iterator.next();
-                if (ticketPredicate.test(ticket, l)) {
-                    if (long2ObjectOpenHashMap != null) {
-                        List<Ticket> list = long2ObjectOpenHashMap.computeIfAbsent(l, lx -> new ObjectArrayList<>(entry.getValue().size()));
-                        list.add(ticket);
+            while (chunkTicketsIterator.hasNext()) {
+                Ticket ticket = chunkTicketsIterator.next();
+                if (predicate.test(ticket, chunkPos)) {
+                    if (removedTickets != null) {
+                        List<Ticket> tickets = removedTickets.computeIfAbsent(chunkPos, k -> new ObjectArrayList<>(entry.getValue().size()));
+                        tickets.add(ticket);
                     }
 
-                    iterator.remove();
+                    chunkTicketsIterator.remove();
                     if (ticket.getType().doesLoad()) {
-                        bl3 = true;
+                        removedLoading = true;
                     }
 
                     if (ticket.getType().doesSimulate()) {
-                        bl2 = true;
+                        removedSimulation = true;
                     }
 
                     if (ticket.getType().equals(TicketType.FORCED)) {
-                        bl = true;
+                        removedForced = true;
                     }
                 }
             }
 
-            if (bl3 || bl2) {
-                if (bl3 && this.loadingChunkUpdatedListener != null) {
-                    this.loadingChunkUpdatedListener.update(l, getTicketLevelAt(entry.getValue(), false), false);
+            if (removedLoading || removedSimulation) {
+                if (removedLoading && this.loadingChunkUpdatedListener != null) {
+                    this.loadingChunkUpdatedListener.update(chunkPos, getTicketLevelAt(entry.getValue(), false), false);
                 }
 
-                if (bl2 && this.simulationChunkUpdatedListener != null) {
-                    this.simulationChunkUpdatedListener.update(l, getTicketLevelAt(entry.getValue(), true), false);
+                if (removedSimulation && this.simulationChunkUpdatedListener != null) {
+                    this.simulationChunkUpdatedListener.update(chunkPos, getTicketLevelAt(entry.getValue(), true), false);
                 }
 
                 this.setDirty();
                 if (entry.getValue().isEmpty()) {
-                    objectIterator.remove();
+                    ticketsPerChunkIterator.remove();
                 }
             }
         }
 
-        if (bl) {
+        if (removedForced) {
             this.updateForcedChunks();
         }
     }
 
-    public void replaceTicketLevelOfType(int i, TicketType ticketType) {
-        List<Pair<Ticket, Long>> list = new ArrayList<>();
+    public void replaceTicketLevelOfType(final int newLevel, final TicketType ticketType) {
+        List<Pair<Ticket, Long>> affectedTickets = new ArrayList<>();
 
         for (Entry<List<Ticket>> entry : this.tickets.long2ObjectEntrySet()) {
             for (Ticket ticket : entry.getValue()) {
                 if (ticket.getType() == ticketType) {
-                    list.add(Pair.of(ticket, entry.getLongKey()));
+                    affectedTickets.add(Pair.of(ticket, entry.getLongKey()));
                 }
             }
         }
 
-        for (Pair<Ticket, Long> pair : list) {
-            Long long_ = pair.getSecond();
-            Ticket ticket2 = pair.getFirst();
-            this.removeTicket(long_, ticket2);
-            TicketType ticketType2 = ticket2.getType();
-            this.addTicket(long_, new Ticket(ticketType2, i));
+        for (Pair<Ticket, Long> pair : affectedTickets) {
+            Long key = pair.getSecond();
+            Ticket ticket = pair.getFirst();
+            this.removeTicket(key, ticket);
+            TicketType type = ticket.getType();
+            this.addTicket(key, new Ticket(type, newLevel));
         }
     }
 
-    public boolean updateChunkForced(ChunkPos chunkPos, boolean bl) {
+    public boolean updateChunkForced(final ChunkPos chunkPos, final boolean forced) {
         Ticket ticket = new Ticket(TicketType.FORCED, ChunkMap.FORCED_TICKET_LEVEL);
-        return bl ? this.addTicket(chunkPos.toLong(), ticket) : this.removeTicket(chunkPos.toLong(), ticket);
+        return forced ? this.addTicket(chunkPos.toLong(), ticket) : this.removeTicket(chunkPos.toLong(), ticket);
     }
 
     public LongSet getForceLoadedChunks() {
         return this.chunksWithForcedTickets;
     }
 
-    private LongSet getAllChunksWithTicketThat(Predicate<Ticket> predicate) {
-        LongOpenHashSet longOpenHashSet = new LongOpenHashSet();
+    private LongSet getAllChunksWithTicketThat(final Predicate<Ticket> ticketCheck) {
+        LongOpenHashSet chunks = new LongOpenHashSet();
 
         for (Entry<List<Ticket>> entry : Long2ObjectMaps.fastIterable(this.tickets)) {
             for (Ticket ticket : entry.getValue()) {
-                if (predicate.test(ticket)) {
-                    longOpenHashSet.add(entry.getLongKey());
+                if (ticketCheck.test(ticket)) {
+                    chunks.add(entry.getLongKey());
                     break;
                 }
             }
         }
 
-        return longOpenHashSet;
+        return chunks;
     }
 
     @FunctionalInterface
     public interface ChunkUpdated {
-        void update(long l, int i, boolean bl);
+        void update(final long node, final int newLevelFrom, final boolean onlyDecreased);
     }
 
     public interface TicketPredicate {
-        boolean test(Ticket ticket, long l);
+        boolean test(Ticket ticket, long chunkPos);
     }
 }
 

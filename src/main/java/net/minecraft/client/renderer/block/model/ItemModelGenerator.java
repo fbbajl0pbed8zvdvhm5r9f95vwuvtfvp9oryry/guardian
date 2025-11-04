@@ -16,13 +16,13 @@ import net.minecraft.client.resources.model.SpriteGetter;
 import net.minecraft.client.resources.model.UnbakedGeometry;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerator implements UnbakedModel {
-    public static final ResourceLocation GENERATED_ITEM_MODEL_ID = ResourceLocation.withDefaultNamespace("builtin/generated");
+    public static final Identifier GENERATED_ITEM_MODEL_ID = Identifier.withDefaultNamespace("builtin/generated");
     public static final List<String> LAYERS = List.of("layer0", "layer1", "layer2", "layer3", "layer4");
     private static final float MIN_Z = 7.5F;
     private static final float MAX_Z = 8.5F;
@@ -46,157 +46,158 @@ public class ItemModelGenerator implements UnbakedModel {
         return UnbakedModel.GuiLight.FRONT;
     }
 
-    private static QuadCollection bake(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState, ModelDebugName modelDebugName) {
-        return bake(textureSlots, modelBaker.sprites(), modelState, modelDebugName);
+    private static QuadCollection bake(final TextureSlots textureSlots, final ModelBaker modelBaker, final ModelState modelState, final ModelDebugName name) {
+        return bake(textureSlots, modelBaker.sprites(), modelState, name);
     }
 
-    private static QuadCollection bake(TextureSlots textureSlots, SpriteGetter spriteGetter, ModelState modelState, ModelDebugName modelDebugName) {
-        List<BlockElement> list = new ArrayList<>();
+    private static QuadCollection bake(final TextureSlots textureSlots, final SpriteGetter sprites, final ModelState modelState, final ModelDebugName name) {
+        List<BlockElement> elements = new ArrayList<>();
 
-        for (int i = 0; i < LAYERS.size(); i++) {
-            String string = LAYERS.get(i);
-            Material material = textureSlots.getMaterial(string);
+        for (int layerIndex = 0; layerIndex < LAYERS.size(); layerIndex++) {
+            String textureReference = LAYERS.get(layerIndex);
+            Material material = textureSlots.getMaterial(textureReference);
             if (material == null) {
                 break;
             }
 
-            SpriteContents spriteContents = spriteGetter.get(material, modelDebugName).contents();
-            list.addAll(processFrames(i, string, spriteContents));
+            SpriteContents sprite = sprites.get(material, name).contents();
+            elements.addAll(processFrames(layerIndex, textureReference, sprite));
         }
 
-        return SimpleUnbakedGeometry.bake(list, textureSlots, spriteGetter, modelState, modelDebugName);
+        return SimpleUnbakedGeometry.bake(elements, textureSlots, sprites, modelState, name);
     }
 
-    private static List<BlockElement> processFrames(int i, String string, SpriteContents spriteContents) {
-        Map<Direction, BlockElementFace> map = Map.of(
+    private static List<BlockElement> processFrames(final int tintIndex, final String textureName, final SpriteContents sprite) {
+        Map<Direction, BlockElementFace> frontAndBackFaces = Map.of(
             Direction.SOUTH,
-            new BlockElementFace(null, i, string, SOUTH_FACE_UVS, Quadrant.R0),
+            new BlockElementFace(null, tintIndex, textureName, SOUTH_FACE_UVS, Quadrant.R0),
             Direction.NORTH,
-            new BlockElementFace(null, i, string, NORTH_FACE_UVS, Quadrant.R0)
+            new BlockElementFace(null, tintIndex, textureName, NORTH_FACE_UVS, Quadrant.R0)
         );
-        List<BlockElement> list = new ArrayList<>();
-        list.add(new BlockElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), map));
-        list.addAll(createSideElements(spriteContents, string, i));
-        return list;
+        List<BlockElement> elements = new ArrayList<>();
+        elements.add(new BlockElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), frontAndBackFaces));
+        elements.addAll(createSideElements(sprite, textureName, tintIndex));
+        return elements;
     }
 
-    private static List<BlockElement> createSideElements(SpriteContents spriteContents, String string, int i) {
-        float f = 16.0F / spriteContents.width();
-        float g = 16.0F / spriteContents.height();
-        List<BlockElement> list = new ArrayList<>();
+    private static List<BlockElement> createSideElements(final SpriteContents sprite, final String textureName, final int tintIndex) {
+        float xScale = 16.0F / sprite.width();
+        float yScale = 16.0F / sprite.height();
+        List<BlockElement> result = new ArrayList<>();
 
-        for (ItemModelGenerator.SideFace sideFace : getSideFaces(spriteContents)) {
-            float h = sideFace.x();
-            float j = sideFace.y();
+        for (ItemModelGenerator.SideFace sideFace : getSideFaces(sprite)) {
+            float x = sideFace.x();
+            float y = sideFace.y();
             ItemModelGenerator.SideDirection sideDirection = sideFace.facing();
-            float k = h + 0.1F;
-            float l = h + 1.0F - 0.1F;
-            float m;
-            float n;
+            float u0 = x + 0.1F;
+            float u1 = x + 1.0F - 0.1F;
+            float v0;
+            float v1;
             if (sideDirection.isHorizontal()) {
-                m = j + 0.1F;
-                n = j + 1.0F - 0.1F;
+                v0 = y + 0.1F;
+                v1 = y + 1.0F - 0.1F;
             } else {
-                m = j + 1.0F - 0.1F;
-                n = j + 0.1F;
+                v0 = y + 1.0F - 0.1F;
+                v1 = y + 0.1F;
             }
 
-            float q = h;
-            float r = j;
-            float s = h;
-            float t = j;
+            float startX = x;
+            float startY = y;
+            float endX = x;
+            float endY = y;
             switch (sideDirection) {
                 case UP:
-                    s++;
+                    endX++;
                     break;
                 case DOWN:
-                    s++;
-                    r++;
-                    t++;
+                    endX++;
+                    startY++;
+                    endY++;
                     break;
                 case LEFT:
-                    t++;
+                    endY++;
                     break;
                 case RIGHT:
-                    q++;
-                    s++;
-                    t++;
+                    startX++;
+                    endX++;
+                    endY++;
             }
 
-            q *= f;
-            s *= f;
-            r *= g;
-            t *= g;
-            r = 16.0F - r;
-            t = 16.0F - t;
-            Map<Direction, BlockElementFace> map = Map.of(
-                sideDirection.getDirection(), new BlockElementFace(null, i, string, new BlockElementFace.UVs(k * f, m * f, l * g, n * g), Quadrant.R0)
+            startX *= xScale;
+            endX *= xScale;
+            startY *= yScale;
+            endY *= yScale;
+            startY = 16.0F - startY;
+            endY = 16.0F - endY;
+            Map<Direction, BlockElementFace> faces = Map.of(
+                sideDirection.getDirection(),
+                new BlockElementFace(null, tintIndex, textureName, new BlockElementFace.UVs(u0 * xScale, v0 * xScale, u1 * yScale, v1 * yScale), Quadrant.R0)
             );
             switch (sideDirection) {
                 case UP:
-                    list.add(new BlockElement(new Vector3f(q, r, 7.5F), new Vector3f(s, r, 8.5F), map));
+                    result.add(new BlockElement(new Vector3f(startX, startY, 7.5F), new Vector3f(endX, startY, 8.5F), faces));
                     break;
                 case DOWN:
-                    list.add(new BlockElement(new Vector3f(q, t, 7.5F), new Vector3f(s, t, 8.5F), map));
+                    result.add(new BlockElement(new Vector3f(startX, endY, 7.5F), new Vector3f(endX, endY, 8.5F), faces));
                     break;
                 case LEFT:
-                    list.add(new BlockElement(new Vector3f(q, r, 7.5F), new Vector3f(q, t, 8.5F), map));
+                    result.add(new BlockElement(new Vector3f(startX, startY, 7.5F), new Vector3f(startX, endY, 8.5F), faces));
                     break;
                 case RIGHT:
-                    list.add(new BlockElement(new Vector3f(s, r, 7.5F), new Vector3f(s, t, 8.5F), map));
+                    result.add(new BlockElement(new Vector3f(endX, startY, 7.5F), new Vector3f(endX, endY, 8.5F), faces));
             }
         }
 
-        return list;
+        return result;
     }
 
-    private static List<ItemModelGenerator.SideFace> getSideFaces(SpriteContents spriteContents) {
-        int i = spriteContents.width();
-        int j = spriteContents.height();
-        List<ItemModelGenerator.SideFace> list = new ArrayList<>();
-        spriteContents.getUniqueFrames().forEach(k -> {
-            for (int l = 0; l < j; l++) {
-                for (int m = 0; m < i; m++) {
-                    boolean bl = !isTransparent(spriteContents, k, m, l, i, j);
-                    if (bl) {
-                        checkTransition(ItemModelGenerator.SideDirection.UP, list, spriteContents, k, m, l, i, j);
-                        checkTransition(ItemModelGenerator.SideDirection.DOWN, list, spriteContents, k, m, l, i, j);
-                        checkTransition(ItemModelGenerator.SideDirection.LEFT, list, spriteContents, k, m, l, i, j);
-                        checkTransition(ItemModelGenerator.SideDirection.RIGHT, list, spriteContents, k, m, l, i, j);
+    private static List<ItemModelGenerator.SideFace> getSideFaces(final SpriteContents sprite) {
+        int width = sprite.width();
+        int height = sprite.height();
+        List<ItemModelGenerator.SideFace> sideFaces = new ArrayList<>();
+        sprite.getUniqueFrames().forEach(frame -> {
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    boolean thisOpaque = !isTransparent(sprite, frame, x, y, width, height);
+                    if (thisOpaque) {
+                        checkTransition(ItemModelGenerator.SideDirection.UP, sideFaces, sprite, frame, x, y, width, height);
+                        checkTransition(ItemModelGenerator.SideDirection.DOWN, sideFaces, sprite, frame, x, y, width, height);
+                        checkTransition(ItemModelGenerator.SideDirection.LEFT, sideFaces, sprite, frame, x, y, width, height);
+                        checkTransition(ItemModelGenerator.SideDirection.RIGHT, sideFaces, sprite, frame, x, y, width, height);
                     }
                 }
             }
         });
-        return list;
+        return sideFaces;
     }
 
     private static void checkTransition(
-        ItemModelGenerator.SideDirection sideDirection,
-        List<ItemModelGenerator.SideFace> list,
-        SpriteContents spriteContents,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m
+        final ItemModelGenerator.SideDirection facing,
+        final List<ItemModelGenerator.SideFace> sideFaces,
+        final SpriteContents sprite,
+        final int frame,
+        final int x,
+        final int y,
+        final int width,
+        final int height
     ) {
-        if (isTransparent(spriteContents, i, j - sideDirection.direction.getStepX(), k - sideDirection.direction.getStepY(), l, m)) {
-            list.add(new ItemModelGenerator.SideFace(sideDirection, j, k));
+        if (isTransparent(sprite, frame, x - facing.direction.getStepX(), y - facing.direction.getStepY(), width, height)) {
+            sideFaces.add(new ItemModelGenerator.SideFace(facing, x, y));
         }
     }
 
-    private static boolean isTransparent(SpriteContents spriteContents, int i, int j, int k, int l, int m) {
-        return j >= 0 && k >= 0 && j < l && k < m ? spriteContents.isTransparent(i, j, k) : true;
+    private static boolean isTransparent(final SpriteContents sprite, final int frame, final int x, final int y, final int width, final int height) {
+        return x >= 0 && y >= 0 && x < width && y < height ? sprite.isTransparent(frame, x, y) : true;
     }
 
     @Environment(EnvType.CLIENT)
-    enum SideDirection {
+    private enum SideDirection {
         UP(Direction.UP),
         DOWN(Direction.DOWN),
         LEFT(Direction.EAST),
         RIGHT(Direction.WEST);
 
-        final Direction direction;
+        private final Direction direction;
 
         SideDirection(final Direction direction) {
             this.direction = direction;
@@ -206,13 +207,13 @@ public class ItemModelGenerator implements UnbakedModel {
             return this.direction;
         }
 
-        boolean isHorizontal() {
+        private boolean isHorizontal() {
             return this == DOWN || this == UP;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record SideFace(ItemModelGenerator.SideDirection facing, int x, int y) {
+    private record SideFace(ItemModelGenerator.SideDirection facing, int x, int y) {
     }
 }
 

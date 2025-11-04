@@ -20,28 +20,28 @@ public class MissingItemModel implements ItemModel {
     private final Supplier<Vector3f[]> extents;
     private final ModelRenderProperties properties;
 
-    public MissingItemModel(List<BakedQuad> list, ModelRenderProperties modelRenderProperties) {
-        this.quads = list;
-        this.properties = modelRenderProperties;
+    public MissingItemModel(final List<BakedQuad> quads, final ModelRenderProperties properties) {
+        this.quads = quads;
+        this.properties = properties;
         this.extents = Suppliers.memoize(() -> BlockModelWrapper.computeExtents(this.quads));
     }
 
     @Override
     public void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        final ItemStackRenderState output,
+        final ItemStack item,
+        final ItemModelResolver resolver,
+        final ItemDisplayContext displayContext,
+        final @Nullable ClientLevel level,
+        final @Nullable ItemOwner owner,
+        final int seed
     ) {
-        itemStackRenderState.appendModelIdentityElement(this);
-        ItemStackRenderState.LayerRenderState layerRenderState = itemStackRenderState.newLayer();
-        layerRenderState.setRenderType(Sheets.cutoutBlockSheet());
-        this.properties.applyToLayer(layerRenderState, itemDisplayContext);
-        layerRenderState.setExtents(this.extents);
-        layerRenderState.prepareQuadList().addAll(this.quads);
+        output.appendModelIdentityElement(this);
+        ItemStackRenderState.LayerRenderState layer = output.newLayer();
+        layer.setRenderType(Sheets.cutoutBlockSheet());
+        this.properties.applyToLayer(layer, displayContext);
+        layer.setExtents(this.extents);
+        layer.prepareQuadList().addAll(this.quads);
     }
 }
 

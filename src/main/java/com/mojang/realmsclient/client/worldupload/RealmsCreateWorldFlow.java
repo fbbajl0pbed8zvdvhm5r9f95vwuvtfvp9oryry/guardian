@@ -36,29 +36,34 @@ public class RealmsCreateWorldFlow {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void createWorld(
-        Minecraft minecraft, Screen screen, Screen screen2, int i, RealmsServer realmsServer, @Nullable RealmCreationTask realmCreationTask
+        final Minecraft minecraft,
+        final Screen returnScreen,
+        final Screen lastScreen,
+        final int slot,
+        final RealmsServer realmsServer,
+        final @Nullable RealmCreationTask realmCreationTask
     ) {
         CreateWorldScreen.openFresh(
             minecraft,
-            () -> minecraft.setScreen(screen),
-            (createWorldScreen, layeredRegistryAccess, primaryLevelData, path) -> {
-                Path path2;
+            () -> minecraft.setScreen(returnScreen),
+            (createWorldScreen, finalLayers, worldData, tempDataPackDir) -> {
+                Path worldFolder;
                 try {
-                    path2 = createTemporaryWorldFolder(layeredRegistryAccess, primaryLevelData, path);
-                } catch (IOException iOException) {
+                    worldFolder = createTemporaryWorldFolder(finalLayers, worldData, tempDataPackDir);
+                } catch (IOException e) {
                     LOGGER.warn("Failed to create temporary world folder.");
-                    minecraft.setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), screen2));
+                    minecraft.setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), lastScreen));
                     return true;
                 }
 
                 RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.createFromSettings(
-                    primaryLevelData.getLevelSettings(), SharedConstants.getCurrentVersion().name()
+                    worldData.getLevelSettings(), SharedConstants.getCurrentVersion().name()
                 );
                 RealmsSlot realmsSlot = new RealmsSlot(
-                    i, realmsWorldOptions, List.of(RealmsSetting.hardcoreSetting(primaryLevelData.getLevelSettings().hardcore()))
+                    slot, realmsWorldOptions, List.of(RealmsSetting.hardcoreSetting(worldData.getLevelSettings().hardcore()))
                 );
                 RealmsWorldUpload realmsWorldUpload = new RealmsWorldUpload(
-                    path2, realmsSlot, minecraft.getUser(), realmsServer.id, RealmsWorldUploadStatusTracker.noOp()
+                    worldFolder, realmsSlot, minecraft.getUser(), realmsServer.id, RealmsWorldUploadStatusTracker.noOp()
                 );
                 minecraft.setScreenAndShow(
                     new AlertScreen(
@@ -73,32 +78,32 @@ public class RealmsCreateWorldFlow {
                     realmCreationTask.run();
                 }
 
-                realmsWorldUpload.packAndUpload().handleAsync((object, throwable) -> {
-                    if (throwable != null) {
-                        if (throwable instanceof CompletionException completionException) {
-                            throwable = completionException.getCause();
+                realmsWorldUpload.packAndUpload().handleAsync((result, exception) -> {
+                    if (exception != null) {
+                        if (exception instanceof CompletionException e) {
+                            exception = e.getCause();
                         }
 
-                        if (throwable instanceof RealmsUploadCanceledException) {
-                            minecraft.setScreenAndShow(screen2);
+                        if (exception instanceof RealmsUploadCanceledException) {
+                            minecraft.setScreenAndShow(lastScreen);
                         } else {
-                            if (throwable instanceof RealmsUploadFailedException realmsUploadFailedException) {
+                            if (exception instanceof RealmsUploadFailedException realmsUploadFailedException) {
                                 LOGGER.warn("Failed to create realms world {}", realmsUploadFailedException.getStatusMessage());
                             } else {
-                                LOGGER.warn("Failed to create realms world {}", throwable.getMessage());
+                                LOGGER.warn("Failed to create realms world {}", exception.getMessage());
                             }
 
-                            minecraft.setScreenAndShow(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), screen2));
+                            minecraft.setScreenAndShow(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), lastScreen));
                         }
                     } else {
-                        if (screen instanceof RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
-                            realmsConfigureWorldScreen.fetchServerData(realmsServer.id);
+                        if (returnScreen instanceof RealmsConfigureWorldScreen configureWorldScreen) {
+                            configureWorldScreen.fetchServerData(realmsServer.id);
                         }
 
                         if (realmCreationTask != null) {
-                            RealmsMainScreen.play(realmsServer, screen, true);
+                            RealmsMainScreen.play(realmsServer, returnScreen, true);
                         } else {
-                            minecraft.setScreenAndShow(screen);
+                            minecraft.setScreenAndShow(returnScreen);
                         }
 
                         RealmsMainScreen.refreshServerList();
@@ -112,19 +117,19 @@ public class RealmsCreateWorldFlow {
     }
 
     private static Path createTemporaryWorldFolder(
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PrimaryLevelData primaryLevelData, @Nullable Path path
+        final LayeredRegistryAccess<RegistryLayer> finalLayers, final PrimaryLevelData worldData, final @Nullable Path tempDataPackDir
     ) throws IOException {
-        Path path2 = Files.createTempDirectory("minecraft_realms_world_upload");
-        if (path != null) {
-            Files.move(path, path2.resolve("datapacks"));
+        Path worldFolder = Files.createTempDirectory("minecraft_realms_world_upload");
+        if (tempDataPackDir != null) {
+            Files.move(tempDataPackDir, worldFolder.resolve("datapacks"));
         }
 
-        CompoundTag compoundTag = primaryLevelData.createTag(layeredRegistryAccess.compositeAccess(), null);
-        CompoundTag compoundTag2 = new CompoundTag();
-        compoundTag2.put("Data", compoundTag);
-        Path path3 = Files.createFile(path2.resolve("level.dat"));
-        NbtIo.writeCompressed(compoundTag2, path3);
-        return path2;
+        CompoundTag dataTag = worldData.createTag(finalLayers.compositeAccess(), null);
+        CompoundTag root = new CompoundTag();
+        root.put("Data", dataTag);
+        Path levelDat = Files.createFile(worldFolder.resolve("level.dat"));
+        NbtIo.writeCompressed(root, levelDat);
+        return worldFolder;
     }
 }
 

@@ -6,15 +6,15 @@ import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class Stitcher<T extends Stitcher.Entry> {
-    private static final Comparator<Stitcher.Holder<?>> HOLDER_COMPARATOR = Comparator.<Stitcher.Holder<?>, Integer>comparing(holder -> -holder.height)
-        .thenComparing(holder -> -holder.width)
-        .thenComparing(holder -> holder.entry.name());
+    private static final Comparator<Stitcher.Holder<?>> HOLDER_COMPARATOR = Comparator.<Stitcher.Holder<?>, Integer>comparing(h -> -h.height)
+        .thenComparing(h -> -h.width)
+        .thenComparing(h -> h.entry.name());
     private final int mipLevel;
     private final List<Stitcher.Holder<T>> texturesToBeStitched = new ArrayList<>();
     private final List<Stitcher.Region<T>> storage = new ArrayList<>();
@@ -24,11 +24,11 @@ public class Stitcher<T extends Stitcher.Entry> {
     private final int maxHeight;
     private final int padding;
 
-    public Stitcher(int i, int j, int k, int l) {
-        this.mipLevel = k;
-        this.maxWidth = i;
-        this.maxHeight = j;
-        this.padding = 1 << k << Mth.clamp(l - 1, 0, 4);
+    public Stitcher(final int maxWidth, final int maxHeight, final int mipLevel, final int anisotropyBit) {
+        this.mipLevel = mipLevel;
+        this.maxWidth = maxWidth;
+        this.maxHeight = maxHeight;
+        this.padding = 1 << mipLevel << Mth.clamp(anisotropyBit - 1, 0, 4);
     }
 
     public int getWidth() {
@@ -39,7 +39,7 @@ public class Stitcher<T extends Stitcher.Entry> {
         return this.storageY;
     }
 
-    public void registerSprite(T entry) {
+    public void registerSprite(final T entry) {
         Stitcher.Holder<T> holder = new Stitcher.Holder<>(
             entry,
             smallestFittingMinTexel(entry.width() + this.padding * 2, this.mipLevel),
@@ -49,27 +49,27 @@ public class Stitcher<T extends Stitcher.Entry> {
     }
 
     public void stitch() {
-        List<Stitcher.Holder<T>> list = new ArrayList<>(this.texturesToBeStitched);
-        list.sort(HOLDER_COMPARATOR);
+        List<Stitcher.Holder<T>> holders = new ArrayList<>(this.texturesToBeStitched);
+        holders.sort(HOLDER_COMPARATOR);
 
-        for (Stitcher.Holder<T> holder : list) {
+        for (Stitcher.Holder<T> holder : holders) {
             if (!this.addToStorage(holder)) {
-                throw new StitcherException(holder.entry, list.stream().map(holderx -> holderx.entry).collect(ImmutableList.toImmutableList()));
+                throw new StitcherException(holder.entry, holders.stream().map(h -> h.entry).collect(ImmutableList.toImmutableList()));
             }
         }
     }
 
-    public void gatherSprites(Stitcher.SpriteLoader<T> spriteLoader) {
-        for (Stitcher.Region<T> region : this.storage) {
-            region.walk(spriteLoader, this.padding);
+    public void gatherSprites(final Stitcher.SpriteLoader<T> loader) {
+        for (Stitcher.Region<T> topRegion : this.storage) {
+            topRegion.walk(loader, this.padding);
         }
     }
 
-    private static int smallestFittingMinTexel(int i, int j) {
-        return (i >> j) + ((i & (1 << j) - 1) == 0 ? 0 : 1) << j;
+    private static int smallestFittingMinTexel(final int input, final int maxMipLevel) {
+        return (input >> maxMipLevel) + ((input & (1 << maxMipLevel) - 1) == 0 ? 0 : 1) << maxMipLevel;
     }
 
-    private boolean addToStorage(Stitcher.Holder<T> holder) {
+    private boolean addToStorage(final Stitcher.Holder<T> holder) {
         for (Stitcher.Region<T> region : this.storage) {
             if (region.add(holder)) {
                 return true;
@@ -79,41 +79,41 @@ public class Stitcher<T extends Stitcher.Entry> {
         return this.expand(holder);
     }
 
-    private boolean expand(Stitcher.Holder<T> holder) {
-        int i = Mth.smallestEncompassingPowerOfTwo(this.storageX);
-        int j = Mth.smallestEncompassingPowerOfTwo(this.storageY);
-        int k = Mth.smallestEncompassingPowerOfTwo(this.storageX + holder.width);
-        int l = Mth.smallestEncompassingPowerOfTwo(this.storageY + holder.height);
-        boolean bl = k <= this.maxWidth;
-        boolean bl2 = l <= this.maxHeight;
-        if (!bl && !bl2) {
+    private boolean expand(final Stitcher.Holder<T> holder) {
+        int xCurrentSize = Mth.smallestEncompassingPowerOfTwo(this.storageX);
+        int yCurrentSize = Mth.smallestEncompassingPowerOfTwo(this.storageY);
+        int xNewSize = Mth.smallestEncompassingPowerOfTwo(this.storageX + holder.width);
+        int yNewSize = Mth.smallestEncompassingPowerOfTwo(this.storageY + holder.height);
+        boolean xCanGrow = xNewSize <= this.maxWidth;
+        boolean yCanGrow = yNewSize <= this.maxHeight;
+        if (!xCanGrow && !yCanGrow) {
             return false;
         }
 
-        boolean bl3 = bl && i != k;
-        boolean bl4 = bl2 && j != l;
-        boolean bl5;
-        if (bl3 ^ bl4) {
-            bl5 = bl3;
+        boolean xWillGrow = xCanGrow && xCurrentSize != xNewSize;
+        boolean yWillGrow = yCanGrow && yCurrentSize != yNewSize;
+        boolean growOnX;
+        if (xWillGrow ^ yWillGrow) {
+            growOnX = xWillGrow;
         } else {
-            bl5 = bl && i <= j;
+            growOnX = xCanGrow && xCurrentSize <= yCurrentSize;
         }
 
-        Stitcher.Region<T> region;
-        if (bl5) {
+        Stitcher.Region<T> slot;
+        if (growOnX) {
             if (this.storageY == 0) {
-                this.storageY = l;
+                this.storageY = yNewSize;
             }
 
-            region = new Stitcher.Region<>(this.storageX, 0, k - this.storageX, this.storageY);
-            this.storageX = k;
+            slot = new Stitcher.Region<>(this.storageX, 0, xNewSize - this.storageX, this.storageY);
+            this.storageX = xNewSize;
         } else {
-            region = new Stitcher.Region<>(0, this.storageY, this.storageX, l - this.storageY);
-            this.storageY = l;
+            slot = new Stitcher.Region<>(0, this.storageY, this.storageX, yNewSize - this.storageY);
+            this.storageY = yNewSize;
         }
 
-        region.add(holder);
-        this.storage.add(region);
+        slot.add(holder);
+        this.storage.add(slot);
         return true;
     }
 
@@ -123,11 +123,11 @@ public class Stitcher<T extends Stitcher.Entry> {
 
         int height();
 
-        ResourceLocation name();
+        Identifier name();
     }
 
     @Environment(EnvType.CLIENT)
-    record Holder<T extends Stitcher.Entry>(T entry, int width, int height) {
+    private record Holder<T extends Stitcher.Entry>(T entry, int width, int height) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -139,11 +139,11 @@ public class Stitcher<T extends Stitcher.Entry> {
         private @Nullable List<Stitcher.Region<T>> subSlots;
         private Stitcher.@Nullable Holder<T> holder;
 
-        public Region(int i, int j, int k, int l) {
-            this.originX = i;
-            this.originY = j;
-            this.width = k;
-            this.height = l;
+        public Region(final int originX, final int originY, final int width, final int height) {
+            this.originX = originX;
+            this.originY = originY;
+            this.width = width;
+            this.height = height;
         }
 
         public int getX() {
@@ -154,43 +154,43 @@ public class Stitcher<T extends Stitcher.Entry> {
             return this.originY;
         }
 
-        public boolean add(Stitcher.Holder<T> holder) {
+        public boolean add(final Stitcher.Holder<T> holder) {
             if (this.holder != null) {
                 return false;
             }
 
-            int i = holder.width;
-            int j = holder.height;
-            if (i <= this.width && j <= this.height) {
-                if (i == this.width && j == this.height) {
+            int textureWidth = holder.width;
+            int textureHeight = holder.height;
+            if (textureWidth <= this.width && textureHeight <= this.height) {
+                if (textureWidth == this.width && textureHeight == this.height) {
                     this.holder = holder;
                     return true;
                 }
 
                 if (this.subSlots == null) {
                     this.subSlots = new ArrayList<>(1);
-                    this.subSlots.add(new Stitcher.Region<>(this.originX, this.originY, i, j));
-                    int k = this.width - i;
-                    int l = this.height - j;
-                    if (l > 0 && k > 0) {
-                        int m = Math.max(this.height, k);
-                        int n = Math.max(this.width, l);
-                        if (m >= n) {
-                            this.subSlots.add(new Stitcher.Region<>(this.originX, this.originY + j, i, l));
-                            this.subSlots.add(new Stitcher.Region<>(this.originX + i, this.originY, k, this.height));
+                    this.subSlots.add(new Stitcher.Region<>(this.originX, this.originY, textureWidth, textureHeight));
+                    int spareWidth = this.width - textureWidth;
+                    int spareHeight = this.height - textureHeight;
+                    if (spareHeight > 0 && spareWidth > 0) {
+                        int right = Math.max(this.height, spareWidth);
+                        int bottom = Math.max(this.width, spareHeight);
+                        if (right >= bottom) {
+                            this.subSlots.add(new Stitcher.Region<>(this.originX, this.originY + textureHeight, textureWidth, spareHeight));
+                            this.subSlots.add(new Stitcher.Region<>(this.originX + textureWidth, this.originY, spareWidth, this.height));
                         } else {
-                            this.subSlots.add(new Stitcher.Region<>(this.originX + i, this.originY, k, j));
-                            this.subSlots.add(new Stitcher.Region<>(this.originX, this.originY + j, this.width, l));
+                            this.subSlots.add(new Stitcher.Region<>(this.originX + textureWidth, this.originY, spareWidth, textureHeight));
+                            this.subSlots.add(new Stitcher.Region<>(this.originX, this.originY + textureHeight, this.width, spareHeight));
                         }
-                    } else if (k == 0) {
-                        this.subSlots.add(new Stitcher.Region<>(this.originX, this.originY + j, i, l));
-                    } else if (l == 0) {
-                        this.subSlots.add(new Stitcher.Region<>(this.originX + i, this.originY, k, j));
+                    } else if (spareWidth == 0) {
+                        this.subSlots.add(new Stitcher.Region<>(this.originX, this.originY + textureHeight, textureWidth, spareHeight));
+                    } else if (spareHeight == 0) {
+                        this.subSlots.add(new Stitcher.Region<>(this.originX + textureWidth, this.originY, spareWidth, textureHeight));
                     }
                 }
 
-                for (Stitcher.Region<T> region : this.subSlots) {
-                    if (region.add(holder)) {
+                for (Stitcher.Region<T> subSlot : this.subSlots) {
+                    if (subSlot.add(holder)) {
                         return true;
                     }
                 }
@@ -201,12 +201,12 @@ public class Stitcher<T extends Stitcher.Entry> {
             }
         }
 
-        public void walk(Stitcher.SpriteLoader<T> spriteLoader, int i) {
+        public void walk(final Stitcher.SpriteLoader<T> output, final int padding) {
             if (this.holder != null) {
-                spriteLoader.load(this.holder.entry, this.getX(), this.getY(), i);
+                output.load(this.holder.entry, this.getX(), this.getY(), padding);
             } else if (this.subSlots != null) {
-                for (Stitcher.Region<T> region : this.subSlots) {
-                    region.walk(spriteLoader, i);
+                for (Stitcher.Region<T> subSlot : this.subSlots) {
+                    subSlot.walk(output, padding);
                 }
             }
         }
@@ -231,7 +231,7 @@ public class Stitcher<T extends Stitcher.Entry> {
 
     @Environment(EnvType.CLIENT)
     public interface SpriteLoader<T extends Stitcher.Entry> {
-        void load(T entry, int i, int j, int k);
+        void load(T entry, int x, int z, int padding);
     }
 }
 

@@ -7,8 +7,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 public class StainedGlassPaneBlock extends IronBarsBlock implements BeaconBeamBlock {
     public static final MapCodec<StainedGlassPaneBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(DyeColor.CODEC.fieldOf("color").forGetter(StainedGlassPaneBlock::getColor), propertiesCodec())
-            .apply(instance, StainedGlassPaneBlock::new)
+        i -> i.group(DyeColor.CODEC.fieldOf("color").forGetter(StainedGlassPaneBlock::getColor), propertiesCodec()).apply(i, StainedGlassPaneBlock::new)
     );
     private final DyeColor color;
 
@@ -17,9 +16,9 @@ public class StainedGlassPaneBlock extends IronBarsBlock implements BeaconBeamBl
         return CODEC;
     }
 
-    public StainedGlassPaneBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
+    public StainedGlassPaneBlock(final DyeColor color, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = dyeColor;
+        this.color = color;
         this.registerDefaultState(
             this.stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(WATERLOGGED, false)
         );

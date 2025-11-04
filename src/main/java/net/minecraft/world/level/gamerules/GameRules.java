@@ -46,7 +46,7 @@ public class GameRules {
     public static final GameRule<Integer> MAX_BLOCK_MODIFICATIONS = registerInteger("max_block_modifications", GameRuleCategory.MISC, 32768, 1);
     public static final GameRule<Integer> MAX_COMMAND_FORKS = registerInteger("max_command_forks", GameRuleCategory.MISC, 65536, 0);
     public static final GameRule<Integer> MAX_COMMAND_SEQUENCE_LENGTH = registerInteger("max_command_sequence_length", GameRuleCategory.MISC, 65536, 0);
-    public static final GameRule<Integer> MAX_ENTITY_CRAMMING = registerInteger("max_entity_cramming", GameRuleCategory.MOBS, 24, 1);
+    public static final GameRule<Integer> MAX_ENTITY_CRAMMING = registerInteger("max_entity_cramming", GameRuleCategory.MOBS, 24, 0);
     public static final GameRule<Integer> MAX_MINECART_SPEED = registerInteger(
         "max_minecart_speed", GameRuleCategory.MISC, 8, 1, 1000, FeatureFlagSet.of(FeatureFlags.MINECART_IMPROVEMENTS)
     );
@@ -87,130 +87,132 @@ public class GameRules {
     public static final GameRule<Boolean> WATER_SOURCE_CONVERSION = registerBoolean("water_source_conversion", GameRuleCategory.UPDATES, true);
     private final GameRuleMap rules;
 
-    public static Codec<GameRules> codec(FeatureFlagSet featureFlagSet) {
-        return GameRuleMap.CODEC.xmap(gameRuleMap -> new GameRules(featureFlagSet, gameRuleMap), gameRules -> gameRules.rules);
+    public static Codec<GameRules> codec(final FeatureFlagSet enabledFeatures) {
+        return GameRuleMap.CODEC.xmap(map -> new GameRules(enabledFeatures, map), gameRules -> gameRules.rules);
     }
 
-    public GameRules(FeatureFlagSet featureFlagSet, GameRuleMap gameRuleMap) {
-        this(featureFlagSet);
-        this.rules.setFromIf(gameRuleMap, this.rules::has);
+    public GameRules(final FeatureFlagSet enabledFeatures, final GameRuleMap map) {
+        this(enabledFeatures);
+        this.rules.setFromIf(map, this.rules::has);
     }
 
-    public GameRules(FeatureFlagSet featureFlagSet) {
-        this.rules = GameRuleMap.of(BuiltInRegistries.GAME_RULE.stream().filter(gameRule -> gameRule.requiredFeatures().isSubsetOf(featureFlagSet)));
+    public GameRules(final FeatureFlagSet enabledFeatures) {
+        this.rules = GameRuleMap.of(BuiltInRegistries.GAME_RULE.stream().filter(gameRule -> gameRule.requiredFeatures().isSubsetOf(enabledFeatures)));
     }
 
     public Stream<GameRule<?>> availableRules() {
         return this.rules.keySet().stream();
     }
 
-    public <T> T get(GameRule<T> gameRule) {
-        T object = this.rules.get(gameRule);
-        if (object == null) {
+    public <T> T get(final GameRule<T> gameRule) {
+        T value = this.rules.get(gameRule);
+        if (value == null) {
             throw new IllegalArgumentException("Tried to access invalid game rule");
         } else {
-            return object;
+            return value;
         }
     }
 
-    public <T> void set(GameRule<T> gameRule, T object, @Nullable MinecraftServer minecraftServer) {
+    public <T> void set(final GameRule<T> gameRule, final T value, final @Nullable MinecraftServer server) {
         if (!this.rules.has(gameRule)) {
             throw new IllegalArgumentException("Tried to set invalid game rule");
         }
 
-        this.rules.set(gameRule, object);
-        if (minecraftServer != null) {
-            minecraftServer.onGameRuleChanged(gameRule, object);
+        this.rules.set(gameRule, value);
+        if (server != null) {
+            server.onGameRuleChanged(gameRule, value);
         }
     }
 
-    public GameRules copy(FeatureFlagSet featureFlagSet) {
-        return new GameRules(featureFlagSet, this.rules);
+    public GameRules copy(final FeatureFlagSet enabledFeatures) {
+        return new GameRules(enabledFeatures, this.rules);
     }
 
-    public void setAll(GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
-        this.setAll(gameRules.rules, minecraftServer);
+    public void setAll(final GameRules other, final @Nullable MinecraftServer server) {
+        this.setAll(other.rules, server);
     }
 
-    public void setAll(GameRuleMap gameRuleMap, @Nullable MinecraftServer minecraftServer) {
-        gameRuleMap.keySet().forEach(gameRule -> this.setFromOther(gameRuleMap, (GameRule<?>)gameRule, minecraftServer));
+    public void setAll(final GameRuleMap gameRulesMap, final @Nullable MinecraftServer server) {
+        gameRulesMap.keySet().forEach(gameRule -> this.setFromOther(gameRulesMap, (GameRule<?>)gameRule, server));
     }
 
-    private <T> void setFromOther(GameRuleMap gameRuleMap, GameRule<T> gameRule, @Nullable MinecraftServer minecraftServer) {
-        this.set(gameRule, Objects.requireNonNull(gameRuleMap.get(gameRule)), minecraftServer);
+    private <T> void setFromOther(final GameRuleMap gameRulesMap, final GameRule<T> gameRule, final @Nullable MinecraftServer server) {
+        this.set(gameRule, Objects.requireNonNull(gameRulesMap.get(gameRule)), server);
     }
 
-    public void visitGameRuleTypes(GameRuleTypeVisitor gameRuleTypeVisitor) {
+    public void visitGameRuleTypes(final GameRuleTypeVisitor visitor) {
         this.rules.keySet().forEach(gameRule -> {
-            gameRuleTypeVisitor.visit((GameRule<?>)gameRule);
-            gameRule.callVisitor(gameRuleTypeVisitor);
+            visitor.visit((GameRule<?>)gameRule);
+            gameRule.callVisitor(visitor);
         });
     }
 
-    private static GameRule<Boolean> registerBoolean(String string, GameRuleCategory gameRuleCategory, boolean bl) {
+    private static GameRule<Boolean> registerBoolean(final String id, final GameRuleCategory category, final boolean defaultValue) {
         return register(
-            string,
-            gameRuleCategory,
+            id,
+            category,
             GameRuleType.BOOL,
             BoolArgumentType.bool(),
             Codec.BOOL,
-            bl,
+            defaultValue,
             FeatureFlagSet.of(),
             GameRuleTypeVisitor::visitBoolean,
-            boolean_ -> boolean_ ? 1 : 0
+            b -> b ? 1 : 0
         );
     }
 
-    private static GameRule<Integer> registerInteger(String string, GameRuleCategory gameRuleCategory, int i, int j) {
-        return registerInteger(string, gameRuleCategory, i, j, Integer.MAX_VALUE, FeatureFlagSet.of());
+    private static GameRule<Integer> registerInteger(final String id, final GameRuleCategory category, final int defaultValue, final int min) {
+        return registerInteger(id, category, defaultValue, min, Integer.MAX_VALUE, FeatureFlagSet.of());
     }
 
-    private static GameRule<Integer> registerInteger(String string, GameRuleCategory gameRuleCategory, int i, int j, int k) {
-        return registerInteger(string, gameRuleCategory, i, j, k, FeatureFlagSet.of());
+    private static GameRule<Integer> registerInteger(final String id, final GameRuleCategory category, final int defaultValue, final int min, final int max) {
+        return registerInteger(id, category, defaultValue, min, max, FeatureFlagSet.of());
     }
 
-    private static GameRule<Integer> registerInteger(String string, GameRuleCategory gameRuleCategory, int i, int j, int k, FeatureFlagSet featureFlagSet) {
+    private static GameRule<Integer> registerInteger(
+        final String id, final GameRuleCategory category, final int defaultValue, final int min, final int max, final FeatureFlagSet requiredFeatures
+    ) {
         return register(
-            string,
-            gameRuleCategory,
+            id,
+            category,
             GameRuleType.INT,
-            IntegerArgumentType.integer(j, k),
-            Codec.intRange(j, k),
-            i,
-            featureFlagSet,
+            IntegerArgumentType.integer(min, max),
+            Codec.intRange(min, max),
+            defaultValue,
+            requiredFeatures,
             GameRuleTypeVisitor::visitInteger,
-            integer -> integer
+            i -> i
         );
     }
 
     private static <T> GameRule<T> register(
-        String string,
-        GameRuleCategory gameRuleCategory,
-        GameRuleType gameRuleType,
-        ArgumentType<T> argumentType,
-        Codec<T> codec,
-        T object,
-        FeatureFlagSet featureFlagSet,
-        GameRules.VisitorCaller<T> visitorCaller,
-        ToIntFunction<T> toIntFunction
+        final String id,
+        final GameRuleCategory category,
+        final GameRuleType typeHint,
+        final ArgumentType<T> argumentType,
+        final Codec<T> codec,
+        final T defaultValue,
+        final FeatureFlagSet requiredFeatures,
+        final GameRules.VisitorCaller<T> visitorCaller,
+        final ToIntFunction<T> commandResultFunction
     ) {
         return Registry.register(
             BuiltInRegistries.GAME_RULE,
-            string,
-            new GameRule<>(gameRuleCategory, gameRuleType, argumentType, visitorCaller, codec, toIntFunction, object, featureFlagSet)
+            id,
+            new GameRule<>(category, typeHint, argumentType, visitorCaller, codec, commandResultFunction, defaultValue, requiredFeatures)
         );
     }
 
-    public static GameRule<?> bootstrap(Registry<GameRule<?>> registry) {
+    public static GameRule<?> bootstrap(final Registry<GameRule<?>> registry) {
         return ADVANCE_TIME;
     }
 
-    public <T> String getAsString(GameRule<T> gameRule) {
+    public <T> String getAsString(final GameRule<T> gameRule) {
         return gameRule.serialize(this.get(gameRule));
     }
 
     public interface VisitorCaller<T> {
-        void call(GameRuleTypeVisitor gameRuleTypeVisitor, GameRule<T> gameRule);
+        void call(GameRuleTypeVisitor visitor, GameRule<T> key);
     }
 }
 

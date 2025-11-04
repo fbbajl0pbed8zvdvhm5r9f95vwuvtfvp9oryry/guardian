@@ -15,26 +15,26 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class ToggleTooltips extends LootItemConditionalFunction {
     public static final MapCodec<ToggleTooltips> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(Codec.unboundedMap(DataComponentType.CODEC, Codec.BOOL).fieldOf("toggles").forGetter(toggleTooltips -> toggleTooltips.values))
-            .apply(instance, ToggleTooltips::new)
+        i -> commonFields(i)
+            .and(Codec.unboundedMap(DataComponentType.CODEC, Codec.BOOL).fieldOf("toggles").forGetter(e -> e.values))
+            .apply(i, ToggleTooltips::new)
     );
     private final Map<DataComponentType<?>, Boolean> values;
 
-    private ToggleTooltips(List<LootItemCondition> list, Map<DataComponentType<?>, Boolean> map) {
-        super(list);
-        this.values = map;
+    private ToggleTooltips(final List<LootItemCondition> predicates, final Map<DataComponentType<?>, Boolean> values) {
+        super(predicates);
+        this.values = values;
     }
 
     @Override
-    protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        itemStack.update(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT, tooltipDisplay -> {
+    protected ItemStack run(final ItemStack itemStack, final LootContext context) {
+        itemStack.update(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT, display -> {
             for (Entry<DataComponentType<?>, Boolean> entry : this.values.entrySet()) {
-                boolean bl = entry.getValue();
-                tooltipDisplay = tooltipDisplay.withHidden(entry.getKey(), !bl);
+                boolean shown = entry.getValue();
+                display = display.withHidden(entry.getKey(), !shown);
             }
 
-            return tooltipDisplay;
+            return display;
         });
         return itemStack;
     }

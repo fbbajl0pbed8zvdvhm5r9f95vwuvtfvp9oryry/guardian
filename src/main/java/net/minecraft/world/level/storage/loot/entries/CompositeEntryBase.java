@@ -19,44 +19,42 @@ public abstract class CompositeEntryBase extends LootPoolEntryContainer {
     protected final List<LootPoolEntryContainer> children;
     private final ComposableEntryContainer composedChildren;
 
-    protected CompositeEntryBase(List<LootPoolEntryContainer> list, List<LootItemCondition> list2) {
-        super(list2);
-        this.children = list;
-        this.composedChildren = this.compose(list);
+    protected CompositeEntryBase(final List<LootPoolEntryContainer> children, final List<LootItemCondition> conditions) {
+        super(conditions);
+        this.children = children;
+        this.composedChildren = this.compose(children);
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        super.validate(validationContext);
+    public void validate(final ValidationContext context) {
+        super.validate(context);
         if (this.children.isEmpty()) {
-            validationContext.reportProblem(NO_CHILDREN_PROBLEM);
+            context.reportProblem(NO_CHILDREN_PROBLEM);
         }
 
         for (int i = 0; i < this.children.size(); i++) {
-            this.children.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("children", i)));
+            this.children.get(i).validate(context.forChild(new ProblemReporter.IndexedFieldPathElement("children", i)));
         }
     }
 
-    protected abstract ComposableEntryContainer compose(List<? extends ComposableEntryContainer> list);
+    protected abstract ComposableEntryContainer compose(List<? extends ComposableEntryContainer> entries);
 
     @Override
-    public final boolean expand(LootContext lootContext, Consumer<LootPoolEntry> consumer) {
-        return !this.canRun(lootContext) ? false : this.composedChildren.expand(lootContext, consumer);
+    public final boolean expand(final LootContext context, final Consumer<LootPoolEntry> output) {
+        return !this.canRun(context) ? false : this.composedChildren.expand(context, output);
     }
 
-    public static <T extends CompositeEntryBase> MapCodec<T> createCodec(CompositeEntryBase.CompositeEntryConstructor<T> compositeEntryConstructor) {
+    public static <T extends CompositeEntryBase> MapCodec<T> createCodec(final CompositeEntryBase.CompositeEntryConstructor<T> constructor) {
         return RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    LootPoolEntries.CODEC.listOf().optionalFieldOf("children", List.of()).forGetter(compositeEntryBase -> compositeEntryBase.children)
-                )
-                .and(commonFields(instance).t1())
-                .apply(instance, compositeEntryConstructor::create)
+            i -> i.group(LootPoolEntries.CODEC.listOf().optionalFieldOf("children", List.of()).forGetter(e -> e.children))
+                .and(commonFields(i).t1())
+                .apply(i, constructor::create)
         );
     }
 
     @FunctionalInterface
     public interface CompositeEntryConstructor<T extends CompositeEntryBase> {
-        T create(List<LootPoolEntryContainer> list, List<LootItemCondition> list2);
+        T create(List<LootPoolEntryContainer> children, List<LootItemCondition> conditions);
     }
 }
 

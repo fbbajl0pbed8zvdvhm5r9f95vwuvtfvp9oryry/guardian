@@ -27,13 +27,13 @@ import org.jspecify.annotations.Nullable;
 
 public class BrushableBlock extends BaseEntityBlock implements Fallable {
     public static final MapCodec<BrushableBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 BuiltInRegistries.BLOCK.byNameCodec().fieldOf("turns_into").forGetter(BrushableBlock::getTurnsInto),
                 BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("brush_sound").forGetter(BrushableBlock::getBrushSound),
                 BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("brush_completed_sound").forGetter(BrushableBlock::getBrushCompletedSound),
                 propertiesCodec()
             )
-            .apply(instance, BrushableBlock::new)
+            .apply(i, BrushableBlock::new)
     );
     private static final IntegerProperty DUSTED = BlockStateProperties.DUSTED;
     public static final int TICK_DELAY = 2;
@@ -46,74 +46,74 @@ public class BrushableBlock extends BaseEntityBlock implements Fallable {
         return CODEC;
     }
 
-    public BrushableBlock(Block block, SoundEvent soundEvent, SoundEvent soundEvent2, BlockBehaviour.Properties properties) {
+    public BrushableBlock(final Block turnsInto, final SoundEvent brushSound, final SoundEvent brushCompletedSound, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.turnsInto = block;
-        this.brushSound = soundEvent;
-        this.brushCompletedSound = soundEvent2;
+        this.turnsInto = turnsInto;
+        this.brushSound = brushSound;
+        this.brushCompletedSound = brushCompletedSound;
         this.registerDefaultState(this.stateDefinition.any().setValue(DUSTED, 0));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(DUSTED);
     }
 
     @Override
-    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        level.scheduleTick(blockPos, this, 2);
+    public void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        level.scheduleTick(pos, this, 2);
     }
 
     @Override
     public BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        scheduledTickAccess.scheduleTick(blockPos, this, 2);
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        ticks.scheduleTick(pos, this, 2);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.getBlockEntity(blockPos) instanceof BrushableBlockEntity brushableBlockEntity) {
-            brushableBlockEntity.checkReset(serverLevel);
+    public void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.getBlockEntity(pos) instanceof BrushableBlockEntity brushableBlockEntity) {
+            brushableBlockEntity.checkReset(level);
         }
 
-        if (FallingBlock.isFree(serverLevel.getBlockState(blockPos.below())) && blockPos.getY() >= serverLevel.getMinY()) {
-            FallingBlockEntity fallingBlockEntity = FallingBlockEntity.fall(serverLevel, blockPos, blockState);
-            fallingBlockEntity.disableDrop();
+        if (FallingBlock.isFree(level.getBlockState(pos.below())) && pos.getY() >= level.getMinY()) {
+            FallingBlockEntity entity = FallingBlockEntity.fall(level, pos, state);
+            entity.disableDrop();
         }
     }
 
     @Override
-    public void onBrokenAfterFall(Level level, BlockPos blockPos, FallingBlockEntity fallingBlockEntity) {
-        Vec3 vec3 = fallingBlockEntity.getBoundingBox().getCenter();
-        level.levelEvent(2001, BlockPos.containing(vec3), Block.getId(fallingBlockEntity.getBlockState()));
-        level.gameEvent(fallingBlockEntity, GameEvent.BLOCK_DESTROY, vec3);
+    public void onBrokenAfterFall(final Level level, final BlockPos pos, final FallingBlockEntity entity) {
+        Vec3 centerOfEntity = entity.getBoundingBox().getCenter();
+        level.levelEvent(2001, BlockPos.containing(centerOfEntity), Block.getId(entity.getBlockState()));
+        level.gameEvent(entity, GameEvent.BLOCK_DESTROY, centerOfEntity);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(16) == 0) {
-            BlockPos blockPos2 = blockPos.below();
-            if (FallingBlock.isFree(level.getBlockState(blockPos2))) {
-                double d = blockPos.getX() + randomSource.nextDouble();
-                double e = blockPos.getY() - 0.05;
-                double f = blockPos.getZ() + randomSource.nextDouble();
-                level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, blockState), d, e, f, 0.0, 0.0, 0.0);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (random.nextInt(16) == 0) {
+            BlockPos below = pos.below();
+            if (FallingBlock.isFree(level.getBlockState(below))) {
+                double xx = pos.getX() + random.nextDouble();
+                double yy = pos.getY() - 0.05;
+                double zz = pos.getZ() + random.nextDouble();
+                level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, state), xx, yy, zz, 0.0, 0.0, 0.0);
             }
         }
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new BrushableBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new BrushableBlockEntity(worldPosition, blockState);
     }
 
     public Block getTurnsInto() {

@@ -48,7 +48,7 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         return CODEC;
     }
 
-    public MossyCarpetBlock(BlockBehaviour.Properties properties) {
+    public MossyCarpetBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -63,56 +63,56 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
     }
 
     public Function<BlockState, VoxelShape> makeShapes() {
-        Map<Direction, VoxelShape> map = Shapes.rotateHorizontal(Block.boxZ(16.0, 0.0, 10.0, 0.0, 1.0));
-        Map<Direction, VoxelShape> map2 = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
-        return this.getShapeForEachState(blockState -> {
-            VoxelShape voxelShape = blockState.getValue(BASE) ? map2.get(Direction.DOWN) : Shapes.empty();
+        Map<Direction, VoxelShape> low = Shapes.rotateHorizontal(Block.boxZ(16.0, 0.0, 10.0, 0.0, 1.0));
+        Map<Direction, VoxelShape> tall = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
+        return this.getShapeForEachState(state -> {
+            VoxelShape shape = state.getValue(BASE) ? tall.get(Direction.DOWN) : Shapes.empty();
 
             for (Entry<Direction, EnumProperty<WallSide>> entry : PROPERTY_BY_DIRECTION.entrySet()) {
-                switch ((WallSide)blockState.getValue(entry.getValue())) {
+                switch ((WallSide)state.getValue(entry.getValue())) {
                     case NONE:
                     default:
                         break;
                     case LOW:
-                        voxelShape = Shapes.or(voxelShape, map.get(entry.getKey()));
+                        shape = Shapes.or(shape, low.get(entry.getKey()));
                         break;
                     case TALL:
-                        voxelShape = Shapes.or(voxelShape, map2.get(entry.getKey()));
+                        shape = Shapes.or(shape, tall.get(entry.getKey()));
                 }
             }
 
-            return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
+            return shape.isEmpty() ? Shapes.block() : shape;
         });
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return blockState.getValue(BASE) ? this.shapes.apply(this.defaultBlockState()) : Shapes.empty();
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return state.getValue(BASE) ? this.shapes.apply(this.defaultBlockState()) : Shapes.empty();
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
+    protected boolean propagatesSkylightDown(final BlockState state) {
         return true;
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        return blockState.getValue(BASE) ? !blockState2.isAir() : blockState2.is(this) && blockState2.getValue(BASE);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockState belowState = level.getBlockState(pos.below());
+        return state.getValue(BASE) ? !belowState.isAir() : belowState.is(this) && belowState.getValue(BASE);
     }
 
-    private static boolean hasFaces(BlockState blockState) {
+    private static boolean hasFaces(final BlockState blockState) {
         if (blockState.getValue(BASE)) {
             return true;
         }
 
-        for (EnumProperty<WallSide> enumProperty : PROPERTY_BY_DIRECTION.values()) {
-            if (blockState.getValue(enumProperty) != WallSide.NONE) {
+        for (EnumProperty<WallSide> property : PROPERTY_BY_DIRECTION.values()) {
+            if (blockState.getValue(property) != WallSide.NONE) {
                 return true;
             }
         }
@@ -120,88 +120,88 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         return false;
     }
 
-    private static boolean canSupportAtFace(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? false : MultifaceBlock.canAttachTo(blockGetter, blockPos, direction);
+    private static boolean canSupportAtFace(final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return direction == Direction.UP ? false : MultifaceBlock.canAttachTo(level, pos, direction);
     }
 
-    private static BlockState getUpdatedState(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, boolean bl) {
-        BlockState blockState2 = null;
-        BlockState blockState3 = null;
-        bl |= blockState.getValue(BASE);
+    private static BlockState getUpdatedState(BlockState state, final BlockGetter level, final BlockPos pos, boolean createSides) {
+        BlockState aboveState = null;
+        BlockState belowState = null;
+        createSides |= state.getValue(BASE);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            EnumProperty<WallSide> enumProperty = getPropertyForFace(direction);
-            WallSide wallSide = canSupportAtFace(blockGetter, blockPos, direction) ? (bl ? WallSide.LOW : blockState.getValue(enumProperty)) : WallSide.NONE;
-            if (wallSide == WallSide.LOW) {
-                if (blockState2 == null) {
-                    blockState2 = blockGetter.getBlockState(blockPos.above());
+            EnumProperty<WallSide> property = getPropertyForFace(direction);
+            WallSide side = canSupportAtFace(level, pos, direction) ? (createSides ? WallSide.LOW : state.getValue(property)) : WallSide.NONE;
+            if (side == WallSide.LOW) {
+                if (aboveState == null) {
+                    aboveState = level.getBlockState(pos.above());
                 }
 
-                if (blockState2.is(Blocks.PALE_MOSS_CARPET) && blockState2.getValue(enumProperty) != WallSide.NONE && !blockState2.getValue(BASE)) {
-                    wallSide = WallSide.TALL;
+                if (aboveState.is(Blocks.PALE_MOSS_CARPET) && aboveState.getValue(property) != WallSide.NONE && !aboveState.getValue(BASE)) {
+                    side = WallSide.TALL;
                 }
 
-                if (!blockState.getValue(BASE)) {
-                    if (blockState3 == null) {
-                        blockState3 = blockGetter.getBlockState(blockPos.below());
+                if (!state.getValue(BASE)) {
+                    if (belowState == null) {
+                        belowState = level.getBlockState(pos.below());
                     }
 
-                    if (blockState3.is(Blocks.PALE_MOSS_CARPET) && blockState3.getValue(enumProperty) == WallSide.NONE) {
-                        wallSide = WallSide.NONE;
+                    if (belowState.is(Blocks.PALE_MOSS_CARPET) && belowState.getValue(property) == WallSide.NONE) {
+                        side = WallSide.NONE;
                     }
                 }
             }
 
-            blockState = blockState.setValue(enumProperty, wallSide);
+            state = state.setValue(property, side);
         }
 
-        return blockState;
+        return state;
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return getUpdatedState(this.defaultBlockState(), blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), true);
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return getUpdatedState(this.defaultBlockState(), context.getLevel(), context.getClickedPos(), true);
     }
 
-    public static void placeAt(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, @Block.UpdateFlags int i) {
-        BlockState blockState = Blocks.PALE_MOSS_CARPET.defaultBlockState();
-        BlockState blockState2 = getUpdatedState(blockState, levelAccessor, blockPos, true);
-        levelAccessor.setBlock(blockPos, blockState2, i);
-        BlockState blockState3 = createTopperWithSideChance(levelAccessor, blockPos, randomSource::nextBoolean);
-        if (!blockState3.isAir()) {
-            levelAccessor.setBlock(blockPos.above(), blockState3, i);
-            BlockState blockState4 = getUpdatedState(blockState2, levelAccessor, blockPos, true);
-            levelAccessor.setBlock(blockPos, blockState4, i);
+    public static void placeAt(final LevelAccessor level, final BlockPos pos, final RandomSource random, @Block.UpdateFlags final int updateType) {
+        BlockState simpleCarpetLayer = Blocks.PALE_MOSS_CARPET.defaultBlockState();
+        BlockState adjustedCarpetLayer = getUpdatedState(simpleCarpetLayer, level, pos, true);
+        level.setBlock(pos, adjustedCarpetLayer, updateType);
+        BlockState state = createTopperWithSideChance(level, pos, random::nextBoolean);
+        if (!state.isAir()) {
+            level.setBlock(pos.above(), state, updateType);
+            BlockState updateBottomCarpet = getUpdatedState(adjustedCarpetLayer, level, pos, true);
+            level.setBlock(pos, updateBottomCarpet, updateType);
         }
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
         if (!level.isClientSide()) {
-            RandomSource randomSource = level.getRandom();
-            BlockState blockState2 = createTopperWithSideChance(level, blockPos, randomSource::nextBoolean);
-            if (!blockState2.isAir()) {
-                level.setBlock(blockPos.above(), blockState2, 3);
+            RandomSource random = level.getRandom();
+            BlockState topper = createTopperWithSideChance(level, pos, random::nextBoolean);
+            if (!topper.isAir()) {
+                level.setBlock(pos.above(), topper, 3);
             }
         }
     }
 
-    private static BlockState createTopperWithSideChance(BlockGetter blockGetter, BlockPos blockPos, BooleanSupplier booleanSupplier) {
-        BlockPos blockPos2 = blockPos.above();
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        boolean bl = blockState.is(Blocks.PALE_MOSS_CARPET);
-        if ((!bl || !blockState.getValue(BASE)) && (bl || blockState.canBeReplaced())) {
-            BlockState blockState2 = Blocks.PALE_MOSS_CARPET.defaultBlockState().setValue(BASE, false);
-            BlockState blockState3 = getUpdatedState(blockState2, blockGetter, blockPos.above(), true);
+    private static BlockState createTopperWithSideChance(final BlockGetter level, final BlockPos pos, final BooleanSupplier sideSurvivalTest) {
+        BlockPos above = pos.above();
+        BlockState abovePreviousState = level.getBlockState(above);
+        boolean isMossyCarpetAbove = abovePreviousState.is(Blocks.PALE_MOSS_CARPET);
+        if ((!isMossyCarpetAbove || !abovePreviousState.getValue(BASE)) && (isMossyCarpetAbove || abovePreviousState.canBeReplaced())) {
+            BlockState noCarpetBaseState = Blocks.PALE_MOSS_CARPET.defaultBlockState().setValue(BASE, false);
+            BlockState aboveState = getUpdatedState(noCarpetBaseState, level, pos.above(), true);
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                EnumProperty<WallSide> enumProperty = getPropertyForFace(direction);
-                if (blockState3.getValue(enumProperty) != WallSide.NONE && !booleanSupplier.getAsBoolean()) {
-                    blockState3 = blockState3.setValue(enumProperty, WallSide.NONE);
+                EnumProperty<WallSide> property = getPropertyForFace(direction);
+                if (aboveState.getValue(property) != WallSide.NONE && !sideSurvivalTest.getAsBoolean()) {
+                    aboveState = aboveState.setValue(property, WallSide.NONE);
                 }
             }
 
-            return hasFaces(blockState3) && blockState3 != blockState ? blockState3 : Blocks.AIR.defaultBlockState();
+            return hasFaces(aboveState) && aboveState != abovePreviousState ? aboveState : Blocks.AIR.defaultBlockState();
         } else {
             return Blocks.AIR.defaultBlockState();
         }
@@ -209,75 +209,75 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (!blockState.canSurvive(levelReader, blockPos)) {
+        if (!state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
-        BlockState blockState3 = getUpdatedState(blockState, levelReader, blockPos, false);
-        return !hasFaces(blockState3) ? Blocks.AIR.defaultBlockState() : blockState3;
+        BlockState blockState = getUpdatedState(state, level, pos, false);
+        return !hasFaces(blockState) ? Blocks.AIR.defaultBlockState() : blockState;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(BASE, NORTH, EAST, SOUTH, WEST);
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
         return switch (rotation) {
-            case CLOCKWISE_180 -> (BlockState)blockState.setValue(NORTH, blockState.getValue(SOUTH))
-                .setValue(EAST, blockState.getValue(WEST))
-                .setValue(SOUTH, blockState.getValue(NORTH))
-                .setValue(WEST, blockState.getValue(EAST));
-            case COUNTERCLOCKWISE_90 -> (BlockState)blockState.setValue(NORTH, blockState.getValue(EAST))
-                .setValue(EAST, blockState.getValue(SOUTH))
-                .setValue(SOUTH, blockState.getValue(WEST))
-                .setValue(WEST, blockState.getValue(NORTH));
-            case CLOCKWISE_90 -> (BlockState)blockState.setValue(NORTH, blockState.getValue(WEST))
-                .setValue(EAST, blockState.getValue(NORTH))
-                .setValue(SOUTH, blockState.getValue(EAST))
-                .setValue(WEST, blockState.getValue(SOUTH));
-            default -> blockState;
+            case CLOCKWISE_180 -> (BlockState)state.setValue(NORTH, state.getValue(SOUTH))
+                .setValue(EAST, state.getValue(WEST))
+                .setValue(SOUTH, state.getValue(NORTH))
+                .setValue(WEST, state.getValue(EAST));
+            case COUNTERCLOCKWISE_90 -> (BlockState)state.setValue(NORTH, state.getValue(EAST))
+                .setValue(EAST, state.getValue(SOUTH))
+                .setValue(SOUTH, state.getValue(WEST))
+                .setValue(WEST, state.getValue(NORTH));
+            case CLOCKWISE_90 -> (BlockState)state.setValue(NORTH, state.getValue(WEST))
+                .setValue(EAST, state.getValue(NORTH))
+                .setValue(SOUTH, state.getValue(EAST))
+                .setValue(WEST, state.getValue(SOUTH));
+            default -> state;
         };
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
         return switch (mirror) {
-            case LEFT_RIGHT -> (BlockState)blockState.setValue(NORTH, blockState.getValue(SOUTH)).setValue(SOUTH, blockState.getValue(NORTH));
-            case FRONT_BACK -> (BlockState)blockState.setValue(EAST, blockState.getValue(WEST)).setValue(WEST, blockState.getValue(EAST));
-            default -> super.mirror(blockState, mirror);
+            case LEFT_RIGHT -> (BlockState)state.setValue(NORTH, state.getValue(SOUTH)).setValue(SOUTH, state.getValue(NORTH));
+            case FRONT_BACK -> (BlockState)state.setValue(EAST, state.getValue(WEST)).setValue(WEST, state.getValue(EAST));
+            default -> super.mirror(state, mirror);
         };
     }
 
-    public static @Nullable EnumProperty<WallSide> getPropertyForFace(Direction direction) {
+    public static @Nullable EnumProperty<WallSide> getPropertyForFace(final Direction direction) {
         return PROPERTY_BY_DIRECTION.get(direction);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return blockState.getValue(BASE) && !createTopperWithSideChance(levelReader, blockPos, () -> true).isAir();
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return state.getValue(BASE) && !createTopperWithSideChance(level, pos, () -> true).isAir();
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockState blockState2 = createTopperWithSideChance(serverLevel, blockPos, () -> true);
-        if (!blockState2.isAir()) {
-            serverLevel.setBlock(blockPos.above(), blockState2, 3);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        BlockState topper = createTopperWithSideChance(level, pos, () -> true);
+        if (!topper.isAir()) {
+            level.setBlock(pos.above(), topper, 3);
         }
     }
 }

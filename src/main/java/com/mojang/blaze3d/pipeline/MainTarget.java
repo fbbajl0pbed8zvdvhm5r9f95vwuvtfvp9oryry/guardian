@@ -15,27 +15,27 @@ import org.jspecify.annotations.Nullable;
 public class MainTarget extends RenderTarget {
     public static final int DEFAULT_WIDTH = 854;
     public static final int DEFAULT_HEIGHT = 480;
-    static final MainTarget.Dimension DEFAULT_DIMENSIONS = new MainTarget.Dimension(854, 480);
+    private static final MainTarget.Dimension DEFAULT_DIMENSIONS = new MainTarget.Dimension(854, 480);
 
-    public MainTarget(int i, int j) {
+    public MainTarget(final int desiredWidth, final int desiredHeight) {
         super("Main", true);
-        this.createFrameBuffer(i, j);
+        this.createFrameBuffer(desiredWidth, desiredHeight);
     }
 
-    private void createFrameBuffer(int i, int j) {
-        MainTarget.Dimension dimension = this.allocateAttachments(i, j);
+    private void createFrameBuffer(final int desiredWidth, final int desiredHeight) {
+        MainTarget.Dimension allocatedDimensions = this.allocateAttachments(desiredWidth, desiredHeight);
         if (this.colorTexture != null && this.depthTexture != null) {
-            this.width = dimension.width;
-            this.height = dimension.height;
+            this.width = allocatedDimensions.width;
+            this.height = allocatedDimensions.height;
         } else {
             throw new IllegalStateException("Missing color and/or depth textures");
         }
     }
 
-    private MainTarget.Dimension allocateAttachments(int i, int j) {
+    private MainTarget.Dimension allocateAttachments(final int width, final int height) {
         RenderSystem.assertOnRenderThread();
 
-        for (MainTarget.Dimension dimension : MainTarget.Dimension.listWithFallback(i, j)) {
+        for (MainTarget.Dimension dimension : MainTarget.Dimension.listWithFallback(width, height)) {
             if (this.colorTexture != null) {
                 this.colorTexture.close();
                 this.colorTexture = null;
@@ -74,47 +74,47 @@ public class MainTarget extends RenderTarget {
         );
     }
 
-    private @Nullable GpuTexture allocateColorAttachment(MainTarget.Dimension dimension) {
+    private @Nullable GpuTexture allocateColorAttachment(final MainTarget.Dimension dimension) {
         try {
             return RenderSystem.getDevice().createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, dimension.width, dimension.height, 1, 1);
-        } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {
+        } catch (GpuOutOfMemoryException ignored) {
             return null;
         }
     }
 
-    private @Nullable GpuTexture allocateDepthAttachment(MainTarget.Dimension dimension) {
+    private @Nullable GpuTexture allocateDepthAttachment(final MainTarget.Dimension dimension) {
         try {
             return RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, dimension.width, dimension.height, 1, 1);
-        } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {
+        } catch (GpuOutOfMemoryException ignored) {
             return null;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Dimension {
+    private static class Dimension {
         public final int width;
         public final int height;
 
-        Dimension(int i, int j) {
-            this.width = i;
-            this.height = j;
+        private Dimension(final int width, final int height) {
+            this.width = width;
+            this.height = height;
         }
 
-        static List<MainTarget.Dimension> listWithFallback(int i, int j) {
+        private static List<MainTarget.Dimension> listWithFallback(final int width, final int height) {
             RenderSystem.assertOnRenderThread();
-            int k = RenderSystem.getDevice().getMaxTextureSize();
-            return i > 0 && i <= k && j > 0 && j <= k
-                ? ImmutableList.of(new MainTarget.Dimension(i, j), MainTarget.DEFAULT_DIMENSIONS)
+            int maxTextureSize = RenderSystem.getDevice().getMaxTextureSize();
+            return width > 0 && width <= maxTextureSize && height > 0 && height <= maxTextureSize
+                ? ImmutableList.of(new MainTarget.Dimension(width, height), MainTarget.DEFAULT_DIMENSIONS)
                 : ImmutableList.of(MainTarget.DEFAULT_DIMENSIONS);
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(final Object other) {
+            if (this == other) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                MainTarget.Dimension dimension = (MainTarget.Dimension)object;
-                return this.width == dimension.width && this.height == dimension.height;
+            } else if (other != null && this.getClass() == other.getClass()) {
+                MainTarget.Dimension that = (MainTarget.Dimension)other;
+                return this.width == that.width && this.height == that.height;
             } else {
                 return false;
             }

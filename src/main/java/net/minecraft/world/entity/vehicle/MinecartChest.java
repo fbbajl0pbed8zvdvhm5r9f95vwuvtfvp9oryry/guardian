@@ -21,8 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class MinecartChest extends AbstractMinecartContainer {
-    public MinecartChest(EntityType<? extends MinecartChest> entityType, Level level) {
-        super(entityType, level);
+    public MinecartChest(final EntityType<? extends MinecartChest> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -51,24 +51,24 @@ public class MinecartChest extends AbstractMinecartContainer {
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return ChestMenu.threeRows(i, inventory, this);
+    public AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return ChestMenu.threeRows(containerId, inventory, this);
     }
 
     @Override
-    public void stopOpen(ContainerUser containerUser) {
+    public void stopOpen(final ContainerUser containerUser) {
         this.level().gameEvent(GameEvent.CONTAINER_CLOSE, this.position(), GameEvent.Context.of(containerUser.getLivingEntity()));
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        InteractionResult interactionResult = this.interactWithContainerVehicle(player);
-        if (interactionResult.consumesAction() && player.level() instanceof ServerLevel serverLevel) {
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
+        InteractionResult result = this.interactWithContainerVehicle(player);
+        if (result.consumesAction() && player.level() instanceof ServerLevel serverLevel) {
             this.gameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinAi.angerNearbyPiglins(serverLevel, player, true);
         }
 
-        return interactionResult;
+        return result;
     }
 }
 

@@ -7,12 +7,12 @@ import com.google.gson.JsonSyntaxException;
 import java.io.Reader;
 
 public class LenientJsonParser {
-    public static JsonElement parse(Reader reader) throws JsonIOException, JsonSyntaxException {
+    public static JsonElement parse(final Reader reader) throws JsonIOException, JsonSyntaxException {
         return JsonParser.parseReader(reader);
     }
 
-    public static JsonElement parse(String string) throws JsonSyntaxException {
-        return JsonParser.parseString(string);
+    public static JsonElement parse(final String json) throws JsonSyntaxException {
+        return JsonParser.parseString(json);
     }
 }
 

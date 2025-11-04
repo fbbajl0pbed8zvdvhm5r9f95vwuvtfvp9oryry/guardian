@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.buffers;
 
-import com.mojang.blaze3d.DontObfuscate;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -10,7 +9,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public abstract class GpuBuffer implements AutoCloseable {
     public static final int USAGE_MAP_READ = 1;
     public static final int USAGE_MAP_WRITE = 2;
@@ -25,9 +23,9 @@ public abstract class GpuBuffer implements AutoCloseable {
     private final int usage;
     private final int size;
 
-    public GpuBuffer(@GpuBuffer.Usage int i, int j) {
-        this.size = j;
-        this.usage = i;
+    public GpuBuffer(@GpuBuffer.Usage final int usage, final int size) {
+        this.size = size;
+        this.usage = usage;
     }
 
     public int size() {
@@ -44,11 +42,13 @@ public abstract class GpuBuffer implements AutoCloseable {
     @Override
     public abstract void close();
 
-    public GpuBufferSlice slice(int i, int j) {
-        if (i >= 0 && j >= 0 && i + j <= this.size) {
-            return new GpuBufferSlice(this, i, j);
+    public GpuBufferSlice slice(final int offset, final int length) {
+        if (offset >= 0 && length >= 0 && offset + length <= this.size) {
+            return new GpuBufferSlice(this, offset, length);
         } else {
-            throw new IllegalArgumentException("Offset of " + i + " and length " + j + " would put new slice outside buffer's range (of 0," + j + ")");
+            throw new IllegalArgumentException(
+                "Offset of " + offset + " and length " + length + " would put new slice outside buffer's range (of 0," + length + ")"
+            );
         }
     }
 
@@ -57,7 +57,6 @@ public abstract class GpuBuffer implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    @DontObfuscate
     public interface MappedView extends AutoCloseable {
         ByteBuffer data();
 

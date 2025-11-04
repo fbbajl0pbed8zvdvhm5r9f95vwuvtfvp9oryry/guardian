@@ -13,24 +13,24 @@ import org.joml.Vector3fc;
 public record BlockElementRotation(Vector3fc origin, Direction.Axis axis, float angle, boolean rescale, Matrix4fc transform) {
     private static final Vector3fc NO_RESCALE = new Vector3f(1.0F, 1.0F, 1.0F);
 
-    public BlockElementRotation(Vector3fc vector3fc, Direction.Axis axis, float f, boolean bl) {
-        this(vector3fc, axis, f, bl, computeTransform(axis, f, bl));
+    public BlockElementRotation(final Vector3fc origin, final Direction.Axis axis, final float angle, final boolean rescale) {
+        this(origin, axis, angle, rescale, computeTransform(axis, angle, rescale));
     }
 
-    private static Matrix4f computeTransform(Direction.Axis axis, float f, boolean bl) {
-        Vector3fc vector3fc = axis.getPositive().getUnitVec3f();
-        return new Matrix4f().rotation(f * (float) (Math.PI / 180.0), vector3fc).scale(computeRescale(bl, f, axis));
+    private static Matrix4f computeTransform(final Direction.Axis axis, final float angle, final boolean rescale) {
+        Vector3fc rotateAround = axis.getPositive().getUnitVec3f();
+        return new Matrix4f().rotation(angle * (float) (Math.PI / 180.0), rotateAround).scale(computeRescale(rescale, angle, axis));
     }
 
-    private static Vector3fc computeRescale(boolean bl, float f, Direction.Axis axis) {
-        if (bl && f != 0.0F) {
-            float g = Math.abs(f);
-            float h = 1.0F / Mth.cos(g * (float) (Math.PI / 180.0));
+    private static Vector3fc computeRescale(final boolean rescale, final float angle, final Direction.Axis axis) {
+        if (rescale && angle != 0.0F) {
+            float absAngle = Math.abs(angle);
+            float scale = 1.0F / Mth.cos(absAngle * (float) (Math.PI / 180.0));
 
             return switch (axis) {
-                case X -> new Vector3f(1.0F, h, h);
-                case Y -> new Vector3f(h, 1.0F, h);
-                case Z -> new Vector3f(h, h, 1.0F);
+                case X -> new Vector3f(1.0F, scale, scale);
+                case Y -> new Vector3f(scale, 1.0F, scale);
+                case Z -> new Vector3f(scale, scale, 1.0F);
             };
         } else {
             return NO_RESCALE;

@@ -15,16 +15,16 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
-    public VanillaItemTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.ITEM, completableFuture, item -> item.builtInRegistryHolder().key());
+    public VanillaItemTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.ITEM, lookupProvider, e -> e.builtInRegistryHolder().key());
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider) {
+    protected void addTags(final HolderLookup.Provider registries) {
         (new BlockItemTagsProvider() {
             @Override
-            protected TagAppender<Block, Block> tag(TagKey<Block> tagKey, TagKey<Item> tagKey2) {
-                return new VanillaItemTagsProvider.BlockToItemConverter(VanillaItemTagsProvider.this.tag(tagKey2));
+            protected TagAppender<Block, Block> tag(final TagKey<Block> blockTag, final TagKey<Item> itemTag) {
+                return new VanillaItemTagsProvider.BlockToItemConverter(VanillaItemTagsProvider.this.tag(itemTag));
             }
         }).run();
         this.tag(ItemTags.BANNERS)
@@ -352,10 +352,10 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
         this.tag(ItemTags.TRIMMABLE_ARMOR).addTag(ItemTags.FOOT_ARMOR).addTag(ItemTags.LEG_ARMOR).addTag(ItemTags.CHEST_ARMOR).addTag(ItemTags.HEAD_ARMOR);
         this.tag(ItemTags.TRIM_MATERIALS)
             .addAll(
-                provider.lookupOrThrow(Registries.ITEM)
+                registries.lookupOrThrow(Registries.ITEM)
                     .listElements()
-                    .filter(reference -> reference.value().components().has(DataComponents.PROVIDES_TRIM_MATERIAL))
-                    .sorted(Comparator.comparing(reference -> reference.key().location()))
+                    .filter(item -> item.value().components().has(DataComponents.PROVIDES_TRIM_MATERIAL))
+                    .sorted(Comparator.comparing(holder -> holder.key().identifier()))
                     .map(Holder.Reference::value)
             );
         this.tag(ItemTags.BOOKSHELF_BOOKS).add(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK, Items.KNOWLEDGE_BOOK);
@@ -504,36 +504,36 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
         this.tag(ItemTags.SHEARABLE_FROM_COPPER_GOLEM).add(Items.POPPY);
     }
 
-    static class BlockToItemConverter implements TagAppender<Block, Block> {
+    private static class BlockToItemConverter implements TagAppender<Block, Block> {
         private final TagAppender<Item, Item> itemAppender;
 
-        public BlockToItemConverter(TagAppender<Item, Item> tagAppender) {
-            this.itemAppender = tagAppender;
+        public BlockToItemConverter(final TagAppender<Item, Item> itemAppender) {
+            this.itemAppender = itemAppender;
         }
 
-        public TagAppender<Block, Block> add(Block block) {
-            this.itemAppender.add(Objects.requireNonNull(block.asItem()));
+        public TagAppender<Block, Block> add(final Block element) {
+            this.itemAppender.add(Objects.requireNonNull(element.asItem()));
             return this;
         }
 
-        public TagAppender<Block, Block> addOptional(Block block) {
-            this.itemAppender.addOptional(Objects.requireNonNull(block.asItem()));
+        public TagAppender<Block, Block> addOptional(final Block element) {
+            this.itemAppender.addOptional(Objects.requireNonNull(element.asItem()));
             return this;
         }
 
-        private static TagKey<Item> blockTagToItemTag(TagKey<Block> tagKey) {
-            return TagKey.create(Registries.ITEM, tagKey.location());
+        private static TagKey<Item> blockTagToItemTag(final TagKey<Block> blockTag) {
+            return TagKey.create(Registries.ITEM, blockTag.location());
         }
 
         @Override
-        public TagAppender<Block, Block> addTag(TagKey<Block> tagKey) {
-            this.itemAppender.addTag(blockTagToItemTag(tagKey));
+        public TagAppender<Block, Block> addTag(final TagKey<Block> tag) {
+            this.itemAppender.addTag(blockTagToItemTag(tag));
             return this;
         }
 
         @Override
-        public TagAppender<Block, Block> addOptionalTag(TagKey<Block> tagKey) {
-            this.itemAppender.addOptionalTag(blockTagToItemTag(tagKey));
+        public TagAppender<Block, Block> addOptionalTag(final TagKey<Block> tag) {
+            this.itemAppender.addOptionalTag(blockTagToItemTag(tag));
             return this;
         }
     }

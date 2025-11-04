@@ -15,7 +15,7 @@ public interface ClientAvatarEntity {
 
     @Nullable Component belowNameDisplay();
 
-    Parrot.@Nullable Variant getParrotVariantOnShoulder(boolean bl);
+    Parrot.@Nullable Variant getParrotVariantOnShoulder(boolean left);
 
     boolean showExtraEars();
 }

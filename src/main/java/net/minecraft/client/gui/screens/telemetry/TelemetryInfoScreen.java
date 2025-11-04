@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.telemetry;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -17,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CommonLinks;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -39,9 +39,9 @@ public class TelemetryInfoScreen extends Screen {
     private @Nullable Checkbox checkbox;
     private double savedScroll;
 
-    public TelemetryInfoScreen(Screen screen, Options options) {
+    public TelemetryInfoScreen(final Screen lastScreen, final Options options) {
         super(TITLE);
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.options = options;
     }
 
@@ -52,17 +52,17 @@ public class TelemetryInfoScreen extends Screen {
 
     @Override
     protected void init() {
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(new StringWidget(TITLE, this.font));
-        this.description = linearLayout.addChild(new MultiLineTextWidget(DESCRIPTION, this.font).setCentered(true));
-        LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(8));
-        linearLayout2.addChild(Button.builder(BUTTON_PRIVACY_STATEMENT, this::openPrivacyStatementLink).build());
-        linearLayout2.addChild(Button.builder(BUTTON_GIVE_FEEDBACK, this::openFeedbackLink).build());
-        LinearLayout linearLayout3 = this.layout.addToFooter(LinearLayout.vertical().spacing(4));
-        linearLayout3.defaultCellSetting().alignHorizontallyCenter();
+        LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(4));
+        header.defaultCellSetting().alignHorizontallyCenter();
+        header.addChild(new StringWidget(TITLE, this.font));
+        this.description = header.addChild(new MultiLineTextWidget(DESCRIPTION, this.font).setCentered(true));
+        LinearLayout upperContentButtons = header.addChild(LinearLayout.horizontal().spacing(8));
+        upperContentButtons.addChild(Button.builder(BUTTON_PRIVACY_STATEMENT, this::openPrivacyStatementLink).build());
+        upperContentButtons.addChild(Button.builder(BUTTON_GIVE_FEEDBACK, this::openFeedbackLink).build());
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.vertical().spacing(4));
+        footer.defaultCellSetting().alignHorizontallyCenter();
         if (EXTRA_TELEMETRY_AVAILABLE) {
-            this.checkbox = linearLayout3.addChild(
+            this.checkbox = footer.addChild(
                 Checkbox.builder(CHECKBOX_OPT_IN, this.font)
                     .maxWidth(this.width - 40)
                     .selected(this.options.telemetryOptInExtra())
@@ -71,14 +71,14 @@ public class TelemetryInfoScreen extends Screen {
             );
         }
 
-        LinearLayout linearLayout4 = linearLayout3.addChild(LinearLayout.horizontal().spacing(8));
-        linearLayout4.addChild(Button.builder(BUTTON_VIEW_DATA, this::openDataFolder).build());
-        linearLayout4.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).build());
-        LinearLayout linearLayout5 = this.layout.addToContents(LinearLayout.vertical().spacing(8));
-        this.telemetryEventWidget = linearLayout5.addChild(new TelemetryEventWidget(0, 0, this.width - 40, this.layout.getContentHeight(), this.font));
-        this.telemetryEventWidget.setOnScrolledListener(d -> this.savedScroll = d);
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        LinearLayout footerButtons = footer.addChild(LinearLayout.horizontal().spacing(8));
+        footerButtons.addChild(Button.builder(BUTTON_VIEW_DATA, this::openDataFolder).build());
+        footerButtons.addChild(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).build());
+        LinearLayout content = this.layout.addToContents(LinearLayout.vertical().spacing(8));
+        this.telemetryEventWidget = content.addChild(new TelemetryEventWidget(0, 0, this.width - 40, this.layout.getContentHeight(), this.font));
+        this.telemetryEventWidget.setOnScrolledListener(scroll -> this.savedScroll = scroll);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -110,21 +110,21 @@ public class TelemetryInfoScreen extends Screen {
         }
     }
 
-    private void onOptInChanged(AbstractWidget abstractWidget, boolean bl) {
+    private void onOptInChanged(final AbstractWidget widget, final boolean value) {
         if (this.telemetryEventWidget != null) {
-            this.telemetryEventWidget.onOptInChanged(bl);
+            this.telemetryEventWidget.onOptInChanged(value);
         }
     }
 
-    private void openPrivacyStatementLink(Button button) {
+    private void openPrivacyStatementLink(final Button button) {
         ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.PRIVACY_STATEMENT);
     }
 
-    private void openFeedbackLink(Button button) {
+    private void openFeedbackLink(final Button button) {
         ConfirmLinkScreen.confirmLinkNow(this, CommonLinks.RELEASE_FEEDBACK);
     }
 
-    private void openDataFolder(Button button) {
+    private void openDataFolder(final Button button) {
         Util.getPlatform().openPath(this.minecraft.getTelemetryManager().getLogDirectory());
     }
 

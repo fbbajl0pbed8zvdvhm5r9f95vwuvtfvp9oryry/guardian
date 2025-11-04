@@ -8,17 +8,14 @@ import net.minecraft.world.entity.schedule.Activity;
 
 public class ReactToBell {
     public static BehaviorControl<LivingEntity> create() {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(MemoryModuleType.HEARD_BELL_TIME))
-                .apply(instance, memoryAccessor -> (serverLevel, livingEntity, l) -> {
-                    Raid raid = serverLevel.getRaidAt(livingEntity.blockPosition());
-                    if (raid == null) {
-                        livingEntity.getBrain().setActiveActivityIfPossible(Activity.HIDE);
-                    }
+        return BehaviorBuilder.create(i -> i.group(i.present(MemoryModuleType.HEARD_BELL_TIME)).apply(i, heartTime -> (level, body, timestamp) -> {
+            Raid nearbyRaid = level.getRaidAt(body.blockPosition());
+            if (nearbyRaid == null) {
+                body.getBrain().setActiveActivityIfPossible(Activity.HIDE);
+            }
 
-                    return true;
-                })
-        );
+            return true;
+        }));
     }
 }
 

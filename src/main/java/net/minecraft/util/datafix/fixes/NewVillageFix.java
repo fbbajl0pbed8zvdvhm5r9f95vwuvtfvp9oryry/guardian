@@ -17,68 +17,60 @@ import java.util.stream.Collectors;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class NewVillageFix extends DataFix {
-    public NewVillageFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public NewVillageFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        CompoundListType<String, ?> compoundListType = DSL.compoundList(DSL.string(), this.getInputSchema().getType(References.STRUCTURE_FEATURE));
-        OpticFinder<? extends List<? extends Pair<String, ?>>> opticFinder = compoundListType.finder();
-        return this.cap(compoundListType);
+        CompoundListType<String, ?> startsType = DSL.compoundList(DSL.string(), this.getInputSchema().getType(References.STRUCTURE_FEATURE));
+        OpticFinder<? extends List<? extends Pair<String, ?>>> finder = startsType.finder();
+        return this.cap(startsType);
     }
 
-    private <SF> TypeRewriteRule cap(CompoundListType<String, SF> compoundListType) {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        Type<?> type2 = this.getInputSchema().getType(References.STRUCTURE_FEATURE);
-        OpticFinder<?> opticFinder = type.findField("Level");
-        OpticFinder<?> opticFinder2 = opticFinder.type().findField("Structures");
-        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("Starts");
-        OpticFinder<List<Pair<String, SF>>> opticFinder4 = compoundListType.finder();
+    private <SF> TypeRewriteRule cap(final CompoundListType<String, SF> startsType) {
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        Type<?> structureType = this.getInputSchema().getType(References.STRUCTURE_FEATURE);
+        OpticFinder<?> levelFinder = chunkType.findField("Level");
+        OpticFinder<?> structuresFinder = levelFinder.type().findField("Structures");
+        OpticFinder<?> startsFinder = structuresFinder.type().findField("Starts");
+        OpticFinder<List<Pair<String, SF>>> listFinder = startsType.finder();
         return TypeRewriteRule.seq(
             this.fixTypeEverywhereTyped(
                 "NewVillageFix",
-                type,
-                typed -> typed.updateTyped(
-                    opticFinder,
-                    typedx -> typedx.updateTyped(
-                        opticFinder2,
-                        typedxx -> typedxx.updateTyped(
-                                opticFinder3,
-                                typedxxx -> typedxxx.update(
-                                    opticFinder4,
+                chunkType,
+                input -> input.updateTyped(
+                    levelFinder,
+                    level -> level.updateTyped(
+                        structuresFinder,
+                        structures -> structures.updateTyped(
+                                startsFinder,
+                                starts -> starts.update(
+                                    listFinder,
                                     list -> list.stream()
                                         .filter(pair -> !Objects.equals(pair.getFirst(), "Village"))
-                                        .map(pair -> pair.mapFirst(string -> string.equals("New_Village") ? "Village" : string))
+                                        .map(pair -> pair.mapFirst(name -> name.equals("New_Village") ? "Village" : name))
                                         .collect(Collectors.toList())
                                 )
                             )
-                            .update(
-                                DSL.remainderFinder(),
-                                dynamic -> dynamic.update(
-                                    "References",
-                                    dynamicx -> {
-                                        Optional<? extends Dynamic<?>> optional = dynamicx.get("New_Village").result();
-                                        return DataFixUtils.orElse(
-                                                optional.map(dynamic2 -> dynamicx.remove("New_Village").set("Village", (Dynamic<?>)dynamic2)), dynamicx
-                                            )
-                                            .remove("Village");
-                                    }
-                                )
-                            )
+                            .update(DSL.remainderFinder(), tag -> tag.update("References", references -> {
+                                Optional<? extends Dynamic<?>> village = references.get("New_Village").result();
+                                return DataFixUtils.orElse(village.map(v -> references.remove("New_Village").set("Village", (Dynamic<?>)v)), references)
+                                    .remove("Village");
+                            }))
                     )
                 )
             ),
             this.fixTypeEverywhereTyped(
                 "NewVillageStartFix",
-                type2,
-                typed -> typed.update(
+                structureType,
+                input -> input.update(
                     DSL.remainderFinder(),
-                    dynamic -> dynamic.update(
+                    tag -> tag.update(
                         "id",
-                        dynamicx -> Objects.equals(NamespacedSchema.ensureNamespaced(dynamicx.asString("")), "minecraft:new_village")
-                            ? dynamicx.createString("minecraft:village")
-                            : dynamicx
+                        id -> Objects.equals(NamespacedSchema.ensureNamespaced(id.asString("")), "minecraft:new_village")
+                            ? id.createString("minecraft:village")
+                            : id
                     )
                 )
             )

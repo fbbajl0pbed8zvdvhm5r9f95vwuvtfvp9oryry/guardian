@@ -11,16 +11,16 @@ public record ClientboundTickingStepPacket(int tickSteps) implements Packet<Clie
         ClientboundTickingStepPacket::write, ClientboundTickingStepPacket::new
     );
 
-    private ClientboundTickingStepPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt());
+    private ClientboundTickingStepPacket(final FriendlyByteBuf input) {
+        this(input.readVarInt());
     }
 
-    public static ClientboundTickingStepPacket from(TickRateManager tickRateManager) {
-        return new ClientboundTickingStepPacket(tickRateManager.frozenTicksToRun());
+    public static ClientboundTickingStepPacket from(final TickRateManager manager) {
+        return new ClientboundTickingStepPacket(manager.frozenTicksToRun());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.tickSteps);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.tickSteps);
     }
 
     @Override
@@ -28,8 +28,8 @@ public record ClientboundTickingStepPacket(int tickSteps) implements Packet<Clie
         return GamePacketTypes.CLIENTBOUND_TICKING_STEP;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleTickingStep(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleTickingStep(this);
     }
 }
 

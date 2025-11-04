@@ -27,8 +27,8 @@ class SwitchGrid {
     private final List<SwitchGrid.LabeledSwitch> switches;
     private final Layout layout;
 
-    SwitchGrid(List<SwitchGrid.LabeledSwitch> list, Layout layout) {
-        this.switches = list;
+    private SwitchGrid(final List<SwitchGrid.LabeledSwitch> switches, final Layout layout) {
+        this.switches = switches;
         this.layout = layout;
     }
 
@@ -40,72 +40,72 @@ class SwitchGrid {
         this.switches.forEach(SwitchGrid.LabeledSwitch::refreshState);
     }
 
-    public static SwitchGrid.Builder builder(int i) {
-        return new SwitchGrid.Builder(i);
+    public static SwitchGrid.Builder builder(final int width) {
+        return new SwitchGrid.Builder(width);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder {
-        final int width;
+        private final int width;
         private final List<SwitchGrid.SwitchBuilder> switchBuilders = new ArrayList<>();
-        int paddingLeft;
-        int rowSpacing = 4;
-        int rowCount;
-        Optional<SwitchGrid.InfoUnderneathSettings> infoUnderneath = Optional.empty();
+        private int paddingLeft;
+        private int rowSpacing = 4;
+        private int rowCount;
+        private Optional<SwitchGrid.InfoUnderneathSettings> infoUnderneath = Optional.empty();
 
-        public Builder(int i) {
-            this.width = i;
+        public Builder(final int width) {
+            this.width = width;
         }
 
-        void increaseRow() {
+        private void increaseRow() {
             this.rowCount++;
         }
 
-        public SwitchGrid.SwitchBuilder addSwitch(Component component, BooleanSupplier booleanSupplier, Consumer<Boolean> consumer) {
-            SwitchGrid.SwitchBuilder switchBuilder = new SwitchGrid.SwitchBuilder(component, booleanSupplier, consumer, 44);
+        public SwitchGrid.SwitchBuilder addSwitch(final Component label, final BooleanSupplier stateSupplier, final Consumer<Boolean> onClicked) {
+            SwitchGrid.SwitchBuilder switchBuilder = new SwitchGrid.SwitchBuilder(label, stateSupplier, onClicked, 44);
             this.switchBuilders.add(switchBuilder);
             return switchBuilder;
         }
 
-        public SwitchGrid.Builder withPaddingLeft(int i) {
-            this.paddingLeft = i;
+        public SwitchGrid.Builder withPaddingLeft(final int paddingLeft) {
+            this.paddingLeft = paddingLeft;
             return this;
         }
 
-        public SwitchGrid.Builder withRowSpacing(int i) {
-            this.rowSpacing = i;
+        public SwitchGrid.Builder withRowSpacing(final int rowSpacing) {
+            this.rowSpacing = rowSpacing;
             return this;
         }
 
         public SwitchGrid build() {
-            GridLayout gridLayout = new GridLayout().rowSpacing(this.rowSpacing);
-            gridLayout.addChild(SpacerElement.width(this.width - 44), 0, 0);
-            gridLayout.addChild(SpacerElement.width(44), 0, 1);
-            List<SwitchGrid.LabeledSwitch> list = new ArrayList<>();
+            GridLayout switchGrid = new GridLayout().rowSpacing(this.rowSpacing);
+            switchGrid.addChild(SpacerElement.width(this.width - 44), 0, 0);
+            switchGrid.addChild(SpacerElement.width(44), 0, 1);
+            List<SwitchGrid.LabeledSwitch> switches = new ArrayList<>();
             this.rowCount = 0;
 
             for (SwitchGrid.SwitchBuilder switchBuilder : this.switchBuilders) {
-                list.add(switchBuilder.build(this, gridLayout, 0));
+                switches.add(switchBuilder.build(this, switchGrid, 0));
             }
 
-            gridLayout.arrangeElements();
-            SwitchGrid switchGrid = new SwitchGrid(list, gridLayout);
-            switchGrid.refreshStates();
-            return switchGrid;
+            switchGrid.arrangeElements();
+            SwitchGrid result = new SwitchGrid(switches, switchGrid);
+            result.refreshStates();
+            return result;
         }
 
-        public SwitchGrid.Builder withInfoUnderneath(int i, boolean bl) {
-            this.infoUnderneath = Optional.of(new SwitchGrid.InfoUnderneathSettings(i, bl));
+        public SwitchGrid.Builder withInfoUnderneath(final int maxRows, final boolean alwaysMaxHeight) {
+            this.infoUnderneath = Optional.of(new SwitchGrid.InfoUnderneathSettings(maxRows, alwaysMaxHeight));
             return this;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record InfoUnderneathSettings(int maxInfoRows, boolean alwaysMaxHeight) {
+    private record InfoUnderneathSettings(int maxInfoRows, boolean alwaysMaxHeight) {
     }
 
     @Environment(EnvType.CLIENT)
-    record LabeledSwitch(CycleButton<Boolean> button, BooleanSupplier stateSupplier, @Nullable BooleanSupplier isActiveCondition) {
+    private record LabeledSwitch(CycleButton<Boolean> button, BooleanSupplier stateSupplier, @Nullable BooleanSupplier isActiveCondition) {
         public void refreshState() {
             this.button.setValue(this.stateSupplier.getAsBoolean());
             if (this.isActiveCondition != null) {
@@ -123,70 +123,71 @@ class SwitchGrid {
         private @Nullable BooleanSupplier isActiveCondition;
         private final int buttonWidth;
 
-        SwitchBuilder(Component component, BooleanSupplier booleanSupplier, Consumer<Boolean> consumer, int i) {
-            this.label = component;
-            this.stateSupplier = booleanSupplier;
-            this.onClicked = consumer;
-            this.buttonWidth = i;
+        private SwitchBuilder(final Component label, final BooleanSupplier stateSupplier, final Consumer<Boolean> onClicked, final int buttonWidth) {
+            this.label = label;
+            this.stateSupplier = stateSupplier;
+            this.onClicked = onClicked;
+            this.buttonWidth = buttonWidth;
         }
 
-        public SwitchGrid.SwitchBuilder withIsActiveCondition(BooleanSupplier booleanSupplier) {
-            this.isActiveCondition = booleanSupplier;
+        public SwitchGrid.SwitchBuilder withIsActiveCondition(final BooleanSupplier isActiveCondition) {
+            this.isActiveCondition = isActiveCondition;
             return this;
         }
 
-        public SwitchGrid.SwitchBuilder withInfo(Component component) {
-            this.info = component;
+        public SwitchGrid.SwitchBuilder withInfo(final Component info) {
+            this.info = info;
             return this;
         }
 
-        SwitchGrid.LabeledSwitch build(SwitchGrid.Builder builder, GridLayout gridLayout, int i) {
-            builder.increaseRow();
-            StringWidget stringWidget = new StringWidget(this.label, Minecraft.getInstance().font);
-            gridLayout.addChild(stringWidget, builder.rowCount, i, gridLayout.newCellSettings().align(0.0F, 0.5F).paddingLeft(builder.paddingLeft));
-            Optional<SwitchGrid.InfoUnderneathSettings> optional = builder.infoUnderneath;
-            CycleButton.Builder<Boolean> builder2 = CycleButton.onOffBuilder(this.stateSupplier.getAsBoolean());
-            builder2.displayOnlyValue();
-            boolean bl = this.info != null && optional.isEmpty();
-            if (bl) {
-                Tooltip tooltip = Tooltip.create(this.info);
-                builder2.withTooltip(boolean_ -> tooltip);
-            }
-
-            if (this.info != null && !bl) {
-                builder2.withCustomNarration(
-                    cycleButtonx -> CommonComponents.joinForNarration(this.label, cycleButtonx.createDefaultNarrationMessage(), this.info)
-                );
-            } else {
-                builder2.withCustomNarration(cycleButtonx -> CommonComponents.joinForNarration(this.label, cycleButtonx.createDefaultNarrationMessage()));
-            }
-
-            CycleButton<Boolean> cycleButton = builder2.create(
-                0, 0, this.buttonWidth, 20, Component.empty(), (cycleButtonx, boolean_) -> this.onClicked.accept(boolean_)
+        private SwitchGrid.LabeledSwitch build(final SwitchGrid.Builder switchGridBuilder, final GridLayout gridLayout, final int startColumn) {
+            switchGridBuilder.increaseRow();
+            StringWidget labelWidget = new StringWidget(this.label, Minecraft.getInstance().font);
+            gridLayout.addChild(
+                labelWidget, switchGridBuilder.rowCount, startColumn, gridLayout.newCellSettings().align(0.0F, 0.5F).paddingLeft(switchGridBuilder.paddingLeft)
             );
-            if (this.isActiveCondition != null) {
-                cycleButton.active = this.isActiveCondition.getAsBoolean();
+            Optional<SwitchGrid.InfoUnderneathSettings> infoUnderneath = switchGridBuilder.infoUnderneath;
+            CycleButton.Builder<Boolean> buttonBuilder = CycleButton.onOffBuilder(this.stateSupplier.getAsBoolean());
+            buttonBuilder.displayOnlyValue();
+            boolean hasTooltip = this.info != null && infoUnderneath.isEmpty();
+            if (hasTooltip) {
+                Tooltip tooltip = Tooltip.create(this.info);
+                buttonBuilder.withTooltip(value -> tooltip);
             }
 
-            gridLayout.addChild(cycleButton, builder.rowCount, i + 1, gridLayout.newCellSettings().alignHorizontallyRight());
+            if (this.info != null && !hasTooltip) {
+                buttonBuilder.withCustomNarration(buttonx -> CommonComponents.joinForNarration(this.label, buttonx.createDefaultNarrationMessage(), this.info));
+            } else {
+                buttonBuilder.withCustomNarration(buttonx -> CommonComponents.joinForNarration(this.label, buttonx.createDefaultNarrationMessage()));
+            }
+
+            CycleButton<Boolean> button = buttonBuilder.create(0, 0, this.buttonWidth, 20, Component.empty(), (b, value) -> this.onClicked.accept(value));
+            if (this.isActiveCondition != null) {
+                button.active = this.isActiveCondition.getAsBoolean();
+            }
+
+            gridLayout.addChild(button, switchGridBuilder.rowCount, startColumn + 1, gridLayout.newCellSettings().alignHorizontallyRight());
             if (this.info != null) {
-                optional.ifPresent(
+                infoUnderneath.ifPresent(
                     infoUnderneathSettings -> {
-                        Component component = this.info.copy().withStyle(ChatFormatting.GRAY);
+                        Component styledInfo = this.info.copy().withStyle(ChatFormatting.GRAY);
                         Font font = Minecraft.getInstance().font;
-                        MultiLineTextWidget multiLineTextWidget = new MultiLineTextWidget(component, font);
-                        multiLineTextWidget.setMaxWidth(builder.width - builder.paddingLeft - this.buttonWidth);
-                        multiLineTextWidget.setMaxRows(infoUnderneathSettings.maxInfoRows());
-                        builder.increaseRow();
-                        int j = infoUnderneathSettings.alwaysMaxHeight ? 9 * infoUnderneathSettings.maxInfoRows - multiLineTextWidget.getHeight() : 0;
+                        MultiLineTextWidget infoWidget = new MultiLineTextWidget(styledInfo, font);
+                        infoWidget.setMaxWidth(switchGridBuilder.width - switchGridBuilder.paddingLeft - this.buttonWidth);
+                        infoWidget.setMaxRows(infoUnderneathSettings.maxInfoRows());
+                        switchGridBuilder.increaseRow();
+                        int extraBottomPadding = infoUnderneathSettings.alwaysMaxHeight ? 9 * infoUnderneathSettings.maxInfoRows - infoWidget.getHeight() : 0;
                         gridLayout.addChild(
-                            multiLineTextWidget, builder.rowCount, i, gridLayout.newCellSettings().paddingTop(-builder.rowSpacing).paddingBottom(j)
+                            infoWidget,
+                            switchGridBuilder.rowCount,
+                            startColumn,
+                            gridLayout.newCellSettings().paddingTop(-switchGridBuilder.rowSpacing).paddingBottom(extraBottomPadding)
                         );
                     }
                 );
             }
 
-            return new SwitchGrid.LabeledSwitch(cycleButton, this.stateSupplier, this.isActiveCondition);
+            return new SwitchGrid.LabeledSwitch(button, this.stateSupplier, this.isActiveCondition);
         }
     }
 }

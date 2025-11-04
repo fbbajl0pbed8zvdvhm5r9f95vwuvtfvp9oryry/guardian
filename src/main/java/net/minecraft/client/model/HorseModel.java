@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.entity.state.EquineRenderState;
 
 @Environment(EnvType.CLIENT)
 public class HorseModel extends AbstractEquineModel<EquineRenderState> {
-    public HorseModel(ModelPart modelPart) {
-        super(modelPart);
+    public HorseModel(final ModelPart root) {
+        super(root);
     }
 }
 

@@ -3,7 +3,7 @@ package net.minecraft.core.component.predicates;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate;
+import net.minecraft.advancements.criterion.SingleComponentItemPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
@@ -16,8 +16,8 @@ import net.minecraft.world.item.JukeboxSong;
 
 public record JukeboxPlayablePredicate(Optional<HolderSet<JukeboxSong>> song) implements SingleComponentItemPredicate<JukeboxPlayable> {
     public static final Codec<JukeboxPlayablePredicate> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(RegistryCodecs.homogeneousList(Registries.JUKEBOX_SONG).optionalFieldOf("song").forGetter(JukeboxPlayablePredicate::song))
-            .apply(instance, JukeboxPlayablePredicate::new)
+        i -> i.group(RegistryCodecs.homogeneousList(Registries.JUKEBOX_SONG).optionalFieldOf("song").forGetter(JukeboxPlayablePredicate::song))
+            .apply(i, JukeboxPlayablePredicate::new)
     );
 
     @Override
@@ -25,22 +25,22 @@ public record JukeboxPlayablePredicate(Optional<HolderSet<JukeboxSong>> song) im
         return DataComponents.JUKEBOX_PLAYABLE;
     }
 
-    public boolean matches(JukeboxPlayable jukeboxPlayable) {
+    public boolean matches(final JukeboxPlayable value) {
         if (!this.song.isPresent()) {
             return true;
         }
 
-        boolean bl = false;
+        boolean songIsPresent = false;
 
-        for (Holder<JukeboxSong> holder : this.song.get()) {
-            Optional<ResourceKey<JukeboxSong>> optional = holder.unwrapKey();
-            if (!optional.isEmpty() && optional.equals(jukeboxPlayable.song().key())) {
-                bl = true;
+        for (Holder<JukeboxSong> maybeSong : this.song.get()) {
+            Optional<ResourceKey<JukeboxSong>> songId = maybeSong.unwrapKey();
+            if (!songId.isEmpty() && songId.equals(value.song().key())) {
+                songIsPresent = true;
                 break;
             }
         }
 
-        return bl;
+        return songIsPresent;
     }
 
     public static JukeboxPlayablePredicate any() {

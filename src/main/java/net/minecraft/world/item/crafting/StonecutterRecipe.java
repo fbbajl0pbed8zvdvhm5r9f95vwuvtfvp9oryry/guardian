@@ -8,8 +8,8 @@ import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.item.crafting.display.StonecutterRecipeDisplay;
 
 public class StonecutterRecipe extends SingleItemRecipe {
-    public StonecutterRecipe(String string, Ingredient ingredient, ItemStack itemStack) {
-        super(string, ingredient, itemStack);
+    public StonecutterRecipe(final String group, final Ingredient ingredient, final ItemStack result) {
+        super(group, ingredient, result);
     }
 
     @Override

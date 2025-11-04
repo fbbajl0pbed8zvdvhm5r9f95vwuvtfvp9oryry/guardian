@@ -27,60 +27,60 @@ public class ServerMetricsSamplersProvider implements MetricsSamplerProvider {
     private final Set<MetricSampler> samplers = new ObjectOpenHashSet<>();
     private final ProfilerSamplerAdapter samplerFactory = new ProfilerSamplerAdapter();
 
-    public ServerMetricsSamplersProvider(LongSupplier longSupplier, boolean bl) {
-        this.samplers.add(tickTimeSampler(longSupplier));
-        if (bl) {
+    public ServerMetricsSamplersProvider(final LongSupplier wallTimeSource, final boolean isDedicatedServer) {
+        this.samplers.add(tickTimeSampler(wallTimeSource));
+        if (isDedicatedServer) {
             this.samplers.addAll(runtimeIndependentSamplers());
         }
     }
 
     public static Set<MetricSampler> runtimeIndependentSamplers() {
-        Builder<MetricSampler> builder = ImmutableSet.builder();
+        Builder<MetricSampler> result = ImmutableSet.builder();
 
         try {
             ServerMetricsSamplersProvider.CpuStats cpuStats = new ServerMetricsSamplersProvider.CpuStats();
             IntStream.range(0, cpuStats.nrOfCpus)
                 .mapToObj(i -> MetricSampler.create("cpu#" + i, MetricCategory.CPU, () -> cpuStats.loadForCpu(i)))
-                .forEach(builder::add);
-        } catch (Throwable throwable) {
-            LOGGER.warn("Failed to query cpu, no cpu stats will be recorded", throwable);
+                .forEach(result::add);
+        } catch (Throwable t) {
+            LOGGER.warn("Failed to query cpu, no cpu stats will be recorded", t);
         }
 
-        builder.add(
+        result.add(
             MetricSampler.create(
                 "heap MiB", MetricCategory.JVM, () -> SystemReport.sizeInMiB(Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory())
             )
         );
-        builder.addAll(MetricsRegistry.INSTANCE.getRegisteredSamplers());
-        return builder.build();
+        result.addAll(MetricsRegistry.INSTANCE.getRegisteredSamplers());
+        return result.build();
     }
 
     @Override
-    public Set<MetricSampler> samplers(Supplier<ProfileCollector> supplier) {
-        this.samplers.addAll(this.samplerFactory.newSamplersFoundInProfiler(supplier));
+    public Set<MetricSampler> samplers(final Supplier<ProfileCollector> profiler) {
+        this.samplers.addAll(this.samplerFactory.newSamplersFoundInProfiler(profiler));
         return this.samplers;
     }
 
-    public static MetricSampler tickTimeSampler(final LongSupplier longSupplier) {
+    public static MetricSampler tickTimeSampler(final LongSupplier timeSource) {
         Stopwatch stopwatch = Stopwatch.createUnstarted(new Ticker() {
             @Override
             public long read() {
-                return longSupplier.getAsLong();
+                return timeSource.getAsLong();
             }
         });
-        ToDoubleFunction<Stopwatch> toDoubleFunction = stopwatchx -> {
-            if (stopwatchx.isRunning()) {
-                stopwatchx.stop();
+        ToDoubleFunction<Stopwatch> timeSampler = watch -> {
+            if (watch.isRunning()) {
+                watch.stop();
             }
 
-            long l = stopwatchx.elapsed(TimeUnit.NANOSECONDS);
-            stopwatchx.reset();
-            return l;
+            long deltaTime = watch.elapsed(TimeUnit.NANOSECONDS);
+            watch.reset();
+            return deltaTime;
         };
-        MetricSampler.ValueIncreasedByPercentage valueIncreasedByPercentage = new MetricSampler.ValueIncreasedByPercentage(2.0F);
-        return MetricSampler.builder("ticktime", MetricCategory.TICK_LOOP, toDoubleFunction, stopwatch)
+        MetricSampler.ValueIncreasedByPercentage thresholdAlerter = new MetricSampler.ValueIncreasedByPercentage(2.0F);
+        return MetricSampler.builder("ticktime", MetricCategory.TICK_LOOP, timeSampler, stopwatch)
             .withBeforeTick(Stopwatch::start)
-            .withThresholdAlert(valueIncreasedByPercentage)
+            .withThresholdAlert(thresholdAlerter)
             .build();
     }
 
@@ -92,12 +92,12 @@ public class ServerMetricsSamplersProvider implements MetricsSamplerProvider {
         private double[] currentLoad = this.processor.getProcessorCpuLoadBetweenTicks(this.previousCpuLoadTick);
         private long lastPollMs;
 
-        public double loadForCpu(int i) {
-            long l = System.currentTimeMillis();
-            if (this.lastPollMs == 0L || this.lastPollMs + 501L < l) {
+        public double loadForCpu(final int i) {
+            long now = System.currentTimeMillis();
+            if (this.lastPollMs == 0L || this.lastPollMs + 501L < now) {
                 this.currentLoad = this.processor.getProcessorCpuLoadBetweenTicks(this.previousCpuLoadTick);
                 this.previousCpuLoadTick = this.processor.getProcessorCpuLoadTicks();
-                this.lastPollMs = l;
+                this.lastPollMs = now;
             }
 
             return this.currentLoad[i] * 100.0;

@@ -17,16 +17,16 @@ import org.jspecify.annotations.Nullable;
 
 public interface SimpleWaterloggedBlock extends BucketPickup, LiquidBlockContainer {
     @Override
-    default boolean canPlaceLiquid(@Nullable LivingEntity livingEntity, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
-        return fluid == Fluids.WATER;
+    default boolean canPlaceLiquid(final @Nullable LivingEntity user, final BlockGetter level, final BlockPos pos, final BlockState state, final Fluid type) {
+        return type == Fluids.WATER;
     }
 
     @Override
-    default boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.getValue(BlockStateProperties.WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
-            if (!levelAccessor.isClientSide()) {
-                levelAccessor.setBlock(blockPos, blockState.setValue(BlockStateProperties.WATERLOGGED, true), 3);
-                levelAccessor.scheduleTick(blockPos, fluidState.getType(), fluidState.getType().getTickDelay(levelAccessor));
+    default boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluidState) {
+        if (!state.getValue(BlockStateProperties.WATERLOGGED) && fluidState.getType() == Fluids.WATER) {
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, true), 3);
+                level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
             }
 
             return true;
@@ -36,11 +36,11 @@ public interface SimpleWaterloggedBlock extends BucketPickup, LiquidBlockContain
     }
 
     @Override
-    default ItemStack pickupBlock(@Nullable LivingEntity livingEntity, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        if (blockState.getValue(BlockStateProperties.WATERLOGGED)) {
-            levelAccessor.setBlock(blockPos, blockState.setValue(BlockStateProperties.WATERLOGGED, false), 3);
-            if (!blockState.canSurvive(levelAccessor, blockPos)) {
-                levelAccessor.destroyBlock(blockPos, true);
+    default ItemStack pickupBlock(final @Nullable LivingEntity user, final LevelAccessor level, final BlockPos pos, final BlockState state) {
+        if (state.getValue(BlockStateProperties.WATERLOGGED)) {
+            level.setBlock(pos, state.setValue(BlockStateProperties.WATERLOGGED, false), 3);
+            if (!state.canSurvive(level, pos)) {
+                level.destroyBlock(pos, true);
             }
 
             return new ItemStack(Items.WATER_BUCKET);

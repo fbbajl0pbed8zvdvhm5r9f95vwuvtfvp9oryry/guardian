@@ -3,52 +3,66 @@ package net.minecraft.world.attribute;
 import com.google.common.collect.ImmutableBiMap;
 import com.mojang.serialization.Codec;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.Util;
 import net.minecraft.world.attribute.modifier.AttributeModifier;
 
 public record AttributeType<Value>(
     Codec<Value> valueCodec,
     Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> modifierLibrary,
     Codec<AttributeModifier<Value, ?>> modifierCodec,
+    LerpFunction<Value> keyframeLerp,
+    LerpFunction<Value> stateChangeLerp,
     LerpFunction<Value> spatialLerp,
     LerpFunction<Value> partialTickLerp
 ) {
     public static <Value> AttributeType<Value> ofInterpolated(
-        Codec<Value> codec, Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> map, LerpFunction<Value> lerpFunction
+        final Codec<Value> valueCodec, final Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> modifierLibrary, final LerpFunction<Value> lerp
     ) {
-        return ofInterpolated(codec, map, lerpFunction, lerpFunction);
+        return ofInterpolated(valueCodec, modifierLibrary, lerp, lerp);
     }
 
     public static <Value> AttributeType<Value> ofInterpolated(
-        Codec<Value> codec,
-        Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> map,
-        LerpFunction<Value> lerpFunction,
-        LerpFunction<Value> lerpFunction2
+        final Codec<Value> valueCodec,
+        final Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> modifierLibrary,
+        final LerpFunction<Value> lerp,
+        final LerpFunction<Value> partialTickLerp
     ) {
-        return new AttributeType<>(codec, map, createModifierCodec(map), lerpFunction, lerpFunction2);
+        return new AttributeType<>(valueCodec, modifierLibrary, createModifierCodec(modifierLibrary), lerp, lerp, lerp, partialTickLerp);
     }
 
-    public static <Value> AttributeType<Value> ofNotInterpolated(Codec<Value> codec, Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> map) {
-        return new AttributeType<>(codec, map, createModifierCodec(map), LerpFunction.ofStep(0.5F), LerpFunction.ofStep(0.0F));
+    public static <Value> AttributeType<Value> ofNotInterpolated(
+        final Codec<Value> valueCodec, final Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> modifierLibrary
+    ) {
+        return new AttributeType<>(
+            valueCodec,
+            modifierLibrary,
+            createModifierCodec(modifierLibrary),
+            LerpFunction.ofStep(1.0F),
+            LerpFunction.ofStep(0.0F),
+            LerpFunction.ofStep(0.5F),
+            LerpFunction.ofStep(0.0F)
+        );
     }
 
-    public static <Value> AttributeType<Value> ofNotInterpolated(Codec<Value> codec) {
-        return ofNotInterpolated(codec, Map.of());
+    public static <Value> AttributeType<Value> ofNotInterpolated(final Codec<Value> valueCodec) {
+        return ofNotInterpolated(valueCodec, Map.of());
     }
 
-    private static <Value> Codec<AttributeModifier<Value, ?>> createModifierCodec(Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> map) {
-        ImmutableBiMap<AttributeModifier.OperationId, AttributeModifier<Value, ?>> immutableBiMap = ImmutableBiMap.<AttributeModifier.OperationId, AttributeModifier<Value, ?>>builder()
+    private static <Value> Codec<AttributeModifier<Value, ?>> createModifierCodec(
+        final Map<AttributeModifier.OperationId, AttributeModifier<Value, ?>> modifiers
+    ) {
+        ImmutableBiMap<AttributeModifier.OperationId, AttributeModifier<Value, ?>> modifierLookup = ImmutableBiMap.<AttributeModifier.OperationId, AttributeModifier<Value, ?>>builder()
             .put(AttributeModifier.OperationId.OVERRIDE, AttributeModifier.override())
-            .putAll(map)
+            .putAll(modifiers)
             .buildOrThrow();
-        return ExtraCodecs.idResolverCodec(AttributeModifier.OperationId.CODEC, immutableBiMap::get, immutableBiMap.inverse()::get);
+        return ExtraCodecs.idResolverCodec(AttributeModifier.OperationId.CODEC, modifierLookup::get, modifierLookup.inverse()::get);
     }
 
-    public void checkAllowedModifier(AttributeModifier<Value, ?> attributeModifier) {
-        if (attributeModifier != AttributeModifier.override() && !this.modifierLibrary.containsValue(attributeModifier)) {
-            throw new IllegalArgumentException("Modifier " + attributeModifier + " is not valid for " + this);
+    public void checkAllowedModifier(final AttributeModifier<Value, ?> modifier) {
+        if (modifier != AttributeModifier.override() && !this.modifierLibrary.containsValue(modifier)) {
+            throw new IllegalArgumentException("Modifier " + modifier + " is not valid for " + this);
         }
     }
 

@@ -24,32 +24,34 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int CHUNK_DIST = 2;
     private static final float BOX_HEIGHT = 0.09375F;
 
-    public HeightMapRenderer(Minecraft minecraft) {
+    public HeightMapRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        LevelAccessor levelAccessor = this.minecraft.level;
-        BlockPos blockPos = BlockPos.containing(d, 0.0, f);
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        LevelAccessor level = this.minecraft.level;
+        BlockPos playerPos = BlockPos.containing(camX, 0.0, camZ);
 
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                ChunkAccess chunkAccess = levelAccessor.getChunk(blockPos.offset(i * 16, 0, j * 16));
+        for (int chunkX = -2; chunkX <= 2; chunkX++) {
+            for (int chunkZ = -2; chunkZ <= 2; chunkZ++) {
+                ChunkAccess chunk = level.getChunk(playerPos.offset(chunkX * 16, 0, chunkZ * 16));
 
-                for (Entry<Heightmap.Types, Heightmap> entry : chunkAccess.getHeightmaps()) {
-                    Heightmap.Types types = entry.getKey();
-                    ChunkPos chunkPos = chunkAccess.getPos();
-                    Vector3f vector3f = this.getColor(types);
+                for (Entry<Heightmap.Types, Heightmap> heightmapEntry : chunk.getHeightmaps()) {
+                    Heightmap.Types type = heightmapEntry.getKey();
+                    ChunkPos chunkPos = chunk.getPos();
+                    Vector3f color = this.getColor(type);
 
-                    for (int k = 0; k < 16; k++) {
-                        for (int l = 0; l < 16; l++) {
-                            int m = SectionPos.sectionToBlockCoord(chunkPos.x, k);
-                            int n = SectionPos.sectionToBlockCoord(chunkPos.z, l);
-                            float h = levelAccessor.getHeight(types, m, n) + types.ordinal() * 0.09375F;
+                    for (int relativeX = 0; relativeX < 16; relativeX++) {
+                        for (int relativeZ = 0; relativeZ < 16; relativeZ++) {
+                            int xx = SectionPos.sectionToBlockCoord(chunkPos.x, relativeX);
+                            int zz = SectionPos.sectionToBlockCoord(chunkPos.z, relativeZ);
+                            float height = level.getHeight(type, xx, zz) + type.ordinal() * 0.09375F;
                             Gizmos.cuboid(
-                                new AABB(m + 0.25F, h, n + 0.25F, m + 0.75F, h + 0.09375F, n + 0.75F),
-                                GizmoStyle.fill(ARGB.colorFromFloat(1.0F, vector3f.x(), vector3f.y(), vector3f.z()))
+                                new AABB(xx + 0.25F, height, zz + 0.25F, xx + 0.75F, height + 0.09375F, zz + 0.75F),
+                                GizmoStyle.fill(ARGB.colorFromFloat(1.0F, color.x(), color.y(), color.z()))
                             );
                         }
                     }
@@ -58,8 +60,8 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    private Vector3f getColor(Heightmap.Types types) {
-        return switch (types) {
+    private Vector3f getColor(final Heightmap.Types type) {
+        return switch (type) {
             case WORLD_SURFACE_WG -> new Vector3f(1.0F, 1.0F, 0.0F);
             case OCEAN_FLOOR_WG -> new Vector3f(1.0F, 0.0F, 1.0F);
             case WORLD_SURFACE -> new Vector3f(0.0F, 0.7F, 0.0F);

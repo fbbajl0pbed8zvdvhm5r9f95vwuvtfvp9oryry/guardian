@@ -11,39 +11,37 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.phys.Vec3;
 
 public class GoToClosestVillage {
-    public static BehaviorControl<Villager> create(float f, int i) {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.WALK_TARGET)).apply(instance, memoryAccessor -> (serverLevel, villager, l) -> {
-                if (serverLevel.isVillage(villager.blockPosition())) {
-                    return false;
-                }
+    public static BehaviorControl<Villager> create(final float speedModifier, final int closeEnoughDistance) {
+        return BehaviorBuilder.create(i -> i.group(i.absent(MemoryModuleType.WALK_TARGET)).apply(i, walkTarget -> (level, body, timestamp) -> {
+            if (level.isVillage(body.blockPosition())) {
+                return false;
+            }
 
-                PoiManager poiManager = serverLevel.getPoiManager();
-                int j = poiManager.sectionsToVillage(SectionPos.of(villager.blockPosition()));
-                Vec3 vec3 = null;
+            PoiManager poiManager = level.getPoiManager();
+            int sectionsToVillage = poiManager.sectionsToVillage(SectionPos.of(body.blockPosition()));
+            Vec3 targetPos = null;
 
-                for (int k = 0; k < 5; k++) {
-                    Vec3 vec32 = LandRandomPos.getPos(villager, 15, 7, blockPos -> -poiManager.sectionsToVillage(SectionPos.of(blockPos)));
-                    if (vec32 != null) {
-                        int m = poiManager.sectionsToVillage(SectionPos.of(BlockPos.containing(vec32)));
-                        if (m < j) {
-                            vec3 = vec32;
-                            break;
-                        }
+            for (int j = 0; j < 5; j++) {
+                Vec3 landPos = LandRandomPos.getPos(body, 15, 7, p -> -poiManager.sectionsToVillage(SectionPos.of(p)));
+                if (landPos != null) {
+                    int landPosSectionsToVillage = poiManager.sectionsToVillage(SectionPos.of(BlockPos.containing(landPos)));
+                    if (landPosSectionsToVillage < sectionsToVillage) {
+                        targetPos = landPos;
+                        break;
+                    }
 
-                        if (m == j) {
-                            vec3 = vec32;
-                        }
+                    if (landPosSectionsToVillage == sectionsToVillage) {
+                        targetPos = landPos;
                     }
                 }
+            }
 
-                if (vec3 != null) {
-                    memoryAccessor.set(new WalkTarget(vec3, f, i));
-                }
+            if (targetPos != null) {
+                walkTarget.set(new WalkTarget(targetPos, speedModifier, closeEnoughDistance));
+            }
 
-                return true;
-            })
-        );
+            return true;
+        }));
     }
 }
 

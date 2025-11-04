@@ -6,7 +6,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.Collection;
-import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.criterion.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
 
 public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T> {
@@ -21,12 +21,12 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
     class Floats implements RangeArgument<MinMaxBounds.Doubles> {
         private static final Collection<String> EXAMPLES = Arrays.asList("0..5.2", "0", "-5.4", "-100.76..", "..100");
 
-        public static MinMaxBounds.Doubles getRange(CommandContext<CommandSourceStack> commandContext, String string) {
-            return commandContext.getArgument(string, MinMaxBounds.Doubles.class);
+        public static MinMaxBounds.Doubles getRange(final CommandContext<CommandSourceStack> context, final String name) {
+            return context.getArgument(name, MinMaxBounds.Doubles.class);
         }
 
-        public MinMaxBounds.Doubles parse(StringReader stringReader) throws CommandSyntaxException {
-            return MinMaxBounds.Doubles.fromReader(stringReader);
+        public MinMaxBounds.Doubles parse(final StringReader reader) throws CommandSyntaxException {
+            return MinMaxBounds.Doubles.fromReader(reader);
         }
 
         @Override
@@ -38,12 +38,12 @@ public interface RangeArgument<T extends MinMaxBounds<?>> extends ArgumentType<T
     class Ints implements RangeArgument<MinMaxBounds.Ints> {
         private static final Collection<String> EXAMPLES = Arrays.asList("0..5", "0", "-5", "-100..", "..100");
 
-        public static MinMaxBounds.Ints getRange(CommandContext<CommandSourceStack> commandContext, String string) {
-            return commandContext.getArgument(string, MinMaxBounds.Ints.class);
+        public static MinMaxBounds.Ints getRange(final CommandContext<CommandSourceStack> context, final String name) {
+            return context.getArgument(name, MinMaxBounds.Ints.class);
         }
 
-        public MinMaxBounds.Ints parse(StringReader stringReader) throws CommandSyntaxException {
-            return MinMaxBounds.Ints.fromReader(stringReader);
+        public MinMaxBounds.Ints parse(final StringReader reader) throws CommandSyntaxException {
+            return MinMaxBounds.Ints.fromReader(reader);
         }
 
         @Override

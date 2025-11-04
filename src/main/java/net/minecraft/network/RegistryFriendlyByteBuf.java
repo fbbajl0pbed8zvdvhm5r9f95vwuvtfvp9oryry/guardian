@@ -7,8 +7,8 @@ import net.minecraft.core.RegistryAccess;
 public class RegistryFriendlyByteBuf extends FriendlyByteBuf {
     private final RegistryAccess registryAccess;
 
-    public RegistryFriendlyByteBuf(ByteBuf byteBuf, RegistryAccess registryAccess) {
-        super(byteBuf);
+    public RegistryFriendlyByteBuf(final ByteBuf source, final RegistryAccess registryAccess) {
+        super(source);
         this.registryAccess = registryAccess;
     }
 
@@ -16,8 +16,8 @@ public class RegistryFriendlyByteBuf extends FriendlyByteBuf {
         return this.registryAccess;
     }
 
-    public static Function<ByteBuf, RegistryFriendlyByteBuf> decorator(RegistryAccess registryAccess) {
-        return byteBuf -> new RegistryFriendlyByteBuf(byteBuf, registryAccess);
+    public static Function<ByteBuf, RegistryFriendlyByteBuf> decorator(final RegistryAccess registryAccess) {
+        return buf -> new RegistryFriendlyByteBuf(buf, registryAccess);
     }
 }
 

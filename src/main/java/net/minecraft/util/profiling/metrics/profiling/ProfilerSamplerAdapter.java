@@ -13,25 +13,25 @@ import net.minecraft.util.profiling.metrics.MetricSampler;
 public class ProfilerSamplerAdapter {
     private final Set<String> previouslyFoundSamplerNames = new ObjectOpenHashSet<>();
 
-    public Set<MetricSampler> newSamplersFoundInProfiler(Supplier<ProfileCollector> supplier) {
-        Set<MetricSampler> set = supplier.get()
+    public Set<MetricSampler> newSamplersFoundInProfiler(final Supplier<ProfileCollector> profiler) {
+        Set<MetricSampler> newSamplers = profiler.get()
             .getChartedPaths()
             .stream()
-            .filter(pair -> !this.previouslyFoundSamplerNames.contains(pair.getLeft()))
-            .map(pair -> samplerForProfilingPath(supplier, pair.getLeft(), pair.getRight()))
+            .filter(pathAndCategory -> !this.previouslyFoundSamplerNames.contains(pathAndCategory.getLeft()))
+            .map(pathAndCategory -> samplerForProfilingPath(profiler, pathAndCategory.getLeft(), pathAndCategory.getRight()))
             .collect(Collectors.toSet());
 
-        for (MetricSampler metricSampler : set) {
-            this.previouslyFoundSamplerNames.add(metricSampler.getName());
+        for (MetricSampler sampler : newSamplers) {
+            this.previouslyFoundSamplerNames.add(sampler.getName());
         }
 
-        return set;
+        return newSamplers;
     }
 
-    private static MetricSampler samplerForProfilingPath(Supplier<ProfileCollector> supplier, String string, MetricCategory metricCategory) {
-        return MetricSampler.create(string, metricCategory, () -> {
-            ActiveProfiler.PathEntry pathEntry = supplier.get().getEntry(string);
-            return pathEntry == null ? 0.0 : (double)pathEntry.getMaxDuration() / TimeUtil.NANOSECONDS_PER_MILLISECOND;
+    private static MetricSampler samplerForProfilingPath(final Supplier<ProfileCollector> profiler, final String profilerPath, final MetricCategory category) {
+        return MetricSampler.create(profilerPath, category, () -> {
+            ActiveProfiler.PathEntry entry = profiler.get().getEntry(profilerPath);
+            return entry == null ? 0.0 : (double)entry.getMaxDuration() / TimeUtil.NANOSECONDS_PER_MILLISECOND;
         });
     }
 }

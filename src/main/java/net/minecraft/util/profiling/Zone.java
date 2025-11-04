@@ -7,37 +7,37 @@ public class Zone implements AutoCloseable {
     public static final Zone INACTIVE = new Zone(null);
     private final @Nullable ProfilerFiller profiler;
 
-    Zone(@Nullable ProfilerFiller profilerFiller) {
-        this.profiler = profilerFiller;
+    Zone(final @Nullable ProfilerFiller profiler) {
+        this.profiler = profiler;
     }
 
-    public Zone addText(String string) {
+    public Zone addText(final String text) {
         if (this.profiler != null) {
-            this.profiler.addZoneText(string);
+            this.profiler.addZoneText(text);
         }
 
         return this;
     }
 
-    public Zone addText(Supplier<String> supplier) {
+    public Zone addText(final Supplier<String> text) {
         if (this.profiler != null) {
-            this.profiler.addZoneText(supplier.get());
+            this.profiler.addZoneText(text.get());
         }
 
         return this;
     }
 
-    public Zone addValue(long l) {
+    public Zone addValue(final long value) {
         if (this.profiler != null) {
-            this.profiler.addZoneValue(l);
+            this.profiler.addZoneValue(value);
         }
 
         return this;
     }
 
-    public Zone setColor(int i) {
+    public Zone setColor(final int color) {
         if (this.profiler != null) {
-            this.profiler.setZoneColor(i);
+            this.profiler.setZoneColor(color);
         }
 
         return this;

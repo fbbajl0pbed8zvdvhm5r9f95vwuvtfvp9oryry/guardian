@@ -9,55 +9,55 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 
 public class HugeBrownMushroomFeature extends AbstractHugeMushroomFeature {
-    public HugeBrownMushroomFeature(Codec<HugeMushroomFeatureConfiguration> codec) {
+    public HugeBrownMushroomFeature(final Codec<HugeMushroomFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
     protected void makeCap(
-        LevelAccessor levelAccessor,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        int i,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration
+        final LevelAccessor level,
+        final RandomSource random,
+        final BlockPos origin,
+        final int treeHeight,
+        final BlockPos.MutableBlockPos blockPos,
+        final HugeMushroomFeatureConfiguration config
     ) {
-        int j = hugeMushroomFeatureConfiguration.foliageRadius;
+        int radius = config.foliageRadius;
 
-        for (int k = -j; k <= j; k++) {
-            for (int l = -j; l <= j; l++) {
-                boolean bl = k == -j;
-                boolean bl2 = k == j;
-                boolean bl3 = l == -j;
-                boolean bl4 = l == j;
-                boolean bl5 = bl || bl2;
-                boolean bl6 = bl3 || bl4;
-                if (!bl5 || !bl6) {
-                    mutableBlockPos.setWithOffset(blockPos, k, i, l);
-                    boolean bl7 = bl || bl6 && k == 1 - j;
-                    boolean bl8 = bl2 || bl6 && k == j - 1;
-                    boolean bl9 = bl3 || bl5 && l == 1 - j;
-                    boolean bl10 = bl4 || bl5 && l == j - 1;
-                    BlockState blockState = hugeMushroomFeatureConfiguration.capProvider.getState(randomSource, blockPos);
-                    if (blockState.hasProperty(HugeMushroomBlock.WEST)
-                        && blockState.hasProperty(HugeMushroomBlock.EAST)
-                        && blockState.hasProperty(HugeMushroomBlock.NORTH)
-                        && blockState.hasProperty(HugeMushroomBlock.SOUTH)) {
-                        blockState = blockState.setValue(HugeMushroomBlock.WEST, bl7)
-                            .setValue(HugeMushroomBlock.EAST, bl8)
-                            .setValue(HugeMushroomBlock.NORTH, bl9)
-                            .setValue(HugeMushroomBlock.SOUTH, bl10);
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                boolean minX = dx == -radius;
+                boolean maxX = dx == radius;
+                boolean minZ = dz == -radius;
+                boolean maxZ = dz == radius;
+                boolean xEdge = minX || maxX;
+                boolean zEdge = minZ || maxZ;
+                if (!xEdge || !zEdge) {
+                    blockPos.setWithOffset(origin, dx, treeHeight, dz);
+                    boolean west = minX || zEdge && dx == 1 - radius;
+                    boolean east = maxX || zEdge && dx == radius - 1;
+                    boolean north = minZ || xEdge && dz == 1 - radius;
+                    boolean south = maxZ || xEdge && dz == radius - 1;
+                    BlockState state = config.capProvider.getState(random, origin);
+                    if (state.hasProperty(HugeMushroomBlock.WEST)
+                        && state.hasProperty(HugeMushroomBlock.EAST)
+                        && state.hasProperty(HugeMushroomBlock.NORTH)
+                        && state.hasProperty(HugeMushroomBlock.SOUTH)) {
+                        state = state.setValue(HugeMushroomBlock.WEST, west)
+                            .setValue(HugeMushroomBlock.EAST, east)
+                            .setValue(HugeMushroomBlock.NORTH, north)
+                            .setValue(HugeMushroomBlock.SOUTH, south);
                     }
 
-                    this.placeMushroomBlock(levelAccessor, mutableBlockPos, blockState);
+                    this.placeMushroomBlock(level, blockPos, state);
                 }
             }
         }
     }
 
     @Override
-    protected int getTreeRadiusForHeight(int i, int j, int k, int l) {
-        return l <= 3 ? 0 : k;
+    protected int getTreeRadiusForHeight(final int trunkHeight, final int treeHeight, final int leafRadius, final int yo) {
+        return yo <= 3 ? 0 : leafRadius;
     }
 }
 

@@ -7,18 +7,18 @@ import java.io.IOException;
 public record IntTag(int value) implements NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 12;
     public static final TagType<IntTag> TYPE = new TagType.StaticSize<IntTag>() {
-        public IntTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return IntTag.valueOf(readAccounted(dataInput, nbtAccounter));
+        public IntTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            return IntTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            return output.visit(readAccounted(input, accounter));
         }
 
-        private static int readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(12L);
-            return dataInput.readInt();
+        private static int readAccounted(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(12L);
+            return input.readInt();
         }
 
         @Override
@@ -41,13 +41,13 @@ public record IntTag(int value) implements NumericTag {
     public IntTag {
     }
 
-    public static IntTag valueOf(int i) {
+    public static IntTag valueOf(final int i) {
         return i >= -128 && i <= 1024 ? IntTag.Cache.cache[i - -128] : new IntTag(i);
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeInt(this.value);
+    public void write(final DataOutput output) throws IOException {
+        output.writeInt(this.value);
     }
 
     @Override
@@ -70,8 +70,8 @@ public record IntTag(int value) implements NumericTag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitInt(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitInt(this);
     }
 
     @Override
@@ -110,24 +110,21 @@ public record IntTag(int value) implements NumericTag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.value);
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visit(this.value);
     }
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitInt(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitInt(this);
+        return visitor.build();
     }
 
-    static class Cache {
+    private static class Cache {
         private static final int HIGH = 1024;
         private static final int LOW = -128;
         static final IntTag[] cache = new IntTag[1153];
-
-        private Cache() {
-        }
 
         static {
             for (int i = 0; i < cache.length; i++) {

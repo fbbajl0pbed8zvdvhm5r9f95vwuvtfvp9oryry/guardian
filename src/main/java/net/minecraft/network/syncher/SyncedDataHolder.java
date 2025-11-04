@@ -3,8 +3,8 @@ package net.minecraft.network.syncher;
 import java.util.List;
 
 public interface SyncedDataHolder {
-    void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor);
+    void onSyncedDataUpdated(EntityDataAccessor<?> accessor);
 
-    void onSyncedDataUpdated(List<SynchedEntityData.DataValue<?>> list);
+    void onSyncedDataUpdated(List<SynchedEntityData.DataValue<?>> updatedItems);
 }
 

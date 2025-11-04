@@ -6,20 +6,20 @@ import net.minecraft.world.item.crafting.RecipePropertySet;
 import net.minecraft.world.item.crafting.RecipeType;
 
 public class BlastFurnaceMenu extends AbstractFurnaceMenu {
-    public BlastFurnaceMenu(int i, Inventory inventory) {
-        super(MenuType.BLAST_FURNACE, RecipeType.BLASTING, RecipePropertySet.BLAST_FURNACE_INPUT, RecipeBookType.BLAST_FURNACE, i, inventory);
+    public BlastFurnaceMenu(final int containerId, final Inventory inventory) {
+        super(MenuType.BLAST_FURNACE, RecipeType.BLASTING, RecipePropertySet.BLAST_FURNACE_INPUT, RecipeBookType.BLAST_FURNACE, containerId, inventory);
     }
 
-    public BlastFurnaceMenu(int i, Inventory inventory, Container container, ContainerData containerData) {
+    public BlastFurnaceMenu(final int containerId, final Inventory inventory, final Container container, final ContainerData data) {
         super(
             MenuType.BLAST_FURNACE,
             RecipeType.BLASTING,
             RecipePropertySet.BLAST_FURNACE_INPUT,
             RecipeBookType.BLAST_FURNACE,
-            i,
+            containerId,
             inventory,
             container,
-            containerData
+            data
         );
     }
 }

@@ -27,10 +27,10 @@ import org.jspecify.annotations.Nullable;
 public interface ContainerEventHandler extends GuiEventListener {
     List<? extends GuiEventListener> children();
 
-    default Optional<GuiEventListener> getChildAt(double d, double e) {
-        for (GuiEventListener guiEventListener : this.children()) {
-            if (guiEventListener.isMouseOver(d, e)) {
-                return Optional.of(guiEventListener);
+    default Optional<GuiEventListener> getChildAt(final double x, final double y) {
+        for (GuiEventListener child : this.children()) {
+            if (child.isMouseOver(x, y)) {
+                return Optional.of(child);
             }
         }
 
@@ -38,16 +38,16 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
-    default boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        Optional<GuiEventListener> optional = this.getChildAt(mouseButtonEvent.x(), mouseButtonEvent.y());
-        if (optional.isEmpty()) {
+    default boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        Optional<GuiEventListener> child = this.getChildAt(event.x(), event.y());
+        if (child.isEmpty()) {
             return false;
         }
 
-        GuiEventListener guiEventListener = optional.get();
-        if (guiEventListener.mouseClicked(mouseButtonEvent, bl) && guiEventListener.shouldTakeFocusAfterInteraction()) {
-            this.setFocused(guiEventListener);
-            if (mouseButtonEvent.button() == 0) {
+        GuiEventListener widget = child.get();
+        if (widget.mouseClicked(event, doubleClick) && widget.shouldTakeFocusAfterInteraction()) {
+            this.setFocused(widget);
+            if (event.button() == 0) {
                 this.setDragging(true);
             }
         }
@@ -56,11 +56,11 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
-    default boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
-        if (mouseButtonEvent.button() == 0 && this.isDragging()) {
+    default boolean mouseReleased(final MouseButtonEvent event) {
+        if (event.button() == 0 && this.isDragging()) {
             this.setDragging(false);
             if (this.getFocused() != null) {
-                return this.getFocused().mouseReleased(mouseButtonEvent);
+                return this.getFocused().mouseReleased(event);
             }
         }
 
@@ -68,42 +68,40 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
-    default boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        return this.getFocused() != null && this.isDragging() && mouseButtonEvent.button() == 0
-            ? this.getFocused().mouseDragged(mouseButtonEvent, d, e)
-            : false;
+    default boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
+        return this.getFocused() != null && this.isDragging() && event.button() == 0 ? this.getFocused().mouseDragged(event, dx, dy) : false;
     }
 
     boolean isDragging();
 
-    void setDragging(boolean bl);
+    void setDragging(boolean dragging);
 
     @Override
-    default boolean mouseScrolled(double d, double e, double f, double g) {
-        return this.getChildAt(d, e).filter(guiEventListener -> guiEventListener.mouseScrolled(d, e, f, g)).isPresent();
+    default boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
+        return this.getChildAt(x, y).filter(child -> child.mouseScrolled(x, y, scrollX, scrollY)).isPresent();
     }
 
     @Override
-    default boolean keyPressed(KeyEvent keyEvent) {
-        return this.getFocused() != null && this.getFocused().keyPressed(keyEvent);
+    default boolean keyPressed(final KeyEvent event) {
+        return this.getFocused() != null && this.getFocused().keyPressed(event);
     }
 
     @Override
-    default boolean keyReleased(KeyEvent keyEvent) {
-        return this.getFocused() != null && this.getFocused().keyReleased(keyEvent);
+    default boolean keyReleased(final KeyEvent event) {
+        return this.getFocused() != null && this.getFocused().keyReleased(event);
     }
 
     @Override
-    default boolean charTyped(CharacterEvent characterEvent) {
-        return this.getFocused() != null && this.getFocused().charTyped(characterEvent);
+    default boolean charTyped(final CharacterEvent event) {
+        return this.getFocused() != null && this.getFocused().charTyped(event);
     }
 
     @Nullable GuiEventListener getFocused();
 
-    void setFocused(@Nullable GuiEventListener guiEventListener);
+    void setFocused(final @Nullable GuiEventListener focused);
 
     @Override
-    default void setFocused(boolean bl) {
+    default void setFocused(final boolean focused) {
     }
 
     @Override
@@ -113,148 +111,145 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     @Override
     default @Nullable ComponentPath getCurrentFocusPath() {
-        GuiEventListener guiEventListener = this.getFocused();
-        return guiEventListener != null ? ComponentPath.path(this, guiEventListener.getCurrentFocusPath()) : null;
+        GuiEventListener focused = this.getFocused();
+        return focused != null ? ComponentPath.path(this, focused.getCurrentFocusPath()) : null;
     }
 
     @Override
-    default @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
-        GuiEventListener guiEventListener = this.getFocused();
-        if (guiEventListener != null) {
-            ComponentPath componentPath = guiEventListener.nextFocusPath(focusNavigationEvent);
-            if (componentPath != null) {
-                return ComponentPath.path(this, componentPath);
+    default @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
+        GuiEventListener focus = this.getFocused();
+        if (focus != null) {
+            ComponentPath focusPath = focus.nextFocusPath(navigationEvent);
+            if (focusPath != null) {
+                return ComponentPath.path(this, focusPath);
             }
         }
 
-        if (focusNavigationEvent instanceof FocusNavigationEvent.TabNavigation tabNavigation) {
+        if (navigationEvent instanceof FocusNavigationEvent.TabNavigation tabNavigation) {
             return this.handleTabNavigation(tabNavigation);
         } else {
-            return focusNavigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation ? this.handleArrowNavigation(arrowNavigation) : null;
+            return navigationEvent instanceof FocusNavigationEvent.ArrowNavigation arrowNavigation ? this.handleArrowNavigation(arrowNavigation) : null;
         }
     }
 
-    private @Nullable ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation tabNavigation) {
-        boolean bl = tabNavigation.forward();
-        GuiEventListener guiEventListener = this.getFocused();
-        List<? extends GuiEventListener> list = new ArrayList<>(this.children());
-        Collections.sort(list, Comparator.comparingInt(guiEventListenerx -> guiEventListenerx.getTabOrderGroup()));
-        int i = list.indexOf(guiEventListener);
-        int j;
-        if (guiEventListener != null && i >= 0) {
-            j = i + (bl ? 1 : 0);
-        } else if (bl) {
-            j = 0;
+    private @Nullable ComponentPath handleTabNavigation(final FocusNavigationEvent.TabNavigation tabNavigation) {
+        boolean forward = tabNavigation.forward();
+        GuiEventListener focus = this.getFocused();
+        List<? extends GuiEventListener> sortedChildren = new ArrayList<>(this.children());
+        Collections.sort(sortedChildren, Comparator.comparingInt(childx -> childx.getTabOrderGroup()));
+        int index = sortedChildren.indexOf(focus);
+        int newIndex;
+        if (focus != null && index >= 0) {
+            newIndex = index + (forward ? 1 : 0);
+        } else if (forward) {
+            newIndex = 0;
         } else {
-            j = list.size();
+            newIndex = sortedChildren.size();
         }
 
-        ListIterator<? extends GuiEventListener> listIterator = list.listIterator(j);
-        BooleanSupplier booleanSupplier = bl ? listIterator::hasNext : listIterator::hasPrevious;
-        Supplier<? extends GuiEventListener> supplier = bl ? listIterator::next : listIterator::previous;
+        ListIterator<? extends GuiEventListener> iterator = sortedChildren.listIterator(newIndex);
+        BooleanSupplier test = forward ? iterator::hasNext : iterator::hasPrevious;
+        Supplier<? extends GuiEventListener> getter = forward ? iterator::next : iterator::previous;
 
-        while (booleanSupplier.getAsBoolean()) {
-            GuiEventListener guiEventListener2 = supplier.get();
-            ComponentPath componentPath = guiEventListener2.nextFocusPath(tabNavigation);
-            if (componentPath != null) {
-                return ComponentPath.path(this, componentPath);
+        while (test.getAsBoolean()) {
+            GuiEventListener child = getter.get();
+            ComponentPath focusPath = child.nextFocusPath(tabNavigation);
+            if (focusPath != null) {
+                return ComponentPath.path(this, focusPath);
             }
         }
 
         return null;
     }
 
-    private @Nullable ComponentPath handleArrowNavigation(FocusNavigationEvent.ArrowNavigation arrowNavigation) {
-        GuiEventListener guiEventListener = this.getFocused();
-        if (guiEventListener == null) {
-            ScreenDirection screenDirection = arrowNavigation.direction();
-            ScreenRectangle screenRectangle = this.getBorderForArrowNavigation(screenDirection.getOpposite());
-            return ComponentPath.path(this, this.nextFocusPathInDirection(screenRectangle, screenDirection, null, arrowNavigation));
+    private @Nullable ComponentPath handleArrowNavigation(final FocusNavigationEvent.ArrowNavigation arrowNavigation) {
+        GuiEventListener focus = this.getFocused();
+        if (focus == null) {
+            ScreenDirection direction = arrowNavigation.direction();
+            ScreenRectangle borderRectangle = this.getBorderForArrowNavigation(direction.getOpposite());
+            return ComponentPath.path(this, this.nextFocusPathInDirection(borderRectangle, direction, null, arrowNavigation));
         } else {
-            ScreenRectangle screenRectangle2 = guiEventListener.getRectangle();
-            return ComponentPath.path(this, this.nextFocusPathInDirection(screenRectangle2, arrowNavigation.direction(), guiEventListener, arrowNavigation));
+            ScreenRectangle focusedRectangle = focus.getRectangle();
+            return ComponentPath.path(this, this.nextFocusPathInDirection(focusedRectangle, arrowNavigation.direction(), focus, arrowNavigation));
         }
     }
 
     private @Nullable ComponentPath nextFocusPathInDirection(
-        ScreenRectangle screenRectangle,
-        ScreenDirection screenDirection,
-        @Nullable GuiEventListener guiEventListener,
-        FocusNavigationEvent focusNavigationEvent
+        final ScreenRectangle focusedRectangle,
+        final ScreenDirection direction,
+        final @Nullable GuiEventListener excluded,
+        final FocusNavigationEvent navigationEvent
     ) {
-        ScreenAxis screenAxis = screenDirection.getAxis();
-        ScreenAxis screenAxis2 = screenAxis.orthogonal();
-        ScreenDirection screenDirection2 = screenAxis2.getPositive();
-        int i = screenRectangle.getBoundInDirection(screenDirection.getOpposite());
-        List<GuiEventListener> list = new ArrayList<>();
+        ScreenAxis axis = direction.getAxis();
+        ScreenAxis otherAxis = axis.orthogonal();
+        ScreenDirection positiveDirectionOtherAxis = otherAxis.getPositive();
+        int focusedFirstBound = focusedRectangle.getBoundInDirection(direction.getOpposite());
+        List<GuiEventListener> potentialChildren = new ArrayList<>();
 
-        for (GuiEventListener guiEventListener2 : this.children()) {
-            if (guiEventListener2 != guiEventListener) {
-                ScreenRectangle screenRectangle2 = guiEventListener2.getRectangle();
-                if (screenRectangle2.overlapsInAxis(screenRectangle, screenAxis2)) {
-                    int j = screenRectangle2.getBoundInDirection(screenDirection.getOpposite());
-                    if (screenDirection.isAfter(j, i)) {
-                        list.add(guiEventListener2);
-                    } else if (j == i
-                        && screenDirection.isAfter(screenRectangle2.getBoundInDirection(screenDirection), screenRectangle.getBoundInDirection(screenDirection))
-                        )
-                     {
-                        list.add(guiEventListener2);
+        for (GuiEventListener child : this.children()) {
+            if (child != excluded) {
+                ScreenRectangle childRectangle = child.getRectangle();
+                if (childRectangle.overlapsInAxis(focusedRectangle, otherAxis)) {
+                    int childFirstBound = childRectangle.getBoundInDirection(direction.getOpposite());
+                    if (direction.isAfter(childFirstBound, focusedFirstBound)) {
+                        potentialChildren.add(child);
+                    } else if (childFirstBound == focusedFirstBound
+                        && direction.isAfter(childRectangle.getBoundInDirection(direction), focusedRectangle.getBoundInDirection(direction))) {
+                        potentialChildren.add(child);
                     }
                 }
             }
         }
 
-        Comparator<GuiEventListener> comparator = Comparator.comparing(
-            guiEventListenerx -> guiEventListenerx.getRectangle().getBoundInDirection(screenDirection.getOpposite()),
-            screenDirection.coordinateValueComparator()
+        Comparator<GuiEventListener> primaryComparator = Comparator.comparing(
+            childx -> childx.getRectangle().getBoundInDirection(direction.getOpposite()), direction.coordinateValueComparator()
         );
-        Comparator<GuiEventListener> comparator2 = Comparator.comparing(
-            guiEventListenerx -> guiEventListenerx.getRectangle().getBoundInDirection(screenDirection2.getOpposite()),
-            screenDirection2.coordinateValueComparator()
+        Comparator<GuiEventListener> secondaryComparator = Comparator.comparing(
+            childx -> childx.getRectangle().getBoundInDirection(positiveDirectionOtherAxis.getOpposite()),
+            positiveDirectionOtherAxis.coordinateValueComparator()
         );
-        list.sort(comparator.thenComparing(comparator2));
+        potentialChildren.sort(primaryComparator.thenComparing(secondaryComparator));
 
-        for (GuiEventListener guiEventListener3 : list) {
-            ComponentPath componentPath = guiEventListener3.nextFocusPath(focusNavigationEvent);
+        for (GuiEventListener child : potentialChildren) {
+            ComponentPath componentPath = child.nextFocusPath(navigationEvent);
             if (componentPath != null) {
                 return componentPath;
             }
         }
 
-        return this.nextFocusPathVaguelyInDirection(screenRectangle, screenDirection, guiEventListener, focusNavigationEvent);
+        return this.nextFocusPathVaguelyInDirection(focusedRectangle, direction, excluded, navigationEvent);
     }
 
     private @Nullable ComponentPath nextFocusPathVaguelyInDirection(
-        ScreenRectangle screenRectangle,
-        ScreenDirection screenDirection,
-        @Nullable GuiEventListener guiEventListener,
-        FocusNavigationEvent focusNavigationEvent
+        final ScreenRectangle focusedRectangle,
+        final ScreenDirection direction,
+        final @Nullable GuiEventListener excluded,
+        final FocusNavigationEvent navigationEvent
     ) {
-        ScreenAxis screenAxis = screenDirection.getAxis();
-        ScreenAxis screenAxis2 = screenAxis.orthogonal();
-        List<Pair<GuiEventListener, Long>> list = new ArrayList<>();
-        ScreenPosition screenPosition = ScreenPosition.of(
-            screenAxis, screenRectangle.getBoundInDirection(screenDirection), screenRectangle.getCenterInAxis(screenAxis2)
-        );
+        ScreenAxis axis = direction.getAxis();
+        ScreenAxis otherAxis = axis.orthogonal();
+        List<Pair<GuiEventListener, Long>> potentialChildren = new ArrayList<>();
+        ScreenPosition focusedSideCenter = ScreenPosition.of(axis, focusedRectangle.getBoundInDirection(direction), focusedRectangle.getCenterInAxis(otherAxis));
 
-        for (GuiEventListener guiEventListener2 : this.children()) {
-            if (guiEventListener2 != guiEventListener) {
-                ScreenRectangle screenRectangle2 = guiEventListener2.getRectangle();
-                ScreenPosition screenPosition2 = ScreenPosition.of(
-                    screenAxis, screenRectangle2.getBoundInDirection(screenDirection.getOpposite()), screenRectangle2.getCenterInAxis(screenAxis2)
+        for (GuiEventListener child : this.children()) {
+            if (child != excluded) {
+                ScreenRectangle childRectangle = child.getRectangle();
+                ScreenPosition childOpposingSideCenter = ScreenPosition.of(
+                    axis, childRectangle.getBoundInDirection(direction.getOpposite()), childRectangle.getCenterInAxis(otherAxis)
                 );
-                if (screenDirection.isAfter(screenPosition2.getCoordinate(screenAxis), screenPosition.getCoordinate(screenAxis))) {
-                    long l = Vector2i.distanceSquared(screenPosition.x(), screenPosition.y(), screenPosition2.x(), screenPosition2.y());
-                    list.add(Pair.of(guiEventListener2, l));
+                if (direction.isAfter(childOpposingSideCenter.getCoordinate(axis), focusedSideCenter.getCoordinate(axis))) {
+                    long distanceSquared = Vector2i.distanceSquared(
+                        focusedSideCenter.x(), focusedSideCenter.y(), childOpposingSideCenter.x(), childOpposingSideCenter.y()
+                    );
+                    potentialChildren.add(Pair.of(child, distanceSquared));
                 }
             }
         }
 
-        list.sort(Comparator.comparingDouble(Pair::getSecond));
+        potentialChildren.sort(Comparator.comparingDouble(Pair::getSecond));
 
-        for (Pair<GuiEventListener, Long> pair : list) {
-            ComponentPath componentPath = pair.getFirst().nextFocusPath(focusNavigationEvent);
+        for (Pair<GuiEventListener, Long> child : potentialChildren) {
+            ComponentPath componentPath = child.getFirst().nextFocusPath(navigationEvent);
             if (componentPath != null) {
                 return componentPath;
             }

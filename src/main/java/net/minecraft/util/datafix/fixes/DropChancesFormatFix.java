@@ -13,44 +13,44 @@ public class DropChancesFormatFix extends DataFix {
     private static final List<String> HAND_SLOT_NAMES = List.of("mainhand", "offhand");
     private static final float DEFAULT_CHANCE = 0.085F;
 
-    public DropChancesFormatFix(Schema schema) {
-        super(schema, false);
+    public DropChancesFormatFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "DropChancesFormatFix", this.getInputSchema().getType(References.ENTITY), typed -> typed.update(DSL.remainderFinder(), dynamic -> {
-                List<Float> list = parseDropChances(dynamic.get("ArmorDropChances"));
-                List<Float> list2 = parseDropChances(dynamic.get("HandDropChances"));
-                float f = dynamic.get("body_armor_drop_chance").asNumber().result().map(Number::floatValue).orElse(0.085F);
-                dynamic = dynamic.remove("ArmorDropChances").remove("HandDropChances").remove("body_armor_drop_chance");
-                Dynamic<?> dynamic2 = dynamic.emptyMap();
-                dynamic2 = addSlotChances(dynamic2, list, ARMOR_SLOT_NAMES);
-                dynamic2 = addSlotChances(dynamic2, list2, HAND_SLOT_NAMES);
-                if (f != 0.085F) {
-                    dynamic2 = dynamic2.set("body", dynamic.createFloat(f));
+            "DropChancesFormatFix", this.getInputSchema().getType(References.ENTITY), input -> input.update(DSL.remainderFinder(), remainder -> {
+                List<Float> armorDropChances = parseDropChances(remainder.get("ArmorDropChances"));
+                List<Float> handDropChances = parseDropChances(remainder.get("HandDropChances"));
+                float bodyArmorDropChance = remainder.get("body_armor_drop_chance").asNumber().result().map(Number::floatValue).orElse(0.085F);
+                remainder = remainder.remove("ArmorDropChances").remove("HandDropChances").remove("body_armor_drop_chance");
+                Dynamic<?> slotChances = remainder.emptyMap();
+                slotChances = addSlotChances(slotChances, armorDropChances, ARMOR_SLOT_NAMES);
+                slotChances = addSlotChances(slotChances, handDropChances, HAND_SLOT_NAMES);
+                if (bodyArmorDropChance != 0.085F) {
+                    slotChances = slotChances.set("body", remainder.createFloat(bodyArmorDropChance));
                 }
 
-                return !dynamic2.equals(dynamic.emptyMap()) ? dynamic.set("drop_chances", dynamic2) : dynamic;
+                return !slotChances.equals(remainder.emptyMap()) ? remainder.set("drop_chances", slotChances) : remainder;
             })
         );
     }
 
-    private static Dynamic<?> addSlotChances(Dynamic<?> dynamic, List<Float> list, List<String> list2) {
-        for (int i = 0; i < list2.size() && i < list.size(); i++) {
-            String string = list2.get(i);
-            float f = list.get(i);
-            if (f != 0.085F) {
-                dynamic = dynamic.set(string, dynamic.createFloat(f));
+    private static Dynamic<?> addSlotChances(Dynamic<?> output, final List<Float> chances, final List<String> slotNames) {
+        for (int i = 0; i < slotNames.size() && i < chances.size(); i++) {
+            String slot = slotNames.get(i);
+            float chance = chances.get(i);
+            if (chance != 0.085F) {
+                output = output.set(slot, output.createFloat(chance));
             }
         }
 
-        return dynamic;
+        return output;
     }
 
-    private static List<Float> parseDropChances(OptionalDynamic<?> optionalDynamic) {
-        return optionalDynamic.asStream().map(dynamic -> dynamic.asFloat(0.085F)).toList();
+    private static List<Float> parseDropChances(final OptionalDynamic<?> value) {
+        return value.asStream().map(dynamic -> dynamic.asFloat(0.085F)).toList();
     }
 }
 

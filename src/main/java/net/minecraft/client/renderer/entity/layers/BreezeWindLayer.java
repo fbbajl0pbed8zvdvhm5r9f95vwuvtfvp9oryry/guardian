@@ -12,26 +12,33 @@ import net.minecraft.client.renderer.entity.state.BreezeRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class BreezeWindLayer extends RenderLayer<BreezeRenderState, BreezeModel> {
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/breeze/breeze_wind.png");
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/breeze/breeze_wind.png");
     private final BreezeModel model;
 
-    public BreezeWindLayer(RenderLayerParent<BreezeRenderState, BreezeModel> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
-        this.model = new BreezeModel(entityModelSet.bakeLayer(ModelLayers.BREEZE_WIND));
+    public BreezeWindLayer(final RenderLayerParent<BreezeRenderState, BreezeModel> renderer, final EntityModelSet modelSet) {
+        super(renderer);
+        this.model = new BreezeModel(modelSet.bakeLayer(ModelLayers.BREEZE_WIND));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, BreezeRenderState breezeRenderState, float f, float g) {
-        RenderType renderType = RenderTypes.breezeWind(TEXTURE_LOCATION, this.xOffset(breezeRenderState.ageInTicks) % 1.0F, 0.0F);
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final BreezeRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        RenderType renderType = RenderTypes.breezeWind(TEXTURE_LOCATION, this.xOffset(state.ageInTicks) % 1.0F, 0.0F);
         submitNodeCollector.order(1)
-            .submitModel(this.model, breezeRenderState, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, -1, null, breezeRenderState.outlineColor, null);
+            .submitModel(this.model, state, poseStack, renderType, lightCoords, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
     }
 
-    private float xOffset(float f) {
-        return f * 0.02F;
+    private float xOffset(final float t) {
+        return t * 0.02F;
     }
 }
 

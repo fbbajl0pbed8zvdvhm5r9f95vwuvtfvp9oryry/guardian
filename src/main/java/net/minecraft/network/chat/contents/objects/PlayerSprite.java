@@ -8,10 +8,10 @@ import net.minecraft.world.item.component.ResolvableProfile;
 
 public record PlayerSprite(ResolvableProfile player, boolean hat) implements ObjectInfo {
     public static final MapCodec<PlayerSprite> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ResolvableProfile.CODEC.fieldOf("player").forGetter(PlayerSprite::player), Codec.BOOL.optionalFieldOf("hat", true).forGetter(PlayerSprite::hat)
             )
-            .apply(instance, PlayerSprite::new)
+            .apply(i, PlayerSprite::new)
     );
 
     @Override
@@ -21,7 +21,7 @@ public record PlayerSprite(ResolvableProfile player, boolean hat) implements Obj
 
     @Override
     public String description() {
-        return this.player.name().map(string -> "[" + string + " head]").orElse("[unknown player head]");
+        return this.player.name().map(name -> "[" + name + " head]").orElse("[unknown player head]");
     }
 
     @Override

@@ -24,7 +24,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -34,6 +33,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ChunkMap;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -52,52 +52,52 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class WorldUpgrader implements AutoCloseable {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final ThreadFactory THREAD_FACTORY = new ThreadFactoryBuilder().setDaemon(true).build();
     private static final String NEW_DIRECTORY_PREFIX = "new_";
-    static final Component STATUS_UPGRADING_POI = Component.translatable("optimizeWorld.stage.upgrading.poi");
-    static final Component STATUS_FINISHED_POI = Component.translatable("optimizeWorld.stage.finished.poi");
-    static final Component STATUS_UPGRADING_ENTITIES = Component.translatable("optimizeWorld.stage.upgrading.entities");
-    static final Component STATUS_FINISHED_ENTITIES = Component.translatable("optimizeWorld.stage.finished.entities");
-    static final Component STATUS_UPGRADING_CHUNKS = Component.translatable("optimizeWorld.stage.upgrading.chunks");
-    static final Component STATUS_FINISHED_CHUNKS = Component.translatable("optimizeWorld.stage.finished.chunks");
-    final Registry<LevelStem> dimensions;
-    final Set<ResourceKey<Level>> levels;
-    final boolean eraseCache;
-    final boolean recreateRegionFiles;
-    final LevelStorageSource.LevelStorageAccess levelStorage;
+    private static final Component STATUS_UPGRADING_POI = Component.translatable("optimizeWorld.stage.upgrading.poi");
+    private static final Component STATUS_FINISHED_POI = Component.translatable("optimizeWorld.stage.finished.poi");
+    private static final Component STATUS_UPGRADING_ENTITIES = Component.translatable("optimizeWorld.stage.upgrading.entities");
+    private static final Component STATUS_FINISHED_ENTITIES = Component.translatable("optimizeWorld.stage.finished.entities");
+    private static final Component STATUS_UPGRADING_CHUNKS = Component.translatable("optimizeWorld.stage.upgrading.chunks");
+    private static final Component STATUS_FINISHED_CHUNKS = Component.translatable("optimizeWorld.stage.finished.chunks");
+    private final Registry<LevelStem> dimensions;
+    private final Set<ResourceKey<Level>> levels;
+    private final boolean eraseCache;
+    private final boolean recreateRegionFiles;
+    private final LevelStorageSource.LevelStorageAccess levelStorage;
     private final Thread thread;
-    final DataFixer dataFixer;
-    volatile boolean running = true;
+    private final DataFixer dataFixer;
+    private volatile boolean running = true;
     private volatile boolean finished;
-    volatile float progress;
-    volatile int totalChunks;
-    volatile int totalFiles;
-    volatile int converted;
-    volatile int skipped;
-    final Reference2FloatMap<ResourceKey<Level>> progressMap = Reference2FloatMaps.synchronize(new Reference2FloatOpenHashMap<>());
-    volatile Component status = Component.translatable("optimizeWorld.stage.counting");
-    static final Pattern REGEX = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
-    final DimensionDataStorage overworldDataStorage;
+    private volatile float progress;
+    private volatile int totalChunks;
+    private volatile int totalFiles;
+    private volatile int converted;
+    private volatile int skipped;
+    private final Reference2FloatMap<ResourceKey<Level>> progressMap = Reference2FloatMaps.synchronize(new Reference2FloatOpenHashMap<>());
+    private volatile Component status = Component.translatable("optimizeWorld.stage.counting");
+    private static final Pattern REGEX = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
+    private final DimensionDataStorage overworldDataStorage;
 
     public WorldUpgrader(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        DataFixer dataFixer,
-        WorldData worldData,
-        RegistryAccess registryAccess,
-        boolean bl,
-        boolean bl2
+        final LevelStorageSource.LevelStorageAccess levelSource,
+        final DataFixer dataFixer,
+        final WorldData worldData,
+        final RegistryAccess registryAccess,
+        final boolean eraseCache,
+        final boolean recreateRegionFiles
     ) {
         this.dimensions = registryAccess.lookupOrThrow(Registries.LEVEL_STEM);
         this.levels = this.dimensions.registryKeySet().stream().map(Registries::levelStemToLevel).collect(Collectors.toUnmodifiableSet());
-        this.eraseCache = bl;
+        this.eraseCache = eraseCache;
         this.dataFixer = dataFixer;
-        this.levelStorage = levelStorageAccess;
+        this.levelStorage = levelSource;
         this.overworldDataStorage = new DimensionDataStorage(this.levelStorage.getDimensionPath(Level.OVERWORLD).resolve("data"), dataFixer, registryAccess);
-        this.recreateRegionFiles = bl2;
+        this.recreateRegionFiles = recreateRegionFiles;
         this.thread = THREAD_FACTORY.newThread(this::work);
-        this.thread.setUncaughtExceptionHandler((thread, throwable) -> {
-            LOGGER.error("Error upgrading world", throwable);
+        this.thread.setUncaughtExceptionHandler((t, e) -> {
+            LOGGER.error("Error upgrading world", e);
             this.status = Component.translatable("optimizeWorld.stage.failed");
             this.finished = true;
         });
@@ -114,7 +114,7 @@ public class WorldUpgrader implements AutoCloseable {
     }
 
     private void work() {
-        long l = Util.getMillis();
+        long conversionTime = Util.getMillis();
         LOGGER.info("Upgrading entities");
         new WorldUpgrader.EntityUpgrader().upgrade();
         LOGGER.info("Upgrading POIs");
@@ -122,8 +122,8 @@ public class WorldUpgrader implements AutoCloseable {
         LOGGER.info("Upgrading blocks");
         new WorldUpgrader.ChunkUpgrader().upgrade();
         this.overworldDataStorage.saveAndJoin();
-        l = Util.getMillis() - l;
-        LOGGER.info("World optimizaton finished after {} seconds", l / 1000L);
+        conversionTime = Util.getMillis() - conversionTime;
+        LOGGER.info("World optimizaton finished after {} seconds", conversionTime / 1000L);
         this.finished = true;
     }
 
@@ -135,8 +135,8 @@ public class WorldUpgrader implements AutoCloseable {
         return this.levels;
     }
 
-    public float dimensionProgress(ResourceKey<Level> resourceKey) {
-        return this.progressMap.getFloat(resourceKey);
+    public float dimensionProgress(final ResourceKey<Level> dimension) {
+        return this.progressMap.getFloat(dimension);
     }
 
     public float getProgress() {
@@ -164,11 +164,11 @@ public class WorldUpgrader implements AutoCloseable {
         this.overworldDataStorage.close();
     }
 
-    static Path resolveRecreateDirectory(Path path) {
-        return path.resolveSibling("new_" + path.getFileName().toString());
+    private static Path resolveRecreateDirectory(final Path directoryPath) {
+        return directoryPath.resolveSibling("new_" + directoryPath.getFileName().toString());
     }
 
-    abstract class AbstractUpgrader {
+    private abstract class AbstractUpgrader {
         private final Component upgradingStatus;
         private final Component finishedStatus;
         private final String type;
@@ -176,12 +176,14 @@ public class WorldUpgrader implements AutoCloseable {
         protected @Nullable CompletableFuture<Void> previousWriteFuture;
         protected final DataFixTypes dataFixType;
 
-        AbstractUpgrader(final DataFixTypes dataFixTypes, final String string, final String string2, final Component component, final Component component2) {
-            this.dataFixType = dataFixTypes;
-            this.type = string;
-            this.folderName = string2;
-            this.upgradingStatus = component;
-            this.finishedStatus = component2;
+        private AbstractUpgrader(
+            final DataFixTypes dataFixType, final String type, final String folderName, final Component upgradingStatus, final Component finishedStatus
+        ) {
+            this.dataFixType = dataFixType;
+            this.type = type;
+            this.folderName = folderName;
+            this.upgradingStatus = upgradingStatus;
+            this.finishedStatus = finishedStatus;
         }
 
         public void upgrade() {
@@ -189,30 +191,30 @@ public class WorldUpgrader implements AutoCloseable {
             WorldUpgrader.this.totalChunks = 0;
             WorldUpgrader.this.converted = 0;
             WorldUpgrader.this.skipped = 0;
-            List<WorldUpgrader.DimensionToUpgrade> list = this.getDimensionsToUpgrade();
+            List<WorldUpgrader.DimensionToUpgrade> dimensionsToUpgrade = this.getDimensionsToUpgrade();
             if (WorldUpgrader.this.totalChunks != 0) {
-                float f = WorldUpgrader.this.totalFiles;
+                float totalSize = WorldUpgrader.this.totalFiles;
                 WorldUpgrader.this.status = this.upgradingStatus;
 
                 while (WorldUpgrader.this.running) {
-                    boolean bl = false;
-                    float g = 0.0F;
+                    boolean worked = false;
+                    float totalProgress = 0.0F;
 
-                    for (WorldUpgrader.DimensionToUpgrade dimensionToUpgrade : list) {
-                        ResourceKey<Level> resourceKey = dimensionToUpgrade.dimensionKey;
-                        ListIterator<WorldUpgrader.FileToUpgrade> listIterator = dimensionToUpgrade.files;
-                        SimpleRegionStorage simpleRegionStorage = dimensionToUpgrade.storage;
-                        if (listIterator.hasNext()) {
-                            WorldUpgrader.FileToUpgrade fileToUpgrade = listIterator.next();
-                            boolean bl2 = true;
+                    for (WorldUpgrader.DimensionToUpgrade dimensionToUpgrade : dimensionsToUpgrade) {
+                        ResourceKey<Level> dimensionKey = dimensionToUpgrade.dimensionKey;
+                        ListIterator<WorldUpgrader.FileToUpgrade> iterator = dimensionToUpgrade.files;
+                        SimpleRegionStorage storage = dimensionToUpgrade.storage;
+                        if (iterator.hasNext()) {
+                            WorldUpgrader.FileToUpgrade fileToUpgrade = iterator.next();
+                            boolean converted = true;
 
                             for (ChunkPos chunkPos : fileToUpgrade.chunksToUpgrade) {
-                                bl2 = bl2 && this.processOnePosition(resourceKey, simpleRegionStorage, chunkPos);
-                                bl = true;
+                                converted = converted && this.processOnePosition(dimensionKey, storage, chunkPos);
+                                worked = true;
                             }
 
                             if (WorldUpgrader.this.recreateRegionFiles) {
-                                if (bl2) {
+                                if (converted) {
                                     this.onFileFinished(fileToUpgrade.file);
                                 } else {
                                     WorldUpgrader.LOGGER.error("Failed to convert region file {}", fileToUpgrade.file.getPath());
@@ -220,184 +222,184 @@ public class WorldUpgrader implements AutoCloseable {
                             }
                         }
 
-                        float h = listIterator.nextIndex() / f;
-                        WorldUpgrader.this.progressMap.put(resourceKey, h);
-                        g += h;
+                        float currentProgress = iterator.nextIndex() / totalSize;
+                        WorldUpgrader.this.progressMap.put(dimensionKey, currentProgress);
+                        totalProgress += currentProgress;
                     }
 
-                    WorldUpgrader.this.progress = g;
-                    if (!bl) {
+                    WorldUpgrader.this.progress = totalProgress;
+                    if (!worked) {
                         break;
                     }
                 }
 
                 WorldUpgrader.this.status = this.finishedStatus;
 
-                for (WorldUpgrader.DimensionToUpgrade dimensionToUpgrade2 : list) {
+                for (WorldUpgrader.DimensionToUpgrade dimensionToUpgrade : dimensionsToUpgrade) {
                     try {
-                        dimensionToUpgrade2.storage.close();
-                    } catch (Exception exception) {
-                        WorldUpgrader.LOGGER.error("Error upgrading chunk", exception);
+                        dimensionToUpgrade.storage.close();
+                    } catch (Exception e) {
+                        WorldUpgrader.LOGGER.error("Error upgrading chunk", e);
                     }
                 }
             }
         }
 
         private List<WorldUpgrader.DimensionToUpgrade> getDimensionsToUpgrade() {
-            List<WorldUpgrader.DimensionToUpgrade> list = Lists.newArrayList();
+            List<WorldUpgrader.DimensionToUpgrade> dimensionsToUpgrade = Lists.newArrayList();
 
-            for (ResourceKey<Level> resourceKey : WorldUpgrader.this.levels) {
-                RegionStorageInfo regionStorageInfo = new RegionStorageInfo(WorldUpgrader.this.levelStorage.getLevelId(), resourceKey, this.type);
-                Path path = WorldUpgrader.this.levelStorage.getDimensionPath(resourceKey).resolve(this.folderName);
-                SimpleRegionStorage simpleRegionStorage = this.createStorage(regionStorageInfo, path);
-                ListIterator<WorldUpgrader.FileToUpgrade> listIterator = this.getFilesToProcess(regionStorageInfo, path);
-                list.add(new WorldUpgrader.DimensionToUpgrade(resourceKey, simpleRegionStorage, listIterator));
+            for (ResourceKey<Level> dimensionKey : WorldUpgrader.this.levels) {
+                RegionStorageInfo info = new RegionStorageInfo(WorldUpgrader.this.levelStorage.getLevelId(), dimensionKey, this.type);
+                Path regionFolder = WorldUpgrader.this.levelStorage.getDimensionPath(dimensionKey).resolve(this.folderName);
+                SimpleRegionStorage storage = this.createStorage(info, regionFolder);
+                ListIterator<WorldUpgrader.FileToUpgrade> files = this.getFilesToProcess(info, regionFolder);
+                dimensionsToUpgrade.add(new WorldUpgrader.DimensionToUpgrade(dimensionKey, storage, files));
             }
 
-            return list;
+            return dimensionsToUpgrade;
         }
 
-        protected abstract SimpleRegionStorage createStorage(RegionStorageInfo regionStorageInfo, Path path);
+        protected abstract SimpleRegionStorage createStorage(RegionStorageInfo info, Path regionFolder);
 
-        private ListIterator<WorldUpgrader.FileToUpgrade> getFilesToProcess(RegionStorageInfo regionStorageInfo, Path path) {
-            List<WorldUpgrader.FileToUpgrade> list = getAllChunkPositions(regionStorageInfo, path);
-            WorldUpgrader.this.totalFiles = WorldUpgrader.this.totalFiles + list.size();
+        private ListIterator<WorldUpgrader.FileToUpgrade> getFilesToProcess(final RegionStorageInfo info, final Path regionFolder) {
+            List<WorldUpgrader.FileToUpgrade> filesToUpgrade = getAllChunkPositions(info, regionFolder);
+            WorldUpgrader.this.totalFiles = WorldUpgrader.this.totalFiles + filesToUpgrade.size();
             WorldUpgrader.this.totalChunks = WorldUpgrader.this.totalChunks
-                + list.stream().mapToInt(fileToUpgrade -> fileToUpgrade.chunksToUpgrade.size()).sum();
-            return list.listIterator();
+                + filesToUpgrade.stream().mapToInt(fileToUpgrade -> fileToUpgrade.chunksToUpgrade.size()).sum();
+            return filesToUpgrade.listIterator();
         }
 
-        private static List<WorldUpgrader.FileToUpgrade> getAllChunkPositions(RegionStorageInfo regionStorageInfo, Path path) {
-            File[] files = path.toFile().listFiles((filex, string) -> string.endsWith(".mca"));
+        private static List<WorldUpgrader.FileToUpgrade> getAllChunkPositions(final RegionStorageInfo info, final Path regionFolder) {
+            File[] files = regionFolder.toFile().listFiles((dir, name) -> name.endsWith(".mca"));
             if (files == null) {
                 return List.of();
             }
 
-            List<WorldUpgrader.FileToUpgrade> list = Lists.newArrayList();
+            List<WorldUpgrader.FileToUpgrade> regionFileChunks = Lists.newArrayList();
 
-            for (File file : files) {
-                Matcher matcher = WorldUpgrader.REGEX.matcher(file.getName());
-                if (matcher.matches()) {
-                    int i = Integer.parseInt(matcher.group(1)) << 5;
-                    int j = Integer.parseInt(matcher.group(2)) << 5;
-                    List<ChunkPos> list2 = Lists.newArrayList();
+            for (File regionFile : files) {
+                Matcher regex = WorldUpgrader.REGEX.matcher(regionFile.getName());
+                if (regex.matches()) {
+                    int xOffset = Integer.parseInt(regex.group(1)) << 5;
+                    int zOffset = Integer.parseInt(regex.group(2)) << 5;
+                    List<ChunkPos> chunkPositions = Lists.newArrayList();
 
-                    try (RegionFile regionFile = new RegionFile(regionStorageInfo, file.toPath(), path, true)) {
-                        for (int k = 0; k < 32; k++) {
-                            for (int l = 0; l < 32; l++) {
-                                ChunkPos chunkPos = new ChunkPos(k + i, l + j);
-                                if (regionFile.doesChunkExist(chunkPos)) {
-                                    list2.add(chunkPos);
+                    try (RegionFile regionSource = new RegionFile(info, regionFile.toPath(), regionFolder, true)) {
+                        for (int x = 0; x < 32; x++) {
+                            for (int z = 0; z < 32; z++) {
+                                ChunkPos pos = new ChunkPos(x + xOffset, z + zOffset);
+                                if (regionSource.doesChunkExist(pos)) {
+                                    chunkPositions.add(pos);
                                 }
                             }
                         }
 
-                        if (!list2.isEmpty()) {
-                            list.add(new WorldUpgrader.FileToUpgrade(regionFile, list2));
+                        if (!chunkPositions.isEmpty()) {
+                            regionFileChunks.add(new WorldUpgrader.FileToUpgrade(regionSource, chunkPositions));
                         }
-                    } catch (Throwable throwable) {
-                        WorldUpgrader.LOGGER.error("Failed to read chunks from region file {}", file.toPath(), throwable);
+                    } catch (Throwable t) {
+                        WorldUpgrader.LOGGER.error("Failed to read chunks from region file {}", regionFile.toPath(), t);
                     }
                 }
             }
 
-            return list;
+            return regionFileChunks;
         }
 
-        private boolean processOnePosition(ResourceKey<Level> resourceKey, SimpleRegionStorage simpleRegionStorage, ChunkPos chunkPos) {
-            boolean bl = false;
+        private boolean processOnePosition(final ResourceKey<Level> dimension, final SimpleRegionStorage storage, final ChunkPos pos) {
+            boolean converted = false;
 
             try {
-                bl = this.tryProcessOnePosition(simpleRegionStorage, chunkPos, resourceKey);
-            } catch (ReportedException | CompletionException runtimeException) {
-                Throwable throwable = runtimeException.getCause();
-                if (!(throwable instanceof IOException)) {
-                    throw runtimeException;
+                converted = this.tryProcessOnePosition(storage, pos, dimension);
+            } catch (ReportedException | CompletionException e) {
+                Throwable cause = e.getCause();
+                if (!(cause instanceof IOException)) {
+                    throw e;
                 }
 
-                WorldUpgrader.LOGGER.error("Error upgrading chunk {}", chunkPos, throwable);
+                WorldUpgrader.LOGGER.error("Error upgrading chunk {}", pos, cause);
             }
 
-            if (bl) {
+            if (converted) {
                 WorldUpgrader.this.converted++;
             } else {
                 WorldUpgrader.this.skipped++;
             }
 
-            return bl;
+            return converted;
         }
 
-        protected abstract boolean tryProcessOnePosition(SimpleRegionStorage simpleRegionStorage, ChunkPos chunkPos, ResourceKey<Level> resourceKey);
+        protected abstract boolean tryProcessOnePosition(final SimpleRegionStorage storage, final ChunkPos pos, final ResourceKey<Level> dimension);
 
-        private void onFileFinished(RegionFile regionFile) {
+        private void onFileFinished(final RegionFile regionFile) {
             if (WorldUpgrader.this.recreateRegionFiles) {
                 if (this.previousWriteFuture != null) {
                     this.previousWriteFuture.join();
                 }
 
-                Path path = regionFile.getPath();
-                Path path2 = path.getParent();
-                Path path3 = WorldUpgrader.resolveRecreateDirectory(path2).resolve(path.getFileName().toString());
+                Path filePath = regionFile.getPath();
+                Path directoryPath = filePath.getParent();
+                Path newFilePath = WorldUpgrader.resolveRecreateDirectory(directoryPath).resolve(filePath.getFileName().toString());
 
                 try {
-                    if (path3.toFile().exists()) {
-                        Files.delete(path);
-                        Files.move(path3, path);
+                    if (newFilePath.toFile().exists()) {
+                        Files.delete(filePath);
+                        Files.move(newFilePath, filePath);
                     } else {
-                        WorldUpgrader.LOGGER.error("Failed to replace an old region file. New file {} does not exist.", path3);
+                        WorldUpgrader.LOGGER.error("Failed to replace an old region file. New file {} does not exist.", newFilePath);
                     }
-                } catch (IOException iOException) {
-                    WorldUpgrader.LOGGER.error("Failed to replace an old region file", iOException);
+                } catch (IOException e) {
+                    WorldUpgrader.LOGGER.error("Failed to replace an old region file", e);
                 }
             }
         }
     }
 
-    class ChunkUpgrader extends WorldUpgrader.AbstractUpgrader {
-        ChunkUpgrader() {
+    private class ChunkUpgrader extends WorldUpgrader.AbstractUpgrader {
+        private ChunkUpgrader() {
             super(DataFixTypes.CHUNK, "chunk", "region", WorldUpgrader.STATUS_UPGRADING_CHUNKS, WorldUpgrader.STATUS_FINISHED_CHUNKS);
         }
 
         @Override
-        protected boolean tryProcessOnePosition(SimpleRegionStorage simpleRegionStorage, ChunkPos chunkPos, ResourceKey<Level> resourceKey) {
-            CompoundTag compoundTag = simpleRegionStorage.read(chunkPos).join().orElse(null);
-            if (compoundTag != null) {
-                int i = NbtUtils.getDataVersion(compoundTag);
-                ChunkGenerator chunkGenerator = WorldUpgrader.this.dimensions.getValueOrThrow(Registries.levelToLevelStem(resourceKey)).generator();
-                CompoundTag compoundTag2 = simpleRegionStorage.upgradeChunkTag(
-                    compoundTag, -1, ChunkMap.getChunkDataFixContextTag(resourceKey, chunkGenerator.getTypeNameForDataFixer())
+        protected boolean tryProcessOnePosition(final SimpleRegionStorage storage, final ChunkPos pos, final ResourceKey<Level> dimension) {
+            CompoundTag chunkTag = storage.read(pos).join().orElse(null);
+            if (chunkTag != null) {
+                int version = NbtUtils.getDataVersion(chunkTag);
+                ChunkGenerator generator = WorldUpgrader.this.dimensions.getValueOrThrow(Registries.levelToLevelStem(dimension)).generator();
+                CompoundTag upgradedTag = storage.upgradeChunkTag(
+                    chunkTag, -1, ChunkMap.getChunkDataFixContextTag(dimension, generator.getTypeNameForDataFixer())
                 );
-                ChunkPos chunkPos2 = new ChunkPos(compoundTag2.getIntOr("xPos", 0), compoundTag2.getIntOr("zPos", 0));
-                if (!chunkPos2.equals(chunkPos)) {
-                    WorldUpgrader.LOGGER.warn("Chunk {} has invalid position {}", chunkPos, chunkPos2);
+                ChunkPos storedPos = new ChunkPos(upgradedTag.getIntOr("xPos", 0), upgradedTag.getIntOr("zPos", 0));
+                if (!storedPos.equals(pos)) {
+                    WorldUpgrader.LOGGER.warn("Chunk {} has invalid position {}", pos, storedPos);
                 }
 
-                boolean bl = i < SharedConstants.getCurrentVersion().dataVersion().version();
+                boolean changed = version < SharedConstants.getCurrentVersion().dataVersion().version();
                 if (WorldUpgrader.this.eraseCache) {
-                    bl = bl || compoundTag2.contains("Heightmaps");
-                    compoundTag2.remove("Heightmaps");
-                    bl = bl || compoundTag2.contains("isLightOn");
-                    compoundTag2.remove("isLightOn");
-                    ListTag listTag = compoundTag2.getListOrEmpty("sections");
+                    changed = changed || upgradedTag.contains("Heightmaps");
+                    upgradedTag.remove("Heightmaps");
+                    changed = changed || upgradedTag.contains("isLightOn");
+                    upgradedTag.remove("isLightOn");
+                    ListTag sections = upgradedTag.getListOrEmpty("sections");
 
-                    for (int j = 0; j < listTag.size(); j++) {
-                        Optional<CompoundTag> optional = listTag.getCompound(j);
-                        if (!optional.isEmpty()) {
-                            CompoundTag compoundTag3 = optional.get();
-                            bl = bl || compoundTag3.contains("BlockLight");
-                            compoundTag3.remove("BlockLight");
-                            bl = bl || compoundTag3.contains("SkyLight");
-                            compoundTag3.remove("SkyLight");
+                    for (int i = 0; i < sections.size(); i++) {
+                        Optional<CompoundTag> maybeSection = sections.getCompound(i);
+                        if (!maybeSection.isEmpty()) {
+                            CompoundTag section = maybeSection.get();
+                            changed = changed || section.contains("BlockLight");
+                            section.remove("BlockLight");
+                            changed = changed || section.contains("SkyLight");
+                            section.remove("SkyLight");
                         }
                     }
                 }
 
-                if (bl || WorldUpgrader.this.recreateRegionFiles) {
+                if (changed || WorldUpgrader.this.recreateRegionFiles) {
                     if (this.previousWriteFuture != null) {
                         this.previousWriteFuture.join();
                     }
 
-                    this.previousWriteFuture = simpleRegionStorage.write(chunkPos, compoundTag2);
+                    this.previousWriteFuture = storage.write(pos, upgradedTag);
                     return true;
                 }
             }
@@ -406,87 +408,87 @@ public class WorldUpgrader implements AutoCloseable {
         }
 
         @Override
-        protected SimpleRegionStorage createStorage(RegionStorageInfo regionStorageInfo, Path path) {
-            Supplier<LegacyTagFixer> supplier = LegacyStructureDataHandler.getLegacyTagFixer(
-                regionStorageInfo.dimension(), () -> WorldUpgrader.this.overworldDataStorage, WorldUpgrader.this.dataFixer
+        protected SimpleRegionStorage createStorage(final RegionStorageInfo info, final Path regionFolder) {
+            Supplier<LegacyTagFixer> legacyFixer = LegacyStructureDataHandler.getLegacyTagFixer(
+                info.dimension(), () -> WorldUpgrader.this.overworldDataStorage, WorldUpgrader.this.dataFixer
             );
             return WorldUpgrader.this.recreateRegionFiles
                 ? new RecreatingSimpleRegionStorage(
-                    regionStorageInfo.withTypeSuffix("source"),
-                    path,
-                    regionStorageInfo.withTypeSuffix("target"),
-                    WorldUpgrader.resolveRecreateDirectory(path),
+                    info.withTypeSuffix("source"),
+                    regionFolder,
+                    info.withTypeSuffix("target"),
+                    WorldUpgrader.resolveRecreateDirectory(regionFolder),
                     WorldUpgrader.this.dataFixer,
                     true,
                     DataFixTypes.CHUNK,
-                    supplier
+                    legacyFixer
                 )
-                : new SimpleRegionStorage(regionStorageInfo, path, WorldUpgrader.this.dataFixer, true, DataFixTypes.CHUNK, supplier);
+                : new SimpleRegionStorage(info, regionFolder, WorldUpgrader.this.dataFixer, true, DataFixTypes.CHUNK, legacyFixer);
         }
     }
 
     record DimensionToUpgrade(ResourceKey<Level> dimensionKey, SimpleRegionStorage storage, ListIterator<WorldUpgrader.FileToUpgrade> files) {
     }
 
-    class EntityUpgrader extends WorldUpgrader.SimpleRegionStorageUpgrader {
-        EntityUpgrader() {
+    private class EntityUpgrader extends WorldUpgrader.SimpleRegionStorageUpgrader {
+        private EntityUpgrader() {
             super(DataFixTypes.ENTITY_CHUNK, "entities", WorldUpgrader.STATUS_UPGRADING_ENTITIES, WorldUpgrader.STATUS_FINISHED_ENTITIES);
         }
 
         @Override
-        protected CompoundTag upgradeTag(SimpleRegionStorage simpleRegionStorage, CompoundTag compoundTag) {
-            return simpleRegionStorage.upgradeChunkTag(compoundTag, -1);
+        protected CompoundTag upgradeTag(final SimpleRegionStorage storage, final CompoundTag chunkTag) {
+            return storage.upgradeChunkTag(chunkTag, -1);
         }
     }
 
     record FileToUpgrade(RegionFile file, List<ChunkPos> chunksToUpgrade) {
     }
 
-    class PoiUpgrader extends WorldUpgrader.SimpleRegionStorageUpgrader {
-        PoiUpgrader() {
+    private class PoiUpgrader extends WorldUpgrader.SimpleRegionStorageUpgrader {
+        private PoiUpgrader() {
             super(DataFixTypes.POI_CHUNK, "poi", WorldUpgrader.STATUS_UPGRADING_POI, WorldUpgrader.STATUS_FINISHED_POI);
         }
 
         @Override
-        protected CompoundTag upgradeTag(SimpleRegionStorage simpleRegionStorage, CompoundTag compoundTag) {
-            return simpleRegionStorage.upgradeChunkTag(compoundTag, 1945);
+        protected CompoundTag upgradeTag(final SimpleRegionStorage storage, final CompoundTag chunkTag) {
+            return storage.upgradeChunkTag(chunkTag, 1945);
         }
     }
 
-    abstract class SimpleRegionStorageUpgrader extends WorldUpgrader.AbstractUpgrader {
-        SimpleRegionStorageUpgrader(final DataFixTypes dataFixTypes, final String string, final Component component, final Component component2) {
-            super(dataFixTypes, string, string, component, component2);
+    private abstract class SimpleRegionStorageUpgrader extends WorldUpgrader.AbstractUpgrader {
+        private SimpleRegionStorageUpgrader(final DataFixTypes type, final String folderName, final Component upgradingStatus, final Component finishedStatus) {
+            super(type, folderName, folderName, upgradingStatus, finishedStatus);
         }
 
         @Override
-        protected SimpleRegionStorage createStorage(RegionStorageInfo regionStorageInfo, Path path) {
+        protected SimpleRegionStorage createStorage(final RegionStorageInfo info, final Path regionFolder) {
             return WorldUpgrader.this.recreateRegionFiles
                 ? new RecreatingSimpleRegionStorage(
-                    regionStorageInfo.withTypeSuffix("source"),
-                    path,
-                    regionStorageInfo.withTypeSuffix("target"),
-                    WorldUpgrader.resolveRecreateDirectory(path),
+                    info.withTypeSuffix("source"),
+                    regionFolder,
+                    info.withTypeSuffix("target"),
+                    WorldUpgrader.resolveRecreateDirectory(regionFolder),
                     WorldUpgrader.this.dataFixer,
                     true,
                     this.dataFixType,
                     LegacyTagFixer.EMPTY
                 )
-                : new SimpleRegionStorage(regionStorageInfo, path, WorldUpgrader.this.dataFixer, true, this.dataFixType);
+                : new SimpleRegionStorage(info, regionFolder, WorldUpgrader.this.dataFixer, true, this.dataFixType);
         }
 
         @Override
-        protected boolean tryProcessOnePosition(SimpleRegionStorage simpleRegionStorage, ChunkPos chunkPos, ResourceKey<Level> resourceKey) {
-            CompoundTag compoundTag = simpleRegionStorage.read(chunkPos).join().orElse(null);
-            if (compoundTag != null) {
-                int i = NbtUtils.getDataVersion(compoundTag);
-                CompoundTag compoundTag2 = this.upgradeTag(simpleRegionStorage, compoundTag);
-                boolean bl = i < SharedConstants.getCurrentVersion().dataVersion().version();
-                if (bl || WorldUpgrader.this.recreateRegionFiles) {
+        protected boolean tryProcessOnePosition(final SimpleRegionStorage storage, final ChunkPos pos, final ResourceKey<Level> dimension) {
+            CompoundTag chunkTag = storage.read(pos).join().orElse(null);
+            if (chunkTag != null) {
+                int version = NbtUtils.getDataVersion(chunkTag);
+                CompoundTag upgradedTag = this.upgradeTag(storage, chunkTag);
+                boolean changed = version < SharedConstants.getCurrentVersion().dataVersion().version();
+                if (changed || WorldUpgrader.this.recreateRegionFiles) {
                     if (this.previousWriteFuture != null) {
                         this.previousWriteFuture.join();
                     }
 
-                    this.previousWriteFuture = simpleRegionStorage.write(chunkPos, compoundTag2);
+                    this.previousWriteFuture = storage.write(pos, upgradedTag);
                     return true;
                 }
             }
@@ -494,7 +496,7 @@ public class WorldUpgrader implements AutoCloseable {
             return false;
         }
 
-        protected abstract CompoundTag upgradeTag(SimpleRegionStorage simpleRegionStorage, CompoundTag compoundTag);
+        protected abstract CompoundTag upgradeTag(final SimpleRegionStorage storage, final CompoundTag chunkTag);
     }
 }
 

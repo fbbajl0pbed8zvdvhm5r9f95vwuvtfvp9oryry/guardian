@@ -18,46 +18,46 @@ public class BellModel extends Model<BellModel.State> {
     private static final String BELL_BODY = "bell_body";
     private final ModelPart bellBody;
 
-    public BellModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entitySolid);
-        this.bellBody = modelPart.getChild("bell_body");
+    public BellModel(final ModelPart root) {
+        super(root, RenderTypes::entitySolid);
+        this.bellBody = root.getChild("bell_body");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition bellBody = root.addOrReplaceChild(
             "bell_body", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -6.0F, -3.0F, 6.0F, 7.0F, 6.0F), PartPose.offset(8.0F, 12.0F, 8.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        bellBody.addOrReplaceChild(
             "bell_base", CubeListBuilder.create().texOffs(0, 13).addBox(4.0F, 4.0F, 4.0F, 8.0F, 2.0F, 8.0F), PartPose.offset(-8.0F, -12.0F, -8.0F)
         );
-        return LayerDefinition.create(meshDefinition, 32, 32);
+        return LayerDefinition.create(mesh, 32, 32);
     }
 
-    public void setupAnim(BellModel.State state) {
+    public void setupAnim(final BellModel.State state) {
         super.setupAnim(state);
-        float f = 0.0F;
-        float g = 0.0F;
+        float xRot = 0.0F;
+        float zRot = 0.0F;
         if (state.shakeDirection != null) {
-            float h = Mth.sin(state.ticks / (float) Math.PI) / (4.0F + state.ticks / 3.0F);
+            float baseRot = Mth.sin(state.ticks / (float) Math.PI) / (4.0F + state.ticks / 3.0F);
             switch (state.shakeDirection) {
                 case NORTH:
-                    f = -h;
+                    xRot = -baseRot;
                     break;
                 case SOUTH:
-                    f = h;
+                    xRot = baseRot;
                     break;
                 case EAST:
-                    g = -h;
+                    zRot = -baseRot;
                     break;
                 case WEST:
-                    g = h;
+                    zRot = baseRot;
             }
         }
 
-        this.bellBody.xRot = f;
-        this.bellBody.zRot = g;
+        this.bellBody.xRot = xRot;
+        this.bellBody.zRot = zRot;
     }
 
     @Environment(EnvType.CLIENT)

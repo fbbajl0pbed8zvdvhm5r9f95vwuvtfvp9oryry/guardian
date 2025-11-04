@@ -106,8 +106,8 @@ public class Frog extends Animal {
     public final AnimationState tongueAnimationState = new AnimationState();
     public final AnimationState swimIdleAnimationState = new AnimationState();
 
-    public Frog(EntityType<? extends Animal> entityType, Level level) {
-        super(entityType, level);
+    public Frog(final EntityType<? extends Animal> type, final Level level) {
+        super(type, level);
         this.lookControl = new Frog.FrogLookControl(this);
         this.setPathfindingMalus(PathType.WATER, 4.0F);
         this.setPathfindingMalus(PathType.TRAPDOOR, -1.0F);
@@ -120,8 +120,8 @@ public class Frog extends Animal {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return FrogAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return FrogAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
@@ -130,11 +130,11 @@ public class Frog extends Animal {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        Registry<FrogVariant> registry = this.registryAccess().lookupOrThrow(Registries.FROG_VARIANT);
-        builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), DEFAULT_VARIANT));
-        builder.define(DATA_TONGUE_TARGET_ID, OptionalInt.empty());
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        Registry<FrogVariant> variants = this.registryAccess().lookupOrThrow(Registries.FROG_VARIANT);
+        entityData.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), DEFAULT_VARIANT));
+        entityData.define(DATA_TONGUE_TARGET_ID, OptionalInt.empty());
     }
 
     public void eraseTongueTarget() {
@@ -145,8 +145,8 @@ public class Frog extends Animal {
         return this.entityData.get(DATA_TONGUE_TARGET_ID).stream().mapToObj(this.level()::getEntity).filter(Objects::nonNull).findFirst();
     }
 
-    public void setTongueTarget(Entity entity) {
-        this.entityData.set(DATA_TONGUE_TARGET_ID, OptionalInt.of(entity.getId()));
+    public void setTongueTarget(final Entity target) {
+        this.entityData.set(DATA_TONGUE_TARGET_ID, OptionalInt.of(target.getId()));
     }
 
     @Override
@@ -163,55 +163,53 @@ public class Frog extends Animal {
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    private void setVariant(Holder<FrogVariant> holder) {
-        this.entityData.set(DATA_VARIANT_ID, holder);
+    private void setVariant(final Holder<FrogVariant> variant) {
+        this.entityData.set(DATA_VARIANT_ID, variant);
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.FROG_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.FROG_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.FROG_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.FROG_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.FROG_VARIANT) {
-            this.setVariant(castComponentValue(DataComponents.FROG_VARIANT, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.FROG_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.FROG_VARIANT, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        VariantUtils.readVariant(valueInput, Registries.FROG_VARIANT).ifPresent(this::setVariant);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        VariantUtils.readVariant(input, Registries.FROG_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("frogBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
-        profilerFiller.push("frogActivityUpdate");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("frogBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
+        profiler.push("frogActivityUpdate");
         FrogAi.updateActivity(this);
-        profilerFiller.pop();
-        super.customServerAiStep(serverLevel);
+        profiler.pop();
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -224,8 +222,8 @@ public class Frog extends Animal {
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (DATA_POSE.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (DATA_POSE.equals(accessor)) {
             Pose pose = this.getPose();
             if (pose == Pose.LONG_JUMPING) {
                 this.jumpAnimationState.start(this.tickCount);
@@ -246,19 +244,19 @@ public class Frog extends Animal {
             }
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
-    protected void updateWalkAnimation(float f) {
-        float g;
+    protected void updateWalkAnimation(final float distance) {
+        float targetSpeed;
         if (this.jumpAnimationState.isStarted()) {
-            g = 0.0F;
+            targetSpeed = 0.0F;
         } else {
-            g = Math.min(f * 25.0F, 1.0F);
+            targetSpeed = Math.min(distance * 25.0F, 1.0F);
         }
 
-        this.walkAnimation.update(g, 0.4F, this.isBaby() ? 3.0F : 1.0F);
+        this.walkAnimation.update(targetSpeed, 0.4F, this.isBaby() ? 3.0F : 1.0F);
     }
 
     @Override
@@ -267,10 +265,10 @@ public class Frog extends Animal {
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Frog frog = EntityType.FROG.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Frog frog = EntityType.FROG.create(level, EntitySpawnReason.BREEDING);
         if (frog != null) {
-            FrogAi.initMemories(frog, serverLevel.getRandom());
+            FrogAi.initMemories(frog, level.getRandom());
         }
 
         return frog;
@@ -282,25 +280,22 @@ public class Frog extends Animal {
     }
 
     @Override
-    public void setBaby(boolean bl) {
+    public void setBaby(final boolean baby) {
     }
 
     @Override
-    public void spawnChildFromBreeding(ServerLevel serverLevel, Animal animal) {
-        this.finalizeSpawnChildFromBreeding(serverLevel, animal, null);
+    public void spawnChildFromBreeding(final ServerLevel level, final Animal partner) {
+        this.finalizeSpawnChildFromBreeding(level, partner, null);
         this.getBrain().setMemory(MemoryModuleType.IS_PREGNANT, Unit.INSTANCE);
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        VariantUtils.selectVariantToSpawn(SpawnContext.create(serverLevelAccessor, this.blockPosition()), Registries.FROG_VARIANT).ifPresent(this::setVariant);
-        FrogAi.initMemories(this, serverLevelAccessor.getRandom());
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        VariantUtils.selectVariantToSpawn(SpawnContext.create(level, this.blockPosition()), Registries.FROG_VARIANT).ifPresent(this::setVariant);
+        FrogAi.initMemories(this, level.getRandom());
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -317,7 +312,7 @@ public class Frog extends Animal {
     }
 
     @Override
-    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
+    protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.FROG_HURT;
     }
 
@@ -327,7 +322,7 @@ public class Frog extends Animal {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.FROG_STEP, 0.15F, 1.0F);
     }
 
@@ -337,23 +332,23 @@ public class Frog extends Animal {
     }
 
     @Override
-    protected int calculateFallDamage(double d, float f) {
-        return super.calculateFallDamage(d, f) - 5;
+    protected int calculateFallDamage(final double fallDistance, final float damageModifier) {
+        return super.calculateFallDamage(fallDistance, damageModifier) - 5;
     }
 
     @Override
-    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
-        this.moveRelative(this.getSpeed(), vec3);
+    protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
+        this.moveRelative(this.getSpeed(), input);
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
     }
 
-    public static boolean canEat(LivingEntity livingEntity) {
-        return livingEntity instanceof Slime slime && slime.getSize() != 1 ? false : livingEntity.getType().is(EntityTypeTags.FROG_FOOD);
+    public static boolean canEat(final LivingEntity entity) {
+        return entity instanceof Slime slime && slime.getSize() != 1 ? false : entity.getType().is(EntityTypeTags.FROG_FOOD);
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         return new Frog.FrogPathNavigation(this, level);
     }
 
@@ -363,17 +358,17 @@ public class Frog extends Animal {
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.FROG_FOOD);
     }
 
     public static boolean checkFrogSpawnRules(
-        EntityType<? extends Animal> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<? extends Animal> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.FROGS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+        return level.getBlockState(pos.below()).is(BlockTags.FROGS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
-    class FrogLookControl extends LookControl {
+    private class FrogLookControl extends LookControl {
         FrogLookControl(final Mob mob) {
             super(mob);
         }
@@ -384,11 +379,11 @@ public class Frog extends Animal {
         }
     }
 
-    static class FrogNodeEvaluator extends AmphibiousNodeEvaluator {
+    private static class FrogNodeEvaluator extends AmphibiousNodeEvaluator {
         private final BlockPos.MutableBlockPos belowPos = new BlockPos.MutableBlockPos();
 
-        public FrogNodeEvaluator(boolean bl) {
-            super(bl);
+        public FrogNodeEvaluator(final boolean prefersShallowSwimming) {
+            super(prefersShallowSwimming);
         }
 
         @Override
@@ -403,27 +398,27 @@ public class Frog extends Animal {
         }
 
         @Override
-        public PathType getPathType(PathfindingContext pathfindingContext, int i, int j, int k) {
-            this.belowPos.set(i, j - 1, k);
-            BlockState blockState = pathfindingContext.getBlockState(this.belowPos);
-            return blockState.is(BlockTags.FROG_PREFER_JUMP_TO) ? PathType.OPEN : super.getPathType(pathfindingContext, i, j, k);
+        public PathType getPathType(final PathfindingContext context, final int x, final int y, final int z) {
+            this.belowPos.set(x, y - 1, z);
+            BlockState belowState = context.getBlockState(this.belowPos);
+            return belowState.is(BlockTags.FROG_PREFER_JUMP_TO) ? PathType.OPEN : super.getPathType(context, x, y, z);
         }
     }
 
-    static class FrogPathNavigation extends AmphibiousPathNavigation {
-        FrogPathNavigation(Frog frog, Level level) {
-            super(frog, level);
+    private static class FrogPathNavigation extends AmphibiousPathNavigation {
+        FrogPathNavigation(final Frog mob, final Level level) {
+            super(mob, level);
         }
 
         @Override
-        public boolean canCutCorner(PathType pathType) {
+        public boolean canCutCorner(final PathType pathType) {
             return pathType != PathType.WATER_BORDER && super.canCutCorner(pathType);
         }
 
         @Override
-        protected PathFinder createPathFinder(int i) {
+        protected PathFinder createPathFinder(final int maxVisitedNodes) {
             this.nodeEvaluator = new Frog.FrogNodeEvaluator(true);
-            return new PathFinder(this.nodeEvaluator, i);
+            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
     }
 }

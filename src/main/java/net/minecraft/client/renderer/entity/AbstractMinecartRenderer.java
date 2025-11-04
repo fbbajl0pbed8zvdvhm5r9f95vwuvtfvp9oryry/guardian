@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.MinecartRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
@@ -23,162 +23,153 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S extends MinecartRenderState> extends EntityRenderer<T, S> {
-    private static final ResourceLocation MINECART_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/minecart.png");
+    private static final Identifier MINECART_LOCATION = Identifier.withDefaultNamespace("textures/entity/minecart.png");
     private static final float DISPLAY_BLOCK_SCALE = 0.75F;
     protected final MinecartModel model;
 
-    public AbstractMinecartRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
+    public AbstractMinecartRenderer(final EntityRendererProvider.Context context, final ModelLayerLocation model) {
         super(context);
         this.shadowRadius = 0.7F;
-        this.model = new MinecartModel(context.bakeLayer(modelLayerLocation));
+        this.model = new MinecartModel(context.bakeLayer(model));
     }
 
-    public void submit(S minecartRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        super.submit(minecartRenderState, poseStack, submitNodeCollector, cameraRenderState);
+    public void submit(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        super.submit(state, poseStack, submitNodeCollector, camera);
         poseStack.pushPose();
-        long l = minecartRenderState.offsetSeed;
-        float f = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        float g = (((float)(l >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        float h = (((float)(l >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        poseStack.translate(f, g, h);
-        if (minecartRenderState.isNewRender) {
-            newRender(minecartRenderState, poseStack);
+        long seed = state.offsetSeed;
+        float offsetX = (((float)(seed >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        float offsetY = (((float)(seed >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        float offsetZ = (((float)(seed >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        poseStack.translate(offsetX, offsetY, offsetZ);
+        if (state.isNewRender) {
+            newRender(state, poseStack);
         } else {
-            oldRender(minecartRenderState, poseStack);
+            oldRender(state, poseStack);
         }
 
-        float i = minecartRenderState.hurtTime;
-        if (i > 0.0F) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(i) * i * minecartRenderState.damageTime / 10.0F * minecartRenderState.hurtDir));
+        float hurt = state.hurtTime;
+        if (hurt > 0.0F) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(hurt) * hurt * state.damageTime / 10.0F * state.hurtDir));
         }
 
-        BlockState blockState = minecartRenderState.displayBlockState;
+        BlockState blockState = state.displayBlockState;
         if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
             poseStack.pushPose();
             poseStack.scale(0.75F, 0.75F, 0.75F);
-            poseStack.translate(-0.5F, (minecartRenderState.displayOffset - 8) / 16.0F, 0.5F);
+            poseStack.translate(-0.5F, (state.displayOffset - 8) / 16.0F, 0.5F);
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            this.submitMinecartContents(minecartRenderState, blockState, poseStack, submitNodeCollector, minecartRenderState.lightCoords);
+            this.submitMinecartContents(state, blockState, poseStack, submitNodeCollector, state.lightCoords);
             poseStack.popPose();
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         submitNodeCollector.submitModel(
-            this.model,
-            minecartRenderState,
-            poseStack,
-            this.model.renderType(MINECART_LOCATION),
-            minecartRenderState.lightCoords,
-            OverlayTexture.NO_OVERLAY,
-            minecartRenderState.outlineColor,
-            null
+            this.model, state, poseStack, this.model.renderType(MINECART_LOCATION), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
         );
         poseStack.popPose();
     }
 
-    private static <S extends MinecartRenderState> void newRender(S minecartRenderState, PoseStack poseStack) {
-        poseStack.mulPose(Axis.YP.rotationDegrees(minecartRenderState.yRot));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-minecartRenderState.xRot));
+    private static <S extends MinecartRenderState> void newRender(final S state, final PoseStack poseStack) {
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-state.xRot));
         poseStack.translate(0.0F, 0.375F, 0.0F);
     }
 
-    private static <S extends MinecartRenderState> void oldRender(S minecartRenderState, PoseStack poseStack) {
-        double d = minecartRenderState.x;
-        double e = minecartRenderState.y;
-        double f = minecartRenderState.z;
-        float g = minecartRenderState.xRot;
-        float h = minecartRenderState.yRot;
-        if (minecartRenderState.posOnRail != null && minecartRenderState.frontPos != null && minecartRenderState.backPos != null) {
-            Vec3 vec3 = minecartRenderState.frontPos;
-            Vec3 vec32 = minecartRenderState.backPos;
-            poseStack.translate(minecartRenderState.posOnRail.x - d, (vec3.y + vec32.y) / 2.0 - e, minecartRenderState.posOnRail.z - f);
-            Vec3 vec33 = vec32.add(-vec3.x, -vec3.y, -vec3.z);
-            if (vec33.length() != 0.0) {
-                vec33 = vec33.normalize();
-                h = (float)(Math.atan2(vec33.z, vec33.x) * 180.0 / Math.PI);
-                g = (float)(Math.atan(vec33.y) * 73.0);
+    private static <S extends MinecartRenderState> void oldRender(final S state, final PoseStack poseStack) {
+        double entityX = state.x;
+        double entityY = state.y;
+        double entityZ = state.z;
+        float xRot = state.xRot;
+        float rotation = state.yRot;
+        if (state.posOnRail != null && state.frontPos != null && state.backPos != null) {
+            Vec3 frontPos = state.frontPos;
+            Vec3 backPos = state.backPos;
+            poseStack.translate(state.posOnRail.x - entityX, (frontPos.y + backPos.y) / 2.0 - entityY, state.posOnRail.z - entityZ);
+            Vec3 direction = backPos.add(-frontPos.x, -frontPos.y, -frontPos.z);
+            if (direction.length() != 0.0) {
+                direction = direction.normalize();
+                rotation = (float)(Math.atan2(direction.z, direction.x) * 180.0 / Math.PI);
+                xRot = (float)(Math.atan(direction.y) * 73.0);
             }
         }
 
         poseStack.translate(0.0F, 0.375F, 0.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - h));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(-g));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotation));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(-xRot));
     }
 
-    public void extractRenderState(T abstractMinecart, S minecartRenderState, float f) {
-        super.extractRenderState(abstractMinecart, minecartRenderState, f);
-        if (abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
-            newExtractState(abstractMinecart, newMinecartBehavior, minecartRenderState, f);
-            minecartRenderState.isNewRender = true;
-        } else if (abstractMinecart.getBehavior() instanceof OldMinecartBehavior oldMinecartBehavior) {
-            oldExtractState(abstractMinecart, oldMinecartBehavior, minecartRenderState, f);
-            minecartRenderState.isNewRender = false;
+    public void extractRenderState(final T entity, final S state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        if (entity.getBehavior() instanceof NewMinecartBehavior behavior) {
+            newExtractState(entity, behavior, state, partialTicks);
+            state.isNewRender = true;
+        } else if (entity.getBehavior() instanceof OldMinecartBehavior behavior) {
+            oldExtractState(entity, behavior, state, partialTicks);
+            state.isNewRender = false;
         }
 
-        long l = abstractMinecart.getId() * 493286711L;
-        minecartRenderState.offsetSeed = l * l * 4392167121L + l * 98761L;
-        minecartRenderState.hurtTime = abstractMinecart.getHurtTime() - f;
-        minecartRenderState.hurtDir = abstractMinecart.getHurtDir();
-        minecartRenderState.damageTime = Math.max(abstractMinecart.getDamage() - f, 0.0F);
-        minecartRenderState.displayOffset = abstractMinecart.getDisplayOffset();
-        minecartRenderState.displayBlockState = abstractMinecart.getDisplayBlockState();
+        long seed = entity.getId() * 493286711L;
+        state.offsetSeed = seed * seed * 4392167121L + seed * 98761L;
+        state.hurtTime = entity.getHurtTime() - partialTicks;
+        state.hurtDir = entity.getHurtDir();
+        state.damageTime = Math.max(entity.getDamage() - partialTicks, 0.0F);
+        state.displayOffset = entity.getDisplayOffset();
+        state.displayBlockState = entity.getDisplayBlockState();
     }
 
     private static <T extends AbstractMinecart, S extends MinecartRenderState> void newExtractState(
-        T abstractMinecart, NewMinecartBehavior newMinecartBehavior, S minecartRenderState, float f
+        final T entity, final NewMinecartBehavior behavior, final S state, final float partialTicks
     ) {
-        if (newMinecartBehavior.cartHasPosRotLerp()) {
-            minecartRenderState.renderPos = newMinecartBehavior.getCartLerpPosition(f);
-            minecartRenderState.xRot = newMinecartBehavior.getCartLerpXRot(f);
-            minecartRenderState.yRot = newMinecartBehavior.getCartLerpYRot(f);
+        if (behavior.cartHasPosRotLerp()) {
+            state.renderPos = behavior.getCartLerpPosition(partialTicks);
+            state.xRot = behavior.getCartLerpXRot(partialTicks);
+            state.yRot = behavior.getCartLerpYRot(partialTicks);
         } else {
-            minecartRenderState.renderPos = null;
-            minecartRenderState.xRot = abstractMinecart.getXRot();
-            minecartRenderState.yRot = abstractMinecart.getYRot();
+            state.renderPos = null;
+            state.xRot = entity.getXRot();
+            state.yRot = entity.getYRot();
         }
     }
 
     private static <T extends AbstractMinecart, S extends MinecartRenderState> void oldExtractState(
-        T abstractMinecart, OldMinecartBehavior oldMinecartBehavior, S minecartRenderState, float f
+        final T entity, final OldMinecartBehavior behavior, final S state, final float partialTicks
     ) {
-        float g = 0.3F;
-        minecartRenderState.xRot = abstractMinecart.getXRot(f);
-        minecartRenderState.yRot = abstractMinecart.getYRot(f);
-        double d = minecartRenderState.x;
-        double e = minecartRenderState.y;
-        double h = minecartRenderState.z;
-        Vec3 vec3 = oldMinecartBehavior.getPos(d, e, h);
-        if (vec3 != null) {
-            minecartRenderState.posOnRail = vec3;
-            Vec3 vec32 = oldMinecartBehavior.getPosOffs(d, e, h, 0.3F);
-            Vec3 vec33 = oldMinecartBehavior.getPosOffs(d, e, h, -0.3F);
-            minecartRenderState.frontPos = Objects.requireNonNullElse(vec32, vec3);
-            minecartRenderState.backPos = Objects.requireNonNullElse(vec33, vec3);
+        float HALF_LENGTH = 0.3F;
+        state.xRot = entity.getXRot(partialTicks);
+        state.yRot = entity.getYRot(partialTicks);
+        double entityX = state.x;
+        double entityY = state.y;
+        double entityZ = state.z;
+        Vec3 pos = behavior.getPos(entityX, entityY, entityZ);
+        if (pos != null) {
+            state.posOnRail = pos;
+            Vec3 p0 = behavior.getPosOffs(entityX, entityY, entityZ, 0.3F);
+            Vec3 p1 = behavior.getPosOffs(entityX, entityY, entityZ, -0.3F);
+            state.frontPos = Objects.requireNonNullElse(p0, pos);
+            state.backPos = Objects.requireNonNullElse(p1, pos);
         } else {
-            minecartRenderState.posOnRail = null;
-            minecartRenderState.frontPos = null;
-            minecartRenderState.backPos = null;
+            state.posOnRail = null;
+            state.frontPos = null;
+            state.backPos = null;
         }
     }
 
-    protected void submitMinecartContents(S minecartRenderState, BlockState blockState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {
-        submitNodeCollector.submitBlock(poseStack, blockState, i, OverlayTexture.NO_OVERLAY, minecartRenderState.outlineColor);
+    protected void submitMinecartContents(
+        final S state, final BlockState blockState, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords
+    ) {
+        submitNodeCollector.submitBlock(poseStack, blockState, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
     }
 
-    protected AABB getBoundingBoxForCulling(T abstractMinecart) {
-        AABB aABB = super.getBoundingBoxForCulling(abstractMinecart);
-        return !abstractMinecart.getDisplayBlockState().isAir() ? aABB.expandTowards(0.0, abstractMinecart.getDisplayOffset() * 0.75F / 16.0F, 0.0) : aABB;
+    protected AABB getBoundingBoxForCulling(final T entity) {
+        AABB aabb = super.getBoundingBoxForCulling(entity);
+        return !entity.getDisplayBlockState().isAir() ? aabb.expandTowards(0.0, entity.getDisplayOffset() * 0.75F / 16.0F, 0.0) : aabb;
     }
 
-    public Vec3 getRenderOffset(S minecartRenderState) {
-        Vec3 vec3 = super.getRenderOffset(minecartRenderState);
-        return minecartRenderState.isNewRender && minecartRenderState.renderPos != null
-            ? vec3.add(
-                minecartRenderState.renderPos.x - minecartRenderState.x,
-                minecartRenderState.renderPos.y - minecartRenderState.y,
-                minecartRenderState.renderPos.z - minecartRenderState.z
-            )
-            : vec3;
+    public Vec3 getRenderOffset(final S state) {
+        Vec3 offset = super.getRenderOffset(state);
+        return state.isNewRender && state.renderPos != null
+            ? offset.add(state.renderPos.x - state.x, state.renderPos.y - state.y, state.renderPos.z - state.z)
+            : offset;
     }
 }
 

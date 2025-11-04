@@ -6,11 +6,11 @@ import java.util.UUID;
 public interface UserNameToIdResolver {
     void add(NameAndId nameAndId);
 
-    Optional<NameAndId> get(String string);
+    Optional<NameAndId> get(String name);
 
-    Optional<NameAndId> get(UUID uUID);
+    Optional<NameAndId> get(UUID id);
 
-    void resolveOfflineUsers(boolean bl);
+    void resolveOfflineUsers(boolean value);
 
     void save();
 }

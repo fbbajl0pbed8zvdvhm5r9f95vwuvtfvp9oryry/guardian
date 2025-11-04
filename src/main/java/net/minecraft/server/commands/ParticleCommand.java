@@ -21,36 +21,36 @@ import net.minecraft.world.phys.Vec3;
 public class ParticleCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.particle.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("particle")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
-                    Commands.argument("name", ParticleArgument.particle(commandBuildContext))
+                    Commands.argument("name", ParticleArgument.particle(context))
                         .executes(
-                            commandContext -> sendParticles(
-                                commandContext.getSource(),
-                                ParticleArgument.getParticle(commandContext, "name"),
-                                commandContext.getSource().getPosition(),
+                            c -> sendParticles(
+                                c.getSource(),
+                                ParticleArgument.getParticle(c, "name"),
+                                c.getSource().getPosition(),
                                 Vec3.ZERO,
                                 0.0F,
                                 0,
                                 false,
-                                commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                c.getSource().getServer().getPlayerList().getPlayers()
                             )
                         )
                         .then(
                             Commands.argument("pos", Vec3Argument.vec3())
                                 .executes(
-                                    commandContext -> sendParticles(
-                                        commandContext.getSource(),
-                                        ParticleArgument.getParticle(commandContext, "name"),
-                                        Vec3Argument.getVec3(commandContext, "pos"),
+                                    c -> sendParticles(
+                                        c.getSource(),
+                                        ParticleArgument.getParticle(c, "name"),
+                                        Vec3Argument.getVec3(c, "pos"),
                                         Vec3.ZERO,
                                         0.0F,
                                         0,
                                         false,
-                                        commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                        c.getSource().getServer().getPlayerList().getPlayers()
                                     )
                                 )
                                 .then(
@@ -60,43 +60,43 @@ public class ParticleCommand {
                                                 .then(
                                                     Commands.argument("count", IntegerArgumentType.integer(0))
                                                         .executes(
-                                                            commandContext -> sendParticles(
-                                                                commandContext.getSource(),
-                                                                ParticleArgument.getParticle(commandContext, "name"),
-                                                                Vec3Argument.getVec3(commandContext, "pos"),
-                                                                Vec3Argument.getVec3(commandContext, "delta"),
-                                                                FloatArgumentType.getFloat(commandContext, "speed"),
-                                                                IntegerArgumentType.getInteger(commandContext, "count"),
+                                                            c -> sendParticles(
+                                                                c.getSource(),
+                                                                ParticleArgument.getParticle(c, "name"),
+                                                                Vec3Argument.getVec3(c, "pos"),
+                                                                Vec3Argument.getVec3(c, "delta"),
+                                                                FloatArgumentType.getFloat(c, "speed"),
+                                                                IntegerArgumentType.getInteger(c, "count"),
                                                                 false,
-                                                                commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                                                c.getSource().getServer().getPlayerList().getPlayers()
                                                             )
                                                         )
                                                         .then(
                                                             Commands.literal("force")
                                                                 .executes(
-                                                                    commandContext -> sendParticles(
-                                                                        commandContext.getSource(),
-                                                                        ParticleArgument.getParticle(commandContext, "name"),
-                                                                        Vec3Argument.getVec3(commandContext, "pos"),
-                                                                        Vec3Argument.getVec3(commandContext, "delta"),
-                                                                        FloatArgumentType.getFloat(commandContext, "speed"),
-                                                                        IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                    c -> sendParticles(
+                                                                        c.getSource(),
+                                                                        ParticleArgument.getParticle(c, "name"),
+                                                                        Vec3Argument.getVec3(c, "pos"),
+                                                                        Vec3Argument.getVec3(c, "delta"),
+                                                                        FloatArgumentType.getFloat(c, "speed"),
+                                                                        IntegerArgumentType.getInteger(c, "count"),
                                                                         true,
-                                                                        commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                                                        c.getSource().getServer().getPlayerList().getPlayers()
                                                                     )
                                                                 )
                                                                 .then(
                                                                     Commands.argument("viewers", EntityArgument.players())
                                                                         .executes(
-                                                                            commandContext -> sendParticles(
-                                                                                commandContext.getSource(),
-                                                                                ParticleArgument.getParticle(commandContext, "name"),
-                                                                                Vec3Argument.getVec3(commandContext, "pos"),
-                                                                                Vec3Argument.getVec3(commandContext, "delta"),
-                                                                                FloatArgumentType.getFloat(commandContext, "speed"),
-                                                                                IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                            c -> sendParticles(
+                                                                                c.getSource(),
+                                                                                ParticleArgument.getParticle(c, "name"),
+                                                                                Vec3Argument.getVec3(c, "pos"),
+                                                                                Vec3Argument.getVec3(c, "delta"),
+                                                                                FloatArgumentType.getFloat(c, "speed"),
+                                                                                IntegerArgumentType.getInteger(c, "count"),
                                                                                 true,
-                                                                                EntityArgument.getPlayers(commandContext, "viewers")
+                                                                                EntityArgument.getPlayers(c, "viewers")
                                                                             )
                                                                         )
                                                                 )
@@ -104,29 +104,29 @@ public class ParticleCommand {
                                                         .then(
                                                             Commands.literal("normal")
                                                                 .executes(
-                                                                    commandContext -> sendParticles(
-                                                                        commandContext.getSource(),
-                                                                        ParticleArgument.getParticle(commandContext, "name"),
-                                                                        Vec3Argument.getVec3(commandContext, "pos"),
-                                                                        Vec3Argument.getVec3(commandContext, "delta"),
-                                                                        FloatArgumentType.getFloat(commandContext, "speed"),
-                                                                        IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                    c -> sendParticles(
+                                                                        c.getSource(),
+                                                                        ParticleArgument.getParticle(c, "name"),
+                                                                        Vec3Argument.getVec3(c, "pos"),
+                                                                        Vec3Argument.getVec3(c, "delta"),
+                                                                        FloatArgumentType.getFloat(c, "speed"),
+                                                                        IntegerArgumentType.getInteger(c, "count"),
                                                                         false,
-                                                                        commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                                                        c.getSource().getServer().getPlayerList().getPlayers()
                                                                     )
                                                                 )
                                                                 .then(
                                                                     Commands.argument("viewers", EntityArgument.players())
                                                                         .executes(
-                                                                            commandContext -> sendParticles(
-                                                                                commandContext.getSource(),
-                                                                                ParticleArgument.getParticle(commandContext, "name"),
-                                                                                Vec3Argument.getVec3(commandContext, "pos"),
-                                                                                Vec3Argument.getVec3(commandContext, "delta"),
-                                                                                FloatArgumentType.getFloat(commandContext, "speed"),
-                                                                                IntegerArgumentType.getInteger(commandContext, "count"),
+                                                                            c -> sendParticles(
+                                                                                c.getSource(),
+                                                                                ParticleArgument.getParticle(c, "name"),
+                                                                                Vec3Argument.getVec3(c, "pos"),
+                                                                                Vec3Argument.getVec3(c, "delta"),
+                                                                                FloatArgumentType.getFloat(c, "speed"),
+                                                                                IntegerArgumentType.getInteger(c, "count"),
                                                                                 false,
-                                                                                EntityArgument.getPlayers(commandContext, "viewers")
+                                                                                EntityArgument.getPlayers(c, "viewers")
                                                                             )
                                                                         )
                                                                 )
@@ -140,31 +140,31 @@ public class ParticleCommand {
     }
 
     private static int sendParticles(
-        CommandSourceStack commandSourceStack,
-        ParticleOptions particleOptions,
-        Vec3 vec3,
-        Vec3 vec32,
-        float f,
-        int i,
-        boolean bl,
-        Collection<ServerPlayer> collection
+        final CommandSourceStack source,
+        final ParticleOptions particle,
+        final Vec3 pos,
+        final Vec3 delta,
+        final float speed,
+        final int count,
+        final boolean force,
+        final Collection<ServerPlayer> players
     ) throws CommandSyntaxException {
-        int j = 0;
+        int result = 0;
 
-        for (ServerPlayer serverPlayer : collection) {
-            if (commandSourceStack.getLevel().sendParticles(serverPlayer, particleOptions, bl, false, vec3.x, vec3.y, vec3.z, i, vec32.x, vec32.y, vec32.z, f)) {
-                j++;
+        for (ServerPlayer player : players) {
+            if (source.getLevel().sendParticles(player, particle, force, false, pos.x, pos.y, pos.z, count, delta.x, delta.y, delta.z, speed)) {
+                result++;
             }
         }
 
-        if (j == 0) {
+        if (result == 0) {
             throw ERROR_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.particle.success", BuiltInRegistries.PARTICLE_TYPE.getKey(particleOptions.getType()).toString()), true
+        source.sendSuccess(
+            () -> Component.translatable("commands.particle.success", BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType()).toString()), true
         );
-        return j;
+        return result;
     }
 }
 

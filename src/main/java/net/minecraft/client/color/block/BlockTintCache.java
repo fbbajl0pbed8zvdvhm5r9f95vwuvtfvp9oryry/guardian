@@ -21,44 +21,44 @@ public class BlockTintCache {
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
     private final ToIntFunction<BlockPos> source;
 
-    public BlockTintCache(ToIntFunction<BlockPos> toIntFunction) {
-        this.source = toIntFunction;
+    public BlockTintCache(final ToIntFunction<BlockPos> source) {
+        this.source = source;
     }
 
-    public int getColor(BlockPos blockPos) {
-        int i = SectionPos.blockToSectionCoord(blockPos.getX());
-        int j = SectionPos.blockToSectionCoord(blockPos.getZ());
-        BlockTintCache.LatestCacheInfo latestCacheInfo = this.latestChunkOnThread.get();
-        if (latestCacheInfo.x != i || latestCacheInfo.z != j || latestCacheInfo.cache == null || latestCacheInfo.cache.isInvalidated()) {
-            latestCacheInfo.x = i;
-            latestCacheInfo.z = j;
-            latestCacheInfo.cache = this.findOrCreateChunkCache(i, j);
+    public int getColor(final BlockPos pos) {
+        int chunkX = SectionPos.blockToSectionCoord(pos.getX());
+        int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
+        BlockTintCache.LatestCacheInfo chunkInfo = this.latestChunkOnThread.get();
+        if (chunkInfo.x != chunkX || chunkInfo.z != chunkZ || chunkInfo.cache == null || chunkInfo.cache.isInvalidated()) {
+            chunkInfo.x = chunkX;
+            chunkInfo.z = chunkZ;
+            chunkInfo.cache = this.findOrCreateChunkCache(chunkX, chunkZ);
         }
 
-        int[] is = latestCacheInfo.cache.getLayer(blockPos.getY());
-        int k = blockPos.getX() & 15;
-        int l = blockPos.getZ() & 15;
-        int m = l << 4 | k;
-        int n = is[m];
-        if (n != -1) {
-            return n;
+        int[] layer = chunkInfo.cache.getLayer(pos.getY());
+        int x = pos.getX() & 15;
+        int z = pos.getZ() & 15;
+        int index = z << 4 | x;
+        int cached = layer[index];
+        if (cached != -1) {
+            return cached;
         }
 
-        int o = this.source.applyAsInt(blockPos);
-        is[m] = o;
-        return o;
+        int calculated = this.source.applyAsInt(pos);
+        layer[index] = calculated;
+        return calculated;
     }
 
-    public void invalidateForChunk(int i, int j) {
+    public void invalidateForChunk(final int chunkX, final int chunkZ) {
         try {
             this.lock.writeLock().lock();
 
-            for (int k = -1; k <= 1; k++) {
-                for (int l = -1; l <= 1; l++) {
-                    long m = ChunkPos.asLong(i + k, j + l);
-                    BlockTintCache.CacheData cacheData = this.cache.remove(m);
-                    if (cacheData != null) {
-                        cacheData.invalidate();
+            for (int offsetX = -1; offsetX <= 1; offsetX++) {
+                for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                    long key = ChunkPos.asLong(chunkX + offsetX, chunkZ + offsetZ);
+                    BlockTintCache.CacheData removed = this.cache.remove(key);
+                    if (removed != null) {
+                        removed.invalidate();
                     }
                 }
             }
@@ -77,14 +77,14 @@ public class BlockTintCache {
         }
     }
 
-    private BlockTintCache.CacheData findOrCreateChunkCache(int i, int j) {
-        long l = ChunkPos.asLong(i, j);
+    private BlockTintCache.CacheData findOrCreateChunkCache(final int x, final int z) {
+        long key = ChunkPos.asLong(x, z);
         this.lock.readLock().lock();
 
         try {
-            BlockTintCache.CacheData cacheData = this.cache.get(l);
-            if (cacheData != null) {
-                return cacheData;
+            BlockTintCache.CacheData existing = this.cache.get(key);
+            if (existing != null) {
+                return existing;
             }
         } finally {
             this.lock.readLock().unlock();
@@ -93,40 +93,40 @@ public class BlockTintCache {
         this.lock.writeLock().lock();
 
         try {
-            BlockTintCache.CacheData cacheData2 = this.cache.get(l);
-            if (cacheData2 != null) {
-                return cacheData2;
+            BlockTintCache.CacheData existingNow = this.cache.get(key);
+            if (existingNow != null) {
+                return existingNow;
             }
 
-            BlockTintCache.CacheData cacheData3 = new BlockTintCache.CacheData();
+            BlockTintCache.CacheData newCache = new BlockTintCache.CacheData();
             if (this.cache.size() >= 256) {
-                BlockTintCache.CacheData cacheData4 = this.cache.removeFirst();
-                if (cacheData4 != null) {
-                    cacheData4.invalidate();
+                BlockTintCache.CacheData cacheData = this.cache.removeFirst();
+                if (cacheData != null) {
+                    cacheData.invalidate();
                 }
             }
 
-            this.cache.put(l, cacheData3);
-            return cacheData3;
+            this.cache.put(key, newCache);
+            return newCache;
         } finally {
             this.lock.writeLock().unlock();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class CacheData {
+    private static class CacheData {
         private final Int2ObjectArrayMap<int[]> cache = new Int2ObjectArrayMap<>(16);
         private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
         private static final int BLOCKS_PER_LAYER = Mth.square(16);
         private volatile boolean invalidated;
 
-        public int[] getLayer(int i) {
+        public int[] getLayer(final int y) {
             this.lock.readLock().lock();
 
             try {
-                int[] is = this.cache.get(i);
-                if (is != null) {
-                    return is;
+                int[] existing = this.cache.get(y);
+                if (existing != null) {
+                    return existing;
                 }
             } finally {
                 this.lock.readLock().unlock();
@@ -135,16 +135,16 @@ public class BlockTintCache {
             this.lock.writeLock().lock();
 
             try {
-                return this.cache.computeIfAbsent(i, ix -> this.allocateLayer());
+                return this.cache.computeIfAbsent(y, n -> this.allocateLayer());
             } finally {
                 this.lock.writeLock().unlock();
             }
         }
 
         private int[] allocateLayer() {
-            int[] is = new int[BLOCKS_PER_LAYER];
-            Arrays.fill(is, -1);
-            return is;
+            int[] newCache = new int[BLOCKS_PER_LAYER];
+            Arrays.fill(newCache, -1);
+            return newCache;
         }
 
         public boolean isInvalidated() {
@@ -157,13 +157,10 @@ public class BlockTintCache {
     }
 
     @Environment(EnvType.CLIENT)
-    static class LatestCacheInfo {
+    private static class LatestCacheInfo {
         public int x = Integer.MIN_VALUE;
         public int z = Integer.MIN_VALUE;
         BlockTintCache.@Nullable CacheData cache;
-
-        private LatestCacheInfo() {
-        }
     }
 }
 

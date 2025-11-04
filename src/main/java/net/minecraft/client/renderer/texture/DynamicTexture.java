@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -20,34 +20,34 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private @Nullable NativeImage pixels;
 
-    public DynamicTexture(Supplier<String> supplier, NativeImage nativeImage) {
-        this.pixels = nativeImage;
-        this.createTexture(supplier);
+    public DynamicTexture(final Supplier<String> label, final NativeImage image) {
+        this.pixels = image;
+        this.createTexture(label);
         this.upload();
     }
 
-    public DynamicTexture(String string, int i, int j, boolean bl) {
-        this.pixels = new NativeImage(i, j, bl);
-        this.createTexture(string);
+    public DynamicTexture(final String label, final int width, final int height, final boolean zero) {
+        this.pixels = new NativeImage(width, height, zero);
+        this.createTexture(label);
     }
 
-    public DynamicTexture(Supplier<String> supplier, int i, int j, boolean bl) {
-        this.pixels = new NativeImage(i, j, bl);
-        this.createTexture(supplier);
+    public DynamicTexture(final Supplier<String> label, final int width, final int height, final boolean zero) {
+        this.pixels = new NativeImage(width, height, zero);
+        this.createTexture(label);
     }
 
-    private void createTexture(Supplier<String> supplier) {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture(supplier, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
+    private void createTexture(final Supplier<String> label) {
+        GpuDevice device = RenderSystem.getDevice();
+        this.texture = device.createTexture(label, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
         this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
-        this.textureView = gpuDevice.createTextureView(this.texture);
+        this.textureView = device.createTextureView(this.texture);
     }
 
-    private void createTexture(String string) {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture(string, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
+    private void createTexture(final String label) {
+        GpuDevice device = RenderSystem.getDevice();
+        this.texture = device.createTexture(label, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
         this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
-        this.textureView = gpuDevice.createTextureView(this.texture);
+        this.textureView = device.createTextureView(this.texture);
     }
 
     public void upload() {
@@ -62,12 +62,12 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
         return this.pixels;
     }
 
-    public void setPixels(NativeImage nativeImage) {
+    public void setPixels(final NativeImage pixels) {
         if (this.pixels != null) {
             this.pixels.close();
         }
 
-        this.pixels = nativeImage;
+        this.pixels = pixels;
     }
 
     @Override
@@ -81,11 +81,11 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
     }
 
     @Override
-    public void dumpContents(ResourceLocation resourceLocation, Path path) throws IOException {
+    public void dumpContents(final Identifier selfId, final Path dir) throws IOException {
         if (this.pixels != null) {
-            String string = resourceLocation.toDebugFileName() + ".png";
-            Path path2 = path.resolve(string);
-            this.pixels.writeToFile(path2);
+            String outputId = selfId.toDebugFileName() + ".png";
+            Path path = dir.resolve(outputId);
+            this.pixels.writeToFile(path);
         }
     }
 }

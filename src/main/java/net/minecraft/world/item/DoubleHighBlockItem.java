@@ -8,17 +8,17 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class DoubleHighBlockItem extends BlockItem {
-    public DoubleHighBlockItem(Block block, Item.Properties properties) {
+    public DoubleHighBlockItem(final Block block, final Item.Properties properties) {
         super(block, properties);
     }
 
     @Override
-    protected boolean placeBlock(BlockPlaceContext blockPlaceContext, BlockState blockState) {
-        Level level = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos().above();
-        BlockState blockState2 = level.isWaterAt(blockPos) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
-        level.setBlock(blockPos, blockState2, 27);
-        return super.placeBlock(blockPlaceContext, blockState);
+    protected boolean placeBlock(final BlockPlaceContext context, final BlockState placementState) {
+        Level level = context.getLevel();
+        BlockPos above = context.getClickedPos().above();
+        BlockState aboveState = level.isWaterAt(above) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+        level.setBlock(above, aboveState, 27);
+        return super.placeBlock(context, placementState);
     }
 }
 

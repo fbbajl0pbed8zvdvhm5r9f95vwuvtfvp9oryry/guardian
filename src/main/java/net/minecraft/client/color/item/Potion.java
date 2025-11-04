@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record Potion(int defaultColor) implements ItemTintSource {
     public static final MapCodec<Potion> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(Potion::defaultColor)).apply(instance, Potion::new)
+        i -> i.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(Potion::defaultColor)).apply(i, Potion::new)
     );
 
     public Potion() {
@@ -24,9 +24,9 @@ public record Potion(int defaultColor) implements ItemTintSource {
     }
 
     @Override
-    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
-        PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
-        return potionContents != null ? ARGB.opaque(potionContents.getColorOr(this.defaultColor)) : ARGB.opaque(this.defaultColor);
+    public int calculate(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable LivingEntity owner) {
+        PotionContents contents = itemStack.get(DataComponents.POTION_CONTENTS);
+        return contents != null ? ARGB.opaque(contents.getColorOr(this.defaultColor)) : ARGB.opaque(this.defaultColor);
     }
 
     @Override

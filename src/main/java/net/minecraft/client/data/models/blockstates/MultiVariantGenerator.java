@@ -22,48 +22,48 @@ public class MultiVariantGenerator implements BlockModelDefinitionGenerator {
     private final List<MultiVariantGenerator.Entry> entries;
     private final Set<Property<?>> seenProperties;
 
-    MultiVariantGenerator(Block block, List<MultiVariantGenerator.Entry> list, Set<Property<?>> set) {
+    private MultiVariantGenerator(final Block block, final List<MultiVariantGenerator.Entry> entries, final Set<Property<?>> seenProperties) {
         this.block = block;
-        this.entries = list;
-        this.seenProperties = set;
+        this.entries = entries;
+        this.seenProperties = seenProperties;
     }
 
-    static Set<Property<?>> validateAndExpandProperties(Set<Property<?>> set, Block block, PropertyDispatch<?> propertyDispatch) {
-        List<Property<?>> list = propertyDispatch.getDefinedProperties();
-        list.forEach(property -> {
+    private static Set<Property<?>> validateAndExpandProperties(final Set<Property<?>> seenProperties, final Block block, final PropertyDispatch<?> generator) {
+        List<Property<?>> addedProperties = generator.getDefinedProperties();
+        addedProperties.forEach(property -> {
             if (block.getStateDefinition().getProperty(property.getName()) != property) {
                 throw new IllegalStateException("Property " + property + " is not defined for block " + block);
             }
 
-            if (set.contains(property)) {
+            if (seenProperties.contains(property)) {
                 throw new IllegalStateException("Values of property " + property + " already defined for block " + block);
             }
         });
-        Set<Property<?>> set2 = new HashSet<>(set);
-        set2.addAll(list);
-        return set2;
+        Set<Property<?>> newSeenProperties = new HashSet<>(seenProperties);
+        newSeenProperties.addAll(addedProperties);
+        return newSeenProperties;
     }
 
-    public MultiVariantGenerator with(PropertyDispatch<VariantMutator> propertyDispatch) {
-        Set<Property<?>> set = validateAndExpandProperties(this.seenProperties, this.block, propertyDispatch);
-        List<MultiVariantGenerator.Entry> list = this.entries.stream().flatMap(entry -> entry.apply(propertyDispatch)).toList();
-        return new MultiVariantGenerator(this.block, list, set);
+    public MultiVariantGenerator with(final PropertyDispatch<VariantMutator> newStage) {
+        Set<Property<?>> newSeenProperties = validateAndExpandProperties(this.seenProperties, this.block, newStage);
+        List<MultiVariantGenerator.Entry> newEntries = this.entries.stream().flatMap(entry -> entry.apply(newStage)).toList();
+        return new MultiVariantGenerator(this.block, newEntries, newSeenProperties);
     }
 
-    public MultiVariantGenerator with(VariantMutator variantMutator) {
-        List<MultiVariantGenerator.Entry> list = this.entries.stream().flatMap(entry -> entry.apply(variantMutator)).toList();
-        return new MultiVariantGenerator(this.block, list, this.seenProperties);
+    public MultiVariantGenerator with(final VariantMutator singleMutator) {
+        List<MultiVariantGenerator.Entry> newEntries = this.entries.stream().flatMap(entry -> entry.apply(singleMutator)).toList();
+        return new MultiVariantGenerator(this.block, newEntries, this.seenProperties);
     }
 
     @Override
     public BlockModelDefinition create() {
-        Map<String, BlockStateModel.Unbaked> map = new HashMap<>();
+        Map<String, BlockStateModel.Unbaked> variants = new HashMap<>();
 
         for (MultiVariantGenerator.Entry entry : this.entries) {
-            map.put(entry.properties.getKey(), entry.variant.toUnbaked());
+            variants.put(entry.properties.getKey(), entry.variant.toUnbaked());
         }
 
-        return new BlockModelDefinition(Optional.of(new BlockModelDefinition.SimpleModelSelectors(map)), Optional.empty());
+        return new BlockModelDefinition(Optional.of(new BlockModelDefinition.SimpleModelSelectors(variants)), Optional.empty());
     }
 
     @Override
@@ -71,45 +71,45 @@ public class MultiVariantGenerator implements BlockModelDefinitionGenerator {
         return this.block;
     }
 
-    public static MultiVariantGenerator.Empty dispatch(Block block) {
+    public static MultiVariantGenerator.Empty dispatch(final Block block) {
         return new MultiVariantGenerator.Empty(block);
     }
 
-    public static MultiVariantGenerator dispatch(Block block, MultiVariant multiVariant) {
-        return new MultiVariantGenerator(block, List.of(new MultiVariantGenerator.Entry(PropertyValueList.EMPTY, multiVariant)), Set.of());
+    public static MultiVariantGenerator dispatch(final Block block, final MultiVariant initialModel) {
+        return new MultiVariantGenerator(block, List.of(new MultiVariantGenerator.Entry(PropertyValueList.EMPTY, initialModel)), Set.of());
     }
 
     @Environment(EnvType.CLIENT)
     public static class Empty {
         private final Block block;
 
-        public Empty(Block block) {
+        public Empty(final Block block) {
             this.block = block;
         }
 
-        public MultiVariantGenerator with(PropertyDispatch<MultiVariant> propertyDispatch) {
-            Set<Property<?>> set = MultiVariantGenerator.validateAndExpandProperties(Set.of(), this.block, propertyDispatch);
-            List<MultiVariantGenerator.Entry> list = propertyDispatch.getEntries()
+        public MultiVariantGenerator with(final PropertyDispatch<MultiVariant> newStage) {
+            Set<Property<?>> newSeenProperties = MultiVariantGenerator.validateAndExpandProperties(Set.of(), this.block, newStage);
+            List<MultiVariantGenerator.Entry> newEntries = newStage.getEntries()
                 .entrySet()
                 .stream()
-                .map(entry -> new MultiVariantGenerator.Entry(entry.getKey(), entry.getValue()))
+                .map(e -> new MultiVariantGenerator.Entry(e.getKey(), e.getValue()))
                 .toList();
-            return new MultiVariantGenerator(this.block, list, set);
+            return new MultiVariantGenerator(this.block, newEntries, newSeenProperties);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record Entry(PropertyValueList properties, MultiVariant variant) {
-        public Stream<MultiVariantGenerator.Entry> apply(PropertyDispatch<VariantMutator> propertyDispatch) {
-            return propertyDispatch.getEntries().entrySet().stream().map(entry -> {
-                PropertyValueList propertyValueList = this.properties.extend(entry.getKey());
-                MultiVariant multiVariant = this.variant.with(entry.getValue());
-                return new MultiVariantGenerator.Entry(propertyValueList, multiVariant);
+    private record Entry(PropertyValueList properties, MultiVariant variant) {
+        public Stream<MultiVariantGenerator.Entry> apply(final PropertyDispatch<VariantMutator> stage) {
+            return stage.getEntries().entrySet().stream().map(property -> {
+                PropertyValueList newSelector = this.properties.extend(property.getKey());
+                MultiVariant newVariants = this.variant.with(property.getValue());
+                return new MultiVariantGenerator.Entry(newSelector, newVariants);
             });
         }
 
-        public Stream<MultiVariantGenerator.Entry> apply(VariantMutator variantMutator) {
-            return Stream.of(new MultiVariantGenerator.Entry(this.properties, this.variant.with(variantMutator)));
+        public Stream<MultiVariantGenerator.Entry> apply(final VariantMutator mutator) {
+            return Stream.of(new MultiVariantGenerator.Entry(this.properties, this.variant.with(mutator)));
         }
     }
 }

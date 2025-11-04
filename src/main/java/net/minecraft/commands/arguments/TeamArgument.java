@@ -19,32 +19,32 @@ import net.minecraft.world.scores.Scoreboard;
 public class TeamArgument implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "123");
     private static final DynamicCommandExceptionType ERROR_TEAM_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("team.notFound", object)
+        name -> Component.translatableEscape("team.notFound", name)
     );
 
     public static TeamArgument team() {
         return new TeamArgument();
     }
 
-    public static PlayerTeam getTeam(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        String string2 = commandContext.getArgument(string, String.class);
-        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
-        PlayerTeam playerTeam = scoreboard.getPlayerTeam(string2);
-        if (playerTeam == null) {
-            throw ERROR_TEAM_NOT_FOUND.create(string2);
+    public static PlayerTeam getTeam(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        String id = context.getArgument(name, String.class);
+        Scoreboard scoreboard = context.getSource().getServer().getScoreboard();
+        PlayerTeam team = scoreboard.getPlayerTeam(id);
+        if (team == null) {
+            throw ERROR_TEAM_NOT_FOUND.create(id);
         } else {
-            return playerTeam;
+            return team;
         }
     }
 
-    public String parse(StringReader stringReader) throws CommandSyntaxException {
-        return stringReader.readUnquotedString();
+    public String parse(final StringReader reader) throws CommandSyntaxException {
+        return reader.readUnquotedString();
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SharedSuggestionProvider
-            ? SharedSuggestionProvider.suggest(((SharedSuggestionProvider)commandContext.getSource()).getAllTeams(), suggestionsBuilder)
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> contextBuilder, final SuggestionsBuilder builder) {
+        return contextBuilder.getSource() instanceof SharedSuggestionProvider
+            ? SharedSuggestionProvider.suggest(((SharedSuggestionProvider)contextBuilder.getSource()).getAllTeams(), builder)
             : Suggestions.empty();
     }
 

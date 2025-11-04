@@ -33,114 +33,108 @@ import org.joml.Quaternionf;
 public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEntityRenderState> extends EntityRenderer<T, ST> {
     private final EntityRenderDispatcher entityRenderDispatcher;
 
-    protected DisplayRenderer(EntityRendererProvider.Context context) {
+    protected DisplayRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.entityRenderDispatcher = context.getEntityRenderDispatcher();
     }
 
-    protected AABB getBoundingBoxForCulling(T display) {
-        return display.getBoundingBoxForCulling();
+    protected AABB getBoundingBoxForCulling(final T entity) {
+        return entity.getBoundingBoxForCulling();
     }
 
-    protected boolean affectedByCulling(T display) {
-        return display.affectedByCulling();
+    protected boolean affectedByCulling(final T entity) {
+        return entity.affectedByCulling();
     }
 
-    private static int getBrightnessOverride(Display display) {
-        Display.RenderState renderState = display.renderState();
+    private static int getBrightnessOverride(final Display entity) {
+        Display.RenderState renderState = entity.renderState();
         return renderState != null ? renderState.brightnessOverride() : -1;
     }
 
-    protected int getSkyLightLevel(T display, BlockPos blockPos) {
-        int i = getBrightnessOverride(display);
-        return i != -1 ? LightTexture.sky(i) : super.getSkyLightLevel(display, blockPos);
+    protected int getSkyLightLevel(final T entity, final BlockPos blockPos) {
+        int packedBrightnessOverride = getBrightnessOverride(entity);
+        return packedBrightnessOverride != -1 ? LightTexture.sky(packedBrightnessOverride) : super.getSkyLightLevel(entity, blockPos);
     }
 
-    protected int getBlockLightLevel(T display, BlockPos blockPos) {
-        int i = getBrightnessOverride(display);
-        return i != -1 ? LightTexture.block(i) : super.getBlockLightLevel(display, blockPos);
+    protected int getBlockLightLevel(final T entity, final BlockPos blockPos) {
+        int packedBrightnessOverride = getBrightnessOverride(entity);
+        return packedBrightnessOverride != -1 ? LightTexture.block(packedBrightnessOverride) : super.getBlockLightLevel(entity, blockPos);
     }
 
-    protected float getShadowRadius(ST displayEntityRenderState) {
-        Display.RenderState renderState = displayEntityRenderState.renderState;
-        return renderState == null ? 0.0F : renderState.shadowRadius().get(displayEntityRenderState.interpolationProgress);
+    protected float getShadowRadius(final ST state) {
+        Display.RenderState renderState = state.renderState;
+        return renderState == null ? 0.0F : renderState.shadowRadius().get(state.interpolationProgress);
     }
 
-    protected float getShadowStrength(ST displayEntityRenderState) {
-        Display.RenderState renderState = displayEntityRenderState.renderState;
-        return renderState == null ? 0.0F : renderState.shadowStrength().get(displayEntityRenderState.interpolationProgress);
+    protected float getShadowStrength(final ST state) {
+        Display.RenderState renderState = state.renderState;
+        return renderState == null ? 0.0F : renderState.shadowStrength().get(state.interpolationProgress);
     }
 
-    public void submit(ST displayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        Display.RenderState renderState = displayEntityRenderState.renderState;
-        if (renderState != null && displayEntityRenderState.hasSubState()) {
-            float f = displayEntityRenderState.interpolationProgress;
-            super.submit(displayEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
+    public void submit(final ST state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        Display.RenderState renderState = state.renderState;
+        if (renderState != null && state.hasSubState()) {
+            float interpolationProgress = state.interpolationProgress;
+            super.submit(state, poseStack, submitNodeCollector, camera);
             poseStack.pushPose();
-            poseStack.mulPose(this.calculateOrientation(renderState, displayEntityRenderState, new Quaternionf()));
-            Transformation transformation = renderState.transformation().get(f);
+            poseStack.mulPose(this.calculateOrientation(renderState, state, new Quaternionf()));
+            Transformation transformation = renderState.transformation().get(interpolationProgress);
             poseStack.mulPose(transformation.getMatrix());
-            this.submitInner(displayEntityRenderState, poseStack, submitNodeCollector, displayEntityRenderState.lightCoords, f);
+            this.submitInner(state, poseStack, submitNodeCollector, state.lightCoords, interpolationProgress);
             poseStack.popPose();
         }
     }
 
-    private Quaternionf calculateOrientation(Display.RenderState renderState, ST displayEntityRenderState, Quaternionf quaternionf) {
+    private Quaternionf calculateOrientation(final Display.RenderState renderState, final ST state, final Quaternionf output) {
         return switch (renderState.billboardConstraints()) {
-            case FIXED -> quaternionf.rotationYXZ(
-                (float) (-Math.PI / 180.0) * displayEntityRenderState.entityYRot, (float) (Math.PI / 180.0) * displayEntityRenderState.entityXRot, 0.0F
+            case FIXED -> output.rotationYXZ((float) (-Math.PI / 180.0) * state.entityYRot, (float) (Math.PI / 180.0) * state.entityXRot, 0.0F);
+            case HORIZONTAL -> output.rotationYXZ(
+                (float) (-Math.PI / 180.0) * state.entityYRot, (float) (Math.PI / 180.0) * transformXRot(state.cameraXRot), 0.0F
             );
-            case HORIZONTAL -> quaternionf.rotationYXZ(
-                (float) (-Math.PI / 180.0) * displayEntityRenderState.entityYRot,
-                (float) (Math.PI / 180.0) * transformXRot(displayEntityRenderState.cameraXRot),
-                0.0F
+            case VERTICAL -> output.rotationYXZ(
+                (float) (-Math.PI / 180.0) * transformYRot(state.cameraYRot), (float) (Math.PI / 180.0) * state.entityXRot, 0.0F
             );
-            case VERTICAL -> quaternionf.rotationYXZ(
-                (float) (-Math.PI / 180.0) * transformYRot(displayEntityRenderState.cameraYRot),
-                (float) (Math.PI / 180.0) * displayEntityRenderState.entityXRot,
-                0.0F
-            );
-            case CENTER -> quaternionf.rotationYXZ(
-                (float) (-Math.PI / 180.0) * transformYRot(displayEntityRenderState.cameraYRot),
-                (float) (Math.PI / 180.0) * transformXRot(displayEntityRenderState.cameraXRot),
-                0.0F
+            case CENTER -> output.rotationYXZ(
+                (float) (-Math.PI / 180.0) * transformYRot(state.cameraYRot), (float) (Math.PI / 180.0) * transformXRot(state.cameraXRot), 0.0F
             );
         };
     }
 
-    private static float transformYRot(float f) {
-        return f - 180.0F;
+    private static float transformYRot(final float cameraYRot) {
+        return cameraYRot - 180.0F;
     }
 
-    private static float transformXRot(float f) {
-        return -f;
+    private static float transformXRot(final float cameraXRot) {
+        return -cameraXRot;
     }
 
-    private static <T extends Display> float entityYRot(T display, float f) {
-        return display.getYRot(f);
+    private static <T extends Display> float entityYRot(final T entity, final float partialTicks) {
+        return entity.getYRot(partialTicks);
     }
 
-    private static <T extends Display> float entityXRot(T display, float f) {
-        return display.getXRot(f);
+    private static <T extends Display> float entityXRot(final T entity, final float partialTicks) {
+        return entity.getXRot(partialTicks);
     }
 
-    protected abstract void submitInner(ST displayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f);
+    protected abstract void submitInner(
+        final ST state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords, final float interpolationProgress
+    );
 
-    public void extractRenderState(T display, ST displayEntityRenderState, float f) {
-        super.extractRenderState(display, displayEntityRenderState, f);
-        displayEntityRenderState.renderState = display.renderState();
-        displayEntityRenderState.interpolationProgress = display.calculateInterpolationProgress(f);
-        displayEntityRenderState.entityYRot = entityYRot(display, f);
-        displayEntityRenderState.entityXRot = entityXRot(display, f);
+    public void extractRenderState(final T entity, final ST state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.renderState = entity.renderState();
+        state.interpolationProgress = entity.calculateInterpolationProgress(partialTicks);
+        state.entityYRot = entityYRot(entity, partialTicks);
+        state.entityXRot = entityXRot(entity, partialTicks);
         Camera camera = this.entityRenderDispatcher.camera;
-        displayEntityRenderState.cameraXRot = camera.xRot();
-        displayEntityRenderState.cameraYRot = camera.yRot();
+        state.cameraXRot = camera.xRot();
+        state.cameraYRot = camera.yRot();
     }
 
     @Environment(EnvType.CLIENT)
     public static class BlockDisplayRenderer
         extends DisplayRenderer<Display.BlockDisplay, Display.BlockDisplay.BlockRenderState, BlockDisplayEntityRenderState> {
-        protected BlockDisplayRenderer(EntityRendererProvider.Context context) {
+        protected BlockDisplayRenderer(final EntityRendererProvider.Context context) {
             super(context);
         }
 
@@ -148,21 +142,19 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             return new BlockDisplayEntityRenderState();
         }
 
-        public void extractRenderState(Display.BlockDisplay blockDisplay, BlockDisplayEntityRenderState blockDisplayEntityRenderState, float f) {
-            super.extractRenderState(blockDisplay, blockDisplayEntityRenderState, f);
-            blockDisplayEntityRenderState.blockRenderState = blockDisplay.blockRenderState();
+        public void extractRenderState(final Display.BlockDisplay entity, final BlockDisplayEntityRenderState state, final float partialTicks) {
+            super.extractRenderState(entity, state, partialTicks);
+            state.blockRenderState = entity.blockRenderState();
         }
 
         public void submitInner(
-            BlockDisplayEntityRenderState blockDisplayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f
+            final BlockDisplayEntityRenderState state,
+            final PoseStack poseStack,
+            final SubmitNodeCollector submitNodeCollector,
+            final int lightCoords,
+            final float interpolationProgress
         ) {
-            submitNodeCollector.submitBlock(
-                poseStack,
-                blockDisplayEntityRenderState.blockRenderState.blockState(),
-                i,
-                OverlayTexture.NO_OVERLAY,
-                blockDisplayEntityRenderState.outlineColor
-            );
+            submitNodeCollector.submitBlock(poseStack, state.blockRenderState.blockState(), lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         }
     }
 
@@ -170,7 +162,7 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
     public static class ItemDisplayRenderer extends DisplayRenderer<Display.ItemDisplay, Display.ItemDisplay.ItemRenderState, ItemDisplayEntityRenderState> {
         private final ItemModelResolver itemModelResolver;
 
-        protected ItemDisplayRenderer(EntityRendererProvider.Context context) {
+        protected ItemDisplayRenderer(final EntityRendererProvider.Context context) {
             super(context);
             this.itemModelResolver = context.getItemModelResolver();
         }
@@ -179,24 +171,26 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             return new ItemDisplayEntityRenderState();
         }
 
-        public void extractRenderState(Display.ItemDisplay itemDisplay, ItemDisplayEntityRenderState itemDisplayEntityRenderState, float f) {
-            super.extractRenderState(itemDisplay, itemDisplayEntityRenderState, f);
-            Display.ItemDisplay.ItemRenderState itemRenderState = itemDisplay.itemRenderState();
+        public void extractRenderState(final Display.ItemDisplay entity, final ItemDisplayEntityRenderState state, final float partialTicks) {
+            super.extractRenderState(entity, state, partialTicks);
+            Display.ItemDisplay.ItemRenderState itemRenderState = entity.itemRenderState();
             if (itemRenderState != null) {
-                this.itemModelResolver
-                    .updateForNonLiving(itemDisplayEntityRenderState.item, itemRenderState.itemStack(), itemRenderState.itemTransform(), itemDisplay);
+                this.itemModelResolver.updateForNonLiving(state.item, itemRenderState.itemStack(), itemRenderState.itemTransform(), entity);
             } else {
-                itemDisplayEntityRenderState.item.clear();
+                state.item.clear();
             }
         }
 
         public void submitInner(
-            ItemDisplayEntityRenderState itemDisplayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f
+            final ItemDisplayEntityRenderState state,
+            final PoseStack poseStack,
+            final SubmitNodeCollector submitNodeCollector,
+            final int lightCoords,
+            final float interpolationProgress
         ) {
-            if (!itemDisplayEntityRenderState.item.isEmpty()) {
+            if (!state.item.isEmpty()) {
                 poseStack.mulPose(Axis.YP.rotation((float) Math.PI));
-                itemDisplayEntityRenderState.item
-                    .submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemDisplayEntityRenderState.outlineColor);
+                state.item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             }
         }
     }
@@ -205,7 +199,7 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
     public static class TextDisplayRenderer extends DisplayRenderer<Display.TextDisplay, Display.TextDisplay.TextRenderState, TextDisplayEntityRenderState> {
         private final Font font;
 
-        protected TextDisplayRenderer(EntityRendererProvider.Context context) {
+        protected TextDisplayRenderer(final EntityRendererProvider.Context context) {
             super(context);
             this.font = context.getFont();
         }
@@ -214,86 +208,90 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             return new TextDisplayEntityRenderState();
         }
 
-        public void extractRenderState(Display.TextDisplay textDisplay, TextDisplayEntityRenderState textDisplayEntityRenderState, float f) {
-            super.extractRenderState(textDisplay, textDisplayEntityRenderState, f);
-            textDisplayEntityRenderState.textRenderState = textDisplay.textRenderState();
-            textDisplayEntityRenderState.cachedInfo = textDisplay.cacheDisplay(this::splitLines);
+        public void extractRenderState(final Display.TextDisplay entity, final TextDisplayEntityRenderState state, final float partialTicks) {
+            super.extractRenderState(entity, state, partialTicks);
+            state.textRenderState = entity.textRenderState();
+            state.cachedInfo = entity.cacheDisplay(this::splitLines);
         }
 
-        private Display.TextDisplay.CachedInfo splitLines(Component component, int i) {
-            List<FormattedCharSequence> list = this.font.split(component, i);
-            List<Display.TextDisplay.CachedLine> list2 = new ArrayList<>(list.size());
-            int j = 0;
+        private Display.TextDisplay.CachedInfo splitLines(final Component input, final int width) {
+            List<FormattedCharSequence> lines = this.font.split(input, width);
+            List<Display.TextDisplay.CachedLine> result = new ArrayList<>(lines.size());
+            int maxLineWidth = 0;
 
-            for (FormattedCharSequence formattedCharSequence : list) {
-                int k = this.font.width(formattedCharSequence);
-                j = Math.max(j, k);
-                list2.add(new Display.TextDisplay.CachedLine(formattedCharSequence, k));
+            for (FormattedCharSequence line : lines) {
+                int lineWidth = this.font.width(line);
+                maxLineWidth = Math.max(maxLineWidth, lineWidth);
+                result.add(new Display.TextDisplay.CachedLine(line, lineWidth));
             }
 
-            return new Display.TextDisplay.CachedInfo(list2, j);
+            return new Display.TextDisplay.CachedInfo(result, maxLineWidth);
         }
 
         public void submitInner(
-            TextDisplayEntityRenderState textDisplayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f
+            final TextDisplayEntityRenderState state,
+            final PoseStack poseStack,
+            final SubmitNodeCollector submitNodeCollector,
+            final int lightCoords,
+            final float interpolationProgress
         ) {
-            Display.TextDisplay.TextRenderState textRenderState = textDisplayEntityRenderState.textRenderState;
-            byte b = textRenderState.flags();
-            boolean bl = (b & 2) != 0;
-            boolean bl2 = (b & 4) != 0;
-            boolean bl3 = (b & 1) != 0;
-            Display.TextDisplay.Align align = Display.TextDisplay.getAlign(b);
-            byte c = (byte)textRenderState.textOpacity().get(f);
-            int j;
-            if (bl2) {
-                float g = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
-                j = (int)(g * 255.0F) << 24;
+            Display.TextDisplay.TextRenderState renderState = state.textRenderState;
+            byte flags = renderState.flags();
+            boolean seeThrough = (flags & 2) != 0;
+            boolean useDefaultBackground = (flags & 4) != 0;
+            boolean shadow = (flags & 1) != 0;
+            Display.TextDisplay.Align alignment = Display.TextDisplay.getAlign(flags);
+            byte textOpacity = (byte)renderState.textOpacity().get(interpolationProgress);
+            int backgroundColor;
+            if (useDefaultBackground) {
+                float backgroundAlpha = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
+                backgroundColor = (int)(backgroundAlpha * 255.0F) << 24;
             } else {
-                j = textRenderState.backgroundColor().get(f);
+                backgroundColor = renderState.backgroundColor().get(interpolationProgress);
             }
 
-            float h = 0.0F;
-            Matrix4f matrix4f = poseStack.last().pose();
-            matrix4f.rotate((float) Math.PI, 0.0F, 1.0F, 0.0F);
-            matrix4f.scale(-0.025F, -0.025F, -0.025F);
-            Display.TextDisplay.CachedInfo cachedInfo = textDisplayEntityRenderState.cachedInfo;
-            int l = 1;
-            int m = 9 + 1;
-            int n = cachedInfo.width();
-            int o = cachedInfo.lines().size() * m - 1;
-            matrix4f.translate(1.0F - n / 2.0F, -o, 0.0F);
-            if (j != 0) {
+            float y = 0.0F;
+            Matrix4f pose = poseStack.last().pose();
+            pose.rotate((float) Math.PI, 0.0F, 1.0F, 0.0F);
+            pose.scale(-0.025F, -0.025F, -0.025F);
+            Display.TextDisplay.CachedInfo cachedInfo = state.cachedInfo;
+            int lineSpacing = 1;
+            int lineHeight = 9 + 1;
+            int width = cachedInfo.width();
+            int height = cachedInfo.lines().size() * lineHeight - 1;
+            pose.translate(1.0F - width / 2.0F, -height, 0.0F);
+            if (backgroundColor != 0) {
                 submitNodeCollector.submitCustomGeometry(
-                    poseStack, bl ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground(), (pose, vertexConsumer) -> {
-                        vertexConsumer.addVertex(pose, -1.0F, -1.0F, 0.0F).setColor(j).setLight(i);
-                        vertexConsumer.addVertex(pose, -1.0F, o, 0.0F).setColor(j).setLight(i);
-                        vertexConsumer.addVertex(pose, n, o, 0.0F).setColor(j).setLight(i);
-                        vertexConsumer.addVertex(pose, n, -1.0F, 0.0F).setColor(j).setLight(i);
+                    poseStack, seeThrough ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground(), (lambdaPose, buffer) -> {
+                        buffer.addVertex(lambdaPose, -1.0F, -1.0F, 0.0F).setColor(backgroundColor).setLight(lightCoords);
+                        buffer.addVertex(lambdaPose, -1.0F, height, 0.0F).setColor(backgroundColor).setLight(lightCoords);
+                        buffer.addVertex(lambdaPose, width, height, 0.0F).setColor(backgroundColor).setLight(lightCoords);
+                        buffer.addVertex(lambdaPose, width, -1.0F, 0.0F).setColor(backgroundColor).setLight(lightCoords);
                     }
                 );
             }
 
-            OrderedSubmitNodeCollector orderedSubmitNodeCollector = submitNodeCollector.order(j != 0 ? 1 : 0);
+            OrderedSubmitNodeCollector textCollector = submitNodeCollector.order(backgroundColor != 0 ? 1 : 0);
 
-            for (Display.TextDisplay.CachedLine cachedLine : cachedInfo.lines()) {
-                float p = switch (align) {
+            for (Display.TextDisplay.CachedLine line : cachedInfo.lines()) {
+                float offset = switch (alignment) {
                     case LEFT -> 0.0F;
-                    case RIGHT -> n - cachedLine.width();
-                    case CENTER -> n / 2.0F - cachedLine.width() / 2.0F;
+                    case RIGHT -> width - line.width();
+                    case CENTER -> width / 2.0F - line.width() / 2.0F;
                 };
-                orderedSubmitNodeCollector.submitText(
+                textCollector.submitText(
                     poseStack,
-                    p,
-                    h,
-                    cachedLine.contents(),
-                    bl3,
-                    bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
-                    i,
-                    c << 24 | 16777215,
+                    offset,
+                    y,
+                    line.contents(),
+                    shadow,
+                    seeThrough ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
+                    lightCoords,
+                    textOpacity << 24 | 16777215,
                     0,
                     0
                 );
-                h += m;
+                y += lineHeight;
             }
         }
     }

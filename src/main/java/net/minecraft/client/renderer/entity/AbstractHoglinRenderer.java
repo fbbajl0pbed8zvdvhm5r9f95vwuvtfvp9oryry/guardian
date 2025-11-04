@@ -11,18 +11,18 @@ import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractHoglinRenderer<T extends Mob & HoglinBase> extends AgeableMobRenderer<T, HoglinRenderState, HoglinModel> {
     public AbstractHoglinRenderer(
-        EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation, ModelLayerLocation modelLayerLocation2, float f
+        final EntityRendererProvider.Context context, final ModelLayerLocation adultLayer, final ModelLayerLocation babyLayer, final float shadow
     ) {
-        super(context, new HoglinModel(context.bakeLayer(modelLayerLocation)), new HoglinModel(context.bakeLayer(modelLayerLocation2)), f);
+        super(context, new HoglinModel(context.bakeLayer(adultLayer)), new HoglinModel(context.bakeLayer(babyLayer)), shadow);
     }
 
     public HoglinRenderState createRenderState() {
         return new HoglinRenderState();
     }
 
-    public void extractRenderState(T mob, HoglinRenderState hoglinRenderState, float f) {
-        super.extractRenderState(mob, hoglinRenderState, f);
-        hoglinRenderState.attackAnimationRemainingTicks = mob.getAttackAnimationRemainingTicks();
+    public void extractRenderState(final T entity, final HoglinRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.attackAnimationRemainingTicks = entity.getAttackAnimationRemainingTicks();
     }
 }
 

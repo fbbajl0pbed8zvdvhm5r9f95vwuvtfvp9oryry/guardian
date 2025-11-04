@@ -3,11 +3,11 @@ package net.minecraft.world.level.levelgen.structure.structures;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.SortedArraySet;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -25,49 +25,49 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 public class DesertPyramidStructure extends SinglePieceStructure {
     public static final MapCodec<DesertPyramidStructure> CODEC = simpleCodec(DesertPyramidStructure::new);
 
-    public DesertPyramidStructure(Structure.StructureSettings structureSettings) {
-        super(DesertPyramidPiece::new, 21, 21, structureSettings);
+    public DesertPyramidStructure(final Structure.StructureSettings settings) {
+        super(DesertPyramidPiece::new, 21, 21, settings);
     }
 
     @Override
     public void afterPlace(
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
-        BoundingBox boundingBox,
-        ChunkPos chunkPos,
-        PiecesContainer piecesContainer
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final RandomSource random,
+        final BoundingBox chunkBB,
+        final ChunkPos chunkPos,
+        final PiecesContainer pieces
     ) {
-        Set<BlockPos> set = SortedArraySet.create(Vec3i::compareTo);
+        Set<BlockPos> uniqueSandPlacements = SortedArraySet.create(Vec3i::compareTo);
 
-        for (StructurePiece structurePiece : piecesContainer.pieces()) {
-            if (structurePiece instanceof DesertPyramidPiece desertPyramidPiece) {
-                set.addAll(desertPyramidPiece.getPotentialSuspiciousSandWorldPositions());
-                placeSuspiciousSand(boundingBox, worldGenLevel, desertPyramidPiece.getRandomCollapsedRoofPos());
+        for (StructurePiece piece : pieces.pieces()) {
+            if (piece instanceof DesertPyramidPiece desertPyramidPiece) {
+                uniqueSandPlacements.addAll(desertPyramidPiece.getPotentialSuspiciousSandWorldPositions());
+                placeSuspiciousSand(chunkBB, level, desertPyramidPiece.getRandomCollapsedRoofPos());
             }
         }
 
-        ObjectArrayList<BlockPos> objectArrayList = new ObjectArrayList<>(set.stream().toList());
-        RandomSource randomSource2 = RandomSource.create(worldGenLevel.getSeed()).forkPositional().at(piecesContainer.calculateBoundingBox().getCenter());
-        Util.shuffle(objectArrayList, randomSource2);
-        int i = Math.min(set.size(), randomSource2.nextInt(5, 8));
+        ObjectArrayList<BlockPos> shuffledSandPlacements = new ObjectArrayList<>(uniqueSandPlacements.stream().toList());
+        RandomSource positionalRandom = RandomSource.create(level.getSeed()).forkPositional().at(pieces.calculateBoundingBox().getCenter());
+        Util.shuffle(shuffledSandPlacements, positionalRandom);
+        int suspiciousSandToPlace = Math.min(uniqueSandPlacements.size(), positionalRandom.nextInt(5, 8));
 
-        for (BlockPos blockPos : objectArrayList) {
-            if (i > 0) {
-                i--;
-                placeSuspiciousSand(boundingBox, worldGenLevel, blockPos);
-            } else if (boundingBox.isInside(blockPos)) {
-                worldGenLevel.setBlock(blockPos, Blocks.SAND.defaultBlockState(), 2);
+        for (BlockPos blockPos : shuffledSandPlacements) {
+            if (suspiciousSandToPlace > 0) {
+                suspiciousSandToPlace--;
+                placeSuspiciousSand(chunkBB, level, blockPos);
+            } else if (chunkBB.isInside(blockPos)) {
+                level.setBlock(blockPos, Blocks.SAND.defaultBlockState(), 2);
             }
         }
     }
 
-    private static void placeSuspiciousSand(BoundingBox boundingBox, WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        if (boundingBox.isInside(blockPos)) {
-            worldGenLevel.setBlock(blockPos, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 2);
-            worldGenLevel.getBlockEntity(blockPos, BlockEntityType.BRUSHABLE_BLOCK)
-                .ifPresent(brushableBlockEntity -> brushableBlockEntity.setLootTable(BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY, blockPos.asLong()));
+    private static void placeSuspiciousSand(final BoundingBox chunkBB, final WorldGenLevel level, final BlockPos blockPos) {
+        if (chunkBB.isInside(blockPos)) {
+            level.setBlock(blockPos, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 2);
+            level.getBlockEntity(blockPos, BlockEntityType.BRUSHABLE_BLOCK)
+                .ifPresent(entity -> entity.setLootTable(BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY, blockPos.asLong()));
         }
     }
 

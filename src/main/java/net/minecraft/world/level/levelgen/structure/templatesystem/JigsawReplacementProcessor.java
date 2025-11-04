@@ -23,35 +23,35 @@ public class JigsawReplacementProcessor extends StructureProcessor {
 
     @Override
     public StructureTemplate.@Nullable StructureBlockInfo processBlock(
-        LevelReader levelReader,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
-        StructurePlaceSettings structurePlaceSettings
+        final LevelReader level,
+        final BlockPos targetPosition,
+        final BlockPos referencePos,
+        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final StructureTemplate.StructureBlockInfo processedBlockInfo,
+        final StructurePlaceSettings settings
     ) {
-        BlockState blockState = structureBlockInfo2.state();
-        if (!blockState.is(Blocks.JIGSAW) || SharedConstants.DEBUG_KEEP_JIGSAW_BLOCKS_DURING_STRUCTURE_GEN) {
-            return structureBlockInfo2;
+        BlockState state = processedBlockInfo.state();
+        if (!state.is(Blocks.JIGSAW) || SharedConstants.DEBUG_KEEP_JIGSAW_BLOCKS_DURING_STRUCTURE_GEN) {
+            return processedBlockInfo;
         }
 
-        if (structureBlockInfo2.nbt() == null) {
-            LOGGER.warn("Jigsaw block at {} is missing nbt, will not replace", blockPos);
-            return structureBlockInfo2;
+        if (processedBlockInfo.nbt() == null) {
+            LOGGER.warn("Jigsaw block at {} is missing nbt, will not replace", targetPosition);
+            return processedBlockInfo;
         }
 
-        String string = structureBlockInfo2.nbt().getStringOr("final_state", "minecraft:air");
+        String stateString = processedBlockInfo.nbt().getStringOr("final_state", "minecraft:air");
 
-        BlockState blockState2;
+        BlockState blockState;
         try {
-            BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(levelReader.holderLookup(Registries.BLOCK), string, true);
-            blockState2 = blockResult.blockState();
-        } catch (CommandSyntaxException commandSyntaxException) {
-            LOGGER.error("Failed to parse jigsaw replacement state '{}' at {}: {}", string, blockPos, commandSyntaxException.getMessage());
+            BlockStateParser.BlockResult result = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), stateString, true);
+            blockState = result.blockState();
+        } catch (CommandSyntaxException e) {
+            LOGGER.error("Failed to parse jigsaw replacement state '{}' at {}: {}", stateString, targetPosition, e.getMessage());
             return null;
         }
 
-        return blockState2.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(structureBlockInfo2.pos(), blockState2, null);
+        return blockState.is(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(processedBlockInfo.pos(), blockState, null);
     }
 
     @Override

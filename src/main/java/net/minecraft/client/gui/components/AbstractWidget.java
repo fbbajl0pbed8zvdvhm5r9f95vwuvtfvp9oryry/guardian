@@ -28,7 +28,7 @@ import net.minecraft.sounds.SoundEvents;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractWidget implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
+public abstract class AbstractWidget implements LayoutElement, Renderable, GuiEventListener, NarratableEntry {
     protected int width;
     protected int height;
     private int x;
@@ -42,12 +42,12 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     private boolean focused;
     private final WidgetTooltipHolder tooltip = new WidgetTooltipHolder();
 
-    public AbstractWidget(int i, int j, int k, int l, Component component) {
-        this.x = i;
-        this.y = j;
-        this.width = k;
-        this.height = l;
-        this.message = component;
+    public AbstractWidget(final int x, final int y, final int width, final int height, final Component message) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+        this.message = message;
     }
 
     @Override
@@ -56,66 +56,66 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public final void render(GuiGraphics guiGraphics, int i, int j, float f) {
+    public final void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.visible) {
-            this.isHovered = guiGraphics.containsPointInScissor(i, j) && this.areCoordinatesInRectangle(i, j);
-            this.renderWidget(guiGraphics, i, j, f);
-            this.tooltip.refreshTooltipForNextRenderPass(guiGraphics, i, j, this.isHovered(), this.isFocused(), this.getRectangle());
+            this.isHovered = graphics.containsPointInScissor(mouseX, mouseY) && this.areCoordinatesInRectangle(mouseX, mouseY);
+            this.renderWidget(graphics, mouseX, mouseY, a);
+            this.tooltip.refreshTooltipForNextRenderPass(graphics, mouseX, mouseY, this.isHovered(), this.isFocused(), this.getRectangle());
         }
     }
 
-    protected void handleCursor(GuiGraphics guiGraphics) {
+    protected void handleCursor(final GuiGraphics graphics) {
         if (this.isHovered()) {
-            guiGraphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
+            graphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
         }
     }
 
-    public void setTooltip(@Nullable Tooltip tooltip) {
+    public void setTooltip(final @Nullable Tooltip tooltip) {
         this.tooltip.set(tooltip);
     }
 
-    public void setTooltipDelay(Duration duration) {
-        this.tooltip.setDelay(duration);
+    public void setTooltipDelay(final Duration delay) {
+        this.tooltip.setDelay(delay);
     }
 
     protected MutableComponent createNarrationMessage() {
         return wrapDefaultNarrationMessage(this.getMessage());
     }
 
-    public static MutableComponent wrapDefaultNarrationMessage(Component component) {
-        return Component.translatable("gui.narrate.button", component);
+    public static MutableComponent wrapDefaultNarrationMessage(final Component message) {
+        return Component.translatable("gui.narrate.button", message);
     }
 
-    protected abstract void renderWidget(GuiGraphics guiGraphics, int i, int j, float f);
+    protected abstract void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float a);
 
-    protected void renderScrollingStringOverContents(ActiveTextCollector activeTextCollector, Component component, int i) {
-        int j = this.getX() + i;
-        int k = this.getX() + this.getWidth() - i;
-        int l = this.getY();
-        int m = this.getY() + this.getHeight();
-        activeTextCollector.acceptScrollingWithDefaultCenter(component, j, k, l, m);
+    protected void renderScrollingStringOverContents(final ActiveTextCollector output, final Component message, final int margin) {
+        int left = this.getX() + margin;
+        int right = this.getX() + this.getWidth() - margin;
+        int top = this.getY();
+        int bottom = this.getY() + this.getHeight();
+        output.acceptScrollingWithDefaultCenter(message, left, right, top, bottom);
     }
 
-    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
+    public void onClick(final MouseButtonEvent event, final boolean doubleClick) {
     }
 
-    public void onRelease(MouseButtonEvent mouseButtonEvent) {
+    public void onRelease(final MouseButtonEvent event) {
     }
 
-    protected void onDrag(MouseButtonEvent mouseButtonEvent, double d, double e) {
+    protected void onDrag(final MouseButtonEvent event, final double dx, final double dy) {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
         if (!this.isActive()) {
             return false;
         }
 
-        if (this.isValidClickButton(mouseButtonEvent.buttonInfo())) {
-            boolean bl2 = this.isMouseOver(mouseButtonEvent.x(), mouseButtonEvent.y());
-            if (bl2) {
+        if (this.isValidClickButton(event.buttonInfo())) {
+            boolean isMouseOver = this.isMouseOver(event.x(), event.y());
+            if (isMouseOver) {
                 this.playDownSound(Minecraft.getInstance().getSoundManager());
-                this.onClick(mouseButtonEvent, bl);
+                this.onClick(event, doubleClick);
                 return true;
             }
         }
@@ -124,23 +124,23 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
-        if (this.isValidClickButton(mouseButtonEvent.buttonInfo())) {
-            this.onRelease(mouseButtonEvent);
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        if (this.isValidClickButton(event.buttonInfo())) {
+            this.onRelease(event);
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean isValidClickButton(MouseButtonInfo mouseButtonInfo) {
-        return mouseButtonInfo.button() == 0;
+    protected boolean isValidClickButton(final MouseButtonInfo buttonInfo) {
+        return buttonInfo.button() == 0;
     }
 
     @Override
-    public boolean mouseDragged(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        if (this.isValidClickButton(mouseButtonEvent.buttonInfo())) {
-            this.onDrag(mouseButtonEvent, d, e);
+    public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
+        if (this.isValidClickButton(event.buttonInfo())) {
+            this.onDrag(event, dx, dy);
             return true;
         } else {
             return false;
@@ -148,7 +148,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
         if (!this.isActive()) {
             return null;
         } else {
@@ -157,15 +157,15 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public boolean isMouseOver(double d, double e) {
-        return this.isActive() && this.areCoordinatesInRectangle(d, e);
+    public boolean isMouseOver(final double mouseX, final double mouseY) {
+        return this.isActive() && this.areCoordinatesInRectangle(mouseX, mouseY);
     }
 
-    public void playDownSound(SoundManager soundManager) {
+    public void playDownSound(final SoundManager soundManager) {
         playButtonClickSound(soundManager);
     }
 
-    public static void playButtonClickSound(SoundManager soundManager) {
+    public static void playButtonClickSound(final SoundManager soundManager) {
         soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
@@ -174,24 +174,24 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return this.width;
     }
 
-    public void setWidth(int i) {
-        this.width = i;
+    public void setWidth(final int width) {
+        this.width = width;
     }
 
-    public void setHeight(int i) {
-        this.height = i;
+    public void setHeight(final int height) {
+        this.height = height;
     }
 
-    public void setAlpha(float f) {
-        this.alpha = f;
+    public void setAlpha(final float alpha) {
+        this.alpha = alpha;
     }
 
     public float getAlpha() {
         return this.alpha;
     }
 
-    public void setMessage(Component component) {
-        this.message = component;
+    public void setMessage(final Component message) {
+        this.message = message;
     }
 
     public Component getMessage() {
@@ -217,8 +217,8 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public void setFocused(boolean bl) {
-        this.focused = bl;
+    public void setFocused(final boolean focused) {
+        this.focused = focused;
     }
 
     @Override
@@ -231,20 +231,20 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public final void updateNarration(NarrationElementOutput narrationElementOutput) {
-        this.updateWidgetNarration(narrationElementOutput);
-        this.tooltip.updateNarration(narrationElementOutput);
+    public final void updateNarration(final NarrationElementOutput output) {
+        this.updateWidgetNarration(output);
+        this.tooltip.updateNarration(output);
     }
 
-    protected abstract void updateWidgetNarration(NarrationElementOutput narrationElementOutput);
+    protected abstract void updateWidgetNarration(final NarrationElementOutput output);
 
-    protected void defaultButtonNarrationText(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
+    protected void defaultButtonNarrationText(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.button.usage.focused"));
+                output.add(NarratedElementType.USAGE, Component.translatable("narration.button.usage.focused"));
             } else {
-                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.button.usage.hovered"));
+                output.add(NarratedElementType.USAGE, Component.translatable("narration.button.usage.hovered"));
             }
         }
     }
@@ -255,8 +255,8 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public void setX(int i) {
-        this.x = i;
+    public void setX(final int x) {
+        this.x = x;
     }
 
     @Override
@@ -265,8 +265,8 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public void setY(int i) {
-        this.y = i;
+    public void setY(final int y) {
+        this.y = y;
     }
 
     public int getRight() {
@@ -278,13 +278,13 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public void visitWidgets(Consumer<AbstractWidget> consumer) {
-        consumer.accept(this);
+    public void visitWidgets(final Consumer<AbstractWidget> widgetVisitor) {
+        widgetVisitor.accept(this);
     }
 
-    public void setSize(int i, int j) {
-        this.width = i;
-        this.height = j;
+    public void setSize(final int width, final int height) {
+        this.width = width;
+        this.height = height;
     }
 
     @Override
@@ -292,13 +292,13 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return LayoutElement.super.getRectangle();
     }
 
-    private boolean areCoordinatesInRectangle(double d, double e) {
-        return d >= this.getX() && e >= this.getY() && d < this.getRight() && e < this.getBottom();
+    private boolean areCoordinatesInRectangle(final double x, final double y) {
+        return x >= this.getX() && y >= this.getY() && x < this.getRight() && y < this.getBottom();
     }
 
-    public void setRectangle(int i, int j, int k, int l) {
-        this.setSize(i, j);
-        this.setPosition(k, l);
+    public void setRectangle(final int width, final int height, final int x, final int y) {
+        this.setSize(width, height);
+        this.setPosition(x, y);
     }
 
     @Override
@@ -306,21 +306,21 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         return this.tabOrderGroup;
     }
 
-    public void setTabOrderGroup(int i) {
-        this.tabOrderGroup = i;
+    public void setTabOrderGroup(final int tabOrderGroup) {
+        this.tabOrderGroup = tabOrderGroup;
     }
 
     @Environment(EnvType.CLIENT)
     public abstract static class WithInactiveMessage extends AbstractWidget {
         private Component inactiveMessage;
 
-        public static Component defaultInactiveMessage(Component component) {
-            return ComponentUtils.mergeStyles(component, Style.EMPTY.withColor(-6250336));
+        public static Component defaultInactiveMessage(final Component activeMessage) {
+            return ComponentUtils.mergeStyles(activeMessage, Style.EMPTY.withColor(-6250336));
         }
 
-        public WithInactiveMessage(int i, int j, int k, int l, Component component) {
-            super(i, j, k, l, component);
-            this.inactiveMessage = defaultInactiveMessage(component);
+        public WithInactiveMessage(final int x, final int y, final int width, final int height, final Component message) {
+            super(x, y, width, height, message);
+            this.inactiveMessage = defaultInactiveMessage(message);
         }
 
         @Override
@@ -329,9 +329,9 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
 
         @Override
-        public void setMessage(Component component) {
-            super.setMessage(component);
-            this.inactiveMessage = defaultInactiveMessage(component);
+        public void setMessage(final Component message) {
+            super.setMessage(message);
+            this.inactiveMessage = defaultInactiveMessage(message);
         }
     }
 }

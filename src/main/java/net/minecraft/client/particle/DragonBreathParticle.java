@@ -20,12 +20,14 @@ public class DragonBreathParticle extends SingleQuadParticle {
     private boolean hasHitGround;
     private final SpriteSet sprites;
 
-    DragonBreathParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, spriteSet.first());
+    private DragonBreathParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, sprites.first());
         this.friction = 0.96F;
-        this.xd = g;
-        this.yd = h;
-        this.zd = i;
+        this.xd = xa;
+        this.yd = ya;
+        this.zd = za;
         this.rCol = Mth.nextFloat(this.random, 0.7176471F, 0.8745098F);
         this.gCol = Mth.nextFloat(this.random, 0.0F, 0.0F);
         this.bCol = Mth.nextFloat(this.random, 0.8235294F, 0.9764706F);
@@ -33,8 +35,8 @@ public class DragonBreathParticle extends SingleQuadParticle {
         this.lifetime = (int)(20.0 / (this.random.nextFloat() * 0.8 + 0.2));
         this.hasHitGround = false;
         this.hasPhysics = false;
-        this.sprites = spriteSet;
-        this.setSpriteFromAge(spriteSet);
+        this.sprites = sprites;
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
@@ -75,32 +77,32 @@ public class DragonBreathParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<PowerParticleOption> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            PowerParticleOption powerParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final PowerParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            DragonBreathParticle dragonBreathParticle = new DragonBreathParticle(clientLevel, d, e, f, g, h, i, this.sprites);
-            dragonBreathParticle.setPower(powerParticleOption.getPower());
-            return dragonBreathParticle;
+            DragonBreathParticle particle = new DragonBreathParticle(level, x, y, z, xAux, yAux, zAux, this.sprites);
+            particle.setPower(options.getPower());
+            return particle;
         }
     }
 }

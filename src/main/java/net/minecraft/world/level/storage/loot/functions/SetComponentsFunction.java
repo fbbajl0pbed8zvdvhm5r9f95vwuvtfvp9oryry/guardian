@@ -11,15 +11,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetComponentsFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetComponentsFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(DataComponentPatch.CODEC.fieldOf("components").forGetter(setComponentsFunction -> setComponentsFunction.components))
-            .apply(instance, SetComponentsFunction::new)
+        i -> commonFields(i).and(DataComponentPatch.CODEC.fieldOf("components").forGetter(f -> f.components)).apply(i, SetComponentsFunction::new)
     );
     private final DataComponentPatch components;
 
-    private SetComponentsFunction(List<LootItemCondition> list, DataComponentPatch dataComponentPatch) {
-        super(list);
-        this.components = dataComponentPatch;
+    private SetComponentsFunction(final List<LootItemCondition> predicates, final DataComponentPatch components) {
+        super(predicates);
+        this.components = components;
     }
 
     @Override
@@ -28,13 +26,13 @@ public class SetComponentsFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         itemStack.applyComponentsAndValidate(this.components);
         return itemStack;
     }
 
-    public static <T> LootItemConditionalFunction.Builder<?> setComponent(DataComponentType<T> dataComponentType, T object) {
-        return simpleBuilder(list -> new SetComponentsFunction(list, DataComponentPatch.builder().set(dataComponentType, object).build()));
+    public static <T> LootItemConditionalFunction.Builder<?> setComponent(final DataComponentType<T> type, final T value) {
+        return simpleBuilder(conditions -> new SetComponentsFunction(conditions, DataComponentPatch.builder().set(type, value).build()));
     }
 }
 

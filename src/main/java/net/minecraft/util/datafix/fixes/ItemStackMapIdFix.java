@@ -14,25 +14,25 @@ import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemStackMapIdFix extends DataFix {
-    public ItemStackMapIdFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemStackMapIdFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("tag");
-        return this.fixTypeEverywhereTyped("ItemInstanceMapIdFix", type, typed -> {
-            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-            if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:filled_map")) {
-                Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-                Typed<?> typed2 = typed.getOrCreateTyped(opticFinder2);
-                Dynamic<?> dynamic2 = typed2.get(DSL.remainderFinder());
-                dynamic2 = dynamic2.set("map", dynamic2.createInt(dynamic.get("Damage").asInt(0)));
-                return typed.set(opticFinder2, typed2.set(DSL.remainderFinder(), dynamic2));
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idF = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> tagF = itemStackType.findField("tag");
+        return this.fixTypeEverywhereTyped("ItemInstanceMapIdFix", itemStackType, input -> {
+            Optional<Pair<String, String>> id = input.getOptional(idF);
+            if (id.isPresent() && Objects.equals(id.get().getSecond(), "minecraft:filled_map")) {
+                Dynamic<?> rest = input.get(DSL.remainderFinder());
+                Typed<?> tag = input.getOrCreateTyped(tagF);
+                Dynamic<?> tagRest = tag.get(DSL.remainderFinder());
+                tagRest = tagRest.set("map", tagRest.createInt(rest.get("Damage").asInt(0)));
+                return input.set(tagF, tag.set(DSL.remainderFinder(), tagRest));
             } else {
-                return typed;
+                return input;
             }
         });
     }

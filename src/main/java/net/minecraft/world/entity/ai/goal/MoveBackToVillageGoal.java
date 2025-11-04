@@ -13,25 +13,25 @@ public class MoveBackToVillageGoal extends RandomStrollGoal {
     private static final int MAX_XZ_DIST = 10;
     private static final int MAX_Y_DIST = 7;
 
-    public MoveBackToVillageGoal(PathfinderMob pathfinderMob, double d, boolean bl) {
-        super(pathfinderMob, d, 10, bl);
+    public MoveBackToVillageGoal(final PathfinderMob mob, final double speedModifier, final boolean checkNoActionTime) {
+        super(mob, speedModifier, 10, checkNoActionTime);
     }
 
     @Override
     public boolean canUse() {
-        ServerLevel serverLevel = (ServerLevel)this.mob.level();
-        BlockPos blockPos = this.mob.blockPosition();
-        return serverLevel.isVillage(blockPos) ? false : super.canUse();
+        ServerLevel level = (ServerLevel)this.mob.level();
+        BlockPos pos = this.mob.blockPosition();
+        return level.isVillage(pos) ? false : super.canUse();
     }
 
     @Override
     protected @Nullable Vec3 getPosition() {
-        ServerLevel serverLevel = (ServerLevel)this.mob.level();
-        BlockPos blockPos = this.mob.blockPosition();
-        SectionPos sectionPos = SectionPos.of(blockPos);
-        SectionPos sectionPos2 = BehaviorUtils.findSectionClosestToVillage(serverLevel, sectionPos, 2);
-        return sectionPos2 != sectionPos
-            ? DefaultRandomPos.getPosTowards(this.mob, 10, 7, Vec3.atBottomCenterOf(sectionPos2.center()), (float) (Math.PI / 2))
+        ServerLevel level = (ServerLevel)this.mob.level();
+        BlockPos pos = this.mob.blockPosition();
+        SectionPos sectionPos = SectionPos.of(pos);
+        SectionPos optimalSectionPos = BehaviorUtils.findSectionClosestToVillage(level, sectionPos, 2);
+        return optimalSectionPos != sectionPos
+            ? DefaultRandomPos.getPosTowards(this.mob, 10, 7, Vec3.atBottomCenterOf(optimalSectionPos.center()), (float) (Math.PI / 2))
             : null;
     }
 }

@@ -22,15 +22,15 @@ public class InactiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public void push(String string) {
+    public void push(final String name) {
     }
 
     @Override
-    public void push(Supplier<String> supplier) {
+    public void push(final Supplier<String> name) {
     }
 
     @Override
-    public void markForCharting(MetricCategory metricCategory) {
+    public void markForCharting(final MetricCategory category) {
     }
 
     @Override
@@ -38,29 +38,29 @@ public class InactiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public void popPush(String string) {
+    public void popPush(final String name) {
     }
 
     @Override
-    public void popPush(Supplier<String> supplier) {
+    public void popPush(final Supplier<String> name) {
     }
 
     @Override
-    public Zone zone(String string) {
+    public Zone zone(final String name) {
         return Zone.INACTIVE;
     }
 
     @Override
-    public Zone zone(Supplier<String> supplier) {
+    public Zone zone(final Supplier<String> name) {
         return Zone.INACTIVE;
     }
 
     @Override
-    public void incrementCounter(String string, int i) {
+    public void incrementCounter(final String name, final int amount) {
     }
 
     @Override
-    public void incrementCounter(Supplier<String> supplier, int i) {
+    public void incrementCounter(final Supplier<String> name, final int amount) {
     }
 
     @Override
@@ -69,7 +69,7 @@ public class InactiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public ActiveProfiler.@Nullable PathEntry getEntry(String string) {
+    public ActiveProfiler.@Nullable PathEntry getEntry(final String path) {
         return null;
     }
 

@@ -9,21 +9,21 @@ public class LayerDefinition {
     private final MeshDefinition mesh;
     private final MaterialDefinition material;
 
-    private LayerDefinition(MeshDefinition meshDefinition, MaterialDefinition materialDefinition) {
-        this.mesh = meshDefinition;
-        this.material = materialDefinition;
+    private LayerDefinition(final MeshDefinition mesh, final MaterialDefinition material) {
+        this.mesh = mesh;
+        this.material = material;
     }
 
-    public LayerDefinition apply(MeshTransformer meshTransformer) {
-        return new LayerDefinition(meshTransformer.apply(this.mesh), this.material);
+    public LayerDefinition apply(final MeshTransformer transformer) {
+        return new LayerDefinition(transformer.apply(this.mesh), this.material);
     }
 
     public ModelPart bakeRoot() {
         return this.mesh.getRoot().bake(this.material.xTexSize, this.material.yTexSize);
     }
 
-    public static LayerDefinition create(MeshDefinition meshDefinition, int i, int j) {
-        return new LayerDefinition(meshDefinition, new MaterialDefinition(i, j));
+    public static LayerDefinition create(final MeshDefinition mesh, final int xTexSize, final int yTexSize) {
+        return new LayerDefinition(mesh, new MaterialDefinition(xTexSize, yTexSize));
     }
 }
 

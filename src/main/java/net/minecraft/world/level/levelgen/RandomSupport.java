@@ -14,40 +14,40 @@ public final class RandomSupport {
     private static final AtomicLong SEED_UNIQUIFIER = new AtomicLong(8682522807148012L);
 
     @VisibleForTesting
-    public static long mixStafford13(long l) {
-        l = (l ^ l >>> 30) * -4658895280553007687L;
-        l = (l ^ l >>> 27) * -7723592293110705685L;
-        return l ^ l >>> 31;
+    public static long mixStafford13(long z) {
+        z = (z ^ z >>> 30) * -4658895280553007687L;
+        z = (z ^ z >>> 27) * -7723592293110705685L;
+        return z ^ z >>> 31;
     }
 
-    public static RandomSupport.Seed128bit upgradeSeedTo128bitUnmixed(long l) {
-        long m = l ^ 7640891576956012809L;
-        long n = m + -7046029254386353131L;
-        return new RandomSupport.Seed128bit(m, n);
+    public static RandomSupport.Seed128bit upgradeSeedTo128bitUnmixed(final long legacySeed) {
+        long lowBits = legacySeed ^ 7640891576956012809L;
+        long highBits = lowBits + -7046029254386353131L;
+        return new RandomSupport.Seed128bit(lowBits, highBits);
     }
 
-    public static RandomSupport.Seed128bit upgradeSeedTo128bit(long l) {
-        return upgradeSeedTo128bitUnmixed(l).mixed();
+    public static RandomSupport.Seed128bit upgradeSeedTo128bit(final long legacySeed) {
+        return upgradeSeedTo128bitUnmixed(legacySeed).mixed();
     }
 
-    public static RandomSupport.Seed128bit seedFromHashOf(String string) {
-        byte[] bs = MD5_128.hashString(string, StandardCharsets.UTF_8).asBytes();
-        long l = Longs.fromBytes(bs[0], bs[1], bs[2], bs[3], bs[4], bs[5], bs[6], bs[7]);
-        long m = Longs.fromBytes(bs[8], bs[9], bs[10], bs[11], bs[12], bs[13], bs[14], bs[15]);
-        return new RandomSupport.Seed128bit(l, m);
+    public static RandomSupport.Seed128bit seedFromHashOf(final String input) {
+        byte[] hashCode = MD5_128.hashString(input, StandardCharsets.UTF_8).asBytes();
+        long hashLo = Longs.fromBytes(hashCode[0], hashCode[1], hashCode[2], hashCode[3], hashCode[4], hashCode[5], hashCode[6], hashCode[7]);
+        long hashHi = Longs.fromBytes(hashCode[8], hashCode[9], hashCode[10], hashCode[11], hashCode[12], hashCode[13], hashCode[14], hashCode[15]);
+        return new RandomSupport.Seed128bit(hashLo, hashHi);
     }
 
     public static long generateUniqueSeed() {
-        return SEED_UNIQUIFIER.updateAndGet(l -> l * 1181783497276652981L) ^ System.nanoTime();
+        return SEED_UNIQUIFIER.updateAndGet(current -> current * 1181783497276652981L) ^ System.nanoTime();
     }
 
     public record Seed128bit(long seedLo, long seedHi) {
-        public RandomSupport.Seed128bit xor(long l, long m) {
-            return new RandomSupport.Seed128bit(this.seedLo ^ l, this.seedHi ^ m);
+        public RandomSupport.Seed128bit xor(final long lo, final long hi) {
+            return new RandomSupport.Seed128bit(this.seedLo ^ lo, this.seedHi ^ hi);
         }
 
-        public RandomSupport.Seed128bit xor(RandomSupport.Seed128bit seed128bit) {
-            return this.xor(seed128bit.seedLo, seed128bit.seedHi);
+        public RandomSupport.Seed128bit xor(final RandomSupport.Seed128bit other) {
+            return this.xor(other.seedLo, other.seedHi);
         }
 
         public RandomSupport.Seed128bit mixed() {

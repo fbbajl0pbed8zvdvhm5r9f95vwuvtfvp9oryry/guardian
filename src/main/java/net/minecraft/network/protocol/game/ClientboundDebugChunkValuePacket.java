@@ -21,8 +21,8 @@ public record ClientboundDebugChunkValuePacket(ChunkPos chunkPos, DebugSubscript
         return GamePacketTypes.CLIENTBOUND_DEBUG_CHUNK_VALUE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleDebugChunkValue(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleDebugChunkValue(this);
     }
 }
 

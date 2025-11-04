@@ -6,8 +6,8 @@ import net.minecraft.util.datafix.DataFixTypes;
 
 public record SavedDataType<T extends SavedData>(String id, Supplier<T> constructor, Codec<T> codec, DataFixTypes dataFixType) {
     @Override
-    public boolean equals(Object object) {
-        return object instanceof SavedDataType<?> savedDataType && this.id.equals(savedDataType.id);
+    public boolean equals(final Object obj) {
+        return obj instanceof SavedDataType<?> type && this.id.equals(type.id);
     }
 
     @Override

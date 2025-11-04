@@ -9,8 +9,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ClampedNormalFloat;
@@ -82,7 +82,7 @@ public class CaveFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> SCULK_PATCH_ANCIENT_CITY = FeatureUtils.createKey("sculk_patch_ancient_city");
     public static final ResourceKey<ConfiguredFeature<?, ?>> SCULK_VEIN = FeatureUtils.createKey("sculk_vein");
 
-    private static Holder<PlacedFeature> makeDripleaf(Direction direction) {
+    private static Holder<PlacedFeature> makeDripleaf(final Direction direction) {
         return PlacementUtils.inlinePlaced(
             Feature.BLOCK_COLUMN,
             new BlockColumnConfiguration(
@@ -118,45 +118,45 @@ public class CaveFeatures {
         );
     }
 
-    public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> bootstrapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
-        HolderGetter<StructureProcessorList> holderGetter2 = bootstrapContext.lookup(Registries.PROCESSOR_LIST);
-        FeatureUtils.register(bootstrapContext, MONSTER_ROOM, Feature.MONSTER_ROOM);
-        List<ResourceLocation> list = List.of(
-            ResourceLocation.withDefaultNamespace("fossil/spine_1"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_2"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_3"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_4"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_1"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_2"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_3"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_4")
+    public static void bootstrap(final BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
+        HolderGetter<StructureProcessorList> processorLists = context.lookup(Registries.PROCESSOR_LIST);
+        FeatureUtils.register(context, MONSTER_ROOM, Feature.MONSTER_ROOM);
+        List<Identifier> fossilStructures = List.of(
+            Identifier.withDefaultNamespace("fossil/spine_1"),
+            Identifier.withDefaultNamespace("fossil/spine_2"),
+            Identifier.withDefaultNamespace("fossil/spine_3"),
+            Identifier.withDefaultNamespace("fossil/spine_4"),
+            Identifier.withDefaultNamespace("fossil/skull_1"),
+            Identifier.withDefaultNamespace("fossil/skull_2"),
+            Identifier.withDefaultNamespace("fossil/skull_3"),
+            Identifier.withDefaultNamespace("fossil/skull_4")
         );
-        List<ResourceLocation> list2 = List.of(
-            ResourceLocation.withDefaultNamespace("fossil/spine_1_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_2_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_3_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/spine_4_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_1_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_2_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_3_coal"),
-            ResourceLocation.withDefaultNamespace("fossil/skull_4_coal")
+        List<Identifier> fossilCoalStructures = List.of(
+            Identifier.withDefaultNamespace("fossil/spine_1_coal"),
+            Identifier.withDefaultNamespace("fossil/spine_2_coal"),
+            Identifier.withDefaultNamespace("fossil/spine_3_coal"),
+            Identifier.withDefaultNamespace("fossil/spine_4_coal"),
+            Identifier.withDefaultNamespace("fossil/skull_1_coal"),
+            Identifier.withDefaultNamespace("fossil/skull_2_coal"),
+            Identifier.withDefaultNamespace("fossil/skull_3_coal"),
+            Identifier.withDefaultNamespace("fossil/skull_4_coal")
         );
-        Holder<StructureProcessorList> holder = holderGetter2.getOrThrow(ProcessorLists.FOSSIL_ROT);
+        Holder<StructureProcessorList> fossilRot = processorLists.getOrThrow(ProcessorLists.FOSSIL_ROT);
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FOSSIL_COAL,
             Feature.FOSSIL,
-            new FossilFeatureConfiguration(list, list2, holder, holderGetter2.getOrThrow(ProcessorLists.FOSSIL_COAL), 4)
+            new FossilFeatureConfiguration(fossilStructures, fossilCoalStructures, fossilRot, processorLists.getOrThrow(ProcessorLists.FOSSIL_COAL), 4)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FOSSIL_DIAMONDS,
             Feature.FOSSIL,
-            new FossilFeatureConfiguration(list, list2, holder, holderGetter2.getOrThrow(ProcessorLists.FOSSIL_DIAMONDS), 4)
+            new FossilFeatureConfiguration(fossilStructures, fossilCoalStructures, fossilRot, processorLists.getOrThrow(ProcessorLists.FOSSIL_DIAMONDS), 4)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             DRIPSTONE_CLUSTER,
             Feature.DRIPSTONE_CLUSTER,
             new DripstoneClusterConfiguration(
@@ -174,7 +174,7 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             LARGE_DRIPSTONE,
             Feature.LARGE_DRIPSTONE,
             new LargeDripstoneConfiguration(
@@ -190,7 +190,7 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             POINTED_DRIPSTONE,
             Feature.SIMPLE_RANDOM_SELECTOR,
             new SimpleRandomFeatureConfiguration(
@@ -210,14 +210,14 @@ public class CaveFeatures {
                 )
             )
         );
-        FeatureUtils.register(bootstrapContext, UNDERWATER_MAGMA, Feature.UNDERWATER_MAGMA, new UnderwaterMagmaConfiguration(5, 1, 0.5F));
-        MultifaceSpreadeableBlock multifaceSpreadeableBlock = (MultifaceSpreadeableBlock)Blocks.GLOW_LICHEN;
+        FeatureUtils.register(context, UNDERWATER_MAGMA, Feature.UNDERWATER_MAGMA, new UnderwaterMagmaConfiguration(5, 1, 0.5F));
+        MultifaceSpreadeableBlock glowLichenBlock = (MultifaceSpreadeableBlock)Blocks.GLOW_LICHEN;
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             GLOW_LICHEN,
             Feature.MULTIFACE_GROWTH,
             new MultifaceGrowthConfiguration(
-                multifaceSpreadeableBlock,
+                glowLichenBlock,
                 20,
                 false,
                 true,
@@ -237,11 +237,11 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             ROOTED_AZALEA_TREE,
             Feature.ROOT_SYSTEM,
             new RootSystemConfiguration(
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(TreeFeatures.AZALEA_TREE)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(TreeFeatures.AZALEA_TREE)),
                 3,
                 3,
                 BlockTags.AZALEA_ROOT_REPLACEABLE,
@@ -262,12 +262,12 @@ public class CaveFeatures {
                 )
             )
         );
-        WeightedStateProvider weightedStateProvider = new WeightedStateProvider(
+        WeightedStateProvider caveVinesBodyProvider = new WeightedStateProvider(
             WeightedList.<BlockState>builder()
                 .add(Blocks.CAVE_VINES_PLANT.defaultBlockState(), 4)
                 .add(Blocks.CAVE_VINES_PLANT.defaultBlockState().setValue(CaveVines.BERRIES, true), 1)
         );
-        RandomizedIntStateProvider randomizedIntStateProvider = new RandomizedIntStateProvider(
+        RandomizedIntStateProvider caveVinesHeadProvider = new RandomizedIntStateProvider(
             new WeightedStateProvider(
                 WeightedList.<BlockState>builder()
                     .add(Blocks.CAVE_VINES.defaultBlockState(), 4)
@@ -277,7 +277,7 @@ public class CaveFeatures {
             UniformInt.of(23, 25)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             CAVE_VINE,
             Feature.BLOCK_COLUMN,
             new BlockColumnConfiguration(
@@ -286,9 +286,9 @@ public class CaveFeatures {
                         new WeightedListInt(
                             WeightedList.<IntProvider>builder().add(UniformInt.of(0, 19), 2).add(UniformInt.of(0, 2), 3).add(UniformInt.of(0, 6), 10).build()
                         ),
-                        weightedStateProvider
+                        caveVinesBodyProvider
                     ),
-                    BlockColumnConfiguration.layer(ConstantInt.of(1), randomizedIntStateProvider)
+                    BlockColumnConfiguration.layer(ConstantInt.of(1), caveVinesHeadProvider)
                 ),
                 Direction.DOWN,
                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
@@ -296,16 +296,16 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             CAVE_VINE_IN_MOSS,
             Feature.BLOCK_COLUMN,
             new BlockColumnConfiguration(
                 List.of(
                     BlockColumnConfiguration.layer(
                         new WeightedListInt(WeightedList.<IntProvider>builder().add(UniformInt.of(0, 3), 5).add(UniformInt.of(1, 7), 1).build()),
-                        weightedStateProvider
+                        caveVinesBodyProvider
                     ),
-                    BlockColumnConfiguration.layer(ConstantInt.of(1), randomizedIntStateProvider)
+                    BlockColumnConfiguration.layer(ConstantInt.of(1), caveVinesHeadProvider)
                 ),
                 Direction.DOWN,
                 BlockPredicate.ONLY_IN_AIR_PREDICATE,
@@ -313,7 +313,7 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             MOSS_VEGETATION,
             Feature.SIMPLE_BLOCK,
             new SimpleBlockConfiguration(
@@ -328,13 +328,13 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             MOSS_PATCH,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
                 BlockTags.MOSS_REPLACEABLE,
                 BlockStateProvider.simple(Blocks.MOSS_BLOCK),
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(MOSS_VEGETATION)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(MOSS_VEGETATION)),
                 CaveSurface.FLOOR,
                 ConstantInt.of(1),
                 0.0F,
@@ -345,13 +345,13 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             MOSS_PATCH_BONEMEAL,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
                 BlockTags.MOSS_REPLACEABLE,
                 BlockStateProvider.simple(Blocks.MOSS_BLOCK),
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(MOSS_VEGETATION)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(MOSS_VEGETATION)),
                 CaveSurface.FLOOR,
                 ConstantInt.of(1),
                 0.0F,
@@ -362,7 +362,7 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             DRIPLEAF,
             Feature.SIMPLE_RANDOM_SELECTOR,
             new SimpleRandomFeatureConfiguration(
@@ -376,13 +376,13 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             CLAY_WITH_DRIPLEAVES,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
                 BlockTags.LUSH_GROUND_REPLACEABLE,
                 BlockStateProvider.simple(Blocks.CLAY),
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(DRIPLEAF)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(DRIPLEAF)),
                 CaveSurface.FLOOR,
                 ConstantInt.of(3),
                 0.8F,
@@ -393,13 +393,13 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             CLAY_POOL_WITH_DRIPLEAVES,
             Feature.WATERLOGGED_VEGETATION_PATCH,
             new VegetationPatchConfiguration(
                 BlockTags.LUSH_GROUND_REPLACEABLE,
                 BlockStateProvider.simple(Blocks.CLAY),
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(DRIPLEAF)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(DRIPLEAF)),
                 CaveSurface.FLOOR,
                 ConstantInt.of(3),
                 0.8F,
@@ -410,22 +410,22 @@ public class CaveFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             LUSH_CAVES_CLAY,
             Feature.RANDOM_BOOLEAN_SELECTOR,
             new RandomBooleanFeatureConfiguration(
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(CLAY_WITH_DRIPLEAVES)),
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(CLAY_POOL_WITH_DRIPLEAVES))
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(CLAY_WITH_DRIPLEAVES)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(CLAY_POOL_WITH_DRIPLEAVES))
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             MOSS_PATCH_CEILING,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
                 BlockTags.MOSS_REPLACEABLE,
                 BlockStateProvider.simple(Blocks.MOSS_BLOCK),
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(CAVE_VINE_IN_MOSS)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(CAVE_VINE_IN_MOSS)),
                 CaveSurface.CEILING,
                 UniformInt.of(1, 2),
                 0.0F,
@@ -435,11 +435,9 @@ public class CaveFeatures {
                 0.3F
             )
         );
+        FeatureUtils.register(context, SPORE_BLOSSOM, Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.SPORE_BLOSSOM)));
         FeatureUtils.register(
-            bootstrapContext, SPORE_BLOSSOM, Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.SPORE_BLOSSOM))
-        );
-        FeatureUtils.register(
-            bootstrapContext,
+            context,
             AMETHYST_GEODE,
             Feature.GEODE,
             new GeodeConfiguration(
@@ -472,19 +470,15 @@ public class CaveFeatures {
                 1
             )
         );
+        FeatureUtils.register(context, SCULK_PATCH_DEEP_DARK, Feature.SCULK_PATCH, new SculkPatchConfiguration(10, 32, 64, 0, 1, ConstantInt.of(0), 0.5F));
+        FeatureUtils.register(context, SCULK_PATCH_ANCIENT_CITY, Feature.SCULK_PATCH, new SculkPatchConfiguration(10, 32, 64, 0, 1, UniformInt.of(1, 3), 0.5F));
+        MultifaceSpreadeableBlock sculkVeinBlock = (MultifaceSpreadeableBlock)Blocks.SCULK_VEIN;
         FeatureUtils.register(
-            bootstrapContext, SCULK_PATCH_DEEP_DARK, Feature.SCULK_PATCH, new SculkPatchConfiguration(10, 32, 64, 0, 1, ConstantInt.of(0), 0.5F)
-        );
-        FeatureUtils.register(
-            bootstrapContext, SCULK_PATCH_ANCIENT_CITY, Feature.SCULK_PATCH, new SculkPatchConfiguration(10, 32, 64, 0, 1, UniformInt.of(1, 3), 0.5F)
-        );
-        MultifaceSpreadeableBlock multifaceSpreadeableBlock2 = (MultifaceSpreadeableBlock)Blocks.SCULK_VEIN;
-        FeatureUtils.register(
-            bootstrapContext,
+            context,
             SCULK_VEIN,
             Feature.MULTIFACE_GROWTH,
             new MultifaceGrowthConfiguration(
-                multifaceSpreadeableBlock2,
+                sculkVeinBlock,
                 20,
                 true,
                 true,

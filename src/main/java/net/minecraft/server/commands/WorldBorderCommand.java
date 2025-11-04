@@ -46,8 +46,8 @@ public class WorldBorderCommand {
         Component.translatable("commands.worldborder.damage.amount.failed")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("worldborder")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -55,22 +55,17 @@ public class WorldBorderCommand {
                         .then(
                             Commands.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
                                 .executes(
-                                    commandContext -> setSize(
-                                        commandContext.getSource(),
-                                        commandContext.getSource().getLevel().getWorldBorder().getSize()
-                                            + DoubleArgumentType.getDouble(commandContext, "distance"),
-                                        0L
+                                    c -> setSize(
+                                        c.getSource(), c.getSource().getLevel().getWorldBorder().getSize() + DoubleArgumentType.getDouble(c, "distance"), 0L
                                     )
                                 )
                                 .then(
                                     Commands.argument("time", TimeArgument.time(0))
                                         .executes(
-                                            commandContext -> setSize(
-                                                commandContext.getSource(),
-                                                commandContext.getSource().getLevel().getWorldBorder().getSize()
-                                                    + DoubleArgumentType.getDouble(commandContext, "distance"),
-                                                commandContext.getSource().getLevel().getWorldBorder().getLerpTime()
-                                                    + IntegerArgumentType.getInteger(commandContext, "time")
+                                            c -> setSize(
+                                                c.getSource(),
+                                                c.getSource().getLevel().getWorldBorder().getSize() + DoubleArgumentType.getDouble(c, "distance"),
+                                                c.getSource().getLevel().getWorldBorder().getLerpTime() + IntegerArgumentType.getInteger(c, "time")
                                             )
                                         )
                                 )
@@ -80,25 +75,18 @@ public class WorldBorderCommand {
                     Commands.literal("set")
                         .then(
                             Commands.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
-                                .executes(commandContext -> setSize(commandContext.getSource(), DoubleArgumentType.getDouble(commandContext, "distance"), 0L))
+                                .executes(c -> setSize(c.getSource(), DoubleArgumentType.getDouble(c, "distance"), 0L))
                                 .then(
                                     Commands.argument("time", TimeArgument.time(0))
                                         .executes(
-                                            commandContext -> setSize(
-                                                commandContext.getSource(),
-                                                DoubleArgumentType.getDouble(commandContext, "distance"),
-                                                IntegerArgumentType.getInteger(commandContext, "time")
-                                            )
+                                            c -> setSize(c.getSource(), DoubleArgumentType.getDouble(c, "distance"), IntegerArgumentType.getInteger(c, "time"))
                                         )
                                 )
                         )
                 )
                 .then(
                     Commands.literal("center")
-                        .then(
-                            Commands.argument("pos", Vec2Argument.vec2())
-                                .executes(commandContext -> setCenter(commandContext.getSource(), Vec2Argument.getVec2(commandContext, "pos")))
-                        )
+                        .then(Commands.argument("pos", Vec2Argument.vec2()).executes(c -> setCenter(c.getSource(), Vec2Argument.getVec2(c, "pos"))))
                 )
                 .then(
                     Commands.literal("damage")
@@ -106,111 +94,97 @@ public class WorldBorderCommand {
                             Commands.literal("amount")
                                 .then(
                                     Commands.argument("damagePerBlock", FloatArgumentType.floatArg(0.0F))
-                                        .executes(
-                                            commandContext -> setDamageAmount(
-                                                commandContext.getSource(), FloatArgumentType.getFloat(commandContext, "damagePerBlock")
-                                            )
-                                        )
+                                        .executes(c -> setDamageAmount(c.getSource(), FloatArgumentType.getFloat(c, "damagePerBlock")))
                                 )
                         )
                         .then(
                             Commands.literal("buffer")
                                 .then(
                                     Commands.argument("distance", FloatArgumentType.floatArg(0.0F))
-                                        .executes(
-                                            commandContext -> setDamageBuffer(
-                                                commandContext.getSource(), FloatArgumentType.getFloat(commandContext, "distance")
-                                            )
-                                        )
+                                        .executes(c -> setDamageBuffer(c.getSource(), FloatArgumentType.getFloat(c, "distance")))
                                 )
                         )
                 )
-                .then(Commands.literal("get").executes(commandContext -> getSize(commandContext.getSource())))
+                .then(Commands.literal("get").executes(c -> getSize(c.getSource())))
                 .then(
                     Commands.literal("warning")
                         .then(
                             Commands.literal("distance")
                                 .then(
                                     Commands.argument("distance", IntegerArgumentType.integer(0))
-                                        .executes(
-                                            commandContext -> setWarningDistance(
-                                                commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "distance")
-                                            )
-                                        )
+                                        .executes(c -> setWarningDistance(c.getSource(), IntegerArgumentType.getInteger(c, "distance")))
                                 )
                         )
                         .then(
                             Commands.literal("time")
                                 .then(
                                     Commands.argument("time", TimeArgument.time(0))
-                                        .executes(
-                                            commandContext -> setWarningTime(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time"))
-                                        )
+                                        .executes(c -> setWarningTime(c.getSource(), IntegerArgumentType.getInteger(c, "time")))
                                 )
                         )
                 )
         );
     }
 
-    private static int setDamageBuffer(CommandSourceStack commandSourceStack, float f) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
-        if (worldBorder.getSafeZone() == f) {
+    private static int setDamageBuffer(final CommandSourceStack source, final float distance) throws CommandSyntaxException {
+        WorldBorder border = source.getLevel().getWorldBorder();
+        if (border.getSafeZone() == distance) {
             throw ERROR_SAME_DAMAGE_BUFFER.create();
         }
 
-        worldBorder.setSafeZone(f);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", f)), true);
-        return (int)f;
+        border.setSafeZone(distance);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", distance)), true);
+        return (int)distance;
     }
 
-    private static int setDamageAmount(CommandSourceStack commandSourceStack, float f) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
-        if (worldBorder.getDamagePerBlock() == f) {
+    private static int setDamageAmount(final CommandSourceStack source, final float damagePerBlock) throws CommandSyntaxException {
+        WorldBorder border = source.getLevel().getWorldBorder();
+        if (border.getDamagePerBlock() == damagePerBlock) {
             throw ERROR_SAME_DAMAGE_AMOUNT.create();
         }
 
-        worldBorder.setDamagePerBlock(f);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", f)), true);
-        return (int)f;
+        border.setDamagePerBlock(damagePerBlock);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", damagePerBlock)), true);
+        return (int)damagePerBlock;
     }
 
-    private static int setWarningTime(CommandSourceStack commandSourceStack, int i) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
-        if (worldBorder.getWarningTime() == i) {
+    private static int setWarningTime(final CommandSourceStack source, final int ticks) throws CommandSyntaxException {
+        WorldBorder border = source.getLevel().getWorldBorder();
+        if (border.getWarningTime() == ticks) {
             throw ERROR_SAME_WARNING_TIME.create();
         }
 
-        worldBorder.setWarningTime(i);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.warning.time.success", formatTicksToSeconds(i)), true);
-        return i;
+        border.setWarningTime(ticks);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.warning.time.success", formatTicksToSeconds(ticks)), true);
+        return ticks;
     }
 
-    private static int setWarningDistance(CommandSourceStack commandSourceStack, int i) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
-        if (worldBorder.getWarningBlocks() == i) {
+    private static int setWarningDistance(final CommandSourceStack source, final int distance) throws CommandSyntaxException {
+        WorldBorder border = source.getLevel().getWorldBorder();
+        if (border.getWarningBlocks() == distance) {
             throw ERROR_SAME_WARNING_DISTANCE.create();
         }
 
-        worldBorder.setWarningBlocks(i);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.warning.distance.success", i), true);
-        return i;
+        border.setWarningBlocks(distance);
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.warning.distance.success", distance), true);
+        return distance;
     }
 
-    private static int getSize(CommandSourceStack commandSourceStack) {
-        double d = commandSourceStack.getLevel().getWorldBorder().getSize();
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
-        return Mth.floor(d + 0.5);
+    private static int getSize(final CommandSourceStack source) {
+        double size = source.getLevel().getWorldBorder().getSize();
+        source.sendSuccess(() -> Component.translatable("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", size)), false);
+        return Mth.floor(size + 0.5);
     }
 
-    private static int setCenter(CommandSourceStack commandSourceStack, Vec2 vec2) throws CommandSyntaxException {
-        WorldBorder worldBorder = commandSourceStack.getLevel().getWorldBorder();
-        if (worldBorder.getCenterX() == vec2.x && worldBorder.getCenterZ() == vec2.y) {
+    private static int setCenter(final CommandSourceStack source, final Vec2 center) throws CommandSyntaxException {
+        WorldBorder border = source.getLevel().getWorldBorder();
+        if (border.getCenterX() == center.x && border.getCenterZ() == center.y) {
             throw ERROR_SAME_CENTER.create();
-        } else if (!(Math.abs(vec2.x) > 2.9999984E7) && !(Math.abs(vec2.y) > 2.9999984E7)) {
-            worldBorder.setCenter(vec2.x, vec2.y);
-            commandSourceStack.sendSuccess(
+        } else if (!(Math.abs(center.x) > 2.9999984E7) && !(Math.abs(center.y) > 2.9999984E7)) {
+            border.setCenter(center.x, center.y);
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", vec2.x), String.format(Locale.ROOT, "%.2f", vec2.y)
+                    "commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", center.x), String.format(Locale.ROOT, "%.2f", center.y)
                 ),
                 true
             );
@@ -220,40 +194,40 @@ public class WorldBorderCommand {
         }
     }
 
-    private static int setSize(CommandSourceStack commandSourceStack, double d, long l) throws CommandSyntaxException {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        WorldBorder worldBorder = serverLevel.getWorldBorder();
-        double e = worldBorder.getSize();
-        if (e == d) {
+    private static int setSize(final CommandSourceStack source, final double distance, final long ticks) throws CommandSyntaxException {
+        ServerLevel level = source.getLevel();
+        WorldBorder border = level.getWorldBorder();
+        double current = border.getSize();
+        if (current == distance) {
             throw ERROR_SAME_SIZE.create();
         }
 
-        if (d < 1.0) {
+        if (distance < 1.0) {
             throw ERROR_TOO_SMALL.create();
         }
 
-        if (d > 5.999997E7F) {
+        if (distance > 5.999997E7F) {
             throw ERROR_TOO_BIG.create();
         }
 
-        String string = String.format(Locale.ROOT, "%.1f", d);
-        if (l > 0L) {
-            worldBorder.lerpSizeBetween(e, d, l, serverLevel.getGameTime());
-            if (d > e) {
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.set.grow", string, formatTicksToSeconds(l)), true);
+        String formattedDistance = String.format(Locale.ROOT, "%.1f", distance);
+        if (ticks > 0L) {
+            border.lerpSizeBetween(current, distance, ticks, level.getGameTime());
+            if (distance > current) {
+                source.sendSuccess(() -> Component.translatable("commands.worldborder.set.grow", formattedDistance, formatTicksToSeconds(ticks)), true);
             } else {
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.set.shrink", string, formatTicksToSeconds(l)), true);
+                source.sendSuccess(() -> Component.translatable("commands.worldborder.set.shrink", formattedDistance, formatTicksToSeconds(ticks)), true);
             }
         } else {
-            worldBorder.setSize(d);
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.worldborder.set.immediate", string), true);
+            border.setSize(distance);
+            source.sendSuccess(() -> Component.translatable("commands.worldborder.set.immediate", formattedDistance), true);
         }
 
-        return (int)(d - e);
+        return (int)(distance - current);
     }
 
-    private static String formatTicksToSeconds(long l) {
-        return String.format(Locale.ROOT, "%.2f", l / 20.0);
+    private static String formatTicksToSeconds(final long ticks) {
+        return String.format(Locale.ROOT, "%.2f", ticks / 20.0);
     }
 }
 

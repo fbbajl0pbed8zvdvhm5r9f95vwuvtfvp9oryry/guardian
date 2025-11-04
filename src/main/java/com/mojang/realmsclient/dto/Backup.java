@@ -25,38 +25,38 @@ public class Backup extends ValueObject {
     public final Map<String, String> metadata;
     public final Map<String, String> changeList = new HashMap<>();
 
-    private Backup(String string, Instant instant, long l, Map<String, String> map) {
-        this.backupId = string;
-        this.lastModified = instant;
-        this.size = l;
-        this.metadata = map;
+    private Backup(final String backupId, final Instant lastModified, final long size, final Map<String, String> metadata) {
+        this.backupId = backupId;
+        this.lastModified = lastModified;
+        this.size = size;
+        this.metadata = metadata;
     }
 
     public ZonedDateTime lastModifiedDate() {
         return ZonedDateTime.ofInstant(this.lastModified, ZoneId.systemDefault());
     }
 
-    public static @Nullable Backup parse(JsonElement jsonElement) {
-        JsonObject jsonObject = jsonElement.getAsJsonObject();
+    public static @Nullable Backup parse(final JsonElement node) {
+        JsonObject object = node.getAsJsonObject();
 
         try {
-            String string = JsonUtils.getStringOr("backupId", jsonObject, "");
-            Instant instant = JsonUtils.getDateOr("lastModifiedDate", jsonObject);
-            long l = JsonUtils.getLongOr("size", jsonObject, 0L);
-            Map<String, String> map = new HashMap<>();
-            if (jsonObject.has("metadata")) {
-                JsonObject jsonObject2 = jsonObject.getAsJsonObject("metadata");
+            String backupId = JsonUtils.getStringOr("backupId", object, "");
+            Instant lastModifiedDate = JsonUtils.getDateOr("lastModifiedDate", object);
+            long size = JsonUtils.getLongOr("size", object, 0L);
+            Map<String, String> metadata = new HashMap<>();
+            if (object.has("metadata")) {
+                JsonObject metadataObject = object.getAsJsonObject("metadata");
 
-                for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
-                    if (!entry.getValue().isJsonNull()) {
-                        map.put(entry.getKey(), entry.getValue().getAsString());
+                for (Entry<String, JsonElement> elem : metadataObject.entrySet()) {
+                    if (!elem.getValue().isJsonNull()) {
+                        metadata.put(elem.getKey(), elem.getValue().getAsString());
                     }
                 }
             }
 
-            return new Backup(string, instant, l, map);
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse Backup", exception);
+            return new Backup(backupId, lastModifiedDate, size, metadata);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse Backup", e);
             return null;
         }
     }

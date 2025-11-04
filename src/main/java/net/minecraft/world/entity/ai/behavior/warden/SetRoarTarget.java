@@ -9,21 +9,21 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.warden.Warden;
 
 public class SetRoarTarget {
-    public static <E extends Warden> BehaviorControl<E> create(Function<E, Optional<? extends LivingEntity>> function) {
+    public static <E extends Warden> BehaviorControl<E> create(final Function<E, Optional<? extends LivingEntity>> targetFinderFunction) {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.absent(MemoryModuleType.ROAR_TARGET),
-                    instance.absent(MemoryModuleType.ATTACK_TARGET),
-                    instance.registered(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
+            i -> i.group(
+                    i.absent(MemoryModuleType.ROAR_TARGET),
+                    i.absent(MemoryModuleType.ATTACK_TARGET),
+                    i.registered(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
                 )
-                .apply(instance, (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, warden, l) -> {
-                    Optional<? extends LivingEntity> optional = function.apply(warden);
-                    if (optional.filter(warden::canTargetEntity).isEmpty()) {
+                .apply(i, (roarTarget, attackTarget, cantReachSince) -> (level, body, timestamp) -> {
+                    Optional<? extends LivingEntity> target = targetFinderFunction.apply(body);
+                    if (target.filter(body::canTargetEntity).isEmpty()) {
                         return false;
                     }
 
-                    memoryAccessor.set(optional.get());
-                    memoryAccessor3.erase();
+                    roarTarget.set(target.get());
+                    cantReachSince.erase();
                     return true;
                 })
         );

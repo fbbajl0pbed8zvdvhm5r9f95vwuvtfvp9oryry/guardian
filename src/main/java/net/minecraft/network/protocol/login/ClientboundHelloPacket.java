@@ -17,25 +17,25 @@ public class ClientboundHelloPacket implements Packet<ClientLoginPacketListener>
     private final byte[] challenge;
     private final boolean shouldAuthenticate;
 
-    public ClientboundHelloPacket(String string, byte[] bs, byte[] cs, boolean bl) {
-        this.serverId = string;
-        this.publicKey = bs;
-        this.challenge = cs;
-        this.shouldAuthenticate = bl;
+    public ClientboundHelloPacket(final String serverId, final byte[] publicKey, final byte[] challenge, final boolean shouldAuthenticate) {
+        this.serverId = serverId;
+        this.publicKey = publicKey;
+        this.challenge = challenge;
+        this.shouldAuthenticate = shouldAuthenticate;
     }
 
-    private ClientboundHelloPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.serverId = friendlyByteBuf.readUtf(20);
-        this.publicKey = friendlyByteBuf.readByteArray();
-        this.challenge = friendlyByteBuf.readByteArray();
-        this.shouldAuthenticate = friendlyByteBuf.readBoolean();
+    private ClientboundHelloPacket(final FriendlyByteBuf input) {
+        this.serverId = input.readUtf(20);
+        this.publicKey = input.readByteArray();
+        this.challenge = input.readByteArray();
+        this.shouldAuthenticate = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.serverId);
-        friendlyByteBuf.writeByteArray(this.publicKey);
-        friendlyByteBuf.writeByteArray(this.challenge);
-        friendlyByteBuf.writeBoolean(this.shouldAuthenticate);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.serverId);
+        output.writeByteArray(this.publicKey);
+        output.writeByteArray(this.challenge);
+        output.writeBoolean(this.shouldAuthenticate);
     }
 
     @Override
@@ -43,8 +43,8 @@ public class ClientboundHelloPacket implements Packet<ClientLoginPacketListener>
         return LoginPacketTypes.CLIENTBOUND_HELLO;
     }
 
-    public void handle(ClientLoginPacketListener clientLoginPacketListener) {
-        clientLoginPacketListener.handleHello(this);
+    public void handle(final ClientLoginPacketListener listener) {
+        listener.handleHello(this);
     }
 
     public String getServerId() {

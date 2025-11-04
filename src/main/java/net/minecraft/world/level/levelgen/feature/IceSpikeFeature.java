@@ -10,50 +10,51 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class IceSpikeFeature extends Feature<NoneFeatureConfiguration> {
-    public IceSpikeFeature(Codec<NoneFeatureConfiguration> codec) {
+    public IceSpikeFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        RandomSource randomSource = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        WorldGenLevel level = context.level();
 
-        while (worldGenLevel.isEmptyBlock(blockPos) && blockPos.getY() > worldGenLevel.getMinY() + 2) {
-            blockPos = blockPos.below();
+        while (level.isEmptyBlock(origin) && origin.getY() > level.getMinY() + 2) {
+            origin = origin.below();
         }
 
-        if (!worldGenLevel.getBlockState(blockPos).is(Blocks.SNOW_BLOCK)) {
+        if (!level.getBlockState(origin).is(Blocks.SNOW_BLOCK)) {
             return false;
         }
 
-        blockPos = blockPos.above(randomSource.nextInt(4));
-        int i = randomSource.nextInt(4) + 7;
-        int j = i / 4 + randomSource.nextInt(2);
-        if (j > 1 && randomSource.nextInt(60) == 0) {
-            blockPos = blockPos.above(10 + randomSource.nextInt(30));
+        origin = origin.above(random.nextInt(4));
+        int height = random.nextInt(4) + 7;
+        int width = height / 4 + random.nextInt(2);
+        if (width > 1 && random.nextInt(60) == 0) {
+            origin = origin.above(10 + random.nextInt(30));
         }
 
-        for (int k = 0; k < i; k++) {
-            float f = (1.0F - (float)k / i) * j;
-            int l = Mth.ceil(f);
+        for (int yOff = 0; yOff < height; yOff++) {
+            float scale = (1.0F - (float)yOff / height) * width;
+            int newWidth = Mth.ceil(scale);
 
-            for (int m = -l; m <= l; m++) {
-                float g = Mth.abs(m) - 0.25F;
+            for (int xo = -newWidth; xo <= newWidth; xo++) {
+                float dx = Mth.abs(xo) - 0.25F;
 
-                for (int n = -l; n <= l; n++) {
-                    float h = Mth.abs(n) - 0.25F;
-                    if ((m == 0 && n == 0 || !(g * g + h * h > f * f)) && (m != -l && m != l && n != -l && n != l || !(randomSource.nextFloat() > 0.75F))) {
-                        BlockState blockState = worldGenLevel.getBlockState(blockPos.offset(m, k, n));
-                        if (blockState.isAir() || isDirt(blockState) || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.ICE)) {
-                            this.setBlock(worldGenLevel, blockPos.offset(m, k, n), Blocks.PACKED_ICE.defaultBlockState());
+                for (int zo = -newWidth; zo <= newWidth; zo++) {
+                    float dz = Mth.abs(zo) - 0.25F;
+                    if ((xo == 0 && zo == 0 || !(dx * dx + dz * dz > scale * scale))
+                        && (xo != -newWidth && xo != newWidth && zo != -newWidth && zo != newWidth || !(random.nextFloat() > 0.75F))) {
+                        BlockState state = level.getBlockState(origin.offset(xo, yOff, zo));
+                        if (state.isAir() || isDirt(state) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.ICE)) {
+                            this.setBlock(level, origin.offset(xo, yOff, zo), Blocks.PACKED_ICE.defaultBlockState());
                         }
 
-                        if (k != 0 && l > 1) {
-                            blockState = worldGenLevel.getBlockState(blockPos.offset(m, -k, n));
-                            if (blockState.isAir() || isDirt(blockState) || blockState.is(Blocks.SNOW_BLOCK) || blockState.is(Blocks.ICE)) {
-                                this.setBlock(worldGenLevel, blockPos.offset(m, -k, n), Blocks.PACKED_ICE.defaultBlockState());
+                        if (yOff != 0 && newWidth > 1) {
+                            state = level.getBlockState(origin.offset(xo, -yOff, zo));
+                            if (state.isAir() || isDirt(state) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.ICE)) {
+                                this.setBlock(level, origin.offset(xo, -yOff, zo), Blocks.PACKED_ICE.defaultBlockState());
                             }
                         }
                     }
@@ -61,36 +62,32 @@ public class IceSpikeFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        int o = j - 1;
-        if (o < 0) {
-            o = 0;
-        } else if (o > 1) {
-            o = 1;
+        int pillarWidth = width - 1;
+        if (pillarWidth < 0) {
+            pillarWidth = 0;
+        } else if (pillarWidth > 1) {
+            pillarWidth = 1;
         }
 
-        for (int p = -o; p <= o; p++) {
-            for (int q = -o; q <= o; q++) {
-                BlockPos blockPos2 = blockPos.offset(p, -1, q);
-                int r = 50;
-                if (Math.abs(p) == 1 && Math.abs(q) == 1) {
-                    r = randomSource.nextInt(5);
+        for (int xo = -pillarWidth; xo <= pillarWidth; xo++) {
+            for (int zo = -pillarWidth; zo <= pillarWidth; zo++) {
+                BlockPos iceBlock = origin.offset(xo, -1, zo);
+                int runLength = 50;
+                if (Math.abs(xo) == 1 && Math.abs(zo) == 1) {
+                    runLength = random.nextInt(5);
                 }
 
-                while (blockPos2.getY() > 50) {
-                    BlockState blockState2 = worldGenLevel.getBlockState(blockPos2);
-                    if (!blockState2.isAir()
-                        && !isDirt(blockState2)
-                        && !blockState2.is(Blocks.SNOW_BLOCK)
-                        && !blockState2.is(Blocks.ICE)
-                        && !blockState2.is(Blocks.PACKED_ICE)) {
+                while (iceBlock.getY() > 50) {
+                    BlockState state = level.getBlockState(iceBlock);
+                    if (!state.isAir() && !isDirt(state) && !state.is(Blocks.SNOW_BLOCK) && !state.is(Blocks.ICE) && !state.is(Blocks.PACKED_ICE)) {
                         break;
                     }
 
-                    this.setBlock(worldGenLevel, blockPos2, Blocks.PACKED_ICE.defaultBlockState());
-                    blockPos2 = blockPos2.below();
-                    if (--r <= 0) {
-                        blockPos2 = blockPos2.below(randomSource.nextInt(5) + 1);
-                        r = randomSource.nextInt(5);
+                    this.setBlock(level, iceBlock, Blocks.PACKED_ICE.defaultBlockState());
+                    iceBlock = iceBlock.below();
+                    if (--runLength <= 0) {
+                        iceBlock = iceBlock.below(random.nextInt(5) + 1);
+                        runLength = random.nextInt(5);
                     }
                 }
             }

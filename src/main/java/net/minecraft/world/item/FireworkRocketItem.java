@@ -20,29 +20,29 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
     public static final byte[] CRAFTABLE_DURATIONS = new byte[]{1, 2, 3};
     public static final double ROCKET_PLACEMENT_OFFSET = 0.15;
 
-    public FireworkRocketItem(Item.Properties properties) {
+    public FireworkRocketItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        Player player = useOnContext.getPlayer();
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        Player player = context.getPlayer();
         if (player != null && player.isFallFlying()) {
             return InteractionResult.PASS;
         }
 
         if (level instanceof ServerLevel serverLevel) {
-            ItemStack itemStack = useOnContext.getItemInHand();
-            Vec3 vec3 = useOnContext.getClickLocation();
-            Direction direction = useOnContext.getClickedFace();
+            ItemStack itemStack = context.getItemInHand();
+            Vec3 clickLocation = context.getClickLocation();
+            Direction direction = context.getClickedFace();
             Projectile.spawnProjectile(
                 new FireworkRocketEntity(
                     level,
-                    useOnContext.getPlayer(),
-                    vec3.x + direction.getStepX() * 0.15,
-                    vec3.y + direction.getStepY() * 0.15,
-                    vec3.z + direction.getStepZ() * 0.15,
+                    context.getPlayer(),
+                    clickLocation.x + direction.getStepX() * 0.15,
+                    clickLocation.y + direction.getStepY() * 0.15,
+                    clickLocation.z + direction.getStepZ() * 0.15,
                     itemStack
                 ),
                 serverLevel,
@@ -55,9 +55,9 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
         if (player.isFallFlying()) {
-            ItemStack itemStack = player.getItemInHand(interactionHand);
+            ItemStack itemStack = player.getItemInHand(hand);
             if (level instanceof ServerLevel serverLevel) {
                 if (player.dropAllLeashConnections(null)) {
                     level.playSound(null, player, SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -75,7 +75,7 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
     }
 
     @Override
-    public Projectile asProjectile(Level level, Position position, ItemStack itemStack, Direction direction) {
+    public Projectile asProjectile(final Level level, final Position position, final ItemStack itemStack, final Direction direction) {
         return new FireworkRocketEntity(level, itemStack.copyWithCount(1), position.x(), position.y(), position.z(), true);
     }
 
@@ -89,8 +89,8 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
             .build();
     }
 
-    private static Vec3 getEntityJustOutsideOfBlockPos(BlockSource blockSource, Direction direction) {
-        return blockSource.center()
+    private static Vec3 getEntityJustOutsideOfBlockPos(final BlockSource source, final Direction direction) {
+        return source.center()
             .add(direction.getStepX() * 0.5000099999997474, direction.getStepY() * 0.5000099999997474, direction.getStepZ() * 0.5000099999997474);
     }
 }

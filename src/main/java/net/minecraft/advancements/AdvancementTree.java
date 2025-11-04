@@ -9,54 +9,54 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class AdvancementTree {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Map<ResourceLocation, AdvancementNode> nodes = new Object2ObjectOpenHashMap<>();
+    private final Map<Identifier, AdvancementNode> nodes = new Object2ObjectOpenHashMap<>();
     private final Set<AdvancementNode> roots = new ObjectLinkedOpenHashSet<>();
     private final Set<AdvancementNode> tasks = new ObjectLinkedOpenHashSet<>();
     private AdvancementTree.@Nullable Listener listener;
 
-    private void remove(AdvancementNode advancementNode) {
-        for (AdvancementNode advancementNode2 : advancementNode.children()) {
-            this.remove(advancementNode2);
+    private void remove(final AdvancementNode node) {
+        for (AdvancementNode child : node.children()) {
+            this.remove(child);
         }
 
-        LOGGER.info("Forgot about advancement {}", advancementNode.holder());
-        this.nodes.remove(advancementNode.holder().id());
-        if (advancementNode.parent() == null) {
-            this.roots.remove(advancementNode);
+        LOGGER.info("Forgot about advancement {}", node.holder());
+        this.nodes.remove(node.holder().id());
+        if (node.parent() == null) {
+            this.roots.remove(node);
             if (this.listener != null) {
-                this.listener.onRemoveAdvancementRoot(advancementNode);
+                this.listener.onRemoveAdvancementRoot(node);
             }
         } else {
-            this.tasks.remove(advancementNode);
+            this.tasks.remove(node);
             if (this.listener != null) {
-                this.listener.onRemoveAdvancementTask(advancementNode);
+                this.listener.onRemoveAdvancementTask(node);
             }
         }
     }
 
-    public void remove(Set<ResourceLocation> set) {
-        for (ResourceLocation resourceLocation : set) {
-            AdvancementNode advancementNode = this.nodes.get(resourceLocation);
-            if (advancementNode == null) {
-                LOGGER.warn("Told to remove advancement {} but I don't know what that is", resourceLocation);
+    public void remove(final Set<Identifier> ids) {
+        for (Identifier id : ids) {
+            AdvancementNode advancement = this.nodes.get(id);
+            if (advancement == null) {
+                LOGGER.warn("Told to remove advancement {} but I don't know what that is", id);
             } else {
-                this.remove(advancementNode);
+                this.remove(advancement);
             }
         }
     }
 
-    public void addAll(Collection<AdvancementHolder> collection) {
-        List<AdvancementHolder> list = new ArrayList<>(collection);
+    public void addAll(final Collection<AdvancementHolder> advancements) {
+        List<AdvancementHolder> advancementsToAdd = new ArrayList<>(advancements);
 
-        while (!list.isEmpty()) {
-            if (!list.removeIf(this::tryInsert)) {
-                LOGGER.error("Couldn't load advancements: {}", list);
+        while (!advancementsToAdd.isEmpty()) {
+            if (!advancementsToAdd.removeIf(this::tryInsert)) {
+                LOGGER.error("Couldn't load advancements: {}", advancementsToAdd);
                 break;
             }
         }
@@ -64,28 +64,28 @@ public class AdvancementTree {
         LOGGER.info("Loaded {} advancements", this.nodes.size());
     }
 
-    private boolean tryInsert(AdvancementHolder advancementHolder) {
-        Optional<ResourceLocation> optional = advancementHolder.value().parent();
-        AdvancementNode advancementNode = optional.map(this.nodes::get).orElse(null);
-        if (advancementNode == null && optional.isPresent()) {
+    private boolean tryInsert(final AdvancementHolder holder) {
+        Optional<Identifier> parentId = holder.value().parent();
+        AdvancementNode parentNode = parentId.map(this.nodes::get).orElse(null);
+        if (parentNode == null && parentId.isPresent()) {
             return false;
         }
 
-        AdvancementNode advancementNode2 = new AdvancementNode(advancementHolder, advancementNode);
-        if (advancementNode != null) {
-            advancementNode.addChild(advancementNode2);
+        AdvancementNode node = new AdvancementNode(holder, parentNode);
+        if (parentNode != null) {
+            parentNode.addChild(node);
         }
 
-        this.nodes.put(advancementHolder.id(), advancementNode2);
-        if (advancementNode == null) {
-            this.roots.add(advancementNode2);
+        this.nodes.put(holder.id(), node);
+        if (parentNode == null) {
+            this.roots.add(node);
             if (this.listener != null) {
-                this.listener.onAddAdvancementRoot(advancementNode2);
+                this.listener.onAddAdvancementRoot(node);
             }
         } else {
-            this.tasks.add(advancementNode2);
+            this.tasks.add(node);
             if (this.listener != null) {
-                this.listener.onAddAdvancementTask(advancementNode2);
+                this.listener.onAddAdvancementTask(node);
             }
         }
 
@@ -109,35 +109,35 @@ public class AdvancementTree {
         return this.nodes.values();
     }
 
-    public @Nullable AdvancementNode get(ResourceLocation resourceLocation) {
-        return this.nodes.get(resourceLocation);
+    public @Nullable AdvancementNode get(final Identifier id) {
+        return this.nodes.get(id);
     }
 
-    public @Nullable AdvancementNode get(AdvancementHolder advancementHolder) {
-        return this.nodes.get(advancementHolder.id());
+    public @Nullable AdvancementNode get(final AdvancementHolder advancement) {
+        return this.nodes.get(advancement.id());
     }
 
-    public void setListener(AdvancementTree.@Nullable Listener listener) {
+    public void setListener(final AdvancementTree.@Nullable Listener listener) {
         this.listener = listener;
         if (listener != null) {
-            for (AdvancementNode advancementNode : this.roots) {
-                listener.onAddAdvancementRoot(advancementNode);
+            for (AdvancementNode root : this.roots) {
+                listener.onAddAdvancementRoot(root);
             }
 
-            for (AdvancementNode advancementNode2 : this.tasks) {
-                listener.onAddAdvancementTask(advancementNode2);
+            for (AdvancementNode task : this.tasks) {
+                listener.onAddAdvancementTask(task);
             }
         }
     }
 
     public interface Listener {
-        void onAddAdvancementRoot(AdvancementNode advancementNode);
+        void onAddAdvancementRoot(AdvancementNode root);
 
-        void onRemoveAdvancementRoot(AdvancementNode advancementNode);
+        void onRemoveAdvancementRoot(AdvancementNode root);
 
-        void onAddAdvancementTask(AdvancementNode advancementNode);
+        void onAddAdvancementTask(AdvancementNode task);
 
-        void onRemoveAdvancementTask(AdvancementNode advancementNode);
+        void onRemoveAdvancementTask(AdvancementNode task);
 
         void onAdvancementsCleared();
     }

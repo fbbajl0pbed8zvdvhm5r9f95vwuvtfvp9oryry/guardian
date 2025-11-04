@@ -4,9 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.minecraft.advancements.critereon.CollectionPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate;
+import net.minecraft.advancements.criterion.CollectionPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.SingleComponentItemPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -22,7 +22,7 @@ public record WrittenBookPredicate(
     Optional<Boolean> resolved
 ) implements SingleComponentItemPredicate<WrittenBookContent> {
     public static final Codec<WrittenBookPredicate> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 CollectionPredicate.<Filterable<Component>, WrittenBookPredicate.PagePredicate>codec(WrittenBookPredicate.PagePredicate.CODEC)
                     .optionalFieldOf("pages")
                     .forGetter(WrittenBookPredicate::pages),
@@ -31,7 +31,7 @@ public record WrittenBookPredicate(
                 MinMaxBounds.Ints.CODEC.optionalFieldOf("generation", MinMaxBounds.Ints.ANY).forGetter(WrittenBookPredicate::generation),
                 Codec.BOOL.optionalFieldOf("resolved").forGetter(WrittenBookPredicate::resolved)
             )
-            .apply(instance, WrittenBookPredicate::new)
+            .apply(i, WrittenBookPredicate::new)
     );
 
     @Override
@@ -39,17 +39,17 @@ public record WrittenBookPredicate(
         return DataComponents.WRITTEN_BOOK_CONTENT;
     }
 
-    public boolean matches(WrittenBookContent writtenBookContent) {
-        if (this.author.isPresent() && !this.author.get().equals(writtenBookContent.author())) {
+    public boolean matches(final WrittenBookContent value) {
+        if (this.author.isPresent() && !this.author.get().equals(value.author())) {
             return false;
-        } else if (this.title.isPresent() && !this.title.get().equals(writtenBookContent.title().raw())) {
+        } else if (this.title.isPresent() && !this.title.get().equals(value.title().raw())) {
             return false;
-        } else if (!this.generation.matches(writtenBookContent.generation())) {
+        } else if (!this.generation.matches(value.generation())) {
             return false;
         } else {
-            return this.resolved.isPresent() && this.resolved.get() != writtenBookContent.resolved()
+            return this.resolved.isPresent() && this.resolved.get() != value.resolved()
                 ? false
-                : !this.pages.isPresent() || this.pages.get().test(writtenBookContent.pages());
+                : !this.pages.isPresent() || this.pages.get().test(value.pages());
         }
     }
 
@@ -57,8 +57,8 @@ public record WrittenBookPredicate(
         public static final Codec<WrittenBookPredicate.PagePredicate> CODEC = ComponentSerialization.CODEC
             .xmap(WrittenBookPredicate.PagePredicate::new, WrittenBookPredicate.PagePredicate::contents);
 
-        public boolean test(Filterable<Component> filterable) {
-            return filterable.raw().equals(this.contents);
+        public boolean test(final Filterable<Component> value) {
+            return value.raw().equals(this.contents);
         }
     }
 }

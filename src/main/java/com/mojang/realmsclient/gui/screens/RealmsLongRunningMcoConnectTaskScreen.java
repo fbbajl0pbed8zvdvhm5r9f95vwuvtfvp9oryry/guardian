@@ -14,7 +14,7 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class RealmsLongRunningMcoConnectTaskScreen extends RealmsLongRunningMcoTaskScreen {
@@ -22,28 +22,28 @@ public class RealmsLongRunningMcoConnectTaskScreen extends RealmsLongRunningMcoT
     private final RealmsJoinInformation serverAddress;
     private final LinearLayout footer = LinearLayout.vertical();
 
-    public RealmsLongRunningMcoConnectTaskScreen(Screen screen, RealmsJoinInformation realmsJoinInformation, LongRunningTask longRunningTask) {
-        super(screen, longRunningTask);
-        this.task = longRunningTask;
-        this.serverAddress = realmsJoinInformation;
+    public RealmsLongRunningMcoConnectTaskScreen(final Screen lastScreen, final RealmsJoinInformation serverAddress, final LongRunningTask task) {
+        super(lastScreen, task);
+        this.task = task;
+        this.serverAddress = serverAddress;
     }
 
     @Override
     public void init() {
         super.init();
         if (this.serverAddress.regionData() != null && this.serverAddress.regionData().region() != null) {
-            LinearLayout linearLayout = LinearLayout.horizontal().spacing(10);
-            StringWidget stringWidget = new StringWidget(
+            LinearLayout regionInfo = LinearLayout.horizontal().spacing(10);
+            StringWidget region = new StringWidget(
                 Component.translatable("mco.connect.region", Component.translatable(this.serverAddress.regionData().region().translationKey)), this.font
             );
-            linearLayout.addChild(stringWidget);
-            ResourceLocation resourceLocation = this.serverAddress.regionData().serviceQuality() != null
+            regionInfo.addChild(region);
+            Identifier icon = this.serverAddress.regionData().serviceQuality() != null
                 ? this.serverAddress.regionData().serviceQuality().getIcon()
                 : ServiceQuality.UNKNOWN.getIcon();
-            linearLayout.addChild(ImageWidget.sprite(10, 8, resourceLocation), LayoutSettings::alignVerticallyTop);
-            this.footer.addChild(linearLayout, layoutSettings -> layoutSettings.paddingTop(40));
-            this.footer.visitWidgets(guiEventListener -> {
-                AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+            regionInfo.addChild(ImageWidget.sprite(10, 8, icon), LayoutSettings::alignVerticallyTop);
+            this.footer.addChild(regionInfo, layoutSettings -> layoutSettings.paddingTop(40));
+            this.footer.visitWidgets(x$0 -> {
+                AbstractWidget var10000 = this.addRenderableWidget(x$0);
             });
             this.repositionElements();
         }
@@ -52,10 +52,10 @@ public class RealmsLongRunningMcoConnectTaskScreen extends RealmsLongRunningMcoT
     @Override
     protected void repositionElements() {
         super.repositionElements();
-        int i = this.layout.getY() + this.layout.getHeight();
-        ScreenRectangle screenRectangle = new ScreenRectangle(0, i, this.width, this.height - i);
+        int contentBottom = this.layout.getY() + this.layout.getHeight();
+        ScreenRectangle footerRectangle = new ScreenRectangle(0, contentBottom, this.width, this.height - contentBottom);
         this.footer.arrangeElements();
-        FrameLayout.alignInRectangle(this.footer, screenRectangle, 0.5F, 0.0F);
+        FrameLayout.alignInRectangle(this.footer, footerRectangle, 0.5F, 0.0F);
     }
 
     @Override

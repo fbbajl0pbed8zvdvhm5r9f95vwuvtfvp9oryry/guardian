@@ -19,9 +19,9 @@ public interface Recipe<T extends RecipeInput> {
     StreamCodec<RegistryFriendlyByteBuf, Recipe<?>> STREAM_CODEC = ByteBufCodecs.registry(Registries.RECIPE_SERIALIZER)
         .dispatch(Recipe::getSerializer, RecipeSerializer::streamCodec);
 
-    boolean matches(T recipeInput, Level level);
+    boolean matches(T input, Level level);
 
-    ItemStack assemble(T recipeInput, HolderLookup.Provider provider);
+    ItemStack assemble(T input, final HolderLookup.Provider registries);
 
     default boolean isSpecial() {
         return false;

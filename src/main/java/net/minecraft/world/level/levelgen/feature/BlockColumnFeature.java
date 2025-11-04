@@ -7,48 +7,48 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockColumnConfiguration;
 
 public class BlockColumnFeature extends Feature<BlockColumnConfiguration> {
-    public BlockColumnFeature(Codec<BlockColumnConfiguration> codec) {
+    public BlockColumnFeature(final Codec<BlockColumnConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockColumnConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockColumnConfiguration blockColumnConfiguration = featurePlaceContext.config();
-        RandomSource randomSource = featurePlaceContext.random();
-        int i = blockColumnConfiguration.layers().size();
-        int[] is = new int[i];
-        int j = 0;
+    public boolean place(final FeaturePlaceContext<BlockColumnConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockColumnConfiguration config = context.config();
+        RandomSource random = context.random();
+        int layerCount = config.layers().size();
+        int[] layerHeights = new int[layerCount];
+        int totalHeight = 0;
 
-        for (int k = 0; k < i; k++) {
-            is[k] = blockColumnConfiguration.layers().get(k).height().sample(randomSource);
-            j += is[k];
+        for (int i = 0; i < layerCount; i++) {
+            layerHeights[i] = config.layers().get(i).height().sample(random);
+            totalHeight += layerHeights[i];
         }
 
-        if (j == 0) {
+        if (totalHeight == 0) {
             return false;
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = featurePlaceContext.origin().mutable();
-        BlockPos.MutableBlockPos mutableBlockPos2 = mutableBlockPos.mutable().move(blockColumnConfiguration.direction());
+        BlockPos.MutableBlockPos placePos = context.origin().mutable();
+        BlockPos.MutableBlockPos nextPos = placePos.mutable().move(config.direction());
 
-        for (int l = 0; l < j; l++) {
-            if (!blockColumnConfiguration.allowedPlacement().test(worldGenLevel, mutableBlockPos2)) {
-                truncate(is, j, l, blockColumnConfiguration.prioritizeTip());
+        for (int y = 0; y < totalHeight; y++) {
+            if (!config.allowedPlacement().test(level, nextPos)) {
+                truncate(layerHeights, totalHeight, y, config.prioritizeTip());
                 break;
             }
 
-            mutableBlockPos2.move(blockColumnConfiguration.direction());
+            nextPos.move(config.direction());
         }
 
-        for (int m = 0; m < i; m++) {
-            int n = is[m];
-            if (n != 0) {
-                BlockColumnConfiguration.Layer layer = blockColumnConfiguration.layers().get(m);
+        for (int i = 0; i < layerCount; i++) {
+            int count = layerHeights[i];
+            if (count != 0) {
+                BlockColumnConfiguration.Layer layer = config.layers().get(i);
 
-                for (int o = 0; o < n; o++) {
-                    worldGenLevel.setBlock(mutableBlockPos, layer.state().getState(randomSource, mutableBlockPos), 2);
-                    mutableBlockPos.move(blockColumnConfiguration.direction());
+                for (int y = 0; y < count; y++) {
+                    level.setBlock(placePos, layer.state().getState(random, placePos), 2);
+                    placePos.move(config.direction());
                 }
             }
         }
@@ -56,17 +56,17 @@ public class BlockColumnFeature extends Feature<BlockColumnConfiguration> {
         return true;
     }
 
-    private static void truncate(int[] is, int i, int j, boolean bl) {
-        int k = i - j;
-        int l = bl ? 1 : -1;
-        int m = bl ? 0 : is.length - 1;
-        int n = bl ? is.length : -1;
+    private static void truncate(final int[] layerHeights, final int totalHeight, final int newHeight, final boolean prioritizeTip) {
+        int amountToRemove = totalHeight - newHeight;
+        int direction = prioritizeTip ? 1 : -1;
+        int start = prioritizeTip ? 0 : layerHeights.length - 1;
+        int end = prioritizeTip ? layerHeights.length : -1;
 
-        for (int o = m; o != n && k > 0; o += l) {
-            int p = is[o];
-            int q = Math.min(p, k);
-            k -= q;
-            is[o] -= q;
+        for (int i = start; i != end && amountToRemove > 0; i += direction) {
+            int thisLayer = layerHeights[i];
+            int toRemoveFromLayer = Math.min(thisLayer, amountToRemove);
+            amountToRemove -= toRemoveFromLayer;
+            layerHeights[i] -= toRemoveFromLayer;
         }
     }
 }

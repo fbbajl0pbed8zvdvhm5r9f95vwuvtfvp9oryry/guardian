@@ -21,8 +21,8 @@ public record ClientboundDebugBlockValuePacket(BlockPos blockPos, DebugSubscript
         return GamePacketTypes.CLIENTBOUND_DEBUG_BLOCK_VALUE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleDebugBlockValue(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleDebugBlockValue(this);
     }
 }
 

@@ -31,26 +31,26 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     private NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
     private final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
         @Override
-        protected void onOpen(Level level, BlockPos blockPos, BlockState blockState) {
+        protected void onOpen(final Level level, final BlockPos pos, final BlockState blockState) {
             if (blockState.getBlock() instanceof ChestBlock chestBlock) {
-                ChestBlockEntity.playSound(level, blockPos, blockState, chestBlock.getOpenChestSound());
+                ChestBlockEntity.playSound(level, pos, blockState, chestBlock.getOpenChestSound());
             }
         }
 
         @Override
-        protected void onClose(Level level, BlockPos blockPos, BlockState blockState) {
+        protected void onClose(final Level level, final BlockPos pos, final BlockState blockState) {
             if (blockState.getBlock() instanceof ChestBlock chestBlock) {
-                ChestBlockEntity.playSound(level, blockPos, blockState, chestBlock.getCloseChestSound());
+                ChestBlockEntity.playSound(level, pos, blockState, chestBlock.getCloseChestSound());
             }
         }
 
         @Override
-        protected void openerCountChanged(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
-            ChestBlockEntity.this.signalOpenCount(level, blockPos, blockState, i, j);
+        protected void openerCountChanged(final Level level, final BlockPos pos, final BlockState blockState, final int previous, final int current) {
+            ChestBlockEntity.this.signalOpenCount(level, pos, blockState, previous, current);
         }
 
         @Override
-        public boolean isOwnContainer(Player player) {
+        public boolean isOwnContainer(final Player player) {
             if (!(player.containerMenu instanceof ChestMenu)) {
                 return false;
             }
@@ -62,12 +62,12 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     };
     private final ChestLidController chestLidController = new ChestLidController();
 
-    protected ChestBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected ChestBlockEntity(final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState) {
+        super(type, worldPosition, blockState);
     }
 
-    public ChestBlockEntity(BlockPos blockPos, BlockState blockState) {
-        this(BlockEntityType.CHEST, blockPos, blockState);
+    public ChestBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        this(BlockEntityType.CHEST, worldPosition, blockState);
     }
 
     @Override
@@ -81,54 +81,54 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            ContainerHelper.loadAllItems(valueInput, this.items);
+        if (!this.tryLoadLootTable(input)) {
+            ContainerHelper.loadAllItems(input, this.items);
         }
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        if (!this.trySaveLootTable(valueOutput)) {
-            ContainerHelper.saveAllItems(valueOutput, this.items);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        if (!this.trySaveLootTable(output)) {
+            ContainerHelper.saveAllItems(output, this.items);
         }
     }
 
-    public static void lidAnimateTick(Level level, BlockPos blockPos, BlockState blockState, ChestBlockEntity chestBlockEntity) {
-        chestBlockEntity.chestLidController.tickLid();
+    public static void lidAnimateTick(final Level level, final BlockPos pos, final BlockState state, final ChestBlockEntity entity) {
+        entity.chestLidController.tickLid();
     }
 
-    static void playSound(Level level, BlockPos blockPos, BlockState blockState, SoundEvent soundEvent) {
-        ChestType chestType = blockState.getValue(ChestBlock.TYPE);
-        if (chestType != ChestType.LEFT) {
-            double d = blockPos.getX() + 0.5;
-            double e = blockPos.getY() + 0.5;
-            double f = blockPos.getZ() + 0.5;
-            if (chestType == ChestType.RIGHT) {
+    private static void playSound(final Level level, final BlockPos worldPosition, final BlockState blockState, final SoundEvent event) {
+        ChestType type = blockState.getValue(ChestBlock.TYPE);
+        if (type != ChestType.LEFT) {
+            double x = worldPosition.getX() + 0.5;
+            double y = worldPosition.getY() + 0.5;
+            double z = worldPosition.getZ() + 0.5;
+            if (type == ChestType.RIGHT) {
                 Direction direction = ChestBlock.getConnectedDirection(blockState);
-                d += direction.getStepX() * 0.5;
-                f += direction.getStepZ() * 0.5;
+                x += direction.getStepX() * 0.5;
+                z += direction.getStepZ() * 0.5;
             }
 
-            level.playSound(null, d, e, f, soundEvent, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
+            level.playSound(null, x, y, z, event, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.1F + 0.9F);
         }
     }
 
     @Override
-    public boolean triggerEvent(int i, int j) {
-        if (i == 1) {
-            this.chestLidController.shouldBeOpen(j > 0);
+    public boolean triggerEvent(final int b0, final int b1) {
+        if (b0 == 1) {
+            this.chestLidController.shouldBeOpen(b1 > 0);
             return true;
         } else {
-            return super.triggerEvent(i, j);
+            return super.triggerEvent(b0, b1);
         }
     }
 
     @Override
-    public void startOpen(ContainerUser containerUser) {
+    public void startOpen(final ContainerUser containerUser) {
         if (!this.remove && !containerUser.getLivingEntity().isSpectator()) {
             this.openersCounter
                 .incrementOpeners(
@@ -138,7 +138,7 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     @Override
-    public void stopOpen(ContainerUser containerUser) {
+    public void stopOpen(final ContainerUser containerUser) {
         if (!this.remove && !containerUser.getLivingEntity().isSpectator()) {
             this.openersCounter.decrementOpeners(containerUser.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState());
         }
@@ -155,19 +155,19 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
     }
 
     @Override
-    protected void setItems(NonNullList<ItemStack> nonNullList) {
-        this.items = nonNullList;
+    protected void setItems(final NonNullList<ItemStack> items) {
+        this.items = items;
     }
 
     @Override
-    public float getOpenNess(float f) {
-        return this.chestLidController.getOpenness(f);
+    public float getOpenNess(final float a) {
+        return this.chestLidController.getOpenness(a);
     }
 
-    public static int getOpenCount(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockState blockState = blockGetter.getBlockState(blockPos);
-        if (blockState.hasBlockEntity()) {
-            BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
+    public static int getOpenCount(final BlockGetter level, final BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.hasBlockEntity()) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity instanceof ChestBlockEntity) {
                 return ((ChestBlockEntity)blockEntity).openersCounter.getOpenerCount();
             }
@@ -176,15 +176,15 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         return 0;
     }
 
-    public static void swapContents(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-        NonNullList<ItemStack> nonNullList = chestBlockEntity.getItems();
-        chestBlockEntity.setItems(chestBlockEntity2.getItems());
-        chestBlockEntity2.setItems(nonNullList);
+    public static void swapContents(final ChestBlockEntity one, final ChestBlockEntity two) {
+        NonNullList<ItemStack> items = one.getItems();
+        one.setItems(two.getItems());
+        two.setItems(items);
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return ChestMenu.threeRows(i, inventory, this);
+    protected AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return ChestMenu.threeRows(containerId, inventory, this);
     }
 
     public void recheckOpen() {
@@ -193,9 +193,9 @@ public class ChestBlockEntity extends RandomizableContainerBlockEntity implement
         }
     }
 
-    protected void signalOpenCount(Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
+    protected void signalOpenCount(final Level level, final BlockPos pos, final BlockState blockState, final int previous, final int current) {
         Block block = blockState.getBlock();
-        level.blockEvent(blockPos, block, 1, j);
+        level.blockEvent(pos, block, 1, current);
     }
 }
 

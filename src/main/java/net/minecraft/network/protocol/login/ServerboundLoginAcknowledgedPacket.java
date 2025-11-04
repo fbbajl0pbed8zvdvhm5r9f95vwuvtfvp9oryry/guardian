@@ -17,8 +17,8 @@ public class ServerboundLoginAcknowledgedPacket implements Packet<ServerLoginPac
         return LoginPacketTypes.SERVERBOUND_LOGIN_ACKNOWLEDGED;
     }
 
-    public void handle(ServerLoginPacketListener serverLoginPacketListener) {
-        serverLoginPacketListener.handleLoginAcknowledgement(this);
+    public void handle(final ServerLoginPacketListener listener) {
+        listener.handleLoginAcknowledgement(this);
     }
 
     @Override

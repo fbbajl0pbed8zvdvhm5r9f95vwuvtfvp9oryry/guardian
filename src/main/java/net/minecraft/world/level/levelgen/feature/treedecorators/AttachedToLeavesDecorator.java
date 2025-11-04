@@ -6,26 +6,24 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public class AttachedToLeavesDecorator extends TreeDecorator {
     public static final MapCodec<AttachedToLeavesDecorator> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(attachedToLeavesDecorator -> attachedToLeavesDecorator.probability),
-                Codec.intRange(0, 16).fieldOf("exclusion_radius_xz").forGetter(attachedToLeavesDecorator -> attachedToLeavesDecorator.exclusionRadiusXZ),
-                Codec.intRange(0, 16).fieldOf("exclusion_radius_y").forGetter(attachedToLeavesDecorator -> attachedToLeavesDecorator.exclusionRadiusY),
-                BlockStateProvider.CODEC.fieldOf("block_provider").forGetter(attachedToLeavesDecorator -> attachedToLeavesDecorator.blockProvider),
-                Codec.intRange(1, 16).fieldOf("required_empty_blocks").forGetter(attachedToLeavesDecorator -> attachedToLeavesDecorator.requiredEmptyBlocks),
-                ExtraCodecs.nonEmptyList(Direction.CODEC.listOf())
-                    .fieldOf("directions")
-                    .forGetter(attachedToLeavesDecorator -> attachedToLeavesDecorator.directions)
+        i -> i.group(
+                Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(p -> p.probability),
+                Codec.intRange(0, 16).fieldOf("exclusion_radius_xz").forGetter(p -> p.exclusionRadiusXZ),
+                Codec.intRange(0, 16).fieldOf("exclusion_radius_y").forGetter(p -> p.exclusionRadiusY),
+                BlockStateProvider.CODEC.fieldOf("block_provider").forGetter(p -> p.blockProvider),
+                Codec.intRange(1, 16).fieldOf("required_empty_blocks").forGetter(p -> p.requiredEmptyBlocks),
+                ExtraCodecs.nonEmptyList(Direction.CODEC.listOf()).fieldOf("directions").forGetter(p -> p.directions)
             )
-            .apply(instance, AttachedToLeavesDecorator::new)
+            .apply(i, AttachedToLeavesDecorator::new)
     );
     protected final float probability;
     protected final int exclusionRadiusXZ;
@@ -34,40 +32,49 @@ public class AttachedToLeavesDecorator extends TreeDecorator {
     protected final int requiredEmptyBlocks;
     protected final List<Direction> directions;
 
-    public AttachedToLeavesDecorator(float f, int i, int j, BlockStateProvider blockStateProvider, int k, List<Direction> list) {
-        this.probability = f;
-        this.exclusionRadiusXZ = i;
-        this.exclusionRadiusY = j;
-        this.blockProvider = blockStateProvider;
-        this.requiredEmptyBlocks = k;
-        this.directions = list;
+    public AttachedToLeavesDecorator(
+        final float probability,
+        final int exclusionRadiusXZ,
+        final int exclusionRadiusY,
+        final BlockStateProvider blockProvider,
+        final int requiredEmptyBlocks,
+        final List<Direction> directions
+    ) {
+        this.probability = probability;
+        this.exclusionRadiusXZ = exclusionRadiusXZ;
+        this.exclusionRadiusY = exclusionRadiusY;
+        this.blockProvider = blockProvider;
+        this.requiredEmptyBlocks = requiredEmptyBlocks;
+        this.directions = directions;
     }
 
     @Override
-    public void place(TreeDecorator.Context context) {
-        Set<BlockPos> set = new HashSet<>();
-        RandomSource randomSource = context.random();
+    public void place(final TreeDecorator.Context context) {
+        Set<BlockPos> propaguleBlacklist = new HashSet<>();
+        RandomSource random = context.random();
 
-        for (BlockPos blockPos : Util.shuffledCopy(context.leaves(), randomSource)) {
-            Direction direction = Util.getRandom(this.directions, randomSource);
-            BlockPos blockPos2 = blockPos.relative(direction);
-            if (!set.contains(blockPos2) && randomSource.nextFloat() < this.probability && this.hasRequiredEmptyBlocks(context, blockPos, direction)) {
-                BlockPos blockPos3 = blockPos2.offset(-this.exclusionRadiusXZ, -this.exclusionRadiusY, -this.exclusionRadiusXZ);
-                BlockPos blockPos4 = blockPos2.offset(this.exclusionRadiusXZ, this.exclusionRadiusY, this.exclusionRadiusXZ);
+        for (BlockPos leafPos : Util.shuffledCopy(context.leaves(), random)) {
+            Direction direction = Util.getRandom(this.directions, random);
+            BlockPos placementPos = leafPos.relative(direction);
+            if (!propaguleBlacklist.contains(placementPos) && random.nextFloat() < this.probability && this.hasRequiredEmptyBlocks(context, leafPos, direction)
+                )
+             {
+                BlockPos corner1 = placementPos.offset(-this.exclusionRadiusXZ, -this.exclusionRadiusY, -this.exclusionRadiusXZ);
+                BlockPos corner2 = placementPos.offset(this.exclusionRadiusXZ, this.exclusionRadiusY, this.exclusionRadiusXZ);
 
-                for (BlockPos blockPos5 : BlockPos.betweenClosed(blockPos3, blockPos4)) {
-                    set.add(blockPos5.immutable());
+                for (BlockPos inPos : BlockPos.betweenClosed(corner1, corner2)) {
+                    propaguleBlacklist.add(inPos.immutable());
                 }
 
-                context.setBlock(blockPos2, this.blockProvider.getState(randomSource, blockPos2));
+                context.setBlock(placementPos, this.blockProvider.getState(random, placementPos));
             }
         }
     }
 
-    private boolean hasRequiredEmptyBlocks(TreeDecorator.Context context, BlockPos blockPos, Direction direction) {
+    private boolean hasRequiredEmptyBlocks(final TreeDecorator.Context context, final BlockPos leafPos, final Direction direction) {
         for (int i = 1; i <= this.requiredEmptyBlocks; i++) {
-            BlockPos blockPos2 = blockPos.relative(direction, i);
-            if (!context.isAir(blockPos2)) {
+            BlockPos offsetPos = leafPos.relative(direction, i);
+            if (!context.isAir(offsetPos)) {
                 return false;
             }
         }

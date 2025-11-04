@@ -17,27 +17,27 @@ public abstract class ItemStackTagFix extends DataFix {
     private final String name;
     private final Predicate<String> idFilter;
 
-    public ItemStackTagFix(Schema schema, String string, Predicate<String> predicate) {
-        super(schema, false);
-        this.name = string;
-        this.idFilter = predicate;
+    public ItemStackTagFix(final Schema outputSchema, final String name, final Predicate<String> idFilter) {
+        super(outputSchema, false);
+        this.name = name;
+        this.idFilter = idFilter;
     }
 
     @Override
     public final TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        return this.fixTypeEverywhereTyped(this.name, type, createFixer(type, this.idFilter, this::fixItemStackTag));
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        return this.fixTypeEverywhereTyped(this.name, itemStackType, createFixer(itemStackType, this.idFilter, this::fixItemStackTag));
     }
 
-    public static UnaryOperator<Typed<?>> createFixer(Type<?> type, Predicate<String> predicate, UnaryOperator<Typed<?>> unaryOperator) {
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("tag");
-        return typed -> {
-            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-            return optional.isPresent() && predicate.test(optional.get().getSecond()) ? typed.updateTyped(opticFinder2, unaryOperator) : typed;
+    public static UnaryOperator<Typed<?>> createFixer(final Type<?> itemStackType, final Predicate<String> idFilter, final UnaryOperator<Typed<?>> fixer) {
+        OpticFinder<Pair<String, String>> idF = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> tagF = itemStackType.findField("tag");
+        return input -> {
+            Optional<Pair<String, String>> idOpt = input.getOptional(idF);
+            return idOpt.isPresent() && idFilter.test(idOpt.get().getSecond()) ? input.updateTyped(tagF, fixer) : input;
         };
     }
 
-    protected abstract Typed<?> fixItemStackTag(Typed<?> typed);
+    protected abstract Typed<?> fixItemStackTag(final Typed<?> tag);
 }
 

@@ -9,50 +9,50 @@ import net.minecraft.world.level.block.state.BlockState;
 public interface ChangeOverTimeBlock<T extends Enum<T>> {
     int SCAN_DISTANCE = 4;
 
-    Optional<BlockState> getNext(BlockState blockState);
+    Optional<BlockState> getNext(BlockState state);
 
     float getChanceModifier();
 
-    default void changeOverTime(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        float f = 0.05688889F;
-        if (randomSource.nextFloat() < 0.05688889F) {
-            this.getNextState(blockState, serverLevel, blockPos, randomSource).ifPresent(blockStatex -> serverLevel.setBlockAndUpdate(blockPos, blockStatex));
+    default void changeOverTime(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        float eachBlockOncePerDayChance = 0.05688889F;
+        if (random.nextFloat() < 0.05688889F) {
+            this.getNextState(state, level, pos, random).ifPresent(weatheredState -> level.setBlockAndUpdate(pos, weatheredState));
         }
     }
 
     T getAge();
 
-    default Optional<BlockState> getNextState(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        int i = this.getAge().ordinal();
-        int j = 0;
-        int k = 0;
+    default Optional<BlockState> getNextState(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        int ownAge = this.getAge().ordinal();
+        int sameAgeCount = 0;
+        int olderCount = 0;
 
-        for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, 4, 4, 4)) {
-            int l = blockPos2.distManhattan(blockPos);
-            if (l > 4) {
+        for (BlockPos blockPos : BlockPos.withinManhattan(pos, 4, 4, 4)) {
+            int manhattanDistance = blockPos.distManhattan(pos);
+            if (manhattanDistance > 4) {
                 break;
             }
 
-            if (!blockPos2.equals(blockPos) && serverLevel.getBlockState(blockPos2).getBlock() instanceof ChangeOverTimeBlock<?> changeOverTimeBlock) {
-                Enum<?> enum_ = changeOverTimeBlock.getAge();
-                if (this.getAge().getClass() == enum_.getClass()) {
-                    int m = enum_.ordinal();
-                    if (m < i) {
+            if (!blockPos.equals(pos) && level.getBlockState(blockPos).getBlock() instanceof ChangeOverTimeBlock<?> neighborBlock) {
+                Enum<?> neighborAge = neighborBlock.getAge();
+                if (this.getAge().getClass() == neighborAge.getClass()) {
+                    int foundAge = neighborAge.ordinal();
+                    if (foundAge < ownAge) {
                         return Optional.empty();
                     }
 
-                    if (m > i) {
-                        k++;
+                    if (foundAge > ownAge) {
+                        olderCount++;
                     } else {
-                        j++;
+                        sameAgeCount++;
                     }
                 }
             }
         }
 
-        float f = (float)(k + 1) / (k + j + 1);
-        float g = f * f * this.getChanceModifier();
-        return randomSource.nextFloat() < g ? this.getNext(blockState) : Optional.empty();
+        float chance = (float)(olderCount + 1) / (olderCount + sameAgeCount + 1);
+        float actualChance = chance * chance * this.getChanceModifier();
+        return random.nextFloat() < actualChance ? this.getNext(state) : Optional.empty();
     }
 }
 

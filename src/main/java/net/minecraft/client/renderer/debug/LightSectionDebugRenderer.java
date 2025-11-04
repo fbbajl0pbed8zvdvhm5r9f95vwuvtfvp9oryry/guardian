@@ -31,16 +31,18 @@ public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRende
     private Instant lastUpdateTime = Instant.now();
     private LightSectionDebugRenderer.@Nullable SectionData data;
 
-    public LightSectionDebugRenderer(Minecraft minecraft, LightLayer lightLayer) {
+    public LightSectionDebugRenderer(final Minecraft minecraft, final LightLayer lightLayer) {
         this.minecraft = minecraft;
         this.lightLayer = lightLayer;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        Instant instant = Instant.now();
-        if (this.data == null || Duration.between(this.lastUpdateTime, instant).compareTo(REFRESH_INTERVAL) > 0) {
-            this.lastUpdateTime = instant;
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        Instant time = Instant.now();
+        if (this.data == null || Duration.between(this.lastUpdateTime, time).compareTo(REFRESH_INTERVAL) > 0) {
+            this.lastUpdateTime = time;
             this.data = new LightSectionDebugRenderer.SectionData(
                 this.minecraft.level.getLightEngine(), SectionPos.of(this.minecraft.player.blockPosition()), 10, this.lightLayer
             );
@@ -52,71 +54,75 @@ public class LightSectionDebugRenderer implements DebugRenderer.SimpleDebugRende
         renderFaces(this.data.lightShape, this.data.minPos, LIGHT_ONLY_COLOR);
     }
 
-    private static void renderFaces(DiscreteVoxelShape discreteVoxelShape, SectionPos sectionPos, int i) {
-        discreteVoxelShape.forAllFaces((direction, j, k, l) -> {
-            int m = j + sectionPos.getX();
-            int n = k + sectionPos.getY();
-            int o = l + sectionPos.getZ();
-            renderFace(direction, m, n, o, i);
+    private static void renderFaces(final DiscreteVoxelShape shape, final SectionPos minSection, final int color) {
+        shape.forAllFaces((direction, x, y, z) -> {
+            int sectionX = x + minSection.getX();
+            int sectionY = y + minSection.getY();
+            int sectionZ = z + minSection.getZ();
+            renderFace(direction, sectionX, sectionY, sectionZ, color);
         });
     }
 
-    private static void renderEdges(DiscreteVoxelShape discreteVoxelShape, SectionPos sectionPos, int i) {
-        discreteVoxelShape.forAllEdges((j, k, l, m, n, o) -> {
-            int p = j + sectionPos.getX();
-            int q = k + sectionPos.getY();
-            int r = l + sectionPos.getZ();
-            int s = m + sectionPos.getX();
-            int t = n + sectionPos.getY();
-            int u = o + sectionPos.getZ();
-            renderEdge(p, q, r, s, t, u, i);
+    private static void renderEdges(final DiscreteVoxelShape shape, final SectionPos minSection, final int color) {
+        shape.forAllEdges((x0, y0, z0, x1, y1, z1) -> {
+            int sectionX0 = x0 + minSection.getX();
+            int sectionY0 = y0 + minSection.getY();
+            int sectionZ0 = z0 + minSection.getZ();
+            int sectionX1 = x1 + minSection.getX();
+            int sectionY1 = y1 + minSection.getY();
+            int sectionZ1 = z1 + minSection.getZ();
+            renderEdge(sectionX0, sectionY0, sectionZ0, sectionX1, sectionY1, sectionZ1, color);
         }, true);
     }
 
-    private static void renderFace(Direction direction, int i, int j, int k, int l) {
-        Vec3 vec3 = new Vec3(SectionPos.sectionToBlockCoord(i), SectionPos.sectionToBlockCoord(j), SectionPos.sectionToBlockCoord(k));
-        Vec3 vec32 = vec3.add(16.0, 16.0, 16.0);
-        Gizmos.rect(vec3, vec32, direction, GizmoStyle.fill(l));
+    private static void renderFace(final Direction direction, final int sectionX, final int sectionY, final int sectionZ, final int color) {
+        Vec3 cuboidCornerA = new Vec3(
+            SectionPos.sectionToBlockCoord(sectionX), SectionPos.sectionToBlockCoord(sectionY), SectionPos.sectionToBlockCoord(sectionZ)
+        );
+        Vec3 cuboidCornerB = cuboidCornerA.add(16.0, 16.0, 16.0);
+        Gizmos.rect(cuboidCornerA, cuboidCornerB, direction, GizmoStyle.fill(color));
     }
 
-    private static void renderEdge(int i, int j, int k, int l, int m, int n, int o) {
-        double d = SectionPos.sectionToBlockCoord(i);
-        double e = SectionPos.sectionToBlockCoord(j);
-        double f = SectionPos.sectionToBlockCoord(k);
-        double g = SectionPos.sectionToBlockCoord(l);
-        double h = SectionPos.sectionToBlockCoord(m);
-        double p = SectionPos.sectionToBlockCoord(n);
-        int q = ARGB.opaque(o);
-        Gizmos.line(new Vec3(d, e, f), new Vec3(g, h, p), q);
+    private static void renderEdge(
+        final int sectionX0, final int sectionY0, final int sectionZ0, final int sectionX1, final int sectionY1, final int sectionZ1, final int color
+    ) {
+        double x0 = SectionPos.sectionToBlockCoord(sectionX0);
+        double y0 = SectionPos.sectionToBlockCoord(sectionY0);
+        double z0 = SectionPos.sectionToBlockCoord(sectionZ0);
+        double x1 = SectionPos.sectionToBlockCoord(sectionX1);
+        double y1 = SectionPos.sectionToBlockCoord(sectionY1);
+        double z1 = SectionPos.sectionToBlockCoord(sectionZ1);
+        int opaqueColor = ARGB.opaque(color);
+        Gizmos.line(new Vec3(x0, y0, z0), new Vec3(x1, y1, z1), opaqueColor);
     }
 
     @Environment(EnvType.CLIENT)
-    static final class SectionData {
-        final DiscreteVoxelShape lightAndBlocksShape;
-        final DiscreteVoxelShape lightShape;
-        final SectionPos minPos;
+    private static final class SectionData {
+        private final DiscreteVoxelShape lightAndBlocksShape;
+        private final DiscreteVoxelShape lightShape;
+        private final SectionPos minPos;
 
-        SectionData(LevelLightEngine levelLightEngine, SectionPos sectionPos, int i, LightLayer lightLayer) {
-            int j = i * 2 + 1;
-            this.lightAndBlocksShape = new BitSetDiscreteVoxelShape(j, j, j);
-            this.lightShape = new BitSetDiscreteVoxelShape(j, j, j);
+        private SectionData(final LevelLightEngine engine, final SectionPos centerPos, final int radius, final LightLayer lightLayer) {
+            int size = radius * 2 + 1;
+            this.lightAndBlocksShape = new BitSetDiscreteVoxelShape(size, size, size);
+            this.lightShape = new BitSetDiscreteVoxelShape(size, size, size);
 
-            for (int k = 0; k < j; k++) {
-                for (int l = 0; l < j; l++) {
-                    for (int m = 0; m < j; m++) {
-                        SectionPos sectionPos2 = SectionPos.of(sectionPos.x() + m - i, sectionPos.y() + l - i, sectionPos.z() + k - i);
-                        LayerLightSectionStorage.SectionType sectionType = levelLightEngine.getDebugSectionType(lightLayer, sectionPos2);
-                        if (sectionType == LayerLightSectionStorage.SectionType.LIGHT_AND_DATA) {
-                            this.lightAndBlocksShape.fill(m, l, k);
-                            this.lightShape.fill(m, l, k);
-                        } else if (sectionType == LayerLightSectionStorage.SectionType.LIGHT_ONLY) {
-                            this.lightShape.fill(m, l, k);
+            for (int z = 0; z < size; z++) {
+                for (int y = 0; y < size; y++) {
+                    for (int x = 0; x < size; x++) {
+                        SectionPos pos = SectionPos.of(centerPos.x() + x - radius, centerPos.y() + y - radius, centerPos.z() + z - radius);
+                        LayerLightSectionStorage.SectionType type = engine.getDebugSectionType(lightLayer, pos);
+                        if (type == LayerLightSectionStorage.SectionType.LIGHT_AND_DATA) {
+                            this.lightAndBlocksShape.fill(x, y, z);
+                            this.lightShape.fill(x, y, z);
+                        } else if (type == LayerLightSectionStorage.SectionType.LIGHT_ONLY) {
+                            this.lightShape.fill(x, y, z);
                         }
                     }
                 }
             }
 
-            this.minPos = SectionPos.of(sectionPos.x() - i, sectionPos.y() - i, sectionPos.z() - i);
+            this.minPos = SectionPos.of(centerPos.x() - radius, centerPos.y() - radius, centerPos.z() - radius);
         }
     }
 }

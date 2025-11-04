@@ -11,27 +11,27 @@ import net.minecraft.resources.ResourceKey;
 
 public class FunctionGameTestInstance extends GameTestInstance {
     public static final MapCodec<FunctionGameTestInstance> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ResourceKey.codec(Registries.TEST_FUNCTION).fieldOf("function").forGetter(FunctionGameTestInstance::function),
                 TestData.CODEC.forGetter(GameTestInstance::info)
             )
-            .apply(instance, FunctionGameTestInstance::new)
+            .apply(i, FunctionGameTestInstance::new)
     );
     private final ResourceKey<Consumer<GameTestHelper>> function;
 
-    public FunctionGameTestInstance(ResourceKey<Consumer<GameTestHelper>> resourceKey, TestData<Holder<TestEnvironmentDefinition>> testData) {
-        super(testData);
-        this.function = resourceKey;
+    public FunctionGameTestInstance(final ResourceKey<Consumer<GameTestHelper>> function, final TestData<Holder<TestEnvironmentDefinition>> info) {
+        super(info);
+        this.function = function;
     }
 
     @Override
-    public void run(GameTestHelper gameTestHelper) {
-        gameTestHelper.getLevel()
+    public void run(final GameTestHelper helper) {
+        helper.getLevel()
             .registryAccess()
             .get(this.function)
             .map(Holder.Reference::value)
-            .orElseThrow(() -> new IllegalStateException("Trying to access missing test function: " + this.function.location()))
-            .accept(gameTestHelper);
+            .orElseThrow(() -> new IllegalStateException("Trying to access missing test function: " + this.function.identifier()))
+            .accept(helper);
     }
 
     private ResourceKey<Consumer<GameTestHelper>> function() {
@@ -51,7 +51,7 @@ public class FunctionGameTestInstance extends GameTestInstance {
     @Override
     public Component describe() {
         return this.describeType()
-            .append(this.descriptionRow("test_instance.description.function", this.function.location().toString()))
+            .append(this.descriptionRow("test_instance.description.function", this.function.identifier().toString()))
             .append(this.describeInfo());
     }
 }

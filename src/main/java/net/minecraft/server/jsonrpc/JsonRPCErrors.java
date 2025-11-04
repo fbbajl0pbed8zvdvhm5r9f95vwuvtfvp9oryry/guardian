@@ -15,21 +15,21 @@ public enum JsonRPCErrors {
     private final int errorCode;
     private final String message;
 
-    JsonRPCErrors(final int i, final String string) {
-        this.errorCode = i;
-        this.message = string;
+    JsonRPCErrors(final int errorCode, final String message) {
+        this.errorCode = errorCode;
+        this.message = message;
     }
 
-    public JsonObject createWithUnknownId(@Nullable String string) {
-        return JsonRPCUtils.createError(JsonNull.INSTANCE, this.message, this.errorCode, string);
+    public JsonObject createWithUnknownId(final @Nullable String data) {
+        return JsonRPCUtils.createError(JsonNull.INSTANCE, this.message, this.errorCode, data);
     }
 
-    public JsonObject createWithoutData(JsonElement jsonElement) {
-        return JsonRPCUtils.createError(jsonElement, this.message, this.errorCode, null);
+    public JsonObject createWithoutData(final JsonElement id) {
+        return JsonRPCUtils.createError(id, this.message, this.errorCode, null);
     }
 
-    public JsonObject create(JsonElement jsonElement, String string) {
-        return JsonRPCUtils.createError(jsonElement, this.message, this.errorCode, string);
+    public JsonObject create(final JsonElement id, final String data) {
+        return JsonRPCUtils.createError(id, this.message, this.errorCode, data);
     }
 }
 

@@ -3,35 +3,35 @@ package net.minecraft.commands;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
 import net.minecraft.commands.functions.CommandFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerFunctionManager;
 
 public class CacheableFunction {
-    public static final Codec<CacheableFunction> CODEC = ResourceLocation.CODEC.xmap(CacheableFunction::new, CacheableFunction::getId);
-    private final ResourceLocation id;
+    public static final Codec<CacheableFunction> CODEC = Identifier.CODEC.xmap(CacheableFunction::new, CacheableFunction::getId);
+    private final Identifier id;
     private boolean resolved;
     private Optional<CommandFunction<CommandSourceStack>> function = Optional.empty();
 
-    public CacheableFunction(ResourceLocation resourceLocation) {
-        this.id = resourceLocation;
+    public CacheableFunction(final Identifier id) {
+        this.id = id;
     }
 
-    public Optional<CommandFunction<CommandSourceStack>> get(ServerFunctionManager serverFunctionManager) {
+    public Optional<CommandFunction<CommandSourceStack>> get(final ServerFunctionManager manager) {
         if (!this.resolved) {
-            this.function = serverFunctionManager.get(this.id);
+            this.function = manager.get(this.id);
             this.resolved = true;
         }
 
         return this.function;
     }
 
-    public ResourceLocation getId() {
+    public Identifier getId() {
         return this.id;
     }
 
     @Override
-    public boolean equals(Object object) {
-        return object == this ? true : object instanceof CacheableFunction cacheableFunction && this.getId().equals(cacheableFunction.getId());
+    public boolean equals(final Object obj) {
+        return obj == this ? true : obj instanceof CacheableFunction cacheableFunction && this.getId().equals(cacheableFunction.getId());
     }
 }
 

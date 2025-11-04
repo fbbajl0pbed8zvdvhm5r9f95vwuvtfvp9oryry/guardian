@@ -16,17 +16,17 @@ public class BreezeAttackEntitySensor extends NearestLivingEntitySensor<Breeze> 
         return ImmutableSet.copyOf(Iterables.concat(super.requires(), List.of(MemoryModuleType.NEAREST_ATTACKABLE)));
     }
 
-    protected void doTick(ServerLevel serverLevel, Breeze breeze) {
-        super.doTick(serverLevel, breeze);
+    protected void doTick(final ServerLevel level, final Breeze breeze) {
+        super.doTick(level, breeze);
         breeze.getBrain()
             .getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
             .stream()
             .flatMap(Collection::stream)
             .filter(EntitySelector.NO_CREATIVE_OR_SPECTATOR)
-            .filter(livingEntity -> Sensor.isEntityAttackable(serverLevel, breeze, livingEntity))
+            .filter(entity -> Sensor.isEntityAttackable(level, breeze, entity))
             .findFirst()
             .ifPresentOrElse(
-                livingEntity -> breeze.getBrain().setMemory(MemoryModuleType.NEAREST_ATTACKABLE, livingEntity),
+                entity -> breeze.getBrain().setMemory(MemoryModuleType.NEAREST_ATTACKABLE, entity),
                 () -> breeze.getBrain().eraseMemory(MemoryModuleType.NEAREST_ATTACKABLE)
             );
     }

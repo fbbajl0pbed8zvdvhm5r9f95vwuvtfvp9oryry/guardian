@@ -9,7 +9,7 @@ public class RandomLookAroundGoal extends Goal {
     private double relZ;
     private int lookTime;
 
-    public RandomLookAroundGoal(Mob mob) {
+    public RandomLookAroundGoal(final Mob mob) {
         this.mob = mob;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
     }
@@ -26,9 +26,9 @@ public class RandomLookAroundGoal extends Goal {
 
     @Override
     public void start() {
-        double d = (Math.PI * 2) * this.mob.getRandom().nextDouble();
-        this.relX = Math.cos(d);
-        this.relZ = Math.sin(d);
+        double rnd = (Math.PI * 2) * this.mob.getRandom().nextDouble();
+        this.relX = Math.cos(rnd);
+        this.relZ = Math.sin(rnd);
         this.lookTime = 20 + this.mob.getRandom().nextInt(20);
     }
 

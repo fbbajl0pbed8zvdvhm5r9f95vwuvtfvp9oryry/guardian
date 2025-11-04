@@ -28,41 +28,39 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class PrepareSpawnTask implements ConfigurationTask {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final ConfigurationTask.Type TYPE = new ConfigurationTask.Type("prepare_spawn");
     public static final int PREPARE_CHUNK_RADIUS = 3;
-    final MinecraftServer server;
-    final NameAndId nameAndId;
-    final LevelLoadListener loadListener;
+    private final MinecraftServer server;
+    private final NameAndId nameAndId;
+    private final LevelLoadListener loadListener;
     private PrepareSpawnTask.@Nullable State state;
 
-    public PrepareSpawnTask(MinecraftServer minecraftServer, NameAndId nameAndId) {
-        this.server = minecraftServer;
+    public PrepareSpawnTask(final MinecraftServer server, final NameAndId nameAndId) {
+        this.server = server;
         this.nameAndId = nameAndId;
-        this.loadListener = minecraftServer.getLevelLoadListener();
+        this.loadListener = server.getLevelLoadListener();
     }
 
     @Override
-    public void start(Consumer<Packet<?>> consumer) {
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-            Optional<ValueInput> optional = this.server
+    public void start(final Consumer<Packet<?>> connection) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
+            Optional<ValueInput> loadedData = this.server
                 .getPlayerList()
                 .loadPlayerData(this.nameAndId)
-                .map(compoundTag -> TagValueInput.create(scopedCollector, this.server.registryAccess(), compoundTag));
-            ServerPlayer.SavedPosition savedPosition = optional.<ServerPlayer.SavedPosition>flatMap(
-                    valueInput -> valueInput.read(ServerPlayer.SavedPosition.MAP_CODEC)
-                )
+                .map(tag -> TagValueInput.create(reporter, this.server.registryAccess(), tag));
+            ServerPlayer.SavedPosition loadedPosition = loadedData.<ServerPlayer.SavedPosition>flatMap(tag -> tag.read(ServerPlayer.SavedPosition.MAP_CODEC))
                 .orElse(ServerPlayer.SavedPosition.EMPTY);
             LevelData.RespawnData respawnData = this.server.getWorldData().overworldData().getRespawnData();
-            ServerLevel serverLevel = savedPosition.dimension().map(this.server::getLevel).orElseGet(() -> {
-                ServerLevel serverLevelx = this.server.getLevel(respawnData.dimension());
-                return serverLevelx != null ? serverLevelx : this.server.overworld();
+            ServerLevel spawnLevel = loadedPosition.dimension().map(this.server::getLevel).orElseGet(() -> {
+                ServerLevel spawnDataLevel = this.server.getLevel(respawnData.dimension());
+                return spawnDataLevel != null ? spawnDataLevel : this.server.overworld();
             });
-            CompletableFuture<Vec3> completableFuture = savedPosition.position()
+            CompletableFuture<Vec3> spawnPosition = loadedPosition.position()
                 .map(CompletableFuture::completedFuture)
-                .orElseGet(() -> PlayerSpawnFinder.findSpawn(serverLevel, respawnData.pos()));
-            Vec2 vec2 = savedPosition.rotation().orElse(new Vec2(respawnData.yaw(), respawnData.pitch()));
-            this.state = new PrepareSpawnTask.Preparing(serverLevel, completableFuture, vec2);
+                .orElseGet(() -> PlayerSpawnFinder.findSpawn(spawnLevel, respawnData.pos()));
+            Vec2 spawnAngle = loadedPosition.rotation().orElse(new Vec2(respawnData.yaw(), respawnData.pitch()));
+            this.state = new PrepareSpawnTask.Preparing(spawnLevel, spawnPosition, spawnAngle);
         }
     }
 
@@ -79,14 +77,14 @@ public class PrepareSpawnTask implements ConfigurationTask {
                     yield false;
                 }
             }
-            case PrepareSpawnTask.Ready ready2 -> true;
+            case PrepareSpawnTask.Ready ignored -> true;
             default -> throw new MatchException(null, null);
         };
     }
 
-    public ServerPlayer spawnPlayer(Connection connection, CommonListenerCookie commonListenerCookie) {
+    public ServerPlayer spawnPlayer(final Connection connection, final CommonListenerCookie cookie) {
         if (this.state instanceof PrepareSpawnTask.Ready ready) {
-            return ready.spawn(connection, commonListenerCookie);
+            return ready.spawn(connection, cookie);
         } else {
             throw new IllegalStateException("Player spawn was not ready");
         }
@@ -111,17 +109,17 @@ public class PrepareSpawnTask implements ConfigurationTask {
         return TYPE;
     }
 
-    final class Preparing implements PrepareSpawnTask.State {
+    private final class Preparing implements PrepareSpawnTask.State {
         private final ServerLevel spawnLevel;
         private final CompletableFuture<Vec3> spawnPosition;
         private final Vec2 spawnAngle;
         private @Nullable CompletableFuture<?> chunkLoadFuture;
         private final ChunkLoadCounter chunkLoadCounter = new ChunkLoadCounter();
 
-        Preparing(final ServerLevel serverLevel, final CompletableFuture<Vec3> completableFuture, final Vec2 vec2) {
-            this.spawnLevel = serverLevel;
-            this.spawnPosition = completableFuture;
-            this.spawnAngle = vec2;
+        private Preparing(final ServerLevel spawnLevel, final CompletableFuture<Vec3> spawnPosition, final Vec2 spawnAngle) {
+            this.spawnLevel = spawnLevel;
+            this.spawnPosition = spawnPosition;
+            this.spawnAngle = spawnAngle;
         }
 
         public void cancel() {
@@ -133,16 +131,16 @@ public class PrepareSpawnTask implements ConfigurationTask {
                 return null;
             }
 
-            Vec3 vec3 = this.spawnPosition.join();
+            Vec3 spawnPosition = this.spawnPosition.join();
             if (this.chunkLoadFuture == null) {
-                ChunkPos chunkPos = new ChunkPos(BlockPos.containing(vec3));
+                ChunkPos spawnChunk = new ChunkPos(BlockPos.containing(spawnPosition));
                 this.chunkLoadCounter
                     .track(
                         this.spawnLevel,
-                        () -> this.chunkLoadFuture = this.spawnLevel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PLAYER_SPAWN, chunkPos, 3)
+                        () -> this.chunkLoadFuture = this.spawnLevel.getChunkSource().addTicketAndLoadWithRadius(TicketType.PLAYER_SPAWN, spawnChunk, 3)
                     );
                 PrepareSpawnTask.this.loadListener.start(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS, this.chunkLoadCounter.totalChunks());
-                PrepareSpawnTask.this.loadListener.updateFocus(this.spawnLevel.dimension(), chunkPos);
+                PrepareSpawnTask.this.loadListener.updateFocus(this.spawnLevel.dimension(), spawnChunk);
             }
 
             PrepareSpawnTask.this.loadListener
@@ -152,50 +150,48 @@ public class PrepareSpawnTask implements ConfigurationTask {
             }
 
             PrepareSpawnTask.this.loadListener.finish(LevelLoadListener.Stage.LOAD_PLAYER_CHUNKS);
-            return PrepareSpawnTask.this.new Ready(this.spawnLevel, vec3, this.spawnAngle);
+            return PrepareSpawnTask.this.new Ready(this.spawnLevel, spawnPosition, this.spawnAngle);
         }
     }
 
-    final class Ready implements PrepareSpawnTask.State {
+    private final class Ready implements PrepareSpawnTask.State {
         private final ServerLevel spawnLevel;
         private final Vec3 spawnPosition;
         private final Vec2 spawnAngle;
 
-        Ready(final ServerLevel serverLevel, final Vec3 vec3, final Vec2 vec2) {
-            this.spawnLevel = serverLevel;
-            this.spawnPosition = vec3;
-            this.spawnAngle = vec2;
+        private Ready(final ServerLevel spawnLevel, final Vec3 spawnPosition, final Vec2 spawnAngle) {
+            this.spawnLevel = spawnLevel;
+            this.spawnPosition = spawnPosition;
+            this.spawnAngle = spawnAngle;
         }
 
         public void keepAlive() {
             this.spawnLevel.getChunkSource().addTicketWithRadius(TicketType.PLAYER_SPAWN, new ChunkPos(BlockPos.containing(this.spawnPosition)), 3);
         }
 
-        public ServerPlayer spawn(Connection connection, CommonListenerCookie commonListenerCookie) {
-            ChunkPos chunkPos = new ChunkPos(BlockPos.containing(this.spawnPosition));
-            this.spawnLevel.waitForEntities(chunkPos, 3);
-            ServerPlayer serverPlayer = new ServerPlayer(
-                PrepareSpawnTask.this.server, this.spawnLevel, commonListenerCookie.gameProfile(), commonListenerCookie.clientInformation()
-            );
+        public ServerPlayer spawn(final Connection connection, final CommonListenerCookie cookie) {
+            ChunkPos spawnChunk = new ChunkPos(BlockPos.containing(this.spawnPosition));
+            this.spawnLevel.waitForEntities(spawnChunk, 3);
+            ServerPlayer player = new ServerPlayer(PrepareSpawnTask.this.server, this.spawnLevel, cookie.gameProfile(), cookie.clientInformation());
 
-            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(serverPlayer.problemPath(), PrepareSpawnTask.LOGGER)) {
-                Optional<ValueInput> optional = PrepareSpawnTask.this.server
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(player.problemPath(), PrepareSpawnTask.LOGGER)) {
+                Optional<ValueInput> input = PrepareSpawnTask.this.server
                     .getPlayerList()
                     .loadPlayerData(PrepareSpawnTask.this.nameAndId)
-                    .map(compoundTag -> TagValueInput.create(scopedCollector, PrepareSpawnTask.this.server.registryAccess(), compoundTag));
-                optional.ifPresent(serverPlayer::load);
-                serverPlayer.snapTo(this.spawnPosition, this.spawnAngle.x, this.spawnAngle.y);
-                PrepareSpawnTask.this.server.getPlayerList().placeNewPlayer(connection, serverPlayer, commonListenerCookie);
-                optional.ifPresent(valueInput -> {
-                    serverPlayer.loadAndSpawnEnderPearls(valueInput);
-                    serverPlayer.loadAndSpawnParentVehicle(valueInput);
+                    .map(tag -> TagValueInput.create(reporter, PrepareSpawnTask.this.server.registryAccess(), tag));
+                input.ifPresent(player::load);
+                player.snapTo(this.spawnPosition, this.spawnAngle.x, this.spawnAngle.y);
+                PrepareSpawnTask.this.server.getPlayerList().placeNewPlayer(connection, player, cookie);
+                input.ifPresent(tag -> {
+                    player.loadAndSpawnEnderPearls(tag);
+                    player.loadAndSpawnParentVehicle(tag);
                 });
-                return serverPlayer;
+                return player;
             }
         }
     }
 
-    sealed interface State permits PrepareSpawnTask.Preparing, PrepareSpawnTask.Ready {
+    private sealed interface State permits PrepareSpawnTask.Preparing, PrepareSpawnTask.Ready {
     }
 }
 

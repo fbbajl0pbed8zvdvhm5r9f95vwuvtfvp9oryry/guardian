@@ -12,7 +12,7 @@ public record EmptySlotSource() implements SlotSource {
     }
 
     @Override
-    public SlotCollection provide(LootContext lootContext) {
+    public SlotCollection provide(final LootContext context) {
         return SlotCollection.EMPTY;
     }
 }

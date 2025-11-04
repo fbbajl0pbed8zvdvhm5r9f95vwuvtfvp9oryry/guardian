@@ -11,15 +11,15 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
-import net.minecraft.advancements.critereon.DataComponentMatchers;
-import net.minecraft.advancements.critereon.EnchantmentPredicate;
-import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.SheepPredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.criterion.EnchantmentPredicate;
+import net.minecraft.advancements.criterion.EntityEquipmentPredicate;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.SheepPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
@@ -52,7 +52,7 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
     private final Map<EntityType<?>, Map<ResourceKey<LootTable>, LootTable.Builder>> map = Maps.newHashMap();
 
     protected final AnyOfCondition.Builder shouldSmeltLoot() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantmentsRegistry = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return AnyOfCondition.anyOf(
             LootItemEntityPropertyCondition.hasProperties(
                 LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setOnFire(true))
@@ -70,7 +70,9 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
                                                 DataComponentPredicates.ENCHANTMENTS,
                                                 EnchantmentsPredicate.enchantments(
                                                     List.of(
-                                                        new EnchantmentPredicate(registryLookup.getOrThrow(EnchantmentTags.SMELTS_LOOT), MinMaxBounds.Ints.ANY)
+                                                        new EnchantmentPredicate(
+                                                            enchantmentsRegistry.getOrThrow(EnchantmentTags.SMELTS_LOOT), MinMaxBounds.Ints.ANY
+                                                        )
                                                     )
                                                 )
                                             )
@@ -82,29 +84,29 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         );
     }
 
-    protected EntityLootSubProvider(FeatureFlagSet featureFlagSet, HolderLookup.Provider provider) {
-        this(featureFlagSet, featureFlagSet, provider);
+    protected EntityLootSubProvider(final FeatureFlagSet enabledFeatures, final HolderLookup.Provider registries) {
+        this(enabledFeatures, enabledFeatures, registries);
     }
 
-    protected EntityLootSubProvider(FeatureFlagSet featureFlagSet, FeatureFlagSet featureFlagSet2, HolderLookup.Provider provider) {
-        this.allowed = featureFlagSet;
-        this.required = featureFlagSet2;
-        this.registries = provider;
+    protected EntityLootSubProvider(final FeatureFlagSet allowed, final FeatureFlagSet required, final HolderLookup.Provider registries) {
+        this.allowed = allowed;
+        this.required = required;
+        this.registries = registries;
     }
 
-    public static LootPool.Builder createSheepDispatchPool(Map<DyeColor, ResourceKey<LootTable>> map) {
-        AlternativesEntry.Builder builder = AlternativesEntry.alternatives();
+    public static LootPool.Builder createSheepDispatchPool(final Map<DyeColor, ResourceKey<LootTable>> tableNames) {
+        AlternativesEntry.Builder variants = AlternativesEntry.alternatives();
 
-        for (Entry<DyeColor, ResourceKey<LootTable>> entry : map.entrySet()) {
-            builder = builder.otherwise(
-                NestedLootTable.lootTableReference(entry.getValue())
+        for (Entry<DyeColor, ResourceKey<LootTable>> e : tableNames.entrySet()) {
+            variants = variants.otherwise(
+                NestedLootTable.lootTableReference(e.getValue())
                     .when(
                         LootItemEntityPropertyCondition.hasProperties(
                             LootContext.EntityTarget.THIS,
                             EntityPredicate.Builder.entity()
                                 .components(
                                     DataComponentMatchers.Builder.components()
-                                        .exact(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, entry.getKey()))
+                                        .exact(DataComponentExactPredicate.expect(DataComponents.SHEEP_COLOR, e.getKey()))
                                         .build()
                                 )
                                 .subPredicate(SheepPredicate.hasWool())
@@ -113,52 +115,52 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
             );
         }
 
-        return LootPool.lootPool().add(builder);
+        return LootPool.lootPool().add(variants);
     }
 
     public abstract void generate();
 
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
+    public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
         this.generate();
-        Set<ResourceKey<LootTable>> set = new HashSet<>();
+        Set<ResourceKey<LootTable>> seen = new HashSet<>();
         BuiltInRegistries.ENTITY_TYPE
             .listElements()
             .forEach(
-                reference -> {
-                    EntityType<?> entityType = reference.value();
-                    if (entityType.isEnabled(this.allowed)) {
-                        Optional<ResourceKey<LootTable>> optional = entityType.getDefaultLootTable();
-                        if (optional.isPresent()) {
-                            Map<ResourceKey<LootTable>, LootTable.Builder> map = this.map.remove(entityType);
-                            if (entityType.isEnabled(this.required) && (map == null || !map.containsKey(optional.get()))) {
+                holder -> {
+                    EntityType<?> type = holder.value();
+                    if (type.isEnabled(this.allowed)) {
+                        Optional<ResourceKey<LootTable>> defaultLootTable = type.getDefaultLootTable();
+                        if (defaultLootTable.isPresent()) {
+                            Map<ResourceKey<LootTable>, LootTable.Builder> builders = this.map.remove(type);
+                            if (type.isEnabled(this.required) && (builders == null || !builders.containsKey(defaultLootTable.get()))) {
                                 throw new IllegalStateException(
-                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", optional.get(), reference.key().location())
+                                    String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", defaultLootTable.get(), holder.key().identifier())
                                 );
                             }
 
-                            if (map != null) {
-                                map.forEach(
-                                    (resourceKey, builder) -> {
-                                        if (!set.add((ResourceKey<LootTable>)resourceKey)) {
+                            if (builders != null) {
+                                builders.forEach(
+                                    (id, builder) -> {
+                                        if (!seen.add((ResourceKey<LootTable>)id)) {
                                             throw new IllegalStateException(
-                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", resourceKey, reference.key().location())
+                                                String.format(Locale.ROOT, "Duplicate loottable '%s' for '%s'", id, holder.key().identifier())
                                             );
                                         }
 
-                                        biConsumer.accept((ResourceKey<LootTable>)resourceKey, builder);
+                                        output.accept((ResourceKey<LootTable>)id, builder);
                                     }
                                 );
                             }
                         } else {
-                            Map<ResourceKey<LootTable>, LootTable.Builder> map2 = this.map.remove(entityType);
-                            if (map2 != null) {
+                            Map<ResourceKey<LootTable>, LootTable.Builder> builders = this.map.remove(type);
+                            if (builders != null) {
                                 throw new IllegalStateException(
                                     String.format(
                                         Locale.ROOT,
                                         "Weird loottables '%s' for '%s', not a LivingEntity so should not have loot",
-                                        map2.keySet().stream().map(resourceKey -> resourceKey.location().toString()).collect(Collectors.joining(",")),
-                                        reference.key().location()
+                                        builders.keySet().stream().map(r -> r.identifier().toString()).collect(Collectors.joining(",")),
+                                        holder.key().identifier()
                                     )
                                 );
                             }
@@ -171,37 +173,35 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         }
     }
 
-    protected LootItemCondition.Builder killedByFrog(HolderGetter<EntityType<?>> holderGetter) {
+    protected LootItemCondition.Builder killedByFrog(final HolderGetter<EntityType<?>> entityTypes) {
         return DamageSourceCondition.hasDamageSource(
-            DamageSourcePredicate.Builder.damageType().source(EntityPredicate.Builder.entity().of(holderGetter, EntityType.FROG))
+            DamageSourcePredicate.Builder.damageType().source(EntityPredicate.Builder.entity().of(entityTypes, EntityType.FROG))
         );
     }
 
     protected LootItemCondition.Builder killedByFrogVariant(
-        HolderGetter<EntityType<?>> holderGetter, HolderGetter<FrogVariant> holderGetter2, ResourceKey<FrogVariant> resourceKey
+        final HolderGetter<EntityType<?>> entityTypes, final HolderGetter<FrogVariant> frogVariants, final ResourceKey<FrogVariant> variant
     ) {
         return DamageSourceCondition.hasDamageSource(
             DamageSourcePredicate.Builder.damageType()
                 .source(
                     EntityPredicate.Builder.entity()
-                        .of(holderGetter, EntityType.FROG)
+                        .of(entityTypes, EntityType.FROG)
                         .components(
                             DataComponentMatchers.Builder.components()
-                                .exact(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, holderGetter2.getOrThrow(resourceKey)))
+                                .exact(DataComponentExactPredicate.expect(DataComponents.FROG_VARIANT, frogVariants.getOrThrow(variant)))
                                 .build()
                         )
                 )
         );
     }
 
-    protected void add(EntityType<?> entityType, LootTable.Builder builder) {
-        this.add(
-            entityType, entityType.getDefaultLootTable().orElseThrow(() -> new IllegalStateException("Entity " + entityType + " has no loot table")), builder
-        );
+    protected void add(final EntityType<?> type, final LootTable.Builder builder) {
+        this.add(type, type.getDefaultLootTable().orElseThrow(() -> new IllegalStateException("Entity " + type + " has no loot table")), builder);
     }
 
-    protected void add(EntityType<?> entityType, ResourceKey<LootTable> resourceKey, LootTable.Builder builder) {
-        this.map.computeIfAbsent(entityType, entityTypex -> new HashMap<>()).put(resourceKey, builder);
+    protected void add(final EntityType<?> type, final ResourceKey<LootTable> lootTable, final LootTable.Builder builder) {
+        this.map.computeIfAbsent(type, k -> new HashMap<>()).put(lootTable, builder);
     }
 }
 

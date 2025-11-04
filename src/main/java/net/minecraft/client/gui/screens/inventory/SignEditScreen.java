@@ -17,15 +17,15 @@ public class SignEditScreen extends AbstractSignEditScreen {
     private static final Vector3f TEXT_SCALE = new Vector3f(0.9765628F, 0.9765628F, 0.9765628F);
     private Model.@Nullable Simple signModel;
 
-    public SignEditScreen(SignBlockEntity signBlockEntity, boolean bl, boolean bl2) {
-        super(signBlockEntity, bl, bl2);
+    public SignEditScreen(final SignBlockEntity sign, final boolean isFrontText, final boolean shouldFilter) {
+        super(sign, isFrontText, shouldFilter);
     }
 
     @Override
     protected void init() {
         super.init();
-        boolean bl = this.sign.getBlockState().getBlock() instanceof StandingSignBlock;
-        this.signModel = SignRenderer.createSignModel(this.minecraft.getEntityModels(), this.woodType, bl);
+        boolean standing = this.sign.getBlockState().getBlock() instanceof StandingSignBlock;
+        this.signModel = SignRenderer.createSignModel(this.minecraft.getEntityModels(), this.woodType, standing);
     }
 
     @Override
@@ -34,14 +34,14 @@ public class SignEditScreen extends AbstractSignEditScreen {
     }
 
     @Override
-    protected void renderSignBackground(GuiGraphics guiGraphics) {
+    protected void renderSignBackground(final GuiGraphics graphics) {
         if (this.signModel != null) {
-            int i = this.width / 2;
-            int j = i - 48;
-            int k = 66;
-            int l = i + 48;
-            int m = 168;
-            guiGraphics.submitSignRenderState(this.signModel, 62.500004F, this.woodType, j, 66, l, 168);
+            int centerX = this.width / 2;
+            int x0 = centerX - 48;
+            int y0 = 66;
+            int x1 = centerX + 48;
+            int y1 = 168;
+            graphics.submitSignRenderState(this.signModel, 62.500004F, this.woodType, x0, 66, x1, 168);
         }
     }
 

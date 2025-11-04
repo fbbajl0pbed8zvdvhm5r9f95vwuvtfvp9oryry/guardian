@@ -7,6 +7,6 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 @Environment(EnvType.CLIENT)
 public interface VillagerLikeModel<T extends EntityRenderState> {
-    void translateToArms(T entityRenderState, PoseStack poseStack);
+    void translateToArms(final T state, PoseStack outputPoseStack);
 }
 

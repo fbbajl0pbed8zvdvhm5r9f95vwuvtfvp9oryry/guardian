@@ -14,19 +14,19 @@ import org.jspecify.annotations.Nullable;
 
 public record MapBanner(BlockPos pos, DyeColor color, Optional<Component> name) {
     public static final Codec<MapBanner> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 BlockPos.CODEC.fieldOf("pos").forGetter(MapBanner::pos),
                 DyeColor.CODEC.lenientOptionalFieldOf("color", DyeColor.WHITE).forGetter(MapBanner::color),
                 ComponentSerialization.CODEC.lenientOptionalFieldOf("name").forGetter(MapBanner::name)
             )
-            .apply(instance, MapBanner::new)
+            .apply(i, MapBanner::new)
     );
 
-    public static @Nullable MapBanner fromWorld(BlockGetter blockGetter, BlockPos blockPos) {
-        if (blockGetter.getBlockEntity(blockPos) instanceof BannerBlockEntity bannerBlockEntity) {
-            DyeColor dyeColor = bannerBlockEntity.getBaseColor();
-            Optional<Component> optional = Optional.ofNullable(bannerBlockEntity.getCustomName());
-            return new MapBanner(blockPos, dyeColor, optional);
+    public static @Nullable MapBanner fromWorld(final BlockGetter level, final BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof BannerBlockEntity banner) {
+            DyeColor color = banner.getBaseColor();
+            Optional<Component> name = Optional.ofNullable(banner.getCustomName());
+            return new MapBanner(pos, color, name);
         } else {
             return null;
         }

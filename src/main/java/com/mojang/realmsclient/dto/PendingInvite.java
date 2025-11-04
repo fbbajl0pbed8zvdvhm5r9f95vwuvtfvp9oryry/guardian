@@ -7,7 +7,7 @@ import java.time.Instant;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -15,17 +15,17 @@ import org.slf4j.Logger;
 public record PendingInvite(String invitationId, String realmName, String realmOwnerName, UUID realmOwnerUuid, Instant date) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static @Nullable PendingInvite parse(JsonObject jsonObject) {
+    public static @Nullable PendingInvite parse(final JsonObject json) {
         try {
             return new PendingInvite(
-                JsonUtils.getStringOr("invitationId", jsonObject, ""),
-                JsonUtils.getStringOr("worldName", jsonObject, ""),
-                JsonUtils.getStringOr("worldOwnerName", jsonObject, ""),
-                JsonUtils.getUuidOr("worldOwnerUuid", jsonObject, Util.NIL_UUID),
-                JsonUtils.getDateOr("date", jsonObject)
+                JsonUtils.getStringOr("invitationId", json, ""),
+                JsonUtils.getStringOr("worldName", json, ""),
+                JsonUtils.getStringOr("worldOwnerName", json, ""),
+                JsonUtils.getUuidOr("worldOwnerUuid", json, Util.NIL_UUID),
+                JsonUtils.getDateOr("date", json)
             );
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse PendingInvite", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse PendingInvite", e);
             return null;
         }
     }

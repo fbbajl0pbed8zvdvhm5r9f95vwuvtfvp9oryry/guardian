@@ -15,39 +15,39 @@ import org.slf4j.Logger;
 public record WorldTemplatePaginatedList(List<WorldTemplate> templates, int page, int size, int total) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public WorldTemplatePaginatedList(int i) {
-        this(List.of(), 0, i, -1);
+    public WorldTemplatePaginatedList(final int size) {
+        this(List.of(), 0, size, -1);
     }
 
     public boolean isLastPage() {
         return this.page * this.size >= this.total && this.page > 0 && this.total > 0 && this.size > 0;
     }
 
-    public static WorldTemplatePaginatedList parse(String string) {
-        List<WorldTemplate> list = new ArrayList<>();
-        int i = 0;
-        int j = 0;
-        int k = 0;
+    public static WorldTemplatePaginatedList parse(final String json) {
+        List<WorldTemplate> templates = new ArrayList<>();
+        int page = 0;
+        int size = 0;
+        int total = 0;
 
         try {
-            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
-            if (jsonObject.get("templates").isJsonArray()) {
-                for (JsonElement jsonElement : jsonObject.get("templates").getAsJsonArray()) {
-                    WorldTemplate worldTemplate = WorldTemplate.parse(jsonElement.getAsJsonObject());
-                    if (worldTemplate != null) {
-                        list.add(worldTemplate);
+            JsonObject object = LenientJsonParser.parse(json).getAsJsonObject();
+            if (object.get("templates").isJsonArray()) {
+                for (JsonElement element : object.get("templates").getAsJsonArray()) {
+                    WorldTemplate template = WorldTemplate.parse(element.getAsJsonObject());
+                    if (template != null) {
+                        templates.add(template);
                     }
                 }
             }
 
-            i = JsonUtils.getIntOr("page", jsonObject, 0);
-            j = JsonUtils.getIntOr("size", jsonObject, 0);
-            k = JsonUtils.getIntOr("total", jsonObject, 0);
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldTemplatePaginatedList", exception);
+            page = JsonUtils.getIntOr("page", object, 0);
+            size = JsonUtils.getIntOr("size", object, 0);
+            total = JsonUtils.getIntOr("total", object, 0);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse WorldTemplatePaginatedList", e);
         }
 
-        return new WorldTemplatePaginatedList(list, i, j, k);
+        return new WorldTemplatePaginatedList(templates, page, size, total);
     }
 }
 

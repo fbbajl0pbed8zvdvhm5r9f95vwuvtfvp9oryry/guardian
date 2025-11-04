@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 public class ChatOptionsScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("options.chat.title");
 
-    private static OptionInstance<?>[] options(Options options) {
+    private static OptionInstance<?>[] options(final Options options) {
         return new OptionInstance[]{
             options.chatVisibility(),
             options.chatColors(),
@@ -34,8 +34,8 @@ public class ChatOptionsScreen extends OptionsSubScreen {
         };
     }
 
-    public ChatOptionsScreen(Screen screen, Options options) {
-        super(screen, options, TITLE);
+    public ChatOptionsScreen(final Screen lastScreen, final Options options) {
+        super(lastScreen, options, TITLE);
     }
 
     @Override

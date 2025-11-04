@@ -16,7 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.StrictJsonParser;
@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnlistManager.Preparations> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation GPU_WARNLIST_LOCATION = ResourceLocation.withDefaultNamespace("gpu_warnlist.json");
+    private static final Identifier GPU_WARNLIST_LOCATION = Identifier.withDefaultNamespace("gpu_warnlist.json");
     private ImmutableMap<String, String> warnings = ImmutableMap.of();
     private boolean showWarning;
     private boolean warningDismissed;
@@ -71,43 +71,43 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
     }
 
     public @Nullable String getAllWarnings() {
-        StringBuilder stringBuilder = new StringBuilder();
-        this.warnings.forEach((string, string2) -> stringBuilder.append(string).append(": ").append(string2));
-        return stringBuilder.length() == 0 ? null : stringBuilder.toString();
+        StringBuilder sb = new StringBuilder();
+        this.warnings.forEach((k, v) -> sb.append(k).append(": ").append(v));
+        return sb.length() == 0 ? null : sb.toString();
     }
 
-    protected GpuWarnlistManager.Preparations prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        List<Pattern> list = Lists.newArrayList();
-        List<Pattern> list2 = Lists.newArrayList();
-        List<Pattern> list3 = Lists.newArrayList();
-        JsonObject jsonObject = parseJson(resourceManager, profilerFiller);
-        if (jsonObject != null) {
-            try (Zone zone = profilerFiller.zone("compile_regex")) {
-                compilePatterns(jsonObject.getAsJsonArray("renderer"), list);
-                compilePatterns(jsonObject.getAsJsonArray("version"), list2);
-                compilePatterns(jsonObject.getAsJsonArray("vendor"), list3);
+    protected GpuWarnlistManager.Preparations prepare(final ResourceManager manager, final ProfilerFiller profiler) {
+        List<Pattern> rendererPatterns = Lists.newArrayList();
+        List<Pattern> versionPatterns = Lists.newArrayList();
+        List<Pattern> vendorPatterns = Lists.newArrayList();
+        JsonObject root = parseJson(manager, profiler);
+        if (root != null) {
+            try (Zone ignored = profiler.zone("compile_regex")) {
+                compilePatterns(root.getAsJsonArray("renderer"), rendererPatterns);
+                compilePatterns(root.getAsJsonArray("version"), versionPatterns);
+                compilePatterns(root.getAsJsonArray("vendor"), vendorPatterns);
             }
         }
 
-        return new GpuWarnlistManager.Preparations(list, list2, list3);
+        return new GpuWarnlistManager.Preparations(rendererPatterns, versionPatterns, vendorPatterns);
     }
 
-    protected void apply(GpuWarnlistManager.Preparations preparations, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    protected void apply(final GpuWarnlistManager.Preparations preparations, final ResourceManager manager, final ProfilerFiller profiler) {
         this.warnings = preparations.apply();
     }
 
-    private static void compilePatterns(JsonArray jsonArray, List<Pattern> list) {
-        jsonArray.forEach(jsonElement -> list.add(Pattern.compile(jsonElement.getAsString(), 2)));
+    private static void compilePatterns(final JsonArray jsonArray, final List<Pattern> patternList) {
+        jsonArray.forEach(e -> patternList.add(Pattern.compile(e.getAsString(), 2)));
     }
 
-    private static @Nullable JsonObject parseJson(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    private static @Nullable JsonObject parseJson(final ResourceManager manager, final ProfilerFiller profiler) {
         try (
-            Zone zone = profilerFiller.zone("parse_json");
-            Reader reader = resourceManager.openAsReader(GPU_WARNLIST_LOCATION);
+            Zone ignored = profiler.zone("parse_json");
+            Reader resource = manager.openAsReader(GPU_WARNLIST_LOCATION);
         ) {
-            return StrictJsonParser.parse(reader).getAsJsonObject();
-        } catch (IOException | JsonSyntaxException exception) {
-            LOGGER.warn("Failed to load GPU warnlist", exception);
+            return StrictJsonParser.parse(resource).getAsJsonObject();
+        } catch (IOException | JsonSyntaxException e) {
+            LOGGER.warn("Failed to load GPU warnlist", e);
             return null;
         }
     }
@@ -118,47 +118,47 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
         private final List<Pattern> versionPatterns;
         private final List<Pattern> vendorPatterns;
 
-        Preparations(List<Pattern> list, List<Pattern> list2, List<Pattern> list3) {
-            this.rendererPatterns = list;
-            this.versionPatterns = list2;
-            this.vendorPatterns = list3;
+        private Preparations(final List<Pattern> rendererPatterns, final List<Pattern> versionPatterns, final List<Pattern> vendorPatterns) {
+            this.rendererPatterns = rendererPatterns;
+            this.versionPatterns = versionPatterns;
+            this.vendorPatterns = vendorPatterns;
         }
 
-        private static String matchAny(List<Pattern> list, String string) {
-            List<String> list2 = Lists.newArrayList();
+        private static String matchAny(final List<Pattern> patterns, final String input) {
+            List<String> allMatches = Lists.newArrayList();
 
-            for (Pattern pattern : list) {
-                Matcher matcher = pattern.matcher(string);
+            for (Pattern pattern : patterns) {
+                Matcher matcher = pattern.matcher(input);
 
                 while (matcher.find()) {
-                    list2.add(matcher.group());
+                    allMatches.add(matcher.group());
                 }
             }
 
-            return String.join(", ", list2);
+            return String.join(", ", allMatches);
         }
 
-        ImmutableMap<String, String> apply() {
-            Builder<String, String> builder = new Builder<>();
-            GpuDevice gpuDevice = RenderSystem.getDevice();
-            if (gpuDevice.getBackendName().equals("OpenGL")) {
-                String string = matchAny(this.rendererPatterns, gpuDevice.getRenderer());
-                if (!string.isEmpty()) {
-                    builder.put("renderer", string);
+        private ImmutableMap<String, String> apply() {
+            Builder<String, String> map = new Builder<>();
+            GpuDevice device = RenderSystem.getDevice();
+            if (device.getBackendName().equals("OpenGL")) {
+                String rendererFails = matchAny(this.rendererPatterns, device.getRenderer());
+                if (!rendererFails.isEmpty()) {
+                    map.put("renderer", rendererFails);
                 }
 
-                String string2 = matchAny(this.versionPatterns, gpuDevice.getVersion());
-                if (!string2.isEmpty()) {
-                    builder.put("version", string2);
+                String versionFails = matchAny(this.versionPatterns, device.getVersion());
+                if (!versionFails.isEmpty()) {
+                    map.put("version", versionFails);
                 }
 
-                String string3 = matchAny(this.vendorPatterns, gpuDevice.getVendor());
-                if (!string3.isEmpty()) {
-                    builder.put("vendor", string3);
+                String vendorFails = matchAny(this.vendorPatterns, device.getVendor());
+                if (!vendorFails.isEmpty()) {
+                    map.put("vendor", vendorFails);
                 }
             }
 
-            return builder.build();
+            return map.build();
         }
     }
 }

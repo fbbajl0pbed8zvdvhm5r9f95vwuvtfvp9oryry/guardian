@@ -23,36 +23,36 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
     private final PlayerSkinRenderCache playerSkinRenderCache;
     private final SkullModelBase modelBase;
 
-    PlayerHeadSpecialRenderer(PlayerSkinRenderCache playerSkinRenderCache, SkullModelBase skullModelBase) {
+    private PlayerHeadSpecialRenderer(final PlayerSkinRenderCache playerSkinRenderCache, final SkullModelBase modelBase) {
         this.playerSkinRenderCache = playerSkinRenderCache;
-        this.modelBase = skullModelBase;
+        this.modelBase = modelBase;
     }
 
     public void submit(
-        PlayerSkinRenderCache.@Nullable RenderInfo renderInfo,
-        ItemDisplayContext itemDisplayContext,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        boolean bl,
-        int k
+        final PlayerSkinRenderCache.@Nullable RenderInfo argument,
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
     ) {
-        RenderType renderType = renderInfo != null ? renderInfo.renderType() : PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE;
-        SkullBlockRenderer.submitSkull(null, 180.0F, 0.0F, poseStack, submitNodeCollector, i, this.modelBase, renderType, k, null);
+        RenderType renderType = argument != null ? argument.renderType() : PlayerSkinRenderCache.DEFAULT_PLAYER_SKIN_RENDER_TYPE;
+        SkullBlockRenderer.submitSkull(null, 180.0F, 0.0F, poseStack, submitNodeCollector, lightCoords, this.modelBase, renderType, outlineColor, null);
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        this.modelBase.root().getExtentsForGui(poseStack, set);
+        this.modelBase.root().getExtentsForGui(poseStack, result);
     }
 
-    public PlayerSkinRenderCache.@Nullable RenderInfo extractArgument(ItemStack itemStack) {
-        ResolvableProfile resolvableProfile = itemStack.get(DataComponents.PROFILE);
-        return resolvableProfile == null ? null : this.playerSkinRenderCache.getOrDefault(resolvableProfile);
+    public PlayerSkinRenderCache.@Nullable RenderInfo extractArgument(final ItemStack stack) {
+        ResolvableProfile profile = stack.get(DataComponents.PROFILE);
+        return profile == null ? null : this.playerSkinRenderCache.getOrDefault(profile);
     }
 
     @Environment(EnvType.CLIENT)
@@ -65,9 +65,9 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerSki
         }
 
         @Override
-        public @Nullable SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(bakingContext.entityModelSet(), SkullBlock.Types.PLAYER);
-            return skullModelBase == null ? null : new PlayerHeadSpecialRenderer(bakingContext.playerSkinRenderCache(), skullModelBase);
+        public @Nullable SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            SkullModelBase model = SkullBlockRenderer.createModel(context.entityModelSet(), SkullBlock.Types.PLAYER);
+            return model == null ? null : new PlayerHeadSpecialRenderer(context.playerSkinRenderCache(), model);
         }
     }
 }

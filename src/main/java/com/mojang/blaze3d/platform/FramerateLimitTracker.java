@@ -2,10 +2,10 @@ package com.mojang.blaze3d.platform;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.InactivityFpsLimit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class FramerateLimitTracker {
@@ -20,7 +20,7 @@ public class FramerateLimitTracker {
     private int framerateLimit;
     private long latestInputTime;
 
-    public FramerateLimitTracker(Options options, Minecraft minecraft) {
+    public FramerateLimitTracker(final Options options, final Minecraft minecraft) {
         this.options = options;
         this.minecraft = minecraft;
         this.framerateLimit = options.framerateLimit().get();
@@ -43,12 +43,12 @@ public class FramerateLimitTracker {
         }
 
         if (inactivityFpsLimit == InactivityFpsLimit.AFK) {
-            long l = Util.getMillis() - this.latestInputTime;
-            if (l > 600000L) {
+            long afkTimeMillis = Util.getMillis() - this.latestInputTime;
+            if (afkTimeMillis > 600000L) {
                 return FramerateLimitTracker.FramerateThrottleReason.LONG_AFK;
             }
 
-            if (l > 60000L) {
+            if (afkTimeMillis > 60000L) {
                 return FramerateLimitTracker.FramerateThrottleReason.SHORT_AFK;
             }
         }
@@ -59,13 +59,12 @@ public class FramerateLimitTracker {
     }
 
     public boolean isHeavilyThrottled() {
-        FramerateLimitTracker.FramerateThrottleReason framerateThrottleReason = this.getThrottleReason();
-        return framerateThrottleReason == FramerateLimitTracker.FramerateThrottleReason.WINDOW_ICONIFIED
-            || framerateThrottleReason == FramerateLimitTracker.FramerateThrottleReason.LONG_AFK;
+        FramerateLimitTracker.FramerateThrottleReason reason = this.getThrottleReason();
+        return reason == FramerateLimitTracker.FramerateThrottleReason.WINDOW_ICONIFIED || reason == FramerateLimitTracker.FramerateThrottleReason.LONG_AFK;
     }
 
-    public void setFramerateLimit(int i) {
-        this.framerateLimit = i;
+    public void setFramerateLimit(final int value) {
+        this.framerateLimit = value;
     }
 
     public void onInputReceived() {

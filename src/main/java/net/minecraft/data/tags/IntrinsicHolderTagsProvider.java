@@ -13,29 +13,29 @@ public abstract class IntrinsicHolderTagsProvider<T> extends TagsProvider<T> {
     private final Function<T, ResourceKey<T>> keyExtractor;
 
     public IntrinsicHolderTagsProvider(
-        PackOutput packOutput,
-        ResourceKey<? extends Registry<T>> resourceKey,
-        CompletableFuture<HolderLookup.Provider> completableFuture,
-        Function<T, ResourceKey<T>> function
+        final PackOutput output,
+        final ResourceKey<? extends Registry<T>> registryKey,
+        final CompletableFuture<HolderLookup.Provider> lookupProvider,
+        final Function<T, ResourceKey<T>> keyExtractor
     ) {
-        super(packOutput, resourceKey, completableFuture);
-        this.keyExtractor = function;
+        super(output, registryKey, lookupProvider);
+        this.keyExtractor = keyExtractor;
     }
 
     public IntrinsicHolderTagsProvider(
-        PackOutput packOutput,
-        ResourceKey<? extends Registry<T>> resourceKey,
-        CompletableFuture<HolderLookup.Provider> completableFuture,
-        CompletableFuture<TagsProvider.TagLookup<T>> completableFuture2,
-        Function<T, ResourceKey<T>> function
+        final PackOutput output,
+        final ResourceKey<? extends Registry<T>> registryKey,
+        final CompletableFuture<HolderLookup.Provider> lookupProvider,
+        final CompletableFuture<TagsProvider.TagLookup<T>> parentProvider,
+        final Function<T, ResourceKey<T>> keyExtractor
     ) {
-        super(packOutput, resourceKey, completableFuture, completableFuture2);
-        this.keyExtractor = function;
+        super(output, registryKey, lookupProvider, parentProvider);
+        this.keyExtractor = keyExtractor;
     }
 
-    protected TagAppender<T, T> tag(TagKey<T> tagKey) {
-        TagBuilder tagBuilder = this.getOrCreateRawBuilder(tagKey);
-        return TagAppender.<T>forBuilder(tagBuilder).map(this.keyExtractor);
+    protected TagAppender<T, T> tag(final TagKey<T> tag) {
+        TagBuilder builder = this.getOrCreateRawBuilder(tag);
+        return TagAppender.<T>forBuilder(builder).map(this.keyExtractor);
     }
 }
 

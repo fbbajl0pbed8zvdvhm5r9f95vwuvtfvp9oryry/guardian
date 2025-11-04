@@ -14,44 +14,44 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class LeadItem extends Item {
-    public LeadItem(Item.Properties properties) {
+    public LeadItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        BlockState blockState = level.getBlockState(blockPos);
-        if (blockState.is(BlockTags.FENCES)) {
-            Player player = useOnContext.getPlayer();
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (state.is(BlockTags.FENCES)) {
+            Player player = context.getPlayer();
             if (!level.isClientSide() && player != null) {
-                return bindPlayerMobs(player, level, blockPos);
+                return bindPlayerMobs(player, level, pos);
             }
         }
 
         return InteractionResult.PASS;
     }
 
-    public static InteractionResult bindPlayerMobs(Player player, Level level, BlockPos blockPos) {
-        LeashFenceKnotEntity leashFenceKnotEntity = null;
-        List<Leashable> list = Leashable.leashableInArea(level, Vec3.atCenterOf(blockPos), leashablex -> leashablex.getLeashHolder() == player);
-        boolean bl = false;
+    public static InteractionResult bindPlayerMobs(final Player player, final Level level, final BlockPos pos) {
+        LeashFenceKnotEntity activeKnot = null;
+        List<Leashable> entitiesToLeash = Leashable.leashableInArea(level, Vec3.atCenterOf(pos), l -> l.getLeashHolder() == player);
+        boolean anyLeashed = false;
 
-        for (Leashable leashable : list) {
-            if (leashFenceKnotEntity == null) {
-                leashFenceKnotEntity = LeashFenceKnotEntity.getOrCreateKnot(level, blockPos);
-                leashFenceKnotEntity.playPlacementSound();
+        for (Leashable leashable : entitiesToLeash) {
+            if (activeKnot == null) {
+                activeKnot = LeashFenceKnotEntity.getOrCreateKnot(level, pos);
+                activeKnot.playPlacementSound();
             }
 
-            if (leashable.canHaveALeashAttachedTo(leashFenceKnotEntity)) {
-                leashable.setLeashedTo(leashFenceKnotEntity, true);
-                bl = true;
+            if (leashable.canHaveALeashAttachedTo(activeKnot)) {
+                leashable.setLeashedTo(activeKnot, true);
+                anyLeashed = true;
             }
         }
 
-        if (bl) {
-            level.gameEvent(GameEvent.BLOCK_ATTACH, blockPos, GameEvent.Context.of(player));
+        if (anyLeashed) {
+            level.gameEvent(GameEvent.BLOCK_ATTACH, pos, GameEvent.Context.of(player));
             return InteractionResult.SUCCESS_SERVER;
         } else {
             return InteractionResult.PASS;

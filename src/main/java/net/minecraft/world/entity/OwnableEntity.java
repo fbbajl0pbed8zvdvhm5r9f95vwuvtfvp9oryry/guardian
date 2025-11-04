@@ -15,22 +15,22 @@ public interface OwnableEntity {
     }
 
     default @Nullable LivingEntity getRootOwner() {
-        Set<Object> set = new ObjectArraySet<>();
-        LivingEntity livingEntity = this.getOwner();
-        set.add(this);
+        Set<Object> seen = new ObjectArraySet<>();
+        LivingEntity owner = this.getOwner();
+        seen.add(this);
 
-        while (livingEntity instanceof OwnableEntity) {
-            OwnableEntity ownableEntity = (OwnableEntity)livingEntity;
-            LivingEntity livingEntity2 = ownableEntity.getOwner();
-            if (set.contains(livingEntity2)) {
+        while (owner instanceof OwnableEntity) {
+            OwnableEntity ownableOwner = (OwnableEntity)owner;
+            LivingEntity ownersOwner = ownableOwner.getOwner();
+            if (seen.contains(ownersOwner)) {
                 return null;
             }
 
-            set.add(livingEntity);
-            livingEntity = ownableEntity.getOwner();
+            seen.add(owner);
+            owner = ownableOwner.getOwner();
         }
 
-        return livingEntity;
+        return owner;
     }
 }
 

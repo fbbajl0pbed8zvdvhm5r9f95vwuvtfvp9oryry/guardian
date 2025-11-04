@@ -10,13 +10,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CocoaBlock;
 
 public class CocoaDecorator extends TreeDecorator {
-    public static final MapCodec<CocoaDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
-        .fieldOf("probability")
-        .xmap(CocoaDecorator::new, cocoaDecorator -> cocoaDecorator.probability);
+    public static final MapCodec<CocoaDecorator> CODEC = Codec.floatRange(0.0F, 1.0F).fieldOf("probability").xmap(CocoaDecorator::new, d -> d.probability);
     private final float probability;
 
-    public CocoaDecorator(float f) {
-        this.probability = f;
+    public CocoaDecorator(final float probability) {
+        this.probability = probability;
     }
 
     @Override
@@ -25,27 +23,24 @@ public class CocoaDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(TreeDecorator.Context context) {
-        RandomSource randomSource = context.random();
-        if (!(randomSource.nextFloat() >= this.probability)) {
-            List<BlockPos> list = context.logs();
-            if (!list.isEmpty()) {
-                int i = list.getFirst().getY();
-                list.stream()
-                    .filter(blockPos -> blockPos.getY() - i <= 2)
+    public void place(final TreeDecorator.Context context) {
+        RandomSource random = context.random();
+        if (!(random.nextFloat() >= this.probability)) {
+            List<BlockPos> logs = context.logs();
+            if (!logs.isEmpty()) {
+                int treeY = logs.getFirst().getY();
+                logs.stream()
+                    .filter(pos -> pos.getY() - treeY <= 2)
                     .forEach(
-                        blockPos -> {
+                        pos -> {
                             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                                if (randomSource.nextFloat() <= 0.25F) {
-                                    Direction direction2 = direction.getOpposite();
-                                    BlockPos blockPos2 = blockPos.offset(direction2.getStepX(), 0, direction2.getStepZ());
-                                    if (context.isAir(blockPos2)) {
+                                if (random.nextFloat() <= 0.25F) {
+                                    Direction opposite = direction.getOpposite();
+                                    BlockPos cocoaPos = pos.offset(opposite.getStepX(), 0, opposite.getStepZ());
+                                    if (context.isAir(cocoaPos)) {
                                         context.setBlock(
-                                            blockPos2,
-                                            Blocks.COCOA
-                                                .defaultBlockState()
-                                                .setValue(CocoaBlock.AGE, randomSource.nextInt(3))
-                                                .setValue(CocoaBlock.FACING, direction)
+                                            cocoaPos,
+                                            Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.AGE, random.nextInt(3)).setValue(CocoaBlock.FACING, direction)
                                         );
                                     }
                                 }

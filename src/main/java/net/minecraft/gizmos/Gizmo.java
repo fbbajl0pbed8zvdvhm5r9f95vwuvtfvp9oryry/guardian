@@ -1,6 +1,6 @@
 package net.minecraft.gizmos;
 
 public interface Gizmo {
-    void emit(GizmoPrimitives gizmoPrimitives, float f);
+    void emit(GizmoPrimitives primitives, float alphaMultiplier);
 }
 

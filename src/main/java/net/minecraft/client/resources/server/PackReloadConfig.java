@@ -14,7 +14,7 @@ public interface PackReloadConfig {
     interface Callbacks {
         void onSuccess();
 
-        void onFailure(boolean bl);
+        void onFailure(boolean isRecovery);
 
         List<PackReloadConfig.IdAndPath> packsToLoad();
     }

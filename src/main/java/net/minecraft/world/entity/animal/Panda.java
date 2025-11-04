@@ -75,7 +75,7 @@ public class Panda extends Animal {
     private static final EntityDataAccessor<Byte> MAIN_GENE_ID = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> HIDDEN_GENE_ID = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(Panda.class, EntityDataSerializers.BYTE);
-    static final TargetingConditions BREED_TARGETING = TargetingConditions.forNonCombat().range(8.0);
+    private static final TargetingConditions BREED_TARGETING = TargetingConditions.forNonCombat().range(8.0);
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.PANDA
         .getDimensions()
         .scale(0.5F)
@@ -87,8 +87,8 @@ public class Panda extends Animal {
     private static final int EAT_TICK_INTERVAL = 5;
     public static final int TOTAL_ROLL_STEPS = 32;
     private static final int TOTAL_UNHAPPY_TIME = 32;
-    boolean gotBamboo;
-    boolean didBite;
+    private boolean gotBamboo;
+    private boolean didBite;
     public int rollCounter;
     private Vec3 rollDelta;
     private float sitAmount;
@@ -97,10 +97,10 @@ public class Panda extends Animal {
     private float onBackAmountO;
     private float rollAmount;
     private float rollAmountO;
-    Panda.PandaLookAtPlayerGoal lookAtPlayerGoal;
+    private Panda.PandaLookAtPlayerGoal lookAtPlayerGoal;
 
-    public Panda(EntityType<? extends Panda> entityType, Level level) {
-        super(entityType, level);
+    public Panda(final EntityType<? extends Panda> type, final Level level) {
+        super(type, level);
         this.moveControl = new Panda.PandaMoveControl(this);
         if (!this.isBaby()) {
             this.setCanPickUpLoot(true);
@@ -108,16 +108,16 @@ public class Panda extends Animal {
     }
 
     @Override
-    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.MAINHAND && this.canPickUpLoot();
+    protected boolean canDispenserEquipIntoSlot(final EquipmentSlot slot) {
+        return slot == EquipmentSlot.MAINHAND && this.canPickUpLoot();
     }
 
     public int getUnhappyCounter() {
         return this.entityData.get(UNHAPPY_COUNTER);
     }
 
-    public void setUnhappyCounter(int i) {
-        this.entityData.set(UNHAPPY_COUNTER, i);
+    public void setUnhappyCounter(final int value) {
+        this.entityData.set(UNHAPPY_COUNTER, value);
     }
 
     public boolean isSneezing() {
@@ -128,37 +128,37 @@ public class Panda extends Animal {
         return this.getFlag(8);
     }
 
-    public void sit(boolean bl) {
-        this.setFlag(8, bl);
+    public void sit(final boolean value) {
+        this.setFlag(8, value);
     }
 
     public boolean isOnBack() {
         return this.getFlag(16);
     }
 
-    public void setOnBack(boolean bl) {
-        this.setFlag(16, bl);
+    public void setOnBack(final boolean value) {
+        this.setFlag(16, value);
     }
 
     public boolean isEating() {
         return this.entityData.get(EAT_COUNTER) > 0;
     }
 
-    public void eat(boolean bl) {
-        this.entityData.set(EAT_COUNTER, bl ? 1 : 0);
+    public void eat(final boolean value) {
+        this.entityData.set(EAT_COUNTER, value ? 1 : 0);
     }
 
     private int getEatCounter() {
         return this.entityData.get(EAT_COUNTER);
     }
 
-    private void setEatCounter(int i) {
-        this.entityData.set(EAT_COUNTER, i);
+    private void setEatCounter(final int value) {
+        this.entityData.set(EAT_COUNTER, value);
     }
 
-    public void sneeze(boolean bl) {
-        this.setFlag(2, bl);
-        if (!bl) {
+    public void sneeze(final boolean value) {
+        this.setFlag(2, value);
+        if (!value) {
             this.setSneezeCounter(0);
         }
     }
@@ -167,8 +167,8 @@ public class Panda extends Animal {
         return this.entityData.get(SNEEZE_COUNTER);
     }
 
-    public void setSneezeCounter(int i) {
-        this.entityData.set(SNEEZE_COUNTER, i);
+    public void setSneezeCounter(final int value) {
+        this.entityData.set(SNEEZE_COUNTER, value);
     }
 
     public Panda.Gene getMainGene() {
@@ -199,60 +199,60 @@ public class Panda extends Animal {
         return this.getFlag(4);
     }
 
-    public void roll(boolean bl) {
-        this.setFlag(4, bl);
+    public void roll(final boolean value) {
+        this.setFlag(4, value);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(UNHAPPY_COUNTER, 0);
-        builder.define(SNEEZE_COUNTER, 0);
-        builder.define(MAIN_GENE_ID, (byte)0);
-        builder.define(HIDDEN_GENE_ID, (byte)0);
-        builder.define(DATA_ID_FLAGS, (byte)0);
-        builder.define(EAT_COUNTER, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(UNHAPPY_COUNTER, 0);
+        entityData.define(SNEEZE_COUNTER, 0);
+        entityData.define(MAIN_GENE_ID, (byte)0);
+        entityData.define(HIDDEN_GENE_ID, (byte)0);
+        entityData.define(DATA_ID_FLAGS, (byte)0);
+        entityData.define(EAT_COUNTER, 0);
     }
 
-    private boolean getFlag(int i) {
-        return (this.entityData.get(DATA_ID_FLAGS) & i) != 0;
+    private boolean getFlag(final int flag) {
+        return (this.entityData.get(DATA_ID_FLAGS) & flag) != 0;
     }
 
-    private void setFlag(int i, boolean bl) {
-        byte b = this.entityData.get(DATA_ID_FLAGS);
-        if (bl) {
-            this.entityData.set(DATA_ID_FLAGS, (byte)(b | i));
+    private void setFlag(final int flag, final boolean value) {
+        byte current = this.entityData.get(DATA_ID_FLAGS);
+        if (value) {
+            this.entityData.set(DATA_ID_FLAGS, (byte)(current | flag));
         } else {
-            this.entityData.set(DATA_ID_FLAGS, (byte)(b & ~i));
+            this.entityData.set(DATA_ID_FLAGS, (byte)(current & ~flag));
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("MainGene", Panda.Gene.CODEC, this.getMainGene());
-        valueOutput.store("HiddenGene", Panda.Gene.CODEC, this.getHiddenGene());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("MainGene", Panda.Gene.CODEC, this.getMainGene());
+        output.store("HiddenGene", Panda.Gene.CODEC, this.getHiddenGene());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setMainGene(valueInput.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
-        this.setHiddenGene(valueInput.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setMainGene(input.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+        this.setHiddenGene(input.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Panda panda = EntityType.PANDA.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (panda != null) {
-            if (ageableMob instanceof Panda panda2) {
-                panda.setGeneFromParents(this, panda2);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Panda baby = EntityType.PANDA.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null) {
+            if (partner instanceof Panda partnerPanda) {
+                baby.setGeneFromParents(this, partnerPanda);
             }
 
-            panda.setAttributes();
+            baby.setAttributes();
         }
 
-        return panda;
+        return baby;
     }
 
     @Override
@@ -261,7 +261,7 @@ public class Panda extends Animal {
         this.goalSelector.addGoal(2, new Panda.PandaPanicGoal(this, 2.0));
         this.goalSelector.addGoal(2, new Panda.PandaBreedGoal(this, 1.0));
         this.goalSelector.addGoal(3, new Panda.PandaAttackGoal(this, 1.2F, true));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0, itemStack -> itemStack.is(ItemTags.PANDA_FOOD), false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.0, i -> i.is(ItemTags.PANDA_FOOD), false));
         this.goalSelector.addGoal(6, new Panda.PandaAvoidGoal<>(this, Player.class, 8.0F, 2.0, 2.0));
         this.goalSelector.addGoal(6, new Panda.PandaAvoidGoal<>(this, Monster.class, 4.0F, 2.0, 2.0));
         this.goalSelector.addGoal(7, new Panda.PandaSitGoal());
@@ -315,12 +315,12 @@ public class Panda extends Animal {
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel serverLevel, Entity entity) {
+    public boolean doHurtTarget(final ServerLevel level, final Entity target) {
         if (!this.isAggressive()) {
             this.didBite = true;
         }
 
-        return super.doHurtTarget(serverLevel, entity);
+        return super.doHurtTarget(level, target);
     }
 
     @Override
@@ -340,15 +340,15 @@ public class Panda extends Animal {
             }
         }
 
-        LivingEntity livingEntity = this.getTarget();
-        if (livingEntity == null) {
+        LivingEntity target = this.getTarget();
+        if (target == null) {
             this.gotBamboo = false;
             this.didBite = false;
         }
 
         if (this.getUnhappyCounter() > 0) {
-            if (livingEntity != null) {
-                this.lookAt(livingEntity, 90.0F, 90.0F);
+            if (target != null) {
+                this.lookAt(target, 90.0F, 90.0F);
             }
 
             if (this.getUnhappyCounter() == 29 || this.getUnhappyCounter() == 14) {
@@ -420,23 +420,15 @@ public class Panda extends Animal {
             this.playSound(SoundEvents.PANDA_EAT, 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
 
             for (int i = 0; i < 6; i++) {
-                Vec3 vec3 = new Vec3((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, (this.random.nextFloat() - 0.5) * 0.1);
-                vec3 = vec3.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
-                vec3 = vec3.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
-                double d = -this.random.nextFloat() * 0.6 - 0.3;
-                Vec3 vec32 = new Vec3((this.random.nextFloat() - 0.5) * 0.8, d, 1.0 + (this.random.nextFloat() - 0.5) * 0.4);
-                vec32 = vec32.yRot(-this.yBodyRot * (float) (Math.PI / 180.0));
-                vec32 = vec32.add(this.getX(), this.getEyeY() + 1.0, this.getZ());
+                Vec3 d = new Vec3((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, (this.random.nextFloat() - 0.5) * 0.1);
+                d = d.xRot(-this.getXRot() * (float) (Math.PI / 180.0));
+                d = d.yRot(-this.getYRot() * (float) (Math.PI / 180.0));
+                double y1 = -this.random.nextFloat() * 0.6 - 0.3;
+                Vec3 p = new Vec3((this.random.nextFloat() - 0.5) * 0.8, y1, 1.0 + (this.random.nextFloat() - 0.5) * 0.4);
+                p = p.yRot(-this.yBodyRot * (float) (Math.PI / 180.0));
+                p = p.add(this.getX(), this.getEyeY() + 1.0, this.getZ());
                 this.level()
-                    .addParticle(
-                        new ItemParticleOption(ParticleTypes.ITEM, this.getItemBySlot(EquipmentSlot.MAINHAND)),
-                        vec32.x,
-                        vec32.y,
-                        vec32.z,
-                        vec3.x,
-                        vec3.y + 0.05,
-                        vec3.z
-                    );
+                    .addParticle(new ItemParticleOption(ParticleTypes.ITEM, this.getItemBySlot(EquipmentSlot.MAINHAND)), p.x, p.y, p.z, d.x, d.y + 0.05, d.z);
             }
         }
     }
@@ -468,16 +460,16 @@ public class Panda extends Animal {
         }
     }
 
-    public float getSitAmount(float f) {
-        return Mth.lerp(f, this.sitAmountO, this.sitAmount);
+    public float getSitAmount(final float a) {
+        return Mth.lerp(a, this.sitAmountO, this.sitAmount);
     }
 
-    public float getLieOnBackAmount(float f) {
-        return Mth.lerp(f, this.onBackAmountO, this.onBackAmount);
+    public float getLieOnBackAmount(final float a) {
+        return Mth.lerp(a, this.onBackAmountO, this.onBackAmount);
     }
 
-    public float getRollAmount(float f) {
-        return Mth.lerp(f, this.rollAmountO, this.rollAmount);
+    public float getRollAmount(final float a) {
+        return Mth.lerp(a, this.rollAmountO, this.rollAmount);
     }
 
     private void handleRoll() {
@@ -486,32 +478,32 @@ public class Panda extends Animal {
             this.roll(false);
         } else {
             if (!this.level().isClientSide()) {
-                Vec3 vec3 = this.getDeltaMovement();
+                Vec3 movement = this.getDeltaMovement();
                 if (this.rollCounter == 1) {
-                    float f = this.getYRot() * (float) (Math.PI / 180.0);
-                    float g = this.isBaby() ? 0.1F : 0.2F;
-                    this.rollDelta = new Vec3(vec3.x + -Mth.sin(f) * g, 0.0, vec3.z + Mth.cos(f) * g);
+                    float angle = this.getYRot() * (float) (Math.PI / 180.0);
+                    float multiplier = this.isBaby() ? 0.1F : 0.2F;
+                    this.rollDelta = new Vec3(movement.x + -Mth.sin(angle) * multiplier, 0.0, movement.z + Mth.cos(angle) * multiplier);
                     this.setDeltaMovement(this.rollDelta.add(0.0, 0.27, 0.0));
                 } else if (this.rollCounter != 7.0F && this.rollCounter != 15.0F && this.rollCounter != 23.0F) {
-                    this.setDeltaMovement(this.rollDelta.x, vec3.y, this.rollDelta.z);
+                    this.setDeltaMovement(this.rollDelta.x, movement.y, this.rollDelta.z);
                 } else {
-                    this.setDeltaMovement(0.0, this.onGround() ? 0.27 : vec3.y, 0.0);
+                    this.setDeltaMovement(0.0, this.onGround() ? 0.27 : movement.y, 0.0);
                 }
             }
         }
     }
 
     private void afterSneeze() {
-        Vec3 vec3 = this.getDeltaMovement();
+        Vec3 movement = this.getDeltaMovement();
         Level level = this.level();
         level.addParticle(
             ParticleTypes.SNEEZE,
             this.getX() - (this.getBbWidth() + 1.0F) * 0.5 * Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0)),
             this.getEyeY() - 0.1F,
             this.getZ() + (this.getBbWidth() + 1.0F) * 0.5 * Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0)),
-            vec3.x,
+            movement.x,
             0.0,
-            vec3.z
+            movement.z
         );
         this.playSound(SoundEvents.PANDA_SNEEZE, 1.0F, 1.0F);
 
@@ -527,56 +519,53 @@ public class Panda extends Animal {
     }
 
     @Override
-    protected void pickUpItem(ServerLevel serverLevel, ItemEntity itemEntity) {
-        if (this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty() && canPickUpAndEat(itemEntity)) {
-            this.onItemPickup(itemEntity);
-            ItemStack itemStack = itemEntity.getItem();
+    protected void pickUpItem(final ServerLevel level, final ItemEntity entity) {
+        if (this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty() && canPickUpAndEat(entity)) {
+            this.onItemPickup(entity);
+            ItemStack itemStack = entity.getItem();
             this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
             this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
-            this.take(itemEntity, itemStack.getCount());
-            itemEntity.discard();
+            this.take(entity, itemStack.getCount());
+            entity.discard();
         }
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         this.sit(false);
-        return super.hurtServer(serverLevel, damageSource, f);
+        return super.hurtServer(level, source, damage);
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        this.setMainGene(Panda.Gene.getRandom(randomSource));
-        this.setHiddenGene(Panda.Gene.getRandom(randomSource));
+        RandomSource random = level.getRandom();
+        this.setMainGene(Panda.Gene.getRandom(random));
+        this.setHiddenGene(Panda.Gene.getRandom(random));
         this.setAttributes();
-        if (spawnGroupData == null) {
-            spawnGroupData = new AgeableMob.AgeableMobGroupData(0.2F);
+        if (groupData == null) {
+            groupData = new AgeableMob.AgeableMobGroupData(0.2F);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
-    public void setGeneFromParents(Panda panda, @Nullable Panda panda2) {
-        if (panda2 == null) {
+    public void setGeneFromParents(final Panda parent1, final @Nullable Panda parent2) {
+        if (parent2 == null) {
             if (this.random.nextBoolean()) {
-                this.setMainGene(panda.getOneOfGenesRandomly());
+                this.setMainGene(parent1.getOneOfGenesRandomly());
                 this.setHiddenGene(Panda.Gene.getRandom(this.random));
             } else {
                 this.setMainGene(Panda.Gene.getRandom(this.random));
-                this.setHiddenGene(panda.getOneOfGenesRandomly());
+                this.setHiddenGene(parent1.getOneOfGenesRandomly());
             }
         } else if (this.random.nextBoolean()) {
-            this.setMainGene(panda.getOneOfGenesRandomly());
-            this.setHiddenGene(panda2.getOneOfGenesRandomly());
+            this.setMainGene(parent1.getOneOfGenesRandomly());
+            this.setHiddenGene(parent2.getOneOfGenesRandomly());
         } else {
-            this.setMainGene(panda2.getOneOfGenesRandomly());
-            this.setHiddenGene(panda.getOneOfGenesRandomly());
+            this.setMainGene(parent2.getOneOfGenesRandomly());
+            this.setHiddenGene(parent1.getOneOfGenesRandomly());
         }
 
         if (this.random.nextInt(32) == 0) {
@@ -602,7 +591,7 @@ public class Panda extends Animal {
         }
     }
 
-    void tryToSit() {
+    private void tryToSit() {
         if (!this.isInWater()) {
             this.setZza(0.0F);
             this.getNavigation().stop();
@@ -611,8 +600,8 @@ public class Panda extends Animal {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack interactionItemStack = player.getItemInHand(hand);
         if (this.isScared()) {
             return InteractionResult.PASS;
         }
@@ -622,31 +611,31 @@ public class Panda extends Animal {
             return InteractionResult.SUCCESS;
         }
 
-        if (this.isFood(itemStack)) {
+        if (this.isFood(interactionItemStack)) {
             if (this.getTarget() != null) {
                 this.gotBamboo = true;
             }
 
             if (this.isBaby()) {
-                this.usePlayerItem(player, interactionHand, itemStack);
+                this.usePlayerItem(player, hand, interactionItemStack);
                 this.ageUp((int)(-this.getAge() / 20 * 0.1F), true);
             } else if (!this.level().isClientSide() && this.getAge() == 0 && this.canFallInLove()) {
-                this.usePlayerItem(player, interactionHand, itemStack);
+                this.usePlayerItem(player, hand, interactionItemStack);
                 this.setInLove(player);
             } else {
-                if (!(this.level() instanceof ServerLevel serverLevel) || this.isSitting() || this.isInWater()) {
+                if (!(this.level() instanceof ServerLevel level) || this.isSitting() || this.isInWater()) {
                     return InteractionResult.PASS;
                 }
 
                 this.tryToSit();
                 this.eat(true);
-                ItemStack itemStack2 = this.getItemBySlot(EquipmentSlot.MAINHAND);
-                if (!itemStack2.isEmpty() && !player.hasInfiniteMaterials()) {
-                    this.spawnAtLocation(serverLevel, itemStack2);
+                ItemStack pandasCurrentItem = this.getItemBySlot(EquipmentSlot.MAINHAND);
+                if (!pandasCurrentItem.isEmpty() && !player.hasInfiniteMaterials()) {
+                    this.spawnAtLocation(level, pandasCurrentItem);
                 }
 
-                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(itemStack.getItem(), 1));
-                this.usePlayerItem(player, interactionHand, itemStack);
+                this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(interactionItemStack.getItem(), 1));
+                this.usePlayerItem(player, hand, interactionItemStack);
             }
 
             return InteractionResult.SUCCESS_SERVER;
@@ -665,12 +654,12 @@ public class Panda extends Animal {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.PANDA_STEP, 0.15F, 1.0F);
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.PANDA_FOOD);
     }
 
@@ -680,7 +669,7 @@ public class Panda extends Animal {
     }
 
     @Override
-    protected @Nullable SoundEvent getHurtSound(DamageSource damageSource) {
+    protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PANDA_HURT;
     }
 
@@ -689,12 +678,12 @@ public class Panda extends Animal {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
-    private static boolean canPickUpAndEat(ItemEntity itemEntity) {
-        return itemEntity.getItem().is(ItemTags.PANDA_EATS_FROM_GROUND) && itemEntity.isAlive() && !itemEntity.hasPickUpDelay();
+    private static boolean canPickUpAndEat(final ItemEntity entity) {
+        return entity.getItem().is(ItemTags.PANDA_EATS_FROM_GROUND) && entity.isAlive() && !entity.hasPickUpDelay();
     }
 
     public enum Gene implements StringRepresentable {
@@ -713,10 +702,10 @@ public class Panda extends Animal {
         private final String name;
         private final boolean isRecessive;
 
-        Gene(final int i, final String string, final boolean bl) {
-            this.id = i;
-            this.name = string;
-            this.isRecessive = bl;
+        Gene(final int id, final String name, final boolean isRecessive) {
+            this.id = id;
+            this.name = name;
+            this.isRecessive = isRecessive;
         }
 
         public int getId() {
@@ -732,42 +721,42 @@ public class Panda extends Animal {
             return this.isRecessive;
         }
 
-        static Panda.Gene getVariantFromGenes(Panda.Gene gene, Panda.Gene gene2) {
-            if (gene.isRecessive()) {
-                return gene == gene2 ? gene : NORMAL;
+        private static Panda.Gene getVariantFromGenes(final Panda.Gene mainGene, final Panda.Gene hiddenGene) {
+            if (mainGene.isRecessive()) {
+                return mainGene == hiddenGene ? mainGene : NORMAL;
             } else {
-                return gene;
+                return mainGene;
             }
         }
 
-        public static Panda.Gene byId(int i) {
-            return BY_ID.apply(i);
+        public static Panda.Gene byId(final int id) {
+            return BY_ID.apply(id);
         }
 
-        public static Panda.Gene getRandom(RandomSource randomSource) {
-            int i = randomSource.nextInt(16);
-            if (i == 0) {
+        public static Panda.Gene getRandom(final RandomSource random) {
+            int nextInt = random.nextInt(16);
+            if (nextInt == 0) {
                 return LAZY;
-            } else if (i == 1) {
+            } else if (nextInt == 1) {
                 return WORRIED;
-            } else if (i == 2) {
+            } else if (nextInt == 2) {
                 return PLAYFUL;
-            } else if (i == 4) {
+            } else if (nextInt == 4) {
                 return AGGRESSIVE;
-            } else if (i < 9) {
+            } else if (nextInt < 9) {
                 return WEAK;
             } else {
-                return i < 11 ? BROWN : NORMAL;
+                return nextInt < 11 ? BROWN : NORMAL;
             }
         }
     }
 
-    static class PandaAttackGoal extends MeleeAttackGoal {
+    private static class PandaAttackGoal extends MeleeAttackGoal {
         private final Panda panda;
 
-        public PandaAttackGoal(Panda panda, double d, boolean bl) {
-            super(panda, d, bl);
-            this.panda = panda;
+        public PandaAttackGoal(final Panda mob, final double speedModifier, final boolean trackTarget) {
+            super(mob, speedModifier, trackTarget);
+            this.panda = mob;
         }
 
         @Override
@@ -776,11 +765,13 @@ public class Panda extends Animal {
         }
     }
 
-    static class PandaAvoidGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
+    private static class PandaAvoidGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Panda panda;
 
-        public PandaAvoidGoal(Panda panda, Class<T> class_, float f, double d, double e) {
-            super(panda, class_, f, d, e, EntitySelector.NO_SPECTATORS);
+        public PandaAvoidGoal(
+            final Panda panda, final Class<T> avoidClass, final float maxDist, final double walkSpeedModifier, final double sprintSpeedModifier
+        ) {
+            super(panda, avoidClass, maxDist, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_SPECTATORS);
             this.panda = panda;
         }
 
@@ -790,12 +781,12 @@ public class Panda extends Animal {
         }
     }
 
-    static class PandaBreedGoal extends BreedGoal {
+    private static class PandaBreedGoal extends BreedGoal {
         private final Panda panda;
         private int unhappyCooldown;
 
-        public PandaBreedGoal(Panda panda, double d) {
-            super(panda, d);
+        public PandaBreedGoal(final Panda panda, final double speedModifier) {
+            super(panda, speedModifier);
             this.panda = panda;
         }
 
@@ -822,15 +813,15 @@ public class Panda extends Animal {
         }
 
         private boolean canFindBamboo() {
-            BlockPos blockPos = this.panda.blockPosition();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            BlockPos pandaPos = this.panda.blockPosition();
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-            for (int i = 0; i < 3; i++) {
-                for (int j = 0; j < 8; j++) {
-                    for (int k = 0; k <= j; k = k > 0 ? -k : 1 - k) {
-                        for (int l = k < j && k > -j ? j : 0; l <= j; l = l > 0 ? -l : 1 - l) {
-                            mutableBlockPos.setWithOffset(blockPos, k, i, l);
-                            if (this.level.getBlockState(mutableBlockPos).is(Blocks.BAMBOO)) {
+            for (int yOff = 0; yOff < 3; yOff++) {
+                for (int r = 0; r < 8; r++) {
+                    for (int x = 0; x <= r; x = x > 0 ? -x : 1 - x) {
+                        for (int z = x < r && x > -r ? r : 0; z <= r; z = z > 0 ? -z : 1 - z) {
+                            pos.setWithOffset(pandaPos, x, yOff, z);
+                            if (this.level.getBlockState(pos).is(Blocks.BAMBOO)) {
                                 return true;
                             }
                         }
@@ -842,12 +833,12 @@ public class Panda extends Animal {
         }
     }
 
-    static class PandaHurtByTargetGoal extends HurtByTargetGoal {
+    private static class PandaHurtByTargetGoal extends HurtByTargetGoal {
         private final Panda panda;
 
-        public PandaHurtByTargetGoal(Panda panda, Class<?>... classs) {
-            super(panda, classs);
-            this.panda = panda;
+        public PandaHurtByTargetGoal(final Panda mob, final Class<?>... ignoreDamageFromTheseTypes) {
+            super(mob, ignoreDamageFromTheseTypes);
+            this.panda = mob;
         }
 
         @Override
@@ -861,18 +852,18 @@ public class Panda extends Animal {
         }
 
         @Override
-        protected void alertOther(Mob mob, LivingEntity livingEntity) {
-            if (mob instanceof Panda && mob.isAggressive()) {
-                mob.setTarget(livingEntity);
+        protected void alertOther(final Mob other, final LivingEntity hurtByMob) {
+            if (other instanceof Panda && other.isAggressive()) {
+                other.setTarget(hurtByMob);
             }
         }
     }
 
-    static class PandaLieOnBackGoal extends Goal {
+    private static class PandaLieOnBackGoal extends Goal {
         private final Panda panda;
         private int cooldown;
 
-        public PandaLieOnBackGoal(Panda panda) {
+        public PandaLieOnBackGoal(final Panda panda) {
             this.panda = panda;
         }
 
@@ -904,16 +895,16 @@ public class Panda extends Animal {
         }
     }
 
-    static class PandaLookAtPlayerGoal extends LookAtPlayerGoal {
+    private static class PandaLookAtPlayerGoal extends LookAtPlayerGoal {
         private final Panda panda;
 
-        public PandaLookAtPlayerGoal(Panda panda, Class<? extends LivingEntity> class_, float f) {
-            super(panda, class_, f);
-            this.panda = panda;
+        public PandaLookAtPlayerGoal(final Panda mob, final Class<? extends LivingEntity> lookAtType, final float lookDistance) {
+            super(mob, lookAtType, lookDistance);
+            this.panda = mob;
         }
 
-        public void setTarget(LivingEntity livingEntity) {
-            this.lookAt = livingEntity;
+        public void setTarget(final LivingEntity entity) {
+            this.lookAt = entity;
         }
 
         @Override
@@ -928,16 +919,14 @@ public class Panda extends Animal {
             }
 
             if (this.lookAt == null) {
-                ServerLevel serverLevel = getServerLevel(this.mob);
+                ServerLevel level = getServerLevel(this.mob);
                 if (this.lookAtType == Player.class) {
-                    this.lookAt = serverLevel.getNearestPlayer(this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
+                    this.lookAt = level.getNearestPlayer(this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
                 } else {
-                    this.lookAt = serverLevel.getNearestEntity(
+                    this.lookAt = level.getNearestEntity(
                         this.mob
                             .level()
-                            .getEntitiesOfClass(
-                                this.lookAtType, this.mob.getBoundingBox().inflate(this.lookDistance, 3.0, this.lookDistance), livingEntity -> true
-                            ),
+                            .getEntitiesOfClass(this.lookAtType, this.mob.getBoundingBox().inflate(this.lookDistance, 3.0, this.lookDistance), entity -> true),
                         this.lookAtContext,
                         this.mob,
                         this.mob.getX(),
@@ -958,12 +947,12 @@ public class Panda extends Animal {
         }
     }
 
-    static class PandaMoveControl extends MoveControl {
+    private static class PandaMoveControl extends MoveControl {
         private final Panda panda;
 
-        public PandaMoveControl(Panda panda) {
-            super(panda);
-            this.panda = panda;
+        public PandaMoveControl(final Panda mob) {
+            super(mob);
+            this.panda = mob;
         }
 
         @Override
@@ -974,12 +963,12 @@ public class Panda extends Animal {
         }
     }
 
-    static class PandaPanicGoal extends PanicGoal {
+    private static class PandaPanicGoal extends PanicGoal {
         private final Panda panda;
 
-        public PandaPanicGoal(Panda panda, double d) {
-            super(panda, d, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES);
-            this.panda = panda;
+        public PandaPanicGoal(final Panda mob, final double speedModifier) {
+            super(mob, speedModifier, DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES);
+            this.panda = mob;
         }
 
         @Override
@@ -993,10 +982,10 @@ public class Panda extends Animal {
         }
     }
 
-    static class PandaRollGoal extends Goal {
+    private static class PandaRollGoal extends Goal {
         private final Panda panda;
 
-        public PandaRollGoal(Panda panda) {
+        public PandaRollGoal(final Panda panda) {
             this.panda = panda;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
         }
@@ -1007,12 +996,12 @@ public class Panda extends Animal {
                 if (!this.panda.canPerformAction()) {
                     return false;
                 } else {
-                    float f = this.panda.getYRot() * (float) (Math.PI / 180.0);
-                    float g = -Mth.sin(f);
-                    float h = Mth.cos(f);
-                    int i = Math.abs(g) > 0.5 ? Mth.sign(g) : 0;
-                    int j = Math.abs(h) > 0.5 ? Mth.sign(h) : 0;
-                    if (this.panda.level().getBlockState(this.panda.blockPosition().offset(i, -1, j)).isAir()) {
+                    float angle = this.panda.getYRot() * (float) (Math.PI / 180.0);
+                    float xDir = -Mth.sin(angle);
+                    float zDir = Mth.cos(angle);
+                    int xStep = Math.abs(xDir) > 0.5 ? Mth.sign(xDir) : 0;
+                    int zStep = Math.abs(zDir) > 0.5 ? Mth.sign(zDir) : 0;
+                    if (this.panda.level().getBlockState(this.panda.blockPosition().offset(xStep, -1, zStep)).isAir()) {
                         return true;
                     } else {
                         return this.panda.isPlayful() && this.panda.random.nextInt(reducedTickDelay(60)) == 1
@@ -1041,7 +1030,7 @@ public class Panda extends Animal {
         }
     }
 
-    class PandaSitGoal extends Goal {
+    private class PandaSitGoal extends Goal {
         private int cooldown;
 
         public PandaSitGoal() {
@@ -1082,10 +1071,10 @@ public class Panda extends Animal {
         @Override
         public void start() {
             if (Panda.this.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
-                List<ItemEntity> list = Panda.this.level()
+                List<ItemEntity> items = Panda.this.level()
                     .getEntitiesOfClass(ItemEntity.class, Panda.this.getBoundingBox().inflate(8.0, 8.0, 8.0), Panda::canPickUpAndEat);
-                if (!list.isEmpty()) {
-                    Panda.this.getNavigation().moveTo(list.getFirst(), 1.2F);
+                if (!items.isEmpty()) {
+                    Panda.this.getNavigation().moveTo(items.getFirst(), 1.2F);
                 }
             } else {
                 Panda.this.tryToSit();
@@ -1100,18 +1089,18 @@ public class Panda extends Animal {
             if (!itemStack.isEmpty()) {
                 Panda.this.spawnAtLocation(getServerLevel(Panda.this.level()), itemStack);
                 Panda.this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                int i = Panda.this.isLazy() ? Panda.this.random.nextInt(50) + 10 : Panda.this.random.nextInt(150) + 10;
-                this.cooldown = Panda.this.tickCount + i * 20;
+                int waitSeconds = Panda.this.isLazy() ? Panda.this.random.nextInt(50) + 10 : Panda.this.random.nextInt(150) + 10;
+                this.cooldown = Panda.this.tickCount + waitSeconds * 20;
             }
 
             Panda.this.sit(false);
         }
     }
 
-    static class PandaSneezeGoal extends Goal {
+    private static class PandaSneezeGoal extends Goal {
         private final Panda panda;
 
-        public PandaSneezeGoal(Panda panda) {
+        public PandaSneezeGoal(final Panda panda) {
             this.panda = panda;
         }
 

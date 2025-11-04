@@ -10,24 +10,26 @@ import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecorator;
 
 public class FallenTreeConfiguration implements FeatureConfiguration {
     public static final Codec<FallenTreeConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(fallenTreeConfiguration -> fallenTreeConfiguration.trunkProvider),
-                IntProvider.codec(0, 16).fieldOf("log_length").forGetter(fallenTreeConfiguration -> fallenTreeConfiguration.logLength),
-                TreeDecorator.CODEC.listOf().fieldOf("stump_decorators").forGetter(fallenTreeConfiguration -> fallenTreeConfiguration.stumpDecorators),
-                TreeDecorator.CODEC.listOf().fieldOf("log_decorators").forGetter(fallenTreeConfiguration -> fallenTreeConfiguration.logDecorators)
+        i -> i.group(
+                BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(c -> c.trunkProvider),
+                IntProvider.codec(0, 16).fieldOf("log_length").forGetter(t -> t.logLength),
+                TreeDecorator.CODEC.listOf().fieldOf("stump_decorators").forGetter(c -> c.stumpDecorators),
+                TreeDecorator.CODEC.listOf().fieldOf("log_decorators").forGetter(c -> c.logDecorators)
             )
-            .apply(instance, FallenTreeConfiguration::new)
+            .apply(i, FallenTreeConfiguration::new)
     );
     public final BlockStateProvider trunkProvider;
     public final IntProvider logLength;
     public final List<TreeDecorator> stumpDecorators;
     public final List<TreeDecorator> logDecorators;
 
-    protected FallenTreeConfiguration(BlockStateProvider blockStateProvider, IntProvider intProvider, List<TreeDecorator> list, List<TreeDecorator> list2) {
-        this.trunkProvider = blockStateProvider;
-        this.logLength = intProvider;
-        this.stumpDecorators = list;
-        this.logDecorators = list2;
+    protected FallenTreeConfiguration(
+        final BlockStateProvider trunkProvider, final IntProvider logLength, final List<TreeDecorator> stumpDecorators, final List<TreeDecorator> logDecorators
+    ) {
+        this.trunkProvider = trunkProvider;
+        this.logLength = logLength;
+        this.stumpDecorators = stumpDecorators;
+        this.logDecorators = logDecorators;
     }
 
     public static class FallenTreeConfigurationBuilder {
@@ -36,18 +38,18 @@ public class FallenTreeConfiguration implements FeatureConfiguration {
         private List<TreeDecorator> stumpDecorators = new ArrayList<>();
         private List<TreeDecorator> logDecorators = new ArrayList<>();
 
-        public FallenTreeConfigurationBuilder(BlockStateProvider blockStateProvider, IntProvider intProvider) {
-            this.trunkProvider = blockStateProvider;
-            this.logLength = intProvider;
+        public FallenTreeConfigurationBuilder(final BlockStateProvider trunkProvider, final IntProvider logLength) {
+            this.trunkProvider = trunkProvider;
+            this.logLength = logLength;
         }
 
-        public FallenTreeConfiguration.FallenTreeConfigurationBuilder stumpDecorators(List<TreeDecorator> list) {
-            this.stumpDecorators = list;
+        public FallenTreeConfiguration.FallenTreeConfigurationBuilder stumpDecorators(final List<TreeDecorator> stumpDecorators) {
+            this.stumpDecorators = stumpDecorators;
             return this;
         }
 
-        public FallenTreeConfiguration.FallenTreeConfigurationBuilder logDecorators(List<TreeDecorator> list) {
-            this.logDecorators = list;
+        public FallenTreeConfiguration.FallenTreeConfigurationBuilder logDecorators(final List<TreeDecorator> logDecorators) {
+            this.logDecorators = logDecorators;
             return this;
         }
 

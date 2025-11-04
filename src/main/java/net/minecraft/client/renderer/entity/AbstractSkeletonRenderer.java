@@ -14,33 +14,33 @@ import net.minecraft.world.item.Items;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSkeletonRenderer<T extends AbstractSkeleton, S extends SkeletonRenderState> extends HumanoidMobRenderer<T, S, SkeletonModel<S>> {
     public AbstractSkeletonRenderer(
-        EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation, ArmorModelSet<ModelLayerLocation> armorModelSet
+        final EntityRendererProvider.Context context, final ModelLayerLocation body, final ArmorModelSet<ModelLayerLocation> armorSet
     ) {
-        this(context, armorModelSet, new SkeletonModel<>(context.bakeLayer(modelLayerLocation)));
+        this(context, armorSet, new SkeletonModel<>(context.bakeLayer(body)));
     }
 
-    public AbstractSkeletonRenderer(EntityRendererProvider.Context context, ArmorModelSet<ModelLayerLocation> armorModelSet, SkeletonModel<S> skeletonModel) {
-        super(context, skeletonModel, 0.5F);
-        this.addLayer(
-            new HumanoidArmorLayer<>(this, ArmorModelSet.bake(armorModelSet, context.getModelSet(), SkeletonModel::new), context.getEquipmentRenderer())
-        );
+    public AbstractSkeletonRenderer(
+        final EntityRendererProvider.Context context, final ArmorModelSet<ModelLayerLocation> armorSet, final SkeletonModel<S> bodyModel
+    ) {
+        super(context, bodyModel, 0.5F);
+        this.addLayer(new HumanoidArmorLayer<>(this, ArmorModelSet.bake(armorSet, context.getModelSet(), SkeletonModel::new), context.getEquipmentRenderer()));
     }
 
-    public void extractRenderState(T abstractSkeleton, S skeletonRenderState, float f) {
-        super.extractRenderState(abstractSkeleton, skeletonRenderState, f);
-        skeletonRenderState.isAggressive = abstractSkeleton.isAggressive();
-        skeletonRenderState.isShaking = abstractSkeleton.isShaking();
-        skeletonRenderState.isHoldingBow = abstractSkeleton.getMainHandItem().is(Items.BOW);
+    public void extractRenderState(final T entity, final S state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isAggressive = entity.isAggressive();
+        state.isShaking = entity.isShaking();
+        state.isHoldingBow = entity.getMainHandItem().is(Items.BOW);
     }
 
-    protected boolean isShaking(S skeletonRenderState) {
-        return skeletonRenderState.isShaking;
+    protected boolean isShaking(final S state) {
+        return state.isShaking;
     }
 
-    protected HumanoidModel.ArmPose getArmPose(T abstractSkeleton, HumanoidArm humanoidArm) {
-        return abstractSkeleton.getMainArm() == humanoidArm && abstractSkeleton.isAggressive() && abstractSkeleton.getMainHandItem().is(Items.BOW)
+    protected HumanoidModel.ArmPose getArmPose(final T mob, final HumanoidArm arm) {
+        return mob.getMainArm() == arm && mob.isAggressive() && mob.getMainHandItem().is(Items.BOW)
             ? HumanoidModel.ArmPose.BOW_AND_ARROW
-            : super.getArmPose(abstractSkeleton, humanoidArm);
+            : super.getArmPose(mob, arm);
     }
 }
 

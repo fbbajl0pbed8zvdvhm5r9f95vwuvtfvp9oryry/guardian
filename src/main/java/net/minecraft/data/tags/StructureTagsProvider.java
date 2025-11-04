@@ -9,12 +9,12 @@ import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 public class StructureTagsProvider extends KeyTagProvider<Structure> {
-    public StructureTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.STRUCTURE, completableFuture);
+    public StructureTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.STRUCTURE, lookupProvider);
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider) {
+    protected void addTags(final HolderLookup.Provider registries) {
         this.tag(StructureTags.VILLAGE)
             .add(BuiltinStructures.VILLAGE_PLAINS)
             .add(BuiltinStructures.VILLAGE_DESERT)

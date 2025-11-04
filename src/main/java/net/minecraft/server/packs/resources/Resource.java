@@ -16,15 +16,15 @@ public class Resource {
     private final IoSupplier<ResourceMetadata> metadataSupplier;
     private @Nullable ResourceMetadata cachedMetadata;
 
-    public Resource(PackResources packResources, IoSupplier<InputStream> ioSupplier, IoSupplier<ResourceMetadata> ioSupplier2) {
-        this.source = packResources;
-        this.streamSupplier = ioSupplier;
-        this.metadataSupplier = ioSupplier2;
+    public Resource(final PackResources source, final IoSupplier<InputStream> streamSupplier, final IoSupplier<ResourceMetadata> metadataSupplier) {
+        this.source = source;
+        this.streamSupplier = streamSupplier;
+        this.metadataSupplier = metadataSupplier;
     }
 
-    public Resource(PackResources packResources, IoSupplier<InputStream> ioSupplier) {
-        this.source = packResources;
-        this.streamSupplier = ioSupplier;
+    public Resource(final PackResources source, final IoSupplier<InputStream> streamSupplier) {
+        this.source = source;
+        this.streamSupplier = streamSupplier;
         this.metadataSupplier = ResourceMetadata.EMPTY_SUPPLIER;
         this.cachedMetadata = ResourceMetadata.EMPTY;
     }

@@ -6,37 +6,35 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 
 public interface HolderGetter<T> {
-    Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey);
+    Optional<Holder.Reference<T>> get(final ResourceKey<T> id);
 
-    default Holder.Reference<T> getOrThrow(ResourceKey<T> resourceKey) {
-        return this.get(resourceKey).orElseThrow(() -> new IllegalStateException("Missing element " + resourceKey));
+    default Holder.Reference<T> getOrThrow(final ResourceKey<T> id) {
+        return this.get(id).orElseThrow(() -> new IllegalStateException("Missing element " + id));
     }
 
-    Optional<HolderSet.Named<T>> get(TagKey<T> tagKey);
+    Optional<HolderSet.Named<T>> get(final TagKey<T> id);
 
-    default HolderSet.Named<T> getOrThrow(TagKey<T> tagKey) {
-        return this.get(tagKey).orElseThrow(() -> new IllegalStateException("Missing tag " + tagKey));
+    default HolderSet.Named<T> getOrThrow(final TagKey<T> id) {
+        return this.get(id).orElseThrow(() -> new IllegalStateException("Missing tag " + id));
     }
 
-    default Optional<Holder<T>> getRandomElementOf(TagKey<T> tagKey, RandomSource randomSource) {
-        return this.get(tagKey).flatMap(named -> named.getRandomElement(randomSource));
+    default Optional<Holder<T>> getRandomElementOf(final TagKey<T> tag, final RandomSource random) {
+        return this.get(tag).flatMap(holderSet -> holderSet.getRandomElement(random));
     }
 
     interface Provider {
-        <T> Optional<? extends HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey);
+        <T> Optional<? extends HolderGetter<T>> lookup(final ResourceKey<? extends Registry<? extends T>> key);
 
-        default <T> HolderGetter<T> lookupOrThrow(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-            return (HolderGetter<T>)this.lookup(resourceKey).orElseThrow(() -> new IllegalStateException("Registry " + resourceKey.location() + " not found"));
+        default <T> HolderGetter<T> lookupOrThrow(final ResourceKey<? extends Registry<? extends T>> key) {
+            return (HolderGetter<T>)this.lookup(key).orElseThrow(() -> new IllegalStateException("Registry " + key.identifier() + " not found"));
         }
 
-        default <T> Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey) {
-            return this.lookup(resourceKey.registryKey()).flatMap(holderGetter -> holderGetter.get(resourceKey));
+        default <T> Optional<Holder.Reference<T>> get(final ResourceKey<T> id) {
+            return this.lookup(id.registryKey()).flatMap(l -> l.get(id));
         }
 
-        default <T> Holder.Reference<T> getOrThrow(ResourceKey<T> resourceKey) {
-            return this.lookup(resourceKey.registryKey())
-                .flatMap(holderGetter -> holderGetter.get(resourceKey))
-                .orElseThrow(() -> new IllegalStateException("Missing element " + resourceKey));
+        default <T> Holder.Reference<T> getOrThrow(final ResourceKey<T> id) {
+            return this.lookup(id.registryKey()).flatMap(l -> l.get(id)).orElseThrow(() -> new IllegalStateException("Missing element " + id));
         }
     }
 }

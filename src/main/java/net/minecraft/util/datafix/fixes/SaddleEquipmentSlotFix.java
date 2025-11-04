@@ -11,7 +11,7 @@ import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.Set;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
@@ -30,53 +30,53 @@ public class SaddleEquipmentSlotFix extends DataFix {
     private static final String SADDLE_FLAG = "Saddle";
     private static final String NEW_SADDLE = "saddle";
 
-    public SaddleEquipmentSlotFix(Schema schema) {
-        super(schema, true);
+    public SaddleEquipmentSlotFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        TaggedChoiceType<String> taggedChoiceType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(References.ENTITY);
-        OpticFinder<Pair<String, ?>> opticFinder = DSL.typeFinder(taggedChoiceType);
-        Type<?> type = this.getInputSchema().getType(References.ENTITY);
-        Type<?> type2 = this.getOutputSchema().getType(References.ENTITY);
-        Type<?> type3 = ExtraDataFixUtils.patchSubType(type, type, type2);
+        TaggedChoiceType<String> entityIdType = (TaggedChoiceType<String>)this.getInputSchema().findChoiceType(References.ENTITY);
+        OpticFinder<Pair<String, ?>> entityIdF = DSL.typeFinder(entityIdType);
+        Type<?> inputType = this.getInputSchema().getType(References.ENTITY);
+        Type<?> outputType = this.getOutputSchema().getType(References.ENTITY);
+        Type<?> patchedInputType = ExtraDataFixUtils.patchSubType(inputType, inputType, outputType);
         return this.fixTypeEverywhereTyped(
             "SaddleEquipmentSlotFix",
-            type,
-            type2,
-            typed -> {
-                String string = typed.getOptional(opticFinder).map(Pair::getFirst).map(NamespacedSchema::ensureNamespaced).orElse("");
-                Typed<?> typed2 = ExtraDataFixUtils.cast(type3, typed);
-                if (ENTITIES_WITH_SADDLE_ITEM.contains(string)) {
-                    return Util.writeAndReadTypedOrThrow(typed2, type2, SaddleEquipmentSlotFix::fixEntityWithSaddleItem);
+            inputType,
+            outputType,
+            input -> {
+                String entityId = input.getOptional(entityIdF).map(Pair::getFirst).map(NamespacedSchema::ensureNamespaced).orElse("");
+                Typed<?> fixedInput = ExtraDataFixUtils.cast(patchedInputType, input);
+                if (ENTITIES_WITH_SADDLE_ITEM.contains(entityId)) {
+                    return Util.writeAndReadTypedOrThrow(fixedInput, outputType, SaddleEquipmentSlotFix::fixEntityWithSaddleItem);
                 } else {
-                    return ENTITIES_WITH_SADDLE_FLAG.contains(string)
-                        ? Util.writeAndReadTypedOrThrow(typed2, type2, SaddleEquipmentSlotFix::fixEntityWithSaddleFlag)
-                        : ExtraDataFixUtils.cast(type2, typed);
+                    return ENTITIES_WITH_SADDLE_FLAG.contains(entityId)
+                        ? Util.writeAndReadTypedOrThrow(fixedInput, outputType, SaddleEquipmentSlotFix::fixEntityWithSaddleFlag)
+                        : ExtraDataFixUtils.cast(outputType, input);
                 }
             }
         );
     }
 
-    private static Dynamic<?> fixEntityWithSaddleItem(Dynamic<?> dynamic) {
-        return dynamic.get("SaddleItem").result().isEmpty() ? dynamic : fixDropChances(dynamic.renameField("SaddleItem", "saddle"));
+    private static Dynamic<?> fixEntityWithSaddleItem(final Dynamic<?> input) {
+        return input.get("SaddleItem").result().isEmpty() ? input : fixDropChances(input.renameField("SaddleItem", "saddle"));
     }
 
-    private static Dynamic<?> fixEntityWithSaddleFlag(Dynamic<?> dynamic) {
-        boolean bl = dynamic.get("Saddle").asBoolean(false);
-        dynamic = dynamic.remove("Saddle");
-        if (!bl) {
-            return dynamic;
+    private static Dynamic<?> fixEntityWithSaddleFlag(Dynamic<?> tag) {
+        boolean hasSaddle = tag.get("Saddle").asBoolean(false);
+        tag = tag.remove("Saddle");
+        if (!hasSaddle) {
+            return tag;
         }
 
-        Dynamic<?> dynamic2 = dynamic.emptyMap().set("id", dynamic.createString("minecraft:saddle")).set("count", dynamic.createInt(1));
-        return fixDropChances(dynamic.set("saddle", dynamic2));
+        Dynamic<?> saddleItem = tag.emptyMap().set("id", tag.createString("minecraft:saddle")).set("count", tag.createInt(1));
+        return fixDropChances(tag.set("saddle", saddleItem));
     }
 
-    private static Dynamic<?> fixDropChances(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = dynamic.get("drop_chances").orElseEmptyMap().set("saddle", dynamic.createFloat(2.0F));
-        return dynamic.set("drop_chances", dynamic2);
+    private static Dynamic<?> fixDropChances(final Dynamic<?> tag) {
+        Dynamic<?> dropChances = tag.get("drop_chances").orElseEmptyMap().set("saddle", tag.createFloat(2.0F));
+        return tag.set("drop_chances", dropChances);
     }
 }
 

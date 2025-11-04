@@ -13,9 +13,9 @@ public class ElytraOnPlayerSoundInstance extends AbstractTickableSoundInstance {
     private final LocalPlayer player;
     private int time;
 
-    public ElytraOnPlayerSoundInstance(LocalPlayer localPlayer) {
+    public ElytraOnPlayerSoundInstance(final LocalPlayer player) {
         super(SoundEvents.ELYTRA_FLYING, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
-        this.player = localPlayer;
+        this.player = player;
         this.looping = true;
         this.delay = 0;
         this.volume = 0.1F;
@@ -28,9 +28,9 @@ public class ElytraOnPlayerSoundInstance extends AbstractTickableSoundInstance {
             this.x = (float)this.player.getX();
             this.y = (float)this.player.getY();
             this.z = (float)this.player.getZ();
-            float f = (float)this.player.getDeltaMovement().lengthSqr();
-            if (f >= 1.0E-7) {
-                this.volume = Mth.clamp(f / 4.0F, 0.0F, 1.0F);
+            float speed = (float)this.player.getDeltaMovement().lengthSqr();
+            if (speed >= 1.0E-7) {
+                this.volume = Mth.clamp(speed / 4.0F, 0.0F, 1.0F);
             } else {
                 this.volume = 0.0F;
             }
@@ -41,7 +41,7 @@ public class ElytraOnPlayerSoundInstance extends AbstractTickableSoundInstance {
                 this.volume = this.volume * ((this.time - 20) / 20.0F);
             }
 
-            float g = 0.8F;
+            float pitchThreshold = 0.8F;
             if (this.volume > 0.8F) {
                 this.pitch = 1.0F + (this.volume - 0.8F);
             } else {

@@ -9,9 +9,9 @@ public class ExpirableValue<T> {
     private final T value;
     private long timeToLive;
 
-    public ExpirableValue(T object, long l) {
-        this.value = object;
-        this.timeToLive = l;
+    public ExpirableValue(final T value, final long timeToLive) {
+        this.value = value;
+        this.timeToLive = timeToLive;
     }
 
     public void tick() {
@@ -20,12 +20,12 @@ public class ExpirableValue<T> {
         }
     }
 
-    public static <T> ExpirableValue<T> of(T object) {
-        return new ExpirableValue<>(object, Long.MAX_VALUE);
+    public static <T> ExpirableValue<T> of(final T value) {
+        return new ExpirableValue<>(value, Long.MAX_VALUE);
     }
 
-    public static <T> ExpirableValue<T> of(T object, long l) {
-        return new ExpirableValue<>(object, l);
+    public static <T> ExpirableValue<T> of(final T value, final long ticksUntilExpiry) {
+        return new ExpirableValue<>(value, ticksUntilExpiry);
     }
 
     public long getTimeToLive() {
@@ -50,15 +50,13 @@ public class ExpirableValue<T> {
         return this.timeToLive != Long.MAX_VALUE;
     }
 
-    public static <T> Codec<ExpirableValue<T>> codec(Codec<T> codec) {
+    public static <T> Codec<ExpirableValue<T>> codec(final Codec<T> valueCodec) {
         return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    codec.fieldOf("value").forGetter(expirableValue -> expirableValue.value),
-                    Codec.LONG
-                        .lenientOptionalFieldOf("ttl")
-                        .forGetter(expirableValue -> expirableValue.canExpire() ? Optional.of(expirableValue.timeToLive) : Optional.empty())
+            i -> i.group(
+                    valueCodec.fieldOf("value").forGetter(v -> v.value),
+                    Codec.LONG.lenientOptionalFieldOf("ttl").forGetter(v -> v.canExpire() ? Optional.of(v.timeToLive) : Optional.empty())
                 )
-                .apply(instance, (object, optional) -> new ExpirableValue<>(object, optional.orElse(Long.MAX_VALUE)))
+                .apply(i, (value, ttl) -> new ExpirableValue<>(value, ttl.orElse(Long.MAX_VALUE)))
         );
     }
 }

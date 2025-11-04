@@ -25,18 +25,18 @@ public class RconClient extends GenericThread {
     private final String rconPassword;
     private final ServerInterface serverInterface;
 
-    RconClient(ServerInterface serverInterface, String string, Socket socket) {
+    RconClient(final ServerInterface serverInterface, final String rconPassword, final Socket socket) {
         super("RCON Client " + socket.getInetAddress());
         this.serverInterface = serverInterface;
         this.client = socket;
 
         try {
             this.client.setSoTimeout(0);
-        } catch (Exception exception) {
+        } catch (Exception ignored) {
             this.running = false;
         }
 
-        this.rconPassword = string;
+        this.rconPassword = rconPassword;
     }
 
     @Override
@@ -44,32 +44,32 @@ public class RconClient extends GenericThread {
         try {
             try {
                 while (this.running) {
-                    BufferedInputStream bufferedInputStream = new BufferedInputStream(this.client.getInputStream());
-                    int i = bufferedInputStream.read(this.buf, 0, 1460);
-                    if (10 > i) {
+                    BufferedInputStream inputStream = new BufferedInputStream(this.client.getInputStream());
+                    int read = inputStream.read(this.buf, 0, 1460);
+                    if (10 > read) {
                         return;
                     }
 
-                    int j = 0;
-                    int k = PktUtils.intFromByteArray(this.buf, 0, i);
-                    if (k != i - 4) {
+                    int offset = 0;
+                    int pktsize = PktUtils.intFromByteArray(this.buf, 0, read);
+                    if (pktsize != read - 4) {
                         return;
                     }
 
-                    j += 4;
-                    int l = PktUtils.intFromByteArray(this.buf, j, i);
-                    j += 4;
-                    int m = PktUtils.intFromByteArray(this.buf, j);
-                    j += 4;
-                    switch (m) {
+                    offset += 4;
+                    int requestid = PktUtils.intFromByteArray(this.buf, offset, read);
+                    offset += 4;
+                    int cmd = PktUtils.intFromByteArray(this.buf, offset);
+                    offset += 4;
+                    switch (cmd) {
                         case 2:
                             if (this.authed) {
-                                String string2 = PktUtils.stringFromByteArray(this.buf, j, i);
+                                String command = PktUtils.stringFromByteArray(this.buf, offset, read);
 
                                 try {
-                                    this.sendCmdResponse(l, this.serverInterface.runCommand(string2));
-                                } catch (Exception exception) {
-                                    this.sendCmdResponse(l, "Error executing: " + string2 + " (" + exception.getMessage() + ")");
+                                    this.sendCmdResponse(requestid, this.serverInterface.runCommand(command));
+                                } catch (Exception e) {
+                                    this.sendCmdResponse(requestid, "Error executing: " + command + " (" + e.getMessage() + ")");
                                 }
                                 break;
                             }
@@ -77,11 +77,11 @@ public class RconClient extends GenericThread {
                             this.sendAuthFailure();
                             break;
                         case 3:
-                            String string = PktUtils.stringFromByteArray(this.buf, j, i);
-                            j += string.length();
-                            if (!string.isEmpty() && string.equals(this.rconPassword)) {
+                            String password = PktUtils.stringFromByteArray(this.buf, offset, read);
+                            offset += password.length();
+                            if (!password.isEmpty() && password.equals(this.rconPassword)) {
                                 this.authed = true;
-                                this.send(l, 2, "");
+                                this.send(requestid, 2, "");
                                 break;
                             }
 
@@ -89,14 +89,14 @@ public class RconClient extends GenericThread {
                             this.sendAuthFailure();
                             break;
                         default:
-                            this.sendCmdResponse(l, String.format(Locale.ROOT, "Unknown request %s", Integer.toHexString(m)));
+                            this.sendCmdResponse(requestid, String.format(Locale.ROOT, "Unknown request %s", Integer.toHexString(cmd)));
                     }
                 }
 
                 return;
             } catch (IOException var16) {
-            } catch (Exception exception2) {
-                LOGGER.error("Exception whilst parsing RCON input", exception2);
+            } catch (Exception e) {
+                LOGGER.error("Exception whilst parsing RCON input", e);
             }
         } finally {
             this.closeSocket();
@@ -105,32 +105,32 @@ public class RconClient extends GenericThread {
         }
     }
 
-    private void send(int i, int j, String string) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream(1248);
-        DataOutputStream dataOutputStream = new DataOutputStream(byteArrayOutputStream);
-        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
-        dataOutputStream.writeInt(Integer.reverseBytes(bs.length + 10));
-        dataOutputStream.writeInt(Integer.reverseBytes(i));
-        dataOutputStream.writeInt(Integer.reverseBytes(j));
-        dataOutputStream.write(bs);
+    private void send(final int requestid, final int cmd, final String str) throws IOException {
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream(1248);
+        DataOutputStream dataOutputStream = new DataOutputStream(outputStream);
+        byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
+        dataOutputStream.writeInt(Integer.reverseBytes(bytes.length + 10));
+        dataOutputStream.writeInt(Integer.reverseBytes(requestid));
+        dataOutputStream.writeInt(Integer.reverseBytes(cmd));
+        dataOutputStream.write(bytes);
         dataOutputStream.write(0);
         dataOutputStream.write(0);
-        this.client.getOutputStream().write(byteArrayOutputStream.toByteArray());
+        this.client.getOutputStream().write(outputStream.toByteArray());
     }
 
     private void sendAuthFailure() throws IOException {
         this.send(-1, 2, "");
     }
 
-    private void sendCmdResponse(int i, String string) throws IOException {
-        int j = string.length();
+    private void sendCmdResponse(final int requestid, String response) throws IOException {
+        int len = response.length();
 
         do {
-            int k = 4096 <= j ? 4096 : j;
-            this.send(i, 0, string.substring(0, k));
-            string = string.substring(k);
-            j = string.length();
-        } while (0 != j);
+            int dataLen = 4096 <= len ? 4096 : len;
+            this.send(requestid, 0, response.substring(0, dataLen));
+            response = response.substring(dataLen);
+            len = response.length();
+        } while (0 != len);
     }
 
     @Override
@@ -143,8 +143,8 @@ public class RconClient extends GenericThread {
     private void closeSocket() {
         try {
             this.client.close();
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to close socket", iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to close socket", e);
         }
     }
 }

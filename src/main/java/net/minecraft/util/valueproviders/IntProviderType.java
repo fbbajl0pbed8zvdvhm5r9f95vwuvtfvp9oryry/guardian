@@ -14,8 +14,8 @@ public interface IntProviderType<P extends IntProvider> {
 
     MapCodec<P> codec();
 
-    static <P extends IntProvider> IntProviderType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.INT_PROVIDER_TYPE, string, () -> mapCodec);
+    static <P extends IntProvider> IntProviderType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.INT_PROVIDER_TYPE, id, () -> codec);
     }
 }
 

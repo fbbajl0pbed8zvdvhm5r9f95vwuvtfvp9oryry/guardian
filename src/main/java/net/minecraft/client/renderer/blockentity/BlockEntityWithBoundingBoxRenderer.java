@@ -34,116 +34,109 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
     }
 
     public void extractRenderState(
-        T blockEntity,
-        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final T blockEntity,
+        final BlockEntityWithBoundingBoxRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, blockEntityWithBoundingBoxRenderState, f, vec3, crumblingOverlay);
-        extract(blockEntity, blockEntityWithBoundingBoxRenderState);
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        extract(blockEntity, state);
     }
 
-    public static <T extends BlockEntity & BoundingBoxRenderable> void extract(
-        T blockEntity, BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState
-    ) {
-        LocalPlayer localPlayer = Minecraft.getInstance().player;
-        blockEntityWithBoundingBoxRenderState.isVisible = localPlayer.canUseGameMasterBlocks() || localPlayer.isSpectator();
-        blockEntityWithBoundingBoxRenderState.box = blockEntity.getRenderableBox();
-        blockEntityWithBoundingBoxRenderState.mode = blockEntity.renderMode();
-        BlockPos blockPos = blockEntityWithBoundingBoxRenderState.box.localPos();
-        Vec3i vec3i = blockEntityWithBoundingBoxRenderState.box.size();
-        BlockPos blockPos2 = blockEntityWithBoundingBoxRenderState.blockPos;
-        BlockPos blockPos3 = blockPos2.offset(blockPos);
-        if (blockEntityWithBoundingBoxRenderState.isVisible
-            && blockEntity.getLevel() != null
-            && blockEntityWithBoundingBoxRenderState.mode == BoundingBoxRenderable.Mode.BOX_AND_INVISIBLE_BLOCKS) {
-            blockEntityWithBoundingBoxRenderState.invisibleBlocks = new BlockEntityWithBoundingBoxRenderState.InvisibleBlockType[vec3i.getX()
-                * vec3i.getY()
-                * vec3i.getZ()];
+    public static <T extends BlockEntity & BoundingBoxRenderable> void extract(final T blockEntity, final BlockEntityWithBoundingBoxRenderState state) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        state.isVisible = player.canUseGameMasterBlocks() || player.isSpectator();
+        state.box = blockEntity.getRenderableBox();
+        state.mode = blockEntity.renderMode();
+        BlockPos pos = state.box.localPos();
+        Vec3i size = state.box.size();
+        BlockPos entityPos = state.blockPos;
+        BlockPos startingPos = entityPos.offset(pos);
+        if (state.isVisible && blockEntity.getLevel() != null && state.mode == BoundingBoxRenderable.Mode.BOX_AND_INVISIBLE_BLOCKS) {
+            state.invisibleBlocks = new BlockEntityWithBoundingBoxRenderState.InvisibleBlockType[size.getX() * size.getY() * size.getZ()];
 
-            for (int i = 0; i < vec3i.getX(); i++) {
-                for (int j = 0; j < vec3i.getY(); j++) {
-                    for (int k = 0; k < vec3i.getZ(); k++) {
-                        int l = k * vec3i.getX() * vec3i.getY() + j * vec3i.getX() + i;
-                        BlockState blockState = blockEntity.getLevel().getBlockState(blockPos3.offset(i, j, k));
+            for (int x = 0; x < size.getX(); x++) {
+                for (int y = 0; y < size.getY(); y++) {
+                    for (int z = 0; z < size.getZ(); z++) {
+                        int index = z * size.getX() * size.getY() + y * size.getX() + x;
+                        BlockState blockState = blockEntity.getLevel().getBlockState(startingPos.offset(x, y, z));
                         if (blockState.isAir()) {
-                            blockEntityWithBoundingBoxRenderState.invisibleBlocks[l] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.AIR;
+                            state.invisibleBlocks[index] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.AIR;
                         } else if (blockState.is(Blocks.STRUCTURE_VOID)) {
-                            blockEntityWithBoundingBoxRenderState.invisibleBlocks[l] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.STRUCTURE_VOID;
+                            state.invisibleBlocks[index] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.STRUCTURE_VOID;
                         } else if (blockState.is(Blocks.BARRIER)) {
-                            blockEntityWithBoundingBoxRenderState.invisibleBlocks[l] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.BARRIER;
+                            state.invisibleBlocks[index] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.BARRIER;
                         } else if (blockState.is(Blocks.LIGHT)) {
-                            blockEntityWithBoundingBoxRenderState.invisibleBlocks[l] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.LIGHT;
+                            state.invisibleBlocks[index] = BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.LIGHT;
                         }
                     }
                 }
             }
         } else {
-            blockEntityWithBoundingBoxRenderState.invisibleBlocks = null;
+            state.invisibleBlocks = null;
         }
 
-        if (blockEntityWithBoundingBoxRenderState.isVisible) {
+        if (state.isVisible) {
         }
 
-        blockEntityWithBoundingBoxRenderState.structureVoids = null;
+        state.structureVoids = null;
     }
 
     public void submit(
-        BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        CameraRenderState cameraRenderState
+        final BlockEntityWithBoundingBoxRenderState state,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final CameraRenderState camera
     ) {
-        if (blockEntityWithBoundingBoxRenderState.isVisible) {
-            BoundingBoxRenderable.Mode mode = blockEntityWithBoundingBoxRenderState.mode;
+        if (state.isVisible) {
+            BoundingBoxRenderable.Mode mode = state.mode;
             if (mode != BoundingBoxRenderable.Mode.NONE) {
-                BoundingBoxRenderable.RenderableBox renderableBox = blockEntityWithBoundingBoxRenderState.box;
-                BlockPos blockPos = renderableBox.localPos();
-                Vec3i vec3i = renderableBox.size();
-                if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
-                    float f = 1.0F;
-                    float g = 0.9F;
-                    BlockPos blockPos2 = blockPos.offset(vec3i);
+                BoundingBoxRenderable.RenderableBox box = state.box;
+                BlockPos pos = box.localPos();
+                Vec3i size = box.size();
+                if (size.getX() >= 1 && size.getY() >= 1 && size.getZ() >= 1) {
+                    float lineAlpha = 1.0F;
+                    float lineRGB = 0.9F;
+                    BlockPos far = pos.offset(size);
                     Gizmos.cuboid(
-                        new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ())
-                            .move(blockEntityWithBoundingBoxRenderState.blockPos),
+                        new AABB(pos.getX(), pos.getY(), pos.getZ(), far.getX(), far.getY(), far.getZ()).move(state.blockPos),
                         GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 0.9F, 0.9F, 0.9F)),
                         true
                     );
-                    this.renderInvisibleBlocks(blockEntityWithBoundingBoxRenderState, blockPos, vec3i);
+                    this.renderInvisibleBlocks(state, pos, size);
                 }
             }
         }
     }
 
-    private void renderInvisibleBlocks(BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState, BlockPos blockPos, Vec3i vec3i) {
-        if (blockEntityWithBoundingBoxRenderState.invisibleBlocks != null) {
-            BlockPos blockPos2 = blockEntityWithBoundingBoxRenderState.blockPos;
-            BlockPos blockPos3 = blockPos2.offset(blockPos);
+    private void renderInvisibleBlocks(final BlockEntityWithBoundingBoxRenderState state, final BlockPos localPos, final Vec3i size) {
+        if (state.invisibleBlocks != null) {
+            BlockPos entityPos = state.blockPos;
+            BlockPos startingPos = entityPos.offset(localPos);
 
-            for (int i = 0; i < vec3i.getX(); i++) {
-                for (int j = 0; j < vec3i.getY(); j++) {
-                    for (int k = 0; k < vec3i.getZ(); k++) {
-                        int l = k * vec3i.getX() * vec3i.getY() + j * vec3i.getX() + i;
-                        BlockEntityWithBoundingBoxRenderState.InvisibleBlockType invisibleBlockType = blockEntityWithBoundingBoxRenderState.invisibleBlocks[l];
+            for (int x = 0; x < size.getX(); x++) {
+                for (int y = 0; y < size.getY(); y++) {
+                    for (int z = 0; z < size.getZ(); z++) {
+                        int index = z * size.getX() * size.getY() + y * size.getX() + x;
+                        BlockEntityWithBoundingBoxRenderState.InvisibleBlockType invisibleBlockType = state.invisibleBlocks[index];
                         if (invisibleBlockType != null) {
-                            float f = invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.AIR ? 0.05F : 0.0F;
-                            double d = blockPos3.getX() + i + 0.45F - f;
-                            double e = blockPos3.getY() + j + 0.45F - f;
-                            double g = blockPos3.getZ() + k + 0.45F - f;
-                            double h = blockPos3.getX() + i + 0.55F + f;
-                            double m = blockPos3.getY() + j + 0.55F + f;
-                            double n = blockPos3.getZ() + k + 0.55F + f;
-                            AABB aABB = new AABB(d, e, g, h, m, n);
+                            float scale = invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.AIR ? 0.05F : 0.0F;
+                            double renderX0 = startingPos.getX() + x + 0.45F - scale;
+                            double renderY0 = startingPos.getY() + y + 0.45F - scale;
+                            double renderZ0 = startingPos.getZ() + z + 0.45F - scale;
+                            double renderX1 = startingPos.getX() + x + 0.55F + scale;
+                            double renderY1 = startingPos.getY() + y + 0.55F + scale;
+                            double renderZ1 = startingPos.getZ() + z + 0.55F + scale;
+                            AABB aabb = new AABB(renderX0, renderY0, renderZ0, renderX1, renderY1, renderZ1);
                             if (invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.AIR) {
-                                Gizmos.cuboid(aABB, GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 0.5F, 0.5F, 1.0F)));
+                                Gizmos.cuboid(aabb, GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 0.5F, 0.5F, 1.0F)));
                             } else if (invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.STRUCTURE_VOID) {
-                                Gizmos.cuboid(aABB, GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 1.0F, 0.75F, 0.75F)));
+                                Gizmos.cuboid(aabb, GizmoStyle.stroke(ARGB.colorFromFloat(1.0F, 1.0F, 0.75F, 0.75F)));
                             } else if (invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.BARRIER) {
-                                Gizmos.cuboid(aABB, GizmoStyle.stroke(-65536));
+                                Gizmos.cuboid(aabb, GizmoStyle.stroke(-65536));
                             } else if (invisibleBlockType == BlockEntityWithBoundingBoxRenderState.InvisibleBlockType.LIGHT) {
-                                Gizmos.cuboid(aABB, GizmoStyle.stroke(-256));
+                                Gizmos.cuboid(aabb, GizmoStyle.stroke(-256));
                             }
                         }
                     }
@@ -152,30 +145,30 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
         }
     }
 
-    private void renderStructureVoids(BlockEntityWithBoundingBoxRenderState blockEntityWithBoundingBoxRenderState, BlockPos blockPos, Vec3i vec3i) {
-        if (blockEntityWithBoundingBoxRenderState.structureVoids != null) {
-            DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    private void renderStructureVoids(final BlockEntityWithBoundingBoxRenderState state, final BlockPos startingPosition, final Vec3i size) {
+        if (state.structureVoids != null) {
+            DiscreteVoxelShape shape = new BitSetDiscreteVoxelShape(size.getX(), size.getY(), size.getZ());
 
-            for (int i = 0; i < vec3i.getX(); i++) {
-                for (int j = 0; j < vec3i.getY(); j++) {
-                    for (int k = 0; k < vec3i.getZ(); k++) {
-                        int l = k * vec3i.getX() * vec3i.getY() + j * vec3i.getX() + i;
-                        if (blockEntityWithBoundingBoxRenderState.structureVoids[l]) {
-                            discreteVoxelShape.fill(i, j, k);
+            for (int x = 0; x < size.getX(); x++) {
+                for (int y = 0; y < size.getY(); y++) {
+                    for (int z = 0; z < size.getZ(); z++) {
+                        int index = z * size.getX() * size.getY() + y * size.getX() + x;
+                        if (state.structureVoids[index]) {
+                            shape.fill(x, y, z);
                         }
                     }
                 }
             }
 
-            discreteVoxelShape.forAllFaces((direction, ix, jx, kx) -> {
-                float f = 0.48F;
-                float g = ix + blockPos.getX() + 0.5F - 0.48F;
-                float h = jx + blockPos.getY() + 0.5F - 0.48F;
-                float lx = kx + blockPos.getZ() + 0.5F - 0.48F;
-                float m = ix + blockPos.getX() + 0.5F + 0.48F;
-                float n = jx + blockPos.getY() + 0.5F + 0.48F;
-                float o = kx + blockPos.getZ() + 0.5F + 0.48F;
-                Gizmos.rect(new Vec3(g, h, lx), new Vec3(m, n, o), direction, GizmoStyle.fill(STRUCTURE_VOIDS_COLOR));
+            shape.forAllFaces((direction, xx, yx, zx) -> {
+                float scale = 0.48F;
+                float x0 = xx + startingPosition.getX() + 0.5F - 0.48F;
+                float y0 = yx + startingPosition.getY() + 0.5F - 0.48F;
+                float z0 = zx + startingPosition.getZ() + 0.5F - 0.48F;
+                float x1 = xx + startingPosition.getX() + 0.5F + 0.48F;
+                float y1 = yx + startingPosition.getY() + 0.5F + 0.48F;
+                float z1 = zx + startingPosition.getZ() + 0.5F + 0.48F;
+                Gizmos.rect(new Vec3(x0, y0, z0), new Vec3(x1, y1, z1), direction, GizmoStyle.fill(STRUCTURE_VOIDS_COLOR));
             });
         }
     }

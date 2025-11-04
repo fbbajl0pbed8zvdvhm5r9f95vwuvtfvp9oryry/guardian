@@ -29,7 +29,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     private static final int DEFAULT_GAME_MODE = 0;
     public static final List<GameType> GAME_MODES = ImmutableList.of(GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE);
     private static final Component NAME_LABEL = Component.translatable("mco.configure.world.edit.slot.name");
-    static final Component SPAWN_PROTECTION_TEXT = Component.translatable("mco.configure.world.spawnProtection");
+    private static final Component SPAWN_PROTECTION_TEXT = Component.translatable("mco.configure.world.spawnProtection");
     private EditBox nameEdit;
     protected final RealmsConfigureWorldScreen parentScreen;
     private int column1X;
@@ -40,22 +40,24 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     private GameType gameMode;
     private final String defaultSlotName;
     private String worldName;
-    int spawnProtection;
+    private int spawnProtection;
     private boolean forceGameMode;
-    RealmsSlotOptionsScreen.SettingsSlider spawnProtectionButton;
+    private RealmsSlotOptionsScreen.SettingsSlider spawnProtectionButton;
 
-    public RealmsSlotOptionsScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsSlot realmsSlot, RealmsServer.WorldType worldType, int i) {
+    public RealmsSlotOptionsScreen(
+        final RealmsConfigureWorldScreen configureWorldScreen, final RealmsSlot slot, final RealmsServer.WorldType worldType, final int activeSlot
+    ) {
         super(Component.translatable("mco.configure.world.buttons.options"));
-        this.parentScreen = realmsConfigureWorldScreen;
-        this.slot = realmsSlot;
+        this.parentScreen = configureWorldScreen;
+        this.slot = slot;
         this.worldType = worldType;
-        this.difficulty = findByIndex(DIFFICULTIES, realmsSlot.options.difficulty, 2);
-        this.gameMode = findByIndex(GAME_MODES, realmsSlot.options.gameMode, 0);
-        this.defaultSlotName = realmsSlot.options.getDefaultSlotName(i);
-        this.setWorldName(realmsSlot.options.getSlotName(i));
+        this.difficulty = findByIndex(DIFFICULTIES, slot.options.difficulty, 2);
+        this.gameMode = findByIndex(GAME_MODES, slot.options.gameMode, 0);
+        this.defaultSlotName = slot.options.getDefaultSlotName(activeSlot);
+        this.setWorldName(slot.options.getSlotName(activeSlot));
         if (worldType == RealmsServer.WorldType.NORMAL) {
-            this.spawnProtection = realmsSlot.options.spawnProtection;
-            this.forceGameMode = realmsSlot.options.forceGameMode;
+            this.spawnProtection = slot.options.spawnProtection;
+            this.forceGameMode = slot.options.forceGameMode;
         } else {
             this.spawnProtection = 0;
             this.forceGameMode = false;
@@ -67,35 +69,35 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.minecraft.setScreen(this.parentScreen);
     }
 
-    private static <T> T findByIndex(List<T> list, int i, int j) {
+    private static <T> T findByIndex(final List<T> values, final int index, final int defaultIndex) {
         try {
-            return list.get(i);
-        } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-            return list.get(j);
+            return values.get(index);
+        } catch (IndexOutOfBoundsException e) {
+            return values.get(defaultIndex);
         }
     }
 
-    private static <T> int findIndex(List<T> list, T object, int i) {
-        int j = list.indexOf(object);
-        return j == -1 ? i : j;
+    private static <T> int findIndex(final List<T> values, final T value, final int defaultIndex) {
+        int result = values.indexOf(value);
+        return result == -1 ? defaultIndex : result;
     }
 
     @Override
     public void init() {
         this.columnWidth = 170;
         this.column1X = this.width / 2 - this.columnWidth;
-        int i = this.width / 2 + 10;
+        int column2X = this.width / 2 + 10;
         if (this.worldType != RealmsServer.WorldType.NORMAL) {
-            Component component;
+            Component warning;
             if (this.worldType == RealmsServer.WorldType.ADVENTUREMAP) {
-                component = Component.translatable("mco.configure.world.edit.subscreen.adventuremap");
+                warning = Component.translatable("mco.configure.world.edit.subscreen.adventuremap");
             } else if (this.worldType == RealmsServer.WorldType.INSPIRATION) {
-                component = Component.translatable("mco.configure.world.edit.subscreen.inspiration");
+                warning = Component.translatable("mco.configure.world.edit.subscreen.inspiration");
             } else {
-                component = Component.translatable("mco.configure.world.edit.subscreen.experience");
+                warning = Component.translatable("mco.configure.world.edit.subscreen.experience");
             }
 
-            this.addLabel(new RealmsLabel(component, this.width / 2, 26, -65536));
+            this.addLabel(new RealmsLabel(warning, this.width / 2, 26, -65536));
         }
 
         this.nameEdit = this.addWidget(
@@ -103,34 +105,25 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         );
         this.nameEdit.setValue(this.worldName);
         this.nameEdit.setResponder(this::setWorldName);
-        CycleButton<Difficulty> cycleButton = this.addRenderableWidget(
+        CycleButton<Difficulty> difficultyCycleButton = this.addRenderableWidget(
             CycleButton.builder(Difficulty::getDisplayName, this.difficulty)
                 .withValues(DIFFICULTIES)
-                .create(
-                    i, row(1), this.columnWidth, 20, Component.translatable("options.difficulty"), (cycleButtonx, difficulty) -> this.difficulty = difficulty
-                )
+                .create(column2X, row(1), this.columnWidth, 20, Component.translatable("options.difficulty"), (button, value) -> this.difficulty = value)
         );
-        CycleButton<GameType> cycleButton2 = this.addRenderableWidget(
+        CycleButton<GameType> gameTypeCycleButton = this.addRenderableWidget(
             CycleButton.builder(GameType::getShortDisplayName, this.gameMode)
                 .withValues(GAME_MODES)
-                .create(
-                    this.column1X,
-                    row(3),
-                    this.columnWidth,
-                    20,
-                    Component.translatable("selectWorld.gameMode"),
-                    (cycleButtonx, gameType) -> this.gameMode = gameType
-                )
+                .create(this.column1X, row(3), this.columnWidth, 20, Component.translatable("selectWorld.gameMode"), (button, value) -> this.gameMode = value)
         );
-        CycleButton<Boolean> cycleButton3 = this.addRenderableWidget(
+        CycleButton<Boolean> forceGameModeButton = this.addRenderableWidget(
             CycleButton.onOffBuilder(this.forceGameMode)
                 .create(
-                    i,
+                    column2X,
                     row(3),
                     this.columnWidth,
                     20,
                     Component.translatable("mco.configure.world.forceGameMode"),
-                    (cycleButtonx, boolean_) -> this.forceGameMode = boolean_
+                    (button, value) -> this.forceGameMode = value
                 )
         );
         this.spawnProtectionButton = this.addRenderableWidget(
@@ -138,13 +131,13 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         );
         if (this.worldType != RealmsServer.WorldType.NORMAL) {
             this.spawnProtectionButton.active = false;
-            cycleButton3.active = false;
+            forceGameModeButton.active = false;
         }
 
         if (this.slot.isHardcore()) {
-            cycleButton.active = false;
-            cycleButton2.active = false;
-            cycleButton3.active = false;
+            difficultyCycleButton.active = false;
+            gameTypeCycleButton.active = false;
+            forceGameModeButton.active = false;
         }
 
         this.addRenderableWidget(
@@ -152,16 +145,16 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                 .bounds(this.column1X, row(13), this.columnWidth, 20)
                 .build()
         );
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(i, row(13), this.columnWidth, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(column2X, row(13), this.columnWidth, 20).build());
     }
 
-    private CycleButton.OnValueChange<Boolean> confirmDangerousOption(Component component, Consumer<Boolean> consumer) {
-        return (cycleButton, boolean_) -> {
-            if (boolean_) {
-                consumer.accept(true);
+    private CycleButton.OnValueChange<Boolean> confirmDangerousOption(final Component message, final Consumer<Boolean> setter) {
+        return (button, value) -> {
+            if (value) {
+                setter.accept(true);
             } else {
-                this.minecraft.setScreen(RealmsPopups.warningPopupScreen(this, component, popupScreen -> {
-                    consumer.accept(false);
+                this.minecraft.setScreen(RealmsPopups.warningPopupScreen(this, message, popupScreen -> {
+                    setter.accept(false);
                     popupScreen.onClose();
                 }));
             }
@@ -174,24 +167,24 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
-        guiGraphics.drawString(this.font, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, -1);
-        this.nameEdit.render(guiGraphics, i, j, f);
+    public void render(final GuiGraphics graphics, final int xm, final int ym, final float a) {
+        super.render(graphics, xm, ym, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
+        graphics.drawString(this.font, NAME_LABEL, this.column1X + this.columnWidth / 2 - this.font.width(NAME_LABEL) / 2, row(0) - 5, -1);
+        this.nameEdit.render(graphics, xm, ym, a);
     }
 
-    private void setWorldName(String string) {
-        if (string.equals(this.defaultSlotName)) {
+    private void setWorldName(final String value) {
+        if (value.equals(this.defaultSlotName)) {
             this.worldName = "";
         } else {
-            this.worldName = string;
+            this.worldName = value;
         }
     }
 
     private void saveSettings() {
-        int i = findIndex(DIFFICULTIES, this.difficulty, 2);
-        int j = findIndex(GAME_MODES, this.gameMode, 0);
+        int difficultyId = findIndex(DIFFICULTIES, this.difficulty, 2);
+        int gameModeId = findIndex(GAME_MODES, this.gameMode, 0);
         if (this.worldType != RealmsServer.WorldType.ADVENTUREMAP
             && this.worldType != RealmsServer.WorldType.EXPERIENCE
             && this.worldType != RealmsServer.WorldType.INSPIRATION) {
@@ -200,7 +193,13 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                     new RealmsSlot(
                         this.slot.slotId,
                         new RealmsWorldOptions(
-                            this.spawnProtection, i, j, this.forceGameMode, this.worldName, this.slot.options.version, this.slot.options.compatibility
+                            this.spawnProtection,
+                            difficultyId,
+                            gameModeId,
+                            this.forceGameMode,
+                            this.worldName,
+                            this.slot.options.version,
+                            this.slot.options.compatibility
                         ),
                         this.slot.settings
                     )
@@ -212,8 +211,8 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                         this.slot.slotId,
                         new RealmsWorldOptions(
                             this.slot.options.spawnProtection,
-                            i,
-                            j,
+                            difficultyId,
+                            gameModeId,
                             this.slot.options.forceGameMode,
                             this.worldName,
                             this.slot.options.version,
@@ -226,15 +225,15 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     }
 
     @Environment(EnvType.CLIENT)
-    class SettingsSlider extends AbstractSliderButton {
+    private class SettingsSlider extends AbstractSliderButton {
         private final double minValue;
         private final double maxValue;
 
-        public SettingsSlider(final int i, final int j, final int k, final int l, final float f, final float g) {
-            super(i, j, k, 20, CommonComponents.EMPTY, 0.0);
-            this.minValue = f;
-            this.maxValue = g;
-            this.value = (Mth.clamp(l, f, g) - f) / (g - f);
+        public SettingsSlider(final int x, final int y, final int width, final int currentValue, final float minValue, final float maxValue) {
+            super(x, y, width, 20, CommonComponents.EMPTY, 0.0);
+            this.minValue = minValue;
+            this.maxValue = maxValue;
+            this.value = (Mth.clamp(currentValue, minValue, maxValue) - minValue) / (maxValue - minValue);
             this.updateMessage();
         }
 

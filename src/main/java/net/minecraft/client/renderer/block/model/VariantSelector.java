@@ -19,33 +19,33 @@ public class VariantSelector {
     private static final Splitter COMMA_SPLITTER = Splitter.on(',');
     private static final Splitter EQUAL_SPLITTER = Splitter.on('=').limit(2);
 
-    public static <O, S extends StateHolder<O, S>> Predicate<StateHolder<O, S>> predicate(StateDefinition<O, S> stateDefinition, String string) {
+    public static <O, S extends StateHolder<O, S>> Predicate<StateHolder<O, S>> predicate(final StateDefinition<O, S> stateDefinition, final String properties) {
         Map<Property<?>, Comparable<?>> map = new HashMap<>();
 
-        for (String string2 : COMMA_SPLITTER.split(string)) {
-            Iterator<String> iterator = EQUAL_SPLITTER.split(string2).iterator();
+        for (String keyValue : COMMA_SPLITTER.split(properties)) {
+            Iterator<String> iterator = EQUAL_SPLITTER.split(keyValue).iterator();
             if (iterator.hasNext()) {
-                String string3 = iterator.next();
-                Property<?> property = stateDefinition.getProperty(string3);
+                String propertyName = iterator.next();
+                Property<?> property = stateDefinition.getProperty(propertyName);
                 if (property != null && iterator.hasNext()) {
-                    String string4 = iterator.next();
-                    Comparable<?> comparable = getValueHelper((Property<Comparable<?>>)property, string4);
-                    if (comparable == null) {
+                    String propertyValue = iterator.next();
+                    Comparable<?> value = getValueHelper((Property<Comparable<?>>)property, propertyValue);
+                    if (value == null) {
                         throw new RuntimeException(
-                            "Unknown value: '" + string4 + "' for blockstate property: '" + string3 + "' " + property.getPossibleValues()
+                            "Unknown value: '" + propertyValue + "' for blockstate property: '" + propertyName + "' " + property.getPossibleValues()
                         );
                     }
 
-                    map.put(property, comparable);
-                } else if (!string3.isEmpty()) {
-                    throw new RuntimeException("Unknown blockstate property: '" + string3 + "'");
+                    map.put(property, value);
+                } else if (!propertyName.isEmpty()) {
+                    throw new RuntimeException("Unknown blockstate property: '" + propertyName + "'");
                 }
             }
         }
 
-        return stateHolder -> {
+        return input -> {
             for (Entry<Property<?>, Comparable<?>> entry : map.entrySet()) {
-                if (!Objects.equals(stateHolder.getValue(entry.getKey()), entry.getValue())) {
+                if (!Objects.equals(input.getValue(entry.getKey()), entry.getValue())) {
                     return false;
                 }
             }
@@ -54,8 +54,8 @@ public class VariantSelector {
         };
     }
 
-    private static <T extends Comparable<T>> @Nullable T getValueHelper(Property<T> property, String string) {
-        return property.getValue(string).orElse(null);
+    private static <T extends Comparable<T>> @Nullable T getValueHelper(final Property<T> property, final String next) {
+        return property.getValue(next).orElse(null);
     }
 }
 

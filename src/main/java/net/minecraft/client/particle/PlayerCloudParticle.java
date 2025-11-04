@@ -12,26 +12,28 @@ import net.minecraft.world.entity.player.Player;
 public class PlayerCloudParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    PlayerCloudParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
+    private PlayerCloudParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprites.first());
         this.friction = 0.96F;
-        this.sprites = spriteSet;
-        float j = 2.5F;
+        this.sprites = sprites;
+        float scale = 2.5F;
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        this.xd += g;
-        this.yd += h;
-        this.zd += i;
-        float k = 1.0F - (float)(Math.random() * 0.3F);
-        this.rCol = k;
-        this.gCol = k;
-        this.bCol = k;
+        this.xd += xa;
+        this.yd += ya;
+        this.zd += za;
+        float col = 1.0F - (float)(Math.random() * 0.3F);
+        this.rCol = col;
+        this.gCol = col;
+        this.bCol = col;
         this.quadSize *= 1.875F;
-        int l = (int)(8.0 / (Math.random() * 0.8 + 0.3));
-        this.lifetime = (int)Math.max(l * 2.5F, 1.0F);
+        int baseLifetime = (int)(8.0 / (Math.random() * 0.8 + 0.3));
+        this.lifetime = (int)Math.max(baseLifetime * 2.5F, 1.0F);
         this.hasPhysics = false;
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
@@ -40,8 +42,8 @@ public class PlayerCloudParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Override
@@ -51,9 +53,9 @@ public class PlayerCloudParticle extends SingleQuadParticle {
             this.setSpriteFromAge(this.sprites);
             Player player = this.level.getNearestPlayer(this.x, this.y, this.z, 2.0, false);
             if (player != null) {
-                double d = player.getY();
-                if (this.y > d) {
-                    this.y = this.y + (d - this.y) * 0.2;
+                double playerY = player.getY();
+                if (this.y > playerY) {
+                    this.y = this.y + (playerY - this.y) * 0.2;
                     this.yd = this.yd + (player.getDeltaMovement().y - this.yd) * 0.2;
                     this.setPos(this.x, this.y, this.z);
                 }
@@ -65,22 +67,22 @@ public class PlayerCloudParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new PlayerCloudParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+            return new PlayerCloudParticle(level, x, y, z, xAux, yAux, zAux, this.sprites);
         }
     }
 
@@ -88,25 +90,25 @@ public class PlayerCloudParticle extends SingleQuadParticle {
     public static class SneezeProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public SneezeProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public SneezeProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            PlayerCloudParticle playerCloudParticle = new PlayerCloudParticle(clientLevel, d, e, f, g, h, i, this.sprites);
-            playerCloudParticle.setColor(0.22F, 1.0F, 0.53F);
-            playerCloudParticle.setAlpha(0.4F);
-            return playerCloudParticle;
+            PlayerCloudParticle particle = new PlayerCloudParticle(level, x, y, z, xAux, yAux, zAux, this.sprites);
+            particle.setColor(0.22F, 1.0F, 0.53F);
+            particle.setAlpha(0.4F);
+            return particle;
         }
     }
 }

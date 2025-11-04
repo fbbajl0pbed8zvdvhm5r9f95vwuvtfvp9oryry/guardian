@@ -10,98 +10,110 @@ public class VertexMultiConsumer {
         throw new IllegalArgumentException();
     }
 
-    public static VertexConsumer create(VertexConsumer vertexConsumer) {
-        return vertexConsumer;
+    public static VertexConsumer create(final VertexConsumer consumer) {
+        return consumer;
     }
 
-    public static VertexConsumer create(VertexConsumer vertexConsumer, VertexConsumer vertexConsumer2) {
-        return new VertexMultiConsumer.Double(vertexConsumer, vertexConsumer2);
+    public static VertexConsumer create(final VertexConsumer first, final VertexConsumer second) {
+        return new VertexMultiConsumer.Double(first, second);
     }
 
-    public static VertexConsumer create(VertexConsumer... vertexConsumers) {
-        return new VertexMultiConsumer.Multiple(vertexConsumers);
+    public static VertexConsumer create(final VertexConsumer... consumers) {
+        return new VertexMultiConsumer.Multiple(consumers);
     }
 
     @Environment(EnvType.CLIENT)
-    static class Double implements VertexConsumer {
+    private static class Double implements VertexConsumer {
         private final VertexConsumer first;
         private final VertexConsumer second;
 
-        public Double(VertexConsumer vertexConsumer, VertexConsumer vertexConsumer2) {
-            if (vertexConsumer == vertexConsumer2) {
+        public Double(final VertexConsumer first, final VertexConsumer second) {
+            if (first == second) {
                 throw new IllegalArgumentException("Duplicate delegates");
             }
 
-            this.first = vertexConsumer;
-            this.second = vertexConsumer2;
+            this.first = first;
+            this.second = second;
         }
 
         @Override
-        public VertexConsumer addVertex(float f, float g, float h) {
-            this.first.addVertex(f, g, h);
-            this.second.addVertex(f, g, h);
+        public VertexConsumer addVertex(final float x, final float y, final float z) {
+            this.first.addVertex(x, y, z);
+            this.second.addVertex(x, y, z);
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int i, int j, int k, int l) {
-            this.first.setColor(i, j, k, l);
-            this.second.setColor(i, j, k, l);
+        public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
+            this.first.setColor(r, g, b, a);
+            this.second.setColor(r, g, b, a);
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int i) {
-            this.first.setColor(i);
-            this.second.setColor(i);
+        public VertexConsumer setColor(final int color) {
+            this.first.setColor(color);
+            this.second.setColor(color);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv(float f, float g) {
-            this.first.setUv(f, g);
-            this.second.setUv(f, g);
+        public VertexConsumer setUv(final float u, final float v) {
+            this.first.setUv(u, v);
+            this.second.setUv(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv1(int i, int j) {
-            this.first.setUv1(i, j);
-            this.second.setUv1(i, j);
+        public VertexConsumer setUv1(final int u, final int v) {
+            this.first.setUv1(u, v);
+            this.second.setUv1(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setUv2(int i, int j) {
-            this.first.setUv2(i, j);
-            this.second.setUv2(i, j);
+        public VertexConsumer setUv2(final int u, final int v) {
+            this.first.setUv2(u, v);
+            this.second.setUv2(u, v);
             return this;
         }
 
         @Override
-        public VertexConsumer setNormal(float f, float g, float h) {
-            this.first.setNormal(f, g, h);
-            this.second.setNormal(f, g, h);
+        public VertexConsumer setNormal(final float x, final float y, final float z) {
+            this.first.setNormal(x, y, z);
+            this.second.setNormal(x, y, z);
             return this;
         }
 
         @Override
-        public VertexConsumer setLineWidth(float f) {
-            this.first.setLineWidth(f);
-            this.second.setLineWidth(f);
+        public VertexConsumer setLineWidth(final float width) {
+            this.first.setLineWidth(width);
+            this.second.setLineWidth(width);
             return this;
         }
 
         @Override
-        public void addVertex(float f, float g, float h, int i, float j, float k, int l, int m, float n, float o, float p) {
-            this.first.addVertex(f, g, h, i, j, k, l, m, n, o, p);
-            this.second.addVertex(f, g, h, i, j, k, l, m, n, o, p);
+        public void addVertex(
+            final float x,
+            final float y,
+            final float z,
+            final int color,
+            final float u,
+            final float v,
+            final int overlayCoords,
+            final int lightCoords,
+            final float nx,
+            final float ny,
+            final float nz
+        ) {
+            this.first.addVertex(x, y, z, color, u, v, overlayCoords, lightCoords, nx, ny, nz);
+            this.second.addVertex(x, y, z, color, u, v, overlayCoords, lightCoords, nx, ny, nz);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record Multiple(VertexConsumer[] delegates) implements VertexConsumer {
-        Multiple(VertexConsumer[] delegates) {
+    private record Multiple(VertexConsumer[] delegates) implements VertexConsumer {
+        private Multiple(VertexConsumer[] delegates) {
             for (int i = 0; i < delegates.length; i++) {
                 for (int j = i + 1; j < delegates.length; j++) {
                     if (delegates[i] == delegates[j]) {
@@ -113,63 +125,75 @@ public class VertexMultiConsumer {
             this.delegates = delegates;
         }
 
-        private void forEach(Consumer<VertexConsumer> consumer) {
-            for (VertexConsumer vertexConsumer : this.delegates) {
-                consumer.accept(vertexConsumer);
+        private void forEach(final Consumer<VertexConsumer> out) {
+            for (VertexConsumer delegate : this.delegates) {
+                out.accept(delegate);
             }
         }
 
         @Override
-        public VertexConsumer addVertex(float f, float g, float h) {
-            this.forEach(vertexConsumer -> vertexConsumer.addVertex(f, g, h));
+        public VertexConsumer addVertex(final float x, final float y, final float z) {
+            this.forEach(d -> d.addVertex(x, y, z));
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int i, int j, int k, int l) {
-            this.forEach(vertexConsumer -> vertexConsumer.setColor(i, j, k, l));
+        public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
+            this.forEach(d -> d.setColor(r, g, b, a));
             return this;
         }
 
         @Override
-        public VertexConsumer setColor(int i) {
-            this.forEach(vertexConsumer -> vertexConsumer.setColor(i));
+        public VertexConsumer setColor(final int color) {
+            this.forEach(d -> d.setColor(color));
             return this;
         }
 
         @Override
-        public VertexConsumer setUv(float f, float g) {
-            this.forEach(vertexConsumer -> vertexConsumer.setUv(f, g));
+        public VertexConsumer setUv(final float u, final float v) {
+            this.forEach(d -> d.setUv(u, v));
             return this;
         }
 
         @Override
-        public VertexConsumer setUv1(int i, int j) {
-            this.forEach(vertexConsumer -> vertexConsumer.setUv1(i, j));
+        public VertexConsumer setUv1(final int u, final int v) {
+            this.forEach(d -> d.setUv1(u, v));
             return this;
         }
 
         @Override
-        public VertexConsumer setUv2(int i, int j) {
-            this.forEach(vertexConsumer -> vertexConsumer.setUv2(i, j));
+        public VertexConsumer setUv2(final int u, final int v) {
+            this.forEach(d -> d.setUv2(u, v));
             return this;
         }
 
         @Override
-        public VertexConsumer setNormal(float f, float g, float h) {
-            this.forEach(vertexConsumer -> vertexConsumer.setNormal(f, g, h));
+        public VertexConsumer setNormal(final float x, final float y, final float z) {
+            this.forEach(d -> d.setNormal(x, y, z));
             return this;
         }
 
         @Override
-        public VertexConsumer setLineWidth(float f) {
-            this.forEach(vertexConsumer -> vertexConsumer.setLineWidth(f));
+        public VertexConsumer setLineWidth(final float width) {
+            this.forEach(d -> d.setLineWidth(width));
             return this;
         }
 
         @Override
-        public void addVertex(float f, float g, float h, int i, float j, float k, int l, int m, float n, float o, float p) {
-            this.forEach(vertexConsumer -> vertexConsumer.addVertex(f, g, h, i, j, k, l, m, n, o, p));
+        public void addVertex(
+            final float x,
+            final float y,
+            final float z,
+            final int color,
+            final float u,
+            final float v,
+            final int overlayCoords,
+            final int lightCoords,
+            final float nx,
+            final float ny,
+            final float nz
+        ) {
+            this.forEach(d -> d.addVertex(x, y, z, color, u, v, overlayCoords, lightCoords, nx, ny, nz));
         }
     }
 }

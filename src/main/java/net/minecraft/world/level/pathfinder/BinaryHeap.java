@@ -6,15 +6,15 @@ public class BinaryHeap {
     private Node[] heap = new Node[128];
     private int size;
 
-    public Node insert(Node node) {
+    public Node insert(final Node node) {
         if (node.heapIdx >= 0) {
             throw new IllegalStateException("OW KNOWS!");
         }
 
         if (this.size == this.heap.length) {
-            Node[] nodes = new Node[this.size << 1];
-            System.arraycopy(this.heap, 0, nodes, 0, this.size);
-            this.heap = nodes;
+            Node[] newHeap = new Node[this.size << 1];
+            System.arraycopy(this.heap, 0, newHeap, 0, this.size);
+            this.heap = newHeap;
         }
 
         this.heap[this.size] = node;
@@ -32,18 +32,18 @@ public class BinaryHeap {
     }
 
     public Node pop() {
-        Node node = this.heap[0];
+        Node popped = this.heap[0];
         this.heap[0] = this.heap[--this.size];
         this.heap[this.size] = null;
         if (this.size > 0) {
             this.downHeap(0);
         }
 
-        node.heapIdx = -1;
-        return node;
+        popped.heapIdx = -1;
+        return popped;
     }
 
-    public void remove(Node node) {
+    public void remove(final Node node) {
         this.heap[node.heapIdx] = this.heap[--this.size];
         this.heap[this.size] = null;
         if (this.size > node.heapIdx) {
@@ -57,10 +57,10 @@ public class BinaryHeap {
         node.heapIdx = -1;
     }
 
-    public void changeCost(Node node, float f) {
-        float g = node.f;
-        node.f = f;
-        if (f < g) {
+    public void changeCost(final Node node, final float newCost) {
+        float oldCost = node.f;
+        node.f = newCost;
+        if (newCost < oldCost) {
             this.upHeap(node.heapIdx);
         } else {
             this.downHeap(node.heapIdx);
@@ -71,70 +71,70 @@ public class BinaryHeap {
         return this.size;
     }
 
-    private void upHeap(int i) {
-        Node node = this.heap[i];
-        float f = node.f;
+    private void upHeap(int idx) {
+        Node node = this.heap[idx];
+        float cost = node.f;
 
-        while (i > 0) {
-            int j = i - 1 >> 1;
-            Node node2 = this.heap[j];
-            if (!(f < node2.f)) {
+        while (idx > 0) {
+            int parentIdx = idx - 1 >> 1;
+            Node parent = this.heap[parentIdx];
+            if (!(cost < parent.f)) {
                 break;
             }
 
-            this.heap[i] = node2;
-            node2.heapIdx = i;
-            i = j;
+            this.heap[idx] = parent;
+            parent.heapIdx = idx;
+            idx = parentIdx;
         }
 
-        this.heap[i] = node;
-        node.heapIdx = i;
+        this.heap[idx] = node;
+        node.heapIdx = idx;
     }
 
-    private void downHeap(int i) {
-        Node node = this.heap[i];
-        float f = node.f;
+    private void downHeap(int idx) {
+        Node node = this.heap[idx];
+        float cost = node.f;
 
         while (true) {
-            int j = 1 + (i << 1);
-            int k = j + 1;
-            if (j >= this.size) {
+            int leftIdx = 1 + (idx << 1);
+            int rightIdx = leftIdx + 1;
+            if (leftIdx >= this.size) {
                 break;
             }
 
-            Node node2 = this.heap[j];
-            float g = node2.f;
-            Node node3;
-            float h;
-            if (k >= this.size) {
-                node3 = null;
-                h = Float.POSITIVE_INFINITY;
+            Node leftNode = this.heap[leftIdx];
+            float leftCost = leftNode.f;
+            Node rightNode;
+            float rightCost;
+            if (rightIdx >= this.size) {
+                rightNode = null;
+                rightCost = Float.POSITIVE_INFINITY;
             } else {
-                node3 = this.heap[k];
-                h = node3.f;
+                rightNode = this.heap[rightIdx];
+                rightCost = rightNode.f;
             }
 
-            if (g < h) {
-                if (!(g < f)) {
+            if (leftCost < rightCost) {
+                if (!(leftCost < cost)) {
                     break;
                 }
 
-                this.heap[i] = node2;
-                node2.heapIdx = i;
-                i = j;
+                this.heap[idx] = leftNode;
+                leftNode.heapIdx = idx;
+                idx = leftIdx;
             } else {
-                if (!(h < f)) {
+                if (!(rightCost < cost)) {
                     break;
                 }
 
-                this.heap[i] = node3;
-                node3.heapIdx = i;
-                i = k;
+                this.heap[idx] = rightNode;
+                rightNode.heapIdx = idx;
+                idx = rightIdx;
             }
         }
 
-        this.heap[i] = node;
-        node.heapIdx = i;
+        this.heap[idx] = node;
+        node.heapIdx = idx;
     }
 
     public boolean isEmpty() {

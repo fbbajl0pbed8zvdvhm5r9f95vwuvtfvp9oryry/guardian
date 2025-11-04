@@ -7,7 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -64,7 +64,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING_CROSSBOW = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_DANCING = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
-    private static final ResourceLocation SPEED_MODIFIER_BABY_ID = ResourceLocation.withDefaultNamespace("baby");
+    private static final Identifier SPEED_MODIFIER_BABY_ID = Identifier.withDefaultNamespace("baby");
     private static final AttributeModifier SPEED_MODIFIER_BABY = new AttributeModifier(
         SPEED_MODIFIER_BABY_ID, 0.2F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE
     );
@@ -125,25 +125,25 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         MemoryModuleType.NEAREST_REPELLENT
     );
 
-    public Piglin(EntityType<? extends AbstractPiglin> entityType, Level level) {
-        super(entityType, level);
+    public Piglin(final EntityType<? extends AbstractPiglin> type, final Level level) {
+        super(type, level);
         this.xpReward = 5;
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsBaby", this.isBaby());
-        valueOutput.putBoolean("CannotHunt", this.cannotHunt);
-        this.writeInventoryToTag(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsBaby", this.isBaby());
+        output.putBoolean("CannotHunt", this.cannotHunt);
+        this.writeInventoryToTag(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setBaby(valueInput.getBooleanOr("IsBaby", false));
-        this.setCannotHunt(valueInput.getBooleanOr("CannotHunt", false));
-        this.readInventoryFromTag(valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setBaby(input.getBooleanOr("IsBaby", false));
+        this.setCannotHunt(input.getBooleanOr("CannotHunt", false));
+        this.readInventoryFromTag(input);
     }
 
     @VisibleForDebug
@@ -153,31 +153,31 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        this.inventory.removeAllItems().forEach(itemStack -> this.spawnAtLocation(serverLevel, itemStack));
+    protected void dropCustomDeathLoot(final ServerLevel level, final DamageSource source, final boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        this.inventory.removeAllItems().forEach(itemStack -> this.spawnAtLocation(level, itemStack));
     }
 
-    protected ItemStack addToInventory(ItemStack itemStack) {
+    protected ItemStack addToInventory(final ItemStack itemStack) {
         return this.inventory.addItem(itemStack);
     }
 
-    protected boolean canAddToInventory(ItemStack itemStack) {
+    protected boolean canAddToInventory(final ItemStack itemStack) {
         return this.inventory.canAddItem(itemStack);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_BABY_ID, false);
-        builder.define(DATA_IS_CHARGING_CROSSBOW, false);
-        builder.define(DATA_IS_DANCING, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_BABY_ID, false);
+        entityData.define(DATA_IS_CHARGING_CROSSBOW, false);
+        entityData.define(DATA_IS_DANCING, false);
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (DATA_BABY_ID.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_BABY_ID.equals(accessor)) {
             this.refreshDimensions();
         }
     }
@@ -187,51 +187,48 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     public static boolean checkPiglinSpawnRules(
-        EntityType<Piglin> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Piglin> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return !levelAccessor.getBlockState(blockPos.below()).is(Blocks.NETHER_WART_BLOCK);
+        return !level.getBlockState(pos.below()).is(Blocks.NETHER_WART_BLOCK);
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        if (entitySpawnReason != EntitySpawnReason.STRUCTURE) {
-            if (randomSource.nextFloat() < 0.2F) {
+        RandomSource random = level.getRandom();
+        if (spawnReason != EntitySpawnReason.STRUCTURE) {
+            if (random.nextFloat() < 0.2F) {
                 this.setBaby(true);
             } else if (this.isAdult()) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, this.createSpawnWeapon());
             }
         }
 
-        PiglinAi.initMemories(this, serverLevelAccessor.getRandom());
-        this.populateDefaultEquipmentSlots(randomSource, difficultyInstance);
-        this.populateDefaultEquipmentEnchantments(serverLevelAccessor, randomSource, difficultyInstance);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        PiglinAi.initMemories(this, level.getRandom());
+        this.populateDefaultEquipmentSlots(random, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, random, difficulty);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return !this.isPersistenceRequired();
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
         if (this.isAdult()) {
-            this.maybeWearArmor(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET), randomSource);
-            this.maybeWearArmor(EquipmentSlot.CHEST, new ItemStack(Items.GOLDEN_CHESTPLATE), randomSource);
-            this.maybeWearArmor(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS), randomSource);
-            this.maybeWearArmor(EquipmentSlot.FEET, new ItemStack(Items.GOLDEN_BOOTS), randomSource);
+            this.maybeWearArmor(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET), random);
+            this.maybeWearArmor(EquipmentSlot.CHEST, new ItemStack(Items.GOLDEN_CHESTPLATE), random);
+            this.maybeWearArmor(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS), random);
+            this.maybeWearArmor(EquipmentSlot.FEET, new ItemStack(Items.GOLDEN_BOOTS), random);
         }
     }
 
-    private void maybeWearArmor(EquipmentSlot equipmentSlot, ItemStack itemStack, RandomSource randomSource) {
-        if (randomSource.nextFloat() < 0.1F) {
-            this.setItemSlot(equipmentSlot, itemStack);
+    private void maybeWearArmor(final EquipmentSlot slot, final ItemStack itemStack, final RandomSource random) {
+        if (random.nextFloat() < 0.1F) {
+            this.setItemSlot(slot, itemStack);
         }
     }
 
@@ -241,8 +238,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return PiglinAi.makeBrain(this, this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return PiglinAi.makeBrain(this, this.brainProvider().makeBrain(input));
     }
 
     @Override
@@ -251,31 +248,31 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        InteractionResult interactionResult = super.mobInteract(player, interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        InteractionResult interactionResult = super.mobInteract(player, hand);
         if (interactionResult.consumesAction()) {
             return interactionResult;
-        } else if (this.level() instanceof ServerLevel serverLevel) {
-            return PiglinAi.mobInteract(serverLevel, this, player, interactionHand);
+        } else if (this.level() instanceof ServerLevel level) {
+            return PiglinAi.mobInteract(level, this, player, hand);
         } else {
-            boolean bl = PiglinAi.canAdmire(this, player.getItemInHand(interactionHand)) && this.getArmPose() != PiglinArmPose.ADMIRING_ITEM;
-            return bl ? InteractionResult.SUCCESS : InteractionResult.PASS;
+            boolean canAdmire = PiglinAi.canAdmire(this, player.getItemInHand(hand)) && this.getArmPose() != PiglinArmPose.ADMIRING_ITEM;
+            return canAdmire ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
     @Override
-    public void setBaby(boolean bl) {
-        this.getEntityData().set(DATA_BABY_ID, bl);
+    public void setBaby(final boolean baby) {
+        this.getEntityData().set(DATA_BABY_ID, baby);
         if (!this.level().isClientSide()) {
-            AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-            attributeInstance.removeModifier(SPEED_MODIFIER_BABY.id());
-            if (bl) {
-                attributeInstance.addTransientModifier(SPEED_MODIFIER_BABY);
+            AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
+            speed.removeModifier(SPEED_MODIFIER_BABY.id());
+            if (baby) {
+                speed.addTransientModifier(SPEED_MODIFIER_BABY);
             }
         }
     }
@@ -285,8 +282,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return this.getEntityData().get(DATA_BABY_ID);
     }
 
-    private void setCannotHunt(boolean bl) {
-        this.cannotHunt = bl;
+    private void setCannotHunt(final boolean cannotHunt) {
+        this.cannotHunt = cannotHunt;
     }
 
     @Override
@@ -295,25 +292,25 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("piglinBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("piglinBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
         PiglinAi.updateActivity(this);
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
     @Override
-    protected int getBaseExperienceReward(ServerLevel serverLevel) {
+    protected int getBaseExperienceReward(final ServerLevel level) {
         return this.xpReward;
     }
 
     @Override
-    protected void finishConversion(ServerLevel serverLevel) {
-        PiglinAi.cancelAdmiring(serverLevel, this);
-        this.inventory.removeAllItems().forEach(itemStack -> this.spawnAtLocation(serverLevel, itemStack));
-        super.finishConversion(serverLevel);
+    protected void finishConversion(final ServerLevel level) {
+        PiglinAi.cancelAdmiring(level, this);
+        this.inventory.removeAllItems().forEach(itemStack -> this.spawnAtLocation(level, itemStack));
+        super.finishConversion(level);
     }
 
     private ItemStack createSpawnWeapon() {
@@ -332,8 +329,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public void setChargingCrossbow(boolean bl) {
-        this.entityData.set(DATA_IS_CHARGING_CROSSBOW, bl);
+    public void setChargingCrossbow(final boolean isCharging) {
+        this.entityData.set(DATA_IS_CHARGING_CROSSBOW, isCharging);
     }
 
     @Override
@@ -360,35 +357,35 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return this.entityData.get(DATA_IS_DANCING);
     }
 
-    public void setDancing(boolean bl) {
-        this.entityData.set(DATA_IS_DANCING, bl);
+    public void setDancing(final boolean dancing) {
+        this.entityData.set(DATA_IS_DANCING, dancing);
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        boolean bl = super.hurtServer(serverLevel, damageSource, f);
-        if (bl && damageSource.getEntity() instanceof LivingEntity livingEntity) {
-            PiglinAi.wasHurtBy(serverLevel, this, livingEntity);
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        boolean wasHurt = super.hurtServer(level, source, damage);
+        if (wasHurt && source.getEntity() instanceof LivingEntity sourceEntity) {
+            PiglinAi.wasHurtBy(level, this, sourceEntity);
         }
 
-        return bl;
+        return wasHurt;
     }
 
     @Override
-    public void performRangedAttack(LivingEntity livingEntity, float f) {
+    public void performRangedAttack(final LivingEntity target, final float power) {
         this.performCrossbowAttack(this, 1.6F);
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
-        return projectileWeaponItem == Items.CROSSBOW;
+    public boolean canFireProjectileWeapon(final ProjectileWeaponItem item) {
+        return item == Items.CROSSBOW;
     }
 
-    protected void holdInMainHand(ItemStack itemStack) {
+    protected void holdInMainHand(final ItemStack itemStack) {
         this.setItemSlotAndDropWhenKilled(EquipmentSlot.MAINHAND, itemStack);
     }
 
-    protected void holdInOffHand(ItemStack itemStack) {
+    protected void holdInOffHand(final ItemStack itemStack) {
         if (itemStack.is(PiglinAi.BARTERING_ITEM)) {
             this.setItemSlot(EquipmentSlot.OFFHAND, itemStack);
             this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
@@ -398,50 +395,50 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public boolean wantsToPickUp(ServerLevel serverLevel, ItemStack itemStack) {
-        return serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) && this.canPickUpLoot() && PiglinAi.wantsToPickup(this, itemStack);
+    public boolean wantsToPickUp(final ServerLevel level, final ItemStack itemStack) {
+        return level.getGameRules().get(GameRules.MOB_GRIEFING) && this.canPickUpLoot() && PiglinAi.wantsToPickup(this, itemStack);
     }
 
-    protected boolean canReplaceCurrentItem(ItemStack itemStack) {
-        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItem(itemStack);
-        ItemStack itemStack2 = this.getItemBySlot(equipmentSlot);
-        return this.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
+    protected boolean canReplaceCurrentItem(final ItemStack newItemStack) {
+        EquipmentSlot slot = this.getEquipmentSlotForItem(newItemStack);
+        ItemStack currentItemStackInCorrespondingSlot = this.getItemBySlot(slot);
+        return this.canReplaceCurrentItem(newItemStack, currentItemStackInCorrespondingSlot, slot);
     }
 
     @Override
-    protected boolean canReplaceCurrentItem(ItemStack itemStack, ItemStack itemStack2, EquipmentSlot equipmentSlot) {
-        if (EnchantmentHelper.has(itemStack2, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
+    protected boolean canReplaceCurrentItem(final ItemStack newItemStack, final ItemStack currentItemStack, final EquipmentSlot slot) {
+        if (EnchantmentHelper.has(currentItemStack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
             return false;
         } else {
-            TagKey<Item> tagKey = this.getPreferredWeaponType();
-            boolean bl = PiglinAi.isLovedItem(itemStack) || tagKey != null && itemStack.is(tagKey);
-            boolean bl2 = PiglinAi.isLovedItem(itemStack2) || tagKey != null && itemStack2.is(tagKey);
-            if (bl && !bl2) {
+            TagKey<Item> preferredWeaponType = this.getPreferredWeaponType();
+            boolean newItemWanted = PiglinAi.isLovedItem(newItemStack) || preferredWeaponType != null && newItemStack.is(preferredWeaponType);
+            boolean currentItemWanted = PiglinAi.isLovedItem(currentItemStack) || preferredWeaponType != null && currentItemStack.is(preferredWeaponType);
+            if (newItemWanted && !currentItemWanted) {
                 return true;
             } else {
-                return !bl && bl2 ? false : super.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
+                return !newItemWanted && currentItemWanted ? false : super.canReplaceCurrentItem(newItemStack, currentItemStack, slot);
             }
         }
     }
 
     @Override
-    protected void pickUpItem(ServerLevel serverLevel, ItemEntity itemEntity) {
-        this.onItemPickup(itemEntity);
-        PiglinAi.pickUpItem(serverLevel, this, itemEntity);
+    protected void pickUpItem(final ServerLevel level, final ItemEntity entity) {
+        this.onItemPickup(entity);
+        PiglinAi.pickUpItem(level, this, entity);
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean bl, boolean bl2) {
-        if (this.isBaby() && entity.getType() == EntityType.HOGLIN) {
-            entity = this.getTopPassenger(entity, 3);
+    public boolean startRiding(Entity entityToRide, final boolean force, final boolean sendEventAndTriggers) {
+        if (this.isBaby() && entityToRide.getType() == EntityType.HOGLIN) {
+            entityToRide = this.getTopPassenger(entityToRide, 3);
         }
 
-        return super.startRiding(entity, bl, bl2);
+        return super.startRiding(entityToRide, force, sendEventAndTriggers);
     }
 
-    private Entity getTopPassenger(Entity entity, int i) {
-        List<Entity> list = entity.getPassengers();
-        return i != 1 && !list.isEmpty() ? this.getTopPassenger(list.getFirst(), i - 1) : entity;
+    private Entity getTopPassenger(final Entity vehicle, final int counter) {
+        List<Entity> passengers = vehicle.getPassengers();
+        return counter != 1 && !passengers.isEmpty() ? this.getTopPassenger(passengers.getFirst(), counter - 1) : vehicle;
     }
 
     @Override
@@ -450,7 +447,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PIGLIN_HURT;
     }
 
@@ -460,7 +457,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.PIGLIN_STEP, 0.15F, 1.0F);
     }
 

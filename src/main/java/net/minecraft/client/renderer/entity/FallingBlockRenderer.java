@@ -14,27 +14,25 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, FallingBlockRenderState> {
-    public FallingBlockRenderer(EntityRendererProvider.Context context) {
+    public FallingBlockRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.5F;
     }
 
-    public boolean shouldRender(FallingBlockEntity fallingBlockEntity, Frustum frustum, double d, double e, double f) {
-        return !super.shouldRender(fallingBlockEntity, frustum, d, e, f)
-            ? false
-            : fallingBlockEntity.getBlockState() != fallingBlockEntity.level().getBlockState(fallingBlockEntity.blockPosition());
+    public boolean shouldRender(final FallingBlockEntity entity, final Frustum culler, final double camX, final double camY, final double camZ) {
+        return !super.shouldRender(entity, culler, camX, camY, camZ) ? false : entity.getBlockState() != entity.level().getBlockState(entity.blockPosition());
     }
 
     public void submit(
-        FallingBlockRenderState fallingBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final FallingBlockRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        BlockState blockState = fallingBlockRenderState.movingBlockRenderState.blockState;
+        BlockState blockState = state.movingBlockRenderState.blockState;
         if (blockState.getRenderShape() == RenderShape.MODEL) {
             poseStack.pushPose();
             poseStack.translate(-0.5, 0.0, -0.5);
-            submitNodeCollector.submitMovingBlock(poseStack, fallingBlockRenderState.movingBlockRenderState);
+            submitNodeCollector.submitMovingBlock(poseStack, state.movingBlockRenderState);
             poseStack.popPose();
-            super.submit(fallingBlockRenderState, poseStack, submitNodeCollector, cameraRenderState);
+            super.submit(state, poseStack, submitNodeCollector, camera);
         }
     }
 
@@ -42,14 +40,14 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, Fal
         return new FallingBlockRenderState();
     }
 
-    public void extractRenderState(FallingBlockEntity fallingBlockEntity, FallingBlockRenderState fallingBlockRenderState, float f) {
-        super.extractRenderState(fallingBlockEntity, fallingBlockRenderState, f);
-        BlockPos blockPos = BlockPos.containing(fallingBlockEntity.getX(), fallingBlockEntity.getBoundingBox().maxY, fallingBlockEntity.getZ());
-        fallingBlockRenderState.movingBlockRenderState.randomSeedPos = fallingBlockEntity.getStartPos();
-        fallingBlockRenderState.movingBlockRenderState.blockPos = blockPos;
-        fallingBlockRenderState.movingBlockRenderState.blockState = fallingBlockEntity.getBlockState();
-        fallingBlockRenderState.movingBlockRenderState.biome = fallingBlockEntity.level().getBiome(blockPos);
-        fallingBlockRenderState.movingBlockRenderState.level = fallingBlockEntity.level();
+    public void extractRenderState(final FallingBlockEntity entity, final FallingBlockRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        BlockPos pos = BlockPos.containing(entity.getX(), entity.getBoundingBox().maxY, entity.getZ());
+        state.movingBlockRenderState.randomSeedPos = entity.getStartPos();
+        state.movingBlockRenderState.blockPos = pos;
+        state.movingBlockRenderState.blockState = entity.getBlockState();
+        state.movingBlockRenderState.biome = entity.level().getBiome(pos);
+        state.movingBlockRenderState.level = entity.level();
     }
 }
 

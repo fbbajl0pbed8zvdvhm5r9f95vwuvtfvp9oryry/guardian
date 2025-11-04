@@ -12,23 +12,23 @@ import org.jspecify.annotations.Nullable;
 public class ProtectedBlockProcessor extends StructureProcessor {
     public final TagKey<Block> cannotReplace;
     public static final MapCodec<ProtectedBlockProcessor> CODEC = TagKey.hashedCodec(Registries.BLOCK)
-        .xmap(ProtectedBlockProcessor::new, protectedBlockProcessor -> protectedBlockProcessor.cannotReplace)
+        .xmap(ProtectedBlockProcessor::new, e -> e.cannotReplace)
         .fieldOf("value");
 
-    public ProtectedBlockProcessor(TagKey<Block> tagKey) {
-        this.cannotReplace = tagKey;
+    public ProtectedBlockProcessor(final TagKey<Block> cannotReplace) {
+        this.cannotReplace = cannotReplace;
     }
 
     @Override
     public StructureTemplate.@Nullable StructureBlockInfo processBlock(
-        LevelReader levelReader,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
-        StructurePlaceSettings structurePlaceSettings
+        final LevelReader level,
+        final BlockPos targetPosition,
+        final BlockPos referencePos,
+        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final StructureTemplate.StructureBlockInfo processedBlockInfo,
+        final StructurePlaceSettings settings
     ) {
-        return Feature.isReplaceable(this.cannotReplace).test(levelReader.getBlockState(structureBlockInfo2.pos())) ? structureBlockInfo2 : null;
+        return Feature.isReplaceable(this.cannotReplace).test(level.getBlockState(processedBlockInfo.pos())) ? processedBlockInfo : null;
     }
 
     @Override

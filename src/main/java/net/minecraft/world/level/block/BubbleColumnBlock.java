@@ -42,104 +42,108 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
         return CODEC;
     }
 
-    public BubbleColumnBlock(BlockBehaviour.Properties properties) {
+    public BubbleColumnBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(DRAG_DOWN, true));
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
-        if (bl) {
-            BlockState blockState2 = level.getBlockState(blockPos.above());
-            boolean bl2 = blockState2.getCollisionShape(level, blockPos).isEmpty() && blockState2.getFluidState().isEmpty();
-            if (bl2) {
-                entity.onAboveBubbleColumn(blockState.getValue(DRAG_DOWN), blockPos);
+        if (isPrecise) {
+            BlockState stateAbove = level.getBlockState(pos.above());
+            boolean nothingAbove = stateAbove.getCollisionShape(level, pos).isEmpty() && stateAbove.getFluidState().isEmpty();
+            if (nothingAbove) {
+                entity.onAboveBubbleColumn(state.getValue(DRAG_DOWN), pos);
             } else {
-                entity.onInsideBubbleColumn(blockState.getValue(DRAG_DOWN));
+                entity.onInsideBubbleColumn(state.getValue(DRAG_DOWN));
             }
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        updateColumn(serverLevel, blockPos, blockState, serverLevel.getBlockState(blockPos.below()));
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        updateColumn(level, pos, state, level.getBlockState(pos.below()));
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
+    protected FluidState getFluidState(final BlockState state) {
         return Fluids.WATER.getSource(false);
     }
 
-    public static void updateColumn(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        updateColumn(levelAccessor, blockPos, levelAccessor.getBlockState(blockPos), blockState);
+    public static void updateColumn(final LevelAccessor level, final BlockPos origin, final BlockState belowState) {
+        updateColumn(level, origin, level.getBlockState(origin), belowState);
     }
 
-    public static void updateColumn(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        if (canExistIn(blockState)) {
-            BlockState blockState3 = getColumnState(blockState2);
-            levelAccessor.setBlock(blockPos, blockState3, 2);
-            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.UP);
+    public static void updateColumn(final LevelAccessor level, final BlockPos origin, final BlockState originState, final BlockState belowState) {
+        if (canExistIn(originState)) {
+            BlockState columnState = getColumnState(belowState);
+            level.setBlock(origin, columnState, 2);
+            BlockPos.MutableBlockPos pos = origin.mutable().move(Direction.UP);
 
-            while (canExistIn(levelAccessor.getBlockState(mutableBlockPos))) {
-                if (!levelAccessor.setBlock(mutableBlockPos, blockState3, 2)) {
+            while (canExistIn(level.getBlockState(pos))) {
+                if (!level.setBlock(pos, columnState, 2)) {
                     return;
                 }
 
-                mutableBlockPos.move(Direction.UP);
+                pos.move(Direction.UP);
             }
         }
     }
 
-    private static boolean canExistIn(BlockState blockState) {
-        return blockState.is(Blocks.BUBBLE_COLUMN)
-            || blockState.is(Blocks.WATER) && blockState.getFluidState().getAmount() >= 8 && blockState.getFluidState().isSource();
+    private static boolean canExistIn(final BlockState state) {
+        return state.is(Blocks.BUBBLE_COLUMN) || state.is(Blocks.WATER) && state.getFluidState().getAmount() >= 8 && state.getFluidState().isSource();
     }
 
-    private static BlockState getColumnState(BlockState blockState) {
-        if (blockState.is(Blocks.BUBBLE_COLUMN)) {
-            return blockState;
-        } else if (blockState.is(Blocks.SOUL_SAND)) {
+    private static BlockState getColumnState(final BlockState belowState) {
+        if (belowState.is(Blocks.BUBBLE_COLUMN)) {
+            return belowState;
+        } else if (belowState.is(Blocks.SOUL_SAND)) {
             return Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, false);
         } else {
-            return blockState.is(Blocks.MAGMA_BLOCK) ? Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, true) : Blocks.WATER.defaultBlockState();
+            return belowState.is(Blocks.MAGMA_BLOCK) ? Blocks.BUBBLE_COLUMN.defaultBlockState().setValue(DRAG_DOWN, true) : Blocks.WATER.defaultBlockState();
         }
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        double d = blockPos.getX();
-        double e = blockPos.getY();
-        double f = blockPos.getZ();
-        if (blockState.getValue(DRAG_DOWN)) {
-            level.addAlwaysVisibleParticle(ParticleTypes.CURRENT_DOWN, d + 0.5, e + 0.8, f, 0.0, 0.0, 0.0);
-            if (randomSource.nextInt(200) == 0) {
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        double x = pos.getX();
+        double y = pos.getY();
+        double z = pos.getZ();
+        if (state.getValue(DRAG_DOWN)) {
+            level.addAlwaysVisibleParticle(ParticleTypes.CURRENT_DOWN, x + 0.5, y + 0.8, z, 0.0, 0.0, 0.0);
+            if (random.nextInt(200) == 0) {
                 level.playLocalSound(
-                    d,
-                    e,
-                    f,
+                    x,
+                    y,
+                    z,
                     SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT,
                     SoundSource.BLOCKS,
-                    0.2F + randomSource.nextFloat() * 0.2F,
-                    0.9F + randomSource.nextFloat() * 0.15F,
+                    0.2F + random.nextFloat() * 0.2F,
+                    0.9F + random.nextFloat() * 0.15F,
                     false
                 );
             }
         } else {
-            level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, d + 0.5, e, f + 0.5, 0.0, 0.04, 0.0);
+            level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, x + 0.5, y, z + 0.5, 0.0, 0.04, 0.0);
             level.addAlwaysVisibleParticle(
-                ParticleTypes.BUBBLE_COLUMN_UP, d + randomSource.nextFloat(), e + randomSource.nextFloat(), f + randomSource.nextFloat(), 0.0, 0.04, 0.0
+                ParticleTypes.BUBBLE_COLUMN_UP, x + random.nextFloat(), y + random.nextFloat(), z + random.nextFloat(), 0.0, 0.04, 0.0
             );
-            if (randomSource.nextInt(200) == 0) {
+            if (random.nextInt(200) == 0) {
                 level.playLocalSound(
-                    d,
-                    e,
-                    f,
+                    x,
+                    y,
+                    z,
                     SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,
                     SoundSource.BLOCKS,
-                    0.2F + randomSource.nextFloat() * 0.2F,
-                    0.9F + randomSource.nextFloat() * 0.15F,
+                    0.2F + random.nextFloat() * 0.2F,
+                    0.9F + random.nextFloat() * 0.15F,
                     false
                 );
             }
@@ -148,49 +152,49 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
-        if (!blockState.canSurvive(levelReader, blockPos)
-            || direction == Direction.DOWN
-            || direction == Direction.UP && !blockState2.is(Blocks.BUBBLE_COLUMN) && canExistIn(blockState2)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 5);
+        ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        if (!state.canSurvive(level, pos)
+            || directionToNeighbour == Direction.DOWN
+            || directionToNeighbour == Direction.UP && !neighbourState.is(Blocks.BUBBLE_COLUMN) && canExistIn(neighbourState)) {
+            ticks.scheduleTick(pos, this, 5);
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        return blockState2.is(Blocks.BUBBLE_COLUMN) || blockState2.is(Blocks.MAGMA_BLOCK) || blockState2.is(Blocks.SOUL_SAND);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockState belowState = level.getBlockState(pos.below());
+        return belowState.is(Blocks.BUBBLE_COLUMN) || belowState.is(Blocks.MAGMA_BLOCK) || belowState.is(Blocks.SOUL_SAND);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return Shapes.empty();
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
+    protected RenderShape getRenderShape(final BlockState state) {
         return RenderShape.INVISIBLE;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(DRAG_DOWN);
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable LivingEntity livingEntity, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
+    public ItemStack pickupBlock(final @Nullable LivingEntity user, final LevelAccessor level, final BlockPos pos, final BlockState state) {
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
         return new ItemStack(Items.WATER_BUCKET);
     }
 

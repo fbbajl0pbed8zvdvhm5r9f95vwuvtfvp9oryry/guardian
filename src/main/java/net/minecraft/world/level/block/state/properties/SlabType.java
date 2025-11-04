@@ -9,8 +9,8 @@ public enum SlabType implements StringRepresentable {
 
     private final String name;
 
-    SlabType(final String string) {
-        this.name = string;
+    SlabType(final String name) {
+        this.name = name;
     }
 
     @Override

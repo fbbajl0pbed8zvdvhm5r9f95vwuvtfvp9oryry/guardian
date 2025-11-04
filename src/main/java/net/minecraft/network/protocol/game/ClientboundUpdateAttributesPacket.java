@@ -11,7 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -27,23 +27,18 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
     private final int entityId;
     private final List<ClientboundUpdateAttributesPacket.AttributeSnapshot> attributes;
 
-    public ClientboundUpdateAttributesPacket(int i, Collection<AttributeInstance> collection) {
-        this.entityId = i;
+    public ClientboundUpdateAttributesPacket(final int entityId, final Collection<AttributeInstance> values) {
+        this.entityId = entityId;
         this.attributes = Lists.newArrayList();
 
-        for (AttributeInstance attributeInstance : collection) {
-            this.attributes
-                .add(
-                    new ClientboundUpdateAttributesPacket.AttributeSnapshot(
-                        attributeInstance.getAttribute(), attributeInstance.getBaseValue(), attributeInstance.getModifiers()
-                    )
-                );
+        for (AttributeInstance value : values) {
+            this.attributes.add(new ClientboundUpdateAttributesPacket.AttributeSnapshot(value.getAttribute(), value.getBaseValue(), value.getModifiers()));
         }
     }
 
-    private ClientboundUpdateAttributesPacket(int i, List<ClientboundUpdateAttributesPacket.AttributeSnapshot> list) {
-        this.entityId = i;
-        this.attributes = list;
+    private ClientboundUpdateAttributesPacket(final int entityId, final List<ClientboundUpdateAttributesPacket.AttributeSnapshot> attributes) {
+        this.entityId = entityId;
+        this.attributes = attributes;
     }
 
     @Override
@@ -51,8 +46,8 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
         return GamePacketTypes.CLIENTBOUND_UPDATE_ATTRIBUTES;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleUpdateAttributes(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleUpdateAttributes(this);
     }
 
     public int getEntityId() {
@@ -65,7 +60,7 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
 
     public record AttributeSnapshot(Holder<Attribute> attribute, double base, Collection<AttributeModifier> modifiers) {
         public static final StreamCodec<ByteBuf, AttributeModifier> MODIFIER_STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+            Identifier.STREAM_CODEC,
             AttributeModifier::id,
             ByteBufCodecs.DOUBLE,
             AttributeModifier::amount,

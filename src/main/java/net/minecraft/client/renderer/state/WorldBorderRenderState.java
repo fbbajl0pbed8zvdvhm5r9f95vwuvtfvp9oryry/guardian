@@ -16,14 +16,14 @@ public class WorldBorderRenderState {
     public int tint;
     public double alpha;
 
-    public List<WorldBorderRenderState.DistancePerDirection> closestBorder(double d, double e) {
-        WorldBorderRenderState.DistancePerDirection[] distancePerDirections = new WorldBorderRenderState.DistancePerDirection[]{
-            new WorldBorderRenderState.DistancePerDirection(Direction.NORTH, e - this.minZ),
-            new WorldBorderRenderState.DistancePerDirection(Direction.SOUTH, this.maxZ - e),
-            new WorldBorderRenderState.DistancePerDirection(Direction.WEST, d - this.minX),
-            new WorldBorderRenderState.DistancePerDirection(Direction.EAST, this.maxX - d)
+    public List<WorldBorderRenderState.DistancePerDirection> closestBorder(final double x, final double z) {
+        WorldBorderRenderState.DistancePerDirection[] directions = new WorldBorderRenderState.DistancePerDirection[]{
+            new WorldBorderRenderState.DistancePerDirection(Direction.NORTH, z - this.minZ),
+            new WorldBorderRenderState.DistancePerDirection(Direction.SOUTH, this.maxZ - z),
+            new WorldBorderRenderState.DistancePerDirection(Direction.WEST, x - this.minX),
+            new WorldBorderRenderState.DistancePerDirection(Direction.EAST, this.maxX - x)
         };
-        return Arrays.stream(distancePerDirections).sorted(Comparator.comparingDouble(distancePerDirection -> distancePerDirection.distance)).toList();
+        return Arrays.stream(directions).sorted(Comparator.comparingDouble(d -> d.distance)).toList();
     }
 
     public void reset() {

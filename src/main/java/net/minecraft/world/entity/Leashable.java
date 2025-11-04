@@ -52,7 +52,7 @@ public interface Leashable {
         return this.getLeashData() != null;
     }
 
-    default boolean canHaveALeashAttachedTo(Entity entity) {
+    default boolean canHaveALeashAttachedTo(final Entity entity) {
         if (this == entity) {
             return false;
         } else {
@@ -60,7 +60,7 @@ public interface Leashable {
         }
     }
 
-    default double leashDistanceTo(Entity entity) {
+    default double leashDistanceTo(final Entity entity) {
         return entity.getBoundingBox().getCenter().distanceTo(((Entity)this).getBoundingBox().getCenter());
     }
 
@@ -68,36 +68,36 @@ public interface Leashable {
         return true;
     }
 
-    default void setDelayedLeashHolderId(int i) {
-        this.setLeashData(new Leashable.LeashData(i));
+    default void setDelayedLeashHolderId(final int entityId) {
+        this.setLeashData(new Leashable.LeashData(entityId));
         dropLeash((Entity & Leashable)this, false, false);
     }
 
-    default void readLeashData(ValueInput valueInput) {
-        Leashable.LeashData leashData = valueInput.read("leash", Leashable.LeashData.CODEC).orElse(null);
-        if (this.getLeashData() != null && leashData == null) {
+    default void readLeashData(final ValueInput input) {
+        Leashable.LeashData newLeashData = input.read("leash", Leashable.LeashData.CODEC).orElse(null);
+        if (this.getLeashData() != null && newLeashData == null) {
             this.removeLeash();
         }
 
-        this.setLeashData(leashData);
+        this.setLeashData(newLeashData);
     }
 
-    default void writeLeashData(ValueOutput valueOutput, Leashable.@Nullable LeashData leashData) {
-        valueOutput.storeNullable("leash", Leashable.LeashData.CODEC, leashData);
+    default void writeLeashData(final ValueOutput output, final Leashable.@Nullable LeashData leashData) {
+        output.storeNullable("leash", Leashable.LeashData.CODEC, leashData);
     }
 
-    private static <E extends Entity & Leashable> void restoreLeashFromSave(E entity, Leashable.LeashData leashData) {
+    private static <E extends Entity & Leashable> void restoreLeashFromSave(final E entity, final Leashable.LeashData leashData) {
         if (leashData.delayedLeashInfo != null && entity.level() instanceof ServerLevel serverLevel) {
-            Optional<UUID> optional = leashData.delayedLeashInfo.left();
-            Optional<BlockPos> optional2 = leashData.delayedLeashInfo.right();
-            if (optional.isPresent()) {
-                Entity entity2 = serverLevel.getEntity(optional.get());
-                if (entity2 != null) {
-                    setLeashedTo(entity, entity2, true);
+            Optional<UUID> leashUuid = leashData.delayedLeashInfo.left();
+            Optional<BlockPos> pos = leashData.delayedLeashInfo.right();
+            if (leashUuid.isPresent()) {
+                Entity leasher = serverLevel.getEntity(leashUuid.get());
+                if (leasher != null) {
+                    setLeashedTo(entity, leasher, true);
                     return;
                 }
-            } else if (optional2.isPresent()) {
-                setLeashedTo(entity, LeashFenceKnotEntity.getOrCreateKnot(serverLevel, optional2.get()), true);
+            } else if (pos.isPresent()) {
+                setLeashedTo(entity, LeashFenceKnotEntity.getOrCreateKnot(serverLevel, pos.get()), true);
                 return;
             }
 
@@ -119,18 +119,18 @@ public interface Leashable {
     default void onLeashRemoved() {
     }
 
-    private static <E extends Entity & Leashable> void dropLeash(E entity, boolean bl, boolean bl2) {
+    private static <E extends Entity & Leashable> void dropLeash(final E entity, final boolean sendPacket, final boolean dropLead) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData != null && leashData.leashHolder != null) {
             entity.setLeashData(null);
             entity.onLeashRemoved();
-            if (entity.level() instanceof ServerLevel serverLevel) {
-                if (bl2) {
-                    entity.spawnAtLocation(serverLevel, Items.LEAD);
+            if (entity.level() instanceof ServerLevel level) {
+                if (dropLead) {
+                    entity.spawnAtLocation(level, Items.LEAD);
                 }
 
-                if (bl) {
-                    serverLevel.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, null));
+                if (sendPacket) {
+                    level.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, null));
                 }
 
                 leashData.leashHolder.notifyLeasheeRemoved(entity);
@@ -138,7 +138,7 @@ public interface Leashable {
         }
     }
 
-    static <E extends Entity & Leashable> void tickLeash(ServerLevel serverLevel, E entity) {
+    static <E extends Entity & Leashable> void tickLeash(final ServerLevel level, final E entity) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData != null && leashData.delayedLeashInfo != null) {
             restoreLeashFromSave(entity, leashData);
@@ -146,25 +146,25 @@ public interface Leashable {
 
         if (leashData != null && leashData.leashHolder != null) {
             if (!entity.canInteractWithLevel() || !leashData.leashHolder.canInteractWithLevel()) {
-                if (serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
+                if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
                     entity.dropLeash();
                 } else {
                     entity.removeLeash();
                 }
             }
 
-            Entity entity2 = entity.getLeashHolder();
-            if (entity2 != null && entity2.level() == entity.level()) {
-                double d = entity.leashDistanceTo(entity2);
-                entity.whenLeashedTo(entity2);
-                if (d > entity.leashSnapDistance()) {
-                    serverLevel.playSound(null, entity2.getX(), entity2.getY(), entity2.getZ(), SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
+            Entity leashHolder = entity.getLeashHolder();
+            if (leashHolder != null && leashHolder.level() == entity.level()) {
+                double distanceTo = entity.leashDistanceTo(leashHolder);
+                entity.whenLeashedTo(leashHolder);
+                if (distanceTo > entity.leashSnapDistance()) {
+                    level.playSound(null, leashHolder.getX(), leashHolder.getY(), leashHolder.getZ(), SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
                     entity.leashTooFarBehaviour();
-                } else if (d > entity.leashElasticDistance() - entity2.getBbWidth() - entity.getBbWidth()
-                    && entity.checkElasticInteractions(entity2, leashData)) {
+                } else if (distanceTo > entity.leashElasticDistance() - leashHolder.getBbWidth() - entity.getBbWidth()
+                    && entity.checkElasticInteractions(leashHolder, leashData)) {
                     entity.onElasticLeashPull();
                 } else {
-                    entity.closeRangeLeashBehaviour(entity2);
+                    entity.closeRangeLeashBehaviour(leashHolder);
                 }
 
                 entity.setYRot((float)(entity.getYRot() - leashData.angularMomentum));
@@ -186,7 +186,7 @@ public interface Leashable {
         return 6.0;
     }
 
-    static <E extends Entity & Leashable> float angularFriction(E entity) {
+    static <E extends Entity & Leashable> float angularFriction(final E entity) {
         if (entity.onGround()) {
             return entity.level().getBlockState(entity.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.91F;
         } else {
@@ -194,74 +194,78 @@ public interface Leashable {
         }
     }
 
-    default void whenLeashedTo(Entity entity) {
-        entity.notifyLeashHolder(this);
+    default void whenLeashedTo(final Entity leashHolder) {
+        leashHolder.notifyLeashHolder(this);
     }
 
     default void leashTooFarBehaviour() {
         this.dropLeash();
     }
 
-    default void closeRangeLeashBehaviour(Entity entity) {
+    default void closeRangeLeashBehaviour(final Entity leashHolder) {
     }
 
-    default boolean checkElasticInteractions(Entity entity, Leashable.LeashData leashData) {
-        boolean bl = entity.supportQuadLeashAsHolder() && this.supportQuadLeash();
-        List<Leashable.Wrench> list = computeElasticInteraction(
+    default boolean checkElasticInteractions(final Entity leashHolder, final Leashable.LeashData leashData) {
+        boolean quadConnection = leashHolder.supportQuadLeashAsHolder() && this.supportQuadLeash();
+        List<Leashable.Wrench> wrenches = computeElasticInteraction(
             (Entity & Leashable)this,
-            entity,
-            bl ? SHARED_QUAD_ATTACHMENT_POINTS : ENTITY_ATTACHMENT_POINT,
-            bl ? SHARED_QUAD_ATTACHMENT_POINTS : LEASHER_ATTACHMENT_POINT
+            leashHolder,
+            quadConnection ? SHARED_QUAD_ATTACHMENT_POINTS : ENTITY_ATTACHMENT_POINT,
+            quadConnection ? SHARED_QUAD_ATTACHMENT_POINTS : LEASHER_ATTACHMENT_POINT
         );
-        if (list.isEmpty()) {
+        if (wrenches.isEmpty()) {
             return false;
         }
 
-        Leashable.Wrench wrench = Leashable.Wrench.accumulate(list).scale(bl ? 0.25 : 1.0);
-        leashData.angularMomentum = leashData.angularMomentum + 10.0 * wrench.torque();
-        Vec3 vec3 = getHolderMovement(entity).subtract(((Entity)this).getKnownMovement());
-        ((Entity)this).addDeltaMovement(wrench.force().multiply(AXIS_SPECIFIC_ELASTICITY).add(vec3.scale(0.11)));
+        Leashable.Wrench result = Leashable.Wrench.accumulate(wrenches).scale(quadConnection ? 0.25 : 1.0);
+        leashData.angularMomentum = leashData.angularMomentum + 10.0 * result.torque();
+        Vec3 relativeVelocityToLeasher = getHolderMovement(leashHolder).subtract(((Entity)this).getKnownMovement());
+        ((Entity)this).addDeltaMovement(result.force().multiply(AXIS_SPECIFIC_ELASTICITY).add(relativeVelocityToLeasher.scale(0.11)));
         return true;
     }
 
-    private static Vec3 getHolderMovement(Entity entity) {
-        return entity instanceof Mob mob && mob.isNoAi() ? Vec3.ZERO : entity.getKnownMovement();
+    private static Vec3 getHolderMovement(final Entity leashHolder) {
+        return leashHolder instanceof Mob mob && mob.isNoAi() ? Vec3.ZERO : leashHolder.getKnownMovement();
     }
 
-    private static <E extends Entity & Leashable> List<Leashable.Wrench> computeElasticInteraction(E entity, Entity entity2, List<Vec3> list, List<Vec3> list2) {
-        double d = entity.leashElasticDistance();
-        Vec3 vec3 = getHolderMovement(entity);
-        float f = entity.getYRot() * (float) (Math.PI / 180.0);
-        Vec3 vec32 = new Vec3(entity.getBbWidth(), entity.getBbHeight(), entity.getBbWidth());
-        float g = entity2.getYRot() * (float) (Math.PI / 180.0);
-        Vec3 vec33 = new Vec3(entity2.getBbWidth(), entity2.getBbHeight(), entity2.getBbWidth());
-        List<Leashable.Wrench> list3 = new ArrayList<>();
+    private static <E extends Entity & Leashable> List<Leashable.Wrench> computeElasticInteraction(
+        final E entity, final Entity leashHolder, final List<Vec3> entityAttachmentPoints, final List<Vec3> leasherAttachmentPoints
+    ) {
+        double slackDistance = entity.leashElasticDistance();
+        Vec3 currentMovement = getHolderMovement(entity);
+        float entityYRot = entity.getYRot() * (float) (Math.PI / 180.0);
+        Vec3 entityDimensions = new Vec3(entity.getBbWidth(), entity.getBbHeight(), entity.getBbWidth());
+        float leashHolderYRot = leashHolder.getYRot() * (float) (Math.PI / 180.0);
+        Vec3 leasherDimensions = new Vec3(leashHolder.getBbWidth(), leashHolder.getBbHeight(), leashHolder.getBbWidth());
+        List<Leashable.Wrench> wrenches = new ArrayList<>();
 
-        for (int i = 0; i < list.size(); i++) {
-            Vec3 vec34 = list.get(i).multiply(vec32).yRot(-f);
-            Vec3 vec35 = entity.position().add(vec34);
-            Vec3 vec36 = list2.get(i).multiply(vec33).yRot(-g);
-            Vec3 vec37 = entity2.position().add(vec36);
-            computeDampenedSpringInteraction(vec37, vec35, d, vec3, vec34).ifPresent(list3::add);
+        for (int i = 0; i < entityAttachmentPoints.size(); i++) {
+            Vec3 entityAttachVector = entityAttachmentPoints.get(i).multiply(entityDimensions).yRot(-entityYRot);
+            Vec3 entityAttachPos = entity.position().add(entityAttachVector);
+            Vec3 leasherAttachVector = leasherAttachmentPoints.get(i).multiply(leasherDimensions).yRot(-leashHolderYRot);
+            Vec3 leasherAttachPos = leashHolder.position().add(leasherAttachVector);
+            computeDampenedSpringInteraction(leasherAttachPos, entityAttachPos, slackDistance, currentMovement, entityAttachVector).ifPresent(wrenches::add);
         }
 
-        return list3;
+        return wrenches;
     }
 
-    private static Optional<Leashable.Wrench> computeDampenedSpringInteraction(Vec3 vec3, Vec3 vec32, double d, Vec3 vec33, Vec3 vec34) {
-        double e = vec32.distanceTo(vec3);
-        if (e < d) {
+    private static Optional<Leashable.Wrench> computeDampenedSpringInteraction(
+        final Vec3 pivotPoint, final Vec3 objectPosition, final double springSlack, final Vec3 objectMotion, final Vec3 leverArm
+    ) {
+        double distance = objectPosition.distanceTo(pivotPoint);
+        if (distance < springSlack) {
             return Optional.empty();
         }
 
-        Vec3 vec35 = vec3.subtract(vec32).normalize().scale(e - d);
-        double f = Leashable.Wrench.torqueFromForce(vec34, vec35);
-        boolean bl = vec33.dot(vec35) >= 0.0;
-        if (bl) {
-            vec35 = vec35.scale(0.3F);
+        Vec3 displacement = pivotPoint.subtract(objectPosition).normalize().scale(distance - springSlack);
+        double torque = Leashable.Wrench.torqueFromForce(leverArm, displacement);
+        boolean sameDirectionToMovement = objectMotion.dot(displacement) >= 0.0;
+        if (sameDirectionToMovement) {
+            displacement = displacement.scale(0.3F);
         }
 
-        return Optional.of(new Leashable.Wrench(vec35, f));
+        return Optional.of(new Leashable.Wrench(displacement, torque));
     }
 
     default boolean supportQuadLeash() {
@@ -272,16 +276,21 @@ public interface Leashable {
         return createQuadLeashOffsets((Entity)this, 0.0, 0.5, 0.5, 0.5);
     }
 
-    static Vec3[] createQuadLeashOffsets(Entity entity, double d, double e, double f, double g) {
-        float h = entity.getBbWidth();
-        double i = d * h;
-        double j = e * h;
-        double k = f * h;
-        double l = g * entity.getBbHeight();
-        return new Vec3[]{new Vec3(-k, l, j + i), new Vec3(-k, l, -j + i), new Vec3(k, l, -j + i), new Vec3(k, l, j + i)};
+    static Vec3[] createQuadLeashOffsets(final Entity entity, final double frontOffset, final double frontBack, final double leftRight, final double height) {
+        float width = entity.getBbWidth();
+        double frontOffsetScaled = frontOffset * width;
+        double frontBackScaled = frontBack * width;
+        double leftRightScaled = leftRight * width;
+        double heightScaled = height * entity.getBbHeight();
+        return new Vec3[]{
+            new Vec3(-leftRightScaled, heightScaled, frontBackScaled + frontOffsetScaled),
+            new Vec3(-leftRightScaled, heightScaled, -frontBackScaled + frontOffsetScaled),
+            new Vec3(leftRightScaled, heightScaled, -frontBackScaled + frontOffsetScaled),
+            new Vec3(leftRightScaled, heightScaled, frontBackScaled + frontOffsetScaled)
+        };
     }
 
-    default Vec3 getLeashOffset(float f) {
+    default Vec3 getLeashOffset(final float partialTicks) {
         return this.getLeashOffset();
     }
 
@@ -290,27 +299,27 @@ public interface Leashable {
         return new Vec3(0.0, entity.getEyeHeight(), entity.getBbWidth() * 0.4F);
     }
 
-    default void setLeashedTo(Entity entity, boolean bl) {
-        if (this != entity) {
-            setLeashedTo((Entity & Leashable)this, entity, bl);
+    default void setLeashedTo(final Entity holder, final boolean synch) {
+        if (this != holder) {
+            setLeashedTo((Entity & Leashable)this, holder, synch);
         }
     }
 
-    private static <E extends Entity & Leashable> void setLeashedTo(E entity, Entity entity2, boolean bl) {
+    private static <E extends Entity & Leashable> void setLeashedTo(final E entity, final Entity holder, final boolean synch) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData == null) {
-            leashData = new Leashable.LeashData(entity2);
+            leashData = new Leashable.LeashData(holder);
             entity.setLeashData(leashData);
         } else {
-            Entity entity3 = leashData.leashHolder;
-            leashData.setLeashHolder(entity2);
-            if (entity3 != null && entity3 != entity2) {
-                entity3.notifyLeasheeRemoved(entity);
+            Entity oldHolder = leashData.leashHolder;
+            leashData.setLeashHolder(holder);
+            if (oldHolder != null && oldHolder != holder) {
+                oldHolder.notifyLeasheeRemoved(entity);
             }
         }
 
-        if (bl && entity.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, entity2));
+        if (synch && entity.level() instanceof ServerLevel level) {
+            level.getChunkSource().sendToTrackingPlayers(entity, new ClientboundSetEntityLinkPacket(entity, holder));
         }
 
         if (entity.isPassenger()) {
@@ -322,7 +331,7 @@ public interface Leashable {
         return getLeashHolder((Entity & Leashable)this);
     }
 
-    private static <E extends Entity & Leashable> @Nullable Entity getLeashHolder(E entity) {
+    private static <E extends Entity & Leashable> @Nullable Entity getLeashHolder(final E entity) {
         Leashable.LeashData leashData = entity.getLeashData();
         if (leashData == null) {
             return null;
@@ -330,25 +339,25 @@ public interface Leashable {
 
         if (leashData.delayedLeashHolderId != 0
             && entity.level().isClientSide()
-            && entity.level().getEntity(leashData.delayedLeashHolderId) instanceof Entity entity2) {
-            leashData.setLeashHolder(entity2);
+            && entity.level().getEntity(leashData.delayedLeashHolderId) instanceof Entity ntt) {
+            leashData.setLeashHolder(ntt);
         }
 
         return leashData.leashHolder;
     }
 
-    static List<Leashable> leashableLeashedTo(Entity entity) {
-        return leashableInArea(entity, leashable -> leashable.getLeashHolder() == entity);
+    static List<Leashable> leashableLeashedTo(final Entity entity) {
+        return leashableInArea(entity, l -> l.getLeashHolder() == entity);
     }
 
-    static List<Leashable> leashableInArea(Entity entity, Predicate<Leashable> predicate) {
-        return leashableInArea(entity.level(), entity.getBoundingBox().getCenter(), predicate);
+    static List<Leashable> leashableInArea(final Entity entity, final Predicate<Leashable> test) {
+        return leashableInArea(entity.level(), entity.getBoundingBox().getCenter(), test);
     }
 
-    static List<Leashable> leashableInArea(Level level, Vec3 vec3, Predicate<Leashable> predicate) {
-        double d = 32.0;
-        AABB aABB = AABB.ofSize(vec3, 32.0, 32.0, 32.0);
-        return level.getEntitiesOfClass(Entity.class, aABB, entity -> entity instanceof Leashable leashable && predicate.test(leashable))
+    static List<Leashable> leashableInArea(final Level level, final Vec3 pos, final Predicate<Leashable> test) {
+        double size = 32.0;
+        AABB scanArea = AABB.ofSize(pos, 32.0, 32.0, 32.0);
+        return level.getEntitiesOfClass(Entity.class, scanArea, e -> e instanceof Leashable leashable && test.test(leashable))
             .stream()
             .map(Leashable.class::cast)
             .toList();
@@ -358,35 +367,35 @@ public interface Leashable {
         public static final Codec<Leashable.LeashData> CODEC = Codec.xor(UUIDUtil.CODEC.fieldOf("UUID").codec(), BlockPos.CODEC)
             .xmap(
                 Leashable.LeashData::new,
-                leashData -> {
-                    if (leashData.leashHolder instanceof LeashFenceKnotEntity leashFenceKnotEntity) {
-                        return Either.right(leashFenceKnotEntity.getPos());
+                data -> {
+                    if (data.leashHolder instanceof LeashFenceKnotEntity leashKnot) {
+                        return Either.right(leashKnot.getPos());
                     } else {
-                        return leashData.leashHolder != null
-                            ? Either.left(leashData.leashHolder.getUUID())
-                            : Objects.requireNonNull(leashData.delayedLeashInfo, "Invalid LeashData had no attachment");
+                        return data.leashHolder != null
+                            ? Either.left(data.leashHolder.getUUID())
+                            : Objects.requireNonNull(data.delayedLeashInfo, "Invalid LeashData had no attachment");
                     }
                 }
             );
-        int delayedLeashHolderId;
+        private int delayedLeashHolderId;
         public @Nullable Entity leashHolder;
         public @Nullable Either<UUID, BlockPos> delayedLeashInfo;
         public double angularMomentum;
 
-        private LeashData(Either<UUID, BlockPos> either) {
-            this.delayedLeashInfo = either;
+        private LeashData(final Either<UUID, BlockPos> delayedLeashInfo) {
+            this.delayedLeashInfo = delayedLeashInfo;
         }
 
-        LeashData(Entity entity) {
+        private LeashData(final Entity entity) {
             this.leashHolder = entity;
         }
 
-        LeashData(int i) {
-            this.delayedLeashHolderId = i;
+        private LeashData(final int entityId) {
+            this.delayedLeashHolderId = entityId;
         }
 
-        public void setLeashHolder(Entity entity) {
-            this.leashHolder = entity;
+        public void setLeashHolder(final Entity leashHolder) {
+            this.leashHolder = leashHolder;
             this.delayedLeashInfo = null;
             this.delayedLeashHolderId = 0;
         }
@@ -395,33 +404,33 @@ public interface Leashable {
     record Wrench(Vec3 force, double torque) {
         static Leashable.Wrench ZERO = new Leashable.Wrench(Vec3.ZERO, 0.0);
 
-        static double torqueFromForce(Vec3 vec3, Vec3 vec32) {
-            return vec3.z * vec32.x - vec3.x * vec32.z;
+        static double torqueFromForce(final Vec3 leverArm, final Vec3 force) {
+            return leverArm.z * force.x - leverArm.x * force.z;
         }
 
-        static Leashable.Wrench accumulate(List<Leashable.Wrench> list) {
-            if (list.isEmpty()) {
+        static Leashable.Wrench accumulate(final List<Leashable.Wrench> wrenches) {
+            if (wrenches.isEmpty()) {
                 return ZERO;
             }
 
-            double d = 0.0;
-            double e = 0.0;
-            double f = 0.0;
-            double g = 0.0;
+            double x = 0.0;
+            double y = 0.0;
+            double z = 0.0;
+            double t = 0.0;
 
-            for (Leashable.Wrench wrench : list) {
-                Vec3 vec3 = wrench.force;
-                d += vec3.x;
-                e += vec3.y;
-                f += vec3.z;
-                g += wrench.torque;
+            for (Leashable.Wrench wrench : wrenches) {
+                Vec3 force = wrench.force;
+                x += force.x;
+                y += force.y;
+                z += force.z;
+                t += wrench.torque;
             }
 
-            return new Leashable.Wrench(new Vec3(d, e, f), g);
+            return new Leashable.Wrench(new Vec3(x, y, z), t);
         }
 
-        public Leashable.Wrench scale(double d) {
-            return new Leashable.Wrench(this.force.scale(d), this.torque * d);
+        public Leashable.Wrench scale(final double scale) {
+            return new Leashable.Wrench(this.force.scale(scale), this.torque * scale);
         }
     }
 }

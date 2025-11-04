@@ -11,20 +11,20 @@ public class CacheSlot<C extends CacheSlot.Cleaner<C>, D> {
     private @Nullable C context;
     private @Nullable D value;
 
-    public CacheSlot(Function<C, D> function) {
-        this.operation = function;
+    public CacheSlot(final Function<C, D> operation) {
+        this.operation = operation;
     }
 
-    public D compute(C cleaner) {
-        if (cleaner == this.context && this.value != null) {
+    public D compute(final C context) {
+        if (context == this.context && this.value != null) {
             return this.value;
         }
 
-        D object = this.operation.apply(cleaner);
-        this.value = object;
-        this.context = cleaner;
-        cleaner.registerForCleaning(this);
-        return object;
+        D newValue = this.operation.apply(context);
+        this.value = newValue;
+        this.context = context;
+        context.registerForCleaning(this);
+        return newValue;
     }
 
     public void clear() {
@@ -35,7 +35,7 @@ public class CacheSlot<C extends CacheSlot.Cleaner<C>, D> {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Cleaner<C extends CacheSlot.Cleaner<C>> {
-        void registerForCleaning(CacheSlot<C, ?> cacheSlot);
+        void registerForCleaning(CacheSlot<C, ?> slot);
     }
 }
 

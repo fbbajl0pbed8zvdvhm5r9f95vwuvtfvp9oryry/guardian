@@ -19,9 +19,9 @@ public enum GraphicsPreset implements StringRepresentable {
     private final String key;
     public static final Codec<GraphicsPreset> CODEC = StringRepresentable.fromEnum(GraphicsPreset::values);
 
-    GraphicsPreset(final String string, final String string2) {
-        this.serializedName = string;
-        this.key = string2;
+    GraphicsPreset(final String serializedName, final String key) {
+        this.serializedName = serializedName;
+        this.key = key;
     }
 
     @Override
@@ -33,73 +33,76 @@ public enum GraphicsPreset implements StringRepresentable {
         return this.key;
     }
 
-    public void apply(Minecraft minecraft) {
-        OptionsSubScreen optionsSubScreen = minecraft.screen instanceof OptionsSubScreen ? (OptionsSubScreen)minecraft.screen : null;
+    public void apply(final Minecraft minecraft) {
+        OptionsSubScreen screen = minecraft.screen instanceof OptionsSubScreen ? (OptionsSubScreen)minecraft.screen : null;
         switch (this) {
-            case FAST:
-                int i = 8;
-                this.set(optionsSubScreen, minecraft.options.biomeBlendRadius(), 1);
-                this.set(optionsSubScreen, minecraft.options.renderDistance(), 8);
-                this.set(optionsSubScreen, minecraft.options.prioritizeChunkUpdates(), PrioritizeChunkUpdates.NONE);
-                this.set(optionsSubScreen, minecraft.options.simulationDistance(), 6);
-                this.set(optionsSubScreen, minecraft.options.ambientOcclusion(), false);
-                this.set(optionsSubScreen, minecraft.options.cloudStatus(), CloudStatus.FAST);
-                this.set(optionsSubScreen, minecraft.options.particles(), ParticleStatus.DECREASED);
-                this.set(optionsSubScreen, minecraft.options.mipmapLevels(), 2);
-                this.set(optionsSubScreen, minecraft.options.entityShadows(), false);
-                this.set(optionsSubScreen, minecraft.options.entityDistanceScaling(), 0.75);
-                this.set(optionsSubScreen, minecraft.options.menuBackgroundBlurriness(), 2);
-                this.set(optionsSubScreen, minecraft.options.cloudRange(), 32);
-                this.set(optionsSubScreen, minecraft.options.cutoutLeaves(), true);
-                this.set(optionsSubScreen, minecraft.options.improvedTransparency(), false);
-                this.set(optionsSubScreen, minecraft.options.weatherRadius(), 5);
-                this.set(optionsSubScreen, minecraft.options.maxAnisotropyBit(), 0);
+            case FAST: {
+                int viewDistance = 8;
+                this.set(screen, minecraft.options.biomeBlendRadius(), 1);
+                this.set(screen, minecraft.options.renderDistance(), 8);
+                this.set(screen, minecraft.options.prioritizeChunkUpdates(), PrioritizeChunkUpdates.NONE);
+                this.set(screen, minecraft.options.simulationDistance(), 6);
+                this.set(screen, minecraft.options.ambientOcclusion(), false);
+                this.set(screen, minecraft.options.cloudStatus(), CloudStatus.FAST);
+                this.set(screen, minecraft.options.particles(), ParticleStatus.DECREASED);
+                this.set(screen, minecraft.options.mipmapLevels(), 2);
+                this.set(screen, minecraft.options.entityShadows(), false);
+                this.set(screen, minecraft.options.entityDistanceScaling(), 0.75);
+                this.set(screen, minecraft.options.menuBackgroundBlurriness(), 2);
+                this.set(screen, minecraft.options.cloudRange(), 32);
+                this.set(screen, minecraft.options.cutoutLeaves(), true);
+                this.set(screen, minecraft.options.improvedTransparency(), false);
+                this.set(screen, minecraft.options.weatherRadius(), 5);
+                this.set(screen, minecraft.options.maxAnisotropyBit(), 0);
                 break;
-            case FANCY:
-                int j = 16;
-                this.set(optionsSubScreen, minecraft.options.biomeBlendRadius(), 2);
-                this.set(optionsSubScreen, minecraft.options.renderDistance(), 16);
-                this.set(optionsSubScreen, minecraft.options.prioritizeChunkUpdates(), PrioritizeChunkUpdates.PLAYER_AFFECTED);
-                this.set(optionsSubScreen, minecraft.options.simulationDistance(), 12);
-                this.set(optionsSubScreen, minecraft.options.ambientOcclusion(), true);
-                this.set(optionsSubScreen, minecraft.options.cloudStatus(), CloudStatus.FANCY);
-                this.set(optionsSubScreen, minecraft.options.particles(), ParticleStatus.ALL);
-                this.set(optionsSubScreen, minecraft.options.mipmapLevels(), 4);
-                this.set(optionsSubScreen, minecraft.options.entityShadows(), true);
-                this.set(optionsSubScreen, minecraft.options.entityDistanceScaling(), 1.0);
-                this.set(optionsSubScreen, minecraft.options.menuBackgroundBlurriness(), 5);
-                this.set(optionsSubScreen, minecraft.options.cloudRange(), 64);
-                this.set(optionsSubScreen, minecraft.options.cutoutLeaves(), true);
-                this.set(optionsSubScreen, minecraft.options.improvedTransparency(), false);
-                this.set(optionsSubScreen, minecraft.options.weatherRadius(), 10);
-                this.set(optionsSubScreen, minecraft.options.maxAnisotropyBit(), 1);
+            }
+            case FANCY: {
+                int viewDistance = 16;
+                this.set(screen, minecraft.options.biomeBlendRadius(), 2);
+                this.set(screen, minecraft.options.renderDistance(), 16);
+                this.set(screen, minecraft.options.prioritizeChunkUpdates(), PrioritizeChunkUpdates.PLAYER_AFFECTED);
+                this.set(screen, minecraft.options.simulationDistance(), 12);
+                this.set(screen, minecraft.options.ambientOcclusion(), true);
+                this.set(screen, minecraft.options.cloudStatus(), CloudStatus.FANCY);
+                this.set(screen, minecraft.options.particles(), ParticleStatus.ALL);
+                this.set(screen, minecraft.options.mipmapLevels(), 4);
+                this.set(screen, minecraft.options.entityShadows(), true);
+                this.set(screen, minecraft.options.entityDistanceScaling(), 1.0);
+                this.set(screen, minecraft.options.menuBackgroundBlurriness(), 5);
+                this.set(screen, minecraft.options.cloudRange(), 64);
+                this.set(screen, minecraft.options.cutoutLeaves(), true);
+                this.set(screen, minecraft.options.improvedTransparency(), false);
+                this.set(screen, minecraft.options.weatherRadius(), 10);
+                this.set(screen, minecraft.options.maxAnisotropyBit(), 1);
                 break;
-            case FABULOUS:
-                int k = 32;
-                this.set(optionsSubScreen, minecraft.options.biomeBlendRadius(), 2);
-                this.set(optionsSubScreen, minecraft.options.renderDistance(), 32);
-                this.set(optionsSubScreen, minecraft.options.prioritizeChunkUpdates(), PrioritizeChunkUpdates.PLAYER_AFFECTED);
-                this.set(optionsSubScreen, minecraft.options.simulationDistance(), 12);
-                this.set(optionsSubScreen, minecraft.options.ambientOcclusion(), true);
-                this.set(optionsSubScreen, minecraft.options.cloudStatus(), CloudStatus.FANCY);
-                this.set(optionsSubScreen, minecraft.options.particles(), ParticleStatus.ALL);
-                this.set(optionsSubScreen, minecraft.options.mipmapLevels(), 4);
-                this.set(optionsSubScreen, minecraft.options.entityShadows(), true);
-                this.set(optionsSubScreen, minecraft.options.entityDistanceScaling(), 1.25);
-                this.set(optionsSubScreen, minecraft.options.menuBackgroundBlurriness(), 5);
-                this.set(optionsSubScreen, minecraft.options.cloudRange(), 128);
-                this.set(optionsSubScreen, minecraft.options.cutoutLeaves(), true);
-                this.set(optionsSubScreen, minecraft.options.improvedTransparency(), true);
-                this.set(optionsSubScreen, minecraft.options.weatherRadius(), 10);
-                this.set(optionsSubScreen, minecraft.options.maxAnisotropyBit(), 2);
+            }
+            case FABULOUS: {
+                int viewDistance = 32;
+                this.set(screen, minecraft.options.biomeBlendRadius(), 2);
+                this.set(screen, minecraft.options.renderDistance(), 32);
+                this.set(screen, minecraft.options.prioritizeChunkUpdates(), PrioritizeChunkUpdates.PLAYER_AFFECTED);
+                this.set(screen, minecraft.options.simulationDistance(), 12);
+                this.set(screen, minecraft.options.ambientOcclusion(), true);
+                this.set(screen, minecraft.options.cloudStatus(), CloudStatus.FANCY);
+                this.set(screen, minecraft.options.particles(), ParticleStatus.ALL);
+                this.set(screen, minecraft.options.mipmapLevels(), 4);
+                this.set(screen, minecraft.options.entityShadows(), true);
+                this.set(screen, minecraft.options.entityDistanceScaling(), 1.25);
+                this.set(screen, minecraft.options.menuBackgroundBlurriness(), 5);
+                this.set(screen, minecraft.options.cloudRange(), 128);
+                this.set(screen, minecraft.options.cutoutLeaves(), true);
+                this.set(screen, minecraft.options.improvedTransparency(), true);
+                this.set(screen, minecraft.options.weatherRadius(), 10);
+                this.set(screen, minecraft.options.maxAnisotropyBit(), 2);
+            }
         }
     }
 
-    <T> void set(@Nullable OptionsSubScreen optionsSubScreen, OptionInstance<T> optionInstance, T object) {
-        if (optionInstance.get() != object) {
-            optionInstance.set(object);
-            if (optionsSubScreen != null) {
-                optionsSubScreen.resetOption(optionInstance);
+    <T> void set(final @Nullable OptionsSubScreen screen, final OptionInstance<T> option, final T value) {
+        if (option.get() != value) {
+            option.set(value);
+            if (screen != null) {
+                screen.resetOption(option);
             }
         }
     }

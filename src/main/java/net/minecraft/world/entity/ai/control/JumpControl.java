@@ -6,7 +6,7 @@ public class JumpControl implements Control {
     private final Mob mob;
     protected boolean jump;
 
-    public JumpControl(Mob mob) {
+    public JumpControl(final Mob mob) {
         this.mob = mob;
     }
 

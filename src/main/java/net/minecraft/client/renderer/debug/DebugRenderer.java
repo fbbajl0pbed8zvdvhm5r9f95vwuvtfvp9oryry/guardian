@@ -139,65 +139,65 @@ public class DebugRenderer {
         this.renderers.add(new ChunkCullingDebugRenderer(minecraft));
     }
 
-    public void emitGizmos(Frustum frustum, double d, double e, double f, float g) {
+    public void emitGizmos(final Frustum frustum, final double camX, final double camY, final double camZ, final float partialTicks) {
         Minecraft minecraft = Minecraft.getInstance();
-        DebugValueAccess debugValueAccess = minecraft.getConnection().createDebugValueAccess();
+        DebugValueAccess debugValues = minecraft.getConnection().createDebugValueAccess();
         if (minecraft.debugEntries.getCurrentlyEnabledVersion() != this.lastDebugEntriesVersion) {
             this.lastDebugEntriesVersion = minecraft.debugEntries.getCurrentlyEnabledVersion();
             this.refreshRendererList();
         }
 
-        for (DebugRenderer.SimpleDebugRenderer simpleDebugRenderer : this.renderers) {
-            simpleDebugRenderer.emitGizmos(d, e, f, debugValueAccess, frustum, g);
+        for (DebugRenderer.SimpleDebugRenderer renderer : this.renderers) {
+            renderer.emitGizmos(camX, camY, camZ, debugValues, frustum, partialTicks);
         }
     }
 
-    public static Optional<Entity> getTargetedEntity(@Nullable Entity entity, int i) {
-        if (entity == null) {
+    public static Optional<Entity> getTargetedEntity(final @Nullable Entity cameraEntity, final int maxTargetingRange) {
+        if (cameraEntity == null) {
             return Optional.empty();
         } else {
-            Vec3 vec3 = entity.getEyePosition();
-            Vec3 vec32 = entity.getViewVector(1.0F).scale(i);
-            Vec3 vec33 = vec3.add(vec32);
-            AABB aABB = entity.getBoundingBox().expandTowards(vec32).inflate(1.0);
-            int j = i * i;
-            EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(entity, vec3, vec33, aABB, EntitySelector.CAN_BE_PICKED, j);
-            if (entityHitResult == null) {
+            Vec3 from = cameraEntity.getEyePosition();
+            Vec3 pick = cameraEntity.getViewVector(1.0F).scale(maxTargetingRange);
+            Vec3 to = from.add(pick);
+            AABB box = cameraEntity.getBoundingBox().expandTowards(pick).inflate(1.0);
+            int rangeSquared = maxTargetingRange * maxTargetingRange;
+            EntityHitResult hitResult = ProjectileUtil.getEntityHitResult(cameraEntity, from, to, box, EntitySelector.CAN_BE_PICKED, rangeSquared);
+            if (hitResult == null) {
                 return Optional.empty();
             } else {
-                return vec3.distanceToSqr(entityHitResult.getLocation()) > j ? Optional.empty() : Optional.of(entityHitResult.getEntity());
+                return from.distanceToSqr(hitResult.getLocation()) > rangeSquared ? Optional.empty() : Optional.of(hitResult.getEntity());
             }
         }
     }
 
-    private static Vec3 mixColor(float f) {
-        float g = 5.99999F;
-        int i = (int)(Mth.clamp(f, 0.0F, 1.0F) * 5.99999F);
-        float h = f * 5.99999F - i;
+    private static Vec3 mixColor(final float hueShift) {
+        float regions = 5.99999F;
+        int region = (int)(Mth.clamp(hueShift, 0.0F, 1.0F) * 5.99999F);
+        float progress = hueShift * 5.99999F - region;
 
-        return switch (i) {
-            case 0 -> new Vec3(1.0, h, 0.0);
-            case 1 -> new Vec3(1.0F - h, 1.0, 0.0);
-            case 2 -> new Vec3(0.0, 1.0, h);
-            case 3 -> new Vec3(0.0, 1.0 - h, 1.0);
-            case 4 -> new Vec3(h, 0.0, 1.0);
-            case 5 -> new Vec3(1.0, 0.0, 1.0 - h);
-            default -> throw new IllegalStateException("Unexpected value: " + i);
+        return switch (region) {
+            case 0 -> new Vec3(1.0, progress, 0.0);
+            case 1 -> new Vec3(1.0F - progress, 1.0, 0.0);
+            case 2 -> new Vec3(0.0, 1.0, progress);
+            case 3 -> new Vec3(0.0, 1.0 - progress, 1.0);
+            case 4 -> new Vec3(progress, 0.0, 1.0);
+            case 5 -> new Vec3(1.0, 0.0, 1.0 - progress);
+            default -> throw new IllegalStateException("Unexpected value: " + region);
         };
     }
 
-    private static Vec3 shiftHue(float f, float g, float h, float i) {
-        Vec3 vec3 = mixColor(i).scale(f);
-        Vec3 vec32 = mixColor((i + 0.33333334F) % 1.0F).scale(g);
-        Vec3 vec33 = mixColor((i + 0.6666667F) % 1.0F).scale(h);
-        Vec3 vec34 = vec3.add(vec32).add(vec33);
-        double d = Math.max(Math.max(1.0, vec34.x), Math.max(vec34.y, vec34.z));
-        return new Vec3(vec34.x / d, vec34.y / d, vec34.z / d);
+    private static Vec3 shiftHue(final float r, final float g, final float b, final float hs) {
+        Vec3 rshifted = mixColor(hs).scale(r);
+        Vec3 gshifted = mixColor((hs + 0.33333334F) % 1.0F).scale(g);
+        Vec3 bshifted = mixColor((hs + 0.6666667F) % 1.0F).scale(b);
+        Vec3 combined = rshifted.add(gshifted).add(bshifted);
+        double max = Math.max(Math.max(1.0, combined.x), Math.max(combined.y, combined.z));
+        return new Vec3(combined.x / max, combined.y / max, combined.z / max);
     }
 
     @Environment(EnvType.CLIENT)
     public interface SimpleDebugRenderer {
-        void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g);
+        void emitGizmos(double camX, double camY, double camZ, DebugValueAccess debugValues, final Frustum frustum, final float partialTicks);
     }
 }
 

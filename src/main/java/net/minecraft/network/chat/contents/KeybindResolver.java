@@ -5,10 +5,10 @@ import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 
 public class KeybindResolver {
-    static Function<String, Supplier<Component>> keyResolver = string -> () -> Component.literal(string);
+    static Function<String, Supplier<Component>> keyResolver = name -> () -> Component.literal(name);
 
-    public static void setKeyResolver(Function<String, Supplier<Component>> function) {
-        keyResolver = function;
+    public static void setKeyResolver(final Function<String, Supplier<Component>> resolver) {
+        keyResolver = resolver;
     }
 }
 

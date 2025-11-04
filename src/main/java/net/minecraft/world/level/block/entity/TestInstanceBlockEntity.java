@@ -11,7 +11,6 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import net.minecraft.ChatFormatting;
-import net.minecraft.FileUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -34,11 +33,12 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.ByIdMap;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -52,7 +52,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
-public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOwner, BoundingBoxRenderable {
+public class TestInstanceBlockEntity extends BlockEntity implements BoundingBoxRenderable, BeaconBeamOwner {
     private static final Component INVALID_TEST_NAME = Component.translatable("test_instance_block.invalid_test");
     private static final List<BeaconBeamOwner.Section> BEAM_CLEARED = List.of();
     private static final List<BeaconBeamOwner.Section> BEAM_RUNNING = List.of(new BeaconBeamOwner.Section(ARGB.color(128, 128, 128)));
@@ -63,37 +63,34 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     private TestInstanceBlockEntity.Data data;
     private final List<TestInstanceBlockEntity.ErrorMarker> errorMarkers = new ArrayList<>();
 
-    public TestInstanceBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.TEST_INSTANCE_BLOCK, blockPos, blockState);
+    public TestInstanceBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.TEST_INSTANCE_BLOCK, worldPosition, blockState);
         this.data = new TestInstanceBlockEntity.Data(
             Optional.empty(), Vec3i.ZERO, Rotation.NONE, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty()
         );
     }
 
-    public void set(TestInstanceBlockEntity.Data data) {
+    public void set(final TestInstanceBlockEntity.Data data) {
         this.data = data;
         this.setChanged();
     }
 
-    public static Optional<Vec3i> getStructureSize(ServerLevel serverLevel, ResourceKey<GameTestInstance> resourceKey) {
-        return getStructureTemplate(serverLevel, resourceKey).map(StructureTemplate::getSize);
+    public static Optional<Vec3i> getStructureSize(final ServerLevel level, final ResourceKey<GameTestInstance> testKey) {
+        return getStructureTemplate(level, testKey).map(StructureTemplate::getSize);
     }
 
     public BoundingBox getStructureBoundingBox() {
-        BlockPos blockPos = this.getStructurePos();
-        BlockPos blockPos2 = blockPos.offset(this.getTransformedSize()).offset(-1, -1, -1);
-        return BoundingBox.fromCorners(blockPos, blockPos2);
+        BlockPos corner1 = this.getStructurePos();
+        BlockPos corner2 = corner1.offset(this.getTransformedSize()).offset(-1, -1, -1);
+        return BoundingBox.fromCorners(corner1, corner2);
     }
 
     public AABB getStructureBounds() {
         return AABB.of(this.getStructureBoundingBox());
     }
 
-    private static Optional<StructureTemplate> getStructureTemplate(ServerLevel serverLevel, ResourceKey<GameTestInstance> resourceKey) {
-        return serverLevel.registryAccess()
-            .get(resourceKey)
-            .map(reference -> reference.value().structure())
-            .flatMap(resourceLocation -> serverLevel.getStructureManager().get(resourceLocation));
+    private static Optional<StructureTemplate> getStructureTemplate(final ServerLevel level, final ResourceKey<GameTestInstance> testKey) {
+        return level.registryAccess().get(testKey).map(test -> test.value().structure()).flatMap(template -> level.getStructureManager().get(template));
     }
 
     public Optional<ResourceKey<GameTestInstance>> test() {
@@ -101,7 +98,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     }
 
     public Component getTestName() {
-        return this.test().map(resourceKey -> Component.literal(resourceKey.location().toString())).orElse(INVALID_TEST_NAME);
+        return this.test().map(key -> Component.literal(key.identifier().toString())).orElse(INVALID_TEST_NAME);
     }
 
     private Optional<Holder.Reference<GameTestInstance>> getTestHolder() {
@@ -124,8 +121,8 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         return this.data.errorMessage();
     }
 
-    public void setErrorMessage(Component component) {
-        this.set(this.data.withError(component));
+    public void setErrorMessage(final Component errorMessage) {
+        this.set(this.data.withError(errorMessage));
     }
 
     public void setSuccess() {
@@ -149,22 +146,22 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        return this.saveCustomOnly(provider);
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        valueInput.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::set);
+    protected void loadAdditional(final ValueInput input) {
+        input.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::set);
         this.errorMarkers.clear();
-        this.errorMarkers.addAll(valueInput.read("errors", TestInstanceBlockEntity.ErrorMarker.LIST_CODEC).orElse(List.of()));
+        this.errorMarkers.addAll(input.read("errors", TestInstanceBlockEntity.ErrorMarker.LIST_CODEC).orElse(List.of()));
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        valueOutput.store("data", TestInstanceBlockEntity.Data.CODEC, this.data);
+    protected void saveAdditional(final ValueOutput output) {
+        output.store("data", TestInstanceBlockEntity.Data.CODEC, this.data);
         if (!this.errorMarkers.isEmpty()) {
-            valueOutput.store("errors", TestInstanceBlockEntity.ErrorMarker.LIST_CODEC, this.errorMarkers);
+            output.store("errors", TestInstanceBlockEntity.ErrorMarker.LIST_CODEC, this.errorMarkers);
         }
     }
 
@@ -177,7 +174,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         return getStructurePos(this.getBlockPos());
     }
 
-    public static BlockPos getStructurePos(BlockPos blockPos) {
+    public static BlockPos getStructurePos(final BlockPos blockPos) {
         return blockPos.offset(STRUCTURE_OFFSET);
     }
 
@@ -198,113 +195,108 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     }
 
     private Vec3i getTransformedSize() {
-        Vec3i vec3i = this.getSize();
+        Vec3i size = this.getSize();
         Rotation rotation = this.getRotation();
-        boolean bl = rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90;
-        int i = bl ? vec3i.getZ() : vec3i.getX();
-        int j = bl ? vec3i.getX() : vec3i.getZ();
-        return new Vec3i(i, vec3i.getY(), j);
+        boolean axesSwitched = rotation == Rotation.CLOCKWISE_90 || rotation == Rotation.COUNTERCLOCKWISE_90;
+        int xSize = axesSwitched ? size.getZ() : size.getX();
+        int zSize = axesSwitched ? size.getX() : size.getZ();
+        return new Vec3i(xSize, size.getY(), zSize);
     }
 
-    public void resetTest(Consumer<Component> consumer) {
+    public void resetTest(final Consumer<Component> feedbackOutput) {
         this.removeBarriers();
         this.clearErrorMarkers();
-        boolean bl = this.placeStructure();
-        if (bl) {
-            consumer.accept(Component.translatable("test_instance_block.reset_success", this.getTestName()).withStyle(ChatFormatting.GREEN));
+        boolean placed = this.placeStructure();
+        if (placed) {
+            feedbackOutput.accept(Component.translatable("test_instance_block.reset_success", this.getTestName()).withStyle(ChatFormatting.GREEN));
         }
 
         this.set(this.data.withStatus(TestInstanceBlockEntity.Status.CLEARED));
     }
 
-    public Optional<ResourceLocation> saveTest(Consumer<Component> consumer) {
-        Optional<Holder.Reference<GameTestInstance>> optional = this.getTestHolder();
-        Optional<ResourceLocation> optional2;
-        if (optional.isPresent()) {
-            optional2 = Optional.of(optional.get().value().structure());
+    public Optional<Identifier> saveTest(final Consumer<Component> feedbackOutput) {
+        Optional<Holder.Reference<GameTestInstance>> test = this.getTestHolder();
+        Optional<Identifier> identifier;
+        if (test.isPresent()) {
+            identifier = Optional.of(test.get().value().structure());
         } else {
-            optional2 = this.test().map(ResourceKey::location);
+            identifier = this.test().map(ResourceKey::identifier);
         }
 
-        if (optional2.isEmpty()) {
-            BlockPos blockPos = this.getBlockPos();
-            consumer.accept(
-                Component.translatable("test_instance_block.error.unable_to_save", blockPos.getX(), blockPos.getY(), blockPos.getZ())
-                    .withStyle(ChatFormatting.RED)
+        if (identifier.isEmpty()) {
+            BlockPos pos = this.getBlockPos();
+            feedbackOutput.accept(
+                Component.translatable("test_instance_block.error.unable_to_save", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.RED)
             );
-            return optional2;
+            return identifier;
         }
 
         if (this.level instanceof ServerLevel serverLevel) {
             StructureBlockEntity.saveStructure(
-                serverLevel, optional2.get(), this.getStructurePos(), this.getSize(), this.ignoreEntities(), "", true, List.of(Blocks.AIR)
+                serverLevel, identifier.get(), this.getStructurePos(), this.getSize(), this.ignoreEntities(), "", true, List.of(Blocks.AIR)
             );
         }
 
-        return optional2;
+        return identifier;
     }
 
-    public boolean exportTest(Consumer<Component> consumer) {
-        Optional<ResourceLocation> optional = this.saveTest(consumer);
-        return !optional.isEmpty() && this.level instanceof ServerLevel serverLevel ? export(serverLevel, optional.get(), consumer) : false;
+    public boolean exportTest(final Consumer<Component> feedbackOutput) {
+        Optional<Identifier> saved = this.saveTest(feedbackOutput);
+        return !saved.isEmpty() && this.level instanceof ServerLevel serverLevel ? export(serverLevel, saved.get(), feedbackOutput) : false;
     }
 
-    public static boolean export(ServerLevel serverLevel, ResourceLocation resourceLocation, Consumer<Component> consumer) {
-        Path path = StructureUtils.testStructuresDir;
-        Path path2 = serverLevel.getStructureManager().createAndValidatePathToGeneratedStructure(resourceLocation, ".nbt");
-        Path path3 = NbtToSnbt.convertStructure(
-            CachedOutput.NO_CACHE, path2, resourceLocation.getPath(), path.resolve(resourceLocation.getNamespace()).resolve("structure")
+    public static boolean export(final ServerLevel level, final Identifier structureId, final Consumer<Component> feedbackOutput) {
+        Path outputDir = StructureUtils.testStructuresDir;
+        Path inputFile = level.getStructureManager().createAndValidatePathToGeneratedStructure(structureId, ".nbt");
+        Path outputFile = NbtToSnbt.convertStructure(
+            CachedOutput.NO_CACHE, inputFile, structureId.getPath(), outputDir.resolve(structureId.getNamespace()).resolve("structure")
         );
-        if (path3 == null) {
-            consumer.accept(Component.literal("Failed to export " + path2).withStyle(ChatFormatting.RED));
+        if (outputFile == null) {
+            feedbackOutput.accept(Component.literal("Failed to export " + inputFile).withStyle(ChatFormatting.RED));
             return true;
         }
 
         try {
-            FileUtil.createDirectoriesSafe(path3.getParent());
-        } catch (IOException iOException) {
-            consumer.accept(Component.literal("Could not create folder " + path3.getParent()).withStyle(ChatFormatting.RED));
+            FileUtil.createDirectoriesSafe(outputFile.getParent());
+        } catch (IOException e) {
+            feedbackOutput.accept(Component.literal("Could not create folder " + outputFile.getParent()).withStyle(ChatFormatting.RED));
             return true;
         }
 
-        consumer.accept(Component.literal("Exported " + resourceLocation + " to " + path3.toAbsolutePath()));
+        feedbackOutput.accept(Component.literal("Exported " + structureId + " to " + outputFile.toAbsolutePath()));
         return false;
     }
 
-    public void runTest(Consumer<Component> consumer) {
+    public void runTest(final Consumer<Component> feedbackOutput) {
         if (this.level instanceof ServerLevel serverLevel) {
-            Optional<Holder.Reference<GameTestInstance>> optional = this.getTestHolder();
-            BlockPos blockPos = this.getBlockPos();
-            if (optional.isEmpty()) {
-                consumer.accept(
-                    Component.translatable("test_instance_block.error.no_test", blockPos.getX(), blockPos.getY(), blockPos.getZ())
-                        .withStyle(ChatFormatting.RED)
+            Optional<Holder.Reference<GameTestInstance>> test = this.getTestHolder();
+            BlockPos pos = this.getBlockPos();
+            if (test.isEmpty()) {
+                feedbackOutput.accept(
+                    Component.translatable("test_instance_block.error.no_test", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.RED)
                 );
             } else if (!this.placeStructure()) {
-                consumer.accept(
-                    Component.translatable("test_instance_block.error.no_test_structure", blockPos.getX(), blockPos.getY(), blockPos.getZ())
-                        .withStyle(ChatFormatting.RED)
+                feedbackOutput.accept(
+                    Component.translatable("test_instance_block.error.no_test_structure", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.RED)
                 );
             } else {
                 this.clearErrorMarkers();
                 GameTestTicker.SINGLETON.clear();
                 FailedTestTracker.forgetFailedTests();
-                consumer.accept(Component.translatable("test_instance_block.starting", optional.get().getRegisteredName()));
-                GameTestInfo gameTestInfo = new GameTestInfo(optional.get(), this.data.rotation(), serverLevel, RetryOptions.noRetries());
-                gameTestInfo.setTestBlockPos(blockPos);
-                GameTestRunner gameTestRunner = GameTestRunner.Builder.fromInfo(List.of(gameTestInfo), serverLevel).build();
-                TestCommand.trackAndStartRunner(serverLevel.getServer().createCommandSourceStack(), gameTestRunner);
+                feedbackOutput.accept(Component.translatable("test_instance_block.starting", test.get().getRegisteredName()));
+                GameTestInfo gameTestInfo = new GameTestInfo(test.get(), this.data.rotation(), serverLevel, RetryOptions.noRetries());
+                gameTestInfo.setTestBlockPos(pos);
+                GameTestRunner runner = GameTestRunner.Builder.fromInfo(List.of(gameTestInfo), serverLevel).build();
+                TestCommand.trackAndStartRunner(serverLevel.getServer().createCommandSourceStack(), runner);
             }
         }
     }
 
     public boolean placeStructure() {
         if (this.level instanceof ServerLevel serverLevel) {
-            Optional<StructureTemplate> optional = this.data
-                .test()
-                .flatMap(resourceKey -> getStructureTemplate(serverLevel, (ResourceKey<GameTestInstance>)resourceKey));
-            if (optional.isPresent()) {
-                this.placeStructure(serverLevel, optional.get());
+            Optional<StructureTemplate> template = this.data.test().flatMap(test -> getStructureTemplate(serverLevel, (ResourceKey<GameTestInstance>)test));
+            if (template.isPresent()) {
+                this.placeStructure(serverLevel, template.get());
                 return true;
             }
         }
@@ -312,16 +304,16 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         return false;
     }
 
-    private void placeStructure(ServerLevel serverLevel, StructureTemplate structureTemplate) {
-        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
+    private void placeStructure(final ServerLevel level, final StructureTemplate template) {
+        StructurePlaceSettings placeSettings = new StructurePlaceSettings()
             .setRotation(this.getRotation())
             .setIgnoreEntities(this.data.ignoreEntities())
             .setKnownShape(true);
-        BlockPos blockPos = this.getStartCorner();
+        BlockPos pos = this.getStartCorner();
         this.forceLoadChunks();
-        StructureUtils.clearSpaceForStructure(this.getStructureBoundingBox(), serverLevel);
+        StructureUtils.clearSpaceForStructure(this.getStructureBoundingBox(), level);
         this.removeEntities();
-        structureTemplate.placeInWorld(serverLevel, blockPos, blockPos, structurePlaceSettings, serverLevel.getRandom(), 818);
+        template.placeInWorld(level, pos, pos, placeSettings, level.getRandom(), 818);
     }
 
     private void removeEntities() {
@@ -330,20 +322,20 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
 
     private void forceLoadChunks() {
         if (this.level instanceof ServerLevel serverLevel) {
-            this.getStructureBoundingBox().intersectingChunks().forEach(chunkPos -> serverLevel.setChunkForced(chunkPos.x, chunkPos.z, true));
+            this.getStructureBoundingBox().intersectingChunks().forEach(pos -> serverLevel.setChunkForced(pos.x, pos.z, true));
         }
     }
 
     public BlockPos getStartCorner() {
-        Vec3i vec3i = this.getSize();
+        Vec3i structureSize = this.getSize();
         Rotation rotation = this.getRotation();
-        BlockPos blockPos = this.getStructurePos();
+        BlockPos northWestCorner = this.getStructurePos();
 
         return switch (rotation) {
-            case NONE -> blockPos;
-            case CLOCKWISE_90 -> blockPos.offset(vec3i.getZ() - 1, 0, 0);
-            case CLOCKWISE_180 -> blockPos.offset(vec3i.getX() - 1, 0, vec3i.getZ() - 1);
-            case COUNTERCLOCKWISE_90 -> blockPos.offset(0, 0, vec3i.getX() - 1);
+            case NONE -> northWestCorner;
+            case CLOCKWISE_90 -> northWestCorner.offset(structureSize.getZ() - 1, 0, 0);
+            case CLOCKWISE_180 -> northWestCorner.offset(structureSize.getX() - 1, 0, structureSize.getZ() - 1);
+            case COUNTERCLOCKWISE_90 -> northWestCorner.offset(0, 0, structureSize.getX() - 1);
         };
     }
 
@@ -363,29 +355,29 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         });
     }
 
-    public void processStructureBoundary(Consumer<BlockPos> consumer) {
-        AABB aABB = this.getStructureBounds();
-        boolean bl = !this.getTestHolder().map(reference -> reference.value().skyAccess()).orElse(false);
-        BlockPos blockPos = BlockPos.containing(aABB.minX, aABB.minY, aABB.minZ).offset(-1, -1, -1);
-        BlockPos blockPos2 = BlockPos.containing(aABB.maxX, aABB.maxY, aABB.maxZ);
-        BlockPos.betweenClosedStream(blockPos, blockPos2)
+    public void processStructureBoundary(final Consumer<BlockPos> action) {
+        AABB bounds = this.getStructureBounds();
+        boolean hasCeiling = !this.getTestHolder().map(h -> h.value().skyAccess()).orElse(false);
+        BlockPos low = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ).offset(-1, -1, -1);
+        BlockPos high = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
+        BlockPos.betweenClosedStream(low, high)
             .forEach(
-                blockPos3 -> {
-                    boolean bl2 = blockPos3.getX() == blockPos.getX()
-                        || blockPos3.getX() == blockPos2.getX()
-                        || blockPos3.getZ() == blockPos.getZ()
-                        || blockPos3.getZ() == blockPos2.getZ()
-                        || blockPos3.getY() == blockPos.getY();
-                    boolean bl3 = blockPos3.getY() == blockPos2.getY();
-                    if (bl2 || bl3 && bl) {
-                        consumer.accept(blockPos3);
+                blockPos -> {
+                    boolean isNonCeilingEdge = blockPos.getX() == low.getX()
+                        || blockPos.getX() == high.getX()
+                        || blockPos.getZ() == low.getZ()
+                        || blockPos.getZ() == high.getZ()
+                        || blockPos.getY() == low.getY();
+                    boolean isCeiling = blockPos.getY() == high.getY();
+                    if (isNonCeilingEdge || isCeiling && hasCeiling) {
+                        action.accept(blockPos);
                     }
                 }
             );
     }
 
-    public void markError(BlockPos blockPos, Component component) {
-        this.errorMarkers.add(new TestInstanceBlockEntity.ErrorMarker(blockPos, component));
+    public void markError(final BlockPos pos, final Component text) {
+        this.errorMarkers.add(new TestInstanceBlockEntity.ErrorMarker(pos, text));
         this.setChanged();
     }
 
@@ -409,7 +401,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         Optional<Component> errorMessage
     ) {
         public static final Codec<TestInstanceBlockEntity.Data> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     ResourceKey.codec(Registries.TEST_INSTANCE).optionalFieldOf("test").forGetter(TestInstanceBlockEntity.Data::test),
                     Vec3i.CODEC.fieldOf("size").forGetter(TestInstanceBlockEntity.Data::size),
                     Rotation.CODEC.fieldOf("rotation").forGetter(TestInstanceBlockEntity.Data::rotation),
@@ -417,7 +409,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
                     TestInstanceBlockEntity.Status.CODEC.fieldOf("status").forGetter(TestInstanceBlockEntity.Data::status),
                     ComponentSerialization.CODEC.optionalFieldOf("error_message").forGetter(TestInstanceBlockEntity.Data::errorMessage)
                 )
-                .apply(instance, TestInstanceBlockEntity.Data::new)
+                .apply(i, TestInstanceBlockEntity.Data::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, TestInstanceBlockEntity.Data> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.optional(ResourceKey.streamCodec(Registries.TEST_INSTANCE)),
@@ -435,28 +427,28 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
             TestInstanceBlockEntity.Data::new
         );
 
-        public TestInstanceBlockEntity.Data withSize(Vec3i vec3i) {
-            return new TestInstanceBlockEntity.Data(this.test, vec3i, this.rotation, this.ignoreEntities, this.status, this.errorMessage);
+        public TestInstanceBlockEntity.Data withSize(final Vec3i size) {
+            return new TestInstanceBlockEntity.Data(this.test, size, this.rotation, this.ignoreEntities, this.status, this.errorMessage);
         }
 
-        public TestInstanceBlockEntity.Data withStatus(TestInstanceBlockEntity.Status status) {
+        public TestInstanceBlockEntity.Data withStatus(final TestInstanceBlockEntity.Status status) {
             return new TestInstanceBlockEntity.Data(this.test, this.size, this.rotation, this.ignoreEntities, status, Optional.empty());
         }
 
-        public TestInstanceBlockEntity.Data withError(Component component) {
+        public TestInstanceBlockEntity.Data withError(final Component error) {
             return new TestInstanceBlockEntity.Data(
-                this.test, this.size, this.rotation, this.ignoreEntities, TestInstanceBlockEntity.Status.FINISHED, Optional.of(component)
+                this.test, this.size, this.rotation, this.ignoreEntities, TestInstanceBlockEntity.Status.FINISHED, Optional.of(error)
             );
         }
     }
 
     public record ErrorMarker(BlockPos pos, Component text) {
         public static final Codec<TestInstanceBlockEntity.ErrorMarker> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     BlockPos.CODEC.fieldOf("pos").forGetter(TestInstanceBlockEntity.ErrorMarker::pos),
                     ComponentSerialization.CODEC.fieldOf("text").forGetter(TestInstanceBlockEntity.ErrorMarker::text)
                 )
-                .apply(instance, TestInstanceBlockEntity.ErrorMarker::new)
+                .apply(i, TestInstanceBlockEntity.ErrorMarker::new)
         );
         public static final Codec<List<TestInstanceBlockEntity.ErrorMarker>> LIST_CODEC = CODEC.listOf();
     }
@@ -466,19 +458,17 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         RUNNING("running", 1),
         FINISHED("finished", 2);
 
-        private static final IntFunction<TestInstanceBlockEntity.Status> ID_MAP = ByIdMap.continuous(
-            status -> status.index, values(), ByIdMap.OutOfBoundsStrategy.ZERO
-        );
+        private static final IntFunction<TestInstanceBlockEntity.Status> ID_MAP = ByIdMap.continuous(s -> s.index, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         public static final Codec<TestInstanceBlockEntity.Status> CODEC = StringRepresentable.fromEnum(TestInstanceBlockEntity.Status::values);
         public static final StreamCodec<ByteBuf, TestInstanceBlockEntity.Status> STREAM_CODEC = ByteBufCodecs.idMapper(
-            TestInstanceBlockEntity.Status::byIndex, status -> status.index
+            TestInstanceBlockEntity.Status::byIndex, s -> s.index
         );
         private final String id;
         private final int index;
 
-        Status(final String string, final int i) {
-            this.id = string;
-            this.index = i;
+        Status(final String id, final int index) {
+            this.id = id;
+            this.index = index;
         }
 
         @Override
@@ -486,8 +476,8 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
             return this.id;
         }
 
-        public static TestInstanceBlockEntity.Status byIndex(int i) {
-            return ID_MAP.apply(i);
+        public static TestInstanceBlockEntity.Status byIndex(final int index) {
+            return ID_MAP.apply(index);
         }
     }
 }

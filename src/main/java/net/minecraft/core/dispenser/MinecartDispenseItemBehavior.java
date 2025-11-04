@@ -18,63 +18,63 @@ public class MinecartDispenseItemBehavior extends DefaultDispenseItemBehavior {
     private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
     private final EntityType<? extends AbstractMinecart> entityType;
 
-    public MinecartDispenseItemBehavior(EntityType<? extends AbstractMinecart> entityType) {
+    public MinecartDispenseItemBehavior(final EntityType<? extends AbstractMinecart> entityType) {
         this.entityType = entityType;
     }
 
     @Override
-    public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-        Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
-        ServerLevel serverLevel = blockSource.level();
-        Vec3 vec3 = blockSource.center();
-        double d = vec3.x() + direction.getStepX() * 1.125;
-        double e = Math.floor(vec3.y()) + direction.getStepY();
-        double f = vec3.z() + direction.getStepZ() * 1.125;
-        BlockPos blockPos = blockSource.pos().relative(direction);
-        BlockState blockState = serverLevel.getBlockState(blockPos);
-        double g;
-        if (blockState.is(BlockTags.RAILS)) {
-            if (getRailShape(blockState).isSlope()) {
-                g = 0.6;
+    public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+        Direction direction = source.state().getValue(DispenserBlock.FACING);
+        ServerLevel level = source.level();
+        Vec3 center = source.center();
+        double spawnX = center.x() + direction.getStepX() * 1.125;
+        double spawnY = Math.floor(center.y()) + direction.getStepY();
+        double spawnZ = center.z() + direction.getStepZ() * 1.125;
+        BlockPos front = source.pos().relative(direction);
+        BlockState blockFront = level.getBlockState(front);
+        double yOffset;
+        if (blockFront.is(BlockTags.RAILS)) {
+            if (getRailShape(blockFront).isSlope()) {
+                yOffset = 0.6;
             } else {
-                g = 0.1;
+                yOffset = 0.1;
             }
         } else {
-            if (!blockState.isAir()) {
-                return this.defaultDispenseItemBehavior.dispense(blockSource, itemStack);
+            if (!blockFront.isAir()) {
+                return this.defaultDispenseItemBehavior.dispense(source, dispensed);
             }
 
-            BlockState blockState2 = serverLevel.getBlockState(blockPos.below());
-            if (!blockState2.is(BlockTags.RAILS)) {
-                return this.defaultDispenseItemBehavior.dispense(blockSource, itemStack);
+            BlockState blockBelow = level.getBlockState(front.below());
+            if (!blockBelow.is(BlockTags.RAILS)) {
+                return this.defaultDispenseItemBehavior.dispense(source, dispensed);
             }
 
-            if (direction != Direction.DOWN && getRailShape(blockState2).isSlope()) {
-                g = -0.4;
+            if (direction != Direction.DOWN && getRailShape(blockBelow).isSlope()) {
+                yOffset = -0.4;
             } else {
-                g = -0.9;
+                yOffset = -0.9;
             }
         }
 
-        Vec3 vec32 = new Vec3(d, e + g, f);
-        AbstractMinecart abstractMinecart = AbstractMinecart.createMinecart(
-            serverLevel, vec32.x, vec32.y, vec32.z, this.entityType, EntitySpawnReason.DISPENSER, itemStack, null
+        Vec3 spawnPos = new Vec3(spawnX, spawnY + yOffset, spawnZ);
+        AbstractMinecart minecart = AbstractMinecart.createMinecart(
+            level, spawnPos.x, spawnPos.y, spawnPos.z, this.entityType, EntitySpawnReason.DISPENSER, dispensed, null
         );
-        if (abstractMinecart != null) {
-            serverLevel.addFreshEntity(abstractMinecart);
-            itemStack.shrink(1);
+        if (minecart != null) {
+            level.addFreshEntity(minecart);
+            dispensed.shrink(1);
         }
 
-        return itemStack;
+        return dispensed;
     }
 
-    private static RailShape getRailShape(BlockState blockState) {
-        return blockState.getBlock() instanceof BaseRailBlock baseRailBlock ? blockState.getValue(baseRailBlock.getShapeProperty()) : RailShape.NORTH_SOUTH;
+    private static RailShape getRailShape(final BlockState blockFront) {
+        return blockFront.getBlock() instanceof BaseRailBlock railBlock ? blockFront.getValue(railBlock.getShapeProperty()) : RailShape.NORTH_SOUTH;
     }
 
     @Override
-    protected void playSound(BlockSource blockSource) {
-        blockSource.level().levelEvent(1000, blockSource.pos(), 0);
+    protected void playSound(final BlockSource source) {
+        source.level().levelEvent(1000, source.pos(), 0);
     }
 }
 

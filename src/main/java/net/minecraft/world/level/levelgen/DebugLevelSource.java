@@ -30,11 +30,11 @@ import net.minecraft.world.level.levelgen.blending.Blender;
 
 public class DebugLevelSource extends ChunkGenerator {
     public static final MapCodec<DebugLevelSource> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(RegistryOps.retrieveElement(Biomes.PLAINS)).apply(instance, instance.stable(DebugLevelSource::new))
+        i -> i.group(RegistryOps.retrieveElement(Biomes.PLAINS)).apply(i, i.stable(DebugLevelSource::new))
     );
     private static final int BLOCK_MARGIN = 2;
     private static final List<BlockState> ALL_BLOCKS = StreamSupport.stream(BuiltInRegistries.BLOCK.spliterator(), false)
-        .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
+        .flatMap(b -> b.getStateDefinition().getPossibleStates().stream())
         .collect(Collectors.toList());
     private static final int GRID_WIDTH = Mth.ceil(Mth.sqrt(ALL_BLOCKS.size()));
     private static final int GRID_HEIGHT = Mth.ceil((float)ALL_BLOCKS.size() / GRID_WIDTH);
@@ -43,8 +43,8 @@ public class DebugLevelSource extends ChunkGenerator {
     public static final int HEIGHT = 70;
     public static final int BARRIER_HEIGHT = 60;
 
-    public DebugLevelSource(Holder.Reference<Biome> reference) {
-        super(new FixedBiomeSource(reference));
+    public DebugLevelSource(final Holder.Reference<Biome> plains) {
+        super(new FixedBiomeSource(plains));
     }
 
     @Override
@@ -53,70 +53,77 @@ public class DebugLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public void buildSurface(WorldGenRegion worldGenRegion, StructureManager structureManager, RandomState randomState, ChunkAccess chunkAccess) {
+    public void buildSurface(final WorldGenRegion level, final StructureManager structureManager, final RandomState randomState, final ChunkAccess protoChunk) {
     }
 
     @Override
-    public void applyBiomeDecoration(WorldGenLevel worldGenLevel, ChunkAccess chunkAccess, StructureManager structureManager) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        ChunkPos chunkPos = chunkAccess.getPos();
-        int i = chunkPos.x;
-        int j = chunkPos.z;
+    public void applyBiomeDecoration(final WorldGenLevel level, final ChunkAccess chunk, final StructureManager structureManager) {
+        BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
+        ChunkPos centerPos = chunk.getPos();
+        int chunkX = centerPos.x;
+        int chunkZ = centerPos.z;
 
-        for (int k = 0; k < 16; k++) {
-            for (int l = 0; l < 16; l++) {
-                int m = SectionPos.sectionToBlockCoord(i, k);
-                int n = SectionPos.sectionToBlockCoord(j, l);
-                worldGenLevel.setBlock(mutableBlockPos.set(m, 60, n), BARRIER, 2);
-                BlockState blockState = getBlockStateFor(m, n);
-                worldGenLevel.setBlock(mutableBlockPos.set(m, 70, n), blockState, 2);
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                int worldX = SectionPos.sectionToBlockCoord(chunkX, x);
+                int worldZ = SectionPos.sectionToBlockCoord(chunkZ, z);
+                level.setBlock(blockPos.set(worldX, 60, worldZ), BARRIER, 2);
+                BlockState state = getBlockStateFor(worldX, worldZ);
+                level.setBlock(blockPos.set(worldX, 70, worldZ), state, 2);
             }
         }
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunkAccess) {
-        return CompletableFuture.completedFuture(chunkAccess);
+    public CompletableFuture<ChunkAccess> fillFromNoise(
+        final Blender blender, final RandomState randomState, final StructureManager structureManager, final ChunkAccess centerChunk
+    ) {
+        return CompletableFuture.completedFuture(centerChunk);
     }
 
     @Override
-    public int getBaseHeight(int i, int j, Heightmap.Types types, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
+    public int getBaseHeight(final int x, final int z, final Heightmap.Types type, final LevelHeightAccessor heightAccessor, final RandomState randomState) {
         return 0;
     }
 
     @Override
-    public NoiseColumn getBaseColumn(int i, int j, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
+    public NoiseColumn getBaseColumn(final int x, final int z, final LevelHeightAccessor heightAccessor, final RandomState randomState) {
         return new NoiseColumn(0, new BlockState[0]);
     }
 
     @Override
-    public void addDebugScreenInfo(List<String> list, RandomState randomState, BlockPos blockPos) {
+    public void addDebugScreenInfo(final List<String> result, final RandomState randomState, final BlockPos feetPos) {
     }
 
-    public static BlockState getBlockStateFor(int i, int j) {
-        BlockState blockState = AIR;
-        if (i > 0 && j > 0 && i % 2 != 0 && j % 2 != 0) {
-            i /= 2;
-            j /= 2;
-            if (i <= GRID_WIDTH && j <= GRID_HEIGHT) {
-                int k = Mth.abs(i * GRID_WIDTH + j);
-                if (k < ALL_BLOCKS.size()) {
-                    blockState = ALL_BLOCKS.get(k);
+    public static BlockState getBlockStateFor(int worldX, int worldZ) {
+        BlockState state = AIR;
+        if (worldX > 0 && worldZ > 0 && worldX % 2 != 0 && worldZ % 2 != 0) {
+            worldX /= 2;
+            worldZ /= 2;
+            if (worldX <= GRID_WIDTH && worldZ <= GRID_HEIGHT) {
+                int index = Mth.abs(worldX * GRID_WIDTH + worldZ);
+                if (index < ALL_BLOCKS.size()) {
+                    state = ALL_BLOCKS.get(index);
                 }
             }
         }
 
-        return blockState;
+        return state;
     }
 
     @Override
     public void applyCarvers(
-        WorldGenRegion worldGenRegion, long l, RandomState randomState, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunkAccess
+        final WorldGenRegion region,
+        final long seed,
+        final RandomState randomState,
+        final BiomeManager biomeManager,
+        final StructureManager structureManager,
+        final ChunkAccess chunk
     ) {
     }
 
     @Override
-    public void spawnOriginalMobs(WorldGenRegion worldGenRegion) {
+    public void spawnOriginalMobs(final WorldGenRegion worldGenRegion) {
     }
 
     @Override

@@ -26,52 +26,50 @@ public class SetClosestHomeAsWalkTarget {
     private static final int RATE = 20;
     private static final int OK_DISTANCE_SQR = 4;
 
-    public static BehaviorControl<PathfinderMob> create(float f) {
-        Long2LongMap long2LongMap = new Long2LongOpenHashMap();
-        MutableLong mutableLong = new MutableLong(0L);
+    public static BehaviorControl<PathfinderMob> create(final float speedModifier) {
+        Long2LongMap batchCache = new Long2LongOpenHashMap();
+        MutableLong lastUpdate = new MutableLong(0L);
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.WALK_TARGET), instance.absent(MemoryModuleType.HOME))
+            i -> i.group(i.absent(MemoryModuleType.WALK_TARGET), i.absent(MemoryModuleType.HOME))
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2) -> (serverLevel, pathfinderMob, l) -> {
-                        if (serverLevel.getGameTime() - mutableLong.longValue() < 20L) {
+                    i,
+                    (walkTarget, home) -> (level, body, timestamp) -> {
+                        if (level.getGameTime() - lastUpdate.longValue() < 20L) {
                             return false;
                         }
 
-                        PoiManager poiManager = serverLevel.getPoiManager();
-                        Optional<BlockPos> optional = poiManager.findClosest(
-                            holder -> holder.is(PoiTypes.HOME), pathfinderMob.blockPosition(), 48, PoiManager.Occupancy.ANY
-                        );
-                        if (!optional.isEmpty() && !(optional.get().distSqr(pathfinderMob.blockPosition()) <= 4.0)) {
-                            MutableInt mutableInt = new MutableInt(0);
-                            mutableLong.setValue(serverLevel.getGameTime() + serverLevel.getRandom().nextInt(20));
-                            Predicate<BlockPos> predicate = blockPosx -> {
-                                long lx = blockPosx.asLong();
-                                if (long2LongMap.containsKey(lx)) {
+                        PoiManager poiManager = level.getPoiManager();
+                        Optional<BlockPos> closest = poiManager.findClosest(p -> p.is(PoiTypes.HOME), body.blockPosition(), 48, PoiManager.Occupancy.ANY);
+                        if (!closest.isEmpty() && !(closest.get().distSqr(body.blockPosition()) <= 4.0)) {
+                            MutableInt triedCount = new MutableInt(0);
+                            lastUpdate.setValue(level.getGameTime() + level.getRandom().nextInt(20));
+                            Predicate<BlockPos> cacheTest = pos -> {
+                                long key = pos.asLong();
+                                if (batchCache.containsKey(key)) {
                                     return false;
                                 }
 
-                                if (mutableInt.incrementAndGet() >= 5) {
+                                if (triedCount.incrementAndGet() >= 5) {
                                     return false;
                                 }
 
-                                long2LongMap.put(lx, mutableLong.longValue() + 40L);
+                                batchCache.put(key, lastUpdate.longValue() + 40L);
                                 return true;
                             };
-                            Set<Pair<Holder<PoiType>, BlockPos>> set = poiManager.findAllWithType(
-                                    holder -> holder.is(PoiTypes.HOME), predicate, pathfinderMob.blockPosition(), 48, PoiManager.Occupancy.ANY
+                            Set<Pair<Holder<PoiType>, BlockPos>> pois = poiManager.findAllWithType(
+                                    p -> p.is(PoiTypes.HOME), cacheTest, body.blockPosition(), 48, PoiManager.Occupancy.ANY
                                 )
                                 .collect(Collectors.toSet());
-                            Path path = AcquirePoi.findPathToPois(pathfinderMob, set);
+                            Path path = AcquirePoi.findPathToPois(body, pois);
                             if (path != null && path.canReach()) {
-                                BlockPos blockPos = path.getTarget();
-                                Optional<Holder<PoiType>> optional2 = poiManager.getType(blockPos);
-                                if (optional2.isPresent()) {
-                                    memoryAccessor.set(new WalkTarget(blockPos, f, 1));
-                                    serverLevel.debugSynchronizers().updatePoi(blockPos);
+                                BlockPos targetPos = path.getTarget();
+                                Optional<Holder<PoiType>> type = poiManager.getType(targetPos);
+                                if (type.isPresent()) {
+                                    walkTarget.set(new WalkTarget(targetPos, speedModifier, 1));
+                                    level.debugSynchronizers().updatePoi(targetPos);
                                 }
-                            } else if (mutableInt.intValue() < 5) {
-                                long2LongMap.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < mutableLong.longValue());
+                            } else if (triedCount.intValue() < 5) {
+                                batchCache.long2LongEntrySet().removeIf(entry -> entry.getLongValue() < lastUpdate.longValue());
                             }
 
                             return true;

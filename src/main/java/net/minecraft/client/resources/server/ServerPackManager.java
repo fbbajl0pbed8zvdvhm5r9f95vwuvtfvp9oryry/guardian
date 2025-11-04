@@ -18,100 +18,100 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class ServerPackManager {
     private final PackDownloader downloader;
-    final PackLoadFeedback packLoadFeedback;
+    private final PackLoadFeedback packLoadFeedback;
     private final PackReloadConfig reloadConfig;
     private final Runnable updateRequest;
     private ServerPackManager.PackPromptStatus packPromptStatus;
-    final List<ServerPackManager.ServerPackData> packs = new ArrayList<>();
+    private final List<ServerPackManager.ServerPackData> packs = new ArrayList<>();
 
     public ServerPackManager(
-        PackDownloader packDownloader,
-        PackLoadFeedback packLoadFeedback,
-        PackReloadConfig packReloadConfig,
-        Runnable runnable,
-        ServerPackManager.PackPromptStatus packPromptStatus
+        final PackDownloader downloader,
+        final PackLoadFeedback packLoadFeedback,
+        final PackReloadConfig reloadConfig,
+        final Runnable updateRequest,
+        final ServerPackManager.PackPromptStatus packPromptStatus
     ) {
-        this.downloader = packDownloader;
+        this.downloader = downloader;
         this.packLoadFeedback = packLoadFeedback;
-        this.reloadConfig = packReloadConfig;
-        this.updateRequest = runnable;
+        this.reloadConfig = reloadConfig;
+        this.updateRequest = updateRequest;
         this.packPromptStatus = packPromptStatus;
     }
 
-    void registerForUpdate() {
+    private void registerForUpdate() {
         this.updateRequest.run();
     }
 
-    private void markExistingPacksAsRemoved(UUID uUID) {
-        for (ServerPackManager.ServerPackData serverPackData : this.packs) {
-            if (serverPackData.id.equals(uUID)) {
-                serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.SERVER_REPLACED);
+    private void markExistingPacksAsRemoved(final UUID id) {
+        for (ServerPackManager.ServerPackData pack : this.packs) {
+            if (pack.id.equals(id)) {
+                pack.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.SERVER_REPLACED);
             }
         }
     }
 
-    public void pushPack(UUID uUID, URL uRL, @Nullable HashCode hashCode) {
+    public void pushPack(final UUID id, final URL url, final @Nullable HashCode hash) {
         if (this.packPromptStatus == ServerPackManager.PackPromptStatus.DECLINED) {
-            this.packLoadFeedback.reportFinalResult(uUID, PackLoadFeedback.FinalResult.DECLINED);
+            this.packLoadFeedback.reportFinalResult(id, PackLoadFeedback.FinalResult.DECLINED);
         } else {
-            this.pushNewPack(uUID, new ServerPackManager.ServerPackData(uUID, uRL, hashCode));
+            this.pushNewPack(id, new ServerPackManager.ServerPackData(id, url, hash));
         }
     }
 
-    public void pushLocalPack(UUID uUID, Path path) {
+    public void pushLocalPack(final UUID id, final Path path) {
         if (this.packPromptStatus == ServerPackManager.PackPromptStatus.DECLINED) {
-            this.packLoadFeedback.reportFinalResult(uUID, PackLoadFeedback.FinalResult.DECLINED);
+            this.packLoadFeedback.reportFinalResult(id, PackLoadFeedback.FinalResult.DECLINED);
         } else {
-            URL uRL;
+            URL url;
             try {
-                uRL = path.toUri().toURL();
-            } catch (MalformedURLException malformedURLException) {
-                throw new IllegalStateException("Can't convert path to URL " + path, malformedURLException);
+                url = path.toUri().toURL();
+            } catch (MalformedURLException e) {
+                throw new IllegalStateException("Can't convert path to URL " + path, e);
             }
 
-            ServerPackManager.ServerPackData serverPackData = new ServerPackManager.ServerPackData(uUID, uRL, null);
-            serverPackData.downloadStatus = ServerPackManager.PackDownloadStatus.DONE;
-            serverPackData.path = path;
-            this.pushNewPack(uUID, serverPackData);
+            ServerPackManager.ServerPackData pack = new ServerPackManager.ServerPackData(id, url, null);
+            pack.downloadStatus = ServerPackManager.PackDownloadStatus.DONE;
+            pack.path = path;
+            this.pushNewPack(id, pack);
         }
     }
 
-    private void pushNewPack(UUID uUID, ServerPackManager.ServerPackData serverPackData) {
-        this.markExistingPacksAsRemoved(uUID);
-        this.packs.add(serverPackData);
+    private void pushNewPack(final UUID id, final ServerPackManager.ServerPackData pack) {
+        this.markExistingPacksAsRemoved(id);
+        this.packs.add(pack);
         if (this.packPromptStatus == ServerPackManager.PackPromptStatus.ALLOWED) {
-            this.acceptPack(serverPackData);
+            this.acceptPack(pack);
         }
 
         this.registerForUpdate();
     }
 
-    private void acceptPack(ServerPackManager.ServerPackData serverPackData) {
-        this.packLoadFeedback.reportUpdate(serverPackData.id, PackLoadFeedback.Update.ACCEPTED);
-        serverPackData.promptAccepted = true;
+    private void acceptPack(final ServerPackManager.ServerPackData pack) {
+        this.packLoadFeedback.reportUpdate(pack.id, PackLoadFeedback.Update.ACCEPTED);
+        pack.promptAccepted = true;
     }
 
-    private ServerPackManager.@Nullable ServerPackData findPackInfo(UUID uUID) {
-        for (ServerPackManager.ServerPackData serverPackData : this.packs) {
-            if (!serverPackData.isRemoved() && serverPackData.id.equals(uUID)) {
-                return serverPackData;
+    private ServerPackManager.@Nullable ServerPackData findPackInfo(final UUID id) {
+        for (ServerPackManager.ServerPackData pack : this.packs) {
+            if (!pack.isRemoved() && pack.id.equals(id)) {
+                return pack;
             }
         }
 
         return null;
     }
 
-    public void popPack(UUID uUID) {
-        ServerPackManager.ServerPackData serverPackData = this.findPackInfo(uUID);
-        if (serverPackData != null) {
-            serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.SERVER_REMOVED);
+    public void popPack(final UUID id) {
+        ServerPackManager.ServerPackData packInfo = this.findPackInfo(id);
+        if (packInfo != null) {
+            packInfo.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.SERVER_REMOVED);
             this.registerForUpdate();
         }
     }
 
     public void popAll() {
-        for (ServerPackManager.ServerPackData serverPackData : this.packs) {
-            serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.SERVER_REMOVED);
+        for (ServerPackManager.ServerPackData pack : this.packs) {
+            pack.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.SERVER_REMOVED);
         }
 
         this.registerForUpdate();
@@ -120,9 +120,9 @@ public class ServerPackManager {
     public void allowServerPacks() {
         this.packPromptStatus = ServerPackManager.PackPromptStatus.ALLOWED;
 
-        for (ServerPackManager.ServerPackData serverPackData : this.packs) {
-            if (!serverPackData.promptAccepted && !serverPackData.isRemoved()) {
-                this.acceptPack(serverPackData);
+        for (ServerPackManager.ServerPackData pack : this.packs) {
+            if (!pack.promptAccepted && !pack.isRemoved()) {
+                this.acceptPack(pack);
             }
         }
 
@@ -132,9 +132,9 @@ public class ServerPackManager {
     public void rejectServerPacks() {
         this.packPromptStatus = ServerPackManager.PackPromptStatus.DECLINED;
 
-        for (ServerPackManager.ServerPackData serverPackData : this.packs) {
-            if (!serverPackData.promptAccepted) {
-                serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DECLINED);
+        for (ServerPackManager.ServerPackData pack : this.packs) {
+            if (!pack.promptAccepted) {
+                pack.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DECLINED);
             }
         }
 
@@ -146,8 +146,8 @@ public class ServerPackManager {
     }
 
     public void tick() {
-        boolean bl = this.updateDownloads();
-        if (!bl) {
+        boolean downloadsPending = this.updateDownloads();
+        if (!downloadsPending) {
             this.triggerReloadIfNeeded();
         }
 
@@ -155,15 +155,15 @@ public class ServerPackManager {
     }
 
     private void cleanupRemovedPacks() {
-        this.packs.removeIf(serverPackData -> {
-            if (serverPackData.activationStatus != ServerPackManager.ActivationStatus.INACTIVE) {
+        this.packs.removeIf(data -> {
+            if (data.activationStatus != ServerPackManager.ActivationStatus.INACTIVE) {
                 return false;
             }
 
-            if (serverPackData.removalReason != null) {
-                PackLoadFeedback.FinalResult finalResult = serverPackData.removalReason.serverResponse;
-                if (finalResult != null) {
-                    this.packLoadFeedback.reportFinalResult(serverPackData.id, finalResult);
+            if (data.removalReason != null) {
+                PackLoadFeedback.FinalResult response = data.removalReason.serverResponse;
+                if (response != null) {
+                    this.packLoadFeedback.reportFinalResult(data.id, response);
                 }
 
                 return true;
@@ -173,26 +173,26 @@ public class ServerPackManager {
         });
     }
 
-    private void onDownload(Collection<ServerPackManager.ServerPackData> collection, DownloadQueue.BatchResult batchResult) {
-        if (!batchResult.failed().isEmpty()) {
-            for (ServerPackManager.ServerPackData serverPackData : this.packs) {
-                if (serverPackData.activationStatus != ServerPackManager.ActivationStatus.ACTIVE) {
-                    if (batchResult.failed().contains(serverPackData.id)) {
-                        serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DOWNLOAD_FAILED);
+    private void onDownload(final Collection<ServerPackManager.ServerPackData> data, final DownloadQueue.BatchResult result) {
+        if (!result.failed().isEmpty()) {
+            for (ServerPackManager.ServerPackData pack : this.packs) {
+                if (pack.activationStatus != ServerPackManager.ActivationStatus.ACTIVE) {
+                    if (result.failed().contains(pack.id)) {
+                        pack.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DOWNLOAD_FAILED);
                     } else {
-                        serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DISCARDED);
+                        pack.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DISCARDED);
                     }
                 }
             }
         }
 
-        for (ServerPackManager.ServerPackData serverPackData2 : collection) {
-            Path path = batchResult.downloaded().get(serverPackData2.id);
-            if (path != null) {
-                serverPackData2.downloadStatus = ServerPackManager.PackDownloadStatus.DONE;
-                serverPackData2.path = path;
-                if (!serverPackData2.isRemoved()) {
-                    this.packLoadFeedback.reportUpdate(serverPackData2.id, PackLoadFeedback.Update.DOWNLOADED);
+        for (ServerPackManager.ServerPackData pack : data) {
+            Path packFile = result.downloaded().get(pack.id);
+            if (packFile != null) {
+                pack.downloadStatus = ServerPackManager.PackDownloadStatus.DONE;
+                pack.path = packFile;
+                if (!pack.isRemoved()) {
+                    this.packLoadFeedback.reportUpdate(pack.id, PackLoadFeedback.Update.DOWNLOADED);
                 }
             }
         }
@@ -201,115 +201,113 @@ public class ServerPackManager {
     }
 
     private boolean updateDownloads() {
-        List<ServerPackManager.ServerPackData> list = new ArrayList<>();
-        boolean bl = false;
+        List<ServerPackManager.ServerPackData> downloadPacks = new ArrayList<>();
+        boolean downloadsInProgress = false;
 
-        for (ServerPackManager.ServerPackData serverPackData : this.packs) {
-            if (!serverPackData.isRemoved() && serverPackData.promptAccepted) {
-                if (serverPackData.downloadStatus != ServerPackManager.PackDownloadStatus.DONE) {
-                    bl = true;
+        for (ServerPackManager.ServerPackData pack : this.packs) {
+            if (!pack.isRemoved() && pack.promptAccepted) {
+                if (pack.downloadStatus != ServerPackManager.PackDownloadStatus.DONE) {
+                    downloadsInProgress = true;
                 }
 
-                if (serverPackData.downloadStatus == ServerPackManager.PackDownloadStatus.REQUESTED) {
-                    serverPackData.downloadStatus = ServerPackManager.PackDownloadStatus.PENDING;
-                    list.add(serverPackData);
+                if (pack.downloadStatus == ServerPackManager.PackDownloadStatus.REQUESTED) {
+                    pack.downloadStatus = ServerPackManager.PackDownloadStatus.PENDING;
+                    downloadPacks.add(pack);
                 }
             }
         }
 
-        if (!list.isEmpty()) {
-            Map<UUID, DownloadQueue.DownloadRequest> map = new HashMap<>();
+        if (!downloadPacks.isEmpty()) {
+            Map<UUID, DownloadQueue.DownloadRequest> downloadRequests = new HashMap<>();
 
-            for (ServerPackManager.ServerPackData serverPackData2 : list) {
-                map.put(serverPackData2.id, new DownloadQueue.DownloadRequest(serverPackData2.url, serverPackData2.hash));
+            for (ServerPackManager.ServerPackData pack : downloadPacks) {
+                downloadRequests.put(pack.id, new DownloadQueue.DownloadRequest(pack.url, pack.hash));
             }
 
-            this.downloader.download(map, batchResult -> this.onDownload(list, batchResult));
+            this.downloader.download(downloadRequests, result -> this.onDownload(downloadPacks, result));
         }
 
-        return bl;
+        return downloadsInProgress;
     }
 
     private void triggerReloadIfNeeded() {
-        boolean bl = false;
-        final List<ServerPackManager.ServerPackData> list = new ArrayList<>();
-        final List<ServerPackManager.ServerPackData> list2 = new ArrayList<>();
+        boolean needsReload = false;
+        final List<ServerPackManager.ServerPackData> packsToLoad = new ArrayList<>();
+        final List<ServerPackManager.ServerPackData> packsToUnload = new ArrayList<>();
 
-        for (ServerPackManager.ServerPackData serverPackData : this.packs) {
-            if (serverPackData.activationStatus == ServerPackManager.ActivationStatus.PENDING) {
+        for (ServerPackManager.ServerPackData pack : this.packs) {
+            if (pack.activationStatus == ServerPackManager.ActivationStatus.PENDING) {
                 return;
             }
 
-            boolean bl2 = serverPackData.promptAccepted
-                && serverPackData.downloadStatus == ServerPackManager.PackDownloadStatus.DONE
-                && !serverPackData.isRemoved();
-            if (bl2 && serverPackData.activationStatus == ServerPackManager.ActivationStatus.INACTIVE) {
-                list.add(serverPackData);
-                bl = true;
+            boolean shouldBeActive = pack.promptAccepted && pack.downloadStatus == ServerPackManager.PackDownloadStatus.DONE && !pack.isRemoved();
+            if (shouldBeActive && pack.activationStatus == ServerPackManager.ActivationStatus.INACTIVE) {
+                packsToLoad.add(pack);
+                needsReload = true;
             }
 
-            if (serverPackData.activationStatus == ServerPackManager.ActivationStatus.ACTIVE) {
-                if (!bl2) {
-                    bl = true;
-                    list2.add(serverPackData);
+            if (pack.activationStatus == ServerPackManager.ActivationStatus.ACTIVE) {
+                if (!shouldBeActive) {
+                    needsReload = true;
+                    packsToUnload.add(pack);
                 } else {
-                    list.add(serverPackData);
+                    packsToLoad.add(pack);
                 }
             }
         }
 
-        if (bl) {
-            for (ServerPackManager.ServerPackData serverPackData2 : list) {
-                if (serverPackData2.activationStatus != ServerPackManager.ActivationStatus.ACTIVE) {
-                    serverPackData2.activationStatus = ServerPackManager.ActivationStatus.PENDING;
+        if (needsReload) {
+            for (ServerPackManager.ServerPackData pack : packsToLoad) {
+                if (pack.activationStatus != ServerPackManager.ActivationStatus.ACTIVE) {
+                    pack.activationStatus = ServerPackManager.ActivationStatus.PENDING;
                 }
             }
 
-            for (ServerPackManager.ServerPackData serverPackData3 : list2) {
-                serverPackData3.activationStatus = ServerPackManager.ActivationStatus.PENDING;
+            for (ServerPackManager.ServerPackData pack : packsToUnload) {
+                pack.activationStatus = ServerPackManager.ActivationStatus.PENDING;
             }
 
             this.reloadConfig.scheduleReload(new PackReloadConfig.Callbacks() {
                 @Override
                 public void onSuccess() {
-                    for (ServerPackManager.ServerPackData serverPackData : list) {
-                        serverPackData.activationStatus = ServerPackManager.ActivationStatus.ACTIVE;
-                        if (serverPackData.removalReason == null) {
-                            ServerPackManager.this.packLoadFeedback.reportFinalResult(serverPackData.id, PackLoadFeedback.FinalResult.APPLIED);
+                    for (ServerPackManager.ServerPackData pack : packsToLoad) {
+                        pack.activationStatus = ServerPackManager.ActivationStatus.ACTIVE;
+                        if (pack.removalReason == null) {
+                            ServerPackManager.this.packLoadFeedback.reportFinalResult(pack.id, PackLoadFeedback.FinalResult.APPLIED);
                         }
                     }
 
-                    for (ServerPackManager.ServerPackData serverPackData2 : list2) {
-                        serverPackData2.activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
+                    for (ServerPackManager.ServerPackData pack : packsToUnload) {
+                        pack.activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
                     }
 
                     ServerPackManager.this.registerForUpdate();
                 }
 
                 @Override
-                public void onFailure(boolean bl) {
-                    if (!bl) {
-                        list.clear();
+                public void onFailure(final boolean isRecovery) {
+                    if (!isRecovery) {
+                        packsToLoad.clear();
 
-                        for (ServerPackManager.ServerPackData serverPackData : ServerPackManager.this.packs) {
-                            switch (serverPackData.activationStatus) {
+                        for (ServerPackManager.ServerPackData pack : ServerPackManager.this.packs) {
+                            switch (pack.activationStatus) {
                                 case INACTIVE:
-                                    serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DISCARDED);
+                                    pack.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.DISCARDED);
                                     break;
                                 case PENDING:
-                                    serverPackData.activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
-                                    serverPackData.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.ACTIVATION_FAILED);
+                                    pack.activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
+                                    pack.setRemovalReasonIfNotSet(ServerPackManager.RemovalReason.ACTIVATION_FAILED);
                                     break;
                                 case ACTIVE:
-                                    list.add(serverPackData);
+                                    packsToLoad.add(pack);
                             }
                         }
 
                         ServerPackManager.this.registerForUpdate();
                     } else {
-                        for (ServerPackManager.ServerPackData serverPackData2 : ServerPackManager.this.packs) {
-                            if (serverPackData2.activationStatus == ServerPackManager.ActivationStatus.PENDING) {
-                                serverPackData2.activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
+                        for (ServerPackManager.ServerPackData pack : ServerPackManager.this.packs) {
+                            if (pack.activationStatus == ServerPackManager.ActivationStatus.PENDING) {
+                                pack.activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
                             }
                         }
                     }
@@ -317,21 +315,21 @@ public class ServerPackManager {
 
                 @Override
                 public List<PackReloadConfig.IdAndPath> packsToLoad() {
-                    return list.stream().map(serverPackData -> new PackReloadConfig.IdAndPath(serverPackData.id, serverPackData.path)).toList();
+                    return packsToLoad.stream().map(pack -> new PackReloadConfig.IdAndPath(pack.id, pack.path)).toList();
                 }
             });
         }
     }
 
     @Environment(EnvType.CLIENT)
-    enum ActivationStatus {
+    private enum ActivationStatus {
         INACTIVE,
         PENDING,
         ACTIVE;
     }
 
     @Environment(EnvType.CLIENT)
-    enum PackDownloadStatus {
+    private enum PackDownloadStatus {
         REQUESTED,
         PENDING,
         DONE;
@@ -345,7 +343,7 @@ public class ServerPackManager {
     }
 
     @Environment(EnvType.CLIENT)
-    enum RemovalReason {
+    private enum RemovalReason {
         DOWNLOAD_FAILED(PackLoadFeedback.FinalResult.DOWNLOAD_FAILED),
         ACTIVATION_FAILED(PackLoadFeedback.FinalResult.ACTIVATION_FAILED),
         DECLINED(PackLoadFeedback.FinalResult.DECLINED),
@@ -353,31 +351,31 @@ public class ServerPackManager {
         SERVER_REMOVED(null),
         SERVER_REPLACED(null);
 
-        final PackLoadFeedback.@Nullable FinalResult serverResponse;
+        private final PackLoadFeedback.@Nullable FinalResult serverResponse;
 
-        RemovalReason(final PackLoadFeedback.@Nullable FinalResult finalResult) {
-            this.serverResponse = finalResult;
+        RemovalReason(final PackLoadFeedback.@Nullable FinalResult serverResponse) {
+            this.serverResponse = serverResponse;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class ServerPackData {
-        final UUID id;
-        final URL url;
-        final @Nullable HashCode hash;
-        @Nullable Path path;
-        ServerPackManager.@Nullable RemovalReason removalReason;
-        ServerPackManager.PackDownloadStatus downloadStatus = ServerPackManager.PackDownloadStatus.REQUESTED;
-        ServerPackManager.ActivationStatus activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
-        boolean promptAccepted;
+    private static class ServerPackData {
+        private final UUID id;
+        private final URL url;
+        private final @Nullable HashCode hash;
+        private @Nullable Path path;
+        private ServerPackManager.@Nullable RemovalReason removalReason;
+        private ServerPackManager.PackDownloadStatus downloadStatus = ServerPackManager.PackDownloadStatus.REQUESTED;
+        private ServerPackManager.ActivationStatus activationStatus = ServerPackManager.ActivationStatus.INACTIVE;
+        private boolean promptAccepted;
 
-        ServerPackData(UUID uUID, URL uRL, @Nullable HashCode hashCode) {
-            this.id = uUID;
-            this.url = uRL;
-            this.hash = hashCode;
+        private ServerPackData(final UUID id, final URL url, final @Nullable HashCode hash) {
+            this.id = id;
+            this.url = url;
+            this.hash = hash;
         }
 
-        public void setRemovalReasonIfNotSet(ServerPackManager.RemovalReason removalReason) {
+        public void setRemovalReasonIfNotSet(final ServerPackManager.RemovalReason removalReason) {
             if (this.removalReason == null) {
                 this.removalReason = removalReason;
             }

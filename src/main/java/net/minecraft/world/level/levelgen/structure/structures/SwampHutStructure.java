@@ -10,21 +10,17 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class SwampHutStructure extends Structure {
     public static final MapCodec<SwampHutStructure> CODEC = simpleCodec(SwampHutStructure::new);
 
-    public SwampHutStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public SwampHutStructure(final Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        return onTopOfChunkCenter(
-            generationContext, Heightmap.Types.WORLD_SURFACE_WG, structurePiecesBuilder -> generatePieces(structurePiecesBuilder, generationContext)
-        );
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder -> generatePieces(builder, context));
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        structurePiecesBuilder.addPiece(
-            new SwampHutPiece(generationContext.random(), generationContext.chunkPos().getMinBlockX(), generationContext.chunkPos().getMinBlockZ())
-        );
+    private static void generatePieces(final StructurePiecesBuilder builder, final Structure.GenerationContext context) {
+        builder.addPiece(new SwampHutPiece(context.random(), context.chunkPos().getMinBlockX(), context.chunkPos().getMinBlockZ()));
     }
 
     @Override

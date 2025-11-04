@@ -11,12 +11,12 @@ public record ServerboundChatSessionUpdatePacket(RemoteChatSession.Data chatSess
         ServerboundChatSessionUpdatePacket::write, ServerboundChatSessionUpdatePacket::new
     );
 
-    private ServerboundChatSessionUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
-        this(RemoteChatSession.Data.read(friendlyByteBuf));
+    private ServerboundChatSessionUpdatePacket(final FriendlyByteBuf input) {
+        this(RemoteChatSession.Data.read(input));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        RemoteChatSession.Data.write(friendlyByteBuf, this.chatSession);
+    private void write(final FriendlyByteBuf output) {
+        RemoteChatSession.Data.write(output, this.chatSession);
     }
 
     @Override
@@ -24,8 +24,8 @@ public record ServerboundChatSessionUpdatePacket(RemoteChatSession.Data chatSess
         return GamePacketTypes.SERVERBOUND_CHAT_SESSION_UPDATE;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleChatSessionUpdate(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleChatSessionUpdate(this);
     }
 }
 

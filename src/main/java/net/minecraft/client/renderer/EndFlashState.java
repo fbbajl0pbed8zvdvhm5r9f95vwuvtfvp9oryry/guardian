@@ -20,28 +20,30 @@ public class EndFlashState {
     private float xAngle;
     private float yAngle;
 
-    public void tick(long l) {
-        this.calculateFlashParameters(l);
+    public void tick(final long gameTime) {
+        this.calculateFlashParameters(gameTime);
         this.oldIntensity = this.intensity;
-        this.intensity = this.calculateIntensity(l);
+        this.intensity = this.calculateIntensity(gameTime);
     }
 
-    private void calculateFlashParameters(long l) {
-        long m = l / 600L;
-        if (m != this.flashSeed) {
-            RandomSource randomSource = RandomSource.create(m);
+    private void calculateFlashParameters(final long gameTime) {
+        long newSeed = gameTime / 600L;
+        if (newSeed != this.flashSeed) {
+            RandomSource randomSource = RandomSource.create(newSeed);
             randomSource.nextFloat();
             this.offset = Mth.randomBetweenInclusive(randomSource, 0, 200);
             this.duration = Mth.randomBetweenInclusive(randomSource, 100, Math.min(380, 600 - this.offset));
             this.xAngle = Mth.randomBetween(randomSource, -60.0F, 10.0F);
             this.yAngle = Mth.randomBetween(randomSource, -180.0F, 180.0F);
-            this.flashSeed = m;
+            this.flashSeed = newSeed;
         }
     }
 
-    private float calculateIntensity(long l) {
-        long m = l % 600L;
-        return m >= this.offset && m <= this.offset + this.duration ? Mth.sin((float)(m - this.offset) * (float) Math.PI / this.duration) : 0.0F;
+    private float calculateIntensity(final long gameTime) {
+        long gameTimeWithinInterval = gameTime % 600L;
+        return gameTimeWithinInterval >= this.offset && gameTimeWithinInterval <= this.offset + this.duration
+            ? Mth.sin((float)(gameTimeWithinInterval - this.offset) * (float) Math.PI / this.duration)
+            : 0.0F;
     }
 
     public float getXAngle() {
@@ -52,8 +54,8 @@ public class EndFlashState {
         return this.yAngle;
     }
 
-    public float getIntensity(float f) {
-        return Mth.lerp(f, this.oldIntensity, this.intensity);
+    public float getIntensity(final float partialTicks) {
+        return Mth.lerp(partialTicks, this.oldIntensity, this.intensity);
     }
 
     public boolean flashStartedThisTick() {

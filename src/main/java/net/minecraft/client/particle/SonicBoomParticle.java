@@ -8,33 +8,33 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class SonicBoomParticle extends HugeExplosionParticle {
-    protected SonicBoomParticle(ClientLevel clientLevel, double d, double e, double f, double g, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, g, spriteSet);
+    protected SonicBoomParticle(final ClientLevel level, final double x, final double y, final double z, final double size, final SpriteSet sprites) {
+        super(level, x, y, z, size, sprites);
         this.lifetime = 16;
         this.quadSize = 1.5F;
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new SonicBoomParticle(clientLevel, d, e, f, g, this.sprites);
+            return new SonicBoomParticle(level, x, y, z, xAux, this.sprites);
         }
     }
 }

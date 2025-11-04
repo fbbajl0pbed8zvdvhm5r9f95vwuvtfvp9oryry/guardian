@@ -32,15 +32,15 @@ import org.jspecify.annotations.Nullable;
 public class Raids extends SavedData {
     private static final String RAID_FILE_ID = "raids";
     public static final Codec<Raids> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Raids.RaidWithId.CODEC
                     .listOf()
                     .optionalFieldOf("raids", List.of())
-                    .forGetter(raids -> raids.raidMap.int2ObjectEntrySet().stream().map(Raids.RaidWithId::from).toList()),
-                Codec.INT.fieldOf("next_id").forGetter(raids -> raids.nextId),
-                Codec.INT.fieldOf("tick").forGetter(raids -> raids.tick)
+                    .forGetter(r -> r.raidMap.int2ObjectEntrySet().stream().map(Raids.RaidWithId::from).toList()),
+                Codec.INT.fieldOf("next_id").forGetter(r -> r.nextId),
+                Codec.INT.fieldOf("tick").forGetter(r -> r.tick)
             )
-            .apply(instance, Raids::new)
+            .apply(i, Raids::new)
     );
     public static final SavedDataType<Raids> TYPE = new SavedDataType<>("raids", Raids::new, CODEC, DataFixTypes.SAVED_DATA_RAIDS);
     public static final SavedDataType<Raids> TYPE_END = new SavedDataType<>("raids_end", Raids::new, CODEC, DataFixTypes.SAVED_DATA_RAIDS);
@@ -48,28 +48,28 @@ public class Raids extends SavedData {
     private int nextId = 1;
     private int tick;
 
-    public static SavedDataType<Raids> getType(Holder<DimensionType> holder) {
-        return holder.is(BuiltinDimensionTypes.END) ? TYPE_END : TYPE;
+    public static SavedDataType<Raids> getType(final Holder<DimensionType> type) {
+        return type.is(BuiltinDimensionTypes.END) ? TYPE_END : TYPE;
     }
 
     public Raids() {
         this.setDirty();
     }
 
-    private Raids(List<Raids.RaidWithId> list, int i, int j) {
-        for (Raids.RaidWithId raidWithId : list) {
-            this.raidMap.put(raidWithId.id, raidWithId.raid);
+    private Raids(final List<Raids.RaidWithId> raids, final int nextId, final int tick) {
+        for (Raids.RaidWithId raid : raids) {
+            this.raidMap.put(raid.id, raid.raid);
         }
 
-        this.nextId = i;
-        this.tick = j;
+        this.nextId = nextId;
+        this.tick = tick;
     }
 
-    public @Nullable Raid get(int i) {
-        return this.raidMap.get(i);
+    public @Nullable Raid get(final int raidId) {
+        return this.raidMap.get(raidId);
     }
 
-    public OptionalInt getId(Raid raid) {
+    public OptionalInt getId(final Raid raid) {
         for (Entry<Raid> entry : this.raidMap.int2ObjectEntrySet()) {
             if (entry.getValue() == raid) {
                 return OptionalInt.of(entry.getIntKey());
@@ -79,21 +79,21 @@ public class Raids extends SavedData {
         return OptionalInt.empty();
     }
 
-    public void tick(ServerLevel serverLevel) {
+    public void tick(final ServerLevel level) {
         this.tick++;
-        Iterator<Raid> iterator = this.raidMap.values().iterator();
+        Iterator<Raid> raidIterator = this.raidMap.values().iterator();
 
-        while (iterator.hasNext()) {
-            Raid raid = iterator.next();
-            if (!serverLevel.getGameRules().get(GameRules.RAIDS)) {
+        while (raidIterator.hasNext()) {
+            Raid raid = raidIterator.next();
+            if (!level.getGameRules().get(GameRules.RAIDS)) {
                 raid.stop();
             }
 
             if (raid.isStopped()) {
-                iterator.remove();
+                raidIterator.remove();
                 this.setDirty();
             } else {
-                raid.tick(serverLevel);
+                raid.tick(level);
             }
         }
 
@@ -102,97 +102,95 @@ public class Raids extends SavedData {
         }
     }
 
-    public static boolean canJoinRaid(Raider raider) {
+    public static boolean canJoinRaid(final Raider raider) {
         return raider.isAlive() && raider.canJoinRaid() && raider.getNoActionTime() <= 2400;
     }
 
-    public @Nullable Raid createOrExtendRaid(ServerPlayer serverPlayer, BlockPos blockPos) {
-        if (serverPlayer.isSpectator()) {
+    public @Nullable Raid createOrExtendRaid(final ServerPlayer player, final BlockPos raidPosition) {
+        if (player.isSpectator()) {
             return null;
         }
 
-        ServerLevel serverLevel = serverPlayer.level();
-        if (!serverLevel.getGameRules().get(GameRules.RAIDS)) {
+        ServerLevel level = player.level();
+        if (!level.getGameRules().get(GameRules.RAIDS)) {
             return null;
         }
 
-        if (!serverLevel.environmentAttributes().getValue(EnvironmentAttributes.CAN_START_RAID, blockPos)) {
+        if (!level.environmentAttributes().getValue(EnvironmentAttributes.CAN_START_RAID, raidPosition)) {
             return null;
         }
 
-        List<PoiRecord> list = serverLevel.getPoiManager()
-            .getInRange(holder -> holder.is(PoiTypeTags.VILLAGE), blockPos, 64, PoiManager.Occupancy.IS_OCCUPIED)
-            .toList();
-        int i = 0;
-        Vec3 vec3 = Vec3.ZERO;
+        List<PoiRecord> posses = level.getPoiManager().getInRange(e -> e.is(PoiTypeTags.VILLAGE), raidPosition, 64, PoiManager.Occupancy.IS_OCCUPIED).toList();
+        int count = 0;
+        Vec3 posTotals = Vec3.ZERO;
 
-        for (PoiRecord poiRecord : list) {
-            BlockPos blockPos2 = poiRecord.getPos();
-            vec3 = vec3.add(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-            i++;
+        for (PoiRecord p : posses) {
+            BlockPos pos = p.getPos();
+            posTotals = posTotals.add(pos.getX(), pos.getY(), pos.getZ());
+            count++;
         }
 
-        BlockPos blockPos3;
-        if (i > 0) {
-            vec3 = vec3.scale(1.0 / i);
-            blockPos3 = BlockPos.containing(vec3);
+        BlockPos raidCenterPos;
+        if (count > 0) {
+            posTotals = posTotals.scale(1.0 / count);
+            raidCenterPos = BlockPos.containing(posTotals);
         } else {
-            blockPos3 = blockPos;
+            raidCenterPos = raidPosition;
         }
 
-        Raid raid = this.getOrCreateRaid(serverLevel, blockPos3);
+        Raid raid = this.getOrCreateRaid(level, raidCenterPos);
         if (!raid.isStarted() && !this.raidMap.containsValue(raid)) {
             this.raidMap.put(this.getUniqueId(), raid);
         }
 
         if (!raid.isStarted() || raid.getRaidOmenLevel() < raid.getMaxRaidOmenLevel()) {
-            raid.absorbRaidOmen(serverPlayer);
+            raid.absorbRaidOmen(player);
         }
 
         this.setDirty();
         return raid;
     }
 
-    private Raid getOrCreateRaid(ServerLevel serverLevel, BlockPos blockPos) {
-        Raid raid = serverLevel.getRaidAt(blockPos);
-        return raid != null ? raid : new Raid(blockPos, serverLevel.getDifficulty());
+    private Raid getOrCreateRaid(final ServerLevel level, final BlockPos pos) {
+        Raid raid = level.getRaidAt(pos);
+        return raid != null ? raid : new Raid(pos, level.getDifficulty());
     }
 
-    public static Raids load(CompoundTag compoundTag) {
-        return CODEC.parse(NbtOps.INSTANCE, compoundTag).resultOrPartial().orElseGet(Raids::new);
+    public static Raids load(final CompoundTag tag) {
+        return CODEC.parse(NbtOps.INSTANCE, tag).resultOrPartial().orElseGet(Raids::new);
     }
 
     private int getUniqueId() {
         return ++this.nextId;
     }
 
-    public @Nullable Raid getNearbyRaid(BlockPos blockPos, int i) {
-        Raid raid = null;
-        double d = i;
+    public @Nullable Raid getNearbyRaid(final BlockPos pos, final int maxDistSqr) {
+        Raid closest = null;
+        double closestDistanceSqr = maxDistSqr;
 
-        for (Raid raid2 : this.raidMap.values()) {
-            double e = raid2.getCenter().distSqr(blockPos);
-            if (raid2.isActive() && e < d) {
-                raid = raid2;
-                d = e;
+        for (Raid raid : this.raidMap.values()) {
+            double distance = raid.getCenter().distSqr(pos);
+            if (raid.isActive() && distance < closestDistanceSqr) {
+                closest = raid;
+                closestDistanceSqr = distance;
             }
         }
 
-        return raid;
+        return closest;
     }
 
     @VisibleForDebug
-    public List<BlockPos> getRaidCentersInChunk(ChunkPos chunkPos) {
+    public List<BlockPos> getRaidCentersInChunk(final ChunkPos chunkPos) {
         return this.raidMap.values().stream().map(Raid::getCenter).filter(chunkPos::contains).toList();
     }
 
-    record RaidWithId(int id, Raid raid) {
+    private record RaidWithId(int id, Raid raid) {
         public static final Codec<Raids.RaidWithId> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(Codec.INT.fieldOf("id").forGetter(Raids.RaidWithId::id), Raid.MAP_CODEC.forGetter(Raids.RaidWithId::raid))
-                .apply(instance, Raids.RaidWithId::new)
+            i -> i.group(Codec.INT.fieldOf("id").forGetter(Raids.RaidWithId::id), Raid.MAP_CODEC.forGetter(Raids.RaidWithId::raid))
+                .apply(i, Raids.RaidWithId::new)
         );
 
-        public static Raids.RaidWithId from(Entry<Raid> entry) {
+        public static Raids.RaidWithId from(final Entry<Raid> entry) {
             return new Raids.RaidWithId(entry.getIntKey(), entry.getValue());
         }
     }

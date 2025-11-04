@@ -14,26 +14,26 @@ import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class FormattedBidiReorder {
-    public static FormattedCharSequence reorder(FormattedText formattedText, boolean bl) {
-        SubStringSource subStringSource = SubStringSource.create(formattedText, UCharacter::getMirror, FormattedBidiReorder::shape);
-        Bidi bidi = new Bidi(subStringSource.getPlainText(), bl ? 127 : 126);
+    public static FormattedCharSequence reorder(final FormattedText text, final boolean defaultRightToLeft) {
+        SubStringSource source = SubStringSource.create(text, UCharacter::getMirror, FormattedBidiReorder::shape);
+        Bidi bidi = new Bidi(source.getPlainText(), defaultRightToLeft ? 127 : 126);
         bidi.setReorderingMode(0);
-        List<FormattedCharSequence> list = Lists.newArrayList();
-        int i = bidi.countRuns();
+        List<FormattedCharSequence> result = Lists.newArrayList();
+        int runCount = bidi.countRuns();
 
-        for (int j = 0; j < i; j++) {
-            BidiRun bidiRun = bidi.getVisualRun(j);
-            list.addAll(subStringSource.substring(bidiRun.getStart(), bidiRun.getLength(), bidiRun.isOddRun()));
+        for (int i = 0; i < runCount; i++) {
+            BidiRun run = bidi.getVisualRun(i);
+            result.addAll(source.substring(run.getStart(), run.getLength(), run.isOddRun()));
         }
 
-        return FormattedCharSequence.composite(list);
+        return FormattedCharSequence.composite(result);
     }
 
-    private static String shape(String string) {
+    private static String shape(final String text) {
         try {
-            return new ArabicShaping(8).shape(string);
-        } catch (Exception exception) {
-            return string;
+            return new ArabicShaping(8).shape(text);
+        } catch (Exception e) {
+            return text;
         }
     }
 }

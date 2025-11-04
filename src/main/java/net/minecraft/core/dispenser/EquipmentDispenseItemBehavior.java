@@ -13,25 +13,24 @@ public class EquipmentDispenseItemBehavior extends DefaultDispenseItemBehavior {
     public static final EquipmentDispenseItemBehavior INSTANCE = new EquipmentDispenseItemBehavior();
 
     @Override
-    protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-        return dispenseEquipment(blockSource, itemStack) ? itemStack : super.execute(blockSource, itemStack);
+    protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+        return dispenseEquipment(source, dispensed) ? dispensed : super.execute(source, dispensed);
     }
 
-    public static boolean dispenseEquipment(BlockSource blockSource, ItemStack itemStack) {
-        BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-        List<LivingEntity> list = blockSource.level()
-            .getEntitiesOfClass(LivingEntity.class, new AABB(blockPos), livingEntityx -> livingEntityx.canEquipWithDispenser(itemStack));
-        if (list.isEmpty()) {
+    public static boolean dispenseEquipment(final BlockSource source, final ItemStack dispensed) {
+        BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+        List<LivingEntity> entities = source.level().getEntitiesOfClass(LivingEntity.class, new AABB(pos), entity -> entity.canEquipWithDispenser(dispensed));
+        if (entities.isEmpty()) {
             return false;
         }
 
-        LivingEntity livingEntity = list.getFirst();
-        EquipmentSlot equipmentSlot = livingEntity.getEquipmentSlotForItem(itemStack);
-        ItemStack itemStack2 = itemStack.split(1);
-        livingEntity.setItemSlot(equipmentSlot, itemStack2);
-        if (livingEntity instanceof Mob mob) {
-            mob.setGuaranteedDrop(equipmentSlot);
-            mob.setPersistenceRequired();
+        LivingEntity target = entities.getFirst();
+        EquipmentSlot slot = target.getEquipmentSlotForItem(dispensed);
+        ItemStack equip = dispensed.split(1);
+        target.setItemSlot(slot, equip);
+        if (target instanceof Mob targetMob) {
+            targetMob.setGuaranteedDrop(slot);
+            targetMob.setPersistenceRequired();
         }
 
         return true;

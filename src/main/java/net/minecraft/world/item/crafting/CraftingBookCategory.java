@@ -20,9 +20,9 @@ public enum CraftingBookCategory implements StringRepresentable {
     private final String name;
     private final int id;
 
-    CraftingBookCategory(final String string, final int i) {
-        this.name = string;
-        this.id = i;
+    CraftingBookCategory(final String name, final int id) {
+        this.name = name;
+        this.id = id;
     }
 
     @Override

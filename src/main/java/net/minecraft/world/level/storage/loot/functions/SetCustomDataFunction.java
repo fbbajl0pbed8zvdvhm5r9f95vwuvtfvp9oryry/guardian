@@ -13,15 +13,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetCustomDataFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetCustomDataFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(TagParser.LENIENT_CODEC.fieldOf("tag").forGetter(setCustomDataFunction -> setCustomDataFunction.tag))
-            .apply(instance, SetCustomDataFunction::new)
+        i -> commonFields(i).and(TagParser.LENIENT_CODEC.fieldOf("tag").forGetter(f -> f.tag)).apply(i, SetCustomDataFunction::new)
     );
     private final CompoundTag tag;
 
-    private SetCustomDataFunction(List<LootItemCondition> list, CompoundTag compoundTag) {
-        super(list);
-        this.tag = compoundTag;
+    private SetCustomDataFunction(final List<LootItemCondition> predicates, final CompoundTag tag) {
+        super(predicates);
+        this.tag = tag;
     }
 
     @Override
@@ -30,14 +28,14 @@ public class SetCustomDataFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        CustomData.update(DataComponents.CUSTOM_DATA, itemStack, compoundTag -> compoundTag.merge(this.tag));
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        CustomData.update(DataComponents.CUSTOM_DATA, itemStack, tag -> tag.merge(this.tag));
         return itemStack;
     }
 
     @Deprecated
-    public static LootItemConditionalFunction.Builder<?> setCustomData(CompoundTag compoundTag) {
-        return simpleBuilder(list -> new SetCustomDataFunction(list, compoundTag));
+    public static LootItemConditionalFunction.Builder<?> setCustomData(final CompoundTag value) {
+        return simpleBuilder(conditions -> new SetCustomDataFunction(conditions, value));
     }
 }
 

@@ -16,8 +16,8 @@ public record ClientboundSetDefaultSpawnPositionPacket(LevelData.RespawnData res
         return GamePacketTypes.CLIENTBOUND_SET_DEFAULT_SPAWN_POSITION;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetSpawn(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetSpawn(this);
     }
 }
 

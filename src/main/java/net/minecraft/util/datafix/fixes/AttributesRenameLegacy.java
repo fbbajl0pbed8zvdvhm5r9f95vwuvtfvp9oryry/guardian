@@ -15,51 +15,48 @@ public class AttributesRenameLegacy extends DataFix {
     private final String name;
     private final UnaryOperator<String> renames;
 
-    public AttributesRenameLegacy(Schema schema, String string, UnaryOperator<String> unaryOperator) {
-        super(schema, false);
-        this.name = string;
-        this.renames = unaryOperator;
+    public AttributesRenameLegacy(final Schema outputSchema, final String name, final UnaryOperator<String> renames) {
+        super(outputSchema, false);
+        this.name = name;
+        this.renames = renames;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<?> opticFinder = type.findField("tag");
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<?> tagF = itemStackType.findField("tag");
         return TypeRewriteRule.seq(
-            this.fixTypeEverywhereTyped(this.name + " (ItemStack)", type, typed -> typed.updateTyped(opticFinder, this::fixItemStackTag)),
+            this.fixTypeEverywhereTyped(this.name + " (ItemStack)", itemStackType, itemStack -> itemStack.updateTyped(tagF, this::fixItemStackTag)),
             this.fixTypeEverywhereTyped(this.name + " (Entity)", this.getInputSchema().getType(References.ENTITY), this::fixEntity),
             this.fixTypeEverywhereTyped(this.name + " (Player)", this.getInputSchema().getType(References.PLAYER), this::fixEntity)
         );
     }
 
-    private Dynamic<?> fixName(Dynamic<?> dynamic) {
-        return DataFixUtils.orElse(dynamic.asString().result().map(this.renames).map(dynamic::createString), dynamic);
+    private Dynamic<?> fixName(final Dynamic<?> name) {
+        return DataFixUtils.orElse(name.asString().result().map(this.renames).map(name::createString), name);
     }
 
-    private Typed<?> fixItemStackTag(Typed<?> typed) {
-        return typed.update(
+    private Typed<?> fixItemStackTag(final Typed<?> itemStack) {
+        return itemStack.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.update(
+            tag -> tag.update(
                 "AttributeModifiers",
-                dynamicx -> DataFixUtils.orElse(
-                    dynamicx.asStreamOpt()
-                        .result()
-                        .map(stream -> stream.map(dynamicxx -> dynamicxx.update("AttributeName", this::fixName)))
-                        .map(dynamicx::createList),
-                    dynamicx
+                modifiers -> DataFixUtils.orElse(
+                    modifiers.asStreamOpt().result().map(s -> s.map(modifier -> modifier.update("AttributeName", this::fixName))).map(modifiers::createList),
+                    modifiers
                 )
             )
         );
     }
 
-    private Typed<?> fixEntity(Typed<?> typed) {
-        return typed.update(
+    private Typed<?> fixEntity(final Typed<?> entity) {
+        return entity.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.update(
+            tag -> tag.update(
                 "Attributes",
-                dynamicx -> DataFixUtils.orElse(
-                    dynamicx.asStreamOpt().result().map(stream -> stream.map(dynamicxx -> dynamicxx.update("Name", this::fixName))).map(dynamicx::createList),
-                    dynamicx
+                attributeList -> DataFixUtils.orElse(
+                    attributeList.asStreamOpt().result().map(s -> s.map(attribute -> attribute.update("Name", this::fixName))).map(attributeList::createList),
+                    attributeList
                 )
             )
         );

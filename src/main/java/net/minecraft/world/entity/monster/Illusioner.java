@@ -46,8 +46,8 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     private int clientSideIllusionTicks;
     private final Vec3[][] clientSideIllusionOffsets;
 
-    public Illusioner(EntityType<? extends Illusioner> entityType, Level level) {
-        super(entityType, level);
+    public Illusioner(final EntityType<? extends Illusioner> type, final Level level) {
+        super(type, level);
         this.xpReward = 5;
         this.clientSideIllusionOffsets = new Vec3[2][4];
 
@@ -81,13 +81,10 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
@@ -101,17 +98,17 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
 
             if (this.hurtTime == 1 || this.tickCount % 1200 == 0) {
                 this.clientSideIllusionTicks = 3;
-                float f = -6.0F;
-                int i = 13;
+                float minSpread = -6.0F;
+                int spreadSpan = 13;
 
-                for (int j = 0; j < 4; j++) {
-                    this.clientSideIllusionOffsets[0][j] = this.clientSideIllusionOffsets[1][j];
-                    this.clientSideIllusionOffsets[1][j] = new Vec3(
+                for (int i = 0; i < 4; i++) {
+                    this.clientSideIllusionOffsets[0][i] = this.clientSideIllusionOffsets[1][i];
+                    this.clientSideIllusionOffsets[1][i] = new Vec3(
                         (-6.0F + this.random.nextInt(13)) * 0.5, Math.max(0, this.random.nextInt(6) - 4), (-6.0F + this.random.nextInt(13)) * 0.5
                     );
                 }
 
-                for (int k = 0; k < 16; k++) {
+                for (int i = 0; i < 16; i++) {
                     this.level().addParticle(ParticleTypes.CLOUD, this.getRandomX(0.5), this.getRandomY(), this.getZ(0.5), 0.0, 0.0, 0.0);
                 }
 
@@ -120,9 +117,9 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
             } else if (this.hurtTime == this.hurtDuration - 1) {
                 this.clientSideIllusionTicks = 3;
 
-                for (int l = 0; l < 4; l++) {
-                    this.clientSideIllusionOffsets[0][l] = this.clientSideIllusionOffsets[1][l];
-                    this.clientSideIllusionOffsets[1][l] = new Vec3(0.0, 0.0, 0.0);
+                for (int i = 0; i < 4; i++) {
+                    this.clientSideIllusionOffsets[0][i] = this.clientSideIllusionOffsets[1][i];
+                    this.clientSideIllusionOffsets[1][i] = new Vec3(0.0, 0.0, 0.0);
                 }
             }
         }
@@ -133,20 +130,20 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         return SoundEvents.ILLUSIONER_AMBIENT;
     }
 
-    public Vec3[] getIllusionOffsets(float f) {
+    public Vec3[] getIllusionOffsets(final float a) {
         if (this.clientSideIllusionTicks <= 0) {
             return this.clientSideIllusionOffsets[1];
         }
 
-        double d = (this.clientSideIllusionTicks - f) / 3.0F;
-        d = Math.pow(d, 0.25);
-        Vec3[] vec3s = new Vec3[4];
+        double scale = (this.clientSideIllusionTicks - a) / 3.0F;
+        scale = Math.pow(scale, 0.25);
+        Vec3[] offsets = new Vec3[4];
 
         for (int i = 0; i < 4; i++) {
-            vec3s[i] = this.clientSideIllusionOffsets[1][i].scale(1.0 - d).add(this.clientSideIllusionOffsets[0][i].scale(d));
+            offsets[i] = this.clientSideIllusionOffsets[1][i].scale(1.0 - scale).add(this.clientSideIllusionOffsets[0][i].scale(scale));
         }
 
-        return vec3s;
+        return offsets;
     }
 
     @Override
@@ -160,7 +157,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.ILLUSIONER_HURT;
     }
 
@@ -170,20 +167,22 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
     }
 
     @Override
-    public void applyRaidBuffs(ServerLevel serverLevel, int i, boolean bl) {
+    public void applyRaidBuffs(final ServerLevel level, final int wave, final boolean isCaptain) {
     }
 
     @Override
-    public void performRangedAttack(LivingEntity livingEntity, float f) {
-        ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
-        ItemStack itemStack2 = this.getProjectile(itemStack);
-        AbstractArrow abstractArrow = ProjectileUtil.getMobArrow(this, itemStack2, f, itemStack);
-        double d = livingEntity.getX() - this.getX();
-        double e = livingEntity.getY(0.3333333333333333) - abstractArrow.getY();
-        double g = livingEntity.getZ() - this.getZ();
-        double h = Math.sqrt(d * d + g * g);
+    public void performRangedAttack(final LivingEntity target, final float power) {
+        ItemStack bowItem = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
+        ItemStack projectile = this.getProjectile(bowItem);
+        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, projectile, power, bowItem);
+        double xd = target.getX() - this.getX();
+        double yd = target.getY(0.3333333333333333) - arrow.getY();
+        double zd = target.getZ() - this.getZ();
+        double distanceToTarget = Math.sqrt(xd * xd + zd * zd);
         if (this.level() instanceof ServerLevel serverLevel) {
-            Projectile.spawnProjectileUsingShoot(abstractArrow, serverLevel, itemStack2, d, e + h * 0.2F, g, 1.6F, 14 - serverLevel.getDifficulty().getId() * 4);
+            Projectile.spawnProjectileUsingShoot(
+                arrow, serverLevel, projectile, xd, yd + distanceToTarget * 0.2F, zd, 1.6F, 14 - serverLevel.getDifficulty().getId() * 4
+            );
         }
 
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
@@ -198,7 +197,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         }
     }
 
-    class IllusionerBlindnessSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+    private class IllusionerBlindnessSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         private int lastTargetId;
 
         @Override
@@ -217,9 +216,9 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         @Override
         public void start() {
             super.start();
-            LivingEntity livingEntity = Illusioner.this.getTarget();
-            if (livingEntity != null) {
-                this.lastTargetId = livingEntity.getId();
+            LivingEntity target = Illusioner.this.getTarget();
+            if (target != null) {
+                this.lastTargetId = target.getId();
             }
         }
 
@@ -249,7 +248,7 @@ public class Illusioner extends SpellcasterIllager implements RangedAttackMob {
         }
     }
 
-    class IllusionerMirrorSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+    private class IllusionerMirrorSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         @Override
         public boolean canUse() {
             return !super.canUse() ? false : !Illusioner.this.hasEffect(MobEffects.INVISIBILITY);

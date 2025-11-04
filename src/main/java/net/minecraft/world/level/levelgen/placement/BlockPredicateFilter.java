@@ -8,22 +8,21 @@ import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 
 public class BlockPredicateFilter extends PlacementFilter {
     public static final MapCodec<BlockPredicateFilter> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockPredicate.CODEC.fieldOf("predicate").forGetter(blockPredicateFilter -> blockPredicateFilter.predicate))
-            .apply(instance, BlockPredicateFilter::new)
+        i -> i.group(BlockPredicate.CODEC.fieldOf("predicate").forGetter(c -> c.predicate)).apply(i, BlockPredicateFilter::new)
     );
     private final BlockPredicate predicate;
 
-    private BlockPredicateFilter(BlockPredicate blockPredicate) {
-        this.predicate = blockPredicate;
+    private BlockPredicateFilter(final BlockPredicate predicate) {
+        this.predicate = predicate;
     }
 
-    public static BlockPredicateFilter forPredicate(BlockPredicate blockPredicate) {
-        return new BlockPredicateFilter(blockPredicate);
+    public static BlockPredicateFilter forPredicate(final BlockPredicate predicate) {
+        return new BlockPredicateFilter(predicate);
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        return this.predicate.test(placementContext.getLevel(), blockPos);
+    protected boolean shouldPlace(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        return this.predicate.test(context.getLevel(), origin);
     }
 
     @Override

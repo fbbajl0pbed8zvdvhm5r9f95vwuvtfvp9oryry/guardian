@@ -11,24 +11,24 @@ import net.minecraft.world.phys.Vec3;
 public class BreezeWindCharge extends AbstractWindCharge {
     private static final float RADIUS = 3.0F;
 
-    public BreezeWindCharge(EntityType<? extends AbstractWindCharge> entityType, Level level) {
-        super(entityType, level);
+    public BreezeWindCharge(final EntityType<? extends AbstractWindCharge> type, final Level level) {
+        super(type, level);
     }
 
-    public BreezeWindCharge(Breeze breeze, Level level) {
+    public BreezeWindCharge(final Breeze breeze, final Level level) {
         super(EntityType.BREEZE_WIND_CHARGE, level, breeze, breeze.getX(), breeze.getFiringYPosition(), breeze.getZ());
     }
 
     @Override
-    protected void explode(Vec3 vec3) {
+    protected void explode(final Vec3 position) {
         this.level()
             .explode(
                 this,
                 null,
                 EXPLOSION_DAMAGE_CALCULATOR,
-                vec3.x(),
-                vec3.y(),
-                vec3.z(),
+                position.x(),
+                position.y(),
+                position.z(),
                 3.0F,
                 false,
                 Level.ExplosionInteraction.TRIGGER,

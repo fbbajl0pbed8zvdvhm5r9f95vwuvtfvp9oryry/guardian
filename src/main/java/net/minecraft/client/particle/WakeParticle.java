@@ -10,19 +10,21 @@ import net.minecraft.util.RandomSource;
 public class WakeParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    WakeParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, spriteSet.first());
-        this.sprites = spriteSet;
+    private WakeParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprites.first());
+        this.sprites = sprites;
         this.xd *= 0.3F;
         this.yd = Math.random() * 0.2F + 0.1F;
         this.zd *= 0.3F;
         this.setSize(0.01F, 0.01F);
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
         this.gravity = 0.0F;
-        this.xd = g;
-        this.yd = h;
-        this.zd = i;
+        this.xd = xa;
+        this.yd = ya;
+        this.zd = za;
     }
 
     @Override
@@ -35,7 +37,7 @@ public class WakeParticle extends SingleQuadParticle {
         this.xo = this.x;
         this.yo = this.y;
         this.zo = this.z;
-        int i = 60 - this.lifetime;
+        int life = 60 - this.lifetime;
         if (this.lifetime-- <= 0) {
             this.remove();
         } else {
@@ -44,9 +46,9 @@ public class WakeParticle extends SingleQuadParticle {
             this.xd *= 0.98F;
             this.yd *= 0.98F;
             this.zd *= 0.98F;
-            float f = i * 0.001F;
-            this.setSize(f, f);
-            this.setSprite(this.sprites.get(i % 4, 4));
+            float size = life * 0.001F;
+            this.setSize(size, size);
+            this.setSprite(this.sprites.get(life % 4, 4));
         }
     }
 
@@ -54,22 +56,22 @@ public class WakeParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new WakeParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+            return new WakeParticle(level, x, y, z, xAux, yAux, zAux, this.sprites);
         }
     }
 }

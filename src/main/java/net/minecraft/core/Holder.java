@@ -6,8 +6,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import org.jspecify.annotations.Nullable;
 
@@ -16,13 +16,13 @@ public interface Holder<T> {
 
     boolean isBound();
 
-    boolean is(ResourceLocation resourceLocation);
+    boolean is(Identifier key);
 
-    boolean is(ResourceKey<T> resourceKey);
+    boolean is(ResourceKey<T> key);
 
     boolean is(Predicate<ResourceKey<T>> predicate);
 
-    boolean is(TagKey<T> tagKey);
+    boolean is(TagKey<T> tag);
 
     @Deprecated
     boolean is(Holder<T> holder);
@@ -35,14 +35,14 @@ public interface Holder<T> {
 
     Holder.Kind kind();
 
-    boolean canSerializeIn(HolderOwner<T> holderOwner);
+    boolean canSerializeIn(HolderOwner<T> registry);
 
     default String getRegisteredName() {
-        return this.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("[unregistered]");
+        return this.unwrapKey().map(key -> key.identifier().toString()).orElse("[unregistered]");
     }
 
-    static <T> Holder<T> direct(T object) {
-        return new Holder.Direct<>(object);
+    static <T> Holder<T> direct(final T value) {
+        return new Holder.Direct<>(value);
     }
 
     record Direct<T>(T value) implements Holder<T> {
@@ -52,27 +52,27 @@ public interface Holder<T> {
         }
 
         @Override
-        public boolean is(ResourceLocation resourceLocation) {
+        public boolean is(final Identifier key) {
             return false;
         }
 
         @Override
-        public boolean is(ResourceKey<T> resourceKey) {
+        public boolean is(final ResourceKey<T> key) {
             return false;
         }
 
         @Override
-        public boolean is(TagKey<T> tagKey) {
+        public boolean is(final TagKey<T> tag) {
             return false;
         }
 
         @Override
-        public boolean is(Holder<T> holder) {
+        public boolean is(final Holder<T> holder) {
             return this.value.equals(holder.value());
         }
 
         @Override
-        public boolean is(Predicate<ResourceKey<T>> predicate) {
+        public boolean is(final Predicate<ResourceKey<T>> predicate) {
             return false;
         }
 
@@ -97,7 +97,7 @@ public interface Holder<T> {
         }
 
         @Override
-        public boolean canSerializeIn(HolderOwner<T> holderOwner) {
+        public boolean canSerializeIn(final HolderOwner<T> registry) {
             return true;
         }
 
@@ -119,20 +119,20 @@ public interface Holder<T> {
         private @Nullable ResourceKey<T> key;
         private @Nullable T value;
 
-        protected Reference(Holder.Reference.Type type, HolderOwner<T> holderOwner, @Nullable ResourceKey<T> resourceKey, @Nullable T object) {
-            this.owner = holderOwner;
+        protected Reference(final Holder.Reference.Type type, final HolderOwner<T> owner, final @Nullable ResourceKey<T> key, final @Nullable T value) {
+            this.owner = owner;
             this.type = type;
-            this.key = resourceKey;
-            this.value = object;
+            this.key = key;
+            this.value = value;
         }
 
-        public static <T> Holder.Reference<T> createStandAlone(HolderOwner<T> holderOwner, ResourceKey<T> resourceKey) {
-            return new Holder.Reference<>(Holder.Reference.Type.STAND_ALONE, holderOwner, resourceKey, null);
+        public static <T> Holder.Reference<T> createStandAlone(final HolderOwner<T> owner, final ResourceKey<T> key) {
+            return new Holder.Reference<>(Holder.Reference.Type.STAND_ALONE, owner, key, null);
         }
 
         @Deprecated
-        public static <T> Holder.Reference<T> createIntrusive(HolderOwner<T> holderOwner, @Nullable T object) {
-            return new Holder.Reference<>(Holder.Reference.Type.INTRUSIVE, holderOwner, null, object);
+        public static <T> Holder.Reference<T> createIntrusive(final HolderOwner<T> owner, final @Nullable T value) {
+            return new Holder.Reference<>(Holder.Reference.Type.INTRUSIVE, owner, null, value);
         }
 
         public ResourceKey<T> key() {
@@ -153,13 +153,13 @@ public interface Holder<T> {
         }
 
         @Override
-        public boolean is(ResourceLocation resourceLocation) {
-            return this.key().location().equals(resourceLocation);
+        public boolean is(final Identifier key) {
+            return this.key().identifier().equals(key);
         }
 
         @Override
-        public boolean is(ResourceKey<T> resourceKey) {
-            return this.key() == resourceKey;
+        public boolean is(final ResourceKey<T> key) {
+            return this.key() == key;
         }
 
         private Set<TagKey<T>> boundTags() {
@@ -171,23 +171,23 @@ public interface Holder<T> {
         }
 
         @Override
-        public boolean is(TagKey<T> tagKey) {
-            return this.boundTags().contains(tagKey);
+        public boolean is(final TagKey<T> tag) {
+            return this.boundTags().contains(tag);
         }
 
         @Override
-        public boolean is(Holder<T> holder) {
+        public boolean is(final Holder<T> holder) {
             return holder.is(this.key());
         }
 
         @Override
-        public boolean is(Predicate<ResourceKey<T>> predicate) {
+        public boolean is(final Predicate<ResourceKey<T>> predicate) {
             return predicate.test(this.key());
         }
 
         @Override
-        public boolean canSerializeIn(HolderOwner<T> holderOwner) {
-            return this.owner.canSerializeIn(holderOwner);
+        public boolean canSerializeIn(final HolderOwner<T> context) {
+            return this.owner.canSerializeIn(context);
         }
 
         @Override
@@ -210,24 +210,24 @@ public interface Holder<T> {
             return this.key != null && this.value != null;
         }
 
-        void bindKey(ResourceKey<T> resourceKey) {
-            if (this.key != null && resourceKey != this.key) {
-                throw new IllegalStateException("Can't change holder key: existing=" + this.key + ", new=" + resourceKey);
+        void bindKey(final ResourceKey<T> key) {
+            if (this.key != null && key != this.key) {
+                throw new IllegalStateException("Can't change holder key: existing=" + this.key + ", new=" + key);
             }
 
-            this.key = resourceKey;
+            this.key = key;
         }
 
-        protected void bindValue(T object) {
-            if (this.type == Holder.Reference.Type.INTRUSIVE && this.value != object) {
-                throw new IllegalStateException("Can't change holder " + this.key + " value: existing=" + this.value + ", new=" + object);
+        protected void bindValue(final T value) {
+            if (this.type == Holder.Reference.Type.INTRUSIVE && this.value != value) {
+                throw new IllegalStateException("Can't change holder " + this.key + " value: existing=" + this.value + ", new=" + value);
             }
 
-            this.value = object;
+            this.value = value;
         }
 
-        void bindTags(Collection<TagKey<T>> collection) {
-            this.tags = Set.copyOf(collection);
+        void bindTags(final Collection<TagKey<T>> tags) {
+            this.tags = Set.copyOf(tags);
         }
 
         @Override

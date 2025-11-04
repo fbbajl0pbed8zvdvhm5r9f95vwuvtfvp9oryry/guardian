@@ -13,44 +13,55 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class TntMinecartRenderer extends AbstractMinecartRenderer<MinecartTNT, MinecartTntRenderState> {
-    public TntMinecartRenderer(EntityRendererProvider.Context context) {
+    public TntMinecartRenderer(final EntityRendererProvider.Context context) {
         super(context, ModelLayers.TNT_MINECART);
     }
 
     protected void submitMinecartContents(
-        MinecartTntRenderState minecartTntRenderState, BlockState blockState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i
+        final MinecartTntRenderState state,
+        final BlockState blockState,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords
     ) {
-        float f = minecartTntRenderState.fuseRemainingInTicks;
-        if (f > -1.0F && f < 10.0F) {
-            float g = 1.0F - f / 10.0F;
+        float fuse = state.fuseRemainingInTicks;
+        if (fuse > -1.0F && fuse < 10.0F) {
+            float g = 1.0F - fuse / 10.0F;
             g = Mth.clamp(g, 0.0F, 1.0F);
             g *= g;
             g *= g;
-            float h = 1.0F + g * 0.3F;
-            poseStack.scale(h, h, h);
+            float s = 1.0F + g * 0.3F;
+            poseStack.scale(s, s, s);
         }
 
-        submitWhiteSolidBlock(blockState, poseStack, submitNodeCollector, i, f > -1.0F && (int)f / 5 % 2 == 0, minecartTntRenderState.outlineColor);
+        submitWhiteSolidBlock(blockState, poseStack, submitNodeCollector, lightCoords, fuse > -1.0F && (int)fuse / 5 % 2 == 0, state.outlineColor);
     }
 
-    public static void submitWhiteSolidBlock(BlockState blockState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, boolean bl, int j) {
-        int k;
-        if (bl) {
-            k = OverlayTexture.pack(OverlayTexture.u(1.0F), 10);
+    public static void submitWhiteSolidBlock(
+        final BlockState blockState,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final boolean white,
+        final int outlineColor
+    ) {
+        int overlayCoords;
+        if (white) {
+            overlayCoords = OverlayTexture.pack(OverlayTexture.u(1.0F), 10);
         } else {
-            k = OverlayTexture.NO_OVERLAY;
+            overlayCoords = OverlayTexture.NO_OVERLAY;
         }
 
-        submitNodeCollector.submitBlock(poseStack, blockState, i, k, j);
+        submitNodeCollector.submitBlock(poseStack, blockState, lightCoords, overlayCoords, outlineColor);
     }
 
     public MinecartTntRenderState createRenderState() {
         return new MinecartTntRenderState();
     }
 
-    public void extractRenderState(MinecartTNT minecartTNT, MinecartTntRenderState minecartTntRenderState, float f) {
-        super.extractRenderState(minecartTNT, minecartTntRenderState, f);
-        minecartTntRenderState.fuseRemainingInTicks = minecartTNT.getFuse() > -1 ? minecartTNT.getFuse() - f + 1.0F : -1.0F;
+    public void extractRenderState(final MinecartTNT entity, final MinecartTntRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.fuseRemainingInTicks = entity.getFuse() > -1 ? entity.getFuse() - partialTicks + 1.0F : -1.0F;
     }
 }
 

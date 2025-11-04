@@ -3,7 +3,6 @@ package net.minecraft.client.gui.components;
 import java.time.Duration;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -20,11 +20,11 @@ public class WidgetTooltipHolder {
     private long displayStartTime;
     private boolean wasDisplayed;
 
-    public void setDelay(Duration duration) {
-        this.delay = duration;
+    public void setDelay(final Duration delay) {
+        this.delay = delay;
     }
 
-    public void set(@Nullable Tooltip tooltip) {
+    public void set(final @Nullable Tooltip tooltip) {
         this.tooltip = tooltip;
     }
 
@@ -32,37 +32,44 @@ public class WidgetTooltipHolder {
         return this.tooltip;
     }
 
-    public void refreshTooltipForNextRenderPass(GuiGraphics guiGraphics, int i, int j, boolean bl, boolean bl2, ScreenRectangle screenRectangle) {
+    public void refreshTooltipForNextRenderPass(
+        final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean isHovered, final boolean isFocused, final ScreenRectangle screenRectangle
+    ) {
         if (this.tooltip == null) {
             this.wasDisplayed = false;
         } else {
             Minecraft minecraft = Minecraft.getInstance();
-            boolean bl3 = bl || bl2 && minecraft.getLastInputType().isKeyboard();
-            if (bl3 != this.wasDisplayed) {
-                if (bl3) {
+            boolean shouldDisplay = isHovered || isFocused && minecraft.getLastInputType().isKeyboard();
+            if (shouldDisplay != this.wasDisplayed) {
+                if (shouldDisplay) {
                     this.displayStartTime = Util.getMillis();
                 }
 
-                this.wasDisplayed = bl3;
+                this.wasDisplayed = shouldDisplay;
             }
 
-            if (bl3 && Util.getMillis() - this.displayStartTime > this.delay.toMillis()) {
-                guiGraphics.setTooltipForNextFrame(
-                    minecraft.font, this.tooltip.toCharSequence(minecraft), this.createTooltipPositioner(screenRectangle, bl, bl2), i, j, bl2
+            if (shouldDisplay && Util.getMillis() - this.displayStartTime > this.delay.toMillis()) {
+                graphics.setTooltipForNextFrame(
+                    minecraft.font,
+                    this.tooltip.toCharSequence(minecraft),
+                    this.createTooltipPositioner(screenRectangle, isHovered, isFocused),
+                    mouseX,
+                    mouseY,
+                    isFocused
                 );
             }
         }
     }
 
-    private ClientTooltipPositioner createTooltipPositioner(ScreenRectangle screenRectangle, boolean bl, boolean bl2) {
-        return !bl && bl2 && Minecraft.getInstance().getLastInputType().isKeyboard()
+    private ClientTooltipPositioner createTooltipPositioner(final ScreenRectangle screenRectangle, final boolean isHovered, final boolean isFocused) {
+        return !isHovered && isFocused && Minecraft.getInstance().getLastInputType().isKeyboard()
             ? new BelowOrAboveWidgetTooltipPositioner(screenRectangle)
             : new MenuTooltipPositioner(screenRectangle);
     }
 
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateNarration(final NarrationElementOutput output) {
         if (this.tooltip != null) {
-            this.tooltip.updateNarration(narrationElementOutput);
+            this.tooltip.updateNarration(output);
         }
     }
 }

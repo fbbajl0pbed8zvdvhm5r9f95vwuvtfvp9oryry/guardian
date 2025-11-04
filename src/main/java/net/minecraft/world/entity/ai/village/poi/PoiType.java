@@ -6,14 +6,14 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.state.BlockState;
 
 public record PoiType(Set<BlockState> matchingStates, int maxTickets, int validRange) {
-    public static final Predicate<Holder<PoiType>> NONE = holder -> false;
+    public static final Predicate<Holder<PoiType>> NONE = poiType -> false;
 
     public PoiType {
         matchingStates = Set.copyOf(matchingStates);
     }
 
-    public boolean is(BlockState blockState) {
-        return this.matchingStates.contains(blockState);
+    public boolean is(final BlockState state) {
+        return this.matchingStates.contains(state);
     }
 }
 

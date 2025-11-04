@@ -9,11 +9,11 @@ import net.minecraft.network.codec.StreamCodec;
 public record UseEffects(boolean canSprint, float speedMultiplier) {
     public static final UseEffects DEFAULT = new UseEffects(false, 0.2F);
     public static final Codec<UseEffects> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.BOOL.optionalFieldOf("can_sprint", DEFAULT.canSprint).forGetter(UseEffects::canSprint),
                 Codec.floatRange(0.0F, 1.0F).optionalFieldOf("speed_multiplier", DEFAULT.speedMultiplier).forGetter(UseEffects::speedMultiplier)
             )
-            .apply(instance, UseEffects::new)
+            .apply(i, UseEffects::new)
     );
     public static final StreamCodec<ByteBuf, UseEffects> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.BOOL, UseEffects::canSprint, ByteBufCodecs.FLOAT, UseEffects::speedMultiplier, UseEffects::new

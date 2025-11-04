@@ -29,93 +29,79 @@ public class SpiderModel extends EntityModel<LivingEntityRenderState> {
     private final ModelPart rightFrontLeg;
     private final ModelPart leftFrontLeg;
 
-    public SpiderModel(ModelPart modelPart) {
-        super(modelPart);
-        this.head = modelPart.getChild("head");
-        this.rightHindLeg = modelPart.getChild("right_hind_leg");
-        this.leftHindLeg = modelPart.getChild("left_hind_leg");
-        this.rightMiddleHindLeg = modelPart.getChild("right_middle_hind_leg");
-        this.leftMiddleHindLeg = modelPart.getChild("left_middle_hind_leg");
-        this.rightMiddleFrontLeg = modelPart.getChild("right_middle_front_leg");
-        this.leftMiddleFrontLeg = modelPart.getChild("left_middle_front_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
+    public SpiderModel(final ModelPart root) {
+        super(root);
+        this.head = root.getChild("head");
+        this.rightHindLeg = root.getChild("right_hind_leg");
+        this.leftHindLeg = root.getChild("left_hind_leg");
+        this.rightMiddleHindLeg = root.getChild("right_middle_hind_leg");
+        this.leftMiddleHindLeg = root.getChild("left_middle_hind_leg");
+        this.rightMiddleFrontLeg = root.getChild("right_middle_front_leg");
+        this.leftMiddleFrontLeg = root.getChild("left_middle_front_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.leftFrontLeg = root.getChild("left_front_leg");
     }
 
     public static LayerDefinition createSpiderBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        int i = 15;
-        partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        int yo = 15;
+        root.addOrReplaceChild(
             "head", CubeListBuilder.create().texOffs(32, 4).addBox(-4.0F, -4.0F, -8.0F, 8.0F, 8.0F, 8.0F), PartPose.offset(0.0F, 15.0F, -3.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "body0", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -3.0F, -3.0F, 6.0F, 6.0F, 6.0F), PartPose.offset(0.0F, 15.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "body1", CubeListBuilder.create().texOffs(0, 12).addBox(-5.0F, -4.0F, -6.0F, 10.0F, 8.0F, 12.0F), PartPose.offset(0.0F, 15.0F, 9.0F)
         );
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(18, 0).addBox(-15.0F, -1.0F, -1.0F, 16.0F, 2.0F, 2.0F);
-        CubeListBuilder cubeListBuilder2 = CubeListBuilder.create().texOffs(18, 0).mirror().addBox(-1.0F, -1.0F, -1.0F, 16.0F, 2.0F, 2.0F);
-        float f = (float) (Math.PI / 4);
-        float g = (float) (Math.PI / 8);
-        partDefinition.addOrReplaceChild(
-            "right_hind_leg", cubeListBuilder, PartPose.offsetAndRotation(-4.0F, 15.0F, 2.0F, 0.0F, (float) (Math.PI / 4), (float) (-Math.PI / 4))
+        CubeListBuilder rightLeg = CubeListBuilder.create().texOffs(18, 0).addBox(-15.0F, -1.0F, -1.0F, 16.0F, 2.0F, 2.0F);
+        CubeListBuilder leftLeg = CubeListBuilder.create().texOffs(18, 0).mirror().addBox(-1.0F, -1.0F, -1.0F, 16.0F, 2.0F, 2.0F);
+        float legZRot = (float) (Math.PI / 4);
+        float legYRotSpan = (float) (Math.PI / 8);
+        root.addOrReplaceChild("right_hind_leg", rightLeg, PartPose.offsetAndRotation(-4.0F, 15.0F, 2.0F, 0.0F, (float) (Math.PI / 4), (float) (-Math.PI / 4)));
+        root.addOrReplaceChild("left_hind_leg", leftLeg, PartPose.offsetAndRotation(4.0F, 15.0F, 2.0F, 0.0F, (float) (-Math.PI / 4), (float) (Math.PI / 4)));
+        root.addOrReplaceChild("right_middle_hind_leg", rightLeg, PartPose.offsetAndRotation(-4.0F, 15.0F, 1.0F, 0.0F, (float) (Math.PI / 8), -0.58119464F));
+        root.addOrReplaceChild("left_middle_hind_leg", leftLeg, PartPose.offsetAndRotation(4.0F, 15.0F, 1.0F, 0.0F, (float) (-Math.PI / 8), 0.58119464F));
+        root.addOrReplaceChild("right_middle_front_leg", rightLeg, PartPose.offsetAndRotation(-4.0F, 15.0F, 0.0F, 0.0F, (float) (-Math.PI / 8), -0.58119464F));
+        root.addOrReplaceChild("left_middle_front_leg", leftLeg, PartPose.offsetAndRotation(4.0F, 15.0F, 0.0F, 0.0F, (float) (Math.PI / 8), 0.58119464F));
+        root.addOrReplaceChild(
+            "right_front_leg", rightLeg, PartPose.offsetAndRotation(-4.0F, 15.0F, -1.0F, 0.0F, (float) (-Math.PI / 4), (float) (-Math.PI / 4))
         );
-        partDefinition.addOrReplaceChild(
-            "left_hind_leg", cubeListBuilder2, PartPose.offsetAndRotation(4.0F, 15.0F, 2.0F, 0.0F, (float) (-Math.PI / 4), (float) (Math.PI / 4))
-        );
-        partDefinition.addOrReplaceChild(
-            "right_middle_hind_leg", cubeListBuilder, PartPose.offsetAndRotation(-4.0F, 15.0F, 1.0F, 0.0F, (float) (Math.PI / 8), -0.58119464F)
-        );
-        partDefinition.addOrReplaceChild(
-            "left_middle_hind_leg", cubeListBuilder2, PartPose.offsetAndRotation(4.0F, 15.0F, 1.0F, 0.0F, (float) (-Math.PI / 8), 0.58119464F)
-        );
-        partDefinition.addOrReplaceChild(
-            "right_middle_front_leg", cubeListBuilder, PartPose.offsetAndRotation(-4.0F, 15.0F, 0.0F, 0.0F, (float) (-Math.PI / 8), -0.58119464F)
-        );
-        partDefinition.addOrReplaceChild(
-            "left_middle_front_leg", cubeListBuilder2, PartPose.offsetAndRotation(4.0F, 15.0F, 0.0F, 0.0F, (float) (Math.PI / 8), 0.58119464F)
-        );
-        partDefinition.addOrReplaceChild(
-            "right_front_leg", cubeListBuilder, PartPose.offsetAndRotation(-4.0F, 15.0F, -1.0F, 0.0F, (float) (-Math.PI / 4), (float) (-Math.PI / 4))
-        );
-        partDefinition.addOrReplaceChild(
-            "left_front_leg", cubeListBuilder2, PartPose.offsetAndRotation(4.0F, 15.0F, -1.0F, 0.0F, (float) (Math.PI / 4), (float) (Math.PI / 4))
-        );
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        root.addOrReplaceChild("left_front_leg", leftLeg, PartPose.offsetAndRotation(4.0F, 15.0F, -1.0F, 0.0F, (float) (Math.PI / 4), (float) (Math.PI / 4)));
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
-    public void setupAnim(LivingEntityRenderState livingEntityRenderState) {
-        super.setupAnim(livingEntityRenderState);
-        this.head.yRot = livingEntityRenderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = livingEntityRenderState.xRot * (float) (Math.PI / 180.0);
-        float f = livingEntityRenderState.walkAnimationPos * 0.6662F;
-        float g = livingEntityRenderState.walkAnimationSpeed;
-        float h = -(Mth.cos(f * 2.0F + 0.0F) * 0.4F) * g;
-        float i = -(Mth.cos(f * 2.0F + (float) Math.PI) * 0.4F) * g;
-        float j = -(Mth.cos(f * 2.0F + (float) (Math.PI / 2)) * 0.4F) * g;
-        float k = -(Mth.cos(f * 2.0F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * g;
-        float l = Math.abs(Mth.sin(f + 0.0F) * 0.4F) * g;
-        float m = Math.abs(Mth.sin(f + (float) Math.PI) * 0.4F) * g;
-        float n = Math.abs(Mth.sin(f + (float) (Math.PI / 2)) * 0.4F) * g;
-        float o = Math.abs(Mth.sin(f + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * g;
-        this.rightHindLeg.yRot += h;
-        this.leftHindLeg.yRot -= h;
-        this.rightMiddleHindLeg.yRot += i;
-        this.leftMiddleHindLeg.yRot -= i;
-        this.rightMiddleFrontLeg.yRot += j;
-        this.leftMiddleFrontLeg.yRot -= j;
-        this.rightFrontLeg.yRot += k;
-        this.leftFrontLeg.yRot -= k;
-        this.rightHindLeg.zRot += l;
-        this.leftHindLeg.zRot -= l;
-        this.rightMiddleHindLeg.zRot += m;
-        this.leftMiddleHindLeg.zRot -= m;
-        this.rightMiddleFrontLeg.zRot += n;
-        this.leftMiddleFrontLeg.zRot -= n;
-        this.rightFrontLeg.zRot += o;
-        this.leftFrontLeg.zRot -= o;
+    public void setupAnim(final LivingEntityRenderState state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        float animationPos = state.walkAnimationPos * 0.6662F;
+        float animationSpeed = state.walkAnimationSpeed;
+        float swingHind = -(Mth.cos(animationPos * 2.0F + 0.0F) * 0.4F) * animationSpeed;
+        float swingMiddleHind = -(Mth.cos(animationPos * 2.0F + (float) Math.PI) * 0.4F) * animationSpeed;
+        float swingMiddleFront = -(Mth.cos(animationPos * 2.0F + (float) (Math.PI / 2)) * 0.4F) * animationSpeed;
+        float swingFront = -(Mth.cos(animationPos * 2.0F + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * animationSpeed;
+        float stepHind = Math.abs(Mth.sin(animationPos + 0.0F) * 0.4F) * animationSpeed;
+        float stepMiddleHind = Math.abs(Mth.sin(animationPos + (float) Math.PI) * 0.4F) * animationSpeed;
+        float stepMiddleFrontHind = Math.abs(Mth.sin(animationPos + (float) (Math.PI / 2)) * 0.4F) * animationSpeed;
+        float stepFront = Math.abs(Mth.sin(animationPos + (float) (Math.PI * 3.0 / 2.0)) * 0.4F) * animationSpeed;
+        this.rightHindLeg.yRot += swingHind;
+        this.leftHindLeg.yRot -= swingHind;
+        this.rightMiddleHindLeg.yRot += swingMiddleHind;
+        this.leftMiddleHindLeg.yRot -= swingMiddleHind;
+        this.rightMiddleFrontLeg.yRot += swingMiddleFront;
+        this.leftMiddleFrontLeg.yRot -= swingMiddleFront;
+        this.rightFrontLeg.yRot += swingFront;
+        this.leftFrontLeg.yRot -= swingFront;
+        this.rightHindLeg.zRot += stepHind;
+        this.leftHindLeg.zRot -= stepHind;
+        this.rightMiddleHindLeg.zRot += stepMiddleHind;
+        this.leftMiddleHindLeg.zRot -= stepMiddleHind;
+        this.rightMiddleFrontLeg.zRot += stepMiddleFrontHind;
+        this.leftMiddleFrontLeg.zRot -= stepMiddleFrontHind;
+        this.rightFrontLeg.zRot += stepFront;
+        this.leftFrontLeg.zRot -= stepFront;
     }
 }
 

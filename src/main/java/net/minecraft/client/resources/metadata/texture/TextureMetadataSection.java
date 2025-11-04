@@ -12,12 +12,12 @@ public record TextureMetadataSection(boolean blur, boolean clamp, MipmapStrategy
     public static final boolean DEFAULT_BLUR = false;
     public static final boolean DEFAULT_CLAMP = false;
     public static final Codec<TextureMetadataSection> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.BOOL.optionalFieldOf("blur", false).forGetter(TextureMetadataSection::blur),
                 Codec.BOOL.optionalFieldOf("clamp", false).forGetter(TextureMetadataSection::clamp),
                 MipmapStrategy.CODEC.optionalFieldOf("mipmap_strategy", MipmapStrategy.AUTO).forGetter(TextureMetadataSection::mipmapStrategy)
             )
-            .apply(instance, TextureMetadataSection::new)
+            .apply(i, TextureMetadataSection::new)
     );
     public static final MetadataSectionType<TextureMetadataSection> TYPE = new MetadataSectionType<>("texture", CODEC);
 }

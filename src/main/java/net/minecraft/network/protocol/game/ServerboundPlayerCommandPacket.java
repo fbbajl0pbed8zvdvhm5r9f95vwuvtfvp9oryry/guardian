@@ -14,26 +14,26 @@ public class ServerboundPlayerCommandPacket implements Packet<ServerGamePacketLi
     private final ServerboundPlayerCommandPacket.Action action;
     private final int data;
 
-    public ServerboundPlayerCommandPacket(Entity entity, ServerboundPlayerCommandPacket.Action action) {
+    public ServerboundPlayerCommandPacket(final Entity entity, final ServerboundPlayerCommandPacket.Action action) {
         this(entity, action, 0);
     }
 
-    public ServerboundPlayerCommandPacket(Entity entity, ServerboundPlayerCommandPacket.Action action, int i) {
+    public ServerboundPlayerCommandPacket(final Entity entity, final ServerboundPlayerCommandPacket.Action action, final int data) {
         this.id = entity.getId();
         this.action = action;
-        this.data = i;
+        this.data = data;
     }
 
-    private ServerboundPlayerCommandPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
-        this.action = friendlyByteBuf.readEnum(ServerboundPlayerCommandPacket.Action.class);
-        this.data = friendlyByteBuf.readVarInt();
+    private ServerboundPlayerCommandPacket(final FriendlyByteBuf input) {
+        this.id = input.readVarInt();
+        this.action = input.readEnum(ServerboundPlayerCommandPacket.Action.class);
+        this.data = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.id);
-        friendlyByteBuf.writeEnum(this.action);
-        friendlyByteBuf.writeVarInt(this.data);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        output.writeEnum(this.action);
+        output.writeVarInt(this.data);
     }
 
     @Override
@@ -41,8 +41,8 @@ public class ServerboundPlayerCommandPacket implements Packet<ServerGamePacketLi
         return GamePacketTypes.SERVERBOUND_PLAYER_COMMAND;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handlePlayerCommand(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handlePlayerCommand(this);
     }
 
     public int getId() {

@@ -13,33 +13,33 @@ public class VoidStartPlatformFeature extends Feature<NoneFeatureConfiguration> 
     private static final int PLATFORM_RADIUS = 16;
     private static final int PLATFORM_RADIUS_CHUNKS = 1;
 
-    public VoidStartPlatformFeature(Codec<NoneFeatureConfiguration> codec) {
+    public VoidStartPlatformFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
-    private static int checkerboardDistance(int i, int j, int k, int l) {
-        return Math.max(Math.abs(i - k), Math.abs(j - l));
+    private static int checkerboardDistance(final int xa, final int za, final int xb, final int zb) {
+        return Math.max(Math.abs(xa - xb), Math.abs(za - zb));
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        ChunkPos chunkPos = new ChunkPos(featurePlaceContext.origin());
-        if (checkerboardDistance(chunkPos.x, chunkPos.z, PLATFORM_ORIGIN_CHUNK.x, PLATFORM_ORIGIN_CHUNK.z) > 1) {
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        ChunkPos currentChunkPos = new ChunkPos(context.origin());
+        if (checkerboardDistance(currentChunkPos.x, currentChunkPos.z, PLATFORM_ORIGIN_CHUNK.x, PLATFORM_ORIGIN_CHUNK.z) > 1) {
             return true;
         }
 
-        BlockPos blockPos = PLATFORM_OFFSET.atY(featurePlaceContext.origin().getY() + PLATFORM_OFFSET.getY());
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        BlockPos platformOrigin = PLATFORM_OFFSET.atY(context.origin().getY() + PLATFORM_OFFSET.getY());
+        BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 
-        for (int i = chunkPos.getMinBlockZ(); i <= chunkPos.getMaxBlockZ(); i++) {
-            for (int j = chunkPos.getMinBlockX(); j <= chunkPos.getMaxBlockX(); j++) {
-                if (checkerboardDistance(blockPos.getX(), blockPos.getZ(), j, i) <= 16) {
-                    mutableBlockPos.set(j, blockPos.getY(), i);
-                    if (mutableBlockPos.equals(blockPos)) {
-                        worldGenLevel.setBlock(mutableBlockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
+        for (int z = currentChunkPos.getMinBlockZ(); z <= currentChunkPos.getMaxBlockZ(); z++) {
+            for (int x = currentChunkPos.getMinBlockX(); x <= currentChunkPos.getMaxBlockX(); x++) {
+                if (checkerboardDistance(platformOrigin.getX(), platformOrigin.getZ(), x, z) <= 16) {
+                    blockPos.set(x, platformOrigin.getY(), z);
+                    if (blockPos.equals(platformOrigin)) {
+                        level.setBlock(blockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
                     } else {
-                        worldGenLevel.setBlock(mutableBlockPos, Blocks.STONE.defaultBlockState(), 2);
+                        level.setBlock(blockPos, Blocks.STONE.defaultBlockState(), 2);
                     }
                 }
             }

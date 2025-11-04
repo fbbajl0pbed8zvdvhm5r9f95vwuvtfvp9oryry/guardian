@@ -17,7 +17,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.metrics.MetricCategory;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jspecify.annotations.Nullable;
@@ -39,12 +39,12 @@ public class ActiveProfiler implements ProfileCollector {
     private final BooleanSupplier suppressWarnings;
     private final Set<Pair<String, MetricCategory>> chartedPaths = new ObjectArraySet<>();
 
-    public ActiveProfiler(LongSupplier longSupplier, IntSupplier intSupplier, BooleanSupplier booleanSupplier) {
-        this.startTimeNano = longSupplier.getAsLong();
-        this.getRealTime = longSupplier;
-        this.startTimeTicks = intSupplier.getAsInt();
-        this.getTickTime = intSupplier;
-        this.suppressWarnings = booleanSupplier;
+    public ActiveProfiler(final LongSupplier getRealTime, final IntSupplier getTickTime, final BooleanSupplier suppressWarnings) {
+        this.startTimeNano = getRealTime.getAsLong();
+        this.getRealTime = getRealTime;
+        this.startTimeTicks = getTickTime.getAsInt();
+        this.getTickTime = getTickTime;
+        this.suppressWarnings = suppressWarnings;
     }
 
     @Override
@@ -76,15 +76,15 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public void push(String string) {
+    public void push(final String name) {
         if (!this.started) {
-            LOGGER.error("Cannot push '{}' to profiler if profiler tick hasn't started - missing startTick()?", string);
+            LOGGER.error("Cannot push '{}' to profiler if profiler tick hasn't started - missing startTick()?", name);
         } else {
             if (!this.path.isEmpty()) {
                 this.path = this.path + "\u001e";
             }
 
-            this.path = this.path + string;
+            this.path = this.path + name;
             this.paths.add(this.path);
             this.startTimes.add(Util.getNanos());
             this.currentEntry = null;
@@ -92,13 +92,13 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public void push(Supplier<String> supplier) {
-        this.push(supplier.get());
+    public void push(final Supplier<String> name) {
+        this.push(name.get());
     }
 
     @Override
-    public void markForCharting(MetricCategory metricCategory) {
-        this.chartedPaths.add(Pair.of(this.path, metricCategory));
+    public void markForCharting(final MetricCategory category) {
+        this.chartedPaths.add(Pair.of(this.path, category));
     }
 
     @Override
@@ -108,20 +108,20 @@ public class ActiveProfiler implements ProfileCollector {
         } else if (this.startTimes.isEmpty()) {
             LOGGER.error("Tried to pop one too many times! Mismatched push() and pop()?");
         } else {
-            long l = Util.getNanos();
-            long m = this.startTimes.removeLong(this.startTimes.size() - 1);
+            long endTime = Util.getNanos();
+            long startTime = this.startTimes.removeLong(this.startTimes.size() - 1);
             this.paths.removeLast();
-            long n = l - m;
-            ActiveProfiler.PathEntry pathEntry = this.getCurrentEntry();
-            pathEntry.accumulatedDuration += n;
-            pathEntry.count++;
-            pathEntry.maxDuration = Math.max(pathEntry.maxDuration, n);
-            pathEntry.minDuration = Math.min(pathEntry.minDuration, n);
-            if (n > WARNING_TIME_NANOS && !this.suppressWarnings.getAsBoolean()) {
+            long time = endTime - startTime;
+            ActiveProfiler.PathEntry currentEntry = this.getCurrentEntry();
+            currentEntry.accumulatedDuration += time;
+            currentEntry.count++;
+            currentEntry.maxDuration = Math.max(currentEntry.maxDuration, time);
+            currentEntry.minDuration = Math.min(currentEntry.minDuration, time);
+            if (time > WARNING_TIME_NANOS && !this.suppressWarnings.getAsBoolean()) {
                 LOGGER.warn(
                     "Something's taking too long! '{}' took aprox {} ms",
                     LogUtils.defer(() -> ProfileResults.demanglePath(this.path)),
-                    LogUtils.defer(() -> n / 1000000.0)
+                    LogUtils.defer(() -> time / 1000000.0)
                 );
             }
 
@@ -131,33 +131,33 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public void popPush(String string) {
+    public void popPush(final String name) {
         this.pop();
-        this.push(string);
+        this.push(name);
     }
 
     @Override
-    public void popPush(Supplier<String> supplier) {
+    public void popPush(final Supplier<String> name) {
         this.pop();
-        this.push(supplier);
+        this.push(name);
     }
 
     private ActiveProfiler.PathEntry getCurrentEntry() {
         if (this.currentEntry == null) {
-            this.currentEntry = this.entries.computeIfAbsent(this.path, string -> new ActiveProfiler.PathEntry());
+            this.currentEntry = this.entries.computeIfAbsent(this.path, key -> new ActiveProfiler.PathEntry());
         }
 
         return this.currentEntry;
     }
 
     @Override
-    public void incrementCounter(String string, int i) {
-        this.getCurrentEntry().counters.addTo(string, i);
+    public void incrementCounter(final String name, final int amount) {
+        this.getCurrentEntry().counters.addTo(name, amount);
     }
 
     @Override
-    public void incrementCounter(Supplier<String> supplier, int i) {
-        this.getCurrentEntry().counters.addTo(supplier.get(), i);
+    public void incrementCounter(final Supplier<String> name, final int amount) {
+        this.getCurrentEntry().counters.addTo(name.get(), amount);
     }
 
     @Override
@@ -166,8 +166,8 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public ActiveProfiler.@Nullable PathEntry getEntry(String string) {
-        return this.entries.get(string);
+    public ActiveProfiler.@Nullable PathEntry getEntry(final String path) {
+        return this.entries.get(path);
     }
 
     @Override
@@ -176,11 +176,11 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     public static class PathEntry implements ProfilerPathEntry {
-        long maxDuration = Long.MIN_VALUE;
-        long minDuration = Long.MAX_VALUE;
-        long accumulatedDuration;
-        long count;
-        final Object2LongOpenHashMap<String> counters = new Object2LongOpenHashMap<>();
+        private long maxDuration = Long.MIN_VALUE;
+        private long minDuration = Long.MAX_VALUE;
+        private long accumulatedDuration;
+        private long count;
+        private final Object2LongOpenHashMap<String> counters = new Object2LongOpenHashMap<>();
 
         @Override
         public long getDuration() {

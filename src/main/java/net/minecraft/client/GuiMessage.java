@@ -14,17 +14,17 @@ import org.jspecify.annotations.Nullable;
 public record GuiMessage(int addedTime, Component content, @Nullable MessageSignature signature, @Nullable GuiMessageTag tag) {
     private static final int MESSAGE_TAG_MARGIN_LEFT = 4;
 
-    public List<FormattedCharSequence> splitLines(Font font, int i) {
+    public List<FormattedCharSequence> splitLines(final Font font, int maxWidth) {
         if (this.tag != null && this.tag.icon() != null) {
-            i -= this.tag.icon().width + 4 + 2;
+            maxWidth -= this.tag.icon().width + 4 + 2;
         }
 
-        return ComponentRenderUtils.wrapComponents(this.content, i, font);
+        return ComponentRenderUtils.wrapComponents(this.content, maxWidth, font);
     }
 
     @Environment(EnvType.CLIENT)
     public record Line(int addedTime, FormattedCharSequence content, @Nullable GuiMessageTag tag, boolean endOfEntry) {
-        public int getTagIconLeft(Font font) {
+        public int getTagIconLeft(final Font font) {
             return font.width(this.content) + 4;
         }
     }

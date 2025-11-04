@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class PlayerUUIDFix extends AbstractUUIDFix {
-    public PlayerUUIDFix(Schema schema) {
-        super(schema, References.PLAYER);
+    public PlayerUUIDFix(final Schema outputSchema) {
+        super(outputSchema, References.PLAYER);
     }
 
     @Override
@@ -15,14 +15,14 @@ public class PlayerUUIDFix extends AbstractUUIDFix {
         return this.fixTypeEverywhereTyped(
             "PlayerUUIDFix",
             this.getInputSchema().getType(this.typeReference),
-            typed -> {
-                OpticFinder<?> opticFinder = typed.getType().findField("RootVehicle");
-                return typed.updateTyped(
-                        opticFinder,
-                        opticFinder.type(),
-                        typedx -> typedx.update(DSL.remainderFinder(), dynamic -> replaceUUIDLeastMost(dynamic, "Attach", "Attach").orElse(dynamic))
+            input -> {
+                OpticFinder<?> rootVehicleFinder = input.getType().findField("RootVehicle");
+                return input.updateTyped(
+                        rootVehicleFinder,
+                        rootVehicleFinder.type(),
+                        rootVehicle -> rootVehicle.update(DSL.remainderFinder(), tag -> replaceUUIDLeastMost(tag, "Attach", "Attach").orElse(tag))
                     )
-                    .update(DSL.remainderFinder(), dynamic -> EntityUUIDFix.updateEntityUUID(EntityUUIDFix.updateLivingEntity(dynamic)));
+                    .update(DSL.remainderFinder(), tag -> EntityUUIDFix.updateEntityUUID(EntityUUIDFix.updateLivingEntity(tag)));
             }
         );
     }

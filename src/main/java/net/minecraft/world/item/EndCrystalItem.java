@@ -15,44 +15,44 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 
 public class EndCrystalItem extends Item {
-    public EndCrystalItem(Item.Properties properties) {
+    public EndCrystalItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        BlockState blockState = level.getBlockState(blockPos);
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState blockState = level.getBlockState(pos);
         if (!blockState.is(Blocks.OBSIDIAN) && !blockState.is(Blocks.BEDROCK)) {
             return InteractionResult.FAIL;
         }
 
-        BlockPos blockPos2 = blockPos.above();
-        if (!level.isEmptyBlock(blockPos2)) {
+        BlockPos above = pos.above();
+        if (!level.isEmptyBlock(above)) {
             return InteractionResult.FAIL;
         }
 
-        double d = blockPos2.getX();
-        double e = blockPos2.getY();
-        double f = blockPos2.getZ();
-        List<Entity> list = level.getEntities(null, new AABB(d, e, f, d + 1.0, e + 2.0, f + 1.0));
-        if (!list.isEmpty()) {
+        double x = above.getX();
+        double y = above.getY();
+        double z = above.getZ();
+        List<Entity> entities = level.getEntities(null, new AABB(x, y, z, x + 1.0, y + 2.0, z + 1.0));
+        if (!entities.isEmpty()) {
             return InteractionResult.FAIL;
         }
 
         if (level instanceof ServerLevel) {
-            EndCrystal endCrystal = new EndCrystal(level, d + 0.5, e, f + 0.5);
-            endCrystal.setShowBottom(false);
-            level.addFreshEntity(endCrystal);
-            level.gameEvent(useOnContext.getPlayer(), GameEvent.ENTITY_PLACE, blockPos2);
-            EndDragonFight endDragonFight = ((ServerLevel)level).getDragonFight();
-            if (endDragonFight != null) {
-                endDragonFight.tryRespawn();
+            EndCrystal crystal = new EndCrystal(level, x + 0.5, y, z + 0.5);
+            crystal.setShowBottom(false);
+            level.addFreshEntity(crystal);
+            level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, above);
+            EndDragonFight fight = ((ServerLevel)level).getDragonFight();
+            if (fight != null) {
+                fight.tryRespawn();
             }
         }
 
-        useOnContext.getItemInHand().shrink(1);
+        context.getItemInHand().shrink(1);
         return InteractionResult.SUCCESS;
     }
 }

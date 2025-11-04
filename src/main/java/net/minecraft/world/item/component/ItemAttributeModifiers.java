@@ -20,7 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -47,76 +47,76 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
         return new ItemAttributeModifiers.Builder();
     }
 
-    public ItemAttributeModifiers withModifierAdded(Holder<Attribute> holder, AttributeModifier attributeModifier, EquipmentSlotGroup equipmentSlotGroup) {
-        ImmutableList.Builder<ItemAttributeModifiers.Entry> builder = ImmutableList.builderWithExpectedSize(this.modifiers.size() + 1);
+    public ItemAttributeModifiers withModifierAdded(final Holder<Attribute> attribute, final AttributeModifier modifier, final EquipmentSlotGroup slot) {
+        ImmutableList.Builder<ItemAttributeModifiers.Entry> newModifiers = ImmutableList.builderWithExpectedSize(this.modifiers.size() + 1);
 
         for (ItemAttributeModifiers.Entry entry : this.modifiers) {
-            if (!entry.matches(holder, attributeModifier.id())) {
-                builder.add(entry);
+            if (!entry.matches(attribute, modifier.id())) {
+                newModifiers.add(entry);
             }
         }
 
-        builder.add(new ItemAttributeModifiers.Entry(holder, attributeModifier, equipmentSlotGroup));
-        return new ItemAttributeModifiers(builder.build());
+        newModifiers.add(new ItemAttributeModifiers.Entry(attribute, modifier, slot));
+        return new ItemAttributeModifiers(newModifiers.build());
     }
 
-    public void forEach(EquipmentSlotGroup equipmentSlotGroup, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> triConsumer) {
+    public void forEach(final EquipmentSlotGroup slot, final TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> consumer) {
         for (ItemAttributeModifiers.Entry entry : this.modifiers) {
-            if (entry.slot.equals(equipmentSlotGroup)) {
-                triConsumer.accept(entry.attribute, entry.modifier, entry.display);
-            }
-        }
-    }
-
-    public void forEach(EquipmentSlotGroup equipmentSlotGroup, BiConsumer<Holder<Attribute>, AttributeModifier> biConsumer) {
-        for (ItemAttributeModifiers.Entry entry : this.modifiers) {
-            if (entry.slot.equals(equipmentSlotGroup)) {
-                biConsumer.accept(entry.attribute, entry.modifier);
+            if (entry.slot.equals(slot)) {
+                consumer.accept(entry.attribute, entry.modifier, entry.display);
             }
         }
     }
 
-    public void forEach(EquipmentSlot equipmentSlot, BiConsumer<Holder<Attribute>, AttributeModifier> biConsumer) {
+    public void forEach(final EquipmentSlotGroup slot, final BiConsumer<Holder<Attribute>, AttributeModifier> consumer) {
         for (ItemAttributeModifiers.Entry entry : this.modifiers) {
-            if (entry.slot.test(equipmentSlot)) {
-                biConsumer.accept(entry.attribute, entry.modifier);
+            if (entry.slot.equals(slot)) {
+                consumer.accept(entry.attribute, entry.modifier);
             }
         }
     }
 
-    public double compute(double d, EquipmentSlot equipmentSlot) {
-        double e = d;
+    public void forEach(final EquipmentSlot slot, final BiConsumer<Holder<Attribute>, AttributeModifier> consumer) {
+        for (ItemAttributeModifiers.Entry entry : this.modifiers) {
+            if (entry.slot.test(slot)) {
+                consumer.accept(entry.attribute, entry.modifier);
+            }
+        }
+    }
+
+    public double compute(final double baseValue, final EquipmentSlot slot) {
+        double value = baseValue;
 
         for (ItemAttributeModifiers.Entry entry : this.modifiers) {
-            if (entry.slot.test(equipmentSlot)) {
-                double f = entry.modifier.amount();
+            if (entry.slot.test(slot)) {
+                double amount = entry.modifier.amount();
 
-                e += switch (entry.modifier.operation()) {
-                    case ADD_VALUE -> f;
-                    case ADD_MULTIPLIED_BASE -> f * d;
-                    case ADD_MULTIPLIED_TOTAL -> f * e;
+                value += switch (entry.modifier.operation()) {
+                    case ADD_VALUE -> amount;
+                    case ADD_MULTIPLIED_BASE -> amount * baseValue;
+                    case ADD_MULTIPLIED_TOTAL -> amount * value;
                 };
             }
         }
 
-        return e;
+        return value;
     }
 
     public static class Builder {
         private final ImmutableList.Builder<ItemAttributeModifiers.Entry> entries = ImmutableList.builder();
 
-        Builder() {
+        private Builder() {
         }
 
-        public ItemAttributeModifiers.Builder add(Holder<Attribute> holder, AttributeModifier attributeModifier, EquipmentSlotGroup equipmentSlotGroup) {
-            this.entries.add(new ItemAttributeModifiers.Entry(holder, attributeModifier, equipmentSlotGroup));
+        public ItemAttributeModifiers.Builder add(final Holder<Attribute> attribute, final AttributeModifier modifier, final EquipmentSlotGroup slot) {
+            this.entries.add(new ItemAttributeModifiers.Entry(attribute, modifier, slot));
             return this;
         }
 
         public ItemAttributeModifiers.Builder add(
-            Holder<Attribute> holder, AttributeModifier attributeModifier, EquipmentSlotGroup equipmentSlotGroup, ItemAttributeModifiers.Display display
+            final Holder<Attribute> attribute, final AttributeModifier modifier, final EquipmentSlotGroup slot, final ItemAttributeModifiers.Display display
         ) {
-            this.entries.add(new ItemAttributeModifiers.Entry(holder, attributeModifier, equipmentSlotGroup, display));
+            this.entries.add(new ItemAttributeModifiers.Entry(attribute, modifier, slot, display));
             return this;
         }
 
@@ -140,18 +140,18 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
             return ItemAttributeModifiers.Display.Hidden.INSTANCE;
         }
 
-        static ItemAttributeModifiers.Display override(Component component) {
+        static ItemAttributeModifiers.Display override(final Component component) {
             return new ItemAttributeModifiers.Display.OverrideText(component);
         }
 
         ItemAttributeModifiers.Display.Type type();
 
-        void apply(Consumer<Component> consumer, @Nullable Player player, Holder<Attribute> holder, AttributeModifier attributeModifier);
+        void apply(Consumer<Component> consumer, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier);
 
         record Default() implements ItemAttributeModifiers.Display {
-            static final ItemAttributeModifiers.Display.Default INSTANCE = new ItemAttributeModifiers.Display.Default();
-            static final MapCodec<ItemAttributeModifiers.Display.Default> CODEC = MapCodec.unit(INSTANCE);
-            static final StreamCodec<RegistryFriendlyByteBuf, ItemAttributeModifiers.Display.Default> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+            private static final ItemAttributeModifiers.Display.Default INSTANCE = new ItemAttributeModifiers.Display.Default();
+            private static final MapCodec<ItemAttributeModifiers.Display.Default> CODEC = MapCodec.unit(INSTANCE);
+            private static final StreamCodec<RegistryFriendlyByteBuf, ItemAttributeModifiers.Display.Default> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
             @Override
             public ItemAttributeModifiers.Display.Type type() {
@@ -159,67 +159,69 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
             }
 
             @Override
-            public void apply(Consumer<Component> consumer, @Nullable Player player, Holder<Attribute> holder, AttributeModifier attributeModifier) {
-                double d = attributeModifier.amount();
-                boolean bl = false;
+            public void apply(
+                final Consumer<Component> consumer, final @Nullable Player player, final Holder<Attribute> attribute, final AttributeModifier modifier
+            ) {
+                double amount = modifier.amount();
+                boolean displayWithBase = false;
                 if (player != null) {
-                    if (attributeModifier.is(Item.BASE_ATTACK_DAMAGE_ID)) {
-                        d += player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
-                        bl = true;
-                    } else if (attributeModifier.is(Item.BASE_ATTACK_SPEED_ID)) {
-                        d += player.getAttributeBaseValue(Attributes.ATTACK_SPEED);
-                        bl = true;
+                    if (modifier.is(Item.BASE_ATTACK_DAMAGE_ID)) {
+                        amount += player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+                        displayWithBase = true;
+                    } else if (modifier.is(Item.BASE_ATTACK_SPEED_ID)) {
+                        amount += player.getAttributeBaseValue(Attributes.ATTACK_SPEED);
+                        displayWithBase = true;
                     }
                 }
 
-                double e;
-                if (attributeModifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE
-                    || attributeModifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
-                    e = d * 100.0;
-                } else if (holder.is(Attributes.KNOCKBACK_RESISTANCE)) {
-                    e = d * 10.0;
+                double displayAmount;
+                if (modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+                    || modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
+                    displayAmount = amount * 100.0;
+                } else if (attribute.is(Attributes.KNOCKBACK_RESISTANCE)) {
+                    displayAmount = amount * 10.0;
                 } else {
-                    e = d;
+                    displayAmount = amount;
                 }
 
-                if (bl) {
+                if (displayWithBase) {
                     consumer.accept(
                         CommonComponents.space()
                             .append(
                                 Component.translatable(
-                                    "attribute.modifier.equals." + attributeModifier.operation().id(),
-                                    ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                                    Component.translatable(holder.value().getDescriptionId())
+                                    "attribute.modifier.equals." + modifier.operation().id(),
+                                    ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(displayAmount),
+                                    Component.translatable(attribute.value().getDescriptionId())
                                 )
                             )
                             .withStyle(ChatFormatting.DARK_GREEN)
                     );
-                } else if (d > 0.0) {
+                } else if (amount > 0.0) {
                     consumer.accept(
                         Component.translatable(
-                                "attribute.modifier.plus." + attributeModifier.operation().id(),
-                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                                Component.translatable(holder.value().getDescriptionId())
+                                "attribute.modifier.plus." + modifier.operation().id(),
+                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(displayAmount),
+                                Component.translatable(attribute.value().getDescriptionId())
                             )
-                            .withStyle(holder.value().getStyle(true))
+                            .withStyle(attribute.value().getStyle(true))
                     );
-                } else if (d < 0.0) {
+                } else if (amount < 0.0) {
                     consumer.accept(
                         Component.translatable(
-                                "attribute.modifier.take." + attributeModifier.operation().id(),
-                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(-e),
-                                Component.translatable(holder.value().getDescriptionId())
+                                "attribute.modifier.take." + modifier.operation().id(),
+                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(-displayAmount),
+                                Component.translatable(attribute.value().getDescriptionId())
                             )
-                            .withStyle(holder.value().getStyle(false))
+                            .withStyle(attribute.value().getStyle(false))
                     );
                 }
             }
         }
 
         record Hidden() implements ItemAttributeModifiers.Display {
-            static final ItemAttributeModifiers.Display.Hidden INSTANCE = new ItemAttributeModifiers.Display.Hidden();
-            static final MapCodec<ItemAttributeModifiers.Display.Hidden> CODEC = MapCodec.unit(INSTANCE);
-            static final StreamCodec<RegistryFriendlyByteBuf, ItemAttributeModifiers.Display.Hidden> STREAM_CODEC = StreamCodec.unit(INSTANCE);
+            private static final ItemAttributeModifiers.Display.Hidden INSTANCE = new ItemAttributeModifiers.Display.Hidden();
+            private static final MapCodec<ItemAttributeModifiers.Display.Hidden> CODEC = MapCodec.unit(INSTANCE);
+            private static final StreamCodec<RegistryFriendlyByteBuf, ItemAttributeModifiers.Display.Hidden> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
             @Override
             public ItemAttributeModifiers.Display.Type type() {
@@ -227,16 +229,18 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
             }
 
             @Override
-            public void apply(Consumer<Component> consumer, @Nullable Player player, Holder<Attribute> holder, AttributeModifier attributeModifier) {
+            public void apply(
+                final Consumer<Component> consumer, final @Nullable Player player, final Holder<Attribute> attribute, final AttributeModifier modifier
+            ) {
             }
         }
 
         record OverrideText(Component component) implements ItemAttributeModifiers.Display {
-            static final MapCodec<ItemAttributeModifiers.Display.OverrideText> CODEC = RecordCodecBuilder.mapCodec(
-                instance -> instance.group(ComponentSerialization.CODEC.fieldOf("value").forGetter(ItemAttributeModifiers.Display.OverrideText::component))
-                    .apply(instance, ItemAttributeModifiers.Display.OverrideText::new)
+            private static final MapCodec<ItemAttributeModifiers.Display.OverrideText> CODEC = RecordCodecBuilder.mapCodec(
+                i -> i.group(ComponentSerialization.CODEC.fieldOf("value").forGetter(ItemAttributeModifiers.Display.OverrideText::component))
+                    .apply(i, ItemAttributeModifiers.Display.OverrideText::new)
             );
-            static final StreamCodec<RegistryFriendlyByteBuf, ItemAttributeModifiers.Display.OverrideText> STREAM_CODEC = StreamCodec.composite(
+            private static final StreamCodec<RegistryFriendlyByteBuf, ItemAttributeModifiers.Display.OverrideText> STREAM_CODEC = StreamCodec.composite(
                 ComponentSerialization.STREAM_CODEC, ItemAttributeModifiers.Display.OverrideText::component, ItemAttributeModifiers.Display.OverrideText::new
             );
 
@@ -246,7 +250,9 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
             }
 
             @Override
-            public void apply(Consumer<Component> consumer, @Nullable Player player, Holder<Attribute> holder, AttributeModifier attributeModifier) {
+            public void apply(
+                final Consumer<Component> consumer, final @Nullable Player player, final Holder<Attribute> attribute, final AttributeModifier modifier
+            ) {
                 consumer.accept(this.component);
             }
         }
@@ -256,27 +262,27 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
             HIDDEN("hidden", 1, ItemAttributeModifiers.Display.Hidden.CODEC, ItemAttributeModifiers.Display.Hidden.STREAM_CODEC),
             OVERRIDE("override", 2, ItemAttributeModifiers.Display.OverrideText.CODEC, ItemAttributeModifiers.Display.OverrideText.STREAM_CODEC);
 
-            static final Codec<ItemAttributeModifiers.Display.Type> CODEC = StringRepresentable.fromEnum(ItemAttributeModifiers.Display.Type::values);
+            private static final Codec<ItemAttributeModifiers.Display.Type> CODEC = StringRepresentable.fromEnum(ItemAttributeModifiers.Display.Type::values);
             private static final IntFunction<ItemAttributeModifiers.Display.Type> BY_ID = ByIdMap.continuous(
                 ItemAttributeModifiers.Display.Type::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
             );
-            static final StreamCodec<ByteBuf, ItemAttributeModifiers.Display.Type> STREAM_CODEC = ByteBufCodecs.idMapper(
+            private static final StreamCodec<ByteBuf, ItemAttributeModifiers.Display.Type> STREAM_CODEC = ByteBufCodecs.idMapper(
                 BY_ID, ItemAttributeModifiers.Display.Type::id
             );
             private final String name;
             private final int id;
-            final MapCodec<? extends ItemAttributeModifiers.Display> codec;
+            private final MapCodec<? extends ItemAttributeModifiers.Display> codec;
             private final StreamCodec<RegistryFriendlyByteBuf, ? extends ItemAttributeModifiers.Display> streamCodec;
 
             Type(
-                final String string,
-                final int i,
-                final MapCodec<? extends ItemAttributeModifiers.Display> mapCodec,
+                final String name,
+                final int id,
+                final MapCodec<? extends ItemAttributeModifiers.Display> codec,
                 final StreamCodec<RegistryFriendlyByteBuf, ? extends ItemAttributeModifiers.Display> streamCodec
             ) {
-                this.name = string;
-                this.id = i;
-                this.codec = mapCodec;
+                this.name = name;
+                this.id = id;
+                this.codec = codec;
                 this.streamCodec = streamCodec;
             }
 
@@ -297,7 +303,7 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
 
     public record Entry(Holder<Attribute> attribute, AttributeModifier modifier, EquipmentSlotGroup slot, ItemAttributeModifiers.Display display) {
         public static final Codec<ItemAttributeModifiers.Entry> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Attribute.CODEC.fieldOf("type").forGetter(ItemAttributeModifiers.Entry::attribute),
                     AttributeModifier.MAP_CODEC.forGetter(ItemAttributeModifiers.Entry::modifier),
                     EquipmentSlotGroup.CODEC.optionalFieldOf("slot", EquipmentSlotGroup.ANY).forGetter(ItemAttributeModifiers.Entry::slot),
@@ -305,7 +311,7 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
                         .optionalFieldOf("display", ItemAttributeModifiers.Display.Default.INSTANCE)
                         .forGetter(ItemAttributeModifiers.Entry::display)
                 )
-                .apply(instance, ItemAttributeModifiers.Entry::new)
+                .apply(i, ItemAttributeModifiers.Entry::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, ItemAttributeModifiers.Entry> STREAM_CODEC = StreamCodec.composite(
             Attribute.STREAM_CODEC,
@@ -319,12 +325,12 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
             ItemAttributeModifiers.Entry::new
         );
 
-        public Entry(Holder<Attribute> holder, AttributeModifier attributeModifier, EquipmentSlotGroup equipmentSlotGroup) {
-            this(holder, attributeModifier, equipmentSlotGroup, ItemAttributeModifiers.Display.attributeModifiers());
+        public Entry(final Holder<Attribute> attribute, final AttributeModifier modifier, final EquipmentSlotGroup slot) {
+            this(attribute, modifier, slot, ItemAttributeModifiers.Display.attributeModifiers());
         }
 
-        public boolean matches(Holder<Attribute> holder, ResourceLocation resourceLocation) {
-            return holder.equals(this.attribute) && this.modifier.is(resourceLocation);
+        public boolean matches(final Holder<Attribute> attribute, final Identifier id) {
+            return attribute.equals(this.attribute) && this.modifier.is(id);
         }
     }
 }

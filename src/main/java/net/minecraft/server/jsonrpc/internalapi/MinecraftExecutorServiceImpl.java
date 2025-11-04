@@ -7,17 +7,17 @@ import net.minecraft.server.dedicated.DedicatedServer;
 public class MinecraftExecutorServiceImpl implements MinecraftExecutorService {
     private final DedicatedServer server;
 
-    public MinecraftExecutorServiceImpl(DedicatedServer dedicatedServer) {
-        this.server = dedicatedServer;
+    public MinecraftExecutorServiceImpl(final DedicatedServer server) {
+        this.server = server;
     }
 
     @Override
-    public <V> CompletableFuture<V> submit(Supplier<V> supplier) {
+    public <V> CompletableFuture<V> submit(final Supplier<V> supplier) {
         return this.server.submit(supplier);
     }
 
     @Override
-    public CompletableFuture<Void> submit(Runnable runnable) {
+    public CompletableFuture<Void> submit(final Runnable runnable) {
         return this.server.submit(runnable);
     }
 }

@@ -14,14 +14,14 @@ public class CarverDebugSettings {
         Blocks.GLASS.defaultBlockState()
     );
     public static final Codec<CarverDebugSettings> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.BOOL.optionalFieldOf("debug_mode", false).forGetter(CarverDebugSettings::isDebugMode),
                 BlockState.CODEC.optionalFieldOf("air_state", DEFAULT.getAirState()).forGetter(CarverDebugSettings::getAirState),
                 BlockState.CODEC.optionalFieldOf("water_state", DEFAULT.getAirState()).forGetter(CarverDebugSettings::getWaterState),
                 BlockState.CODEC.optionalFieldOf("lava_state", DEFAULT.getAirState()).forGetter(CarverDebugSettings::getLavaState),
                 BlockState.CODEC.optionalFieldOf("barrier_state", DEFAULT.getAirState()).forGetter(CarverDebugSettings::getBarrierState)
             )
-            .apply(instance, CarverDebugSettings::new)
+            .apply(i, CarverDebugSettings::new)
     );
     private final boolean debugMode;
     private final BlockState airState;
@@ -29,24 +29,28 @@ public class CarverDebugSettings {
     private final BlockState lavaState;
     private final BlockState barrierState;
 
-    public static CarverDebugSettings of(boolean bl, BlockState blockState, BlockState blockState2, BlockState blockState3, BlockState blockState4) {
-        return new CarverDebugSettings(bl, blockState, blockState2, blockState3, blockState4);
+    public static CarverDebugSettings of(
+        final boolean enabled, final BlockState airState, final BlockState waterState, final BlockState lavaState, final BlockState barrierState
+    ) {
+        return new CarverDebugSettings(enabled, airState, waterState, lavaState, barrierState);
     }
 
-    public static CarverDebugSettings of(BlockState blockState, BlockState blockState2, BlockState blockState3, BlockState blockState4) {
-        return new CarverDebugSettings(false, blockState, blockState2, blockState3, blockState4);
+    public static CarverDebugSettings of(final BlockState airState, final BlockState waterState, final BlockState lavaState, final BlockState barrierState) {
+        return new CarverDebugSettings(false, airState, waterState, lavaState, barrierState);
     }
 
-    public static CarverDebugSettings of(boolean bl, BlockState blockState) {
-        return new CarverDebugSettings(bl, blockState, DEFAULT.getWaterState(), DEFAULT.getLavaState(), DEFAULT.getBarrierState());
+    public static CarverDebugSettings of(final boolean debugMode, final BlockState airState) {
+        return new CarverDebugSettings(debugMode, airState, DEFAULT.getWaterState(), DEFAULT.getLavaState(), DEFAULT.getBarrierState());
     }
 
-    private CarverDebugSettings(boolean bl, BlockState blockState, BlockState blockState2, BlockState blockState3, BlockState blockState4) {
-        this.debugMode = bl;
-        this.airState = blockState;
-        this.waterState = blockState2;
-        this.lavaState = blockState3;
-        this.barrierState = blockState4;
+    private CarverDebugSettings(
+        final boolean debugMode, final BlockState airState, final BlockState waterState, final BlockState lavaState, final BlockState barrierState
+    ) {
+        this.debugMode = debugMode;
+        this.airState = airState;
+        this.waterState = waterState;
+        this.lavaState = lavaState;
+        this.barrierState = barrierState;
     }
 
     public boolean isDebugMode() {

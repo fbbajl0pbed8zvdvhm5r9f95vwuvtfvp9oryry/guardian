@@ -11,12 +11,12 @@ public class CursorType {
     private final String name;
     private final long handle;
 
-    private CursorType(String string, long l) {
-        this.name = string;
-        this.handle = l;
+    private CursorType(final String name, final long handle) {
+        this.name = name;
+        this.handle = handle;
     }
 
-    public void select(Window window) {
+    public void select(final Window window) {
         GLFW.glfwSetCursor(window.handle(), this.handle);
     }
 
@@ -25,9 +25,9 @@ public class CursorType {
         return this.name;
     }
 
-    public static CursorType createStandardCursor(int i, String string, CursorType cursorType) {
-        long l = GLFW.glfwCreateStandardCursor(i);
-        return l == 0L ? cursorType : new CursorType(string, l);
+    public static CursorType createStandardCursor(final int shape, final String name, final CursorType fallback) {
+        long handle = GLFW.glfwCreateStandardCursor(shape);
+        return handle == 0L ? fallback : new CursorType(name, handle);
     }
 }
 

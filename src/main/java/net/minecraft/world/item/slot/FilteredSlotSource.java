@@ -2,19 +2,17 @@ package net.minecraft.world.item.slot;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 
 public class FilteredSlotSource extends TransformedSlotSource {
     public static final MapCodec<FilteredSlotSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(ItemPredicate.CODEC.fieldOf("item_filter").forGetter(filteredSlotSource -> filteredSlotSource.filter))
-            .apply(instance, FilteredSlotSource::new)
+        i -> commonFields(i).and(ItemPredicate.CODEC.fieldOf("item_filter").forGetter(t -> t.filter)).apply(i, FilteredSlotSource::new)
     );
     private final ItemPredicate filter;
 
-    private FilteredSlotSource(SlotSource slotSource, ItemPredicate itemPredicate) {
+    private FilteredSlotSource(final SlotSource slotSource, final ItemPredicate filter) {
         super(slotSource);
-        this.filter = itemPredicate;
+        this.filter = filter;
     }
 
     @Override
@@ -23,8 +21,8 @@ public class FilteredSlotSource extends TransformedSlotSource {
     }
 
     @Override
-    protected SlotCollection transform(SlotCollection slotCollection) {
-        return slotCollection.filter(this.filter);
+    protected SlotCollection transform(final SlotCollection slots) {
+        return slots.filter(this.filter);
     }
 }
 

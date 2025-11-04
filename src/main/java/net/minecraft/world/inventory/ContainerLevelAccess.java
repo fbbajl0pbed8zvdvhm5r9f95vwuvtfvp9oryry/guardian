@@ -9,29 +9,29 @@ import net.minecraft.world.level.Level;
 public interface ContainerLevelAccess {
     ContainerLevelAccess NULL = new ContainerLevelAccess() {
         @Override
-        public <T> Optional<T> evaluate(BiFunction<Level, BlockPos, T> biFunction) {
+        public <T> Optional<T> evaluate(final BiFunction<Level, BlockPos, T> action) {
             return Optional.empty();
         }
     };
 
-    static ContainerLevelAccess create(final Level level, final BlockPos blockPos) {
+    static ContainerLevelAccess create(final Level level, final BlockPos pos) {
         return new ContainerLevelAccess() {
             @Override
-            public <T> Optional<T> evaluate(BiFunction<Level, BlockPos, T> biFunction) {
-                return Optional.of(biFunction.apply(level, blockPos));
+            public <T> Optional<T> evaluate(final BiFunction<Level, BlockPos, T> action) {
+                return Optional.of(action.apply(level, pos));
             }
         };
     }
 
-    <T> Optional<T> evaluate(BiFunction<Level, BlockPos, T> biFunction);
+    <T> Optional<T> evaluate(BiFunction<Level, BlockPos, T> action);
 
-    default <T> T evaluate(BiFunction<Level, BlockPos, T> biFunction, T object) {
-        return this.evaluate(biFunction).orElse(object);
+    default <T> T evaluate(final BiFunction<Level, BlockPos, T> action, final T defaultValue) {
+        return this.evaluate(action).orElse(defaultValue);
     }
 
-    default void execute(BiConsumer<Level, BlockPos> biConsumer) {
-        this.evaluate((level, blockPos) -> {
-            biConsumer.accept(level, blockPos);
+    default void execute(final BiConsumer<Level, BlockPos> action) {
+        this.evaluate((level, pos) -> {
+            action.accept(level, pos);
             return Optional.empty();
         });
     }

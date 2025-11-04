@@ -17,12 +17,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.util.FileUtil;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -32,19 +32,19 @@ public class PathPackResources extends AbstractPackResources {
     private static final Joiner PATH_JOINER = Joiner.on("/");
     private final Path root;
 
-    public PathPackResources(PackLocationInfo packLocationInfo, Path path) {
-        super(packLocationInfo);
-        this.root = path;
+    public PathPackResources(final PackLocationInfo location, final Path root) {
+        super(location);
+        this.root = root;
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getRootResource(String... strings) {
-        FileUtil.validatePath(strings);
-        Path path = FileUtil.resolvePath(this.root, List.of(strings));
-        return Files.exists(path) ? IoSupplier.create(path) : null;
+    public @Nullable IoSupplier<InputStream> getRootResource(final String... path) {
+        FileUtil.validatePath(path);
+        Path pathInRoot = FileUtil.resolvePath(this.root, List.of(path));
+        return Files.exists(pathInRoot) ? IoSupplier.create(pathInRoot) : null;
     }
 
-    public static boolean validatePath(Path path) {
+    public static boolean validatePath(final Path path) {
         if (!SharedConstants.DEBUG_VALIDATE_RESOURCE_PATH_CASE) {
             return true;
         }
@@ -55,85 +55,85 @@ public class PathPackResources extends AbstractPackResources {
 
         try {
             return path.toRealPath().endsWith(path);
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to resolve real path for {}", path, iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to resolve real path for {}", path, e);
             return false;
         }
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
-        Path path = this.root.resolve(packType.getDirectory()).resolve(resourceLocation.getNamespace());
-        return getResource(resourceLocation, path);
+    public @Nullable IoSupplier<InputStream> getResource(final PackType type, final Identifier location) {
+        Path namespacePath = this.root.resolve(type.getDirectory()).resolve(location.getNamespace());
+        return getResource(location, namespacePath);
     }
 
-    public static @Nullable IoSupplier<InputStream> getResource(ResourceLocation resourceLocation, Path path) {
-        return FileUtil.decomposePath(resourceLocation.getPath()).mapOrElse(list -> {
-            Path path2 = FileUtil.resolvePath(path, (List<String>)list);
-            return returnFileIfExists(path2);
+    public static @Nullable IoSupplier<InputStream> getResource(final Identifier location, final Path path) {
+        return FileUtil.decomposePath(location.getPath()).mapOrElse(decomposedPath -> {
+            Path resolvedPath = FileUtil.resolvePath(path, (List<String>)decomposedPath);
+            return returnFileIfExists(resolvedPath);
         }, error -> {
-            LOGGER.error("Invalid path {}: {}", resourceLocation, error.message());
+            LOGGER.error("Invalid path {}: {}", location, error.message());
             return null;
         });
     }
 
-    private static @Nullable IoSupplier<InputStream> returnFileIfExists(Path path) {
-        return Files.exists(path) && validatePath(path) ? IoSupplier.create(path) : null;
+    private static @Nullable IoSupplier<InputStream> returnFileIfExists(final Path resolvedPath) {
+        return Files.exists(resolvedPath) && validatePath(resolvedPath) ? IoSupplier.create(resolvedPath) : null;
     }
 
     @Override
-    public void listResources(PackType packType, String string, String string2, PackResources.ResourceOutput resourceOutput) {
-        FileUtil.decomposePath(string2).ifSuccess(list -> {
-            Path path = this.root.resolve(packType.getDirectory()).resolve(string);
-            listPath(string, path, (List<String>)list, resourceOutput);
-        }).ifError(error -> LOGGER.error("Invalid path {}: {}", string2, error.message()));
+    public void listResources(final PackType type, final String namespace, final String directory, final PackResources.ResourceOutput output) {
+        FileUtil.decomposePath(directory).ifSuccess(decomposedPath -> {
+            Path namespaceDir = this.root.resolve(type.getDirectory()).resolve(namespace);
+            listPath(namespace, namespaceDir, (List<String>)decomposedPath, output);
+        }).ifError(error -> LOGGER.error("Invalid path {}: {}", directory, error.message()));
     }
 
-    public static void listPath(String string, Path path, List<String> list, PackResources.ResourceOutput resourceOutput) {
-        Path path2 = FileUtil.resolvePath(path, list);
+    public static void listPath(final String namespace, final Path rootDir, final List<String> decomposedPrefixPath, final PackResources.ResourceOutput output) {
+        Path targetPath = FileUtil.resolvePath(rootDir, decomposedPrefixPath);
 
-        try (Stream<Path> stream = Files.find(path2, Integer.MAX_VALUE, PathPackResources::isRegularFile)) {
-            stream.forEach(path2x -> {
-                String string2 = PATH_JOINER.join(path.relativize(path2x));
-                ResourceLocation resourceLocation = ResourceLocation.tryBuild(string, string2);
-                if (resourceLocation == null) {
-                    Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in pack: %s:%s, ignoring", string, string2));
+        try (Stream<Path> files = Files.find(targetPath, Integer.MAX_VALUE, PathPackResources::isRegularFile)) {
+            files.forEach(file -> {
+                String resourcePath = PATH_JOINER.join(rootDir.relativize(file));
+                Identifier identifier = Identifier.tryBuild(namespace, resourcePath);
+                if (identifier == null) {
+                    Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in pack: %s:%s, ignoring", namespace, resourcePath));
                 } else {
-                    resourceOutput.accept(resourceLocation, IoSupplier.create(path2x));
+                    output.accept(identifier, IoSupplier.create(file));
                 }
             });
         } catch (NoSuchFileException | NotDirectoryException var10) {
-        } catch (IOException iOException) {
-            LOGGER.error("Failed to list path {}", path2, iOException);
+        } catch (IOException e) {
+            LOGGER.error("Failed to list path {}", targetPath, e);
         }
     }
 
-    private static boolean isRegularFile(Path path, BasicFileAttributes basicFileAttributes) {
+    private static boolean isRegularFile(final Path file, final BasicFileAttributes attributes) {
         return !SharedConstants.IS_RUNNING_IN_IDE
-            ? basicFileAttributes.isRegularFile()
-            : basicFileAttributes.isRegularFile() && !StringUtils.equalsIgnoreCase(path.getFileName().toString(), ".ds_store");
+            ? attributes.isRegularFile()
+            : attributes.isRegularFile() && !StringUtils.equalsIgnoreCase(file.getFileName().toString(), ".ds_store");
     }
 
     @Override
-    public Set<String> getNamespaces(PackType packType) {
-        Set<String> set = Sets.newHashSet();
-        Path path = this.root.resolve(packType.getDirectory());
+    public Set<String> getNamespaces(final PackType type) {
+        Set<String> namespaces = Sets.newHashSet();
+        Path assetRoot = this.root.resolve(type.getDirectory());
 
-        try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
-            for (Path path2 : directoryStream) {
-                String string = path2.getFileName().toString();
-                if (ResourceLocation.isValidNamespace(string)) {
-                    set.add(string);
+        try (DirectoryStream<Path> directDirs = Files.newDirectoryStream(assetRoot)) {
+            for (Path directDir : directDirs) {
+                String namespace = directDir.getFileName().toString();
+                if (Identifier.isValidNamespace(namespace)) {
+                    namespaces.add(namespace);
                 } else {
-                    LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", string, this.root);
+                    LOGGER.warn("Non [a-z0-9_.-] character in namespace {} in pack {}, ignoring", namespace, this.root);
                 }
             }
         } catch (NoSuchFileException | NotDirectoryException var10) {
-        } catch (IOException iOException) {
-            LOGGER.error("Failed to list path {}", path, iOException);
+        } catch (IOException e) {
+            LOGGER.error("Failed to list path {}", assetRoot, e);
         }
 
-        return set;
+        return namespaces;
     }
 
     @Override
@@ -143,31 +143,31 @@ public class PathPackResources extends AbstractPackResources {
     public static class PathResourcesSupplier implements Pack.ResourcesSupplier {
         private final Path content;
 
-        public PathResourcesSupplier(Path path) {
-            this.content = path;
+        public PathResourcesSupplier(final Path content) {
+            this.content = content;
         }
 
         @Override
-        public PackResources openPrimary(PackLocationInfo packLocationInfo) {
-            return new PathPackResources(packLocationInfo, this.content);
+        public PackResources openPrimary(final PackLocationInfo location) {
+            return new PathPackResources(location, this.content);
         }
 
         @Override
-        public PackResources openFull(PackLocationInfo packLocationInfo, Pack.Metadata metadata) {
-            PackResources packResources = this.openPrimary(packLocationInfo);
-            List<String> list = metadata.overlays();
-            if (list.isEmpty()) {
-                return packResources;
+        public PackResources openFull(final PackLocationInfo location, final Pack.Metadata metadata) {
+            PackResources primary = this.openPrimary(location);
+            List<String> overlays = metadata.overlays();
+            if (overlays.isEmpty()) {
+                return primary;
             }
 
-            List<PackResources> list2 = new ArrayList<>(list.size());
+            List<PackResources> overlayResources = new ArrayList<>(overlays.size());
 
-            for (String string : list) {
-                Path path = this.content.resolve(string);
-                list2.add(new PathPackResources(packLocationInfo, path));
+            for (String overlay : overlays) {
+                Path overlayRoot = this.content.resolve(overlay);
+                overlayResources.add(new PathPackResources(location, overlayRoot));
             }
 
-            return new CompositePackResources(packResources, list2);
+            return new CompositePackResources(primary, overlayResources);
         }
     }
 }

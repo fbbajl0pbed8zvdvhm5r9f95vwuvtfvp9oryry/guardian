@@ -6,10 +6,10 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 
 public interface SignApplicator {
-    boolean tryApplyToSign(Level level, SignBlockEntity signBlockEntity, boolean bl, Player player);
+    boolean tryApplyToSign(Level level, SignBlockEntity sign, boolean isFrontText, Player player);
 
-    default boolean canApplyToSign(SignText signText, Player player) {
-        return signText.hasMessage(player);
+    default boolean canApplyToSign(final SignText text, final Player player) {
+        return text.hasMessage(player);
     }
 }
 

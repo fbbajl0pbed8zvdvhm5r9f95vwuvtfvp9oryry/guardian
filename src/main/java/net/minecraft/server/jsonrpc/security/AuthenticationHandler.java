@@ -32,64 +32,64 @@ public class AuthenticationHandler extends ChannelDuplexHandler {
     private final SecurityConfig securityConfig;
     private final Set<String> allowedOrigins;
 
-    public AuthenticationHandler(SecurityConfig securityConfig, String string) {
+    public AuthenticationHandler(final SecurityConfig securityConfig, final String allowedOrigins) {
         this.securityConfig = securityConfig;
-        this.allowedOrigins = Sets.newHashSet(string.split(","));
+        this.allowedOrigins = Sets.newHashSet(allowedOrigins.split(","));
     }
 
     @Override
-    public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) throws Exception {
-        String string = this.getClientIp(channelHandlerContext);
-        if (object instanceof HttpRequest httpRequest) {
-            AuthenticationHandler.SecurityCheckResult securityCheckResult = this.performSecurityChecks(httpRequest);
-            if (!securityCheckResult.isAllowed()) {
-                this.LOGGER.debug("Authentication rejected for connection with ip {}: {}", string, securityCheckResult.getReason());
-                channelHandlerContext.channel().attr(AUTHENTICATED_KEY).set(false);
-                this.sendUnauthorizedResponse(channelHandlerContext, securityCheckResult.getReason());
+    public void channelRead(final ChannelHandlerContext context, final Object msg) throws Exception {
+        String clientIp = this.getClientIp(context);
+        if (msg instanceof HttpRequest request) {
+            AuthenticationHandler.SecurityCheckResult result = this.performSecurityChecks(request);
+            if (!result.isAllowed()) {
+                this.LOGGER.debug("Authentication rejected for connection with ip {}: {}", clientIp, result.getReason());
+                context.channel().attr(AUTHENTICATED_KEY).set(false);
+                this.sendUnauthorizedResponse(context, result.getReason());
                 return;
             }
 
-            channelHandlerContext.channel().attr(AUTHENTICATED_KEY).set(true);
-            if (securityCheckResult.isTokenSentInSecWebsocketProtocol()) {
-                channelHandlerContext.channel().attr(ATTR_WEBSOCKET_ALLOWED).set(Boolean.TRUE);
+            context.channel().attr(AUTHENTICATED_KEY).set(true);
+            if (result.isTokenSentInSecWebsocketProtocol()) {
+                context.channel().attr(ATTR_WEBSOCKET_ALLOWED).set(Boolean.TRUE);
             }
         }
 
-        Boolean boolean_ = channelHandlerContext.channel().attr(AUTHENTICATED_KEY).get();
-        if (Boolean.TRUE.equals(boolean_)) {
-            super.channelRead(channelHandlerContext, object);
+        Boolean isAuthenticated = context.channel().attr(AUTHENTICATED_KEY).get();
+        if (Boolean.TRUE.equals(isAuthenticated)) {
+            super.channelRead(context, msg);
         } else {
-            this.LOGGER.debug("Dropping unauthenticated connection with ip {}", string);
-            channelHandlerContext.close();
+            this.LOGGER.debug("Dropping unauthenticated connection with ip {}", clientIp);
+            context.close();
         }
     }
 
     @Override
-    public void write(ChannelHandlerContext channelHandlerContext, Object object, ChannelPromise channelPromise) throws Exception {
-        if (object instanceof HttpResponse httpResponse
-            && httpResponse.status().code() == HttpResponseStatus.SWITCHING_PROTOCOLS.code()
-            && channelHandlerContext.channel().attr(ATTR_WEBSOCKET_ALLOWED).get() != null
-            && channelHandlerContext.channel().attr(ATTR_WEBSOCKET_ALLOWED).get().equals(Boolean.TRUE)) {
-            httpResponse.headers().set(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL, "minecraft-v1");
+    public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) throws Exception {
+        if (msg instanceof HttpResponse response
+            && response.status().code() == HttpResponseStatus.SWITCHING_PROTOCOLS.code()
+            && ctx.channel().attr(ATTR_WEBSOCKET_ALLOWED).get() != null
+            && ctx.channel().attr(ATTR_WEBSOCKET_ALLOWED).get().equals(Boolean.TRUE)) {
+            response.headers().set(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL, "minecraft-v1");
         }
 
-        super.write(channelHandlerContext, object, channelPromise);
+        super.write(ctx, msg, promise);
     }
 
-    private AuthenticationHandler.SecurityCheckResult performSecurityChecks(HttpRequest httpRequest) {
-        String string = this.parseTokenInAuthorizationHeader(httpRequest);
-        if (string != null) {
-            return this.isValidApiKey(string)
+    private AuthenticationHandler.SecurityCheckResult performSecurityChecks(final HttpRequest request) {
+        String tokenInAuthorizationHeader = this.parseTokenInAuthorizationHeader(request);
+        if (tokenInAuthorizationHeader != null) {
+            return this.isValidApiKey(tokenInAuthorizationHeader)
                 ? AuthenticationHandler.SecurityCheckResult.allowed()
                 : AuthenticationHandler.SecurityCheckResult.denied("Invalid API key");
         }
 
-        String string2 = this.parseTokenInSecWebsocketProtocolHeader(httpRequest);
-        if (string2 != null) {
-            if (!this.isAllowedOriginHeader(httpRequest)) {
+        String tokenInSecWebsocketProtocolHeader = this.parseTokenInSecWebsocketProtocolHeader(request);
+        if (tokenInSecWebsocketProtocolHeader != null) {
+            if (!this.isAllowedOriginHeader(request)) {
                 return AuthenticationHandler.SecurityCheckResult.denied("Origin Not Allowed");
             } else {
-                return this.isValidApiKey(string2)
+                return this.isValidApiKey(tokenInSecWebsocketProtocolHeader)
                     ? AuthenticationHandler.SecurityCheckResult.allowed(true)
                     : AuthenticationHandler.SecurityCheckResult.denied("Invalid API key");
             }
@@ -98,69 +98,67 @@ public class AuthenticationHandler extends ChannelDuplexHandler {
         }
     }
 
-    private boolean isAllowedOriginHeader(HttpRequest httpRequest) {
-        String string = httpRequest.headers().get(HttpHeaderNames.ORIGIN);
-        return string != null && !string.isEmpty() ? this.allowedOrigins.contains(string) : false;
+    private boolean isAllowedOriginHeader(final HttpRequest request) {
+        String originHeader = request.headers().get(HttpHeaderNames.ORIGIN);
+        return originHeader != null && !originHeader.isEmpty() ? this.allowedOrigins.contains(originHeader) : false;
     }
 
-    private @Nullable String parseTokenInAuthorizationHeader(HttpRequest httpRequest) {
-        String string = httpRequest.headers().get(HttpHeaderNames.AUTHORIZATION);
-        return string != null && string.startsWith("Bearer ") ? string.substring("Bearer ".length()).trim() : null;
+    private @Nullable String parseTokenInAuthorizationHeader(final HttpRequest request) {
+        String authHeader = request.headers().get(HttpHeaderNames.AUTHORIZATION);
+        return authHeader != null && authHeader.startsWith("Bearer ") ? authHeader.substring("Bearer ".length()).trim() : null;
     }
 
-    private @Nullable String parseTokenInSecWebsocketProtocolHeader(HttpRequest httpRequest) {
-        String string = httpRequest.headers().get(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL);
-        return string != null && string.startsWith("minecraft-v1,") ? string.substring("minecraft-v1,".length()).trim() : null;
+    private @Nullable String parseTokenInSecWebsocketProtocolHeader(final HttpRequest request) {
+        String authHeader = request.headers().get(HttpHeaderNames.SEC_WEBSOCKET_PROTOCOL);
+        return authHeader != null && authHeader.startsWith("minecraft-v1,") ? authHeader.substring("minecraft-v1,".length()).trim() : null;
     }
 
-    public boolean isValidApiKey(String string) {
-        if (string.isEmpty()) {
+    public boolean isValidApiKey(final String suppliedKey) {
+        if (suppliedKey.isEmpty()) {
             return false;
         }
 
-        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
-        byte[] cs = this.securityConfig.secretKey().getBytes(StandardCharsets.UTF_8);
-        return MessageDigest.isEqual(bs, cs);
+        byte[] suppliedKeyBytes = suppliedKey.getBytes(StandardCharsets.UTF_8);
+        byte[] configuredKeyBytes = this.securityConfig.secretKey().getBytes(StandardCharsets.UTF_8);
+        return MessageDigest.isEqual(suppliedKeyBytes, configuredKeyBytes);
     }
 
-    private String getClientIp(ChannelHandlerContext channelHandlerContext) {
-        InetSocketAddress inetSocketAddress = (InetSocketAddress)channelHandlerContext.channel().remoteAddress();
-        return inetSocketAddress.getAddress().getHostAddress();
+    private String getClientIp(final ChannelHandlerContext context) {
+        InetSocketAddress remoteAddress = (InetSocketAddress)context.channel().remoteAddress();
+        return remoteAddress.getAddress().getHostAddress();
     }
 
-    private void sendUnauthorizedResponse(ChannelHandlerContext channelHandlerContext, String string) {
-        String string2 = "{\"error\":\"Unauthorized\",\"message\":\"" + string + "\"}";
-        byte[] bs = string2.getBytes(StandardCharsets.UTF_8);
-        DefaultFullHttpResponse defaultFullHttpResponse = new DefaultFullHttpResponse(
-            HttpVersion.HTTP_1_1, HttpResponseStatus.UNAUTHORIZED, Unpooled.wrappedBuffer(bs)
-        );
-        defaultFullHttpResponse.headers().set(HttpHeaderNames.CONTENT_TYPE, "application/json");
-        defaultFullHttpResponse.headers().set(HttpHeaderNames.CONTENT_LENGTH, bs.length);
-        defaultFullHttpResponse.headers().set(HttpHeaderNames.CONNECTION, "close");
-        channelHandlerContext.writeAndFlush(defaultFullHttpResponse).addListener(future -> channelHandlerContext.close());
+    private void sendUnauthorizedResponse(final ChannelHandlerContext context, final String reason) {
+        String responseBody = "{\"error\":\"Unauthorized\",\"message\":\"" + reason + "\"}";
+        byte[] content = responseBody.getBytes(StandardCharsets.UTF_8);
+        DefaultFullHttpResponse response = new DefaultFullHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.UNAUTHORIZED, Unpooled.wrappedBuffer(content));
+        response.headers().set(HttpHeaderNames.CONTENT_TYPE, "application/json");
+        response.headers().set(HttpHeaderNames.CONTENT_LENGTH, content.length);
+        response.headers().set(HttpHeaderNames.CONNECTION, "close");
+        context.writeAndFlush(response).addListener(future -> context.close());
     }
 
-    static class SecurityCheckResult {
+    private static class SecurityCheckResult {
         private final boolean allowed;
         private final String reason;
         private final boolean tokenSentInSecWebsocketProtocol;
 
-        private SecurityCheckResult(boolean bl, String string, boolean bl2) {
-            this.allowed = bl;
-            this.reason = string;
-            this.tokenSentInSecWebsocketProtocol = bl2;
+        private SecurityCheckResult(final boolean allowed, final String reason, final boolean tokenSentInSecWebsocketProtocol) {
+            this.allowed = allowed;
+            this.reason = reason;
+            this.tokenSentInSecWebsocketProtocol = tokenSentInSecWebsocketProtocol;
         }
 
         public static AuthenticationHandler.SecurityCheckResult allowed() {
             return new AuthenticationHandler.SecurityCheckResult(true, null, false);
         }
 
-        public static AuthenticationHandler.SecurityCheckResult allowed(boolean bl) {
-            return new AuthenticationHandler.SecurityCheckResult(true, null, bl);
+        public static AuthenticationHandler.SecurityCheckResult allowed(final boolean tokenSentInSecWebsocketProtocol) {
+            return new AuthenticationHandler.SecurityCheckResult(true, null, tokenSentInSecWebsocketProtocol);
         }
 
-        public static AuthenticationHandler.SecurityCheckResult denied(String string) {
-            return new AuthenticationHandler.SecurityCheckResult(false, string, false);
+        public static AuthenticationHandler.SecurityCheckResult denied(final String reason) {
+            return new AuthenticationHandler.SecurityCheckResult(false, reason, false);
         }
 
         public boolean isAllowed() {

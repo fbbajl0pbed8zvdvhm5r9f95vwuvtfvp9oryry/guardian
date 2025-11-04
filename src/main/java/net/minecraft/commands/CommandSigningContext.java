@@ -7,17 +7,17 @@ import org.jspecify.annotations.Nullable;
 public interface CommandSigningContext {
     CommandSigningContext ANONYMOUS = new CommandSigningContext() {
         @Override
-        public @Nullable PlayerChatMessage getArgument(String string) {
+        public @Nullable PlayerChatMessage getArgument(final String name) {
             return null;
         }
     };
 
-    @Nullable PlayerChatMessage getArgument(String string);
+    @Nullable PlayerChatMessage getArgument(String name);
 
     record SignedArguments(Map<String, PlayerChatMessage> arguments) implements CommandSigningContext {
         @Override
-        public @Nullable PlayerChatMessage getArgument(String string) {
-            return this.arguments.get(string);
+        public @Nullable PlayerChatMessage getArgument(final String name) {
+            return this.arguments.get(name);
         }
     }
 }

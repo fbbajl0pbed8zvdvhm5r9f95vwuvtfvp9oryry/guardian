@@ -6,56 +6,56 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public class NonInteractiveResultSlot extends Slot {
-    public NonInteractiveResultSlot(Container container, int i, int j, int k) {
-        super(container, i, j, k);
+    public NonInteractiveResultSlot(final Container container, final int id, final int x, final int y) {
+        super(container, id, x, y);
     }
 
     @Override
-    public void onQuickCraft(ItemStack itemStack, ItemStack itemStack2) {
+    public void onQuickCraft(final ItemStack picked, final ItemStack original) {
     }
 
     @Override
-    public boolean mayPickup(Player player) {
+    public boolean mayPickup(final Player player) {
         return false;
     }
 
     @Override
-    public Optional<ItemStack> tryRemove(int i, int j, Player player) {
+    public Optional<ItemStack> tryRemove(final int amount, final int maxAmount, final Player player) {
         return Optional.empty();
     }
 
     @Override
-    public ItemStack safeTake(int i, int j, Player player) {
+    public ItemStack safeTake(final int amount, final int maxAmount, final Player player) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack safeInsert(ItemStack itemStack) {
-        return itemStack;
+    public ItemStack safeInsert(final ItemStack stack) {
+        return stack;
     }
 
     @Override
-    public ItemStack safeInsert(ItemStack itemStack, int i) {
-        return this.safeInsert(itemStack);
+    public ItemStack safeInsert(final ItemStack inputStack, final int inputAmount) {
+        return this.safeInsert(inputStack);
     }
 
     @Override
-    public boolean allowModification(Player player) {
+    public boolean allowModification(final Player player) {
         return false;
     }
 
     @Override
-    public boolean mayPlace(ItemStack itemStack) {
+    public boolean mayPlace(final ItemStack itemStack) {
         return false;
     }
 
     @Override
-    public ItemStack remove(int i) {
+    public ItemStack remove(final int amount) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public void onTake(Player player, ItemStack itemStack) {
+    public void onTake(final Player player, final ItemStack carried) {
     }
 
     @Override

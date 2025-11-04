@@ -14,11 +14,19 @@ public class RidingMinecartSoundInstance extends RidingEntitySoundInstance {
     private final AbstractMinecart minecart;
     private final boolean underwaterSound;
 
-    public RidingMinecartSoundInstance(Player player, AbstractMinecart abstractMinecart, boolean bl, SoundEvent soundEvent, float f, float g, float h) {
-        super(player, abstractMinecart, bl, soundEvent, SoundSource.NEUTRAL, f, g, h);
+    public RidingMinecartSoundInstance(
+        final Player player,
+        final AbstractMinecart minecart,
+        final boolean underwaterSound,
+        final SoundEvent soundEvent,
+        final float volumeMin,
+        final float volumeMax,
+        final float volumeAmplifier
+    ) {
+        super(player, minecart, underwaterSound, soundEvent, SoundSource.NEUTRAL, volumeMin, volumeMax, volumeAmplifier);
         this.player = player;
-        this.minecart = abstractMinecart;
-        this.underwaterSound = bl;
+        this.minecart = minecart;
+        this.underwaterSound = underwaterSound;
     }
 
     @Override

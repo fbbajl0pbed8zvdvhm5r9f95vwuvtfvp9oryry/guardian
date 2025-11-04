@@ -16,13 +16,13 @@ public class ServerStatusPacketListenerImpl implements ServerStatusPacketListene
     private final Connection connection;
     private boolean hasRequestedStatus;
 
-    public ServerStatusPacketListenerImpl(ServerStatus serverStatus, Connection connection) {
-        this.status = serverStatus;
+    public ServerStatusPacketListenerImpl(final ServerStatus status, final Connection connection) {
+        this.status = status;
         this.connection = connection;
     }
 
     @Override
-    public void onDisconnect(DisconnectionDetails disconnectionDetails) {
+    public void onDisconnect(final DisconnectionDetails details) {
     }
 
     @Override
@@ -31,7 +31,7 @@ public class ServerStatusPacketListenerImpl implements ServerStatusPacketListene
     }
 
     @Override
-    public void handleStatusRequest(ServerboundStatusRequestPacket serverboundStatusRequestPacket) {
+    public void handleStatusRequest(final ServerboundStatusRequestPacket packet) {
         if (this.hasRequestedStatus) {
             this.connection.disconnect(DISCONNECT_REASON);
         } else {
@@ -41,8 +41,8 @@ public class ServerStatusPacketListenerImpl implements ServerStatusPacketListene
     }
 
     @Override
-    public void handlePingRequest(ServerboundPingRequestPacket serverboundPingRequestPacket) {
-        this.connection.send(new ClientboundPongResponsePacket(serverboundPingRequestPacket.getTime()));
+    public void handlePingRequest(final ServerboundPingRequestPacket packet) {
+        this.connection.send(new ClientboundPongResponsePacket(packet.getTime()));
         this.connection.disconnect(DISCONNECT_REASON);
     }
 }

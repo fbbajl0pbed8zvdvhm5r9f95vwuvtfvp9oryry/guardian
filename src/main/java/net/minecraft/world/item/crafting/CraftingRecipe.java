@@ -15,19 +15,19 @@ public interface CraftingRecipe extends Recipe<CraftingInput> {
 
     CraftingBookCategory category();
 
-    default NonNullList<ItemStack> getRemainingItems(CraftingInput craftingInput) {
-        return defaultCraftingReminder(craftingInput);
+    default NonNullList<ItemStack> getRemainingItems(final CraftingInput input) {
+        return defaultCraftingReminder(input);
     }
 
-    static NonNullList<ItemStack> defaultCraftingReminder(CraftingInput craftingInput) {
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(craftingInput.size(), ItemStack.EMPTY);
+    static NonNullList<ItemStack> defaultCraftingReminder(final CraftingInput input) {
+        NonNullList<ItemStack> result = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 
-        for (int i = 0; i < nonNullList.size(); i++) {
-            Item item = craftingInput.getItem(i).getItem();
-            nonNullList.set(i, item.getCraftingRemainder());
+        for (int slot = 0; slot < result.size(); slot++) {
+            Item item = input.getItem(slot).getItem();
+            result.set(slot, item.getCraftingRemainder());
         }
 
-        return nonNullList;
+        return result;
     }
 
     @Override

@@ -23,8 +23,8 @@ public record ClientboundStatusResponsePacket(ServerStatus status) implements Pa
         return StatusPacketTypes.CLIENTBOUND_STATUS_RESPONSE;
     }
 
-    public void handle(ClientStatusPacketListener clientStatusPacketListener) {
-        clientStatusPacketListener.handleStatusResponse(this);
+    public void handle(final ClientStatusPacketListener listener) {
+        listener.handleStatusResponse(this);
     }
 }
 

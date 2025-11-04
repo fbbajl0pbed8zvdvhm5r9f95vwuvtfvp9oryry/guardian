@@ -31,21 +31,17 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     public static final int DEFAULT_SEARCH_RADIUS = 50;
     public static final boolean DEFAULT_SKIP_EXISTING = true;
     public static final MapCodec<ExplorationMapFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    TagKey.codec(Registries.STRUCTURE)
-                        .optionalFieldOf("destination", DEFAULT_DESTINATION)
-                        .forGetter(explorationMapFunction -> explorationMapFunction.destination),
-                    MapDecorationType.CODEC
-                        .optionalFieldOf("decoration", DEFAULT_DECORATION)
-                        .forGetter(explorationMapFunction -> explorationMapFunction.mapDecoration),
-                    Codec.BYTE.optionalFieldOf("zoom", (byte)2).forGetter(explorationMapFunction -> explorationMapFunction.zoom),
-                    Codec.INT.optionalFieldOf("search_radius", 50).forGetter(explorationMapFunction -> explorationMapFunction.searchRadius),
-                    Codec.BOOL.optionalFieldOf("skip_existing_chunks", true).forGetter(explorationMapFunction -> explorationMapFunction.skipKnownStructures)
+                i.group(
+                    TagKey.codec(Registries.STRUCTURE).optionalFieldOf("destination", DEFAULT_DESTINATION).forGetter(f -> f.destination),
+                    MapDecorationType.CODEC.optionalFieldOf("decoration", DEFAULT_DECORATION).forGetter(f -> f.mapDecoration),
+                    Codec.BYTE.optionalFieldOf("zoom", (byte)2).forGetter(f -> f.zoom),
+                    Codec.INT.optionalFieldOf("search_radius", 50).forGetter(f -> f.searchRadius),
+                    Codec.BOOL.optionalFieldOf("skip_existing_chunks", true).forGetter(f -> f.skipKnownStructures)
                 )
             )
-            .apply(instance, ExplorationMapFunction::new)
+            .apply(i, ExplorationMapFunction::new)
     );
     private final TagKey<Structure> destination;
     private final Holder<MapDecorationType> mapDecoration;
@@ -53,13 +49,20 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     private final int searchRadius;
     private final boolean skipKnownStructures;
 
-    ExplorationMapFunction(List<LootItemCondition> list, TagKey<Structure> tagKey, Holder<MapDecorationType> holder, byte b, int i, boolean bl) {
-        super(list);
-        this.destination = tagKey;
-        this.mapDecoration = holder;
-        this.zoom = b;
-        this.searchRadius = i;
-        this.skipKnownStructures = bl;
+    private ExplorationMapFunction(
+        final List<LootItemCondition> predicates,
+        final TagKey<Structure> destination,
+        final Holder<MapDecorationType> mapDecoration,
+        final byte zoom,
+        final int searchRadius,
+        final boolean skipKnownStructures
+    ) {
+        super(predicates);
+        this.destination = destination;
+        this.mapDecoration = mapDecoration;
+        this.zoom = zoom;
+        this.searchRadius = searchRadius;
+        this.skipKnownStructures = skipKnownStructures;
     }
 
     @Override
@@ -73,20 +76,22 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         if (!itemStack.is(Items.MAP)) {
             return itemStack;
         }
 
-        Vec3 vec3 = lootContext.getOptionalParameter(LootContextParams.ORIGIN);
-        if (vec3 != null) {
-            ServerLevel serverLevel = lootContext.getLevel();
-            BlockPos blockPos = serverLevel.findNearestMapStructure(this.destination, BlockPos.containing(vec3), this.searchRadius, this.skipKnownStructures);
-            if (blockPos != null) {
-                ItemStack itemStack2 = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), this.zoom, true, true);
-                MapItem.renderBiomePreviewMap(serverLevel, itemStack2);
-                MapItemSavedData.addTargetDecoration(itemStack2, blockPos, "+", this.mapDecoration);
-                return itemStack2;
+        Vec3 lootPos = context.getOptionalParameter(LootContextParams.ORIGIN);
+        if (lootPos != null) {
+            ServerLevel level = context.getLevel();
+            BlockPos nearestMapStructure = level.findNearestMapStructure(
+                this.destination, BlockPos.containing(lootPos), this.searchRadius, this.skipKnownStructures
+            );
+            if (nearestMapStructure != null) {
+                ItemStack map = MapItem.create(level, nearestMapStructure.getX(), nearestMapStructure.getZ(), this.zoom, true, true);
+                MapItem.renderBiomePreviewMap(level, map);
+                MapItemSavedData.addTargetDecoration(map, nearestMapStructure, "+", this.mapDecoration);
+                return map;
             }
         }
 
@@ -108,28 +113,28 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
             return this;
         }
 
-        public ExplorationMapFunction.Builder setDestination(TagKey<Structure> tagKey) {
-            this.destination = tagKey;
+        public ExplorationMapFunction.Builder setDestination(final TagKey<Structure> destination) {
+            this.destination = destination;
             return this;
         }
 
-        public ExplorationMapFunction.Builder setMapDecoration(Holder<MapDecorationType> holder) {
-            this.mapDecoration = holder;
+        public ExplorationMapFunction.Builder setMapDecoration(final Holder<MapDecorationType> mapDecoration) {
+            this.mapDecoration = mapDecoration;
             return this;
         }
 
-        public ExplorationMapFunction.Builder setZoom(byte b) {
-            this.zoom = b;
+        public ExplorationMapFunction.Builder setZoom(final byte zoom) {
+            this.zoom = zoom;
             return this;
         }
 
-        public ExplorationMapFunction.Builder setSearchRadius(int i) {
-            this.searchRadius = i;
+        public ExplorationMapFunction.Builder setSearchRadius(final int searchRadius) {
+            this.searchRadius = searchRadius;
             return this;
         }
 
-        public ExplorationMapFunction.Builder setSkipKnownStructures(boolean bl) {
-            this.skipKnownStructures = bl;
+        public ExplorationMapFunction.Builder setSkipKnownStructures(final boolean skipKnownStructures) {
+            this.skipKnownStructures = skipKnownStructures;
             return this;
         }
 

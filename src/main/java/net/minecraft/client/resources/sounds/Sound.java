@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.Weighted;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.SampledFloat;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class Sound implements Weighted<Sound> {
     public static final FileToIdConverter SOUND_LISTER = new FileToIdConverter("sounds", ".ogg");
-    private final ResourceLocation location;
+    private final Identifier location;
     private final SampledFloat volume;
     private final SampledFloat pitch;
     private final int weight;
@@ -23,23 +23,30 @@ public class Sound implements Weighted<Sound> {
     private final int attenuationDistance;
 
     public Sound(
-        ResourceLocation resourceLocation, SampledFloat sampledFloat, SampledFloat sampledFloat2, int i, Sound.Type type, boolean bl, boolean bl2, int j
+        final Identifier location,
+        final SampledFloat volume,
+        final SampledFloat pitch,
+        final int weight,
+        final Sound.Type type,
+        final boolean stream,
+        final boolean preload,
+        final int attenuationDistance
     ) {
-        this.location = resourceLocation;
-        this.volume = sampledFloat;
-        this.pitch = sampledFloat2;
-        this.weight = i;
+        this.location = location;
+        this.volume = volume;
+        this.pitch = pitch;
+        this.weight = weight;
         this.type = type;
-        this.stream = bl;
-        this.preload = bl2;
-        this.attenuationDistance = j;
+        this.stream = stream;
+        this.preload = preload;
+        this.attenuationDistance = attenuationDistance;
     }
 
-    public ResourceLocation getLocation() {
+    public Identifier getLocation() {
         return this.location;
     }
 
-    public ResourceLocation getPath() {
+    public Identifier getPath() {
         return SOUND_LISTER.idToFile(this.location);
     }
 
@@ -56,12 +63,12 @@ public class Sound implements Weighted<Sound> {
         return this.weight;
     }
 
-    public Sound getSound(RandomSource randomSource) {
+    public Sound getSound(final RandomSource random) {
         return this;
     }
 
     @Override
-    public void preloadIfRequired(SoundEngine soundEngine) {
+    public void preloadIfRequired(final SoundEngine soundEngine) {
         if (this.preload) {
             soundEngine.requestPreload(this);
         }
@@ -95,13 +102,13 @@ public class Sound implements Weighted<Sound> {
 
         private final String name;
 
-        Type(final String string) {
-            this.name = string;
+        Type(final String name) {
+            this.name = name;
         }
 
-        public static Sound.@Nullable Type getByName(String string) {
+        public static Sound.@Nullable Type getByName(final String name) {
             for (Sound.Type type : values()) {
-                if (type.name.equals(string)) {
+                if (type.name.equals(name)) {
                     return type;
                 }
             }

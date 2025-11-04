@@ -29,72 +29,76 @@ public class BlockCollisions<T> extends AbstractIterator<T> {
     private final BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> resultProvider;
 
     public BlockCollisions(
-        CollisionGetter collisionGetter, @Nullable Entity entity, AABB aABB, boolean bl, BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> biFunction
+        final CollisionGetter collisionGetter,
+        final @Nullable Entity source,
+        final AABB box,
+        final boolean onlySuffocatingBlocks,
+        final BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> resultProvider
     ) {
-        this(collisionGetter, entity == null ? CollisionContext.empty() : CollisionContext.of(entity), aABB, bl, biFunction);
+        this(collisionGetter, source == null ? CollisionContext.empty() : CollisionContext.of(source), box, onlySuffocatingBlocks, resultProvider);
     }
 
     public BlockCollisions(
-        CollisionGetter collisionGetter,
-        CollisionContext collisionContext,
-        AABB aABB,
-        boolean bl,
-        BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> biFunction
+        final CollisionGetter collisionGetter,
+        final CollisionContext context,
+        final AABB box,
+        final boolean onlySuffocatingBlocks,
+        final BiFunction<BlockPos.MutableBlockPos, VoxelShape, T> resultProvider
     ) {
-        this.context = collisionContext;
+        this.context = context;
         this.pos = new BlockPos.MutableBlockPos();
-        this.entityShape = Shapes.create(aABB);
+        this.entityShape = Shapes.create(box);
         this.collisionGetter = collisionGetter;
-        this.box = aABB;
-        this.onlySuffocatingBlocks = bl;
-        this.resultProvider = biFunction;
-        int i = Mth.floor(aABB.minX - 1.0E-7) - 1;
-        int j = Mth.floor(aABB.maxX + 1.0E-7) + 1;
-        int k = Mth.floor(aABB.minY - 1.0E-7) - 1;
-        int l = Mth.floor(aABB.maxY + 1.0E-7) + 1;
-        int m = Mth.floor(aABB.minZ - 1.0E-7) - 1;
-        int n = Mth.floor(aABB.maxZ + 1.0E-7) + 1;
-        this.cursor = new Cursor3D(i, k, m, j, l, n);
+        this.box = box;
+        this.onlySuffocatingBlocks = onlySuffocatingBlocks;
+        this.resultProvider = resultProvider;
+        int x0 = Mth.floor(box.minX - 1.0E-7) - 1;
+        int x1 = Mth.floor(box.maxX + 1.0E-7) + 1;
+        int y0 = Mth.floor(box.minY - 1.0E-7) - 1;
+        int y1 = Mth.floor(box.maxY + 1.0E-7) + 1;
+        int z0 = Mth.floor(box.minZ - 1.0E-7) - 1;
+        int z1 = Mth.floor(box.maxZ + 1.0E-7) + 1;
+        this.cursor = new Cursor3D(x0, y0, z0, x1, y1, z1);
     }
 
-    private @Nullable BlockGetter getChunk(int i, int j) {
-        int k = SectionPos.blockToSectionCoord(i);
-        int l = SectionPos.blockToSectionCoord(j);
-        long m = ChunkPos.asLong(k, l);
-        if (this.cachedBlockGetter != null && this.cachedBlockGetterPos == m) {
+    private @Nullable BlockGetter getChunk(final int x, final int z) {
+        int chunkX = SectionPos.blockToSectionCoord(x);
+        int chunkZ = SectionPos.blockToSectionCoord(z);
+        long chunkPos = ChunkPos.asLong(chunkX, chunkZ);
+        if (this.cachedBlockGetter != null && this.cachedBlockGetterPos == chunkPos) {
             return this.cachedBlockGetter;
         }
 
-        BlockGetter blockGetter = this.collisionGetter.getChunkForCollisions(k, l);
-        this.cachedBlockGetter = blockGetter;
-        this.cachedBlockGetterPos = m;
-        return blockGetter;
+        BlockGetter result = this.collisionGetter.getChunkForCollisions(chunkX, chunkZ);
+        this.cachedBlockGetter = result;
+        this.cachedBlockGetterPos = chunkPos;
+        return result;
     }
 
     @Override
     protected T computeNext() {
         while (this.cursor.advance()) {
-            int i = this.cursor.nextX();
-            int j = this.cursor.nextY();
-            int k = this.cursor.nextZ();
-            int l = this.cursor.getNextType();
-            if (l != 3) {
-                BlockGetter blockGetter = this.getChunk(i, k);
-                if (blockGetter != null) {
-                    this.pos.set(i, j, k);
-                    BlockState blockState = blockGetter.getBlockState(this.pos);
-                    if ((!this.onlySuffocatingBlocks || blockState.isSuffocating(blockGetter, this.pos))
-                        && (l != 1 || blockState.hasLargeCollisionShape())
-                        && (l != 2 || blockState.is(Blocks.MOVING_PISTON))) {
-                        VoxelShape voxelShape = this.context.getCollisionShape(blockState, this.collisionGetter, this.pos);
-                        if (voxelShape == Shapes.block()) {
-                            if (this.box.intersects(i, j, k, i + 1.0, j + 1.0, k + 1.0)) {
-                                return this.resultProvider.apply(this.pos, voxelShape.move(this.pos));
+            int x = this.cursor.nextX();
+            int y = this.cursor.nextY();
+            int z = this.cursor.nextZ();
+            int cursorFaceType = this.cursor.getNextType();
+            if (cursorFaceType != 3) {
+                BlockGetter chunk = this.getChunk(x, z);
+                if (chunk != null) {
+                    this.pos.set(x, y, z);
+                    BlockState blockState = chunk.getBlockState(this.pos);
+                    if ((!this.onlySuffocatingBlocks || blockState.isSuffocating(chunk, this.pos))
+                        && (cursorFaceType != 1 || blockState.hasLargeCollisionShape())
+                        && (cursorFaceType != 2 || blockState.is(Blocks.MOVING_PISTON))) {
+                        VoxelShape blockShape = this.context.getCollisionShape(blockState, this.collisionGetter, this.pos);
+                        if (blockShape == Shapes.block()) {
+                            if (this.box.intersects(x, y, z, x + 1.0, y + 1.0, z + 1.0)) {
+                                return this.resultProvider.apply(this.pos, blockShape.move(this.pos));
                             }
                         } else {
-                            VoxelShape voxelShape2 = voxelShape.move(this.pos);
-                            if (!voxelShape2.isEmpty() && Shapes.joinIsNotEmpty(voxelShape2, this.entityShape, BooleanOp.AND)) {
-                                return this.resultProvider.apply(this.pos, voxelShape2);
+                            VoxelShape shape = blockShape.move(this.pos);
+                            if (!shape.isEmpty() && Shapes.joinIsNotEmpty(shape, this.entityShape, BooleanOp.AND)) {
+                                return this.resultProvider.apply(this.pos, shape);
                             }
                         }
                     }

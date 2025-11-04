@@ -22,43 +22,43 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
     private static final TargetingConditions TEMPT_TARGETING = TargetingConditions.forNonCombat().ignoreLineOfSight();
     private final BiPredicate<PathfinderMob, ItemStack> temptations;
 
-    public TemptingSensor(Predicate<ItemStack> predicate) {
-        this((pathfinderMob, itemStack) -> predicate.test(itemStack));
+    public TemptingSensor(final Predicate<ItemStack> tt) {
+        this((m, i) -> tt.test(i));
     }
 
     public static TemptingSensor forAnimal() {
-        return new TemptingSensor((pathfinderMob, itemStack) -> pathfinderMob instanceof Animal animal ? animal.isFood(itemStack) : false);
+        return new TemptingSensor((m, i) -> m instanceof Animal animal ? animal.isFood(i) : false);
     }
 
-    private TemptingSensor(BiPredicate<PathfinderMob, ItemStack> biPredicate) {
-        this.temptations = biPredicate;
+    private TemptingSensor(final BiPredicate<PathfinderMob, ItemStack> temptations) {
+        this.temptations = temptations;
     }
 
-    protected void doTick(ServerLevel serverLevel, PathfinderMob pathfinderMob) {
-        Brain<?> brain = pathfinderMob.getBrain();
-        TargetingConditions targetingConditions = TEMPT_TARGETING.copy().range((float)pathfinderMob.getAttributeValue(Attributes.TEMPT_RANGE));
-        List<Player> list = serverLevel.players()
+    protected void doTick(final ServerLevel level, final PathfinderMob body) {
+        Brain<?> brain = body.getBrain();
+        TargetingConditions targeting = TEMPT_TARGETING.copy().range((float)body.getAttributeValue(Attributes.TEMPT_RANGE));
+        List<Player> players = level.players()
             .stream()
             .filter(EntitySelector.NO_SPECTATORS)
-            .filter(serverPlayer -> targetingConditions.test(serverLevel, pathfinderMob, serverPlayer))
-            .filter(serverPlayer -> this.playerHoldingTemptation(pathfinderMob, serverPlayer))
-            .filter(serverPlayer -> !pathfinderMob.hasPassenger(serverPlayer))
-            .sorted(Comparator.comparingDouble(pathfinderMob::distanceToSqr))
+            .filter(playerx -> targeting.test(level, body, playerx))
+            .filter(p -> this.playerHoldingTemptation(body, p))
+            .filter(playerx -> !body.hasPassenger(playerx))
+            .sorted(Comparator.comparingDouble(body::distanceToSqr))
             .collect(Collectors.toList());
-        if (!list.isEmpty()) {
-            Player player = list.get(0);
+        if (!players.isEmpty()) {
+            Player player = players.get(0);
             brain.setMemory(MemoryModuleType.TEMPTING_PLAYER, player);
         } else {
             brain.eraseMemory(MemoryModuleType.TEMPTING_PLAYER);
         }
     }
 
-    private boolean playerHoldingTemptation(PathfinderMob pathfinderMob, Player player) {
-        return this.isTemptation(pathfinderMob, player.getMainHandItem()) || this.isTemptation(pathfinderMob, player.getOffhandItem());
+    private boolean playerHoldingTemptation(final PathfinderMob mob, final Player player) {
+        return this.isTemptation(mob, player.getMainHandItem()) || this.isTemptation(mob, player.getOffhandItem());
     }
 
-    private boolean isTemptation(PathfinderMob pathfinderMob, ItemStack itemStack) {
-        return this.temptations.test(pathfinderMob, itemStack);
+    private boolean isTemptation(final PathfinderMob mob, final ItemStack itemStack) {
+        return this.temptations.test(mob, itemStack);
     }
 
     @Override

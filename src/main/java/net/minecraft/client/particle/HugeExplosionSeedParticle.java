@@ -9,18 +9,18 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class HugeExplosionSeedParticle extends NoRenderParticle {
-    HugeExplosionSeedParticle(ClientLevel clientLevel, double d, double e, double f) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
+    private HugeExplosionSeedParticle(final ClientLevel level, final double x, final double y, final double z) {
+        super(level, x, y, z, 0.0, 0.0, 0.0);
         this.lifetime = 8;
     }
 
     @Override
     public void tick() {
         for (int i = 0; i < 6; i++) {
-            double d = this.x + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
-            double e = this.y + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
-            double f = this.z + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
-            this.level.addParticle(ParticleTypes.EXPLOSION, d, e, f, (float)this.age / this.lifetime, 0.0, 0.0);
+            double xx = this.x + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
+            double yy = this.y + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
+            double zz = this.z + (this.random.nextDouble() - this.random.nextDouble()) * 4.0;
+            this.level.addParticle(ParticleTypes.EXPLOSION, xx, yy, zz, (float)this.age / this.lifetime, 0.0, 0.0);
         }
 
         this.age++;
@@ -32,17 +32,17 @@ public class HugeExplosionSeedParticle extends NoRenderParticle {
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new HugeExplosionSeedParticle(clientLevel, d, e, f);
+            return new HugeExplosionSeedParticle(level, x, y, z);
         }
     }
 }

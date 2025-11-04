@@ -16,8 +16,8 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
     protected final Bee bee;
     private boolean hasSwitched;
 
-    public BeeSoundInstance(Bee bee, SoundEvent soundEvent, SoundSource soundSource) {
-        super(soundEvent, soundSource, SoundInstance.createUnseededRandom());
+    public BeeSoundInstance(final Bee bee, final SoundEvent event, final SoundSource source) {
+        super(event, source, SoundInstance.createUnseededRandom());
         this.bee = bee;
         this.x = (float)bee.getX();
         this.y = (float)bee.getY();
@@ -29,8 +29,8 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
 
     @Override
     public void tick() {
-        boolean bl = this.shouldSwitchSounds();
-        if (bl && !this.isStopped()) {
+        boolean shouldSwitchSounds = this.shouldSwitchSounds();
+        if (shouldSwitchSounds && !this.isStopped()) {
             Minecraft.getInstance().getSoundManager().queueTickingSound(this.getAlternativeSoundInstance());
             this.hasSwitched = true;
         }
@@ -39,10 +39,10 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
             this.x = (float)this.bee.getX();
             this.y = (float)this.bee.getY();
             this.z = (float)this.bee.getZ();
-            float f = (float)this.bee.getDeltaMovement().horizontalDistance();
-            if (f >= 0.01F) {
-                this.pitch = Mth.lerp(Mth.clamp(f, this.getMinPitch(), this.getMaxPitch()), this.getMinPitch(), this.getMaxPitch());
-                this.volume = Mth.lerp(Mth.clamp(f, 0.0F, 0.5F), 0.0F, 1.2F);
+            float speed = (float)this.bee.getDeltaMovement().horizontalDistance();
+            if (speed >= 0.01F) {
+                this.pitch = Mth.lerp(Mth.clamp(speed, this.getMinPitch(), this.getMaxPitch()), this.getMinPitch(), this.getMaxPitch());
+                this.volume = Mth.lerp(Mth.clamp(speed, 0.0F, 0.5F), 0.0F, 1.2F);
             } else {
                 this.pitch = 0.0F;
                 this.volume = 0.0F;

@@ -9,12 +9,12 @@ public enum ClientIntent {
     private static final int LOGIN_ID = 2;
     private static final int TRANSFER_ID = 3;
 
-    public static ClientIntent byId(int i) {
-        return switch (i) {
+    public static ClientIntent byId(final int id) {
+        return switch (id) {
             case 1 -> STATUS;
             case 2 -> LOGIN;
             case 3 -> TRANSFER;
-            default -> throw new IllegalArgumentException("Unknown connection intent: " + i);
+            default -> throw new IllegalArgumentException("Unknown connection intent: " + id);
         };
     }
 

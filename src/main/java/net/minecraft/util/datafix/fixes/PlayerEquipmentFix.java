@@ -11,26 +11,26 @@ import java.util.Map;
 public class PlayerEquipmentFix extends DataFix {
     private static final Map<Integer, String> SLOT_TRANSLATIONS = Map.of(100, "feet", 101, "legs", 102, "chest", 103, "head", -106, "offhand");
 
-    public PlayerEquipmentFix(Schema schema) {
-        super(schema, true);
+    public PlayerEquipmentFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getTypeRaw(References.PLAYER);
-        Type<?> type2 = this.getOutputSchema().getTypeRaw(References.PLAYER);
-        return this.writeFixAndRead("Player Equipment Fix", type, type2, dynamic -> {
-            Map<Dynamic<?>, Dynamic<?>> map = new HashMap<>();
-            dynamic = dynamic.update("Inventory", dynamicx -> dynamicx.createList(dynamicx.asStream().filter(dynamic2 -> {
-                int i = dynamic2.get("Slot").asInt(-1);
-                String string = SLOT_TRANSLATIONS.get(i);
-                if (string != null) {
-                    map.put(dynamicx.createString(string), dynamic2.remove("Slot"));
+        Type<?> oldPlayerType = this.getInputSchema().getTypeRaw(References.PLAYER);
+        Type<?> newPlayerType = this.getOutputSchema().getTypeRaw(References.PLAYER);
+        return this.writeFixAndRead("Player Equipment Fix", oldPlayerType, newPlayerType, tag -> {
+            Map<Dynamic<?>, Dynamic<?>> equipment = new HashMap<>();
+            tag = tag.update("Inventory", inventory -> inventory.createList(inventory.asStream().filter(item -> {
+                int inventorySlot = item.get("Slot").asInt(-1);
+                String equipmentSlot = SLOT_TRANSLATIONS.get(inventorySlot);
+                if (equipmentSlot != null) {
+                    equipment.put(inventory.createString(equipmentSlot), item.remove("Slot"));
                 }
 
-                return string == null;
+                return equipmentSlot == null;
             })));
-            return dynamic.set("equipment", dynamic.createMap(map));
+            return tag.set("equipment", tag.createMap(equipment));
         });
     }
 }

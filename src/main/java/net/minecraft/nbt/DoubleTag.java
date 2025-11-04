@@ -9,18 +9,18 @@ public record DoubleTag(double value) implements NumericTag {
     private static final int SELF_SIZE_IN_BYTES = 16;
     public static final DoubleTag ZERO = new DoubleTag(0.0);
     public static final TagType<DoubleTag> TYPE = new TagType.StaticSize<DoubleTag>() {
-        public DoubleTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return DoubleTag.valueOf(readAccounted(dataInput, nbtAccounter));
+        public DoubleTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            return DoubleTag.valueOf(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            return output.visit(readAccounted(input, accounter));
         }
 
-        private static double readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(16L);
-            return dataInput.readDouble();
+        private static double readAccounted(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(16L);
+            return input.readDouble();
         }
 
         @Override
@@ -43,13 +43,13 @@ public record DoubleTag(double value) implements NumericTag {
     public DoubleTag {
     }
 
-    public static DoubleTag valueOf(double d) {
-        return d == 0.0 ? ZERO : new DoubleTag(d);
+    public static DoubleTag valueOf(final double data) {
+        return data == 0.0 ? ZERO : new DoubleTag(data);
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeDouble(this.value);
+    public void write(final DataOutput output) throws IOException {
+        output.writeDouble(this.value);
     }
 
     @Override
@@ -72,8 +72,8 @@ public record DoubleTag(double value) implements NumericTag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitDouble(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitDouble(this);
     }
 
     @Override
@@ -112,15 +112,15 @@ public record DoubleTag(double value) implements NumericTag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.value);
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visit(this.value);
     }
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitDouble(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitDouble(this);
+        return visitor.build();
     }
 }
 

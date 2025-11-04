@@ -18,15 +18,15 @@ public class SwitchMinigameTask extends LongRunningTask {
     private final WorldTemplate worldTemplate;
     private final RealmsConfigureWorldScreen nextScreen;
 
-    public SwitchMinigameTask(long l, WorldTemplate worldTemplate, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
-        this.realmId = l;
+    public SwitchMinigameTask(final long realmId, final WorldTemplate worldTemplate, final RealmsConfigureWorldScreen nextScreen) {
+        this.realmId = realmId;
         this.worldTemplate = worldTemplate;
-        this.nextScreen = realmsConfigureWorldScreen;
+        this.nextScreen = nextScreen;
     }
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
 
         for (int i = 0; i < 25; i++) {
             try {
@@ -34,23 +34,23 @@ public class SwitchMinigameTask extends LongRunningTask {
                     return;
                 }
 
-                if (realmsClient.putIntoMinigameMode(this.realmId, this.worldTemplate.id())) {
+                if (client.putIntoMinigameMode(this.realmId, this.worldTemplate.id())) {
                     setScreen(this.nextScreen);
                     break;
                 }
-            } catch (RetryCallException retryCallException) {
+            } catch (RetryCallException e) {
                 if (this.aborted()) {
                     return;
                 }
 
-                pause(retryCallException.delaySeconds);
-            } catch (Exception exception) {
+                pause(e.delaySeconds);
+            } catch (Exception e) {
                 if (this.aborted()) {
                     return;
                 }
 
                 LOGGER.error("Couldn't start mini game!");
-                this.error(exception);
+                this.error(e);
             }
         }
     }

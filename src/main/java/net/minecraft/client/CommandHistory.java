@@ -21,36 +21,36 @@ public class CommandHistory {
     private final Path commandsPath;
     private final ArrayListDeque<String> lastCommands = new ArrayListDeque<>(50);
 
-    public CommandHistory(Path path) {
-        this.commandsPath = path.resolve("command_history.txt");
+    public CommandHistory(final Path gameFolder) {
+        this.commandsPath = gameFolder.resolve("command_history.txt");
         if (Files.exists(this.commandsPath)) {
-            try (BufferedReader bufferedReader = Files.newBufferedReader(this.commandsPath, StandardCharsets.UTF_8)) {
-                this.lastCommands.addAll(bufferedReader.lines().toList());
+            try (BufferedReader reader = Files.newBufferedReader(this.commandsPath, StandardCharsets.UTF_8)) {
+                this.lastCommands.addAll(reader.lines().toList());
             } catch (Exception exception) {
                 LOGGER.error("Failed to read {}, command history will be missing", "command_history.txt", exception);
             }
         }
     }
 
-    public void addCommand(String string) {
-        if (!string.equals(this.lastCommands.peekLast())) {
+    public void addCommand(final String command) {
+        if (!command.equals(this.lastCommands.peekLast())) {
             if (this.lastCommands.size() >= 50) {
                 this.lastCommands.removeFirst();
             }
 
-            this.lastCommands.addLast(string);
+            this.lastCommands.addLast(command);
             this.save();
         }
     }
 
     private void save() {
-        try (BufferedWriter bufferedWriter = Files.newBufferedWriter(this.commandsPath, StandardCharsets.UTF_8)) {
-            for (String string : this.lastCommands) {
-                bufferedWriter.write(string);
-                bufferedWriter.newLine();
+        try (BufferedWriter writer = Files.newBufferedWriter(this.commandsPath, StandardCharsets.UTF_8)) {
+            for (String command : this.lastCommands) {
+                writer.write(command);
+                writer.newLine();
             }
-        } catch (IOException iOException) {
-            LOGGER.error("Failed to write {}, command history will be missing", "command_history.txt", iOException);
+        } catch (IOException exception) {
+            LOGGER.error("Failed to write {}, command history will be missing", "command_history.txt", exception);
         }
     }
 

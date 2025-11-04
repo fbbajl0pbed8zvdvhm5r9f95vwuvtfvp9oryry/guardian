@@ -18,52 +18,54 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
     private final int entityId;
     private final ServerboundInteractPacket.Action action;
     private final boolean usingSecondaryAction;
-    static final ServerboundInteractPacket.Action ATTACK_ACTION = new ServerboundInteractPacket.Action() {
+    private static final ServerboundInteractPacket.Action ATTACK_ACTION = new ServerboundInteractPacket.Action() {
         @Override
         public ServerboundInteractPacket.ActionType getType() {
             return ServerboundInteractPacket.ActionType.ATTACK;
         }
 
         @Override
-        public void dispatch(ServerboundInteractPacket.Handler handler) {
+        public void dispatch(final ServerboundInteractPacket.Handler handler) {
             handler.onAttack();
         }
 
         @Override
-        public void write(FriendlyByteBuf friendlyByteBuf) {
+        public void write(final FriendlyByteBuf output) {
         }
     };
 
-    private ServerboundInteractPacket(int i, boolean bl, ServerboundInteractPacket.Action action) {
-        this.entityId = i;
+    private ServerboundInteractPacket(final int entityId, final boolean usingSecondaryAction, final ServerboundInteractPacket.Action action) {
+        this.entityId = entityId;
         this.action = action;
-        this.usingSecondaryAction = bl;
+        this.usingSecondaryAction = usingSecondaryAction;
     }
 
-    public static ServerboundInteractPacket createAttackPacket(Entity entity, boolean bl) {
-        return new ServerboundInteractPacket(entity.getId(), bl, ATTACK_ACTION);
+    public static ServerboundInteractPacket createAttackPacket(final Entity entity, final boolean usingSecondaryAction) {
+        return new ServerboundInteractPacket(entity.getId(), usingSecondaryAction, ATTACK_ACTION);
     }
 
-    public static ServerboundInteractPacket createInteractionPacket(Entity entity, boolean bl, InteractionHand interactionHand) {
-        return new ServerboundInteractPacket(entity.getId(), bl, new ServerboundInteractPacket.InteractionAction(interactionHand));
+    public static ServerboundInteractPacket createInteractionPacket(final Entity entity, final boolean usingSecondaryAction, final InteractionHand hand) {
+        return new ServerboundInteractPacket(entity.getId(), usingSecondaryAction, new ServerboundInteractPacket.InteractionAction(hand));
     }
 
-    public static ServerboundInteractPacket createInteractionPacket(Entity entity, boolean bl, InteractionHand interactionHand, Vec3 vec3) {
-        return new ServerboundInteractPacket(entity.getId(), bl, new ServerboundInteractPacket.InteractionAtLocationAction(interactionHand, vec3));
+    public static ServerboundInteractPacket createInteractionPacket(
+        final Entity entity, final boolean usingSecondaryAction, final InteractionHand hand, final Vec3 location
+    ) {
+        return new ServerboundInteractPacket(entity.getId(), usingSecondaryAction, new ServerboundInteractPacket.InteractionAtLocationAction(hand, location));
     }
 
-    private ServerboundInteractPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.entityId = friendlyByteBuf.readVarInt();
-        ServerboundInteractPacket.ActionType actionType = friendlyByteBuf.readEnum(ServerboundInteractPacket.ActionType.class);
-        this.action = actionType.reader.apply(friendlyByteBuf);
-        this.usingSecondaryAction = friendlyByteBuf.readBoolean();
+    private ServerboundInteractPacket(final FriendlyByteBuf input) {
+        this.entityId = input.readVarInt();
+        ServerboundInteractPacket.ActionType type = input.readEnum(ServerboundInteractPacket.ActionType.class);
+        this.action = type.reader.apply(input);
+        this.usingSecondaryAction = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.entityId);
-        friendlyByteBuf.writeEnum(this.action.getType());
-        this.action.write(friendlyByteBuf);
-        friendlyByteBuf.writeBoolean(this.usingSecondaryAction);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.entityId);
+        output.writeEnum(this.action.getType());
+        this.action.write(output);
+        output.writeBoolean(this.usingSecondaryAction);
     }
 
     @Override
@@ -71,59 +73,59 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         return GamePacketTypes.SERVERBOUND_INTERACT;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleInteract(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleInteract(this);
     }
 
-    public @Nullable Entity getTarget(ServerLevel serverLevel) {
-        return serverLevel.getEntityOrPart(this.entityId);
+    public @Nullable Entity getTarget(final ServerLevel level) {
+        return level.getEntityOrPart(this.entityId);
     }
 
     public boolean isUsingSecondaryAction() {
         return this.usingSecondaryAction;
     }
 
-    public void dispatch(ServerboundInteractPacket.Handler handler) {
+    public void dispatch(final ServerboundInteractPacket.Handler handler) {
         this.action.dispatch(handler);
     }
 
-    interface Action {
+    private interface Action {
         ServerboundInteractPacket.ActionType getType();
 
         void dispatch(ServerboundInteractPacket.Handler handler);
 
-        void write(FriendlyByteBuf friendlyByteBuf);
+        void write(FriendlyByteBuf output);
     }
 
-    enum ActionType {
+    private enum ActionType {
         INTERACT(ServerboundInteractPacket.InteractionAction::new),
-        ATTACK(friendlyByteBuf -> ServerboundInteractPacket.ATTACK_ACTION),
+        ATTACK(input -> ServerboundInteractPacket.ATTACK_ACTION),
         INTERACT_AT(ServerboundInteractPacket.InteractionAtLocationAction::new);
 
-        final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> reader;
+        private final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> reader;
 
-        ActionType(final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> function) {
-            this.reader = function;
+        ActionType(final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> reader) {
+            this.reader = reader;
         }
     }
 
     public interface Handler {
-        void onInteraction(InteractionHand interactionHand);
+        void onInteraction(final InteractionHand hand);
 
-        void onInteraction(InteractionHand interactionHand, Vec3 vec3);
+        void onInteraction(final InteractionHand hand, final Vec3 location);
 
         void onAttack();
     }
 
-    static class InteractionAction implements ServerboundInteractPacket.Action {
+    private static class InteractionAction implements ServerboundInteractPacket.Action {
         private final InteractionHand hand;
 
-        InteractionAction(InteractionHand interactionHand) {
-            this.hand = interactionHand;
+        private InteractionAction(final InteractionHand hand) {
+            this.hand = hand;
         }
 
-        private InteractionAction(FriendlyByteBuf friendlyByteBuf) {
-            this.hand = friendlyByteBuf.readEnum(InteractionHand.class);
+        private InteractionAction(final FriendlyByteBuf input) {
+            this.hand = input.readEnum(InteractionHand.class);
         }
 
         @Override
@@ -132,28 +134,28 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         }
 
         @Override
-        public void dispatch(ServerboundInteractPacket.Handler handler) {
+        public void dispatch(final ServerboundInteractPacket.Handler handler) {
             handler.onInteraction(this.hand);
         }
 
         @Override
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeEnum(this.hand);
+        public void write(final FriendlyByteBuf output) {
+            output.writeEnum(this.hand);
         }
     }
 
-    static class InteractionAtLocationAction implements ServerboundInteractPacket.Action {
+    private static class InteractionAtLocationAction implements ServerboundInteractPacket.Action {
         private final InteractionHand hand;
         private final Vec3 location;
 
-        InteractionAtLocationAction(InteractionHand interactionHand, Vec3 vec3) {
-            this.hand = interactionHand;
-            this.location = vec3;
+        private InteractionAtLocationAction(final InteractionHand hand, final Vec3 location) {
+            this.hand = hand;
+            this.location = location;
         }
 
-        private InteractionAtLocationAction(FriendlyByteBuf friendlyByteBuf) {
-            this.location = new Vec3(friendlyByteBuf.readFloat(), friendlyByteBuf.readFloat(), friendlyByteBuf.readFloat());
-            this.hand = friendlyByteBuf.readEnum(InteractionHand.class);
+        private InteractionAtLocationAction(final FriendlyByteBuf input) {
+            this.location = new Vec3(input.readFloat(), input.readFloat(), input.readFloat());
+            this.hand = input.readEnum(InteractionHand.class);
         }
 
         @Override
@@ -162,16 +164,16 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         }
 
         @Override
-        public void dispatch(ServerboundInteractPacket.Handler handler) {
+        public void dispatch(final ServerboundInteractPacket.Handler handler) {
             handler.onInteraction(this.hand, this.location);
         }
 
         @Override
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeFloat((float)this.location.x);
-            friendlyByteBuf.writeFloat((float)this.location.y);
-            friendlyByteBuf.writeFloat((float)this.location.z);
-            friendlyByteBuf.writeEnum(this.hand);
+        public void write(final FriendlyByteBuf output) {
+            output.writeFloat((float)this.location.x);
+            output.writeFloat((float)this.location.y);
+            output.writeFloat((float)this.location.z);
+            output.writeEnum(this.hand);
         }
     }
 }

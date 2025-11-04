@@ -11,153 +11,153 @@ public final class ImprovedNoise {
     public final double yo;
     public final double zo;
 
-    public ImprovedNoise(RandomSource randomSource) {
-        this.xo = randomSource.nextDouble() * 256.0;
-        this.yo = randomSource.nextDouble() * 256.0;
-        this.zo = randomSource.nextDouble() * 256.0;
+    public ImprovedNoise(final RandomSource random) {
+        this.xo = random.nextDouble() * 256.0;
+        this.yo = random.nextDouble() * 256.0;
+        this.zo = random.nextDouble() * 256.0;
         this.p = new byte[256];
 
         for (int i = 0; i < 256; i++) {
             this.p[i] = (byte)i;
         }
 
-        for (int j = 0; j < 256; j++) {
-            int k = randomSource.nextInt(256 - j);
-            byte b = this.p[j];
-            this.p[j] = this.p[j + k];
-            this.p[j + k] = b;
+        for (int i = 0; i < 256; i++) {
+            int offset = random.nextInt(256 - i);
+            byte tmp = this.p[i];
+            this.p[i] = this.p[i + offset];
+            this.p[i + offset] = tmp;
         }
     }
 
-    public double noise(double d, double e, double f) {
-        return this.noise(d, e, f, 0.0, 0.0);
+    public double noise(final double _x, final double _y, final double _z) {
+        return this.noise(_x, _y, _z, 0.0, 0.0);
     }
 
     @Deprecated
-    public double noise(double d, double e, double f, double g, double h) {
-        double i = d + this.xo;
-        double j = e + this.yo;
-        double k = f + this.zo;
-        int l = Mth.floor(i);
-        int m = Mth.floor(j);
-        int n = Mth.floor(k);
-        double o = i - l;
-        double p = j - m;
-        double q = k - n;
-        double t;
-        if (g != 0.0) {
-            double r;
-            if (h >= 0.0 && h < p) {
-                r = h;
+    public double noise(final double _x, final double _y, final double _z, final double yScale, final double yFudge) {
+        double x = _x + this.xo;
+        double y = _y + this.yo;
+        double z = _z + this.zo;
+        int xf = Mth.floor(x);
+        int yf = Mth.floor(y);
+        int zf = Mth.floor(z);
+        double xr = x - xf;
+        double yr = y - yf;
+        double zr = z - zf;
+        double yrFudge;
+        if (yScale != 0.0) {
+            double fudgeLimit;
+            if (yFudge >= 0.0 && yFudge < yr) {
+                fudgeLimit = yFudge;
             } else {
-                r = p;
+                fudgeLimit = yr;
             }
 
-            t = Mth.floor(r / g + 1.0E-7F) * g;
+            yrFudge = Mth.floor(fudgeLimit / yScale + 1.0E-7F) * yScale;
         } else {
-            t = 0.0;
+            yrFudge = 0.0;
         }
 
-        return this.sampleAndLerp(l, m, n, o, p - t, q, p);
+        return this.sampleAndLerp(xf, yf, zf, xr, yr - yrFudge, zr, yr);
     }
 
-    public double noiseWithDerivative(double d, double e, double f, double[] ds) {
-        double g = d + this.xo;
-        double h = e + this.yo;
-        double i = f + this.zo;
-        int j = Mth.floor(g);
-        int k = Mth.floor(h);
-        int l = Mth.floor(i);
-        double m = g - j;
-        double n = h - k;
-        double o = i - l;
-        return this.sampleWithDerivative(j, k, l, m, n, o, ds);
+    public double noiseWithDerivative(final double _x, final double _y, final double _z, final double[] derivativeOut) {
+        double x = _x + this.xo;
+        double y = _y + this.yo;
+        double z = _z + this.zo;
+        int xf = Mth.floor(x);
+        int yf = Mth.floor(y);
+        int zf = Mth.floor(z);
+        double xr = x - xf;
+        double yr = y - yf;
+        double zr = z - zf;
+        return this.sampleWithDerivative(xf, yf, zf, xr, yr, zr, derivativeOut);
     }
 
-    private static double gradDot(int i, double d, double e, double f) {
-        return SimplexNoise.dot(SimplexNoise.GRADIENT[i & 15], d, e, f);
+    private static double gradDot(final int hash, final double x, final double y, final double z) {
+        return SimplexNoise.dot(SimplexNoise.GRADIENT[hash & 15], x, y, z);
     }
 
-    private int p(int i) {
-        return this.p[i & 0xFF] & 0xFF;
+    private int p(final int x) {
+        return this.p[x & 0xFF] & 0xFF;
     }
 
-    private double sampleAndLerp(int i, int j, int k, double d, double e, double f, double g) {
-        int l = this.p(i);
-        int m = this.p(i + 1);
-        int n = this.p(l + j);
-        int o = this.p(l + j + 1);
-        int p = this.p(m + j);
-        int q = this.p(m + j + 1);
-        double h = gradDot(this.p(n + k), d, e, f);
-        double r = gradDot(this.p(p + k), d - 1.0, e, f);
-        double s = gradDot(this.p(o + k), d, e - 1.0, f);
-        double t = gradDot(this.p(q + k), d - 1.0, e - 1.0, f);
-        double u = gradDot(this.p(n + k + 1), d, e, f - 1.0);
-        double v = gradDot(this.p(p + k + 1), d - 1.0, e, f - 1.0);
-        double w = gradDot(this.p(o + k + 1), d, e - 1.0, f - 1.0);
-        double x = gradDot(this.p(q + k + 1), d - 1.0, e - 1.0, f - 1.0);
-        double y = Mth.smoothstep(d);
-        double z = Mth.smoothstep(g);
-        double ab = Mth.smoothstep(f);
-        return Mth.lerp3(y, z, ab, h, r, s, t, u, v, w, x);
+    private double sampleAndLerp(final int x, final int y, final int z, final double xr, final double yr, final double zr, final double yrOriginal) {
+        int x0 = this.p(x);
+        int x1 = this.p(x + 1);
+        int xy00 = this.p(x0 + y);
+        int xy01 = this.p(x0 + y + 1);
+        int xy10 = this.p(x1 + y);
+        int xy11 = this.p(x1 + y + 1);
+        double d000 = gradDot(this.p(xy00 + z), xr, yr, zr);
+        double d100 = gradDot(this.p(xy10 + z), xr - 1.0, yr, zr);
+        double d010 = gradDot(this.p(xy01 + z), xr, yr - 1.0, zr);
+        double d110 = gradDot(this.p(xy11 + z), xr - 1.0, yr - 1.0, zr);
+        double d001 = gradDot(this.p(xy00 + z + 1), xr, yr, zr - 1.0);
+        double d101 = gradDot(this.p(xy10 + z + 1), xr - 1.0, yr, zr - 1.0);
+        double d011 = gradDot(this.p(xy01 + z + 1), xr, yr - 1.0, zr - 1.0);
+        double d111 = gradDot(this.p(xy11 + z + 1), xr - 1.0, yr - 1.0, zr - 1.0);
+        double xAlpha = Mth.smoothstep(xr);
+        double yAlpha = Mth.smoothstep(yrOriginal);
+        double zAlpha = Mth.smoothstep(zr);
+        return Mth.lerp3(xAlpha, yAlpha, zAlpha, d000, d100, d010, d110, d001, d101, d011, d111);
     }
 
-    private double sampleWithDerivative(int i, int j, int k, double d, double e, double f, double[] ds) {
-        int l = this.p(i);
-        int m = this.p(i + 1);
-        int n = this.p(l + j);
-        int o = this.p(l + j + 1);
-        int p = this.p(m + j);
-        int q = this.p(m + j + 1);
-        int r = this.p(n + k);
-        int s = this.p(p + k);
-        int t = this.p(o + k);
-        int u = this.p(q + k);
-        int v = this.p(n + k + 1);
-        int w = this.p(p + k + 1);
-        int x = this.p(o + k + 1);
-        int y = this.p(q + k + 1);
-        int[] is = SimplexNoise.GRADIENT[r & 15];
-        int[] js = SimplexNoise.GRADIENT[s & 15];
-        int[] ks = SimplexNoise.GRADIENT[t & 15];
-        int[] ls = SimplexNoise.GRADIENT[u & 15];
-        int[] ms = SimplexNoise.GRADIENT[v & 15];
-        int[] ns = SimplexNoise.GRADIENT[w & 15];
-        int[] os = SimplexNoise.GRADIENT[x & 15];
-        int[] ps = SimplexNoise.GRADIENT[y & 15];
-        double g = SimplexNoise.dot(is, d, e, f);
-        double h = SimplexNoise.dot(js, d - 1.0, e, f);
-        double z = SimplexNoise.dot(ks, d, e - 1.0, f);
-        double ab = SimplexNoise.dot(ls, d - 1.0, e - 1.0, f);
-        double bb = SimplexNoise.dot(ms, d, e, f - 1.0);
-        double cb = SimplexNoise.dot(ns, d - 1.0, e, f - 1.0);
-        double db = SimplexNoise.dot(os, d, e - 1.0, f - 1.0);
-        double eb = SimplexNoise.dot(ps, d - 1.0, e - 1.0, f - 1.0);
-        double fb = Mth.smoothstep(d);
-        double gb = Mth.smoothstep(e);
-        double hb = Mth.smoothstep(f);
-        double ib = Mth.lerp3(fb, gb, hb, is[0], js[0], ks[0], ls[0], ms[0], ns[0], os[0], ps[0]);
-        double jb = Mth.lerp3(fb, gb, hb, is[1], js[1], ks[1], ls[1], ms[1], ns[1], os[1], ps[1]);
-        double kb = Mth.lerp3(fb, gb, hb, is[2], js[2], ks[2], ls[2], ms[2], ns[2], os[2], ps[2]);
-        double lb = Mth.lerp2(gb, hb, h - g, ab - z, cb - bb, eb - db);
-        double mb = Mth.lerp2(hb, fb, z - g, db - bb, ab - h, eb - cb);
-        double nb = Mth.lerp2(fb, gb, bb - g, cb - h, db - z, eb - ab);
-        double ob = Mth.smoothstepDerivative(d);
-        double pb = Mth.smoothstepDerivative(e);
-        double qb = Mth.smoothstepDerivative(f);
-        double rb = ib + ob * lb;
-        double sb = jb + pb * mb;
-        double tb = kb + qb * nb;
-        ds[0] += rb;
-        ds[1] += sb;
-        ds[2] += tb;
-        return Mth.lerp3(fb, gb, hb, g, h, z, ab, bb, cb, db, eb);
+    private double sampleWithDerivative(final int x, final int y, final int z, final double xr, final double yr, final double zr, final double[] derivativeOut) {
+        int x0 = this.p(x);
+        int x1 = this.p(x + 1);
+        int xy00 = this.p(x0 + y);
+        int xy01 = this.p(x0 + y + 1);
+        int xy10 = this.p(x1 + y);
+        int xy11 = this.p(x1 + y + 1);
+        int p000 = this.p(xy00 + z);
+        int p100 = this.p(xy10 + z);
+        int p010 = this.p(xy01 + z);
+        int p110 = this.p(xy11 + z);
+        int p001 = this.p(xy00 + z + 1);
+        int p101 = this.p(xy10 + z + 1);
+        int p011 = this.p(xy01 + z + 1);
+        int p111 = this.p(xy11 + z + 1);
+        int[] g000 = SimplexNoise.GRADIENT[p000 & 15];
+        int[] g100 = SimplexNoise.GRADIENT[p100 & 15];
+        int[] g010 = SimplexNoise.GRADIENT[p010 & 15];
+        int[] g110 = SimplexNoise.GRADIENT[p110 & 15];
+        int[] g001 = SimplexNoise.GRADIENT[p001 & 15];
+        int[] g101 = SimplexNoise.GRADIENT[p101 & 15];
+        int[] g011 = SimplexNoise.GRADIENT[p011 & 15];
+        int[] g111 = SimplexNoise.GRADIENT[p111 & 15];
+        double d000 = SimplexNoise.dot(g000, xr, yr, zr);
+        double d100 = SimplexNoise.dot(g100, xr - 1.0, yr, zr);
+        double d010 = SimplexNoise.dot(g010, xr, yr - 1.0, zr);
+        double d110 = SimplexNoise.dot(g110, xr - 1.0, yr - 1.0, zr);
+        double d001 = SimplexNoise.dot(g001, xr, yr, zr - 1.0);
+        double d101 = SimplexNoise.dot(g101, xr - 1.0, yr, zr - 1.0);
+        double d011 = SimplexNoise.dot(g011, xr, yr - 1.0, zr - 1.0);
+        double d111 = SimplexNoise.dot(g111, xr - 1.0, yr - 1.0, zr - 1.0);
+        double xAlpha = Mth.smoothstep(xr);
+        double yAlpha = Mth.smoothstep(yr);
+        double zAlpha = Mth.smoothstep(zr);
+        double d1x = Mth.lerp3(xAlpha, yAlpha, zAlpha, g000[0], g100[0], g010[0], g110[0], g001[0], g101[0], g011[0], g111[0]);
+        double d1y = Mth.lerp3(xAlpha, yAlpha, zAlpha, g000[1], g100[1], g010[1], g110[1], g001[1], g101[1], g011[1], g111[1]);
+        double d1z = Mth.lerp3(xAlpha, yAlpha, zAlpha, g000[2], g100[2], g010[2], g110[2], g001[2], g101[2], g011[2], g111[2]);
+        double d2x = Mth.lerp2(yAlpha, zAlpha, d100 - d000, d110 - d010, d101 - d001, d111 - d011);
+        double d2y = Mth.lerp2(zAlpha, xAlpha, d010 - d000, d011 - d001, d110 - d100, d111 - d101);
+        double d2z = Mth.lerp2(xAlpha, yAlpha, d001 - d000, d101 - d100, d011 - d010, d111 - d110);
+        double xSD = Mth.smoothstepDerivative(xr);
+        double ySD = Mth.smoothstepDerivative(yr);
+        double zSD = Mth.smoothstepDerivative(zr);
+        double dX = d1x + xSD * d2x;
+        double dY = d1y + ySD * d2y;
+        double dZ = d1z + zSD * d2z;
+        derivativeOut[0] += dX;
+        derivativeOut[1] += dY;
+        derivativeOut[2] += dZ;
+        return Mth.lerp3(xAlpha, yAlpha, zAlpha, d000, d100, d010, d110, d001, d101, d011, d111);
     }
 
     @VisibleForTesting
-    public void parityConfigString(StringBuilder stringBuilder) {
-        NoiseUtils.parityNoiseOctaveConfigString(stringBuilder, this.xo, this.yo, this.zo, this.p);
+    public void parityConfigString(final StringBuilder sb) {
+        NoiseUtils.parityNoiseOctaveConfigString(sb, this.xo, this.yo, this.zo, this.p);
     }
 }
 

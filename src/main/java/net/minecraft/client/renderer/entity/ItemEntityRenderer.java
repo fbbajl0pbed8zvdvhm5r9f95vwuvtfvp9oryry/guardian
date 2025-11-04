@@ -24,7 +24,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
     private final ItemModelResolver itemModelResolver;
     private final RandomSource random = RandomSource.create();
 
-    public ItemEntityRenderer(EntityRendererProvider.Context context) {
+    public ItemEntityRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.itemModelResolver = context.getItemModelResolver();
         this.shadowRadius = 0.15F;
@@ -35,114 +35,122 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         return new ItemEntityRenderState();
     }
 
-    public void extractRenderState(ItemEntity itemEntity, ItemEntityRenderState itemEntityRenderState, float f) {
-        super.extractRenderState(itemEntity, itemEntityRenderState, f);
-        itemEntityRenderState.bobOffset = itemEntity.bobOffs;
-        itemEntityRenderState.extractItemGroupRenderState(itemEntity, itemEntity.getItem(), this.itemModelResolver);
+    public void extractRenderState(final ItemEntity entity, final ItemEntityRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.bobOffset = entity.bobOffs;
+        state.extractItemGroupRenderState(entity, entity.getItem(), this.itemModelResolver);
     }
 
     public void submit(
-        ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final ItemEntityRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        if (!itemEntityRenderState.item.isEmpty()) {
+        if (!state.item.isEmpty()) {
             poseStack.pushPose();
-            AABB aABB = itemEntityRenderState.item.getModelBoundingBox();
-            float f = -((float)aABB.minY) + 0.0625F;
-            float g = Mth.sin(itemEntityRenderState.ageInTicks / 10.0F + itemEntityRenderState.bobOffset) * 0.1F + 0.1F;
-            poseStack.translate(0.0F, g + f, 0.0F);
-            float h = ItemEntity.getSpin(itemEntityRenderState.ageInTicks, itemEntityRenderState.bobOffset);
-            poseStack.mulPose(Axis.YP.rotation(h));
-            submitMultipleFromCount(poseStack, submitNodeCollector, itemEntityRenderState.lightCoords, itemEntityRenderState, this.random, aABB);
+            AABB boundingBox = state.item.getModelBoundingBox();
+            float minOffsetY = -((float)boundingBox.minY) + 0.0625F;
+            float bob = Mth.sin(state.ageInTicks / 10.0F + state.bobOffset) * 0.1F + 0.1F;
+            poseStack.translate(0.0F, bob + minOffsetY, 0.0F);
+            float spin = ItemEntity.getSpin(state.ageInTicks, state.bobOffset);
+            poseStack.mulPose(Axis.YP.rotation(spin));
+            submitMultipleFromCount(poseStack, submitNodeCollector, state.lightCoords, state, this.random, boundingBox);
             poseStack.popPose();
-            super.submit(itemEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
+            super.submit(state, poseStack, submitNodeCollector, camera);
         }
     }
 
     public static void submitMultipleFromCount(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ItemClusterRenderState itemClusterRenderState, RandomSource randomSource
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final ItemClusterRenderState state,
+        final RandomSource random
     ) {
-        submitMultipleFromCount(poseStack, submitNodeCollector, i, itemClusterRenderState, randomSource, itemClusterRenderState.item.getModelBoundingBox());
+        submitMultipleFromCount(poseStack, submitNodeCollector, lightCoords, state, random, state.item.getModelBoundingBox());
     }
 
     public static void submitMultipleFromCount(
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        ItemClusterRenderState itemClusterRenderState,
-        RandomSource randomSource,
-        AABB aABB
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final ItemClusterRenderState state,
+        final RandomSource random,
+        final AABB modelBoundingBox
     ) {
-        int j = itemClusterRenderState.count;
-        if (j != 0) {
-            randomSource.setSeed(itemClusterRenderState.seed);
-            ItemStackRenderState itemStackRenderState = itemClusterRenderState.item;
-            float f = (float)aABB.getZsize();
-            if (f > 0.0625F) {
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
+        int amount = state.count;
+        if (amount != 0) {
+            random.setSeed(state.seed);
+            ItemStackRenderState item = state.item;
+            float modelDepth = (float)modelBoundingBox.getZsize();
+            if (modelDepth > 0.0625F) {
+                item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 
-                for (int k = 1; k < j; k++) {
+                for (int i = 1; i < amount; i++) {
                     poseStack.pushPose();
-                    float g = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float h = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float l = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    poseStack.translate(g, h, l);
-                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
+                    float xo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float yo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float zo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    poseStack.translate(xo, yo, zo);
+                    item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
                     poseStack.popPose();
                 }
             } else {
-                float m = f * 1.5F;
-                poseStack.translate(0.0F, 0.0F, -(m * (j - 1) / 2.0F));
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
-                poseStack.translate(0.0F, 0.0F, m);
+                float offsetZ = modelDepth * 1.5F;
+                poseStack.translate(0.0F, 0.0F, -(offsetZ * (amount - 1) / 2.0F));
+                item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+                poseStack.translate(0.0F, 0.0F, offsetZ);
 
-                for (int n = 1; n < j; n++) {
+                for (int i = 1; i < amount; i++) {
                     poseStack.pushPose();
-                    float o = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    float p = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    poseStack.translate(o, p, 0.0F);
-                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
+                    float xo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float yo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    poseStack.translate(xo, yo, 0.0F);
+                    item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
                     poseStack.popPose();
-                    poseStack.translate(0.0F, 0.0F, m);
+                    poseStack.translate(0.0F, 0.0F, offsetZ);
                 }
             }
         }
     }
 
     public static void renderMultipleFromCount(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ItemClusterRenderState itemClusterRenderState, RandomSource randomSource
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final ItemClusterRenderState state,
+        final RandomSource random
     ) {
-        AABB aABB = itemClusterRenderState.item.getModelBoundingBox();
-        int j = itemClusterRenderState.count;
-        if (j != 0) {
-            randomSource.setSeed(itemClusterRenderState.seed);
-            ItemStackRenderState itemStackRenderState = itemClusterRenderState.item;
-            float f = (float)aABB.getZsize();
-            if (f > 0.0625F) {
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
+        AABB modelBoundingBox = state.item.getModelBoundingBox();
+        int amount = state.count;
+        if (amount != 0) {
+            random.setSeed(state.seed);
+            ItemStackRenderState item = state.item;
+            float modelDepth = (float)modelBoundingBox.getZsize();
+            if (modelDepth > 0.0625F) {
+                item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
 
-                for (int k = 1; k < j; k++) {
+                for (int i = 1; i < amount; i++) {
                     poseStack.pushPose();
-                    float g = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float h = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float l = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    poseStack.translate(g, h, l);
-                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
+                    float xo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float yo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float zo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    poseStack.translate(xo, yo, zo);
+                    item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
                     poseStack.popPose();
                 }
             } else {
-                float m = f * 1.5F;
-                poseStack.translate(0.0F, 0.0F, -(m * (j - 1) / 2.0F));
-                itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
-                poseStack.translate(0.0F, 0.0F, m);
+                float offsetZ = modelDepth * 1.5F;
+                poseStack.translate(0.0F, 0.0F, -(offsetZ * (amount - 1) / 2.0F));
+                item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+                poseStack.translate(0.0F, 0.0F, offsetZ);
 
-                for (int n = 1; n < j; n++) {
+                for (int i = 1; i < amount; i++) {
                     poseStack.pushPose();
-                    float o = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    float p = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    poseStack.translate(o, p, 0.0F);
-                    itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, itemClusterRenderState.outlineColor);
+                    float xo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float yo = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    poseStack.translate(xo, yo, 0.0F);
+                    item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
                     poseStack.popPose();
-                    poseStack.translate(0.0F, 0.0F, m);
+                    poseStack.translate(0.0F, 0.0F, offsetZ);
                 }
             }
         }

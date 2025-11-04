@@ -26,63 +26,61 @@ import org.jspecify.annotations.Nullable;
 
 public class MessageArgument implements SignedArgument<MessageArgument.Message> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Hello world!", "foo", "@e", "Hello @p :)");
-    static final Dynamic2CommandExceptionType TOO_LONG = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("argument.message.too_long", object, object2)
+    private static final Dynamic2CommandExceptionType TOO_LONG = new Dynamic2CommandExceptionType(
+        (length, maxLength) -> Component.translatableEscape("argument.message.too_long", length, maxLength)
     );
 
     public static MessageArgument message() {
         return new MessageArgument();
     }
 
-    public static Component getMessage(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        MessageArgument.Message message = commandContext.getArgument(string, MessageArgument.Message.class);
-        return message.resolveComponent(commandContext.getSource());
+    public static Component getMessage(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        MessageArgument.Message message = context.getArgument(name, MessageArgument.Message.class);
+        return message.resolveComponent(context.getSource());
     }
 
-    public static void resolveChatMessage(CommandContext<CommandSourceStack> commandContext, String string, Consumer<PlayerChatMessage> consumer) throws CommandSyntaxException {
-        MessageArgument.Message message = commandContext.getArgument(string, MessageArgument.Message.class);
-        CommandSourceStack commandSourceStack = commandContext.getSource();
-        Component component = message.resolveComponent(commandSourceStack);
-        CommandSigningContext commandSigningContext = commandSourceStack.getSigningContext();
-        PlayerChatMessage playerChatMessage = commandSigningContext.getArgument(string);
-        if (playerChatMessage != null) {
-            resolveSignedMessage(consumer, commandSourceStack, playerChatMessage.withUnsignedContent(component));
+    public static void resolveChatMessage(final CommandContext<CommandSourceStack> context, final String name, final Consumer<PlayerChatMessage> task) throws CommandSyntaxException {
+        MessageArgument.Message message = context.getArgument(name, MessageArgument.Message.class);
+        CommandSourceStack sender = context.getSource();
+        Component formatted = message.resolveComponent(sender);
+        CommandSigningContext signingContext = sender.getSigningContext();
+        PlayerChatMessage signedArgument = signingContext.getArgument(name);
+        if (signedArgument != null) {
+            resolveSignedMessage(task, sender, signedArgument.withUnsignedContent(formatted));
         } else {
-            resolveDisguisedMessage(consumer, commandSourceStack, PlayerChatMessage.system(message.text).withUnsignedContent(component));
+            resolveDisguisedMessage(task, sender, PlayerChatMessage.system(message.text).withUnsignedContent(formatted));
         }
     }
 
-    private static void resolveSignedMessage(Consumer<PlayerChatMessage> consumer, CommandSourceStack commandSourceStack, PlayerChatMessage playerChatMessage) {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        CompletableFuture<FilteredText> completableFuture = filterPlainText(commandSourceStack, playerChatMessage);
-        Component component = minecraftServer.getChatDecorator().decorate(commandSourceStack.getPlayer(), playerChatMessage.decoratedContent());
-        commandSourceStack.getChatMessageChainer().append(completableFuture, filteredText -> {
-            PlayerChatMessage playerChatMessage2 = playerChatMessage.withUnsignedContent(component).filter(filteredText.mask());
-            consumer.accept(playerChatMessage2);
+    private static void resolveSignedMessage(final Consumer<PlayerChatMessage> task, final CommandSourceStack sender, final PlayerChatMessage signedArgument) {
+        MinecraftServer server = sender.getServer();
+        CompletableFuture<FilteredText> filteredFuture = filterPlainText(sender, signedArgument);
+        Component decorated = server.getChatDecorator().decorate(sender.getPlayer(), signedArgument.decoratedContent());
+        sender.getChatMessageChainer().append(filteredFuture, filtered -> {
+            PlayerChatMessage filteredMessage = signedArgument.withUnsignedContent(decorated).filter(filtered.mask());
+            task.accept(filteredMessage);
         });
     }
 
-    private static void resolveDisguisedMessage(
-        Consumer<PlayerChatMessage> consumer, CommandSourceStack commandSourceStack, PlayerChatMessage playerChatMessage
-    ) {
-        ChatDecorator chatDecorator = commandSourceStack.getServer().getChatDecorator();
-        Component component = chatDecorator.decorate(commandSourceStack.getPlayer(), playerChatMessage.decoratedContent());
-        consumer.accept(playerChatMessage.withUnsignedContent(component));
+    private static void resolveDisguisedMessage(final Consumer<PlayerChatMessage> task, final CommandSourceStack sender, final PlayerChatMessage argument) {
+        ChatDecorator decorator = sender.getServer().getChatDecorator();
+        Component decorated = decorator.decorate(sender.getPlayer(), argument.decoratedContent());
+        task.accept(argument.withUnsignedContent(decorated));
     }
 
-    private static CompletableFuture<FilteredText> filterPlainText(CommandSourceStack commandSourceStack, PlayerChatMessage playerChatMessage) {
-        ServerPlayer serverPlayer = commandSourceStack.getPlayer();
-        return serverPlayer != null && playerChatMessage.hasSignatureFrom(serverPlayer.getUUID())
-            ? serverPlayer.getTextFilter().processStreamMessage(playerChatMessage.signedContent())
-            : CompletableFuture.completedFuture(FilteredText.passThrough(playerChatMessage.signedContent()));
+    private static CompletableFuture<FilteredText> filterPlainText(final CommandSourceStack sender, final PlayerChatMessage message) {
+        ServerPlayer player = sender.getPlayer();
+        return player != null && message.hasSignatureFrom(player.getUUID())
+            ? player.getTextFilter().processStreamMessage(message.signedContent())
+            : CompletableFuture.completedFuture(FilteredText.passThrough(message.signedContent()));
     }
 
-    public MessageArgument.Message parse(StringReader stringReader) throws CommandSyntaxException {
-        return MessageArgument.Message.parseText(stringReader, true);
+    public MessageArgument.Message parse(final StringReader reader) throws CommandSyntaxException {
+        return MessageArgument.Message.parseText(reader, true);
     }
 
-    public <S> MessageArgument.Message parse(StringReader stringReader, @Nullable S object) throws CommandSyntaxException {
-        return MessageArgument.Message.parseText(stringReader, EntitySelectorParser.allowSelectors(object));
+    public <S> MessageArgument.Message parse(final StringReader reader, final @Nullable S source) throws CommandSyntaxException {
+        return MessageArgument.Message.parseText(reader, EntitySelectorParser.allowSelectors(source));
     }
 
     @Override
@@ -91,85 +89,85 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
     }
 
     public record Message(String text, MessageArgument.Part[] parts) {
-        Component resolveComponent(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-            return this.toComponent(commandSourceStack, commandSourceStack.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS));
+        private Component resolveComponent(final CommandSourceStack sender) throws CommandSyntaxException {
+            return this.toComponent(sender, sender.permissions().hasPermission(Permissions.COMMANDS_ENTITY_SELECTORS));
         }
 
-        public Component toComponent(CommandSourceStack commandSourceStack, boolean bl) throws CommandSyntaxException {
-            if (this.parts.length != 0 && bl) {
-                MutableComponent mutableComponent = Component.literal(this.text.substring(0, this.parts[0].start()));
-                int i = this.parts[0].start();
+        public Component toComponent(final CommandSourceStack sender, final boolean allowSelectors) throws CommandSyntaxException {
+            if (this.parts.length != 0 && allowSelectors) {
+                MutableComponent result = Component.literal(this.text.substring(0, this.parts[0].start()));
+                int readTo = this.parts[0].start();
 
                 for (MessageArgument.Part part : this.parts) {
-                    Component component = part.toComponent(commandSourceStack);
-                    if (i < part.start()) {
-                        mutableComponent.append(this.text.substring(i, part.start()));
+                    Component component = part.toComponent(sender);
+                    if (readTo < part.start()) {
+                        result.append(this.text.substring(readTo, part.start()));
                     }
 
-                    mutableComponent.append(component);
-                    i = part.end();
+                    result.append(component);
+                    readTo = part.end();
                 }
 
-                if (i < this.text.length()) {
-                    mutableComponent.append(this.text.substring(i));
+                if (readTo < this.text.length()) {
+                    result.append(this.text.substring(readTo));
                 }
 
-                return mutableComponent;
+                return result;
             } else {
                 return Component.literal(this.text);
             }
         }
 
-        public static MessageArgument.Message parseText(StringReader stringReader, boolean bl) throws CommandSyntaxException {
-            if (stringReader.getRemainingLength() > 256) {
-                throw MessageArgument.TOO_LONG.create(stringReader.getRemainingLength(), 256);
+        public static MessageArgument.Message parseText(final StringReader reader, final boolean allowSelectors) throws CommandSyntaxException {
+            if (reader.getRemainingLength() > 256) {
+                throw MessageArgument.TOO_LONG.create(reader.getRemainingLength(), 256);
             }
 
-            String string = stringReader.getRemaining();
-            if (!bl) {
-                stringReader.setCursor(stringReader.getTotalLength());
-                return new MessageArgument.Message(string, new MessageArgument.Part[0]);
+            String text = reader.getRemaining();
+            if (!allowSelectors) {
+                reader.setCursor(reader.getTotalLength());
+                return new MessageArgument.Message(text, new MessageArgument.Part[0]);
             }
 
-            List<MessageArgument.Part> list = Lists.newArrayList();
-            int i = stringReader.getCursor();
+            List<MessageArgument.Part> result = Lists.newArrayList();
+            int offset = reader.getCursor();
 
             while (true) {
-                int j;
-                EntitySelector entitySelector;
+                int start;
+                EntitySelector parse;
                 while (true) {
-                    if (!stringReader.canRead()) {
-                        return new MessageArgument.Message(string, list.toArray(new MessageArgument.Part[0]));
+                    if (!reader.canRead()) {
+                        return new MessageArgument.Message(text, result.toArray(new MessageArgument.Part[0]));
                     }
 
-                    if (stringReader.peek() == '@') {
-                        j = stringReader.getCursor();
+                    if (reader.peek() == '@') {
+                        start = reader.getCursor();
 
                         try {
-                            EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, true);
-                            entitySelector = entitySelectorParser.parse();
+                            EntitySelectorParser parser = new EntitySelectorParser(reader, true);
+                            parse = parser.parse();
                             break;
-                        } catch (CommandSyntaxException commandSyntaxException) {
-                            if (commandSyntaxException.getType() != EntitySelectorParser.ERROR_MISSING_SELECTOR_TYPE
-                                && commandSyntaxException.getType() != EntitySelectorParser.ERROR_UNKNOWN_SELECTOR_TYPE) {
-                                throw commandSyntaxException;
+                        } catch (CommandSyntaxException ex) {
+                            if (ex.getType() != EntitySelectorParser.ERROR_MISSING_SELECTOR_TYPE
+                                && ex.getType() != EntitySelectorParser.ERROR_UNKNOWN_SELECTOR_TYPE) {
+                                throw ex;
                             }
 
-                            stringReader.setCursor(j + 1);
+                            reader.setCursor(start + 1);
                         }
                     } else {
-                        stringReader.skip();
+                        reader.skip();
                     }
                 }
 
-                list.add(new MessageArgument.Part(j - i, stringReader.getCursor() - i, entitySelector));
+                result.add(new MessageArgument.Part(start - offset, reader.getCursor() - offset, parse));
             }
         }
     }
 
     public record Part(int start, int end, EntitySelector selector) {
-        public Component toComponent(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-            return EntitySelector.joinNames(this.selector.findEntities(commandSourceStack));
+        public Component toComponent(final CommandSourceStack sender) throws CommandSyntaxException {
+            return EntitySelector.joinNames(this.selector.findEntities(sender));
         }
     }
 }

@@ -8,25 +8,25 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.RandomFeatureConfiguration;
 
 public class RandomSelectorFeature extends Feature<RandomFeatureConfiguration> {
-    public RandomSelectorFeature(Codec<RandomFeatureConfiguration> codec) {
+    public RandomSelectorFeature(final Codec<RandomFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<RandomFeatureConfiguration> featurePlaceContext) {
-        RandomFeatureConfiguration randomFeatureConfiguration = featurePlaceContext.config();
-        RandomSource randomSource = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        ChunkGenerator chunkGenerator = featurePlaceContext.chunkGenerator();
-        BlockPos blockPos = featurePlaceContext.origin();
+    public boolean place(final FeaturePlaceContext<RandomFeatureConfiguration> context) {
+        RandomFeatureConfiguration config = context.config();
+        RandomSource random = context.random();
+        WorldGenLevel level = context.level();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
+        BlockPos origin = context.origin();
 
-        for (WeightedPlacedFeature weightedPlacedFeature : randomFeatureConfiguration.features) {
-            if (randomSource.nextFloat() < weightedPlacedFeature.chance) {
-                return weightedPlacedFeature.place(worldGenLevel, chunkGenerator, randomSource, blockPos);
+        for (WeightedPlacedFeature feature : config.features) {
+            if (random.nextFloat() < feature.chance) {
+                return feature.place(level, chunkGenerator, random, origin);
             }
         }
 
-        return randomFeatureConfiguration.defaultFeature.value().place(worldGenLevel, chunkGenerator, randomSource, blockPos);
+        return config.defaultFeature.value().place(level, chunkGenerator, random, origin);
     }
 }
 

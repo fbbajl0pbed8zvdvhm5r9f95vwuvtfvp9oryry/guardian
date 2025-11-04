@@ -15,13 +15,13 @@ import net.minecraft.util.ExtraCodecs;
 
 public record Instrument(Holder<SoundEvent> soundEvent, float useDuration, float range, Component description) {
     public static final Codec<Instrument> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 SoundEvent.CODEC.fieldOf("sound_event").forGetter(Instrument::soundEvent),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("use_duration").forGetter(Instrument::useDuration),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("range").forGetter(Instrument::range),
                 ComponentSerialization.CODEC.fieldOf("description").forGetter(Instrument::description)
             )
-            .apply(instance, Instrument::new)
+            .apply(i, Instrument::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, Instrument> DIRECT_STREAM_CODEC = StreamCodec.composite(
         SoundEvent.STREAM_CODEC,

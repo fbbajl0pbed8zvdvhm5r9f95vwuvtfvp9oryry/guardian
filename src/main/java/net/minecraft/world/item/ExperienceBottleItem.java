@@ -14,13 +14,13 @@ import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
 import net.minecraft.world.level.Level;
 
 public class ExperienceBottleItem extends Item implements ProjectileItem {
-    public ExperienceBottleItem(Item.Properties properties) {
+    public ExperienceBottleItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         level.playSound(
             null,
             player.getX(),
@@ -41,7 +41,7 @@ public class ExperienceBottleItem extends Item implements ProjectileItem {
     }
 
     @Override
-    public Projectile asProjectile(Level level, Position position, ItemStack itemStack, Direction direction) {
+    public Projectile asProjectile(final Level level, final Position position, final ItemStack itemStack, final Direction direction) {
         return new ThrownExperienceBottle(level, position.x(), position.y(), position.z(), itemStack);
     }
 

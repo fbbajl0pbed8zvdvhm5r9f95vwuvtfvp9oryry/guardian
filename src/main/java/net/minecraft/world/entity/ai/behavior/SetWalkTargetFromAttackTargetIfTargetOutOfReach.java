@@ -12,26 +12,26 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 public class SetWalkTargetFromAttackTargetIfTargetOutOfReach {
     private static final int PROJECTILE_ATTACK_RANGE_BUFFER = 1;
 
-    public static BehaviorControl<Mob> create(float f) {
-        return create(livingEntity -> f);
+    public static BehaviorControl<Mob> create(final float speedModifier) {
+        return create(mob -> speedModifier);
     }
 
-    public static BehaviorControl<Mob> create(Function<LivingEntity, Float> function) {
+    public static BehaviorControl<Mob> create(final Function<LivingEntity, Float> speedModifier) {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.registered(MemoryModuleType.WALK_TARGET),
-                    instance.registered(MemoryModuleType.LOOK_TARGET),
-                    instance.present(MemoryModuleType.ATTACK_TARGET),
-                    instance.registered(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+            i -> i.group(
+                    i.registered(MemoryModuleType.WALK_TARGET),
+                    i.registered(MemoryModuleType.LOOK_TARGET),
+                    i.present(MemoryModuleType.ATTACK_TARGET),
+                    i.registered(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
                 )
-                .apply(instance, (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> (serverLevel, mob, l) -> {
-                    LivingEntity livingEntity = instance.get(memoryAccessor3);
-                    Optional<NearestVisibleLivingEntities> optional = instance.tryGet(memoryAccessor4);
-                    if (optional.isPresent() && optional.get().contains(livingEntity) && BehaviorUtils.isWithinAttackRange(mob, livingEntity, 1)) {
-                        memoryAccessor.erase();
+                .apply(i, (walkTarget, lookTarget, attackTarget, nearestEntities) -> (level, body, timestamp) -> {
+                    LivingEntity toAttack = i.get(attackTarget);
+                    Optional<NearestVisibleLivingEntities> entities = i.tryGet(nearestEntities);
+                    if (entities.isPresent() && entities.get().contains(toAttack) && BehaviorUtils.isWithinAttackRange(body, toAttack, 1)) {
+                        walkTarget.erase();
                     } else {
-                        memoryAccessor2.set(new EntityTracker(livingEntity, true));
-                        memoryAccessor.set(new WalkTarget(new EntityTracker(livingEntity, false), function.apply(mob), 0));
+                        lookTarget.set(new EntityTracker(toAttack, true));
+                        walkTarget.set(new WalkTarget(new EntityTracker(toAttack, false), speedModifier.apply(body), 0));
                     }
 
                     return true;

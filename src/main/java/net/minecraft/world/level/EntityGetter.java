@@ -16,30 +16,30 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public interface EntityGetter {
-    List<Entity> getEntities(@Nullable Entity entity, AABB aABB, Predicate<? super Entity> predicate);
+    List<Entity> getEntities(@Nullable Entity except, AABB bb, Predicate<? super Entity> selector);
 
-    <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate);
+    <T extends Entity> List<T> getEntities(final EntityTypeTest<Entity, T> type, final AABB bb, final Predicate<? super T> selector);
 
-    default <T extends Entity> List<T> getEntitiesOfClass(Class<T> class_, AABB aABB, Predicate<? super T> predicate) {
-        return this.getEntities(EntityTypeTest.forClass(class_), aABB, predicate);
+    default <T extends Entity> List<T> getEntitiesOfClass(final Class<T> baseClass, final AABB bb, final Predicate<? super T> selector) {
+        return this.getEntities(EntityTypeTest.forClass(baseClass), bb, selector);
     }
 
     List<? extends Player> players();
 
-    default List<Entity> getEntities(@Nullable Entity entity, AABB aABB) {
-        return this.getEntities(entity, aABB, EntitySelector.NO_SPECTATORS);
+    default List<Entity> getEntities(final @Nullable Entity except, final AABB bb) {
+        return this.getEntities(except, bb, EntitySelector.NO_SPECTATORS);
     }
 
-    default boolean isUnobstructed(@Nullable Entity entity, VoxelShape voxelShape) {
-        if (voxelShape.isEmpty()) {
+    default boolean isUnobstructed(final @Nullable Entity source, final VoxelShape shape) {
+        if (shape.isEmpty()) {
             return true;
         }
 
-        for (Entity entity2 : this.getEntities(entity, voxelShape.bounds())) {
-            if (!entity2.isRemoved()
-                && entity2.blocksBuilding
-                && (entity == null || !entity2.isPassengerOfSameVehicle(entity))
-                && Shapes.joinIsNotEmpty(voxelShape, Shapes.create(entity2.getBoundingBox()), BooleanOp.AND)) {
+        for (Entity entity : this.getEntities(source, shape.bounds())) {
+            if (!entity.isRemoved()
+                && entity.blocksBuilding
+                && (source == null || !entity.isPassengerOfSameVehicle(source))
+                && Shapes.joinIsNotEmpty(shape, Shapes.create(entity.getBoundingBox()), BooleanOp.AND)) {
                 return false;
             }
         }
@@ -47,61 +47,61 @@ public interface EntityGetter {
         return true;
     }
 
-    default <T extends Entity> List<T> getEntitiesOfClass(Class<T> class_, AABB aABB) {
-        return this.getEntitiesOfClass(class_, aABB, EntitySelector.NO_SPECTATORS);
+    default <T extends Entity> List<T> getEntitiesOfClass(final Class<T> baseClass, final AABB bb) {
+        return this.getEntitiesOfClass(baseClass, bb, EntitySelector.NO_SPECTATORS);
     }
 
-    default List<VoxelShape> getEntityCollisions(@Nullable Entity entity, AABB aABB) {
-        if (aABB.getSize() < 1.0E-7) {
+    default List<VoxelShape> getEntityCollisions(final @Nullable Entity source, final AABB testArea) {
+        if (testArea.getSize() < 1.0E-7) {
             return List.of();
         }
 
-        Predicate<Entity> predicate = entity == null ? EntitySelector.CAN_BE_COLLIDED_WITH : EntitySelector.NO_SPECTATORS.and(entity::canCollideWith);
-        List<Entity> list = this.getEntities(entity, aABB.inflate(1.0E-7), predicate);
-        if (list.isEmpty()) {
+        Predicate<Entity> canCollide = source == null ? EntitySelector.CAN_BE_COLLIDED_WITH : EntitySelector.NO_SPECTATORS.and(source::canCollideWith);
+        List<Entity> collidingEntities = this.getEntities(source, testArea.inflate(1.0E-7), canCollide);
+        if (collidingEntities.isEmpty()) {
             return List.of();
         }
 
-        Builder<VoxelShape> builder = ImmutableList.builderWithExpectedSize(list.size());
+        Builder<VoxelShape> shapes = ImmutableList.builderWithExpectedSize(collidingEntities.size());
 
-        for (Entity entity2 : list) {
-            builder.add(Shapes.create(entity2.getBoundingBox()));
+        for (Entity entity : collidingEntities) {
+            shapes.add(Shapes.create(entity.getBoundingBox()));
         }
 
-        return builder.build();
+        return shapes.build();
     }
 
-    default @Nullable Player getNearestPlayer(double d, double e, double f, double g, @Nullable Predicate<Entity> predicate) {
-        double h = -1.0;
-        Player player = null;
+    default @Nullable Player getNearestPlayer(final double x, final double y, final double z, final double range, final @Nullable Predicate<Entity> predicate) {
+        double best = -1.0;
+        Player result = null;
 
-        for (Player player2 : this.players()) {
-            if (predicate == null || predicate.test(player2)) {
-                double i = player2.distanceToSqr(d, e, f);
-                if ((g < 0.0 || i < g * g) && (h == -1.0 || i < h)) {
-                    h = i;
-                    player = player2;
+        for (Player player : this.players()) {
+            if (predicate == null || predicate.test(player)) {
+                double dist = player.distanceToSqr(x, y, z);
+                if ((range < 0.0 || dist < range * range) && (best == -1.0 || dist < best)) {
+                    best = dist;
+                    result = player;
                 }
             }
         }
 
-        return player;
+        return result;
     }
 
-    default @Nullable Player getNearestPlayer(Entity entity, double d) {
-        return this.getNearestPlayer(entity.getX(), entity.getY(), entity.getZ(), d, false);
+    default @Nullable Player getNearestPlayer(final Entity source, final double maxDist) {
+        return this.getNearestPlayer(source.getX(), source.getY(), source.getZ(), maxDist, false);
     }
 
-    default @Nullable Player getNearestPlayer(double d, double e, double f, double g, boolean bl) {
-        Predicate<Entity> predicate = bl ? EntitySelector.NO_CREATIVE_OR_SPECTATOR : EntitySelector.NO_SPECTATORS;
-        return this.getNearestPlayer(d, e, f, g, predicate);
+    default @Nullable Player getNearestPlayer(final double x, final double y, final double z, final double maxDist, final boolean filterOutCreative) {
+        Predicate<Entity> predicate = filterOutCreative ? EntitySelector.NO_CREATIVE_OR_SPECTATOR : EntitySelector.NO_SPECTATORS;
+        return this.getNearestPlayer(x, y, z, maxDist, predicate);
     }
 
-    default boolean hasNearbyAlivePlayer(double d, double e, double f, double g) {
+    default boolean hasNearbyAlivePlayer(final double x, final double y, final double z, final double range) {
         for (Player player : this.players()) {
             if (EntitySelector.NO_SPECTATORS.test(player) && EntitySelector.LIVING_ENTITY_STILL_ALIVE.test(player)) {
-                double h = player.distanceToSqr(d, e, f);
-                if (g < 0.0 || h < g * g) {
+                double playerDist = player.distanceToSqr(x, y, z);
+                if (range < 0.0 || playerDist < range * range) {
                     return true;
                 }
             }
@@ -110,10 +110,10 @@ public interface EntityGetter {
         return false;
     }
 
-    default @Nullable Player getPlayerByUUID(UUID uUID) {
+    default @Nullable Player getPlayerByUUID(final UUID uuid) {
         for (int i = 0; i < this.players().size(); i++) {
             Player player = this.players().get(i);
-            if (uUID.equals(player.getUUID())) {
+            if (uuid.equals(player.getUUID())) {
                 return player;
             }
         }

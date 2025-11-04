@@ -11,13 +11,13 @@ public class JsonRpcLogger {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String PREFIX = "RPC Connection #{}: ";
 
-    public void log(ClientInfo clientInfo, String string, Object... objects) {
-        if (objects.length == 0) {
-            LOGGER.info("RPC Connection #{}: " + string, clientInfo.connectionId());
+    public void log(final ClientInfo clientInfo, final String message, final Object... args) {
+        if (args.length == 0) {
+            LOGGER.info("RPC Connection #{}: " + message, clientInfo.connectionId());
         } else {
-            List<Object> list = new ArrayList<>(Arrays.asList(objects));
+            List<Object> list = new ArrayList<>(Arrays.asList(args));
             list.addFirst(clientInfo.connectionId());
-            LOGGER.info("RPC Connection #{}: " + string, list.toArray());
+            LOGGER.info("RPC Connection #{}: " + message, list.toArray());
         }
     }
 }

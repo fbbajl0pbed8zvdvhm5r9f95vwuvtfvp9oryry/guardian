@@ -35,30 +35,30 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
     private final KeyframeAnimation interactionDropItem;
     private final KeyframeAnimation interactionDropNoItem;
 
-    public CopperGolemModel(ModelPart modelPart) {
-        super(modelPart);
-        this.body = modelPart.getChild("body");
+    public CopperGolemModel(final ModelPart root) {
+        super(root);
+        this.body = root.getChild("body");
         this.head = this.body.getChild("head");
         this.rightArm = this.body.getChild("right_arm");
         this.leftArm = this.body.getChild("left_arm");
-        this.walkAnimation = CopperGolemAnimation.COPPER_GOLEM_WALK.bake(modelPart);
-        this.walkWithItemAnimation = CopperGolemAnimation.COPPER_GOLEM_WALK_ITEM.bake(modelPart);
-        this.idleAnimation = CopperGolemAnimation.COPPER_GOLEM_IDLE.bake(modelPart);
-        this.interactionGetItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_NOITEM_GET.bake(modelPart);
-        this.interactionGetNoItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_NOITEM_NOGET.bake(modelPart);
-        this.interactionDropItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_ITEM_DROP.bake(modelPart);
-        this.interactionDropNoItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_ITEM_NODROP.bake(modelPart);
+        this.walkAnimation = CopperGolemAnimation.COPPER_GOLEM_WALK.bake(root);
+        this.walkWithItemAnimation = CopperGolemAnimation.COPPER_GOLEM_WALK_ITEM.bake(root);
+        this.idleAnimation = CopperGolemAnimation.COPPER_GOLEM_IDLE.bake(root);
+        this.interactionGetItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_NOITEM_GET.bake(root);
+        this.interactionGetNoItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_NOITEM_NOGET.bake(root);
+        this.interactionDropItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_ITEM_DROP.bake(root);
+        this.interactionDropNoItem = CopperGolemAnimation.COPPER_GOLEM_CHEST_INTERACTION_ITEM_NODROP.bake(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition().transformed(partPose -> partPose.translated(0.0F, 24.0F, 0.0F));
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition meshDefinition = new MeshDefinition().transformed(p -> p.translated(0.0F, 24.0F, 0.0F));
+        PartDefinition root = meshDefinition.getRoot();
+        PartDefinition body = root.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(0, 15).addBox(-4.0F, -6.0F, -3.0F, 8.0F, 6.0F, 6.0F, CubeDeformation.NONE),
             PartPose.offset(0.0F, -5.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -71,22 +71,22 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
                 .addBox(-2.0F, -13.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(-0.015F)),
             PartPose.offset(0.0F, -6.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "right_arm",
             CubeListBuilder.create().texOffs(36, 16).addBox(-3.0F, -1.0F, -2.0F, 3.0F, 10.0F, 4.0F, CubeDeformation.NONE),
             PartPose.offset(-4.0F, -6.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "left_arm",
             CubeListBuilder.create().texOffs(50, 16).addBox(0.0F, -1.0F, -2.0F, 3.0F, 10.0F, 4.0F, CubeDeformation.NONE),
             PartPose.offset(4.0F, -6.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_leg",
             CubeListBuilder.create().texOffs(0, 27).addBox(-4.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, CubeDeformation.NONE),
             PartPose.offset(0.0F, -5.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_leg",
             CubeListBuilder.create().texOffs(16, 27).addBox(0.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F, CubeDeformation.NONE),
             PartPose.offset(0.0F, -5.0F, 0.0F)
@@ -95,15 +95,15 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
     }
 
     public static LayerDefinition createRunningPoseBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition().transformed(partPose -> partPose.translated(0.0F, 0.0F, 0.0F));
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(-1.064F, -5.0F, 0.0F));
-        partDefinition2.addOrReplaceChild(
+        MeshDefinition meshDefinition = new MeshDefinition().transformed(p -> p.translated(0.0F, 0.0F, 0.0F));
+        PartDefinition root = meshDefinition.getRoot();
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(-1.064F, -5.0F, 0.0F));
+        body.addOrReplaceChild(
             "body_r1",
             CubeListBuilder.create().texOffs(0, 15).addBox(-4.02F, -6.116F, -3.5F, 8.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(1.1F, 0.1F, 0.7F, 0.1204F, -0.0064F, -0.0779F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -116,26 +116,26 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
                 .addBox(-2.0F, -13.1F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(-0.015F)),
             PartPose.offset(0.7F, -5.6F, -1.8F)
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-4.0F, -6.0F, 0.0F));
-        partDefinition3.addOrReplaceChild(
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-4.0F, -6.0F, 0.0F));
+        right_arm.addOrReplaceChild(
             "right_arm_r1",
             CubeListBuilder.create().texOffs(36, 16).addBox(-3.052F, -1.11F, -2.036F, 3.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.7F, -0.248F, -1.62F, 1.0036F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition4 = partDefinition2.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(4.0F, -6.0F, 0.0F));
-        partDefinition4.addOrReplaceChild(
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(4.0F, -6.0F, 0.0F));
+        left_arm.addOrReplaceChild(
             "left_arm_r1",
             CubeListBuilder.create().texOffs(50, 16).addBox(0.032F, -1.1F, -2.0F, 3.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.732F, 0.0F, 0.0F, -0.8715F, -0.0535F, -0.0449F)
         );
-        PartDefinition partDefinition5 = partDefinition.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-3.064F, -5.0F, 0.0F));
-        partDefinition5.addOrReplaceChild(
+        PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-3.064F, -5.0F, 0.0F));
+        right_leg.addOrReplaceChild(
             "right_leg_r1",
             CubeListBuilder.create().texOffs(0, 27).addBox(-1.856F, -0.1F, -1.09F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(1.048F, 0.0F, -0.9F, -0.8727F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition6 = partDefinition.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(0.936F, -5.0F, 0.0F));
-        partDefinition6.addOrReplaceChild(
+        PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(0.936F, -5.0F, 0.0F));
+        left_leg.addOrReplaceChild(
             "left_leg_r1",
             CubeListBuilder.create().texOffs(16, 27).addBox(-2.088F, -0.1F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(1.0F, 0.0F, 0.0F, 0.7854F, 0.0F, 0.0F)
@@ -144,9 +144,9 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
     }
 
     public static LayerDefinition createSittingPoseBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition().transformed(partPose -> partPose.translated(0.0F, 0.0F, 0.0F));
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition meshDefinition = new MeshDefinition().transformed(p -> p.translated(0.0F, 0.0F, 0.0F));
+        PartDefinition root = meshDefinition.getRoot();
+        PartDefinition body = root.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .texOffs(3, 19)
@@ -155,12 +155,12 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
                 .addBox(-4.0F, -3.0F, -3.525F, 8.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, -3.0F, 2.325F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "body_r1",
             CubeListBuilder.create().texOffs(3, 18).addBox(-4.0F, -3.0F, -2.2F, 8.0F, 6.0F, 3.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.0F, -1.0F, -4.325F, 0.0F, 0.0F, -3.1416F)
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        PartDefinition head = body.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(37, 8)
@@ -173,30 +173,30 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
                 .addBox(-1.0F, 0.0F, -8.325F, 2.0F, 3.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, -6.0F, -0.2F)
         );
-        PartDefinition partDefinition4 = partDefinition2.addOrReplaceChild(
+        PartDefinition right_arm = body.addOrReplaceChild(
             "right_arm", CubeListBuilder.create(), PartPose.offsetAndRotation(-4.0F, -5.6F, -1.8F, 0.4363F, 0.0F, 0.0F)
         );
-        partDefinition4.addOrReplaceChild(
+        right_arm.addOrReplaceChild(
             "right_arm_r1",
             CubeListBuilder.create().texOffs(36, 16).addBox(-3.075F, -0.9733F, -1.9966F, 3.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.0F, 0.0893F, 0.1198F, -1.0472F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition5 = partDefinition2.addOrReplaceChild(
+        PartDefinition left_arm = body.addOrReplaceChild(
             "left_arm", CubeListBuilder.create(), PartPose.offsetAndRotation(4.0F, -5.6F, -1.7F, 0.4363F, 0.0F, 0.0F)
         );
-        partDefinition5.addOrReplaceChild(
+        left_arm.addOrReplaceChild(
             "left_arm_r1",
             CubeListBuilder.create().texOffs(50, 16).addBox(0.075F, -1.0443F, -1.8997F, 3.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.0F, -0.0015F, -0.0808F, -1.0472F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition6 = partDefinition.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-2.1F, -2.1F, -2.075F));
-        partDefinition6.addOrReplaceChild(
+        PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-2.1F, -2.1F, -2.075F));
+        right_leg.addOrReplaceChild(
             "right_leg_r1",
             CubeListBuilder.create().texOffs(0, 27).addBox(-2.0F, 0.975F, 0.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.05F, -1.9F, 1.075F, -1.5708F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition7 = partDefinition.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(2.0F, -2.0F, -2.075F));
-        partDefinition7.addOrReplaceChild(
+        PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(2.0F, -2.0F, -2.075F));
+        left_leg.addOrReplaceChild(
             "left_leg_r1",
             CubeListBuilder.create().texOffs(16, 27).addBox(-2.0F, 0.975F, 0.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.05F, -2.0F, 1.075F, -1.5708F, 0.0F, 0.0F)
@@ -205,14 +205,14 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
     }
 
     public static LayerDefinition createStarPoseBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition().transformed(partPose -> partPose.translated(0.0F, 0.0F, 0.0F));
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition meshDefinition = new MeshDefinition().transformed(p -> p.translated(0.0F, 0.0F, 0.0F));
+        PartDefinition root = meshDefinition.getRoot();
+        PartDefinition body = root.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(0, 15).addBox(-4.0F, -6.0F, -3.0F, 8.0F, 6.0F, 6.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, -5.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -225,27 +225,27 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
                 .addBox(-2.0F, -13.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(-0.015F)),
             PartPose.offset(0.0F, -6.0F, 0.0F)
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-4.0F, -6.0F, 0.0F));
-        partDefinition3.addOrReplaceChild(
+        PartDefinition right_arm = body.addOrReplaceChild("right_arm", CubeListBuilder.create(), PartPose.offset(-4.0F, -6.0F, 0.0F));
+        right_arm.addOrReplaceChild(
             "right_arm_r1",
             CubeListBuilder.create().texOffs(36, 16).addBox(-1.5F, -5.0F, -2.0F, 3.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.9199F)
         );
-        partDefinition3.addOrReplaceChild("rightItem", CubeListBuilder.create(), PartPose.offset(-1.0F, 7.4F, -1.0F));
-        PartDefinition partDefinition4 = partDefinition2.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(4.0F, -6.0F, 0.0F));
-        partDefinition4.addOrReplaceChild(
+        right_arm.addOrReplaceChild("rightItem", CubeListBuilder.create(), PartPose.offset(-1.0F, 7.4F, -1.0F));
+        PartDefinition left_arm = body.addOrReplaceChild("left_arm", CubeListBuilder.create(), PartPose.offset(4.0F, -6.0F, 0.0F));
+        left_arm.addOrReplaceChild(
             "left_arm_r1",
             CubeListBuilder.create().texOffs(50, 16).addBox(-1.5F, -5.0F, -2.0F, 3.0F, 10.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(-1.0F, 1.0F, 0.0F, 0.0F, 0.0F, -1.9199F)
         );
-        PartDefinition partDefinition5 = partDefinition.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-3.0F, -5.0F, 0.0F));
-        partDefinition5.addOrReplaceChild(
+        PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create(), PartPose.offset(-3.0F, -5.0F, 0.0F));
+        right_leg.addOrReplaceChild(
             "right_leg_r1",
             CubeListBuilder.create().texOffs(0, 27).addBox(-2.0F, -2.5F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.35F, 2.0F, 0.01F, 0.0F, 0.0F, 0.2618F)
         );
-        PartDefinition partDefinition6 = partDefinition.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.0F, -5.0F, 0.0F));
-        partDefinition6.addOrReplaceChild(
+        PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create(), PartPose.offset(1.0F, -5.0F, 0.0F));
+        left_leg.addOrReplaceChild(
             "left_leg_r1",
             CubeListBuilder.create().texOffs(16, 27).addBox(-2.0F, -2.5F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(1.65F, 2.0F, 0.0F, 0.0F, 0.0F, -0.2618F)
@@ -254,37 +254,37 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
     }
 
     public static LayerDefinition createEyesLayer() {
-        return createBodyLayer().apply(meshDefinition -> {
-            meshDefinition.getRoot().retainPartsAndChildren(Set.of("eyes"));
-            return meshDefinition;
+        return createBodyLayer().apply(mesh -> {
+            mesh.getRoot().retainPartsAndChildren(Set.of("eyes"));
+            return mesh;
         });
     }
 
-    public void setupAnim(CopperGolemRenderState copperGolemRenderState) {
-        super.setupAnim(copperGolemRenderState);
-        this.head.xRot = copperGolemRenderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = copperGolemRenderState.yRot * (float) (Math.PI / 180.0);
-        if (copperGolemRenderState.rightHandItemState.isEmpty() && copperGolemRenderState.leftHandItemState.isEmpty()) {
-            this.walkAnimation.applyWalk(copperGolemRenderState.walkAnimationPos, copperGolemRenderState.walkAnimationSpeed, 2.0F, 2.5F);
+    public void setupAnim(final CopperGolemRenderState state) {
+        super.setupAnim(state);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        if (state.rightHandItemState.isEmpty() && state.leftHandItemState.isEmpty()) {
+            this.walkAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2.0F, 2.5F);
         } else {
-            this.walkWithItemAnimation.applyWalk(copperGolemRenderState.walkAnimationPos, copperGolemRenderState.walkAnimationSpeed, 2.0F, 2.5F);
+            this.walkWithItemAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2.0F, 2.5F);
             this.poseHeldItemArmsIfStill();
         }
 
-        this.idleAnimation.apply(copperGolemRenderState.idleAnimationState, copperGolemRenderState.ageInTicks);
-        this.interactionGetItem.apply(copperGolemRenderState.interactionGetItem, copperGolemRenderState.ageInTicks);
-        this.interactionGetNoItem.apply(copperGolemRenderState.interactionGetNoItem, copperGolemRenderState.ageInTicks);
-        this.interactionDropItem.apply(copperGolemRenderState.interactionDropItem, copperGolemRenderState.ageInTicks);
-        this.interactionDropNoItem.apply(copperGolemRenderState.interactionDropNoItem, copperGolemRenderState.ageInTicks);
+        this.idleAnimation.apply(state.idleAnimationState, state.ageInTicks);
+        this.interactionGetItem.apply(state.interactionGetItem, state.ageInTicks);
+        this.interactionGetNoItem.apply(state.interactionGetNoItem, state.ageInTicks);
+        this.interactionDropItem.apply(state.interactionDropItem, state.ageInTicks);
+        this.interactionDropNoItem.apply(state.interactionDropNoItem, state.ageInTicks);
     }
 
-    public void translateToHand(CopperGolemRenderState copperGolemRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(final CopperGolemRenderState state, final HumanoidArm arm, final PoseStack poseStack) {
         this.root.translateAndRotate(poseStack);
         this.body.translateAndRotate(poseStack);
-        ModelPart modelPart = humanoidArm == HumanoidArm.RIGHT ? this.rightArm : this.leftArm;
-        modelPart.translateAndRotate(poseStack);
-        if (copperGolemRenderState.copperGolemState.equals(CopperGolemState.IDLE)) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(humanoidArm == HumanoidArm.RIGHT ? -90.0F : 90.0F));
+        ModelPart activeArm = arm == HumanoidArm.RIGHT ? this.rightArm : this.leftArm;
+        activeArm.translateAndRotate(poseStack);
+        if (state.copperGolemState.equals(CopperGolemState.IDLE)) {
+            poseStack.mulPose(Axis.YP.rotationDegrees(arm == HumanoidArm.RIGHT ? -90.0F : 90.0F));
             poseStack.translate(0.0F, 0.0F, 0.125F);
         } else {
             poseStack.scale(0.55F, 0.55F, 0.55F);
@@ -298,14 +298,14 @@ public class CopperGolemModel extends EntityModel<CopperGolemRenderState> implem
     }
 
     @Override
-    public void translateToHead(PoseStack poseStack) {
+    public void translateToHead(final PoseStack poseStack) {
         this.body.translateAndRotate(poseStack);
         this.head.translateAndRotate(poseStack);
         poseStack.translate(0.0F, 0.125F, 0.0F);
         poseStack.scale(1.0625F, 1.0625F, 1.0625F);
     }
 
-    public void applyBlockOnAntennaTransform(PoseStack poseStack) {
+    public void applyBlockOnAntennaTransform(final PoseStack poseStack) {
         this.root.translateAndRotate(poseStack);
         this.body.translateAndRotate(poseStack);
         this.head.translateAndRotate(poseStack);

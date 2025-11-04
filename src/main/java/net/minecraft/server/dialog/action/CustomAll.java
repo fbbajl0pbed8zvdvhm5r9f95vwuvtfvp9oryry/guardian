@@ -6,14 +6,12 @@ import java.util.Map;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record CustomAll(ResourceLocation id, Optional<CompoundTag> additions) implements Action {
+public record CustomAll(Identifier id, Optional<CompoundTag> additions) implements Action {
     public static final MapCodec<CustomAll> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("id").forGetter(CustomAll::id), CompoundTag.CODEC.optionalFieldOf("additions").forGetter(CustomAll::additions)
-            )
-            .apply(instance, CustomAll::new)
+        i -> i.group(Identifier.CODEC.fieldOf("id").forGetter(CustomAll::id), CompoundTag.CODEC.optionalFieldOf("additions").forGetter(CustomAll::additions))
+            .apply(i, CustomAll::new)
     );
 
     @Override
@@ -22,10 +20,10 @@ public record CustomAll(ResourceLocation id, Optional<CompoundTag> additions) im
     }
 
     @Override
-    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> map) {
-        CompoundTag compoundTag = this.additions.<CompoundTag>map(CompoundTag::copy).orElseGet(CompoundTag::new);
-        map.forEach((string, valueGetter) -> compoundTag.put(string, valueGetter.asTag()));
-        return Optional.of(new ClickEvent.Custom(this.id, Optional.of(compoundTag)));
+    public Optional<ClickEvent> createAction(final Map<String, Action.ValueGetter> parameters) {
+        CompoundTag tag = this.additions.<CompoundTag>map(CompoundTag::copy).orElseGet(CompoundTag::new);
+        parameters.forEach((key, value) -> tag.put(key, value.asTag()));
+        return Optional.of(new ClickEvent.Custom(this.id, Optional.of(tag)));
     }
 }
 

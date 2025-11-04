@@ -4,10 +4,10 @@ import net.minecraft.server.level.ServerLevel;
 import org.jspecify.annotations.Nullable;
 
 public interface DebugValueSource {
-    void registerDebugValues(ServerLevel serverLevel, DebugValueSource.Registration registration);
+    void registerDebugValues(ServerLevel level, DebugValueSource.Registration registration);
 
     interface Registration {
-        <T> void register(DebugSubscription<T> debugSubscription, DebugValueSource.ValueGetter<T> valueGetter);
+        <T> void register(DebugSubscription<T> subscription, DebugValueSource.ValueGetter<T> getter);
     }
 
     interface ValueGetter<T> {

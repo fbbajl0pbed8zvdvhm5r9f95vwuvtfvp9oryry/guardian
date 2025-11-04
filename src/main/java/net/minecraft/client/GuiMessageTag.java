@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -36,10 +36,10 @@ public record GuiMessageTag(int indicatorColor, GuiMessageTag.@Nullable Icon ico
         return CHAT_NOT_SECURE;
     }
 
-    public static GuiMessageTag chatModified(String string) {
-        Component component = Component.literal(string).withStyle(ChatFormatting.GRAY);
-        Component component2 = Component.empty().append(CHAT_MODIFIED_TEXT).append(CommonComponents.NEW_LINE).append(component);
-        return new GuiMessageTag(6316128, GuiMessageTag.Icon.CHAT_MODIFIED, component2, "Modified");
+    public static GuiMessageTag chatModified(final String originalContent) {
+        Component decoratedOriginal = Component.literal(originalContent).withStyle(ChatFormatting.GRAY);
+        Component text = Component.empty().append(CHAT_MODIFIED_TEXT).append(CommonComponents.NEW_LINE).append(decoratedOriginal);
+        return new GuiMessageTag(6316128, GuiMessageTag.Icon.CHAT_MODIFIED, text, "Modified");
     }
 
     public static GuiMessageTag chatError() {
@@ -48,20 +48,20 @@ public record GuiMessageTag(int indicatorColor, GuiMessageTag.@Nullable Icon ico
 
     @Environment(EnvType.CLIENT)
     public enum Icon {
-        CHAT_MODIFIED(ResourceLocation.withDefaultNamespace("icon/chat_modified"), 9, 9);
+        CHAT_MODIFIED(Identifier.withDefaultNamespace("icon/chat_modified"), 9, 9);
 
-        public final ResourceLocation sprite;
+        public final Identifier sprite;
         public final int width;
         public final int height;
 
-        Icon(final ResourceLocation resourceLocation, final int i, final int j) {
-            this.sprite = resourceLocation;
-            this.width = i;
-            this.height = j;
+        Icon(final Identifier sprite, final int width, final int height) {
+            this.sprite = sprite;
+            this.width = width;
+            this.height = height;
         }
 
-        public void draw(GuiGraphics guiGraphics, int i, int j) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, i, j, this.width, this.height);
+        public void draw(final GuiGraphics graphics, final int x, final int y) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, x, y, this.width, this.height);
         }
     }
 }

@@ -16,23 +16,23 @@ public class PlacementContext extends WorldGenerationContext {
     private final ChunkGenerator generator;
     private final Optional<PlacedFeature> topFeature;
 
-    public PlacementContext(WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, Optional<PlacedFeature> optional) {
-        super(chunkGenerator, worldGenLevel);
-        this.level = worldGenLevel;
-        this.generator = chunkGenerator;
-        this.topFeature = optional;
+    public PlacementContext(final WorldGenLevel level, final ChunkGenerator generator, final Optional<PlacedFeature> topFeature) {
+        super(generator, level);
+        this.level = level;
+        this.generator = generator;
+        this.topFeature = topFeature;
     }
 
-    public int getHeight(Heightmap.Types types, int i, int j) {
-        return this.level.getHeight(types, i, j);
+    public int getHeight(final Heightmap.Types type, final int x, final int z) {
+        return this.level.getHeight(type, x, z);
     }
 
-    public CarvingMask getCarvingMask(ChunkPos chunkPos) {
-        return ((ProtoChunk)this.level.getChunk(chunkPos.x, chunkPos.z)).getOrCreateCarvingMask();
+    public CarvingMask getCarvingMask(final ChunkPos pos) {
+        return ((ProtoChunk)this.level.getChunk(pos.x, pos.z)).getOrCreateCarvingMask();
     }
 
-    public BlockState getBlockState(BlockPos blockPos) {
-        return this.level.getBlockState(blockPos);
+    public BlockState getBlockState(final BlockPos pos) {
+        return this.level.getBlockState(pos);
     }
 
     public int getMinY() {

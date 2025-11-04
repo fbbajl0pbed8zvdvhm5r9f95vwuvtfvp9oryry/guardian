@@ -22,39 +22,46 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
     private final BannerRenderer bannerRenderer;
     private final DyeColor baseColor;
 
-    public BannerSpecialRenderer(DyeColor dyeColor, BannerRenderer bannerRenderer) {
+    public BannerSpecialRenderer(final DyeColor baseColor, final BannerRenderer bannerRenderer) {
         this.bannerRenderer = bannerRenderer;
-        this.baseColor = dyeColor;
+        this.baseColor = baseColor;
     }
 
-    public @Nullable BannerPatternLayers extractArgument(ItemStack itemStack) {
-        return itemStack.get(DataComponents.BANNER_PATTERNS);
+    public @Nullable BannerPatternLayers extractArgument(final ItemStack stack) {
+        return stack.get(DataComponents.BANNER_PATTERNS);
     }
 
     public void submit(
-        @Nullable BannerPatternLayers bannerPatternLayers,
-        ItemDisplayContext itemDisplayContext,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        boolean bl,
-        int k
+        final @Nullable BannerPatternLayers patterns,
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
     ) {
         this.bannerRenderer
-            .submitSpecial(poseStack, submitNodeCollector, i, j, this.baseColor, Objects.requireNonNullElse(bannerPatternLayers, BannerPatternLayers.EMPTY), k);
+            .submitSpecial(
+                poseStack,
+                submitNodeCollector,
+                lightCoords,
+                overlayCoords,
+                this.baseColor,
+                Objects.requireNonNullElse(patterns, BannerPatternLayers.EMPTY),
+                outlineColor
+            );
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.bannerRenderer.getExtents(set);
+    public void getExtents(final Set<Vector3f> result) {
+        this.bannerRenderer.getExtents(result);
     }
 
     @Environment(EnvType.CLIENT)
     public record Unbaked(DyeColor baseColor) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<BannerSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(DyeColor.CODEC.fieldOf("color").forGetter(BannerSpecialRenderer.Unbaked::baseColor))
-                .apply(instance, BannerSpecialRenderer.Unbaked::new)
+            i -> i.group(DyeColor.CODEC.fieldOf("color").forGetter(BannerSpecialRenderer.Unbaked::baseColor)).apply(i, BannerSpecialRenderer.Unbaked::new)
         );
 
         @Override
@@ -63,8 +70,8 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            return new BannerSpecialRenderer(this.baseColor, new BannerRenderer(bakingContext));
+        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            return new BannerSpecialRenderer(this.baseColor, new BannerRenderer(context));
         }
     }
 }

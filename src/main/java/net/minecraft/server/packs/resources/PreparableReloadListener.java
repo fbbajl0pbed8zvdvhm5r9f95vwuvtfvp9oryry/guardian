@@ -9,10 +9,13 @@ import java.util.concurrent.Executor;
 @FunctionalInterface
 public interface PreparableReloadListener {
     CompletableFuture<Void> reload(
-        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
+        PreparableReloadListener.SharedState currentReload,
+        Executor taskExecutor,
+        PreparableReloadListener.PreparationBarrier preparationBarrier,
+        Executor reloadExecutor
     );
 
-    default void prepareSharedState(PreparableReloadListener.SharedState sharedState) {
+    default void prepareSharedState(final PreparableReloadListener.SharedState currentReload) {
     }
 
     default String getName() {
@@ -21,27 +24,27 @@ public interface PreparableReloadListener {
 
     @FunctionalInterface
     interface PreparationBarrier {
-        <T> CompletableFuture<T> wait(T object);
+        <T> CompletableFuture<T> wait(T t);
     }
 
     final class SharedState {
         private final ResourceManager manager;
         private final Map<PreparableReloadListener.StateKey<?>, Object> state = new IdentityHashMap<>();
 
-        public SharedState(ResourceManager resourceManager) {
-            this.manager = resourceManager;
+        public SharedState(final ResourceManager manager) {
+            this.manager = manager;
         }
 
         public ResourceManager resourceManager() {
             return this.manager;
         }
 
-        public <T> void set(PreparableReloadListener.StateKey<T> stateKey, T object) {
-            this.state.put(stateKey, object);
+        public <T> void set(final PreparableReloadListener.StateKey<T> key, final T value) {
+            this.state.put(key, value);
         }
 
-        public <T> T get(PreparableReloadListener.StateKey<T> stateKey) {
-            return Objects.requireNonNull((T)this.state.get(stateKey));
+        public <T> T get(final PreparableReloadListener.StateKey<T> key) {
+            return Objects.requireNonNull((T)this.state.get(key));
         }
     }
 

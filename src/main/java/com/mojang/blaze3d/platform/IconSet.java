@@ -17,31 +17,31 @@ public enum IconSet {
 
     private final String[] path;
 
-    IconSet(final String... strings) {
-        this.path = strings;
+    IconSet(final String... path) {
+        this.path = path;
     }
 
-    public List<IoSupplier<InputStream>> getStandardIcons(PackResources packResources) throws IOException {
+    public List<IoSupplier<InputStream>> getStandardIcons(final PackResources resources) throws IOException {
         return List.of(
-            this.getFile(packResources, "icon_16x16.png"),
-            this.getFile(packResources, "icon_32x32.png"),
-            this.getFile(packResources, "icon_48x48.png"),
-            this.getFile(packResources, "icon_128x128.png"),
-            this.getFile(packResources, "icon_256x256.png")
+            this.getFile(resources, "icon_16x16.png"),
+            this.getFile(resources, "icon_32x32.png"),
+            this.getFile(resources, "icon_48x48.png"),
+            this.getFile(resources, "icon_128x128.png"),
+            this.getFile(resources, "icon_256x256.png")
         );
     }
 
-    public IoSupplier<InputStream> getMacIcon(PackResources packResources) throws IOException {
-        return this.getFile(packResources, "minecraft.icns");
+    public IoSupplier<InputStream> getMacIcon(final PackResources resources) throws IOException {
+        return this.getFile(resources, "minecraft.icns");
     }
 
-    private IoSupplier<InputStream> getFile(PackResources packResources, String string) throws IOException {
-        String[] strings = ArrayUtils.add(this.path, string);
-        IoSupplier<InputStream> ioSupplier = packResources.getRootResource(strings);
-        if (ioSupplier == null) {
-            throw new FileNotFoundException(String.join("/", strings));
+    private IoSupplier<InputStream> getFile(final PackResources resources, final String fileName) throws IOException {
+        String[] fullPath = ArrayUtils.add(this.path, fileName);
+        IoSupplier<InputStream> resource = resources.getRootResource(fullPath);
+        if (resource == null) {
+            throw new FileNotFoundException(String.join("/", fullPath));
         } else {
-            return ioSupplier;
+            return resource;
         }
     }
 }

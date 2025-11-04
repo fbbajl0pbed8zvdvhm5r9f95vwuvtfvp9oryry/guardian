@@ -10,7 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.worldgen.Pools;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -27,42 +27,41 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 public class FeaturePoolElement extends StructurePoolElement {
     public static final MapCodec<FeaturePoolElement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(PlacedFeature.CODEC.fieldOf("feature").forGetter(featurePoolElement -> featurePoolElement.feature), projectionCodec())
-            .apply(instance, FeaturePoolElement::new)
+        i -> i.group(PlacedFeature.CODEC.fieldOf("feature").forGetter(e -> e.feature), projectionCodec()).apply(i, FeaturePoolElement::new)
     );
-    private static final ResourceLocation DEFAULT_JIGSAW_NAME = ResourceLocation.withDefaultNamespace("bottom");
+    private static final Identifier DEFAULT_JIGSAW_NAME = Identifier.withDefaultNamespace("bottom");
     private final Holder<PlacedFeature> feature;
     private final CompoundTag defaultJigsawNBT;
 
-    protected FeaturePoolElement(Holder<PlacedFeature> holder, StructureTemplatePool.Projection projection) {
+    protected FeaturePoolElement(final Holder<PlacedFeature> feature, final StructureTemplatePool.Projection projection) {
         super(projection);
-        this.feature = holder;
+        this.feature = feature;
         this.defaultJigsawNBT = this.fillDefaultJigsawNBT();
     }
 
     private CompoundTag fillDefaultJigsawNBT() {
-        CompoundTag compoundTag = new CompoundTag();
-        compoundTag.store("name", ResourceLocation.CODEC, DEFAULT_JIGSAW_NAME);
-        compoundTag.putString("final_state", "minecraft:air");
-        compoundTag.store("pool", JigsawBlockEntity.POOL_CODEC, Pools.EMPTY);
-        compoundTag.store("target", ResourceLocation.CODEC, JigsawBlockEntity.EMPTY_ID);
-        compoundTag.store("joint", JigsawBlockEntity.JointType.CODEC, JigsawBlockEntity.JointType.ROLLABLE);
-        return compoundTag;
+        CompoundTag tag = new CompoundTag();
+        tag.store("name", Identifier.CODEC, DEFAULT_JIGSAW_NAME);
+        tag.putString("final_state", "minecraft:air");
+        tag.store("pool", JigsawBlockEntity.POOL_CODEC, Pools.EMPTY);
+        tag.store("target", Identifier.CODEC, JigsawBlockEntity.EMPTY_ID);
+        tag.store("joint", JigsawBlockEntity.JointType.CODEC, JigsawBlockEntity.JointType.ROLLABLE);
+        return tag;
     }
 
     @Override
-    public Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation) {
+    public Vec3i getSize(final StructureTemplateManager structureTemplateManager, final Rotation rotation) {
         return Vec3i.ZERO;
     }
 
     @Override
     public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+        final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation, final RandomSource random
     ) {
         return List.of(
             StructureTemplate.JigsawBlockInfo.of(
                 new StructureTemplate.StructureBlockInfo(
-                    blockPos,
+                    position,
                     Blocks.JIGSAW.defaultBlockState().setValue(JigsawBlock.ORIENTATION, FrontAndTop.fromFrontAndTop(Direction.DOWN, Direction.SOUTH)),
                     this.defaultJigsawNBT
                 )
@@ -71,28 +70,28 @@ public class FeaturePoolElement extends StructurePoolElement {
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation) {
-        Vec3i vec3i = this.getSize(structureTemplateManager, rotation);
+    public BoundingBox getBoundingBox(final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation) {
+        Vec3i size = this.getSize(structureTemplateManager, rotation);
         return new BoundingBox(
-            blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + vec3i.getX(), blockPos.getY() + vec3i.getY(), blockPos.getZ() + vec3i.getZ()
+            position.getX(), position.getY(), position.getZ(), position.getX() + size.getX(), position.getY() + size.getY(), position.getZ() + size.getZ()
         );
     }
 
     @Override
     public boolean place(
-        StructureTemplateManager structureTemplateManager,
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        Rotation rotation,
-        BoundingBox boundingBox,
-        RandomSource randomSource,
-        LiquidSettings liquidSettings,
-        boolean bl
+        final StructureTemplateManager structureTemplateManager,
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final Rotation rotation,
+        final BoundingBox chunkBB,
+        final RandomSource random,
+        final LiquidSettings liquidSettings,
+        final boolean keepJigsaws
     ) {
-        return this.feature.value().place(worldGenLevel, chunkGenerator, randomSource, blockPos);
+        return this.feature.value().place(level, generator, random, position);
     }
 
     @Override

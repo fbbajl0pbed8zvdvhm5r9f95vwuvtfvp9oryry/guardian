@@ -12,34 +12,34 @@ public class PacketBundlePacker extends MessageToMessageDecoder<Packet<?>> {
     private final BundlerInfo bundlerInfo;
     private BundlerInfo.@Nullable Bundler currentBundler;
 
-    public PacketBundlePacker(BundlerInfo bundlerInfo) {
+    public PacketBundlePacker(final BundlerInfo bundlerInfo) {
         this.bundlerInfo = bundlerInfo;
     }
 
-    protected void decode(ChannelHandlerContext channelHandlerContext, Packet<?> packet, List<Object> list) throws Exception {
+    protected void decode(final ChannelHandlerContext ctx, final Packet<?> msg, final List<Object> out) throws Exception {
         if (this.currentBundler != null) {
-            verifyNonTerminalPacket(packet);
-            Packet<?> packet2 = this.currentBundler.addPacket(packet);
-            if (packet2 != null) {
+            verifyNonTerminalPacket(msg);
+            Packet<?> bundlePacket = this.currentBundler.addPacket(msg);
+            if (bundlePacket != null) {
                 this.currentBundler = null;
-                list.add(packet2);
+                out.add(bundlePacket);
             }
         } else {
-            BundlerInfo.Bundler bundler = this.bundlerInfo.startPacketBundling(packet);
+            BundlerInfo.Bundler bundler = this.bundlerInfo.startPacketBundling(msg);
             if (bundler != null) {
-                verifyNonTerminalPacket(packet);
+                verifyNonTerminalPacket(msg);
                 this.currentBundler = bundler;
             } else {
-                list.add(packet);
-                if (packet.isTerminal()) {
-                    channelHandlerContext.pipeline().remove(channelHandlerContext.name());
+                out.add(msg);
+                if (msg.isTerminal()) {
+                    ctx.pipeline().remove(ctx.name());
                 }
             }
         }
     }
 
-    private static void verifyNonTerminalPacket(Packet<?> packet) {
-        if (packet.isTerminal()) {
+    private static void verifyNonTerminalPacket(final Packet<?> msg) {
+        if (msg.isTerminal()) {
             throw new DecoderException("Terminal message received in bundle");
         }
     }

@@ -7,52 +7,52 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public record TracingExecutor(ExecutorService service) implements Executor {
-    public Executor forName(String string) {
+    public Executor forName(final String name) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            return runnable -> this.service.execute(() -> {
+            return command -> this.service.execute(() -> {
                 Thread thread = Thread.currentThread();
-                String string2 = thread.getName();
-                thread.setName(string);
+                String oldName = thread.getName();
+                thread.setName(name);
 
-                try (Zone zone = TracyClient.beginZone(string, SharedConstants.IS_RUNNING_IN_IDE)) {
-                    runnable.run();
+                try (Zone ignored = TracyClient.beginZone(name, SharedConstants.IS_RUNNING_IN_IDE)) {
+                    command.run();
                 } finally {
-                    thread.setName(string2);
+                    thread.setName(oldName);
                 }
             });
         } else {
-            return TracyClient.isAvailable() ? runnable -> this.service.execute(() -> {
-                try (Zone zone = TracyClient.beginZone(string, SharedConstants.IS_RUNNING_IN_IDE)) {
-                    runnable.run();
+            return TracyClient.isAvailable() ? command -> this.service.execute(() -> {
+                try (Zone ignored = TracyClient.beginZone(name, SharedConstants.IS_RUNNING_IN_IDE)) {
+                    command.run();
                 }
             }) : this.service;
         }
     }
 
     @Override
-    public void execute(Runnable runnable) {
-        this.service.execute(wrapUnnamed(runnable));
+    public void execute(final Runnable command) {
+        this.service.execute(wrapUnnamed(command));
     }
 
-    public void shutdownAndAwait(long l, TimeUnit timeUnit) {
+    public void shutdownAndAwait(final long timeout, final TimeUnit unit) {
         this.service.shutdown();
 
-        boolean bl;
+        boolean terminated;
         try {
-            bl = this.service.awaitTermination(l, timeUnit);
-        } catch (InterruptedException interruptedException) {
-            bl = false;
+            terminated = this.service.awaitTermination(timeout, unit);
+        } catch (InterruptedException e) {
+            terminated = false;
         }
 
-        if (!bl) {
+        if (!terminated) {
             this.service.shutdownNow();
         }
     }
 
-    private static Runnable wrapUnnamed(Runnable runnable) {
-        return !TracyClient.isAvailable() ? runnable : () -> {
-            try (Zone zone = TracyClient.beginZone("task", SharedConstants.IS_RUNNING_IN_IDE)) {
-                runnable.run();
+    private static Runnable wrapUnnamed(final Runnable command) {
+        return !TracyClient.isAvailable() ? command : () -> {
+            try (Zone ignored = TracyClient.beginZone("task", SharedConstants.IS_RUNNING_IN_IDE)) {
+                command.run();
             }
         };
     }

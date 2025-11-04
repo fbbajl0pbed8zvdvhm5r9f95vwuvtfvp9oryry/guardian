@@ -14,7 +14,7 @@ public class WeepingVinesPlantBlock extends GrowingPlantBodyBlock {
         return CODEC;
     }
 
-    public WeepingVinesPlantBlock(BlockBehaviour.Properties properties) {
+    public WeepingVinesPlantBlock(final BlockBehaviour.Properties properties) {
         super(properties, Direction.DOWN, SHAPE, false);
     }
 

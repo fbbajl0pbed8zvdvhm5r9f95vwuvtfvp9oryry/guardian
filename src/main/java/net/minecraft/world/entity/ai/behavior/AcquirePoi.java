@@ -28,86 +28,89 @@ public class AcquirePoi {
     public static final int SCAN_RANGE = 48;
 
     public static BehaviorControl<PathfinderMob> create(
-        Predicate<Holder<PoiType>> predicate,
-        MemoryModuleType<GlobalPos> memoryModuleType,
-        boolean bl,
-        Optional<Byte> optional,
-        BiPredicate<ServerLevel, BlockPos> biPredicate
+        final Predicate<Holder<PoiType>> poiType,
+        final MemoryModuleType<GlobalPos> memoryToAcquire,
+        final boolean onlyIfAdult,
+        final Optional<Byte> onPoiAcquisitionEvent,
+        final BiPredicate<ServerLevel, BlockPos> validPoi
     ) {
-        return create(predicate, memoryModuleType, memoryModuleType, bl, optional, biPredicate);
+        return create(poiType, memoryToAcquire, memoryToAcquire, onlyIfAdult, onPoiAcquisitionEvent, validPoi);
     }
 
     public static BehaviorControl<PathfinderMob> create(
-        Predicate<Holder<PoiType>> predicate, MemoryModuleType<GlobalPos> memoryModuleType, boolean bl, Optional<Byte> optional
+        final Predicate<Holder<PoiType>> poiType,
+        final MemoryModuleType<GlobalPos> memoryToAcquire,
+        final boolean onlyIfAdult,
+        final Optional<Byte> onPoiAcquisitionEvent
     ) {
-        return create(predicate, memoryModuleType, memoryModuleType, bl, optional, (serverLevel, blockPos) -> true);
+        return create(poiType, memoryToAcquire, memoryToAcquire, onlyIfAdult, onPoiAcquisitionEvent, (l, p) -> true);
     }
 
     public static BehaviorControl<PathfinderMob> create(
-        Predicate<Holder<PoiType>> predicate,
-        MemoryModuleType<GlobalPos> memoryModuleType,
-        MemoryModuleType<GlobalPos> memoryModuleType2,
-        boolean bl,
-        Optional<Byte> optional,
-        BiPredicate<ServerLevel, BlockPos> biPredicate
+        final Predicate<Holder<PoiType>> poiType,
+        final MemoryModuleType<GlobalPos> memoryToValidate,
+        final MemoryModuleType<GlobalPos> memoryToAcquire,
+        final boolean onlyIfAdult,
+        final Optional<Byte> onPoiAcquisitionEvent,
+        final BiPredicate<ServerLevel, BlockPos> validPoi
     ) {
-        int i = 5;
-        int j = 20;
-        MutableLong mutableLong = new MutableLong(0L);
-        Long2ObjectMap<AcquirePoi.JitteredLinearRetry> long2ObjectMap = new Long2ObjectOpenHashMap<>();
-        OneShot<PathfinderMob> oneShot = BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(memoryModuleType2))
+        int batchSize = 5;
+        int rate = 20;
+        MutableLong nextScheduledStart = new MutableLong(0L);
+        Long2ObjectMap<AcquirePoi.JitteredLinearRetry> batchCache = new Long2ObjectOpenHashMap<>();
+        OneShot<PathfinderMob> acquirePoi = BehaviorBuilder.create(
+            i -> i.group(i.absent(memoryToAcquire))
                 .apply(
-                    instance,
-                    memoryAccessor -> (serverLevel, pathfinderMob, l) -> {
-                        if (bl && pathfinderMob.isBaby()) {
+                    i,
+                    toAcquire -> (level, body, timestamp) -> {
+                        if (onlyIfAdult && body.isBaby()) {
                             return false;
                         }
 
-                        if (mutableLong.longValue() == 0L) {
-                            mutableLong.setValue(serverLevel.getGameTime() + serverLevel.random.nextInt(20));
+                        if (nextScheduledStart.longValue() == 0L) {
+                            nextScheduledStart.setValue(level.getGameTime() + level.random.nextInt(20));
                             return false;
                         }
 
-                        if (serverLevel.getGameTime() < mutableLong.longValue()) {
+                        if (level.getGameTime() < nextScheduledStart.longValue()) {
                             return false;
                         }
 
-                        mutableLong.setValue(l + 20L + serverLevel.getRandom().nextInt(20));
-                        PoiManager poiManager = serverLevel.getPoiManager();
-                        long2ObjectMap.long2ObjectEntrySet().removeIf(entry -> !entry.getValue().isStillValid(l));
-                        Predicate<BlockPos> predicate2 = blockPos -> {
-                            AcquirePoi.JitteredLinearRetry jitteredLinearRetry = long2ObjectMap.get(blockPos.asLong());
-                            if (jitteredLinearRetry == null) {
+                        nextScheduledStart.setValue(timestamp + 20L + level.getRandom().nextInt(20));
+                        PoiManager poiManager = level.getPoiManager();
+                        batchCache.long2ObjectEntrySet().removeIf(entry -> !entry.getValue().isStillValid(timestamp));
+                        Predicate<BlockPos> cacheTest = pos -> {
+                            AcquirePoi.JitteredLinearRetry retryMarker = batchCache.get(pos.asLong());
+                            if (retryMarker == null) {
                                 return true;
                             }
 
-                            if (!jitteredLinearRetry.shouldRetry(l)) {
+                            if (!retryMarker.shouldRetry(timestamp)) {
                                 return false;
                             }
 
-                            jitteredLinearRetry.markAttempt(l);
+                            retryMarker.markAttempt(timestamp);
                             return true;
                         };
-                        Set<Pair<Holder<PoiType>, BlockPos>> set = poiManager.findAllClosestFirstWithType(
-                                predicate, predicate2, pathfinderMob.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE
+                        Set<Pair<Holder<PoiType>, BlockPos>> poiPositions = poiManager.findAllClosestFirstWithType(
+                                poiType, cacheTest, body.blockPosition(), 48, PoiManager.Occupancy.HAS_SPACE
                             )
                             .limit(5L)
-                            .filter(pairx -> biPredicate.test(serverLevel, (BlockPos)pairx.getSecond()))
+                            .filter(px -> validPoi.test(level, (BlockPos)px.getSecond()))
                             .collect(Collectors.toSet());
-                        Path path = findPathToPois(pathfinderMob, set);
+                        Path path = findPathToPois(body, poiPositions);
                         if (path != null && path.canReach()) {
-                            BlockPos blockPos = path.getTarget();
-                            poiManager.getType(blockPos).ifPresent(holder -> {
-                                poiManager.take(predicate, (holderx, blockPos2) -> blockPos2.equals(blockPos), blockPos, 1);
-                                memoryAccessor.set(GlobalPos.of(serverLevel.dimension(), blockPos));
-                                optional.ifPresent(byte_ -> serverLevel.broadcastEntityEvent(pathfinderMob, byte_));
-                                long2ObjectMap.clear();
-                                serverLevel.debugSynchronizers().updatePoi(blockPos);
+                            BlockPos targetPos = path.getTarget();
+                            poiManager.getType(targetPos).ifPresent(type -> {
+                                poiManager.take(poiType, (t, poiPos) -> poiPos.equals(targetPos), targetPos, 1);
+                                toAcquire.set(GlobalPos.of(level.dimension(), targetPos));
+                                onPoiAcquisitionEvent.ifPresent(event -> level.broadcastEntityEvent(body, event));
+                                batchCache.clear();
+                                level.debugSynchronizers().updatePoi(targetPos);
                             });
                         } else {
-                            for (Pair<Holder<PoiType>, BlockPos> pair : set) {
-                                long2ObjectMap.computeIfAbsent(pair.getSecond().asLong(), m -> new AcquirePoi.JitteredLinearRetry(serverLevel.random, l));
+                            for (Pair<Holder<PoiType>, BlockPos> p : poiPositions) {
+                                batchCache.computeIfAbsent(p.getSecond().asLong(), key -> new AcquirePoi.JitteredLinearRetry(level.random, timestamp));
                             }
                         }
 
@@ -115,28 +118,28 @@ public class AcquirePoi {
                     }
                 )
         );
-        return memoryModuleType2 == memoryModuleType
-            ? oneShot
-            : BehaviorBuilder.create(instance -> instance.group(instance.absent(memoryModuleType)).apply(instance, memoryAccessor -> oneShot));
+        return memoryToAcquire == memoryToValidate
+            ? acquirePoi
+            : BehaviorBuilder.create(i -> i.group(i.absent(memoryToValidate)).apply(i, toValidate -> acquirePoi));
     }
 
-    public static @Nullable Path findPathToPois(Mob mob, Set<Pair<Holder<PoiType>, BlockPos>> set) {
-        if (set.isEmpty()) {
+    public static @Nullable Path findPathToPois(final Mob body, final Set<Pair<Holder<PoiType>, BlockPos>> pois) {
+        if (pois.isEmpty()) {
             return null;
         }
 
-        Set<BlockPos> set2 = new HashSet<>();
-        int i = 1;
+        Set<BlockPos> targets = new HashSet<>();
+        int maxRange = 1;
 
-        for (Pair<Holder<PoiType>, BlockPos> pair : set) {
-            i = Math.max(i, pair.getFirst().value().validRange());
-            set2.add(pair.getSecond());
+        for (Pair<Holder<PoiType>, BlockPos> p : pois) {
+            maxRange = Math.max(maxRange, p.getFirst().value().validRange());
+            targets.add(p.getSecond());
         }
 
-        return mob.getNavigation().createPath(set2, i);
+        return body.getNavigation().createPath(targets, maxRange);
     }
 
-    static class JitteredLinearRetry {
+    private static class JitteredLinearRetry {
         private static final int MIN_INTERVAL_INCREASE = 40;
         private static final int MAX_INTERVAL_INCREASE = 80;
         private static final int MAX_RETRY_PATHFINDING_INTERVAL = 400;
@@ -145,24 +148,24 @@ public class AcquirePoi {
         private long nextScheduledAttemptTimestamp;
         private int currentDelay;
 
-        JitteredLinearRetry(RandomSource randomSource, long l) {
-            this.random = randomSource;
-            this.markAttempt(l);
+        JitteredLinearRetry(final RandomSource random, final long firstAttemptTimestamp) {
+            this.random = random;
+            this.markAttempt(firstAttemptTimestamp);
         }
 
-        public void markAttempt(long l) {
-            this.previousAttemptTimestamp = l;
-            int i = this.currentDelay + this.random.nextInt(40) + 40;
-            this.currentDelay = Math.min(i, 400);
-            this.nextScheduledAttemptTimestamp = l + this.currentDelay;
+        public void markAttempt(final long timestamp) {
+            this.previousAttemptTimestamp = timestamp;
+            int suggestedDelay = this.currentDelay + this.random.nextInt(40) + 40;
+            this.currentDelay = Math.min(suggestedDelay, 400);
+            this.nextScheduledAttemptTimestamp = timestamp + this.currentDelay;
         }
 
-        public boolean isStillValid(long l) {
-            return l - this.previousAttemptTimestamp < 400L;
+        public boolean isStillValid(final long timestamp) {
+            return timestamp - this.previousAttemptTimestamp < 400L;
         }
 
-        public boolean shouldRetry(long l) {
-            return l >= this.nextScheduledAttemptTimestamp;
+        public boolean shouldRetry(final long timestamp) {
+            return timestamp >= this.nextScheduledAttemptTimestamp;
         }
 
         @Override

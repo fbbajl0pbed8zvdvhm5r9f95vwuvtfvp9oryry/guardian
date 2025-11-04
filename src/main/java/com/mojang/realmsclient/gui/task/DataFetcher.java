@@ -18,23 +18,23 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class DataFetcher {
-    static final Logger LOGGER = LogUtils.getLogger();
-    final Executor executor;
-    final TimeUnit resolution;
-    final TimeSource timeSource;
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private final Executor executor;
+    private final TimeUnit resolution;
+    private final TimeSource timeSource;
 
-    public DataFetcher(Executor executor, TimeUnit timeUnit, TimeSource timeSource) {
+    public DataFetcher(final Executor executor, final TimeUnit resolution, final TimeSource timeSource) {
         this.executor = executor;
-        this.resolution = timeUnit;
+        this.resolution = resolution;
         this.timeSource = timeSource;
     }
 
-    public <T> DataFetcher.Task<T> createTask(String string, Callable<T> callable, Duration duration, RepeatedDelayStrategy repeatedDelayStrategy) {
-        long l = this.resolution.convert(duration);
-        if (l == 0L) {
-            throw new IllegalArgumentException("Period of " + duration + " too short for selected resolution of " + this.resolution);
+    public <T> DataFetcher.Task<T> createTask(final String id, final Callable<T> updater, final Duration period, final RepeatedDelayStrategy repeatStrategy) {
+        long periodInUnit = this.resolution.convert(period);
+        if (periodInUnit == 0L) {
+            throw new IllegalArgumentException("Period of " + period + " too short for selected resolution of " + this.resolution);
         } else {
-            return new DataFetcher.Task<>(string, callable, l, repeatedDelayStrategy);
+            return new DataFetcher.Task<>(id, updater, periodInUnit, repeatStrategy);
         }
     }
 
@@ -43,42 +43,42 @@ public class DataFetcher {
     }
 
     @Environment(EnvType.CLIENT)
-    record ComputationResult<T>(Either<T, Exception> value, long time) {
+    private record ComputationResult<T>(Either<T, Exception> value, long time) {
     }
 
     @Environment(EnvType.CLIENT)
-    class SubscribedTask<T> {
+    private class SubscribedTask<T> {
         private final DataFetcher.Task<T> task;
         private final Consumer<T> output;
         private long lastCheckTime = -1L;
 
-        SubscribedTask(final DataFetcher.Task<T> task, final Consumer<T> consumer) {
+        private SubscribedTask(final DataFetcher.Task<T> task, final Consumer<T> output) {
             this.task = task;
-            this.output = consumer;
+            this.output = output;
         }
 
-        void update(long l) {
-            this.task.updateIfNeeded(l);
+        private void update(final long currentTime) {
+            this.task.updateIfNeeded(currentTime);
             this.runCallbackIfNeeded();
         }
 
-        void runCallbackIfNeeded() {
-            DataFetcher.SuccessfulComputationResult<T> successfulComputationResult = this.task.lastResult;
-            if (successfulComputationResult != null && this.lastCheckTime < successfulComputationResult.time) {
-                this.output.accept(successfulComputationResult.value);
-                this.lastCheckTime = successfulComputationResult.time;
+        private void runCallbackIfNeeded() {
+            DataFetcher.SuccessfulComputationResult<T> lastResult = this.task.lastResult;
+            if (lastResult != null && this.lastCheckTime < lastResult.time) {
+                this.output.accept(lastResult.value);
+                this.lastCheckTime = lastResult.time;
             }
         }
 
-        void runCallback() {
-            DataFetcher.SuccessfulComputationResult<T> successfulComputationResult = this.task.lastResult;
-            if (successfulComputationResult != null) {
-                this.output.accept(successfulComputationResult.value);
-                this.lastCheckTime = successfulComputationResult.time;
+        private void runCallback() {
+            DataFetcher.SuccessfulComputationResult<T> lastResult = this.task.lastResult;
+            if (lastResult != null) {
+                this.output.accept(lastResult.value);
+                this.lastCheckTime = lastResult.time;
             }
         }
 
-        void reset() {
+        private void reset() {
             this.task.reset();
             this.lastCheckTime = -1L;
         }
@@ -88,33 +88,33 @@ public class DataFetcher {
     public class Subscription {
         private final List<DataFetcher.SubscribedTask<?>> subscriptions = new ArrayList<>();
 
-        public <T> void subscribe(DataFetcher.Task<T> task, Consumer<T> consumer) {
-            DataFetcher.SubscribedTask<T> subscribedTask = DataFetcher.this.new SubscribedTask<>(task, consumer);
-            this.subscriptions.add(subscribedTask);
-            subscribedTask.runCallbackIfNeeded();
+        public <T> void subscribe(final DataFetcher.Task<T> task, final Consumer<T> output) {
+            DataFetcher.SubscribedTask<T> subscription = DataFetcher.this.new SubscribedTask<>(task, output);
+            this.subscriptions.add(subscription);
+            subscription.runCallbackIfNeeded();
         }
 
         public void forceUpdate() {
-            for (DataFetcher.SubscribedTask<?> subscribedTask : this.subscriptions) {
-                subscribedTask.runCallback();
+            for (DataFetcher.SubscribedTask<?> subscription : this.subscriptions) {
+                subscription.runCallback();
             }
         }
 
         public void tick() {
-            for (DataFetcher.SubscribedTask<?> subscribedTask : this.subscriptions) {
-                subscribedTask.update(DataFetcher.this.timeSource.get(DataFetcher.this.resolution));
+            for (DataFetcher.SubscribedTask<?> subscription : this.subscriptions) {
+                subscription.update(DataFetcher.this.timeSource.get(DataFetcher.this.resolution));
             }
         }
 
         public void reset() {
-            for (DataFetcher.SubscribedTask<?> subscribedTask : this.subscriptions) {
-                subscribedTask.reset();
+            for (DataFetcher.SubscribedTask<?> subscription : this.subscriptions) {
+                subscription.reset();
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record SuccessfulComputationResult<T>(T value, long time) {
+    private record SuccessfulComputationResult<T>(T value, long time) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -124,44 +124,44 @@ public class DataFetcher {
         private final long period;
         private final RepeatedDelayStrategy repeatStrategy;
         private @Nullable CompletableFuture<DataFetcher.ComputationResult<T>> pendingTask;
-        DataFetcher.@Nullable SuccessfulComputationResult<T> lastResult;
+        private DataFetcher.@Nullable SuccessfulComputationResult<T> lastResult;
         private long nextUpdate = -1L;
 
-        Task(final String string, final Callable<T> callable, final long l, final RepeatedDelayStrategy repeatedDelayStrategy) {
-            this.id = string;
-            this.updater = callable;
-            this.period = l;
-            this.repeatStrategy = repeatedDelayStrategy;
+        private Task(final String id, final Callable<T> updater, final long period, final RepeatedDelayStrategy repeatStrategy) {
+            this.id = id;
+            this.updater = updater;
+            this.period = period;
+            this.repeatStrategy = repeatStrategy;
         }
 
-        void updateIfNeeded(long l) {
+        private void updateIfNeeded(final long currentTime) {
             if (this.pendingTask != null) {
-                DataFetcher.ComputationResult<T> computationResult = this.pendingTask.getNow(null);
-                if (computationResult == null) {
+                DataFetcher.ComputationResult<T> result = this.pendingTask.getNow(null);
+                if (result == null) {
                     return;
                 }
 
                 this.pendingTask = null;
-                long m = computationResult.time;
-                computationResult.value().ifLeft(object -> {
-                    this.lastResult = new DataFetcher.SuccessfulComputationResult<>((T)object, m);
-                    this.nextUpdate = m + this.period * this.repeatStrategy.delayCyclesAfterSuccess();
-                }).ifRight(exception -> {
-                    long mx = this.repeatStrategy.delayCyclesAfterFailure();
-                    DataFetcher.LOGGER.warn("Failed to process task {}, will repeat after {} cycles", this.id, mx, exception);
-                    this.nextUpdate = m + this.period * mx;
+                long completionTime = result.time;
+                result.value().ifLeft(value -> {
+                    this.lastResult = new DataFetcher.SuccessfulComputationResult<>((T)value, completionTime);
+                    this.nextUpdate = completionTime + this.period * this.repeatStrategy.delayCyclesAfterSuccess();
+                }).ifRight(e -> {
+                    long cycles = this.repeatStrategy.delayCyclesAfterFailure();
+                    DataFetcher.LOGGER.warn("Failed to process task {}, will repeat after {} cycles", this.id, cycles, e);
+                    this.nextUpdate = completionTime + this.period * cycles;
                 });
             }
 
-            if (this.nextUpdate <= l) {
+            if (this.nextUpdate <= currentTime) {
                 this.pendingTask = CompletableFuture.supplyAsync(() -> {
                     try {
-                        T object = this.updater.call();
-                        long lx = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
-                        return new DataFetcher.ComputationResult<>(Either.left(object), lx);
-                    } catch (Exception exception) {
-                        long mx = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
-                        return new DataFetcher.ComputationResult<>(Either.right(exception), mx);
+                        T resultx = this.updater.call();
+                        long completionTimex = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
+                        return new DataFetcher.ComputationResult<>(Either.left(resultx), completionTimex);
+                    } catch (Exception e) {
+                        long completionTimexx = DataFetcher.this.timeSource.get(DataFetcher.this.resolution);
+                        return new DataFetcher.ComputationResult<>(Either.right(e), completionTimexx);
                     }
                 }, DataFetcher.this.executor);
             }

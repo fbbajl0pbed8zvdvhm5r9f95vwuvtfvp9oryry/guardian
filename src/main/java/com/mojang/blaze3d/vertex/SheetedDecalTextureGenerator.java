@@ -19,67 +19,67 @@ public class SheetedDecalTextureGenerator implements VertexConsumer {
     private float y;
     private float z;
 
-    public SheetedDecalTextureGenerator(VertexConsumer vertexConsumer, PoseStack.Pose pose, float f) {
-        this.delegate = vertexConsumer;
-        this.cameraInversePose = new Matrix4f(pose.pose()).invert();
-        this.normalInversePose = new Matrix3f(pose.normal()).invert();
-        this.textureScale = f;
+    public SheetedDecalTextureGenerator(final VertexConsumer delegate, final PoseStack.Pose cameraPose, final float textureScale) {
+        this.delegate = delegate;
+        this.cameraInversePose = new Matrix4f(cameraPose.pose()).invert();
+        this.normalInversePose = new Matrix3f(cameraPose.normal()).invert();
+        this.textureScale = textureScale;
     }
 
     @Override
-    public VertexConsumer addVertex(float f, float g, float h) {
-        this.x = f;
-        this.y = g;
-        this.z = h;
-        this.delegate.addVertex(f, g, h);
+    public VertexConsumer addVertex(final float x, final float y, final float z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.delegate.addVertex(x, y, z);
         return this;
     }
 
     @Override
-    public VertexConsumer setColor(int i, int j, int k, int l) {
+    public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
         this.delegate.setColor(-1);
         return this;
     }
 
     @Override
-    public VertexConsumer setColor(int i) {
+    public VertexConsumer setColor(final int color) {
         this.delegate.setColor(-1);
         return this;
     }
 
     @Override
-    public VertexConsumer setUv(float f, float g) {
+    public VertexConsumer setUv(final float u, final float v) {
         return this;
     }
 
     @Override
-    public VertexConsumer setUv1(int i, int j) {
-        this.delegate.setUv1(i, j);
+    public VertexConsumer setUv1(final int u, final int v) {
+        this.delegate.setUv1(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer setUv2(int i, int j) {
-        this.delegate.setUv2(i, j);
+    public VertexConsumer setUv2(final int u, final int v) {
+        this.delegate.setUv2(u, v);
         return this;
     }
 
     @Override
-    public VertexConsumer setNormal(float f, float g, float h) {
-        this.delegate.setNormal(f, g, h);
-        Vector3f vector3f = this.normalInversePose.transform(f, g, h, this.normal);
-        Direction direction = Direction.getApproximateNearest(vector3f.x(), vector3f.y(), vector3f.z());
-        Vector3f vector3f2 = this.cameraInversePose.transformPosition(this.x, this.y, this.z, this.worldPos);
-        vector3f2.rotateY((float) Math.PI);
-        vector3f2.rotateX((float) (-Math.PI / 2));
-        vector3f2.rotate(direction.getRotation());
-        this.delegate.setUv(-vector3f2.x() * this.textureScale, -vector3f2.y() * this.textureScale);
+    public VertexConsumer setNormal(final float x, final float y, final float z) {
+        this.delegate.setNormal(x, y, z);
+        Vector3f normal = this.normalInversePose.transform(x, y, z, this.normal);
+        Direction direction = Direction.getApproximateNearest(normal.x(), normal.y(), normal.z());
+        Vector3f worldPos = this.cameraInversePose.transformPosition(this.x, this.y, this.z, this.worldPos);
+        worldPos.rotateY((float) Math.PI);
+        worldPos.rotateX((float) (-Math.PI / 2));
+        worldPos.rotate(direction.getRotation());
+        this.delegate.setUv(-worldPos.x() * this.textureScale, -worldPos.y() * this.textureScale);
         return this;
     }
 
     @Override
-    public VertexConsumer setLineWidth(float f) {
-        this.delegate.setLineWidth(f);
+    public VertexConsumer setLineWidth(final float width) {
+        this.delegate.setLineWidth(width);
         return this;
     }
 }

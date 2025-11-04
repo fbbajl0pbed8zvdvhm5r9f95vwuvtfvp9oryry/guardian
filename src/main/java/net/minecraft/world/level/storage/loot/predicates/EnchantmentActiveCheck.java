@@ -10,10 +10,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public record EnchantmentActiveCheck(boolean active) implements LootItemCondition {
     public static final MapCodec<EnchantmentActiveCheck> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.BOOL.fieldOf("active").forGetter(EnchantmentActiveCheck::active)).apply(instance, EnchantmentActiveCheck::new)
+        i -> i.group(Codec.BOOL.fieldOf("active").forGetter(EnchantmentActiveCheck::active)).apply(i, EnchantmentActiveCheck::new)
     );
 
-    public boolean test(LootContext lootContext) {
+    public boolean test(final LootContext lootContext) {
         return lootContext.getParameter(LootContextParams.ENCHANTMENT_ACTIVE) == this.active;
     }
 

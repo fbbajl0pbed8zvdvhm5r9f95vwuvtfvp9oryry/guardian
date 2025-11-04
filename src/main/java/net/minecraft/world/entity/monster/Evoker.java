@@ -42,8 +42,8 @@ import org.jspecify.annotations.Nullable;
 public class Evoker extends SpellcasterIllager {
     private @Nullable Sheep wololoTarget;
 
-    public Evoker(EntityType<? extends Evoker> entityType, Level level) {
-        super(entityType, level);
+    public Evoker(final EntityType<? extends Evoker> type, final Level level) {
+        super(type, level);
         this.xpReward = 10;
     }
 
@@ -76,13 +76,13 @@ public class Evoker extends SpellcasterIllager {
     }
 
     @Override
-    protected boolean considersEntityAsAlly(Entity entity) {
-        if (entity == this) {
+    protected boolean considersEntityAsAlly(final Entity other) {
+        if (other == this) {
             return true;
-        } else if (super.considersEntityAsAlly(entity)) {
+        } else if (super.considersEntityAsAlly(other)) {
             return true;
         } else {
-            return entity instanceof Vex vex && vex.getOwner() != null ? this.considersEntityAsAlly(vex.getOwner()) : false;
+            return other instanceof Vex vex && vex.getOwner() != null ? this.considersEntityAsAlly(vex.getOwner()) : false;
         }
     }
 
@@ -97,15 +97,15 @@ public class Evoker extends SpellcasterIllager {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.EVOKER_HURT;
     }
 
-    void setWololoTarget(@Nullable Sheep sheep) {
-        this.wololoTarget = sheep;
+    private void setWololoTarget(final @Nullable Sheep wololoTarget) {
+        this.wololoTarget = wololoTarget;
     }
 
-    @Nullable Sheep getWololoTarget() {
+    private @Nullable Sheep getWololoTarget() {
         return this.wololoTarget;
     }
 
@@ -115,10 +115,10 @@ public class Evoker extends SpellcasterIllager {
     }
 
     @Override
-    public void applyRaidBuffs(ServerLevel serverLevel, int i, boolean bl) {
+    public void applyRaidBuffs(final ServerLevel level, final int wave, final boolean isCaptain) {
     }
 
-    class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+    private class EvokerAttackSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         @Override
         protected int getCastingTime() {
             return 40;
@@ -131,56 +131,63 @@ public class Evoker extends SpellcasterIllager {
 
         @Override
         protected void performSpellCasting() {
-            LivingEntity livingEntity = Evoker.this.getTarget();
-            double d = Math.min(livingEntity.getY(), Evoker.this.getY());
-            double e = Math.max(livingEntity.getY(), Evoker.this.getY()) + 1.0;
-            float f = (float)Mth.atan2(livingEntity.getZ() - Evoker.this.getZ(), livingEntity.getX() - Evoker.this.getX());
-            if (Evoker.this.distanceToSqr(livingEntity) < 9.0) {
+            LivingEntity target = Evoker.this.getTarget();
+            double minY = Math.min(target.getY(), Evoker.this.getY());
+            double maxY = Math.max(target.getY(), Evoker.this.getY()) + 1.0;
+            float angleTowardsTarget = (float)Mth.atan2(target.getZ() - Evoker.this.getZ(), target.getX() - Evoker.this.getX());
+            if (Evoker.this.distanceToSqr(target) < 9.0) {
                 for (int i = 0; i < 5; i++) {
-                    float g = f + i * (float) Math.PI * 0.4F;
-                    this.createSpellEntity(Evoker.this.getX() + Mth.cos(g) * 1.5, Evoker.this.getZ() + Mth.sin(g) * 1.5, d, e, g, 0);
+                    float angle = angleTowardsTarget + i * (float) Math.PI * 0.4F;
+                    this.createSpellEntity(Evoker.this.getX() + Mth.cos(angle) * 1.5, Evoker.this.getZ() + Mth.sin(angle) * 1.5, minY, maxY, angle, 0);
                 }
 
-                for (int j = 0; j < 8; j++) {
-                    float h = f + j * (float) Math.PI * 2.0F / 8.0F + (float) (Math.PI * 2.0 / 5.0);
-                    this.createSpellEntity(Evoker.this.getX() + Mth.cos(h) * 2.5, Evoker.this.getZ() + Mth.sin(h) * 2.5, d, e, h, 3);
+                for (int i = 0; i < 8; i++) {
+                    float angle = angleTowardsTarget + i * (float) Math.PI * 2.0F / 8.0F + (float) (Math.PI * 2.0 / 5.0);
+                    this.createSpellEntity(Evoker.this.getX() + Mth.cos(angle) * 2.5, Evoker.this.getZ() + Mth.sin(angle) * 2.5, minY, maxY, angle, 3);
                 }
             } else {
-                for (int k = 0; k < 16; k++) {
-                    double l = 1.25 * (k + 1);
-                    int m = 1 * k;
-                    this.createSpellEntity(Evoker.this.getX() + Mth.cos(f) * l, Evoker.this.getZ() + Mth.sin(f) * l, d, e, f, m);
+                for (int i = 0; i < 16; i++) {
+                    double reach = 1.25 * (i + 1);
+                    int spellSpeed = 1 * i;
+                    this.createSpellEntity(
+                        Evoker.this.getX() + Mth.cos(angleTowardsTarget) * reach,
+                        Evoker.this.getZ() + Mth.sin(angleTowardsTarget) * reach,
+                        minY,
+                        maxY,
+                        angleTowardsTarget,
+                        spellSpeed
+                    );
                 }
             }
         }
 
-        private void createSpellEntity(double d, double e, double f, double g, float h, int i) {
-            BlockPos blockPos = BlockPos.containing(d, g, e);
-            boolean bl = false;
-            double j = 0.0;
+        private void createSpellEntity(final double x, final double z, final double minY, final double maxY, final float angle, final int delayTicks) {
+            BlockPos pos = BlockPos.containing(x, maxY, z);
+            boolean success = false;
+            double topOffset = 0.0;
 
             do {
-                BlockPos blockPos2 = blockPos.below();
-                BlockState blockState = Evoker.this.level().getBlockState(blockPos2);
-                if (blockState.isFaceSturdy(Evoker.this.level(), blockPos2, Direction.UP)) {
-                    if (!Evoker.this.level().isEmptyBlock(blockPos)) {
-                        BlockState blockState2 = Evoker.this.level().getBlockState(blockPos);
-                        VoxelShape voxelShape = blockState2.getCollisionShape(Evoker.this.level(), blockPos);
-                        if (!voxelShape.isEmpty()) {
-                            j = voxelShape.max(Direction.Axis.Y);
+                BlockPos below = pos.below();
+                BlockState belowState = Evoker.this.level().getBlockState(below);
+                if (belowState.isFaceSturdy(Evoker.this.level(), below, Direction.UP)) {
+                    if (!Evoker.this.level().isEmptyBlock(pos)) {
+                        BlockState blockState = Evoker.this.level().getBlockState(pos);
+                        VoxelShape shape = blockState.getCollisionShape(Evoker.this.level(), pos);
+                        if (!shape.isEmpty()) {
+                            topOffset = shape.max(Direction.Axis.Y);
                         }
                     }
 
-                    bl = true;
+                    success = true;
                     break;
                 }
 
-                blockPos = blockPos.below();
-            } while (blockPos.getY() >= Mth.floor(f) - 1);
+                pos = pos.below();
+            } while (pos.getY() >= Mth.floor(minY) - 1);
 
-            if (bl) {
-                Evoker.this.level().addFreshEntity(new EvokerFangs(Evoker.this.level(), d, blockPos.getY() + j, e, h, i, Evoker.this));
-                Evoker.this.level().gameEvent(GameEvent.ENTITY_PLACE, new Vec3(d, blockPos.getY() + j, e), GameEvent.Context.of(Evoker.this));
+            if (success) {
+                Evoker.this.level().addFreshEntity(new EvokerFangs(Evoker.this.level(), x, pos.getY() + topOffset, z, angle, delayTicks, Evoker.this));
+                Evoker.this.level().gameEvent(GameEvent.ENTITY_PLACE, new Vec3(x, pos.getY() + topOffset, z), GameEvent.Context.of(Evoker.this));
             }
         }
 
@@ -195,7 +202,7 @@ public class Evoker extends SpellcasterIllager {
         }
     }
 
-    class EvokerCastingSpellGoal extends SpellcasterIllager.SpellcasterCastingSpellGoal {
+    private class EvokerCastingSpellGoal extends SpellcasterIllager.SpellcasterCastingSpellGoal {
         @Override
         public void tick() {
             if (Evoker.this.getTarget() != null) {
@@ -206,7 +213,7 @@ public class Evoker extends SpellcasterIllager {
         }
     }
 
-    class EvokerSummonSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
+    private class EvokerSummonSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         private final TargetingConditions vexCountTargeting = TargetingConditions.forNonCombat().range(16.0).ignoreLineOfSight().ignoreInvisibilityTesting();
 
         @Override
@@ -215,10 +222,10 @@ public class Evoker extends SpellcasterIllager {
                 return false;
             }
 
-            int i = getServerLevel(Evoker.this.level())
+            int vexes = getServerLevel(Evoker.this.level())
                 .getNearbyEntities(Vex.class, this.vexCountTargeting, Evoker.this, Evoker.this.getBoundingBox().inflate(16.0))
                 .size();
-            return Evoker.this.random.nextInt(8) + 1 > i;
+            return Evoker.this.random.nextInt(8) + 1 > vexes;
         }
 
         @Override
@@ -234,23 +241,23 @@ public class Evoker extends SpellcasterIllager {
         @Override
         protected void performSpellCasting() {
             ServerLevel serverLevel = (ServerLevel)Evoker.this.level();
-            PlayerTeam playerTeam = Evoker.this.getTeam();
+            PlayerTeam evokerTeam = Evoker.this.getTeam();
 
             for (int i = 0; i < 3; i++) {
-                BlockPos blockPos = Evoker.this.blockPosition().offset(-2 + Evoker.this.random.nextInt(5), 1, -2 + Evoker.this.random.nextInt(5));
+                BlockPos pos = Evoker.this.blockPosition().offset(-2 + Evoker.this.random.nextInt(5), 1, -2 + Evoker.this.random.nextInt(5));
                 Vex vex = EntityType.VEX.create(Evoker.this.level(), EntitySpawnReason.MOB_SUMMONED);
                 if (vex != null) {
-                    vex.snapTo(blockPos, 0.0F, 0.0F);
-                    vex.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(blockPos), EntitySpawnReason.MOB_SUMMONED, null);
+                    vex.snapTo(pos, 0.0F, 0.0F);
+                    vex.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(pos), EntitySpawnReason.MOB_SUMMONED, null);
                     vex.setOwner(Evoker.this);
-                    vex.setBoundOrigin(blockPos);
+                    vex.setBoundOrigin(pos);
                     vex.setLimitedLife(20 * (30 + Evoker.this.random.nextInt(90)));
-                    if (playerTeam != null) {
-                        serverLevel.getScoreboard().addPlayerToTeam(vex.getScoreboardName(), playerTeam);
+                    if (evokerTeam != null) {
+                        serverLevel.getScoreboard().addPlayerToTeam(vex.getScoreboardName(), evokerTeam);
                     }
 
                     serverLevel.addFreshEntityWithPassengers(vex);
-                    serverLevel.gameEvent(GameEvent.ENTITY_PLACE, blockPos, GameEvent.Context.of(Evoker.this));
+                    serverLevel.gameEvent(GameEvent.ENTITY_PLACE, pos, GameEvent.Context.of(Evoker.this));
                 }
             }
         }
@@ -269,7 +276,7 @@ public class Evoker extends SpellcasterIllager {
     public class EvokerWololoSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         private final TargetingConditions wololoTargeting = TargetingConditions.forNonCombat()
             .range(16.0)
-            .selector((livingEntity, serverLevel) -> ((Sheep)livingEntity).getColor() == DyeColor.BLUE);
+            .selector((target, level) -> ((Sheep)target).getColor() == DyeColor.BLUE);
 
         @Override
         public boolean canUse() {
@@ -285,19 +292,19 @@ public class Evoker extends SpellcasterIllager {
                 return false;
             }
 
-            ServerLevel serverLevel = getServerLevel(Evoker.this.level());
-            if (!serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
+            ServerLevel level = getServerLevel(Evoker.this.level());
+            if (!level.getGameRules().get(GameRules.MOB_GRIEFING)) {
                 return false;
             }
 
-            List<Sheep> list = serverLevel.getNearbyEntities(
+            List<Sheep> entities = level.getNearbyEntities(
                 Sheep.class, this.wololoTargeting, Evoker.this, Evoker.this.getBoundingBox().inflate(16.0, 4.0, 16.0)
             );
-            if (list.isEmpty()) {
+            if (entities.isEmpty()) {
                 return false;
             }
 
-            Evoker.this.setWololoTarget(list.get(Evoker.this.random.nextInt(list.size())));
+            Evoker.this.setWololoTarget(entities.get(Evoker.this.random.nextInt(entities.size())));
             return true;
         }
 
@@ -314,9 +321,9 @@ public class Evoker extends SpellcasterIllager {
 
         @Override
         protected void performSpellCasting() {
-            Sheep sheep = Evoker.this.getWololoTarget();
-            if (sheep != null && sheep.isAlive()) {
-                sheep.setColor(DyeColor.RED);
+            Sheep wololoTarget = Evoker.this.getWololoTarget();
+            if (wololoTarget != null && wololoTarget.isAlive()) {
+                wololoTarget.setColor(DyeColor.RED);
             }
         }
 

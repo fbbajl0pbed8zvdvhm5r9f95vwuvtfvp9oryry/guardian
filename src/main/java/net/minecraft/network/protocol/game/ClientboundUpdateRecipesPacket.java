@@ -28,8 +28,8 @@ public record ClientboundUpdateRecipesPacket(
         return GamePacketTypes.CLIENTBOUND_UPDATE_RECIPES;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleUpdateRecipes(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleUpdateRecipes(this);
     }
 }
 

@@ -9,32 +9,30 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Rotation;
 
 public abstract class GameTestInstance {
-    public static final Codec<GameTestInstance> DIRECT_CODEC = BuiltInRegistries.TEST_INSTANCE_TYPE
-        .byNameCodec()
-        .dispatch(GameTestInstance::codec, mapCodec -> mapCodec);
+    public static final Codec<GameTestInstance> DIRECT_CODEC = BuiltInRegistries.TEST_INSTANCE_TYPE.byNameCodec().dispatch(GameTestInstance::codec, i -> i);
     private final TestData<Holder<TestEnvironmentDefinition>> info;
 
-    public static MapCodec<? extends GameTestInstance> bootstrap(Registry<MapCodec<? extends GameTestInstance>> registry) {
+    public static MapCodec<? extends GameTestInstance> bootstrap(final Registry<MapCodec<? extends GameTestInstance>> registry) {
         register(registry, "block_based", BlockBasedTestInstance.CODEC);
         return register(registry, "function", FunctionGameTestInstance.CODEC);
     }
 
     private static MapCodec<? extends GameTestInstance> register(
-        Registry<MapCodec<? extends GameTestInstance>> registry, String string, MapCodec<? extends GameTestInstance> mapCodec
+        final Registry<MapCodec<? extends GameTestInstance>> registry, final String name, final MapCodec<? extends GameTestInstance> codec
     ) {
-        return Registry.register(registry, ResourceKey.create(Registries.TEST_INSTANCE_TYPE, ResourceLocation.withDefaultNamespace(string)), mapCodec);
+        return Registry.register(registry, ResourceKey.create(Registries.TEST_INSTANCE_TYPE, Identifier.withDefaultNamespace(name)), codec);
     }
 
-    protected GameTestInstance(TestData<Holder<TestEnvironmentDefinition>> testData) {
-        this.info = testData;
+    protected GameTestInstance(final TestData<Holder<TestEnvironmentDefinition>> info) {
+        this.info = info;
     }
 
-    public abstract void run(GameTestHelper gameTestHelper);
+    public abstract void run(GameTestHelper helper);
 
     public abstract MapCodec<? extends GameTestInstance> codec();
 
@@ -42,7 +40,7 @@ public abstract class GameTestInstance {
         return this.info.environment();
     }
 
-    public ResourceLocation structure() {
+    public Identifier structure() {
         return this.info.structure();
     }
 
@@ -97,12 +95,12 @@ public abstract class GameTestInstance {
             .append(this.descriptionRow("test_instance.description.batch", this.info.environment().getRegisteredName()));
     }
 
-    protected MutableComponent descriptionRow(String string, String string2) {
-        return this.descriptionRow(string, Component.literal(string2));
+    protected MutableComponent descriptionRow(final String translationKey, final String value) {
+        return this.descriptionRow(translationKey, Component.literal(value));
     }
 
-    protected MutableComponent descriptionRow(String string, MutableComponent mutableComponent) {
-        return Component.translatable(string, mutableComponent.withStyle(ChatFormatting.BLUE)).append(Component.literal("\n"));
+    protected MutableComponent descriptionRow(final String translationKey, final MutableComponent value) {
+        return Component.translatable(translationKey, value.withStyle(ChatFormatting.BLUE)).append(Component.literal("\n"));
     }
 }
 

@@ -2,41 +2,38 @@ package net.minecraft.util;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import net.minecraft.Util;
 
 public class ClassTreeIdRegistry {
     public static final int NO_ID_VALUE = -1;
-    private final Object2IntMap<Class<?>> classToLastIdCache = Util.make(
-        new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
-    );
+    private final Object2IntMap<Class<?>> classToLastIdCache = Util.make(new Object2IntOpenHashMap<>(), map -> map.defaultReturnValue(-1));
 
-    public int getLastIdFor(Class<?> class_) {
-        int i = this.classToLastIdCache.getInt(class_);
-        if (i != -1) {
-            return i;
+    public int getLastIdFor(final Class<?> clazz) {
+        int id = this.classToLastIdCache.getInt(clazz);
+        if (id != -1) {
+            return id;
         }
 
-        Class<?> class_2 = class_;
+        Class<?> superclass = clazz;
 
-        while ((class_2 = class_2.getSuperclass()) != Object.class) {
-            int j = this.classToLastIdCache.getInt(class_2);
-            if (j != -1) {
-                return j;
+        while ((superclass = superclass.getSuperclass()) != Object.class) {
+            int newId = this.classToLastIdCache.getInt(superclass);
+            if (newId != -1) {
+                return newId;
             }
         }
 
         return -1;
     }
 
-    public int getCount(Class<?> class_) {
-        return this.getLastIdFor(class_) + 1;
+    public int getCount(final Class<?> clazz) {
+        return this.getLastIdFor(clazz) + 1;
     }
 
-    public int define(Class<?> class_) {
-        int i = this.getLastIdFor(class_);
-        int j = i == -1 ? 0 : i + 1;
-        this.classToLastIdCache.put(class_, j);
-        return j;
+    public int define(final Class<?> clazz) {
+        int id = this.getLastIdFor(clazz);
+        int nextId = id == -1 ? 0 : id + 1;
+        this.classToLastIdCache.put(clazz, nextId);
+        return nextId;
     }
 }
 

@@ -10,12 +10,12 @@ public record ClientboundSetSimulationDistancePacket(int simulationDistance) imp
         ClientboundSetSimulationDistancePacket::write, ClientboundSetSimulationDistancePacket::new
     );
 
-    private ClientboundSetSimulationDistancePacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt());
+    private ClientboundSetSimulationDistancePacket(final FriendlyByteBuf input) {
+        this(input.readVarInt());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.simulationDistance);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.simulationDistance);
     }
 
     @Override
@@ -23,8 +23,8 @@ public record ClientboundSetSimulationDistancePacket(int simulationDistance) imp
         return GamePacketTypes.CLIENTBOUND_SET_SIMULATION_DISTANCE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetSimulationDistance(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetSimulationDistance(this);
     }
 }
 

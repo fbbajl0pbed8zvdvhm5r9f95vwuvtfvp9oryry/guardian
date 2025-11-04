@@ -24,35 +24,35 @@ public class EmptyPoolElement extends StructurePoolElement {
     }
 
     @Override
-    public Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation) {
+    public Vec3i getSize(final StructureTemplateManager structureTemplateManager, final Rotation rotation) {
         return Vec3i.ZERO;
     }
 
     @Override
     public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+        final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation, final RandomSource random
     ) {
         return Collections.emptyList();
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation) {
+    public BoundingBox getBoundingBox(final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation) {
         throw new IllegalStateException("Invalid call to EmptyPoolElement.getBoundingBox, filter me!");
     }
 
     @Override
     public boolean place(
-        StructureTemplateManager structureTemplateManager,
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        Rotation rotation,
-        BoundingBox boundingBox,
-        RandomSource randomSource,
-        LiquidSettings liquidSettings,
-        boolean bl
+        final StructureTemplateManager structureTemplateManager,
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final Rotation rotation,
+        final BoundingBox chunkBB,
+        final RandomSource random,
+        final LiquidSettings liquidSettings,
+        final boolean keepJigsaws
     ) {
         return true;
     }

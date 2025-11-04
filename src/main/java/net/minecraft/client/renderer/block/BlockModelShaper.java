@@ -13,29 +13,29 @@ public class BlockModelShaper {
     private Map<BlockState, BlockStateModel> modelByStateCache = Map.of();
     private final ModelManager modelManager;
 
-    public BlockModelShaper(ModelManager modelManager) {
+    public BlockModelShaper(final ModelManager modelManager) {
         this.modelManager = modelManager;
     }
 
-    public TextureAtlasSprite getParticleIcon(BlockState blockState) {
+    public TextureAtlasSprite getParticleIcon(final BlockState blockState) {
         return this.getBlockModel(blockState).particleIcon();
     }
 
-    public BlockStateModel getBlockModel(BlockState blockState) {
-        BlockStateModel blockStateModel = this.modelByStateCache.get(blockState);
-        if (blockStateModel == null) {
-            blockStateModel = this.modelManager.getMissingBlockStateModel();
+    public BlockStateModel getBlockModel(final BlockState state) {
+        BlockStateModel model = this.modelByStateCache.get(state);
+        if (model == null) {
+            model = this.modelManager.getMissingBlockStateModel();
         }
 
-        return blockStateModel;
+        return model;
     }
 
     public ModelManager getModelManager() {
         return this.modelManager;
     }
 
-    public void replaceCache(Map<BlockState, BlockStateModel> map) {
-        this.modelByStateCache = map;
+    public void replaceCache(final Map<BlockState, BlockStateModel> modelByStateCache) {
+        this.modelByStateCache = modelByStateCache;
     }
 }
 

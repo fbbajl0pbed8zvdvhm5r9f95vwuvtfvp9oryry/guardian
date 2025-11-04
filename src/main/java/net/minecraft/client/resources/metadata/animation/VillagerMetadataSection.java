@@ -10,10 +10,8 @@ import net.minecraft.util.StringRepresentable;
 @Environment(EnvType.CLIENT)
 public record VillagerMetadataSection(VillagerMetadataSection.Hat hat) {
     public static final Codec<VillagerMetadataSection> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                VillagerMetadataSection.Hat.CODEC.optionalFieldOf("hat", VillagerMetadataSection.Hat.NONE).forGetter(VillagerMetadataSection::hat)
-            )
-            .apply(instance, VillagerMetadataSection::new)
+        i -> i.group(VillagerMetadataSection.Hat.CODEC.optionalFieldOf("hat", VillagerMetadataSection.Hat.NONE).forGetter(VillagerMetadataSection::hat))
+            .apply(i, VillagerMetadataSection::new)
     );
     public static final MetadataSectionType<VillagerMetadataSection> TYPE = new MetadataSectionType<>("villager", CODEC);
 
@@ -26,8 +24,8 @@ public record VillagerMetadataSection(VillagerMetadataSection.Hat hat) {
         public static final Codec<VillagerMetadataSection.Hat> CODEC = StringRepresentable.fromEnum(VillagerMetadataSection.Hat::values);
         private final String name;
 
-        Hat(final String string) {
-            this.name = string;
+        Hat(final String name) {
+            this.name = name;
         }
 
         @Override

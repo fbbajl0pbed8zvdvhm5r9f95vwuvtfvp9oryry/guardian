@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,6 +9,7 @@ import net.minecraft.client.gui.TextAlignment;
 import net.minecraft.client.resources.SplashManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
@@ -22,21 +22,21 @@ public class SplashRenderer {
     private static final float TEXT_ANGLE = (float) (-Math.PI / 9);
     private final Component splash;
 
-    public SplashRenderer(Component component) {
-        this.splash = component;
+    public SplashRenderer(final Component splash) {
+        this.splash = splash;
     }
 
-    public void render(GuiGraphics guiGraphics, int i, Font font, float f) {
-        int j = font.width(this.splash);
-        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
-        float g = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
-        float h = g * 100.0F / (j + 32);
-        Matrix3x2f matrix3x2f = new Matrix3x2f(activeTextCollector.defaultParameters().pose())
-            .translate(i / 2.0F + 123.0F, 69.0F)
+    public void render(final GuiGraphics graphics, final int screenWidth, final Font font, final float alpha) {
+        int textWidth = font.width(this.splash);
+        ActiveTextCollector textRenderer = graphics.textRenderer();
+        float textPhase = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
+        float textScale = textPhase * 100.0F / (textWidth + 32);
+        Matrix3x2f transform = new Matrix3x2f(textRenderer.defaultParameters().pose())
+            .translate(screenWidth / 2.0F + 123.0F, 69.0F)
             .rotate((float) (-Math.PI / 9))
-            .scale(h);
-        ActiveTextCollector.Parameters parameters = activeTextCollector.defaultParameters().withOpacity(f).withPose(matrix3x2f);
-        activeTextCollector.accept(TextAlignment.LEFT, -j / 2, -8, parameters, this.splash);
+            .scale(textScale);
+        ActiveTextCollector.Parameters renderParameters = textRenderer.defaultParameters().withOpacity(alpha).withPose(transform);
+        textRenderer.accept(TextAlignment.LEFT, -textWidth / 2, -8, renderParameters, this.splash);
     }
 }
 

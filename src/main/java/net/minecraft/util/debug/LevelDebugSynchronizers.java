@@ -30,12 +30,12 @@ public class LevelDebugSynchronizers {
     private boolean sleeping = true;
     private Set<DebugSubscription<?>> enabledSubscriptions = Set.of();
 
-    public LevelDebugSynchronizers(ServerLevel serverLevel) {
-        this.level = serverLevel;
+    public LevelDebugSynchronizers(final ServerLevel level) {
+        this.level = level;
 
-        for (DebugSubscription<?> debugSubscription : BuiltInRegistries.DEBUG_SUBSCRIPTION) {
-            if (debugSubscription.valueStreamCodec() != null) {
-                this.sourceSynchronizers.put(debugSubscription, new TrackingDebugSynchronizer.SourceSynchronizer<>(debugSubscription));
+        for (DebugSubscription<?> subscription : BuiltInRegistries.DEBUG_SUBSCRIPTION) {
+            if (subscription.valueStreamCodec() != null) {
+                this.sourceSynchronizers.put(subscription, new TrackingDebugSynchronizer.SourceSynchronizer<>(subscription));
             }
         }
 
@@ -44,24 +44,24 @@ public class LevelDebugSynchronizers {
         this.allSynchronizers.add(this.villageSectionSynchronizer);
     }
 
-    public void tick(ServerDebugSubscribers serverDebugSubscribers) {
-        this.enabledSubscriptions = serverDebugSubscribers.enabledSubscriptions();
-        boolean bl = this.enabledSubscriptions.isEmpty();
-        if (this.sleeping != bl) {
-            if (bl) {
-                for (TrackingDebugSynchronizer<?> trackingDebugSynchronizer : this.allSynchronizers) {
-                    trackingDebugSynchronizer.clear();
+    public void tick(final ServerDebugSubscribers serverSubscribers) {
+        this.enabledSubscriptions = serverSubscribers.enabledSubscriptions();
+        boolean shouldSleep = this.enabledSubscriptions.isEmpty();
+        if (this.sleeping != shouldSleep) {
+            if (shouldSleep) {
+                for (TrackingDebugSynchronizer<?> synchronizer : this.allSynchronizers) {
+                    synchronizer.clear();
                 }
             } else {
                 this.wakeUp();
             }
 
-            this.sleeping = bl;
+            this.sleeping = shouldSleep;
         }
 
         if (!this.sleeping) {
-            for (TrackingDebugSynchronizer<?> trackingDebugSynchronizer2 : this.allSynchronizers) {
-                trackingDebugSynchronizer2.tick(this.level);
+            for (TrackingDebugSynchronizer<?> synchronizer : this.allSynchronizers) {
+                synchronizer.tick(this.level);
             }
         }
     }
@@ -77,26 +77,26 @@ public class LevelDebugSynchronizers {
         }
     }
 
-    <T> TrackingDebugSynchronizer.SourceSynchronizer<T> getSourceSynchronizer(DebugSubscription<T> debugSubscription) {
-        return (TrackingDebugSynchronizer.SourceSynchronizer<T>)this.sourceSynchronizers.get(debugSubscription);
+    private <T> TrackingDebugSynchronizer.SourceSynchronizer<T> getSourceSynchronizer(final DebugSubscription<T> subscription) {
+        return (TrackingDebugSynchronizer.SourceSynchronizer<T>)this.sourceSynchronizers.get(subscription);
     }
 
-    public void registerChunk(final LevelChunk levelChunk) {
+    public void registerChunk(final LevelChunk chunk) {
         if (!this.sleeping) {
-            levelChunk.registerDebugValues(this.level, new DebugValueSource.Registration() {
+            chunk.registerDebugValues(this.level, new DebugValueSource.Registration() {
                 @Override
-                public <T> void register(DebugSubscription<T> debugSubscription, DebugValueSource.ValueGetter<T> valueGetter) {
-                    LevelDebugSynchronizers.this.getSourceSynchronizer(debugSubscription).registerChunk(levelChunk.getPos(), valueGetter);
+                public <T> void register(final DebugSubscription<T> subscription, final DebugValueSource.ValueGetter<T> getter) {
+                    LevelDebugSynchronizers.this.getSourceSynchronizer(subscription).registerChunk(chunk.getPos(), getter);
                 }
             });
-            levelChunk.getBlockEntities().values().forEach(this::registerBlockEntity);
+            chunk.getBlockEntities().values().forEach(this::registerBlockEntity);
         }
     }
 
-    public void dropChunk(ChunkPos chunkPos) {
+    public void dropChunk(final ChunkPos chunkPos) {
         if (!this.sleeping) {
-            for (TrackingDebugSynchronizer.SourceSynchronizer<?> sourceSynchronizer : this.sourceSynchronizers.values()) {
-                sourceSynchronizer.dropChunk(chunkPos);
+            for (TrackingDebugSynchronizer.SourceSynchronizer<?> synchronizer : this.sourceSynchronizers.values()) {
+                synchronizer.dropChunk(chunkPos);
             }
         }
     }
@@ -105,17 +105,17 @@ public class LevelDebugSynchronizers {
         if (!this.sleeping) {
             blockEntity.registerDebugValues(this.level, new DebugValueSource.Registration() {
                 @Override
-                public <T> void register(DebugSubscription<T> debugSubscription, DebugValueSource.ValueGetter<T> valueGetter) {
-                    LevelDebugSynchronizers.this.getSourceSynchronizer(debugSubscription).registerBlockEntity(blockEntity.getBlockPos(), valueGetter);
+                public <T> void register(final DebugSubscription<T> subscription, final DebugValueSource.ValueGetter<T> getter) {
+                    LevelDebugSynchronizers.this.getSourceSynchronizer(subscription).registerBlockEntity(blockEntity.getBlockPos(), getter);
                 }
             });
         }
     }
 
-    public void dropBlockEntity(BlockPos blockPos) {
+    public void dropBlockEntity(final BlockPos blockPos) {
         if (!this.sleeping) {
-            for (TrackingDebugSynchronizer.SourceSynchronizer<?> sourceSynchronizer : this.sourceSynchronizers.values()) {
-                sourceSynchronizer.dropBlockEntity(this.level, blockPos);
+            for (TrackingDebugSynchronizer.SourceSynchronizer<?> synchronizer : this.sourceSynchronizers.values()) {
+                synchronizer.dropBlockEntity(this.level, blockPos);
             }
         }
     }
@@ -124,106 +124,106 @@ public class LevelDebugSynchronizers {
         if (!this.sleeping) {
             entity.registerDebugValues(this.level, new DebugValueSource.Registration() {
                 @Override
-                public <T> void register(DebugSubscription<T> debugSubscription, DebugValueSource.ValueGetter<T> valueGetter) {
-                    LevelDebugSynchronizers.this.getSourceSynchronizer(debugSubscription).registerEntity(entity.getUUID(), valueGetter);
+                public <T> void register(final DebugSubscription<T> subscription, final DebugValueSource.ValueGetter<T> getter) {
+                    LevelDebugSynchronizers.this.getSourceSynchronizer(subscription).registerEntity(entity.getUUID(), getter);
                 }
             });
         }
     }
 
-    public void dropEntity(Entity entity) {
+    public void dropEntity(final Entity entity) {
         if (!this.sleeping) {
-            for (TrackingDebugSynchronizer.SourceSynchronizer<?> sourceSynchronizer : this.sourceSynchronizers.values()) {
-                sourceSynchronizer.dropEntity(entity);
+            for (TrackingDebugSynchronizer.SourceSynchronizer<?> synchronizer : this.sourceSynchronizers.values()) {
+                synchronizer.dropEntity(entity);
             }
         }
     }
 
-    public void startTrackingChunk(ServerPlayer serverPlayer, ChunkPos chunkPos) {
+    public void startTrackingChunk(final ServerPlayer player, final ChunkPos chunkPos) {
         if (!this.sleeping) {
-            for (TrackingDebugSynchronizer<?> trackingDebugSynchronizer : this.allSynchronizers) {
-                trackingDebugSynchronizer.startTrackingChunk(serverPlayer, chunkPos);
+            for (TrackingDebugSynchronizer<?> synchronizer : this.allSynchronizers) {
+                synchronizer.startTrackingChunk(player, chunkPos);
             }
         }
     }
 
-    public void startTrackingEntity(ServerPlayer serverPlayer, Entity entity) {
+    public void startTrackingEntity(final ServerPlayer player, final Entity entity) {
         if (!this.sleeping) {
-            for (TrackingDebugSynchronizer<?> trackingDebugSynchronizer : this.allSynchronizers) {
-                trackingDebugSynchronizer.startTrackingEntity(serverPlayer, entity);
+            for (TrackingDebugSynchronizer<?> synchronizer : this.allSynchronizers) {
+                synchronizer.startTrackingEntity(player, entity);
             }
         }
     }
 
-    public void registerPoi(PoiRecord poiRecord) {
+    public void registerPoi(final PoiRecord poi) {
         if (!this.sleeping) {
-            this.poiSynchronizer.onPoiAdded(this.level, poiRecord);
-            this.villageSectionSynchronizer.onPoiAdded(this.level, poiRecord);
+            this.poiSynchronizer.onPoiAdded(this.level, poi);
+            this.villageSectionSynchronizer.onPoiAdded(this.level, poi);
         }
     }
 
-    public void updatePoi(BlockPos blockPos) {
+    public void updatePoi(final BlockPos pos) {
         if (!this.sleeping) {
-            this.poiSynchronizer.onPoiTicketCountChanged(this.level, blockPos);
+            this.poiSynchronizer.onPoiTicketCountChanged(this.level, pos);
         }
     }
 
-    public void dropPoi(BlockPos blockPos) {
+    public void dropPoi(final BlockPos pos) {
         if (!this.sleeping) {
-            this.poiSynchronizer.onPoiRemoved(this.level, blockPos);
-            this.villageSectionSynchronizer.onPoiRemoved(this.level, blockPos);
+            this.poiSynchronizer.onPoiRemoved(this.level, pos);
+            this.villageSectionSynchronizer.onPoiRemoved(this.level, pos);
         }
     }
 
-    public boolean hasAnySubscriberFor(DebugSubscription<?> debugSubscription) {
-        return this.enabledSubscriptions.contains(debugSubscription);
+    public boolean hasAnySubscriberFor(final DebugSubscription<?> subscription) {
+        return this.enabledSubscriptions.contains(subscription);
     }
 
-    public <T> void sendBlockValue(BlockPos blockPos, DebugSubscription<T> debugSubscription, T object) {
-        if (this.hasAnySubscriberFor(debugSubscription)) {
-            this.broadcastToTracking(
-                new ChunkPos(blockPos), debugSubscription, new ClientboundDebugBlockValuePacket(blockPos, debugSubscription.packUpdate(object))
-            );
+    public <T> void sendBlockValue(final BlockPos blockPos, final DebugSubscription<T> subscription, final T value) {
+        if (this.hasAnySubscriberFor(subscription)) {
+            this.broadcastToTracking(new ChunkPos(blockPos), subscription, new ClientboundDebugBlockValuePacket(blockPos, subscription.packUpdate(value)));
         }
     }
 
-    public <T> void clearBlockValue(BlockPos blockPos, DebugSubscription<T> debugSubscription) {
-        if (this.hasAnySubscriberFor(debugSubscription)) {
-            this.broadcastToTracking(new ChunkPos(blockPos), debugSubscription, new ClientboundDebugBlockValuePacket(blockPos, debugSubscription.emptyUpdate()));
+    public <T> void clearBlockValue(final BlockPos blockPos, final DebugSubscription<T> subscription) {
+        if (this.hasAnySubscriberFor(subscription)) {
+            this.broadcastToTracking(new ChunkPos(blockPos), subscription, new ClientboundDebugBlockValuePacket(blockPos, subscription.emptyUpdate()));
         }
     }
 
-    public <T> void sendEntityValue(Entity entity, DebugSubscription<T> debugSubscription, T object) {
-        if (this.hasAnySubscriberFor(debugSubscription)) {
-            this.broadcastToTracking(entity, debugSubscription, new ClientboundDebugEntityValuePacket(entity.getId(), debugSubscription.packUpdate(object)));
+    public <T> void sendEntityValue(final Entity entity, final DebugSubscription<T> subscription, final T value) {
+        if (this.hasAnySubscriberFor(subscription)) {
+            this.broadcastToTracking(entity, subscription, new ClientboundDebugEntityValuePacket(entity.getId(), subscription.packUpdate(value)));
         }
     }
 
-    public <T> void clearEntityValue(Entity entity, DebugSubscription<T> debugSubscription) {
-        if (this.hasAnySubscriberFor(debugSubscription)) {
-            this.broadcastToTracking(entity, debugSubscription, new ClientboundDebugEntityValuePacket(entity.getId(), debugSubscription.emptyUpdate()));
+    public <T> void clearEntityValue(final Entity entity, final DebugSubscription<T> subscription) {
+        if (this.hasAnySubscriberFor(subscription)) {
+            this.broadcastToTracking(entity, subscription, new ClientboundDebugEntityValuePacket(entity.getId(), subscription.emptyUpdate()));
         }
     }
 
-    public <T> void broadcastEventToTracking(BlockPos blockPos, DebugSubscription<T> debugSubscription, T object) {
-        if (this.hasAnySubscriberFor(debugSubscription)) {
-            this.broadcastToTracking(new ChunkPos(blockPos), debugSubscription, new ClientboundDebugEventPacket(debugSubscription.packEvent(object)));
+    public <T> void broadcastEventToTracking(final BlockPos blockPos, final DebugSubscription<T> subscription, final T value) {
+        if (this.hasAnySubscriberFor(subscription)) {
+            this.broadcastToTracking(new ChunkPos(blockPos), subscription, new ClientboundDebugEventPacket(subscription.packEvent(value)));
         }
     }
 
-    private void broadcastToTracking(ChunkPos chunkPos, DebugSubscription<?> debugSubscription, Packet<? super ClientGamePacketListener> packet) {
+    private void broadcastToTracking(
+        final ChunkPos trackedChunk, final DebugSubscription<?> subscription, final Packet<? super ClientGamePacketListener> packet
+    ) {
         ChunkMap chunkMap = this.level.getChunkSource().chunkMap;
 
-        for (ServerPlayer serverPlayer : chunkMap.getPlayers(chunkPos, false)) {
-            if (serverPlayer.debugSubscriptions().contains(debugSubscription)) {
-                serverPlayer.connection.send(packet);
+        for (ServerPlayer player : chunkMap.getPlayers(trackedChunk, false)) {
+            if (player.debugSubscriptions().contains(subscription)) {
+                player.connection.send(packet);
             }
         }
     }
 
-    private void broadcastToTracking(Entity entity, DebugSubscription<?> debugSubscription, Packet<? super ClientGamePacketListener> packet) {
+    private void broadcastToTracking(final Entity trackedEntity, final DebugSubscription<?> subscription, final Packet<? super ClientGamePacketListener> packet) {
         ChunkMap chunkMap = this.level.getChunkSource().chunkMap;
-        chunkMap.sendToTrackingPlayersFiltered(entity, packet, serverPlayer -> serverPlayer.debugSubscriptions().contains(debugSubscription));
+        chunkMap.sendToTrackingPlayersFiltered(trackedEntity, packet, player -> player.debugSubscriptions().contains(subscription));
     }
 }
 

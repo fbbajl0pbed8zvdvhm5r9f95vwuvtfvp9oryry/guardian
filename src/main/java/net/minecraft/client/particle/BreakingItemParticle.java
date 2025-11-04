@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -19,28 +20,34 @@ import net.minecraft.world.item.Items;
 public class BreakingItemParticle extends SingleQuadParticle {
     private final float uo;
     private final float vo;
+    private final SingleQuadParticle.Layer layer;
 
-    BreakingItemParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        this(clientLevel, d, e, f, textureAtlasSprite);
+    private BreakingItemParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xa,
+        final double ya,
+        final double za,
+        final TextureAtlasSprite sprite
+    ) {
+        this(level, x, y, z, sprite);
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        this.xd += g;
-        this.yd += h;
-        this.zd += i;
+        this.xd += xa;
+        this.yd += ya;
+        this.zd += za;
     }
 
-    @Override
-    public SingleQuadParticle.Layer getLayer() {
-        return SingleQuadParticle.Layer.TERRAIN;
-    }
-
-    protected BreakingItemParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
+    protected BreakingItemParticle(final ClientLevel level, final double x, final double y, final double z, final TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.gravity = 1.0F;
         this.quadSize /= 2.0F;
         this.uo = this.random.nextFloat() * 3.0F;
         this.vo = this.random.nextFloat() * 3.0F;
+        this.layer = sprite.atlasLocation() == TextureAtlas.LOCATION_BLOCKS ? SingleQuadParticle.Layer.TERRAIN : SingleQuadParticle.Layer.ITEMS;
     }
 
     @Override
@@ -63,20 +70,25 @@ public class BreakingItemParticle extends SingleQuadParticle {
         return this.sprite.getV((this.vo + 1.0F) / 4.0F);
     }
 
+    @Override
+    public SingleQuadParticle.Layer getLayer() {
+        return this.layer;
+    }
+
     @Environment(EnvType.CLIENT)
     public static class CobwebProvider extends BreakingItemParticle.ItemParticleProvider<SimpleParticleType> {
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new BreakingItemParticle(clientLevel, d, e, f, this.getSprite(new ItemStack(Items.COBWEB), clientLevel, randomSource));
+            return new BreakingItemParticle(level, x, y, z, this.getSprite(new ItemStack(Items.COBWEB), level, random));
         }
     }
 
@@ -84,63 +96,61 @@ public class BreakingItemParticle extends SingleQuadParticle {
     public abstract static class ItemParticleProvider<T extends ParticleOptions> implements ParticleProvider<T> {
         private final ItemStackRenderState scratchRenderState = new ItemStackRenderState();
 
-        protected TextureAtlasSprite getSprite(ItemStack itemStack, ClientLevel clientLevel, RandomSource randomSource) {
-            Minecraft.getInstance()
-                .getItemModelResolver()
-                .updateForTopItem(this.scratchRenderState, itemStack, ItemDisplayContext.GROUND, clientLevel, null, 0);
-            TextureAtlasSprite textureAtlasSprite = this.scratchRenderState.pickParticleIcon(randomSource);
-            return textureAtlasSprite != null ? textureAtlasSprite : Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).missingSprite();
+        protected TextureAtlasSprite getSprite(final ItemStack itemStack, final ClientLevel level, final RandomSource random) {
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(this.scratchRenderState, itemStack, ItemDisplayContext.GROUND, level, null, 0);
+            TextureAtlasSprite icon = this.scratchRenderState.pickParticleIcon(random);
+            return icon != null ? icon : Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.ITEMS).missingSprite();
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider extends BreakingItemParticle.ItemParticleProvider<ItemParticleOption> {
         public Particle createParticle(
-            ItemParticleOption itemParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final ItemParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new BreakingItemParticle(clientLevel, d, e, f, g, h, i, this.getSprite(itemParticleOption.getItem(), clientLevel, randomSource));
+            return new BreakingItemParticle(level, x, y, z, xAux, yAux, zAux, this.getSprite(options.getItem(), level, random));
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class SlimeProvider extends BreakingItemParticle.ItemParticleProvider<SimpleParticleType> {
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new BreakingItemParticle(clientLevel, d, e, f, this.getSprite(new ItemStack(Items.SLIME_BALL), clientLevel, randomSource));
+            return new BreakingItemParticle(level, x, y, z, this.getSprite(new ItemStack(Items.SLIME_BALL), level, random));
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class SnowballProvider extends BreakingItemParticle.ItemParticleProvider<SimpleParticleType> {
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new BreakingItemParticle(clientLevel, d, e, f, this.getSprite(new ItemStack(Items.SNOWBALL), clientLevel, randomSource));
+            return new BreakingItemParticle(level, x, y, z, this.getSprite(new ItemStack(Items.SNOWBALL), level, random));
         }
     }
 }

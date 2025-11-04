@@ -8,26 +8,26 @@ public class SliceShape extends VoxelShape {
     private final Direction.Axis axis;
     private static final DoubleList SLICE_COORDS = new CubePointRange(1);
 
-    public SliceShape(VoxelShape voxelShape, Direction.Axis axis, int i) {
-        super(makeSlice(voxelShape.shape, axis, i));
-        this.delegate = voxelShape;
+    public SliceShape(final VoxelShape delegate, final Direction.Axis axis, final int point) {
+        super(makeSlice(delegate.shape, axis, point));
+        this.delegate = delegate;
         this.axis = axis;
     }
 
-    private static DiscreteVoxelShape makeSlice(DiscreteVoxelShape discreteVoxelShape, Direction.Axis axis, int i) {
+    private static DiscreteVoxelShape makeSlice(final DiscreteVoxelShape delegate, final Direction.Axis axis, final int point) {
         return new SubShape(
-            discreteVoxelShape,
-            axis.choose(i, 0, 0),
-            axis.choose(0, i, 0),
-            axis.choose(0, 0, i),
-            axis.choose(i + 1, discreteVoxelShape.xSize, discreteVoxelShape.xSize),
-            axis.choose(discreteVoxelShape.ySize, i + 1, discreteVoxelShape.ySize),
-            axis.choose(discreteVoxelShape.zSize, discreteVoxelShape.zSize, i + 1)
+            delegate,
+            axis.choose(point, 0, 0),
+            axis.choose(0, point, 0),
+            axis.choose(0, 0, point),
+            axis.choose(point + 1, delegate.xSize, delegate.xSize),
+            axis.choose(delegate.ySize, point + 1, delegate.ySize),
+            axis.choose(delegate.zSize, delegate.zSize, point + 1)
         );
     }
 
     @Override
-    public DoubleList getCoords(Direction.Axis axis) {
+    public DoubleList getCoords(final Direction.Axis axis) {
         return axis == this.axis ? SLICE_COORDS : this.delegate.getCoords(axis);
     }
 }

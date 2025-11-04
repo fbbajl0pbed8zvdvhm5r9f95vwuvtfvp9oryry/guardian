@@ -28,75 +28,82 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
     private final List<PlayerEntry> players = Lists.newArrayList();
     private @Nullable String filter;
 
-    public SocialInteractionsPlayerList(SocialInteractionsScreen socialInteractionsScreen, Minecraft minecraft, int i, int j, int k, int l) {
-        super(minecraft, i, j, k, l);
+    public SocialInteractionsPlayerList(
+        final SocialInteractionsScreen socialInteractionsScreen,
+        final Minecraft minecraft,
+        final int width,
+        final int height,
+        final int y,
+        final int itemHeight
+    ) {
+        super(minecraft, width, height, y, itemHeight);
         this.socialInteractionsScreen = socialInteractionsScreen;
     }
 
     @Override
-    protected void renderListBackground(GuiGraphics guiGraphics) {
+    protected void renderListBackground(final GuiGraphics graphics) {
     }
 
     @Override
-    protected void renderListSeparators(GuiGraphics guiGraphics) {
+    protected void renderListSeparators(final GuiGraphics graphics) {
     }
 
     @Override
-    protected void enableScissor(GuiGraphics guiGraphics) {
-        guiGraphics.enableScissor(this.getX(), this.getY() + 4, this.getRight(), this.getBottom());
+    protected void enableScissor(final GuiGraphics graphics) {
+        graphics.enableScissor(this.getX(), this.getY() + 4, this.getRight(), this.getBottom());
     }
 
-    public void updatePlayerList(Collection<UUID> collection, double d, boolean bl) {
-        Map<UUID, PlayerEntry> map = new HashMap<>();
-        this.addOnlinePlayers(collection, map);
-        if (bl) {
-            this.addSeenPlayers(map);
+    public void updatePlayerList(final Collection<UUID> playersToAdd, final double scrollAmount, final boolean addOfflineEntries) {
+        Map<UUID, PlayerEntry> newEntries = new HashMap<>();
+        this.addOnlinePlayers(playersToAdd, newEntries);
+        if (addOfflineEntries) {
+            this.addSeenPlayers(newEntries);
         }
 
-        this.updatePlayersFromChatLog(map, bl);
-        this.updateFiltersAndScroll(map.values(), d);
+        this.updatePlayersFromChatLog(newEntries, addOfflineEntries);
+        this.updateFiltersAndScroll(newEntries.values(), scrollAmount);
     }
 
-    private void addOnlinePlayers(Collection<UUID> collection, Map<UUID, PlayerEntry> map) {
-        ClientPacketListener clientPacketListener = this.minecraft.player.connection;
+    private void addOnlinePlayers(final Collection<UUID> playersToAdd, final Map<UUID, PlayerEntry> output) {
+        ClientPacketListener connection = this.minecraft.player.connection;
 
-        for (UUID uUID : collection) {
-            PlayerInfo playerInfo = clientPacketListener.getPlayerInfo(uUID);
+        for (UUID id : playersToAdd) {
+            PlayerInfo playerInfo = connection.getPlayerInfo(id);
             if (playerInfo != null) {
-                PlayerEntry playerEntry = this.makePlayerEntry(uUID, playerInfo);
-                map.put(uUID, playerEntry);
+                PlayerEntry player = this.makePlayerEntry(id, playerInfo);
+                output.put(id, player);
             }
         }
     }
 
-    private void addSeenPlayers(Map<UUID, PlayerEntry> map) {
-        Map<UUID, PlayerInfo> map2 = this.minecraft.player.connection.getSeenPlayers();
+    private void addSeenPlayers(final Map<UUID, PlayerEntry> newEntries) {
+        Map<UUID, PlayerInfo> seenPlayers = this.minecraft.player.connection.getSeenPlayers();
 
-        for (Map.Entry<UUID, PlayerInfo> entry : map2.entrySet()) {
-            map.computeIfAbsent(entry.getKey(), uUID -> {
-                PlayerEntry playerEntry = this.makePlayerEntry(uUID, entry.getValue());
-                playerEntry.setRemoved(true);
-                return playerEntry;
+        for (Map.Entry<UUID, PlayerInfo> entry : seenPlayers.entrySet()) {
+            newEntries.computeIfAbsent(entry.getKey(), uuid -> {
+                PlayerEntry player = this.makePlayerEntry(uuid, entry.getValue());
+                player.setRemoved(true);
+                return player;
             });
         }
     }
 
-    private PlayerEntry makePlayerEntry(UUID uUID, PlayerInfo playerInfo) {
+    private PlayerEntry makePlayerEntry(final UUID id, final PlayerInfo playerInfo) {
         return new PlayerEntry(
-            this.minecraft, this.socialInteractionsScreen, uUID, playerInfo.getProfile().name(), playerInfo::getSkin, playerInfo.hasVerifiableChat()
+            this.minecraft, this.socialInteractionsScreen, id, playerInfo.getProfile().name(), playerInfo::getSkin, playerInfo.hasVerifiableChat()
         );
     }
 
-    private void updatePlayersFromChatLog(Map<UUID, PlayerEntry> map, boolean bl) {
-        Map<UUID, GameProfile> map2 = collectProfilesFromChatLog(this.minecraft.getReportingContext().chatLog());
-        map2.forEach(
-            (uUID, gameProfile) -> {
-                PlayerEntry playerEntry;
-                if (bl) {
-                    playerEntry = map.computeIfAbsent(
-                        uUID,
-                        uUIDx -> {
-                            PlayerEntry playerEntryx = new PlayerEntry(
+    private void updatePlayersFromChatLog(final Map<UUID, PlayerEntry> entries, final boolean addOfflineEntries) {
+        Map<UUID, GameProfile> gameProfiles = collectProfilesFromChatLog(this.minecraft.getReportingContext().chatLog());
+        gameProfiles.forEach(
+            (id, gameProfile) -> {
+                PlayerEntry entry;
+                if (addOfflineEntries) {
+                    entry = entries.computeIfAbsent(
+                        id,
+                        uuid -> {
+                            PlayerEntry player = new PlayerEntry(
                                 this.minecraft,
                                 this.socialInteractionsScreen,
                                 gameProfile.id(),
@@ -104,105 +111,115 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
                                 this.minecraft.getSkinManager().createLookup(gameProfile, true),
                                 true
                             );
-                            playerEntryx.setRemoved(true);
-                            return playerEntryx;
+                            player.setRemoved(true);
+                            return player;
                         }
                     );
                 } else {
-                    playerEntry = map.get(uUID);
-                    if (playerEntry == null) {
+                    entry = entries.get(id);
+                    if (entry == null) {
                         return;
                     }
                 }
 
-                playerEntry.setHasRecentMessages(true);
+                entry.setHasRecentMessages(true);
             }
         );
     }
 
-    private static Map<UUID, GameProfile> collectProfilesFromChatLog(ChatLog chatLog) {
-        Map<UUID, GameProfile> map = new Object2ObjectLinkedOpenHashMap<>();
+    private static Map<UUID, GameProfile> collectProfilesFromChatLog(final ChatLog chatLog) {
+        Map<UUID, GameProfile> gameProfiles = new Object2ObjectLinkedOpenHashMap<>();
 
-        for (int i = chatLog.end(); i >= chatLog.start(); i--) {
-            if (chatLog.lookup(i) instanceof LoggedChatMessage.Player player && player.message().hasSignature()) {
-                map.put(player.profileId(), player.profile());
+        for (int id = chatLog.end(); id >= chatLog.start(); id--) {
+            if (chatLog.lookup(id) instanceof LoggedChatMessage.Player message && message.message().hasSignature()) {
+                gameProfiles.put(message.profileId(), message.profile());
             }
         }
 
-        return map;
+        return gameProfiles;
     }
 
     private void sortPlayerEntries() {
-        this.players.sort(Comparator.<PlayerEntry, Integer>comparing(playerEntry -> {
-            if (this.minecraft.isLocalPlayer(playerEntry.getPlayerId())) {
-                return 0;
-            } else if (this.minecraft.getReportingContext().hasDraftReportFor(playerEntry.getPlayerId())) {
-                return 1;
-            } else if (playerEntry.getPlayerId().version() == 2) {
-                return 4;
-            } else {
-                return playerEntry.hasRecentMessages() ? 2 : 3;
-            }
-        }).thenComparing(playerEntry -> {
-            if (!playerEntry.getPlayerName().isBlank()) {
-                int i = playerEntry.getPlayerName().codePointAt(0);
-                if (i == 95 || i >= 97 && i <= 122 || i >= 65 && i <= 90 || i >= 48 && i <= 57) {
-                    return 0;
-                }
-            }
+        this.players
+            .sort(
+                Comparator.<PlayerEntry, Integer>comparing(e -> {
+                        if (this.minecraft.isLocalPlayer(e.getPlayerId())) {
+                            return 0;
+                        } else if (this.minecraft.getReportingContext().hasDraftReportFor(e.getPlayerId())) {
+                            return 1;
+                        } else if (e.getPlayerId().version() == 2) {
+                            return 4;
+                        } else {
+                            return e.hasRecentMessages() ? 2 : 3;
+                        }
+                    })
+                    .thenComparing(
+                        e -> {
+                            if (!e.getPlayerName().isBlank()) {
+                                int firstCodepoint = e.getPlayerName().codePointAt(0);
+                                if (firstCodepoint == 95
+                                    || firstCodepoint >= 97 && firstCodepoint <= 122
+                                    || firstCodepoint >= 65 && firstCodepoint <= 90
+                                    || firstCodepoint >= 48 && firstCodepoint <= 57) {
+                                    return 0;
+                                }
+                            }
 
-            return 1;
-        }).thenComparing(PlayerEntry::getPlayerName, String::compareToIgnoreCase));
+                            return 1;
+                        }
+                    )
+                    .thenComparing(PlayerEntry::getPlayerName, String::compareToIgnoreCase)
+            );
     }
 
-    private void updateFiltersAndScroll(Collection<PlayerEntry> collection, double d) {
+    private void updateFiltersAndScroll(final Collection<PlayerEntry> newEntries, final double scrollAmount) {
         this.players.clear();
-        this.players.addAll(collection);
+        this.players.addAll(newEntries);
         this.sortPlayerEntries();
         this.updateFilteredPlayers();
         this.replaceEntries(this.players);
-        this.setScrollAmount(d);
+        this.setScrollAmount(scrollAmount);
     }
 
     private void updateFilteredPlayers() {
         if (this.filter != null) {
-            this.players.removeIf(playerEntry -> !playerEntry.getPlayerName().toLowerCase(Locale.ROOT).contains(this.filter));
+            this.players.removeIf(p -> !p.getPlayerName().toLowerCase(Locale.ROOT).contains(this.filter));
             this.replaceEntries(this.players);
         }
     }
 
-    public void setFilter(String string) {
-        this.filter = string;
+    public void setFilter(final String filter) {
+        this.filter = filter;
     }
 
     public boolean isEmpty() {
         return this.players.isEmpty();
     }
 
-    public void addPlayer(PlayerInfo playerInfo, SocialInteractionsScreen.Page page) {
-        UUID uUID = playerInfo.getProfile().id();
+    public void addPlayer(final PlayerInfo player, final SocialInteractionsScreen.Page page) {
+        UUID playerId = player.getProfile().id();
 
         for (PlayerEntry playerEntry : this.players) {
-            if (playerEntry.getPlayerId().equals(uUID)) {
+            if (playerEntry.getPlayerId().equals(playerId)) {
                 playerEntry.setRemoved(false);
                 return;
             }
         }
 
-        if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(uUID))
-            && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().name().toLowerCase(Locale.ROOT).contains(this.filter))) {
-            boolean bl = playerInfo.hasVerifiableChat();
-            PlayerEntry playerEntry2 = new PlayerEntry(
-                this.minecraft, this.socialInteractionsScreen, playerInfo.getProfile().id(), playerInfo.getProfile().name(), playerInfo::getSkin, bl
+        if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(playerId))
+            && (Strings.isNullOrEmpty(this.filter) || player.getProfile().name().toLowerCase(Locale.ROOT).contains(this.filter))) {
+            boolean chatReportable = player.hasVerifiableChat();
+            PlayerEntry playerEntry = new PlayerEntry(
+                this.minecraft, this.socialInteractionsScreen, player.getProfile().id(), player.getProfile().name(), player::getSkin, chatReportable
             );
-            this.addEntry(playerEntry2);
-            this.players.add(playerEntry2);
+            this.addEntry(playerEntry);
+            this.players.add(playerEntry);
         }
     }
 
-    public void removePlayer(UUID uUID) {
+    public void removePlayer(final UUID id) {
         for (PlayerEntry playerEntry : this.players) {
-            if (playerEntry.getPlayerId().equals(uUID)) {
+            if (playerEntry.getPlayerId().equals(id)) {
                 playerEntry.setRemoved(true);
                 return;
             }

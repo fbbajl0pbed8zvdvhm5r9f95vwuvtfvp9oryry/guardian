@@ -30,8 +30,8 @@ public enum PathType {
 
     private final float malus;
 
-    PathType(final float f) {
-        this.malus = f;
+    PathType(final float defaultCost) {
+        this.malus = defaultCost;
     }
 
     public float getMalus() {

@@ -15,48 +15,45 @@ public abstract class CompositeLootItemCondition implements LootItemCondition {
     protected final List<LootItemCondition> terms;
     private final Predicate<LootContext> composedPredicate;
 
-    protected CompositeLootItemCondition(List<LootItemCondition> list, Predicate<LootContext> predicate) {
-        this.terms = list;
-        this.composedPredicate = predicate;
+    protected CompositeLootItemCondition(final List<LootItemCondition> terms, final Predicate<LootContext> composedPredicate) {
+        this.terms = terms;
+        this.composedPredicate = composedPredicate;
     }
 
-    protected static <T extends CompositeLootItemCondition> MapCodec<T> createCodec(Function<List<LootItemCondition>, T> function) {
+    protected static <T extends CompositeLootItemCondition> MapCodec<T> createCodec(final Function<List<LootItemCondition>, T> factory) {
         return RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    LootItemCondition.DIRECT_CODEC.listOf().fieldOf("terms").forGetter(compositeLootItemCondition -> compositeLootItemCondition.terms)
-                )
-                .apply(instance, function)
+            i -> i.group(LootItemCondition.DIRECT_CODEC.listOf().fieldOf("terms").forGetter(condition -> condition.terms)).apply(i, factory)
         );
     }
 
-    protected static <T extends CompositeLootItemCondition> Codec<T> createInlineCodec(Function<List<LootItemCondition>, T> function) {
-        return LootItemCondition.DIRECT_CODEC.listOf().xmap(function, compositeLootItemCondition -> compositeLootItemCondition.terms);
+    protected static <T extends CompositeLootItemCondition> Codec<T> createInlineCodec(final Function<List<LootItemCondition>, T> factory) {
+        return LootItemCondition.DIRECT_CODEC.listOf().xmap(factory, condition -> condition.terms);
     }
 
-    public final boolean test(LootContext lootContext) {
-        return this.composedPredicate.test(lootContext);
+    public final boolean test(final LootContext context) {
+        return this.composedPredicate.test(context);
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        LootItemCondition.super.validate(validationContext);
+    public void validate(final ValidationContext output) {
+        LootItemCondition.super.validate(output);
 
         for (int i = 0; i < this.terms.size(); i++) {
-            this.terms.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("terms", i)));
+            this.terms.get(i).validate(output.forChild(new ProblemReporter.IndexedFieldPathElement("terms", i)));
         }
     }
 
     public abstract static class Builder implements LootItemCondition.Builder {
         private final ImmutableList.Builder<LootItemCondition> terms = ImmutableList.builder();
 
-        protected Builder(LootItemCondition.Builder... builders) {
-            for (LootItemCondition.Builder builder : builders) {
-                this.terms.add(builder.build());
+        protected Builder(final LootItemCondition.Builder... terms) {
+            for (LootItemCondition.Builder term : terms) {
+                this.terms.add(term.build());
             }
         }
 
-        public void addTerm(LootItemCondition.Builder builder) {
-            this.terms.add(builder.build());
+        public void addTerm(final LootItemCondition.Builder term) {
+            this.terms.add(term.build());
         }
 
         @Override
@@ -64,7 +61,7 @@ public abstract class CompositeLootItemCondition implements LootItemCondition {
             return this.create(this.terms.build());
         }
 
-        protected abstract LootItemCondition create(List<LootItemCondition> list);
+        protected abstract LootItemCondition create(List<LootItemCondition> terms);
     }
 }
 

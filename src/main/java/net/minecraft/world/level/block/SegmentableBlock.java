@@ -16,19 +16,19 @@ public interface SegmentableBlock {
     int MAX_SEGMENT = 4;
     IntegerProperty AMOUNT = BlockStateProperties.SEGMENT_AMOUNT;
 
-    default Function<BlockState, VoxelShape> getShapeCalculator(EnumProperty<Direction> enumProperty, IntegerProperty integerProperty) {
-        Map<Direction, VoxelShape> map = Shapes.rotateHorizontal(Block.box(0.0, 0.0, 0.0, 8.0, this.getShapeHeight(), 8.0));
-        return blockState -> {
-            VoxelShape voxelShape = Shapes.empty();
-            Direction direction = blockState.getValue(enumProperty);
-            int i = blockState.getValue(integerProperty);
+    default Function<BlockState, VoxelShape> getShapeCalculator(final EnumProperty<Direction> facing, final IntegerProperty amount) {
+        Map<Direction, VoxelShape> shapes = Shapes.rotateHorizontal(Block.box(0.0, 0.0, 0.0, 8.0, this.getShapeHeight(), 8.0));
+        return state -> {
+            VoxelShape shape = Shapes.empty();
+            Direction direction = state.getValue(facing);
+            int count = state.getValue(amount);
 
-            for (int j = 0; j < i; j++) {
-                voxelShape = Shapes.or(voxelShape, map.get(direction));
+            for (int i = 0; i < count; i++) {
+                shape = Shapes.or(shape, shapes.get(direction));
                 direction = direction.getCounterClockWise();
             }
 
-            return voxelShape.singleEncompassing();
+            return shape.singleEncompassing();
         };
     }
 
@@ -40,19 +40,17 @@ public interface SegmentableBlock {
         return 1.0;
     }
 
-    default boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext, IntegerProperty integerProperty) {
-        return !blockPlaceContext.isSecondaryUseActive()
-            && blockPlaceContext.getItemInHand().is(blockState.getBlock().asItem())
-            && blockState.getValue(integerProperty) < 4;
+    default boolean canBeReplaced(final BlockState state, final BlockPlaceContext context, final IntegerProperty segment) {
+        return !context.isSecondaryUseActive() && context.getItemInHand().is(state.getBlock().asItem()) && state.getValue(segment) < 4;
     }
 
     default BlockState getStateForPlacement(
-        BlockPlaceContext blockPlaceContext, Block block, IntegerProperty integerProperty, EnumProperty<Direction> enumProperty
+        final BlockPlaceContext context, final Block block, final IntegerProperty segment, final EnumProperty<Direction> facing
     ) {
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        return blockState.is(block)
-            ? blockState.setValue(integerProperty, Math.min(4, blockState.getValue(integerProperty) + 1))
-            : block.defaultBlockState().setValue(enumProperty, blockPlaceContext.getHorizontalDirection().getOpposite());
+        BlockState state = context.getLevel().getBlockState(context.getClickedPos());
+        return state.is(block)
+            ? state.setValue(segment, Math.min(4, state.getValue(segment) + 1))
+            : block.defaultBlockState().setValue(facing, context.getHorizontalDirection().getOpposite());
     }
 }
 

@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import org.jspecify.annotations.Nullable;
 
-public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickContainerAccess<T> {
+public class LevelChunkTicks<T> implements TickContainerAccess<T>, SerializableTickContainer<T> {
     private final Queue<ScheduledTick<T>> tickQueue = new PriorityQueue<>(ScheduledTick.DRAIN_ORDER);
     private @Nullable List<SavedTick<T>> pendingTicks;
     private final Set<ScheduledTick<?>> ticksPerPosition = new ObjectOpenCustomHashSet<>(ScheduledTick.UNIQUE_TICK_HASH);
@@ -22,16 +22,16 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     public LevelChunkTicks() {
     }
 
-    public LevelChunkTicks(List<SavedTick<T>> list) {
-        this.pendingTicks = list;
+    public LevelChunkTicks(final List<SavedTick<T>> pendingTicks) {
+        this.pendingTicks = pendingTicks;
 
-        for (SavedTick<T> savedTick : list) {
-            this.ticksPerPosition.add(ScheduledTick.probe(savedTick.type(), savedTick.pos()));
+        for (SavedTick<T> pendingTick : pendingTicks) {
+            this.ticksPerPosition.add(ScheduledTick.probe(pendingTick.type(), pendingTick.pos()));
         }
     }
 
-    public void setOnTickAdded(@Nullable BiConsumer<LevelChunkTicks<T>, ScheduledTick<T>> biConsumer) {
-        this.onTickAdded = biConsumer;
+    public void setOnTickAdded(final @Nullable BiConsumer<LevelChunkTicks<T>, ScheduledTick<T>> onTickAdded) {
+        this.onTickAdded = onTickAdded;
     }
 
     public @Nullable ScheduledTick<T> peek() {
@@ -39,41 +39,41 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     }
 
     public @Nullable ScheduledTick<T> poll() {
-        ScheduledTick<T> scheduledTick = this.tickQueue.poll();
-        if (scheduledTick != null) {
-            this.ticksPerPosition.remove(scheduledTick);
+        ScheduledTick<T> result = this.tickQueue.poll();
+        if (result != null) {
+            this.ticksPerPosition.remove(result);
         }
 
-        return scheduledTick;
+        return result;
     }
 
     @Override
-    public void schedule(ScheduledTick<T> scheduledTick) {
-        if (this.ticksPerPosition.add(scheduledTick)) {
-            this.scheduleUnchecked(scheduledTick);
+    public void schedule(final ScheduledTick<T> tick) {
+        if (this.ticksPerPosition.add(tick)) {
+            this.scheduleUnchecked(tick);
         }
     }
 
-    private void scheduleUnchecked(ScheduledTick<T> scheduledTick) {
-        this.tickQueue.add(scheduledTick);
+    private void scheduleUnchecked(final ScheduledTick<T> tick) {
+        this.tickQueue.add(tick);
         if (this.onTickAdded != null) {
-            this.onTickAdded.accept(this, scheduledTick);
+            this.onTickAdded.accept(this, tick);
         }
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos blockPos, T object) {
-        return this.ticksPerPosition.contains(ScheduledTick.probe(object, blockPos));
+    public boolean hasScheduledTick(final BlockPos pos, final T type) {
+        return this.ticksPerPosition.contains(ScheduledTick.probe(type, pos));
     }
 
-    public void removeIf(Predicate<ScheduledTick<T>> predicate) {
+    public void removeIf(final Predicate<ScheduledTick<T>> test) {
         Iterator<ScheduledTick<T>> iterator = this.tickQueue.iterator();
 
         while (iterator.hasNext()) {
-            ScheduledTick<T> scheduledTick = iterator.next();
-            if (predicate.test(scheduledTick)) {
+            ScheduledTick<T> tick = iterator.next();
+            if (test.test(tick)) {
                 iterator.remove();
-                this.ticksPerPosition.remove(scheduledTick);
+                this.ticksPerPosition.remove(tick);
             }
         }
     }
@@ -88,25 +88,25 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     }
 
     @Override
-    public List<SavedTick<T>> pack(long l) {
-        List<SavedTick<T>> list = new ArrayList<>(this.tickQueue.size());
+    public List<SavedTick<T>> pack(final long currentTick) {
+        List<SavedTick<T>> ticks = new ArrayList<>(this.tickQueue.size());
         if (this.pendingTicks != null) {
-            list.addAll(this.pendingTicks);
+            ticks.addAll(this.pendingTicks);
         }
 
-        for (ScheduledTick<T> scheduledTick : this.tickQueue) {
-            list.add(scheduledTick.toSavedTick(l));
+        for (ScheduledTick<T> tick : this.tickQueue) {
+            ticks.add(tick.toSavedTick(currentTick));
         }
 
-        return list;
+        return ticks;
     }
 
-    public void unpack(long l) {
+    public void unpack(final long currentTick) {
         if (this.pendingTicks != null) {
-            int i = -this.pendingTicks.size();
+            int subTickBase = -this.pendingTicks.size();
 
-            for (SavedTick<T> savedTick : this.pendingTicks) {
-                this.scheduleUnchecked(savedTick.unpack(l, i++));
+            for (SavedTick<T> pendingTick : this.pendingTicks) {
+                this.scheduleUnchecked(pendingTick.unpack(currentTick, subTickBase++));
             }
         }
 

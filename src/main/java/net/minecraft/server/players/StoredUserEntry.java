@@ -6,8 +6,8 @@ import org.jspecify.annotations.Nullable;
 public abstract class StoredUserEntry<T> {
     private final @Nullable T user;
 
-    public StoredUserEntry(@Nullable T object) {
-        this.user = object;
+    public StoredUserEntry(final @Nullable T user) {
+        this.user = user;
     }
 
     public @Nullable T getUser() {
@@ -18,6 +18,6 @@ public abstract class StoredUserEntry<T> {
         return false;
     }
 
-    protected abstract void serialize(JsonObject jsonObject);
+    protected abstract void serialize(final JsonObject object);
 }
 

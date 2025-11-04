@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -51,11 +51,11 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     private static final int HOLE_WIDTH = 12;
     private static final VoxelShape[] SHAPES = Util.make(
         () -> {
-            VoxelShape[] voxelShapes = Block.boxes(
-                8, i -> Shapes.join(Shapes.block(), Block.column(12.0, Math.clamp(1 + i * 2, 2, 16), 16.0), BooleanOp.ONLY_FIRST)
+            VoxelShape[] shapes = Block.boxes(
+                8, level -> Shapes.join(Shapes.block(), Block.column(12.0, Math.clamp(1 + level * 2, 2, 16), 16.0), BooleanOp.ONLY_FIRST)
             );
-            voxelShapes[8] = voxelShapes[7];
-            return voxelShapes;
+            shapes[8] = shapes[7];
+            return shapes;
         }
     );
 
@@ -66,11 +66,11 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
 
     public static void bootStrap() {
         COMPOSTABLES.defaultReturnValue(-1.0F);
-        float f = 0.3F;
-        float g = 0.5F;
-        float h = 0.65F;
-        float i = 0.85F;
-        float j = 1.0F;
+        float low = 0.3F;
+        float lowMid = 0.5F;
+        float mid = 0.65F;
+        float midHigh = 0.85F;
+        float high = 1.0F;
         add(0.3F, Items.JUNGLE_LEAVES);
         add(0.3F, Items.OAK_LEAVES);
         add(0.3F, Items.SPRUCE_LEAVES);
@@ -188,217 +188,223 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(1.0F, Items.PUMPKIN_PIE);
     }
 
-    private static void add(float f, ItemLike itemLike) {
-        COMPOSTABLES.put(itemLike.asItem(), f);
+    private static void add(final float value, final ItemLike item) {
+        COMPOSTABLES.put(item.asItem(), value);
     }
 
-    public ComposterBlock(BlockBehaviour.Properties properties) {
+    public ComposterBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LEVEL, 0));
     }
 
-    public static void handleFill(Level level, BlockPos blockPos, boolean bl) {
-        BlockState blockState = level.getBlockState(blockPos);
-        level.playLocalSound(blockPos, bl ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
-        double d = blockState.getShape(level, blockPos).max(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
-        double e = 2.0;
-        double f = 0.1875;
-        double g = 0.625;
-        RandomSource randomSource = level.getRandom();
+    public static void handleFill(final Level level, final BlockPos pos, final boolean success) {
+        BlockState state = level.getBlockState(pos);
+        level.playLocalSound(pos, success ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+        double centerHeight = state.getShape(level, pos).max(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
+        double sideOffsetPixels = 2.0;
+        double sideOffset = 0.1875;
+        double width = 0.625;
+        RandomSource random = level.getRandom();
 
         for (int i = 0; i < 10; i++) {
-            double h = randomSource.nextGaussian() * 0.02;
-            double j = randomSource.nextGaussian() * 0.02;
-            double k = randomSource.nextGaussian() * 0.02;
+            double xa = random.nextGaussian() * 0.02;
+            double ya = random.nextGaussian() * 0.02;
+            double za = random.nextGaussian() * 0.02;
             level.addParticle(
                 ParticleTypes.COMPOSTER,
-                blockPos.getX() + 0.1875 + 0.625 * randomSource.nextFloat(),
-                blockPos.getY() + d + randomSource.nextFloat() * (1.0 - d),
-                blockPos.getZ() + 0.1875 + 0.625 * randomSource.nextFloat(),
-                h,
-                j,
-                k
+                pos.getX() + 0.1875 + 0.625 * random.nextFloat(),
+                pos.getY() + centerHeight + random.nextFloat() * (1.0 - centerHeight),
+                pos.getZ() + 0.1875 + 0.625 * random.nextFloat(),
+                xa,
+                ya,
+                za
             );
         }
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES[blockState.getValue(LEVEL)];
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES[state.getValue(LEVEL)];
     }
 
     @Override
-    protected VoxelShape getInteractionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    protected VoxelShape getInteractionShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return Shapes.block();
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPES[0];
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.getValue(LEVEL) == 7) {
-            level.scheduleTick(blockPos, blockState.getBlock(), 20);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (state.getValue(LEVEL) == 7) {
+            level.scheduleTick(pos, state.getBlock(), 20);
         }
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        int i = blockState.getValue(LEVEL);
-        if (i < 8 && COMPOSTABLES.containsKey(itemStack.getItem())) {
-            if (i < 7 && !level.isClientSide()) {
-                BlockState blockState2 = addItem(player, blockState, level, blockPos, itemStack);
-                level.levelEvent(1500, blockPos, blockState != blockState2 ? 1 : 0);
+        int fillLevel = state.getValue(LEVEL);
+        if (fillLevel < 8 && COMPOSTABLES.containsKey(itemStack.getItem())) {
+            if (fillLevel < 7 && !level.isClientSide()) {
+                BlockState newState = addItem(player, state, level, pos, itemStack);
+                level.levelEvent(1500, pos, state != newState ? 1 : 0);
                 player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
                 itemStack.consume(1, player);
             }
 
             return InteractionResult.SUCCESS;
         } else {
-            return super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
+            return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        int i = blockState.getValue(LEVEL);
-        if (i == 8) {
-            extractProduce(player, blockState, level, blockPos);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        int fillLevel = state.getValue(LEVEL);
+        if (fillLevel == 8) {
+            extractProduce(player, state, level, pos);
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
         }
     }
 
-    public static BlockState insertItem(Entity entity, BlockState blockState, ServerLevel serverLevel, ItemStack itemStack, BlockPos blockPos) {
-        int i = blockState.getValue(LEVEL);
-        if (i < 7 && COMPOSTABLES.containsKey(itemStack.getItem())) {
-            BlockState blockState2 = addItem(entity, blockState, serverLevel, blockPos, itemStack);
+    public static BlockState insertItem(
+        final Entity sourceEntity, final BlockState state, final ServerLevel level, final ItemStack itemStack, final BlockPos pos
+    ) {
+        int fillLevel = state.getValue(LEVEL);
+        if (fillLevel < 7 && COMPOSTABLES.containsKey(itemStack.getItem())) {
+            BlockState newState = addItem(sourceEntity, state, level, pos, itemStack);
             itemStack.shrink(1);
-            return blockState2;
+            return newState;
         } else {
-            return blockState;
+            return state;
         }
     }
 
-    public static BlockState extractProduce(Entity entity, BlockState blockState, Level level, BlockPos blockPos) {
+    public static BlockState extractProduce(final Entity sourceEntity, final BlockState state, final Level level, final BlockPos pos) {
         if (!level.isClientSide()) {
-            Vec3 vec3 = Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.01, 0.5).offsetRandomXZ(level.random, 0.7F);
-            ItemEntity itemEntity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), new ItemStack(Items.BONE_MEAL));
-            itemEntity.setDefaultPickUpDelay();
-            level.addFreshEntity(itemEntity);
+            Vec3 itemPos = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandomXZ(level.random, 0.7F);
+            ItemEntity entity = new ItemEntity(level, itemPos.x(), itemPos.y(), itemPos.z(), new ItemStack(Items.BONE_MEAL));
+            entity.setDefaultPickUpDelay();
+            level.addFreshEntity(entity);
         }
 
-        BlockState blockState2 = empty(entity, blockState, level, blockPos);
-        level.playSound(null, blockPos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-        return blockState2;
+        BlockState emptyState = empty(sourceEntity, state, level, pos);
+        level.playSound(null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        return emptyState;
     }
 
-    static BlockState empty(@Nullable Entity entity, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
-        BlockState blockState2 = blockState.setValue(LEVEL, 0);
-        levelAccessor.setBlock(blockPos, blockState2, 3);
-        levelAccessor.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, blockState2));
-        return blockState2;
+    private static BlockState empty(final @Nullable Entity sourceEntity, final BlockState state, final LevelAccessor level, final BlockPos pos) {
+        BlockState newState = state.setValue(LEVEL, 0);
+        level.setBlock(pos, newState, 3);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
+        return newState;
     }
 
-    static BlockState addItem(@Nullable Entity entity, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, ItemStack itemStack) {
-        int i = blockState.getValue(LEVEL);
-        float f = COMPOSTABLES.getFloat(itemStack.getItem());
-        if ((i != 0 || !(f > 0.0F)) && !(levelAccessor.getRandom().nextDouble() < f)) {
-            return blockState;
+    private static BlockState addItem(
+        final @Nullable Entity sourceEntity, final BlockState state, final LevelAccessor level, final BlockPos pos, final ItemStack itemStack
+    ) {
+        int fillLevel = state.getValue(LEVEL);
+        float chance = COMPOSTABLES.getFloat(itemStack.getItem());
+        if ((fillLevel != 0 || !(chance > 0.0F)) && !(level.getRandom().nextDouble() < chance)) {
+            return state;
         }
 
-        int j = i + 1;
-        BlockState blockState2 = blockState.setValue(LEVEL, j);
-        levelAccessor.setBlock(blockPos, blockState2, 3);
-        levelAccessor.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, blockState2));
-        if (j == 7) {
-            levelAccessor.scheduleTick(blockPos, blockState.getBlock(), 20);
+        int newLevel = fillLevel + 1;
+        BlockState newState = state.setValue(LEVEL, newLevel);
+        level.setBlock(pos, newState, 3);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
+        if (newLevel == 7) {
+            level.scheduleTick(pos, state.getBlock(), 20);
         }
 
-        return blockState2;
-    }
-
-    @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(LEVEL) == 7) {
-            serverLevel.setBlock(blockPos, blockState.cycle(LEVEL), 3);
-            serverLevel.playSound(null, blockPos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
-        }
+        return newState;
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(LEVEL) == 7) {
+            level.setBlock(pos, state.cycle(LEVEL), 3);
+            level.playSound(null, pos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        }
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(LEVEL);
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        return state.getValue(LEVEL);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LEVEL);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    public WorldlyContainer getContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
-        int i = blockState.getValue(LEVEL);
-        if (i == 8) {
-            return new ComposterBlock.OutputContainer(blockState, levelAccessor, blockPos, new ItemStack(Items.BONE_MEAL));
+    public WorldlyContainer getContainer(final BlockState state, final LevelAccessor level, final BlockPos pos) {
+        int contentLevel = state.getValue(LEVEL);
+        if (contentLevel == 8) {
+            return new ComposterBlock.OutputContainer(state, level, pos, new ItemStack(Items.BONE_MEAL));
         } else {
-            return i < 7 ? new ComposterBlock.InputContainer(blockState, levelAccessor, blockPos) : new ComposterBlock.EmptyContainer();
+            return contentLevel < 7 ? new ComposterBlock.InputContainer(state, level, pos) : new ComposterBlock.EmptyContainer();
         }
     }
 
-    static class EmptyContainer extends SimpleContainer implements WorldlyContainer {
+    private static class EmptyContainer extends SimpleContainer implements WorldlyContainer {
         public EmptyContainer() {
             super(0);
         }
 
         @Override
-        public int[] getSlotsForFace(Direction direction) {
+        public int[] getSlotsForFace(final Direction direction) {
             return new int[0];
         }
 
         @Override
-        public boolean canPlaceItemThroughFace(int i, ItemStack itemStack, @Nullable Direction direction) {
+        public boolean canPlaceItemThroughFace(final int slot, final ItemStack itemStack, final @Nullable Direction direction) {
             return false;
         }
 
         @Override
-        public boolean canTakeItemThroughFace(int i, ItemStack itemStack, Direction direction) {
+        public boolean canTakeItemThroughFace(final int slot, final ItemStack itemStack, final Direction direction) {
             return false;
         }
     }
 
-    static class InputContainer extends SimpleContainer implements WorldlyContainer {
+    private static class InputContainer extends SimpleContainer implements WorldlyContainer {
         private final BlockState state;
         private final LevelAccessor level;
         private final BlockPos pos;
         private boolean changed;
 
-        public InputContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
+        public InputContainer(final BlockState state, final LevelAccessor level, final BlockPos pos) {
             super(1);
-            this.state = blockState;
-            this.level = levelAccessor;
-            this.pos = blockPos;
+            this.state = state;
+            this.level = level;
+            this.pos = pos;
         }
 
         @Override
@@ -407,43 +413,43 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         @Override
-        public int[] getSlotsForFace(Direction direction) {
+        public int[] getSlotsForFace(final Direction direction) {
             return direction == Direction.UP ? new int[]{0} : new int[0];
         }
 
         @Override
-        public boolean canPlaceItemThroughFace(int i, ItemStack itemStack, @Nullable Direction direction) {
+        public boolean canPlaceItemThroughFace(final int slot, final ItemStack itemStack, final @Nullable Direction direction) {
             return !this.changed && direction == Direction.UP && ComposterBlock.COMPOSTABLES.containsKey(itemStack.getItem());
         }
 
         @Override
-        public boolean canTakeItemThroughFace(int i, ItemStack itemStack, Direction direction) {
+        public boolean canTakeItemThroughFace(final int slot, final ItemStack itemStack, final Direction direction) {
             return false;
         }
 
         @Override
         public void setChanged() {
-            ItemStack itemStack = this.getItem(0);
-            if (!itemStack.isEmpty()) {
+            ItemStack contents = this.getItem(0);
+            if (!contents.isEmpty()) {
                 this.changed = true;
-                BlockState blockState = ComposterBlock.addItem(null, this.state, this.level, this.pos, itemStack);
-                this.level.levelEvent(1500, this.pos, blockState != this.state ? 1 : 0);
+                BlockState newState = ComposterBlock.addItem(null, this.state, this.level, this.pos, contents);
+                this.level.levelEvent(1500, this.pos, newState != this.state ? 1 : 0);
                 this.removeItemNoUpdate(0);
             }
         }
     }
 
-    static class OutputContainer extends SimpleContainer implements WorldlyContainer {
+    private static class OutputContainer extends SimpleContainer implements WorldlyContainer {
         private final BlockState state;
         private final LevelAccessor level;
         private final BlockPos pos;
         private boolean changed;
 
-        public OutputContainer(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, ItemStack itemStack) {
-            super(itemStack);
-            this.state = blockState;
-            this.level = levelAccessor;
-            this.pos = blockPos;
+        public OutputContainer(final BlockState state, final LevelAccessor level, final BlockPos pos, final ItemStack contents) {
+            super(contents);
+            this.state = state;
+            this.level = level;
+            this.pos = pos;
         }
 
         @Override
@@ -452,17 +458,17 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         @Override
-        public int[] getSlotsForFace(Direction direction) {
+        public int[] getSlotsForFace(final Direction direction) {
             return direction == Direction.DOWN ? new int[]{0} : new int[0];
         }
 
         @Override
-        public boolean canPlaceItemThroughFace(int i, ItemStack itemStack, @Nullable Direction direction) {
+        public boolean canPlaceItemThroughFace(final int slot, final ItemStack itemStack, final @Nullable Direction direction) {
             return false;
         }
 
         @Override
-        public boolean canTakeItemThroughFace(int i, ItemStack itemStack, Direction direction) {
+        public boolean canTakeItemThroughFace(final int slot, final ItemStack itemStack, final Direction direction) {
             return !this.changed && direction == Direction.DOWN && itemStack.is(Items.BONE_MEAL);
         }
 

@@ -49,21 +49,21 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     private float progressOld;
     private final @Nullable DyeColor color;
 
-    public ShulkerBoxBlockEntity(@Nullable DyeColor dyeColor, BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SHULKER_BOX, blockPos, blockState);
-        this.color = dyeColor;
+    public ShulkerBoxBlockEntity(final @Nullable DyeColor color, final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.SHULKER_BOX, worldPosition, blockState);
+        this.color = color;
     }
 
-    public ShulkerBoxBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.SHULKER_BOX, blockPos, blockState);
+    public ShulkerBoxBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.SHULKER_BOX, worldPosition, blockState);
         this.color = blockState.getBlock() instanceof ShulkerBoxBlock shulkerBoxBlock ? shulkerBoxBlock.getColor() : null;
     }
 
-    public static void tick(Level level, BlockPos blockPos, BlockState blockState, ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
-        shulkerBoxBlockEntity.updateAnimation(level, blockPos, blockState);
+    public static void tick(final Level level, final BlockPos pos, final BlockState state, final ShulkerBoxBlockEntity entity) {
+        entity.updateAnimation(level, pos, state);
     }
 
-    private void updateAnimation(Level level, BlockPos blockPos, BlockState blockState) {
+    private void updateAnimation(final Level level, final BlockPos pos, final BlockState blockState) {
         this.progressOld = this.progress;
         switch (this.animationStatus) {
             case CLOSED:
@@ -72,16 +72,16 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
             case OPENING:
                 this.progress += 0.1F;
                 if (this.progressOld == 0.0F) {
-                    doNeighborUpdates(level, blockPos, blockState);
+                    doNeighborUpdates(level, pos, blockState);
                 }
 
                 if (this.progress >= 1.0F) {
                     this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.OPENED;
                     this.progress = 1.0F;
-                    doNeighborUpdates(level, blockPos, blockState);
+                    doNeighborUpdates(level, pos, blockState);
                 }
 
-                this.moveCollidedEntities(level, blockPos, blockState);
+                this.moveCollidedEntities(level, pos, blockState);
                 break;
             case OPENED:
                 this.progress = 1.0F;
@@ -89,13 +89,13 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
             case CLOSING:
                 this.progress -= 0.1F;
                 if (this.progressOld == 1.0F) {
-                    doNeighborUpdates(level, blockPos, blockState);
+                    doNeighborUpdates(level, pos, blockState);
                 }
 
                 if (this.progress <= 0.0F) {
                     this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.CLOSED;
                     this.progress = 0.0F;
-                    doNeighborUpdates(level, blockPos, blockState);
+                    doNeighborUpdates(level, pos, blockState);
                 }
         }
     }
@@ -104,25 +104,25 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return this.animationStatus;
     }
 
-    public AABB getBoundingBox(BlockState blockState) {
-        Vec3 vec3 = new Vec3(0.5, 0.0, 0.5);
-        return Shulker.getProgressAabb(1.0F, blockState.getValue(ShulkerBoxBlock.FACING), 0.5F * this.getProgress(1.0F), vec3);
+    public AABB getBoundingBox(final BlockState state) {
+        Vec3 bottomCenter = new Vec3(0.5, 0.0, 0.5);
+        return Shulker.getProgressAabb(1.0F, state.getValue(ShulkerBoxBlock.FACING), 0.5F * this.getProgress(1.0F), bottomCenter);
     }
 
-    private void moveCollidedEntities(Level level, BlockPos blockPos, BlockState blockState) {
-        if (blockState.getBlock() instanceof ShulkerBoxBlock) {
-            Direction direction = blockState.getValue(ShulkerBoxBlock.FACING);
-            AABB aABB = Shulker.getProgressDeltaAabb(1.0F, direction, this.progressOld, this.progress, blockPos.getBottomCenter());
-            List<Entity> list = level.getEntities(null, aABB);
-            if (!list.isEmpty()) {
-                for (Entity entity : list) {
+    private void moveCollidedEntities(final Level level, final BlockPos pos, final BlockState state) {
+        if (state.getBlock() instanceof ShulkerBoxBlock) {
+            Direction direction = state.getValue(ShulkerBoxBlock.FACING);
+            AABB aabb = Shulker.getProgressDeltaAabb(1.0F, direction, this.progressOld, this.progress, pos.getBottomCenter());
+            List<Entity> entities = level.getEntities(null, aabb);
+            if (!entities.isEmpty()) {
+                for (Entity entity : entities) {
                     if (entity.getPistonPushReaction() != PushReaction.IGNORE) {
                         entity.move(
                             MoverType.SHULKER_BOX,
                             new Vec3(
-                                (aABB.getXsize() + 0.01) * direction.getStepX(),
-                                (aABB.getYsize() + 0.01) * direction.getStepY(),
-                                (aABB.getZsize() + 0.01) * direction.getStepZ()
+                                (aabb.getXsize() + 0.01) * direction.getStepX(),
+                                (aabb.getYsize() + 0.01) * direction.getStepY(),
+                                (aabb.getZsize() + 0.01) * direction.getStepZ()
                             )
                         );
                     }
@@ -137,34 +137,34 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    public boolean triggerEvent(int i, int j) {
-        if (i == 1) {
-            this.openCount = j;
-            if (j == 0) {
+    public boolean triggerEvent(final int b0, final int b1) {
+        if (b0 == 1) {
+            this.openCount = b1;
+            if (b1 == 0) {
                 this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.CLOSING;
             }
 
-            if (j == 1) {
+            if (b1 == 1) {
                 this.animationStatus = ShulkerBoxBlockEntity.AnimationStatus.OPENING;
             }
 
             return true;
         } else {
-            return super.triggerEvent(i, j);
+            return super.triggerEvent(b0, b1);
         }
     }
 
-    private static void doNeighborUpdates(Level level, BlockPos blockPos, BlockState blockState) {
-        blockState.updateNeighbourShapes(level, blockPos, 3);
-        level.updateNeighborsAt(blockPos, blockState.getBlock());
+    private static void doNeighborUpdates(final Level level, final BlockPos pos, final BlockState blockState) {
+        blockState.updateNeighbourShapes(level, pos, 3);
+        level.updateNeighborsAt(pos, blockState.getBlock());
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
     }
 
     @Override
-    public void startOpen(ContainerUser containerUser) {
+    public void startOpen(final ContainerUser containerUser) {
         if (!this.remove && !containerUser.getLivingEntity().isSpectator()) {
             if (this.openCount < 0) {
                 this.openCount = 0;
@@ -181,7 +181,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    public void stopOpen(ContainerUser containerUser) {
+    public void stopOpen(final ContainerUser containerUser) {
         if (!this.remove && !containerUser.getLivingEntity().isSpectator()) {
             this.openCount--;
             this.level.blockEvent(this.worldPosition, this.getBlockState().getBlock(), 1, this.openCount);
@@ -199,23 +199,23 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.loadFromTag(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.loadFromTag(input);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        if (!this.trySaveLootTable(valueOutput)) {
-            ContainerHelper.saveAllItems(valueOutput, this.itemStacks, false);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        if (!this.trySaveLootTable(output)) {
+            ContainerHelper.saveAllItems(output, this.itemStacks, false);
         }
     }
 
-    public void loadFromTag(ValueInput valueInput) {
+    public void loadFromTag(final ValueInput input) {
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            ContainerHelper.loadAllItems(valueInput, this.itemStacks);
+        if (!this.tryLoadLootTable(input)) {
+            ContainerHelper.loadAllItems(input, this.itemStacks);
         }
     }
 
@@ -225,27 +225,27 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    protected void setItems(NonNullList<ItemStack> nonNullList) {
-        this.itemStacks = nonNullList;
+    protected void setItems(final NonNullList<ItemStack> items) {
+        this.itemStacks = items;
     }
 
     @Override
-    public int[] getSlotsForFace(Direction direction) {
+    public int[] getSlotsForFace(final Direction direction) {
         return SLOTS;
     }
 
     @Override
-    public boolean canPlaceItemThroughFace(int i, ItemStack itemStack, @Nullable Direction direction) {
+    public boolean canPlaceItemThroughFace(final int slot, final ItemStack itemStack, final @Nullable Direction direction) {
         return !(Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock);
     }
 
     @Override
-    public boolean canTakeItemThroughFace(int i, ItemStack itemStack, Direction direction) {
+    public boolean canTakeItemThroughFace(final int slot, final ItemStack itemStack, final Direction direction) {
         return true;
     }
 
-    public float getProgress(float f) {
-        return Mth.lerp(f, this.progressOld, this.progress);
+    public float getProgress(final float a) {
+        return Mth.lerp(a, this.progressOld, this.progress);
     }
 
     public @Nullable DyeColor getColor() {
@@ -253,8 +253,8 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return new ShulkerBoxMenu(i, inventory, this);
+    protected AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return new ShulkerBoxMenu(containerId, inventory, this);
     }
 
     public boolean isClosed() {

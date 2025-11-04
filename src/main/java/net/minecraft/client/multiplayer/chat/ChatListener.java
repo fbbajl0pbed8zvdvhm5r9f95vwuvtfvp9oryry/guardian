@@ -9,7 +9,6 @@ import java.util.function.BooleanSupplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -19,6 +18,7 @@ import net.minecraft.network.chat.FilterMask;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.util.StringDecomposer;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -30,7 +30,7 @@ public class ChatListener {
     private long messageDelay;
     private long previousMessageTime;
 
-    public ChatListener(Minecraft minecraft) {
+    public ChatListener(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
@@ -55,13 +55,13 @@ public class ChatListener {
         }
     }
 
-    public void setMessageDelay(double d) {
-        long l = (long)(d * 1000.0);
-        if (l == 0L && this.messageDelay > 0L && !this.minecraft.isPaused()) {
+    public void setMessageDelay(final double messageDelaySeconds) {
+        long messageDelay = (long)(messageDelaySeconds * 1000.0);
+        if (messageDelay == 0L && this.messageDelay > 0L && !this.minecraft.isPaused()) {
             this.flushQueue();
         }
 
-        this.messageDelay = l;
+        this.messageDelay = messageDelay;
     }
 
     public void acceptNextDelayedMessage() {
@@ -78,93 +78,98 @@ public class ChatListener {
         this.previousMessageTime = 0L;
     }
 
-    public boolean removeFromDelayedMessageQueue(MessageSignature messageSignature) {
-        return this.delayedMessageQueue.removeIf(message -> messageSignature.equals(message.signature()));
+    public boolean removeFromDelayedMessageQueue(final MessageSignature signature) {
+        return this.delayedMessageQueue.removeIf(message -> signature.equals(message.signature()));
     }
 
     private boolean willDelayMessages() {
         return this.messageDelay > 0L && Util.getMillis() < this.previousMessageTime + this.messageDelay;
     }
 
-    private void handleMessage(@Nullable MessageSignature messageSignature, BooleanSupplier booleanSupplier) {
+    private void handleMessage(final @Nullable MessageSignature signature, final BooleanSupplier handler) {
         if (this.willDelayMessages()) {
-            this.delayedMessageQueue.add(new ChatListener.Message(messageSignature, booleanSupplier));
+            this.delayedMessageQueue.add(new ChatListener.Message(signature, handler));
         } else {
-            booleanSupplier.getAsBoolean();
+            handler.getAsBoolean();
         }
     }
 
-    public void handlePlayerChatMessage(PlayerChatMessage playerChatMessage, GameProfile gameProfile, ChatType.Bound bound) {
-        boolean bl = this.minecraft.options.onlyShowSecureChat().get();
-        PlayerChatMessage playerChatMessage2 = bl ? playerChatMessage.removeUnsignedContent() : playerChatMessage;
-        Component component = bound.decorate(playerChatMessage2.decoratedContent());
-        Instant instant = Instant.now();
-        this.handleMessage(playerChatMessage.signature(), () -> {
-            boolean bl2 = this.showMessageToPlayer(bound, playerChatMessage, component, gameProfile, bl, instant);
-            ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-            if (clientPacketListener != null && playerChatMessage.signature() != null) {
-                clientPacketListener.markMessageAsProcessed(playerChatMessage.signature(), bl2);
+    public void handlePlayerChatMessage(final PlayerChatMessage message, final GameProfile sender, final ChatType.Bound boundChatType) {
+        boolean onlyShowSecure = this.minecraft.options.onlyShowSecureChat().get();
+        PlayerChatMessage displayedMessage = onlyShowSecure ? message.removeUnsignedContent() : message;
+        Component decoratedMessage = boundChatType.decorate(displayedMessage.decoratedContent());
+        Instant received = Instant.now();
+        this.handleMessage(message.signature(), () -> {
+            boolean wasShown = this.showMessageToPlayer(boundChatType, message, decoratedMessage, sender, onlyShowSecure, received);
+            ClientPacketListener connection = this.minecraft.getConnection();
+            if (connection != null && message.signature() != null) {
+                connection.markMessageAsProcessed(message.signature(), wasShown);
             }
 
-            return bl2;
+            return wasShown;
         });
     }
 
-    public void handleChatMessageError(UUID uUID, @Nullable MessageSignature messageSignature, ChatType.Bound bound) {
+    public void handleChatMessageError(final UUID senderId, final @Nullable MessageSignature invalidSignature, final ChatType.Bound boundChatType) {
         this.handleMessage(null, () -> {
-            ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-            if (clientPacketListener != null && messageSignature != null) {
-                clientPacketListener.markMessageAsProcessed(messageSignature, false);
+            ClientPacketListener connection = this.minecraft.getConnection();
+            if (connection != null && invalidSignature != null) {
+                connection.markMessageAsProcessed(invalidSignature, false);
             }
 
-            if (this.minecraft.isBlocked(uUID)) {
+            if (this.minecraft.isBlocked(senderId)) {
                 return false;
             }
 
-            Component component = bound.decorate(CHAT_VALIDATION_ERROR);
-            this.minecraft.gui.getChat().addMessage(component, null, GuiMessageTag.chatError());
-            this.minecraft.getNarrator().saySystemChatQueued(bound.decorateNarration(CHAT_VALIDATION_ERROR));
+            Component decoratedMessage = boundChatType.decorate(CHAT_VALIDATION_ERROR);
+            this.minecraft.gui.getChat().addMessage(decoratedMessage, null, GuiMessageTag.chatError());
+            this.minecraft.getNarrator().saySystemChatQueued(boundChatType.decorateNarration(CHAT_VALIDATION_ERROR));
             this.previousMessageTime = Util.getMillis();
             return true;
         });
     }
 
-    public void handleDisguisedChatMessage(Component component, ChatType.Bound bound) {
-        Instant instant = Instant.now();
+    public void handleDisguisedChatMessage(final Component message, final ChatType.Bound boundChatType) {
+        Instant received = Instant.now();
         this.handleMessage(null, () -> {
-            Component component2 = bound.decorate(component);
-            this.minecraft.gui.getChat().addMessage(component2);
-            this.narrateChatMessage(bound, component);
-            this.logSystemMessage(component2, instant);
+            Component decoratedMessage = boundChatType.decorate(message);
+            this.minecraft.gui.getChat().addMessage(decoratedMessage);
+            this.narrateChatMessage(boundChatType, message);
+            this.logSystemMessage(decoratedMessage, received);
             this.previousMessageTime = Util.getMillis();
             return true;
         });
     }
 
     private boolean showMessageToPlayer(
-        ChatType.Bound bound, PlayerChatMessage playerChatMessage, Component component, GameProfile gameProfile, boolean bl, Instant instant
+        final ChatType.Bound boundChatType,
+        final PlayerChatMessage message,
+        final Component decoratedMessage,
+        final GameProfile sender,
+        final boolean onlyShowSecure,
+        final Instant received
     ) {
-        ChatTrustLevel chatTrustLevel = this.evaluateTrustLevel(playerChatMessage, component, instant);
-        if (bl && chatTrustLevel.isNotSecure()) {
+        ChatTrustLevel trustLevel = this.evaluateTrustLevel(message, decoratedMessage, received);
+        if (onlyShowSecure && trustLevel.isNotSecure()) {
             return false;
         }
 
-        if (!this.minecraft.isBlocked(playerChatMessage.sender()) && !playerChatMessage.isFullyFiltered()) {
-            GuiMessageTag guiMessageTag = chatTrustLevel.createTag(playerChatMessage);
-            MessageSignature messageSignature = playerChatMessage.signature();
-            FilterMask filterMask = playerChatMessage.filterMask();
+        if (!this.minecraft.isBlocked(message.sender()) && !message.isFullyFiltered()) {
+            GuiMessageTag tag = trustLevel.createTag(message);
+            MessageSignature signature = message.signature();
+            FilterMask filterMask = message.filterMask();
             if (filterMask.isEmpty()) {
-                this.minecraft.gui.getChat().addMessage(component, messageSignature, guiMessageTag);
-                this.narrateChatMessage(bound, playerChatMessage.decoratedContent());
+                this.minecraft.gui.getChat().addMessage(decoratedMessage, signature, tag);
+                this.narrateChatMessage(boundChatType, message.decoratedContent());
             } else {
-                Component component2 = filterMask.applyWithFormatting(playerChatMessage.signedContent());
-                if (component2 != null) {
-                    this.minecraft.gui.getChat().addMessage(bound.decorate(component2), messageSignature, guiMessageTag);
-                    this.narrateChatMessage(bound, component2);
+                Component filteredContent = filterMask.applyWithFormatting(message.signedContent());
+                if (filteredContent != null) {
+                    this.minecraft.gui.getChat().addMessage(boundChatType.decorate(filteredContent), signature, tag);
+                    this.narrateChatMessage(boundChatType, filteredContent);
                 }
             }
 
-            this.logPlayerMessage(playerChatMessage, gameProfile, chatTrustLevel);
+            this.logPlayerMessage(message, sender, trustLevel);
             this.previousMessageTime = Util.getMillis();
             return true;
         } else {
@@ -172,54 +177,54 @@ public class ChatListener {
         }
     }
 
-    private void narrateChatMessage(ChatType.Bound bound, Component component) {
-        this.minecraft.getNarrator().sayChatQueued(bound.decorateNarration(component));
+    private void narrateChatMessage(final ChatType.Bound boundChatType, final Component content) {
+        this.minecraft.getNarrator().sayChatQueued(boundChatType.decorateNarration(content));
     }
 
-    private ChatTrustLevel evaluateTrustLevel(PlayerChatMessage playerChatMessage, Component component, Instant instant) {
-        return this.isSenderLocalPlayer(playerChatMessage.sender()) ? ChatTrustLevel.SECURE : ChatTrustLevel.evaluate(playerChatMessage, component, instant);
+    private ChatTrustLevel evaluateTrustLevel(final PlayerChatMessage message, final Component decoratedMessage, final Instant received) {
+        return this.isSenderLocalPlayer(message.sender()) ? ChatTrustLevel.SECURE : ChatTrustLevel.evaluate(message, decoratedMessage, received);
     }
 
-    private void logPlayerMessage(PlayerChatMessage playerChatMessage, GameProfile gameProfile, ChatTrustLevel chatTrustLevel) {
+    private void logPlayerMessage(final PlayerChatMessage message, final GameProfile sender, final ChatTrustLevel trustLevel) {
         ChatLog chatLog = this.minecraft.getReportingContext().chatLog();
-        chatLog.push(LoggedChatMessage.player(gameProfile, playerChatMessage, chatTrustLevel));
+        chatLog.push(LoggedChatMessage.player(sender, message, trustLevel));
     }
 
-    private void logSystemMessage(Component component, Instant instant) {
+    private void logSystemMessage(final Component message, final Instant timeStamp) {
         ChatLog chatLog = this.minecraft.getReportingContext().chatLog();
-        chatLog.push(LoggedChatMessage.system(component, instant));
+        chatLog.push(LoggedChatMessage.system(message, timeStamp));
     }
 
-    public void handleSystemMessage(Component component, boolean bl) {
-        if (!this.minecraft.options.hideMatchedNames().get() || !this.minecraft.isBlocked(this.guessChatUUID(component))) {
-            if (bl) {
-                this.minecraft.gui.setOverlayMessage(component, false);
-                this.minecraft.getNarrator().saySystemQueued(component);
+    public void handleSystemMessage(final Component message, final boolean overlay) {
+        if (!this.minecraft.options.hideMatchedNames().get() || !this.minecraft.isBlocked(this.guessChatUUID(message))) {
+            if (overlay) {
+                this.minecraft.gui.setOverlayMessage(message, false);
+                this.minecraft.getNarrator().saySystemQueued(message);
             } else {
-                this.minecraft.gui.getChat().addMessage(component);
-                this.logSystemMessage(component, Instant.now());
-                this.minecraft.getNarrator().saySystemChatQueued(component);
+                this.minecraft.gui.getChat().addMessage(message);
+                this.logSystemMessage(message, Instant.now());
+                this.minecraft.getNarrator().saySystemChatQueued(message);
             }
         }
     }
 
-    private UUID guessChatUUID(Component component) {
-        String string = StringDecomposer.getPlainText(component);
-        String string2 = StringUtils.substringBetween(string, "<", ">");
-        return string2 == null ? Util.NIL_UUID : this.minecraft.getPlayerSocialManager().getDiscoveredUUID(string2);
+    private UUID guessChatUUID(final Component message) {
+        String noFormatMessage = StringDecomposer.getPlainText(message);
+        String possibleMention = StringUtils.substringBetween(noFormatMessage, "<", ">");
+        return possibleMention == null ? Util.NIL_UUID : this.minecraft.getPlayerSocialManager().getDiscoveredUUID(possibleMention);
     }
 
-    private boolean isSenderLocalPlayer(UUID uUID) {
+    private boolean isSenderLocalPlayer(final UUID senderProfileId) {
         if (this.minecraft.isLocalServer() && this.minecraft.player != null) {
-            UUID uUID2 = this.minecraft.player.getGameProfile().id();
-            return uUID2.equals(uUID);
+            UUID localProfileId = this.minecraft.player.getGameProfile().id();
+            return localProfileId.equals(senderProfileId);
         } else {
             return false;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record Message(@Nullable MessageSignature signature, BooleanSupplier handler) {
+    private record Message(@Nullable MessageSignature signature, BooleanSupplier handler) {
         public boolean accept() {
             return this.handler.getAsBoolean();
         }

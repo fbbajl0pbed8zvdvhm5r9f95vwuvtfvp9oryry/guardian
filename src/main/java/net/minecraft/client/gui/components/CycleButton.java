@@ -34,41 +34,41 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     private final boolean displayOnlyValue;
     private final OptionInstance.TooltipSupplier<T> tooltipSupplier;
 
-    CycleButton(
-        int i,
-        int j,
-        int k,
-        int l,
-        Component component,
-        Component component2,
-        int m,
-        T object,
-        Supplier<T> supplier,
-        CycleButton.ValueListSupplier<T> valueListSupplier,
-        Function<T, Component> function,
-        Function<CycleButton<T>, MutableComponent> function2,
-        CycleButton.OnValueChange<T> onValueChange,
-        OptionInstance.TooltipSupplier<T> tooltipSupplier,
-        boolean bl
+    private CycleButton(
+        final int x,
+        final int y,
+        final int width,
+        final int height,
+        final Component message,
+        final Component name,
+        final int index,
+        final T value,
+        final Supplier<T> defaultValueSupplier,
+        final CycleButton.ValueListSupplier<T> values,
+        final Function<T, Component> valueStringifier,
+        final Function<CycleButton<T>, MutableComponent> narrationProvider,
+        final CycleButton.OnValueChange<T> onValueChange,
+        final OptionInstance.TooltipSupplier<T> tooltipSupplier,
+        final boolean displayOnlyValue
     ) {
-        super(i, j, k, l, component);
-        this.name = component2;
-        this.index = m;
-        this.defaultValueSupplier = supplier;
-        this.value = object;
-        this.values = valueListSupplier;
-        this.valueStringifier = function;
-        this.narrationProvider = function2;
+        super(x, y, width, height, message);
+        this.name = name;
+        this.index = index;
+        this.defaultValueSupplier = defaultValueSupplier;
+        this.value = value;
+        this.values = values;
+        this.valueStringifier = valueStringifier;
+        this.narrationProvider = narrationProvider;
         this.onValueChange = onValueChange;
-        this.displayOnlyValue = bl;
+        this.displayOnlyValue = displayOnlyValue;
         this.tooltipSupplier = tooltipSupplier;
         this.updateTooltip();
     }
 
     @Override
-    protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderDefaultSprite(guiGraphics);
-        this.renderDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        this.renderDefaultSprite(graphics);
+        this.renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
     }
 
     private void updateTooltip() {
@@ -76,46 +76,46 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     }
 
     @Override
-    public void onPress(InputWithModifiers inputWithModifiers) {
-        if (inputWithModifiers.hasShiftDown()) {
+    public void onPress(final InputWithModifiers input) {
+        if (input.hasShiftDown()) {
             this.cycleValue(-1);
         } else {
             this.cycleValue(1);
         }
     }
 
-    private void cycleValue(int i) {
+    private void cycleValue(final int delta) {
         List<T> list = this.values.getSelectedList();
-        this.index = Mth.positiveModulo(this.index + i, list.size());
-        T object = list.get(this.index);
-        this.updateValue(object);
-        this.onValueChange.onValueChange(this, object);
+        this.index = Mth.positiveModulo(this.index + delta, list.size());
+        T newValue = list.get(this.index);
+        this.updateValue(newValue);
+        this.onValueChange.onValueChange(this, newValue);
     }
 
-    private T getCycledValue(int i) {
+    private T getCycledValue(final int delta) {
         List<T> list = this.values.getSelectedList();
-        return list.get(Mth.positiveModulo(this.index + i, list.size()));
+        return list.get(Mth.positiveModulo(this.index + delta, list.size()));
     }
 
     @Override
-    public boolean mouseScrolled(double d, double e, double f, double g) {
-        if (g > 0.0) {
+    public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
+        if (scrollY > 0.0) {
             this.cycleValue(-1);
-        } else if (g < 0.0) {
+        } else if (scrollY < 0.0) {
             this.cycleValue(1);
         }
 
         return true;
     }
 
-    public void setValue(T object) {
+    public void setValue(final T newValue) {
         List<T> list = this.values.getSelectedList();
-        int i = list.indexOf(object);
-        if (i != -1) {
-            this.index = i;
+        int newIndex = list.indexOf(newValue);
+        if (newIndex != -1) {
+            this.index = newIndex;
         }
 
-        this.updateValue(object);
+        this.updateValue(newValue);
     }
 
     @Override
@@ -123,19 +123,19 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
         this.setValue(this.defaultValueSupplier.get());
     }
 
-    private void updateValue(T object) {
-        Component component = this.createLabelForValue(object);
-        this.setMessage(component);
-        this.value = object;
+    private void updateValue(final T newValue) {
+        Component newMessage = this.createLabelForValue(newValue);
+        this.setMessage(newMessage);
+        this.value = newValue;
         this.updateTooltip();
     }
 
-    private Component createLabelForValue(T object) {
-        return this.displayOnlyValue ? this.valueStringifier.apply(object) : this.createFullName(object);
+    private Component createLabelForValue(final T newValue) {
+        return this.displayOnlyValue ? this.valueStringifier.apply(newValue) : this.createFullName(newValue);
     }
 
-    private MutableComponent createFullName(T object) {
-        return CommonComponents.optionNameValue(this.name, this.valueStringifier.apply(object));
+    private MutableComponent createFullName(final T newValue) {
+        return CommonComponents.optionNameValue(this.name, this.valueStringifier.apply(newValue));
     }
 
     public T getValue() {
@@ -148,15 +148,15 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     }
 
     @Override
-    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
+    public void updateWidgetNarration(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
-            T object = this.getCycledValue(1);
-            Component component = this.createLabelForValue(object);
+            T nextValue = this.getCycledValue(1);
+            Component nextValueText = this.createLabelForValue(nextValue);
             if (this.isFocused()) {
-                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.cycle_button.usage.focused", component));
+                output.add(NarratedElementType.USAGE, Component.translatable("narration.cycle_button.usage.focused", nextValueText));
             } else {
-                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.cycle_button.usage.hovered", component));
+                output.add(NarratedElementType.USAGE, Component.translatable("narration.cycle_button.usage.hovered", nextValueText));
             }
         }
     }
@@ -165,20 +165,20 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
         return wrapDefaultNarrationMessage(this.displayOnlyValue ? this.createFullName(this.value) : this.getMessage());
     }
 
-    public static <T> CycleButton.Builder<T> builder(Function<T, Component> function, Supplier<T> supplier) {
-        return new CycleButton.Builder<>(function, supplier);
+    public static <T> CycleButton.Builder<T> builder(final Function<T, Component> valueStringifier, final Supplier<T> defaultValueSupplier) {
+        return new CycleButton.Builder<>(valueStringifier, defaultValueSupplier);
     }
 
-    public static <T> CycleButton.Builder<T> builder(Function<T, Component> function, T object) {
-        return new CycleButton.Builder<>(function, () -> object);
+    public static <T> CycleButton.Builder<T> builder(final Function<T, Component> valueStringifier, final T defaultValue) {
+        return new CycleButton.Builder<>(valueStringifier, () -> defaultValue);
     }
 
-    public static CycleButton.Builder<Boolean> booleanBuilder(Component component, Component component2, boolean bl) {
-        return new CycleButton.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? component : component2, () -> bl).withValues(BOOLEAN_OPTIONS);
+    public static CycleButton.Builder<Boolean> booleanBuilder(final Component trueText, final Component falseText, final boolean defaultValue) {
+        return new CycleButton.Builder<>(b -> b == Boolean.TRUE ? trueText : falseText, () -> defaultValue).withValues(BOOLEAN_OPTIONS);
     }
 
-    public static CycleButton.Builder<Boolean> onOffBuilder(boolean bl) {
-        return new CycleButton.Builder<>(boolean_ -> boolean_ == Boolean.TRUE ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF, () -> bl)
+    public static CycleButton.Builder<Boolean> onOffBuilder(final boolean initialValue) {
+        return new CycleButton.Builder<>(b -> b == Boolean.TRUE ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF, () -> initialValue)
             .withValues(BOOLEAN_OPTIONS);
     }
 
@@ -186,50 +186,50 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     public static class Builder<T> {
         private final Supplier<T> defaultValueSupplier;
         private final Function<T, Component> valueStringifier;
-        private OptionInstance.TooltipSupplier<T> tooltipSupplier = object -> null;
+        private OptionInstance.TooltipSupplier<T> tooltipSupplier = value -> null;
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private CycleButton.ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());
         private boolean displayOnlyValue;
 
-        public Builder(Function<T, Component> function, Supplier<T> supplier) {
-            this.valueStringifier = function;
-            this.defaultValueSupplier = supplier;
+        public Builder(final Function<T, Component> valueStringifier, final Supplier<T> defaultValueSupplier) {
+            this.valueStringifier = valueStringifier;
+            this.defaultValueSupplier = defaultValueSupplier;
         }
 
-        public CycleButton.Builder<T> withValues(Collection<T> collection) {
-            return this.withValues(CycleButton.ValueListSupplier.create(collection));
+        public CycleButton.Builder<T> withValues(final Collection<T> values) {
+            return this.withValues(CycleButton.ValueListSupplier.create(values));
         }
 
         @SafeVarargs
-        public final CycleButton.Builder<T> withValues(T... objects) {
-            return this.withValues(ImmutableList.copyOf(objects));
+        public final CycleButton.Builder<T> withValues(final T... values) {
+            return this.withValues(ImmutableList.copyOf(values));
         }
 
-        public CycleButton.Builder<T> withValues(List<T> list, List<T> list2) {
-            return this.withValues(CycleButton.ValueListSupplier.create(CycleButton.DEFAULT_ALT_LIST_SELECTOR, list, list2));
+        public CycleButton.Builder<T> withValues(final List<T> values, final List<T> altValues) {
+            return this.withValues(CycleButton.ValueListSupplier.create(CycleButton.DEFAULT_ALT_LIST_SELECTOR, values, altValues));
         }
 
-        public CycleButton.Builder<T> withValues(BooleanSupplier booleanSupplier, List<T> list, List<T> list2) {
-            return this.withValues(CycleButton.ValueListSupplier.create(booleanSupplier, list, list2));
+        public CycleButton.Builder<T> withValues(final BooleanSupplier altCondition, final List<T> values, final List<T> altValues) {
+            return this.withValues(CycleButton.ValueListSupplier.create(altCondition, values, altValues));
         }
 
-        public CycleButton.Builder<T> withValues(CycleButton.ValueListSupplier<T> valueListSupplier) {
+        public CycleButton.Builder<T> withValues(final CycleButton.ValueListSupplier<T> valueListSupplier) {
             this.values = valueListSupplier;
             return this;
         }
 
-        public CycleButton.Builder<T> withTooltip(OptionInstance.TooltipSupplier<T> tooltipSupplier) {
+        public CycleButton.Builder<T> withTooltip(final OptionInstance.TooltipSupplier<T> tooltipSupplier) {
             this.tooltipSupplier = tooltipSupplier;
             return this;
         }
 
-        public CycleButton.Builder<T> withCustomNarration(Function<CycleButton<T>, MutableComponent> function) {
-            this.narrationProvider = function;
+        public CycleButton.Builder<T> withCustomNarration(final Function<CycleButton<T>, MutableComponent> narrationProvider) {
+            this.narrationProvider = narrationProvider;
             return this;
         }
 
-        public CycleButton.Builder<T> displayOnlyValue(boolean bl) {
-            this.displayOnlyValue = bl;
+        public CycleButton.Builder<T> displayOnlyValue(final boolean flag) {
+            this.displayOnlyValue = flag;
             return this;
         }
 
@@ -237,38 +237,40 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
             return this.displayOnlyValue(true);
         }
 
-        public CycleButton<T> create(Component component, CycleButton.OnValueChange<T> onValueChange) {
-            return this.create(0, 0, 150, 20, component, onValueChange);
+        public CycleButton<T> create(final Component name, final CycleButton.OnValueChange<T> valueChangeListener) {
+            return this.create(0, 0, 150, 20, name, valueChangeListener);
         }
 
-        public CycleButton<T> create(int i, int j, int k, int l, Component component) {
-            return this.create(i, j, k, l, component, (cycleButton, object) -> {});
+        public CycleButton<T> create(final int x, final int y, final int width, final int height, final Component name) {
+            return this.create(x, y, width, height, name, (button, value) -> {});
         }
 
-        public CycleButton<T> create(int i, int j, int k, int l, Component component, CycleButton.OnValueChange<T> onValueChange) {
-            List<T> list = this.values.getDefaultList();
-            if (list.isEmpty()) {
+        public CycleButton<T> create(
+            final int x, final int y, final int width, final int height, final Component name, final CycleButton.OnValueChange<T> valueChangeListener
+        ) {
+            List<T> values = this.values.getDefaultList();
+            if (values.isEmpty()) {
                 throw new IllegalStateException("No values for cycle button");
             }
 
-            T object = this.defaultValueSupplier.get();
-            int m = list.indexOf(object);
-            Component component2 = this.valueStringifier.apply(object);
-            Component component3 = this.displayOnlyValue ? component2 : CommonComponents.optionNameValue(component, component2);
+            T initialValue = this.defaultValueSupplier.get();
+            int initialIndex = values.indexOf(initialValue);
+            Component valueText = this.valueStringifier.apply(initialValue);
+            Component initialTitle = this.displayOnlyValue ? valueText : CommonComponents.optionNameValue(name, valueText);
             return new CycleButton<>(
-                i,
-                j,
-                k,
-                l,
-                component3,
-                component,
-                m,
-                object,
+                x,
+                y,
+                width,
+                height,
+                initialTitle,
+                name,
+                initialIndex,
+                initialValue,
                 this.defaultValueSupplier,
                 this.values,
                 this.valueStringifier,
                 this.narrationProvider,
-                onValueChange,
+                valueChangeListener,
                 this.tooltipSupplier,
                 this.displayOnlyValue
             );
@@ -278,7 +280,7 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface OnValueChange<T> {
-        void onValueChange(CycleButton<T> cycleButton, T object);
+        void onValueChange(CycleButton<T> button, T value);
     }
 
     @Environment(EnvType.CLIENT)
@@ -287,33 +289,33 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
 
         List<T> getDefaultList();
 
-        static <T> CycleButton.ValueListSupplier<T> create(Collection<T> collection) {
-            final List<T> list = ImmutableList.copyOf(collection);
+        static <T> CycleButton.ValueListSupplier<T> create(final Collection<T> values) {
+            final List<T> copy = ImmutableList.copyOf(values);
             return new CycleButton.ValueListSupplier<T>() {
                 @Override
                 public List<T> getSelectedList() {
-                    return list;
+                    return copy;
                 }
 
                 @Override
                 public List<T> getDefaultList() {
-                    return list;
+                    return copy;
                 }
             };
         }
 
-        static <T> CycleButton.ValueListSupplier<T> create(final BooleanSupplier booleanSupplier, List<T> list, List<T> list2) {
-            final List<T> list3 = ImmutableList.copyOf(list);
-            final List<T> list4 = ImmutableList.copyOf(list2);
+        static <T> CycleButton.ValueListSupplier<T> create(final BooleanSupplier altSelector, final List<T> defaultList, final List<T> altList) {
+            final List<T> defaultCopy = ImmutableList.copyOf(defaultList);
+            final List<T> altCopy = ImmutableList.copyOf(altList);
             return new CycleButton.ValueListSupplier<T>() {
                 @Override
                 public List<T> getSelectedList() {
-                    return booleanSupplier.getAsBoolean() ? list4 : list3;
+                    return altSelector.getAsBoolean() ? altCopy : defaultCopy;
                 }
 
                 @Override
                 public List<T> getDefaultList() {
-                    return list3;
+                    return defaultCopy;
                 }
             };
         }

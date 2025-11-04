@@ -27,35 +27,35 @@ public class TrialSpawnerBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    public TrialSpawnerBlock(BlockBehaviour.Properties properties) {
+    public TrialSpawnerBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(STATE, TrialSpawnerState.INACTIVE).setValue(OMINOUS, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(STATE, OMINOUS);
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TrialSpawnerBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new TrialSpawnerBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
         return level instanceof ServerLevel serverLevel
             ? createTickerHelper(
-                blockEntityType,
+                type,
                 BlockEntityType.TRIAL_SPAWNER,
-                (levelx, blockPos, blockStatex, trialSpawnerBlockEntity) -> trialSpawnerBlockEntity.getTrialSpawner()
-                    .tickServer(serverLevel, blockPos, blockStatex.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
+                (innerLevel, pos, state, entity) -> entity.getTrialSpawner()
+                    .tickServer(serverLevel, pos, state.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
             )
             : createTickerHelper(
-                blockEntityType,
+                type,
                 BlockEntityType.TRIAL_SPAWNER,
-                (levelx, blockPos, blockStatex, trialSpawnerBlockEntity) -> trialSpawnerBlockEntity.getTrialSpawner()
-                    .tickClient(levelx, blockPos, blockStatex.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
+                (innerLevel, pos, state, entity) -> entity.getTrialSpawner()
+                    .tickClient(innerLevel, pos, state.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
             );
     }
 }

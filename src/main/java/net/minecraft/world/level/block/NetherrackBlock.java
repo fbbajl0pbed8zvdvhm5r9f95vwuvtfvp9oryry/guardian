@@ -18,18 +18,18 @@ public class NetherrackBlock extends Block implements BonemealableBlock {
         return CODEC;
     }
 
-    public NetherrackBlock(BlockBehaviour.Properties properties) {
+    public NetherrackBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        if (!levelReader.getBlockState(blockPos.above()).propagatesSkylightDown()) {
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        if (!level.getBlockState(pos.above()).propagatesSkylightDown()) {
             return false;
         }
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-1, -1, -1), blockPos.offset(1, 1, 1))) {
-            if (levelReader.getBlockState(blockPos2).is(BlockTags.NYLIUM)) {
+        for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            if (level.getBlockState(blockPos).is(BlockTags.NYLIUM)) {
                 return true;
             }
         }
@@ -38,36 +38,36 @@ public class NetherrackBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        boolean bl = false;
-        boolean bl2 = false;
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        boolean foundRed = false;
+        boolean foundBlue = false;
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-1, -1, -1), blockPos.offset(1, 1, 1))) {
-            BlockState blockState2 = serverLevel.getBlockState(blockPos2);
-            if (blockState2.is(Blocks.WARPED_NYLIUM)) {
-                bl2 = true;
+        for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            BlockState blockState = level.getBlockState(blockPos);
+            if (blockState.is(Blocks.WARPED_NYLIUM)) {
+                foundBlue = true;
             }
 
-            if (blockState2.is(Blocks.CRIMSON_NYLIUM)) {
-                bl = true;
+            if (blockState.is(Blocks.CRIMSON_NYLIUM)) {
+                foundRed = true;
             }
 
-            if (bl2 && bl) {
+            if (foundBlue && foundRed) {
                 break;
             }
         }
 
-        if (bl2 && bl) {
-            serverLevel.setBlock(blockPos, randomSource.nextBoolean() ? Blocks.WARPED_NYLIUM.defaultBlockState() : Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
-        } else if (bl2) {
-            serverLevel.setBlock(blockPos, Blocks.WARPED_NYLIUM.defaultBlockState(), 3);
-        } else if (bl) {
-            serverLevel.setBlock(blockPos, Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
+        if (foundBlue && foundRed) {
+            level.setBlock(pos, random.nextBoolean() ? Blocks.WARPED_NYLIUM.defaultBlockState() : Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
+        } else if (foundBlue) {
+            level.setBlock(pos, Blocks.WARPED_NYLIUM.defaultBlockState(), 3);
+        } else if (foundRed) {
+            level.setBlock(pos, Blocks.CRIMSON_NYLIUM.defaultBlockState(), 3);
         }
     }
 

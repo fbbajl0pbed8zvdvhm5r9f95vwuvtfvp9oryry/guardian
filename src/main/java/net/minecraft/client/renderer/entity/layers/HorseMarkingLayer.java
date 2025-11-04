@@ -11,45 +11,52 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HorseRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.horse.Markings;
 
 @Environment(EnvType.CLIENT)
 public class HorseMarkingLayer extends RenderLayer<HorseRenderState, HorseModel> {
-    private static final ResourceLocation INVISIBLE_TEXTURE = ResourceLocation.withDefaultNamespace("invisible");
-    private static final Map<Markings, ResourceLocation> LOCATION_BY_MARKINGS = Maps.newEnumMap(
+    private static final Identifier INVISIBLE_TEXTURE = Identifier.withDefaultNamespace("invisible");
+    private static final Map<Markings, Identifier> TEXTURE_BY_MARKINGS = Maps.newEnumMap(
         Map.of(
             Markings.NONE,
             INVISIBLE_TEXTURE,
             Markings.WHITE,
-            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_markings_white.png"),
+            Identifier.withDefaultNamespace("textures/entity/horse/horse_markings_white.png"),
             Markings.WHITE_FIELD,
-            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_markings_whitefield.png"),
+            Identifier.withDefaultNamespace("textures/entity/horse/horse_markings_whitefield.png"),
             Markings.WHITE_DOTS,
-            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_markings_whitedots.png"),
+            Identifier.withDefaultNamespace("textures/entity/horse/horse_markings_whitedots.png"),
             Markings.BLACK_DOTS,
-            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_markings_blackdots.png")
+            Identifier.withDefaultNamespace("textures/entity/horse/horse_markings_blackdots.png")
         )
     );
 
-    public HorseMarkingLayer(RenderLayerParent<HorseRenderState, HorseModel> renderLayerParent) {
-        super(renderLayerParent);
+    public HorseMarkingLayer(final RenderLayerParent<HorseRenderState, HorseModel> renderer) {
+        super(renderer);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, HorseRenderState horseRenderState, float f, float g) {
-        ResourceLocation resourceLocation = LOCATION_BY_MARKINGS.get(horseRenderState.markings);
-        if (resourceLocation != INVISIBLE_TEXTURE && !horseRenderState.isInvisible) {
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final HorseRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        Identifier texture = TEXTURE_BY_MARKINGS.get(state.markings);
+        if (texture != INVISIBLE_TEXTURE && !state.isInvisible) {
             submitNodeCollector.order(1)
                 .submitModel(
                     this.getParentModel(),
-                    horseRenderState,
+                    state,
                     poseStack,
-                    RenderTypes.entityTranslucent(resourceLocation),
-                    i,
-                    LivingEntityRenderer.getOverlayCoords(horseRenderState, 0.0F),
+                    RenderTypes.entityTranslucent(texture),
+                    lightCoords,
+                    LivingEntityRenderer.getOverlayCoords(state, 0.0F),
                     -1,
                     null,
-                    horseRenderState.outlineColor,
+                    state.outlineColor,
                     null
                 );
         }

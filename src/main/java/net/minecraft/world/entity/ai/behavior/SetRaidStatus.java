@@ -8,15 +8,15 @@ import net.minecraft.world.entity.schedule.Activity;
 
 public class SetRaidStatus {
     public static BehaviorControl<LivingEntity> create() {
-        return BehaviorBuilder.create(instance -> instance.point((serverLevel, livingEntity, l) -> {
-            if (serverLevel.random.nextInt(20) != 0) {
+        return BehaviorBuilder.create(i -> i.point((level, body, timestamp) -> {
+            if (level.random.nextInt(20) != 0) {
                 return false;
             }
 
-            Brain<?> brain = livingEntity.getBrain();
-            Raid raid = serverLevel.getRaidAt(livingEntity.blockPosition());
-            if (raid != null) {
-                if (raid.hasFirstWaveSpawned() && !raid.isBetweenWaves()) {
+            Brain<?> brain = body.getBrain();
+            Raid nearbyRaid = level.getRaidAt(body.blockPosition());
+            if (nearbyRaid != null) {
+                if (nearbyRaid.hasFirstWaveSpawned() && !nearbyRaid.isBetweenWaves()) {
                     brain.setDefaultActivity(Activity.RAID);
                     brain.setActiveActivityIfPossible(Activity.RAID);
                 } else {

@@ -6,12 +6,12 @@ import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class TextFieldHelper {
@@ -24,87 +24,91 @@ public class TextFieldHelper {
     private int selectionPos;
 
     public TextFieldHelper(
-        Supplier<String> supplier, Consumer<String> consumer, Supplier<String> supplier2, Consumer<String> consumer2, Predicate<String> predicate
+        final Supplier<String> getMessageFn,
+        final Consumer<String> setMessageFn,
+        final Supplier<String> getClipboardFn,
+        final Consumer<String> setClipboardFn,
+        final Predicate<String> stringValidator
     ) {
-        this.getMessageFn = supplier;
-        this.setMessageFn = consumer;
-        this.getClipboardFn = supplier2;
-        this.setClipboardFn = consumer2;
-        this.stringValidator = predicate;
+        this.getMessageFn = getMessageFn;
+        this.setMessageFn = setMessageFn;
+        this.getClipboardFn = getClipboardFn;
+        this.setClipboardFn = setClipboardFn;
+        this.stringValidator = stringValidator;
         this.setCursorToEnd();
     }
 
-    public static Supplier<String> createClipboardGetter(Minecraft minecraft) {
+    public static Supplier<String> createClipboardGetter(final Minecraft minecraft) {
         return () -> getClipboardContents(minecraft);
     }
 
-    public static String getClipboardContents(Minecraft minecraft) {
+    public static String getClipboardContents(final Minecraft minecraft) {
         return ChatFormatting.stripFormatting(minecraft.keyboardHandler.getClipboard().replaceAll("\\r", ""));
     }
 
-    public static Consumer<String> createClipboardSetter(Minecraft minecraft) {
-        return string -> setClipboardContents(minecraft, string);
+    public static Consumer<String> createClipboardSetter(final Minecraft minecraft) {
+        return text -> setClipboardContents(minecraft, text);
     }
 
-    public static void setClipboardContents(Minecraft minecraft, String string) {
-        minecraft.keyboardHandler.setClipboard(string);
+    public static void setClipboardContents(final Minecraft minecraft, final String text) {
+        minecraft.keyboardHandler.setClipboard(text);
     }
 
-    public boolean charTyped(CharacterEvent characterEvent) {
-        if (characterEvent.isAllowedChatCharacter()) {
-            this.insertText(this.getMessageFn.get(), characterEvent.codepointAsString());
+    public boolean charTyped(final CharacterEvent event) {
+        if (event.isAllowedChatCharacter()) {
+            this.insertText(this.getMessageFn.get(), event.codepointAsString());
         }
 
         return true;
     }
 
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.isSelectAll()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.isSelectAll()) {
             this.selectAll();
             return true;
         }
 
-        if (keyEvent.isCopy()) {
+        if (event.isCopy()) {
             this.copy();
             return true;
         }
 
-        if (keyEvent.isPaste()) {
+        if (event.isPaste()) {
             this.paste();
             return true;
         }
 
-        if (keyEvent.isCut()) {
+        if (event.isCut()) {
             this.cut();
             return true;
         }
 
-        TextFieldHelper.CursorStep cursorStep = keyEvent.hasControlDownWithQuirk() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
-        if (keyEvent.key() == 259) {
+        TextFieldHelper.CursorStep cursorStep = event.hasControlDownWithQuirk() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
+        if (event.key() == 259) {
             this.removeFromCursor(-1, cursorStep);
             return true;
         }
 
-        if (keyEvent.key() == 261) {
+        if (event.key() == 261) {
             this.removeFromCursor(1, cursorStep);
         } else {
-            if (keyEvent.isLeft()) {
-                this.moveBy(-1, keyEvent.hasShiftDown(), cursorStep);
+            if (event.isLeft()) {
+                this.moveBy(-1, event.hasShiftDown(), cursorStep);
                 return true;
             }
 
-            if (keyEvent.isRight()) {
-                this.moveBy(1, keyEvent.hasShiftDown(), cursorStep);
+            if (event.isRight()) {
+                this.moveBy(1, event.hasShiftDown(), cursorStep);
                 return true;
             }
 
-            if (keyEvent.key() == 268) {
-                this.setCursorToStart(keyEvent.hasShiftDown());
+            if (event.key() == 268) {
+                this.setCursorToStart(event.hasShiftDown());
                 return true;
             }
 
-            if (keyEvent.key() == 269) {
-                this.setCursorToEnd(keyEvent.hasShiftDown());
+            if (event.key() == 269) {
+                this.setCursorToEnd(event.hasShiftDown());
                 return true;
             }
         }
@@ -112,100 +116,100 @@ public class TextFieldHelper {
         return false;
     }
 
-    private int clampToMsgLength(int i) {
-        return Mth.clamp(i, 0, this.getMessageFn.get().length());
+    private int clampToMsgLength(final int value) {
+        return Mth.clamp(value, 0, this.getMessageFn.get().length());
     }
 
-    private void insertText(String string, String string2) {
+    private void insertText(String message, final String text) {
         if (this.selectionPos != this.cursorPos) {
-            string = this.deleteSelection(string);
+            message = this.deleteSelection(message);
         }
 
-        this.cursorPos = Mth.clamp(this.cursorPos, 0, string.length());
-        String string3 = new StringBuilder(string).insert(this.cursorPos, string2).toString();
-        if (this.stringValidator.test(string3)) {
-            this.setMessageFn.accept(string3);
-            this.selectionPos = this.cursorPos = Math.min(string3.length(), this.cursorPos + string2.length());
+        this.cursorPos = Mth.clamp(this.cursorPos, 0, message.length());
+        String newPageText = new StringBuilder(message).insert(this.cursorPos, text).toString();
+        if (this.stringValidator.test(newPageText)) {
+            this.setMessageFn.accept(newPageText);
+            this.selectionPos = this.cursorPos = Math.min(newPageText.length(), this.cursorPos + text.length());
         }
     }
 
-    public void insertText(String string) {
-        this.insertText(this.getMessageFn.get(), string);
+    public void insertText(final String text) {
+        this.insertText(this.getMessageFn.get(), text);
     }
 
-    private void resetSelectionIfNeeded(boolean bl) {
-        if (!bl) {
+    private void resetSelectionIfNeeded(final boolean selecting) {
+        if (!selecting) {
             this.selectionPos = this.cursorPos;
         }
     }
 
-    public void moveBy(int i, boolean bl, TextFieldHelper.CursorStep cursorStep) {
-        switch (cursorStep) {
+    public void moveBy(final int count, final boolean selecting, final TextFieldHelper.CursorStep scope) {
+        switch (scope) {
             case CHARACTER:
-                this.moveByChars(i, bl);
+                this.moveByChars(count, selecting);
                 break;
             case WORD:
-                this.moveByWords(i, bl);
+                this.moveByWords(count, selecting);
         }
     }
 
-    public void moveByChars(int i) {
-        this.moveByChars(i, false);
+    public void moveByChars(final int count) {
+        this.moveByChars(count, false);
     }
 
-    public void moveByChars(int i, boolean bl) {
-        this.cursorPos = Util.offsetByCodepoints(this.getMessageFn.get(), this.cursorPos, i);
-        this.resetSelectionIfNeeded(bl);
+    public void moveByChars(final int count, final boolean selecting) {
+        this.cursorPos = Util.offsetByCodepoints(this.getMessageFn.get(), this.cursorPos, count);
+        this.resetSelectionIfNeeded(selecting);
     }
 
-    public void moveByWords(int i) {
-        this.moveByWords(i, false);
+    public void moveByWords(final int count) {
+        this.moveByWords(count, false);
     }
 
-    public void moveByWords(int i, boolean bl) {
-        this.cursorPos = StringSplitter.getWordPosition(this.getMessageFn.get(), i, this.cursorPos, true);
-        this.resetSelectionIfNeeded(bl);
+    public void moveByWords(final int count, final boolean selecting) {
+        this.cursorPos = StringSplitter.getWordPosition(this.getMessageFn.get(), count, this.cursorPos, true);
+        this.resetSelectionIfNeeded(selecting);
     }
 
-    public void removeFromCursor(int i, TextFieldHelper.CursorStep cursorStep) {
-        switch (cursorStep) {
+    public void removeFromCursor(final int count, final TextFieldHelper.CursorStep scope) {
+        switch (scope) {
             case CHARACTER:
-                this.removeCharsFromCursor(i);
+                this.removeCharsFromCursor(count);
                 break;
             case WORD:
-                this.removeWordsFromCursor(i);
+                this.removeWordsFromCursor(count);
         }
     }
 
-    public void removeWordsFromCursor(int i) {
-        int j = StringSplitter.getWordPosition(this.getMessageFn.get(), i, this.cursorPos, true);
-        this.removeCharsFromCursor(j - this.cursorPos);
+    public void removeWordsFromCursor(final int count) {
+        int wordPosition = StringSplitter.getWordPosition(this.getMessageFn.get(), count, this.cursorPos, true);
+        this.removeCharsFromCursor(wordPosition - this.cursorPos);
     }
 
-    public void removeCharsFromCursor(int i) {
-        String string = this.getMessageFn.get();
-        if (!string.isEmpty()) {
-            String string2;
+    public void removeCharsFromCursor(final int count) {
+        String message = this.getMessageFn.get();
+        if (!message.isEmpty()) {
+            String newMessage;
             if (this.selectionPos != this.cursorPos) {
-                string2 = this.deleteSelection(string);
+                newMessage = this.deleteSelection(message);
             } else {
-                int j = Util.offsetByCodepoints(string, this.cursorPos, i);
-                int k = Math.min(j, this.cursorPos);
-                int l = Math.max(j, this.cursorPos);
-                string2 = new StringBuilder(string).delete(k, l).toString();
-                if (i < 0) {
-                    this.selectionPos = this.cursorPos = k;
+                int otherPos = Util.offsetByCodepoints(message, this.cursorPos, count);
+                int start = Math.min(otherPos, this.cursorPos);
+                int end = Math.max(otherPos, this.cursorPos);
+                newMessage = new StringBuilder(message).delete(start, end).toString();
+                if (count < 0) {
+                    this.selectionPos = this.cursorPos = start;
                 }
             }
 
-            this.setMessageFn.accept(string2);
+            this.setMessageFn.accept(newMessage);
         }
     }
 
     public void cut() {
-        String string = this.getMessageFn.get();
-        this.setClipboardFn.accept(this.getSelected(string));
-        this.setMessageFn.accept(this.deleteSelection(string));
+        String message = this.getMessageFn.get();
+        this.setClipboardFn.accept(this.getSelected(message));
+        this.setMessageFn.accept(this.deleteSelection(message));
     }
 
     public void paste() {
@@ -222,67 +226,67 @@ public class TextFieldHelper {
         this.cursorPos = this.getMessageFn.get().length();
     }
 
-    private String getSelected(String string) {
-        int i = Math.min(this.cursorPos, this.selectionPos);
-        int j = Math.max(this.cursorPos, this.selectionPos);
-        return string.substring(i, j);
+    private String getSelected(final String text) {
+        int startIndex = Math.min(this.cursorPos, this.selectionPos);
+        int endIndex = Math.max(this.cursorPos, this.selectionPos);
+        return text.substring(startIndex, endIndex);
     }
 
-    private String deleteSelection(String string) {
+    private String deleteSelection(final String message) {
         if (this.selectionPos == this.cursorPos) {
-            return string;
+            return message;
         }
 
-        int i = Math.min(this.cursorPos, this.selectionPos);
-        int j = Math.max(this.cursorPos, this.selectionPos);
-        String string2 = string.substring(0, i) + string.substring(j);
-        this.selectionPos = this.cursorPos = i;
-        return string2;
+        int startIndex = Math.min(this.cursorPos, this.selectionPos);
+        int endIndex = Math.max(this.cursorPos, this.selectionPos);
+        String updatedText = message.substring(0, startIndex) + message.substring(endIndex);
+        this.selectionPos = this.cursorPos = startIndex;
+        return updatedText;
     }
 
     public void setCursorToStart() {
         this.setCursorToStart(false);
     }
 
-    public void setCursorToStart(boolean bl) {
+    public void setCursorToStart(final boolean selecting) {
         this.cursorPos = 0;
-        this.resetSelectionIfNeeded(bl);
+        this.resetSelectionIfNeeded(selecting);
     }
 
     public void setCursorToEnd() {
         this.setCursorToEnd(false);
     }
 
-    public void setCursorToEnd(boolean bl) {
+    public void setCursorToEnd(final boolean selecting) {
         this.cursorPos = this.getMessageFn.get().length();
-        this.resetSelectionIfNeeded(bl);
+        this.resetSelectionIfNeeded(selecting);
     }
 
     public int getCursorPos() {
         return this.cursorPos;
     }
 
-    public void setCursorPos(int i) {
-        this.setCursorPos(i, true);
+    public void setCursorPos(final int value) {
+        this.setCursorPos(value, true);
     }
 
-    public void setCursorPos(int i, boolean bl) {
-        this.cursorPos = this.clampToMsgLength(i);
-        this.resetSelectionIfNeeded(bl);
+    public void setCursorPos(final int value, final boolean selecting) {
+        this.cursorPos = this.clampToMsgLength(value);
+        this.resetSelectionIfNeeded(selecting);
     }
 
     public int getSelectionPos() {
         return this.selectionPos;
     }
 
-    public void setSelectionPos(int i) {
-        this.selectionPos = this.clampToMsgLength(i);
+    public void setSelectionPos(final int value) {
+        this.selectionPos = this.clampToMsgLength(value);
     }
 
-    public void setSelectionRange(int i, int j) {
-        int k = this.getMessageFn.get().length();
-        this.cursorPos = Mth.clamp(i, 0, k);
-        this.selectionPos = Mth.clamp(j, 0, k);
+    public void setSelectionRange(final int start, final int end) {
+        int maxSize = this.getMessageFn.get().length();
+        this.cursorPos = Mth.clamp(start, 0, maxSize);
+        this.selectionPos = Mth.clamp(end, 0, maxSize);
     }
 
     public boolean isSelecting() {

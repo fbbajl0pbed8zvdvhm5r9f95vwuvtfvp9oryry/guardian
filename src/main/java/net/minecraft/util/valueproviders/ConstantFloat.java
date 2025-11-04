@@ -9,12 +9,12 @@ public class ConstantFloat extends FloatProvider {
     public static final MapCodec<ConstantFloat> CODEC = Codec.FLOAT.fieldOf("value").xmap(ConstantFloat::of, ConstantFloat::getValue);
     private final float value;
 
-    public static ConstantFloat of(float f) {
-        return f == 0.0F ? ZERO : new ConstantFloat(f);
+    public static ConstantFloat of(final float value) {
+        return value == 0.0F ? ZERO : new ConstantFloat(value);
     }
 
-    private ConstantFloat(float f) {
-        this.value = f;
+    private ConstantFloat(final float value) {
+        this.value = value;
     }
 
     public float getValue() {
@@ -22,7 +22,7 @@ public class ConstantFloat extends FloatProvider {
     }
 
     @Override
-    public float sample(RandomSource randomSource) {
+    public float sample(final RandomSource random) {
         return this.value;
     }
 

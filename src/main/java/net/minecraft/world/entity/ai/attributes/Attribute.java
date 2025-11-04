@@ -17,9 +17,9 @@ public class Attribute {
     private final String descriptionId;
     private Attribute.Sentiment sentiment = Attribute.Sentiment.POSITIVE;
 
-    protected Attribute(String string, double d) {
-        this.defaultValue = d;
-        this.descriptionId = string;
+    protected Attribute(final String descriptionId, final double defaultValue) {
+        this.defaultValue = defaultValue;
+        this.descriptionId = descriptionId;
     }
 
     public double getDefaultValue() {
@@ -30,26 +30,26 @@ public class Attribute {
         return this.syncable;
     }
 
-    public Attribute setSyncable(boolean bl) {
-        this.syncable = bl;
+    public Attribute setSyncable(final boolean syncable) {
+        this.syncable = syncable;
         return this;
     }
 
-    public Attribute setSentiment(Attribute.Sentiment sentiment) {
+    public Attribute setSentiment(final Attribute.Sentiment sentiment) {
         this.sentiment = sentiment;
         return this;
     }
 
-    public double sanitizeValue(double d) {
-        return d;
+    public double sanitizeValue(final double value) {
+        return value;
     }
 
     public String getDescriptionId() {
         return this.descriptionId;
     }
 
-    public ChatFormatting getStyle(boolean bl) {
-        return this.sentiment.getStyle(bl);
+    public ChatFormatting getStyle(final boolean valueIncrease) {
+        return this.sentiment.getStyle(valueIncrease);
     }
 
     public enum Sentiment {
@@ -57,11 +57,11 @@ public class Attribute {
         NEUTRAL,
         NEGATIVE;
 
-        public ChatFormatting getStyle(boolean bl) {
+        public ChatFormatting getStyle(final boolean valueIncrease) {
             return switch (this) {
-                case POSITIVE -> bl ? ChatFormatting.BLUE : ChatFormatting.RED;
+                case POSITIVE -> valueIncrease ? ChatFormatting.BLUE : ChatFormatting.RED;
                 case NEUTRAL -> ChatFormatting.GRAY;
-                case NEGATIVE -> bl ? ChatFormatting.RED : ChatFormatting.BLUE;
+                case NEGATIVE -> valueIncrease ? ChatFormatting.RED : ChatFormatting.BLUE;
             };
         }
     }

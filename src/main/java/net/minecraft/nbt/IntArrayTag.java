@@ -10,31 +10,31 @@ import org.apache.commons.lang3.ArrayUtils;
 public final class IntArrayTag implements CollectionTag {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<IntArrayTag> TYPE = new TagType.VariableSize<IntArrayTag>() {
-        public IntArrayTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return new IntArrayTag(readAccounted(dataInput, nbtAccounter));
+        public IntArrayTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            return new IntArrayTag(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            return output.visit(readAccounted(input, accounter));
         }
 
-        private static int[] readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(24L);
-            int i = dataInput.readInt();
-            nbtAccounter.accountBytes(4L, i);
-            int[] is = new int[i];
+        private static int[] readAccounted(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(24L);
+            int length = input.readInt();
+            accounter.accountBytes(4L, length);
+            int[] data = new int[length];
 
-            for (int j = 0; j < i; j++) {
-                is[j] = dataInput.readInt();
+            for (int i = 0; i < length; i++) {
+                data[i] = input.readInt();
             }
 
-            return is;
+            return data;
         }
 
         @Override
-        public void skip(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            dataInput.skipBytes(dataInput.readInt() * 4);
+        public void skip(final DataInput input, final NbtAccounter accounter) throws IOException {
+            input.skipBytes(input.readInt() * 4);
         }
 
         @Override
@@ -49,16 +49,16 @@ public final class IntArrayTag implements CollectionTag {
     };
     private int[] data;
 
-    public IntArrayTag(int[] is) {
-        this.data = is;
+    public IntArrayTag(final int[] data) {
+        this.data = data;
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeInt(this.data.length);
+    public void write(final DataOutput output) throws IOException {
+        output.writeInt(this.data.length);
 
         for (int i : this.data) {
-            dataOutput.writeInt(i);
+            output.writeInt(i);
         }
     }
 
@@ -79,20 +79,20 @@ public final class IntArrayTag implements CollectionTag {
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitIntArray(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitIntArray(this);
+        return visitor.build();
     }
 
     public IntArrayTag copy() {
-        int[] is = new int[this.data.length];
-        System.arraycopy(this.data, 0, is, 0, this.data.length);
-        return new IntArrayTag(is);
+        int[] cp = new int[this.data.length];
+        System.arraycopy(this.data, 0, cp, 0, this.data.length);
+        return new IntArrayTag(cp);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof IntArrayTag && Arrays.equals(this.data, ((IntArrayTag)object).data);
+    public boolean equals(final Object obj) {
+        return this == obj ? true : obj instanceof IntArrayTag && Arrays.equals(this.data, ((IntArrayTag)obj).data);
     }
 
     @Override
@@ -105,8 +105,8 @@ public final class IntArrayTag implements CollectionTag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitIntArray(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitIntArray(this);
     }
 
     @Override
@@ -114,14 +114,14 @@ public final class IntArrayTag implements CollectionTag {
         return this.data.length;
     }
 
-    public IntTag get(int i) {
-        return IntTag.valueOf(this.data[i]);
+    public IntTag get(final int index) {
+        return IntTag.valueOf(this.data[index]);
     }
 
     @Override
-    public boolean setTag(int i, Tag tag) {
-        if (tag instanceof NumericTag numericTag) {
-            this.data[i] = numericTag.intValue();
+    public boolean setTag(final int index, final Tag tag) {
+        if (tag instanceof NumericTag numeric) {
+            this.data[index] = numeric.intValue();
             return true;
         } else {
             return false;
@@ -129,19 +129,19 @@ public final class IntArrayTag implements CollectionTag {
     }
 
     @Override
-    public boolean addTag(int i, Tag tag) {
-        if (tag instanceof NumericTag numericTag) {
-            this.data = ArrayUtils.add(this.data, i, numericTag.intValue());
+    public boolean addTag(final int index, final Tag tag) {
+        if (tag instanceof NumericTag numeric) {
+            this.data = ArrayUtils.add(this.data, index, numeric.intValue());
             return true;
         } else {
             return false;
         }
     }
 
-    public IntTag remove(int i) {
-        int j = this.data[i];
-        this.data = ArrayUtils.remove(this.data, i);
-        return IntTag.valueOf(j);
+    public IntTag remove(final int index) {
+        int prev = this.data[index];
+        this.data = ArrayUtils.remove(this.data, index);
+        return IntTag.valueOf(prev);
     }
 
     @Override
@@ -155,8 +155,8 @@ public final class IntArrayTag implements CollectionTag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.data);
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visit(this.data);
     }
 }
 

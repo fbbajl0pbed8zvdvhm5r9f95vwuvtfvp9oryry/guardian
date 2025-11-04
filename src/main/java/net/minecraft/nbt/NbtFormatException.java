@@ -1,8 +1,8 @@
 package net.minecraft.nbt;
 
 public class NbtFormatException extends NbtException {
-    public NbtFormatException(String string) {
-        super(string);
+    public NbtFormatException(final String message) {
+        super(message);
     }
 }
 

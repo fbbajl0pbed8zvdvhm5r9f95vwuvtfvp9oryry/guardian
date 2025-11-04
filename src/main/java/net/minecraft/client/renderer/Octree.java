@@ -14,40 +14,47 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class Octree {
     private final Octree.Branch root;
-    final BlockPos cameraSectionCenter;
+    private final BlockPos cameraSectionCenter;
 
-    public Octree(SectionPos sectionPos, int i, int j, int k) {
-        int l = i * 2 + 1;
-        int m = Mth.smallestEncompassingPowerOfTwo(l);
-        int n = i * 16;
-        BlockPos blockPos = sectionPos.origin();
-        this.cameraSectionCenter = sectionPos.center();
-        int o = blockPos.getX() - n;
-        int p = o + m * 16 - 1;
-        int q = m >= j ? k : blockPos.getY() - n;
-        int r = q + m * 16 - 1;
-        int s = blockPos.getZ() - n;
-        int t = s + m * 16 - 1;
-        this.root = new Octree.Branch(new BoundingBox(o, q, s, p, r, t));
+    public Octree(final SectionPos cameraSection, final int renderDistance, final int sectionsPerChunk, final int minBlockY) {
+        int visibleAreaDiameterInSections = renderDistance * 2 + 1;
+        int boundingBoxSizeInSections = Mth.smallestEncompassingPowerOfTwo(visibleAreaDiameterInSections);
+        int distanceToBBEdgeInBlocks = renderDistance * 16;
+        BlockPos cameraSectionOrigin = cameraSection.origin();
+        this.cameraSectionCenter = cameraSection.center();
+        int minX = cameraSectionOrigin.getX() - distanceToBBEdgeInBlocks;
+        int maxX = minX + boundingBoxSizeInSections * 16 - 1;
+        int minY = boundingBoxSizeInSections >= sectionsPerChunk ? minBlockY : cameraSectionOrigin.getY() - distanceToBBEdgeInBlocks;
+        int maxY = minY + boundingBoxSizeInSections * 16 - 1;
+        int minZ = cameraSectionOrigin.getZ() - distanceToBBEdgeInBlocks;
+        int maxZ = minZ + boundingBoxSizeInSections * 16 - 1;
+        this.root = new Octree.Branch(new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ));
     }
 
-    public boolean add(SectionRenderDispatcher.RenderSection renderSection) {
-        return this.root.add(renderSection);
+    public boolean add(final SectionRenderDispatcher.RenderSection section) {
+        return this.root.add(section);
     }
 
-    public void visitNodes(Octree.OctreeVisitor octreeVisitor, Frustum frustum, int i) {
-        this.root.visitNodes(octreeVisitor, false, frustum, 0, i, true);
+    public void visitNodes(final Octree.OctreeVisitor visitor, final Frustum frustum, final int closeDistance) {
+        this.root.visitNodes(visitor, false, frustum, 0, closeDistance, true);
     }
 
-    boolean isClose(double d, double e, double f, double g, double h, double i, int j) {
-        int k = this.cameraSectionCenter.getX();
-        int l = this.cameraSectionCenter.getY();
-        int m = this.cameraSectionCenter.getZ();
-        return k > d - j && k < g + j && l > e - j && l < h + j && m > f - j && m < i + j;
+    private boolean isClose(
+        final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ, final int closeDistance
+    ) {
+        int cameraX = this.cameraSectionCenter.getX();
+        int cameraY = this.cameraSectionCenter.getY();
+        int cameraZ = this.cameraSectionCenter.getZ();
+        return cameraX > minX - closeDistance
+            && cameraX < maxX + closeDistance
+            && cameraY > minY - closeDistance
+            && cameraY < maxY + closeDistance
+            && cameraZ > minZ - closeDistance
+            && cameraZ < maxZ + closeDistance;
     }
 
     @Environment(EnvType.CLIENT)
-    enum AxisSorting {
+    private enum AxisSorting {
         XYZ(4, 2, 1),
         XZY(4, 1, 2),
         YXZ(2, 4, 1),
@@ -55,29 +62,29 @@ public class Octree {
         ZXY(2, 1, 4),
         ZYX(1, 2, 4);
 
-        final int xShift;
-        final int yShift;
-        final int zShift;
+        private final int xShift;
+        private final int yShift;
+        private final int zShift;
 
-        AxisSorting(final int i, final int j, final int k) {
-            this.xShift = i;
-            this.yShift = j;
-            this.zShift = k;
+        AxisSorting(final int xShift, final int yShift, final int zShift) {
+            this.xShift = xShift;
+            this.yShift = yShift;
+            this.zShift = zShift;
         }
 
-        public static Octree.AxisSorting getAxisSorting(int i, int j, int k) {
-            if (i > j && i > k) {
-                return j > k ? XYZ : XZY;
-            } else if (j > i && j > k) {
-                return i > k ? YXZ : YZX;
+        public static Octree.AxisSorting getAxisSorting(final int absXDiff, final int absYDiff, final int absZDiff) {
+            if (absXDiff > absYDiff && absXDiff > absZDiff) {
+                return absYDiff > absZDiff ? XYZ : XZY;
+            } else if (absYDiff > absXDiff && absYDiff > absZDiff) {
+                return absXDiff > absZDiff ? YXZ : YZX;
             } else {
-                return i > j ? ZXY : ZYX;
+                return absXDiff > absYDiff ? ZXY : ZYX;
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class Branch implements Octree.Node {
+    private class Branch implements Octree.Node {
         private final Octree.@Nullable Node[] nodes = new Octree.Node[8];
         private final BoundingBox boundingBox;
         private final int bbCenterX;
@@ -93,105 +100,109 @@ public class Octree {
             this.bbCenterX = this.boundingBox.minX() + this.boundingBox.getXSpan() / 2;
             this.bbCenterY = this.boundingBox.minY() + this.boundingBox.getYSpan() / 2;
             this.bbCenterZ = this.boundingBox.minZ() + this.boundingBox.getZSpan() / 2;
-            int i = Octree.this.cameraSectionCenter.getX() - this.bbCenterX;
-            int j = Octree.this.cameraSectionCenter.getY() - this.bbCenterY;
-            int k = Octree.this.cameraSectionCenter.getZ() - this.bbCenterZ;
-            this.sorting = Octree.AxisSorting.getAxisSorting(Math.abs(i), Math.abs(j), Math.abs(k));
-            this.cameraXDiffNegative = i < 0;
-            this.cameraYDiffNegative = j < 0;
-            this.cameraZDiffNegative = k < 0;
+            int cameraXDiff = Octree.this.cameraSectionCenter.getX() - this.bbCenterX;
+            int cameraYDiff = Octree.this.cameraSectionCenter.getY() - this.bbCenterY;
+            int cameraZDiff = Octree.this.cameraSectionCenter.getZ() - this.bbCenterZ;
+            this.sorting = Octree.AxisSorting.getAxisSorting(Math.abs(cameraXDiff), Math.abs(cameraYDiff), Math.abs(cameraZDiff));
+            this.cameraXDiffNegative = cameraXDiff < 0;
+            this.cameraYDiffNegative = cameraYDiff < 0;
+            this.cameraZDiffNegative = cameraZDiff < 0;
         }
 
-        public boolean add(SectionRenderDispatcher.RenderSection renderSection) {
-            long l = renderSection.getSectionNode();
-            boolean bl = SectionPos.sectionToBlockCoord(SectionPos.x(l)) - this.bbCenterX < 0;
-            boolean bl2 = SectionPos.sectionToBlockCoord(SectionPos.y(l)) - this.bbCenterY < 0;
-            boolean bl3 = SectionPos.sectionToBlockCoord(SectionPos.z(l)) - this.bbCenterZ < 0;
-            boolean bl4 = bl != this.cameraXDiffNegative;
-            boolean bl5 = bl2 != this.cameraYDiffNegative;
-            boolean bl6 = bl3 != this.cameraZDiffNegative;
-            int i = getNodeIndex(this.sorting, bl4, bl5, bl6);
+        public boolean add(final SectionRenderDispatcher.RenderSection section) {
+            long sectionNode = section.getSectionNode();
+            boolean sectionXDiffNegative = SectionPos.sectionToBlockCoord(SectionPos.x(sectionNode)) - this.bbCenterX < 0;
+            boolean sectionYDiffNegative = SectionPos.sectionToBlockCoord(SectionPos.y(sectionNode)) - this.bbCenterY < 0;
+            boolean sectionZDiffNegative = SectionPos.sectionToBlockCoord(SectionPos.z(sectionNode)) - this.bbCenterZ < 0;
+            boolean xDiffsOppositeSides = sectionXDiffNegative != this.cameraXDiffNegative;
+            boolean yDiffsOppositeSides = sectionYDiffNegative != this.cameraYDiffNegative;
+            boolean zDiffsOppositeSides = sectionZDiffNegative != this.cameraZDiffNegative;
+            int nodeIndex = getNodeIndex(this.sorting, xDiffsOppositeSides, yDiffsOppositeSides, zDiffsOppositeSides);
             if (this.areChildrenLeaves()) {
-                boolean bl7 = this.nodes[i] != null;
-                this.nodes[i] = Octree.this.new Leaf(renderSection);
-                return !bl7;
-            } else if (this.nodes[i] != null) {
-                Octree.Branch branch = (Octree.Branch)this.nodes[i];
-                return branch.add(renderSection);
+                boolean alreadyExisted = this.nodes[nodeIndex] != null;
+                this.nodes[nodeIndex] = Octree.this.new Leaf(section);
+                return !alreadyExisted;
+            } else if (this.nodes[nodeIndex] != null) {
+                Octree.Branch branch = (Octree.Branch)this.nodes[nodeIndex];
+                return branch.add(section);
             } else {
-                BoundingBox boundingBox = this.createChildBoundingBox(bl, bl2, bl3);
-                Octree.Branch branch2 = Octree.this.new Branch(boundingBox);
-                this.nodes[i] = branch2;
-                return branch2.add(renderSection);
+                BoundingBox childBoundingBox = this.createChildBoundingBox(sectionXDiffNegative, sectionYDiffNegative, sectionZDiffNegative);
+                Octree.Branch branch = Octree.this.new Branch(childBoundingBox);
+                this.nodes[nodeIndex] = branch;
+                return branch.add(section);
             }
         }
 
-        private static int getNodeIndex(Octree.AxisSorting axisSorting, boolean bl, boolean bl2, boolean bl3) {
-            int i = 0;
-            if (bl) {
-                i += axisSorting.xShift;
+        private static int getNodeIndex(
+            final Octree.AxisSorting sorting, final boolean xDiffsOppositeSides, final boolean yDiffsOppositeSides, final boolean zDiffsOppositeSides
+        ) {
+            int index = 0;
+            if (xDiffsOppositeSides) {
+                index += sorting.xShift;
             }
 
-            if (bl2) {
-                i += axisSorting.yShift;
+            if (yDiffsOppositeSides) {
+                index += sorting.yShift;
             }
 
-            if (bl3) {
-                i += axisSorting.zShift;
+            if (zDiffsOppositeSides) {
+                index += sorting.zShift;
             }
 
-            return i;
+            return index;
         }
 
         private boolean areChildrenLeaves() {
             return this.boundingBox.getXSpan() == 32;
         }
 
-        private BoundingBox createChildBoundingBox(boolean bl, boolean bl2, boolean bl3) {
-            int i;
-            int j;
-            if (bl) {
-                i = this.boundingBox.minX();
-                j = this.bbCenterX - 1;
+        private BoundingBox createChildBoundingBox(final boolean sectionXDiffNegative, final boolean sectionYDiffNegative, final boolean sectionZDiffNegative) {
+            int minX;
+            int maxX;
+            if (sectionXDiffNegative) {
+                minX = this.boundingBox.minX();
+                maxX = this.bbCenterX - 1;
             } else {
-                i = this.bbCenterX;
-                j = this.boundingBox.maxX();
+                minX = this.bbCenterX;
+                maxX = this.boundingBox.maxX();
             }
 
-            int m;
-            int n;
-            if (bl2) {
-                m = this.boundingBox.minY();
-                n = this.bbCenterY - 1;
+            int minY;
+            int maxY;
+            if (sectionYDiffNegative) {
+                minY = this.boundingBox.minY();
+                maxY = this.bbCenterY - 1;
             } else {
-                m = this.bbCenterY;
-                n = this.boundingBox.maxY();
+                minY = this.bbCenterY;
+                maxY = this.boundingBox.maxY();
             }
 
-            int q;
-            int r;
-            if (bl3) {
-                q = this.boundingBox.minZ();
-                r = this.bbCenterZ - 1;
+            int minZ;
+            int maxZ;
+            if (sectionZDiffNegative) {
+                minZ = this.boundingBox.minZ();
+                maxZ = this.bbCenterZ - 1;
             } else {
-                q = this.bbCenterZ;
-                r = this.boundingBox.maxZ();
+                minZ = this.bbCenterZ;
+                maxZ = this.boundingBox.maxZ();
             }
 
-            return new BoundingBox(i, m, q, j, n, r);
+            return new BoundingBox(minX, minY, minZ, maxX, maxY, maxZ);
         }
 
         @Override
-        public void visitNodes(Octree.OctreeVisitor octreeVisitor, boolean bl, Frustum frustum, int i, int j, boolean bl2) {
-            boolean bl3 = bl;
-            if (!bl) {
-                int k = frustum.cubeInFrustum(this.boundingBox);
-                bl = k == -2;
-                bl3 = k == -2 || k == -1;
+        public void visitNodes(
+            final Octree.OctreeVisitor visitor, boolean skipFrustumCheck, final Frustum frustum, final int depth, final int closeDistance, boolean isClose
+        ) {
+            boolean isVisible = skipFrustumCheck;
+            if (!skipFrustumCheck) {
+                int checkResult = frustum.cubeInFrustum(this.boundingBox);
+                skipFrustumCheck = checkResult == -2;
+                isVisible = checkResult == -2 || checkResult == -1;
             }
 
-            if (bl3) {
-                bl2 = bl2
+            if (isVisible) {
+                isClose = isClose
                     && Octree.this.isClose(
                         this.boundingBox.minX(),
                         this.boundingBox.minY(),
@@ -199,13 +210,13 @@ public class Octree {
                         this.boundingBox.maxX(),
                         this.boundingBox.maxY(),
                         this.boundingBox.maxZ(),
-                        j
+                        closeDistance
                     );
-                octreeVisitor.visit(this, bl, i, bl2);
+                visitor.visit(this, skipFrustumCheck, depth, isClose);
 
                 for (Octree.Node node : this.nodes) {
                     if (node != null) {
-                        node.visitNodes(octreeVisitor, bl, frustum, i + 1, j, bl2);
+                        node.visitNodes(visitor, skipFrustumCheck, frustum, depth + 1, closeDistance, isClose);
                     }
                 }
             }
@@ -230,19 +241,29 @@ public class Octree {
     }
 
     @Environment(EnvType.CLIENT)
-    final class Leaf implements Octree.Node {
+    private final class Leaf implements Octree.Node {
         private final SectionRenderDispatcher.RenderSection section;
 
-        Leaf(final SectionRenderDispatcher.RenderSection renderSection) {
-            this.section = renderSection;
+        private Leaf(final SectionRenderDispatcher.RenderSection section) {
+            this.section = section;
         }
 
         @Override
-        public void visitNodes(Octree.OctreeVisitor octreeVisitor, boolean bl, Frustum frustum, int i, int j, boolean bl2) {
-            AABB aABB = this.section.getBoundingBox();
-            if (bl || frustum.isVisible(this.getSection().getBoundingBox())) {
-                bl2 = bl2 && Octree.this.isClose(aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ, j);
-                octreeVisitor.visit(this, bl, i, bl2);
+        public void visitNodes(
+            final Octree.OctreeVisitor visitor,
+            final boolean skipFrustumCheck,
+            final Frustum frustum,
+            final int depth,
+            final int closeDistance,
+            boolean isClose
+        ) {
+            AABB boundingBox = this.section.getBoundingBox();
+            if (skipFrustumCheck || frustum.isVisible(this.getSection().getBoundingBox())) {
+                isClose = isClose
+                    && Octree.this.isClose(
+                        boundingBox.minX, boundingBox.minY, boundingBox.minZ, boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ, closeDistance
+                    );
+                visitor.visit(this, skipFrustumCheck, depth, isClose);
             }
         }
 
@@ -259,7 +280,7 @@ public class Octree {
 
     @Environment(EnvType.CLIENT)
     public interface Node {
-        void visitNodes(Octree.OctreeVisitor octreeVisitor, boolean bl, Frustum frustum, int i, int j, boolean bl2);
+        void visitNodes(Octree.OctreeVisitor visitor, boolean skipFrustumCheck, Frustum frustum, int depth, final int closeDistance, boolean isClose);
 
         SectionRenderDispatcher.@Nullable RenderSection getSection();
 
@@ -269,7 +290,7 @@ public class Octree {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface OctreeVisitor {
-        void visit(Octree.Node node, boolean bl, int i, boolean bl2);
+        void visit(final Octree.Node node, final boolean fullyVisible, int depth, boolean isClose);
     }
 }
 

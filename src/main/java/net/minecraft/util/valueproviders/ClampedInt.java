@@ -9,35 +9,35 @@ import net.minecraft.util.RandomSource;
 
 public class ClampedInt extends IntProvider {
     public static final MapCodec<ClampedInt> CODEC = RecordCodecBuilder.<ClampedInt>mapCodec(
-            instance -> instance.group(
-                    IntProvider.CODEC.fieldOf("source").forGetter(clampedInt -> clampedInt.source),
-                    Codec.INT.fieldOf("min_inclusive").forGetter(clampedInt -> clampedInt.minInclusive),
-                    Codec.INT.fieldOf("max_inclusive").forGetter(clampedInt -> clampedInt.maxInclusive)
+            i -> i.group(
+                    IntProvider.CODEC.fieldOf("source").forGetter(u -> u.source),
+                    Codec.INT.fieldOf("min_inclusive").forGetter(u -> u.minInclusive),
+                    Codec.INT.fieldOf("max_inclusive").forGetter(u -> u.maxInclusive)
                 )
-                .apply(instance, ClampedInt::new)
+                .apply(i, ClampedInt::new)
         )
         .validate(
-            clampedInt -> clampedInt.maxInclusive < clampedInt.minInclusive
-                ? DataResult.error(() -> "Max must be at least min, min_inclusive: " + clampedInt.minInclusive + ", max_inclusive: " + clampedInt.maxInclusive)
-                : DataResult.success(clampedInt)
+            u -> u.maxInclusive < u.minInclusive
+                ? DataResult.error(() -> "Max must be at least min, min_inclusive: " + u.minInclusive + ", max_inclusive: " + u.maxInclusive)
+                : DataResult.success(u)
         );
     private final IntProvider source;
     private final int minInclusive;
     private final int maxInclusive;
 
-    public static ClampedInt of(IntProvider intProvider, int i, int j) {
-        return new ClampedInt(intProvider, i, j);
+    public static ClampedInt of(final IntProvider source, final int minInclusive, final int maxInclusive) {
+        return new ClampedInt(source, minInclusive, maxInclusive);
     }
 
-    public ClampedInt(IntProvider intProvider, int i, int j) {
-        this.source = intProvider;
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    public ClampedInt(final IntProvider source, final int minInclusive, final int maxInclusive) {
+        this.source = source;
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
     @Override
-    public int sample(RandomSource randomSource) {
-        return Mth.clamp(this.source.sample(randomSource), this.minInclusive, this.maxInclusive);
+    public int sample(final RandomSource random) {
+        return Mth.clamp(this.source.sample(random), this.minInclusive, this.maxInclusive);
     }
 
     @Override

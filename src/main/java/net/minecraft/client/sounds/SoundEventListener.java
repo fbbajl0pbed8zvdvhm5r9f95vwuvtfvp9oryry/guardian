@@ -6,6 +6,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 
 @Environment(EnvType.CLIENT)
 public interface SoundEventListener {
-    void onPlaySound(SoundInstance soundInstance, WeighedSoundEvents weighedSoundEvents, float f);
+    void onPlaySound(SoundInstance sound, WeighedSoundEvents soundEvent, float range);
 }
 

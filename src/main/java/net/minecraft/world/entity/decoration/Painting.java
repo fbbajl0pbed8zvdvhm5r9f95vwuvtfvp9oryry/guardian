@@ -3,7 +3,6 @@ package net.minecraft.world.entity.decoration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -21,6 +20,7 @@ import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.PaintingVariantTags;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -41,26 +41,26 @@ public class Painting extends HangingEntity {
     );
     public static final float DEPTH = 0.0625F;
 
-    public Painting(EntityType<? extends Painting> entityType, Level level) {
-        super(entityType, level);
+    public Painting(final EntityType<? extends Painting> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_PAINTING_VARIANT_ID, VariantUtils.getAny(this.registryAccess(), Registries.PAINTING_VARIANT));
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_PAINTING_VARIANT_ID, VariantUtils.getAny(this.registryAccess(), Registries.PAINTING_VARIANT));
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (DATA_PAINTING_VARIANT_ID.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_PAINTING_VARIANT_ID.equals(accessor)) {
             this.recalculateBoundingBox();
         }
     }
 
-    private void setVariant(Holder<PaintingVariant> holder) {
-        this.entityData.set(DATA_PAINTING_VARIANT_ID, holder);
+    private void setVariant(final Holder<PaintingVariant> variant) {
+        this.entityData.set(DATA_PAINTING_VARIANT_ID, variant);
     }
 
     public Holder<PaintingVariant> getVariant() {
@@ -68,112 +68,110 @@ public class Painting extends HangingEntity {
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.PAINTING_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.PAINTING_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.PAINTING_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.PAINTING_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.PAINTING_VARIANT) {
-            this.setVariant(castComponentValue(DataComponents.PAINTING_VARIANT, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.PAINTING_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.PAINTING_VARIANT, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
-    public static Optional<Painting> create(Level level, BlockPos blockPos, Direction direction) {
-        Painting painting = new Painting(level, blockPos);
-        List<Holder<PaintingVariant>> list = new ArrayList<>();
-        level.registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).getTagOrEmpty(PaintingVariantTags.PLACEABLE).forEach(list::add);
-        if (list.isEmpty()) {
+    public static Optional<Painting> create(final Level level, final BlockPos pos, final Direction direction) {
+        Painting candidate = new Painting(level, pos);
+        List<Holder<PaintingVariant>> potentialVariants = new ArrayList<>();
+        level.registryAccess().lookupOrThrow(Registries.PAINTING_VARIANT).getTagOrEmpty(PaintingVariantTags.PLACEABLE).forEach(potentialVariants::add);
+        if (potentialVariants.isEmpty()) {
             return Optional.empty();
         }
 
-        painting.setDirection(direction);
-        list.removeIf(holder -> {
-            painting.setVariant((Holder<PaintingVariant>)holder);
-            return !painting.survives();
+        candidate.setDirection(direction);
+        potentialVariants.removeIf(variant -> {
+            candidate.setVariant((Holder<PaintingVariant>)variant);
+            return !candidate.survives();
         });
-        if (list.isEmpty()) {
+        if (potentialVariants.isEmpty()) {
             return Optional.empty();
         }
 
-        int i = list.stream().mapToInt(Painting::variantArea).max().orElse(0);
-        list.removeIf(holder -> variantArea((Holder<PaintingVariant>)holder) < i);
-        Optional<Holder<PaintingVariant>> optional = Util.getRandomSafe(list, painting.random);
-        if (optional.isEmpty()) {
+        int largestPaintingAreaSize = potentialVariants.stream().mapToInt(Painting::variantArea).max().orElse(0);
+        potentialVariants.removeIf(variant -> variantArea((Holder<PaintingVariant>)variant) < largestPaintingAreaSize);
+        Optional<Holder<PaintingVariant>> selectedVariant = Util.getRandomSafe(potentialVariants, candidate.random);
+        if (selectedVariant.isEmpty()) {
             return Optional.empty();
         }
 
-        painting.setVariant(optional.get());
-        painting.setDirection(direction);
-        return Optional.of(painting);
+        candidate.setVariant(selectedVariant.get());
+        candidate.setDirection(direction);
+        return Optional.of(candidate);
     }
 
-    private static int variantArea(Holder<PaintingVariant> holder) {
-        return holder.value().area();
+    private static int variantArea(final Holder<PaintingVariant> variant) {
+        return variant.value().area();
     }
 
-    private Painting(Level level, BlockPos blockPos) {
+    private Painting(final Level level, final BlockPos blockPos) {
         super(EntityType.PAINTING, level, blockPos);
     }
 
-    public Painting(Level level, BlockPos blockPos, Direction direction, Holder<PaintingVariant> holder) {
+    public Painting(final Level level, final BlockPos blockPos, final Direction direction, final Holder<PaintingVariant> variant) {
         this(level, blockPos);
-        this.setVariant(holder);
+        this.setVariant(variant);
         this.setDirection(direction);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.store("facing", Direction.LEGACY_ID_CODEC_2D, this.getDirection());
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.store("facing", Direction.LEGACY_ID_CODEC_2D, this.getDirection());
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        Direction direction = valueInput.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
-        super.readAdditionalSaveData(valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        Direction direction = input.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
+        super.readAdditionalSaveData(input);
         this.setDirection(direction);
-        VariantUtils.readVariant(valueInput, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
+        VariantUtils.readVariant(input, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
-    protected AABB calculateBoundingBox(BlockPos blockPos, Direction direction) {
-        float f = 0.46875F;
-        Vec3 vec3 = Vec3.atCenterOf(blockPos).relative(direction, -0.46875);
-        PaintingVariant paintingVariant = this.getVariant().value();
-        double d = this.offsetForPaintingSize(paintingVariant.width());
-        double e = this.offsetForPaintingSize(paintingVariant.height());
-        Direction direction2 = direction.getCounterClockWise();
-        Vec3 vec32 = vec3.relative(direction2, d).relative(Direction.UP, e);
+    protected AABB calculateBoundingBox(final BlockPos pos, final Direction direction) {
+        float shiftToBlockWall = 0.46875F;
+        Vec3 attachedToWall = Vec3.atCenterOf(pos).relative(direction, -0.46875);
+        PaintingVariant variant = this.getVariant().value();
+        double horizontalOffset = this.offsetForPaintingSize(variant.width());
+        double verticalOffset = this.offsetForPaintingSize(variant.height());
+        Direction left = direction.getCounterClockWise();
+        Vec3 position = attachedToWall.relative(left, horizontalOffset).relative(Direction.UP, verticalOffset);
         Direction.Axis axis = direction.getAxis();
-        double g = axis == Direction.Axis.X ? 0.0625 : paintingVariant.width();
-        double h = paintingVariant.height();
-        double i = axis == Direction.Axis.Z ? 0.0625 : paintingVariant.width();
-        return AABB.ofSize(vec32, g, h, i);
+        double xSize = axis == Direction.Axis.X ? 0.0625 : variant.width();
+        double ySize = variant.height();
+        double zSize = axis == Direction.Axis.Z ? 0.0625 : variant.width();
+        return AABB.ofSize(position, xSize, ySize, zSize);
     }
 
-    private double offsetForPaintingSize(int i) {
-        return i % 2 == 0 ? 0.5 : 0.0;
+    private double offsetForPaintingSize(final int size) {
+        return size % 2 == 0 ? 0.5 : 0.0;
     }
 
     @Override
-    public void dropItem(ServerLevel serverLevel, @Nullable Entity entity) {
-        if (serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
+    public void dropItem(final ServerLevel level, final @Nullable Entity causedBy) {
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
             this.playSound(SoundEvents.PAINTING_BREAK, 1.0F, 1.0F);
-            if (!(entity instanceof Player player && player.hasInfiniteMaterials())) {
-                this.spawnAtLocation(serverLevel, Items.PAINTING);
+            if (!(causedBy instanceof Player player && player.hasInfiniteMaterials())) {
+                this.spawnAtLocation(level, Items.PAINTING);
             }
         }
     }
@@ -184,8 +182,8 @@ public class Painting extends HangingEntity {
     }
 
     @Override
-    public void snapTo(double d, double e, double f, float g, float h) {
-        this.setPos(d, e, f);
+    public void snapTo(final double x, final double y, final double z, final float yRot, final float xRot) {
+        this.setPos(x, y, z);
     }
 
     @Override
@@ -194,14 +192,14 @@ public class Painting extends HangingEntity {
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
         return new ClientboundAddEntityPacket(this, this.getDirection().get3DDataValue(), this.getPos());
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        this.setDirection(Direction.from3DDataValue(clientboundAddEntityPacket.getData()));
+    public void recreateFromPacket(final ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.setDirection(Direction.from3DDataValue(packet.getData()));
     }
 
     @Override

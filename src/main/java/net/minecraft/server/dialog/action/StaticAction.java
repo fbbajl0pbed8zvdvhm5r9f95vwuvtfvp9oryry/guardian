@@ -5,21 +5,21 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.util.Util;
 
 public record StaticAction(ClickEvent value) implements Action {
     public static final Map<ClickEvent.Action, MapCodec<StaticAction>> WRAPPED_CODECS = Util.make(() -> {
-        Map<ClickEvent.Action, MapCodec<StaticAction>> map = new EnumMap<>(ClickEvent.Action.class);
+        Map<ClickEvent.Action, MapCodec<StaticAction>> result = new EnumMap<>(ClickEvent.Action.class);
 
         for (ClickEvent.Action action : ClickEvent.Action.class.getEnumConstants()) {
             if (action.isAllowedFromServer()) {
                 MapCodec<ClickEvent> mapCodec = action.valueCodec();
-                map.put(action, mapCodec.xmap(StaticAction::new, StaticAction::value));
+                result.put(action, mapCodec.xmap(StaticAction::new, StaticAction::value));
             }
         }
 
-        return Collections.unmodifiableMap(map);
+        return Collections.unmodifiableMap(result);
     });
 
     @Override
@@ -28,7 +28,7 @@ public record StaticAction(ClickEvent value) implements Action {
     }
 
     @Override
-    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> map) {
+    public Optional<ClickEvent> createAction(final Map<String, Action.ValueGetter> parameters) {
         return Optional.of(this.value);
     }
 }

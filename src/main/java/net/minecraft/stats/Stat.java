@@ -6,7 +6,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import org.jspecify.annotations.Nullable;
 
@@ -17,19 +17,19 @@ public class Stat<T> extends ObjectiveCriteria {
     private final T value;
     private final StatType<T> type;
 
-    protected Stat(StatType<T> statType, T object, StatFormatter statFormatter) {
-        super(buildName(statType, object));
-        this.type = statType;
-        this.formatter = statFormatter;
-        this.value = object;
+    protected Stat(final StatType<T> type, final T value, final StatFormatter formatter) {
+        super(buildName(type, value));
+        this.type = type;
+        this.formatter = formatter;
+        this.value = value;
     }
 
-    public static <T> String buildName(StatType<T> statType, T object) {
-        return locationToKey(BuiltInRegistries.STAT_TYPE.getKey(statType)) + ":" + locationToKey(statType.getRegistry().getKey(object));
+    public static <T> String buildName(final StatType<T> type, final T value) {
+        return locationToKey(BuiltInRegistries.STAT_TYPE.getKey(type)) + ":" + locationToKey(type.getRegistry().getKey(value));
     }
 
-    private static String locationToKey(@Nullable ResourceLocation resourceLocation) {
-        return resourceLocation.toString().replace(':', '.');
+    private static String locationToKey(final @Nullable Identifier location) {
+        return location.toString().replace(':', '.');
     }
 
     public StatType<T> getType() {
@@ -40,13 +40,13 @@ public class Stat<T> extends ObjectiveCriteria {
         return this.value;
     }
 
-    public String format(int i) {
-        return this.formatter.format(i);
+    public String format(final int value) {
+        return this.formatter.format(value);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object || object instanceof Stat && Objects.equals(this.getName(), ((Stat)object).getName());
+    public boolean equals(final Object o) {
+        return this == o || o instanceof Stat && Objects.equals(this.getName(), ((Stat)o).getName());
     }
 
     @Override

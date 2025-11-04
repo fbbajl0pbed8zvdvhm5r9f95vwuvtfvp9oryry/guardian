@@ -33,55 +33,57 @@ public class ItemEnchantments implements TooltipProvider {
     public static final Codec<ItemEnchantments> CODEC = Codec.unboundedMap(Enchantment.CODEC, LEVEL_CODEC)
         .xmap(
             map -> new ItemEnchantments(new Object2IntOpenHashMap<>((Map<? extends Holder<Enchantment>, ? extends Integer>)map)),
-            itemEnchantments -> itemEnchantments.enchantments
+            enchantments -> enchantments.enchantments
         );
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemEnchantments> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.map(Object2IntOpenHashMap::new, Enchantment.STREAM_CODEC, ByteBufCodecs.VAR_INT),
-        itemEnchantments -> itemEnchantments.enchantments,
-        ItemEnchantments::new
+        ByteBufCodecs.map(Object2IntOpenHashMap::new, Enchantment.STREAM_CODEC, ByteBufCodecs.VAR_INT), c -> c.enchantments, ItemEnchantments::new
     );
-    final Object2IntOpenHashMap<Holder<Enchantment>> enchantments;
+    private final Object2IntOpenHashMap<Holder<Enchantment>> enchantments;
 
-    ItemEnchantments(Object2IntOpenHashMap<Holder<Enchantment>> object2IntOpenHashMap) {
-        this.enchantments = object2IntOpenHashMap;
+    private ItemEnchantments(final Object2IntOpenHashMap<Holder<Enchantment>> enchantments) {
+        this.enchantments = enchantments;
 
-        for (Entry<Holder<Enchantment>> entry : object2IntOpenHashMap.object2IntEntrySet()) {
-            int i = entry.getIntValue();
-            if (i < 0 || i > 255) {
-                throw new IllegalArgumentException("Enchantment " + entry.getKey() + " has invalid level " + i);
+        for (Entry<Holder<Enchantment>> entry : enchantments.object2IntEntrySet()) {
+            int level = entry.getIntValue();
+            if (level < 0 || level > 255) {
+                throw new IllegalArgumentException("Enchantment " + entry.getKey() + " has invalid level " + level);
             }
         }
     }
 
-    public int getLevel(Holder<Enchantment> holder) {
-        return this.enchantments.getInt(holder);
+    public int getLevel(final Holder<Enchantment> enchantment) {
+        return this.enchantments.getInt(enchantment);
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        HolderLookup.Provider provider = tooltipContext.registries();
-        HolderSet<Enchantment> holderSet = getTagOrEmpty(provider, Registries.ENCHANTMENT, EnchantmentTags.TOOLTIP_ORDER);
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        HolderLookup.Provider registries = context.registries();
+        HolderSet<Enchantment> order = getTagOrEmpty(registries, Registries.ENCHANTMENT, EnchantmentTags.TOOLTIP_ORDER);
 
-        for (Holder<Enchantment> holder : holderSet) {
-            int i = this.enchantments.getInt(holder);
-            if (i > 0) {
-                consumer.accept(Enchantment.getFullname(holder, i));
+        for (Holder<Enchantment> enchantment : order) {
+            int level = this.enchantments.getInt(enchantment);
+            if (level > 0) {
+                consumer.accept(Enchantment.getFullname(enchantment, level));
             }
         }
 
         for (Entry<Holder<Enchantment>> entry : this.enchantments.object2IntEntrySet()) {
-            Holder<Enchantment> holder2 = entry.getKey();
-            if (!holderSet.contains(holder2)) {
+            Holder<Enchantment> enchantment = entry.getKey();
+            if (!order.contains(enchantment)) {
                 consumer.accept(Enchantment.getFullname(entry.getKey(), entry.getIntValue()));
             }
         }
     }
 
-    private static <T> HolderSet<T> getTagOrEmpty(HolderLookup.@Nullable Provider provider, ResourceKey<Registry<T>> resourceKey, TagKey<T> tagKey) {
-        if (provider != null) {
-            Optional<HolderSet.Named<T>> optional = provider.lookupOrThrow(resourceKey).get(tagKey);
-            if (optional.isPresent()) {
-                return optional.get();
+    private static <T> HolderSet<T> getTagOrEmpty(
+        final HolderLookup.@Nullable Provider registries, final ResourceKey<Registry<T>> registry, final TagKey<T> tag
+    ) {
+        if (registries != null) {
+            Optional<HolderSet.Named<T>> maybeOrder = registries.lookupOrThrow(registry).get(tag);
+            if (maybeOrder.isPresent()) {
+                return maybeOrder.get();
             }
         }
 
@@ -105,11 +107,11 @@ public class ItemEnchantments implements TooltipProvider {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object obj) {
+        if (this == obj) {
             return true;
         } else {
-            return object instanceof ItemEnchantments itemEnchantments ? this.enchantments.equals(itemEnchantments.enchantments) : false;
+            return obj instanceof ItemEnchantments that ? this.enchantments.equals(that.enchantments) : false;
         }
     }
 
@@ -126,30 +128,30 @@ public class ItemEnchantments implements TooltipProvider {
     public static class Mutable {
         private final Object2IntOpenHashMap<Holder<Enchantment>> enchantments = new Object2IntOpenHashMap<>();
 
-        public Mutable(ItemEnchantments itemEnchantments) {
-            this.enchantments.putAll(itemEnchantments.enchantments);
+        public Mutable(final ItemEnchantments enchantments) {
+            this.enchantments.putAll(enchantments.enchantments);
         }
 
-        public void set(Holder<Enchantment> holder, int i) {
-            if (i <= 0) {
-                this.enchantments.removeInt(holder);
+        public void set(final Holder<Enchantment> enchantment, final int level) {
+            if (level <= 0) {
+                this.enchantments.removeInt(enchantment);
             } else {
-                this.enchantments.put(holder, Math.min(i, 255));
+                this.enchantments.put(enchantment, Math.min(level, 255));
             }
         }
 
-        public void upgrade(Holder<Enchantment> holder, int i) {
-            if (i > 0) {
-                this.enchantments.merge(holder, Math.min(i, 255), Integer::max);
+        public void upgrade(final Holder<Enchantment> enchantment, final int level) {
+            if (level > 0) {
+                this.enchantments.merge(enchantment, Math.min(level, 255), Integer::max);
             }
         }
 
-        public void removeIf(Predicate<Holder<Enchantment>> predicate) {
+        public void removeIf(final Predicate<Holder<Enchantment>> predicate) {
             this.enchantments.keySet().removeIf(predicate);
         }
 
-        public int getLevel(Holder<Enchantment> holder) {
-            return this.enchantments.getOrDefault(holder, 0);
+        public int getLevel(final Holder<Enchantment> enchantment) {
+            return this.enchantments.getOrDefault(enchantment, 0);
         }
 
         public Set<Holder<Enchantment>> keySet() {

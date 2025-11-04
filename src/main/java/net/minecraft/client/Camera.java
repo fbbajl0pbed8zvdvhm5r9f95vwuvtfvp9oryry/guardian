@@ -49,54 +49,54 @@ public class Camera implements TrackedWaypoint.Camera {
     private float partialTickTime;
     private final EnvironmentAttributeProbe attributeProbe = new EnvironmentAttributeProbe();
 
-    public void setup(Level level, Entity entity, boolean bl, boolean bl2, float f) {
+    public void setup(final Level level, final Entity entity, final boolean detached, final boolean mirror, final float a) {
         this.initialized = true;
         this.level = level;
         this.entity = entity;
-        this.detached = bl;
-        this.partialTickTime = f;
+        this.detached = detached;
+        this.partialTickTime = a;
         if (entity.isPassenger()
             && entity.getVehicle() instanceof Minecart minecart
-            && minecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior
-            && newMinecartBehavior.cartHasPosRotLerp()) {
-            Vec3 vec3 = minecart.getPassengerRidingPosition(entity)
+            && minecart.getBehavior() instanceof NewMinecartBehavior behavior
+            && behavior.cartHasPosRotLerp()) {
+            Vec3 positionOffset = minecart.getPassengerRidingPosition(entity)
                 .subtract(minecart.position())
                 .subtract(entity.getVehicleAttachmentPoint(minecart))
-                .add(new Vec3(0.0, Mth.lerp(f, this.eyeHeightOld, this.eyeHeight), 0.0));
-            this.setRotation(entity.getViewYRot(f), entity.getViewXRot(f));
-            this.setPosition(newMinecartBehavior.getCartLerpPosition(f).add(vec3));
+                .add(new Vec3(0.0, Mth.lerp(a, this.eyeHeightOld, this.eyeHeight), 0.0));
+            this.setRotation(entity.getViewYRot(a), entity.getViewXRot(a));
+            this.setPosition(behavior.getCartLerpPosition(a).add(positionOffset));
         } else {
-            this.setRotation(entity.getViewYRot(f), entity.getViewXRot(f));
+            this.setRotation(entity.getViewYRot(a), entity.getViewXRot(a));
             this.setPosition(
-                Mth.lerp(f, entity.xo, entity.getX()),
-                Mth.lerp(f, entity.yo, entity.getY()) + Mth.lerp(f, this.eyeHeightOld, this.eyeHeight),
-                Mth.lerp(f, entity.zo, entity.getZ())
+                Mth.lerp(a, entity.xo, entity.getX()),
+                Mth.lerp(a, entity.yo, entity.getY()) + Mth.lerp(a, this.eyeHeightOld, this.eyeHeight),
+                Mth.lerp(a, entity.zo, entity.getZ())
             );
         }
 
-        if (bl) {
-            if (bl2) {
+        if (detached) {
+            if (mirror) {
                 this.setRotation(this.yRot + 180.0F, -this.xRot);
             }
 
-            float g = 4.0F;
-            float h = 1.0F;
-            if (entity instanceof LivingEntity livingEntity) {
-                h = livingEntity.getScale();
-                g = (float)livingEntity.getAttributeValue(Attributes.CAMERA_DISTANCE);
+            float cameraDistance = 4.0F;
+            float cameraScale = 1.0F;
+            if (entity instanceof LivingEntity living) {
+                cameraScale = living.getScale();
+                cameraDistance = (float)living.getAttributeValue(Attributes.CAMERA_DISTANCE);
             }
 
-            float i = h;
-            float j = g;
-            if (entity.isPassenger() && entity.getVehicle() instanceof LivingEntity livingEntity2) {
-                i = livingEntity2.getScale();
-                j = (float)livingEntity2.getAttributeValue(Attributes.CAMERA_DISTANCE);
+            float mountScale = cameraScale;
+            float mountDistance = cameraDistance;
+            if (entity.isPassenger() && entity.getVehicle() instanceof LivingEntity mount) {
+                mountScale = mount.getScale();
+                mountDistance = (float)mount.getAttributeValue(Attributes.CAMERA_DISTANCE);
             }
 
-            this.move(-this.getMaxZoom(Math.max(h * g, i * j)), 0.0F, 0.0F);
+            this.move(-this.getMaxZoom(Math.max(cameraScale * cameraDistance, mountScale * mountDistance)), 0.0F, 0.0F);
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
-            Direction direction = ((LivingEntity)entity).getBedOrientation();
-            this.setRotation(direction != null ? direction.toYRot() - 180.0F : 0.0F, 0.0F);
+            Direction bedOrientation = ((LivingEntity)entity).getBedOrientation();
+            this.setRotation(bedOrientation != null ? bedOrientation.toYRot() - 180.0F : 0.0F, 0.0F);
             this.move(0.0F, 0.3F, 0.0F);
         }
     }
@@ -109,48 +109,48 @@ public class Camera implements TrackedWaypoint.Camera {
         }
     }
 
-    private float getMaxZoom(float f) {
-        float g = 0.1F;
+    private float getMaxZoom(float cameraDist) {
+        float jitterScale = 0.1F;
 
         for (int i = 0; i < 8; i++) {
-            float h = (i & 1) * 2 - 1;
-            float j = (i >> 1 & 1) * 2 - 1;
-            float k = (i >> 2 & 1) * 2 - 1;
-            Vec3 vec3 = this.position.add(h * 0.1F, j * 0.1F, k * 0.1F);
-            Vec3 vec32 = vec3.add(new Vec3(this.forwards).scale(-f));
-            HitResult hitResult = this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, this.entity));
+            float offsetX = (i & 1) * 2 - 1;
+            float offsetY = (i >> 1 & 1) * 2 - 1;
+            float offsetZ = (i >> 2 & 1) * 2 - 1;
+            Vec3 from = this.position.add(offsetX * 0.1F, offsetY * 0.1F, offsetZ * 0.1F);
+            Vec3 to = from.add(new Vec3(this.forwards).scale(-cameraDist));
+            HitResult hitResult = this.level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, this.entity));
             if (hitResult.getType() != HitResult.Type.MISS) {
-                float l = (float)hitResult.getLocation().distanceToSqr(this.position);
-                if (l < Mth.square(f)) {
-                    f = Mth.sqrt(l);
+                float distSq = (float)hitResult.getLocation().distanceToSqr(this.position);
+                if (distSq < Mth.square(cameraDist)) {
+                    cameraDist = Mth.sqrt(distSq);
                 }
             }
         }
 
-        return f;
+        return cameraDist;
     }
 
-    protected void move(float f, float g, float h) {
-        Vector3f vector3f = new Vector3f(h, g, -f).rotate(this.rotation);
-        this.setPosition(new Vec3(this.position.x + vector3f.x, this.position.y + vector3f.y, this.position.z + vector3f.z));
+    protected void move(final float forwards, final float up, final float right) {
+        Vector3f offset = new Vector3f(right, up, -forwards).rotate(this.rotation);
+        this.setPosition(new Vec3(this.position.x + offset.x, this.position.y + offset.y, this.position.z + offset.z));
     }
 
-    protected void setRotation(float f, float g) {
-        this.xRot = g;
-        this.yRot = f;
-        this.rotation.rotationYXZ((float) Math.PI - f * (float) (Math.PI / 180.0), -g * (float) (Math.PI / 180.0), 0.0F);
+    protected void setRotation(final float yRot, final float xRot) {
+        this.xRot = xRot;
+        this.yRot = yRot;
+        this.rotation.rotationYXZ((float) Math.PI - yRot * (float) (Math.PI / 180.0), -xRot * (float) (Math.PI / 180.0), 0.0F);
         FORWARDS.rotate(this.rotation, this.forwards);
         UP.rotate(this.rotation, this.up);
         LEFT.rotate(this.rotation, this.left);
     }
 
-    protected void setPosition(double d, double e, double f) {
-        this.setPosition(new Vec3(d, e, f));
+    protected void setPosition(final double x, final double y, final double z) {
+        this.setPosition(new Vec3(x, y, z));
     }
 
-    protected void setPosition(Vec3 vec3) {
-        this.position = vec3;
-        this.blockPosition.set(vec3.x, vec3.y, vec3.z);
+    protected void setPosition(final Vec3 position) {
+        this.position = position;
+        this.blockPosition.set(position.x, position.y, position.z);
     }
 
     @Override
@@ -197,13 +197,13 @@ public class Camera implements TrackedWaypoint.Camera {
 
     public Camera.NearPlane getNearPlane() {
         Minecraft minecraft = Minecraft.getInstance();
-        double d = (double)minecraft.getWindow().getWidth() / minecraft.getWindow().getHeight();
-        double e = Math.tan(minecraft.options.fov().get().intValue() * (float) (Math.PI / 180.0) / 2.0) * 0.05F;
-        double f = e * d;
-        Vec3 vec3 = new Vec3(this.forwards).scale(0.05F);
-        Vec3 vec32 = new Vec3(this.left).scale(f);
-        Vec3 vec33 = new Vec3(this.up).scale(e);
-        return new Camera.NearPlane(vec3, vec32, vec33);
+        double aspectRatio = (double)minecraft.getWindow().getWidth() / minecraft.getWindow().getHeight();
+        double planeHeight = Math.tan(minecraft.options.fov().get().intValue() * (float) (Math.PI / 180.0) / 2.0) * 0.05F;
+        double planeWidth = planeHeight * aspectRatio;
+        Vec3 forwardsVec3 = new Vec3(this.forwards).scale(0.05F);
+        Vec3 leftVec3 = new Vec3(this.left).scale(planeWidth);
+        Vec3 upVec3 = new Vec3(this.up).scale(planeHeight);
+        return new Camera.NearPlane(forwardsVec3, leftVec3, upVec3);
     }
 
     public FogType getFluidInCamera() {
@@ -211,26 +211,24 @@ public class Camera implements TrackedWaypoint.Camera {
             return FogType.NONE;
         }
 
-        FluidState fluidState = this.level.getFluidState(this.blockPosition);
-        if (fluidState.is(FluidTags.WATER) && this.position.y < this.blockPosition.getY() + fluidState.getHeight(this.level, this.blockPosition)) {
+        FluidState fluidState1 = this.level.getFluidState(this.blockPosition);
+        if (fluidState1.is(FluidTags.WATER) && this.position.y < this.blockPosition.getY() + fluidState1.getHeight(this.level, this.blockPosition)) {
             return FogType.WATER;
         }
 
-        Camera.NearPlane nearPlane = this.getNearPlane();
+        Camera.NearPlane plane = this.getNearPlane();
 
-        for (Vec3 vec3 : Arrays.asList(
-            nearPlane.forward, nearPlane.getTopLeft(), nearPlane.getTopRight(), nearPlane.getBottomLeft(), nearPlane.getBottomRight()
-        )) {
-            Vec3 vec32 = this.position.add(vec3);
-            BlockPos blockPos = BlockPos.containing(vec32);
-            FluidState fluidState2 = this.level.getFluidState(blockPos);
-            if (fluidState2.is(FluidTags.LAVA)) {
-                if (vec32.y <= fluidState2.getHeight(this.level, blockPos) + blockPos.getY()) {
+        for (Vec3 point : Arrays.asList(plane.forward, plane.getTopLeft(), plane.getTopRight(), plane.getBottomLeft(), plane.getBottomRight())) {
+            Vec3 offsetPos = this.position.add(point);
+            BlockPos checkPos = BlockPos.containing(offsetPos);
+            FluidState fluidState = this.level.getFluidState(checkPos);
+            if (fluidState.is(FluidTags.LAVA)) {
+                if (offsetPos.y <= fluidState.getHeight(this.level, checkPos) + checkPos.getY()) {
                     return FogType.LAVA;
                 }
             } else {
-                BlockState blockState = this.level.getBlockState(blockPos);
-                if (blockState.is(Blocks.POWDER_SNOW)) {
+                BlockState state = this.level.getBlockState(checkPos);
+                if (state.is(Blocks.POWDER_SNOW)) {
                     return FogType.POWDER_SNOW;
                 }
             }
@@ -264,14 +262,14 @@ public class Camera implements TrackedWaypoint.Camera {
 
     @Environment(EnvType.CLIENT)
     public static class NearPlane {
-        final Vec3 forward;
+        private final Vec3 forward;
         private final Vec3 left;
         private final Vec3 up;
 
-        NearPlane(Vec3 vec3, Vec3 vec32, Vec3 vec33) {
-            this.forward = vec3;
-            this.left = vec32;
-            this.up = vec33;
+        private NearPlane(final Vec3 forward, final Vec3 left, final Vec3 up) {
+            this.forward = forward;
+            this.left = left;
+            this.up = up;
         }
 
         public Vec3 getTopLeft() {
@@ -290,8 +288,8 @@ public class Camera implements TrackedWaypoint.Camera {
             return this.forward.subtract(this.up).subtract(this.left);
         }
 
-        public Vec3 getPointOnPlane(float f, float g) {
-            return this.forward.add(this.up.scale(g)).subtract(this.left.scale(f));
+        public Vec3 getPointOnPlane(final float x, final float y) {
+            return this.forward.add(this.up.scale(y)).subtract(this.left.scale(x));
         }
     }
 }

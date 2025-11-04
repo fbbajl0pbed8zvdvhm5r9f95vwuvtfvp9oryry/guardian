@@ -26,13 +26,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StrictJsonParser;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
@@ -43,89 +44,93 @@ public class ServerStatsCounter extends StatsCounter {
     private static final Codec<Map<Stat<?>, Integer>> STATS_CODEC = Codec.dispatchedMap(
             BuiltInRegistries.STAT_TYPE.byNameCodec(), Util.memoize(ServerStatsCounter::createTypedStatsCodec)
         )
-        .xmap(map -> {
-            Map<Stat<?>, Integer> map2 = new HashMap<>();
-            map.forEach((statType, map2x) -> map2.putAll(map2x));
-            return map2;
+        .xmap(groupedStats -> {
+            Map<Stat<?>, Integer> stats = new HashMap<>();
+            groupedStats.forEach((type, values) -> stats.putAll((Map<? extends Stat<?>, ? extends Integer>)values));
+            return stats;
         }, map -> map.entrySet().stream().collect(Collectors.groupingBy(entry -> entry.getKey().getType(), Util.toMap())));
     private final Path file;
     private final Set<Stat<?>> dirty = Sets.newHashSet();
 
-    private static <T> Codec<Map<Stat<?>, Integer>> createTypedStatsCodec(StatType<T> statType) {
-        Codec<T> codec = statType.getRegistry().byNameCodec();
-        Codec<Stat<?>> codec2 = codec.flatComapMap(
-            statType::get,
-            stat -> stat.getType() == statType
+    private static <T> Codec<Map<Stat<?>, Integer>> createTypedStatsCodec(final StatType<T> type) {
+        Codec<T> valueCodec = type.getRegistry().byNameCodec();
+        Codec<Stat<?>> statCodec = valueCodec.flatComapMap(
+            type::get,
+            stat -> stat.getType() == type
                 ? DataResult.success((T)stat.getValue())
-                : DataResult.error(() -> "Expected type " + statType + ", but got " + stat.getType())
+                : DataResult.error(() -> "Expected type " + type + ", but got " + stat.getType())
         );
-        return Codec.unboundedMap(codec2, Codec.INT);
+        return Codec.unboundedMap(statCodec, Codec.INT);
     }
 
-    public ServerStatsCounter(MinecraftServer minecraftServer, Path path) {
-        this.file = path;
-        if (Files.isRegularFile(path)) {
-            try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
-                JsonElement jsonElement = StrictJsonParser.parse(reader);
-                this.parse(minecraftServer.getFixerUpper(), jsonElement);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't read statistics file {}", path, iOException);
-            } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Couldn't parse statistics file {}", path, jsonParseException);
+    public ServerStatsCounter(final MinecraftServer server, final Path file) {
+        this.file = file;
+        if (Files.isRegularFile(file)) {
+            try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+                JsonElement element = StrictJsonParser.parse(reader);
+                this.parse(server.getFixerUpper(), element);
+            } catch (IOException e) {
+                LOGGER.error("Couldn't read statistics file {}", file, e);
+            } catch (JsonParseException e) {
+                LOGGER.error("Couldn't parse statistics file {}", file, e);
             }
         }
     }
 
     public void save() {
-        try (Writer writer = Files.newBufferedWriter(this.file, StandardCharsets.UTF_8)) {
-            GSON.toJson(this.toJson(), GSON.newJsonWriter(writer));
-        } catch (IOException | JsonIOException exception) {
-            LOGGER.error("Couldn't save stats to {}", this.file, exception);
+        try {
+            FileUtil.createDirectoriesSafe(this.file.getParent());
+
+            try (Writer writer = Files.newBufferedWriter(this.file, StandardCharsets.UTF_8)) {
+                GSON.toJson(this.toJson(), GSON.newJsonWriter(writer));
+            }
+        } catch (IOException | JsonIOException e) {
+            LOGGER.error("Couldn't save stats to {}", this.file, e);
         }
     }
 
     @Override
-    public void setValue(Player player, Stat<?> stat, int i) {
-        super.setValue(player, stat, i);
+    public void setValue(final Player player, final Stat<?> stat, final int count) {
+        super.setValue(player, stat, count);
         this.dirty.add(stat);
     }
 
     private Set<Stat<?>> getDirty() {
-        Set<Stat<?>> set = Sets.newHashSet(this.dirty);
+        Set<Stat<?>> result = Sets.newHashSet(this.dirty);
         this.dirty.clear();
-        return set;
+        return result;
     }
 
-    public void parse(DataFixer dataFixer, JsonElement jsonElement) {
-        Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, jsonElement);
-        dynamic = DataFixTypes.STATS.updateToCurrentVersion(dataFixer, dynamic, NbtUtils.getDataVersion(dynamic, 1343));
+    public void parse(final DataFixer fixerUpper, final JsonElement element) {
+        Dynamic<JsonElement> data = new Dynamic<>(JsonOps.INSTANCE, element);
+        data = DataFixTypes.STATS.updateToCurrentVersion(fixerUpper, data, NbtUtils.getDataVersion(data, 1343));
         this.stats
             .putAll(
-                STATS_CODEC.parse(dynamic.get("stats").orElseEmptyMap())
-                    .resultOrPartial(string -> LOGGER.error("Failed to parse statistics for {}: {}", this.file, string))
+                STATS_CODEC.parse(data.get("stats").orElseEmptyMap())
+                    .resultOrPartial(error -> LOGGER.error("Failed to parse statistics for {}: {}", this.file, error))
                     .orElse(Map.of())
             );
     }
 
     protected JsonElement toJson() {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.add("stats", STATS_CODEC.encodeStart(JsonOps.INSTANCE, this.stats).getOrThrow());
-        jsonObject.addProperty("DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
-        return jsonObject;
+        JsonObject result = new JsonObject();
+        result.add("stats", STATS_CODEC.encodeStart(JsonOps.INSTANCE, this.stats).getOrThrow());
+        result.addProperty("DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
+        return result;
     }
 
     public void markAllDirty() {
         this.dirty.addAll(this.stats.keySet());
     }
 
-    public void sendStats(ServerPlayer serverPlayer) {
-        Object2IntMap<Stat<?>> object2IntMap = new Object2IntOpenHashMap<>();
+    public void sendStats(final ServerPlayer player) {
+        Object2IntMap<Stat<?>> statsToSend = new Object2IntOpenHashMap<>();
 
         for (Stat<?> stat : this.getDirty()) {
-            object2IntMap.put(stat, this.getValue(stat));
+            statsToSend.put(stat, this.getValue(stat));
         }
 
-        serverPlayer.connection.send(new ClientboundAwardStatsPacket(object2IntMap));
+        player.connection.send(new ClientboundAwardStatsPacket(statsToSend));
     }
 }
 

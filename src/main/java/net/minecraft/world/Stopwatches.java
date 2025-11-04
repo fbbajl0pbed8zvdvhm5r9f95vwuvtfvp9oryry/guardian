@@ -6,44 +6,44 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
-import net.minecraft.Util;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jspecify.annotations.Nullable;
 
 public class Stopwatches extends SavedData {
-    private static final Codec<Stopwatches> CODEC = Codec.unboundedMap(ResourceLocation.CODEC, Codec.LONG)
+    private static final Codec<Stopwatches> CODEC = Codec.unboundedMap(Identifier.CODEC, Codec.LONG)
         .fieldOf("stopwatches")
         .codec()
         .xmap(Stopwatches::unpack, Stopwatches::pack);
     public static final SavedDataType<Stopwatches> TYPE = new SavedDataType<>("stopwatches", Stopwatches::new, CODEC, DataFixTypes.SAVED_DATA_STOPWATCHES);
-    private final Map<ResourceLocation, Stopwatch> stopwatches = new Object2ObjectOpenHashMap<>();
+    private final Map<Identifier, Stopwatch> stopwatches = new Object2ObjectOpenHashMap<>();
 
     private Stopwatches() {
     }
 
-    private static Stopwatches unpack(Map<ResourceLocation, Long> map) {
-        Stopwatches stopwatches = new Stopwatches();
-        long l = currentTime();
-        map.forEach((resourceLocation, long_) -> stopwatches.stopwatches.put(resourceLocation, new Stopwatch(l, long_)));
-        return stopwatches;
+    private static Stopwatches unpack(final Map<Identifier, Long> stopwatches) {
+        Stopwatches result = new Stopwatches();
+        long currentTime = currentTime();
+        stopwatches.forEach((id, accumulatedElapsedTime) -> result.stopwatches.put(id, new Stopwatch(currentTime, accumulatedElapsedTime)));
+        return result;
     }
 
-    private Map<ResourceLocation, Long> pack() {
-        long l = currentTime();
-        Map<ResourceLocation, Long> map = new TreeMap<>();
-        this.stopwatches.forEach((resourceLocation, stopwatch) -> map.put(resourceLocation, stopwatch.elapsedMilliseconds(l)));
-        return map;
+    private Map<Identifier, Long> pack() {
+        long currentTime = currentTime();
+        Map<Identifier, Long> result = new TreeMap<>();
+        this.stopwatches.forEach((id, stopwatch) -> result.put(id, stopwatch.elapsedMilliseconds(currentTime)));
+        return result;
     }
 
-    public @Nullable Stopwatch get(ResourceLocation resourceLocation) {
-        return this.stopwatches.get(resourceLocation);
+    public @Nullable Stopwatch get(final Identifier id) {
+        return this.stopwatches.get(id);
     }
 
-    public boolean add(ResourceLocation resourceLocation, Stopwatch stopwatch) {
-        if (this.stopwatches.putIfAbsent(resourceLocation, stopwatch) == null) {
+    public boolean add(final Identifier id, final Stopwatch stopwatch) {
+        if (this.stopwatches.putIfAbsent(id, stopwatch) == null) {
             this.setDirty();
             return true;
         } else {
@@ -51,8 +51,8 @@ public class Stopwatches extends SavedData {
         }
     }
 
-    public boolean update(ResourceLocation resourceLocation, UnaryOperator<Stopwatch> unaryOperator) {
-        if (this.stopwatches.computeIfPresent(resourceLocation, (resourceLocationx, stopwatch) -> unaryOperator.apply(stopwatch)) != null) {
+    public boolean update(final Identifier id, final UnaryOperator<Stopwatch> update) {
+        if (this.stopwatches.computeIfPresent(id, (key, value) -> update.apply(value)) != null) {
             this.setDirty();
             return true;
         } else {
@@ -60,13 +60,13 @@ public class Stopwatches extends SavedData {
         }
     }
 
-    public boolean remove(ResourceLocation resourceLocation) {
-        boolean bl = this.stopwatches.remove(resourceLocation) != null;
-        if (bl) {
+    public boolean remove(final Identifier id) {
+        boolean removed = this.stopwatches.remove(id) != null;
+        if (removed) {
             this.setDirty();
         }
 
-        return bl;
+        return removed;
     }
 
     @Override
@@ -74,7 +74,7 @@ public class Stopwatches extends SavedData {
         return super.isDirty() || !this.stopwatches.isEmpty();
     }
 
-    public List<ResourceLocation> ids() {
+    public List<Identifier> ids() {
         return List.copyOf(this.stopwatches.keySet());
     }
 

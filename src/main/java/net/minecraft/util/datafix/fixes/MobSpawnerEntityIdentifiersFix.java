@@ -14,38 +14,38 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 public class MobSpawnerEntityIdentifiersFix extends DataFix {
-    public MobSpawnerEntityIdentifiersFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public MobSpawnerEntityIdentifiersFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
-    private Dynamic<?> fix(Dynamic<?> dynamic) {
-        if (!"MobSpawner".equals(dynamic.get("id").asString(""))) {
-            return dynamic;
+    private Dynamic<?> fix(Dynamic<?> input) {
+        if (!"MobSpawner".equals(input.get("id").asString(""))) {
+            return input;
         }
 
-        Optional<String> optional = dynamic.get("EntityId").asString().result();
-        if (optional.isPresent()) {
-            Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamic.get("SpawnData").result(), dynamic.emptyMap());
-            dynamic2 = dynamic2.set("id", dynamic2.createString(optional.get().isEmpty() ? "Pig" : optional.get()));
-            dynamic = dynamic.set("SpawnData", dynamic2);
-            dynamic = dynamic.remove("EntityId");
+        Optional<String> entityId = input.get("EntityId").asString().result();
+        if (entityId.isPresent()) {
+            Dynamic<?> spawnData = DataFixUtils.orElse(input.get("SpawnData").result(), input.emptyMap());
+            spawnData = spawnData.set("id", spawnData.createString(entityId.get().isEmpty() ? "Pig" : entityId.get()));
+            input = input.set("SpawnData", spawnData);
+            input = input.remove("EntityId");
         }
 
-        Optional<? extends Stream<? extends Dynamic<?>>> optional2 = dynamic.get("SpawnPotentials").asStreamOpt().result();
-        if (optional2.isPresent()) {
-            dynamic = dynamic.set(
+        Optional<? extends Stream<? extends Dynamic<?>>> spawnPotentials = input.get("SpawnPotentials").asStreamOpt().result();
+        if (spawnPotentials.isPresent()) {
+            input = input.set(
                 "SpawnPotentials",
-                dynamic.createList(
-                    optional2.get()
+                input.createList(
+                    spawnPotentials.get()
                         .map(
-                            dynamicx -> {
-                                Optional<String> optionalx = dynamicx.get("Type").asString().result();
-                                if (optionalx.isPresent()) {
-                                    Dynamic<?> dynamic2 = DataFixUtils.orElse(dynamicx.get("Properties").result(), dynamicx.emptyMap())
-                                        .set("id", dynamicx.createString(optionalx.get()));
-                                    return dynamicx.set("Entity", dynamic2).remove("Type").remove("Properties");
+                            spawnPotential -> {
+                                Optional<String> type = spawnPotential.get("Type").asString().result();
+                                if (type.isPresent()) {
+                                    Dynamic<?> spawnData = DataFixUtils.orElse(spawnPotential.get("Properties").result(), spawnPotential.emptyMap())
+                                        .set("id", spawnPotential.createString(type.get()));
+                                    return spawnPotential.set("Entity", spawnData).remove("Type").remove("Properties");
                                 } else {
-                                    return dynamicx;
+                                    return spawnPotential;
                                 }
                             }
                         )
@@ -53,17 +53,17 @@ public class MobSpawnerEntityIdentifiersFix extends DataFix {
             );
         }
 
-        return dynamic;
+        return input;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(References.UNTAGGED_SPAWNER);
-        return this.fixTypeEverywhereTyped("MobSpawnerEntityIdentifiersFix", this.getInputSchema().getType(References.UNTAGGED_SPAWNER), type, typed -> {
-            Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-            dynamic = dynamic.set("id", dynamic.createString("MobSpawner"));
-            DataResult<? extends Pair<? extends Typed<?>, ?>> dataResult = type.readTyped(this.fix(dynamic));
-            return dataResult.result().isEmpty() ? typed : dataResult.result().get().getFirst();
+        Type<?> newType = this.getOutputSchema().getType(References.UNTAGGED_SPAWNER);
+        return this.fixTypeEverywhereTyped("MobSpawnerEntityIdentifiersFix", this.getInputSchema().getType(References.UNTAGGED_SPAWNER), newType, input -> {
+            Dynamic<?> tag = input.get(DSL.remainderFinder());
+            tag = tag.set("id", tag.createString("MobSpawner"));
+            DataResult<? extends Pair<? extends Typed<?>, ?>> fixed = newType.readTyped(this.fix(tag));
+            return fixed.result().isEmpty() ? input : fixed.result().get().getFirst();
         });
     }
 }

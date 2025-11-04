@@ -4,14 +4,14 @@ import java.util.function.Supplier;
 import org.apache.commons.lang3.ObjectUtils;
 
 public record ModCheck(ModCheck.Confidence confidence, String description) {
-    public static ModCheck identify(String string, Supplier<String> supplier, String string2, Class<?> class_) {
-        String string3 = supplier.get();
-        if (!string.equals(string3)) {
-            return new ModCheck(ModCheck.Confidence.DEFINITELY, string2 + " brand changed to '" + string3 + "'");
+    public static ModCheck identify(final String expectedBrand, final Supplier<String> actualBrand, final String component, final Class<?> canaryClass) {
+        String mod = actualBrand.get();
+        if (!expectedBrand.equals(mod)) {
+            return new ModCheck(ModCheck.Confidence.DEFINITELY, component + " brand changed to '" + mod + "'");
         } else {
-            return class_.getSigners() == null
-                ? new ModCheck(ModCheck.Confidence.VERY_LIKELY, string2 + " jar signature invalidated")
-                : new ModCheck(ModCheck.Confidence.PROBABLY_NOT, string2 + " jar signature and brand is untouched");
+            return canaryClass.getSigners() == null
+                ? new ModCheck(ModCheck.Confidence.VERY_LIKELY, component + " jar signature invalidated")
+                : new ModCheck(ModCheck.Confidence.PROBABLY_NOT, component + " jar signature and brand is untouched");
         }
     }
 
@@ -19,8 +19,8 @@ public record ModCheck(ModCheck.Confidence confidence, String description) {
         return this.confidence.shouldReportAsModified;
     }
 
-    public ModCheck merge(ModCheck modCheck) {
-        return new ModCheck(ObjectUtils.max(this.confidence, modCheck.confidence), this.description + "; " + modCheck.description);
+    public ModCheck merge(final ModCheck other) {
+        return new ModCheck(ObjectUtils.max(this.confidence, other.confidence), this.description + "; " + other.description);
     }
 
     public String fullDescription() {
@@ -32,12 +32,12 @@ public record ModCheck(ModCheck.Confidence confidence, String description) {
         VERY_LIKELY("Very likely;", true),
         DEFINITELY("Definitely;", true);
 
-        final String description;
-        final boolean shouldReportAsModified;
+        private final String description;
+        private final boolean shouldReportAsModified;
 
-        Confidence(final String string, final boolean bl) {
-            this.description = string;
-            this.shouldReportAsModified = bl;
+        Confidence(final String description, final boolean shouldReportAsModified) {
+            this.description = description;
+            this.shouldReportAsModified = shouldReportAsModified;
         }
     }
 }

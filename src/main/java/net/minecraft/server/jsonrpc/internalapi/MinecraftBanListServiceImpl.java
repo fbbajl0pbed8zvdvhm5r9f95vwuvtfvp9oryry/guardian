@@ -12,26 +12,25 @@ public class MinecraftBanListServiceImpl implements MinecraftBanListService {
     private final MinecraftServer server;
     private final JsonRpcLogger jsonrpcLogger;
 
-    public MinecraftBanListServiceImpl(MinecraftServer minecraftServer, JsonRpcLogger jsonRpcLogger) {
-        this.server = minecraftServer;
-        this.jsonrpcLogger = jsonRpcLogger;
+    public MinecraftBanListServiceImpl(final MinecraftServer server, final JsonRpcLogger jsonrpcLogger) {
+        this.server = server;
+        this.jsonrpcLogger = jsonrpcLogger;
     }
 
     @Override
-    public void addUserBan(UserBanListEntry userBanListEntry, ClientInfo clientInfo) {
-        this.jsonrpcLogger
-            .log(clientInfo, "Add player '{}' to banlist. Reason: '{}'", userBanListEntry.getDisplayName(), userBanListEntry.getReasonMessage().getString());
-        this.server.getPlayerList().getBans().add(userBanListEntry);
+    public void addUserBan(final UserBanListEntry ban, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Add player '{}' to banlist. Reason: '{}'", ban.getDisplayName(), ban.getReasonMessage().getString());
+        this.server.getPlayerList().getBans().add(ban);
     }
 
     @Override
-    public void removeUserBan(NameAndId nameAndId, ClientInfo clientInfo) {
+    public void removeUserBan(final NameAndId nameAndId, final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Remove player '{}' from banlist", nameAndId);
         this.server.getPlayerList().getBans().remove(nameAndId);
     }
 
     @Override
-    public void clearUserBans(ClientInfo clientInfo) {
+    public void clearUserBans(final ClientInfo clientInfo) {
         this.server.getPlayerList().getBans().clear();
     }
 
@@ -46,21 +45,21 @@ public class MinecraftBanListServiceImpl implements MinecraftBanListService {
     }
 
     @Override
-    public void addIpBan(IpBanListEntry ipBanListEntry, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Add ip '{}' to ban list", ipBanListEntry.getUser());
-        this.server.getPlayerList().getIpBans().add(ipBanListEntry);
+    public void addIpBan(final IpBanListEntry ipBanEntry, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Add ip '{}' to ban list", ipBanEntry.getUser());
+        this.server.getPlayerList().getIpBans().add(ipBanEntry);
     }
 
     @Override
-    public void clearIpBans(ClientInfo clientInfo) {
+    public void clearIpBans(final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Clear ip ban list");
         this.server.getPlayerList().getIpBans().clear();
     }
 
     @Override
-    public void removeIpBan(String string, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Remove ip '{}' from ban list", string);
-        this.server.getPlayerList().getIpBans().remove(string);
+    public void removeIpBan(final String ip, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Remove ip '{}' from ban list", ip);
+        this.server.getPlayerList().getIpBans().remove(ip);
     }
 }
 

@@ -15,25 +15,25 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class RegistryPatchGenerator {
     public static CompletableFuture<RegistrySetBuilder.PatchedRegistries> createLookup(
-        CompletableFuture<HolderLookup.Provider> completableFuture, RegistrySetBuilder registrySetBuilder
+        final CompletableFuture<HolderLookup.Provider> vanilla, final RegistrySetBuilder packBuilder
     ) {
-        return completableFuture.thenApply(
-            provider -> {
-                RegistryAccess.Frozen frozen = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-                Cloner.Factory factory = new Cloner.Factory();
-                RegistryDataLoader.WORLDGEN_REGISTRIES.forEach(registryData -> registryData.runWithArguments(factory::addCodec));
-                RegistrySetBuilder.PatchedRegistries patchedRegistries = registrySetBuilder.buildPatch(frozen, provider, factory);
-                HolderLookup.Provider provider2 = patchedRegistries.full();
-                Optional<? extends HolderLookup.RegistryLookup<Biome>> optional = provider2.lookup(Registries.BIOME);
-                Optional<? extends HolderLookup.RegistryLookup<PlacedFeature>> optional2 = provider2.lookup(Registries.PLACED_FEATURE);
-                if (optional.isPresent() || optional2.isPresent()) {
+        return vanilla.thenApply(
+            parent -> {
+                RegistryAccess.Frozen staticRegistries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+                Cloner.Factory cloner = new Cloner.Factory();
+                RegistryDataLoader.WORLDGEN_REGISTRIES.forEach(registryData -> registryData.runWithArguments(cloner::addCodec));
+                RegistrySetBuilder.PatchedRegistries newRegistries = packBuilder.buildPatch(staticRegistries, parent, cloner);
+                HolderLookup.Provider fullPatchedRegistry = newRegistries.full();
+                Optional<? extends HolderLookup.RegistryLookup<Biome>> biomes = fullPatchedRegistry.lookup(Registries.BIOME);
+                Optional<? extends HolderLookup.RegistryLookup<PlacedFeature>> features = fullPatchedRegistry.lookup(Registries.PLACED_FEATURE);
+                if (biomes.isPresent() || features.isPresent()) {
                     VanillaRegistries.validateThatAllBiomeFeaturesHaveBiomeFilter(
-                        DataFixUtils.orElseGet(optional2, () -> provider.lookupOrThrow(Registries.PLACED_FEATURE)),
-                        DataFixUtils.orElseGet(optional, () -> provider.lookupOrThrow(Registries.BIOME))
+                        DataFixUtils.orElseGet(features, () -> parent.lookupOrThrow(Registries.PLACED_FEATURE)),
+                        DataFixUtils.orElseGet(biomes, () -> parent.lookupOrThrow(Registries.BIOME))
                     );
                 }
 
-                return patchedRegistries;
+                return newRegistries;
             }
         );
     }

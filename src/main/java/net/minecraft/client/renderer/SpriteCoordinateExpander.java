@@ -10,55 +10,67 @@ public class SpriteCoordinateExpander implements VertexConsumer {
     private final VertexConsumer delegate;
     private final TextureAtlasSprite sprite;
 
-    public SpriteCoordinateExpander(VertexConsumer vertexConsumer, TextureAtlasSprite textureAtlasSprite) {
-        this.delegate = vertexConsumer;
-        this.sprite = textureAtlasSprite;
+    public SpriteCoordinateExpander(final VertexConsumer delegate, final TextureAtlasSprite sprite) {
+        this.delegate = delegate;
+        this.sprite = sprite;
     }
 
     @Override
-    public VertexConsumer addVertex(float f, float g, float h) {
-        return this.delegate.addVertex(f, g, h);
+    public VertexConsumer addVertex(final float x, final float y, final float z) {
+        return this.delegate.addVertex(x, y, z);
     }
 
     @Override
-    public VertexConsumer setColor(int i, int j, int k, int l) {
-        return this.delegate.setColor(i, j, k, l);
+    public VertexConsumer setColor(final int r, final int g, final int b, final int a) {
+        return this.delegate.setColor(r, g, b, a);
     }
 
     @Override
-    public VertexConsumer setColor(int i) {
-        return this.delegate.setColor(i);
+    public VertexConsumer setColor(final int color) {
+        return this.delegate.setColor(color);
     }
 
     @Override
-    public VertexConsumer setUv(float f, float g) {
-        return this.delegate.setUv(this.sprite.getU(f), this.sprite.getV(g));
+    public VertexConsumer setUv(final float u, final float v) {
+        return this.delegate.setUv(this.sprite.getU(u), this.sprite.getV(v));
     }
 
     @Override
-    public VertexConsumer setUv1(int i, int j) {
-        return this.delegate.setUv1(i, j);
+    public VertexConsumer setUv1(final int u, final int v) {
+        return this.delegate.setUv1(u, v);
     }
 
     @Override
-    public VertexConsumer setUv2(int i, int j) {
-        return this.delegate.setUv2(i, j);
+    public VertexConsumer setUv2(final int u, final int v) {
+        return this.delegate.setUv2(u, v);
     }
 
     @Override
-    public VertexConsumer setNormal(float f, float g, float h) {
-        return this.delegate.setNormal(f, g, h);
+    public VertexConsumer setNormal(final float x, final float y, final float z) {
+        return this.delegate.setNormal(x, y, z);
     }
 
     @Override
-    public VertexConsumer setLineWidth(float f) {
-        this.delegate.setLineWidth(f);
+    public VertexConsumer setLineWidth(final float width) {
+        this.delegate.setLineWidth(width);
         return this;
     }
 
     @Override
-    public void addVertex(float f, float g, float h, int i, float j, float k, int l, int m, float n, float o, float p) {
-        this.delegate.addVertex(f, g, h, i, this.sprite.getU(j), this.sprite.getV(k), l, m, n, o, p);
+    public void addVertex(
+        final float x,
+        final float y,
+        final float z,
+        final int color,
+        final float u,
+        final float v,
+        final int overlayCoords,
+        final int lightCoords,
+        final float nx,
+        final float ny,
+        final float nz
+    ) {
+        this.delegate.addVertex(x, y, z, color, this.sprite.getU(u), this.sprite.getV(v), overlayCoords, lightCoords, nx, ny, nz);
     }
 }
 

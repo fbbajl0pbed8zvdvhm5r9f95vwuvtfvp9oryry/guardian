@@ -13,9 +13,9 @@ public enum DebugScreenProfile implements StringRepresentable {
     private final String name;
     private final String translationKey;
 
-    DebugScreenProfile(final String string, final String string2) {
-        this.name = string;
-        this.translationKey = string2;
+    DebugScreenProfile(final String name, final String translationKey) {
+        this.name = name;
+        this.translationKey = translationKey;
     }
 
     public String translationKey() {

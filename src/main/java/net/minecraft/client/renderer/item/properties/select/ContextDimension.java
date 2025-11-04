@@ -21,9 +21,13 @@ public record ContextDimension() implements SelectItemModelProperty<ResourceKey<
     );
 
     public @Nullable ResourceKey<Level> get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        return clientLevel != null ? clientLevel.dimension() : null;
+        return level != null ? level.dimension() : null;
     }
 
     @Override

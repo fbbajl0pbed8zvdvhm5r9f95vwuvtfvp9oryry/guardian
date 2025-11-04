@@ -12,34 +12,31 @@ import net.minecraft.world.level.storage.loot.ValidationContext;
 
 public class SequenceFunction implements LootItemFunction {
     public static final MapCodec<SequenceFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LootItemFunctions.TYPED_CODEC.listOf().fieldOf("functions").forGetter(sequenceFunction -> sequenceFunction.functions))
-            .apply(instance, SequenceFunction::new)
+        i -> i.group(LootItemFunctions.TYPED_CODEC.listOf().fieldOf("functions").forGetter(f -> f.functions)).apply(i, SequenceFunction::new)
     );
-    public static final Codec<SequenceFunction> INLINE_CODEC = LootItemFunctions.TYPED_CODEC
-        .listOf()
-        .xmap(SequenceFunction::new, sequenceFunction -> sequenceFunction.functions);
+    public static final Codec<SequenceFunction> INLINE_CODEC = LootItemFunctions.TYPED_CODEC.listOf().xmap(SequenceFunction::new, f -> f.functions);
     private final List<LootItemFunction> functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
 
-    private SequenceFunction(List<LootItemFunction> list) {
-        this.functions = list;
-        this.compositeFunction = LootItemFunctions.compose(list);
+    private SequenceFunction(final List<LootItemFunction> functions) {
+        this.functions = functions;
+        this.compositeFunction = LootItemFunctions.compose(functions);
     }
 
-    public static SequenceFunction of(List<LootItemFunction> list) {
-        return new SequenceFunction(List.copyOf(list));
+    public static SequenceFunction of(final List<LootItemFunction> functions) {
+        return new SequenceFunction(List.copyOf(functions));
     }
 
-    public ItemStack apply(ItemStack itemStack, LootContext lootContext) {
-        return this.compositeFunction.apply(itemStack, lootContext);
+    public ItemStack apply(final ItemStack stack, final LootContext context) {
+        return this.compositeFunction.apply(stack, context);
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        LootItemFunction.super.validate(validationContext);
+    public void validate(final ValidationContext output) {
+        LootItemFunction.super.validate(output);
 
         for (int i = 0; i < this.functions.size(); i++) {
-            this.functions.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("functions", i)));
+            this.functions.get(i).validate(output.forChild(new ProblemReporter.IndexedFieldPathElement("functions", i)));
         }
     }
 

@@ -15,26 +15,26 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class WaterFogEnvironment extends FogEnvironment {
     @Override
-    public void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
-        float g = deltaTracker.getGameTimeDeltaPartialTick(false);
-        fogData.environmentalStart = camera.attributeProbe().getValue(EnvironmentAttributes.WATER_FOG_START_DISTANCE, g);
-        fogData.environmentalEnd = camera.attributeProbe().getValue(EnvironmentAttributes.WATER_FOG_END_DISTANCE, g);
-        if (camera.entity() instanceof LocalPlayer localPlayer) {
-            fogData.environmentalEnd = fogData.environmentalEnd * Math.max(0.25F, localPlayer.getWaterVision());
+    public void setupFog(final FogData fog, final Camera camera, final ClientLevel level, final float renderDistance, final DeltaTracker deltaTracker) {
+        float partialTicks = deltaTracker.getGameTimeDeltaPartialTick(false);
+        fog.environmentalStart = camera.attributeProbe().getValue(EnvironmentAttributes.WATER_FOG_START_DISTANCE, partialTicks);
+        fog.environmentalEnd = camera.attributeProbe().getValue(EnvironmentAttributes.WATER_FOG_END_DISTANCE, partialTicks);
+        if (camera.entity() instanceof LocalPlayer player) {
+            fog.environmentalEnd = fog.environmentalEnd * Math.max(0.25F, player.getWaterVision());
         }
 
-        fogData.skyEnd = fogData.environmentalEnd;
-        fogData.cloudEnd = fogData.environmentalEnd;
+        fog.skyEnd = fog.environmentalEnd;
+        fog.cloudEnd = fog.environmentalEnd;
     }
 
     @Override
-    public boolean isApplicable(@Nullable FogType fogType, Entity entity) {
+    public boolean isApplicable(final @Nullable FogType fogType, final Entity entity) {
         return fogType == FogType.WATER;
     }
 
     @Override
-    public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
-        return camera.attributeProbe().getValue(EnvironmentAttributes.WATER_FOG_COLOR, f);
+    public int getBaseColor(final ClientLevel level, final Camera camera, final int renderDistance, final float partialTicks) {
+        return camera.attributeProbe().getValue(EnvironmentAttributes.WATER_FOG_COLOR, partialTicks);
     }
 }
 

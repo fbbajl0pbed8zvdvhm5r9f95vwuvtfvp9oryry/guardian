@@ -12,57 +12,57 @@ import net.minecraft.util.valueproviders.IntProvider;
 public class WeatherCommand {
     private static final int DEFAULT_TIME = -1;
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("weather")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("clear")
-                        .executes(commandContext -> setClear(commandContext.getSource(), -1))
+                        .executes(c -> setClear(c.getSource(), -1))
                         .then(
                             Commands.argument("duration", TimeArgument.time(1))
-                                .executes(commandContext -> setClear(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration")))
+                                .executes(c -> setClear(c.getSource(), IntegerArgumentType.getInteger(c, "duration")))
                         )
                 )
                 .then(
                     Commands.literal("rain")
-                        .executes(commandContext -> setRain(commandContext.getSource(), -1))
+                        .executes(c -> setRain(c.getSource(), -1))
                         .then(
                             Commands.argument("duration", TimeArgument.time(1))
-                                .executes(commandContext -> setRain(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration")))
+                                .executes(c -> setRain(c.getSource(), IntegerArgumentType.getInteger(c, "duration")))
                         )
                 )
                 .then(
                     Commands.literal("thunder")
-                        .executes(commandContext -> setThunder(commandContext.getSource(), -1))
+                        .executes(c -> setThunder(c.getSource(), -1))
                         .then(
                             Commands.argument("duration", TimeArgument.time(1))
-                                .executes(commandContext -> setThunder(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "duration")))
+                                .executes(c -> setThunder(c.getSource(), IntegerArgumentType.getInteger(c, "duration")))
                         )
                 )
         );
     }
 
-    private static int getDuration(CommandSourceStack commandSourceStack, int i, IntProvider intProvider) {
-        return i == -1 ? intProvider.sample(commandSourceStack.getServer().overworld().getRandom()) : i;
+    private static int getDuration(final CommandSourceStack source, final int input, final IntProvider defaultDistribution) {
+        return input == -1 ? defaultDistribution.sample(source.getServer().overworld().getRandom()) : input;
     }
 
-    private static int setClear(CommandSourceStack commandSourceStack, int i) {
-        commandSourceStack.getServer().overworld().setWeatherParameters(getDuration(commandSourceStack, i, ServerLevel.RAIN_DELAY), 0, false, false);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.weather.set.clear"), true);
-        return i;
+    private static int setClear(final CommandSourceStack source, final int duration) {
+        source.getServer().overworld().setWeatherParameters(getDuration(source, duration, ServerLevel.RAIN_DELAY), 0, false, false);
+        source.sendSuccess(() -> Component.translatable("commands.weather.set.clear"), true);
+        return duration;
     }
 
-    private static int setRain(CommandSourceStack commandSourceStack, int i) {
-        commandSourceStack.getServer().overworld().setWeatherParameters(0, getDuration(commandSourceStack, i, ServerLevel.RAIN_DURATION), true, false);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.weather.set.rain"), true);
-        return i;
+    private static int setRain(final CommandSourceStack source, final int duration) {
+        source.getServer().overworld().setWeatherParameters(0, getDuration(source, duration, ServerLevel.RAIN_DURATION), true, false);
+        source.sendSuccess(() -> Component.translatable("commands.weather.set.rain"), true);
+        return duration;
     }
 
-    private static int setThunder(CommandSourceStack commandSourceStack, int i) {
-        commandSourceStack.getServer().overworld().setWeatherParameters(0, getDuration(commandSourceStack, i, ServerLevel.THUNDER_DURATION), true, true);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.weather.set.thunder"), true);
-        return i;
+    private static int setThunder(final CommandSourceStack source, final int duration) {
+        source.getServer().overworld().setWeatherParameters(0, getDuration(source, duration, ServerLevel.THUNDER_DURATION), true, true);
+        source.sendSuccess(() -> Component.translatable("commands.weather.set.thunder"), true);
+        return duration;
     }
 }
 

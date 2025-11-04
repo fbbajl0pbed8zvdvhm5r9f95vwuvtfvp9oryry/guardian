@@ -10,10 +10,10 @@ import net.minecraft.util.RandomSource;
 public class GustParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    protected GustParticle(ClientLevel clientLevel, double d, double e, double f, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, spriteSet.first());
-        this.sprites = spriteSet;
-        this.setSpriteFromAge(spriteSet);
+    protected GustParticle(final ClientLevel level, final double x, final double y, final double z, final SpriteSet sprites) {
+        super(level, x, y, z, sprites.first());
+        this.sprites = sprites;
+        this.setSpriteFromAge(sprites);
         this.lifetime = 12 + this.random.nextInt(4);
         this.quadSize = 1.0F;
         this.setSize(1.0F, 1.0F);
@@ -25,7 +25,7 @@ public class GustParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 15728880;
     }
 
@@ -42,22 +42,22 @@ public class GustParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new GustParticle(clientLevel, d, e, f, this.sprites);
+            return new GustParticle(level, x, y, z, this.sprites);
         }
     }
 
@@ -65,22 +65,22 @@ public class GustParticle extends SingleQuadParticle {
     public static class SmallProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public SmallProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public SmallProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            Particle particle = new GustParticle(clientLevel, d, e, f, this.sprites);
+            Particle particle = new GustParticle(level, x, y, z, this.sprites);
             particle.scale(0.15F);
             return particle;
         }

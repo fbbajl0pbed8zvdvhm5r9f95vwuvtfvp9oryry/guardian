@@ -8,26 +8,26 @@ import net.minecraft.world.entity.Mob;
 public class Swim<T extends Mob> extends Behavior<T> {
     private final float chance;
 
-    public Swim(float f) {
+    public Swim(final float chance) {
         super(ImmutableMap.of());
-        this.chance = f;
+        this.chance = chance;
     }
 
-    public static <T extends Mob> boolean shouldSwim(T mob) {
+    public static <T extends Mob> boolean shouldSwim(final T mob) {
         return mob.isInWater() && mob.getFluidHeight(FluidTags.WATER) > mob.getFluidJumpThreshold() || mob.isInLava();
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Mob mob) {
-        return shouldSwim(mob);
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Mob body) {
+        return shouldSwim(body);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Mob mob, long l) {
-        return this.checkExtraStartConditions(serverLevel, mob);
+    protected boolean canStillUse(final ServerLevel level, final Mob body, final long timestamp) {
+        return this.checkExtraStartConditions(level, body);
     }
 
-    protected void tick(ServerLevel serverLevel, Mob mob, long l) {
-        if (mob.getRandom().nextFloat() < this.chance) {
-            mob.getJumpControl().jump();
+    protected void tick(final ServerLevel level, final Mob body, final long timestamp) {
+        if (body.getRandom().nextFloat() < this.chance) {
+            body.getJumpControl().jump();
         }
     }
 }

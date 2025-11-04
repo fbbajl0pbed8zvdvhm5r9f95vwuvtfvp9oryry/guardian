@@ -14,111 +14,111 @@ public class StringTagVisitor implements TagVisitor {
     }
 
     @Override
-    public void visitString(StringTag stringTag) {
-        this.builder.append(StringTag.quoteAndEscape(stringTag.value()));
+    public void visitString(final StringTag tag) {
+        this.builder.append(StringTag.quoteAndEscape(tag.value()));
     }
 
     @Override
-    public void visitByte(ByteTag byteTag) {
-        this.builder.append(byteTag.value()).append('b');
+    public void visitByte(final ByteTag tag) {
+        this.builder.append(tag.value()).append('b');
     }
 
     @Override
-    public void visitShort(ShortTag shortTag) {
-        this.builder.append(shortTag.value()).append('s');
+    public void visitShort(final ShortTag tag) {
+        this.builder.append(tag.value()).append('s');
     }
 
     @Override
-    public void visitInt(IntTag intTag) {
-        this.builder.append(intTag.value());
+    public void visitInt(final IntTag tag) {
+        this.builder.append(tag.value());
     }
 
     @Override
-    public void visitLong(LongTag longTag) {
-        this.builder.append(longTag.value()).append('L');
+    public void visitLong(final LongTag tag) {
+        this.builder.append(tag.value()).append('L');
     }
 
     @Override
-    public void visitFloat(FloatTag floatTag) {
-        this.builder.append(floatTag.value()).append('f');
+    public void visitFloat(final FloatTag tag) {
+        this.builder.append(tag.value()).append('f');
     }
 
     @Override
-    public void visitDouble(DoubleTag doubleTag) {
-        this.builder.append(doubleTag.value()).append('d');
+    public void visitDouble(final DoubleTag tag) {
+        this.builder.append(tag.value()).append('d');
     }
 
     @Override
-    public void visitByteArray(ByteArrayTag byteArrayTag) {
+    public void visitByteArray(final ByteArrayTag tag) {
         this.builder.append("[B;");
-        byte[] bs = byteArrayTag.getAsByteArray();
+        byte[] data = tag.getAsByteArray();
 
-        for (int i = 0; i < bs.length; i++) {
+        for (int i = 0; i < data.length; i++) {
             if (i != 0) {
                 this.builder.append(',');
             }
 
-            this.builder.append(bs[i]).append('B');
+            this.builder.append(data[i]).append('B');
         }
 
         this.builder.append(']');
     }
 
     @Override
-    public void visitIntArray(IntArrayTag intArrayTag) {
+    public void visitIntArray(final IntArrayTag tag) {
         this.builder.append("[I;");
-        int[] is = intArrayTag.getAsIntArray();
+        int[] data = tag.getAsIntArray();
 
-        for (int i = 0; i < is.length; i++) {
+        for (int i = 0; i < data.length; i++) {
             if (i != 0) {
                 this.builder.append(',');
             }
 
-            this.builder.append(is[i]);
+            this.builder.append(data[i]);
         }
 
         this.builder.append(']');
     }
 
     @Override
-    public void visitLongArray(LongArrayTag longArrayTag) {
+    public void visitLongArray(final LongArrayTag tag) {
         this.builder.append("[L;");
-        long[] ls = longArrayTag.getAsLongArray();
+        long[] data = tag.getAsLongArray();
 
-        for (int i = 0; i < ls.length; i++) {
+        for (int i = 0; i < data.length; i++) {
             if (i != 0) {
                 this.builder.append(',');
             }
 
-            this.builder.append(ls[i]).append('L');
+            this.builder.append(data[i]).append('L');
         }
 
         this.builder.append(']');
     }
 
     @Override
-    public void visitList(ListTag listTag) {
+    public void visitList(final ListTag tag) {
         this.builder.append('[');
 
-        for (int i = 0; i < listTag.size(); i++) {
+        for (int i = 0; i < tag.size(); i++) {
             if (i != 0) {
                 this.builder.append(',');
             }
 
-            listTag.get(i).accept(this);
+            tag.get(i).accept(this);
         }
 
         this.builder.append(']');
     }
 
     @Override
-    public void visitCompound(CompoundTag compoundTag) {
+    public void visitCompound(final CompoundTag tag) {
         this.builder.append('{');
-        List<Entry<String, Tag>> list = new ArrayList<>(compoundTag.entrySet());
-        list.sort(Entry.comparingByKey());
+        List<Entry<String, Tag>> entries = new ArrayList<>(tag.entrySet());
+        entries.sort(Entry.comparingByKey());
 
-        for (int i = 0; i < list.size(); i++) {
-            Entry<String, Tag> entry = list.get(i);
+        for (int i = 0; i < entries.size(); i++) {
+            Entry<String, Tag> entry = entries.get(i);
             if (i != 0) {
                 this.builder.append(',');
             }
@@ -131,16 +131,16 @@ public class StringTagVisitor implements TagVisitor {
         this.builder.append('}');
     }
 
-    private void handleKeyEscape(String string) {
-        if (!string.equalsIgnoreCase("true") && !string.equalsIgnoreCase("false") && UNQUOTED_KEY_MATCH.matcher(string).matches()) {
-            this.builder.append(string);
+    private void handleKeyEscape(final String input) {
+        if (!input.equalsIgnoreCase("true") && !input.equalsIgnoreCase("false") && UNQUOTED_KEY_MATCH.matcher(input).matches()) {
+            this.builder.append(input);
         } else {
-            StringTag.quoteAndEscape(string, this.builder);
+            StringTag.quoteAndEscape(input, this.builder);
         }
     }
 
     @Override
-    public void visitEnd(EndTag endTag) {
+    public void visitEnd(final EndTag tag) {
         this.builder.append("END");
     }
 }

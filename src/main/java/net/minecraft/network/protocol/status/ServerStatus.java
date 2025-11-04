@@ -22,14 +22,14 @@ public record ServerStatus(
     boolean enforcesSecureChat
 ) {
     public static final Codec<ServerStatus> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ComponentSerialization.CODEC.lenientOptionalFieldOf("description", CommonComponents.EMPTY).forGetter(ServerStatus::description),
                 ServerStatus.Players.CODEC.lenientOptionalFieldOf("players").forGetter(ServerStatus::players),
                 ServerStatus.Version.CODEC.lenientOptionalFieldOf("version").forGetter(ServerStatus::version),
                 ServerStatus.Favicon.CODEC.lenientOptionalFieldOf("favicon").forGetter(ServerStatus::favicon),
                 Codec.BOOL.lenientOptionalFieldOf("enforcesSecureChat", false).forGetter(ServerStatus::enforcesSecureChat)
             )
-            .apply(instance, ServerStatus::new)
+            .apply(i, ServerStatus::new)
     );
 
     public record Favicon(byte[] iconBytes) {
@@ -40,10 +40,10 @@ public record ServerStatus(
             }
 
             try {
-                String string2 = string.substring("data:image/png;base64,".length()).replaceAll("\n", "");
-                byte[] bs = Base64.getDecoder().decode(string2.getBytes(StandardCharsets.UTF_8));
-                return DataResult.success(new ServerStatus.Favicon(bs));
-            } catch (IllegalArgumentException illegalArgumentException) {
+                String base64 = string.substring("data:image/png;base64,".length()).replaceAll("\n", "");
+                byte[] iconBytes = Base64.getDecoder().decode(base64.getBytes(StandardCharsets.UTF_8));
+                return DataResult.success(new ServerStatus.Favicon(iconBytes));
+            } catch (IllegalArgumentException e) {
                 return DataResult.error(() -> "Malformed base64 server icon");
             }
         }, favicon -> "data:image/png;base64," + new String(Base64.getEncoder().encode(favicon.iconBytes), StandardCharsets.UTF_8));
@@ -51,26 +51,26 @@ public record ServerStatus(
 
     public record Players(int max, int online, List<NameAndId> sample) {
         public static final Codec<ServerStatus.Players> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.INT.fieldOf("max").forGetter(ServerStatus.Players::max),
                     Codec.INT.fieldOf("online").forGetter(ServerStatus.Players::online),
                     NameAndId.CODEC.listOf().lenientOptionalFieldOf("sample", List.of()).forGetter(ServerStatus.Players::sample)
                 )
-                .apply(instance, ServerStatus.Players::new)
+                .apply(i, ServerStatus.Players::new)
         );
     }
 
     public record Version(String name, int protocol) {
         public static final Codec<ServerStatus.Version> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.STRING.fieldOf("name").forGetter(ServerStatus.Version::name), Codec.INT.fieldOf("protocol").forGetter(ServerStatus.Version::protocol)
                 )
-                .apply(instance, ServerStatus.Version::new)
+                .apply(i, ServerStatus.Version::new)
         );
 
         public static ServerStatus.Version current() {
-            WorldVersion worldVersion = SharedConstants.getCurrentVersion();
-            return new ServerStatus.Version(worldVersion.name(), worldVersion.protocolVersion());
+            WorldVersion version = SharedConstants.getCurrentVersion();
+            return new ServerStatus.Version(version.name(), version.protocolVersion());
         }
     }
 }

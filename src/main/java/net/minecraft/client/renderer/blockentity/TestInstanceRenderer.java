@@ -31,44 +31,43 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
     }
 
     public void extractRenderState(
-        TestInstanceBlockEntity testInstanceBlockEntity,
-        TestInstanceRenderState testInstanceRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final TestInstanceBlockEntity blockEntity,
+        final TestInstanceRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(testInstanceBlockEntity, testInstanceRenderState, f, vec3, crumblingOverlay);
-        testInstanceRenderState.beaconRenderState = new BeaconRenderState();
-        BlockEntityRenderState.extractBase(testInstanceBlockEntity, testInstanceRenderState.beaconRenderState, crumblingOverlay);
-        BeaconRenderer.extract(testInstanceBlockEntity, testInstanceRenderState.beaconRenderState, f, vec3);
-        testInstanceRenderState.blockEntityWithBoundingBoxRenderState = new BlockEntityWithBoundingBoxRenderState();
-        BlockEntityRenderState.extractBase(testInstanceBlockEntity, testInstanceRenderState.blockEntityWithBoundingBoxRenderState, crumblingOverlay);
-        BlockEntityWithBoundingBoxRenderer.extract(testInstanceBlockEntity, testInstanceRenderState.blockEntityWithBoundingBoxRenderState);
-        testInstanceRenderState.errorMarkers.clear();
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.beaconRenderState = new BeaconRenderState();
+        BlockEntityRenderState.extractBase(blockEntity, state.beaconRenderState, breakProgress);
+        BeaconRenderer.extract(blockEntity, state.beaconRenderState, partialTicks, cameraPosition);
+        state.blockEntityWithBoundingBoxRenderState = new BlockEntityWithBoundingBoxRenderState();
+        BlockEntityRenderState.extractBase(blockEntity, state.blockEntityWithBoundingBoxRenderState, breakProgress);
+        BlockEntityWithBoundingBoxRenderer.extract(blockEntity, state.blockEntityWithBoundingBoxRenderState);
+        state.errorMarkers.clear();
 
-        for (TestInstanceBlockEntity.ErrorMarker errorMarker : testInstanceBlockEntity.getErrorMarkers()) {
-            testInstanceRenderState.errorMarkers.add(new TestInstanceBlockEntity.ErrorMarker(errorMarker.pos(), errorMarker.text()));
+        for (TestInstanceBlockEntity.ErrorMarker marker : blockEntity.getErrorMarkers()) {
+            state.errorMarkers.add(new TestInstanceBlockEntity.ErrorMarker(marker.pos(), marker.text()));
         }
     }
 
     public void submit(
-        TestInstanceRenderState testInstanceRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final TestInstanceRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        this.beacon.submit(testInstanceRenderState.beaconRenderState, poseStack, submitNodeCollector, cameraRenderState);
-        this.box.submit(testInstanceRenderState.blockEntityWithBoundingBoxRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        this.beacon.submit(state.beaconRenderState, poseStack, submitNodeCollector, camera);
+        this.box.submit(state.blockEntityWithBoundingBoxRenderState, poseStack, submitNodeCollector, camera);
 
-        for (TestInstanceBlockEntity.ErrorMarker errorMarker : testInstanceRenderState.errorMarkers) {
-            this.submitErrorMarker(errorMarker);
+        for (TestInstanceBlockEntity.ErrorMarker error : state.errorMarkers) {
+            this.submitErrorMarker(error);
         }
     }
 
-    private void submitErrorMarker(TestInstanceBlockEntity.ErrorMarker errorMarker) {
-        BlockPos blockPos = errorMarker.pos();
-        Gizmos.cuboid(new AABB(blockPos).inflate(0.02F), GizmoStyle.fill(ARGB.colorFromFloat(0.375F, 1.0F, 0.0F, 0.0F)));
-        String string = errorMarker.text().getString();
-        float f = 0.16F;
-        Gizmos.billboardText(string, Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.2, 0.5), TextGizmo.Style.whiteAndCentered().withScale(0.16F))
-            .setAlwaysOnTop();
+    private void submitErrorMarker(final TestInstanceBlockEntity.ErrorMarker error) {
+        BlockPos pos = error.pos();
+        Gizmos.cuboid(new AABB(pos).inflate(0.02F), GizmoStyle.fill(ARGB.colorFromFloat(0.375F, 1.0F, 0.0F, 0.0F)));
+        String text = error.text().getString();
+        float scale = 0.16F;
+        Gizmos.billboardText(text, Vec3.atLowerCornerWithOffset(pos, 0.5, 1.2, 0.5), TextGizmo.Style.whiteAndCentered().withScale(0.16F)).setAlwaysOnTop();
     }
 
     @Override
@@ -81,8 +80,8 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         return Math.max(this.beacon.getViewDistance(), this.box.getViewDistance());
     }
 
-    public boolean shouldRender(TestInstanceBlockEntity testInstanceBlockEntity, Vec3 vec3) {
-        return this.beacon.shouldRender(testInstanceBlockEntity, vec3) || this.box.shouldRender(testInstanceBlockEntity, vec3);
+    public boolean shouldRender(final TestInstanceBlockEntity blockEntity, final Vec3 cameraPosition) {
+        return this.beacon.shouldRender(blockEntity, cameraPosition) || this.box.shouldRender(blockEntity, cameraPosition);
     }
 }
 

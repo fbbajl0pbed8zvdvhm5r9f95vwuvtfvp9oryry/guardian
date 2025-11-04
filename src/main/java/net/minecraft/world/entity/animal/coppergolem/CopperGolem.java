@@ -83,8 +83,8 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     private final AnimationState interactionDropNoItemAnimationState = new AnimationState();
     public static final EquipmentSlot EQUIPMENT_SLOT_ANTENNA = EquipmentSlot.SADDLE;
 
-    public CopperGolem(EntityType<? extends AbstractGolem> entityType, Level level) {
-        super(entityType, level);
+    public CopperGolem(final EntityType<? extends AbstractGolem> type, final Level level) {
+        super(type, level);
         this.getNavigation().setRequiredPathLength(48.0F);
         this.getNavigation().setCanOpenDoors(true);
         this.setPersistenceRequired();
@@ -103,20 +103,20 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         return this.entityData.get(COPPER_GOLEM_STATE);
     }
 
-    public void setState(CopperGolemState copperGolemState) {
-        this.entityData.set(COPPER_GOLEM_STATE, copperGolemState);
+    public void setState(final CopperGolemState state) {
+        this.entityData.set(COPPER_GOLEM_STATE, state);
     }
 
     public WeatheringCopper.WeatherState getWeatherState() {
         return this.entityData.get(DATA_WEATHER_STATE);
     }
 
-    public void setWeatherState(WeatheringCopper.WeatherState weatherState) {
-        this.entityData.set(DATA_WEATHER_STATE, weatherState);
+    public void setWeatherState(final WeatheringCopper.WeatherState state) {
+        this.entityData.set(DATA_WEATHER_STATE, state);
     }
 
-    public void setOpenedChestPos(BlockPos blockPos) {
-        this.openedChestPos = blockPos;
+    public void setOpenedChestPos(final BlockPos openedChestPos) {
+        this.openedChestPos = openedChestPos;
     }
 
     public void clearOpenedChestPos() {
@@ -149,8 +149,8 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return CopperGolemAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return CopperGolemAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
@@ -159,36 +159,36 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_WEATHER_STATE, WeatheringCopper.WeatherState.UNAFFECTED);
-        builder.define(COPPER_GOLEM_STATE, CopperGolemState.IDLE);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_WEATHER_STATE, WeatheringCopper.WeatherState.UNAFFECTED);
+        entityData.define(COPPER_GOLEM_STATE, CopperGolemState.IDLE);
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putLong("next_weather_age", this.nextWeatheringTick);
-        valueOutput.store("weather_state", WeatheringCopper.WeatherState.CODEC, this.getWeatherState());
+    public void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putLong("next_weather_age", this.nextWeatheringTick);
+        output.store("weather_state", WeatheringCopper.WeatherState.CODEC, this.getWeatherState());
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.nextWeatheringTick = valueInput.getLongOr("next_weather_age", -1L);
-        this.setWeatherState(valueInput.read("weather_state", WeatheringCopper.WeatherState.CODEC).orElse(WeatheringCopper.WeatherState.UNAFFECTED));
+    public void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.nextWeatheringTick = input.getLongOr("next_weather_age", -1L);
+        this.setWeatherState(input.read("weather_state", WeatheringCopper.WeatherState.CODEC).orElse(WeatheringCopper.WeatherState.UNAFFECTED));
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("copperGolemBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
-        profilerFiller.push("copperGolemActivityUpdate");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("copperGolemBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
+        profiler.push("copperGolemActivityUpdate");
         CopperGolemAi.updateActivity(this);
-        profilerFiller.pop();
-        super.customServerAiStep(serverLevel);
+        profiler.pop();
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -204,12 +204,12 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (itemStack.isEmpty()) {
-            ItemStack itemStack2 = this.getMainHandItem();
-            if (!itemStack2.isEmpty()) {
-                BehaviorUtils.throwItem(this, itemStack2, player.position());
+            ItemStack equippedItem = this.getMainHandItem();
+            if (!equippedItem.isEmpty()) {
+                BehaviorUtils.throwItem(this, equippedItem, player.position());
                 this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
                 return InteractionResult.SUCCESS;
             }
@@ -220,7 +220,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
             if (level instanceof ServerLevel serverLevel) {
                 this.shear(serverLevel, SoundSource.PLAYERS, itemStack);
                 this.gameEvent(GameEvent.SHEAR, player);
-                itemStack.hurtAndBreak(1, player, interactionHand);
+                itemStack.hurtAndBreak(1, player, hand);
             }
 
             return InteractionResult.SUCCESS;
@@ -232,7 +232,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
             if (itemStack.is(Items.HONEYCOMB) && this.nextWeatheringTick != -2L) {
                 level.levelEvent(this, 3003, this.blockPosition(), 0);
                 this.nextWeatheringTick = -2L;
-                this.usePlayerItem(player, interactionHand, itemStack);
+                this.usePlayerItem(player, hand, itemStack);
                 return InteractionResult.SUCCESS_SERVER;
             }
 
@@ -240,7 +240,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                 level.playSound(null, this, SoundEvents.AXE_SCRAPE, this.getSoundSource(), 1.0F, 1.0F);
                 level.levelEvent(this, 3004, this.blockPosition(), 0);
                 this.nextWeatheringTick = -1L;
-                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
+                itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 return InteractionResult.SUCCESS_SERVER;
             }
 
@@ -251,44 +251,44 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                     level.levelEvent(this, 3005, this.blockPosition(), 0);
                     this.nextWeatheringTick = -1L;
                     this.entityData.set(DATA_WEATHER_STATE, weatherState.previous(), true);
-                    itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
+                    itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                     return InteractionResult.SUCCESS_SERVER;
                 }
             }
 
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
-    private void updateWeathering(ServerLevel serverLevel, RandomSource randomSource, long l) {
+    private void updateWeathering(final ServerLevel level, final RandomSource random, final long gameTime) {
         if (this.nextWeatheringTick != -2L) {
             if (this.nextWeatheringTick == -1L) {
-                this.nextWeatheringTick = l + randomSource.nextIntBetweenInclusive(504000, 552000);
+                this.nextWeatheringTick = gameTime + random.nextIntBetweenInclusive(504000, 552000);
             } else {
                 WeatheringCopper.WeatherState weatherState = this.entityData.get(DATA_WEATHER_STATE);
-                boolean bl = weatherState.equals(WeatheringCopper.WeatherState.OXIDIZED);
-                if (l >= this.nextWeatheringTick && !bl) {
-                    WeatheringCopper.WeatherState weatherState2 = weatherState.next();
-                    boolean bl2 = weatherState2.equals(WeatheringCopper.WeatherState.OXIDIZED);
-                    this.setWeatherState(weatherState2);
-                    this.nextWeatheringTick = bl2 ? 0L : this.nextWeatheringTick + randomSource.nextIntBetweenInclusive(504000, 552000);
+                boolean isFullyOxidized = weatherState.equals(WeatheringCopper.WeatherState.OXIDIZED);
+                if (gameTime >= this.nextWeatheringTick && !isFullyOxidized) {
+                    WeatheringCopper.WeatherState newState = weatherState.next();
+                    boolean isNewStateFullyOxidized = newState.equals(WeatheringCopper.WeatherState.OXIDIZED);
+                    this.setWeatherState(newState);
+                    this.nextWeatheringTick = isNewStateFullyOxidized ? 0L : this.nextWeatheringTick + random.nextIntBetweenInclusive(504000, 552000);
                 }
 
-                if (bl && this.canTurnToStatue(serverLevel)) {
-                    this.turnToStatue(serverLevel);
+                if (isFullyOxidized && this.canTurnToStatue(level)) {
+                    this.turnToStatue(level);
                 }
             }
         }
     }
 
-    private boolean canTurnToStatue(Level level) {
-        return level.getBlockState(this.blockPosition()).is(Blocks.AIR) && level.random.nextFloat() <= 0.0058F;
+    private boolean canTurnToStatue(final Level level) {
+        return level.getBlockState(this.blockPosition()).isAir() && level.random.nextFloat() <= 0.0058F;
     }
 
-    private void turnToStatue(ServerLevel serverLevel) {
-        BlockPos blockPos = this.blockPosition();
-        serverLevel.setBlock(
-            blockPos,
+    private void turnToStatue(final ServerLevel level) {
+        BlockPos pos = this.blockPosition();
+        level.setBlock(
+            pos,
             Blocks.OXIDIZED_COPPER_GOLEM_STATUE
                 .defaultBlockState()
                 .setValue(
@@ -297,13 +297,13 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
                 .setValue(CopperGolemStatueBlock.FACING, Direction.fromYRot(this.getYRot())),
             3
         );
-        if (serverLevel.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
+        if (level.getBlockEntity(pos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
             copperGolemStatueBlockEntity.createStatue(this);
-            this.dropPreservedEquipment(serverLevel);
+            this.dropPreservedEquipment(level);
             this.discard();
             this.playSound(SoundEvents.COPPER_GOLEM_BECOME_STATUE);
             if (this.isLeashed()) {
-                if (serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
+                if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
                     this.dropLeash();
                 } else {
                     this.removeLeash();
@@ -364,20 +364,17 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
         }
     }
 
-    public void spawn(WeatheringCopper.WeatherState weatherState) {
+    public void spawn(final WeatheringCopper.WeatherState weatherState) {
         this.setWeatherState(weatherState);
         this.playSpawnSound();
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
         this.playSpawnSound();
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     public void playSpawnSound() {
@@ -391,7 +388,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return CopperGolemOxidationLevels.getOxidationLevel(this.getWeatherState()).hurtSound();
     }
 
@@ -401,7 +398,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(CopperGolemOxidationLevels.getOxidationLevel(this.getWeatherState()).stepSound(), 1.0F, 1.0F);
     }
 
@@ -415,7 +412,7 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    public boolean hasContainerOpen(ContainerOpenersCounter containerOpenersCounter, BlockPos blockPos) {
+    public boolean hasContainerOpen(final ContainerOpenersCounter container, final BlockPos blockPos) {
         if (this.openedChestPos == null) {
             return false;
         }
@@ -433,11 +430,11 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    public void shear(ServerLevel serverLevel, SoundSource soundSource, ItemStack itemStack) {
-        serverLevel.playSound(null, this, SoundEvents.COPPER_GOLEM_SHEAR, soundSource, 1.0F, 1.0F);
-        ItemStack itemStack2 = this.getItemBySlot(EQUIPMENT_SLOT_ANTENNA);
+    public void shear(final ServerLevel level, final SoundSource soundSource, final ItemStack tool) {
+        level.playSound(null, this, SoundEvents.COPPER_GOLEM_SHEAR, soundSource, 1.0F, 1.0F);
+        ItemStack itemStack = this.getItemBySlot(EQUIPMENT_SLOT_ANTENNA);
         this.setItemSlot(EQUIPMENT_SLOT_ANTENNA, ItemStack.EMPTY);
-        this.spawnAtLocation(serverLevel, itemStack2, 1.5F);
+        this.spawnAtLocation(level, itemStack, 1.5F);
     }
 
     @Override
@@ -446,23 +443,23 @@ public class CopperGolem extends AbstractGolem implements ContainerUser, Shearab
     }
 
     @Override
-    protected void dropEquipment(ServerLevel serverLevel) {
-        super.dropEquipment(serverLevel);
-        this.dropPreservedEquipment(serverLevel);
+    protected void dropEquipment(final ServerLevel level) {
+        super.dropEquipment(level);
+        this.dropPreservedEquipment(level);
     }
 
     @Override
-    protected void actuallyHurt(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        super.actuallyHurt(serverLevel, damageSource, f);
+    protected void actuallyHurt(final ServerLevel level, final DamageSource source, final float dmg) {
+        super.actuallyHurt(level, source, dmg);
         this.setState(CopperGolemState.IDLE);
     }
 
     @Override
-    public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {
-        super.thunderHit(serverLevel, lightningBolt);
-        UUID uUID = lightningBolt.getUUID();
-        if (!uUID.equals(this.lastLightningBoltUUID)) {
-            this.lastLightningBoltUUID = uUID;
+    public void thunderHit(final ServerLevel level, final LightningBolt lightningBolt) {
+        super.thunderHit(level, lightningBolt);
+        UUID lightningBoltUUID = lightningBolt.getUUID();
+        if (!lightningBoltUUID.equals(this.lastLightningBoltUUID)) {
+            this.lastLightningBoltUUID = lightningBoltUUID;
             WeatheringCopper.WeatherState weatherState = this.getWeatherState();
             if (weatherState != WeatheringCopper.WeatherState.UNAFFECTED) {
                 this.nextWeatheringTick = -1L;

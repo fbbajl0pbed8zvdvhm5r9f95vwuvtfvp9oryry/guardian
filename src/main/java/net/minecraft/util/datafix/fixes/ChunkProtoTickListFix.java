@@ -31,63 +31,61 @@ public class ChunkProtoTickListFix extends DataFix {
         "minecraft:bubble_column", "minecraft:kelp", "minecraft:kelp_plant", "minecraft:seagrass", "minecraft:tall_seagrass"
     );
 
-    public ChunkProtoTickListFix(Schema schema) {
-        super(schema, false);
+    public ChunkProtoTickListFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        OpticFinder<?> opticFinder = type.findField("Level");
-        OpticFinder<?> opticFinder2 = opticFinder.type().findField("Sections");
-        OpticFinder<?> opticFinder3 = ((ListType)opticFinder2.type()).getElement().finder();
-        OpticFinder<?> opticFinder4 = opticFinder3.type().findField("block_states");
-        OpticFinder<?> opticFinder5 = opticFinder3.type().findField("biomes");
-        OpticFinder<?> opticFinder6 = opticFinder4.type().findField("palette");
-        OpticFinder<?> opticFinder7 = opticFinder.type().findField("TileTicks");
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        OpticFinder<?> levelFinder = chunkType.findField("Level");
+        OpticFinder<?> sectionsFinder = levelFinder.type().findField("Sections");
+        OpticFinder<?> sectionFinder = ((ListType)sectionsFinder.type()).getElement().finder();
+        OpticFinder<?> blockStateContainerFinder = sectionFinder.type().findField("block_states");
+        OpticFinder<?> biomeContainerFinder = sectionFinder.type().findField("biomes");
+        OpticFinder<?> blockStatePaletteFinder = blockStateContainerFinder.type().findField("palette");
+        OpticFinder<?> tileTickFinder = levelFinder.type().findField("TileTicks");
         return this.fixTypeEverywhereTyped(
             "ChunkProtoTickListFix",
-            type,
-            typed -> typed.updateTyped(
-                opticFinder,
-                typedx -> {
-                    typedx = typedx.update(
+            chunkType,
+            chunk -> chunk.updateTyped(
+                levelFinder,
+                level -> {
+                    level = level.update(
                         DSL.remainderFinder(),
-                        dynamicx -> DataFixUtils.orElse(
-                            dynamicx.get("LiquidTicks").result().map(dynamic2x -> dynamicx.set("fluid_ticks", dynamic2x).remove("LiquidTicks")), dynamicx
-                        )
+                        tag -> DataFixUtils.orElse(tag.get("LiquidTicks").result().map(v -> tag.set("fluid_ticks", (Dynamic<?>)v).remove("LiquidTicks")), tag)
                     );
-                    Dynamic<?> dynamic = typedx.get(DSL.remainderFinder());
-                    MutableInt mutableInt = new MutableInt();
-                    Int2ObjectMap<Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer>> int2ObjectMap = new Int2ObjectArrayMap<>();
-                    typedx.getOptionalTyped(opticFinder2)
+                    Dynamic<?> chunkTag = level.get(DSL.remainderFinder());
+                    MutableInt lowestY = new MutableInt();
+                    Int2ObjectMap<Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer>> palettedContainers = new Int2ObjectArrayMap<>();
+                    level.getOptionalTyped(sectionsFinder)
                         .ifPresent(
-                            typedxx -> typedxx.getAllTyped(opticFinder3)
+                            sections -> sections.getAllTyped(sectionFinder)
                                 .forEach(
-                                    typedxxx -> {
-                                        Dynamic<?> dynamicx = typedxxx.get(DSL.remainderFinder());
-                                        int ix = dynamicx.get("Y").asInt(Integer.MAX_VALUE);
-                                        if (ix != Integer.MAX_VALUE) {
-                                            if (typedxxx.getOptionalTyped(opticFinder5).isPresent()) {
-                                                mutableInt.setValue(Math.min(ix, mutableInt.intValue()));
+                                    section -> {
+                                        Dynamic<?> sectionRemainder = section.get(DSL.remainderFinder());
+                                        int sectionY = sectionRemainder.get("Y").asInt(Integer.MAX_VALUE);
+                                        if (sectionY != Integer.MAX_VALUE) {
+                                            if (section.getOptionalTyped(biomeContainerFinder).isPresent()) {
+                                                lowestY.setValue(Math.min(sectionY, lowestY.intValue()));
                                             }
 
-                                            typedxxx.getOptionalTyped(opticFinder4)
+                                            section.getOptionalTyped(blockStateContainerFinder)
                                                 .ifPresent(
-                                                    typedxxxx -> int2ObjectMap.put(
-                                                        ix,
+                                                    blockContainer -> palettedContainers.put(
+                                                        sectionY,
                                                         Suppliers.memoize(
                                                             () -> {
-                                                                List<? extends Dynamic<?>> list = typedxxxx.getOptionalTyped(opticFinder6)
+                                                                List<? extends Dynamic<?>> palette = blockContainer.getOptionalTyped(blockStatePaletteFinder)
                                                                     .map(
-                                                                        typedxxxxxx -> typedxxxxxx.write()
+                                                                        x -> x.write()
                                                                             .result()
-                                                                            .map(dynamicxx -> dynamicxx.asList(Function.identity()))
+                                                                            .map(r -> r.asList(Function.identity()))
                                                                             .orElse(Collections.emptyList())
                                                                     )
                                                                     .orElse(Collections.emptyList());
-                                                                long[] ls = typedxxxx.get(DSL.remainderFinder()).get("data").asLongStream().toArray();
-                                                                return new ChunkProtoTickListFix.PoorMansPalettedContainer(list, ls);
+                                                                long[] data = blockContainer.get(DSL.remainderFinder()).get("data").asLongStream().toArray();
+                                                                return new ChunkProtoTickListFix.PoorMansPalettedContainer(palette, data);
                                                             }
                                                         )
                                                     )
@@ -96,23 +94,27 @@ public class ChunkProtoTickListFix extends DataFix {
                                     }
                                 )
                         );
-                    byte b = mutableInt.byteValue();
-                    typedx = typedx.update(DSL.remainderFinder(), dynamicx -> dynamicx.update("yPos", dynamicxx -> dynamicxx.createByte(b)));
-                    if (!typedx.getOptionalTyped(opticFinder7).isPresent() && !dynamic.get("fluid_ticks").result().isPresent()) {
-                        int i = dynamic.get("xPos").asInt(0);
-                        int j = dynamic.get("zPos").asInt(0);
-                        Dynamic<?> dynamic2 = this.makeTickList(dynamic, int2ObjectMap, b, i, j, "LiquidsToBeTicked", ChunkProtoTickListFix::getLiquid);
-                        Dynamic<?> dynamic3 = this.makeTickList(dynamic, int2ObjectMap, b, i, j, "ToBeTicked", ChunkProtoTickListFix::getBlock);
-                        Optional<? extends Pair<? extends Typed<?>, ?>> optional = opticFinder7.type().readTyped(dynamic3).result();
-                        if (optional.isPresent()) {
-                            typedx = typedx.set(opticFinder7, (Typed<?>)optional.get().getFirst());
+                    byte sectionMinY = lowestY.byteValue();
+                    level = level.update(DSL.remainderFinder(), remainder -> remainder.update("yPos", y -> y.createByte(sectionMinY)));
+                    if (!level.getOptionalTyped(tileTickFinder).isPresent() && !chunkTag.get("fluid_ticks").result().isPresent()) {
+                        int sectionX = chunkTag.get("xPos").asInt(0);
+                        int sectionZ = chunkTag.get("zPos").asInt(0);
+                        Dynamic<?> fluidTicks = this.makeTickList(
+                            chunkTag, palettedContainers, sectionMinY, sectionX, sectionZ, "LiquidsToBeTicked", ChunkProtoTickListFix::getLiquid
+                        );
+                        Dynamic<?> blockTicks = this.makeTickList(
+                            chunkTag, palettedContainers, sectionMinY, sectionX, sectionZ, "ToBeTicked", ChunkProtoTickListFix::getBlock
+                        );
+                        Optional<? extends Pair<? extends Typed<?>, ?>> parsedBlockTicks = tileTickFinder.type().readTyped(blockTicks).result();
+                        if (parsedBlockTicks.isPresent()) {
+                            level = level.set(tileTickFinder, (Typed<?>)parsedBlockTicks.get().getFirst());
                         }
 
-                        return typedx.update(
-                            DSL.remainderFinder(), dynamic2x -> dynamic2x.remove("ToBeTicked").remove("LiquidsToBeTicked").set("fluid_ticks", dynamic2)
+                        return level.update(
+                            DSL.remainderFinder(), remainder -> remainder.remove("ToBeTicked").remove("LiquidsToBeTicked").set("fluid_ticks", fluidTicks)
                         );
                     } else {
-                        return typedx;
+                        return level;
                     }
                 }
             )
@@ -120,46 +122,46 @@ public class ChunkProtoTickListFix extends DataFix {
     }
 
     private Dynamic<?> makeTickList(
-        Dynamic<?> dynamic,
-        Int2ObjectMap<Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer>> int2ObjectMap,
-        byte b,
-        int i,
-        int j,
-        String string,
-        Function<Dynamic<?>, String> function
+        final Dynamic<?> tag,
+        final Int2ObjectMap<Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer>> palettedContainers,
+        final byte sectionMinY,
+        final int sectionX,
+        final int sectionZ,
+        final String protoTickListTag,
+        final Function<Dynamic<?>, String> typeGetter
     ) {
-        Stream<Dynamic<?>> stream = Stream.empty();
-        List<? extends Dynamic<?>> list = dynamic.get(string).asList(Function.identity());
+        Stream<Dynamic<?>> newTickList = Stream.empty();
+        List<? extends Dynamic<?>> ticksPerSection = tag.get(protoTickListTag).asList(Function.identity());
 
-        for (int k = 0; k < list.size(); k++) {
-            int l = k + b;
-            Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier = int2ObjectMap.get(l);
-            Stream<? extends Dynamic<?>> stream2 = list.get(k)
+        for (int sectionYIndex = 0; sectionYIndex < ticksPerSection.size(); sectionYIndex++) {
+            int sectionY = sectionYIndex + sectionMinY;
+            Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> container = palettedContainers.get(sectionY);
+            Stream<? extends Dynamic<?>> newTickListForSection = ticksPerSection.get(sectionYIndex)
                 .asStream()
-                .mapToInt(dynamicx -> dynamicx.asShort((short)-1))
-                .filter(ix -> ix > 0)
-                .mapToObj(lx -> this.createTick(dynamic, supplier, i, l, j, lx, function));
-            stream = Stream.concat(stream, stream2);
+                .mapToInt(pos -> pos.asShort((short)-1))
+                .filter(pos -> pos > 0)
+                .mapToObj(pos -> this.createTick(tag, container, sectionX, sectionY, sectionZ, pos, typeGetter));
+            newTickList = Stream.concat(newTickList, newTickListForSection);
         }
 
-        return dynamic.createList(stream);
+        return tag.createList(newTickList);
     }
 
-    private static String getBlock(@Nullable Dynamic<?> dynamic) {
-        return dynamic != null ? dynamic.get("Name").asString("minecraft:air") : "minecraft:air";
+    private static String getBlock(final @Nullable Dynamic<?> blockState) {
+        return blockState != null ? blockState.get("Name").asString("minecraft:air") : "minecraft:air";
     }
 
-    private static String getLiquid(@Nullable Dynamic<?> dynamic) {
-        if (dynamic == null) {
+    private static String getLiquid(final @Nullable Dynamic<?> blockState) {
+        if (blockState == null) {
             return "minecraft:empty";
         } else {
-            String string = dynamic.get("Name").asString("");
-            if ("minecraft:water".equals(string)) {
-                return dynamic.get("Properties").get("level").asInt(0) == 0 ? "minecraft:water" : "minecraft:flowing_water";
-            } else if ("minecraft:lava".equals(string)) {
-                return dynamic.get("Properties").get("level").asInt(0) == 0 ? "minecraft:lava" : "minecraft:flowing_lava";
+            String block = blockState.get("Name").asString("");
+            if ("minecraft:water".equals(block)) {
+                return blockState.get("Properties").get("level").asInt(0) == 0 ? "minecraft:water" : "minecraft:flowing_water";
+            } else if ("minecraft:lava".equals(block)) {
+                return blockState.get("Properties").get("level").asInt(0) == 0 ? "minecraft:lava" : "minecraft:flowing_lava";
             } else {
-                return !ALWAYS_WATERLOGGED.contains(string) && !dynamic.get("Properties").get("waterlogged").asBoolean(false)
+                return !ALWAYS_WATERLOGGED.contains(block) && !blockState.get("Properties").get("waterlogged").asBoolean(false)
                     ? "minecraft:empty"
                     : "minecraft:water";
             }
@@ -167,26 +169,26 @@ public class ChunkProtoTickListFix extends DataFix {
     }
 
     private Dynamic<?> createTick(
-        Dynamic<?> dynamic,
-        @Nullable Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier,
-        int i,
-        int j,
-        int k,
-        int l,
-        Function<Dynamic<?>, String> function
+        final Dynamic<?> tag,
+        final @Nullable Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> container,
+        final int sectionX,
+        final int sectionY,
+        final int sectionZ,
+        final int pos,
+        final Function<Dynamic<?>, String> typeGetter
     ) {
-        int m = l & 15;
-        int n = l >>> 4 & 15;
-        int o = l >>> 8 & 15;
-        String string = function.apply(supplier != null ? supplier.get().get(m, n, o) : null);
-        return dynamic.createMap(
+        int relativeX = pos & 15;
+        int relativeY = pos >>> 4 & 15;
+        int relativeZ = pos >>> 8 & 15;
+        String type = typeGetter.apply(container != null ? container.get().get(relativeX, relativeY, relativeZ) : null);
+        return tag.createMap(
             ImmutableMap.builder()
-                .put(dynamic.createString("i"), dynamic.createString(string))
-                .put(dynamic.createString("x"), dynamic.createInt(i * 16 + m))
-                .put(dynamic.createString("y"), dynamic.createInt(j * 16 + n))
-                .put(dynamic.createString("z"), dynamic.createInt(k * 16 + o))
-                .put(dynamic.createString("t"), dynamic.createInt(0))
-                .put(dynamic.createString("p"), dynamic.createInt(0))
+                .put(tag.createString("i"), tag.createString(type))
+                .put(tag.createString("x"), tag.createInt(sectionX * 16 + relativeX))
+                .put(tag.createString("y"), tag.createInt(sectionY * 16 + relativeY))
+                .put(tag.createString("z"), tag.createInt(sectionZ * 16 + relativeZ))
+                .put(tag.createString("t"), tag.createInt(0))
+                .put(tag.createString("p"), tag.createInt(0))
                 .build()
         );
     }
@@ -199,36 +201,36 @@ public class ChunkProtoTickListFix extends DataFix {
         private final long mask;
         private final int valuesPerLong;
 
-        public PoorMansPalettedContainer(List<? extends Dynamic<?>> list, long[] ls) {
-            this.palette = list;
-            this.data = ls;
-            this.bits = Math.max(4, ChunkHeightAndBiomeFix.ceillog2(list.size()));
+        public PoorMansPalettedContainer(final List<? extends Dynamic<?>> palette, final long[] data) {
+            this.palette = palette;
+            this.data = data;
+            this.bits = Math.max(4, ChunkHeightAndBiomeFix.ceillog2(palette.size()));
             this.mask = (1L << this.bits) - 1L;
             this.valuesPerLong = (char)(64 / this.bits);
         }
 
-        public @Nullable Dynamic<?> get(int i, int j, int k) {
-            int l = this.palette.size();
-            if (l < 1) {
+        public @Nullable Dynamic<?> get(final int x, final int y, final int z) {
+            int entryCount = this.palette.size();
+            if (entryCount < 1) {
                 return null;
-            } else if (l == 1) {
+            } else if (entryCount == 1) {
                 return (Dynamic<?>)this.palette.getFirst();
             } else {
-                int m = this.getIndex(i, j, k);
-                int n = m / this.valuesPerLong;
-                if (n >= 0 && n < this.data.length) {
-                    long o = this.data[n];
-                    int p = (m - n * this.valuesPerLong) * this.bits;
-                    int q = (int)(o >> p & this.mask);
-                    return (Dynamic<?>)(q >= 0 && q < l ? this.palette.get(q) : null);
+                int index = this.getIndex(x, y, z);
+                int cellIndex = index / this.valuesPerLong;
+                if (cellIndex >= 0 && cellIndex < this.data.length) {
+                    long cellValue = this.data[cellIndex];
+                    int bitIndex = (index - cellIndex * this.valuesPerLong) * this.bits;
+                    int paletteIndex = (int)(cellValue >> bitIndex & this.mask);
+                    return (Dynamic<?>)(paletteIndex >= 0 && paletteIndex < entryCount ? this.palette.get(paletteIndex) : null);
                 } else {
                     return null;
                 }
             }
         }
 
-        private int getIndex(int i, int j, int k) {
-            return (j << 4 | k) << 4 | i;
+        private int getIndex(final int x, final int y, final int z) {
+            return (y << 4 | z) << 4 | x;
         }
 
         public List<? extends Dynamic<?>> palette() {

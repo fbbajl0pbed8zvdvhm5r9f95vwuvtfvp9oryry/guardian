@@ -40,9 +40,9 @@ public class EntityRenderState {
         return this.outlineColor != 0;
     }
 
-    public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("EntityRenderState", this.getClass().getCanonicalName());
-        crashReportCategory.setDetail("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.x, this.y, this.z));
+    public void fillCrashReportCategory(final CrashReportCategory category) {
+        category.setDetail("EntityRenderState", this.getClass().getCanonicalName());
+        category.setDetail("Entity's Exact location", String.format(Locale.ROOT, "%.2f, %.2f, %.2f", this.x, this.y, this.z));
     }
 
     @Environment(EnvType.CLIENT)

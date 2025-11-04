@@ -18,9 +18,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import net.minecraft.Util;
 import net.minecraft.server.notifications.NotificationService;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -31,7 +31,7 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
     private final Map<String, V> map = Maps.newHashMap();
     protected final NotificationService notificationService;
 
-    public StoredUserList(File file, NotificationService notificationService) {
+    public StoredUserList(final File file, final NotificationService notificationService) {
         this.file = file;
         this.notificationService = notificationService;
     }
@@ -40,46 +40,46 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
         return this.file;
     }
 
-    public boolean add(V storedUserEntry) {
-        String string = this.getKeyForUser(storedUserEntry.getUser());
-        V storedUserEntry2 = this.map.get(string);
-        if (storedUserEntry.equals(storedUserEntry2)) {
+    public boolean add(final V infos) {
+        String keyForUser = this.getKeyForUser(infos.getUser());
+        V previous = this.map.get(keyForUser);
+        if (infos.equals(previous)) {
             return false;
         }
 
-        this.map.put(string, storedUserEntry);
+        this.map.put(keyForUser, infos);
 
         try {
             this.save();
-        } catch (IOException iOException) {
-            LOGGER.warn("Could not save the list after adding a user.", iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Could not save the list after adding a user.", e);
         }
 
         return true;
     }
 
-    public @Nullable V get(K object) {
+    public @Nullable V get(final K user) {
         this.removeExpired();
-        return this.map.get(this.getKeyForUser(object));
+        return this.map.get(this.getKeyForUser(user));
     }
 
-    public boolean remove(K object) {
-        V storedUserEntry = this.map.remove(this.getKeyForUser(object));
-        if (storedUserEntry == null) {
+    public boolean remove(final K user) {
+        V removed = this.map.remove(this.getKeyForUser(user));
+        if (removed == null) {
             return false;
         }
 
         try {
             this.save();
-        } catch (IOException iOException) {
-            LOGGER.warn("Could not save the list after removing a user.", iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Could not save the list after removing a user.", e);
         }
 
         return true;
     }
 
-    public boolean remove(StoredUserEntry<K> storedUserEntry) {
-        return this.remove(Objects.requireNonNull(storedUserEntry.getUser()));
+    public boolean remove(final StoredUserEntry<K> infos) {
+        return this.remove(Objects.requireNonNull(infos.getUser()));
     }
 
     public void clear() {
@@ -87,8 +87,8 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
 
         try {
             this.save();
-        } catch (IOException iOException) {
-            LOGGER.warn("Could not save the list after removing a user.", iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Could not save the list after removing a user.", e);
         }
     }
 
@@ -100,57 +100,57 @@ public abstract class StoredUserList<K, V extends StoredUserEntry<K>> {
         return this.map.size() < 1;
     }
 
-    protected String getKeyForUser(K object) {
-        return object.toString();
+    protected String getKeyForUser(final K user) {
+        return user.toString();
     }
 
-    protected boolean contains(K object) {
-        return this.map.containsKey(this.getKeyForUser(object));
+    protected boolean contains(final K user) {
+        return this.map.containsKey(this.getKeyForUser(user));
     }
 
     private void removeExpired() {
-        List<K> list = Lists.newArrayList();
+        List<K> toRemove = Lists.newArrayList();
 
-        for (V storedUserEntry : this.map.values()) {
-            if (storedUserEntry.hasExpired()) {
-                list.add(storedUserEntry.getUser());
+        for (V entry : this.map.values()) {
+            if (entry.hasExpired()) {
+                toRemove.add(entry.getUser());
             }
         }
 
-        for (K object : list) {
-            this.map.remove(this.getKeyForUser(object));
+        for (K user : toRemove) {
+            this.map.remove(this.getKeyForUser(user));
         }
     }
 
-    protected abstract StoredUserEntry<K> createEntry(JsonObject jsonObject);
+    protected abstract StoredUserEntry<K> createEntry(final JsonObject object);
 
     public Collection<V> getEntries() {
         return this.map.values();
     }
 
     public void save() throws IOException {
-        JsonArray jsonArray = new JsonArray();
-        this.map.values().stream().map(storedUserEntry -> Util.make(new JsonObject(), storedUserEntry::serialize)).forEach(jsonArray::add);
+        JsonArray result = new JsonArray();
+        this.map.values().stream().map(entry -> Util.make(new JsonObject(), entry::serialize)).forEach(result::add);
 
-        try (BufferedWriter bufferedWriter = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
-            GSON.toJson(jsonArray, GSON.newJsonWriter(bufferedWriter));
+        try (BufferedWriter writer = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
+            GSON.toJson(result, GSON.newJsonWriter(writer));
         }
     }
 
     public void load() throws IOException {
         if (this.file.exists()) {
-            try (BufferedReader bufferedReader = Files.newReader(this.file, StandardCharsets.UTF_8)) {
+            try (BufferedReader reader = Files.newReader(this.file, StandardCharsets.UTF_8)) {
                 this.map.clear();
-                JsonArray jsonArray = GSON.fromJson(bufferedReader, JsonArray.class);
-                if (jsonArray == null) {
+                JsonArray contents = GSON.fromJson(reader, JsonArray.class);
+                if (contents == null) {
                     return;
                 }
 
-                for (JsonElement jsonElement : jsonArray) {
-                    JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "entry");
-                    StoredUserEntry<K> storedUserEntry = this.createEntry(jsonObject);
-                    if (storedUserEntry.getUser() != null) {
-                        this.map.put(this.getKeyForUser(storedUserEntry.getUser()), (V)storedUserEntry);
+                for (JsonElement element : contents) {
+                    JsonObject object = GsonHelper.convertToJsonObject(element, "entry");
+                    StoredUserEntry<K> entry = this.createEntry(object);
+                    if (entry.getUser() != null) {
+                        this.map.put(this.getKeyForUser(entry.getUser()), (V)entry);
                     }
                 }
             }

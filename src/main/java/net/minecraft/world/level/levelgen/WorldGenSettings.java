@@ -9,16 +9,16 @@ import net.minecraft.core.registries.Registries;
 
 public record WorldGenSettings(WorldOptions options, WorldDimensions dimensions) {
     public static final Codec<WorldGenSettings> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(WorldOptions.CODEC.forGetter(WorldGenSettings::options), WorldDimensions.CODEC.forGetter(WorldGenSettings::dimensions))
-            .apply(instance, instance.stable(WorldGenSettings::new))
+        i -> i.group(WorldOptions.CODEC.forGetter(WorldGenSettings::options), WorldDimensions.CODEC.forGetter(WorldGenSettings::dimensions))
+            .apply(i, i.stable(WorldGenSettings::new))
     );
 
-    public static <T> DataResult<T> encode(DynamicOps<T> dynamicOps, WorldOptions worldOptions, WorldDimensions worldDimensions) {
-        return CODEC.encodeStart(dynamicOps, new WorldGenSettings(worldOptions, worldDimensions));
+    public static <T> DataResult<T> encode(final DynamicOps<T> ops, final WorldOptions options, final WorldDimensions dimensions) {
+        return CODEC.encodeStart(ops, new WorldGenSettings(options, dimensions));
     }
 
-    public static <T> DataResult<T> encode(DynamicOps<T> dynamicOps, WorldOptions worldOptions, RegistryAccess registryAccess) {
-        return encode(dynamicOps, worldOptions, new WorldDimensions(registryAccess.lookupOrThrow(Registries.LEVEL_STEM)));
+    public static <T> DataResult<T> encode(final DynamicOps<T> ops, final WorldOptions options, final RegistryAccess registryAccess) {
+        return encode(ops, options, new WorldDimensions(registryAccess.lookupOrThrow(Registries.LEVEL_STEM)));
     }
 }
 

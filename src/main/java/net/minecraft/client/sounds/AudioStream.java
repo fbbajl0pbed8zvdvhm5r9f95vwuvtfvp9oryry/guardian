@@ -11,6 +11,6 @@ import net.fabricmc.api.Environment;
 public interface AudioStream extends Closeable {
     AudioFormat getFormat();
 
-    ByteBuffer read(int i) throws IOException;
+    ByteBuffer read(final int expectedSize) throws IOException;
 }
 

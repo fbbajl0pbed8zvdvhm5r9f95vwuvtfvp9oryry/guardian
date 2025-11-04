@@ -5,9 +5,9 @@ import net.minecraft.network.chat.Component;
 public class LevelStorageException extends RuntimeException {
     private final Component messageComponent;
 
-    public LevelStorageException(Component component) {
-        super(component.getString());
-        this.messageComponent = component;
+    public LevelStorageException(final Component message) {
+        super(message.getString());
+        this.messageComponent = message;
     }
 
     public Component getMessageComponent() {

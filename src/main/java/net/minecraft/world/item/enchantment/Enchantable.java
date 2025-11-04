@@ -9,7 +9,7 @@ import net.minecraft.util.ExtraCodecs;
 
 public record Enchantable(int value) {
     public static final Codec<Enchantable> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(ExtraCodecs.POSITIVE_INT.fieldOf("value").forGetter(Enchantable::value)).apply(instance, Enchantable::new)
+        i -> i.group(ExtraCodecs.POSITIVE_INT.fieldOf("value").forGetter(Enchantable::value)).apply(i, Enchantable::new)
     );
     public static final StreamCodec<ByteBuf, Enchantable> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Enchantable::value, Enchantable::new);
 

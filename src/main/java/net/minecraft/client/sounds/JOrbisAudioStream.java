@@ -37,27 +37,27 @@ public class JOrbisAudioStream implements FloatSampleSource {
     private long samplesWritten;
     private long totalSamplesInStream = Long.MAX_VALUE;
 
-    public JOrbisAudioStream(InputStream inputStream) throws IOException {
-        this.input = inputStream;
+    public JOrbisAudioStream(final InputStream input) throws IOException {
+        this.input = input;
         Comment comment = new Comment();
-        Page page = this.readPage();
-        if (page == null) {
+        Page firstPage = this.readPage();
+        if (firstPage == null) {
             throw new IOException("Invalid Ogg file - can't find first page");
         }
 
-        Packet packet = this.readIdentificationPacket(page);
-        if (isError(this.info.synthesis_headerin(comment, packet))) {
+        Packet firstPacket = this.readIdentificationPacket(firstPage);
+        if (isError(this.info.synthesis_headerin(comment, firstPacket))) {
             throw new IOException("Invalid Ogg identification packet");
         }
 
-        for (int i = 0; i < 2; i++) {
-            packet = this.readPacket();
-            if (packet == null) {
+        for (int headerPacketCount = 0; headerPacketCount < 2; headerPacketCount++) {
+            firstPacket = this.readPacket();
+            if (firstPacket == null) {
                 throw new IOException("Unexpected end of Ogg stream");
             }
 
-            if (isError(this.info.synthesis_headerin(comment, packet))) {
-                throw new IOException("Invalid Ogg header packet " + i);
+            if (isError(this.info.synthesis_headerin(comment, firstPacket))) {
+                throw new IOException("Invalid Ogg header packet " + headerPacketCount);
             }
         }
 
@@ -66,8 +66,8 @@ public class JOrbisAudioStream implements FloatSampleSource {
         this.audioFormat = new AudioFormat(this.info.rate, 16, this.info.channels, true, false);
     }
 
-    private static boolean isError(int i) {
-        return i < 0;
+    private static boolean isError(final int value) {
+        return value < 0;
     }
 
     @Override
@@ -76,21 +76,21 @@ public class JOrbisAudioStream implements FloatSampleSource {
     }
 
     private boolean readToBuffer() throws IOException {
-        int i = this.syncState.buffer(8192);
-        byte[] bs = this.syncState.data;
-        int j = this.input.read(bs, i, 8192);
-        if (j == -1) {
+        int offset = this.syncState.buffer(8192);
+        byte[] buffer = this.syncState.data;
+        int bytes = this.input.read(buffer, offset, 8192);
+        if (bytes == -1) {
             return false;
         }
 
-        this.syncState.wrote(j);
+        this.syncState.wrote(bytes);
         return true;
     }
 
     private @Nullable Page readPage() throws IOException {
         while (true) {
-            int i = this.syncState.pageout(this.page);
-            switch (i) {
+            int pageOutResult = this.syncState.pageout(this.page);
+            switch (pageOutResult) {
                 case -1:
                     throw new IOException("Corrupt or missing data in bitstream");
                 case 0:
@@ -106,19 +106,19 @@ public class JOrbisAudioStream implements FloatSampleSource {
 
                     return this.page;
                 default:
-                    throw new IllegalStateException("Unknown page decode result: " + i);
+                    throw new IllegalStateException("Unknown page decode result: " + pageOutResult);
             }
         }
     }
 
-    private Packet readIdentificationPacket(Page page) throws IOException {
-        this.streamState.init(page.serialno());
-        if (isError(this.streamState.pagein(page))) {
+    private Packet readIdentificationPacket(final Page firstPage) throws IOException {
+        this.streamState.init(firstPage.serialno());
+        if (isError(this.streamState.pagein(firstPage))) {
             throw new IOException("Failed to parse page");
         } else {
-            int i = this.streamState.packetout(this.packet);
-            if (i != 1) {
-                throw new IOException("Failed to read identification packet: " + i);
+            int result = this.streamState.packetout(this.packet);
+            if (result != 1) {
+                throw new IOException("Failed to read identification packet: " + result);
             } else {
                 return this.packet;
             }
@@ -127,8 +127,8 @@ public class JOrbisAudioStream implements FloatSampleSource {
 
     private @Nullable Packet readPacket() throws IOException {
         while (true) {
-            int i = this.streamState.packetout(this.packet);
-            switch (i) {
+            int packetOutResult = this.streamState.packetout(this.packet);
+            switch (packetOutResult) {
                 case -1:
                     throw new IOException("Failed to parse packet");
                 case 0:
@@ -145,29 +145,29 @@ public class JOrbisAudioStream implements FloatSampleSource {
                 case 1:
                     return this.packet;
                 default:
-                    throw new IllegalStateException("Unknown packet decode result: " + i);
+                    throw new IllegalStateException("Unknown packet decode result: " + packetOutResult);
             }
         }
     }
 
-    private long getSamplesToWrite(int i) {
-        long l = this.samplesWritten + i;
-        long m;
-        if (l > this.totalSamplesInStream) {
-            m = this.totalSamplesInStream - this.samplesWritten;
+    private long getSamplesToWrite(final int samples) {
+        long samplesAfterWrite = this.samplesWritten + samples;
+        long samplesToWrite;
+        if (samplesAfterWrite > this.totalSamplesInStream) {
+            samplesToWrite = this.totalSamplesInStream - this.samplesWritten;
             this.samplesWritten = this.totalSamplesInStream;
         } else {
-            this.samplesWritten = l;
-            m = i;
+            this.samplesWritten = samplesAfterWrite;
+            samplesToWrite = samples;
         }
 
-        return m;
+        return samplesToWrite;
     }
 
     @Override
-    public boolean readChunk(FloatConsumer floatConsumer) throws IOException {
-        float[][][] fs = new float[1][][];
-        int[] is = new int[this.info.channels];
+    public boolean readChunk(final FloatConsumer consumer) throws IOException {
+        float[][][] pcmSampleOutput = new float[1][][];
+        int[] pcmOffsetOutput = new int[this.info.channels];
         Packet packet = this.readPacket();
         if (packet == null) {
             return false;
@@ -179,47 +179,49 @@ public class JOrbisAudioStream implements FloatSampleSource {
 
         this.dspState.synthesis_blockin(this.block);
 
-        int i;
-        while ((i = this.dspState.synthesis_pcmout(fs, is)) > 0) {
-            float[][] gs = fs[0];
-            long l = this.getSamplesToWrite(i);
+        int samples;
+        while ((samples = this.dspState.synthesis_pcmout(pcmSampleOutput, pcmOffsetOutput)) > 0) {
+            float[][] channelSamples = pcmSampleOutput[0];
+            long samplesToWrite = this.getSamplesToWrite(samples);
             switch (this.info.channels) {
                 case 1:
-                    copyMono(gs[0], is[0], l, floatConsumer);
+                    copyMono(channelSamples[0], pcmOffsetOutput[0], samplesToWrite, consumer);
                     break;
                 case 2:
-                    copyStereo(gs[0], is[0], gs[1], is[1], l, floatConsumer);
+                    copyStereo(channelSamples[0], pcmOffsetOutput[0], channelSamples[1], pcmOffsetOutput[1], samplesToWrite, consumer);
                     break;
                 default:
-                    copyAnyChannels(gs, this.info.channels, is, l, floatConsumer);
+                    copyAnyChannels(channelSamples, this.info.channels, pcmOffsetOutput, samplesToWrite, consumer);
             }
 
-            this.dspState.synthesis_read(i);
+            this.dspState.synthesis_read(samples);
         }
 
         return true;
     }
 
-    private static void copyAnyChannels(float[][] fs, int i, int[] is, long l, FloatConsumer floatConsumer) {
-        for (int j = 0; j < l; j++) {
-            for (int k = 0; k < i; k++) {
-                int m = is[k];
-                float f = fs[k][m + j];
-                floatConsumer.accept(f);
+    private static void copyAnyChannels(final float[][] samples, final int channelCount, final int[] offsets, final long count, final FloatConsumer output) {
+        for (int j = 0; j < count; j++) {
+            for (int channel = 0; channel < channelCount; channel++) {
+                int offset = offsets[channel];
+                float val = samples[channel][offset + j];
+                output.accept(val);
             }
         }
     }
 
-    private static void copyMono(float[] fs, int i, long l, FloatConsumer floatConsumer) {
-        for (int j = i; j < i + l; j++) {
-            floatConsumer.accept(fs[j]);
+    private static void copyMono(final float[] samples, final int offset, final long count, final FloatConsumer output) {
+        for (int i = offset; i < offset + count; i++) {
+            output.accept(samples[i]);
         }
     }
 
-    private static void copyStereo(float[] fs, int i, float[] gs, int j, long l, FloatConsumer floatConsumer) {
-        for (int k = 0; k < l; k++) {
-            floatConsumer.accept(fs[i + k]);
-            floatConsumer.accept(gs[j + k]);
+    private static void copyStereo(
+        final float[] samples1, final int offset1, final float[] samples2, final int offset2, final long count, final FloatConsumer output
+    ) {
+        for (int i = 0; i < count; i++) {
+            output.accept(samples1[offset1 + i]);
+            output.accept(samples2[offset2 + i]);
         }
     }
 

@@ -22,22 +22,22 @@ public class BlockFeatureRenderer {
     private final PoseStack poseStack = new PoseStack();
 
     public void render(
-        SubmitNodeCollection submitNodeCollection,
-        MultiBufferSource.BufferSource bufferSource,
-        BlockRenderDispatcher blockRenderDispatcher,
-        OutlineBufferSource outlineBufferSource
+        final SubmitNodeCollection nodeCollection,
+        final MultiBufferSource.BufferSource bufferSource,
+        final BlockRenderDispatcher blockRenderDispatcher,
+        final OutlineBufferSource outlineBufferSource
     ) {
-        for (SubmitNodeStorage.MovingBlockSubmit movingBlockSubmit : submitNodeCollection.getMovingBlockSubmits()) {
-            MovingBlockRenderState movingBlockRenderState = movingBlockSubmit.movingBlockRenderState();
+        for (SubmitNodeStorage.MovingBlockSubmit submit : nodeCollection.getMovingBlockSubmits()) {
+            MovingBlockRenderState movingBlockRenderState = submit.movingBlockRenderState();
             BlockState blockState = movingBlockRenderState.blockState;
-            List<BlockModelPart> list = blockRenderDispatcher.getBlockModel(blockState)
+            List<BlockModelPart> parts = blockRenderDispatcher.getBlockModel(blockState)
                 .collectParts(RandomSource.create(blockState.getSeed(movingBlockRenderState.randomSeedPos)));
             PoseStack poseStack = new PoseStack();
-            poseStack.mulPose(movingBlockSubmit.pose());
+            poseStack.mulPose(submit.pose());
             blockRenderDispatcher.getModelRenderer()
                 .tesselateBlock(
                     movingBlockRenderState,
-                    list,
+                    parts,
                     blockState,
                     movingBlockRenderState.blockPos,
                     poseStack,
@@ -47,42 +47,40 @@ public class BlockFeatureRenderer {
                 );
         }
 
-        for (SubmitNodeStorage.BlockSubmit blockSubmit : submitNodeCollection.getBlockSubmits()) {
+        for (SubmitNodeStorage.BlockSubmit submit : nodeCollection.getBlockSubmits()) {
             this.poseStack.pushPose();
-            this.poseStack.last().set(blockSubmit.pose());
-            blockRenderDispatcher.renderSingleBlock(blockSubmit.state(), this.poseStack, bufferSource, blockSubmit.lightCoords(), blockSubmit.overlayCoords());
-            if (blockSubmit.outlineColor() != 0) {
-                outlineBufferSource.setColor(blockSubmit.outlineColor());
-                blockRenderDispatcher.renderSingleBlock(
-                    blockSubmit.state(), this.poseStack, outlineBufferSource, blockSubmit.lightCoords(), blockSubmit.overlayCoords()
-                );
+            this.poseStack.last().set(submit.pose());
+            blockRenderDispatcher.renderSingleBlock(submit.state(), this.poseStack, bufferSource, submit.lightCoords(), submit.overlayCoords());
+            if (submit.outlineColor() != 0) {
+                outlineBufferSource.setColor(submit.outlineColor());
+                blockRenderDispatcher.renderSingleBlock(submit.state(), this.poseStack, outlineBufferSource, submit.lightCoords(), submit.overlayCoords());
             }
 
             this.poseStack.popPose();
         }
 
-        for (SubmitNodeStorage.BlockModelSubmit blockModelSubmit : submitNodeCollection.getBlockModelSubmits()) {
+        for (SubmitNodeStorage.BlockModelSubmit submit : nodeCollection.getBlockModelSubmits()) {
             ModelBlockRenderer.renderModel(
-                blockModelSubmit.pose(),
-                bufferSource.getBuffer(blockModelSubmit.renderType()),
-                blockModelSubmit.model(),
-                blockModelSubmit.r(),
-                blockModelSubmit.g(),
-                blockModelSubmit.b(),
-                blockModelSubmit.lightCoords(),
-                blockModelSubmit.overlayCoords()
+                submit.pose(),
+                bufferSource.getBuffer(submit.renderType()),
+                submit.model(),
+                submit.r(),
+                submit.g(),
+                submit.b(),
+                submit.lightCoords(),
+                submit.overlayCoords()
             );
-            if (blockModelSubmit.outlineColor() != 0) {
-                outlineBufferSource.setColor(blockModelSubmit.outlineColor());
+            if (submit.outlineColor() != 0) {
+                outlineBufferSource.setColor(submit.outlineColor());
                 ModelBlockRenderer.renderModel(
-                    blockModelSubmit.pose(),
-                    outlineBufferSource.getBuffer(blockModelSubmit.renderType()),
-                    blockModelSubmit.model(),
-                    blockModelSubmit.r(),
-                    blockModelSubmit.g(),
-                    blockModelSubmit.b(),
-                    blockModelSubmit.lightCoords(),
-                    blockModelSubmit.overlayCoords()
+                    submit.pose(),
+                    outlineBufferSource.getBuffer(submit.renderType()),
+                    submit.model(),
+                    submit.r(),
+                    submit.g(),
+                    submit.b(),
+                    submit.lightCoords(),
+                    submit.overlayCoords()
                 );
             }
         }

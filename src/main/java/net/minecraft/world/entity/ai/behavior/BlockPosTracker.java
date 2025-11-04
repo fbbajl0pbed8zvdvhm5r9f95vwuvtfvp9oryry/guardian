@@ -8,14 +8,14 @@ public class BlockPosTracker implements PositionTracker {
     private final BlockPos blockPos;
     private final Vec3 centerPosition;
 
-    public BlockPosTracker(BlockPos blockPos) {
+    public BlockPosTracker(final BlockPos blockPos) {
         this.blockPos = blockPos.immutable();
         this.centerPosition = Vec3.atCenterOf(blockPos);
     }
 
-    public BlockPosTracker(Vec3 vec3) {
-        this.blockPos = BlockPos.containing(vec3);
-        this.centerPosition = vec3;
+    public BlockPosTracker(final Vec3 vec) {
+        this.blockPos = BlockPos.containing(vec);
+        this.centerPosition = vec;
     }
 
     @Override
@@ -29,7 +29,7 @@ public class BlockPosTracker implements PositionTracker {
     }
 
     @Override
-    public boolean isVisibleBy(LivingEntity livingEntity) {
+    public boolean isVisibleBy(final LivingEntity body) {
         return true;
     }
 

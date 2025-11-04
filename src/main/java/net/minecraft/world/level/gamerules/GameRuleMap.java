@@ -16,11 +16,11 @@ public final class GameRuleMap {
         .xmap(GameRuleMap::ofTrusted, GameRuleMap::map);
     private final Reference2ObjectMap<GameRule<?>, Object> map;
 
-    GameRuleMap(Reference2ObjectMap<GameRule<?>, Object> reference2ObjectMap) {
-        this.map = reference2ObjectMap;
+    private GameRuleMap(final Reference2ObjectMap<GameRule<?>, Object> map) {
+        this.map = map;
     }
 
-    private static GameRuleMap ofTrusted(Map<GameRule<?>, Object> map) {
+    private static GameRuleMap ofTrusted(final Map<GameRule<?>, Object> map) {
         return new GameRuleMap(new Reference2ObjectOpenHashMap<>(map));
     }
 
@@ -28,29 +28,29 @@ public final class GameRuleMap {
         return new GameRuleMap(new Reference2ObjectOpenHashMap<>());
     }
 
-    public static GameRuleMap of(Stream<GameRule<?>> stream) {
-        Reference2ObjectOpenHashMap<GameRule<?>, Object> reference2ObjectOpenHashMap = new Reference2ObjectOpenHashMap<>();
-        stream.forEach(gameRule -> reference2ObjectOpenHashMap.put((GameRule<?>)gameRule, gameRule.defaultValue()));
-        return new GameRuleMap(reference2ObjectOpenHashMap);
+    public static GameRuleMap of(final Stream<GameRule<?>> gameRuleTypeStream) {
+        Reference2ObjectOpenHashMap<GameRule<?>, Object> map = new Reference2ObjectOpenHashMap<>();
+        gameRuleTypeStream.forEach(gameRule -> map.put((GameRule<?>)gameRule, gameRule.defaultValue()));
+        return new GameRuleMap(map);
     }
 
-    public static GameRuleMap copyOf(GameRuleMap gameRuleMap) {
+    public static GameRuleMap copyOf(final GameRuleMap gameRuleMap) {
         return new GameRuleMap(new Reference2ObjectOpenHashMap<>(gameRuleMap.map));
     }
 
-    public boolean has(GameRule<?> gameRule) {
+    public boolean has(final GameRule<?> gameRule) {
         return this.map.containsKey(gameRule);
     }
 
-    public <T> @Nullable T get(GameRule<T> gameRule) {
+    public <T> @Nullable T get(final GameRule<T> gameRule) {
         return (T)this.map.get(gameRule);
     }
 
-    public <T> void set(GameRule<T> gameRule, T object) {
-        this.map.put(gameRule, object);
+    public <T> void set(final GameRule<T> gameRule, final T value) {
+        this.map.put(gameRule, value);
     }
 
-    public <T> @Nullable T remove(GameRule<T> gameRule) {
+    public <T> @Nullable T remove(final GameRule<T> gameRule) {
         return (T)this.map.remove(gameRule);
     }
 
@@ -67,22 +67,22 @@ public final class GameRuleMap {
         return this.map.toString();
     }
 
-    public GameRuleMap withOther(GameRuleMap gameRuleMap) {
-        GameRuleMap gameRuleMap2 = copyOf(this);
-        gameRuleMap2.setFromIf(gameRuleMap, gameRule -> true);
-        return gameRuleMap2;
+    public GameRuleMap withOther(final GameRuleMap other) {
+        GameRuleMap result = copyOf(this);
+        result.setFromIf(other, r -> true);
+        return result;
     }
 
-    public void setFromIf(GameRuleMap gameRuleMap, Predicate<GameRule<?>> predicate) {
-        for (GameRule<?> gameRule : gameRuleMap.keySet()) {
+    public void setFromIf(final GameRuleMap other, final Predicate<GameRule<?>> predicate) {
+        for (GameRule<?> gameRule : other.keySet()) {
             if (predicate.test(gameRule)) {
-                setGameRule(gameRuleMap, gameRule, this);
+                setGameRule(other, gameRule, this);
             }
         }
     }
 
-    private static <T> void setGameRule(GameRuleMap gameRuleMap, GameRule<T> gameRule, GameRuleMap gameRuleMap2) {
-        gameRuleMap2.set(gameRule, Objects.requireNonNull(gameRuleMap.get(gameRule)));
+    private static <T> void setGameRule(final GameRuleMap other, final GameRule<T> gameRule, final GameRuleMap result) {
+        result.set(gameRule, Objects.requireNonNull(other.get(gameRule)));
     }
 
     private Reference2ObjectMap<GameRule<?>, Object> map() {
@@ -90,12 +90,12 @@ public final class GameRuleMap {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (object == this) {
+    public boolean equals(final Object obj) {
+        if (obj == this) {
             return true;
-        } else if (object != null && object.getClass() == this.getClass()) {
-            GameRuleMap gameRuleMap = (GameRuleMap)object;
-            return Objects.equals(this.map, gameRuleMap.map);
+        } else if (obj != null && obj.getClass() == this.getClass()) {
+            GameRuleMap that = (GameRuleMap)obj;
+            return Objects.equals(this.map, that.map);
         } else {
             return false;
         }
@@ -109,8 +109,8 @@ public final class GameRuleMap {
     public static class Builder {
         final Reference2ObjectMap<GameRule<?>, Object> map = new Reference2ObjectOpenHashMap<>();
 
-        public <T> GameRuleMap.Builder set(GameRule<T> gameRule, T object) {
-            this.map.put(gameRule, object);
+        public <T> GameRuleMap.Builder set(final GameRule<T> gameRule, final T value) {
+            this.map.put(gameRule, value);
             return this;
         }
 

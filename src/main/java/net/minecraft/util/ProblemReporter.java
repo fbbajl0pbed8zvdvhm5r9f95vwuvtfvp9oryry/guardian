@@ -17,16 +17,16 @@ import org.slf4j.Logger;
 public interface ProblemReporter {
     ProblemReporter DISCARDING = new ProblemReporter() {
         @Override
-        public ProblemReporter forChild(ProblemReporter.PathElement pathElement) {
+        public ProblemReporter forChild(final ProblemReporter.PathElement path) {
             return this;
         }
 
         @Override
-        public void report(ProblemReporter.Problem problem) {
+        public void report(final ProblemReporter.Problem problem) {
         }
     };
 
-    ProblemReporter forChild(ProblemReporter.PathElement pathElement);
+    ProblemReporter forChild(ProblemReporter.PathElement path);
 
     void report(ProblemReporter.Problem problem);
 
@@ -40,25 +40,25 @@ public interface ProblemReporter {
             this(EMPTY_ROOT);
         }
 
-        public Collector(ProblemReporter.PathElement pathElement) {
+        public Collector(final ProblemReporter.PathElement root) {
             this.parent = null;
             this.problems = new LinkedHashSet<>();
-            this.element = pathElement;
+            this.element = root;
         }
 
-        private Collector(ProblemReporter.Collector collector, ProblemReporter.PathElement pathElement) {
-            this.problems = collector.problems;
-            this.parent = collector;
-            this.element = pathElement;
-        }
-
-        @Override
-        public ProblemReporter forChild(ProblemReporter.PathElement pathElement) {
-            return new ProblemReporter.Collector(this, pathElement);
+        private Collector(final ProblemReporter.Collector parent, final ProblemReporter.PathElement path) {
+            this.problems = parent.problems;
+            this.parent = parent;
+            this.element = path;
         }
 
         @Override
-        public void report(ProblemReporter.Problem problem) {
+        public ProblemReporter forChild(final ProblemReporter.PathElement path) {
+            return new ProblemReporter.Collector(this, path);
+        }
+
+        @Override
+        public void report(final ProblemReporter.Problem problem) {
             this.problems.add(new ProblemReporter.Collector.Entry(this, problem));
         }
 
@@ -66,29 +66,29 @@ public interface ProblemReporter {
             return this.problems.isEmpty();
         }
 
-        public void forEach(BiConsumer<String, ProblemReporter.Problem> biConsumer) {
-            List<ProblemReporter.PathElement> list = new ArrayList<>();
-            StringBuilder stringBuilder = new StringBuilder();
+        public void forEach(final BiConsumer<String, ProblemReporter.Problem> output) {
+            List<ProblemReporter.PathElement> pathElements = new ArrayList<>();
+            StringBuilder pathString = new StringBuilder();
 
             for (ProblemReporter.Collector.Entry entry : this.problems) {
-                for (ProblemReporter.Collector collector = entry.source; collector != null; collector = collector.parent) {
-                    list.add(collector.element);
+                for (ProblemReporter.Collector current = entry.source; current != null; current = current.parent) {
+                    pathElements.add(current.element);
                 }
 
-                for (int i = list.size() - 1; i >= 0; i--) {
-                    stringBuilder.append(list.get(i).get());
+                for (int i = pathElements.size() - 1; i >= 0; i--) {
+                    pathString.append(pathElements.get(i).get());
                 }
 
-                biConsumer.accept(stringBuilder.toString(), entry.problem());
-                stringBuilder.setLength(0);
-                list.clear();
+                output.accept(pathString.toString(), entry.problem());
+                pathString.setLength(0);
+                pathElements.clear();
             }
         }
 
         public String getReport() {
-            Multimap<String, ProblemReporter.Problem> multimap = HashMultimap.create();
-            this.forEach(multimap::put);
-            return multimap.asMap()
+            Multimap<String, ProblemReporter.Problem> groupedProblems = HashMultimap.create();
+            this.forEach(groupedProblems::put);
+            return groupedProblems.asMap()
                 .entrySet()
                 .stream()
                 .map(
@@ -101,71 +101,71 @@ public interface ProblemReporter {
         }
 
         public String getTreeReport() {
-            List<ProblemReporter.PathElement> list = new ArrayList<>();
-            ProblemReporter.Collector.ProblemTreeNode problemTreeNode = new ProblemReporter.Collector.ProblemTreeNode(this.element);
+            List<ProblemReporter.PathElement> pathElements = new ArrayList<>();
+            ProblemReporter.Collector.ProblemTreeNode root = new ProblemReporter.Collector.ProblemTreeNode(this.element);
 
             for (ProblemReporter.Collector.Entry entry : this.problems) {
-                for (ProblemReporter.Collector collector = entry.source; collector != this; collector = collector.parent) {
-                    list.add(collector.element);
+                for (ProblemReporter.Collector current = entry.source; current != this; current = current.parent) {
+                    pathElements.add(current.element);
                 }
 
-                ProblemReporter.Collector.ProblemTreeNode problemTreeNode2 = problemTreeNode;
+                ProblemReporter.Collector.ProblemTreeNode node = root;
 
-                for (int i = list.size() - 1; i >= 0; i--) {
-                    problemTreeNode2 = problemTreeNode2.child(list.get(i));
+                for (int i = pathElements.size() - 1; i >= 0; i--) {
+                    node = node.child(pathElements.get(i));
                 }
 
-                list.clear();
-                problemTreeNode2.problems.add(entry.problem);
+                pathElements.clear();
+                node.problems.add(entry.problem);
             }
 
-            return String.join("\n", problemTreeNode.getLines());
+            return String.join("\n", root.getLines());
         }
 
-        record Entry(ProblemReporter.Collector source, ProblemReporter.Problem problem) {
+        private record Entry(ProblemReporter.Collector source, ProblemReporter.Problem problem) {
         }
 
-        record ProblemTreeNode(
+        private record ProblemTreeNode(
             ProblemReporter.PathElement element,
             List<ProblemReporter.Problem> problems,
             Map<ProblemReporter.PathElement, ProblemReporter.Collector.ProblemTreeNode> children
         ) {
-            public ProblemTreeNode(ProblemReporter.PathElement pathElement) {
+            public ProblemTreeNode(final ProblemReporter.PathElement pathElement) {
                 this(pathElement, new ArrayList<>(), new LinkedHashMap<>());
             }
 
-            public ProblemReporter.Collector.ProblemTreeNode child(ProblemReporter.PathElement pathElement) {
-                return this.children.computeIfAbsent(pathElement, ProblemReporter.Collector.ProblemTreeNode::new);
+            public ProblemReporter.Collector.ProblemTreeNode child(final ProblemReporter.PathElement id) {
+                return this.children.computeIfAbsent(id, ProblemReporter.Collector.ProblemTreeNode::new);
             }
 
             public List<String> getLines() {
-                int i = this.problems.size();
-                int j = this.children.size();
-                if (i == 0 && j == 0) {
+                int problemCount = this.problems.size();
+                int childrenCount = this.children.size();
+                if (problemCount == 0 && childrenCount == 0) {
                     return List.of();
                 }
 
-                if (i == 0 && j == 1) {
-                    List<String> list = new ArrayList<>();
-                    this.children.forEach((pathElement, problemTreeNode) -> list.addAll(problemTreeNode.getLines()));
-                    list.set(0, this.element.get() + list.get(0));
-                    return list;
+                if (problemCount == 0 && childrenCount == 1) {
+                    List<String> lines = new ArrayList<>();
+                    this.children.forEach((element, child) -> lines.addAll(child.getLines()));
+                    lines.set(0, this.element.get() + lines.get(0));
+                    return lines;
                 }
 
-                if (i == 1 && j == 0) {
+                if (problemCount == 1 && childrenCount == 0) {
                     return List.of(this.element.get() + ": " + this.problems.getFirst().description());
                 }
 
-                List<String> list2 = new ArrayList<>();
-                this.children.forEach((pathElement, problemTreeNode) -> list2.addAll(problemTreeNode.getLines()));
-                list2.replaceAll(string -> "  " + string);
+                List<String> lines = new ArrayList<>();
+                this.children.forEach((element, child) -> lines.addAll(child.getLines()));
+                lines.replaceAll(s -> "  " + s);
 
                 for (ProblemReporter.Problem problem : this.problems) {
-                    list2.add("  " + problem.description());
+                    lines.add("  " + problem.description());
                 }
 
-                list2.addFirst(this.element.get() + ":");
-                return list2;
+                lines.addFirst(this.element.get() + ":");
+                return lines;
             }
         }
     }
@@ -173,7 +173,7 @@ public interface ProblemReporter {
     record ElementReferencePathElement(ResourceKey<?> id) implements ProblemReporter.PathElement {
         @Override
         public String get() {
-            return "->{" + this.id.location() + "@" + this.id.registry() + "}";
+            return "->{" + this.id.identifier() + "@" + this.id.registry() + "}";
         }
     }
 
@@ -210,7 +210,7 @@ public interface ProblemReporter {
     record RootElementPathElement(ResourceKey<?> id) implements ProblemReporter.PathElement {
         @Override
         public String get() {
-            return "{" + this.id.location() + "@" + this.id.registry() + "}";
+            return "{" + this.id.identifier() + "@" + this.id.registry() + "}";
         }
     }
 
@@ -224,12 +224,12 @@ public interface ProblemReporter {
     class ScopedCollector extends ProblemReporter.Collector implements AutoCloseable {
         private final Logger logger;
 
-        public ScopedCollector(Logger logger) {
+        public ScopedCollector(final Logger logger) {
             this.logger = logger;
         }
 
-        public ScopedCollector(ProblemReporter.PathElement pathElement, Logger logger) {
-            super(pathElement);
+        public ScopedCollector(final ProblemReporter.PathElement root, final Logger logger) {
+            super(root);
             this.logger = logger;
         }
 

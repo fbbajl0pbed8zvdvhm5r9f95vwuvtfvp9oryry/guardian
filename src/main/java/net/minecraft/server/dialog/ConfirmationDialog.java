@@ -8,12 +8,12 @@ import net.minecraft.server.dialog.action.Action;
 
 public record ConfirmationDialog(CommonDialogData common, ActionButton yesButton, ActionButton noButton) implements SimpleDialog {
     public static final MapCodec<ConfirmationDialog> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 CommonDialogData.MAP_CODEC.forGetter(ConfirmationDialog::common),
                 ActionButton.CODEC.fieldOf("yes").forGetter(ConfirmationDialog::yesButton),
                 ActionButton.CODEC.fieldOf("no").forGetter(ConfirmationDialog::noButton)
             )
-            .apply(instance, ConfirmationDialog::new)
+            .apply(i, ConfirmationDialog::new)
     );
 
     @Override

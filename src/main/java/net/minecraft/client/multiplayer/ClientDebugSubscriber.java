@@ -31,39 +31,39 @@ public class ClientDebugSubscriber {
     private Set<DebugSubscription<?>> remoteSubscriptions = Set.of();
     private final Map<DebugSubscription<?>, ClientDebugSubscriber.ValueMaps<?>> valuesBySubscription = new HashMap<>();
 
-    public ClientDebugSubscriber(ClientPacketListener clientPacketListener, DebugScreenOverlay debugScreenOverlay) {
+    public ClientDebugSubscriber(final ClientPacketListener connection, final DebugScreenOverlay debugScreenOverlay) {
         this.debugScreenOverlay = debugScreenOverlay;
-        this.connection = clientPacketListener;
+        this.connection = connection;
     }
 
-    private static void addFlag(Set<DebugSubscription<?>> set, DebugSubscription<?> debugSubscription, boolean bl) {
-        if (bl) {
-            set.add(debugSubscription);
+    private static void addFlag(final Set<DebugSubscription<?>> output, final DebugSubscription<?> subscription, final boolean flag) {
+        if (flag) {
+            output.add(subscription);
         }
     }
 
     private Set<DebugSubscription<?>> requestedSubscriptions() {
-        Set<DebugSubscription<?>> set = new ReferenceOpenHashSet<>();
-        addFlag(set, RemoteDebugSampleType.TICK_TIME.subscription(), this.debugScreenOverlay.showFpsCharts());
+        Set<DebugSubscription<?>> subscriptions = new ReferenceOpenHashSet<>();
+        addFlag(subscriptions, RemoteDebugSampleType.TICK_TIME.subscription(), this.debugScreenOverlay.showFpsCharts());
         if (SharedConstants.DEBUG_ENABLED) {
-            addFlag(set, DebugSubscriptions.BEES, SharedConstants.DEBUG_BEES);
-            addFlag(set, DebugSubscriptions.BEE_HIVES, SharedConstants.DEBUG_BEES);
-            addFlag(set, DebugSubscriptions.BRAINS, SharedConstants.DEBUG_BRAIN);
-            addFlag(set, DebugSubscriptions.BREEZES, SharedConstants.DEBUG_BREEZE_MOB);
-            addFlag(set, DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS, SharedConstants.DEBUG_ENTITY_BLOCK_INTERSECTION);
-            addFlag(set, DebugSubscriptions.ENTITY_PATHS, SharedConstants.DEBUG_PATHFINDING);
-            addFlag(set, DebugSubscriptions.GAME_EVENTS, SharedConstants.DEBUG_GAME_EVENT_LISTENERS);
-            addFlag(set, DebugSubscriptions.GAME_EVENT_LISTENERS, SharedConstants.DEBUG_GAME_EVENT_LISTENERS);
-            addFlag(set, DebugSubscriptions.GOAL_SELECTORS, SharedConstants.DEBUG_GOAL_SELECTOR || SharedConstants.DEBUG_BEES);
-            addFlag(set, DebugSubscriptions.NEIGHBOR_UPDATES, SharedConstants.DEBUG_NEIGHBORSUPDATE);
-            addFlag(set, DebugSubscriptions.POIS, SharedConstants.DEBUG_POI);
-            addFlag(set, DebugSubscriptions.RAIDS, SharedConstants.DEBUG_RAIDS);
-            addFlag(set, DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, SharedConstants.DEBUG_EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER);
-            addFlag(set, DebugSubscriptions.STRUCTURES, SharedConstants.DEBUG_STRUCTURES);
-            addFlag(set, DebugSubscriptions.VILLAGE_SECTIONS, SharedConstants.DEBUG_VILLAGE_SECTIONS);
+            addFlag(subscriptions, DebugSubscriptions.BEES, SharedConstants.DEBUG_BEES);
+            addFlag(subscriptions, DebugSubscriptions.BEE_HIVES, SharedConstants.DEBUG_BEES);
+            addFlag(subscriptions, DebugSubscriptions.BRAINS, SharedConstants.DEBUG_BRAIN);
+            addFlag(subscriptions, DebugSubscriptions.BREEZES, SharedConstants.DEBUG_BREEZE_MOB);
+            addFlag(subscriptions, DebugSubscriptions.ENTITY_BLOCK_INTERSECTIONS, SharedConstants.DEBUG_ENTITY_BLOCK_INTERSECTION);
+            addFlag(subscriptions, DebugSubscriptions.ENTITY_PATHS, SharedConstants.DEBUG_PATHFINDING);
+            addFlag(subscriptions, DebugSubscriptions.GAME_EVENTS, SharedConstants.DEBUG_GAME_EVENT_LISTENERS);
+            addFlag(subscriptions, DebugSubscriptions.GAME_EVENT_LISTENERS, SharedConstants.DEBUG_GAME_EVENT_LISTENERS);
+            addFlag(subscriptions, DebugSubscriptions.GOAL_SELECTORS, SharedConstants.DEBUG_GOAL_SELECTOR || SharedConstants.DEBUG_BEES);
+            addFlag(subscriptions, DebugSubscriptions.NEIGHBOR_UPDATES, SharedConstants.DEBUG_NEIGHBORSUPDATE);
+            addFlag(subscriptions, DebugSubscriptions.POIS, SharedConstants.DEBUG_POI);
+            addFlag(subscriptions, DebugSubscriptions.RAIDS, SharedConstants.DEBUG_RAIDS);
+            addFlag(subscriptions, DebugSubscriptions.REDSTONE_WIRE_ORIENTATIONS, SharedConstants.DEBUG_EXPERIMENTAL_REDSTONEWIRE_UPDATE_ORDER);
+            addFlag(subscriptions, DebugSubscriptions.STRUCTURES, SharedConstants.DEBUG_STRUCTURES);
+            addFlag(subscriptions, DebugSubscriptions.VILLAGE_SECTIONS, SharedConstants.DEBUG_VILLAGE_SECTIONS);
         }
 
-        return set;
+        return subscriptions;
     }
 
     public void clear() {
@@ -71,129 +71,133 @@ public class ClientDebugSubscriber {
         this.dropLevel();
     }
 
-    public void tick(long l) {
-        Set<DebugSubscription<?>> set = this.requestedSubscriptions();
-        if (!set.equals(this.remoteSubscriptions)) {
-            this.remoteSubscriptions = set;
-            this.onSubscriptionsChanged(set);
+    public void tick(final long gameTime) {
+        Set<DebugSubscription<?>> newSubscriptions = this.requestedSubscriptions();
+        if (!newSubscriptions.equals(this.remoteSubscriptions)) {
+            this.remoteSubscriptions = newSubscriptions;
+            this.onSubscriptionsChanged(newSubscriptions);
         }
 
-        this.valuesBySubscription.forEach((debugSubscription, valueMaps) -> {
-            if (debugSubscription.expireAfterTicks() != 0) {
-                valueMaps.purgeExpired(l);
+        this.valuesBySubscription.forEach((subscription, valueMaps) -> {
+            if (subscription.expireAfterTicks() != 0) {
+                valueMaps.purgeExpired(gameTime);
             }
         });
     }
 
-    private void onSubscriptionsChanged(Set<DebugSubscription<?>> set) {
-        this.valuesBySubscription.keySet().retainAll(set);
+    private void onSubscriptionsChanged(final Set<DebugSubscription<?>> newSubscriptions) {
+        this.valuesBySubscription.keySet().retainAll(newSubscriptions);
 
-        for (DebugSubscription<?> debugSubscription : set) {
-            this.valuesBySubscription.computeIfAbsent(debugSubscription, debugSubscriptionx -> new ClientDebugSubscriber.ValueMaps());
+        for (DebugSubscription<?> subscription : newSubscriptions) {
+            this.valuesBySubscription.computeIfAbsent(subscription, s -> new ClientDebugSubscriber.ValueMaps());
         }
 
-        this.connection.send(new ServerboundDebugSubscriptionRequestPacket(set));
+        this.connection.send(new ServerboundDebugSubscriptionRequestPacket(newSubscriptions));
     }
 
-    <V> ClientDebugSubscriber.@Nullable ValueMaps<V> getValueMaps(DebugSubscription<V> debugSubscription) {
-        return (ClientDebugSubscriber.ValueMaps<V>)this.valuesBySubscription.get(debugSubscription);
+    private <V> ClientDebugSubscriber.@Nullable ValueMaps<V> getValueMaps(final DebugSubscription<V> subscription) {
+        return (ClientDebugSubscriber.ValueMaps<V>)this.valuesBySubscription.get(subscription);
     }
 
     private <K, V> ClientDebugSubscriber.@Nullable ValueMap<K, V> getValueMap(
-        DebugSubscription<V> debugSubscription, ClientDebugSubscriber.ValueMapType<K, V> valueMapType
+        final DebugSubscription<V> subscription, final ClientDebugSubscriber.ValueMapType<K, V> mapType
     ) {
-        ClientDebugSubscriber.ValueMaps<V> valueMaps = this.getValueMaps(debugSubscription);
-        return valueMaps != null ? valueMapType.get(valueMaps) : null;
+        ClientDebugSubscriber.ValueMaps<V> maps = this.getValueMaps(subscription);
+        return maps != null ? mapType.get(maps) : null;
     }
 
-    <K, V> @Nullable V getValue(DebugSubscription<V> debugSubscription, K object, ClientDebugSubscriber.ValueMapType<K, V> valueMapType) {
-        ClientDebugSubscriber.ValueMap<K, V> valueMap = this.getValueMap(debugSubscription, valueMapType);
-        return valueMap != null ? valueMap.getValue(object) : null;
+    private <K, V> @Nullable V getValue(final DebugSubscription<V> subscription, final K key, final ClientDebugSubscriber.ValueMapType<K, V> type) {
+        ClientDebugSubscriber.ValueMap<K, V> values = this.getValueMap(subscription, type);
+        return values != null ? values.getValue(key) : null;
     }
 
     public DebugValueAccess createDebugValueAccess(final Level level) {
         return new DebugValueAccess() {
             @Override
-            public <T> void forEachChunk(DebugSubscription<T> debugSubscription, BiConsumer<ChunkPos, T> biConsumer) {
-                ClientDebugSubscriber.this.forEachValue(debugSubscription, ClientDebugSubscriber.chunks(), biConsumer);
+            public <T> void forEachChunk(final DebugSubscription<T> subscription, final BiConsumer<ChunkPos, T> consumer) {
+                ClientDebugSubscriber.this.forEachValue(subscription, ClientDebugSubscriber.chunks(), consumer);
             }
 
             @Override
-            public <T> @Nullable T getChunkValue(DebugSubscription<T> debugSubscription, ChunkPos chunkPos) {
-                return ClientDebugSubscriber.this.getValue(debugSubscription, chunkPos, ClientDebugSubscriber.chunks());
+            public <T> @Nullable T getChunkValue(final DebugSubscription<T> subscription, final ChunkPos chunkPos) {
+                return ClientDebugSubscriber.this.getValue(subscription, chunkPos, ClientDebugSubscriber.chunks());
             }
 
             @Override
-            public <T> void forEachBlock(DebugSubscription<T> debugSubscription, BiConsumer<BlockPos, T> biConsumer) {
-                ClientDebugSubscriber.this.forEachValue(debugSubscription, ClientDebugSubscriber.blocks(), biConsumer);
+            public <T> void forEachBlock(final DebugSubscription<T> subscription, final BiConsumer<BlockPos, T> consumer) {
+                ClientDebugSubscriber.this.forEachValue(subscription, ClientDebugSubscriber.blocks(), consumer);
             }
 
             @Override
-            public <T> @Nullable T getBlockValue(DebugSubscription<T> debugSubscription, BlockPos blockPos) {
-                return ClientDebugSubscriber.this.getValue(debugSubscription, blockPos, ClientDebugSubscriber.blocks());
+            public <T> @Nullable T getBlockValue(final DebugSubscription<T> subscription, final BlockPos blockPos) {
+                return ClientDebugSubscriber.this.getValue(subscription, blockPos, ClientDebugSubscriber.blocks());
             }
 
             @Override
-            public <T> void forEachEntity(DebugSubscription<T> debugSubscription, BiConsumer<Entity, T> biConsumer) {
-                ClientDebugSubscriber.this.forEachValue(debugSubscription, ClientDebugSubscriber.entities(), (uUID, object) -> {
-                    Entity entity = level.getEntity(uUID);
+            public <T> void forEachEntity(final DebugSubscription<T> subscription, final BiConsumer<Entity, T> consumer) {
+                ClientDebugSubscriber.this.forEachValue(subscription, ClientDebugSubscriber.entities(), (entityId, value) -> {
+                    Entity entity = level.getEntity(entityId);
                     if (entity != null) {
-                        biConsumer.accept(entity, object);
+                        consumer.accept(entity, value);
                     }
                 });
             }
 
             @Override
-            public <T> @Nullable T getEntityValue(DebugSubscription<T> debugSubscription, Entity entity) {
-                return ClientDebugSubscriber.this.getValue(debugSubscription, entity.getUUID(), ClientDebugSubscriber.entities());
+            public <T> @Nullable T getEntityValue(final DebugSubscription<T> subscription, final Entity entity) {
+                return ClientDebugSubscriber.this.getValue(subscription, entity.getUUID(), ClientDebugSubscriber.entities());
             }
 
             @Override
-            public <T> void forEachEvent(DebugSubscription<T> debugSubscription, DebugValueAccess.EventVisitor<T> eventVisitor) {
-                ClientDebugSubscriber.ValueMaps<T> valueMaps = ClientDebugSubscriber.this.getValueMaps(debugSubscription);
-                if (valueMaps != null) {
-                    long l = level.getGameTime();
+            public <T> void forEachEvent(final DebugSubscription<T> subscription, final DebugValueAccess.EventVisitor<T> visitor) {
+                ClientDebugSubscriber.ValueMaps<T> values = ClientDebugSubscriber.this.getValueMaps(subscription);
+                if (values != null) {
+                    long gameTime = level.getGameTime();
 
-                    for (ClientDebugSubscriber.ValueWrapper<T> valueWrapper : valueMaps.events) {
-                        int i = (int)(valueWrapper.expiresAfterTime() - l);
-                        int j = debugSubscription.expireAfterTicks();
-                        eventVisitor.accept(valueWrapper.value(), i, j);
+                    for (ClientDebugSubscriber.ValueWrapper<T> event : values.events) {
+                        int remainingTicks = (int)(event.expiresAfterTime() - gameTime);
+                        int totalLifetime = subscription.expireAfterTicks();
+                        visitor.accept(event.value(), remainingTicks, totalLifetime);
                     }
                 }
             }
         };
     }
 
-    public <T> void updateChunk(long l, ChunkPos chunkPos, DebugSubscription.Update<T> update) {
-        this.updateMap(l, chunkPos, update, chunks());
+    public <T> void updateChunk(final long gameTime, final ChunkPos chunkPos, final DebugSubscription.Update<T> update) {
+        this.updateMap(gameTime, chunkPos, update, chunks());
     }
 
-    public <T> void updateBlock(long l, BlockPos blockPos, DebugSubscription.Update<T> update) {
-        this.updateMap(l, blockPos, update, blocks());
+    public <T> void updateBlock(final long gameTime, final BlockPos blockPos, final DebugSubscription.Update<T> update) {
+        this.updateMap(gameTime, blockPos, update, blocks());
     }
 
-    public <T> void updateEntity(long l, Entity entity, DebugSubscription.Update<T> update) {
-        this.updateMap(l, entity.getUUID(), update, entities());
+    public <T> void updateEntity(final long gameTime, final Entity entity, final DebugSubscription.Update<T> update) {
+        this.updateMap(gameTime, entity.getUUID(), update, entities());
     }
 
-    public <T> void pushEvent(long l, DebugSubscription.Event<T> event) {
-        ClientDebugSubscriber.ValueMaps<T> valueMaps = this.getValueMaps(event.subscription());
-        if (valueMaps != null) {
-            valueMaps.events.add(new ClientDebugSubscriber.ValueWrapper<>(event.value(), l + event.subscription().expireAfterTicks()));
+    public <T> void pushEvent(final long gameTime, final DebugSubscription.Event<T> event) {
+        ClientDebugSubscriber.ValueMaps<T> values = this.getValueMaps(event.subscription());
+        if (values != null) {
+            values.events.add(new ClientDebugSubscriber.ValueWrapper<>(event.value(), gameTime + event.subscription().expireAfterTicks()));
         }
     }
 
-    private <K, V> void updateMap(long l, K object, DebugSubscription.Update<V> update, ClientDebugSubscriber.ValueMapType<K, V> valueMapType) {
-        ClientDebugSubscriber.ValueMap<K, V> valueMap = this.getValueMap(update.subscription(), valueMapType);
-        if (valueMap != null) {
-            valueMap.apply(l, object, update);
+    private <K, V> void updateMap(
+        final long gameTime, final K key, final DebugSubscription.Update<V> update, final ClientDebugSubscriber.ValueMapType<K, V> type
+    ) {
+        ClientDebugSubscriber.ValueMap<K, V> values = this.getValueMap(update.subscription(), type);
+        if (values != null) {
+            values.apply(gameTime, key, update);
         }
     }
 
-    <K, V> void forEachValue(DebugSubscription<V> debugSubscription, ClientDebugSubscriber.ValueMapType<K, V> valueMapType, BiConsumer<K, V> biConsumer) {
-        ClientDebugSubscriber.ValueMap<K, V> valueMap = this.getValueMap(debugSubscription, valueMapType);
-        if (valueMap != null) {
-            valueMap.forEach(biConsumer);
+    private <K, V> void forEachValue(
+        final DebugSubscription<V> subscription, final ClientDebugSubscriber.ValueMapType<K, V> type, final BiConsumer<K, V> consumer
+    ) {
+        ClientDebugSubscriber.ValueMap<K, V> values = this.getValueMap(subscription, type);
+        if (values != null) {
+            values.forEach(consumer);
         }
     }
 
@@ -201,101 +205,101 @@ public class ClientDebugSubscriber {
         this.valuesBySubscription.clear();
     }
 
-    public void dropChunk(ChunkPos chunkPos) {
+    public void dropChunk(final ChunkPos chunkPos) {
         if (!this.valuesBySubscription.isEmpty()) {
-            for (ClientDebugSubscriber.ValueMaps<?> valueMaps : this.valuesBySubscription.values()) {
-                valueMaps.dropChunkAndBlocks(chunkPos);
+            for (ClientDebugSubscriber.ValueMaps<?> values : this.valuesBySubscription.values()) {
+                values.dropChunkAndBlocks(chunkPos);
             }
         }
     }
 
-    public void dropEntity(Entity entity) {
+    public void dropEntity(final Entity entity) {
         if (!this.valuesBySubscription.isEmpty()) {
-            for (ClientDebugSubscriber.ValueMaps<?> valueMaps : this.valuesBySubscription.values()) {
-                valueMaps.entityValues.removeKey(entity.getUUID());
+            for (ClientDebugSubscriber.ValueMaps<?> values : this.valuesBySubscription.values()) {
+                values.entityValues.removeKey(entity.getUUID());
             }
         }
     }
 
-    static <T> ClientDebugSubscriber.ValueMapType<UUID, T> entities() {
-        return valueMaps -> valueMaps.entityValues;
+    private static <T> ClientDebugSubscriber.ValueMapType<UUID, T> entities() {
+        return v -> v.entityValues;
     }
 
-    static <T> ClientDebugSubscriber.ValueMapType<BlockPos, T> blocks() {
-        return valueMaps -> valueMaps.blockValues;
+    private static <T> ClientDebugSubscriber.ValueMapType<BlockPos, T> blocks() {
+        return v -> v.blockValues;
     }
 
-    static <T> ClientDebugSubscriber.ValueMapType<ChunkPos, T> chunks() {
-        return valueMaps -> valueMaps.chunkValues;
+    private static <T> ClientDebugSubscriber.ValueMapType<ChunkPos, T> chunks() {
+        return v -> v.chunkValues;
     }
 
     @Environment(EnvType.CLIENT)
-    static class ValueMap<K, V> {
+    private static class ValueMap<K, V> {
         private final Map<K, ClientDebugSubscriber.ValueWrapper<V>> values = new HashMap<>();
 
-        public void removeValues(Predicate<ClientDebugSubscriber.ValueWrapper<V>> predicate) {
+        public void removeValues(final Predicate<ClientDebugSubscriber.ValueWrapper<V>> predicate) {
             this.values.values().removeIf(predicate);
         }
 
-        public void removeKey(K object) {
-            this.values.remove(object);
+        public void removeKey(final K key) {
+            this.values.remove(key);
         }
 
-        public void removeKeys(Predicate<K> predicate) {
+        public void removeKeys(final Predicate<K> predicate) {
             this.values.keySet().removeIf(predicate);
         }
 
-        public @Nullable V getValue(K object) {
-            ClientDebugSubscriber.ValueWrapper<V> valueWrapper = this.values.get(object);
-            return valueWrapper != null ? valueWrapper.value() : null;
+        public @Nullable V getValue(final K key) {
+            ClientDebugSubscriber.ValueWrapper<V> result = this.values.get(key);
+            return result != null ? result.value() : null;
         }
 
-        public void apply(long l, K object, DebugSubscription.Update<V> update) {
+        public void apply(final long gameTime, final K key, final DebugSubscription.Update<V> update) {
             if (update.value().isPresent()) {
-                this.values.put(object, new ClientDebugSubscriber.ValueWrapper<>(update.value().get(), l + update.subscription().expireAfterTicks()));
+                this.values.put(key, new ClientDebugSubscriber.ValueWrapper<>(update.value().get(), gameTime + update.subscription().expireAfterTicks()));
             } else {
-                this.values.remove(object);
+                this.values.remove(key);
             }
         }
 
-        public void forEach(BiConsumer<K, V> biConsumer) {
-            this.values.forEach((object, valueWrapper) -> biConsumer.accept((K)object, valueWrapper.value()));
+        public void forEach(final BiConsumer<K, V> output) {
+            this.values.forEach((k, v) -> output.accept((K)k, v.value()));
         }
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    interface ValueMapType<K, V> {
-        ClientDebugSubscriber.ValueMap<K, V> get(ClientDebugSubscriber.ValueMaps<V> valueMaps);
+    private interface ValueMapType<K, V> {
+        ClientDebugSubscriber.ValueMap<K, V> get(ClientDebugSubscriber.ValueMaps<V> maps);
     }
 
     @Environment(EnvType.CLIENT)
-    static class ValueMaps<V> {
-        final ClientDebugSubscriber.ValueMap<ChunkPos, V> chunkValues = new ClientDebugSubscriber.ValueMap<>();
-        final ClientDebugSubscriber.ValueMap<BlockPos, V> blockValues = new ClientDebugSubscriber.ValueMap<>();
-        final ClientDebugSubscriber.ValueMap<UUID, V> entityValues = new ClientDebugSubscriber.ValueMap<>();
-        final List<ClientDebugSubscriber.ValueWrapper<V>> events = new ArrayList<>();
+    private static class ValueMaps<V> {
+        private final ClientDebugSubscriber.ValueMap<ChunkPos, V> chunkValues = new ClientDebugSubscriber.ValueMap<>();
+        private final ClientDebugSubscriber.ValueMap<BlockPos, V> blockValues = new ClientDebugSubscriber.ValueMap<>();
+        private final ClientDebugSubscriber.ValueMap<UUID, V> entityValues = new ClientDebugSubscriber.ValueMap<>();
+        private final List<ClientDebugSubscriber.ValueWrapper<V>> events = new ArrayList<>();
 
-        public void purgeExpired(long l) {
-            Predicate<ClientDebugSubscriber.ValueWrapper<V>> predicate = valueWrapper -> valueWrapper.hasExpired(l);
-            this.chunkValues.removeValues(predicate);
-            this.blockValues.removeValues(predicate);
-            this.entityValues.removeValues(predicate);
-            this.events.removeIf(predicate);
+        public void purgeExpired(final long gameTime) {
+            Predicate<ClientDebugSubscriber.ValueWrapper<V>> expiredPredicate = v -> v.hasExpired(gameTime);
+            this.chunkValues.removeValues(expiredPredicate);
+            this.blockValues.removeValues(expiredPredicate);
+            this.entityValues.removeValues(expiredPredicate);
+            this.events.removeIf(expiredPredicate);
         }
 
-        public void dropChunkAndBlocks(ChunkPos chunkPos) {
+        public void dropChunkAndBlocks(final ChunkPos chunkPos) {
             this.chunkValues.removeKey(chunkPos);
             this.blockValues.removeKeys(chunkPos::contains);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record ValueWrapper<T>(T value, long expiresAfterTime) {
+    private record ValueWrapper<T>(T value, long expiresAfterTime) {
         private static final long NO_EXPIRY = -1L;
 
-        public boolean hasExpired(long l) {
-            return this.expiresAfterTime == -1L ? false : l >= this.expiresAfterTime;
+        public boolean hasExpired(final long gameTime) {
+            return this.expiresAfterTime == -1L ? false : gameTime >= this.expiresAfterTime;
         }
     }
 }

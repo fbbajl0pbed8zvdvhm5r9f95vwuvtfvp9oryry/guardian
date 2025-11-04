@@ -21,9 +21,9 @@ public enum Difficulty implements StringRepresentable {
     private final int id;
     private final String key;
 
-    Difficulty(final int i, final String string) {
-        this.id = i;
-        this.key = string;
+    Difficulty(final int id, final String key) {
+        this.id = id;
+        this.key = key;
     }
 
     public int getId() {
@@ -39,12 +39,12 @@ public enum Difficulty implements StringRepresentable {
     }
 
     @Deprecated
-    public static Difficulty byId(int i) {
-        return BY_ID.apply(i);
+    public static Difficulty byId(final int id) {
+        return BY_ID.apply(id);
     }
 
-    public static @Nullable Difficulty byName(String string) {
-        return CODEC.byName(string);
+    public static @Nullable Difficulty byName(final String name) {
+        return CODEC.byName(name);
     }
 
     public String getKey() {

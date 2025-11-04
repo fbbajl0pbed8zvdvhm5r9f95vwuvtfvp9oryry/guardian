@@ -29,76 +29,76 @@ public abstract class TrackingDebugSynchronizer<T> {
     protected final DebugSubscription<T> subscription;
     private final Set<UUID> subscribedPlayers = new ObjectOpenHashSet<>();
 
-    public TrackingDebugSynchronizer(DebugSubscription<T> debugSubscription) {
-        this.subscription = debugSubscription;
+    public TrackingDebugSynchronizer(final DebugSubscription<T> subscription) {
+        this.subscription = subscription;
     }
 
-    public final void tick(ServerLevel serverLevel) {
-        for (ServerPlayer serverPlayer : serverLevel.players()) {
-            boolean bl = this.subscribedPlayers.contains(serverPlayer.getUUID());
-            boolean bl2 = serverPlayer.debugSubscriptions().contains(this.subscription);
-            if (bl2 != bl) {
-                if (bl2) {
-                    this.addSubscriber(serverPlayer);
+    public final void tick(final ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            boolean wasSubscribed = this.subscribedPlayers.contains(player.getUUID());
+            boolean isSubscribed = player.debugSubscriptions().contains(this.subscription);
+            if (isSubscribed != wasSubscribed) {
+                if (isSubscribed) {
+                    this.addSubscriber(player);
                 } else {
-                    this.subscribedPlayers.remove(serverPlayer.getUUID());
+                    this.subscribedPlayers.remove(player.getUUID());
                 }
             }
         }
 
-        this.subscribedPlayers.removeIf(uUID -> serverLevel.getPlayerByUUID(uUID) == null);
+        this.subscribedPlayers.removeIf(id -> level.getPlayerByUUID(id) == null);
         if (!this.subscribedPlayers.isEmpty()) {
-            this.pollAndSendUpdates(serverLevel);
+            this.pollAndSendUpdates(level);
         }
     }
 
-    private void addSubscriber(ServerPlayer serverPlayer) {
-        this.subscribedPlayers.add(serverPlayer.getUUID());
-        serverPlayer.getChunkTrackingView().forEach(chunkPos -> {
-            if (!serverPlayer.connection.chunkSender.isPending(chunkPos.toLong())) {
-                this.startTrackingChunk(serverPlayer, chunkPos);
+    private void addSubscriber(final ServerPlayer player) {
+        this.subscribedPlayers.add(player.getUUID());
+        player.getChunkTrackingView().forEach(chunkPos -> {
+            if (!player.connection.chunkSender.isPending(chunkPos.toLong())) {
+                this.startTrackingChunk(player, chunkPos);
             }
         });
-        serverPlayer.level().getChunkSource().chunkMap.forEachEntityTrackedBy(serverPlayer, entity -> this.startTrackingEntity(serverPlayer, entity));
+        player.level().getChunkSource().chunkMap.forEachEntityTrackedBy(player, entity -> this.startTrackingEntity(player, entity));
     }
 
-    protected final void sendToPlayersTrackingChunk(ServerLevel serverLevel, ChunkPos chunkPos, Packet<? super ClientGamePacketListener> packet) {
-        ChunkMap chunkMap = serverLevel.getChunkSource().chunkMap;
+    protected final void sendToPlayersTrackingChunk(final ServerLevel level, final ChunkPos trackedChunk, final Packet<? super ClientGamePacketListener> packet) {
+        ChunkMap chunkMap = level.getChunkSource().chunkMap;
 
-        for (UUID uUID : this.subscribedPlayers) {
-            if (serverLevel.getPlayerByUUID(uUID) instanceof ServerPlayer serverPlayer && chunkMap.isChunkTracked(serverPlayer, chunkPos.x, chunkPos.z)) {
-                serverPlayer.connection.send(packet);
+        for (UUID playerId : this.subscribedPlayers) {
+            if (level.getPlayerByUUID(playerId) instanceof ServerPlayer player && chunkMap.isChunkTracked(player, trackedChunk.x, trackedChunk.z)) {
+                player.connection.send(packet);
             }
         }
     }
 
-    protected final void sendToPlayersTrackingEntity(ServerLevel serverLevel, Entity entity, Packet<? super ClientGamePacketListener> packet) {
-        ChunkMap chunkMap = serverLevel.getChunkSource().chunkMap;
-        chunkMap.sendToTrackingPlayersFiltered(entity, packet, serverPlayer -> this.subscribedPlayers.contains(serverPlayer.getUUID()));
+    protected final void sendToPlayersTrackingEntity(final ServerLevel level, final Entity trackedEntity, final Packet<? super ClientGamePacketListener> packet) {
+        ChunkMap chunkMap = level.getChunkSource().chunkMap;
+        chunkMap.sendToTrackingPlayersFiltered(trackedEntity, packet, player -> this.subscribedPlayers.contains(player.getUUID()));
     }
 
-    public final void startTrackingChunk(ServerPlayer serverPlayer, ChunkPos chunkPos) {
-        if (this.subscribedPlayers.contains(serverPlayer.getUUID())) {
-            this.sendInitialChunk(serverPlayer, chunkPos);
+    public final void startTrackingChunk(final ServerPlayer player, final ChunkPos chunkPos) {
+        if (this.subscribedPlayers.contains(player.getUUID())) {
+            this.sendInitialChunk(player, chunkPos);
         }
     }
 
-    public final void startTrackingEntity(ServerPlayer serverPlayer, Entity entity) {
-        if (this.subscribedPlayers.contains(serverPlayer.getUUID())) {
-            this.sendInitialEntity(serverPlayer, entity);
+    public final void startTrackingEntity(final ServerPlayer player, final Entity entity) {
+        if (this.subscribedPlayers.contains(player.getUUID())) {
+            this.sendInitialEntity(player, entity);
         }
     }
 
     protected void clear() {
     }
 
-    protected void pollAndSendUpdates(ServerLevel serverLevel) {
+    protected void pollAndSendUpdates(final ServerLevel level) {
     }
 
-    protected void sendInitialChunk(ServerPlayer serverPlayer, ChunkPos chunkPos) {
+    protected void sendInitialChunk(final ServerPlayer player, final ChunkPos chunkPos) {
     }
 
-    protected void sendInitialEntity(ServerPlayer serverPlayer, Entity entity) {
+    protected void sendInitialEntity(final ServerPlayer player, final Entity entity) {
     }
 
     public static class PoiSynchronizer extends TrackingDebugSynchronizer<DebugPoiInfo> {
@@ -107,35 +107,33 @@ public abstract class TrackingDebugSynchronizer<T> {
         }
 
         @Override
-        protected void sendInitialChunk(ServerPlayer serverPlayer, ChunkPos chunkPos) {
-            ServerLevel serverLevel = serverPlayer.level();
-            PoiManager poiManager = serverLevel.getPoiManager();
-            poiManager.getInChunk(holder -> true, chunkPos, PoiManager.Occupancy.ANY)
+        protected void sendInitialChunk(final ServerPlayer player, final ChunkPos chunkPos) {
+            ServerLevel level = player.level();
+            PoiManager poiManager = level.getPoiManager();
+            poiManager.getInChunk(t -> true, chunkPos, PoiManager.Occupancy.ANY)
                 .forEach(
-                    poiRecord -> serverPlayer.connection
-                        .send(new ClientboundDebugBlockValuePacket(poiRecord.getPos(), this.subscription.packUpdate(new DebugPoiInfo(poiRecord))))
+                    record -> player.connection
+                        .send(new ClientboundDebugBlockValuePacket(record.getPos(), this.subscription.packUpdate(new DebugPoiInfo(record))))
                 );
         }
 
-        public void onPoiAdded(ServerLevel serverLevel, PoiRecord poiRecord) {
+        public void onPoiAdded(final ServerLevel level, final PoiRecord record) {
             this.sendToPlayersTrackingChunk(
-                serverLevel,
-                new ChunkPos(poiRecord.getPos()),
-                new ClientboundDebugBlockValuePacket(poiRecord.getPos(), this.subscription.packUpdate(new DebugPoiInfo(poiRecord)))
+                level,
+                new ChunkPos(record.getPos()),
+                new ClientboundDebugBlockValuePacket(record.getPos(), this.subscription.packUpdate(new DebugPoiInfo(record)))
             );
         }
 
-        public void onPoiRemoved(ServerLevel serverLevel, BlockPos blockPos) {
-            this.sendToPlayersTrackingChunk(
-                serverLevel, new ChunkPos(blockPos), new ClientboundDebugBlockValuePacket(blockPos, this.subscription.emptyUpdate())
-            );
+        public void onPoiRemoved(final ServerLevel level, final BlockPos poiPos) {
+            this.sendToPlayersTrackingChunk(level, new ChunkPos(poiPos), new ClientboundDebugBlockValuePacket(poiPos, this.subscription.emptyUpdate()));
         }
 
-        public void onPoiTicketCountChanged(ServerLevel serverLevel, BlockPos blockPos) {
+        public void onPoiTicketCountChanged(final ServerLevel level, final BlockPos poiPos) {
             this.sendToPlayersTrackingChunk(
-                serverLevel,
-                new ChunkPos(blockPos),
-                new ClientboundDebugBlockValuePacket(blockPos, this.subscription.packUpdate(serverLevel.getPoiManager().getDebugPoiInfo(blockPos)))
+                level,
+                new ChunkPos(poiPos),
+                new ClientboundDebugBlockValuePacket(poiPos, this.subscription.packUpdate(level.getPoiManager().getDebugPoiInfo(poiPos)))
             );
         }
     }
@@ -145,8 +143,8 @@ public abstract class TrackingDebugSynchronizer<T> {
         private final Map<BlockPos, TrackingDebugSynchronizer.ValueSource<T>> blockEntitySources = new HashMap<>();
         private final Map<UUID, TrackingDebugSynchronizer.ValueSource<T>> entitySources = new HashMap<>();
 
-        public SourceSynchronizer(DebugSubscription<T> debugSubscription) {
-            super(debugSubscription);
+        public SourceSynchronizer(final DebugSubscription<T> subscription) {
+            super(subscription);
         }
 
         @Override
@@ -157,102 +155,102 @@ public abstract class TrackingDebugSynchronizer<T> {
         }
 
         @Override
-        protected void pollAndSendUpdates(ServerLevel serverLevel) {
+        protected void pollAndSendUpdates(final ServerLevel level) {
             for (Entry<ChunkPos, TrackingDebugSynchronizer.ValueSource<T>> entry : this.chunkSources.entrySet()) {
                 DebugSubscription.Update<T> update = entry.getValue().pollUpdate(this.subscription);
                 if (update != null) {
                     ChunkPos chunkPos = entry.getKey();
-                    this.sendToPlayersTrackingChunk(serverLevel, chunkPos, new ClientboundDebugChunkValuePacket(chunkPos, update));
+                    this.sendToPlayersTrackingChunk(level, chunkPos, new ClientboundDebugChunkValuePacket(chunkPos, update));
                 }
             }
 
-            for (Entry<BlockPos, TrackingDebugSynchronizer.ValueSource<T>> entry2 : this.blockEntitySources.entrySet()) {
-                DebugSubscription.Update<T> update2 = entry2.getValue().pollUpdate(this.subscription);
-                if (update2 != null) {
-                    BlockPos blockPos = entry2.getKey();
-                    ChunkPos chunkPos2 = new ChunkPos(blockPos);
-                    this.sendToPlayersTrackingChunk(serverLevel, chunkPos2, new ClientboundDebugBlockValuePacket(blockPos, update2));
+            for (Entry<BlockPos, TrackingDebugSynchronizer.ValueSource<T>> entry : this.blockEntitySources.entrySet()) {
+                DebugSubscription.Update<T> update = entry.getValue().pollUpdate(this.subscription);
+                if (update != null) {
+                    BlockPos blockPos = entry.getKey();
+                    ChunkPos chunkPos = new ChunkPos(blockPos);
+                    this.sendToPlayersTrackingChunk(level, chunkPos, new ClientboundDebugBlockValuePacket(blockPos, update));
                 }
             }
 
-            for (Entry<UUID, TrackingDebugSynchronizer.ValueSource<T>> entry3 : this.entitySources.entrySet()) {
-                DebugSubscription.Update<T> update3 = entry3.getValue().pollUpdate(this.subscription);
-                if (update3 != null) {
-                    Entity entity = Objects.requireNonNull(serverLevel.getEntity(entry3.getKey()));
-                    this.sendToPlayersTrackingEntity(serverLevel, entity, new ClientboundDebugEntityValuePacket(entity.getId(), update3));
+            for (Entry<UUID, TrackingDebugSynchronizer.ValueSource<T>> entry : this.entitySources.entrySet()) {
+                DebugSubscription.Update<T> update = entry.getValue().pollUpdate(this.subscription);
+                if (update != null) {
+                    Entity entity = Objects.requireNonNull(level.getEntity(entry.getKey()));
+                    this.sendToPlayersTrackingEntity(level, entity, new ClientboundDebugEntityValuePacket(entity.getId(), update));
                 }
             }
         }
 
-        public void registerChunk(ChunkPos chunkPos, DebugValueSource.ValueGetter<T> valueGetter) {
-            this.chunkSources.put(chunkPos, new TrackingDebugSynchronizer.ValueSource<>(valueGetter));
+        public void registerChunk(final ChunkPos chunkPos, final DebugValueSource.ValueGetter<T> getter) {
+            this.chunkSources.put(chunkPos, new TrackingDebugSynchronizer.ValueSource<>(getter));
         }
 
-        public void registerBlockEntity(BlockPos blockPos, DebugValueSource.ValueGetter<T> valueGetter) {
-            this.blockEntitySources.put(blockPos, new TrackingDebugSynchronizer.ValueSource<>(valueGetter));
+        public void registerBlockEntity(final BlockPos blockPos, final DebugValueSource.ValueGetter<T> getter) {
+            this.blockEntitySources.put(blockPos, new TrackingDebugSynchronizer.ValueSource<>(getter));
         }
 
-        public void registerEntity(UUID uUID, DebugValueSource.ValueGetter<T> valueGetter) {
-            this.entitySources.put(uUID, new TrackingDebugSynchronizer.ValueSource<>(valueGetter));
+        public void registerEntity(final UUID entityId, final DebugValueSource.ValueGetter<T> getter) {
+            this.entitySources.put(entityId, new TrackingDebugSynchronizer.ValueSource<>(getter));
         }
 
-        public void dropChunk(ChunkPos chunkPos) {
+        public void dropChunk(final ChunkPos chunkPos) {
             this.chunkSources.remove(chunkPos);
             this.blockEntitySources.keySet().removeIf(chunkPos::contains);
         }
 
-        public void dropBlockEntity(ServerLevel serverLevel, BlockPos blockPos) {
-            TrackingDebugSynchronizer.ValueSource<T> valueSource = this.blockEntitySources.remove(blockPos);
-            if (valueSource != null) {
+        public void dropBlockEntity(final ServerLevel level, final BlockPos blockPos) {
+            TrackingDebugSynchronizer.ValueSource<T> source = this.blockEntitySources.remove(blockPos);
+            if (source != null) {
                 ChunkPos chunkPos = new ChunkPos(blockPos);
-                this.sendToPlayersTrackingChunk(serverLevel, chunkPos, new ClientboundDebugBlockValuePacket(blockPos, this.subscription.emptyUpdate()));
+                this.sendToPlayersTrackingChunk(level, chunkPos, new ClientboundDebugBlockValuePacket(blockPos, this.subscription.emptyUpdate()));
             }
         }
 
-        public void dropEntity(Entity entity) {
+        public void dropEntity(final Entity entity) {
             this.entitySources.remove(entity.getUUID());
         }
 
         @Override
-        protected void sendInitialChunk(ServerPlayer serverPlayer, ChunkPos chunkPos) {
-            TrackingDebugSynchronizer.ValueSource<T> valueSource = this.chunkSources.get(chunkPos);
-            if (valueSource != null && valueSource.lastSyncedValue != null) {
-                serverPlayer.connection.send(new ClientboundDebugChunkValuePacket(chunkPos, this.subscription.packUpdate(valueSource.lastSyncedValue)));
+        protected void sendInitialChunk(final ServerPlayer player, final ChunkPos chunkPos) {
+            TrackingDebugSynchronizer.ValueSource<T> chunkSource = this.chunkSources.get(chunkPos);
+            if (chunkSource != null && chunkSource.lastSyncedValue != null) {
+                player.connection.send(new ClientboundDebugChunkValuePacket(chunkPos, this.subscription.packUpdate(chunkSource.lastSyncedValue)));
             }
 
             for (Entry<BlockPos, TrackingDebugSynchronizer.ValueSource<T>> entry : this.blockEntitySources.entrySet()) {
-                T object = entry.getValue().lastSyncedValue;
-                if (object != null) {
+                T lastValue = entry.getValue().lastSyncedValue;
+                if (lastValue != null) {
                     BlockPos blockPos = entry.getKey();
                     if (chunkPos.contains(blockPos)) {
-                        serverPlayer.connection.send(new ClientboundDebugBlockValuePacket(blockPos, this.subscription.packUpdate(object)));
+                        player.connection.send(new ClientboundDebugBlockValuePacket(blockPos, this.subscription.packUpdate(lastValue)));
                     }
                 }
             }
         }
 
         @Override
-        protected void sendInitialEntity(ServerPlayer serverPlayer, Entity entity) {
-            TrackingDebugSynchronizer.ValueSource<T> valueSource = this.entitySources.get(entity.getUUID());
-            if (valueSource != null && valueSource.lastSyncedValue != null) {
-                serverPlayer.connection.send(new ClientboundDebugEntityValuePacket(entity.getId(), this.subscription.packUpdate(valueSource.lastSyncedValue)));
+        protected void sendInitialEntity(final ServerPlayer player, final Entity entity) {
+            TrackingDebugSynchronizer.ValueSource<T> source = this.entitySources.get(entity.getUUID());
+            if (source != null && source.lastSyncedValue != null) {
+                player.connection.send(new ClientboundDebugEntityValuePacket(entity.getId(), this.subscription.packUpdate(source.lastSyncedValue)));
             }
         }
     }
 
-    static class ValueSource<T> {
+    private static class ValueSource<T> {
         private final DebugValueSource.ValueGetter<T> getter;
-        @Nullable T lastSyncedValue;
+        private @Nullable T lastSyncedValue;
 
-        ValueSource(DebugValueSource.ValueGetter<T> valueGetter) {
-            this.getter = valueGetter;
+        private ValueSource(final DebugValueSource.ValueGetter<T> getter) {
+            this.getter = getter;
         }
 
-        public DebugSubscription.@Nullable Update<T> pollUpdate(DebugSubscription<T> debugSubscription) {
-            T object = this.getter.get();
-            if (!Objects.equals(object, this.lastSyncedValue)) {
-                this.lastSyncedValue = object;
-                return debugSubscription.packUpdate(object);
+        public DebugSubscription.@Nullable Update<T> pollUpdate(final DebugSubscription<T> subscription) {
+            T newValue = this.getter.get();
+            if (!Objects.equals(newValue, this.lastSyncedValue)) {
+                this.lastSyncedValue = newValue;
+                return subscription.packUpdate(newValue);
             } else {
                 return null;
             }
@@ -265,54 +263,64 @@ public abstract class TrackingDebugSynchronizer<T> {
         }
 
         @Override
-        protected void sendInitialChunk(ServerPlayer serverPlayer, ChunkPos chunkPos) {
-            ServerLevel serverLevel = serverPlayer.level();
-            PoiManager poiManager = serverLevel.getPoiManager();
-            poiManager.getInChunk(holder -> true, chunkPos, PoiManager.Occupancy.ANY).forEach(poiRecord -> {
-                SectionPos sectionPos = SectionPos.of(poiRecord.getPos());
-                forEachVillageSectionUpdate(serverLevel, sectionPos, (sectionPosx, boolean_) -> {
-                    BlockPos blockPos = sectionPosx.center();
-                    serverPlayer.connection.send(new ClientboundDebugBlockValuePacket(blockPos, this.subscription.packUpdate(boolean_ ? Unit.INSTANCE : null)));
-                });
-            });
+        protected void sendInitialChunk(final ServerPlayer player, final ChunkPos chunkPos) {
+            ServerLevel level = player.level();
+            PoiManager poiManager = level.getPoiManager();
+            poiManager.getInChunk(t -> true, chunkPos, PoiManager.Occupancy.ANY)
+                .forEach(
+                    record -> {
+                        SectionPos centerSection = SectionPos.of(record.getPos());
+                        forEachVillageSectionUpdate(
+                            level,
+                            centerSection,
+                            (sectionPos, isVillage) -> {
+                                BlockPos sectionBlockPos = sectionPos.center();
+                                player.connection
+                                    .send(new ClientboundDebugBlockValuePacket(sectionBlockPos, this.subscription.packUpdate(isVillage ? Unit.INSTANCE : null)));
+                            }
+                        );
+                    }
+                );
         }
 
-        public void onPoiAdded(ServerLevel serverLevel, PoiRecord poiRecord) {
-            this.sendVillageSectionsPacket(serverLevel, poiRecord.getPos());
+        public void onPoiAdded(final ServerLevel level, final PoiRecord record) {
+            this.sendVillageSectionsPacket(level, record.getPos());
         }
 
-        public void onPoiRemoved(ServerLevel serverLevel, BlockPos blockPos) {
-            this.sendVillageSectionsPacket(serverLevel, blockPos);
+        public void onPoiRemoved(final ServerLevel level, final BlockPos poiPos) {
+            this.sendVillageSectionsPacket(level, poiPos);
         }
 
-        private void sendVillageSectionsPacket(ServerLevel serverLevel, BlockPos blockPos) {
+        private void sendVillageSectionsPacket(final ServerLevel level, final BlockPos poiPos) {
             forEachVillageSectionUpdate(
-                serverLevel,
-                SectionPos.of(blockPos),
-                (sectionPos, boolean_) -> {
-                    BlockPos blockPosx = sectionPos.center();
-                    if (boolean_) {
+                level,
+                SectionPos.of(poiPos),
+                (sectionPos, isVillage) -> {
+                    BlockPos sectionBlockPos = sectionPos.center();
+                    if (isVillage) {
                         this.sendToPlayersTrackingChunk(
-                            serverLevel, new ChunkPos(blockPosx), new ClientboundDebugBlockValuePacket(blockPosx, this.subscription.packUpdate(Unit.INSTANCE))
+                            level,
+                            new ChunkPos(sectionBlockPos),
+                            new ClientboundDebugBlockValuePacket(sectionBlockPos, this.subscription.packUpdate(Unit.INSTANCE))
                         );
                     } else {
                         this.sendToPlayersTrackingChunk(
-                            serverLevel, new ChunkPos(blockPosx), new ClientboundDebugBlockValuePacket(blockPosx, this.subscription.emptyUpdate())
+                            level, new ChunkPos(sectionBlockPos), new ClientboundDebugBlockValuePacket(sectionBlockPos, this.subscription.emptyUpdate())
                         );
                     }
                 }
             );
         }
 
-        private static void forEachVillageSectionUpdate(ServerLevel serverLevel, SectionPos sectionPos, BiConsumer<SectionPos, Boolean> biConsumer) {
-            for (int i = -1; i <= 1; i++) {
-                for (int j = -1; j <= 1; j++) {
-                    for (int k = -1; k <= 1; k++) {
-                        SectionPos sectionPos2 = sectionPos.offset(j, k, i);
-                        if (serverLevel.isVillage(sectionPos2.center())) {
-                            biConsumer.accept(sectionPos2, true);
+        private static void forEachVillageSectionUpdate(final ServerLevel level, final SectionPos centerSection, final BiConsumer<SectionPos, Boolean> consumer) {
+            for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+                for (int offsetX = -1; offsetX <= 1; offsetX++) {
+                    for (int offsetY = -1; offsetY <= 1; offsetY++) {
+                        SectionPos sectionPos = centerSection.offset(offsetX, offsetY, offsetZ);
+                        if (level.isVillage(sectionPos.center())) {
+                            consumer.accept(sectionPos, true);
                         } else {
-                            biConsumer.accept(sectionPos2, false);
+                            consumer.accept(sectionPos, false);
                         }
                     }
                 }

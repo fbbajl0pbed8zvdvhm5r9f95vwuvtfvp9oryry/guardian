@@ -13,7 +13,7 @@ public class RealmsClientConfig {
         return proxy;
     }
 
-    public static void setProxy(Proxy proxy) {
+    public static void setProxy(final Proxy proxy) {
         if (RealmsClientConfig.proxy == null) {
             RealmsClientConfig.proxy = proxy;
         }

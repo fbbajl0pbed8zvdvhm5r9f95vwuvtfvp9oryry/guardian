@@ -14,113 +14,136 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class ParticleUtils {
-    public static void spawnParticlesOnBlockFaces(Level level, BlockPos blockPos, ParticleOptions particleOptions, IntProvider intProvider) {
+    public static void spawnParticlesOnBlockFaces(
+        final Level level, final BlockPos pos, final ParticleOptions particle, final IntProvider particlesPerFaceRange
+    ) {
         for (Direction direction : Direction.values()) {
-            spawnParticlesOnBlockFace(level, blockPos, particleOptions, intProvider, direction, () -> getRandomSpeedRanges(level.random), 0.55);
+            spawnParticlesOnBlockFace(level, pos, particle, particlesPerFaceRange, direction, () -> getRandomSpeedRanges(level.random), 0.55);
         }
     }
 
     public static void spawnParticlesOnBlockFace(
-        Level level, BlockPos blockPos, ParticleOptions particleOptions, IntProvider intProvider, Direction direction, Supplier<Vec3> supplier, double d
+        final Level level,
+        final BlockPos pos,
+        final ParticleOptions particle,
+        final IntProvider particlesPerFaceRange,
+        final Direction face,
+        final Supplier<Vec3> speedSupplier,
+        final double stepFactor
     ) {
-        int i = intProvider.sample(level.random);
+        int particleCount = particlesPerFaceRange.sample(level.random);
 
-        for (int j = 0; j < i; j++) {
-            spawnParticleOnFace(level, blockPos, direction, particleOptions, supplier.get(), d);
+        for (int i = 0; i < particleCount; i++) {
+            spawnParticleOnFace(level, pos, face, particle, speedSupplier.get(), stepFactor);
         }
     }
 
-    private static Vec3 getRandomSpeedRanges(RandomSource randomSource) {
-        return new Vec3(Mth.nextDouble(randomSource, -0.5, 0.5), Mth.nextDouble(randomSource, -0.5, 0.5), Mth.nextDouble(randomSource, -0.5, 0.5));
+    private static Vec3 getRandomSpeedRanges(final RandomSource random) {
+        return new Vec3(Mth.nextDouble(random, -0.5, 0.5), Mth.nextDouble(random, -0.5, 0.5), Mth.nextDouble(random, -0.5, 0.5));
     }
 
     public static void spawnParticlesAlongAxis(
-        Direction.Axis axis, Level level, BlockPos blockPos, double d, ParticleOptions particleOptions, UniformInt uniformInt
+        final Direction.Axis attachedAxis,
+        final Level level,
+        final BlockPos pos,
+        final double radius,
+        final ParticleOptions particle,
+        final UniformInt sparkCount
     ) {
-        Vec3 vec3 = Vec3.atCenterOf(blockPos);
-        boolean bl = axis == Direction.Axis.X;
-        boolean bl2 = axis == Direction.Axis.Y;
-        boolean bl3 = axis == Direction.Axis.Z;
-        int i = uniformInt.sample(level.random);
+        Vec3 centerOfBlock = Vec3.atCenterOf(pos);
+        boolean stepX = attachedAxis == Direction.Axis.X;
+        boolean stepY = attachedAxis == Direction.Axis.Y;
+        boolean stepZ = attachedAxis == Direction.Axis.Z;
+        int particleCount = sparkCount.sample(level.random);
 
-        for (int j = 0; j < i; j++) {
-            double e = vec3.x + Mth.nextDouble(level.random, -1.0, 1.0) * (bl ? 0.5 : d);
-            double f = vec3.y + Mth.nextDouble(level.random, -1.0, 1.0) * (bl2 ? 0.5 : d);
-            double g = vec3.z + Mth.nextDouble(level.random, -1.0, 1.0) * (bl3 ? 0.5 : d);
-            double h = bl ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
-            double k = bl2 ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
-            double l = bl3 ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
-            level.addParticle(particleOptions, e, f, g, h, k, l);
+        for (int i = 0; i < particleCount; i++) {
+            double x = centerOfBlock.x + Mth.nextDouble(level.random, -1.0, 1.0) * (stepX ? 0.5 : radius);
+            double y = centerOfBlock.y + Mth.nextDouble(level.random, -1.0, 1.0) * (stepY ? 0.5 : radius);
+            double z = centerOfBlock.z + Mth.nextDouble(level.random, -1.0, 1.0) * (stepZ ? 0.5 : radius);
+            double xBaseSpeed = stepX ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
+            double yBaseSpeed = stepY ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
+            double zBaseSpeed = stepZ ? Mth.nextDouble(level.random, -1.0, 1.0) : 0.0;
+            level.addParticle(particle, x, y, z, xBaseSpeed, yBaseSpeed, zBaseSpeed);
         }
     }
 
-    public static void spawnParticleOnFace(Level level, BlockPos blockPos, Direction direction, ParticleOptions particleOptions, Vec3 vec3, double d) {
-        Vec3 vec32 = Vec3.atCenterOf(blockPos);
-        int i = direction.getStepX();
-        int j = direction.getStepY();
-        int k = direction.getStepZ();
-        double e = vec32.x + (i == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : i * d);
-        double f = vec32.y + (j == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : j * d);
-        double g = vec32.z + (k == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : k * d);
-        double h = i == 0 ? vec3.x() : 0.0;
-        double l = j == 0 ? vec3.y() : 0.0;
-        double m = k == 0 ? vec3.z() : 0.0;
-        level.addParticle(particleOptions, e, f, g, h, l, m);
+    public static void spawnParticleOnFace(
+        final Level level, final BlockPos pos, final Direction face, final ParticleOptions particle, final Vec3 speed, final double stepFactor
+    ) {
+        Vec3 centerOfBlock = Vec3.atCenterOf(pos);
+        int stepX = face.getStepX();
+        int stepY = face.getStepY();
+        int stepZ = face.getStepZ();
+        double x = centerOfBlock.x + (stepX == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : stepX * stepFactor);
+        double y = centerOfBlock.y + (stepY == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : stepY * stepFactor);
+        double z = centerOfBlock.z + (stepZ == 0 ? Mth.nextDouble(level.random, -0.5, 0.5) : stepZ * stepFactor);
+        double xBaseSpeed = stepX == 0 ? speed.x() : 0.0;
+        double yBaseSpeed = stepY == 0 ? speed.y() : 0.0;
+        double zBaseSpeed = stepZ == 0 ? speed.z() : 0.0;
+        level.addParticle(particle, x, y, z, xBaseSpeed, yBaseSpeed, zBaseSpeed);
     }
 
-    public static void spawnParticleBelow(Level level, BlockPos blockPos, RandomSource randomSource, ParticleOptions particleOptions) {
-        double d = blockPos.getX() + randomSource.nextDouble();
-        double e = blockPos.getY() - 0.05;
-        double f = blockPos.getZ() + randomSource.nextDouble();
-        level.addParticle(particleOptions, d, e, f, 0.0, 0.0, 0.0);
+    public static void spawnParticleBelow(final Level level, final BlockPos pos, final RandomSource random, final ParticleOptions particle) {
+        double x = pos.getX() + random.nextDouble();
+        double y = pos.getY() - 0.05;
+        double z = pos.getZ() + random.nextDouble();
+        level.addParticle(particle, x, y, z, 0.0, 0.0, 0.0);
     }
 
-    public static void spawnParticleInBlock(LevelAccessor levelAccessor, BlockPos blockPos, int i, ParticleOptions particleOptions) {
-        double d = 0.5;
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        double e = blockState.isAir() ? 1.0 : blockState.getShape(levelAccessor, blockPos).max(Direction.Axis.Y);
-        spawnParticles(levelAccessor, blockPos, i, 0.5, e, true, particleOptions);
+    public static void spawnParticleInBlock(final LevelAccessor level, final BlockPos pos, final int count, final ParticleOptions particle) {
+        double spreadWidth = 0.5;
+        BlockState blockState = level.getBlockState(pos);
+        double spreadHeight = blockState.isAir() ? 1.0 : blockState.getShape(level, pos).max(Direction.Axis.Y);
+        spawnParticles(level, pos, count, 0.5, spreadHeight, true, particle);
     }
 
-    public static void spawnParticles(LevelAccessor levelAccessor, BlockPos blockPos, int i, double d, double e, boolean bl, ParticleOptions particleOptions) {
-        RandomSource randomSource = levelAccessor.getRandom();
+    public static void spawnParticles(
+        final LevelAccessor level,
+        final BlockPos pos,
+        final int count,
+        final double spreadWidth,
+        final double spreadHeight,
+        final boolean allowFloatingParticles,
+        final ParticleOptions particle
+    ) {
+        RandomSource random = level.getRandom();
 
-        for (int j = 0; j < i; j++) {
-            double f = randomSource.nextGaussian() * 0.02;
-            double g = randomSource.nextGaussian() * 0.02;
-            double h = randomSource.nextGaussian() * 0.02;
-            double k = 0.5 - d;
-            double l = blockPos.getX() + k + randomSource.nextDouble() * d * 2.0;
-            double m = blockPos.getY() + randomSource.nextDouble() * e;
-            double n = blockPos.getZ() + k + randomSource.nextDouble() * d * 2.0;
-            if (bl || !levelAccessor.getBlockState(BlockPos.containing(l, m, n).below()).isAir()) {
-                levelAccessor.addParticle(particleOptions, l, m, n, f, g, h);
+        for (int i = 0; i < count; i++) {
+            double xVelocity = random.nextGaussian() * 0.02;
+            double yVelocity = random.nextGaussian() * 0.02;
+            double zVelocity = random.nextGaussian() * 0.02;
+            double spreadStartOffset = 0.5 - spreadWidth;
+            double x = pos.getX() + spreadStartOffset + random.nextDouble() * spreadWidth * 2.0;
+            double y = pos.getY() + random.nextDouble() * spreadHeight;
+            double z = pos.getZ() + spreadStartOffset + random.nextDouble() * spreadWidth * 2.0;
+            if (allowFloatingParticles || !level.getBlockState(BlockPos.containing(x, y, z).below()).isAir()) {
+                level.addParticle(particle, x, y, z, xVelocity, yVelocity, zVelocity);
             }
         }
     }
 
-    public static void spawnSmashAttackParticles(LevelAccessor levelAccessor, BlockPos blockPos, int i) {
-        Vec3 vec3 = blockPos.getCenter().add(0.0, 0.5, 0.0);
-        BlockParticleOption blockParticleOption = new BlockParticleOption(ParticleTypes.DUST_PILLAR, levelAccessor.getBlockState(blockPos));
+    public static void spawnSmashAttackParticles(final LevelAccessor level, final BlockPos pos, final int count) {
+        Vec3 center = pos.getCenter().add(0.0, 0.5, 0.0);
+        BlockParticleOption particle = new BlockParticleOption(ParticleTypes.DUST_PILLAR, level.getBlockState(pos));
 
-        for (int j = 0; j < i / 3.0F; j++) {
-            double d = vec3.x + levelAccessor.getRandom().nextGaussian() / 2.0;
-            double e = vec3.y;
-            double f = vec3.z + levelAccessor.getRandom().nextGaussian() / 2.0;
-            double g = levelAccessor.getRandom().nextGaussian() * 0.2F;
-            double h = levelAccessor.getRandom().nextGaussian() * 0.2F;
-            double k = levelAccessor.getRandom().nextGaussian() * 0.2F;
-            levelAccessor.addParticle(blockParticleOption, d, e, f, g, h, k);
+        for (int i = 0; i < count / 3.0F; i++) {
+            double x = center.x + level.getRandom().nextGaussian() / 2.0;
+            double y = center.y;
+            double z = center.z + level.getRandom().nextGaussian() / 2.0;
+            double xd = level.getRandom().nextGaussian() * 0.2F;
+            double yd = level.getRandom().nextGaussian() * 0.2F;
+            double zd = level.getRandom().nextGaussian() * 0.2F;
+            level.addParticle(particle, x, y, z, xd, yd, zd);
         }
 
-        for (int l = 0; l < i / 1.5F; l++) {
-            double m = vec3.x + 3.5 * Math.cos(l) + levelAccessor.getRandom().nextGaussian() / 2.0;
-            double n = vec3.y;
-            double o = vec3.z + 3.5 * Math.sin(l) + levelAccessor.getRandom().nextGaussian() / 2.0;
-            double p = levelAccessor.getRandom().nextGaussian() * 0.05F;
-            double q = levelAccessor.getRandom().nextGaussian() * 0.05F;
-            double r = levelAccessor.getRandom().nextGaussian() * 0.05F;
-            levelAccessor.addParticle(blockParticleOption, m, n, o, p, q, r);
+        for (int i = 0; i < count / 1.5F; i++) {
+            double x = center.x + 3.5 * Math.cos(i) + level.getRandom().nextGaussian() / 2.0;
+            double y = center.y;
+            double z = center.z + 3.5 * Math.sin(i) + level.getRandom().nextGaussian() / 2.0;
+            double xd = level.getRandom().nextGaussian() * 0.05F;
+            double yd = level.getRandom().nextGaussian() * 0.05F;
+            double zd = level.getRandom().nextGaussian() * 0.05F;
+            level.addParticle(particle, x, y, z, xd, yd, zd);
         }
     }
 }

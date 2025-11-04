@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -22,118 +22,136 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class FishingHookRenderer extends EntityRenderer<FishingHook, FishingHookRenderState> {
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/fishing_hook.png");
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/fishing_hook.png");
     private static final RenderType RENDER_TYPE = RenderTypes.entityCutout(TEXTURE_LOCATION);
     private static final double VIEW_BOBBING_SCALE = 960.0;
 
-    public FishingHookRenderer(EntityRendererProvider.Context context) {
+    public FishingHookRenderer(final EntityRendererProvider.Context context) {
         super(context);
     }
 
-    public boolean shouldRender(FishingHook fishingHook, Frustum frustum, double d, double e, double f) {
-        return super.shouldRender(fishingHook, frustum, d, e, f) && fishingHook.getPlayerOwner() != null;
+    public boolean shouldRender(final FishingHook entity, final Frustum culler, final double camX, final double camY, final double camZ) {
+        return super.shouldRender(entity, culler, camX, camY, camZ) && entity.getPlayerOwner() != null;
     }
 
     public void submit(
-        FishingHookRenderState fishingHookRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final FishingHookRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
         poseStack.pushPose();
         poseStack.pushPose();
         poseStack.scale(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(cameraRenderState.orientation);
-        submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
-            vertex(vertexConsumer, pose, fishingHookRenderState.lightCoords, 0.0F, 0, 0, 1);
-            vertex(vertexConsumer, pose, fishingHookRenderState.lightCoords, 1.0F, 0, 1, 1);
-            vertex(vertexConsumer, pose, fishingHookRenderState.lightCoords, 1.0F, 1, 1, 0);
-            vertex(vertexConsumer, pose, fishingHookRenderState.lightCoords, 0.0F, 1, 0, 0);
+        poseStack.mulPose(camera.orientation);
+        submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, buffer) -> {
+            vertex(buffer, pose, state.lightCoords, 0.0F, 0, 0, 1);
+            vertex(buffer, pose, state.lightCoords, 1.0F, 0, 1, 1);
+            vertex(buffer, pose, state.lightCoords, 1.0F, 1, 1, 0);
+            vertex(buffer, pose, state.lightCoords, 0.0F, 1, 0, 0);
         });
         poseStack.popPose();
-        float f = (float)fishingHookRenderState.lineOriginOffset.x;
-        float g = (float)fishingHookRenderState.lineOriginOffset.y;
-        float h = (float)fishingHookRenderState.lineOriginOffset.z;
-        float i = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
-        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, vertexConsumer) -> {
-            int j = 16;
+        float xa = (float)state.lineOriginOffset.x;
+        float ya = (float)state.lineOriginOffset.y;
+        float za = (float)state.lineOriginOffset.z;
+        float width = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+        submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
+            int steps = 16;
 
-            for (int k = 0; k < 16; k++) {
-                float l = fraction(k, 16);
-                float m = fraction(k + 1, 16);
-                stringVertex(f, g, h, vertexConsumer, pose, l, m, i);
-                stringVertex(f, g, h, vertexConsumer, pose, m, l, i);
+            for (int i = 0; i < 16; i++) {
+                float a0 = fraction(i, 16);
+                float a1 = fraction(i + 1, 16);
+                stringVertex(xa, ya, za, buffer, pose, a0, a1, width);
+                stringVertex(xa, ya, za, buffer, pose, a1, a0, width);
             }
         });
         poseStack.popPose();
-        super.submit(fishingHookRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
-    public static HumanoidArm getHoldingArm(Player player) {
-        return player.getMainHandItem().getItem() instanceof FishingRodItem ? player.getMainArm() : player.getMainArm().getOpposite();
+    public static HumanoidArm getHoldingArm(final Player owner) {
+        return owner.getMainHandItem().getItem() instanceof FishingRodItem ? owner.getMainArm() : owner.getMainArm().getOpposite();
     }
 
-    private Vec3 getPlayerHandPos(Player player, float f, float g) {
-        int i = getHoldingArm(player) == HumanoidArm.RIGHT ? 1 : -1;
-        if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && player == Minecraft.getInstance().player) {
-            double n = 960.0 / this.entityRenderDispatcher.options.fov().get().intValue();
-            Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(i * 0.525F, -0.1F).scale(n).yRot(f * 0.5F).xRot(-f * 0.7F);
-            return player.getEyePosition(g).add(vec3);
+    private Vec3 getPlayerHandPos(final Player owner, final float swing, final float partialTicks) {
+        int invert = getHoldingArm(owner) == HumanoidArm.RIGHT ? 1 : -1;
+        if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && owner == Minecraft.getInstance().player) {
+            double viewBobbingScale = 960.0 / this.entityRenderDispatcher.options.fov().get().intValue();
+            Vec3 viewVec = this.entityRenderDispatcher
+                .camera
+                .getNearPlane()
+                .getPointOnPlane(invert * 0.525F, -0.1F)
+                .scale(viewBobbingScale)
+                .yRot(swing * 0.5F)
+                .xRot(-swing * 0.7F);
+            return owner.getEyePosition(partialTicks).add(viewVec);
         } else {
-            float h = Mth.lerp(g, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
-            double d = Mth.sin(h);
-            double e = Mth.cos(h);
-            float j = player.getScale();
-            double k = i * 0.35 * j;
-            double l = 0.8 * j;
-            float m = player.isCrouching() ? -0.1875F : 0.0F;
-            return player.getEyePosition(g).add(-e * k - d * l, m - 0.45 * j, -d * k + e * l);
+            float ownerYRot = Mth.lerp(partialTicks, owner.yBodyRotO, owner.yBodyRot) * (float) (Math.PI / 180.0);
+            double sin = Mth.sin(ownerYRot);
+            double cos = Mth.cos(ownerYRot);
+            float playerScale = owner.getScale();
+            double rightOffset = invert * 0.35 * playerScale;
+            double forwardOffset = 0.8 * playerScale;
+            float yOffset = owner.isCrouching() ? -0.1875F : 0.0F;
+            return owner.getEyePosition(partialTicks)
+                .add(-cos * rightOffset - sin * forwardOffset, yOffset - 0.45 * playerScale, -sin * rightOffset + cos * forwardOffset);
         }
     }
 
-    private static float fraction(int i, int j) {
-        return (float)i / j;
+    private static float fraction(final int i, final int steps) {
+        return (float)i / steps;
     }
 
-    private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, int i, float f, int j, int k, int l) {
-        vertexConsumer.addVertex(pose, f - 0.5F, j - 0.5F, 0.0F)
+    private static void vertex(
+        final VertexConsumer builder, final PoseStack.Pose pose, final int lightCoords, final float x, final int y, final int u, final int v
+    ) {
+        builder.addVertex(pose, x - 0.5F, y - 0.5F, 0.0F)
             .setColor(-1)
-            .setUv(k, l)
+            .setUv(u, v)
             .setOverlay(OverlayTexture.NO_OVERLAY)
-            .setLight(i)
+            .setLight(lightCoords)
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 
-    private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, PoseStack.Pose pose, float i, float j, float k) {
-        float l = f * i;
-        float m = g * (i * i + i) * 0.5F + 0.25F;
-        float n = h * i;
-        float o = f * j - l;
-        float p = g * (j * j + j) * 0.5F + 0.25F - m;
-        float q = h * j - n;
-        float r = Mth.sqrt(o * o + p * p + q * q);
-        o /= r;
-        p /= r;
-        q /= r;
-        vertexConsumer.addVertex(pose, l, m, n).setColor(-16777216).setNormal(pose, o, p, q).setLineWidth(k);
+    private static void stringVertex(
+        final float xa,
+        final float ya,
+        final float za,
+        final VertexConsumer stringBuffer,
+        final PoseStack.Pose stringPose,
+        final float aa,
+        final float nexta,
+        final float width
+    ) {
+        float x = xa * aa;
+        float y = ya * (aa * aa + aa) * 0.5F + 0.25F;
+        float z = za * aa;
+        float nx = xa * nexta - x;
+        float ny = ya * (nexta * nexta + nexta) * 0.5F + 0.25F - y;
+        float nz = za * nexta - z;
+        float length = Mth.sqrt(nx * nx + ny * ny + nz * nz);
+        nx /= length;
+        ny /= length;
+        nz /= length;
+        stringBuffer.addVertex(stringPose, x, y, z).setColor(-16777216).setNormal(stringPose, nx, ny, nz).setLineWidth(width);
     }
 
     public FishingHookRenderState createRenderState() {
         return new FishingHookRenderState();
     }
 
-    public void extractRenderState(FishingHook fishingHook, FishingHookRenderState fishingHookRenderState, float f) {
-        super.extractRenderState(fishingHook, fishingHookRenderState, f);
-        Player player = fishingHook.getPlayerOwner();
-        if (player == null) {
-            fishingHookRenderState.lineOriginOffset = Vec3.ZERO;
+    public void extractRenderState(final FishingHook entity, final FishingHookRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        Player owner = entity.getPlayerOwner();
+        if (owner == null) {
+            state.lineOriginOffset = Vec3.ZERO;
         } else {
-            float g = player.getAttackAnim(f);
-            float h = Mth.sin(Mth.sqrt(g) * (float) Math.PI);
-            Vec3 vec3 = this.getPlayerHandPos(player, h, f);
-            Vec3 vec32 = fishingHook.getPosition(f).add(0.0, 0.25, 0.0);
-            fishingHookRenderState.lineOriginOffset = vec3.subtract(vec32);
+            float swing = owner.getAttackAnim(partialTicks);
+            float swing2 = Mth.sin(Mth.sqrt(swing) * (float) Math.PI);
+            Vec3 playerPos = this.getPlayerHandPos(owner, swing2, partialTicks);
+            Vec3 hookPos = entity.getPosition(partialTicks).add(0.0, 0.25, 0.0);
+            state.lineOriginOffset = playerPos.subtract(hookPos);
         }
     }
 
-    protected boolean affectedByCulling(FishingHook fishingHook) {
+    protected boolean affectedByCulling(final FishingHook entity) {
         return false;
     }
 }

@@ -15,41 +15,41 @@ public class ResultSlot extends Slot {
     private final Player player;
     private int removeCount;
 
-    public ResultSlot(Player player, CraftingContainer craftingContainer, Container container, int i, int j, int k) {
-        super(container, i, j, k);
+    public ResultSlot(final Player player, final CraftingContainer craftSlots, final Container container, final int id, final int x, final int y) {
+        super(container, id, x, y);
         this.player = player;
-        this.craftSlots = craftingContainer;
+        this.craftSlots = craftSlots;
     }
 
     @Override
-    public boolean mayPlace(ItemStack itemStack) {
+    public boolean mayPlace(final ItemStack itemStack) {
         return false;
     }
 
     @Override
-    public ItemStack remove(int i) {
+    public ItemStack remove(final int amount) {
         if (this.hasItem()) {
-            this.removeCount = this.removeCount + Math.min(i, this.getItem().getCount());
+            this.removeCount = this.removeCount + Math.min(amount, this.getItem().getCount());
         }
 
-        return super.remove(i);
+        return super.remove(amount);
     }
 
     @Override
-    protected void onQuickCraft(ItemStack itemStack, int i) {
-        this.removeCount += i;
-        this.checkTakeAchievements(itemStack);
+    protected void onQuickCraft(final ItemStack picked, final int count) {
+        this.removeCount += count;
+        this.checkTakeAchievements(picked);
     }
 
     @Override
-    protected void onSwapCraft(int i) {
-        this.removeCount += i;
+    protected void onSwapCraft(final int count) {
+        this.removeCount += count;
     }
 
     @Override
-    protected void checkTakeAchievements(ItemStack itemStack) {
+    protected void checkTakeAchievements(final ItemStack carried) {
         if (this.removeCount > 0) {
-            itemStack.onCraftedBy(this.player, this.removeCount);
+            carried.onCraftedBy(this.player, this.removeCount);
         }
 
         if (this.container instanceof RecipeCraftingHolder recipeCraftingHolder) {
@@ -59,52 +59,52 @@ public class ResultSlot extends Slot {
         this.removeCount = 0;
     }
 
-    private static NonNullList<ItemStack> copyAllInputItems(CraftingInput craftingInput) {
-        NonNullList<ItemStack> nonNullList = NonNullList.withSize(craftingInput.size(), ItemStack.EMPTY);
+    private static NonNullList<ItemStack> copyAllInputItems(final CraftingInput input) {
+        NonNullList<ItemStack> result = NonNullList.withSize(input.size(), ItemStack.EMPTY);
 
-        for (int i = 0; i < nonNullList.size(); i++) {
-            nonNullList.set(i, craftingInput.getItem(i));
+        for (int slot = 0; slot < result.size(); slot++) {
+            result.set(slot, input.getItem(slot));
         }
 
-        return nonNullList;
+        return result;
     }
 
-    private NonNullList<ItemStack> getRemainingItems(CraftingInput craftingInput, Level level) {
+    private NonNullList<ItemStack> getRemainingItems(final CraftingInput input, final Level level) {
         return level instanceof ServerLevel serverLevel
             ? serverLevel.recipeAccess()
-                .getRecipeFor(RecipeType.CRAFTING, craftingInput, serverLevel)
-                .map(recipeHolder -> recipeHolder.value().getRemainingItems(craftingInput))
-                .orElseGet(() -> copyAllInputItems(craftingInput))
-            : CraftingRecipe.defaultCraftingReminder(craftingInput);
+                .getRecipeFor(RecipeType.CRAFTING, input, serverLevel)
+                .map(recipe -> recipe.value().getRemainingItems(input))
+                .orElseGet(() -> copyAllInputItems(input))
+            : CraftingRecipe.defaultCraftingReminder(input);
     }
 
     @Override
-    public void onTake(Player player, ItemStack itemStack) {
-        this.checkTakeAchievements(itemStack);
-        CraftingInput.Positioned positioned = this.craftSlots.asPositionedCraftInput();
-        CraftingInput craftingInput = positioned.input();
-        int i = positioned.left();
-        int j = positioned.top();
-        NonNullList<ItemStack> nonNullList = this.getRemainingItems(craftingInput, player.level());
+    public void onTake(final Player player, final ItemStack carried) {
+        this.checkTakeAchievements(carried);
+        CraftingInput.Positioned positionedRecipe = this.craftSlots.asPositionedCraftInput();
+        CraftingInput input = positionedRecipe.input();
+        int recipeLeft = positionedRecipe.left();
+        int recipeTop = positionedRecipe.top();
+        NonNullList<ItemStack> remaining = this.getRemainingItems(input, player.level());
 
-        for (int k = 0; k < craftingInput.height(); k++) {
-            for (int l = 0; l < craftingInput.width(); l++) {
-                int m = l + i + (k + j) * this.craftSlots.getWidth();
-                ItemStack itemStack2 = this.craftSlots.getItem(m);
-                ItemStack itemStack3 = nonNullList.get(l + k * craftingInput.width());
-                if (!itemStack2.isEmpty()) {
-                    this.craftSlots.removeItem(m, 1);
-                    itemStack2 = this.craftSlots.getItem(m);
+        for (int y = 0; y < input.height(); y++) {
+            for (int x = 0; x < input.width(); x++) {
+                int slot = x + recipeLeft + (y + recipeTop) * this.craftSlots.getWidth();
+                ItemStack itemStack = this.craftSlots.getItem(slot);
+                ItemStack replacement = remaining.get(x + y * input.width());
+                if (!itemStack.isEmpty()) {
+                    this.craftSlots.removeItem(slot, 1);
+                    itemStack = this.craftSlots.getItem(slot);
                 }
 
-                if (!itemStack3.isEmpty()) {
-                    if (itemStack2.isEmpty()) {
-                        this.craftSlots.setItem(m, itemStack3);
-                    } else if (ItemStack.isSameItemSameComponents(itemStack2, itemStack3)) {
-                        itemStack3.grow(itemStack2.getCount());
-                        this.craftSlots.setItem(m, itemStack3);
-                    } else if (!this.player.getInventory().add(itemStack3)) {
-                        this.player.drop(itemStack3, false);
+                if (!replacement.isEmpty()) {
+                    if (itemStack.isEmpty()) {
+                        this.craftSlots.setItem(slot, replacement);
+                    } else if (ItemStack.isSameItemSameComponents(itemStack, replacement)) {
+                        replacement.grow(itemStack.getCount());
+                        this.craftSlots.setItem(slot, replacement);
+                    } else if (!this.player.getInventory().add(replacement)) {
+                        this.player.drop(replacement, false);
                     }
                 }
             }

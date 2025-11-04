@@ -5,19 +5,19 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 
 public class WeaponSmithChestLootTableFix extends NamedEntityFix {
-    public WeaponSmithChestLootTableFix(Schema schema, boolean bl) {
-        super(schema, bl, "WeaponSmithChestLootTableFix", References.BLOCK_ENTITY, "minecraft:chest");
+    public WeaponSmithChestLootTableFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "WeaponSmithChestLootTableFix", References.BLOCK_ENTITY, "minecraft:chest");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(
             DSL.remainderFinder(),
-            dynamic -> {
-                String string = dynamic.get("LootTable").asString("");
-                return string.equals("minecraft:chests/village_blacksmith")
-                    ? dynamic.set("LootTable", dynamic.createString("minecraft:chests/village/village_weaponsmith"))
-                    : dynamic;
+            tag -> {
+                String lootTable = tag.get("LootTable").asString("");
+                return lootTable.equals("minecraft:chests/village_blacksmith")
+                    ? tag.set("LootTable", tag.createString("minecraft:chests/village/village_weaponsmith"))
+                    : tag;
             }
         );
     }

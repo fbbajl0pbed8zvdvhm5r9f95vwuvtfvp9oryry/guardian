@@ -11,9 +11,9 @@ public enum Tilt implements StringRepresentable {
     private final String name;
     private final boolean causesVibration;
 
-    Tilt(final String string, final boolean bl) {
-        this.name = string;
-        this.causesVibration = bl;
+    Tilt(final String name, final boolean causesVibration) {
+        this.name = name;
+        this.causesVibration = causesVibration;
     }
 
     @Override

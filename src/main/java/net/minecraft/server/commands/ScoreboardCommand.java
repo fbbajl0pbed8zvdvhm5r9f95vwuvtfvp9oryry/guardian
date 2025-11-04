@@ -62,16 +62,16 @@ public class ScoreboardCommand {
         Component.translatable("commands.scoreboard.players.enable.invalid")
     );
     private static final Dynamic2CommandExceptionType ERROR_NO_VALUE = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.scoreboard.players.get.null", object, object2)
+        (objective, target) -> Component.translatableEscape("commands.scoreboard.players.get.null", objective, target)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("scoreboard")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("objectives")
-                        .then(Commands.literal("list").executes(commandContext -> listObjectives(commandContext.getSource())))
+                        .then(Commands.literal("list").executes(c -> listObjectives(c.getSource())))
                         .then(
                             Commands.literal("add")
                                 .then(
@@ -79,21 +79,21 @@ public class ScoreboardCommand {
                                         .then(
                                             Commands.argument("criteria", ObjectiveCriteriaArgument.criteria())
                                                 .executes(
-                                                    commandContext -> addObjective(
-                                                        commandContext.getSource(),
-                                                        StringArgumentType.getString(commandContext, "objective"),
-                                                        ObjectiveCriteriaArgument.getCriteria(commandContext, "criteria"),
-                                                        Component.literal(StringArgumentType.getString(commandContext, "objective"))
+                                                    c -> addObjective(
+                                                        c.getSource(),
+                                                        StringArgumentType.getString(c, "objective"),
+                                                        ObjectiveCriteriaArgument.getCriteria(c, "criteria"),
+                                                        Component.literal(StringArgumentType.getString(c, "objective"))
                                                     )
                                                 )
                                                 .then(
-                                                    Commands.argument("displayName", ComponentArgument.textComponent(commandBuildContext))
+                                                    Commands.argument("displayName", ComponentArgument.textComponent(context))
                                                         .executes(
-                                                            commandContext -> addObjective(
-                                                                commandContext.getSource(),
-                                                                StringArgumentType.getString(commandContext, "objective"),
-                                                                ObjectiveCriteriaArgument.getCriteria(commandContext, "criteria"),
-                                                                ComponentArgument.getResolvedComponent(commandContext, "displayName")
+                                                            c -> addObjective(
+                                                                c.getSource(),
+                                                                StringArgumentType.getString(c, "objective"),
+                                                                ObjectiveCriteriaArgument.getCriteria(c, "criteria"),
+                                                                ComponentArgument.getResolvedComponent(c, "displayName")
                                                             )
                                                         )
                                                 )
@@ -107,12 +107,12 @@ public class ScoreboardCommand {
                                         .then(
                                             Commands.literal("displayname")
                                                 .then(
-                                                    Commands.argument("displayName", ComponentArgument.textComponent(commandBuildContext))
+                                                    Commands.argument("displayName", ComponentArgument.textComponent(context))
                                                         .executes(
-                                                            commandContext -> setDisplayName(
-                                                                commandContext.getSource(),
-                                                                ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                                ComponentArgument.getResolvedComponent(commandContext, "displayName")
+                                                            c -> setDisplayName(
+                                                                c.getSource(),
+                                                                ObjectiveArgument.getObjective(c, "objective"),
+                                                                ComponentArgument.getResolvedComponent(c, "displayName")
                                                             )
                                                         )
                                                 )
@@ -123,20 +123,20 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("value", BoolArgumentType.bool())
                                                         .executes(
-                                                            commandContext -> setDisplayAutoUpdate(
-                                                                commandContext.getSource(),
-                                                                ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                                BoolArgumentType.getBool(commandContext, "value")
+                                                            c -> setDisplayAutoUpdate(
+                                                                c.getSource(),
+                                                                ObjectiveArgument.getObjective(c, "objective"),
+                                                                BoolArgumentType.getBool(c, "value")
                                                             )
                                                         )
                                                 )
                                         )
                                         .then(
                                             addNumberFormats(
-                                                commandBuildContext,
+                                                context,
                                                 Commands.literal("numberformat"),
-                                                (commandContext, numberFormat) -> setObjectiveFormat(
-                                                    commandContext.getSource(), ObjectiveArgument.getObjective(commandContext, "objective"), numberFormat
+                                                (c, numberFormat) -> setObjectiveFormat(
+                                                    c.getSource(), ObjectiveArgument.getObjective(c, "objective"), numberFormat
                                                 )
                                             )
                                         )
@@ -146,29 +146,21 @@ public class ScoreboardCommand {
                             Commands.literal("remove")
                                 .then(
                                     Commands.argument("objective", ObjectiveArgument.objective())
-                                        .executes(
-                                            commandContext -> removeObjective(
-                                                commandContext.getSource(), ObjectiveArgument.getObjective(commandContext, "objective")
-                                            )
-                                        )
+                                        .executes(c -> removeObjective(c.getSource(), ObjectiveArgument.getObjective(c, "objective")))
                                 )
                         )
                         .then(
                             Commands.literal("setdisplay")
                                 .then(
                                     Commands.argument("slot", ScoreboardSlotArgument.displaySlot())
-                                        .executes(
-                                            commandContext -> clearDisplaySlot(
-                                                commandContext.getSource(), ScoreboardSlotArgument.getDisplaySlot(commandContext, "slot")
-                                            )
-                                        )
+                                        .executes(c -> clearDisplaySlot(c.getSource(), ScoreboardSlotArgument.getDisplaySlot(c, "slot")))
                                         .then(
                                             Commands.argument("objective", ObjectiveArgument.objective())
                                                 .executes(
-                                                    commandContext -> setDisplaySlot(
-                                                        commandContext.getSource(),
-                                                        ScoreboardSlotArgument.getDisplaySlot(commandContext, "slot"),
-                                                        ObjectiveArgument.getObjective(commandContext, "objective")
+                                                    c -> setDisplaySlot(
+                                                        c.getSource(),
+                                                        ScoreboardSlotArgument.getDisplaySlot(c, "slot"),
+                                                        ObjectiveArgument.getObjective(c, "objective")
                                                     )
                                                 )
                                         )
@@ -179,15 +171,11 @@ public class ScoreboardCommand {
                     Commands.literal("players")
                         .then(
                             Commands.literal("list")
-                                .executes(commandContext -> listTrackedPlayers(commandContext.getSource()))
+                                .executes(c -> listTrackedPlayers(c.getSource()))
                                 .then(
                                     Commands.argument("target", ScoreHolderArgument.scoreHolder())
                                         .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
-                                        .executes(
-                                            commandContext -> listTrackedPlayerScores(
-                                                commandContext.getSource(), ScoreHolderArgument.getName(commandContext, "target")
-                                            )
-                                        )
+                                        .executes(c -> listTrackedPlayerScores(c.getSource(), ScoreHolderArgument.getName(c, "target")))
                                 )
                         )
                         .then(
@@ -200,11 +188,11 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("score", IntegerArgumentType.integer())
                                                         .executes(
-                                                            commandContext -> setScore(
-                                                                commandContext.getSource(),
-                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                                ObjectiveArgument.getWritableObjective(commandContext, "objective"),
-                                                                IntegerArgumentType.getInteger(commandContext, "score")
+                                                            c -> setScore(
+                                                                c.getSource(),
+                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                                ObjectiveArgument.getWritableObjective(c, "objective"),
+                                                                IntegerArgumentType.getInteger(c, "score")
                                                             )
                                                         )
                                                 )
@@ -219,10 +207,8 @@ public class ScoreboardCommand {
                                         .then(
                                             Commands.argument("objective", ObjectiveArgument.objective())
                                                 .executes(
-                                                    commandContext -> getScore(
-                                                        commandContext.getSource(),
-                                                        ScoreHolderArgument.getName(commandContext, "target"),
-                                                        ObjectiveArgument.getObjective(commandContext, "objective")
+                                                    c -> getScore(
+                                                        c.getSource(), ScoreHolderArgument.getName(c, "target"), ObjectiveArgument.getObjective(c, "objective")
                                                     )
                                                 )
                                         )
@@ -238,11 +224,11 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("score", IntegerArgumentType.integer(0))
                                                         .executes(
-                                                            commandContext -> addScore(
-                                                                commandContext.getSource(),
-                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                                ObjectiveArgument.getWritableObjective(commandContext, "objective"),
-                                                                IntegerArgumentType.getInteger(commandContext, "score")
+                                                            c -> addScore(
+                                                                c.getSource(),
+                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                                ObjectiveArgument.getWritableObjective(c, "objective"),
+                                                                IntegerArgumentType.getInteger(c, "score")
                                                             )
                                                         )
                                                 )
@@ -259,11 +245,11 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("score", IntegerArgumentType.integer(0))
                                                         .executes(
-                                                            commandContext -> removeScore(
-                                                                commandContext.getSource(),
-                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                                ObjectiveArgument.getWritableObjective(commandContext, "objective"),
-                                                                IntegerArgumentType.getInteger(commandContext, "score")
+                                                            c -> removeScore(
+                                                                c.getSource(),
+                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                                ObjectiveArgument.getWritableObjective(c, "objective"),
+                                                                IntegerArgumentType.getInteger(c, "score")
                                                             )
                                                         )
                                                 )
@@ -275,18 +261,14 @@ public class ScoreboardCommand {
                                 .then(
                                     Commands.argument("targets", ScoreHolderArgument.scoreHolders())
                                         .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
-                                        .executes(
-                                            commandContext -> resetScores(
-                                                commandContext.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets")
-                                            )
-                                        )
+                                        .executes(c -> resetScores(c.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets")))
                                         .then(
                                             Commands.argument("objective", ObjectiveArgument.objective())
                                                 .executes(
-                                                    commandContext -> resetScore(
-                                                        commandContext.getSource(),
-                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                        ObjectiveArgument.getObjective(commandContext, "objective")
+                                                    c -> resetScore(
+                                                        c.getSource(),
+                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                        ObjectiveArgument.getObjective(c, "objective")
                                                     )
                                                 )
                                         )
@@ -300,17 +282,13 @@ public class ScoreboardCommand {
                                         .then(
                                             Commands.argument("objective", ObjectiveArgument.objective())
                                                 .suggests(
-                                                    (commandContext, suggestionsBuilder) -> suggestTriggers(
-                                                        commandContext.getSource(),
-                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                        suggestionsBuilder
-                                                    )
+                                                    (c, p) -> suggestTriggers(c.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"), p)
                                                 )
                                                 .executes(
-                                                    commandContext -> enableTrigger(
-                                                        commandContext.getSource(),
-                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                        ObjectiveArgument.getObjective(commandContext, "objective")
+                                                    c -> enableTrigger(
+                                                        c.getSource(),
+                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                        ObjectiveArgument.getObjective(c, "objective")
                                                     )
                                                 )
                                         )
@@ -326,21 +304,21 @@ public class ScoreboardCommand {
                                                 .then(
                                                     Commands.argument("objective", ObjectiveArgument.objective())
                                                         .then(
-                                                            Commands.argument("name", ComponentArgument.textComponent(commandBuildContext))
+                                                            Commands.argument("name", ComponentArgument.textComponent(context))
                                                                 .executes(
-                                                                    commandContext -> setScoreDisplay(
-                                                                        commandContext.getSource(),
-                                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                                        ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                                        ComponentArgument.getResolvedComponent(commandContext, "name")
+                                                                    c -> setScoreDisplay(
+                                                                        c.getSource(),
+                                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                                        ObjectiveArgument.getObjective(c, "objective"),
+                                                                        ComponentArgument.getResolvedComponent(c, "name")
                                                                     )
                                                                 )
                                                         )
                                                         .executes(
-                                                            commandContext -> setScoreDisplay(
-                                                                commandContext.getSource(),
-                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                                ObjectiveArgument.getObjective(commandContext, "objective"),
+                                                            c -> setScoreDisplay(
+                                                                c.getSource(),
+                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                                ObjectiveArgument.getObjective(c, "objective"),
                                                                 null
                                                             )
                                                         )
@@ -354,13 +332,13 @@ public class ScoreboardCommand {
                                                 .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
                                                 .then(
                                                     addNumberFormats(
-                                                        commandBuildContext,
+                                                        context,
                                                         Commands.argument("objective", ObjectiveArgument.objective()),
-                                                        (commandContext, numberFormat) -> setScoreNumberFormat(
-                                                            commandContext.getSource(),
-                                                            ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                            ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                            numberFormat
+                                                        (c, format) -> setScoreNumberFormat(
+                                                            c.getSource(),
+                                                            ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                            ObjectiveArgument.getObjective(c, "objective"),
+                                                            format
                                                         )
                                                     )
                                                 )
@@ -382,13 +360,13 @@ public class ScoreboardCommand {
                                                                 .then(
                                                                     Commands.argument("sourceObjective", ObjectiveArgument.objective())
                                                                         .executes(
-                                                                            commandContext -> performOperation(
-                                                                                commandContext.getSource(),
-                                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
-                                                                                ObjectiveArgument.getWritableObjective(commandContext, "targetObjective"),
-                                                                                OperationArgument.getOperation(commandContext, "operation"),
-                                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "source"),
-                                                                                ObjectiveArgument.getObjective(commandContext, "sourceObjective")
+                                                                            c -> performOperation(
+                                                                                c.getSource(),
+                                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(c, "targets"),
+                                                                                ObjectiveArgument.getWritableObjective(c, "targetObjective"),
+                                                                                OperationArgument.getOperation(c, "operation"),
+                                                                                ScoreHolderArgument.getNamesWithDefaultWildcard(c, "source"),
+                                                                                ObjectiveArgument.getObjective(c, "sourceObjective")
                                                                             )
                                                                         )
                                                                 )
@@ -402,406 +380,391 @@ public class ScoreboardCommand {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addNumberFormats(
-        CommandBuildContext commandBuildContext,
-        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder,
-        ScoreboardCommand.NumberFormatCommandExecutor numberFormatCommandExecutor
+        final CommandBuildContext context, final ArgumentBuilder<CommandSourceStack, ?> top, final ScoreboardCommand.NumberFormatCommandExecutor callback
     ) {
-        return argumentBuilder.then(Commands.literal("blank").executes(commandContext -> numberFormatCommandExecutor.run(commandContext, BlankFormat.INSTANCE)))
-            .then(
-                Commands.literal("fixed").then(Commands.argument("contents", ComponentArgument.textComponent(commandBuildContext)).executes(commandContext -> {
-                    Component component = ComponentArgument.getResolvedComponent(commandContext, "contents");
-                    return numberFormatCommandExecutor.run(commandContext, new FixedFormat(component));
-                }))
-            )
-            .then(Commands.literal("styled").then(Commands.argument("style", StyleArgument.style(commandBuildContext)).executes(commandContext -> {
-                Style style = StyleArgument.getStyle(commandContext, "style");
-                return numberFormatCommandExecutor.run(commandContext, new StyledFormat(style));
+        return top.then(Commands.literal("blank").executes(c -> callback.run(c, BlankFormat.INSTANCE)))
+            .then(Commands.literal("fixed").then(Commands.argument("contents", ComponentArgument.textComponent(context)).executes(c -> {
+                Component contents = ComponentArgument.getResolvedComponent(c, "contents");
+                return callback.run(c, new FixedFormat(contents));
             })))
-            .executes(commandContext -> numberFormatCommandExecutor.run(commandContext, null));
+            .then(Commands.literal("styled").then(Commands.argument("style", StyleArgument.style(context)).executes(c -> {
+                Style style = StyleArgument.getStyle(c, "style");
+                return callback.run(c, new StyledFormat(style));
+            })))
+            .executes(c -> callback.run(c, null));
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> createRenderTypeModify() {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("rendertype");
+        LiteralArgumentBuilder<CommandSourceStack> result = Commands.literal("rendertype");
 
         for (ObjectiveCriteria.RenderType renderType : ObjectiveCriteria.RenderType.values()) {
-            literalArgumentBuilder.then(
-                Commands.literal(renderType.getId())
-                    .executes(
-                        commandContext -> setRenderType(commandContext.getSource(), ObjectiveArgument.getObjective(commandContext, "objective"), renderType)
-                    )
+            result.then(
+                Commands.literal(renderType.getId()).executes(c -> setRenderType(c.getSource(), ObjectiveArgument.getObjective(c, "objective"), renderType))
             );
         }
 
-        return literalArgumentBuilder;
+        return result;
     }
 
     private static CompletableFuture<Suggestions> suggestTriggers(
-        CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, SuggestionsBuilder suggestionsBuilder
+        final CommandSourceStack source, final Collection<ScoreHolder> targets, final SuggestionsBuilder builder
     ) {
-        List<String> list = Lists.newArrayList();
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        List<String> result = Lists.newArrayList();
+        Scoreboard scoreboard = source.getServer().getScoreboard();
 
         for (Objective objective : scoreboard.getObjectives()) {
             if (objective.getCriteria() == ObjectiveCriteria.TRIGGER) {
-                boolean bl = false;
+                boolean available = false;
 
-                for (ScoreHolder scoreHolder : collection) {
-                    ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
-                    if (readOnlyScoreInfo == null || readOnlyScoreInfo.isLocked()) {
-                        bl = true;
+                for (ScoreHolder name : targets) {
+                    ReadOnlyScoreInfo scoreInfo = scoreboard.getPlayerScoreInfo(name, objective);
+                    if (scoreInfo == null || scoreInfo.isLocked()) {
+                        available = true;
                         break;
                     }
                 }
 
-                if (bl) {
-                    list.add(objective.getName());
+                if (available) {
+                    result.add(objective.getName());
                 }
             }
         }
 
-        return SharedSuggestionProvider.suggest(list, suggestionsBuilder);
+        return SharedSuggestionProvider.suggest(result, builder);
     }
 
-    private static int getScore(CommandSourceStack commandSourceStack, ScoreHolder scoreHolder, Objective objective) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
-        if (readOnlyScoreInfo == null) {
-            throw ERROR_NO_VALUE.create(objective.getName(), scoreHolder.getFeedbackDisplayName());
+    private static int getScore(final CommandSourceStack source, final ScoreHolder target, final Objective objective) throws CommandSyntaxException {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
+        ReadOnlyScoreInfo score = scoreboard.getPlayerScoreInfo(target, objective);
+        if (score == null) {
+            throw ERROR_NO_VALUE.create(objective.getName(), target.getFeedbackDisplayName());
         }
 
-        commandSourceStack.sendSuccess(
+        source.sendSuccess(
             () -> Component.translatable(
-                "commands.scoreboard.players.get.success", scoreHolder.getFeedbackDisplayName(), readOnlyScoreInfo.value(), objective.getFormattedDisplayName()
+                "commands.scoreboard.players.get.success", target.getFeedbackDisplayName(), score.value(), objective.getFormattedDisplayName()
             ),
             false
         );
-        return readOnlyScoreInfo.value();
+        return score.value();
     }
 
-    private static Component getFirstTargetName(Collection<ScoreHolder> collection) {
-        return collection.iterator().next().getFeedbackDisplayName();
+    private static Component getFirstTargetName(final Collection<ScoreHolder> names) {
+        return names.iterator().next().getFeedbackDisplayName();
     }
 
     private static int performOperation(
-        CommandSourceStack commandSourceStack,
-        Collection<ScoreHolder> collection,
-        Objective objective,
-        OperationArgument.Operation operation,
-        Collection<ScoreHolder> collection2,
-        Objective objective2
+        final CommandSourceStack source,
+        final Collection<ScoreHolder> targets,
+        final Objective targetObjective,
+        final OperationArgument.Operation operation,
+        final Collection<ScoreHolder> sources,
+        final Objective sourceObjective
     ) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        int i = 0;
+        Scoreboard scoreboard = source.getServer().getScoreboard();
+        int result = 0;
 
-        for (ScoreHolder scoreHolder : collection) {
-            ScoreAccess scoreAccess = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
+        for (ScoreHolder target : targets) {
+            ScoreAccess score = scoreboard.getOrCreatePlayerScore(target, targetObjective);
 
-            for (ScoreHolder scoreHolder2 : collection2) {
-                ScoreAccess scoreAccess2 = scoreboard.getOrCreatePlayerScore(scoreHolder2, objective2);
-                operation.apply(scoreAccess, scoreAccess2);
+            for (ScoreHolder from : sources) {
+                ScoreAccess sourceScore = scoreboard.getOrCreatePlayerScore(from, sourceObjective);
+                operation.apply(score, sourceScore);
             }
 
-            i += scoreAccess.get();
+            result += score.get();
         }
 
-        if (collection.size() == 1) {
-            int j = i;
-            commandSourceStack.sendSuccess(
+        if (targets.size() == 1) {
+            int finalResult = result;
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.operation.success.single", objective.getFormattedDisplayName(), getFirstTargetName(collection), j
+                    "commands.scoreboard.players.operation.success.single", targetObjective.getFormattedDisplayName(), getFirstTargetName(targets), finalResult
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.players.operation.success.multiple", objective.getFormattedDisplayName(), collection.size()),
+            source.sendSuccess(
+                () -> Component.translatable(
+                    "commands.scoreboard.players.operation.success.multiple", targetObjective.getFormattedDisplayName(), targets.size()
+                ),
                 true
             );
         }
 
-        return i;
+        return result;
     }
 
-    private static int enableTrigger(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective) throws CommandSyntaxException {
+    private static int enableTrigger(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective) throws CommandSyntaxException {
         if (objective.getCriteria() != ObjectiveCriteria.TRIGGER) {
             throw ERROR_NOT_TRIGGER.create();
         }
 
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        int i = 0;
+        Scoreboard scoreboard = source.getServer().getScoreboard();
+        int count = 0;
 
-        for (ScoreHolder scoreHolder : collection) {
-            ScoreAccess scoreAccess = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
-            if (scoreAccess.locked()) {
-                scoreAccess.unlock();
-                i++;
+        for (ScoreHolder name : names) {
+            ScoreAccess score = scoreboard.getOrCreatePlayerScore(name, objective);
+            if (score.locked()) {
+                score.unlock();
+                count++;
             }
         }
 
-        if (i == 0) {
+        if (count == 0) {
             throw ERROR_TRIGGER_ALREADY_ENABLED.create();
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
+        if (names.size() == 1) {
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.enable.success.single", objective.getFormattedDisplayName(), getFirstTargetName(collection)
+                    "commands.scoreboard.players.enable.success.single", objective.getFormattedDisplayName(), getFirstTargetName(names)
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.players.enable.success.multiple", objective.getFormattedDisplayName(), collection.size()),
-                true
+            source.sendSuccess(
+                () -> Component.translatable("commands.scoreboard.players.enable.success.multiple", objective.getFormattedDisplayName(), names.size()), true
             );
         }
 
-        return i;
+        return count;
     }
 
-    private static int resetScores(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+    private static int resetScores(final CommandSourceStack source, final Collection<ScoreHolder> names) {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
 
-        for (ScoreHolder scoreHolder : collection) {
-            scoreboard.resetAllPlayerScores(scoreHolder);
+        for (ScoreHolder name : names) {
+            scoreboard.resetAllPlayerScores(name);
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.players.reset.all.single", getFirstTargetName(collection)), true);
+        if (names.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.scoreboard.players.reset.all.single", getFirstTargetName(names)), true);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.players.reset.all.multiple", collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.scoreboard.players.reset.all.multiple", names.size()), true);
         }
 
-        return collection.size();
+        return names.size();
     }
 
-    private static int resetScore(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+    private static int resetScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective) {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
 
-        for (ScoreHolder scoreHolder : collection) {
-            scoreboard.resetSinglePlayerScore(scoreHolder, objective);
+        for (ScoreHolder name : names) {
+            scoreboard.resetSinglePlayerScore(name, objective);
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
+        if (names.size() == 1) {
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.reset.specific.single", objective.getFormattedDisplayName(), getFirstTargetName(collection)
+                    "commands.scoreboard.players.reset.specific.single", objective.getFormattedDisplayName(), getFirstTargetName(names)
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.players.reset.specific.multiple", objective.getFormattedDisplayName(), collection.size()),
-                true
+            source.sendSuccess(
+                () -> Component.translatable("commands.scoreboard.players.reset.specific.multiple", objective.getFormattedDisplayName(), names.size()), true
             );
         }
 
-        return collection.size();
+        return names.size();
     }
 
-    private static int setScore(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+    private static int setScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
 
-        for (ScoreHolder scoreHolder : collection) {
-            scoreboard.getOrCreatePlayerScore(scoreHolder, objective).set(i);
+        for (ScoreHolder name : names) {
+            scoreboard.getOrCreatePlayerScore(name, objective).set(value);
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
+        if (names.size() == 1) {
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.set.success.single", objective.getFormattedDisplayName(), getFirstTargetName(collection), i
+                    "commands.scoreboard.players.set.success.single", objective.getFormattedDisplayName(), getFirstTargetName(names), value
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.players.set.success.multiple", objective.getFormattedDisplayName(), collection.size(), i),
+            source.sendSuccess(
+                () -> Component.translatable("commands.scoreboard.players.set.success.multiple", objective.getFormattedDisplayName(), names.size(), value),
                 true
             );
         }
 
-        return i * collection.size();
+        return value * names.size();
     }
 
     private static int setScoreDisplay(
-        CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, @Nullable Component component
+        final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final @Nullable Component display
     ) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = source.getServer().getScoreboard();
 
-        for (ScoreHolder scoreHolder : collection) {
-            scoreboard.getOrCreatePlayerScore(scoreHolder, objective).display(component);
+        for (ScoreHolder name : names) {
+            scoreboard.getOrCreatePlayerScore(name, objective).display(display);
         }
 
-        if (component == null) {
-            if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(
+        if (display == null) {
+            if (names.size() == 1) {
+                source.sendSuccess(
                     () -> Component.translatable(
-                        "commands.scoreboard.players.display.name.clear.success.single", getFirstTargetName(collection), objective.getFormattedDisplayName()
+                        "commands.scoreboard.players.display.name.clear.success.single", getFirstTargetName(names), objective.getFormattedDisplayName()
                     ),
                     true
                 );
             } else {
-                commandSourceStack.sendSuccess(
+                source.sendSuccess(
                     () -> Component.translatable(
-                        "commands.scoreboard.players.display.name.clear.success.multiple", collection.size(), objective.getFormattedDisplayName()
+                        "commands.scoreboard.players.display.name.clear.success.multiple", names.size(), objective.getFormattedDisplayName()
                     ),
                     true
                 );
             }
-        } else if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
+        } else if (names.size() == 1) {
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.display.name.set.success.single",
-                    component,
-                    getFirstTargetName(collection),
-                    objective.getFormattedDisplayName()
+                    "commands.scoreboard.players.display.name.set.success.single", display, getFirstTargetName(names), objective.getFormattedDisplayName()
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.display.name.set.success.multiple", component, collection.size(), objective.getFormattedDisplayName()
+                    "commands.scoreboard.players.display.name.set.success.multiple", display, names.size(), objective.getFormattedDisplayName()
                 ),
                 true
             );
         }
 
-        return collection.size();
+        return names.size();
     }
 
     private static int setScoreNumberFormat(
-        CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, @Nullable NumberFormat numberFormat
+        final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final @Nullable NumberFormat numberFormat
     ) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = source.getServer().getScoreboard();
 
-        for (ScoreHolder scoreHolder : collection) {
-            scoreboard.getOrCreatePlayerScore(scoreHolder, objective).numberFormatOverride(numberFormat);
+        for (ScoreHolder name : names) {
+            scoreboard.getOrCreatePlayerScore(name, objective).numberFormatOverride(numberFormat);
         }
 
         if (numberFormat == null) {
-            if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(
+            if (names.size() == 1) {
+                source.sendSuccess(
                     () -> Component.translatable(
-                        "commands.scoreboard.players.display.numberFormat.clear.success.single",
-                        getFirstTargetName(collection),
-                        objective.getFormattedDisplayName()
+                        "commands.scoreboard.players.display.numberFormat.clear.success.single", getFirstTargetName(names), objective.getFormattedDisplayName()
                     ),
                     true
                 );
             } else {
-                commandSourceStack.sendSuccess(
+                source.sendSuccess(
                     () -> Component.translatable(
-                        "commands.scoreboard.players.display.numberFormat.clear.success.multiple", collection.size(), objective.getFormattedDisplayName()
+                        "commands.scoreboard.players.display.numberFormat.clear.success.multiple", names.size(), objective.getFormattedDisplayName()
                     ),
                     true
                 );
             }
-        } else if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
+        } else if (names.size() == 1) {
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.display.numberFormat.set.success.single", getFirstTargetName(collection), objective.getFormattedDisplayName()
+                    "commands.scoreboard.players.display.numberFormat.set.success.single", getFirstTargetName(names), objective.getFormattedDisplayName()
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.display.numberFormat.set.success.multiple", collection.size(), objective.getFormattedDisplayName()
+                    "commands.scoreboard.players.display.numberFormat.set.success.multiple", names.size(), objective.getFormattedDisplayName()
                 ),
                 true
             );
         }
 
-        return collection.size();
+        return names.size();
     }
 
-    private static int addScore(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        int j = 0;
+    private static int addScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
+        int result = 0;
 
-        for (ScoreHolder scoreHolder : collection) {
-            ScoreAccess scoreAccess = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
-            scoreAccess.set(scoreAccess.get() + i);
-            j += scoreAccess.get();
+        for (ScoreHolder name : names) {
+            ScoreAccess score = scoreboard.getOrCreatePlayerScore(name, objective);
+            score.set(score.get() + value);
+            result += score.get();
         }
 
-        if (collection.size() == 1) {
-            int k = j;
-            commandSourceStack.sendSuccess(
+        if (names.size() == 1) {
+            int finalResult = result;
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.add.success.single", i, objective.getFormattedDisplayName(), getFirstTargetName(collection), k
+                    "commands.scoreboard.players.add.success.single", value, objective.getFormattedDisplayName(), getFirstTargetName(names), finalResult
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.players.add.success.multiple", i, objective.getFormattedDisplayName(), collection.size()),
+            source.sendSuccess(
+                () -> Component.translatable("commands.scoreboard.players.add.success.multiple", value, objective.getFormattedDisplayName(), names.size()),
                 true
             );
         }
 
-        return j;
+        return result;
     }
 
-    private static int removeScore(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        int j = 0;
+    private static int removeScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
+        int result = 0;
 
-        for (ScoreHolder scoreHolder : collection) {
-            ScoreAccess scoreAccess = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
-            scoreAccess.set(scoreAccess.get() - i);
-            j += scoreAccess.get();
+        for (ScoreHolder name : names) {
+            ScoreAccess score = scoreboard.getOrCreatePlayerScore(name, objective);
+            score.set(score.get() - value);
+            result += score.get();
         }
 
-        if (collection.size() == 1) {
-            int k = j;
-            commandSourceStack.sendSuccess(
+        if (names.size() == 1) {
+            int finalResult = result;
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.remove.success.single", i, objective.getFormattedDisplayName(), getFirstTargetName(collection), k
+                    "commands.scoreboard.players.remove.success.single", value, objective.getFormattedDisplayName(), getFirstTargetName(names), finalResult
                 ),
                 true
             );
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.players.remove.success.multiple", i, objective.getFormattedDisplayName(), collection.size()),
+            source.sendSuccess(
+                () -> Component.translatable("commands.scoreboard.players.remove.success.multiple", value, objective.getFormattedDisplayName(), names.size()),
                 true
             );
         }
 
-        return j;
+        return result;
     }
 
-    private static int listTrackedPlayers(CommandSourceStack commandSourceStack) {
-        Collection<ScoreHolder> collection = commandSourceStack.getServer().getScoreboard().getTrackedPlayers();
-        if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.players.list.empty"), false);
+    private static int listTrackedPlayers(final CommandSourceStack source) {
+        Collection<ScoreHolder> entities = source.getServer().getScoreboard().getTrackedPlayers();
+        if (entities.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.scoreboard.players.list.empty"), false);
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.players.list.success", collection.size(), ComponentUtils.formatList(collection, ScoreHolder::getFeedbackDisplayName)
+                    "commands.scoreboard.players.list.success", entities.size(), ComponentUtils.formatList(entities, ScoreHolder::getFeedbackDisplayName)
                 ),
                 false
             );
         }
 
-        return collection.size();
+        return entities.size();
     }
 
-    private static int listTrackedPlayerScores(CommandSourceStack commandSourceStack, ScoreHolder scoreHolder) {
-        Object2IntMap<Objective> object2IntMap = commandSourceStack.getServer().getScoreboard().listPlayerScores(scoreHolder);
-        if (object2IntMap.isEmpty()) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.players.list.entity.empty", scoreHolder.getFeedbackDisplayName()), false
-            );
+    private static int listTrackedPlayerScores(final CommandSourceStack source, final ScoreHolder entity) {
+        Object2IntMap<Objective> scores = source.getServer().getScoreboard().listPlayerScores(entity);
+        if (scores.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.scoreboard.players.list.entity.empty", entity.getFeedbackDisplayName()), false);
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.players.list.entity.success", scoreHolder.getFeedbackDisplayName(), object2IntMap.size()),
-                false
+            source.sendSuccess(
+                () -> Component.translatable("commands.scoreboard.players.list.entity.success", entity.getFeedbackDisplayName(), scores.size()), false
             );
             Object2IntMaps.fastForEach(
-                object2IntMap,
-                entry -> commandSourceStack.sendSuccess(
+                scores,
+                entry -> source.sendSuccess(
                     () -> Component.translatable(
                         "commands.scoreboard.players.list.entity.entry", ((Objective)entry.getKey()).getFormattedDisplayName(), entry.getIntValue()
                     ),
@@ -810,37 +773,37 @@ public class ScoreboardCommand {
             );
         }
 
-        return object2IntMap.size();
+        return scores.size();
     }
 
-    private static int clearDisplaySlot(CommandSourceStack commandSourceStack, DisplaySlot displaySlot) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        if (scoreboard.getDisplayObjective(displaySlot) == null) {
+    private static int clearDisplaySlot(final CommandSourceStack source, final DisplaySlot slot) throws CommandSyntaxException {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
+        if (scoreboard.getDisplayObjective(slot) == null) {
             throw ERROR_DISPLAY_SLOT_ALREADY_EMPTY.create();
         }
 
-        scoreboard.setDisplayObjective(displaySlot, null);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.display.cleared", displaySlot.getSerializedName()), true);
+        scoreboard.setDisplayObjective(slot, null);
+        source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.display.cleared", slot.getSerializedName()), true);
         return 0;
     }
 
-    private static int setDisplaySlot(CommandSourceStack commandSourceStack, DisplaySlot displaySlot, Objective objective) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        if (scoreboard.getDisplayObjective(displaySlot) == objective) {
+    private static int setDisplaySlot(final CommandSourceStack source, final DisplaySlot slot, final Objective objective) throws CommandSyntaxException {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
+        if (scoreboard.getDisplayObjective(slot) == objective) {
             throw ERROR_DISPLAY_SLOT_ALREADY_SET.create();
         }
 
-        scoreboard.setDisplayObjective(displaySlot, objective);
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.scoreboard.objectives.display.set", displaySlot.getSerializedName(), objective.getDisplayName()), true
+        scoreboard.setDisplayObjective(slot, objective);
+        source.sendSuccess(
+            () -> Component.translatable("commands.scoreboard.objectives.display.set", slot.getSerializedName(), objective.getDisplayName()), true
         );
         return 0;
     }
 
-    private static int setDisplayName(CommandSourceStack commandSourceStack, Objective objective, Component component) {
-        if (!objective.getDisplayName().equals(component)) {
-            objective.setDisplayName(component);
-            commandSourceStack.sendSuccess(
+    private static int setDisplayName(final CommandSourceStack source, final Objective objective, final Component displayName) {
+        if (!objective.getDisplayName().equals(displayName)) {
+            objective.setDisplayName(displayName);
+            source.sendSuccess(
                 () -> Component.translatable("commands.scoreboard.objectives.modify.displayname", objective.getName(), objective.getFormattedDisplayName()),
                 true
             );
@@ -849,18 +812,18 @@ public class ScoreboardCommand {
         return 0;
     }
 
-    private static int setDisplayAutoUpdate(CommandSourceStack commandSourceStack, Objective objective, boolean bl) {
-        if (objective.displayAutoUpdate() != bl) {
-            objective.setDisplayAutoUpdate(bl);
-            if (bl) {
-                commandSourceStack.sendSuccess(
+    private static int setDisplayAutoUpdate(final CommandSourceStack source, final Objective objective, final boolean displayAutoUpdate) {
+        if (objective.displayAutoUpdate() != displayAutoUpdate) {
+            objective.setDisplayAutoUpdate(displayAutoUpdate);
+            if (displayAutoUpdate) {
+                source.sendSuccess(
                     () -> Component.translatable(
                         "commands.scoreboard.objectives.modify.displayAutoUpdate.enable", objective.getName(), objective.getFormattedDisplayName()
                     ),
                     true
                 );
             } else {
-                commandSourceStack.sendSuccess(
+                source.sendSuccess(
                     () -> Component.translatable(
                         "commands.scoreboard.objectives.modify.displayAutoUpdate.disable", objective.getName(), objective.getFormattedDisplayName()
                     ),
@@ -872,68 +835,64 @@ public class ScoreboardCommand {
         return 0;
     }
 
-    private static int setObjectiveFormat(CommandSourceStack commandSourceStack, Objective objective, @Nullable NumberFormat numberFormat) {
+    private static int setObjectiveFormat(final CommandSourceStack source, final Objective objective, final @Nullable NumberFormat numberFormat) {
         objective.setNumberFormat(numberFormat);
         if (numberFormat != null) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.modify.objectiveFormat.set", objective.getName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.modify.objectiveFormat.set", objective.getName()), true);
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.objectives.modify.objectiveFormat.clear", objective.getName()), true
-            );
+            source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.modify.objectiveFormat.clear", objective.getName()), true);
         }
 
         return 0;
     }
 
-    private static int setRenderType(CommandSourceStack commandSourceStack, Objective objective, ObjectiveCriteria.RenderType renderType) {
+    private static int setRenderType(final CommandSourceStack source, final Objective objective, final ObjectiveCriteria.RenderType renderType) {
         if (objective.getRenderType() != renderType) {
             objective.setRenderType(renderType);
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.scoreboard.objectives.modify.rendertype", objective.getFormattedDisplayName()), true
-            );
+            source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.modify.rendertype", objective.getFormattedDisplayName()), true);
         }
 
         return 0;
     }
 
-    private static int removeObjective(CommandSourceStack commandSourceStack, Objective objective) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+    private static int removeObjective(final CommandSourceStack source, final Objective objective) {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
         scoreboard.removeObjective(objective);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.remove.success", objective.getFormattedDisplayName()), true);
+        source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.remove.success", objective.getFormattedDisplayName()), true);
         return scoreboard.getObjectives().size();
     }
 
-    private static int addObjective(CommandSourceStack commandSourceStack, String string, ObjectiveCriteria objectiveCriteria, Component component) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
-        if (scoreboard.getObjective(string) != null) {
+    private static int addObjective(final CommandSourceStack source, final String name, final ObjectiveCriteria criteria, final Component displayName) throws CommandSyntaxException {
+        Scoreboard scoreboard = source.getServer().getScoreboard();
+        if (scoreboard.getObjective(name) != null) {
             throw ERROR_OBJECTIVE_ALREADY_EXISTS.create();
         }
 
-        scoreboard.addObjective(string, objectiveCriteria, component, objectiveCriteria.getDefaultRenderType(), false, null);
-        Objective objective = scoreboard.getObjective(string);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.add.success", objective.getFormattedDisplayName()), true);
+        scoreboard.addObjective(name, criteria, displayName, criteria.getDefaultRenderType(), false, null);
+        Objective objective = scoreboard.getObjective(name);
+        source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.add.success", objective.getFormattedDisplayName()), true);
         return scoreboard.getObjectives().size();
     }
 
-    private static int listObjectives(CommandSourceStack commandSourceStack) {
-        Collection<Objective> collection = commandSourceStack.getServer().getScoreboard().getObjectives();
-        if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.list.empty"), false);
+    private static int listObjectives(final CommandSourceStack source) {
+        Collection<Objective> objectives = source.getServer().getScoreboard().getObjectives();
+        if (objectives.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.list.empty"), false);
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.scoreboard.objectives.list.success", collection.size(), ComponentUtils.formatList(collection, Objective::getFormattedDisplayName)
+                    "commands.scoreboard.objectives.list.success", objectives.size(), ComponentUtils.formatList(objectives, Objective::getFormattedDisplayName)
                 ),
                 false
             );
         }
 
-        return collection.size();
+        return objectives.size();
     }
 
     @FunctionalInterface
     public interface NumberFormatCommandExecutor {
-        int run(CommandContext<CommandSourceStack> commandContext, @Nullable NumberFormat numberFormat) throws CommandSyntaxException;
+        int run(CommandContext<CommandSourceStack> context, @Nullable NumberFormat format) throws CommandSyntaxException;
     }
 }
 

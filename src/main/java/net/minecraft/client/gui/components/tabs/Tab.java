@@ -13,8 +13,8 @@ public interface Tab {
 
     Component getTabExtraNarration();
 
-    void visitChildren(Consumer<AbstractWidget> consumer);
+    void visitChildren(final Consumer<AbstractWidget> childrenConsumer);
 
-    void doLayout(ScreenRectangle screenRectangle);
+    void doLayout(final ScreenRectangle screenRectangle);
 }
 

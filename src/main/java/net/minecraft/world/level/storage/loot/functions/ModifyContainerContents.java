@@ -13,24 +13,22 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class ModifyContainerContents extends LootItemConditionalFunction {
     public static final MapCodec<ModifyContainerContents> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    ContainerComponentManipulators.CODEC.fieldOf("component").forGetter(modifyContainerContents -> modifyContainerContents.component),
-                    LootItemFunctions.ROOT_CODEC.fieldOf("modifier").forGetter(modifyContainerContents -> modifyContainerContents.modifier)
+                i.group(
+                    ContainerComponentManipulators.CODEC.fieldOf("component").forGetter(f -> f.component),
+                    LootItemFunctions.ROOT_CODEC.fieldOf("modifier").forGetter(f -> f.modifier)
                 )
             )
-            .apply(instance, ModifyContainerContents::new)
+            .apply(i, ModifyContainerContents::new)
     );
     private final ContainerComponentManipulator<?> component;
     private final LootItemFunction modifier;
 
-    private ModifyContainerContents(
-        List<LootItemCondition> list, ContainerComponentManipulator<?> containerComponentManipulator, LootItemFunction lootItemFunction
-    ) {
-        super(list);
-        this.component = containerComponentManipulator;
-        this.modifier = lootItemFunction;
+    private ModifyContainerContents(final List<LootItemCondition> predicates, final ContainerComponentManipulator<?> component, final LootItemFunction modifier) {
+        super(predicates);
+        this.component = component;
+        this.modifier = modifier;
     }
 
     @Override
@@ -39,19 +37,19 @@ public class ModifyContainerContents extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         if (itemStack.isEmpty()) {
             return itemStack;
         }
 
-        this.component.modifyItems(itemStack, itemStackx -> this.modifier.apply(itemStackx, lootContext));
+        this.component.modifyItems(itemStack, c -> this.modifier.apply(c, context));
         return itemStack;
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        super.validate(validationContext);
-        this.modifier.validate(validationContext.forChild(new ProblemReporter.FieldPathElement("modifier")));
+    public void validate(final ValidationContext context) {
+        super.validate(context);
+        this.modifier.validate(context.forChild(new ProblemReporter.FieldPathElement("modifier")));
     }
 }
 

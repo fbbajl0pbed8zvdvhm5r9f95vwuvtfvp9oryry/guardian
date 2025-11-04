@@ -3,23 +3,23 @@ package net.minecraft.world.item.enchantment;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntityTypePredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.MovementPredicate;
-import net.minecraft.advancements.critereon.TagPredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.EntityTypePredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.MovementPredicate;
+import net.minecraft.advancements.criterion.TagPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
@@ -123,18 +123,18 @@ public class Enchantments {
     public static final ResourceKey<Enchantment> MENDING = key("mending");
     public static final ResourceKey<Enchantment> VANISHING_CURSE = key("vanishing_curse");
 
-    public static void bootstrap(BootstrapContext<Enchantment> bootstrapContext) {
-        HolderGetter<DamageType> holderGetter = bootstrapContext.lookup(Registries.DAMAGE_TYPE);
-        HolderGetter<Enchantment> holderGetter2 = bootstrapContext.lookup(Registries.ENCHANTMENT);
-        HolderGetter<Item> holderGetter3 = bootstrapContext.lookup(Registries.ITEM);
-        HolderGetter<Block> holderGetter4 = bootstrapContext.lookup(Registries.BLOCK);
-        HolderGetter<EntityType<?>> holderGetter5 = bootstrapContext.lookup(Registries.ENTITY_TYPE);
+    public static void bootstrap(final BootstrapContext<Enchantment> context) {
+        HolderGetter<DamageType> damageTypes = context.lookup(Registries.DAMAGE_TYPE);
+        HolderGetter<Enchantment> enchantments = context.lookup(Registries.ENCHANTMENT);
+        HolderGetter<Item> items = context.lookup(Registries.ITEM);
+        HolderGetter<Block> blocks = context.lookup(Registries.BLOCK);
+        HolderGetter<EntityType<?>> entityTypes = context.lookup(Registries.ENTITY_TYPE);
         register(
-            bootstrapContext,
+            context,
             PROTECTION,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
                         10,
                         4,
                         Enchantment.dynamicCost(1, 11),
@@ -143,7 +143,7 @@ public class Enchantments {
                         EquipmentSlotGroup.ARMOR
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.ARMOR_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.ARMOR_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE_PROTECTION,
                     new AddValue(LevelBasedValue.perLevel(1.0F)),
@@ -153,11 +153,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             FIRE_PROTECTION,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
                         5,
                         4,
                         Enchantment.dynamicCost(10, 8),
@@ -166,7 +166,7 @@ public class Enchantments {
                         EquipmentSlotGroup.ARMOR
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.ARMOR_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.ARMOR_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE_PROTECTION,
                     new AddValue(LevelBasedValue.perLevel(2.0F)),
@@ -181,7 +181,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.fire_protection"),
+                        Identifier.withDefaultNamespace("enchantment.fire_protection"),
                         Attributes.BURNING_TIME,
                         LevelBasedValue.perLevel(-0.15F),
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE
@@ -189,11 +189,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             FEATHER_FALLING,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.FOOT_ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.FOOT_ARMOR_ENCHANTABLE),
                         5,
                         4,
                         Enchantment.dynamicCost(5, 6),
@@ -213,11 +213,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             BLAST_PROTECTION,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
                         2,
                         4,
                         Enchantment.dynamicCost(5, 8),
@@ -226,7 +226,7 @@ public class Enchantments {
                         EquipmentSlotGroup.ARMOR
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.ARMOR_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.ARMOR_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE_PROTECTION,
                     new AddValue(LevelBasedValue.perLevel(2.0F)),
@@ -239,7 +239,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.blast_protection"),
+                        Identifier.withDefaultNamespace("enchantment.blast_protection"),
                         Attributes.EXPLOSION_KNOCKBACK_RESISTANCE,
                         LevelBasedValue.perLevel(0.15F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -247,11 +247,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             PROJECTILE_PROTECTION,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
                         5,
                         4,
                         Enchantment.dynamicCost(3, 6),
@@ -260,7 +260,7 @@ public class Enchantments {
                         EquipmentSlotGroup.ARMOR
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.ARMOR_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.ARMOR_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE_PROTECTION,
                     new AddValue(LevelBasedValue.perLevel(2.0F)),
@@ -272,11 +272,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             RESPIRATION,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.HEAD_ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.HEAD_ARMOR_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(10, 10),
@@ -288,7 +288,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.respiration"),
+                        Identifier.withDefaultNamespace("enchantment.respiration"),
                         Attributes.OXYGEN_BONUS,
                         LevelBasedValue.perLevel(1.0F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -296,11 +296,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             AQUA_AFFINITY,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.HEAD_ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.HEAD_ARMOR_ENCHANTABLE),
                         2,
                         1,
                         Enchantment.constantCost(1),
@@ -312,7 +312,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.aqua_affinity"),
+                        Identifier.withDefaultNamespace("enchantment.aqua_affinity"),
                         Attributes.SUBMERGED_MINING_SPEED,
                         LevelBasedValue.perLevel(4.0F),
                         AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
@@ -320,12 +320,12 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             THORNS,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE),
                         1,
                         3,
                         Enchantment.dynamicCost(10, 20),
@@ -339,18 +339,18 @@ public class Enchantments {
                     EnchantmentTarget.VICTIM,
                     EnchantmentTarget.ATTACKER,
                     AllOf.entityEffects(
-                        new DamageEntity(LevelBasedValue.constant(1.0F), LevelBasedValue.constant(5.0F), holderGetter.getOrThrow(DamageTypes.THORNS)),
+                        new DamageEntity(LevelBasedValue.constant(1.0F), LevelBasedValue.constant(5.0F), damageTypes.getOrThrow(DamageTypes.THORNS)),
                         new ChangeItemDamage(LevelBasedValue.constant(2.0F))
                     ),
                     LootItemRandomChanceCondition.randomChance(EnchantmentLevelProvider.forEnchantmentLevel(LevelBasedValue.perLevel(0.15F)))
                 )
         );
         register(
-            bootstrapContext,
+            context,
             DEPTH_STRIDER,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.FOOT_ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.FOOT_ARMOR_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(10, 10),
@@ -359,11 +359,11 @@ public class Enchantments {
                         EquipmentSlotGroup.FEET
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.BOOTS_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.BOOTS_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.depth_strider"),
+                        Identifier.withDefaultNamespace("enchantment.depth_strider"),
                         Attributes.WATER_MOVEMENT_EFFICIENCY,
                         LevelBasedValue.perLevel(0.33333334F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -371,11 +371,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             FROST_WALKER,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.FOOT_ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.FOOT_ARMOR_ENCHANTABLE),
                         2,
                         2,
                         Enchantment.dynamicCost(10, 10),
@@ -384,7 +384,7 @@ public class Enchantments {
                         EquipmentSlotGroup.FEET
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.BOOTS_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.BOOTS_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE_IMMUNITY,
                     DamageImmunity.INSTANCE,
@@ -424,11 +424,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             BINDING_CURSE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.EQUIPPABLE_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.EQUIPPABLE_ENCHANTABLE),
                         1,
                         1,
                         Enchantment.constantCost(25),
@@ -439,15 +439,15 @@ public class Enchantments {
                 )
                 .withEffect(EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)
         );
-        EntityPredicate.Builder builder = EntityPredicate.Builder.entity()
+        EntityPredicate.Builder soulSpeedEffectCondition = EntityPredicate.Builder.entity()
             .periodicTick(5)
             .flags(EntityFlagsPredicate.Builder.flags().setIsFlying(false).setOnGround(true))
             .moving(MovementPredicate.horizontalSpeed(MinMaxBounds.Doubles.atLeast(1.0E-5F)))
             .movementAffectedBy(
                 LocationPredicate.Builder.location()
-                    .setBlock(net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS))
+                    .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
             );
-        AllOfCondition.Builder builder2 = AllOfCondition.allOf(
+        AllOfCondition.Builder soulSpeedMovementCondition = AllOfCondition.allOf(
             InvertedLootItemCondition.invert(
                 LootItemEntityPropertyCondition.hasProperties(
                     LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().vehicle(EntityPredicate.Builder.entity())
@@ -465,9 +465,7 @@ public class Enchantments {
                             EntityPredicate.Builder.entity()
                                 .movementAffectedBy(
                                     LocationPredicate.Builder.location()
-                                        .setBlock(
-                                            net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
-                                        )
+                                        .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
                                 )
                         ),
                         LootItemEntityPropertyCondition.hasProperties(
@@ -483,9 +481,7 @@ public class Enchantments {
                         EntityPredicate.Builder.entity()
                             .movementAffectedBy(
                                 LocationPredicate.Builder.location()
-                                    .setBlock(
-                                        net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
-                                    )
+                                    .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
                             )
                             .flags(EntityFlagsPredicate.Builder.flags().setIsFlying(false))
                     )
@@ -493,11 +489,11 @@ public class Enchantments {
             )
         );
         register(
-            bootstrapContext,
+            context,
             SOUL_SPEED,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.FOOT_ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.FOOT_ARMOR_ENCHANTABLE),
                         1,
                         3,
                         Enchantment.dynamicCost(10, 10),
@@ -510,19 +506,19 @@ public class Enchantments {
                     EnchantmentEffectComponents.LOCATION_CHANGED,
                     AllOf.locationBasedEffects(
                         new EnchantmentAttributeEffect(
-                            ResourceLocation.withDefaultNamespace("enchantment.soul_speed"),
+                            Identifier.withDefaultNamespace("enchantment.soul_speed"),
                             Attributes.MOVEMENT_SPEED,
                             LevelBasedValue.perLevel(0.0405F, 0.0105F),
                             AttributeModifier.Operation.ADD_VALUE
                         ),
                         new EnchantmentAttributeEffect(
-                            ResourceLocation.withDefaultNamespace("enchantment.soul_speed"),
+                            Identifier.withDefaultNamespace("enchantment.soul_speed"),
                             Attributes.MOVEMENT_EFFICIENCY,
                             LevelBasedValue.constant(1.0F),
                             AttributeModifier.Operation.ADD_VALUE
                         )
                     ),
-                    builder2
+                    soulSpeedMovementCondition
                 )
                 .withEffect(
                     EnchantmentEffectComponents.LOCATION_CHANGED,
@@ -535,9 +531,7 @@ public class Enchantments {
                                 .flags(EntityFlagsPredicate.Builder.flags().setOnGround(true))
                                 .movementAffectedBy(
                                     LocationPredicate.Builder.location()
-                                        .setBlock(
-                                            net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.SOUL_SPEED_BLOCKS)
-                                        )
+                                        .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.SOUL_SPEED_BLOCKS))
                                 )
                         )
                     )
@@ -552,23 +546,23 @@ public class Enchantments {
                         SpawnParticlesEffect.fixedVelocity(ConstantFloat.of(0.1F)),
                         ConstantFloat.of(1.0F)
                     ),
-                    LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, builder)
+                    LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, soulSpeedEffectCondition)
                 )
                 .withEffect(
                     EnchantmentEffectComponents.TICK,
                     new PlaySoundEffect(List.of(SoundEvents.SOUL_ESCAPE), ConstantFloat.of(0.6F), UniformFloat.of(0.6F, 1.0F)),
                     AllOfCondition.allOf(
                         LootItemRandomChanceCondition.randomChance(0.35F),
-                        LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, builder)
+                        LootItemEntityPropertyCondition.hasProperties(LootContext.EntityTarget.THIS, soulSpeedEffectCondition)
                     )
                 )
         );
         register(
-            bootstrapContext,
+            context,
             SWIFT_SNEAK,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.LEG_ARMOR_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.LEG_ARMOR_ENCHANTABLE),
                         1,
                         3,
                         Enchantment.dynamicCost(25, 25),
@@ -580,7 +574,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.swift_sneak"),
+                        Identifier.withDefaultNamespace("enchantment.swift_sneak"),
                         Attributes.SNEAKING_SPEED,
                         LevelBasedValue.perLevel(0.15F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -588,12 +582,12 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             SHARPNESS,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.SHARP_WEAPON_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.SHARP_WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         10,
                         5,
                         Enchantment.dynamicCost(1, 11),
@@ -602,16 +596,16 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                 .withEffect(EnchantmentEffectComponents.DAMAGE, new AddValue(LevelBasedValue.perLevel(1.0F, 0.5F)))
         );
         register(
-            bootstrapContext,
+            context,
             SMITE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         5,
                         Enchantment.dynamicCost(5, 8),
@@ -620,23 +614,23 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE,
                     new AddValue(LevelBasedValue.perLevel(2.5F)),
                     LootItemEntityPropertyCondition.hasProperties(
                         LootContext.EntityTarget.THIS,
-                        EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter5, EntityTypeTags.SENSITIVE_TO_SMITE))
+                        EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityTypeTags.SENSITIVE_TO_SMITE))
                     )
                 )
         );
         register(
-            bootstrapContext,
+            context,
             BANE_OF_ARTHROPODS,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         5,
                         Enchantment.dynamicCost(5, 8),
@@ -645,13 +639,13 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE,
                     new AddValue(LevelBasedValue.perLevel(2.5F)),
                     LootItemEntityPropertyCondition.hasProperties(
                         LootContext.EntityTarget.THIS,
-                        EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter5, EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))
+                        EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))
                     )
                 )
                 .withEffect(
@@ -667,17 +661,17 @@ public class Enchantments {
                     ),
                     LootItemEntityPropertyCondition.hasProperties(
                             LootContext.EntityTarget.THIS,
-                            EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter5, EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))
+                            EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))
                         )
                         .and(DamageSourceCondition.hasDamageSource(DamageSourcePredicate.Builder.damageType().isDirect(true)))
                 )
         );
         register(
-            bootstrapContext,
+            context,
             KNOCKBACK,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         5,
                         2,
                         Enchantment.dynamicCost(5, 20),
@@ -689,12 +683,12 @@ public class Enchantments {
                 .withEffect(EnchantmentEffectComponents.KNOCKBACK, new AddValue(LevelBasedValue.perLevel(1.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             FIRE_ASPECT,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.FIRE_ASPECT_ENCHANTABLE),
-                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.FIRE_ASPECT_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         2,
                         2,
                         Enchantment.dynamicCost(10, 20),
@@ -712,11 +706,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             LOOTING,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MELEE_WEAPON_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(15, 9),
@@ -731,17 +725,16 @@ public class Enchantments {
                     EnchantmentTarget.VICTIM,
                     new AddValue(LevelBasedValue.perLevel(0.01F)),
                     LootItemEntityPropertyCondition.hasProperties(
-                        LootContext.EntityTarget.ATTACKER,
-                        EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter5, EntityType.PLAYER))
+                        LootContext.EntityTarget.ATTACKER, EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityType.PLAYER))
                     )
                 )
         );
         register(
-            bootstrapContext,
+            context,
             SWEEPING_EDGE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.SWEEPING_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.SWEEPING_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(5, 9),
@@ -753,7 +746,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.sweeping_edge"),
+                        Identifier.withDefaultNamespace("enchantment.sweeping_edge"),
                         Attributes.SWEEPING_DAMAGE_RATIO,
                         new LevelBasedValue.Fraction(LevelBasedValue.perLevel(1.0F), LevelBasedValue.perLevel(2.0F, 1.0F)),
                         AttributeModifier.Operation.ADD_VALUE
@@ -761,11 +754,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             EFFICIENCY,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.MINING_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MINING_ENCHANTABLE),
                         10,
                         5,
                         Enchantment.dynamicCost(1, 10),
@@ -777,7 +770,7 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ATTRIBUTES,
                     new EnchantmentAttributeEffect(
-                        ResourceLocation.withDefaultNamespace("enchantment.efficiency"),
+                        Identifier.withDefaultNamespace("enchantment.efficiency"),
                         Attributes.MINING_EFFICIENCY,
                         new LevelBasedValue.LevelsSquared(1.0F),
                         AttributeModifier.Operation.ADD_VALUE
@@ -785,11 +778,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             SILK_TOUCH,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.MINING_LOOT_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MINING_LOOT_ENCHANTABLE),
                         1,
                         1,
                         Enchantment.constantCost(15),
@@ -798,15 +791,15 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.MINING_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.MINING_EXCLUSIVE))
                 .withEffect(EnchantmentEffectComponents.BLOCK_EXPERIENCE, new SetValue(LevelBasedValue.constant(0.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             UNBREAKING,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.DURABILITY_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.DURABILITY_ENCHANTABLE),
                         5,
                         3,
                         Enchantment.dynamicCost(5, 8),
@@ -818,20 +811,20 @@ public class Enchantments {
                 .withEffect(
                     EnchantmentEffectComponents.ITEM_DAMAGE,
                     new RemoveBinomial(new LevelBasedValue.Fraction(LevelBasedValue.perLevel(2.0F), LevelBasedValue.perLevel(10.0F, 5.0F))),
-                    MatchTool.toolMatches(ItemPredicate.Builder.item().of(holderGetter3, ItemTags.ARMOR_ENCHANTABLE))
+                    MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, ItemTags.ARMOR_ENCHANTABLE))
                 )
                 .withEffect(
                     EnchantmentEffectComponents.ITEM_DAMAGE,
                     new RemoveBinomial(new LevelBasedValue.Fraction(LevelBasedValue.perLevel(1.0F), LevelBasedValue.perLevel(2.0F, 1.0F))),
-                    InvertedLootItemCondition.invert(MatchTool.toolMatches(ItemPredicate.Builder.item().of(holderGetter3, ItemTags.ARMOR_ENCHANTABLE)))
+                    InvertedLootItemCondition.invert(MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, ItemTags.ARMOR_ENCHANTABLE)))
                 )
         );
         register(
-            bootstrapContext,
+            context,
             FORTUNE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.MINING_LOOT_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MINING_LOOT_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(15, 9),
@@ -840,14 +833,14 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.MINING_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.MINING_EXCLUSIVE))
         );
         register(
-            bootstrapContext,
+            context,
             POWER,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.BOW_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.BOW_ENCHANTABLE),
                         10,
                         5,
                         Enchantment.dynamicCost(1, 10),
@@ -860,16 +853,16 @@ public class Enchantments {
                     EnchantmentEffectComponents.DAMAGE,
                     new AddValue(LevelBasedValue.perLevel(1.0F, 0.5F)),
                     LootItemEntityPropertyCondition.hasProperties(
-                        LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(holderGetter5, EntityTypeTags.ARROWS).build()
+                        LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(entityTypes, EntityTypeTags.ARROWS).build()
                     )
                 )
         );
         register(
-            bootstrapContext,
+            context,
             PUNCH,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.BOW_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.BOW_ENCHANTABLE),
                         2,
                         2,
                         Enchantment.dynamicCost(12, 20),
@@ -882,16 +875,16 @@ public class Enchantments {
                     EnchantmentEffectComponents.KNOCKBACK,
                     new AddValue(LevelBasedValue.perLevel(1.0F)),
                     LootItemEntityPropertyCondition.hasProperties(
-                        LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(holderGetter5, EntityTypeTags.ARROWS).build()
+                        LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(entityTypes, EntityTypeTags.ARROWS).build()
                     )
                 )
         );
         register(
-            bootstrapContext,
+            context,
             FLAME,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.BOW_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.BOW_ENCHANTABLE),
                         2,
                         1,
                         Enchantment.constantCost(20),
@@ -903,11 +896,11 @@ public class Enchantments {
                 .withEffect(EnchantmentEffectComponents.PROJECTILE_SPAWNED, new Ignite(LevelBasedValue.constant(100.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             INFINITY,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.BOW_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.BOW_ENCHANTABLE),
                         1,
                         1,
                         Enchantment.constantCost(20),
@@ -916,19 +909,19 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.BOW_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.BOW_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.AMMO_USE,
                     new SetValue(LevelBasedValue.constant(0.0F)),
-                    MatchTool.toolMatches(ItemPredicate.Builder.item().of(holderGetter3, Items.ARROW))
+                    MatchTool.toolMatches(ItemPredicate.Builder.item().of(items, Items.ARROW))
                 )
         );
         register(
-            bootstrapContext,
+            context,
             LUCK_OF_THE_SEA,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.FISHING_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.FISHING_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(15, 9),
@@ -940,11 +933,11 @@ public class Enchantments {
                 .withEffect(EnchantmentEffectComponents.FISHING_LUCK_BONUS, new AddValue(LevelBasedValue.perLevel(1.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             LURE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.FISHING_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.FISHING_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(15, 9),
@@ -956,11 +949,11 @@ public class Enchantments {
                 .withEffect(EnchantmentEffectComponents.FISHING_TIME_REDUCTION, new AddValue(LevelBasedValue.perLevel(5.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             LOYALTY,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
                         5,
                         3,
                         Enchantment.dynamicCost(12, 7),
@@ -972,11 +965,11 @@ public class Enchantments {
                 .withEffect(EnchantmentEffectComponents.TRIDENT_RETURN_ACCELERATION, new AddValue(LevelBasedValue.perLevel(1.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             IMPALING,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
                         2,
                         5,
                         Enchantment.dynamicCost(1, 8),
@@ -985,22 +978,22 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                 .withEffect(
                     EnchantmentEffectComponents.DAMAGE,
                     new AddValue(LevelBasedValue.perLevel(2.5F)),
                     LootItemEntityPropertyCondition.hasProperties(
                         LootContext.EntityTarget.THIS,
-                        EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter5, EntityTypeTags.SENSITIVE_TO_IMPALING)).build()
+                        EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityTypeTags.SENSITIVE_TO_IMPALING)).build()
                     )
                 )
         );
         register(
-            bootstrapContext,
+            context,
             RIPTIDE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(17, 7),
@@ -1009,7 +1002,7 @@ public class Enchantments {
                         EquipmentSlotGroup.HAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.RIPTIDE_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.RIPTIDE_EXCLUSIVE))
                 .withSpecialEffect(EnchantmentEffectComponents.TRIDENT_SPIN_ATTACK_STRENGTH, new AddValue(LevelBasedValue.perLevel(1.5F, 0.75F)))
                 .withSpecialEffect(
                     EnchantmentEffectComponents.TRIDENT_SOUND,
@@ -1017,11 +1010,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             LUNGE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.LUNGE_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.LUNGE_ENCHANTABLE),
                         5,
                         3,
                         Enchantment.dynamicCost(5, 8),
@@ -1056,11 +1049,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             CHANNELING,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
                         1,
                         1,
                         Enchantment.constantCost(25),
@@ -1083,7 +1076,7 @@ public class Enchantments {
                             LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().located(LocationPredicate.Builder.location().setCanSeeSky(true))
                         ),
                         LootItemEntityPropertyCondition.hasProperties(
-                            LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(holderGetter5, EntityType.TRIDENT)
+                            LootContext.EntityTarget.DIRECT_ATTACKER, EntityPredicate.Builder.entity().of(entityTypes, EntityType.TRIDENT)
                         )
                     )
                 )
@@ -1096,22 +1089,22 @@ public class Enchantments {
                     AllOfCondition.allOf(
                         WeatherCheck.weather().setThundering(true),
                         LootItemEntityPropertyCondition.hasProperties(
-                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().of(holderGetter5, EntityType.TRIDENT)
+                            LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().of(entityTypes, EntityType.TRIDENT)
                         ),
                         LocationCheck.checkLocation(
                             LocationPredicate.Builder.location()
                                 .setCanSeeSky(true)
-                                .setBlock(net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.LIGHTNING_RODS))
+                                .setBlock(net.minecraft.advancements.criterion.BlockPredicate.Builder.block().of(blocks, BlockTags.LIGHTNING_RODS))
                         )
                     )
                 )
         );
         register(
-            bootstrapContext,
+            context,
             MULTISHOT,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.CROSSBOW_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.CROSSBOW_ENCHANTABLE),
                         2,
                         1,
                         Enchantment.constantCost(20),
@@ -1120,16 +1113,16 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.CROSSBOW_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.CROSSBOW_EXCLUSIVE))
                 .withEffect(EnchantmentEffectComponents.PROJECTILE_COUNT, new AddValue(LevelBasedValue.perLevel(2.0F)))
                 .withEffect(EnchantmentEffectComponents.PROJECTILE_SPREAD, new AddValue(LevelBasedValue.perLevel(10.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             QUICK_CHARGE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.CROSSBOW_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.CROSSBOW_ENCHANTABLE),
                         5,
                         3,
                         Enchantment.dynamicCost(12, 20),
@@ -1156,11 +1149,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             PIERCING,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.CROSSBOW_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.CROSSBOW_ENCHANTABLE),
                         10,
                         4,
                         Enchantment.dynamicCost(1, 10),
@@ -1169,15 +1162,15 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.CROSSBOW_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.CROSSBOW_EXCLUSIVE))
                 .withEffect(EnchantmentEffectComponents.PROJECTILE_PIERCING, new AddValue(LevelBasedValue.perLevel(1.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             DENSITY,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.MACE_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MACE_ENCHANTABLE),
                         5,
                         5,
                         Enchantment.dynamicCost(5, 8),
@@ -1186,15 +1179,15 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                 .withEffect(EnchantmentEffectComponents.SMASH_DAMAGE_PER_FALLEN_BLOCK, new AddValue(LevelBasedValue.perLevel(0.5F)))
         );
         register(
-            bootstrapContext,
+            context,
             BREACH,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.MACE_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MACE_ENCHANTABLE),
                         2,
                         4,
                         Enchantment.dynamicCost(15, 9),
@@ -1203,15 +1196,15 @@ public class Enchantments {
                         EquipmentSlotGroup.MAINHAND
                     )
                 )
-                .exclusiveWith(holderGetter2.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
+                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                 .withEffect(EnchantmentEffectComponents.ARMOR_EFFECTIVENESS, new AddValue(LevelBasedValue.perLevel(-0.15F)))
         );
         register(
-            bootstrapContext,
+            context,
             WIND_BURST,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.MACE_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.MACE_ENCHANTABLE),
                         2,
                         3,
                         Enchantment.dynamicCost(15, 9),
@@ -1228,7 +1221,7 @@ public class Enchantments {
                         false,
                         Optional.empty(),
                         Optional.of(LevelBasedValue.lookup(List.of(1.2F, 1.75F, 2.2F), LevelBasedValue.perLevel(1.5F, 0.35F))),
-                        holderGetter4.get(BlockTags.BLOCKS_WIND_CHARGE_EXPLOSIONS).map(Function.identity()),
+                        blocks.get(BlockTags.BLOCKS_WIND_CHARGE_EXPLOSIONS).map(Function.identity()),
                         Vec3.ZERO,
                         LevelBasedValue.constant(3.5F),
                         false,
@@ -1247,11 +1240,11 @@ public class Enchantments {
                 )
         );
         register(
-            bootstrapContext,
+            context,
             MENDING,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.DURABILITY_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.DURABILITY_ENCHANTABLE),
                         2,
                         1,
                         Enchantment.dynamicCost(25, 25),
@@ -1263,11 +1256,11 @@ public class Enchantments {
                 .withEffect(EnchantmentEffectComponents.REPAIR_WITH_XP, new MultiplyValue(LevelBasedValue.constant(2.0F)))
         );
         register(
-            bootstrapContext,
+            context,
             VANISHING_CURSE,
             Enchantment.enchantment(
                     Enchantment.definition(
-                        holderGetter3.getOrThrow(ItemTags.VANISHING_ENCHANTABLE),
+                        items.getOrThrow(ItemTags.VANISHING_ENCHANTABLE),
                         1,
                         1,
                         Enchantment.constantCost(25),
@@ -1280,12 +1273,12 @@ public class Enchantments {
         );
     }
 
-    private static void register(BootstrapContext<Enchantment> bootstrapContext, ResourceKey<Enchantment> resourceKey, Enchantment.Builder builder) {
-        bootstrapContext.register(resourceKey, builder.build(resourceKey.location()));
+    private static void register(final BootstrapContext<Enchantment> context, final ResourceKey<Enchantment> key, final Enchantment.Builder builder) {
+        context.register(key, builder.build(key.identifier()));
     }
 
-    private static ResourceKey<Enchantment> key(String string) {
-        return ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<Enchantment> key(final String id) {
+        return ResourceKey.create(Registries.ENCHANTMENT, Identifier.withDefaultNamespace(id));
     }
 }
 

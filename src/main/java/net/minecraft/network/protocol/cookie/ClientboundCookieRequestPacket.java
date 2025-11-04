@@ -4,19 +4,19 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record ClientboundCookieRequestPacket(ResourceLocation key) implements Packet<ClientCookiePacketListener> {
+public record ClientboundCookieRequestPacket(Identifier key) implements Packet<ClientCookiePacketListener> {
     public static final StreamCodec<FriendlyByteBuf, ClientboundCookieRequestPacket> STREAM_CODEC = Packet.codec(
         ClientboundCookieRequestPacket::write, ClientboundCookieRequestPacket::new
     );
 
-    private ClientboundCookieRequestPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readResourceLocation());
+    private ClientboundCookieRequestPacket(final FriendlyByteBuf input) {
+        this(input.readIdentifier());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeResourceLocation(this.key);
+    private void write(final FriendlyByteBuf output) {
+        output.writeIdentifier(this.key);
     }
 
     @Override
@@ -24,8 +24,8 @@ public record ClientboundCookieRequestPacket(ResourceLocation key) implements Pa
         return CookiePacketTypes.CLIENTBOUND_COOKIE_REQUEST;
     }
 
-    public void handle(ClientCookiePacketListener clientCookiePacketListener) {
-        clientCookiePacketListener.handleRequestCookie(this);
+    public void handle(final ClientCookiePacketListener listener) {
+        listener.handleRequestCookie(this);
     }
 }
 

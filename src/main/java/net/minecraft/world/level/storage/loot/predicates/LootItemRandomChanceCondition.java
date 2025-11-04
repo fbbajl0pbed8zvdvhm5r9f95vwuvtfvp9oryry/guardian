@@ -9,8 +9,7 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public record LootItemRandomChanceCondition(NumberProvider chance) implements LootItemCondition {
     public static final MapCodec<LootItemRandomChanceCondition> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(NumberProviders.CODEC.fieldOf("chance").forGetter(LootItemRandomChanceCondition::chance))
-            .apply(instance, LootItemRandomChanceCondition::new)
+        i -> i.group(NumberProviders.CODEC.fieldOf("chance").forGetter(LootItemRandomChanceCondition::chance)).apply(i, LootItemRandomChanceCondition::new)
     );
 
     @Override
@@ -18,17 +17,17 @@ public record LootItemRandomChanceCondition(NumberProvider chance) implements Lo
         return LootItemConditions.RANDOM_CHANCE;
     }
 
-    public boolean test(LootContext lootContext) {
-        float f = this.chance.getFloat(lootContext);
-        return lootContext.getRandom().nextFloat() < f;
+    public boolean test(final LootContext context) {
+        float probability = this.chance.getFloat(context);
+        return context.getRandom().nextFloat() < probability;
     }
 
-    public static LootItemCondition.Builder randomChance(float f) {
-        return () -> new LootItemRandomChanceCondition(ConstantValue.exactly(f));
+    public static LootItemCondition.Builder randomChance(final float probability) {
+        return () -> new LootItemRandomChanceCondition(ConstantValue.exactly(probability));
     }
 
-    public static LootItemCondition.Builder randomChance(NumberProvider numberProvider) {
-        return () -> new LootItemRandomChanceCondition(numberProvider);
+    public static LootItemCondition.Builder randomChance(final NumberProvider probability) {
+        return () -> new LootItemRandomChanceCondition(probability);
     }
 }
 

@@ -14,13 +14,13 @@ import net.minecraft.util.StringRepresentable;
 import org.jspecify.annotations.Nullable;
 
 public abstract class Team {
-    public boolean isAlliedTo(@Nullable Team team) {
-        return team == null ? false : this == team;
+    public boolean isAlliedTo(final @Nullable Team other) {
+        return other == null ? false : this == other;
     }
 
     public abstract String getName();
 
-    public abstract MutableComponent getFormattedName(Component component);
+    public abstract MutableComponent getFormattedName(Component teamMemberName);
 
     public abstract boolean canSeeFriendlyInvisibles();
 
@@ -43,16 +43,14 @@ public abstract class Team {
         PUSH_OWN_TEAM("pushOwnTeam", 3);
 
         public static final Codec<Team.CollisionRule> CODEC = StringRepresentable.fromEnum(Team.CollisionRule::values);
-        private static final IntFunction<Team.CollisionRule> BY_ID = ByIdMap.continuous(
-            collisionRule -> collisionRule.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
-        );
-        public static final StreamCodec<ByteBuf, Team.CollisionRule> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, collisionRule -> collisionRule.id);
+        private static final IntFunction<Team.CollisionRule> BY_ID = ByIdMap.continuous(r -> r.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, Team.CollisionRule> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, r -> r.id);
         public final String name;
         public final int id;
 
-        CollisionRule(final String string, final int i) {
-            this.name = string;
-            this.id = i;
+        CollisionRule(final String name, final int id) {
+            this.name = name;
+            this.id = id;
         }
 
         public Component getDisplayName() {
@@ -72,14 +70,14 @@ public abstract class Team {
         HIDE_FOR_OWN_TEAM("hideForOwnTeam", 3);
 
         public static final Codec<Team.Visibility> CODEC = StringRepresentable.fromEnum(Team.Visibility::values);
-        private static final IntFunction<Team.Visibility> BY_ID = ByIdMap.continuous(visibility -> visibility.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-        public static final StreamCodec<ByteBuf, Team.Visibility> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, visibility -> visibility.id);
+        private static final IntFunction<Team.Visibility> BY_ID = ByIdMap.continuous(v -> v.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, Team.Visibility> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, v -> v.id);
         public final String name;
         public final int id;
 
-        Visibility(final String string, final int i) {
-            this.name = string;
-            this.id = i;
+        Visibility(final String name, final int id) {
+            this.name = name;
+            this.id = id;
         }
 
         public Component getDisplayName() {

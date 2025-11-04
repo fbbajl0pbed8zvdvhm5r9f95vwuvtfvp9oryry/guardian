@@ -25,14 +25,14 @@ public class StonecutterMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_START = 29;
     private static final int USE_ROW_SLOT_END = 38;
     private final ContainerLevelAccess access;
-    final DataSlot selectedRecipeIndex = DataSlot.standalone();
+    private final DataSlot selectedRecipeIndex = DataSlot.standalone();
     private final Level level;
     private SelectableRecipe.SingleInputSet<StonecutterRecipe> recipesForInput = SelectableRecipe.SingleInputSet.empty();
     private ItemStack input = ItemStack.EMPTY;
-    long lastSoundTime;
+    private long lastSoundTime;
     final Slot inputSlot;
     final Slot resultSlot;
-    Runnable slotUpdateListener = () -> {};
+    private Runnable slotUpdateListener = () -> {};
     public final Container container = new SimpleContainer(1) {
         @Override
         public void setChanged() {
@@ -41,40 +41,40 @@ public class StonecutterMenu extends AbstractContainerMenu {
             StonecutterMenu.this.slotUpdateListener.run();
         }
     };
-    final ResultContainer resultContainer = new ResultContainer();
+    private final ResultContainer resultContainer = new ResultContainer();
 
-    public StonecutterMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public StonecutterMenu(final int containerId, final Inventory inventory) {
+        this(containerId, inventory, ContainerLevelAccess.NULL);
     }
 
-    public StonecutterMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.STONECUTTER, i);
-        this.access = containerLevelAccess;
+    public StonecutterMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access) {
+        super(MenuType.STONECUTTER, containerId);
+        this.access = access;
         this.level = inventory.player.level();
         this.inputSlot = this.addSlot(new Slot(this.container, 0, 20, 33));
         this.resultSlot = this.addSlot(new Slot(this.resultContainer, 1, 143, 33) {
             @Override
-            public boolean mayPlace(ItemStack itemStack) {
+            public boolean mayPlace(final ItemStack itemStack) {
                 return false;
             }
 
             @Override
-            public void onTake(Player player, ItemStack itemStack) {
-                itemStack.onCraftedBy(player, itemStack.getCount());
+            public void onTake(final Player player, final ItemStack carried) {
+                carried.onCraftedBy(player, carried.getCount());
                 StonecutterMenu.this.resultContainer.awardUsedRecipes(player, this.getRelevantItems());
-                ItemStack itemStack2 = StonecutterMenu.this.inputSlot.remove(1);
-                if (!itemStack2.isEmpty()) {
+                ItemStack remaining = StonecutterMenu.this.inputSlot.remove(1);
+                if (!remaining.isEmpty()) {
                     StonecutterMenu.this.setupResultSlot(StonecutterMenu.this.selectedRecipeIndex.get());
                 }
 
-                containerLevelAccess.execute((level, blockPos) -> {
-                    long l = level.getGameTime();
-                    if (StonecutterMenu.this.lastSoundTime != l) {
-                        level.playSound(null, blockPos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
-                        StonecutterMenu.this.lastSoundTime = l;
+                access.execute((level, pos) -> {
+                    long gameTime = level.getGameTime();
+                    if (StonecutterMenu.this.lastSoundTime != gameTime) {
+                        level.playSound(null, pos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        StonecutterMenu.this.lastSoundTime = gameTime;
                     }
                 });
-                super.onTake(player, itemStack);
+                super.onTake(player, carried);
             }
 
             private List<ItemStack> getRelevantItems() {
@@ -102,59 +102,59 @@ public class StonecutterMenu extends AbstractContainerMenu {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return stillValid(this.access, player, Blocks.STONECUTTER);
     }
 
     @Override
-    public boolean clickMenuButton(Player player, int i) {
-        if (this.selectedRecipeIndex.get() == i) {
+    public boolean clickMenuButton(final Player player, final int buttonId) {
+        if (this.selectedRecipeIndex.get() == buttonId) {
             return false;
         }
 
-        if (this.isValidRecipeIndex(i)) {
-            this.selectedRecipeIndex.set(i);
-            this.setupResultSlot(i);
+        if (this.isValidRecipeIndex(buttonId)) {
+            this.selectedRecipeIndex.set(buttonId);
+            this.setupResultSlot(buttonId);
         }
 
         return true;
     }
 
-    private boolean isValidRecipeIndex(int i) {
-        return i >= 0 && i < this.recipesForInput.size();
+    private boolean isValidRecipeIndex(final int buttonId) {
+        return buttonId >= 0 && buttonId < this.recipesForInput.size();
     }
 
     @Override
-    public void slotsChanged(Container container) {
-        ItemStack itemStack = this.inputSlot.getItem();
-        if (!itemStack.is(this.input.getItem())) {
-            this.input = itemStack.copy();
-            this.setupRecipeList(itemStack);
+    public void slotsChanged(final Container container) {
+        ItemStack input = this.inputSlot.getItem();
+        if (!input.is(this.input.getItem())) {
+            this.input = input.copy();
+            this.setupRecipeList(input);
         }
     }
 
-    private void setupRecipeList(ItemStack itemStack) {
+    private void setupRecipeList(final ItemStack item) {
         this.selectedRecipeIndex.set(-1);
         this.resultSlot.set(ItemStack.EMPTY);
-        if (!itemStack.isEmpty()) {
-            this.recipesForInput = this.level.recipeAccess().stonecutterRecipes().selectByInput(itemStack);
+        if (!item.isEmpty()) {
+            this.recipesForInput = this.level.recipeAccess().stonecutterRecipes().selectByInput(item);
         } else {
             this.recipesForInput = SelectableRecipe.SingleInputSet.empty();
         }
     }
 
-    void setupResultSlot(int i) {
-        Optional<RecipeHolder<StonecutterRecipe>> optional;
-        if (!this.recipesForInput.isEmpty() && this.isValidRecipeIndex(i)) {
-            SelectableRecipe.SingleInputEntry<StonecutterRecipe> singleInputEntry = this.recipesForInput.entries().get(i);
-            optional = singleInputEntry.recipe().recipe();
+    private void setupResultSlot(final int index) {
+        Optional<RecipeHolder<StonecutterRecipe>> usedRecipe;
+        if (!this.recipesForInput.isEmpty() && this.isValidRecipeIndex(index)) {
+            SelectableRecipe.SingleInputEntry<StonecutterRecipe> entry = this.recipesForInput.entries().get(index);
+            usedRecipe = entry.recipe().recipe();
         } else {
-            optional = Optional.empty();
+            usedRecipe = Optional.empty();
         }
 
-        optional.ifPresentOrElse(recipeHolder -> {
-            this.resultContainer.setRecipeUsed((RecipeHolder<?>)recipeHolder);
-            this.resultSlot.set(recipeHolder.value().assemble(new SingleRecipeInput(this.container.getItem(0)), this.level.registryAccess()));
+        usedRecipe.ifPresentOrElse(recipe -> {
+            this.resultContainer.setRecipeUsed((RecipeHolder<?>)recipe);
+            this.resultSlot.set(recipe.value().assemble(new SingleRecipeInput(this.container.getItem(0)), this.level.registryAccess()));
         }, () -> {
             this.resultSlot.set(ItemStack.EMPTY);
             this.resultContainer.setRecipeUsed(null);
@@ -167,71 +167,71 @@ public class StonecutterMenu extends AbstractContainerMenu {
         return MenuType.STONECUTTER;
     }
 
-    public void registerUpdateListener(Runnable runnable) {
-        this.slotUpdateListener = runnable;
+    public void registerUpdateListener(final Runnable slotUpdateListener) {
+        this.slotUpdateListener = slotUpdateListener;
     }
 
     @Override
-    public boolean canTakeItemForPickAll(ItemStack itemStack, Slot slot) {
-        return slot.container != this.resultContainer && super.canTakeItemForPickAll(itemStack, slot);
+    public boolean canTakeItemForPickAll(final ItemStack carried, final Slot target) {
+        return target.container != this.resultContainer && super.canTakeItemForPickAll(carried, target);
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
         if (slot != null && slot.hasItem()) {
-            ItemStack itemStack2 = slot.getItem();
-            Item item = itemStack2.getItem();
-            itemStack = itemStack2.copy();
-            if (i == 1) {
-                item.onCraftedBy(itemStack2, player);
-                if (!this.moveItemStackTo(itemStack2, 2, 38, true)) {
+            ItemStack stack = slot.getItem();
+            Item item = stack.getItem();
+            clicked = stack.copy();
+            if (slotIndex == 1) {
+                item.onCraftedBy(stack, player);
+                if (!this.moveItemStackTo(stack, 2, 38, true)) {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onQuickCraft(itemStack2, itemStack);
-            } else if (i == 0) {
-                if (!this.moveItemStackTo(itemStack2, 2, 38, false)) {
+                slot.onQuickCraft(stack, clicked);
+            } else if (slotIndex == 0) {
+                if (!this.moveItemStackTo(stack, 2, 38, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (this.level.recipeAccess().stonecutterRecipes().acceptsInput(itemStack2)) {
-                if (!this.moveItemStackTo(itemStack2, 0, 1, false)) {
+            } else if (this.level.recipeAccess().stonecutterRecipes().acceptsInput(stack)) {
+                if (!this.moveItemStackTo(stack, 0, 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= 2 && i < 29) {
-                if (!this.moveItemStackTo(itemStack2, 29, 38, false)) {
+            } else if (slotIndex >= 2 && slotIndex < 29) {
+                if (!this.moveItemStackTo(stack, 29, 38, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= 29 && i < 38 && !this.moveItemStackTo(itemStack2, 2, 29, false)) {
+            } else if (slotIndex >= 29 && slotIndex < 38 && !this.moveItemStackTo(stack, 2, 29, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack2.isEmpty()) {
+            if (stack.isEmpty()) {
                 slot.setByPlayer(ItemStack.EMPTY);
             }
 
             slot.setChanged();
-            if (itemStack2.getCount() == itemStack.getCount()) {
+            if (stack.getCount() == clicked.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemStack2);
-            if (i == 1) {
-                player.drop(itemStack2, false);
+            slot.onTake(player, stack);
+            if (slotIndex == 1) {
+                player.drop(stack, false);
             }
 
             this.broadcastChanges();
         }
 
-        return itemStack;
+        return clicked;
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(final Player player) {
         super.removed(player);
         this.resultContainer.removeItemNoUpdate(1);
-        this.access.execute((level, blockPos) -> this.clearContainer(player, this.container));
+        this.access.execute((level, pos) -> this.clearContainer(player, this.container));
     }
 }
 

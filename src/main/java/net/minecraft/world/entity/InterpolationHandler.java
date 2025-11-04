@@ -16,22 +16,22 @@ public class InterpolationHandler {
     private @Nullable Vec2 previousTickRot;
     private final @Nullable Consumer<InterpolationHandler> onInterpolationStart;
 
-    public InterpolationHandler(Entity entity) {
+    public InterpolationHandler(final Entity entity) {
         this(entity, 3, null);
     }
 
-    public InterpolationHandler(Entity entity, int i) {
-        this(entity, i, null);
+    public InterpolationHandler(final Entity entity, final int interpolationSteps) {
+        this(entity, interpolationSteps, null);
     }
 
-    public InterpolationHandler(Entity entity, @Nullable Consumer<InterpolationHandler> consumer) {
-        this(entity, 3, consumer);
+    public InterpolationHandler(final Entity entity, final @Nullable Consumer<InterpolationHandler> onInterpolationStart) {
+        this(entity, 3, onInterpolationStart);
     }
 
-    public InterpolationHandler(Entity entity, int i, @Nullable Consumer<InterpolationHandler> consumer) {
-        this.interpolationSteps = i;
+    public InterpolationHandler(final Entity entity, final int interpolationSteps, final @Nullable Consumer<InterpolationHandler> onInterpolationStart) {
+        this.interpolationSteps = interpolationSteps;
         this.entity = entity;
-        this.onInterpolationStart = consumer;
+        this.onInterpolationStart = onInterpolationStart;
     }
 
     public Vec3 position() {
@@ -46,18 +46,18 @@ public class InterpolationHandler {
         return this.interpolationData.steps > 0 ? this.interpolationData.xRot : this.entity.getXRot();
     }
 
-    public void interpolateTo(Vec3 vec3, float f, float g) {
+    public void interpolateTo(final Vec3 position, final float yRot, final float xRot) {
         if (this.interpolationSteps == 0) {
-            this.entity.snapTo(vec3, f, g);
+            this.entity.snapTo(position, yRot, xRot);
             this.cancel();
         } else if (!this.hasActiveInterpolation()
-            || !Objects.equals(this.yRot(), f)
-            || !Objects.equals(this.xRot(), g)
-            || !Objects.equals(this.position(), vec3)) {
+            || !Objects.equals(this.yRot(), yRot)
+            || !Objects.equals(this.xRot(), xRot)
+            || !Objects.equals(this.position(), position)) {
             this.interpolationData.steps = this.interpolationSteps;
-            this.interpolationData.position = vec3;
-            this.interpolationData.yRot = f;
-            this.interpolationData.xRot = g;
+            this.interpolationData.position = position;
+            this.interpolationData.yRot = yRot;
+            this.interpolationData.xRot = xRot;
             this.previousTickPosition = this.entity.position();
             this.previousTickRot = new Vec2(this.entity.getXRot(), this.entity.getYRot());
             if (this.onInterpolationStart != null) {
@@ -70,38 +70,40 @@ public class InterpolationHandler {
         return this.interpolationData.steps > 0;
     }
 
-    public void setInterpolationLength(int i) {
-        this.interpolationSteps = i;
+    public void setInterpolationLength(final int steps) {
+        this.interpolationSteps = steps;
     }
 
     public void interpolate() {
         if (!this.hasActiveInterpolation()) {
             this.cancel();
         } else {
-            double d = 1.0 / this.interpolationData.steps;
+            double alpha = 1.0 / this.interpolationData.steps;
             if (this.previousTickPosition != null) {
-                Vec3 vec3 = this.entity.position().subtract(this.previousTickPosition);
-                if (this.entity.level().noCollision(this.entity, this.entity.makeBoundingBox(this.interpolationData.position.add(vec3)))) {
-                    this.interpolationData.addDelta(vec3);
+                Vec3 deltaSinceLastInterpolation = this.entity.position().subtract(this.previousTickPosition);
+                if (this.entity.level().noCollision(this.entity, this.entity.makeBoundingBox(this.interpolationData.position.add(deltaSinceLastInterpolation)))
+                    )
+                 {
+                    this.interpolationData.addDelta(deltaSinceLastInterpolation);
                 }
             }
 
             if (this.previousTickRot != null) {
-                float f = this.entity.getYRot() - this.previousTickRot.y;
-                float g = this.entity.getXRot() - this.previousTickRot.x;
-                this.interpolationData.addRotation(f, g);
+                float deltaYRotSinceLastInterpolation = this.entity.getYRot() - this.previousTickRot.y;
+                float deltaXRotSinceLastInterpolation = this.entity.getXRot() - this.previousTickRot.x;
+                this.interpolationData.addRotation(deltaYRotSinceLastInterpolation, deltaXRotSinceLastInterpolation);
             }
 
-            double e = Mth.lerp(d, this.entity.getX(), this.interpolationData.position.x);
-            double h = Mth.lerp(d, this.entity.getY(), this.interpolationData.position.y);
-            double i = Mth.lerp(d, this.entity.getZ(), this.interpolationData.position.z);
-            Vec3 vec32 = new Vec3(e, h, i);
-            float j = (float)Mth.rotLerp(d, this.entity.getYRot(), this.interpolationData.yRot);
-            float k = (float)Mth.lerp(d, this.entity.getXRot(), this.interpolationData.xRot);
-            this.entity.setPos(vec32);
-            this.entity.setRot(j, k);
+            double x = Mth.lerp(alpha, this.entity.getX(), this.interpolationData.position.x);
+            double y = Mth.lerp(alpha, this.entity.getY(), this.interpolationData.position.y);
+            double z = Mth.lerp(alpha, this.entity.getZ(), this.interpolationData.position.z);
+            Vec3 newPosition = new Vec3(x, y, z);
+            float newYRot = (float)Mth.rotLerp(alpha, this.entity.getYRot(), this.interpolationData.yRot);
+            float newXRot = (float)Mth.lerp(alpha, this.entity.getXRot(), this.interpolationData.xRot);
+            this.entity.setPos(newPosition);
+            this.entity.setRot(newYRot, newXRot);
             this.interpolationData.decrease();
-            this.previousTickPosition = vec32;
+            this.previousTickPosition = newPosition;
             this.previousTickRot = new Vec2(this.entity.getXRot(), this.entity.getYRot());
         }
     }
@@ -112,30 +114,30 @@ public class InterpolationHandler {
         this.previousTickRot = null;
     }
 
-    static class InterpolationData {
+    private static class InterpolationData {
         protected int steps;
         Vec3 position;
         float yRot;
         float xRot;
 
-        InterpolationData(int i, Vec3 vec3, float f, float g) {
-            this.steps = i;
-            this.position = vec3;
-            this.yRot = f;
-            this.xRot = g;
+        private InterpolationData(final int steps, final Vec3 position, final float yRot, final float xRot) {
+            this.steps = steps;
+            this.position = position;
+            this.yRot = yRot;
+            this.xRot = xRot;
         }
 
         public void decrease() {
             this.steps--;
         }
 
-        public void addDelta(Vec3 vec3) {
-            this.position = this.position.add(vec3);
+        public void addDelta(final Vec3 delta) {
+            this.position = this.position.add(delta);
         }
 
-        public void addRotation(float f, float g) {
-            this.yRot += f;
-            this.xRot += g;
+        public void addRotation(final float yRot, final float xRot) {
+            this.yRot += yRot;
+            this.xRot += xRot;
         }
     }
 }

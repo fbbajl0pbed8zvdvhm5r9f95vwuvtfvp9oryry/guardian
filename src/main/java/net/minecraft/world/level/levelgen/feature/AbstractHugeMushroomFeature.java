@@ -11,61 +11,61 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 
 public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFeatureConfiguration> {
-    public AbstractHugeMushroomFeature(Codec<HugeMushroomFeatureConfiguration> codec) {
+    public AbstractHugeMushroomFeature(final Codec<HugeMushroomFeatureConfiguration> codec) {
         super(codec);
     }
 
     protected void placeTrunk(
-        LevelAccessor levelAccessor,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration,
-        int i,
-        BlockPos.MutableBlockPos mutableBlockPos
+        final LevelAccessor level,
+        final RandomSource random,
+        final BlockPos origin,
+        final HugeMushroomFeatureConfiguration config,
+        final int treeHeight,
+        final BlockPos.MutableBlockPos blockPos
     ) {
-        for (int j = 0; j < i; j++) {
-            mutableBlockPos.set(blockPos).move(Direction.UP, j);
-            this.placeMushroomBlock(levelAccessor, mutableBlockPos, hugeMushroomFeatureConfiguration.stemProvider.getState(randomSource, blockPos));
+        for (int dy = 0; dy < treeHeight; dy++) {
+            blockPos.set(origin).move(Direction.UP, dy);
+            this.placeMushroomBlock(level, blockPos, config.stemProvider.getState(random, origin));
         }
     }
 
-    protected void placeMushroomBlock(LevelAccessor levelAccessor, BlockPos.MutableBlockPos mutableBlockPos, BlockState blockState) {
-        BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos);
-        if (blockState2.isAir() || blockState2.is(BlockTags.REPLACEABLE_BY_MUSHROOMS)) {
-            this.setBlock(levelAccessor, mutableBlockPos, blockState);
+    protected void placeMushroomBlock(final LevelAccessor level, final BlockPos.MutableBlockPos blockPos, final BlockState newState) {
+        BlockState currentState = level.getBlockState(blockPos);
+        if (currentState.isAir() || currentState.is(BlockTags.REPLACEABLE_BY_MUSHROOMS)) {
+            this.setBlock(level, blockPos, newState);
         }
     }
 
-    protected int getTreeHeight(RandomSource randomSource) {
-        int i = randomSource.nextInt(3) + 4;
-        if (randomSource.nextInt(12) == 0) {
-            i *= 2;
+    protected int getTreeHeight(final RandomSource random) {
+        int treeHeight = random.nextInt(3) + 4;
+        if (random.nextInt(12) == 0) {
+            treeHeight *= 2;
         }
 
-        return i;
+        return treeHeight;
     }
 
     protected boolean isValidPosition(
-        LevelAccessor levelAccessor,
-        BlockPos blockPos,
-        int i,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration
+        final LevelAccessor level,
+        final BlockPos origin,
+        final int treeHeight,
+        final BlockPos.MutableBlockPos blockPos,
+        final HugeMushroomFeatureConfiguration config
     ) {
-        int j = blockPos.getY();
-        if (j >= levelAccessor.getMinY() + 1 && j + i + 1 <= levelAccessor.getMaxY()) {
-            BlockState blockState = levelAccessor.getBlockState(blockPos.below());
-            if (!isDirt(blockState) && !blockState.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
+        int y = origin.getY();
+        if (y >= level.getMinY() + 1 && y + treeHeight + 1 <= level.getMaxY()) {
+            BlockState belowState = level.getBlockState(origin.below());
+            if (!isDirt(belowState) && !belowState.is(BlockTags.MUSHROOM_GROW_BLOCK)) {
                 return false;
             }
 
-            for (int k = 0; k <= i; k++) {
-                int l = this.getTreeRadiusForHeight(-1, -1, hugeMushroomFeatureConfiguration.foliageRadius, k);
+            for (int dy = 0; dy <= treeHeight; dy++) {
+                int radius = this.getTreeRadiusForHeight(-1, -1, config.foliageRadius, dy);
 
-                for (int m = -l; m <= l; m++) {
-                    for (int n = -l; n <= l; n++) {
-                        BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos.setWithOffset(blockPos, m, k, n));
-                        if (!blockState2.isAir() && !blockState2.is(BlockTags.LEAVES)) {
+                for (int dx = -radius; dx <= radius; dx++) {
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        BlockState state = level.getBlockState(blockPos.setWithOffset(origin, dx, dy, dz));
+                        if (!state.isAir() && !state.is(BlockTags.LEAVES)) {
                             return false;
                         }
                     }
@@ -79,31 +79,31 @@ public abstract class AbstractHugeMushroomFeature extends Feature<HugeMushroomFe
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<HugeMushroomFeatureConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        RandomSource randomSource = featurePlaceContext.random();
-        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration = featurePlaceContext.config();
-        int i = this.getTreeHeight(randomSource);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        if (!this.isValidPosition(worldGenLevel, blockPos, i, mutableBlockPos, hugeMushroomFeatureConfiguration)) {
+    public boolean place(final FeaturePlaceContext<HugeMushroomFeatureConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        HugeMushroomFeatureConfiguration config = context.config();
+        int treeHeight = this.getTreeHeight(random);
+        BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
+        if (!this.isValidPosition(level, origin, treeHeight, blockPos, config)) {
             return false;
         }
 
-        this.makeCap(worldGenLevel, randomSource, blockPos, i, mutableBlockPos, hugeMushroomFeatureConfiguration);
-        this.placeTrunk(worldGenLevel, randomSource, blockPos, hugeMushroomFeatureConfiguration, i, mutableBlockPos);
+        this.makeCap(level, random, origin, treeHeight, blockPos, config);
+        this.placeTrunk(level, random, origin, config, treeHeight, blockPos);
         return true;
     }
 
-    protected abstract int getTreeRadiusForHeight(int i, int j, int k, int l);
+    protected abstract int getTreeRadiusForHeight(final int trunkHeight, final int treeHeight, final int leafRadius, final int yo);
 
     protected abstract void makeCap(
-        LevelAccessor levelAccessor,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        int i,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration
+        final LevelAccessor level,
+        final RandomSource random,
+        final BlockPos origin,
+        final int treeHeight,
+        final BlockPos.MutableBlockPos blockPos,
+        final HugeMushroomFeatureConfiguration config
     );
 }
 

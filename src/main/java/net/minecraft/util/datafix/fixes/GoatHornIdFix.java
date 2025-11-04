@@ -15,15 +15,15 @@ public class GoatHornIdFix extends ItemStackTagRemainderFix {
         "minecraft:dream_goat_horn"
     };
 
-    public GoatHornIdFix(Schema schema) {
-        super(schema, "GoatHornIdFix", string -> string.equals("minecraft:goat_horn"));
+    public GoatHornIdFix(final Schema outputSchema) {
+        super(outputSchema, "GoatHornIdFix", id -> id.equals("minecraft:goat_horn"));
     }
 
     @Override
-    protected <T> Dynamic<T> fixItemStackTag(Dynamic<T> dynamic) {
-        int i = dynamic.get("SoundVariant").asInt(0);
-        String string = INSTRUMENTS[i >= 0 && i < INSTRUMENTS.length ? i : 0];
-        return dynamic.remove("SoundVariant").set("instrument", dynamic.createString(string));
+    protected <T> Dynamic<T> fixItemStackTag(final Dynamic<T> tag) {
+        int soundVariant = tag.get("SoundVariant").asInt(0);
+        String soundId = INSTRUMENTS[soundVariant >= 0 && soundVariant < INSTRUMENTS.length ? soundVariant : 0];
+        return tag.remove("SoundVariant").set("instrument", tag.createString(soundId));
     }
 }
 

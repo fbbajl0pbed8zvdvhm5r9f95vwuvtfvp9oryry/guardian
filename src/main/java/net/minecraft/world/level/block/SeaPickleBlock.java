@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-public class SeaPickleBlock extends VegetationBlock implements BonemealableBlock, SimpleWaterloggedBlock {
+public class SeaPickleBlock extends VegetationBlock implements SimpleWaterloggedBlock, BonemealableBlock {
     public static final MapCodec<SeaPickleBlock> CODEC = simpleCodec(SeaPickleBlock::new);
     public static final int MAX_PICKLES = 4;
     public static final IntegerProperty PICKLES = BlockStateProperties.PICKLES;
@@ -39,71 +39,70 @@ public class SeaPickleBlock extends VegetationBlock implements BonemealableBlock
         return CODEC;
     }
 
-    protected SeaPickleBlock(BlockBehaviour.Properties properties) {
+    protected SeaPickleBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(PICKLES, 1).setValue(WATERLOGGED, true));
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        if (blockState.is(this)) {
-            return blockState.setValue(PICKLES, Math.min(4, blockState.getValue(PICKLES) + 1));
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = context.getLevel().getBlockState(context.getClickedPos());
+        if (state.is(this)) {
+            return state.setValue(PICKLES, Math.min(4, state.getValue(PICKLES) + 1));
         }
 
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        boolean bl = fluidState.getType() == Fluids.WATER;
-        return super.getStateForPlacement(blockPlaceContext).setValue(WATERLOGGED, bl);
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        boolean isWaterSource = replacedFluidState.getType() == Fluids.WATER;
+        return super.getStateForPlacement(context).setValue(WATERLOGGED, isWaterSource);
     }
 
-    public static boolean isDead(BlockState blockState) {
-        return !blockState.getValue(WATERLOGGED);
-    }
-
-    @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return !blockState.getCollisionShape(blockGetter, blockPos).getFaceShape(Direction.UP).isEmpty()
-            || blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP);
+    public static boolean isDead(final BlockState state) {
+        return !state.getValue(WATERLOGGED);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.below();
-        return this.mayPlaceOn(levelReader.getBlockState(blockPos2), levelReader, blockPos2);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return !state.getCollisionShape(level, pos).getFaceShape(Direction.UP).isEmpty() || state.isFaceSturdy(level, pos, Direction.UP);
+    }
+
+    @Override
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        return this.mayPlaceOn(level.getBlockState(belowPos), level, belowPos);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (!blockState.canSurvive(levelReader, blockPos)) {
+        if (!state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return !blockPlaceContext.isSecondaryUseActive() && blockPlaceContext.getItemInHand().is(this.asItem()) && blockState.getValue(PICKLES) < 4
+    protected boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
+        return !context.isSecondaryUseActive() && context.getItemInHand().is(this.asItem()) && state.getValue(PICKLES) < 4
             ? true
-            : super.canBeReplaced(blockState, blockPlaceContext);
+            : super.canBeReplaced(state, context);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return switch (blockState.getValue(PICKLES)) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return switch (state.getValue(PICKLES)) {
             case 2 -> SHAPE_TWO;
             case 3 -> SHAPE_THREE;
             case 4 -> SHAPE_FOUR;
@@ -112,65 +111,65 @@ public class SeaPickleBlock extends VegetationBlock implements BonemealableBlock
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PICKLES, WATERLOGGED);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return !isDead(blockState) && levelReader.getBlockState(blockPos.below()).is(BlockTags.CORAL_BLOCKS);
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return !isDead(state) && level.getBlockState(pos.below()).is(BlockTags.CORAL_BLOCKS);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        int i = 5;
-        int j = 1;
-        int k = 2;
-        int l = 0;
-        int m = blockPos.getX() - 2;
-        int n = 0;
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        int span = 5;
+        int zSpan = 1;
+        int height = 2;
+        int count = 0;
+        int xStart = pos.getX() - 2;
+        int zOffSet = 0;
 
-        for (int o = 0; o < 5; o++) {
-            for (int p = 0; p < j; p++) {
-                int q = 2 + blockPos.getY() - 1;
+        for (int x = 0; x < 5; x++) {
+            for (int z = 0; z < zSpan; z++) {
+                int endY = 2 + pos.getY() - 1;
 
-                for (int r = q - 2; r < q; r++) {
-                    BlockPos blockPos2 = new BlockPos(m + o, r, blockPos.getZ() - n + p);
-                    if (blockPos2 != blockPos && randomSource.nextInt(6) == 0 && serverLevel.getBlockState(blockPos2).is(Blocks.WATER)) {
-                        BlockState blockState2 = serverLevel.getBlockState(blockPos2.below());
-                        if (blockState2.is(BlockTags.CORAL_BLOCKS)) {
-                            serverLevel.setBlock(blockPos2, Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, randomSource.nextInt(4) + 1), 3);
+                for (int startY = endY - 2; startY < endY; startY++) {
+                    BlockPos position = new BlockPos(xStart + x, startY, pos.getZ() - zOffSet + z);
+                    if (position != pos && random.nextInt(6) == 0 && level.getBlockState(position).is(Blocks.WATER)) {
+                        BlockState belowState = level.getBlockState(position.below());
+                        if (belowState.is(BlockTags.CORAL_BLOCKS)) {
+                            level.setBlock(position, Blocks.SEA_PICKLE.defaultBlockState().setValue(PICKLES, random.nextInt(4) + 1), 3);
                         }
                     }
                 }
             }
 
-            if (l < 2) {
-                j += 2;
-                n++;
+            if (count < 2) {
+                zSpan += 2;
+                zOffSet++;
             } else {
-                j -= 2;
-                n--;
+                zSpan -= 2;
+                zOffSet--;
             }
 
-            l++;
+            count++;
         }
 
-        serverLevel.setBlock(blockPos, blockState.setValue(PICKLES, 4), 2);
+        level.setBlock(pos, state.setValue(PICKLES, 4), 2);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

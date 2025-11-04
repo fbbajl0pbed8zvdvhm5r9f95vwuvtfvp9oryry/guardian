@@ -14,52 +14,38 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.Vec2;
 
 public class SetWorldSpawnCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("setworldspawn")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .executes(
-                    commandContext -> setSpawn(
-                        commandContext.getSource(), BlockPos.containing(commandContext.getSource().getPosition()), WorldCoordinates.ZERO_ROTATION
-                    )
-                )
+                .executes(c -> setSpawn(c.getSource(), BlockPos.containing(c.getSource().getPosition()), WorldCoordinates.ZERO_ROTATION))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
-                        .executes(
-                            commandContext -> setSpawn(
-                                commandContext.getSource(), BlockPosArgument.getSpawnablePos(commandContext, "pos"), WorldCoordinates.ZERO_ROTATION
-                            )
-                        )
+                        .executes(c -> setSpawn(c.getSource(), BlockPosArgument.getSpawnablePos(c, "pos"), WorldCoordinates.ZERO_ROTATION))
                         .then(
                             Commands.argument("rotation", RotationArgument.rotation())
-                                .executes(
-                                    commandContext -> setSpawn(
-                                        commandContext.getSource(),
-                                        BlockPosArgument.getSpawnablePos(commandContext, "pos"),
-                                        RotationArgument.getRotation(commandContext, "rotation")
-                                    )
-                                )
+                                .executes(c -> setSpawn(c.getSource(), BlockPosArgument.getSpawnablePos(c, "pos"), RotationArgument.getRotation(c, "rotation")))
                         )
                 )
         );
     }
 
-    private static int setSpawn(CommandSourceStack commandSourceStack, BlockPos blockPos, Coordinates coordinates) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        Vec2 vec2 = coordinates.getRotation(commandSourceStack);
-        float f = vec2.y;
-        float g = vec2.x;
-        LevelData.RespawnData respawnData = LevelData.RespawnData.of(serverLevel.dimension(), blockPos, f, g);
-        serverLevel.setRespawnData(respawnData);
-        commandSourceStack.sendSuccess(
+    private static int setSpawn(final CommandSourceStack source, final BlockPos pos, final Coordinates rotation) {
+        ServerLevel level = source.getLevel();
+        Vec2 rotationVector = rotation.getRotation(source);
+        float yaw = rotationVector.y;
+        float pitch = rotationVector.x;
+        LevelData.RespawnData respawnData = LevelData.RespawnData.of(level.dimension(), pos, yaw, pitch);
+        level.setRespawnData(respawnData);
+        source.sendSuccess(
             () -> Component.translatable(
                 "commands.setworldspawn.success",
-                blockPos.getX(),
-                blockPos.getY(),
-                blockPos.getZ(),
+                pos.getX(),
+                pos.getY(),
+                pos.getZ(),
                 respawnData.yaw(),
                 respawnData.pitch(),
-                serverLevel.dimension().location().toString()
+                level.dimension().identifier().toString()
             ),
             true
         );

@@ -1,8 +1,8 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
-import net.minecraft.advancements.critereon.DataComponentMatchers;
-import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.core.component.DataComponents;
@@ -25,8 +25,8 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public record VanillaShearingLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        biConsumer.accept(
+    public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        output.accept(
             BuiltInLootTables.BOGGED_SHEAR,
             LootTable.lootTable()
                 .withPool(
@@ -38,15 +38,15 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
         );
         LootData.WOOL_ITEM_BY_DYE
             .forEach(
-                (dyeColor, itemLike) -> biConsumer.accept(
-                    BuiltInLootTables.SHEAR_SHEEP_BY_DYE.get(dyeColor),
-                    LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(1.0F, 3.0F)).add(LootItem.lootTableItem(itemLike)))
+                (dye, wool) -> output.accept(
+                    BuiltInLootTables.SHEAR_SHEEP_BY_DYE.get(dye),
+                    LootTable.lootTable().withPool(LootPool.lootPool().setRolls(UniformGenerator.between(1.0F, 3.0F)).add(LootItem.lootTableItem(wool)))
                 )
             );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SHEAR_SHEEP, LootTable.lootTable().withPool(EntityLootSubProvider.createSheepDispatchPool(BuiltInLootTables.SHEAR_SHEEP_BY_DYE))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SHEAR_MOOSHROOM,
             LootTable.lootTable()
                 .withPool(
@@ -81,15 +81,15 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SHEAR_RED_MOOSHROOM,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(5.0F)).add(LootItem.lootTableItem(Items.RED_MUSHROOM)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SHEAR_BROWN_MOOSHROOM,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(5.0F)).add(LootItem.lootTableItem(Items.BROWN_MUSHROOM)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SHEAR_SNOW_GOLEM,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.CARVED_PUMPKIN)))
         );

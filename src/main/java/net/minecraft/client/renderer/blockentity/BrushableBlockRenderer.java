@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBlockEntity, BrushableBlockRenderState> {
     private final ItemModelResolver itemModelResolver;
 
-    public BrushableBlockRenderer(BlockEntityRendererProvider.Context context) {
+    public BrushableBlockRenderer(final BlockEntityRendererProvider.Context context) {
         this.itemModelResolver = context.itemModelResolver();
     }
 
@@ -31,71 +31,68 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
     }
 
     public void extractRenderState(
-        BrushableBlockEntity brushableBlockEntity,
-        BrushableBlockRenderState brushableBlockRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final BrushableBlockEntity blockEntity,
+        final BrushableBlockRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(brushableBlockEntity, brushableBlockRenderState, f, vec3, crumblingOverlay);
-        brushableBlockRenderState.hitDirection = brushableBlockEntity.getHitDirection();
-        brushableBlockRenderState.dustProgress = brushableBlockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
-        if (brushableBlockEntity.getLevel() != null && brushableBlockEntity.getHitDirection() != null) {
-            brushableBlockRenderState.lightCoords = LevelRenderer.getLightColor(
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.hitDirection = blockEntity.getHitDirection();
+        state.dustProgress = blockEntity.getBlockState().getValue(BlockStateProperties.DUSTED);
+        if (blockEntity.getLevel() != null && blockEntity.getHitDirection() != null) {
+            state.lightCoords = LevelRenderer.getLightColor(
                 LevelRenderer.BrightnessGetter.DEFAULT,
-                brushableBlockEntity.getLevel(),
-                brushableBlockEntity.getBlockState(),
-                brushableBlockEntity.getBlockPos().relative(brushableBlockEntity.getHitDirection())
+                blockEntity.getLevel(),
+                blockEntity.getBlockState(),
+                blockEntity.getBlockPos().relative(blockEntity.getHitDirection())
             );
         }
 
-        this.itemModelResolver
-            .updateForTopItem(
-                brushableBlockRenderState.itemState, brushableBlockEntity.getItem(), ItemDisplayContext.FIXED, brushableBlockEntity.getLevel(), null, 0
-            );
+        this.itemModelResolver.updateForTopItem(state.itemState, blockEntity.getItem(), ItemDisplayContext.FIXED, blockEntity.getLevel(), null, 0);
     }
 
     public void submit(
-        BrushableBlockRenderState brushableBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final BrushableBlockRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        if (brushableBlockRenderState.dustProgress > 0 && brushableBlockRenderState.hitDirection != null && !brushableBlockRenderState.itemState.isEmpty()) {
+        if (state.dustProgress > 0 && state.hitDirection != null && !state.itemState.isEmpty()) {
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.5F, 0.0F);
-            float[] fs = this.translations(brushableBlockRenderState.hitDirection, brushableBlockRenderState.dustProgress);
-            poseStack.translate(fs[0], fs[1], fs[2]);
+            float[] translations = this.translations(state.hitDirection, state.dustProgress);
+            poseStack.translate(translations[0], translations[1], translations[2]);
             poseStack.mulPose(Axis.YP.rotationDegrees(75.0F));
-            boolean bl = brushableBlockRenderState.hitDirection == Direction.EAST || brushableBlockRenderState.hitDirection == Direction.WEST;
-            poseStack.mulPose(Axis.YP.rotationDegrees((bl ? 90 : 0) + 11));
+            boolean eastWest = state.hitDirection == Direction.EAST || state.hitDirection == Direction.WEST;
+            poseStack.mulPose(Axis.YP.rotationDegrees((eastWest ? 90 : 0) + 11));
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            brushableBlockRenderState.itemState.submit(poseStack, submitNodeCollector, brushableBlockRenderState.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            state.itemState.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
         }
     }
 
-    private float[] translations(Direction direction, int i) {
-        float[] fs = new float[]{0.5F, 0.0F, 0.5F};
-        float f = i / 10.0F * 0.75F;
+    private float[] translations(final Direction direction, final int completionState) {
+        float[] xyzTranslations = new float[]{0.5F, 0.0F, 0.5F};
+        float completionOffset = completionState / 10.0F * 0.75F;
         switch (direction) {
             case EAST:
-                fs[0] = 0.73F + f;
+                xyzTranslations[0] = 0.73F + completionOffset;
                 break;
             case WEST:
-                fs[0] = 0.25F - f;
+                xyzTranslations[0] = 0.25F - completionOffset;
                 break;
             case UP:
-                fs[1] = 0.25F + f;
+                xyzTranslations[1] = 0.25F + completionOffset;
                 break;
             case DOWN:
-                fs[1] = -0.23F - f;
+                xyzTranslations[1] = -0.23F - completionOffset;
                 break;
             case NORTH:
-                fs[2] = 0.25F - f;
+                xyzTranslations[2] = 0.25F - completionOffset;
                 break;
             case SOUTH:
-                fs[2] = 0.73F + f;
+                xyzTranslations[2] = 0.73F + completionOffset;
         }
 
-        return fs;
+        return xyzTranslations;
     }
 }
 

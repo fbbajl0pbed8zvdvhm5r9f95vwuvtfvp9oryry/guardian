@@ -18,44 +18,44 @@ import net.minecraft.world.phys.Vec3;
 public class DragonFireball extends AbstractHurtingProjectile {
     public static final float SPLASH_RANGE = 4.0F;
 
-    public DragonFireball(EntityType<? extends DragonFireball> entityType, Level level) {
-        super(entityType, level);
+    public DragonFireball(final EntityType<? extends DragonFireball> type, final Level level) {
+        super(type, level);
     }
 
-    public DragonFireball(Level level, LivingEntity livingEntity, Vec3 vec3) {
-        super(EntityType.DRAGON_FIREBALL, livingEntity, vec3, level);
+    public DragonFireball(final Level level, final LivingEntity mob, final Vec3 direction) {
+        super(EntityType.DRAGON_FIREBALL, mob, direction, level);
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
         if (hitResult.getType() != HitResult.Type.ENTITY || !this.ownedBy(((EntityHitResult)hitResult).getEntity())) {
             if (!this.level().isClientSide()) {
-                List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0, 2.0, 4.0));
-                AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
-                Entity entity = this.getOwner();
-                if (entity instanceof LivingEntity) {
-                    areaEffectCloud.setOwner((LivingEntity)entity);
+                List<LivingEntity> entitiesOfClass = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0, 2.0, 4.0));
+                AreaEffectCloud cloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
+                Entity owner = this.getOwner();
+                if (owner instanceof LivingEntity) {
+                    cloud.setOwner((LivingEntity)owner);
                 }
 
-                areaEffectCloud.setCustomParticle(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F));
-                areaEffectCloud.setRadius(3.0F);
-                areaEffectCloud.setDuration(600);
-                areaEffectCloud.setRadiusPerTick((7.0F - areaEffectCloud.getRadius()) / areaEffectCloud.getDuration());
-                areaEffectCloud.setPotionDurationScale(0.25F);
-                areaEffectCloud.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
-                if (!list.isEmpty()) {
-                    for (LivingEntity livingEntity : list) {
-                        double d = this.distanceToSqr(livingEntity);
-                        if (d < 16.0) {
-                            areaEffectCloud.setPos(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ());
+                cloud.setCustomParticle(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F));
+                cloud.setRadius(3.0F);
+                cloud.setDuration(600);
+                cloud.setRadiusPerTick((7.0F - cloud.getRadius()) / cloud.getDuration());
+                cloud.setPotionDurationScale(0.25F);
+                cloud.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE, 1, 1));
+                if (!entitiesOfClass.isEmpty()) {
+                    for (LivingEntity entity : entitiesOfClass) {
+                        double dist = this.distanceToSqr(entity);
+                        if (dist < 16.0) {
+                            cloud.setPos(entity.getX(), entity.getY(), entity.getZ());
                             break;
                         }
                     }
                 }
 
                 this.level().levelEvent(2006, this.blockPosition(), this.isSilent() ? -1 : 1);
-                this.level().addFreshEntity(areaEffectCloud);
+                this.level().addFreshEntity(cloud);
                 this.discard();
             }
         }

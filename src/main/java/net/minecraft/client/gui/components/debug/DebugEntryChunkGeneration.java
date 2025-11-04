@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -20,28 +20,33 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryChunkGeneration implements DebugScreenEntry {
-    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("chunk_generation");
+    private static final Identifier GROUP = Identifier.withDefaultNamespace("chunk_generation");
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.getCameraEntity();
-        ServerLevel serverLevel = level instanceof ServerLevel ? (ServerLevel)level : null;
+        ServerLevel serverLevel = serverOrClientLevel instanceof ServerLevel ? (ServerLevel)serverOrClientLevel : null;
         if (entity != null && serverLevel != null) {
-            BlockPos blockPos = entity.blockPosition();
-            ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
-            List<String> list = new ArrayList<>();
-            ChunkGenerator chunkGenerator = serverChunkCache.getGenerator();
-            RandomState randomState = serverChunkCache.randomState();
-            chunkGenerator.addDebugScreenInfo(list, randomState, blockPos);
+            BlockPos feetPos = entity.blockPosition();
+            ServerChunkCache chunkSource = serverLevel.getChunkSource();
+            List<String> result = new ArrayList<>();
+            ChunkGenerator generator = chunkSource.getGenerator();
+            RandomState randomState = chunkSource.randomState();
+            generator.addDebugScreenInfo(result, randomState, feetPos);
             Climate.Sampler sampler = randomState.sampler();
-            BiomeSource biomeSource = chunkGenerator.getBiomeSource();
-            biomeSource.addDebugInfo(list, blockPos, sampler);
-            if (levelChunk2 != null && levelChunk2.isOldNoiseGeneration()) {
-                list.add("Blending: Old");
+            BiomeSource biomeSource = generator.getBiomeSource();
+            biomeSource.addDebugInfo(result, feetPos, sampler);
+            if (serverChunk != null && serverChunk.isOldNoiseGeneration()) {
+                result.add("Blending: Old");
             }
 
-            debugScreenDisplayer.addToGroup(GROUP, list);
+            displayer.addToGroup(GROUP, result);
         }
     }
 }

@@ -8,14 +8,14 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V2501 extends NamespacedSchema {
-    public V2501(int i, Schema schema) {
-        super(i, schema);
+    public V2501(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
-    private static void registerFurnace(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
+    private static void registerFurnace(final Schema schema, final Map<String, Supplier<TypeTemplate>> map, final String name) {
         schema.register(
             map,
-            string,
+            name,
             () -> DSL.optionalFields(
                 "Items",
                 DSL.list(References.ITEM_STACK.in(schema)),
@@ -28,7 +28,7 @@ public class V2501 extends NamespacedSchema {
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
         registerFurnace(schema, map, "minecraft:furnace");
         registerFurnace(schema, map, "minecraft:smoker");

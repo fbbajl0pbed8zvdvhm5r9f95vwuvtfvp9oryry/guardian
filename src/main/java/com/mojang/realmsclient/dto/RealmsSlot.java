@@ -21,14 +21,14 @@ public final class RealmsSlot implements ReflectionBasedSerialization {
     @SerializedName("settings")
     public List<RealmsSetting> settings;
 
-    public RealmsSlot(int i, RealmsWorldOptions realmsWorldOptions, List<RealmsSetting> list) {
-        this.slotId = i;
-        this.options = realmsWorldOptions;
-        this.settings = list;
+    public RealmsSlot(final int slotId, final RealmsWorldOptions options, final List<RealmsSetting> settings) {
+        this.slotId = slotId;
+        this.options = options;
+        this.settings = settings;
     }
 
-    public static RealmsSlot defaults(int i) {
-        return new RealmsSlot(i, RealmsWorldOptions.createEmptyDefaults(), List.of(RealmsSetting.hardcoreSetting(false)));
+    public static RealmsSlot defaults(final int slotId) {
+        return new RealmsSlot(slotId, RealmsWorldOptions.createEmptyDefaults(), List.of(RealmsSetting.hardcoreSetting(false)));
     }
 
     public RealmsSlot copy() {
@@ -40,17 +40,14 @@ public final class RealmsSlot implements ReflectionBasedSerialization {
     }
 
     @Environment(EnvType.CLIENT)
-    static class RealmsWorldOptionsJsonAdapter extends TypeAdapter<RealmsWorldOptions> {
-        private RealmsWorldOptionsJsonAdapter() {
+    private static class RealmsWorldOptionsJsonAdapter extends TypeAdapter<RealmsWorldOptions> {
+        public void write(final JsonWriter jsonWriter, final RealmsWorldOptions realmsSlotOptions) throws IOException {
+            jsonWriter.jsonValue(new GuardedSerializer().toJson(realmsSlotOptions));
         }
 
-        public void write(JsonWriter jsonWriter, RealmsWorldOptions realmsWorldOptions) throws IOException {
-            jsonWriter.jsonValue(new GuardedSerializer().toJson(realmsWorldOptions));
-        }
-
-        public RealmsWorldOptions read(JsonReader jsonReader) throws IOException {
-            String string = jsonReader.nextString();
-            return RealmsWorldOptions.parse(new GuardedSerializer(), string);
+        public RealmsWorldOptions read(final JsonReader jsonReader) throws IOException {
+            String json = jsonReader.nextString();
+            return RealmsWorldOptions.parse(new GuardedSerializer(), json);
         }
     }
 }

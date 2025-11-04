@@ -45,34 +45,34 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
     private Set<MetricSampler> thisTickSamplers = ImmutableSet.of();
 
     private ActiveMetricsRecorder(
-        MetricsSamplerProvider metricsSamplerProvider,
-        LongSupplier longSupplier,
-        Executor executor,
-        MetricsPersister metricsPersister,
-        Consumer<ProfileResults> consumer,
-        Consumer<Path> consumer2
+        final MetricsSamplerProvider metricsSamplerProvider,
+        final LongSupplier timeSource,
+        final Executor ioExecutor,
+        final MetricsPersister metricsPersister,
+        final Consumer<ProfileResults> onProfilingEnd,
+        final Consumer<Path> onReportFinished
     ) {
         this.metricsSamplerProvider = metricsSamplerProvider;
-        this.wallTimeSource = longSupplier;
-        this.taskProfiler = new ContinuousProfiler(longSupplier, () -> this.currentTick, () -> false);
-        this.ioExecutor = executor;
+        this.wallTimeSource = timeSource;
+        this.taskProfiler = new ContinuousProfiler(timeSource, () -> this.currentTick, () -> false);
+        this.ioExecutor = ioExecutor;
         this.metricsPersister = metricsPersister;
-        this.onProfilingEnd = consumer;
-        this.onReportFinished = globalOnReportFinished == null ? consumer2 : consumer2.andThen(globalOnReportFinished);
-        this.deadlineNano = longSupplier.getAsLong() + TimeUnit.NANOSECONDS.convert(10L, TimeUnit.SECONDS);
+        this.onProfilingEnd = onProfilingEnd;
+        this.onReportFinished = globalOnReportFinished == null ? onReportFinished : onReportFinished.andThen(globalOnReportFinished);
+        this.deadlineNano = timeSource.getAsLong() + TimeUnit.NANOSECONDS.convert(10L, TimeUnit.SECONDS);
         this.singleTickProfiler = new ActiveProfiler(this.wallTimeSource, () -> this.currentTick, () -> true);
         this.taskProfiler.enable();
     }
 
     public static ActiveMetricsRecorder createStarted(
-        MetricsSamplerProvider metricsSamplerProvider,
-        LongSupplier longSupplier,
-        Executor executor,
-        MetricsPersister metricsPersister,
-        Consumer<ProfileResults> consumer,
-        Consumer<Path> consumer2
+        final MetricsSamplerProvider metricsSamplerProvider,
+        final LongSupplier timeSource,
+        final Executor ioExecutor,
+        final MetricsPersister metricsPersister,
+        final Consumer<ProfileResults> onProfilingEnd,
+        final Consumer<Path> onReportFinished
     ) {
-        return new ActiveMetricsRecorder(metricsSamplerProvider, longSupplier, executor, metricsPersister, consumer, consumer2);
+        return new ActiveMetricsRecorder(metricsSamplerProvider, timeSource, ioExecutor, metricsPersister, onProfilingEnd, onReportFinished);
     }
 
     @Override
@@ -96,8 +96,8 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
         this.verifyStarted();
         this.thisTickSamplers = this.metricsSamplerProvider.samplers(() -> this.singleTickProfiler);
 
-        for (MetricSampler metricSampler : this.thisTickSamplers) {
-            metricSampler.onStartTick();
+        for (MetricSampler sampler : this.thisTickSamplers) {
+            sampler.onStartTick();
         }
 
         this.currentTick++;
@@ -107,11 +107,11 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
     public void endTick() {
         this.verifyStarted();
         if (this.currentTick != 0) {
-            for (MetricSampler metricSampler : this.thisTickSamplers) {
-                metricSampler.onEndTick(this.currentTick);
-                if (metricSampler.triggersThreshold()) {
+            for (MetricSampler sampler : this.thisTickSamplers) {
+                sampler.onEndTick(this.currentTick);
+                if (sampler.triggersThreshold()) {
                     RecordedDeviation recordedDeviation = new RecordedDeviation(Instant.now(), this.currentTick, this.singleTickProfiler.getResults());
-                    this.deviationsBySampler.computeIfAbsent(metricSampler, metricSamplerx -> Lists.newArrayList()).add(recordedDeviation);
+                    this.deviationsBySampler.computeIfAbsent(sampler, ignored -> Lists.newArrayList()).add(recordedDeviation);
                 }
             }
 
@@ -119,10 +119,10 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
                 this.singleTickProfiler = new ActiveProfiler(this.wallTimeSource, () -> this.currentTick, () -> true);
             } else {
                 this.killSwitch = false;
-                ProfileResults profileResults = this.taskProfiler.getResults();
+                ProfileResults results = this.taskProfiler.getResults();
                 this.singleTickProfiler = InactiveProfiler.INSTANCE;
-                this.onProfilingEnd.accept(profileResults);
-                this.scheduleSaveResults(profileResults);
+                this.onProfilingEnd.accept(results);
+                this.scheduleSaveResults(results);
             }
         }
     }
@@ -143,26 +143,26 @@ public class ActiveMetricsRecorder implements MetricsRecorder {
         }
     }
 
-    private void scheduleSaveResults(ProfileResults profileResults) {
-        HashSet<MetricSampler> hashSet = new HashSet<>(this.thisTickSamplers);
+    private void scheduleSaveResults(final ProfileResults profilerResults) {
+        HashSet<MetricSampler> metricSamplers = new HashSet<>(this.thisTickSamplers);
         this.ioExecutor.execute(() -> {
-            Path path = this.metricsPersister.saveReports(hashSet, this.deviationsBySampler, profileResults);
-            this.cleanup(hashSet);
-            this.onReportFinished.accept(path);
+            Path pathToLogs = this.metricsPersister.saveReports(metricSamplers, this.deviationsBySampler, profilerResults);
+            this.cleanup(metricSamplers);
+            this.onReportFinished.accept(pathToLogs);
         });
     }
 
-    private void cleanup(Collection<MetricSampler> collection) {
-        for (MetricSampler metricSampler : collection) {
-            metricSampler.onFinished();
+    private void cleanup(final Collection<MetricSampler> metricSamplers) {
+        for (MetricSampler sampler : metricSamplers) {
+            sampler.onFinished();
         }
 
         this.deviationsBySampler.clear();
         this.taskProfiler.disable();
     }
 
-    public static void registerGlobalCompletionCallback(Consumer<Path> consumer) {
-        globalOnReportFinished = consumer;
+    public static void registerGlobalCompletionCallback(final Consumer<Path> onFinished) {
+        globalOnReportFinished = onFinished;
     }
 }
 

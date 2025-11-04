@@ -10,20 +10,29 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class CritParticle extends SingleQuadParticle {
-    CritParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
+    private CritParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xa,
+        final double ya,
+        final double za,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.friction = 0.7F;
         this.gravity = 0.5F;
         this.xd *= 0.1F;
         this.yd *= 0.1F;
         this.zd *= 0.1F;
-        this.xd += g * 0.4;
-        this.yd += h * 0.4;
-        this.zd += i * 0.4;
-        float j = (float)(Math.random() * 0.3F + 0.6F);
-        this.rCol = j;
-        this.gCol = j;
-        this.bCol = j;
+        this.xd += xa * 0.4;
+        this.yd += ya * 0.4;
+        this.zd += za * 0.4;
+        float col = (float)(Math.random() * 0.3F + 0.6F);
+        this.rCol = col;
+        this.gCol = col;
+        this.bCol = col;
         this.quadSize *= 0.75F;
         this.lifetime = Math.max((int)(6.0 / (Math.random() * 0.8 + 0.6)), 1);
         this.hasPhysics = false;
@@ -31,8 +40,8 @@ public class CritParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Override
@@ -51,24 +60,24 @@ public class CritParticle extends SingleQuadParticle {
     public static class DamageIndicatorProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public DamageIndicatorProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public DamageIndicatorProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h + 1.0, i, this.sprite.get(randomSource));
-            critParticle.setLifetime(20);
-            return critParticle;
+            CritParticle particle = new CritParticle(level, x, y, z, xAux, yAux + 1.0, zAux, this.sprite.get(random));
+            particle.setLifetime(20);
+            return particle;
         }
     }
 
@@ -76,25 +85,25 @@ public class CritParticle extends SingleQuadParticle {
     public static class MagicProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public MagicProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public MagicProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            CritParticle critParticle = new CritParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
-            critParticle.rCol *= 0.3F;
-            critParticle.gCol *= 0.8F;
-            return critParticle;
+            CritParticle particle = new CritParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
+            particle.rCol *= 0.3F;
+            particle.gCol *= 0.8F;
+            return particle;
         }
     }
 
@@ -102,22 +111,22 @@ public class CritParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new CritParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
+            return new CritParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
         }
     }
 }

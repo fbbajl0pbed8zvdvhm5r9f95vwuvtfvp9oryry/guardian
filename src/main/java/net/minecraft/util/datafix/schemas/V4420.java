@@ -8,14 +8,14 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V4420 extends NamespacedSchema {
-    public V4420(int i, Schema schema) {
-        super(i, schema);
+    public V4420(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        schema.register(map, "minecraft:area_effect_cloud", string -> DSL.optionalFields("custom_particle", References.PARTICLE.in(schema)));
+        schema.register(map, "minecraft:area_effect_cloud", name -> DSL.optionalFields("custom_particle", References.PARTICLE.in(schema)));
         return map;
     }
 }

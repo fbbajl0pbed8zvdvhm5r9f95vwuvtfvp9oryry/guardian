@@ -24,18 +24,18 @@ public class PanicGoal extends Goal {
     protected boolean isRunning;
     private final Function<PathfinderMob, TagKey<DamageType>> panicCausingDamageTypes;
 
-    public PanicGoal(PathfinderMob pathfinderMob, double d) {
-        this(pathfinderMob, d, DamageTypeTags.PANIC_CAUSES);
+    public PanicGoal(final PathfinderMob mob, final double speedModifier) {
+        this(mob, speedModifier, DamageTypeTags.PANIC_CAUSES);
     }
 
-    public PanicGoal(PathfinderMob pathfinderMob, double d, TagKey<DamageType> tagKey) {
-        this(pathfinderMob, d, pathfinderMobx -> tagKey);
+    public PanicGoal(final PathfinderMob mob, final double speedModifier, final TagKey<DamageType> panicCausingDamageTypes) {
+        this(mob, speedModifier, entity -> panicCausingDamageTypes);
     }
 
-    public PanicGoal(PathfinderMob pathfinderMob, double d, Function<PathfinderMob, TagKey<DamageType>> function) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.panicCausingDamageTypes = function;
+    public PanicGoal(final PathfinderMob mob, final double speedModifier, final Function<PathfinderMob, TagKey<DamageType>> panicCausingDamageTypes) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.panicCausingDamageTypes = panicCausingDamageTypes;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
@@ -63,14 +63,14 @@ public class PanicGoal extends Goal {
     }
 
     protected boolean findRandomPosition() {
-        Vec3 vec3 = DefaultRandomPos.getPos(this.mob, 5, 4);
-        if (vec3 == null) {
+        Vec3 pos = DefaultRandomPos.getPos(this.mob, 5, 4);
+        if (pos == null) {
             return false;
         }
 
-        this.posX = vec3.x;
-        this.posY = vec3.y;
-        this.posZ = vec3.z;
+        this.posX = pos.x;
+        this.posY = pos.y;
+        this.posZ = pos.z;
         return true;
     }
 
@@ -94,11 +94,11 @@ public class PanicGoal extends Goal {
         return !this.mob.getNavigation().isDone();
     }
 
-    protected @Nullable BlockPos lookForWater(BlockGetter blockGetter, Entity entity, int i) {
-        BlockPos blockPos = entity.blockPosition();
-        return !blockGetter.getBlockState(blockPos).getCollisionShape(blockGetter, blockPos).isEmpty()
+    protected @Nullable BlockPos lookForWater(final BlockGetter level, final Entity mob, final int xzDist) {
+        BlockPos mobPosition = mob.blockPosition();
+        return !level.getBlockState(mobPosition).getCollisionShape(level, mobPosition).isEmpty()
             ? null
-            : BlockPos.findClosestMatch(entity.blockPosition(), i, 1, blockPosx -> blockGetter.getFluidState(blockPosx).is(FluidTags.WATER)).orElse(null);
+            : BlockPos.findClosestMatch(mob.blockPosition(), xzDist, 1, pos -> level.getFluidState(pos).is(FluidTags.WATER)).orElse(null);
     }
 }
 

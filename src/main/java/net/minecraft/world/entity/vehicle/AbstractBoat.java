@@ -3,7 +3,6 @@ package net.minecraft.world.entity.vehicle;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.function.Supplier;
-import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -16,6 +15,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.BlockUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -77,17 +77,17 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     private Leashable.@Nullable LeashData leashData;
     private final Supplier<Item> dropItem;
 
-    public AbstractBoat(EntityType<? extends AbstractBoat> entityType, Level level, Supplier<Item> supplier) {
-        super(entityType, level);
-        this.dropItem = supplier;
+    public AbstractBoat(final EntityType<? extends AbstractBoat> type, final Level level, final Supplier<Item> dropItem) {
+        super(type, level);
+        this.dropItem = dropItem;
         this.blocksBuilding = true;
     }
 
-    public void setInitialPos(double d, double e, double f) {
-        this.setPos(d, e, f);
-        this.xo = d;
-        this.yo = e;
-        this.zo = f;
+    public void setInitialPos(final double x, final double y, final double z) {
+        this.setPos(x, y, z);
+        this.xo = x;
+        this.yo = y;
+        this.zo = z;
     }
 
     @Override
@@ -96,24 +96,24 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_ID_PADDLE_LEFT, false);
-        builder.define(DATA_ID_PADDLE_RIGHT, false);
-        builder.define(DATA_ID_BUBBLE_TIME, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_ID_PADDLE_LEFT, false);
+        entityData.define(DATA_ID_PADDLE_RIGHT, false);
+        entityData.define(DATA_ID_BUBBLE_TIME, 0);
     }
 
     @Override
-    public boolean canCollideWith(Entity entity) {
+    public boolean canCollideWith(final Entity entity) {
         return canVehicleCollide(this, entity);
     }
 
-    public static boolean canVehicleCollide(Entity entity, Entity entity2) {
-        return (entity2.canBeCollidedWith(entity) || entity2.isPushable()) && !entity.isPassengerOfSameVehicle(entity2);
+    public static boolean canVehicleCollide(final Entity vehicle, final Entity entity) {
+        return (entity.canBeCollidedWith(vehicle) || entity.isPushable()) && !vehicle.isPassengerOfSameVehicle(entity);
     }
 
     @Override
-    public boolean canBeCollidedWith(@Nullable Entity entity) {
+    public boolean canBeCollidedWith(final @Nullable Entity other) {
         return true;
     }
 
@@ -123,36 +123,36 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     @Override
-    public Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle) {
-        return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, foundRectangle));
+    public Vec3 getRelativePortalPosition(final Direction.Axis axis, final BlockUtil.FoundRectangle portalArea) {
+        return LivingEntity.resetForwardDirectionOfRelativePortalPosition(super.getRelativePortalPosition(axis, portalArea));
     }
 
-    protected abstract double rideHeight(EntityDimensions entityDimensions);
+    protected abstract double rideHeight(final EntityDimensions dimensions);
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
-        float g = this.getSinglePassengerXOffset();
+    protected Vec3 getPassengerAttachmentPoint(final Entity passenger, final EntityDimensions dimensions, final float scale) {
+        float offset = this.getSinglePassengerXOffset();
         if (this.getPassengers().size() > 1) {
-            int i = this.getPassengers().indexOf(entity);
-            if (i == 0) {
-                g = 0.2F;
+            int index = this.getPassengers().indexOf(passenger);
+            if (index == 0) {
+                offset = 0.2F;
             } else {
-                g = -0.6F;
+                offset = -0.6F;
             }
 
-            if (entity instanceof Animal) {
-                g += 0.2F;
+            if (passenger instanceof Animal) {
+                offset += 0.2F;
             }
         }
 
-        return new Vec3(0.0, this.rideHeight(entityDimensions), g).yRot(-this.getYRot() * (float) (Math.PI / 180.0));
+        return new Vec3(0.0, this.rideHeight(dimensions), offset).yRot(-this.getYRot() * (float) (Math.PI / 180.0));
     }
 
     @Override
-    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
+    public void onAboveBubbleColumn(final boolean dragDown, final BlockPos pos) {
         if (this.level() instanceof ServerLevel) {
             this.isAboveBubbleColumn = true;
-            this.bubbleColumnDirectionIsDown = bl;
+            this.bubbleColumnDirectionIsDown = dragDown;
             if (this.getBubbleTime() == 0) {
                 this.setBubbleTime(60);
             }
@@ -172,7 +172,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     @Override
-    public void push(Entity entity) {
+    public void push(final Entity entity) {
         if (entity instanceof AbstractBoat) {
             if (entity.getBoundingBox().minY < this.getBoundingBox().maxY) {
                 super.push(entity);
@@ -183,7 +183,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     @Override
-    public void animateHurt(float f) {
+    public void animateHurt(final float yaw) {
         this.setHurtDir(-this.getHurtDir());
         this.setHurtTime(10);
         this.setDamage(this.getDamage() * 11.0F);
@@ -253,18 +253,18 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
                 if (!this.isSilent()
                     && this.paddlePositions[i] % (float) (Math.PI * 2) <= (float) (Math.PI / 4)
                     && (this.paddlePositions[i] + (float) (Math.PI / 8)) % (float) (Math.PI * 2) >= (float) (Math.PI / 4)) {
-                    SoundEvent soundEvent = this.getPaddleSound();
-                    if (soundEvent != null) {
-                        Vec3 vec3 = this.getViewVector(1.0F);
-                        double d = i == 1 ? -vec3.z : vec3.z;
-                        double e = i == 1 ? vec3.x : -vec3.x;
+                    SoundEvent sound = this.getPaddleSound();
+                    if (sound != null) {
+                        Vec3 viewVector = this.getViewVector(1.0F);
+                        double dx = i == 1 ? -viewVector.z : viewVector.z;
+                        double dz = i == 1 ? viewVector.x : -viewVector.x;
                         this.level()
                             .playSound(
                                 null,
-                                this.getX() + d,
+                                this.getX() + dx,
                                 this.getY(),
-                                this.getZ() + e,
-                                soundEvent,
+                                this.getZ() + dz,
+                                sound,
                                 this.getSoundSource(),
                                 1.0F,
                                 0.8F + 0.4F * this.random.nextFloat()
@@ -278,13 +278,13 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
             }
         }
 
-        List<Entity> list = this.level().getEntities(this, this.getBoundingBox().inflate(0.2F, -0.01F, 0.2F), EntitySelector.pushableBy(this));
-        if (!list.isEmpty()) {
-            boolean bl = !this.level().isClientSide() && !(this.getControllingPassenger() instanceof Player);
+        List<Entity> entities = this.level().getEntities(this, this.getBoundingBox().inflate(0.2F, -0.01F, 0.2F), EntitySelector.pushableBy(this));
+        if (!entities.isEmpty()) {
+            boolean addNewPassengers = !this.level().isClientSide() && !(this.getControllingPassenger() instanceof Player);
 
-            for (Entity entity : list) {
+            for (Entity entity : entities) {
                 if (!entity.hasPassenger(this)) {
-                    if (bl
+                    if (addNewPassengers
                         && this.getPassengers().size() < this.getMaxPassengers()
                         && !entity.isPassenger()
                         && this.hasEnoughSpaceFor(entity)
@@ -301,8 +301,8 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
 
     private void tickBubbleColumn() {
         if (this.level().isClientSide()) {
-            int i = this.getBubbleTime();
-            if (i > 0) {
+            int clientBubbleTime = this.getBubbleTime();
+            if (clientBubbleTime > 0) {
                 this.bubbleMultiplier += 0.05F;
             } else {
                 this.bubbleMultiplier -= 0.1F;
@@ -316,18 +316,18 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
                 this.setBubbleTime(0);
             }
 
-            int j = this.getBubbleTime();
-            if (j > 0) {
-                this.setBubbleTime(--j);
-                int k = 60 - j - 1;
-                if (k > 0 && j == 0) {
+            int bubbleTime = this.getBubbleTime();
+            if (bubbleTime > 0) {
+                this.setBubbleTime(--bubbleTime);
+                int diff = 60 - bubbleTime - 1;
+                if (diff > 0 && bubbleTime == 0) {
                     this.setBubbleTime(0);
-                    Vec3 vec3 = this.getDeltaMovement();
+                    Vec3 movement = this.getDeltaMovement();
                     if (this.bubbleColumnDirectionIsDown) {
-                        this.setDeltaMovement(vec3.add(0.0, -0.7, 0.0));
+                        this.setDeltaMovement(movement.add(0.0, -0.7, 0.0));
                         this.ejectPassengers();
                     } else {
-                        this.setDeltaMovement(vec3.x, this.hasPassenger(entity -> entity instanceof Player) ? 2.7 : 0.6, vec3.z);
+                        this.setDeltaMovement(movement.x, this.hasPassenger(e -> e instanceof Player) ? 2.7 : 0.6, movement.z);
                     }
                 }
 
@@ -344,13 +344,13 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         };
     }
 
-    public void setPaddleState(boolean bl, boolean bl2) {
-        this.entityData.set(DATA_ID_PADDLE_LEFT, bl);
-        this.entityData.set(DATA_ID_PADDLE_RIGHT, bl2);
+    public void setPaddleState(final boolean left, final boolean right) {
+        this.entityData.set(DATA_ID_PADDLE_LEFT, left);
+        this.entityData.set(DATA_ID_PADDLE_RIGHT, right);
     }
 
-    public float getRowingTime(int i, float f) {
-        return this.getPaddleState(i) ? Mth.clampedLerp(this.paddlePositions[i] - (float) (Math.PI / 8), this.paddlePositions[i], f) : 0.0F;
+    public float getRowingTime(final int side, final float a) {
+        return this.getPaddleState(side) ? Mth.clampedLerp(a, this.paddlePositions[side] - (float) (Math.PI / 8), this.paddlePositions[side]) : 0.0F;
     }
 
     @Override
@@ -359,7 +359,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     @Override
-    public void setLeashData(Leashable.@Nullable LeashData leashData) {
+    public void setLeashData(final Leashable.@Nullable LeashData leashData) {
         this.leashData = leashData;
     }
 
@@ -379,16 +379,16 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     private AbstractBoat.Status getStatus() {
-        AbstractBoat.Status status = this.isUnderwater();
-        if (status != null) {
+        AbstractBoat.Status waterStatus = this.isUnderwater();
+        if (waterStatus != null) {
             this.waterLevel = this.getBoundingBox().maxY;
-            return status;
+            return waterStatus;
         } else if (this.checkInWater()) {
             return AbstractBoat.Status.IN_WATER;
         } else {
-            float f = this.getGroundFriction();
-            if (f > 0.0F) {
-                this.landFriction = f;
+            float friction = this.getGroundFriction();
+            if (friction > 0.0F) {
+                this.landFriction = friction;
                 return AbstractBoat.Status.ON_LAND;
             } else {
                 return AbstractBoat.Status.IN_AIR;
@@ -397,69 +397,67 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     public float getWaterLevelAbove() {
-        AABB aABB = this.getBoundingBox();
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.ceil(aABB.maxX);
-        int k = Mth.floor(aABB.maxY);
-        int l = Mth.ceil(aABB.maxY - this.lastYd);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.ceil(aABB.maxZ);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        AABB aabb = this.getBoundingBox();
+        int minX = Mth.floor(aabb.minX);
+        int maxX = Mth.ceil(aabb.maxX);
+        int minY = Mth.floor(aabb.maxY);
+        int maxY = Mth.ceil(aabb.maxY - this.lastYd);
+        int minZ = Mth.floor(aabb.minZ);
+        int maxZ = Mth.ceil(aabb.maxZ);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
         label39:
-        for (int o = k; o < l; o++) {
-            float f = 0.0F;
+        for (int y = minY; y < maxY; y++) {
+            float blockHeight = 0.0F;
 
-            for (int p = i; p < j; p++) {
-                for (int q = m; q < n; q++) {
-                    mutableBlockPos.set(p, o, q);
-                    FluidState fluidState = this.level().getFluidState(mutableBlockPos);
+            for (int x = minX; x < maxX; x++) {
+                for (int z = minZ; z < maxZ; z++) {
+                    pos.set(x, y, z);
+                    FluidState fluidState = this.level().getFluidState(pos);
                     if (fluidState.is(FluidTags.WATER)) {
-                        f = Math.max(f, fluidState.getHeight(this.level(), mutableBlockPos));
+                        blockHeight = Math.max(blockHeight, fluidState.getHeight(this.level(), pos));
                     }
 
-                    if (f >= 1.0F) {
+                    if (blockHeight >= 1.0F) {
                         continue label39;
                     }
                 }
             }
 
-            if (f < 1.0F) {
-                return mutableBlockPos.getY() + f;
+            if (blockHeight < 1.0F) {
+                return pos.getY() + blockHeight;
             }
         }
 
-        return l + 1;
+        return maxY + 1;
     }
 
     public float getGroundFriction() {
-        AABB aABB = this.getBoundingBox();
-        AABB aABB2 = new AABB(aABB.minX, aABB.minY - 0.001, aABB.minZ, aABB.maxX, aABB.minY, aABB.maxZ);
-        int i = Mth.floor(aABB2.minX) - 1;
-        int j = Mth.ceil(aABB2.maxX) + 1;
-        int k = Mth.floor(aABB2.minY) - 1;
-        int l = Mth.ceil(aABB2.maxY) + 1;
-        int m = Mth.floor(aABB2.minZ) - 1;
-        int n = Mth.ceil(aABB2.maxZ) + 1;
-        VoxelShape voxelShape = Shapes.create(aABB2);
-        float f = 0.0F;
-        int o = 0;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        AABB bb = this.getBoundingBox();
+        AABB box = new AABB(bb.minX, bb.minY - 0.001, bb.minZ, bb.maxX, bb.minY, bb.maxZ);
+        int x0 = Mth.floor(box.minX) - 1;
+        int x1 = Mth.ceil(box.maxX) + 1;
+        int y0 = Mth.floor(box.minY) - 1;
+        int y1 = Mth.ceil(box.maxY) + 1;
+        int z0 = Mth.floor(box.minZ) - 1;
+        int z1 = Mth.ceil(box.maxZ) + 1;
+        VoxelShape boatShape = Shapes.create(box);
+        float friction = 0.0F;
+        int count = 0;
+        BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 
-        for (int p = i; p < j; p++) {
-            for (int q = m; q < n; q++) {
-                int r = (p != i && p != j - 1 ? 0 : 1) + (q != m && q != n - 1 ? 0 : 1);
-                if (r != 2) {
-                    for (int s = k; s < l; s++) {
-                        if (r <= 0 || s != k && s != l - 1) {
-                            mutableBlockPos.set(p, s, q);
-                            BlockState blockState = this.level().getBlockState(mutableBlockPos);
+        for (int x = x0; x < x1; x++) {
+            for (int z = z0; z < z1; z++) {
+                int edges = (x != x0 && x != x1 - 1 ? 0 : 1) + (z != z0 && z != z1 - 1 ? 0 : 1);
+                if (edges != 2) {
+                    for (int y = y0; y < y1; y++) {
+                        if (edges <= 0 || y != y0 && y != y1 - 1) {
+                            blockPos.set(x, y, z);
+                            BlockState blockState = this.level().getBlockState(blockPos);
                             if (!(blockState.getBlock() instanceof WaterlilyBlock)
-                                && Shapes.joinIsNotEmpty(
-                                    blockState.getCollisionShape(this.level(), mutableBlockPos).move(mutableBlockPos), voxelShape, BooleanOp.AND
-                                )) {
-                                f += blockState.getBlock().getFriction();
-                                o++;
+                                && Shapes.joinIsNotEmpty(blockState.getCollisionShape(this.level(), blockPos).move(blockPos), boatShape, BooleanOp.AND)) {
+                                friction += blockState.getBlock().getFriction();
+                                count++;
                             }
                         }
                     }
@@ -467,67 +465,67 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
             }
         }
 
-        return f / o;
+        return friction / count;
     }
 
     private boolean checkInWater() {
-        AABB aABB = this.getBoundingBox();
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.ceil(aABB.maxX);
-        int k = Mth.floor(aABB.minY);
-        int l = Mth.ceil(aABB.minY + 0.001);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.ceil(aABB.maxZ);
-        boolean bl = false;
+        AABB bb = this.getBoundingBox();
+        int minX = Mth.floor(bb.minX);
+        int maxX = Mth.ceil(bb.maxX);
+        int minY = Mth.floor(bb.minY);
+        int maxY = Mth.ceil(bb.minY + 0.001);
+        int minZ = Mth.floor(bb.minZ);
+        int maxZ = Mth.ceil(bb.maxZ);
+        boolean inWater = false;
         this.waterLevel = -Double.MAX_VALUE;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int o = i; o < j; o++) {
-            for (int p = k; p < l; p++) {
-                for (int q = m; q < n; q++) {
-                    mutableBlockPos.set(o, p, q);
-                    FluidState fluidState = this.level().getFluidState(mutableBlockPos);
+        for (int x = minX; x < maxX; x++) {
+            for (int y = minY; y < maxY; y++) {
+                for (int z = minZ; z < maxZ; z++) {
+                    pos.set(x, y, z);
+                    FluidState fluidState = this.level().getFluidState(pos);
                     if (fluidState.is(FluidTags.WATER)) {
-                        float f = p + fluidState.getHeight(this.level(), mutableBlockPos);
-                        this.waterLevel = Math.max(f, this.waterLevel);
-                        bl |= aABB.minY < f;
+                        float height = y + fluidState.getHeight(this.level(), pos);
+                        this.waterLevel = Math.max(height, this.waterLevel);
+                        inWater |= bb.minY < height;
                     }
                 }
             }
         }
 
-        return bl;
+        return inWater;
     }
 
     private AbstractBoat.@Nullable Status isUnderwater() {
-        AABB aABB = this.getBoundingBox();
-        double d = aABB.maxY + 0.001;
-        int i = Mth.floor(aABB.minX);
-        int j = Mth.ceil(aABB.maxX);
-        int k = Mth.floor(aABB.maxY);
-        int l = Mth.ceil(d);
-        int m = Mth.floor(aABB.minZ);
-        int n = Mth.ceil(aABB.maxZ);
-        boolean bl = false;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        AABB aabb = this.getBoundingBox();
+        double maxY = aabb.maxY + 0.001;
+        int x0 = Mth.floor(aabb.minX);
+        int x1 = Mth.ceil(aabb.maxX);
+        int y0 = Mth.floor(aabb.maxY);
+        int y1 = Mth.ceil(maxY);
+        int z0 = Mth.floor(aabb.minZ);
+        int z1 = Mth.ceil(aabb.maxZ);
+        boolean underWater = false;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int o = i; o < j; o++) {
-            for (int p = k; p < l; p++) {
-                for (int q = m; q < n; q++) {
-                    mutableBlockPos.set(o, p, q);
-                    FluidState fluidState = this.level().getFluidState(mutableBlockPos);
-                    if (fluidState.is(FluidTags.WATER) && d < mutableBlockPos.getY() + fluidState.getHeight(this.level(), mutableBlockPos)) {
+        for (int x = x0; x < x1; x++) {
+            for (int y = y0; y < y1; y++) {
+                for (int z = z0; z < z1; z++) {
+                    pos.set(x, y, z);
+                    FluidState fluidState = this.level().getFluidState(pos);
+                    if (fluidState.is(FluidTags.WATER) && maxY < pos.getY() + fluidState.getHeight(this.level(), pos)) {
                         if (!fluidState.isSource()) {
                             return AbstractBoat.Status.UNDER_FLOWING_WATER;
                         }
 
-                        bl = true;
+                        underWater = true;
                     }
                 }
             }
         }
 
-        return bl ? AbstractBoat.Status.UNDER_WATER : null;
+        return underWater ? AbstractBoat.Status.UNDER_WATER : null;
     }
 
     @Override
@@ -536,14 +534,14 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     private void floatBoat() {
-        double d = -this.getGravity();
-        double e = 0.0;
-        float f = 0.05F;
+        double vspeed = -this.getGravity();
+        double buoyancy = 0.0;
+        float invFriction = 0.05F;
         if (this.oldStatus == AbstractBoat.Status.IN_AIR && this.status != AbstractBoat.Status.IN_AIR && this.status != AbstractBoat.Status.ON_LAND) {
             this.waterLevel = this.getY(1.0);
-            double g = this.getWaterLevelAbove() - this.getBbHeight() + 0.101;
-            if (this.level().noCollision(this, this.getBoundingBox().move(0.0, g - this.getY(), 0.0))) {
-                this.setPos(this.getX(), g, this.getZ());
+            double targetY = this.getWaterLevelAbove() - this.getBbHeight() + 0.101;
+            if (this.level().noCollision(this, this.getBoundingBox().move(0.0, targetY - this.getY(), 0.0))) {
+                this.setPos(this.getX(), targetY, this.getZ());
                 this.setDeltaMovement(this.getDeltaMovement().multiply(1.0, 0.0, 1.0));
                 this.lastYd = 0.0;
             }
@@ -551,36 +549,36 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
             this.status = AbstractBoat.Status.IN_WATER;
         } else {
             if (this.status == AbstractBoat.Status.IN_WATER) {
-                e = (this.waterLevel - this.getY()) / this.getBbHeight();
-                f = 0.9F;
+                buoyancy = (this.waterLevel - this.getY()) / this.getBbHeight();
+                invFriction = 0.9F;
             } else if (this.status == AbstractBoat.Status.UNDER_FLOWING_WATER) {
-                d = -7.0E-4;
-                f = 0.9F;
+                vspeed = -7.0E-4;
+                invFriction = 0.9F;
             } else if (this.status == AbstractBoat.Status.UNDER_WATER) {
-                e = 0.01F;
-                f = 0.45F;
+                buoyancy = 0.01F;
+                invFriction = 0.45F;
             } else if (this.status == AbstractBoat.Status.IN_AIR) {
-                f = 0.9F;
+                invFriction = 0.9F;
             } else if (this.status == AbstractBoat.Status.ON_LAND) {
-                f = this.landFriction;
+                invFriction = this.landFriction;
                 if (this.getControllingPassenger() instanceof Player) {
                     this.landFriction /= 2.0F;
                 }
             }
 
-            Vec3 vec3 = this.getDeltaMovement();
-            this.setDeltaMovement(vec3.x * f, vec3.y + d, vec3.z * f);
-            this.deltaRotation *= f;
-            if (e > 0.0) {
-                Vec3 vec32 = this.getDeltaMovement();
-                this.setDeltaMovement(vec32.x, (vec32.y + e * (this.getDefaultGravity() / 0.65)) * 0.75, vec32.z);
+            Vec3 movement = this.getDeltaMovement();
+            this.setDeltaMovement(movement.x * invFriction, movement.y + vspeed, movement.z * invFriction);
+            this.deltaRotation *= invFriction;
+            if (buoyancy > 0.0) {
+                Vec3 deltaMovement = this.getDeltaMovement();
+                this.setDeltaMovement(deltaMovement.x, (deltaMovement.y + buoyancy * (this.getDefaultGravity() / 0.65)) * 0.75, deltaMovement.z);
             }
         }
     }
 
     private void controlBoat() {
         if (this.isVehicle()) {
-            float f = 0.0F;
+            float acceleration = 0.0F;
             if (this.inputLeft) {
                 this.deltaRotation--;
             }
@@ -590,21 +588,25 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
             }
 
             if (this.inputRight != this.inputLeft && !this.inputUp && !this.inputDown) {
-                f += 0.005F;
+                acceleration += 0.005F;
             }
 
             this.setYRot(this.getYRot() + this.deltaRotation);
             if (this.inputUp) {
-                f += 0.04F;
+                acceleration += 0.04F;
             }
 
             if (this.inputDown) {
-                f -= 0.005F;
+                acceleration -= 0.005F;
             }
 
             this.setDeltaMovement(
                 this.getDeltaMovement()
-                    .add(Mth.sin(-this.getYRot() * (float) (Math.PI / 180.0)) * f, 0.0, Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * f)
+                    .add(
+                        Mth.sin(-this.getYRot() * (float) (Math.PI / 180.0)) * acceleration,
+                        0.0,
+                        Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * acceleration
+                    )
             );
             this.setPaddleState(this.inputRight && !this.inputLeft || this.inputUp, this.inputLeft && !this.inputRight || this.inputUp);
         }
@@ -614,86 +616,86 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         return 0.0F;
     }
 
-    public boolean hasEnoughSpaceFor(Entity entity) {
+    public boolean hasEnoughSpaceFor(final Entity entity) {
         return entity.getBbWidth() < this.getBbWidth();
     }
 
     @Override
-    protected void positionRider(Entity entity, Entity.MoveFunction moveFunction) {
-        super.positionRider(entity, moveFunction);
-        if (!entity.getType().is(EntityTypeTags.CAN_TURN_IN_BOATS)) {
-            entity.setYRot(entity.getYRot() + this.deltaRotation);
-            entity.setYHeadRot(entity.getYHeadRot() + this.deltaRotation);
-            this.clampRotation(entity);
-            if (entity instanceof Animal && this.getPassengers().size() == this.getMaxPassengers()) {
-                int i = entity.getId() % 2 == 0 ? 90 : 270;
-                entity.setYBodyRot(((Animal)entity).yBodyRot + i);
-                entity.setYHeadRot(entity.getYHeadRot() + i);
+    protected void positionRider(final Entity passenger, final Entity.MoveFunction moveFunction) {
+        super.positionRider(passenger, moveFunction);
+        if (!passenger.getType().is(EntityTypeTags.CAN_TURN_IN_BOATS)) {
+            passenger.setYRot(passenger.getYRot() + this.deltaRotation);
+            passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
+            this.clampRotation(passenger);
+            if (passenger instanceof Animal && this.getPassengers().size() == this.getMaxPassengers()) {
+                int rotationOffset = passenger.getId() % 2 == 0 ? 90 : 270;
+                passenger.setYBodyRot(((Animal)passenger).yBodyRot + rotationOffset);
+                passenger.setYHeadRot(passenger.getYHeadRot() + rotationOffset);
             }
         }
     }
 
     @Override
-    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
-        Vec3 vec3 = getCollisionHorizontalEscapeVector(this.getBbWidth() * Mth.SQRT_OF_TWO, livingEntity.getBbWidth(), livingEntity.getYRot());
-        double d = this.getX() + vec3.x;
-        double e = this.getZ() + vec3.z;
-        BlockPos blockPos = BlockPos.containing(d, this.getBoundingBox().maxY, e);
-        BlockPos blockPos2 = blockPos.below();
-        if (!this.level().isWaterAt(blockPos2)) {
-            List<Vec3> list = Lists.newArrayList();
-            double f = this.level().getBlockFloorHeight(blockPos);
-            if (DismountHelper.isBlockFloorValid(f)) {
-                list.add(new Vec3(d, blockPos.getY() + f, e));
+    public Vec3 getDismountLocationForPassenger(final LivingEntity passenger) {
+        Vec3 direction = getCollisionHorizontalEscapeVector(this.getBbWidth() * Mth.SQRT_OF_TWO, passenger.getBbWidth(), passenger.getYRot());
+        double targetX = this.getX() + direction.x;
+        double targetZ = this.getZ() + direction.z;
+        BlockPos targetBlockPos = BlockPos.containing(targetX, this.getBoundingBox().maxY, targetZ);
+        BlockPos belowBlockPos = targetBlockPos.below();
+        if (!this.level().isWaterAt(belowBlockPos)) {
+            List<Vec3> targets = Lists.newArrayList();
+            double targetFloor = this.level().getBlockFloorHeight(targetBlockPos);
+            if (DismountHelper.isBlockFloorValid(targetFloor)) {
+                targets.add(new Vec3(targetX, targetBlockPos.getY() + targetFloor, targetZ));
             }
 
-            double g = this.level().getBlockFloorHeight(blockPos2);
-            if (DismountHelper.isBlockFloorValid(g)) {
-                list.add(new Vec3(d, blockPos2.getY() + g, e));
+            double belowFloor = this.level().getBlockFloorHeight(belowBlockPos);
+            if (DismountHelper.isBlockFloorValid(belowFloor)) {
+                targets.add(new Vec3(targetX, belowBlockPos.getY() + belowFloor, targetZ));
             }
 
-            for (Pose pose : livingEntity.getDismountPoses()) {
-                for (Vec3 vec32 : list) {
-                    if (DismountHelper.canDismountTo(this.level(), vec32, livingEntity, pose)) {
-                        livingEntity.setPose(pose);
-                        return vec32;
+            for (Pose dismountPose : passenger.getDismountPoses()) {
+                for (Vec3 target : targets) {
+                    if (DismountHelper.canDismountTo(this.level(), target, passenger, dismountPose)) {
+                        passenger.setPose(dismountPose);
+                        return target;
                     }
                 }
             }
         }
 
-        return super.getDismountLocationForPassenger(livingEntity);
+        return super.getDismountLocationForPassenger(passenger);
     }
 
-    protected void clampRotation(Entity entity) {
-        entity.setYBodyRot(this.getYRot());
-        float f = Mth.wrapDegrees(entity.getYRot() - this.getYRot());
-        float g = Mth.clamp(f, -105.0F, 105.0F);
-        entity.yRotO += g - f;
-        entity.setYRot(entity.getYRot() + g - f);
-        entity.setYHeadRot(entity.getYRot());
-    }
-
-    @Override
-    public void onPassengerTurned(Entity entity) {
-        this.clampRotation(entity);
+    protected void clampRotation(final Entity passenger) {
+        passenger.setYBodyRot(this.getYRot());
+        float delta = Mth.wrapDegrees(passenger.getYRot() - this.getYRot());
+        float targetDelta = Mth.clamp(delta, -105.0F, 105.0F);
+        passenger.yRotO += targetDelta - delta;
+        passenger.setYRot(passenger.getYRot() + targetDelta - delta);
+        passenger.setYHeadRot(passenger.getYRot());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        this.writeLeashData(valueOutput, this.leashData);
+    public void onPassengerTurned(final Entity passenger) {
+        this.clampRotation(passenger);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.readLeashData(valueInput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        this.writeLeashData(output, this.leashData);
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        InteractionResult interactionResult = super.interact(player, interactionHand);
-        if (interactionResult != InteractionResult.PASS) {
-            return interactionResult;
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.readLeashData(input);
+    }
+
+    @Override
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
+        InteractionResult superInteraction = super.interact(player, hand);
+        if (superInteraction != InteractionResult.PASS) {
+            return superInteraction;
         } else {
             return player.isSecondaryUseActive() || !(this.outOfControlTicks < 60.0F) || !this.level().isClientSide() && !player.startRiding(this)
                 ? InteractionResult.PASS
@@ -702,44 +704,44 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     @Override
-    public void remove(Entity.RemovalReason removalReason) {
-        if (!this.level().isClientSide() && removalReason.shouldDestroy() && this.isLeashed()) {
+    public void remove(final Entity.RemovalReason reason) {
+        if (!this.level().isClientSide() && reason.shouldDestroy() && this.isLeashed()) {
             this.dropLeash();
         }
 
-        super.remove(removalReason);
+        super.remove(reason);
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+    protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState, final BlockPos pos) {
         this.lastYd = this.getDeltaMovement().y;
         if (!this.isPassenger()) {
-            if (bl) {
+            if (onGround) {
                 this.resetFallDistance();
-            } else if (!this.level().getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && d < 0.0) {
-                this.fallDistance -= (float)d;
+            } else if (!this.level().getFluidState(this.blockPosition().below()).is(FluidTags.WATER) && ya < 0.0) {
+                this.fallDistance -= (float)ya;
             }
         }
     }
 
-    public boolean getPaddleState(int i) {
-        return this.entityData.get(i == 0 ? DATA_ID_PADDLE_LEFT : DATA_ID_PADDLE_RIGHT) && this.getControllingPassenger() != null;
+    public boolean getPaddleState(final int side) {
+        return this.entityData.get(side == 0 ? DATA_ID_PADDLE_LEFT : DATA_ID_PADDLE_RIGHT) && this.getControllingPassenger() != null;
     }
 
-    private void setBubbleTime(int i) {
-        this.entityData.set(DATA_ID_BUBBLE_TIME, i);
+    private void setBubbleTime(final int val) {
+        this.entityData.set(DATA_ID_BUBBLE_TIME, val);
     }
 
     private int getBubbleTime() {
         return this.entityData.get(DATA_ID_BUBBLE_TIME);
     }
 
-    public float getBubbleAngle(float f) {
-        return Mth.lerp(f, this.bubbleAngleO, this.bubbleAngle);
+    public float getBubbleAngle(final float a) {
+        return Mth.lerp(a, this.bubbleAngleO, this.bubbleAngle);
     }
 
     @Override
-    protected boolean canAddPassenger(Entity entity) {
+    protected boolean canAddPassenger(final Entity passenger) {
         return this.getPassengers().size() < this.getMaxPassengers() && !this.isEyeInFluid(FluidTags.WATER);
     }
 
@@ -749,14 +751,14 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
 
     @Override
     public @Nullable LivingEntity getControllingPassenger() {
-        return this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : super.getControllingPassenger();
+        return this.getFirstPassenger() instanceof LivingEntity passenger ? passenger : super.getControllingPassenger();
     }
 
-    public void setInput(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        this.inputLeft = bl;
-        this.inputRight = bl2;
-        this.inputUp = bl3;
-        this.inputDown = bl4;
+    public void setInput(final boolean left, final boolean right, final boolean up, final boolean down) {
+        this.inputLeft = left;
+        this.inputRight = right;
+        this.inputUp = up;
+        this.inputDown = down;
     }
 
     @Override

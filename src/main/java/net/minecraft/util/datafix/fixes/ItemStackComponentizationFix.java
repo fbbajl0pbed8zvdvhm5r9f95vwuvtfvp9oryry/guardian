@@ -99,368 +99,374 @@ public class ItemStackComponentizationFix extends DataFix {
     );
     private static final Splitter PROPERTY_SPLITTER = Splitter.on(',');
 
-    public ItemStackComponentizationFix(Schema schema) {
-        super(schema, true);
+    public ItemStackComponentizationFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
-    private static void fixItemStack(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic) {
-        int i = itemStackData.removeTag("HideFlags").asInt(0);
-        itemStackData.moveTagToComponent("Damage", "minecraft:damage", dynamic.createInt(0));
-        itemStackData.moveTagToComponent("RepairCost", "minecraft:repair_cost", dynamic.createInt(0));
-        itemStackData.moveTagToComponent("CustomModelData", "minecraft:custom_model_data");
-        itemStackData.removeTag("BlockStateTag")
+    private static void fixItemStack(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic) {
+        int hideFlags = itemStack.removeTag("HideFlags").asInt(0);
+        itemStack.moveTagToComponent("Damage", "minecraft:damage", dynamic.createInt(0));
+        itemStack.moveTagToComponent("RepairCost", "minecraft:repair_cost", dynamic.createInt(0));
+        itemStack.moveTagToComponent("CustomModelData", "minecraft:custom_model_data");
+        itemStack.removeTag("BlockStateTag")
             .result()
-            .ifPresent(dynamicx -> itemStackData.setComponent("minecraft:block_state", fixBlockStateTag(dynamicx)));
-        itemStackData.moveTagToComponent("EntityTag", "minecraft:entity_data");
-        itemStackData.fixSubTag("BlockEntityTag", false, dynamicx -> {
-            String string = NamespacedSchema.ensureNamespaced(dynamicx.get("id").asString(""));
-            dynamicx = fixBlockEntityTag(itemStackData, dynamicx, string);
-            Dynamic<?> dynamic2 = dynamicx.remove("id");
-            return dynamic2.equals(dynamicx.emptyMap()) ? dynamic2 : dynamicx;
+            .ifPresent(blockStateTag -> itemStack.setComponent("minecraft:block_state", fixBlockStateTag((Dynamic<?>)blockStateTag)));
+        itemStack.moveTagToComponent("EntityTag", "minecraft:entity_data");
+        itemStack.fixSubTag("BlockEntityTag", false, blockEntityTag -> {
+            String id = NamespacedSchema.ensureNamespaced(blockEntityTag.get("id").asString(""));
+            blockEntityTag = fixBlockEntityTag(itemStack, blockEntityTag, id);
+            Dynamic<?> withoutId = blockEntityTag.remove("id");
+            return withoutId.equals(blockEntityTag.emptyMap()) ? withoutId : blockEntityTag;
         });
-        itemStackData.moveTagToComponent("BlockEntityTag", "minecraft:block_entity_data");
-        if (itemStackData.removeTag("Unbreakable").asBoolean(false)) {
-            Dynamic<?> dynamic2 = dynamic.emptyMap();
-            if ((i & 4) != 0) {
-                dynamic2 = dynamic2.set("show_in_tooltip", dynamic.createBoolean(false));
+        itemStack.moveTagToComponent("BlockEntityTag", "minecraft:block_entity_data");
+        if (itemStack.removeTag("Unbreakable").asBoolean(false)) {
+            Dynamic<?> component = dynamic.emptyMap();
+            if ((hideFlags & 4) != 0) {
+                component = component.set("show_in_tooltip", dynamic.createBoolean(false));
             }
 
-            itemStackData.setComponent("minecraft:unbreakable", dynamic2);
+            itemStack.setComponent("minecraft:unbreakable", component);
         }
 
-        fixEnchantments(itemStackData, dynamic, "Enchantments", "minecraft:enchantments", (i & 1) != 0);
-        if (itemStackData.is("minecraft:enchanted_book")) {
-            fixEnchantments(itemStackData, dynamic, "StoredEnchantments", "minecraft:stored_enchantments", (i & 32) != 0);
+        fixEnchantments(itemStack, dynamic, "Enchantments", "minecraft:enchantments", (hideFlags & 1) != 0);
+        if (itemStack.is("minecraft:enchanted_book")) {
+            fixEnchantments(itemStack, dynamic, "StoredEnchantments", "minecraft:stored_enchantments", (hideFlags & 32) != 0);
         }
 
-        itemStackData.fixSubTag("display", false, dynamicx -> fixDisplay(itemStackData, dynamicx, i));
-        fixAdventureModeChecks(itemStackData, dynamic, i);
-        fixAttributeModifiers(itemStackData, dynamic, i);
-        Optional<? extends Dynamic<?>> optional = itemStackData.removeTag("Trim").result();
-        if (optional.isPresent()) {
-            Dynamic<?> dynamic3 = (Dynamic<?>)optional.get();
-            if ((i & 128) != 0) {
-                dynamic3 = dynamic3.set("show_in_tooltip", dynamic3.createBoolean(false));
+        itemStack.fixSubTag("display", false, display -> fixDisplay(itemStack, display, hideFlags));
+        fixAdventureModeChecks(itemStack, dynamic, hideFlags);
+        fixAttributeModifiers(itemStack, dynamic, hideFlags);
+        Optional<? extends Dynamic<?>> trim = itemStack.removeTag("Trim").result();
+        if (trim.isPresent()) {
+            Dynamic<?> fixedTrim = (Dynamic<?>)trim.get();
+            if ((hideFlags & 128) != 0) {
+                fixedTrim = fixedTrim.set("show_in_tooltip", fixedTrim.createBoolean(false));
             }
 
-            itemStackData.setComponent("minecraft:trim", dynamic3);
+            itemStack.setComponent("minecraft:trim", fixedTrim);
         }
 
-        if ((i & 32) != 0) {
-            itemStackData.setComponent("minecraft:hide_additional_tooltip", dynamic.emptyMap());
+        if ((hideFlags & 32) != 0) {
+            itemStack.setComponent("minecraft:hide_additional_tooltip", dynamic.emptyMap());
         }
 
-        if (itemStackData.is("minecraft:crossbow")) {
-            itemStackData.removeTag("Charged");
-            itemStackData.moveTagToComponent("ChargedProjectiles", "minecraft:charged_projectiles", dynamic.createList(Stream.empty()));
+        if (itemStack.is("minecraft:crossbow")) {
+            itemStack.removeTag("Charged");
+            itemStack.moveTagToComponent("ChargedProjectiles", "minecraft:charged_projectiles", dynamic.createList(Stream.empty()));
         }
 
-        if (itemStackData.is("minecraft:bundle")) {
-            itemStackData.moveTagToComponent("Items", "minecraft:bundle_contents", dynamic.createList(Stream.empty()));
+        if (itemStack.is("minecraft:bundle")) {
+            itemStack.moveTagToComponent("Items", "minecraft:bundle_contents", dynamic.createList(Stream.empty()));
         }
 
-        if (itemStackData.is("minecraft:filled_map")) {
-            itemStackData.moveTagToComponent("map", "minecraft:map_id");
-            Map<? extends Dynamic<?>, ? extends Dynamic<?>> map = itemStackData.removeTag("Decorations")
+        if (itemStack.is("minecraft:filled_map")) {
+            itemStack.moveTagToComponent("map", "minecraft:map_id");
+            Map<? extends Dynamic<?>, ? extends Dynamic<?>> decorations = itemStack.removeTag("Decorations")
                 .asStream()
                 .map(ItemStackComponentizationFix::fixMapDecoration)
-                .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond, (dynamicx, dynamic2) -> dynamicx));
-            if (!map.isEmpty()) {
-                itemStackData.setComponent("minecraft:map_decorations", dynamic.createMap(map));
+                .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond, (first, second) -> first));
+            if (!decorations.isEmpty()) {
+                itemStack.setComponent("minecraft:map_decorations", dynamic.createMap(decorations));
             }
         }
 
-        if (itemStackData.is(POTION_HOLDER_IDS)) {
-            fixPotionContents(itemStackData, dynamic);
+        if (itemStack.is(POTION_HOLDER_IDS)) {
+            fixPotionContents(itemStack, dynamic);
         }
 
-        if (itemStackData.is("minecraft:writable_book")) {
-            fixWritableBook(itemStackData, dynamic);
+        if (itemStack.is("minecraft:writable_book")) {
+            fixWritableBook(itemStack, dynamic);
         }
 
-        if (itemStackData.is("minecraft:written_book")) {
-            fixWrittenBook(itemStackData, dynamic);
+        if (itemStack.is("minecraft:written_book")) {
+            fixWrittenBook(itemStack, dynamic);
         }
 
-        if (itemStackData.is("minecraft:suspicious_stew")) {
-            itemStackData.moveTagToComponent("effects", "minecraft:suspicious_stew_effects");
+        if (itemStack.is("minecraft:suspicious_stew")) {
+            itemStack.moveTagToComponent("effects", "minecraft:suspicious_stew_effects");
         }
 
-        if (itemStackData.is("minecraft:debug_stick")) {
-            itemStackData.moveTagToComponent("DebugProperty", "minecraft:debug_stick_state");
+        if (itemStack.is("minecraft:debug_stick")) {
+            itemStack.moveTagToComponent("DebugProperty", "minecraft:debug_stick_state");
         }
 
-        if (itemStackData.is(BUCKETED_MOB_IDS)) {
-            fixBucketedMobData(itemStackData, dynamic);
+        if (itemStack.is(BUCKETED_MOB_IDS)) {
+            fixBucketedMobData(itemStack, dynamic);
         }
 
-        if (itemStackData.is("minecraft:goat_horn")) {
-            itemStackData.moveTagToComponent("instrument", "minecraft:instrument");
+        if (itemStack.is("minecraft:goat_horn")) {
+            itemStack.moveTagToComponent("instrument", "minecraft:instrument");
         }
 
-        if (itemStackData.is("minecraft:knowledge_book")) {
-            itemStackData.moveTagToComponent("Recipes", "minecraft:recipes");
+        if (itemStack.is("minecraft:knowledge_book")) {
+            itemStack.moveTagToComponent("Recipes", "minecraft:recipes");
         }
 
-        if (itemStackData.is("minecraft:compass")) {
-            fixLodestoneTracker(itemStackData, dynamic);
+        if (itemStack.is("minecraft:compass")) {
+            fixLodestoneTracker(itemStack, dynamic);
         }
 
-        if (itemStackData.is("minecraft:firework_rocket")) {
-            fixFireworkRocket(itemStackData);
+        if (itemStack.is("minecraft:firework_rocket")) {
+            fixFireworkRocket(itemStack);
         }
 
-        if (itemStackData.is("minecraft:firework_star")) {
-            fixFireworkStar(itemStackData);
+        if (itemStack.is("minecraft:firework_star")) {
+            fixFireworkStar(itemStack);
         }
 
-        if (itemStackData.is("minecraft:player_head")) {
-            itemStackData.removeTag("SkullOwner").result().ifPresent(dynamicx -> itemStackData.setComponent("minecraft:profile", fixProfile(dynamicx)));
+        if (itemStack.is("minecraft:player_head")) {
+            itemStack.removeTag("SkullOwner").result().ifPresent(skullOwner -> itemStack.setComponent("minecraft:profile", fixProfile((Dynamic<?>)skullOwner)));
         }
     }
 
-    private static Dynamic<?> fixBlockStateTag(Dynamic<?> dynamic) {
-        return DataFixUtils.orElse(dynamic.asMapOpt().result().map(stream -> stream.collect(Collectors.toMap(Pair::getFirst, pair -> {
-            String string = ((Dynamic)pair.getFirst()).asString("");
-            Dynamic<?> dynamicx = (Dynamic<?>)pair.getSecond();
-            if (BOOLEAN_BLOCK_STATE_PROPERTIES.contains(string)) {
-                Optional<Boolean> optional = dynamicx.asBoolean().result();
-                if (optional.isPresent()) {
-                    return dynamicx.createString(String.valueOf(optional.get()));
+    private static Dynamic<?> fixBlockStateTag(final Dynamic<?> blockStateTag) {
+        return DataFixUtils.orElse(blockStateTag.asMapOpt().result().map(entries -> entries.collect(Collectors.toMap(Pair::getFirst, entry -> {
+            String key = ((Dynamic)entry.getFirst()).asString("");
+            Dynamic<?> value = (Dynamic<?>)entry.getSecond();
+            if (BOOLEAN_BLOCK_STATE_PROPERTIES.contains(key)) {
+                Optional<Boolean> bool = value.asBoolean().result();
+                if (bool.isPresent()) {
+                    return value.createString(String.valueOf(bool.get()));
                 }
             }
 
-            Optional<Number> optional2 = dynamicx.asNumber().result();
-            return optional2.isPresent() ? dynamicx.createString(optional2.get().toString()) : dynamicx;
-        }))).map(dynamic::createMap), dynamic);
+            Optional<Number> number = value.asNumber().result();
+            return number.isPresent() ? value.createString(number.get().toString()) : value;
+        }))).map(blockStateTag::createMap), blockStateTag);
     }
 
-    private static Dynamic<?> fixDisplay(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic, int i) {
-        dynamic.get("Name")
+    private static Dynamic<?> fixDisplay(final ItemStackComponentizationFix.ItemStackData itemStack, Dynamic<?> display, final int hideFlags) {
+        display.get("Name")
             .result()
             .filter(LegacyComponentDataFixUtils::isStrictlyValidJson)
-            .ifPresent(dynamicx -> itemStackData.setComponent("minecraft:custom_name", dynamicx));
-        OptionalDynamic<?> optionalDynamic = dynamic.get("Lore");
-        if (optionalDynamic.result().isPresent()) {
-            itemStackData.setComponent(
-                "minecraft:lore", dynamic.createList(dynamic.get("Lore").asStream().filter(LegacyComponentDataFixUtils::isStrictlyValidJson))
+            .ifPresent(name -> itemStack.setComponent("minecraft:custom_name", (Dynamic<?>)name));
+        OptionalDynamic<?> lore = display.get("Lore");
+        if (lore.result().isPresent()) {
+            itemStack.setComponent(
+                "minecraft:lore", display.createList(display.get("Lore").asStream().filter(LegacyComponentDataFixUtils::isStrictlyValidJson))
             );
         }
 
-        Optional<Integer> optional = dynamic.get("color").asNumber().result().map(Number::intValue);
-        boolean bl = (i & 64) != 0;
-        if (optional.isPresent() || bl) {
-            Dynamic<?> dynamic2 = dynamic.emptyMap().set("rgb", dynamic.createInt(optional.orElse(10511680)));
-            if (bl) {
-                dynamic2 = dynamic2.set("show_in_tooltip", dynamic.createBoolean(false));
+        Optional<Integer> color = display.get("color").asNumber().result().map(Number::intValue);
+        boolean hideDye = (hideFlags & 64) != 0;
+        if (color.isPresent() || hideDye) {
+            Dynamic<?> dyedColor = display.emptyMap().set("rgb", display.createInt(color.orElse(10511680)));
+            if (hideDye) {
+                dyedColor = dyedColor.set("show_in_tooltip", display.createBoolean(false));
             }
 
-            itemStackData.setComponent("minecraft:dyed_color", dynamic2);
+            itemStack.setComponent("minecraft:dyed_color", dyedColor);
         }
 
-        Optional<String> optional2 = dynamic.get("LocName").asString().result();
-        if (optional2.isPresent()) {
-            itemStackData.setComponent("minecraft:item_name", LegacyComponentDataFixUtils.createTranslatableComponent(dynamic.getOps(), optional2.get()));
+        Optional<String> locName = display.get("LocName").asString().result();
+        if (locName.isPresent()) {
+            itemStack.setComponent("minecraft:item_name", LegacyComponentDataFixUtils.createTranslatableComponent(display.getOps(), locName.get()));
         }
 
-        if (itemStackData.is("minecraft:filled_map")) {
-            itemStackData.setComponent("minecraft:map_color", dynamic.get("MapColor"));
-            dynamic = dynamic.remove("MapColor");
+        if (itemStack.is("minecraft:filled_map")) {
+            itemStack.setComponent("minecraft:map_color", display.get("MapColor"));
+            display = display.remove("MapColor");
         }
 
-        return dynamic.remove("Name").remove("Lore").remove("color").remove("LocName");
+        return display.remove("Name").remove("Lore").remove("color").remove("LocName");
     }
 
-    private static <T> Dynamic<T> fixBlockEntityTag(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<T> dynamic, String string) {
-        itemStackData.setComponent("minecraft:lock", dynamic.get("Lock"));
-        dynamic = dynamic.remove("Lock");
-        Optional<Dynamic<T>> optional = dynamic.get("LootTable").result();
-        if (optional.isPresent()) {
-            Dynamic<T> dynamic2 = dynamic.emptyMap().set("loot_table", optional.get());
-            long l = dynamic.get("LootTableSeed").asLong(0L);
-            if (l != 0L) {
-                dynamic2 = dynamic2.set("seed", dynamic.createLong(l));
+    private static <T> Dynamic<T> fixBlockEntityTag(final ItemStackComponentizationFix.ItemStackData itemStack, Dynamic<T> blockEntity, final String id) {
+        itemStack.setComponent("minecraft:lock", blockEntity.get("Lock"));
+        blockEntity = blockEntity.remove("Lock");
+        Optional<Dynamic<T>> lootTable = blockEntity.get("LootTable").result();
+        if (lootTable.isPresent()) {
+            Dynamic<T> containerLoot = blockEntity.emptyMap().set("loot_table", lootTable.get());
+            long seed = blockEntity.get("LootTableSeed").asLong(0L);
+            if (seed != 0L) {
+                containerLoot = containerLoot.set("seed", blockEntity.createLong(seed));
             }
 
-            itemStackData.setComponent("minecraft:container_loot", dynamic2);
-            dynamic = dynamic.remove("LootTable").remove("LootTableSeed");
+            itemStack.setComponent("minecraft:container_loot", containerLoot);
+            blockEntity = blockEntity.remove("LootTable").remove("LootTableSeed");
         }
-        return switch (string) {
+        return switch (id) {
             case "minecraft:skull" -> {
-                itemStackData.setComponent("minecraft:note_block_sound", dynamic.get("note_block_sound"));
-                yield dynamic.remove("note_block_sound");
+                itemStack.setComponent("minecraft:note_block_sound", blockEntity.get("note_block_sound"));
+                yield blockEntity.remove("note_block_sound");
             }
             case "minecraft:decorated_pot" -> {
-                itemStackData.setComponent("minecraft:pot_decorations", dynamic.get("sherds"));
-                Optional<Dynamic<T>> optional2 = dynamic.get("item").result();
-                if (optional2.isPresent()) {
-                    itemStackData.setComponent(
-                        "minecraft:container", dynamic.createList(Stream.of(dynamic.emptyMap().set("slot", dynamic.createInt(0)).set("item", optional2.get())))
+                itemStack.setComponent("minecraft:pot_decorations", blockEntity.get("sherds"));
+                Optional<Dynamic<T>> item = blockEntity.get("item").result();
+                if (item.isPresent()) {
+                    itemStack.setComponent(
+                        "minecraft:container",
+                        blockEntity.createList(Stream.of(blockEntity.emptyMap().set("slot", blockEntity.createInt(0)).set("item", item.get())))
                     );
                 }
 
-                yield dynamic.remove("sherds").remove("item");
+                yield blockEntity.remove("sherds").remove("item");
             }
             case "minecraft:banner" -> {
-                itemStackData.setComponent("minecraft:banner_patterns", dynamic.get("patterns"));
-                Optional<Number> optional3 = dynamic.get("Base").asNumber().result();
-                if (optional3.isPresent()) {
-                    itemStackData.setComponent("minecraft:base_color", dynamic.createString(ExtraDataFixUtils.dyeColorIdToName(optional3.get().intValue())));
+                itemStack.setComponent("minecraft:banner_patterns", blockEntity.get("patterns"));
+                Optional<Number> base = blockEntity.get("Base").asNumber().result();
+                if (base.isPresent()) {
+                    itemStack.setComponent("minecraft:base_color", blockEntity.createString(ExtraDataFixUtils.dyeColorIdToName(base.get().intValue())));
                 }
 
-                yield dynamic.remove("patterns").remove("Base");
+                yield blockEntity.remove("patterns").remove("Base");
             }
             case "minecraft:shulker_box", "minecraft:chest", "minecraft:trapped_chest", "minecraft:furnace", "minecraft:ender_chest", "minecraft:dispenser", "minecraft:dropper", "minecraft:brewing_stand", "minecraft:hopper", "minecraft:barrel", "minecraft:smoker", "minecraft:blast_furnace", "minecraft:campfire", "minecraft:chiseled_bookshelf", "minecraft:crafter" -> {
-                List<Dynamic<T>> list = dynamic.get("Items")
+                List<Dynamic<T>> items = blockEntity.get("Items")
                     .asList(
-                        dynamicx -> dynamicx.emptyMap()
-                            .set("slot", dynamicx.createInt(dynamicx.get("Slot").asByte((byte)0) & 255))
-                            .set("item", dynamicx.remove("Slot"))
+                        dynamic -> dynamic.emptyMap()
+                            .set("slot", dynamic.createInt(dynamic.get("Slot").asByte((byte)0) & 255))
+                            .set("item", dynamic.remove("Slot"))
                     );
-                if (!list.isEmpty()) {
-                    itemStackData.setComponent("minecraft:container", dynamic.createList(list.stream()));
+                if (!items.isEmpty()) {
+                    itemStack.setComponent("minecraft:container", blockEntity.createList(items.stream()));
                 }
 
-                yield dynamic.remove("Items");
+                yield blockEntity.remove("Items");
             }
             case "minecraft:beehive" -> {
-                itemStackData.setComponent("minecraft:bees", dynamic.get("bees"));
-                yield dynamic.remove("bees");
+                itemStack.setComponent("minecraft:bees", blockEntity.get("bees"));
+                yield blockEntity.remove("bees");
             }
-            default -> dynamic;
+            default -> blockEntity;
         };
     }
 
-    private static void fixEnchantments(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic, String string, String string2, boolean bl) {
-        OptionalDynamic<?> optionalDynamic = itemStackData.removeTag(string);
-        List<Pair<String, Integer>> list = optionalDynamic.asList(Function.identity())
+    private static void fixEnchantments(
+        final ItemStackComponentizationFix.ItemStackData itemStack,
+        final Dynamic<?> dynamic,
+        final String key,
+        final String componentType,
+        final boolean hideInTooltip
+    ) {
+        OptionalDynamic<?> rawEnchantments = itemStack.removeTag(key);
+        List<Pair<String, Integer>> enchantments = rawEnchantments.asList(Function.identity())
             .stream()
-            .flatMap(dynamicx -> parseEnchantment(dynamicx).stream())
-            .filter(pairx -> (Integer)pairx.getSecond() > 0)
+            .flatMap(enchantmentx -> parseEnchantment(enchantmentx).stream())
+            .filter(enchantmentx -> (Integer)enchantmentx.getSecond() > 0)
             .toList();
-        if (!list.isEmpty() || bl) {
-            Dynamic<?> dynamic2 = dynamic.emptyMap();
-            Dynamic<?> dynamic3 = dynamic.emptyMap();
+        if (!enchantments.isEmpty() || hideInTooltip) {
+            Dynamic<?> component = dynamic.emptyMap();
+            Dynamic<?> levels = dynamic.emptyMap();
 
-            for (Pair<String, Integer> pair : list) {
-                dynamic3 = dynamic3.set(pair.getFirst(), dynamic.createInt(pair.getSecond()));
+            for (Pair<String, Integer> enchantment : enchantments) {
+                levels = levels.set(enchantment.getFirst(), dynamic.createInt(enchantment.getSecond()));
             }
 
-            dynamic2 = dynamic2.set("levels", dynamic3);
-            if (bl) {
-                dynamic2 = dynamic2.set("show_in_tooltip", dynamic.createBoolean(false));
+            component = component.set("levels", levels);
+            if (hideInTooltip) {
+                component = component.set("show_in_tooltip", dynamic.createBoolean(false));
             }
 
-            itemStackData.setComponent(string2, dynamic2);
+            itemStack.setComponent(componentType, component);
         }
 
-        if (optionalDynamic.result().isPresent() && list.isEmpty()) {
-            itemStackData.setComponent("minecraft:enchantment_glint_override", dynamic.createBoolean(true));
+        if (rawEnchantments.result().isPresent() && enchantments.isEmpty()) {
+            itemStack.setComponent("minecraft:enchantment_glint_override", dynamic.createBoolean(true));
         }
     }
 
-    private static Optional<Pair<String, Integer>> parseEnchantment(Dynamic<?> dynamic) {
-        return dynamic.get("id")
-            .asString()
-            .apply2stable((string, number) -> Pair.of(string, Mth.clamp(number.intValue(), 0, 255)), dynamic.get("lvl").asNumber())
-            .result();
+    private static Optional<Pair<String, Integer>> parseEnchantment(final Dynamic<?> entry) {
+        return entry.get("id").asString().apply2stable((id, level) -> Pair.of(id, Mth.clamp(level.intValue(), 0, 255)), entry.get("lvl").asNumber()).result();
     }
 
-    private static void fixAdventureModeChecks(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic, int i) {
-        fixBlockStatePredicates(itemStackData, dynamic, "CanDestroy", "minecraft:can_break", (i & 8) != 0);
-        fixBlockStatePredicates(itemStackData, dynamic, "CanPlaceOn", "minecraft:can_place_on", (i & 16) != 0);
+    private static void fixAdventureModeChecks(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic, final int hideFlags) {
+        fixBlockStatePredicates(itemStack, dynamic, "CanDestroy", "minecraft:can_break", (hideFlags & 8) != 0);
+        fixBlockStatePredicates(itemStack, dynamic, "CanPlaceOn", "minecraft:can_place_on", (hideFlags & 16) != 0);
     }
 
     private static void fixBlockStatePredicates(
-        ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic, String string, String string2, boolean bl
+        final ItemStackComponentizationFix.ItemStackData itemStack,
+        final Dynamic<?> dynamic,
+        final String tag,
+        final String componentId,
+        final boolean hideInTooltip
     ) {
-        Optional<? extends Dynamic<?>> optional = itemStackData.removeTag(string).result();
-        if (!optional.isEmpty()) {
-            Dynamic<?> dynamic2 = dynamic.emptyMap()
+        Optional<? extends Dynamic<?>> oldPredicate = itemStack.removeTag(tag).result();
+        if (!oldPredicate.isEmpty()) {
+            Dynamic<?> component = dynamic.emptyMap()
                 .set(
                     "predicates",
                     dynamic.createList(
-                        optional.get()
+                        oldPredicate.get()
                             .asStream()
                             .map(
-                                dynamicx -> DataFixUtils.orElse(
-                                    dynamicx.asString().map(stringx -> fixBlockStatePredicate(dynamicx, stringx)).result(), dynamicx
-                                )
+                                value -> DataFixUtils.orElse(value.asString().map(string -> fixBlockStatePredicate((Dynamic<?>)value, string)).result(), value)
                             )
                     )
                 );
-            if (bl) {
-                dynamic2 = dynamic2.set("show_in_tooltip", dynamic.createBoolean(false));
+            if (hideInTooltip) {
+                component = component.set("show_in_tooltip", dynamic.createBoolean(false));
             }
 
-            itemStackData.setComponent(string2, dynamic2);
+            itemStack.setComponent(componentId, component);
         }
     }
 
-    private static Dynamic<?> fixBlockStatePredicate(Dynamic<?> dynamic, String string) {
-        int i = string.indexOf(91);
-        int j = string.indexOf(123);
-        int k = string.length();
-        if (i != -1) {
-            k = i;
+    private static Dynamic<?> fixBlockStatePredicate(final Dynamic<?> dynamic, final String string) {
+        int startProperties = string.indexOf(91);
+        int startNbt = string.indexOf(123);
+        int blockNameEnd = string.length();
+        if (startProperties != -1) {
+            blockNameEnd = startProperties;
         }
 
-        if (j != -1) {
-            k = Math.min(k, j);
+        if (startNbt != -1) {
+            blockNameEnd = Math.min(blockNameEnd, startNbt);
         }
 
-        String string2 = string.substring(0, k);
-        Dynamic<?> dynamic2 = dynamic.emptyMap().set("blocks", dynamic.createString(string2.trim()));
-        int l = string.indexOf(93);
-        if (i != -1 && l != -1) {
-            Dynamic<?> dynamic3 = dynamic.emptyMap();
+        String blockOrTagName = string.substring(0, blockNameEnd);
+        Dynamic<?> predicate = dynamic.emptyMap().set("blocks", dynamic.createString(blockOrTagName.trim()));
+        int endProperties = string.indexOf(93);
+        if (startProperties != -1 && endProperties != -1) {
+            Dynamic<?> properties = dynamic.emptyMap();
 
-            for (String string3 : PROPERTY_SPLITTER.split(string.substring(i + 1, l))) {
-                int m = string3.indexOf(61);
-                if (m != -1) {
-                    String string4 = string3.substring(0, m).trim();
-                    String string5 = string3.substring(m + 1).trim();
-                    dynamic3 = dynamic3.set(string4, dynamic.createString(string5));
+            for (String property : PROPERTY_SPLITTER.split(string.substring(startProperties + 1, endProperties))) {
+                int assignment = property.indexOf(61);
+                if (assignment != -1) {
+                    String key = property.substring(0, assignment).trim();
+                    String value = property.substring(assignment + 1).trim();
+                    properties = properties.set(key, dynamic.createString(value));
                 }
             }
 
-            dynamic2 = dynamic2.set("state", dynamic3);
+            predicate = predicate.set("state", properties);
         }
 
-        int n = string.indexOf(125);
-        if (j != -1 && n != -1) {
-            dynamic2 = dynamic2.set("nbt", dynamic.createString(string.substring(j, n + 1)));
+        int endNbt = string.indexOf(125);
+        if (startNbt != -1 && endNbt != -1) {
+            predicate = predicate.set("nbt", dynamic.createString(string.substring(startNbt, endNbt + 1)));
         }
 
-        return dynamic2;
+        return predicate;
     }
 
-    private static void fixAttributeModifiers(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic, int i) {
-        OptionalDynamic<?> optionalDynamic = itemStackData.removeTag("AttributeModifiers");
-        if (!optionalDynamic.result().isEmpty()) {
-            boolean bl = (i & 2) != 0;
-            List<? extends Dynamic<?>> list = optionalDynamic.asList(ItemStackComponentizationFix::fixAttributeModifier);
-            Dynamic<?> dynamic2 = dynamic.emptyMap().set("modifiers", dynamic.createList(list.stream()));
-            if (bl) {
-                dynamic2 = dynamic2.set("show_in_tooltip", dynamic.createBoolean(false));
+    private static void fixAttributeModifiers(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic, final int hideFlags) {
+        OptionalDynamic<?> attributeModifiersField = itemStack.removeTag("AttributeModifiers");
+        if (!attributeModifiersField.result().isEmpty()) {
+            boolean hideInTooltip = (hideFlags & 2) != 0;
+            List<? extends Dynamic<?>> attributeModifiers = attributeModifiersField.asList(ItemStackComponentizationFix::fixAttributeModifier);
+            Dynamic<?> component = dynamic.emptyMap().set("modifiers", dynamic.createList(attributeModifiers.stream()));
+            if (hideInTooltip) {
+                component = component.set("show_in_tooltip", dynamic.createBoolean(false));
             }
 
-            itemStackData.setComponent("minecraft:attribute_modifiers", dynamic2);
+            itemStack.setComponent("minecraft:attribute_modifiers", component);
         }
     }
 
-    private static Dynamic<?> fixAttributeModifier(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = dynamic.emptyMap()
-            .set("name", dynamic.createString(""))
-            .set("amount", dynamic.createDouble(0.0))
-            .set("operation", dynamic.createString("add_value"));
-        dynamic2 = Dynamic.copyField(dynamic, "AttributeName", dynamic2, "type");
-        dynamic2 = Dynamic.copyField(dynamic, "Slot", dynamic2, "slot");
-        dynamic2 = Dynamic.copyField(dynamic, "UUID", dynamic2, "uuid");
-        dynamic2 = Dynamic.copyField(dynamic, "Name", dynamic2, "name");
-        dynamic2 = Dynamic.copyField(dynamic, "Amount", dynamic2, "amount");
-        return Dynamic.copyAndFixField(dynamic, "Operation", dynamic2, "operation", dynamicx -> {
-            return dynamicx.createString(switch (dynamicx.asInt(0)) {
+    private static Dynamic<?> fixAttributeModifier(final Dynamic<?> input) {
+        Dynamic<?> result = input.emptyMap()
+            .set("name", input.createString(""))
+            .set("amount", input.createDouble(0.0))
+            .set("operation", input.createString("add_value"));
+        result = Dynamic.copyField(input, "AttributeName", result, "type");
+        result = Dynamic.copyField(input, "Slot", result, "slot");
+        result = Dynamic.copyField(input, "UUID", result, "uuid");
+        result = Dynamic.copyField(input, "Name", result, "name");
+        result = Dynamic.copyField(input, "Amount", result, "amount");
+        return Dynamic.copyAndFixField(input, "Operation", result, "operation", operation -> {
+            return operation.createString(switch (operation.asInt(0)) {
                 case 1 -> "add_multiplied_base";
                 case 2 -> "add_multiplied_total";
                 default -> "add_value";
@@ -468,18 +474,18 @@ public class ItemStackComponentizationFix extends DataFix {
         });
     }
 
-    private static Pair<Dynamic<?>, Dynamic<?>> fixMapDecoration(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = DataFixUtils.orElseGet(dynamic.get("id").result(), () -> dynamic.createString(""));
-        Dynamic<?> dynamic3 = dynamic.emptyMap()
-            .set("type", dynamic.createString(fixMapDecorationType(dynamic.get("type").asInt(0))))
-            .set("x", dynamic.createDouble(dynamic.get("x").asDouble(0.0)))
-            .set("z", dynamic.createDouble(dynamic.get("z").asDouble(0.0)))
-            .set("rotation", dynamic.createFloat((float)dynamic.get("rot").asDouble(0.0)));
-        return Pair.of(dynamic2, dynamic3);
+    private static Pair<Dynamic<?>, Dynamic<?>> fixMapDecoration(final Dynamic<?> decoration) {
+        Dynamic<?> id = DataFixUtils.orElseGet(decoration.get("id").result(), () -> decoration.createString(""));
+        Dynamic<?> value = decoration.emptyMap()
+            .set("type", decoration.createString(fixMapDecorationType(decoration.get("type").asInt(0))))
+            .set("x", decoration.createDouble(decoration.get("x").asDouble(0.0)))
+            .set("z", decoration.createDouble(decoration.get("z").asDouble(0.0)))
+            .set("rotation", decoration.createFloat((float)decoration.get("rot").asDouble(0.0)));
+        return Pair.of(id, value);
     }
 
-    private static String fixMapDecorationType(int i) {
-        return switch (i) {
+    private static String fixMapDecorationType(final int id) {
+        return switch (id) {
             case 1 -> "frame";
             case 2 -> "red_marker";
             case 3 -> "blue_marker";
@@ -517,190 +523,179 @@ public class ItemStackComponentizationFix extends DataFix {
         };
     }
 
-    private static void fixPotionContents(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = dynamic.emptyMap();
-        Optional<String> optional = itemStackData.removeTag("Potion").asString().result().filter(string -> !string.equals("minecraft:empty"));
-        if (optional.isPresent()) {
-            dynamic2 = dynamic2.set("potion", dynamic.createString(optional.get()));
+    private static void fixPotionContents(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic) {
+        Dynamic<?> component = dynamic.emptyMap();
+        Optional<String> potion = itemStack.removeTag("Potion").asString().result().filter(id -> !id.equals("minecraft:empty"));
+        if (potion.isPresent()) {
+            component = component.set("potion", dynamic.createString(potion.get()));
         }
 
-        dynamic2 = itemStackData.moveTagInto("CustomPotionColor", dynamic2, "custom_color");
-        dynamic2 = itemStackData.moveTagInto("custom_potion_effects", dynamic2, "custom_effects");
-        if (!dynamic2.equals(dynamic.emptyMap())) {
-            itemStackData.setComponent("minecraft:potion_contents", dynamic2);
-        }
-    }
-
-    private static void fixWritableBook(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = fixBookPages(itemStackData, dynamic);
-        if (dynamic2 != null) {
-            itemStackData.setComponent("minecraft:writable_book_content", dynamic.emptyMap().set("pages", dynamic2));
+        component = itemStack.moveTagInto("CustomPotionColor", component, "custom_color");
+        component = itemStack.moveTagInto("custom_potion_effects", component, "custom_effects");
+        if (!component.equals(dynamic.emptyMap())) {
+            itemStack.setComponent("minecraft:potion_contents", component);
         }
     }
 
-    private static void fixWrittenBook(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = fixBookPages(itemStackData, dynamic);
-        String string = itemStackData.removeTag("title").asString("");
-        Optional<String> optional = itemStackData.removeTag("filtered_title").asString().result();
-        Dynamic<?> dynamic3 = dynamic.emptyMap();
-        dynamic3 = dynamic3.set("title", createFilteredText(dynamic, string, optional));
-        dynamic3 = itemStackData.moveTagInto("author", dynamic3, "author");
-        dynamic3 = itemStackData.moveTagInto("resolved", dynamic3, "resolved");
-        dynamic3 = itemStackData.moveTagInto("generation", dynamic3, "generation");
-        if (dynamic2 != null) {
-            dynamic3 = dynamic3.set("pages", dynamic2);
+    private static void fixWritableBook(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic) {
+        Dynamic<?> pages = fixBookPages(itemStack, dynamic);
+        if (pages != null) {
+            itemStack.setComponent("minecraft:writable_book_content", dynamic.emptyMap().set("pages", pages));
         }
-
-        itemStackData.setComponent("minecraft:written_book_content", dynamic3);
     }
 
-    private static @Nullable Dynamic<?> fixBookPages(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic) {
-        List<String> list = itemStackData.removeTag("pages").asList(dynamicx -> dynamicx.asString(""));
-        Map<String, String> map = itemStackData.removeTag("filtered_pages").asMap(dynamicx -> dynamicx.asString("0"), dynamicx -> dynamicx.asString(""));
-        if (list.isEmpty()) {
+    private static void fixWrittenBook(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic) {
+        Dynamic<?> pages = fixBookPages(itemStack, dynamic);
+        String title = itemStack.removeTag("title").asString("");
+        Optional<String> filteredTitle = itemStack.removeTag("filtered_title").asString().result();
+        Dynamic<?> component = dynamic.emptyMap();
+        component = component.set("title", createFilteredText(dynamic, title, filteredTitle));
+        component = itemStack.moveTagInto("author", component, "author");
+        component = itemStack.moveTagInto("resolved", component, "resolved");
+        component = itemStack.moveTagInto("generation", component, "generation");
+        if (pages != null) {
+            component = component.set("pages", pages);
+        }
+
+        itemStack.setComponent("minecraft:written_book_content", component);
+    }
+
+    private static @Nullable Dynamic<?> fixBookPages(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic) {
+        List<String> pages = itemStack.removeTag("pages").asList(pagex -> pagex.asString(""));
+        Map<String, String> filteredPages = itemStack.removeTag("filtered_pages").asMap(key -> key.asString("0"), pagex -> pagex.asString(""));
+        if (pages.isEmpty()) {
             return null;
         }
 
-        List<Dynamic<?>> list2 = new ArrayList<>(list.size());
+        List<Dynamic<?>> fixedPages = new ArrayList<>(pages.size());
 
-        for (int i = 0; i < list.size(); i++) {
-            String string = list.get(i);
-            String string2 = map.get(String.valueOf(i));
-            list2.add(createFilteredText(dynamic, string, Optional.ofNullable(string2)));
+        for (int i = 0; i < pages.size(); i++) {
+            String page = pages.get(i);
+            String filteredPage = filteredPages.get(String.valueOf(i));
+            fixedPages.add(createFilteredText(dynamic, page, Optional.ofNullable(filteredPage)));
         }
 
-        return dynamic.createList(list2.stream());
+        return dynamic.createList(fixedPages.stream());
     }
 
-    private static Dynamic<?> createFilteredText(Dynamic<?> dynamic, String string, Optional<String> optional) {
-        Dynamic<?> dynamic2 = dynamic.emptyMap().set("raw", dynamic.createString(string));
-        if (optional.isPresent()) {
-            dynamic2 = dynamic2.set("filtered", dynamic.createString(optional.get()));
+    private static Dynamic<?> createFilteredText(final Dynamic<?> dynamic, final String text, final Optional<String> filtered) {
+        Dynamic<?> fixedPage = dynamic.emptyMap().set("raw", dynamic.createString(text));
+        if (filtered.isPresent()) {
+            fixedPage = fixedPage.set("filtered", dynamic.createString(filtered.get()));
         }
 
-        return dynamic2;
+        return fixedPage;
     }
 
-    private static void fixBucketedMobData(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = dynamic.emptyMap();
+    private static void fixBucketedMobData(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic) {
+        Dynamic<?> data = dynamic.emptyMap();
 
-        for (String string : BUCKETED_MOB_TAGS) {
-            dynamic2 = itemStackData.moveTagInto(string, dynamic2, string);
+        for (String key : BUCKETED_MOB_TAGS) {
+            data = itemStack.moveTagInto(key, data, key);
         }
 
-        if (!dynamic2.equals(dynamic.emptyMap())) {
-            itemStackData.setComponent("minecraft:bucket_entity_data", dynamic2);
+        if (!data.equals(dynamic.emptyMap())) {
+            itemStack.setComponent("minecraft:bucket_entity_data", data);
         }
     }
 
-    private static void fixLodestoneTracker(ItemStackComponentizationFix.ItemStackData itemStackData, Dynamic<?> dynamic) {
-        Optional<? extends Dynamic<?>> optional = itemStackData.removeTag("LodestonePos").result();
-        Optional<? extends Dynamic<?>> optional2 = itemStackData.removeTag("LodestoneDimension").result();
-        if (!optional.isEmpty() || !optional2.isEmpty()) {
-            boolean bl = itemStackData.removeTag("LodestoneTracked").asBoolean(true);
-            Dynamic<?> dynamic2 = dynamic.emptyMap();
-            if (optional.isPresent() && optional2.isPresent()) {
-                dynamic2 = dynamic2.set("target", dynamic.emptyMap().set("pos", (Dynamic<?>)optional.get()).set("dimension", (Dynamic<?>)optional2.get()));
+    private static void fixLodestoneTracker(final ItemStackComponentizationFix.ItemStackData itemStack, final Dynamic<?> dynamic) {
+        Optional<? extends Dynamic<?>> lodestonePos = itemStack.removeTag("LodestonePos").result();
+        Optional<? extends Dynamic<?>> lodestoneDimension = itemStack.removeTag("LodestoneDimension").result();
+        if (!lodestonePos.isEmpty() || !lodestoneDimension.isEmpty()) {
+            boolean lodestoneTracked = itemStack.removeTag("LodestoneTracked").asBoolean(true);
+            Dynamic<?> component = dynamic.emptyMap();
+            if (lodestonePos.isPresent() && lodestoneDimension.isPresent()) {
+                component = component.set(
+                    "target", dynamic.emptyMap().set("pos", (Dynamic<?>)lodestonePos.get()).set("dimension", (Dynamic<?>)lodestoneDimension.get())
+                );
             }
 
-            if (!bl) {
-                dynamic2 = dynamic2.set("tracked", dynamic.createBoolean(false));
+            if (!lodestoneTracked) {
+                component = component.set("tracked", dynamic.createBoolean(false));
             }
 
-            itemStackData.setComponent("minecraft:lodestone_tracker", dynamic2);
+            itemStack.setComponent("minecraft:lodestone_tracker", component);
         }
     }
 
-    private static void fixFireworkStar(ItemStackComponentizationFix.ItemStackData itemStackData) {
-        itemStackData.fixSubTag("Explosion", true, dynamic -> {
-            itemStackData.setComponent("minecraft:firework_explosion", fixFireworkExplosion(dynamic));
-            return dynamic.remove("Type").remove("Colors").remove("FadeColors").remove("Trail").remove("Flicker");
+    private static void fixFireworkStar(final ItemStackComponentizationFix.ItemStackData itemStack) {
+        itemStack.fixSubTag("Explosion", true, explosion -> {
+            itemStack.setComponent("minecraft:firework_explosion", fixFireworkExplosion(explosion));
+            return explosion.remove("Type").remove("Colors").remove("FadeColors").remove("Trail").remove("Flicker");
         });
     }
 
-    private static void fixFireworkRocket(ItemStackComponentizationFix.ItemStackData itemStackData) {
-        itemStackData.fixSubTag(
+    private static void fixFireworkRocket(final ItemStackComponentizationFix.ItemStackData itemStack) {
+        itemStack.fixSubTag(
             "Fireworks",
             true,
-            dynamic -> {
-                Stream<? extends Dynamic<?>> stream = dynamic.get("Explosions").asStream().map(ItemStackComponentizationFix::fixFireworkExplosion);
-                int i = dynamic.get("Flight").asInt(0);
-                itemStackData.setComponent(
-                    "minecraft:fireworks", dynamic.emptyMap().set("explosions", dynamic.createList(stream)).set("flight_duration", dynamic.createByte((byte)i))
+            fireworks -> {
+                Stream<? extends Dynamic<?>> explosions = fireworks.get("Explosions").asStream().map(ItemStackComponentizationFix::fixFireworkExplosion);
+                int flight = fireworks.get("Flight").asInt(0);
+                itemStack.setComponent(
+                    "minecraft:fireworks",
+                    fireworks.emptyMap().set("explosions", fireworks.createList(explosions)).set("flight_duration", fireworks.createByte((byte)flight))
                 );
-                return dynamic.remove("Explosions").remove("Flight");
+                return fireworks.remove("Explosions").remove("Flight");
             }
         );
     }
 
-    private static Dynamic<?> fixFireworkExplosion(Dynamic<?> dynamic) {
-        dynamic = dynamic.set("shape", dynamic.createString(switch (dynamic.get("Type").asInt(0)) {
+    private static Dynamic<?> fixFireworkExplosion(Dynamic<?> explosion) {
+        explosion = explosion.set("shape", explosion.createString(switch (explosion.get("Type").asInt(0)) {
             case 1 -> "large_ball";
             case 2 -> "star";
             case 3 -> "creeper";
             case 4 -> "burst";
             default -> "small_ball";
         })).remove("Type");
-        dynamic = dynamic.renameField("Colors", "colors");
-        dynamic = dynamic.renameField("FadeColors", "fade_colors");
-        dynamic = dynamic.renameField("Trail", "has_trail");
-        return dynamic.renameField("Flicker", "has_twinkle");
+        explosion = explosion.renameField("Colors", "colors");
+        explosion = explosion.renameField("FadeColors", "fade_colors");
+        explosion = explosion.renameField("Trail", "has_trail");
+        return explosion.renameField("Flicker", "has_twinkle");
     }
 
-    public static Dynamic<?> fixProfile(Dynamic<?> dynamic) {
-        Optional<String> optional = dynamic.asString().result();
-        if (optional.isPresent()) {
-            return isValidPlayerName(optional.get()) ? dynamic.emptyMap().set("name", dynamic.createString(optional.get())) : dynamic.emptyMap();
+    public static Dynamic<?> fixProfile(final Dynamic<?> dynamic) {
+        Optional<String> simpleName = dynamic.asString().result();
+        if (simpleName.isPresent()) {
+            return isValidPlayerName(simpleName.get()) ? dynamic.emptyMap().set("name", dynamic.createString(simpleName.get())) : dynamic.emptyMap();
         }
 
-        String string = dynamic.get("Name").asString("");
-        Optional<? extends Dynamic<?>> optional2 = dynamic.get("Id").result();
-        Dynamic<?> dynamic2 = fixProfileProperties(dynamic.get("Properties"));
-        Dynamic<?> dynamic3 = dynamic.emptyMap();
-        if (isValidPlayerName(string)) {
-            dynamic3 = dynamic3.set("name", dynamic.createString(string));
+        String name = dynamic.get("Name").asString("");
+        Optional<? extends Dynamic<?>> id = dynamic.get("Id").result();
+        Dynamic<?> properties = fixProfileProperties(dynamic.get("Properties"));
+        Dynamic<?> profile = dynamic.emptyMap();
+        if (isValidPlayerName(name)) {
+            profile = profile.set("name", dynamic.createString(name));
         }
 
-        if (optional2.isPresent()) {
-            dynamic3 = dynamic3.set("id", (Dynamic<?>)optional2.get());
+        if (id.isPresent()) {
+            profile = profile.set("id", (Dynamic<?>)id.get());
         }
 
-        if (dynamic2 != null) {
-            dynamic3 = dynamic3.set("properties", dynamic2);
+        if (properties != null) {
+            profile = profile.set("properties", properties);
         }
 
-        return dynamic3;
+        return profile;
     }
 
-    private static boolean isValidPlayerName(String string) {
-        return string.length() > 16 ? false : string.chars().filter(i -> i <= 32 || i >= 127).findAny().isEmpty();
+    private static boolean isValidPlayerName(final String name) {
+        return name.length() > 16 ? false : name.chars().filter(c -> c <= 32 || c >= 127).findAny().isEmpty();
     }
 
-    private static @Nullable Dynamic<?> fixProfileProperties(OptionalDynamic<?> optionalDynamic) {
-        Map<String, List<Pair<String, Optional<String>>>> map = optionalDynamic.asMap(dynamic -> dynamic.asString(""), dynamic -> dynamic.asList(dynamicx -> {
-            String string = dynamicx.get("Value").asString("");
-            Optional<String> optional = dynamicx.get("Signature").asString().result();
-            return Pair.of(string, optional);
+    private static @Nullable Dynamic<?> fixProfileProperties(final OptionalDynamic<?> dynamic) {
+        Map<String, List<Pair<String, Optional<String>>>> properties = dynamic.asMap(key -> key.asString(""), list -> list.asList(property -> {
+            String value = property.get("Value").asString("");
+            Optional<String> signature = property.get("Signature").asString().result();
+            return Pair.of(value, signature);
         }));
-        return map.isEmpty()
-            ? null
-            : optionalDynamic.createList(
-                map.entrySet()
-                    .stream()
-                    .flatMap(
-                        entry -> entry.getValue()
-                            .stream()
-                            .map(
-                                pair -> {
-                                    Dynamic<?> dynamic = optionalDynamic.emptyMap()
-                                        .set("name", optionalDynamic.createString(entry.getKey()))
-                                        .set("value", optionalDynamic.createString(pair.getFirst()));
-                                    Optional<String> optional = pair.getSecond();
-                                    return optional.isPresent() ? dynamic.set("signature", optionalDynamic.createString(optional.get())) : dynamic;
-                                }
-                            )
-                    )
-            );
+        return properties.isEmpty() ? null : dynamic.createList(properties.entrySet().stream().flatMap(entry -> entry.getValue().stream().map(pair -> {
+            Dynamic<?> property = dynamic.emptyMap().set("name", dynamic.createString(entry.getKey())).set("value", dynamic.createString(pair.getFirst()));
+            Optional<String> signature = pair.getSecond();
+            return signature.isPresent() ? property.set("signature", dynamic.createString(signature.get())) : property;
+        })));
     }
 
     @Override
@@ -710,115 +705,115 @@ public class ItemStackComponentizationFix extends DataFix {
             this.getInputSchema().getType(References.ITEM_STACK),
             this.getOutputSchema().getType(References.ITEM_STACK),
             dynamic -> {
-                Optional<? extends Dynamic<?>> optional = ItemStackComponentizationFix.ItemStackData.read(dynamic).map(itemStackData -> {
-                    fixItemStack(itemStackData, itemStackData.tag);
-                    return itemStackData.write();
+                Optional<? extends Dynamic<?>> fixedItemStack = ItemStackComponentizationFix.ItemStackData.read(dynamic).map(itemStack -> {
+                    fixItemStack(itemStack, itemStack.tag);
+                    return itemStack.write();
                 });
-                return DataFixUtils.orElse(optional, dynamic);
+                return DataFixUtils.orElse(fixedItemStack, dynamic);
             }
         );
     }
 
-    static class ItemStackData {
+    private static class ItemStackData {
         private final String item;
         private final int count;
         private Dynamic<?> components;
         private final Dynamic<?> remainder;
-        Dynamic<?> tag;
+        private Dynamic<?> tag;
 
-        private ItemStackData(String string, int i, Dynamic<?> dynamic) {
-            this.item = NamespacedSchema.ensureNamespaced(string);
-            this.count = i;
-            this.components = dynamic.emptyMap();
-            this.tag = dynamic.get("tag").orElseEmptyMap();
-            this.remainder = dynamic.remove("tag");
+        private ItemStackData(final String item, final int count, final Dynamic<?> remainder) {
+            this.item = NamespacedSchema.ensureNamespaced(item);
+            this.count = count;
+            this.components = remainder.emptyMap();
+            this.tag = remainder.get("tag").orElseEmptyMap();
+            this.remainder = remainder.remove("tag");
         }
 
-        public static Optional<ItemStackComponentizationFix.ItemStackData> read(Dynamic<?> dynamic) {
+        public static Optional<ItemStackComponentizationFix.ItemStackData> read(final Dynamic<?> dynamic) {
             return dynamic.get("id")
                 .asString()
                 .apply2stable(
-                    (string, number) -> new ItemStackComponentizationFix.ItemStackData(string, number.intValue(), dynamic.remove("id").remove("Count")),
+                    (item, count) -> new ItemStackComponentizationFix.ItemStackData(item, count.intValue(), dynamic.remove("id").remove("Count")),
                     dynamic.get("Count").asNumber()
                 )
                 .result();
         }
 
-        public OptionalDynamic<?> removeTag(String string) {
-            OptionalDynamic<?> optionalDynamic = this.tag.get(string);
-            this.tag = this.tag.remove(string);
-            return optionalDynamic;
+        public OptionalDynamic<?> removeTag(final String key) {
+            OptionalDynamic<?> value = this.tag.get(key);
+            this.tag = this.tag.remove(key);
+            return value;
         }
 
-        public void setComponent(String string, Dynamic<?> dynamic) {
-            this.components = this.components.set(string, dynamic);
+        public void setComponent(final String type, final Dynamic<?> value) {
+            this.components = this.components.set(type, value);
         }
 
-        public void setComponent(String string, OptionalDynamic<?> optionalDynamic) {
-            optionalDynamic.result().ifPresent(dynamic -> this.components = this.components.set(string, (Dynamic<?>)dynamic));
+        public void setComponent(final String type, final OptionalDynamic<?> optionalValue) {
+            optionalValue.result().ifPresent(value -> this.components = this.components.set(type, (Dynamic<?>)value));
         }
 
-        public Dynamic<?> moveTagInto(String string, Dynamic<?> dynamic, String string2) {
-            Optional<? extends Dynamic<?>> optional = this.removeTag(string).result();
-            return optional.isPresent() ? dynamic.set(string2, (Dynamic<?>)optional.get()) : dynamic;
+        public Dynamic<?> moveTagInto(final String fromKey, final Dynamic<?> target, final String toKey) {
+            Optional<? extends Dynamic<?>> value = this.removeTag(fromKey).result();
+            return value.isPresent() ? target.set(toKey, (Dynamic<?>)value.get()) : target;
         }
 
-        public void moveTagToComponent(String string, String string2, Dynamic<?> dynamic) {
-            Optional<? extends Dynamic<?>> optional = this.removeTag(string).result();
-            if (optional.isPresent() && !optional.get().equals(dynamic)) {
-                this.setComponent(string2, (Dynamic<?>)optional.get());
+        public void moveTagToComponent(final String key, final String type, final Dynamic<?> defaultValue) {
+            Optional<? extends Dynamic<?>> value = this.removeTag(key).result();
+            if (value.isPresent() && !value.get().equals(defaultValue)) {
+                this.setComponent(type, (Dynamic<?>)value.get());
             }
         }
 
-        public void moveTagToComponent(String string, String string2) {
-            this.removeTag(string).result().ifPresent(dynamic -> this.setComponent(string2, (Dynamic<?>)dynamic));
+        public void moveTagToComponent(final String key, final String type) {
+            this.removeTag(key).result().ifPresent(value -> this.setComponent(type, (Dynamic<?>)value));
         }
 
-        public void fixSubTag(String string, boolean bl, UnaryOperator<Dynamic<?>> unaryOperator) {
-            OptionalDynamic<?> optionalDynamic = this.tag.get(string);
-            if (!bl || !optionalDynamic.result().isEmpty()) {
-                Dynamic<?> dynamic = optionalDynamic.orElseEmptyMap();
-                dynamic = unaryOperator.apply(dynamic);
-                if (dynamic.equals(dynamic.emptyMap())) {
-                    this.tag = this.tag.remove(string);
+        public void fixSubTag(final String key, final boolean dontFixWhenFieldIsMissing, final UnaryOperator<Dynamic<?>> function) {
+            OptionalDynamic<?> value = this.tag.get(key);
+            if (!dontFixWhenFieldIsMissing || !value.result().isEmpty()) {
+                Dynamic<?> map = value.orElseEmptyMap();
+                map = function.apply(map);
+                if (map.equals(map.emptyMap())) {
+                    this.tag = this.tag.remove(key);
                 } else {
-                    this.tag = this.tag.set(string, dynamic);
+                    this.tag = this.tag.set(key, map);
                 }
             }
         }
 
         public Dynamic<?> write() {
-            Dynamic<?> dynamic = this.tag.emptyMap().set("id", this.tag.createString(this.item)).set("count", this.tag.createInt(this.count));
+            Dynamic<?> result = this.tag.emptyMap().set("id", this.tag.createString(this.item)).set("count", this.tag.createInt(this.count));
             if (!this.tag.equals(this.tag.emptyMap())) {
                 this.components = this.components.set("minecraft:custom_data", this.tag);
             }
 
             if (!this.components.equals(this.tag.emptyMap())) {
-                dynamic = dynamic.set("components", this.components);
+                result = result.set("components", this.components);
             }
 
-            return mergeRemainder(dynamic, this.remainder);
+            return mergeRemainder(result, this.remainder);
         }
 
-        private static <T> Dynamic<T> mergeRemainder(Dynamic<T> dynamic, Dynamic<?> dynamic2) {
-            DynamicOps<T> dynamicOps = dynamic.getOps();
-            return dynamicOps.getMap(dynamic.getValue())
-                .flatMap(mapLike -> dynamicOps.mergeToMap(dynamic2.convert(dynamicOps).getValue(), (MapLike<T>)mapLike))
-                .map(object -> new Dynamic<>(dynamicOps, (T)object))
+        private static <T> Dynamic<T> mergeRemainder(final Dynamic<T> itemStack, final Dynamic<?> remainder) {
+            DynamicOps<T> ops = itemStack.getOps();
+            return ops.getMap(itemStack.getValue())
+                .flatMap(itemStackMap -> ops.mergeToMap(remainder.convert(ops).getValue(), (MapLike<T>)itemStackMap))
+                .map(merged -> new Dynamic<>(ops, (T)merged))
                 .result()
-                .orElse(dynamic);
+                .orElse(itemStack);
         }
 
-        public boolean is(String string) {
-            return this.item.equals(string);
+        public boolean is(final String id) {
+            return this.item.equals(id);
         }
 
-        public boolean is(Set<String> set) {
-            return set.contains(this.item);
+        public boolean is(final Set<String> ids) {
+            return ids.contains(this.item);
         }
 
-        public boolean hasComponent(String string) {
-            return this.components.get(string).result().isPresent();
+        public boolean hasComponent(final String id) {
+            return this.components.get(id).result().isPresent();
         }
     }
 }

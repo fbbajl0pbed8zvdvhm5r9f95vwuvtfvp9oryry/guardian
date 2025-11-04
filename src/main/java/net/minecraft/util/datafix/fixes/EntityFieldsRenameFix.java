@@ -10,22 +10,22 @@ import java.util.Map.Entry;
 public class EntityFieldsRenameFix extends NamedEntityFix {
     private final Map<String, String> renames;
 
-    public EntityFieldsRenameFix(Schema schema, String string, String string2, Map<String, String> map) {
-        super(schema, false, string, References.ENTITY, string2);
-        this.renames = map;
+    public EntityFieldsRenameFix(final Schema outputSchema, final String name, final String entityType, final Map<String, String> renames) {
+        super(outputSchema, false, name, References.ENTITY, entityType);
+        this.renames = renames;
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
+    public Dynamic<?> fixTag(Dynamic<?> data) {
         for (Entry<String, String> entry : this.renames.entrySet()) {
-            dynamic = dynamic.renameField(entry.getKey(), entry.getValue());
+            data = data.renameField(entry.getKey(), entry.getValue());
         }
 
-        return dynamic;
+        return data;
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixTag);
     }
 }
 

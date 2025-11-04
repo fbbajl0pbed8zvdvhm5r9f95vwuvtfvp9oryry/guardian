@@ -31,85 +31,84 @@ public abstract class AbstractCandleBlock extends Block {
     @Override
     protected abstract MapCodec<? extends AbstractCandleBlock> codec();
 
-    protected AbstractCandleBlock(BlockBehaviour.Properties properties) {
+    protected AbstractCandleBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
-    protected abstract Iterable<Vec3> getParticleOffsets(BlockState blockState);
+    protected abstract Iterable<Vec3> getParticleOffsets(final BlockState state);
 
-    public static boolean isLit(BlockState blockState) {
-        return blockState.hasProperty(LIT) && (blockState.is(BlockTags.CANDLES) || blockState.is(BlockTags.CANDLE_CAKES)) && blockState.getValue(LIT);
+    public static boolean isLit(final BlockState state) {
+        return state.hasProperty(LIT) && (state.is(BlockTags.CANDLES) || state.is(BlockTags.CANDLE_CAKES)) && state.getValue(LIT);
     }
 
     @Override
-    protected void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
-        if (!level.isClientSide() && projectile.isOnFire() && this.canBeLit(blockState)) {
-            setLit(level, blockState, blockHitResult.getBlockPos(), true);
+    protected void onProjectileHit(final Level level, final BlockState state, final BlockHitResult blockHit, final Projectile projectile) {
+        if (!level.isClientSide() && projectile.isOnFire() && this.canBeLit(state)) {
+            setLit(level, state, blockHit.getBlockPos(), true);
         }
     }
 
-    protected boolean canBeLit(BlockState blockState) {
-        return !blockState.getValue(LIT);
+    protected boolean canBeLit(final BlockState state) {
+        return !state.getValue(LIT);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(LIT)) {
-            this.getParticleOffsets(blockState)
-                .forEach(vec3 -> addParticlesAndSound(level, vec3.add(blockPos.getX(), blockPos.getY(), blockPos.getZ()), randomSource));
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(LIT)) {
+            this.getParticleOffsets(state).forEach(particlePos -> addParticlesAndSound(level, particlePos.add(pos.getX(), pos.getY(), pos.getZ()), random));
         }
     }
 
-    private static void addParticlesAndSound(Level level, Vec3 vec3, RandomSource randomSource) {
-        float f = randomSource.nextFloat();
-        if (f < 0.3F) {
-            level.addParticle(ParticleTypes.SMOKE, vec3.x, vec3.y, vec3.z, 0.0, 0.0, 0.0);
-            if (f < 0.17F) {
+    private static void addParticlesAndSound(final Level level, final Vec3 pos, final RandomSource random) {
+        float chance = random.nextFloat();
+        if (chance < 0.3F) {
+            level.addParticle(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 0.0, 0.0, 0.0);
+            if (chance < 0.17F) {
                 level.playLocalSound(
-                    vec3.x + 0.5,
-                    vec3.y + 0.5,
-                    vec3.z + 0.5,
+                    pos.x + 0.5,
+                    pos.y + 0.5,
+                    pos.z + 0.5,
                     SoundEvents.CANDLE_AMBIENT,
                     SoundSource.BLOCKS,
-                    1.0F + randomSource.nextFloat(),
-                    randomSource.nextFloat() * 0.7F + 0.3F,
+                    1.0F + random.nextFloat(),
+                    random.nextFloat() * 0.7F + 0.3F,
                     false
                 );
             }
         }
 
-        level.addParticle(ParticleTypes.SMALL_FLAME, vec3.x, vec3.y, vec3.z, 0.0, 0.0, 0.0);
+        level.addParticle(ParticleTypes.SMALL_FLAME, pos.x, pos.y, pos.z, 0.0, 0.0, 0.0);
     }
 
-    public static void extinguish(@Nullable Player player, BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos) {
-        setLit(levelAccessor, blockState, blockPos, false);
-        if (blockState.getBlock() instanceof AbstractCandleBlock) {
-            ((AbstractCandleBlock)blockState.getBlock())
-                .getParticleOffsets(blockState)
+    public static void extinguish(final @Nullable Player player, final BlockState state, final LevelAccessor level, final BlockPos pos) {
+        setLit(level, state, pos, false);
+        if (state.getBlock() instanceof AbstractCandleBlock) {
+            ((AbstractCandleBlock)state.getBlock())
+                .getParticleOffsets(state)
                 .forEach(
-                    vec3 -> levelAccessor.addParticle(
-                        ParticleTypes.SMOKE, blockPos.getX() + vec3.x(), blockPos.getY() + vec3.y(), blockPos.getZ() + vec3.z(), 0.0, 0.1F, 0.0
+                    particlePos -> level.addParticle(
+                        ParticleTypes.SMOKE, pos.getX() + particlePos.x(), pos.getY() + particlePos.y(), pos.getZ() + particlePos.z(), 0.0, 0.1F, 0.0
                     )
                 );
         }
 
-        levelAccessor.playSound(null, blockPos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
-        levelAccessor.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+        level.playSound(null, pos, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
     }
 
-    private static void setLit(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, boolean bl) {
-        levelAccessor.setBlock(blockPos, blockState.setValue(LIT, bl), 11);
+    private static void setLit(final LevelAccessor level, final BlockState state, final BlockPos pos, final boolean lit) {
+        level.setBlock(pos, state.setValue(LIT, lit), 11);
     }
 
     @Override
     protected void onExplosionHit(
-        BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Explosion explosion, BiConsumer<ItemStack, BlockPos> biConsumer
+        final BlockState state, final ServerLevel level, final BlockPos pos, final Explosion explosion, final BiConsumer<ItemStack, BlockPos> onHit
     ) {
-        if (explosion.canTriggerBlocks() && blockState.getValue(LIT)) {
-            extinguish(null, blockState, serverLevel, blockPos);
+        if (explosion.canTriggerBlocks() && state.getValue(LIT)) {
+            extinguish(null, state, level, pos);
         }
 
-        super.onExplosionHit(blockState, serverLevel, blockPos, explosion, biConsumer);
+        super.onExplosionHit(state, level, pos, explosion, onHit);
     }
 }
 

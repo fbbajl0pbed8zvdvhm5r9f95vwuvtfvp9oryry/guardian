@@ -53,20 +53,20 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
     private Checkbox attestation;
     protected Button sendButton;
 
-    protected AbstractReportScreen(Component component, Screen screen, ReportingContext reportingContext, B builder) {
-        super(component);
-        this.lastScreen = screen;
+    protected AbstractReportScreen(final Component title, final Screen lastScreen, final ReportingContext reportingContext, final B reportBuilder) {
+        super(title);
+        this.lastScreen = lastScreen;
         this.reportingContext = reportingContext;
-        this.reportBuilder = builder;
+        this.reportBuilder = reportBuilder;
     }
 
-    protected MultiLineEditBox createCommentBox(int i, int j, Consumer<String> consumer) {
-        AbuseReportLimits abuseReportLimits = this.reportingContext.sender().reportLimits();
-        MultiLineEditBox multiLineEditBox = MultiLineEditBox.builder().setPlaceholder(DESCRIBE_PLACEHOLDER).build(this.font, i, j, MORE_COMMENTS_NARRATION);
-        multiLineEditBox.setValue(this.reportBuilder.comments());
-        multiLineEditBox.setCharacterLimit(abuseReportLimits.maxOpinionCommentsLength());
-        multiLineEditBox.setValueListener(consumer);
-        return multiLineEditBox;
+    protected MultiLineEditBox createCommentBox(final int width, final int height, final Consumer<String> valueListener) {
+        AbuseReportLimits reportLimits = this.reportingContext.sender().reportLimits();
+        MultiLineEditBox commentBox = MultiLineEditBox.builder().setPlaceholder(DESCRIBE_PLACEHOLDER).build(this.font, width, height, MORE_COMMENTS_NARRATION);
+        commentBox.setValue(this.reportBuilder.comments());
+        commentBox.setCharacterLimit(reportLimits.maxOpinionCommentsLength());
+        commentBox.setValueListener(valueListener);
+        return commentBox;
     }
 
     @Override
@@ -76,8 +76,8 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
         this.addContent();
         this.createFooter();
         this.onReportChanged();
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -90,13 +90,15 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
 
     protected void createFooter() {
         this.attestation = this.layout
-            .addChild(Checkbox.builder(ATTESTATION_CHECKBOX, this.font).selected(this.reportBuilder.attested()).maxWidth(280).onValueChange((checkbox, bl) -> {
-                this.reportBuilder.setAttested(bl);
-                this.onReportChanged();
-            }).build());
-        LinearLayout linearLayout = this.layout.addChild(LinearLayout.horizontal().spacing(8));
-        linearLayout.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).width(120).build());
-        this.sendButton = linearLayout.addChild(Button.builder(SEND_REPORT, button -> this.sendReport()).width(120).build());
+            .addChild(
+                Checkbox.builder(ATTESTATION_CHECKBOX, this.font).selected(this.reportBuilder.attested()).maxWidth(280).onValueChange((checkbox, value) -> {
+                    this.reportBuilder.setAttested(value);
+                    this.onReportChanged();
+                }).build()
+            );
+        LinearLayout buttonsLayout = this.layout.addChild(LinearLayout.horizontal().spacing(8));
+        buttonsLayout.addChild(Button.builder(CommonComponents.GUI_BACK, b -> this.onClose()).width(120).build());
+        this.sendButton = buttonsLayout.addChild(Button.builder(SEND_REPORT, b -> this.sendReport()).width(120).build());
     }
 
     protected void onReportChanged() {
@@ -113,12 +115,12 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
 
     protected void sendReport() {
         this.reportBuilder.build(this.reportingContext).ifLeft(result -> {
-            CompletableFuture<?> completableFuture = this.reportingContext.sender().send(result.id(), result.reportType(), result.report());
+            CompletableFuture<?> sendFuture = this.reportingContext.sender().send(result.id(), result.reportType(), result.report());
             this.minecraft.setScreen(GenericWaitingScreen.createWaiting(REPORT_SENDING_TITLE, CommonComponents.GUI_CANCEL, () -> {
                 this.minecraft.setScreen(this);
-                completableFuture.cancel(true);
+                sendFuture.cancel(true);
             }));
-            completableFuture.handleAsync((object, throwable) -> {
+            sendFuture.handleAsync((ok, throwable) -> {
                 if (throwable == null) {
                     this.onReportSendSuccess();
                 } else {
@@ -131,7 +133,7 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
 
                 return null;
             }, this.minecraft);
-        }).ifRight(cannotBuildReason -> this.displayReportSendError(cannotBuildReason.message()));
+        }).ifRight(reason -> this.displayReportSendError(reason.message()));
     }
 
     private void onReportSendSuccess() {
@@ -142,31 +144,31 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
             );
     }
 
-    private void onReportSendError(Throwable throwable) {
+    private void onReportSendError(final Throwable throwable) {
         LOGGER.error("Encountered error while sending abuse report", throwable);
-        Component component;
-        if (throwable.getCause() instanceof ThrowingComponent throwingComponent) {
-            component = throwingComponent.getComponent();
+        Component message;
+        if (throwable.getCause() instanceof ThrowingComponent error) {
+            message = error.getComponent();
         } else {
-            component = REPORT_SEND_GENERIC_ERROR;
+            message = REPORT_SEND_GENERIC_ERROR;
         }
 
-        this.displayReportSendError(component);
+        this.displayReportSendError(message);
     }
 
-    private void displayReportSendError(Component component) {
-        Component component2 = component.copy().withStyle(ChatFormatting.RED);
+    private void displayReportSendError(final Component message) {
+        Component styledMessage = message.copy().withStyle(ChatFormatting.RED);
         this.minecraft
-            .setScreen(GenericWaitingScreen.createCompleted(REPORT_ERROR_TITLE, component2, CommonComponents.GUI_BACK, () -> this.minecraft.setScreen(this)));
+            .setScreen(GenericWaitingScreen.createCompleted(REPORT_ERROR_TITLE, styledMessage, CommonComponents.GUI_BACK, () -> this.minecraft.setScreen(this)));
     }
 
-    void saveDraft() {
+    private void saveDraft() {
         if (this.reportBuilder.hasContent()) {
             this.reportingContext.setReportDraft(this.reportBuilder.report().copy());
         }
     }
 
-    void clearDraft() {
+    private void clearDraft() {
         this.reportingContext.setReportDraft(null);
     }
 
@@ -186,7 +188,7 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
     }
 
     @Environment(EnvType.CLIENT)
-    class DiscardReportWarningScreen extends WarningScreen {
+    private class DiscardReportWarningScreen extends WarningScreen {
         private static final Component TITLE = Component.translatable("gui.abuseReport.discard.title").withStyle(ChatFormatting.BOLD);
         private static final Component MESSAGE = Component.translatable("gui.abuseReport.discard.content");
         private static final Component RETURN = Component.translatable("gui.abuseReport.discard.return");
@@ -199,19 +201,19 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
 
         @Override
         protected Layout addFooterButtons() {
-            LinearLayout linearLayout = LinearLayout.vertical().spacing(8);
-            linearLayout.defaultCellSetting().alignHorizontallyCenter();
-            LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.horizontal().spacing(8));
-            linearLayout2.addChild(Button.builder(RETURN, button -> this.onClose()).build());
-            linearLayout2.addChild(Button.builder(DRAFT, button -> {
+            LinearLayout footer = LinearLayout.vertical().spacing(8);
+            footer.defaultCellSetting().alignHorizontallyCenter();
+            LinearLayout firstFooterRow = footer.addChild(LinearLayout.horizontal().spacing(8));
+            firstFooterRow.addChild(Button.builder(RETURN, button -> this.onClose()).build());
+            firstFooterRow.addChild(Button.builder(DRAFT, button -> {
                 AbstractReportScreen.this.saveDraft();
                 this.minecraft.setScreen(AbstractReportScreen.this.lastScreen);
             }).build());
-            linearLayout.addChild(Button.builder(DISCARD, button -> {
+            footer.addChild(Button.builder(DISCARD, button -> {
                 AbstractReportScreen.this.clearDraft();
                 this.minecraft.setScreen(AbstractReportScreen.this.lastScreen);
             }).build());
-            return linearLayout;
+            return footer;
         }
 
         @Override

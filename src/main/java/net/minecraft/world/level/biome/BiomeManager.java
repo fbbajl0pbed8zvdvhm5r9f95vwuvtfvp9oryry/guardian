@@ -15,96 +15,98 @@ public class BiomeManager {
     private final BiomeManager.NoiseBiomeSource noiseBiomeSource;
     private final long biomeZoomSeed;
 
-    public BiomeManager(BiomeManager.NoiseBiomeSource noiseBiomeSource, long l) {
+    public BiomeManager(final BiomeManager.NoiseBiomeSource noiseBiomeSource, final long seed) {
         this.noiseBiomeSource = noiseBiomeSource;
-        this.biomeZoomSeed = l;
+        this.biomeZoomSeed = seed;
     }
 
-    public static long obfuscateSeed(long l) {
-        return Hashing.sha256().hashLong(l).asLong();
+    public static long obfuscateSeed(final long seed) {
+        return Hashing.sha256().hashLong(seed).asLong();
     }
 
-    public BiomeManager withDifferentSource(BiomeManager.NoiseBiomeSource noiseBiomeSource) {
-        return new BiomeManager(noiseBiomeSource, this.biomeZoomSeed);
+    public BiomeManager withDifferentSource(final BiomeManager.NoiseBiomeSource biomeSource) {
+        return new BiomeManager(biomeSource, this.biomeZoomSeed);
     }
 
-    public Holder<Biome> getBiome(BlockPos blockPos) {
-        int i = blockPos.getX() - 2;
-        int j = blockPos.getY() - 2;
-        int k = blockPos.getZ() - 2;
-        int l = i >> 2;
-        int m = j >> 2;
-        int n = k >> 2;
-        double d = (i & 3) / 4.0;
-        double e = (j & 3) / 4.0;
-        double f = (k & 3) / 4.0;
-        int o = 0;
-        double g = Double.POSITIVE_INFINITY;
+    public Holder<Biome> getBiome(final BlockPos pos) {
+        int absX = pos.getX() - 2;
+        int absY = pos.getY() - 2;
+        int absZ = pos.getZ() - 2;
+        int parentX = absX >> 2;
+        int parentY = absY >> 2;
+        int parentZ = absZ >> 2;
+        double fractX = (absX & 3) / 4.0;
+        double fractY = (absY & 3) / 4.0;
+        double fractZ = (absZ & 3) / 4.0;
+        int minI = 0;
+        double minFiddledDistance = Double.POSITIVE_INFINITY;
 
-        for (int p = 0; p < 8; p++) {
-            boolean bl = (p & 4) == 0;
-            boolean bl2 = (p & 2) == 0;
-            boolean bl3 = (p & 1) == 0;
-            int q = bl ? l : l + 1;
-            int r = bl2 ? m : m + 1;
-            int s = bl3 ? n : n + 1;
-            double h = bl ? d : d - 1.0;
-            double t = bl2 ? e : e - 1.0;
-            double u = bl3 ? f : f - 1.0;
-            double v = getFiddledDistance(this.biomeZoomSeed, q, r, s, h, t, u);
-            if (g > v) {
-                o = p;
-                g = v;
+        for (int i = 0; i < 8; i++) {
+            boolean xEven = (i & 4) == 0;
+            boolean yEven = (i & 2) == 0;
+            boolean zEven = (i & 1) == 0;
+            int cornerX = xEven ? parentX : parentX + 1;
+            int cornerY = yEven ? parentY : parentY + 1;
+            int cornerZ = zEven ? parentZ : parentZ + 1;
+            double distanceX = xEven ? fractX : fractX - 1.0;
+            double distanceY = yEven ? fractY : fractY - 1.0;
+            double distanceZ = zEven ? fractZ : fractZ - 1.0;
+            double next = getFiddledDistance(this.biomeZoomSeed, cornerX, cornerY, cornerZ, distanceX, distanceY, distanceZ);
+            if (minFiddledDistance > next) {
+                minI = i;
+                minFiddledDistance = next;
             }
         }
 
-        int w = (o & 4) == 0 ? l : l + 1;
-        int x = (o & 2) == 0 ? m : m + 1;
-        int y = (o & 1) == 0 ? n : n + 1;
-        return this.noiseBiomeSource.getNoiseBiome(w, x, y);
+        int biomeX = (minI & 4) == 0 ? parentX : parentX + 1;
+        int biomeY = (minI & 2) == 0 ? parentY : parentY + 1;
+        int biomeZ = (minI & 1) == 0 ? parentZ : parentZ + 1;
+        return this.noiseBiomeSource.getNoiseBiome(biomeX, biomeY, biomeZ);
     }
 
-    public Holder<Biome> getNoiseBiomeAtPosition(double d, double e, double f) {
-        int i = QuartPos.fromBlock(Mth.floor(d));
-        int j = QuartPos.fromBlock(Mth.floor(e));
-        int k = QuartPos.fromBlock(Mth.floor(f));
-        return this.getNoiseBiomeAtQuart(i, j, k);
+    public Holder<Biome> getNoiseBiomeAtPosition(final double x, final double y, final double z) {
+        int quartX = QuartPos.fromBlock(Mth.floor(x));
+        int quartY = QuartPos.fromBlock(Mth.floor(y));
+        int quartZ = QuartPos.fromBlock(Mth.floor(z));
+        return this.getNoiseBiomeAtQuart(quartX, quartY, quartZ);
     }
 
-    public Holder<Biome> getNoiseBiomeAtPosition(BlockPos blockPos) {
-        int i = QuartPos.fromBlock(blockPos.getX());
-        int j = QuartPos.fromBlock(blockPos.getY());
-        int k = QuartPos.fromBlock(blockPos.getZ());
-        return this.getNoiseBiomeAtQuart(i, j, k);
+    public Holder<Biome> getNoiseBiomeAtPosition(final BlockPos blockPos) {
+        int quartX = QuartPos.fromBlock(blockPos.getX());
+        int quartY = QuartPos.fromBlock(blockPos.getY());
+        int quartZ = QuartPos.fromBlock(blockPos.getZ());
+        return this.getNoiseBiomeAtQuart(quartX, quartY, quartZ);
     }
 
-    public Holder<Biome> getNoiseBiomeAtQuart(int i, int j, int k) {
-        return this.noiseBiomeSource.getNoiseBiome(i, j, k);
+    public Holder<Biome> getNoiseBiomeAtQuart(final int quartX, final int quartY, final int quartZ) {
+        return this.noiseBiomeSource.getNoiseBiome(quartX, quartY, quartZ);
     }
 
-    private static double getFiddledDistance(long l, int i, int j, int k, double d, double e, double f) {
-        long m = l;
-        m = LinearCongruentialGenerator.next(m, i);
-        m = LinearCongruentialGenerator.next(m, j);
-        m = LinearCongruentialGenerator.next(m, k);
-        m = LinearCongruentialGenerator.next(m, i);
-        m = LinearCongruentialGenerator.next(m, j);
-        m = LinearCongruentialGenerator.next(m, k);
-        double g = getFiddle(m);
-        m = LinearCongruentialGenerator.next(m, l);
-        double h = getFiddle(m);
-        m = LinearCongruentialGenerator.next(m, l);
-        double n = getFiddle(m);
-        return Mth.square(f + n) + Mth.square(e + h) + Mth.square(d + g);
+    private static double getFiddledDistance(
+        final long seed, final int xRandom, final int yRandom, final int zRandom, final double distanceX, final double distanceY, final double distanceZ
+    ) {
+        long rval = seed;
+        rval = LinearCongruentialGenerator.next(rval, xRandom);
+        rval = LinearCongruentialGenerator.next(rval, yRandom);
+        rval = LinearCongruentialGenerator.next(rval, zRandom);
+        rval = LinearCongruentialGenerator.next(rval, xRandom);
+        rval = LinearCongruentialGenerator.next(rval, yRandom);
+        rval = LinearCongruentialGenerator.next(rval, zRandom);
+        double fiddleX = getFiddle(rval);
+        rval = LinearCongruentialGenerator.next(rval, seed);
+        double fiddleY = getFiddle(rval);
+        rval = LinearCongruentialGenerator.next(rval, seed);
+        double fiddleZ = getFiddle(rval);
+        return Mth.square(distanceZ + fiddleZ) + Mth.square(distanceY + fiddleY) + Mth.square(distanceX + fiddleX);
     }
 
-    private static double getFiddle(long l) {
-        double d = Math.floorMod(l >> 24, 1024) / 1024.0;
-        return (d - 0.5) * 0.9;
+    private static double getFiddle(final long rval) {
+        double uniform = Math.floorMod(rval >> 24, 1024) / 1024.0;
+        return (uniform - 0.5) * 0.9;
     }
 
     public interface NoiseBiomeSource {
-        Holder<Biome> getNoiseBiome(int i, int j, int k);
+        Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ);
     }
 }
 

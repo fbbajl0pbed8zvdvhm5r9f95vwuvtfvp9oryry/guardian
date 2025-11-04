@@ -4,7 +4,7 @@ import java.util.function.Consumer;
 import net.minecraft.network.protocol.Packet;
 
 public interface ConfigurationTask {
-    void start(Consumer<Packet<?>> consumer);
+    void start(Consumer<Packet<?>> connection);
 
     default boolean tick() {
         return false;

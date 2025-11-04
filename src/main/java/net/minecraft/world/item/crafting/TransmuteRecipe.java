@@ -17,56 +17,56 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class TransmuteRecipe implements CraftingRecipe {
-    final String group;
-    final CraftingBookCategory category;
-    final Ingredient input;
-    final Ingredient material;
-    final TransmuteResult result;
+    private final String group;
+    private final CraftingBookCategory category;
+    private final Ingredient input;
+    private final Ingredient material;
+    private final TransmuteResult result;
     private @Nullable PlacementInfo placementInfo;
 
     public TransmuteRecipe(
-        String string, CraftingBookCategory craftingBookCategory, Ingredient ingredient, Ingredient ingredient2, TransmuteResult transmuteResult
+        final String group, final CraftingBookCategory category, final Ingredient input, final Ingredient material, final TransmuteResult result
     ) {
-        this.group = string;
-        this.category = craftingBookCategory;
-        this.input = ingredient;
-        this.material = ingredient2;
-        this.result = transmuteResult;
+        this.group = group;
+        this.category = category;
+        this.input = input;
+        this.material = material;
+        this.result = result;
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (craftingInput.ingredientCount() != 2) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (input.ingredientCount() != 2) {
             return false;
         }
 
-        boolean bl = false;
-        boolean bl2 = false;
+        boolean foundInput = false;
+        boolean foundMaterial = false;
 
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
-            if (!itemStack.isEmpty()) {
-                if (!bl && this.input.test(itemStack)) {
-                    if (this.result.isResultUnchanged(itemStack)) {
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack stack = input.getItem(slot);
+            if (!stack.isEmpty()) {
+                if (!foundInput && this.input.test(stack)) {
+                    if (this.result.isResultUnchanged(stack)) {
                         return false;
                     }
 
-                    bl = true;
+                    foundInput = true;
                 } else {
-                    if (bl2 || !this.material.test(itemStack)) {
+                    if (foundMaterial || !this.material.test(stack)) {
                         return false;
                     }
 
-                    bl2 = true;
+                    foundMaterial = true;
                 }
             }
         }
 
-        return bl && bl2;
+        return foundInput && foundMaterial;
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack = craftingInput.getItem(i);
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+        for (int slot = 0; slot < input.size(); slot++) {
+            ItemStack itemStack = input.getItem(slot);
             if (!itemStack.isEmpty() && this.input.test(itemStack)) {
                 return this.result.apply(itemStack);
             }
@@ -110,26 +110,26 @@ public class TransmuteRecipe implements CraftingRecipe {
 
     public static class Serializer implements RecipeSerializer<TransmuteRecipe> {
         private static final MapCodec<TransmuteRecipe> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Codec.STRING.optionalFieldOf("group", "").forGetter(transmuteRecipe -> transmuteRecipe.group),
-                    CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(transmuteRecipe -> transmuteRecipe.category),
-                    Ingredient.CODEC.fieldOf("input").forGetter(transmuteRecipe -> transmuteRecipe.input),
-                    Ingredient.CODEC.fieldOf("material").forGetter(transmuteRecipe -> transmuteRecipe.material),
-                    TransmuteResult.CODEC.fieldOf("result").forGetter(transmuteRecipe -> transmuteRecipe.result)
+            r -> r.group(
+                    Codec.STRING.optionalFieldOf("group", "").forGetter(o -> o.group),
+                    CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(o -> o.category),
+                    Ingredient.CODEC.fieldOf("input").forGetter(o -> o.input),
+                    Ingredient.CODEC.fieldOf("material").forGetter(o -> o.material),
+                    TransmuteResult.CODEC.fieldOf("result").forGetter(o -> o.result)
                 )
-                .apply(instance, TransmuteRecipe::new)
+                .apply(r, TransmuteRecipe::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, TransmuteRecipe> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
-            transmuteRecipe -> transmuteRecipe.group,
+            r -> r.group,
             CraftingBookCategory.STREAM_CODEC,
-            transmuteRecipe -> transmuteRecipe.category,
+            r -> r.category,
             Ingredient.CONTENTS_STREAM_CODEC,
-            transmuteRecipe -> transmuteRecipe.input,
+            r -> r.input,
             Ingredient.CONTENTS_STREAM_CODEC,
-            transmuteRecipe -> transmuteRecipe.material,
+            r -> r.material,
             TransmuteResult.STREAM_CODEC,
-            transmuteRecipe -> transmuteRecipe.result,
+            r -> r.result,
             TransmuteRecipe::new
         );
 

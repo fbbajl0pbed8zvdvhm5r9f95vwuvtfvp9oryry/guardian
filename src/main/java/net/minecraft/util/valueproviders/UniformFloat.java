@@ -9,38 +9,35 @@ import net.minecraft.util.RandomSource;
 
 public class UniformFloat extends FloatProvider {
     public static final MapCodec<UniformFloat> CODEC = RecordCodecBuilder.<UniformFloat>mapCodec(
-            instance -> instance.group(
-                    Codec.FLOAT.fieldOf("min_inclusive").forGetter(uniformFloat -> uniformFloat.minInclusive),
-                    Codec.FLOAT.fieldOf("max_exclusive").forGetter(uniformFloat -> uniformFloat.maxExclusive)
+            i -> i.group(
+                    Codec.FLOAT.fieldOf("min_inclusive").forGetter(u -> u.minInclusive), Codec.FLOAT.fieldOf("max_exclusive").forGetter(u -> u.maxExclusive)
                 )
-                .apply(instance, UniformFloat::new)
+                .apply(i, UniformFloat::new)
         )
         .validate(
-            uniformFloat -> uniformFloat.maxExclusive <= uniformFloat.minInclusive
-                ? DataResult.error(
-                    () -> "Max must be larger than min, min_inclusive: " + uniformFloat.minInclusive + ", max_exclusive: " + uniformFloat.maxExclusive
-                )
-                : DataResult.success(uniformFloat)
+            u -> u.maxExclusive <= u.minInclusive
+                ? DataResult.error(() -> "Max must be larger than min, min_inclusive: " + u.minInclusive + ", max_exclusive: " + u.maxExclusive)
+                : DataResult.success(u)
         );
     private final float minInclusive;
     private final float maxExclusive;
 
-    private UniformFloat(float f, float g) {
-        this.minInclusive = f;
-        this.maxExclusive = g;
+    private UniformFloat(final float minInclusive, final float maxExclusive) {
+        this.minInclusive = minInclusive;
+        this.maxExclusive = maxExclusive;
     }
 
-    public static UniformFloat of(float f, float g) {
-        if (g <= f) {
+    public static UniformFloat of(final float minInclusive, final float maxExclusive) {
+        if (maxExclusive <= minInclusive) {
             throw new IllegalArgumentException("Max must exceed min");
         } else {
-            return new UniformFloat(f, g);
+            return new UniformFloat(minInclusive, maxExclusive);
         }
     }
 
     @Override
-    public float sample(RandomSource randomSource) {
-        return Mth.randomBetween(randomSource, this.minInclusive, this.maxExclusive);
+    public float sample(final RandomSource random) {
+        return Mth.randomBetween(random, this.minInclusive, this.maxExclusive);
     }
 
     @Override

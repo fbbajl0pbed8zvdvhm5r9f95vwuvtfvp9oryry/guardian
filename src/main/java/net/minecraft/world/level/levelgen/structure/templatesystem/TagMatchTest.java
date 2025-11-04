@@ -8,15 +8,15 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class TagMatchTest extends RuleTest {
-    public static final MapCodec<TagMatchTest> CODEC = TagKey.codec(Registries.BLOCK).fieldOf("tag").xmap(TagMatchTest::new, tagMatchTest -> tagMatchTest.tag);
+    public static final MapCodec<TagMatchTest> CODEC = TagKey.codec(Registries.BLOCK).fieldOf("tag").xmap(TagMatchTest::new, t -> t.tag);
     private final TagKey<Block> tag;
 
-    public TagMatchTest(TagKey<Block> tagKey) {
-        this.tag = tagKey;
+    public TagMatchTest(final TagKey<Block> tag) {
+        this.tag = tag;
     }
 
     @Override
-    public boolean test(BlockState blockState, RandomSource randomSource) {
+    public boolean test(final BlockState blockState, final RandomSource random) {
         return blockState.is(this.tag);
     }
 

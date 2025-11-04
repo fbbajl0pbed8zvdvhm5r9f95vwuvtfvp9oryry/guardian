@@ -16,94 +16,95 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 public class EquipmentFormatFix extends DataFix {
-    public EquipmentFormatFix(Schema schema) {
-        super(schema, true);
+    public EquipmentFormatFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getTypeRaw(References.ITEM_STACK);
-        Type<?> type2 = this.getOutputSchema().getTypeRaw(References.ITEM_STACK);
-        OpticFinder<?> opticFinder = type.findField("id");
-        return this.fix(type, type2, opticFinder);
+        Type<?> oldItemStackType = this.getInputSchema().getTypeRaw(References.ITEM_STACK);
+        Type<?> newItemStackType = this.getOutputSchema().getTypeRaw(References.ITEM_STACK);
+        OpticFinder<?> idFinder = oldItemStackType.findField("id");
+        return this.fix(oldItemStackType, newItemStackType, idFinder);
     }
 
-    private <ItemStackOld, ItemStackNew> TypeRewriteRule fix(Type<ItemStackOld> type, Type<ItemStackNew> type2, OpticFinder<?> opticFinder) {
-        Type<Pair<String, Pair<Either<List<ItemStackOld>, Unit>, Pair<Either<List<ItemStackOld>, Unit>, Pair<Either<ItemStackOld, Unit>, Either<ItemStackOld, Unit>>>>>> type3 = DSL.named(
+    private <ItemStackOld, ItemStackNew> TypeRewriteRule fix(
+        final Type<ItemStackOld> oldItemStackType, final Type<ItemStackNew> newItemStackType, final OpticFinder<?> idFinder
+    ) {
+        Type<Pair<String, Pair<Either<List<ItemStackOld>, Unit>, Pair<Either<List<ItemStackOld>, Unit>, Pair<Either<ItemStackOld, Unit>, Either<ItemStackOld, Unit>>>>>> oldEquipmentType = DSL.named(
             References.ENTITY_EQUIPMENT.typeName(),
             DSL.and(
-                DSL.optional(DSL.field("ArmorItems", DSL.list(type))),
-                DSL.optional(DSL.field("HandItems", DSL.list(type))),
-                DSL.optional(DSL.field("body_armor_item", type)),
-                DSL.optional(DSL.field("saddle", type))
+                DSL.optional(DSL.field("ArmorItems", DSL.list(oldItemStackType))),
+                DSL.optional(DSL.field("HandItems", DSL.list(oldItemStackType))),
+                DSL.optional(DSL.field("body_armor_item", oldItemStackType)),
+                DSL.optional(DSL.field("saddle", oldItemStackType))
             )
         );
-        Type<Pair<String, Either<Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Dynamic<?>>>>>>>>>, Unit>>> type4 = DSL.named(
+        Type<Pair<String, Either<Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Pair<Either<ItemStackNew, Unit>, Dynamic<?>>>>>>>>>, Unit>>> newEquipmentType = DSL.named(
             References.ENTITY_EQUIPMENT.typeName(),
             DSL.optional(
                 DSL.field(
                     "equipment",
                     DSL.and(
-                        DSL.optional(DSL.field("mainhand", type2)),
-                        DSL.optional(DSL.field("offhand", type2)),
-                        DSL.optional(DSL.field("feet", type2)),
+                        DSL.optional(DSL.field("mainhand", newItemStackType)),
+                        DSL.optional(DSL.field("offhand", newItemStackType)),
+                        DSL.optional(DSL.field("feet", newItemStackType)),
                         DSL.and(
-                            DSL.optional(DSL.field("legs", type2)),
-                            DSL.optional(DSL.field("chest", type2)),
-                            DSL.optional(DSL.field("head", type2)),
-                            DSL.and(DSL.optional(DSL.field("body", type2)), DSL.optional(DSL.field("saddle", type2)), DSL.remainderType())
+                            DSL.optional(DSL.field("legs", newItemStackType)),
+                            DSL.optional(DSL.field("chest", newItemStackType)),
+                            DSL.optional(DSL.field("head", newItemStackType)),
+                            DSL.and(DSL.optional(DSL.field("body", newItemStackType)), DSL.optional(DSL.field("saddle", newItemStackType)), DSL.remainderType())
                         )
                     )
                 )
             )
         );
-        if (!type3.equals(this.getInputSchema().getType(References.ENTITY_EQUIPMENT))) {
+        if (!oldEquipmentType.equals(this.getInputSchema().getType(References.ENTITY_EQUIPMENT))) {
             throw new IllegalStateException("Input entity_equipment type does not match expected");
-        } else if (!type4.equals(this.getOutputSchema().getType(References.ENTITY_EQUIPMENT))) {
+        } else if (!newEquipmentType.equals(this.getOutputSchema().getType(References.ENTITY_EQUIPMENT))) {
             throw new IllegalStateException("Output entity_equipment type does not match expected");
         } else {
             return this.fixTypeEverywhere(
                 "EquipmentFormatFix",
-                type3,
-                type4,
-                dynamicOps -> {
-                    Predicate<ItemStackOld> predicate = object -> {
-                        Typed<ItemStackOld> typed = new Typed<>(type, dynamicOps, object);
-                        return typed.getOptional(opticFinder).isEmpty();
+                oldEquipmentType,
+                newEquipmentType,
+                ops -> {
+                    Predicate<ItemStackOld> isPlaceholder = itemStack -> {
+                        Typed<ItemStackOld> typed = new Typed<>(oldItemStackType, ops, itemStack);
+                        return typed.getOptional(idFinder).isEmpty();
                     };
-                    return pair -> {
-                        String string = pair.getFirst();
-                        Pair<Either<List<ItemStackOld>, Unit>, Pair<Either<List<ItemStackOld>, Unit>, Pair<Either<ItemStackOld, Unit>, Either<ItemStackOld, Unit>>>> pair2 = pair.getSecond();
-                        List<ItemStackOld> list = pair2.getFirst().map(Function.identity(), unit -> List.of());
-                        List<ItemStackOld> list2 = pair2.getSecond().getFirst().map(Function.identity(), unit -> List.of());
-                        Either<ItemStackOld, Unit> either = pair2.getSecond().getSecond().getFirst();
-                        Either<ItemStackOld, Unit> either2 = pair2.getSecond().getSecond().getSecond();
-                        Either<ItemStackOld, Unit> either3 = getItemFromList(0, list, predicate);
-                        Either<ItemStackOld, Unit> either4 = getItemFromList(1, list, predicate);
-                        Either<ItemStackOld, Unit> either5 = getItemFromList(2, list, predicate);
-                        Either<ItemStackOld, Unit> either6 = getItemFromList(3, list, predicate);
-                        Either<ItemStackOld, Unit> either7 = getItemFromList(0, list2, predicate);
-                        Either<ItemStackOld, Unit> either8 = getItemFromList(1, list2, predicate);
-                        return areAllEmpty(either, either2, either3, either4, either5, either6, either7, either8)
-                            ? Pair.of(string, Either.right(Unit.INSTANCE))
+                    return namedOldEquipment -> {
+                        String typeName = namedOldEquipment.getFirst();
+                        Pair<Either<List<ItemStackOld>, Unit>, Pair<Either<List<ItemStackOld>, Unit>, Pair<Either<ItemStackOld, Unit>, Either<ItemStackOld, Unit>>>> oldEquipment = namedOldEquipment.getSecond();
+                        List<ItemStackOld> armorItems = oldEquipment.getFirst().map(Function.identity(), ignored -> List.of());
+                        List<ItemStackOld> handItems = oldEquipment.getSecond().getFirst().map(Function.identity(), ignored -> List.of());
+                        Either<ItemStackOld, Unit> body = oldEquipment.getSecond().getSecond().getFirst();
+                        Either<ItemStackOld, Unit> saddle = oldEquipment.getSecond().getSecond().getSecond();
+                        Either<ItemStackOld, Unit> feet = getItemFromList(0, armorItems, isPlaceholder);
+                        Either<ItemStackOld, Unit> legs = getItemFromList(1, armorItems, isPlaceholder);
+                        Either<ItemStackOld, Unit> chest = getItemFromList(2, armorItems, isPlaceholder);
+                        Either<ItemStackOld, Unit> head = getItemFromList(3, armorItems, isPlaceholder);
+                        Either<ItemStackOld, Unit> mainhand = getItemFromList(0, handItems, isPlaceholder);
+                        Either<ItemStackOld, Unit> offhand = getItemFromList(1, handItems, isPlaceholder);
+                        return areAllEmpty(body, saddle, feet, legs, chest, head, mainhand, offhand)
+                            ? Pair.of(typeName, Either.right(Unit.INSTANCE))
                             : Pair.of(
-                                string,
+                                typeName,
                                 Either.left(
                                     Pair.of(
-                                        (Either<ItemStackNew, Unit>)either7,
+                                        (Either<ItemStackNew, Unit>)mainhand,
                                         Pair.of(
-                                            (Either<ItemStackNew, Unit>)either8,
+                                            (Either<ItemStackNew, Unit>)offhand,
                                             Pair.of(
-                                                (Either<ItemStackNew, Unit>)either3,
+                                                (Either<ItemStackNew, Unit>)feet,
                                                 Pair.of(
-                                                    (Either<ItemStackNew, Unit>)either4,
+                                                    (Either<ItemStackNew, Unit>)legs,
                                                     Pair.of(
-                                                        (Either<ItemStackNew, Unit>)either5,
+                                                        (Either<ItemStackNew, Unit>)chest,
                                                         Pair.of(
-                                                            (Either<ItemStackNew, Unit>)either6,
+                                                            (Either<ItemStackNew, Unit>)head,
                                                             Pair.of(
-                                                                (Either<ItemStackNew, Unit>)either,
-                                                                Pair.of((Either<ItemStackNew, Unit>)either2, new Dynamic(dynamicOps))
+                                                                (Either<ItemStackNew, Unit>)body, Pair.of((Either<ItemStackNew, Unit>)saddle, new Dynamic(ops))
                                                             )
                                                         )
                                                     )
@@ -120,9 +121,9 @@ public class EquipmentFormatFix extends DataFix {
     }
 
     @SafeVarargs
-    private static boolean areAllEmpty(Either<?, Unit>... eithers) {
-        for (Either<?, Unit> either : eithers) {
-            if (either.right().isEmpty()) {
+    private static boolean areAllEmpty(final Either<?, Unit>... fields) {
+        for (Either<?, Unit> field : fields) {
+            if (field.right().isEmpty()) {
                 return false;
             }
         }
@@ -130,13 +131,13 @@ public class EquipmentFormatFix extends DataFix {
         return true;
     }
 
-    private static <ItemStack> Either<ItemStack, Unit> getItemFromList(int i, List<ItemStack> list, Predicate<ItemStack> predicate) {
-        if (i >= list.size()) {
+    private static <ItemStack> Either<ItemStack, Unit> getItemFromList(final int index, final List<ItemStack> items, final Predicate<ItemStack> isPlaceholder) {
+        if (index >= items.size()) {
             return Either.right(Unit.INSTANCE);
         }
 
-        ItemStack object = list.get(i);
-        return predicate.test(object) ? Either.right(Unit.INSTANCE) : Either.left(object);
+        ItemStack item = items.get(index);
+        return isPlaceholder.test(item) ? Either.right(Unit.INSTANCE) : Either.left(item);
     }
 }
 

@@ -10,8 +10,8 @@ public enum SideChainPart implements StringRepresentable {
 
     private final String name;
 
-    SideChainPart(final String string) {
-        this.name = string;
+    SideChainPart(final String name) {
+        this.name = name;
     }
 
     @Override
@@ -28,8 +28,8 @@ public enum SideChainPart implements StringRepresentable {
         return this != UNCONNECTED;
     }
 
-    public boolean isConnectionTowards(SideChainPart sideChainPart) {
-        return this == CENTER || this == sideChainPart;
+    public boolean isConnectionTowards(final SideChainPart endPart) {
+        return this == CENTER || this == endPart;
     }
 
     public boolean isChainEnd() {

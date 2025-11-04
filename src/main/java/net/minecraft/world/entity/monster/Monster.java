@@ -29,8 +29,8 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.gamerules.GameRules;
 
 public abstract class Monster extends PathfinderMob implements Enemy {
-    protected Monster(EntityType<? extends Monster> entityType, Level level) {
-        super(entityType, level);
+    protected Monster(final EntityType<? extends Monster> type, final Level level) {
+        super(type, level);
         this.xpReward = 5;
     }
 
@@ -47,8 +47,8 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     protected void updateNoActionTime() {
-        float f = this.getLightLevelDependentMagicValue();
-        if (f > 0.5F) {
+        float br = this.getLightLevelDependentMagicValue();
+        if (br > 0.5F) {
             this.noActionTime += 2;
         }
     }
@@ -64,7 +64,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.HOSTILE_HURT;
     }
 
@@ -79,58 +79,51 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        return -levelReader.getPathfindingCostFromLightLevels(blockPos);
+    public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
+        return -level.getPathfindingCostFromLightLevels(pos);
     }
 
-    public static boolean isDarkEnoughToSpawn(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevelAccessor.getBrightness(LightLayer.SKY, blockPos) > randomSource.nextInt(32)) {
+    public static boolean isDarkEnoughToSpawn(final ServerLevelAccessor level, final BlockPos pos, final RandomSource random) {
+        if (level.getBrightness(LightLayer.SKY, pos) > random.nextInt(32)) {
             return false;
         }
 
-        DimensionType dimensionType = serverLevelAccessor.dimensionType();
-        int i = dimensionType.monsterSpawnBlockLightLimit();
-        if (i < 15 && serverLevelAccessor.getBrightness(LightLayer.BLOCK, blockPos) > i) {
+        DimensionType dimensionType = level.dimensionType();
+        int blockLightLimit = dimensionType.monsterSpawnBlockLightLimit();
+        if (blockLightLimit < 15 && level.getBrightness(LightLayer.BLOCK, pos) > blockLightLimit) {
             return false;
         }
 
-        int j = serverLevelAccessor.getLevel().isThundering()
-            ? serverLevelAccessor.getMaxLocalRawBrightness(blockPos, 10)
-            : serverLevelAccessor.getMaxLocalRawBrightness(blockPos);
-        return j <= dimensionType.monsterSpawnLightTest().sample(randomSource);
+        int brightness = level.getLevel().isThundering() ? level.getMaxLocalRawBrightness(pos, 10) : level.getMaxLocalRawBrightness(pos);
+        return brightness <= dimensionType.monsterSpawnLightTest().sample(random);
     }
 
     public static boolean checkMonsterSpawnRules(
-        EntityType<? extends Mob> entityType,
-        ServerLevelAccessor serverLevelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<? extends Mob> type,
+        final ServerLevelAccessor level,
+        final EntitySpawnReason spawnReason,
+        final BlockPos pos,
+        final RandomSource random
     ) {
-        return serverLevelAccessor.getDifficulty() != Difficulty.PEACEFUL
-            && (EntitySpawnReason.ignoresLightRequirements(entitySpawnReason) || isDarkEnoughToSpawn(serverLevelAccessor, blockPos, randomSource))
-            && checkMobSpawnRules(entityType, serverLevelAccessor, entitySpawnReason, blockPos, randomSource);
+        return level.getDifficulty() != Difficulty.PEACEFUL
+            && (EntitySpawnReason.ignoresLightRequirements(spawnReason) || isDarkEnoughToSpawn(level, pos, random))
+            && checkMobSpawnRules(type, level, spawnReason, pos, random);
     }
 
     public static boolean checkAnyLightMonsterSpawnRules(
-        EntityType<? extends Monster> entityType,
-        LevelAccessor levelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<? extends Monster> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource);
+        return level.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(type, level, spawnReason, pos, random);
     }
 
     public static boolean checkSurfaceMonstersSpawnRules(
-        EntityType<? extends Mob> entityType,
-        ServerLevelAccessor serverLevelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<? extends Mob> type,
+        final ServerLevelAccessor level,
+        final EntitySpawnReason spawnReason,
+        final BlockPos pos,
+        final RandomSource random
     ) {
-        return checkMonsterSpawnRules(entityType, serverLevelAccessor, entitySpawnReason, blockPos, randomSource)
-            && (EntitySpawnReason.isSpawner(entitySpawnReason) || serverLevelAccessor.canSeeSky(blockPos));
+        return checkMonsterSpawnRules(type, level, spawnReason, pos, random) && (EntitySpawnReason.isSpawner(spawnReason) || level.canSeeSky(pos));
     }
 
     public static AttributeSupplier.Builder createMonsterAttributes() {
@@ -143,20 +136,20 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     @Override
-    protected boolean shouldDropLoot(ServerLevel serverLevel) {
-        return serverLevel.getGameRules().get(GameRules.MOB_DROPS);
+    protected boolean shouldDropLoot(final ServerLevel level) {
+        return level.getGameRules().get(GameRules.MOB_DROPS);
     }
 
-    public boolean isPreventingPlayerRest(ServerLevel serverLevel, Player player) {
+    public boolean isPreventingPlayerRest(final ServerLevel level, final Player player) {
         return true;
     }
 
     @Override
-    public ItemStack getProjectile(ItemStack itemStack) {
-        if (itemStack.getItem() instanceof ProjectileWeaponItem) {
-            Predicate<ItemStack> predicate = ((ProjectileWeaponItem)itemStack.getItem()).getSupportedHeldProjectiles();
-            ItemStack itemStack2 = ProjectileWeaponItem.getHeldProjectile(this, predicate);
-            return itemStack2.isEmpty() ? new ItemStack(Items.ARROW) : itemStack2;
+    public ItemStack getProjectile(final ItemStack heldWeapon) {
+        if (heldWeapon.getItem() instanceof ProjectileWeaponItem) {
+            Predicate<ItemStack> supportedProjectiles = ((ProjectileWeaponItem)heldWeapon.getItem()).getSupportedHeldProjectiles();
+            ItemStack heldProjectile = ProjectileWeaponItem.getHeldProjectile(this, supportedProjectiles);
+            return heldProjectile.isEmpty() ? new ItemStack(Items.ARROW) : heldProjectile;
         } else {
             return ItemStack.EMPTY;
         }

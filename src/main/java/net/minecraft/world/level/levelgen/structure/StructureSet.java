@@ -11,33 +11,33 @@ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 
 public record StructureSet(List<StructureSet.StructureSelectionEntry> structures, StructurePlacement placement) {
     public static final Codec<StructureSet> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 StructureSet.StructureSelectionEntry.CODEC.listOf().fieldOf("structures").forGetter(StructureSet::structures),
                 StructurePlacement.CODEC.fieldOf("placement").forGetter(StructureSet::placement)
             )
-            .apply(instance, StructureSet::new)
+            .apply(i, StructureSet::new)
     );
     public static final Codec<Holder<StructureSet>> CODEC = RegistryFileCodec.create(Registries.STRUCTURE_SET, DIRECT_CODEC);
 
-    public StructureSet(Holder<Structure> holder, StructurePlacement structurePlacement) {
-        this(List.of(new StructureSet.StructureSelectionEntry(holder, 1)), structurePlacement);
+    public StructureSet(final Holder<Structure> singleEntry, final StructurePlacement placement) {
+        this(List.of(new StructureSet.StructureSelectionEntry(singleEntry, 1)), placement);
     }
 
-    public static StructureSet.StructureSelectionEntry entry(Holder<Structure> holder, int i) {
-        return new StructureSet.StructureSelectionEntry(holder, i);
+    public static StructureSet.StructureSelectionEntry entry(final Holder<Structure> structure, final int weight) {
+        return new StructureSet.StructureSelectionEntry(structure, weight);
     }
 
-    public static StructureSet.StructureSelectionEntry entry(Holder<Structure> holder) {
-        return new StructureSet.StructureSelectionEntry(holder, 1);
+    public static StructureSet.StructureSelectionEntry entry(final Holder<Structure> structure) {
+        return new StructureSet.StructureSelectionEntry(structure, 1);
     }
 
     public record StructureSelectionEntry(Holder<Structure> structure, int weight) {
         public static final Codec<StructureSet.StructureSelectionEntry> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Structure.CODEC.fieldOf("structure").forGetter(StructureSet.StructureSelectionEntry::structure),
                     ExtraCodecs.POSITIVE_INT.fieldOf("weight").forGetter(StructureSet.StructureSelectionEntry::weight)
                 )
-                .apply(instance, StructureSet.StructureSelectionEntry::new)
+                .apply(i, StructureSet.StructureSelectionEntry::new)
         );
     }
 }

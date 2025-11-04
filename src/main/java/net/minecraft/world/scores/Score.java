@@ -19,7 +19,7 @@ public class Score implements ReadOnlyScoreInfo {
     public Score() {
     }
 
-    public Score(Score.Packed packed) {
+    public Score(final Score.Packed packed) {
         this.value = packed.value;
         this.locked = packed.locked;
         this.display = packed.display.orElse(null);
@@ -35,8 +35,8 @@ public class Score implements ReadOnlyScoreInfo {
         return this.value;
     }
 
-    public void value(int i) {
-        this.value = i;
+    public void value(final int score) {
+        this.value = score;
     }
 
     @Override
@@ -44,16 +44,16 @@ public class Score implements ReadOnlyScoreInfo {
         return this.locked;
     }
 
-    public void setLocked(boolean bl) {
-        this.locked = bl;
+    public void setLocked(final boolean locked) {
+        this.locked = locked;
     }
 
     public @Nullable Component display() {
         return this.display;
     }
 
-    public void display(@Nullable Component component) {
-        this.display = component;
+    public void display(final @Nullable Component display) {
+        this.display = display;
     }
 
     @Override
@@ -61,19 +61,19 @@ public class Score implements ReadOnlyScoreInfo {
         return this.numberFormat;
     }
 
-    public void numberFormat(@Nullable NumberFormat numberFormat) {
+    public void numberFormat(final @Nullable NumberFormat numberFormat) {
         this.numberFormat = numberFormat;
     }
 
     public record Packed(int value, boolean locked, Optional<Component> display, Optional<NumberFormat> numberFormat) {
         public static final MapCodec<Score.Packed> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.INT.optionalFieldOf("Score", 0).forGetter(Score.Packed::value),
                     Codec.BOOL.optionalFieldOf("Locked", false).forGetter(Score.Packed::locked),
                     ComponentSerialization.CODEC.optionalFieldOf("display").forGetter(Score.Packed::display),
                     NumberFormatTypes.CODEC.optionalFieldOf("format").forGetter(Score.Packed::numberFormat)
                 )
-                .apply(instance, Score.Packed::new)
+                .apply(i, Score.Packed::new)
         );
     }
 }

@@ -26,7 +26,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     protected Button doneButton;
     protected Button cancelButton;
     protected CycleButton<Boolean> outputButton;
-    CommandSuggestions commandSuggestions;
+    private CommandSuggestions commandSuggestions;
 
     public AbstractCommandBlockEditScreen() {
         super(GameNarrator.NO_TITLE);
@@ -45,7 +45,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
 
     @Override
     protected void init() {
-        boolean bl = this.getCommandBlock().isTrackOutput();
+        boolean trackOutput = this.getCommandBlock().isTrackOutput();
         this.commandEdit = new EditBox(this.font, this.width / 2 - 150, 50, 300, 20, Component.translatable("advMode.command")) {
             @Override
             protected MutableComponent createNarrationMessage() {
@@ -61,12 +61,12 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.previousEdit.setValue("-");
         this.addWidget(this.previousEdit);
         this.outputButton = this.addRenderableWidget(
-            CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"), bl)
+            CycleButton.booleanBuilder(Component.literal("O"), Component.literal("X"), trackOutput)
                 .displayOnlyValue()
-                .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, Component.translatable("advMode.trackOutput"), (cycleButton, boolean_) -> {
-                    BaseCommandBlock baseCommandBlock = this.getCommandBlock();
-                    baseCommandBlock.setTrackOutput(boolean_);
-                    this.updatePreviousOutput(boolean_);
+                .create(this.width / 2 + 150 - 20, this.getPreviousY(), 20, 20, Component.translatable("advMode.trackOutput"), (button, value) -> {
+                    BaseCommandBlock commandBlock = this.getCommandBlock();
+                    commandBlock.setTrackOutput(value);
+                    this.updatePreviousOutput(value);
                 })
         );
         this.addExtraControls();
@@ -79,7 +79,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.commandEdit, this.font, true, true, 0, 7, false, Integer.MIN_VALUE);
         this.commandSuggestions.setAllowSuggestions(true);
         this.commandSuggestions.updateCommandInfo();
-        this.updatePreviousOutput(bl);
+        this.updatePreviousOutput(trackOutput);
     }
 
     protected void addExtraControls() {
@@ -96,22 +96,22 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
-        String string = this.commandEdit.getValue();
-        this.init(i, j);
-        this.commandEdit.setValue(string);
+    public void resize(final int width, final int height) {
+        String oldText = this.commandEdit.getValue();
+        this.init(width, height);
+        this.commandEdit.setValue(oldText);
         this.commandSuggestions.updateCommandInfo();
     }
 
-    protected void updatePreviousOutput(boolean bl) {
-        this.previousEdit.setValue(bl ? this.getCommandBlock().getLastOutput().getString() : "-");
+    protected void updatePreviousOutput(final boolean isTracking) {
+        this.previousEdit.setValue(isTracking ? this.getCommandBlock().getLastOutput().getString() : "-");
     }
 
     protected void onDone() {
         this.populateAndSendPacket();
-        BaseCommandBlock baseCommandBlock = this.getCommandBlock();
-        if (!baseCommandBlock.isTrackOutput()) {
-            baseCommandBlock.setLastOutput(null);
+        BaseCommandBlock commandBlock = this.getCommandBlock();
+        if (!commandBlock.isTrackOutput()) {
+            commandBlock.setLastOutput(null);
         }
 
         this.minecraft.setScreen(null);
@@ -119,7 +119,7 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
 
     protected abstract void populateAndSendPacket();
 
-    private void onEdited(String string) {
+    private void onEdited(final String value) {
         this.commandSuggestions.updateCommandInfo();
     }
 
@@ -129,12 +129,12 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (this.commandSuggestions.keyPressed(keyEvent)) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.commandSuggestions.keyPressed(event)) {
             return true;
-        } else if (super.keyPressed(keyEvent)) {
+        } else if (super.keyPressed(event)) {
             return true;
-        } else if (keyEvent.isConfirmation()) {
+        } else if (event.isConfirmation()) {
             this.onDone();
             return true;
         } else {
@@ -143,29 +143,29 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double d, double e, double f, double g) {
-        return this.commandSuggestions.mouseScrolled(g) ? true : super.mouseScrolled(d, e, f, g);
+    public boolean mouseScrolled(final double x, final double y, final double scrollX, final double scrollY) {
+        return this.commandSuggestions.mouseScrolled(scrollY) ? true : super.mouseScrolled(x, y, scrollX, scrollY);
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        return this.commandSuggestions.mouseClicked(mouseButtonEvent) ? true : super.mouseClicked(mouseButtonEvent, bl);
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        return this.commandSuggestions.mouseClicked(event) ? true : super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, SET_COMMAND_LABEL, this.width / 2, 20, -1);
-        guiGraphics.drawString(this.font, COMMAND_LABEL, this.width / 2 - 150 + 1, 40, -6250336);
-        this.commandEdit.render(guiGraphics, i, j, f);
-        int k = 75;
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawCenteredString(this.font, SET_COMMAND_LABEL, this.width / 2, 20, -1);
+        graphics.drawString(this.font, COMMAND_LABEL, this.width / 2 - 150 + 1, 40, -6250336);
+        this.commandEdit.render(graphics, mouseX, mouseY, a);
+        int y = 75;
         if (!this.previousEdit.getValue().isEmpty()) {
-            k += 5 * 9 + 1 + this.getPreviousY() - 135;
-            guiGraphics.drawString(this.font, PREVIOUS_OUTPUT_LABEL, this.width / 2 - 150 + 1, k + 4, -6250336);
-            this.previousEdit.render(guiGraphics, i, j, f);
+            y += 5 * 9 + 1 + this.getPreviousY() - 135;
+            graphics.drawString(this.font, PREVIOUS_OUTPUT_LABEL, this.width / 2 - 150 + 1, y + 4, -6250336);
+            this.previousEdit.render(graphics, mouseX, mouseY, a);
         }
 
-        this.commandSuggestions.render(guiGraphics, i, j);
+        this.commandSuggestions.render(graphics, mouseX, mouseY);
     }
 }
 

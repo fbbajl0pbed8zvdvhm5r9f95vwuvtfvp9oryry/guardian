@@ -28,49 +28,49 @@ public class ParticleFeatureRenderer implements AutoCloseable {
     private final Queue<ParticleFeatureRenderer.ParticleBufferCache> availableBuffers = new ArrayDeque<>();
     private final List<ParticleFeatureRenderer.ParticleBufferCache> usedBuffers = new ArrayList<>();
 
-    public void render(SubmitNodeCollection submitNodeCollection) {
-        if (!submitNodeCollection.getParticleGroupRenderers().isEmpty()) {
-            GpuDevice gpuDevice = RenderSystem.getDevice();
+    public void render(final SubmitNodeCollection nodeCollection) {
+        if (!nodeCollection.getParticleGroupRenderers().isEmpty()) {
+            GpuDevice device = RenderSystem.getDevice();
             Minecraft minecraft = Minecraft.getInstance();
             TextureManager textureManager = minecraft.getTextureManager();
-            RenderTarget renderTarget = minecraft.getMainRenderTarget();
-            RenderTarget renderTarget2 = minecraft.levelRenderer.getParticlesTarget();
+            RenderTarget mainTarget = minecraft.getMainRenderTarget();
+            RenderTarget particleTarget = minecraft.levelRenderer.getParticlesTarget();
 
-            for (SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer : submitNodeCollection.getParticleGroupRenderers()) {
-                ParticleFeatureRenderer.ParticleBufferCache particleBufferCache = this.availableBuffers.poll();
-                if (particleBufferCache == null) {
-                    particleBufferCache = new ParticleFeatureRenderer.ParticleBufferCache();
+            for (SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer : nodeCollection.getParticleGroupRenderers()) {
+                ParticleFeatureRenderer.ParticleBufferCache buffer = this.availableBuffers.poll();
+                if (buffer == null) {
+                    buffer = new ParticleFeatureRenderer.ParticleBufferCache();
                 }
 
-                this.usedBuffers.add(particleBufferCache);
-                QuadParticleRenderState.PreparedBuffers preparedBuffers = particleGroupRenderer.prepare(particleBufferCache);
-                if (preparedBuffers != null) {
-                    try (RenderPass renderPass = gpuDevice.createCommandEncoder()
+                this.usedBuffers.add(buffer);
+                QuadParticleRenderState.PreparedBuffers prepared = particleGroupRenderer.prepare(buffer);
+                if (prepared != null) {
+                    try (RenderPass renderPass = device.createCommandEncoder()
                             .createRenderPass(
                                 () -> "Particles - Main",
-                                renderTarget.getColorTextureView(),
+                                mainTarget.getColorTextureView(),
                                 OptionalInt.empty(),
-                                renderTarget.getDepthTextureView(),
+                                mainTarget.getDepthTextureView(),
                                 OptionalDouble.empty()
                             )) {
                         this.prepareRenderPass(renderPass);
-                        particleGroupRenderer.render(preparedBuffers, particleBufferCache, renderPass, textureManager, false);
-                        if (renderTarget2 == null) {
-                            particleGroupRenderer.render(preparedBuffers, particleBufferCache, renderPass, textureManager, true);
+                        particleGroupRenderer.render(prepared, buffer, renderPass, textureManager, false);
+                        if (particleTarget == null) {
+                            particleGroupRenderer.render(prepared, buffer, renderPass, textureManager, true);
                         }
                     }
 
-                    if (renderTarget2 != null) {
-                        try (RenderPass renderPass2 = gpuDevice.createCommandEncoder()
+                    if (particleTarget != null) {
+                        try (RenderPass renderPass = device.createCommandEncoder()
                                 .createRenderPass(
                                     () -> "Particles - Transparent",
-                                    renderTarget2.getColorTextureView(),
+                                    particleTarget.getColorTextureView(),
                                     OptionalInt.empty(),
-                                    renderTarget2.getDepthTextureView(),
+                                    particleTarget.getDepthTextureView(),
                                     OptionalDouble.empty()
                                 )) {
-                            this.prepareRenderPass(renderPass2);
-                            particleGroupRenderer.render(preparedBuffers, particleBufferCache, renderPass2, textureManager, true);
+                            this.prepareRenderPass(renderPass);
+                            particleGroupRenderer.render(prepared, buffer, renderPass, textureManager, true);
                         }
                     }
                 }
@@ -79,15 +79,15 @@ public class ParticleFeatureRenderer implements AutoCloseable {
     }
 
     public void endFrame() {
-        for (ParticleFeatureRenderer.ParticleBufferCache particleBufferCache : this.usedBuffers) {
-            particleBufferCache.rotate();
+        for (ParticleFeatureRenderer.ParticleBufferCache usedBuffer : this.usedBuffers) {
+            usedBuffer.rotate();
         }
 
         this.availableBuffers.addAll(this.usedBuffers);
         this.usedBuffers.clear();
     }
 
-    private void prepareRenderPass(RenderPass renderPass) {
+    private void prepareRenderPass(final RenderPass renderPass) {
         renderPass.setUniform("Projection", RenderSystem.getProjectionMatrixBuffer());
         renderPass.setUniform("Fog", RenderSystem.getShaderFog());
         renderPass.bindTexture(
@@ -104,7 +104,7 @@ public class ParticleFeatureRenderer implements AutoCloseable {
     public static class ParticleBufferCache implements AutoCloseable {
         private @Nullable MappableRingBuffer ringBuffer;
 
-        public void write(ByteBuffer byteBuffer) {
+        public void write(final ByteBuffer byteBuffer) {
             if (this.ringBuffer == null || this.ringBuffer.size() < byteBuffer.remaining()) {
                 if (this.ringBuffer != null) {
                     this.ringBuffer.close();
@@ -113,10 +113,8 @@ public class ParticleFeatureRenderer implements AutoCloseable {
                 this.ringBuffer = new MappableRingBuffer(() -> "Particle Vertices", 34, byteBuffer.remaining());
             }
 
-            try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice()
-                    .createCommandEncoder()
-                    .mapBuffer(this.ringBuffer.currentBuffer().slice(), false, true)) {
-                mappedView.data().put(byteBuffer);
+            try (GpuBuffer.MappedView view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.ringBuffer.currentBuffer().slice(), false, true)) {
+                view.data().put(byteBuffer);
             }
         }
 

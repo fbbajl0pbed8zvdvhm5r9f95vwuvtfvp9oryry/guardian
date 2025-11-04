@@ -37,48 +37,46 @@ public class Scoreboard {
     private final Object2ObjectMap<String, PlayerTeam> teamsByName = new Object2ObjectOpenHashMap<>();
     private final Object2ObjectMap<String, PlayerTeam> teamsByPlayer = new Object2ObjectOpenHashMap<>();
 
-    public @Nullable Objective getObjective(@Nullable String string) {
-        return this.objectivesByName.get(string);
+    public @Nullable Objective getObjective(final @Nullable String name) {
+        return this.objectivesByName.get(name);
     }
 
     public Objective addObjective(
-        String string,
-        ObjectiveCriteria objectiveCriteria,
-        Component component,
-        ObjectiveCriteria.RenderType renderType,
-        boolean bl,
-        @Nullable NumberFormat numberFormat
+        final String name,
+        final ObjectiveCriteria criteria,
+        final Component displayName,
+        final ObjectiveCriteria.RenderType renderType,
+        final boolean displayAutoUpdate,
+        final @Nullable NumberFormat numberFormat
     ) {
-        if (this.objectivesByName.containsKey(string)) {
-            throw new IllegalArgumentException("An objective with the name '" + string + "' already exists!");
+        if (this.objectivesByName.containsKey(name)) {
+            throw new IllegalArgumentException("An objective with the name '" + name + "' already exists!");
         }
 
-        Objective objective = new Objective(this, string, objectiveCriteria, component, renderType, bl, numberFormat);
-        this.objectivesByCriteria.computeIfAbsent(objectiveCriteria, object -> Lists.newArrayList()).add(objective);
-        this.objectivesByName.put(string, objective);
+        Objective objective = new Objective(this, name, criteria, displayName, renderType, displayAutoUpdate, numberFormat);
+        this.objectivesByCriteria.computeIfAbsent(criteria, k -> Lists.newArrayList()).add(objective);
+        this.objectivesByName.put(name, objective);
         this.onObjectiveAdded(objective);
         return objective;
     }
 
-    public final void forAllObjectives(ObjectiveCriteria objectiveCriteria, ScoreHolder scoreHolder, Consumer<ScoreAccess> consumer) {
-        this.objectivesByCriteria
-            .getOrDefault(objectiveCriteria, Collections.emptyList())
-            .forEach(objective -> consumer.accept(this.getOrCreatePlayerScore(scoreHolder, objective, true)));
+    public final void forAllObjectives(final ObjectiveCriteria criteria, final ScoreHolder name, final Consumer<ScoreAccess> operation) {
+        this.objectivesByCriteria.getOrDefault(criteria, Collections.emptyList()).forEach(o -> operation.accept(this.getOrCreatePlayerScore(name, o, true)));
     }
 
-    private PlayerScores getOrCreatePlayerInfo(String string) {
-        return this.playerScores.computeIfAbsent(string, stringx -> new PlayerScores());
+    private PlayerScores getOrCreatePlayerInfo(final String name) {
+        return this.playerScores.computeIfAbsent(name, k -> new PlayerScores());
     }
 
-    public ScoreAccess getOrCreatePlayerScore(ScoreHolder scoreHolder, Objective objective) {
-        return this.getOrCreatePlayerScore(scoreHolder, objective, false);
+    public ScoreAccess getOrCreatePlayerScore(final ScoreHolder holder, final Objective objective) {
+        return this.getOrCreatePlayerScore(holder, objective, false);
     }
 
-    public ScoreAccess getOrCreatePlayerScore(final ScoreHolder scoreHolder, final Objective objective, boolean bl) {
-        final boolean bl2 = bl || !objective.getCriteria().isReadOnly();
-        PlayerScores playerScores = this.getOrCreatePlayerInfo(scoreHolder.getScoreboardName());
-        final MutableBoolean mutableBoolean = new MutableBoolean();
-        final Score score = playerScores.getOrCreate(objective, scorex -> mutableBoolean.setTrue());
+    public ScoreAccess getOrCreatePlayerScore(final ScoreHolder scoreHolder, final Objective objective, final boolean forceWritable) {
+        final boolean canModify = forceWritable || !objective.getCriteria().isReadOnly();
+        PlayerScores playerScore = this.getOrCreatePlayerInfo(scoreHolder.getScoreboardName());
+        final MutableBoolean requiresSync = new MutableBoolean();
+        final Score score = playerScore.getOrCreate(objective, newScore -> requiresSync.setTrue());
         return new ScoreAccess() {
             @Override
             public int get() {
@@ -86,26 +84,26 @@ public class Scoreboard {
             }
 
             @Override
-            public void set(int i) {
-                if (!bl2) {
+            public void set(final int value) {
+                if (!canModify) {
                     throw new IllegalStateException("Cannot modify read-only score");
                 }
 
-                boolean blx = mutableBoolean.isTrue();
+                boolean hasChanged = requiresSync.isTrue();
                 if (objective.displayAutoUpdate()) {
-                    Component component = scoreHolder.getDisplayName();
-                    if (component != null && !component.equals(score.display())) {
-                        score.display(component);
-                        blx = true;
+                    Component newDisplay = scoreHolder.getDisplayName();
+                    if (newDisplay != null && !newDisplay.equals(score.display())) {
+                        score.display(newDisplay);
+                        hasChanged = true;
                     }
                 }
 
-                if (i != score.value()) {
-                    score.value(i);
-                    blx = true;
+                if (value != score.value()) {
+                    score.value(value);
+                    hasChanged = true;
                 }
 
-                if (blx) {
+                if (hasChanged) {
                     this.sendScoreToPlayers();
                 }
             }
@@ -116,15 +114,15 @@ public class Scoreboard {
             }
 
             @Override
-            public void display(@Nullable Component component) {
-                if (mutableBoolean.isTrue() || !Objects.equals(component, score.display())) {
-                    score.display(component);
+            public void display(final @Nullable Component display) {
+                if (requiresSync.isTrue() || !Objects.equals(display, score.display())) {
+                    score.display(display);
                     this.sendScoreToPlayers();
                 }
             }
 
             @Override
-            public void numberFormatOverride(@Nullable NumberFormat numberFormat) {
+            public void numberFormatOverride(final @Nullable NumberFormat numberFormat) {
                 score.numberFormat(numberFormat);
                 this.sendScoreToPlayers();
             }
@@ -144,9 +142,9 @@ public class Scoreboard {
                 this.setLocked(true);
             }
 
-            private void setLocked(boolean bl) {
-                score.setLocked(bl);
-                if (mutableBoolean.isTrue()) {
+            private void setLocked(final boolean locked) {
+                score.setLocked(locked);
+                if (requiresSync.isTrue()) {
                     this.sendScoreToPlayers();
                 }
 
@@ -155,25 +153,25 @@ public class Scoreboard {
 
             private void sendScoreToPlayers() {
                 Scoreboard.this.onScoreChanged(scoreHolder, objective, score);
-                mutableBoolean.setFalse();
+                requiresSync.setFalse();
             }
         };
     }
 
-    public @Nullable ReadOnlyScoreInfo getPlayerScoreInfo(ScoreHolder scoreHolder, Objective objective) {
-        PlayerScores playerScores = this.playerScores.get(scoreHolder.getScoreboardName());
-        return playerScores != null ? playerScores.get(objective) : null;
+    public @Nullable ReadOnlyScoreInfo getPlayerScoreInfo(final ScoreHolder name, final Objective objective) {
+        PlayerScores playerScore = this.playerScores.get(name.getScoreboardName());
+        return playerScore != null ? playerScore.get(objective) : null;
     }
 
-    public Collection<PlayerScoreEntry> listPlayerScores(Objective objective) {
-        List<PlayerScoreEntry> list = new ArrayList<>();
-        this.playerScores.forEach((string, playerScores) -> {
-            Score score = playerScores.get(objective);
+    public Collection<PlayerScoreEntry> listPlayerScores(final Objective objective) {
+        List<PlayerScoreEntry> result = new ArrayList<>();
+        this.playerScores.forEach((player, scores) -> {
+            Score score = scores.get(objective);
             if (score != null) {
-                list.add(new PlayerScoreEntry(string, score.value(), score.display(), score.numberFormat()));
+                result.add(new PlayerScoreEntry(player, score.value(), score.display(), score.numberFormat()));
             }
         });
-        return list;
+        return result;
     }
 
     public Collection<Objective> getObjectives() {
@@ -188,115 +186,115 @@ public class Scoreboard {
         return this.playerScores.keySet().stream().map(ScoreHolder::forNameOnly).toList();
     }
 
-    public void resetAllPlayerScores(ScoreHolder scoreHolder) {
-        PlayerScores playerScores = this.playerScores.remove(scoreHolder.getScoreboardName());
-        if (playerScores != null) {
-            this.onPlayerRemoved(scoreHolder);
+    public void resetAllPlayerScores(final ScoreHolder player) {
+        PlayerScores removed = this.playerScores.remove(player.getScoreboardName());
+        if (removed != null) {
+            this.onPlayerRemoved(player);
         }
     }
 
-    public void resetSinglePlayerScore(ScoreHolder scoreHolder, Objective objective) {
-        PlayerScores playerScores = this.playerScores.get(scoreHolder.getScoreboardName());
-        if (playerScores != null) {
-            boolean bl = playerScores.remove(objective);
-            if (!playerScores.hasScores()) {
-                PlayerScores playerScores2 = this.playerScores.remove(scoreHolder.getScoreboardName());
-                if (playerScores2 != null) {
-                    this.onPlayerRemoved(scoreHolder);
+    public void resetSinglePlayerScore(final ScoreHolder player, final Objective objective) {
+        PlayerScores scores = this.playerScores.get(player.getScoreboardName());
+        if (scores != null) {
+            boolean hasRemoved = scores.remove(objective);
+            if (!scores.hasScores()) {
+                PlayerScores removedPlayer = this.playerScores.remove(player.getScoreboardName());
+                if (removedPlayer != null) {
+                    this.onPlayerRemoved(player);
                 }
-            } else if (bl) {
-                this.onPlayerScoreRemoved(scoreHolder, objective);
+            } else if (hasRemoved) {
+                this.onPlayerScoreRemoved(player, objective);
             }
         }
     }
 
-    public Object2IntMap<Objective> listPlayerScores(ScoreHolder scoreHolder) {
-        PlayerScores playerScores = this.playerScores.get(scoreHolder.getScoreboardName());
-        return playerScores != null ? playerScores.listScores() : Object2IntMaps.emptyMap();
+    public Object2IntMap<Objective> listPlayerScores(final ScoreHolder player) {
+        PlayerScores scores = this.playerScores.get(player.getScoreboardName());
+        return scores != null ? scores.listScores() : Object2IntMaps.emptyMap();
     }
 
-    public void removeObjective(Objective objective) {
+    public void removeObjective(final Objective objective) {
         this.objectivesByName.remove(objective.getName());
 
-        for (DisplaySlot displaySlot : DisplaySlot.values()) {
-            if (this.getDisplayObjective(displaySlot) == objective) {
-                this.setDisplayObjective(displaySlot, null);
+        for (DisplaySlot value : DisplaySlot.values()) {
+            if (this.getDisplayObjective(value) == objective) {
+                this.setDisplayObjective(value, null);
             }
         }
 
-        List<Objective> list = this.objectivesByCriteria.get(objective.getCriteria());
-        if (list != null) {
-            list.remove(objective);
+        List<Objective> objectives = this.objectivesByCriteria.get(objective.getCriteria());
+        if (objectives != null) {
+            objectives.remove(objective);
         }
 
-        for (PlayerScores playerScores : this.playerScores.values()) {
-            playerScores.remove(objective);
+        for (PlayerScores playerScore : this.playerScores.values()) {
+            playerScore.remove(objective);
         }
 
         this.onObjectiveRemoved(objective);
     }
 
-    public void setDisplayObjective(DisplaySlot displaySlot, @Nullable Objective objective) {
-        this.displayObjectives.put(displaySlot, objective);
+    public void setDisplayObjective(final DisplaySlot slot, final @Nullable Objective objective) {
+        this.displayObjectives.put(slot, objective);
     }
 
-    public @Nullable Objective getDisplayObjective(DisplaySlot displaySlot) {
-        return this.displayObjectives.get(displaySlot);
+    public @Nullable Objective getDisplayObjective(final DisplaySlot slot) {
+        return this.displayObjectives.get(slot);
     }
 
-    public @Nullable PlayerTeam getPlayerTeam(String string) {
-        return this.teamsByName.get(string);
+    public @Nullable PlayerTeam getPlayerTeam(final String name) {
+        return this.teamsByName.get(name);
     }
 
-    public PlayerTeam addPlayerTeam(String string) {
-        PlayerTeam playerTeam = this.getPlayerTeam(string);
-        if (playerTeam != null) {
-            LOGGER.warn("Requested creation of existing team '{}'", string);
-            return playerTeam;
+    public PlayerTeam addPlayerTeam(final String name) {
+        PlayerTeam team = this.getPlayerTeam(name);
+        if (team != null) {
+            LOGGER.warn("Requested creation of existing team '{}'", name);
+            return team;
         } else {
-            playerTeam = new PlayerTeam(this, string);
-            this.teamsByName.put(string, playerTeam);
-            this.onTeamAdded(playerTeam);
-            return playerTeam;
+            team = new PlayerTeam(this, name);
+            this.teamsByName.put(name, team);
+            this.onTeamAdded(team);
+            return team;
         }
     }
 
-    public void removePlayerTeam(PlayerTeam playerTeam) {
-        this.teamsByName.remove(playerTeam.getName());
+    public void removePlayerTeam(final PlayerTeam team) {
+        this.teamsByName.remove(team.getName());
 
-        for (String string : playerTeam.getPlayers()) {
-            this.teamsByPlayer.remove(string);
+        for (String player : team.getPlayers()) {
+            this.teamsByPlayer.remove(player);
         }
 
-        this.onTeamRemoved(playerTeam);
+        this.onTeamRemoved(team);
     }
 
-    public boolean addPlayerToTeam(String string, PlayerTeam playerTeam) {
-        if (this.getPlayersTeam(string) != null) {
-            this.removePlayerFromTeam(string);
+    public boolean addPlayerToTeam(final String player, final PlayerTeam team) {
+        if (this.getPlayersTeam(player) != null) {
+            this.removePlayerFromTeam(player);
         }
 
-        this.teamsByPlayer.put(string, playerTeam);
-        return playerTeam.getPlayers().add(string);
+        this.teamsByPlayer.put(player, team);
+        return team.getPlayers().add(player);
     }
 
-    public boolean removePlayerFromTeam(String string) {
-        PlayerTeam playerTeam = this.getPlayersTeam(string);
-        if (playerTeam != null) {
-            this.removePlayerFromTeam(string, playerTeam);
+    public boolean removePlayerFromTeam(final String player) {
+        PlayerTeam team = this.getPlayersTeam(player);
+        if (team != null) {
+            this.removePlayerFromTeam(player, team);
             return true;
         } else {
             return false;
         }
     }
 
-    public void removePlayerFromTeam(String string, PlayerTeam playerTeam) {
-        if (this.getPlayersTeam(string) != playerTeam) {
-            throw new IllegalStateException("Player is either on another team or not on any team. Cannot remove from team '" + playerTeam.getName() + "'.");
+    public void removePlayerFromTeam(final String player, final PlayerTeam team) {
+        if (this.getPlayersTeam(player) != team) {
+            throw new IllegalStateException("Player is either on another team or not on any team. Cannot remove from team '" + team.getName() + "'.");
         }
 
-        this.teamsByPlayer.remove(string);
-        playerTeam.getPlayers().remove(string);
+        this.teamsByPlayer.remove(player);
+        team.getPlayers().remove(player);
     }
 
     public Collection<String> getTeamNames() {
@@ -307,41 +305,41 @@ public class Scoreboard {
         return this.teamsByName.values();
     }
 
-    public @Nullable PlayerTeam getPlayersTeam(String string) {
-        return this.teamsByPlayer.get(string);
+    public @Nullable PlayerTeam getPlayersTeam(final String name) {
+        return this.teamsByPlayer.get(name);
     }
 
-    public void onObjectiveAdded(Objective objective) {
+    public void onObjectiveAdded(final Objective objective) {
     }
 
-    public void onObjectiveChanged(Objective objective) {
+    public void onObjectiveChanged(final Objective objective) {
     }
 
-    public void onObjectiveRemoved(Objective objective) {
+    public void onObjectiveRemoved(final Objective objective) {
     }
 
-    protected void onScoreChanged(ScoreHolder scoreHolder, Objective objective, Score score) {
+    protected void onScoreChanged(final ScoreHolder owner, final Objective objective, final Score score) {
     }
 
-    protected void onScoreLockChanged(ScoreHolder scoreHolder, Objective objective) {
+    protected void onScoreLockChanged(final ScoreHolder owner, final Objective objective) {
     }
 
-    public void onPlayerRemoved(ScoreHolder scoreHolder) {
+    public void onPlayerRemoved(final ScoreHolder player) {
     }
 
-    public void onPlayerScoreRemoved(ScoreHolder scoreHolder, Objective objective) {
+    public void onPlayerScoreRemoved(final ScoreHolder player, final Objective objective) {
     }
 
-    public void onTeamAdded(PlayerTeam playerTeam) {
+    public void onTeamAdded(final PlayerTeam team) {
     }
 
-    public void onTeamChanged(PlayerTeam playerTeam) {
+    public void onTeamChanged(final PlayerTeam team) {
     }
 
-    public void onTeamRemoved(PlayerTeam playerTeam) {
+    public void onTeamRemoved(final PlayerTeam team) {
     }
 
-    public void entityRemoved(Entity entity) {
+    public void entityRemoved(final Entity entity) {
         if (!(entity instanceof Player) && !entity.isAlive()) {
             this.resetAllPlayerScores(entity);
             this.removePlayerFromTeam(entity.getScoreboardName());
@@ -353,24 +351,24 @@ public class Scoreboard {
             .entrySet()
             .stream()
             .flatMap(
-                entry -> {
-                    String string = entry.getKey();
-                    return entry.getValue()
+                playerEntry -> {
+                    String player = playerEntry.getKey();
+                    return playerEntry.getValue()
                         .listRawScores()
                         .entrySet()
                         .stream()
-                        .map(entryx -> new Scoreboard.PackedScore(string, ((Objective)entryx.getKey()).getName(), ((Score)entryx.getValue()).pack()));
+                        .map(entry -> new Scoreboard.PackedScore(player, entry.getKey().getName(), entry.getValue().pack()));
                 }
             )
             .toList();
     }
 
-    protected void loadPlayerScore(Scoreboard.PackedScore packedScore) {
-        Objective objective = this.getObjective(packedScore.objective);
+    protected void loadPlayerScore(final Scoreboard.PackedScore score) {
+        Objective objective = this.getObjective(score.objective);
         if (objective == null) {
-            LOGGER.error("Unknown objective {} for name {}, ignoring", packedScore.objective, packedScore.owner);
+            LOGGER.error("Unknown objective {} for name {}, ignoring", score.objective, score.owner);
         } else {
-            this.getOrCreatePlayerInfo(packedScore.owner).setScore(objective, new Score(packedScore.score));
+            this.getOrCreatePlayerInfo(score.owner).setScore(objective, new Score(score.score));
         }
     }
 
@@ -378,20 +376,20 @@ public class Scoreboard {
         return this.getPlayerTeams().stream().map(PlayerTeam::pack).toList();
     }
 
-    protected void loadPlayerTeam(PlayerTeam.Packed packed) {
-        PlayerTeam playerTeam = this.addPlayerTeam(packed.name());
-        packed.displayName().ifPresent(playerTeam::setDisplayName);
-        packed.color().ifPresent(playerTeam::setColor);
-        playerTeam.setAllowFriendlyFire(packed.allowFriendlyFire());
-        playerTeam.setSeeFriendlyInvisibles(packed.seeFriendlyInvisibles());
-        playerTeam.setPlayerPrefix(packed.memberNamePrefix());
-        playerTeam.setPlayerSuffix(packed.memberNameSuffix());
-        playerTeam.setNameTagVisibility(packed.nameTagVisibility());
-        playerTeam.setDeathMessageVisibility(packed.deathMessageVisibility());
-        playerTeam.setCollisionRule(packed.collisionRule());
+    protected void loadPlayerTeam(final PlayerTeam.Packed packed) {
+        PlayerTeam team = this.addPlayerTeam(packed.name());
+        packed.displayName().ifPresent(team::setDisplayName);
+        packed.color().ifPresent(team::setColor);
+        team.setAllowFriendlyFire(packed.allowFriendlyFire());
+        team.setSeeFriendlyInvisibles(packed.seeFriendlyInvisibles());
+        team.setPlayerPrefix(packed.memberNamePrefix());
+        team.setPlayerSuffix(packed.memberNameSuffix());
+        team.setNameTagVisibility(packed.nameTagVisibility());
+        team.setDeathMessageVisibility(packed.deathMessageVisibility());
+        team.setCollisionRule(packed.collisionRule());
 
-        for (String string : packed.players()) {
-            this.addPlayerToTeam(string, playerTeam);
+        for (String player : packed.players()) {
+            this.addPlayerToTeam(player, team);
         }
     }
 
@@ -399,33 +397,38 @@ public class Scoreboard {
         return this.getObjectives().stream().map(Objective::pack).toList();
     }
 
-    protected void loadObjective(Objective.Packed packed) {
+    protected void loadObjective(final Objective.Packed objective) {
         this.addObjective(
-            packed.name(), packed.criteria(), packed.displayName(), packed.renderType(), packed.displayAutoUpdate(), packed.numberFormat().orElse(null)
+            objective.name(),
+            objective.criteria(),
+            objective.displayName(),
+            objective.renderType(),
+            objective.displayAutoUpdate(),
+            objective.numberFormat().orElse(null)
         );
     }
 
     protected Map<DisplaySlot, String> packDisplaySlots() {
-        Map<DisplaySlot, String> map = new EnumMap<>(DisplaySlot.class);
+        Map<DisplaySlot, String> displaySlots = new EnumMap<>(DisplaySlot.class);
 
-        for (DisplaySlot displaySlot : DisplaySlot.values()) {
-            Objective objective = this.getDisplayObjective(displaySlot);
+        for (DisplaySlot slot : DisplaySlot.values()) {
+            Objective objective = this.getDisplayObjective(slot);
             if (objective != null) {
-                map.put(displaySlot, objective.getName());
+                displaySlots.put(slot, objective.getName());
             }
         }
 
-        return map;
+        return displaySlots;
     }
 
     public record PackedScore(String owner, String objective, Score.Packed score) {
         public static final Codec<Scoreboard.PackedScore> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.STRING.fieldOf("Name").forGetter(Scoreboard.PackedScore::owner),
                     Codec.STRING.fieldOf("Objective").forGetter(Scoreboard.PackedScore::objective),
                     Score.Packed.MAP_CODEC.forGetter(Scoreboard.PackedScore::score)
                 )
-                .apply(instance, Scoreboard.PackedScore::new)
+                .apply(i, Scoreboard.PackedScore::new)
         );
     }
 }

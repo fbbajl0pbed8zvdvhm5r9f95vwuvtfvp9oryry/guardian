@@ -7,11 +7,11 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public interface SpectatorMenuItem {
-    void selectItem(SpectatorMenu spectatorMenu);
+    void selectItem(SpectatorMenu menu);
 
     Component getName();
 
-    void renderIcon(GuiGraphics guiGraphics, float f, float g);
+    void renderIcon(final GuiGraphics graphics, float brightness, float alpha);
 
     boolean isEnabled();
 }

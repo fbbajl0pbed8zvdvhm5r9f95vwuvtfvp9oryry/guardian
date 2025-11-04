@@ -56,7 +56,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
@@ -111,11 +111,11 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelGenerators {
-    final Consumer<BlockModelDefinitionGenerator> blockStateOutput;
-    final ItemModelOutput itemModelOutput;
-    final BiConsumer<ResourceLocation, ModelInstance> modelOutput;
-    static final List<Block> NON_ORIENTABLE_TRAPDOOR = List.of(Blocks.OAK_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.IRON_TRAPDOOR);
-    public static final VariantMutator NOP = variant -> variant;
+    private final Consumer<BlockModelDefinitionGenerator> blockStateOutput;
+    private final ItemModelOutput itemModelOutput;
+    private final BiConsumer<Identifier, ModelInstance> modelOutput;
+    private static final List<Block> NON_ORIENTABLE_TRAPDOOR = List.of(Blocks.OAK_TRAPDOOR, Blocks.DARK_OAK_TRAPDOOR, Blocks.IRON_TRAPDOOR);
+    public static final VariantMutator NOP = v -> v;
     public static final VariantMutator UV_LOCK = VariantMutator.UV_LOCK.withValue(true);
     public static final VariantMutator X_ROT_90 = VariantMutator.X_ROT.withValue(Quadrant.R90);
     public static final VariantMutator X_ROT_180 = VariantMutator.X_ROT.withValue(Quadrant.R180);
@@ -123,29 +123,29 @@ public class BlockModelGenerators {
     public static final VariantMutator Y_ROT_90 = VariantMutator.Y_ROT.withValue(Quadrant.R90);
     public static final VariantMutator Y_ROT_180 = VariantMutator.Y_ROT.withValue(Quadrant.R180);
     public static final VariantMutator Y_ROT_270 = VariantMutator.Y_ROT.withValue(Quadrant.R270);
-    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_1_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder;
-    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_2_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_1_SEGMENT_CONDITION = condition -> condition;
+    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_2_SEGMENT_CONDITION = condition -> condition.term(
         BlockStateProperties.FLOWER_AMOUNT, 2, 3, 4
     );
-    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_3_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_3_SEGMENT_CONDITION = condition -> condition.term(
         BlockStateProperties.FLOWER_AMOUNT, 3, 4
     );
-    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_4_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+    private static final Function<ConditionBuilder, ConditionBuilder> FLOWER_BED_MODEL_4_SEGMENT_CONDITION = condition -> condition.term(
         BlockStateProperties.FLOWER_AMOUNT, 4
     );
-    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_1_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_1_SEGMENT_CONDITION = condition -> condition.term(
         BlockStateProperties.SEGMENT_AMOUNT, 1
     );
-    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_2_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_2_SEGMENT_CONDITION = condition -> condition.term(
         BlockStateProperties.SEGMENT_AMOUNT, 2, 3
     );
-    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_3_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_3_SEGMENT_CONDITION = condition -> condition.term(
         BlockStateProperties.SEGMENT_AMOUNT, 3
     );
-    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_4_SEGMENT_CONDITION = conditionBuilder -> conditionBuilder.term(
+    private static final Function<ConditionBuilder, ConditionBuilder> LEAF_LITTER_MODEL_4_SEGMENT_CONDITION = condition -> condition.term(
         BlockStateProperties.SEGMENT_AMOUNT, 4
     );
-    static final Map<Block, BlockModelGenerators.BlockStateGeneratorSupplier> FULL_BLOCK_MODEL_CUSTOM_GENERATORS = Map.of(
+    private static final Map<Block, BlockModelGenerators.BlockStateGeneratorSupplier> FULL_BLOCK_MODEL_CUSTOM_GENERATORS = Map.of(
         Blocks.STONE,
         BlockModelGenerators::createMirroredCubeGenerator,
         Blocks.DEEPSLATE,
@@ -182,22 +182,20 @@ public class BlockModelGenerators {
         .select(Direction.SOUTH, Y_ROT_180)
         .select(Direction.WEST, Y_ROT_270)
         .select(Direction.NORTH, NOP);
-    static final Map<Block, TexturedModel> TEXTURED_MODELS = ImmutableMap.<Block, TexturedModel>builder()
+    private static final Map<Block, TexturedModel> TEXTURED_MODELS = ImmutableMap.<Block, TexturedModel>builder()
         .put(Blocks.SANDSTONE, TexturedModel.TOP_BOTTOM_WITH_WALL.get(Blocks.SANDSTONE))
         .put(Blocks.RED_SANDSTONE, TexturedModel.TOP_BOTTOM_WITH_WALL.get(Blocks.RED_SANDSTONE))
         .put(Blocks.SMOOTH_SANDSTONE, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.SANDSTONE, "_top")))
         .put(Blocks.SMOOTH_RED_SANDSTONE, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.RED_SANDSTONE, "_top")))
         .put(
             Blocks.CUT_SANDSTONE,
-            TexturedModel.COLUMN
-                .get(Blocks.SANDSTONE)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_SANDSTONE)))
+            TexturedModel.COLUMN.get(Blocks.SANDSTONE).updateTextures(m -> m.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_SANDSTONE)))
         )
         .put(
             Blocks.CUT_RED_SANDSTONE,
             TexturedModel.COLUMN
                 .get(Blocks.RED_SANDSTONE)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_RED_SANDSTONE)))
+                .updateTextures(m -> m.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CUT_RED_SANDSTONE)))
         )
         .put(Blocks.QUARTZ_BLOCK, TexturedModel.COLUMN.get(Blocks.QUARTZ_BLOCK))
         .put(Blocks.SMOOTH_QUARTZ, TexturedModel.createAllSame(TextureMapping.getBlockTexture(Blocks.QUARTZ_BLOCK, "_bottom")))
@@ -207,20 +205,20 @@ public class BlockModelGenerators {
             Blocks.CHISELED_QUARTZ_BLOCK,
             TexturedModel.COLUMN
                 .get(Blocks.CHISELED_QUARTZ_BLOCK)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_QUARTZ_BLOCK)))
+                .updateTextures(m -> m.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_QUARTZ_BLOCK)))
         )
-        .put(Blocks.CHISELED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.CHISELED_SANDSTONE).updateTextures(textureMapping -> {
-            textureMapping.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.SANDSTONE, "_top"));
-            textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_SANDSTONE));
+        .put(Blocks.CHISELED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.CHISELED_SANDSTONE).updateTextures(m -> {
+            m.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.SANDSTONE, "_top"));
+            m.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_SANDSTONE));
         }))
-        .put(Blocks.CHISELED_RED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.CHISELED_RED_SANDSTONE).updateTextures(textureMapping -> {
-            textureMapping.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.RED_SANDSTONE, "_top"));
-            textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_RED_SANDSTONE));
+        .put(Blocks.CHISELED_RED_SANDSTONE, TexturedModel.COLUMN.get(Blocks.CHISELED_RED_SANDSTONE).updateTextures(m -> {
+            m.put(TextureSlot.END, TextureMapping.getBlockTexture(Blocks.RED_SANDSTONE, "_top"));
+            m.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.CHISELED_RED_SANDSTONE));
         }))
         .put(Blocks.CHISELED_TUFF_BRICKS, TexturedModel.COLUMN_WITH_WALL.get(Blocks.CHISELED_TUFF_BRICKS))
         .put(Blocks.CHISELED_TUFF, TexturedModel.COLUMN_WITH_WALL.get(Blocks.CHISELED_TUFF))
         .build();
-    static final Map<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>> SHAPE_CONSUMERS = ImmutableMap.<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>>builder()
+    private static final Map<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>> SHAPE_CONSUMERS = ImmutableMap.<BlockFamily.Variant, BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block>>builder()
         .put(BlockFamily.Variant.BUTTON, BlockModelGenerators.BlockFamilyProvider::button)
         .put(BlockFamily.Variant.DOOR, BlockModelGenerators.BlockFamilyProvider::door)
         .put(BlockFamily.Variant.CHISELED, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
@@ -250,22 +248,22 @@ public class BlockModelGenerators {
         Direction.DOWN,
         X_ROT_90.then(UV_LOCK)
     );
-    private static final Map<BlockModelGenerators.BookSlotModelCacheKey, ResourceLocation> CHISELED_BOOKSHELF_SLOT_MODEL_CACHE = new HashMap<>();
+    private static final Map<BlockModelGenerators.BookSlotModelCacheKey, Identifier> CHISELED_BOOKSHELF_SLOT_MODEL_CACHE = new HashMap<>();
 
-    static Variant plainModel(ResourceLocation resourceLocation) {
-        return new Variant(resourceLocation);
+    private static Variant plainModel(final Identifier model) {
+        return new Variant(model);
     }
 
-    static MultiVariant variant(Variant variant) {
+    private static MultiVariant variant(final Variant variant) {
         return new MultiVariant(WeightedList.of(variant));
     }
 
-    private static MultiVariant variants(Variant... variants) {
-        return new MultiVariant(WeightedList.of(Arrays.stream(variants).map(variant -> new Weighted<>(variant, 1)).toList()));
+    private static MultiVariant variants(final Variant... variant) {
+        return new MultiVariant(WeightedList.of(Arrays.stream(variant).map(v -> new Weighted<>(v, 1)).toList()));
     }
 
-    static MultiVariant plainVariant(ResourceLocation resourceLocation) {
-        return variant(plainModel(resourceLocation));
+    private static MultiVariant plainVariant(final Identifier model) {
+        return variant(plainModel(model));
     }
 
     private static ConditionBuilder condition() {
@@ -273,157 +271,152 @@ public class BlockModelGenerators {
     }
 
     @SafeVarargs
-    private static <T extends Enum<T> & StringRepresentable> ConditionBuilder condition(EnumProperty<T> enumProperty, T enum_, T... enums) {
-        return condition().term(enumProperty, enum_, enums);
+    private static <T extends Enum<T> & StringRepresentable> ConditionBuilder condition(
+        final EnumProperty<T> property, final T term, final T... additionalTerms
+    ) {
+        return condition().term(property, term, additionalTerms);
     }
 
-    private static ConditionBuilder condition(BooleanProperty booleanProperty, boolean bl) {
-        return condition().term(booleanProperty, bl);
+    private static ConditionBuilder condition(final BooleanProperty property, final boolean term) {
+        return condition().term(property, term);
     }
 
-    private static Condition or(ConditionBuilder... conditionBuilders) {
-        return new CombinedCondition(CombinedCondition.Operation.OR, Stream.of(conditionBuilders).map(ConditionBuilder::build).toList());
+    private static Condition or(final ConditionBuilder... terms) {
+        return new CombinedCondition(CombinedCondition.Operation.OR, Stream.of(terms).map(ConditionBuilder::build).toList());
     }
 
-    private static Condition and(ConditionBuilder... conditionBuilders) {
-        return new CombinedCondition(CombinedCondition.Operation.AND, Stream.of(conditionBuilders).map(ConditionBuilder::build).toList());
+    private static Condition and(final ConditionBuilder... terms) {
+        return new CombinedCondition(CombinedCondition.Operation.AND, Stream.of(terms).map(ConditionBuilder::build).toList());
     }
 
     private static BlockModelDefinitionGenerator createMirroredCubeGenerator(
-        Block block, Variant variant, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer
+        final Block block, final Variant normal, final TextureMapping mapping, final BiConsumer<Identifier, ModelInstance> modelOutput
     ) {
-        Variant variant2 = plainModel(ModelTemplates.CUBE_MIRRORED_ALL.create(block, textureMapping, biConsumer));
-        return MultiVariantGenerator.dispatch(block, createRotatedVariants(variant, variant2));
+        Variant mirrored = plainModel(ModelTemplates.CUBE_MIRRORED_ALL.create(block, mapping, modelOutput));
+        return MultiVariantGenerator.dispatch(block, createRotatedVariants(normal, mirrored));
     }
 
     private static BlockModelDefinitionGenerator createNorthWestMirroredCubeGenerator(
-        Block block, Variant variant, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer
+        final Block block, final Variant normal, final TextureMapping mapping, final BiConsumer<Identifier, ModelInstance> modelOutput
     ) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CUBE_NORTH_WEST_MIRRORED_ALL.create(block, textureMapping, biConsumer));
-        return createSimpleBlock(block, multiVariant);
+        MultiVariant northWestMirrored = plainVariant(ModelTemplates.CUBE_NORTH_WEST_MIRRORED_ALL.create(block, mapping, modelOutput));
+        return createSimpleBlock(block, northWestMirrored);
     }
 
     private static BlockModelDefinitionGenerator createMirroredColumnGenerator(
-        Block block, Variant variant, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer
+        final Block block, final Variant normal, final TextureMapping mapping, final BiConsumer<Identifier, ModelInstance> modelOutput
     ) {
-        Variant variant2 = plainModel(ModelTemplates.CUBE_COLUMN_MIRRORED.create(block, textureMapping, biConsumer));
-        return MultiVariantGenerator.dispatch(block, createRotatedVariants(variant, variant2)).with(createRotatedPillar());
+        Variant mirrored = plainModel(ModelTemplates.CUBE_COLUMN_MIRRORED.create(block, mapping, modelOutput));
+        return MultiVariantGenerator.dispatch(block, createRotatedVariants(normal, mirrored)).with(createRotatedPillar());
     }
 
     public BlockModelGenerators(
-        Consumer<BlockModelDefinitionGenerator> consumer, ItemModelOutput itemModelOutput, BiConsumer<ResourceLocation, ModelInstance> biConsumer
+        final Consumer<BlockModelDefinitionGenerator> blockStateOutput,
+        final ItemModelOutput itemModelOutput,
+        final BiConsumer<Identifier, ModelInstance> modelOutput
     ) {
-        this.blockStateOutput = consumer;
+        this.blockStateOutput = blockStateOutput;
         this.itemModelOutput = itemModelOutput;
-        this.modelOutput = biConsumer;
+        this.modelOutput = modelOutput;
     }
 
-    private void registerSimpleItemModel(Item item, ResourceLocation resourceLocation) {
-        this.itemModelOutput.accept(item, ItemModelUtils.plainModel(resourceLocation));
+    private void registerSimpleItemModel(final Item item, final Identifier model) {
+        this.itemModelOutput.accept(item, ItemModelUtils.plainModel(model));
     }
 
-    void registerSimpleItemModel(Block block, ResourceLocation resourceLocation) {
-        this.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(resourceLocation));
+    private void registerSimpleItemModel(final Block block, final Identifier model) {
+        this.itemModelOutput.accept(block.asItem(), ItemModelUtils.plainModel(model));
     }
 
-    private void registerSimpleTintedItemModel(Block block, ResourceLocation resourceLocation, ItemTintSource itemTintSource) {
-        this.itemModelOutput.accept(block.asItem(), ItemModelUtils.tintedModel(resourceLocation, itemTintSource));
+    private void registerSimpleTintedItemModel(final Block block, final Identifier model, final ItemTintSource tint) {
+        this.itemModelOutput.accept(block.asItem(), ItemModelUtils.tintedModel(model, tint));
     }
 
-    private ResourceLocation createFlatItemModel(Item item) {
+    private Identifier createFlatItemModel(final Item item) {
         return ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(item), this.modelOutput);
     }
 
-    ResourceLocation createFlatItemModelWithBlockTexture(Item item, Block block) {
+    private Identifier createFlatItemModelWithBlockTexture(final Item item, final Block block) {
         return ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(block), this.modelOutput);
     }
 
-    private ResourceLocation createFlatItemModelWithBlockTexture(Item item, Block block, String string) {
+    private Identifier createFlatItemModelWithBlockTexture(final Item item, final Block block, final String suffix) {
         return ModelTemplates.FLAT_ITEM
-            .create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(TextureMapping.getBlockTexture(block, string)), this.modelOutput);
+            .create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(TextureMapping.getBlockTexture(block, suffix)), this.modelOutput);
     }
 
-    ResourceLocation createFlatItemModelWithBlockTextureAndOverlay(Item item, Block block, String string) {
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(block);
-        ResourceLocation resourceLocation2 = TextureMapping.getBlockTexture(block, string);
-        return ModelTemplates.TWO_LAYERED_ITEM
-            .create(ModelLocationUtils.getModelLocation(item), TextureMapping.layered(resourceLocation, resourceLocation2), this.modelOutput);
+    private Identifier createFlatItemModelWithBlockTextureAndOverlay(final Item item, final Block block, final String overlaySuffix) {
+        Identifier base = TextureMapping.getBlockTexture(block);
+        Identifier overlay = TextureMapping.getBlockTexture(block, overlaySuffix);
+        return ModelTemplates.TWO_LAYERED_ITEM.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layered(base, overlay), this.modelOutput);
     }
 
-    void registerSimpleFlatItemModel(Item item) {
+    private void registerSimpleFlatItemModel(final Item item) {
         this.registerSimpleItemModel(item, this.createFlatItemModel(item));
     }
 
-    private void registerSimpleFlatItemModel(Block block) {
-        Item item = block.asItem();
-        if (item != Items.AIR) {
-            this.registerSimpleItemModel(item, this.createFlatItemModelWithBlockTexture(item, block));
+    private void registerSimpleFlatItemModel(final Block block) {
+        Item blockItem = block.asItem();
+        if (blockItem != Items.AIR) {
+            this.registerSimpleItemModel(blockItem, this.createFlatItemModelWithBlockTexture(blockItem, block));
         }
     }
 
-    private void registerSimpleFlatItemModel(Block block, String string) {
-        Item item = block.asItem();
-        if (item != Items.AIR) {
-            this.registerSimpleItemModel(item, this.createFlatItemModelWithBlockTexture(item, block, string));
+    private void registerSimpleFlatItemModel(final Block block, final String suffix) {
+        Item blockItem = block.asItem();
+        if (blockItem != Items.AIR) {
+            this.registerSimpleItemModel(blockItem, this.createFlatItemModelWithBlockTexture(blockItem, block, suffix));
         }
     }
 
-    private void registerTwoLayerFlatItemModel(Block block, String string) {
-        Item item = block.asItem();
-        if (item != Items.AIR) {
-            ResourceLocation resourceLocation = this.createFlatItemModelWithBlockTextureAndOverlay(item, block, string);
-            this.registerSimpleItemModel(item, resourceLocation);
+    private void registerTwoLayerFlatItemModel(final Block block, final String overlaySuffix) {
+        Item blockItem = block.asItem();
+        if (blockItem != Items.AIR) {
+            Identifier model = this.createFlatItemModelWithBlockTextureAndOverlay(blockItem, block, overlaySuffix);
+            this.registerSimpleItemModel(blockItem, model);
         }
     }
 
-    private static MultiVariant createRotatedVariants(Variant variant) {
-        return variants(variant, variant.with(Y_ROT_90), variant.with(Y_ROT_180), variant.with(Y_ROT_270));
+    private static MultiVariant createRotatedVariants(final Variant base) {
+        return variants(base, base.with(Y_ROT_90), base.with(Y_ROT_180), base.with(Y_ROT_270));
     }
 
-    private static MultiVariant createRotatedVariants(Variant variant, Variant variant2) {
-        return variants(variant, variant2, variant.with(Y_ROT_180), variant2.with(Y_ROT_180));
+    private static MultiVariant createRotatedVariants(final Variant normal, final Variant mirrored) {
+        return variants(normal, mirrored, normal.with(Y_ROT_180), mirrored.with(Y_ROT_180));
     }
 
     private static PropertyDispatch<MultiVariant> createBooleanModelDispatch(
-        BooleanProperty booleanProperty, MultiVariant multiVariant, MultiVariant multiVariant2
+        final BooleanProperty property, final MultiVariant onTrue, final MultiVariant onFalse
     ) {
-        return PropertyDispatch.initial(booleanProperty).select(true, multiVariant).select(false, multiVariant2);
+        return PropertyDispatch.initial(property).select(true, onTrue).select(false, onFalse);
     }
 
-    private void createRotatedMirroredVariantBlock(Block block) {
-        Variant variant = plainModel(TexturedModel.CUBE.create(block, this.modelOutput));
-        Variant variant2 = plainModel(TexturedModel.CUBE_MIRRORED.create(block, this.modelOutput));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, createRotatedVariants(variant, variant2)));
+    private void createRotatedMirroredVariantBlock(final Block block) {
+        Variant normal = plainModel(TexturedModel.CUBE.create(block, this.modelOutput));
+        Variant mirrored = plainModel(TexturedModel.CUBE_MIRRORED.create(block, this.modelOutput));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, createRotatedVariants(normal, mirrored)));
     }
 
-    private void createRotatedVariantBlock(Block block) {
-        Variant variant = plainModel(TexturedModel.CUBE.create(block, this.modelOutput));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, createRotatedVariants(variant)));
+    private void createRotatedVariantBlock(final Block block) {
+        Variant normal = plainModel(TexturedModel.CUBE.create(block, this.modelOutput));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, createRotatedVariants(normal)));
     }
 
-    private void createBrushableBlock(Block block) {
+    private void createBrushableBlock(final Block block) {
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(block)
-                    .with(
-                        PropertyDispatch.initial(BlockStateProperties.DUSTED)
-                            .generate(
-                                integer -> {
-                                    String string = "_" + integer;
-                                    ResourceLocation resourceLocation = TextureMapping.getBlockTexture(block, string);
-                                    ResourceLocation resourceLocation2 = ModelTemplates.CUBE_ALL
-                                        .createWithSuffix(block, string, new TextureMapping().put(TextureSlot.ALL, resourceLocation), this.modelOutput);
-                                    return plainVariant(resourceLocation2);
-                                }
-                            )
-                    )
-            );
+            .accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(BlockStateProperties.DUSTED).generate(dustProgress -> {
+                String suffix = "_" + dustProgress;
+                Identifier texture = TextureMapping.getBlockTexture(block, suffix);
+                Identifier model = ModelTemplates.CUBE_ALL
+                    .createWithSuffix(block, suffix, new TextureMapping().put(TextureSlot.ALL, texture), this.modelOutput);
+                return plainVariant(model);
+            })));
         this.registerSimpleItemModel(block, ModelLocationUtils.getModelLocation(block, "_0"));
     }
 
-    static BlockModelDefinitionGenerator createButton(Block block, MultiVariant multiVariant, MultiVariant multiVariant2) {
+    private static BlockModelDefinitionGenerator createButton(final Block block, final MultiVariant normal, final MultiVariant pressed) {
         return MultiVariantGenerator.dispatch(block)
-            .with(PropertyDispatch.initial(BlockStateProperties.POWERED).select(false, multiVariant).select(true, multiVariant2))
+            .with(PropertyDispatch.initial(BlockStateProperties.POWERED).select(false, normal).select(true, pressed))
             .with(
                 PropertyDispatch.modify(BlockStateProperties.ATTACH_FACE, BlockStateProperties.HORIZONTAL_FACING)
                     .select(AttachFace.FLOOR, Direction.EAST, Y_ROT_90)
@@ -442,15 +435,15 @@ public class BlockModelGenerators {
     }
 
     private static BlockModelDefinitionGenerator createDoor(
-        Block block,
-        MultiVariant multiVariant,
-        MultiVariant multiVariant2,
-        MultiVariant multiVariant3,
-        MultiVariant multiVariant4,
-        MultiVariant multiVariant5,
-        MultiVariant multiVariant6,
-        MultiVariant multiVariant7,
-        MultiVariant multiVariant8
+        final Block block,
+        final MultiVariant bottomLeft,
+        final MultiVariant bottomLeftOpen,
+        final MultiVariant bottomRight,
+        final MultiVariant bottomRightOpen,
+        final MultiVariant topLeft,
+        final MultiVariant topLeftOpen,
+        final MultiVariant topRight,
+        final MultiVariant topRightOpen
     ) {
         return MultiVariantGenerator.dispatch(block)
             .with(
@@ -460,186 +453,188 @@ public class BlockModelGenerators {
                         BlockStateProperties.DOOR_HINGE,
                         BlockStateProperties.OPEN
                     )
-                    .select(Direction.EAST, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, false, multiVariant)
-                    .select(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, false, multiVariant.with(Y_ROT_90))
-                    .select(Direction.WEST, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, false, multiVariant.with(Y_ROT_180))
-                    .select(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, false, multiVariant.with(Y_ROT_270))
-                    .select(Direction.EAST, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, false, multiVariant3)
-                    .select(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, false, multiVariant3.with(Y_ROT_90))
-                    .select(Direction.WEST, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, false, multiVariant3.with(Y_ROT_180))
-                    .select(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, false, multiVariant3.with(Y_ROT_270))
-                    .select(Direction.EAST, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, true, multiVariant2.with(Y_ROT_90))
-                    .select(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, true, multiVariant2.with(Y_ROT_180))
-                    .select(Direction.WEST, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, true, multiVariant2.with(Y_ROT_270))
-                    .select(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, true, multiVariant2)
-                    .select(Direction.EAST, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, true, multiVariant4.with(Y_ROT_270))
-                    .select(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, true, multiVariant4)
-                    .select(Direction.WEST, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, true, multiVariant4.with(Y_ROT_90))
-                    .select(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, true, multiVariant4.with(Y_ROT_180))
-                    .select(Direction.EAST, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, false, multiVariant5)
-                    .select(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, false, multiVariant5.with(Y_ROT_90))
-                    .select(Direction.WEST, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, false, multiVariant5.with(Y_ROT_180))
-                    .select(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, false, multiVariant5.with(Y_ROT_270))
-                    .select(Direction.EAST, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, false, multiVariant7)
-                    .select(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, false, multiVariant7.with(Y_ROT_90))
-                    .select(Direction.WEST, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, false, multiVariant7.with(Y_ROT_180))
-                    .select(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, false, multiVariant7.with(Y_ROT_270))
-                    .select(Direction.EAST, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, true, multiVariant6.with(Y_ROT_90))
-                    .select(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, true, multiVariant6.with(Y_ROT_180))
-                    .select(Direction.WEST, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, true, multiVariant6.with(Y_ROT_270))
-                    .select(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, true, multiVariant6)
-                    .select(Direction.EAST, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, true, multiVariant8.with(Y_ROT_270))
-                    .select(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, true, multiVariant8)
-                    .select(Direction.WEST, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, true, multiVariant8.with(Y_ROT_90))
-                    .select(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, true, multiVariant8.with(Y_ROT_180))
+                    .select(Direction.EAST, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, false, bottomLeft)
+                    .select(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, false, bottomLeft.with(Y_ROT_90))
+                    .select(Direction.WEST, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, false, bottomLeft.with(Y_ROT_180))
+                    .select(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, false, bottomLeft.with(Y_ROT_270))
+                    .select(Direction.EAST, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, false, bottomRight)
+                    .select(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, false, bottomRight.with(Y_ROT_90))
+                    .select(Direction.WEST, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, false, bottomRight.with(Y_ROT_180))
+                    .select(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, false, bottomRight.with(Y_ROT_270))
+                    .select(Direction.EAST, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, true, bottomLeftOpen.with(Y_ROT_90))
+                    .select(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, true, bottomLeftOpen.with(Y_ROT_180))
+                    .select(Direction.WEST, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, true, bottomLeftOpen.with(Y_ROT_270))
+                    .select(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHingeSide.LEFT, true, bottomLeftOpen)
+                    .select(Direction.EAST, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, true, bottomRightOpen.with(Y_ROT_270))
+                    .select(Direction.SOUTH, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, true, bottomRightOpen)
+                    .select(Direction.WEST, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, true, bottomRightOpen.with(Y_ROT_90))
+                    .select(Direction.NORTH, DoubleBlockHalf.LOWER, DoorHingeSide.RIGHT, true, bottomRightOpen.with(Y_ROT_180))
+                    .select(Direction.EAST, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, false, topLeft)
+                    .select(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, false, topLeft.with(Y_ROT_90))
+                    .select(Direction.WEST, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, false, topLeft.with(Y_ROT_180))
+                    .select(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, false, topLeft.with(Y_ROT_270))
+                    .select(Direction.EAST, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, false, topRight)
+                    .select(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, false, topRight.with(Y_ROT_90))
+                    .select(Direction.WEST, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, false, topRight.with(Y_ROT_180))
+                    .select(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, false, topRight.with(Y_ROT_270))
+                    .select(Direction.EAST, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, true, topLeftOpen.with(Y_ROT_90))
+                    .select(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, true, topLeftOpen.with(Y_ROT_180))
+                    .select(Direction.WEST, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, true, topLeftOpen.with(Y_ROT_270))
+                    .select(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHingeSide.LEFT, true, topLeftOpen)
+                    .select(Direction.EAST, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, true, topRightOpen.with(Y_ROT_270))
+                    .select(Direction.SOUTH, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, true, topRightOpen)
+                    .select(Direction.WEST, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, true, topRightOpen.with(Y_ROT_90))
+                    .select(Direction.NORTH, DoubleBlockHalf.UPPER, DoorHingeSide.RIGHT, true, topRightOpen.with(Y_ROT_180))
             );
     }
 
-    static BlockModelDefinitionGenerator createCustomFence(
-        Block block, MultiVariant multiVariant, MultiVariant multiVariant2, MultiVariant multiVariant3, MultiVariant multiVariant4, MultiVariant multiVariant5
+    private static BlockModelDefinitionGenerator createCustomFence(
+        final Block block, final MultiVariant post, final MultiVariant north, final MultiVariant east, final MultiVariant south, final MultiVariant west
     ) {
         return MultiPartGenerator.multiPart(block)
-            .with(multiVariant)
-            .with(condition().term(BlockStateProperties.NORTH, true), multiVariant2)
-            .with(condition().term(BlockStateProperties.EAST, true), multiVariant3)
-            .with(condition().term(BlockStateProperties.SOUTH, true), multiVariant4)
-            .with(condition().term(BlockStateProperties.WEST, true), multiVariant5);
+            .with(post)
+            .with(condition().term(BlockStateProperties.NORTH, true), north)
+            .with(condition().term(BlockStateProperties.EAST, true), east)
+            .with(condition().term(BlockStateProperties.SOUTH, true), south)
+            .with(condition().term(BlockStateProperties.WEST, true), west);
     }
 
-    static BlockModelDefinitionGenerator createFence(Block block, MultiVariant multiVariant, MultiVariant multiVariant2) {
+    private static BlockModelDefinitionGenerator createFence(final Block block, final MultiVariant post, final MultiVariant side) {
         return MultiPartGenerator.multiPart(block)
-            .with(multiVariant)
-            .with(condition().term(BlockStateProperties.NORTH, true), multiVariant2.with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.EAST, true), multiVariant2.with(Y_ROT_90).with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.SOUTH, true), multiVariant2.with(Y_ROT_180).with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.WEST, true), multiVariant2.with(Y_ROT_270).with(UV_LOCK));
+            .with(post)
+            .with(condition().term(BlockStateProperties.NORTH, true), side.with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.EAST, true), side.with(Y_ROT_90).with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.SOUTH, true), side.with(Y_ROT_180).with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.WEST, true), side.with(Y_ROT_270).with(UV_LOCK));
     }
 
-    static BlockModelDefinitionGenerator createWall(Block block, MultiVariant multiVariant, MultiVariant multiVariant2, MultiVariant multiVariant3) {
+    private static BlockModelDefinitionGenerator createWall(final Block block, final MultiVariant post, final MultiVariant lowSide, final MultiVariant tallSide) {
         return MultiPartGenerator.multiPart(block)
-            .with(condition().term(BlockStateProperties.UP, true), multiVariant)
-            .with(condition().term(BlockStateProperties.NORTH_WALL, WallSide.LOW), multiVariant2.with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.EAST_WALL, WallSide.LOW), multiVariant2.with(Y_ROT_90).with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.SOUTH_WALL, WallSide.LOW), multiVariant2.with(Y_ROT_180).with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.WEST_WALL, WallSide.LOW), multiVariant2.with(Y_ROT_270).with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.NORTH_WALL, WallSide.TALL), multiVariant3.with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.EAST_WALL, WallSide.TALL), multiVariant3.with(Y_ROT_90).with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.SOUTH_WALL, WallSide.TALL), multiVariant3.with(Y_ROT_180).with(UV_LOCK))
-            .with(condition().term(BlockStateProperties.WEST_WALL, WallSide.TALL), multiVariant3.with(Y_ROT_270).with(UV_LOCK));
+            .with(condition().term(BlockStateProperties.UP, true), post)
+            .with(condition().term(BlockStateProperties.NORTH_WALL, WallSide.LOW), lowSide.with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.EAST_WALL, WallSide.LOW), lowSide.with(Y_ROT_90).with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.SOUTH_WALL, WallSide.LOW), lowSide.with(Y_ROT_180).with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.WEST_WALL, WallSide.LOW), lowSide.with(Y_ROT_270).with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.NORTH_WALL, WallSide.TALL), tallSide.with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.EAST_WALL, WallSide.TALL), tallSide.with(Y_ROT_90).with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.SOUTH_WALL, WallSide.TALL), tallSide.with(Y_ROT_180).with(UV_LOCK))
+            .with(condition().term(BlockStateProperties.WEST_WALL, WallSide.TALL), tallSide.with(Y_ROT_270).with(UV_LOCK));
     }
 
-    static BlockModelDefinitionGenerator createFenceGate(
-        Block block, MultiVariant multiVariant, MultiVariant multiVariant2, MultiVariant multiVariant3, MultiVariant multiVariant4, boolean bl
+    private static BlockModelDefinitionGenerator createFenceGate(
+        final Block block, final MultiVariant open, final MultiVariant closed, final MultiVariant openWall, final MultiVariant closedWall, final boolean uvLock
     ) {
         return MultiVariantGenerator.dispatch(block)
             .with(
                 PropertyDispatch.initial(BlockStateProperties.IN_WALL, BlockStateProperties.OPEN)
-                    .select(false, false, multiVariant2)
-                    .select(true, false, multiVariant4)
-                    .select(false, true, multiVariant)
-                    .select(true, true, multiVariant3)
+                    .select(false, false, closed)
+                    .select(true, false, closedWall)
+                    .select(false, true, open)
+                    .select(true, true, openWall)
             )
-            .with(bl ? UV_LOCK : NOP)
+            .with(uvLock ? UV_LOCK : NOP)
             .with(ROTATION_HORIZONTAL_FACING_ALT);
     }
 
-    static BlockModelDefinitionGenerator createStairs(Block block, MultiVariant multiVariant, MultiVariant multiVariant2, MultiVariant multiVariant3) {
+    private static BlockModelDefinitionGenerator createStairs(
+        final Block block, final MultiVariant inner, final MultiVariant straight, final MultiVariant outer
+    ) {
         return MultiVariantGenerator.dispatch(block)
             .with(
                 PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.HALF, BlockStateProperties.STAIRS_SHAPE)
-                    .select(Direction.EAST, Half.BOTTOM, StairsShape.STRAIGHT, multiVariant2)
-                    .select(Direction.WEST, Half.BOTTOM, StairsShape.STRAIGHT, multiVariant2.with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.STRAIGHT, multiVariant2.with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.STRAIGHT, multiVariant2.with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.EAST, Half.BOTTOM, StairsShape.OUTER_RIGHT, multiVariant3)
-                    .select(Direction.WEST, Half.BOTTOM, StairsShape.OUTER_RIGHT, multiVariant3.with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.OUTER_RIGHT, multiVariant3.with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.OUTER_RIGHT, multiVariant3.with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.EAST, Half.BOTTOM, StairsShape.OUTER_LEFT, multiVariant3.with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.WEST, Half.BOTTOM, StairsShape.OUTER_LEFT, multiVariant3.with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.OUTER_LEFT, multiVariant3)
-                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.OUTER_LEFT, multiVariant3.with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.EAST, Half.BOTTOM, StairsShape.INNER_RIGHT, multiVariant)
-                    .select(Direction.WEST, Half.BOTTOM, StairsShape.INNER_RIGHT, multiVariant.with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.INNER_RIGHT, multiVariant.with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.INNER_RIGHT, multiVariant.with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.EAST, Half.BOTTOM, StairsShape.INNER_LEFT, multiVariant.with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.WEST, Half.BOTTOM, StairsShape.INNER_LEFT, multiVariant.with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.INNER_LEFT, multiVariant)
-                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.INNER_LEFT, multiVariant.with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.EAST, Half.TOP, StairsShape.STRAIGHT, multiVariant2.with(X_ROT_180).with(UV_LOCK))
-                    .select(Direction.WEST, Half.TOP, StairsShape.STRAIGHT, multiVariant2.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.TOP, StairsShape.STRAIGHT, multiVariant2.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.NORTH, Half.TOP, StairsShape.STRAIGHT, multiVariant2.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.EAST, Half.TOP, StairsShape.OUTER_RIGHT, multiVariant3.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.WEST, Half.TOP, StairsShape.OUTER_RIGHT, multiVariant3.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.TOP, StairsShape.OUTER_RIGHT, multiVariant3.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.NORTH, Half.TOP, StairsShape.OUTER_RIGHT, multiVariant3.with(X_ROT_180).with(UV_LOCK))
-                    .select(Direction.EAST, Half.TOP, StairsShape.OUTER_LEFT, multiVariant3.with(X_ROT_180).with(UV_LOCK))
-                    .select(Direction.WEST, Half.TOP, StairsShape.OUTER_LEFT, multiVariant3.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.TOP, StairsShape.OUTER_LEFT, multiVariant3.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.NORTH, Half.TOP, StairsShape.OUTER_LEFT, multiVariant3.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.EAST, Half.TOP, StairsShape.INNER_RIGHT, multiVariant.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.WEST, Half.TOP, StairsShape.INNER_RIGHT, multiVariant.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.TOP, StairsShape.INNER_RIGHT, multiVariant.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.NORTH, Half.TOP, StairsShape.INNER_RIGHT, multiVariant.with(X_ROT_180).with(UV_LOCK))
-                    .select(Direction.EAST, Half.TOP, StairsShape.INNER_LEFT, multiVariant.with(X_ROT_180).with(UV_LOCK))
-                    .select(Direction.WEST, Half.TOP, StairsShape.INNER_LEFT, multiVariant.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
-                    .select(Direction.SOUTH, Half.TOP, StairsShape.INNER_LEFT, multiVariant.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
-                    .select(Direction.NORTH, Half.TOP, StairsShape.INNER_LEFT, multiVariant.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.EAST, Half.BOTTOM, StairsShape.STRAIGHT, straight)
+                    .select(Direction.WEST, Half.BOTTOM, StairsShape.STRAIGHT, straight.with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.STRAIGHT, straight.with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.STRAIGHT, straight.with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.EAST, Half.BOTTOM, StairsShape.OUTER_RIGHT, outer)
+                    .select(Direction.WEST, Half.BOTTOM, StairsShape.OUTER_RIGHT, outer.with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.OUTER_RIGHT, outer.with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.OUTER_RIGHT, outer.with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.EAST, Half.BOTTOM, StairsShape.OUTER_LEFT, outer.with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.WEST, Half.BOTTOM, StairsShape.OUTER_LEFT, outer.with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.OUTER_LEFT, outer)
+                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.OUTER_LEFT, outer.with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.EAST, Half.BOTTOM, StairsShape.INNER_RIGHT, inner)
+                    .select(Direction.WEST, Half.BOTTOM, StairsShape.INNER_RIGHT, inner.with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.INNER_RIGHT, inner.with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.INNER_RIGHT, inner.with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.EAST, Half.BOTTOM, StairsShape.INNER_LEFT, inner.with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.WEST, Half.BOTTOM, StairsShape.INNER_LEFT, inner.with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.BOTTOM, StairsShape.INNER_LEFT, inner)
+                    .select(Direction.NORTH, Half.BOTTOM, StairsShape.INNER_LEFT, inner.with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.EAST, Half.TOP, StairsShape.STRAIGHT, straight.with(X_ROT_180).with(UV_LOCK))
+                    .select(Direction.WEST, Half.TOP, StairsShape.STRAIGHT, straight.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.TOP, StairsShape.STRAIGHT, straight.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.NORTH, Half.TOP, StairsShape.STRAIGHT, straight.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.EAST, Half.TOP, StairsShape.OUTER_RIGHT, outer.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.WEST, Half.TOP, StairsShape.OUTER_RIGHT, outer.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.TOP, StairsShape.OUTER_RIGHT, outer.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.NORTH, Half.TOP, StairsShape.OUTER_RIGHT, outer.with(X_ROT_180).with(UV_LOCK))
+                    .select(Direction.EAST, Half.TOP, StairsShape.OUTER_LEFT, outer.with(X_ROT_180).with(UV_LOCK))
+                    .select(Direction.WEST, Half.TOP, StairsShape.OUTER_LEFT, outer.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.TOP, StairsShape.OUTER_LEFT, outer.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.NORTH, Half.TOP, StairsShape.OUTER_LEFT, outer.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.EAST, Half.TOP, StairsShape.INNER_RIGHT, inner.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.WEST, Half.TOP, StairsShape.INNER_RIGHT, inner.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.TOP, StairsShape.INNER_RIGHT, inner.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.NORTH, Half.TOP, StairsShape.INNER_RIGHT, inner.with(X_ROT_180).with(UV_LOCK))
+                    .select(Direction.EAST, Half.TOP, StairsShape.INNER_LEFT, inner.with(X_ROT_180).with(UV_LOCK))
+                    .select(Direction.WEST, Half.TOP, StairsShape.INNER_LEFT, inner.with(X_ROT_180).with(Y_ROT_180).with(UV_LOCK))
+                    .select(Direction.SOUTH, Half.TOP, StairsShape.INNER_LEFT, inner.with(X_ROT_180).with(Y_ROT_90).with(UV_LOCK))
+                    .select(Direction.NORTH, Half.TOP, StairsShape.INNER_LEFT, inner.with(X_ROT_180).with(Y_ROT_270).with(UV_LOCK))
             );
     }
 
     private static BlockModelDefinitionGenerator createOrientableTrapdoor(
-        Block block, MultiVariant multiVariant, MultiVariant multiVariant2, MultiVariant multiVariant3
+        final Block block, final MultiVariant top, final MultiVariant bottom, final MultiVariant open
     ) {
         return MultiVariantGenerator.dispatch(block)
             .with(
                 PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.HALF, BlockStateProperties.OPEN)
-                    .select(Direction.NORTH, Half.BOTTOM, false, multiVariant2)
-                    .select(Direction.SOUTH, Half.BOTTOM, false, multiVariant2.with(Y_ROT_180))
-                    .select(Direction.EAST, Half.BOTTOM, false, multiVariant2.with(Y_ROT_90))
-                    .select(Direction.WEST, Half.BOTTOM, false, multiVariant2.with(Y_ROT_270))
-                    .select(Direction.NORTH, Half.TOP, false, multiVariant)
-                    .select(Direction.SOUTH, Half.TOP, false, multiVariant.with(Y_ROT_180))
-                    .select(Direction.EAST, Half.TOP, false, multiVariant.with(Y_ROT_90))
-                    .select(Direction.WEST, Half.TOP, false, multiVariant.with(Y_ROT_270))
-                    .select(Direction.NORTH, Half.BOTTOM, true, multiVariant3)
-                    .select(Direction.SOUTH, Half.BOTTOM, true, multiVariant3.with(Y_ROT_180))
-                    .select(Direction.EAST, Half.BOTTOM, true, multiVariant3.with(Y_ROT_90))
-                    .select(Direction.WEST, Half.BOTTOM, true, multiVariant3.with(Y_ROT_270))
-                    .select(Direction.NORTH, Half.TOP, true, multiVariant3.with(X_ROT_180).with(Y_ROT_180))
-                    .select(Direction.SOUTH, Half.TOP, true, multiVariant3.with(X_ROT_180))
-                    .select(Direction.EAST, Half.TOP, true, multiVariant3.with(X_ROT_180).with(Y_ROT_270))
-                    .select(Direction.WEST, Half.TOP, true, multiVariant3.with(X_ROT_180).with(Y_ROT_90))
+                    .select(Direction.NORTH, Half.BOTTOM, false, bottom)
+                    .select(Direction.SOUTH, Half.BOTTOM, false, bottom.with(Y_ROT_180))
+                    .select(Direction.EAST, Half.BOTTOM, false, bottom.with(Y_ROT_90))
+                    .select(Direction.WEST, Half.BOTTOM, false, bottom.with(Y_ROT_270))
+                    .select(Direction.NORTH, Half.TOP, false, top)
+                    .select(Direction.SOUTH, Half.TOP, false, top.with(Y_ROT_180))
+                    .select(Direction.EAST, Half.TOP, false, top.with(Y_ROT_90))
+                    .select(Direction.WEST, Half.TOP, false, top.with(Y_ROT_270))
+                    .select(Direction.NORTH, Half.BOTTOM, true, open)
+                    .select(Direction.SOUTH, Half.BOTTOM, true, open.with(Y_ROT_180))
+                    .select(Direction.EAST, Half.BOTTOM, true, open.with(Y_ROT_90))
+                    .select(Direction.WEST, Half.BOTTOM, true, open.with(Y_ROT_270))
+                    .select(Direction.NORTH, Half.TOP, true, open.with(X_ROT_180).with(Y_ROT_180))
+                    .select(Direction.SOUTH, Half.TOP, true, open.with(X_ROT_180))
+                    .select(Direction.EAST, Half.TOP, true, open.with(X_ROT_180).with(Y_ROT_270))
+                    .select(Direction.WEST, Half.TOP, true, open.with(X_ROT_180).with(Y_ROT_90))
             );
     }
 
-    private static BlockModelDefinitionGenerator createTrapdoor(Block block, MultiVariant multiVariant, MultiVariant multiVariant2, MultiVariant multiVariant3) {
+    private static BlockModelDefinitionGenerator createTrapdoor(final Block block, final MultiVariant top, final MultiVariant bottom, final MultiVariant open) {
         return MultiVariantGenerator.dispatch(block)
             .with(
                 PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.HALF, BlockStateProperties.OPEN)
-                    .select(Direction.NORTH, Half.BOTTOM, false, multiVariant2)
-                    .select(Direction.SOUTH, Half.BOTTOM, false, multiVariant2)
-                    .select(Direction.EAST, Half.BOTTOM, false, multiVariant2)
-                    .select(Direction.WEST, Half.BOTTOM, false, multiVariant2)
-                    .select(Direction.NORTH, Half.TOP, false, multiVariant)
-                    .select(Direction.SOUTH, Half.TOP, false, multiVariant)
-                    .select(Direction.EAST, Half.TOP, false, multiVariant)
-                    .select(Direction.WEST, Half.TOP, false, multiVariant)
-                    .select(Direction.NORTH, Half.BOTTOM, true, multiVariant3)
-                    .select(Direction.SOUTH, Half.BOTTOM, true, multiVariant3.with(Y_ROT_180))
-                    .select(Direction.EAST, Half.BOTTOM, true, multiVariant3.with(Y_ROT_90))
-                    .select(Direction.WEST, Half.BOTTOM, true, multiVariant3.with(Y_ROT_270))
-                    .select(Direction.NORTH, Half.TOP, true, multiVariant3)
-                    .select(Direction.SOUTH, Half.TOP, true, multiVariant3.with(Y_ROT_180))
-                    .select(Direction.EAST, Half.TOP, true, multiVariant3.with(Y_ROT_90))
-                    .select(Direction.WEST, Half.TOP, true, multiVariant3.with(Y_ROT_270))
+                    .select(Direction.NORTH, Half.BOTTOM, false, bottom)
+                    .select(Direction.SOUTH, Half.BOTTOM, false, bottom)
+                    .select(Direction.EAST, Half.BOTTOM, false, bottom)
+                    .select(Direction.WEST, Half.BOTTOM, false, bottom)
+                    .select(Direction.NORTH, Half.TOP, false, top)
+                    .select(Direction.SOUTH, Half.TOP, false, top)
+                    .select(Direction.EAST, Half.TOP, false, top)
+                    .select(Direction.WEST, Half.TOP, false, top)
+                    .select(Direction.NORTH, Half.BOTTOM, true, open)
+                    .select(Direction.SOUTH, Half.BOTTOM, true, open.with(Y_ROT_180))
+                    .select(Direction.EAST, Half.BOTTOM, true, open.with(Y_ROT_90))
+                    .select(Direction.WEST, Half.BOTTOM, true, open.with(Y_ROT_270))
+                    .select(Direction.NORTH, Half.TOP, true, open)
+                    .select(Direction.SOUTH, Half.TOP, true, open.with(Y_ROT_180))
+                    .select(Direction.EAST, Half.TOP, true, open.with(Y_ROT_90))
+                    .select(Direction.WEST, Half.TOP, true, open.with(Y_ROT_270))
             );
     }
 
-    static MultiVariantGenerator createSimpleBlock(Block block, MultiVariant multiVariant) {
-        return MultiVariantGenerator.dispatch(block, multiVariant);
+    private static MultiVariantGenerator createSimpleBlock(final Block block, final MultiVariant variant) {
+        return MultiVariantGenerator.dispatch(block, variant);
     }
 
     private static PropertyDispatch<VariantMutator> createRotatedPillar() {
@@ -649,290 +644,320 @@ public class BlockModelGenerators {
             .select(Direction.Axis.X, X_ROT_90.then(Y_ROT_90));
     }
 
-    static BlockModelDefinitionGenerator createPillarBlockUVLocked(
-        Block block, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer
+    private static BlockModelDefinitionGenerator createPillarBlockUVLocked(
+        final Block block, final TextureMapping mapping, final BiConsumer<Identifier, ModelInstance> modelOutput
     ) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CUBE_COLUMN_UV_LOCKED_X.create(block, textureMapping, biConsumer));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.CUBE_COLUMN_UV_LOCKED_Y.create(block, textureMapping, biConsumer));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.CUBE_COLUMN_UV_LOCKED_Z.create(block, textureMapping, biConsumer));
+        MultiVariant xAxisModel = plainVariant(ModelTemplates.CUBE_COLUMN_UV_LOCKED_X.create(block, mapping, modelOutput));
+        MultiVariant yAxisModel = plainVariant(ModelTemplates.CUBE_COLUMN_UV_LOCKED_Y.create(block, mapping, modelOutput));
+        MultiVariant zAxisModel = plainVariant(ModelTemplates.CUBE_COLUMN_UV_LOCKED_Z.create(block, mapping, modelOutput));
         return MultiVariantGenerator.dispatch(block)
             .with(
                 PropertyDispatch.initial(BlockStateProperties.AXIS)
-                    .select(Direction.Axis.X, multiVariant)
-                    .select(Direction.Axis.Y, multiVariant2)
-                    .select(Direction.Axis.Z, multiVariant3)
+                    .select(Direction.Axis.X, xAxisModel)
+                    .select(Direction.Axis.Y, yAxisModel)
+                    .select(Direction.Axis.Z, zAxisModel)
             );
     }
 
-    static BlockModelDefinitionGenerator createAxisAlignedPillarBlock(Block block, MultiVariant multiVariant) {
-        return MultiVariantGenerator.dispatch(block, multiVariant).with(createRotatedPillar());
+    private static BlockModelDefinitionGenerator createAxisAlignedPillarBlock(final Block block, final MultiVariant model) {
+        return MultiVariantGenerator.dispatch(block, model).with(createRotatedPillar());
     }
 
-    private void createAxisAlignedPillarBlockCustomModel(Block block, MultiVariant multiVariant) {
-        this.blockStateOutput.accept(createAxisAlignedPillarBlock(block, multiVariant));
+    private void createAxisAlignedPillarBlockCustomModel(final Block block, final MultiVariant model) {
+        this.blockStateOutput.accept(createAxisAlignedPillarBlock(block, model));
     }
 
-    public void createAxisAlignedPillarBlock(Block block, TexturedModel.Provider provider) {
-        MultiVariant multiVariant = plainVariant(provider.create(block, this.modelOutput));
-        this.blockStateOutput.accept(createAxisAlignedPillarBlock(block, multiVariant));
+    public void createAxisAlignedPillarBlock(final Block block, final TexturedModel.Provider modelProvider) {
+        MultiVariant model = plainVariant(modelProvider.create(block, this.modelOutput));
+        this.blockStateOutput.accept(createAxisAlignedPillarBlock(block, model));
     }
 
-    private void createHorizontallyRotatedBlock(Block block, TexturedModel.Provider provider) {
-        MultiVariant multiVariant = plainVariant(provider.create(block, this.modelOutput));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, multiVariant).with(ROTATION_HORIZONTAL_FACING));
+    private void createHorizontallyRotatedBlock(final Block block, final TexturedModel.Provider modelProvider) {
+        MultiVariant model = plainVariant(modelProvider.create(block, this.modelOutput));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, model).with(ROTATION_HORIZONTAL_FACING));
     }
 
-    static BlockModelDefinitionGenerator createRotatedPillarWithHorizontalVariant(Block block, MultiVariant multiVariant, MultiVariant multiVariant2) {
+    private static BlockModelDefinitionGenerator createRotatedPillarWithHorizontalVariant(
+        final Block block, final MultiVariant model, final MultiVariant horizontalModel
+    ) {
         return MultiVariantGenerator.dispatch(block)
             .with(
                 PropertyDispatch.initial(BlockStateProperties.AXIS)
-                    .select(Direction.Axis.Y, multiVariant)
-                    .select(Direction.Axis.Z, multiVariant2.with(X_ROT_90))
-                    .select(Direction.Axis.X, multiVariant2.with(X_ROT_90).with(Y_ROT_90))
+                    .select(Direction.Axis.Y, model)
+                    .select(Direction.Axis.Z, horizontalModel.with(X_ROT_90))
+                    .select(Direction.Axis.X, horizontalModel.with(X_ROT_90).with(Y_ROT_90))
             );
     }
 
-    private void createRotatedPillarWithHorizontalVariant(Block block, TexturedModel.Provider provider, TexturedModel.Provider provider2) {
-        MultiVariant multiVariant = plainVariant(provider.create(block, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(provider2.create(block, this.modelOutput));
-        this.blockStateOutput.accept(createRotatedPillarWithHorizontalVariant(block, multiVariant, multiVariant2));
+    private void createRotatedPillarWithHorizontalVariant(
+        final Block block, final TexturedModel.Provider verticalProvider, final TexturedModel.Provider horizontalProvider
+    ) {
+        MultiVariant model = plainVariant(verticalProvider.create(block, this.modelOutput));
+        MultiVariant horizontalModel = plainVariant(horizontalProvider.create(block, this.modelOutput));
+        this.blockStateOutput.accept(createRotatedPillarWithHorizontalVariant(block, model, horizontalModel));
     }
 
-    private void createCreakingHeart(Block block) {
-        MultiVariant multiVariant = plainVariant(TexturedModel.COLUMN_ALT.create(block, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(TexturedModel.COLUMN_HORIZONTAL_ALT.create(block, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(this.createCreakingHeartModel(TexturedModel.COLUMN_ALT, block, "_awake"));
-        MultiVariant multiVariant4 = plainVariant(this.createCreakingHeartModel(TexturedModel.COLUMN_HORIZONTAL_ALT, block, "_awake"));
-        MultiVariant multiVariant5 = plainVariant(this.createCreakingHeartModel(TexturedModel.COLUMN_ALT, block, "_dormant"));
-        MultiVariant multiVariant6 = plainVariant(this.createCreakingHeartModel(TexturedModel.COLUMN_HORIZONTAL_ALT, block, "_dormant"));
+    private void createCreakingHeart(final Block block) {
+        MultiVariant model = plainVariant(TexturedModel.COLUMN_ALT.create(block, this.modelOutput));
+        MultiVariant horizontalModel = plainVariant(TexturedModel.COLUMN_HORIZONTAL_ALT.create(block, this.modelOutput));
+        MultiVariant activeModel = plainVariant(this.createCreakingHeartModel(TexturedModel.COLUMN_ALT, block, "_awake"));
+        MultiVariant activeHorizontalModel = plainVariant(this.createCreakingHeartModel(TexturedModel.COLUMN_HORIZONTAL_ALT, block, "_awake"));
+        MultiVariant dormantModel = plainVariant(this.createCreakingHeartModel(TexturedModel.COLUMN_ALT, block, "_dormant"));
+        MultiVariant dormantHorizontalModel = plainVariant(this.createCreakingHeartModel(TexturedModel.COLUMN_HORIZONTAL_ALT, block, "_dormant"));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.AXIS, CreakingHeartBlock.STATE)
-                            .select(Direction.Axis.Y, CreakingHeartState.UPROOTED, multiVariant)
-                            .select(Direction.Axis.Z, CreakingHeartState.UPROOTED, multiVariant2.with(X_ROT_90))
-                            .select(Direction.Axis.X, CreakingHeartState.UPROOTED, multiVariant2.with(X_ROT_90).with(Y_ROT_90))
-                            .select(Direction.Axis.Y, CreakingHeartState.DORMANT, multiVariant5)
-                            .select(Direction.Axis.Z, CreakingHeartState.DORMANT, multiVariant6.with(X_ROT_90))
-                            .select(Direction.Axis.X, CreakingHeartState.DORMANT, multiVariant6.with(X_ROT_90).with(Y_ROT_90))
-                            .select(Direction.Axis.Y, CreakingHeartState.AWAKE, multiVariant3)
-                            .select(Direction.Axis.Z, CreakingHeartState.AWAKE, multiVariant4.with(X_ROT_90))
-                            .select(Direction.Axis.X, CreakingHeartState.AWAKE, multiVariant4.with(X_ROT_90).with(Y_ROT_90))
+                            .select(Direction.Axis.Y, CreakingHeartState.UPROOTED, model)
+                            .select(Direction.Axis.Z, CreakingHeartState.UPROOTED, horizontalModel.with(X_ROT_90))
+                            .select(Direction.Axis.X, CreakingHeartState.UPROOTED, horizontalModel.with(X_ROT_90).with(Y_ROT_90))
+                            .select(Direction.Axis.Y, CreakingHeartState.DORMANT, dormantModel)
+                            .select(Direction.Axis.Z, CreakingHeartState.DORMANT, dormantHorizontalModel.with(X_ROT_90))
+                            .select(Direction.Axis.X, CreakingHeartState.DORMANT, dormantHorizontalModel.with(X_ROT_90).with(Y_ROT_90))
+                            .select(Direction.Axis.Y, CreakingHeartState.AWAKE, activeModel)
+                            .select(Direction.Axis.Z, CreakingHeartState.AWAKE, activeHorizontalModel.with(X_ROT_90))
+                            .select(Direction.Axis.X, CreakingHeartState.AWAKE, activeHorizontalModel.with(X_ROT_90).with(Y_ROT_90))
                     )
             );
     }
 
-    private ResourceLocation createCreakingHeartModel(TexturedModel.Provider provider, Block block, String string) {
+    private Identifier createCreakingHeartModel(final TexturedModel.Provider provider, final Block block, final String suffix) {
         return provider.updateTexture(
-                textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, string))
-                    .put(TextureSlot.END, TextureMapping.getBlockTexture(block, "_top" + string))
+                t -> t.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, suffix))
+                    .put(TextureSlot.END, TextureMapping.getBlockTexture(block, "_top" + suffix))
             )
-            .createWithSuffix(block, string, this.modelOutput);
+            .createWithSuffix(block, suffix, this.modelOutput);
     }
 
-    private ResourceLocation createSuffixedVariant(Block block, String string, ModelTemplate modelTemplate, Function<ResourceLocation, TextureMapping> function) {
-        return modelTemplate.createWithSuffix(block, string, function.apply(TextureMapping.getBlockTexture(block, string)), this.modelOutput);
+    private Identifier createSuffixedVariant(
+        final Block block, final String suffix, final ModelTemplate template, final Function<Identifier, TextureMapping> textureMapping
+    ) {
+        return template.createWithSuffix(block, suffix, textureMapping.apply(TextureMapping.getBlockTexture(block, suffix)), this.modelOutput);
     }
 
-    static BlockModelDefinitionGenerator createPressurePlate(Block block, MultiVariant multiVariant, MultiVariant multiVariant2) {
-        return MultiVariantGenerator.dispatch(block).with(createBooleanModelDispatch(BlockStateProperties.POWERED, multiVariant2, multiVariant));
+    private static BlockModelDefinitionGenerator createPressurePlate(final Block block, final MultiVariant off, final MultiVariant on) {
+        return MultiVariantGenerator.dispatch(block).with(createBooleanModelDispatch(BlockStateProperties.POWERED, on, off));
     }
 
-    static BlockModelDefinitionGenerator createSlab(Block block, MultiVariant multiVariant, MultiVariant multiVariant2, MultiVariant multiVariant3) {
+    private static BlockModelDefinitionGenerator createSlab(final Block block, final MultiVariant bottom, final MultiVariant top, final MultiVariant full) {
         return MultiVariantGenerator.dispatch(block)
             .with(
                 PropertyDispatch.initial(BlockStateProperties.SLAB_TYPE)
-                    .select(SlabType.BOTTOM, multiVariant)
-                    .select(SlabType.TOP, multiVariant2)
-                    .select(SlabType.DOUBLE, multiVariant3)
+                    .select(SlabType.BOTTOM, bottom)
+                    .select(SlabType.TOP, top)
+                    .select(SlabType.DOUBLE, full)
             );
     }
 
-    public void createTrivialCube(Block block) {
+    public void createTrivialCube(final Block block) {
         this.createTrivialBlock(block, TexturedModel.CUBE);
     }
 
-    public void createTrivialBlock(Block block, TexturedModel.Provider provider) {
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(provider.create(block, this.modelOutput))));
+    public void createTrivialBlock(final Block block, final TexturedModel.Provider modelProvider) {
+        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(modelProvider.create(block, this.modelOutput))));
     }
 
-    public void createTintedLeaves(Block block, TexturedModel.Provider provider, int i) {
-        ResourceLocation resourceLocation = provider.create(block, this.modelOutput);
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(resourceLocation)));
-        this.registerSimpleTintedItemModel(block, resourceLocation, ItemModelUtils.constantTint(i));
+    public void createTintedLeaves(final Block block, final TexturedModel.Provider modelProvider, final int tintColor) {
+        Identifier blockModel = modelProvider.create(block, this.modelOutput);
+        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(blockModel)));
+        this.registerSimpleTintedItemModel(block, blockModel, ItemModelUtils.constantTint(tintColor));
     }
 
     private void createVine() {
         this.createMultifaceBlockStates(Blocks.VINE);
-        ResourceLocation resourceLocation = this.createFlatItemModelWithBlockTexture(Items.VINE, Blocks.VINE);
-        this.registerSimpleTintedItemModel(Blocks.VINE, resourceLocation, ItemModelUtils.constantTint(-12012264));
+        Identifier itemModel = this.createFlatItemModelWithBlockTexture(Items.VINE, Blocks.VINE);
+        this.registerSimpleTintedItemModel(Blocks.VINE, itemModel, ItemModelUtils.constantTint(-12012264));
     }
 
-    private void createItemWithGrassTint(Block block) {
-        ResourceLocation resourceLocation = this.createFlatItemModelWithBlockTexture(block.asItem(), block);
-        this.registerSimpleTintedItemModel(block, resourceLocation, new GrassColorSource());
+    private void createItemWithGrassTint(final Block block) {
+        Identifier itemModel = this.createFlatItemModelWithBlockTexture(block.asItem(), block);
+        this.registerSimpleTintedItemModel(block, itemModel, new GrassColorSource());
     }
 
-    private BlockModelGenerators.BlockFamilyProvider family(Block block) {
-        TexturedModel texturedModel = TEXTURED_MODELS.getOrDefault(block, TexturedModel.CUBE.get(block));
-        return new BlockModelGenerators.BlockFamilyProvider(texturedModel.getMapping()).fullBlock(block, texturedModel.getTemplate());
+    private BlockModelGenerators.BlockFamilyProvider family(final Block block) {
+        TexturedModel model = TEXTURED_MODELS.getOrDefault(block, TexturedModel.CUBE.get(block));
+        return new BlockModelGenerators.BlockFamilyProvider(model.getMapping()).fullBlock(block, model.getTemplate());
     }
 
-    public void createHangingSign(Block block, Block block2, Block block3) {
-        MultiVariant multiVariant = this.createParticleOnlyBlockModel(block2, block);
-        this.blockStateOutput.accept(createSimpleBlock(block2, multiVariant));
-        this.blockStateOutput.accept(createSimpleBlock(block3, multiVariant));
-        this.registerSimpleFlatItemModel(block2.asItem());
+    public void createHangingSign(final Block particleBlock, final Block hangingSign, final Block wallHangingSign) {
+        MultiVariant model = this.createParticleOnlyBlockModel(hangingSign, particleBlock);
+        this.blockStateOutput.accept(createSimpleBlock(hangingSign, model));
+        this.blockStateOutput.accept(createSimpleBlock(wallHangingSign, model));
+        this.registerSimpleFlatItemModel(hangingSign.asItem());
     }
 
-    void createDoor(Block block) {
-        TextureMapping textureMapping = TextureMapping.door(block);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.DOOR_BOTTOM_LEFT.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.DOOR_BOTTOM_LEFT_OPEN.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.DOOR_BOTTOM_RIGHT.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant4 = plainVariant(ModelTemplates.DOOR_BOTTOM_RIGHT_OPEN.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant5 = plainVariant(ModelTemplates.DOOR_TOP_LEFT.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant6 = plainVariant(ModelTemplates.DOOR_TOP_LEFT_OPEN.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant7 = plainVariant(ModelTemplates.DOOR_TOP_RIGHT.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant8 = plainVariant(ModelTemplates.DOOR_TOP_RIGHT_OPEN.create(block, textureMapping, this.modelOutput));
-        this.registerSimpleFlatItemModel(block.asItem());
+    private void createDoor(final Block door) {
+        TextureMapping mapping = TextureMapping.door(door);
+        MultiVariant doorBottomLeft = plainVariant(ModelTemplates.DOOR_BOTTOM_LEFT.create(door, mapping, this.modelOutput));
+        MultiVariant doorBottomLeftOpen = plainVariant(ModelTemplates.DOOR_BOTTOM_LEFT_OPEN.create(door, mapping, this.modelOutput));
+        MultiVariant doorBottomRight = plainVariant(ModelTemplates.DOOR_BOTTOM_RIGHT.create(door, mapping, this.modelOutput));
+        MultiVariant doorBottomRightOpen = plainVariant(ModelTemplates.DOOR_BOTTOM_RIGHT_OPEN.create(door, mapping, this.modelOutput));
+        MultiVariant doorTopLeft = plainVariant(ModelTemplates.DOOR_TOP_LEFT.create(door, mapping, this.modelOutput));
+        MultiVariant doorTopLeftOpen = plainVariant(ModelTemplates.DOOR_TOP_LEFT_OPEN.create(door, mapping, this.modelOutput));
+        MultiVariant doorTopRight = plainVariant(ModelTemplates.DOOR_TOP_RIGHT.create(door, mapping, this.modelOutput));
+        MultiVariant doorTopRightOpen = plainVariant(ModelTemplates.DOOR_TOP_RIGHT_OPEN.create(door, mapping, this.modelOutput));
+        this.registerSimpleFlatItemModel(door.asItem());
         this.blockStateOutput
-            .accept(createDoor(block, multiVariant, multiVariant2, multiVariant3, multiVariant4, multiVariant5, multiVariant6, multiVariant7, multiVariant8));
+            .accept(
+                createDoor(
+                    door,
+                    doorBottomLeft,
+                    doorBottomLeftOpen,
+                    doorBottomRight,
+                    doorBottomRightOpen,
+                    doorTopLeft,
+                    doorTopLeftOpen,
+                    doorTopRight,
+                    doorTopRightOpen
+                )
+            );
     }
 
-    private void copyDoorModel(Block block, Block block2) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.DOOR_BOTTOM_LEFT.getDefaultModelLocation(block));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.DOOR_BOTTOM_LEFT_OPEN.getDefaultModelLocation(block));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.DOOR_BOTTOM_RIGHT.getDefaultModelLocation(block));
-        MultiVariant multiVariant4 = plainVariant(ModelTemplates.DOOR_BOTTOM_RIGHT_OPEN.getDefaultModelLocation(block));
-        MultiVariant multiVariant5 = plainVariant(ModelTemplates.DOOR_TOP_LEFT.getDefaultModelLocation(block));
-        MultiVariant multiVariant6 = plainVariant(ModelTemplates.DOOR_TOP_LEFT_OPEN.getDefaultModelLocation(block));
-        MultiVariant multiVariant7 = plainVariant(ModelTemplates.DOOR_TOP_RIGHT.getDefaultModelLocation(block));
-        MultiVariant multiVariant8 = plainVariant(ModelTemplates.DOOR_TOP_RIGHT_OPEN.getDefaultModelLocation(block));
-        this.itemModelOutput.copy(block.asItem(), block2.asItem());
+    private void copyDoorModel(final Block donor, final Block acceptor) {
+        MultiVariant doorBottomLeft = plainVariant(ModelTemplates.DOOR_BOTTOM_LEFT.getDefaultModelLocation(donor));
+        MultiVariant doorBottomLeftOpen = plainVariant(ModelTemplates.DOOR_BOTTOM_LEFT_OPEN.getDefaultModelLocation(donor));
+        MultiVariant doorBottomRight = plainVariant(ModelTemplates.DOOR_BOTTOM_RIGHT.getDefaultModelLocation(donor));
+        MultiVariant doorBottomRightOpen = plainVariant(ModelTemplates.DOOR_BOTTOM_RIGHT_OPEN.getDefaultModelLocation(donor));
+        MultiVariant doorTopLeft = plainVariant(ModelTemplates.DOOR_TOP_LEFT.getDefaultModelLocation(donor));
+        MultiVariant doorTopLeftOpen = plainVariant(ModelTemplates.DOOR_TOP_LEFT_OPEN.getDefaultModelLocation(donor));
+        MultiVariant doorTopRight = plainVariant(ModelTemplates.DOOR_TOP_RIGHT.getDefaultModelLocation(donor));
+        MultiVariant doorTopRightOpen = plainVariant(ModelTemplates.DOOR_TOP_RIGHT_OPEN.getDefaultModelLocation(donor));
+        this.itemModelOutput.copy(donor.asItem(), acceptor.asItem());
         this.blockStateOutput
-            .accept(createDoor(block2, multiVariant, multiVariant2, multiVariant3, multiVariant4, multiVariant5, multiVariant6, multiVariant7, multiVariant8));
+            .accept(
+                createDoor(
+                    acceptor,
+                    doorBottomLeft,
+                    doorBottomLeftOpen,
+                    doorBottomRight,
+                    doorBottomRightOpen,
+                    doorTopLeft,
+                    doorTopLeftOpen,
+                    doorTopRight,
+                    doorTopRightOpen
+                )
+            );
     }
 
-    void createOrientableTrapdoor(Block block) {
-        TextureMapping textureMapping = TextureMapping.defaultTexture(block);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.ORIENTABLE_TRAPDOOR_TOP.create(block, textureMapping, this.modelOutput));
-        ResourceLocation resourceLocation = ModelTemplates.ORIENTABLE_TRAPDOOR_BOTTOM.create(block, textureMapping, this.modelOutput);
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.ORIENTABLE_TRAPDOOR_OPEN.create(block, textureMapping, this.modelOutput));
-        this.blockStateOutput.accept(createOrientableTrapdoor(block, multiVariant, plainVariant(resourceLocation), multiVariant2));
-        this.registerSimpleItemModel(block, resourceLocation);
+    private void createOrientableTrapdoor(final Block trapdoor) {
+        TextureMapping mapping = TextureMapping.defaultTexture(trapdoor);
+        MultiVariant top = plainVariant(ModelTemplates.ORIENTABLE_TRAPDOOR_TOP.create(trapdoor, mapping, this.modelOutput));
+        Identifier bottom = ModelTemplates.ORIENTABLE_TRAPDOOR_BOTTOM.create(trapdoor, mapping, this.modelOutput);
+        MultiVariant open = plainVariant(ModelTemplates.ORIENTABLE_TRAPDOOR_OPEN.create(trapdoor, mapping, this.modelOutput));
+        this.blockStateOutput.accept(createOrientableTrapdoor(trapdoor, top, plainVariant(bottom), open));
+        this.registerSimpleItemModel(trapdoor, bottom);
     }
 
-    void createTrapdoor(Block block) {
-        TextureMapping textureMapping = TextureMapping.defaultTexture(block);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.TRAPDOOR_TOP.create(block, textureMapping, this.modelOutput));
-        ResourceLocation resourceLocation = ModelTemplates.TRAPDOOR_BOTTOM.create(block, textureMapping, this.modelOutput);
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.TRAPDOOR_OPEN.create(block, textureMapping, this.modelOutput));
-        this.blockStateOutput.accept(createTrapdoor(block, multiVariant, plainVariant(resourceLocation), multiVariant2));
-        this.registerSimpleItemModel(block, resourceLocation);
+    private void createTrapdoor(final Block trapdoor) {
+        TextureMapping mapping = TextureMapping.defaultTexture(trapdoor);
+        MultiVariant top = plainVariant(ModelTemplates.TRAPDOOR_TOP.create(trapdoor, mapping, this.modelOutput));
+        Identifier bottom = ModelTemplates.TRAPDOOR_BOTTOM.create(trapdoor, mapping, this.modelOutput);
+        MultiVariant open = plainVariant(ModelTemplates.TRAPDOOR_OPEN.create(trapdoor, mapping, this.modelOutput));
+        this.blockStateOutput.accept(createTrapdoor(trapdoor, top, plainVariant(bottom), open));
+        this.registerSimpleItemModel(trapdoor, bottom);
     }
 
-    private void copyTrapdoorModel(Block block, Block block2) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.TRAPDOOR_TOP.getDefaultModelLocation(block));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.TRAPDOOR_BOTTOM.getDefaultModelLocation(block));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.TRAPDOOR_OPEN.getDefaultModelLocation(block));
-        this.itemModelOutput.copy(block.asItem(), block2.asItem());
-        this.blockStateOutput.accept(createTrapdoor(block2, multiVariant, multiVariant2, multiVariant3));
+    private void copyTrapdoorModel(final Block donor, final Block acceptor) {
+        MultiVariant top = plainVariant(ModelTemplates.TRAPDOOR_TOP.getDefaultModelLocation(donor));
+        MultiVariant bottom = plainVariant(ModelTemplates.TRAPDOOR_BOTTOM.getDefaultModelLocation(donor));
+        MultiVariant open = plainVariant(ModelTemplates.TRAPDOOR_OPEN.getDefaultModelLocation(donor));
+        this.itemModelOutput.copy(donor.asItem(), acceptor.asItem());
+        this.blockStateOutput.accept(createTrapdoor(acceptor, top, bottom, open));
     }
 
     private void createBigDripLeafBlock() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BIG_DRIPLEAF));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BIG_DRIPLEAF, "_partial_tilt"));
-        MultiVariant multiVariant3 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BIG_DRIPLEAF, "_full_tilt"));
+        MultiVariant noTilt = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BIG_DRIPLEAF));
+        MultiVariant partialTilt = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BIG_DRIPLEAF, "_partial_tilt"));
+        MultiVariant fullTilt = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BIG_DRIPLEAF, "_full_tilt"));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.BIG_DRIPLEAF)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.TILT)
-                            .select(Tilt.NONE, multiVariant)
-                            .select(Tilt.UNSTABLE, multiVariant)
-                            .select(Tilt.PARTIAL, multiVariant2)
-                            .select(Tilt.FULL, multiVariant3)
+                            .select(Tilt.NONE, noTilt)
+                            .select(Tilt.UNSTABLE, noTilt)
+                            .select(Tilt.PARTIAL, partialTilt)
+                            .select(Tilt.FULL, fullTilt)
                     )
                     .with(ROTATION_HORIZONTAL_FACING)
             );
     }
 
-    private BlockModelGenerators.WoodProvider woodProvider(Block block) {
-        return new BlockModelGenerators.WoodProvider(TextureMapping.logColumn(block));
+    private BlockModelGenerators.WoodProvider woodProvider(final Block log) {
+        return new BlockModelGenerators.WoodProvider(TextureMapping.logColumn(log));
     }
 
-    private void createNonTemplateModelBlock(Block block) {
+    private void createNonTemplateModelBlock(final Block block) {
         this.createNonTemplateModelBlock(block, block);
     }
 
-    private void createNonTemplateModelBlock(Block block, Block block2) {
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelLocationUtils.getModelLocation(block2))));
+    private void createNonTemplateModelBlock(final Block block, final Block donor) {
+        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelLocationUtils.getModelLocation(donor))));
     }
 
-    private void createCrossBlockWithDefaultItem(Block block, BlockModelGenerators.PlantType plantType) {
+    private void createCrossBlockWithDefaultItem(final Block block, final BlockModelGenerators.PlantType plantType) {
         this.registerSimpleItemModel(block.asItem(), plantType.createItemModel(this, block));
         this.createCrossBlock(block, plantType);
     }
 
-    private void createCrossBlockWithDefaultItem(Block block, BlockModelGenerators.PlantType plantType, TextureMapping textureMapping) {
+    private void createCrossBlockWithDefaultItem(final Block block, final BlockModelGenerators.PlantType plantType, final TextureMapping textures) {
         this.registerSimpleFlatItemModel(block);
-        this.createCrossBlock(block, plantType, textureMapping);
+        this.createCrossBlock(block, plantType, textures);
     }
 
-    private void createCrossBlock(Block block, BlockModelGenerators.PlantType plantType) {
-        TextureMapping textureMapping = plantType.getTextureMapping(block);
-        this.createCrossBlock(block, plantType, textureMapping);
+    private void createCrossBlock(final Block block, final BlockModelGenerators.PlantType plantType) {
+        TextureMapping textures = plantType.getTextureMapping(block);
+        this.createCrossBlock(block, plantType, textures);
     }
 
-    private void createCrossBlock(Block block, BlockModelGenerators.PlantType plantType, TextureMapping textureMapping) {
-        MultiVariant multiVariant = plainVariant(plantType.getCross().create(block, textureMapping, this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
+    private void createCrossBlock(final Block block, final BlockModelGenerators.PlantType plantType, final TextureMapping textures) {
+        MultiVariant model = plainVariant(plantType.getCross().create(block, textures, this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(block, model));
     }
 
-    private void createCrossBlock(Block block, BlockModelGenerators.PlantType plantType, Property<Integer> property, int... is) {
-        if (property.getPossibleValues().size() != is.length) {
+    private void createCrossBlock(final Block block, final BlockModelGenerators.PlantType plantType, final Property<Integer> property, final int... stages) {
+        if (property.getPossibleValues().size() != stages.length) {
             throw new IllegalArgumentException("missing values for property: " + property);
         }
 
         this.registerSimpleFlatItemModel(block.asItem());
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(property).generate(integer -> {
-            String string = "_stage" + is[integer];
-            TextureMapping textureMapping = TextureMapping.cross(TextureMapping.getBlockTexture(block, string));
-            return plainVariant(plantType.getCross().createWithSuffix(block, string, textureMapping, this.modelOutput));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(property).generate(i -> {
+            String suffix = "_stage" + stages[i];
+            TextureMapping texture = TextureMapping.cross(TextureMapping.getBlockTexture(block, suffix));
+            return plainVariant(plantType.getCross().createWithSuffix(block, suffix, texture, this.modelOutput));
         })));
     }
 
-    private void createPlantWithDefaultItem(Block block, Block block2, BlockModelGenerators.PlantType plantType) {
-        this.registerSimpleItemModel(block.asItem(), plantType.createItemModel(this, block));
-        this.createPlant(block, block2, plantType);
+    private void createPlantWithDefaultItem(final Block standAlone, final Block potted, final BlockModelGenerators.PlantType plantType) {
+        this.registerSimpleItemModel(standAlone.asItem(), plantType.createItemModel(this, standAlone));
+        this.createPlant(standAlone, potted, plantType);
     }
 
-    private void createPlant(Block block, Block block2, BlockModelGenerators.PlantType plantType) {
-        this.createCrossBlock(block, plantType);
-        TextureMapping textureMapping = plantType.getPlantTextureMapping(block);
-        MultiVariant multiVariant = plainVariant(plantType.getCrossPot().create(block2, textureMapping, this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block2, multiVariant));
+    private void createPlant(final Block standAlone, final Block potted, final BlockModelGenerators.PlantType plantType) {
+        this.createCrossBlock(standAlone, plantType);
+        TextureMapping textures = plantType.getPlantTextureMapping(standAlone);
+        MultiVariant model = plainVariant(plantType.getCrossPot().create(potted, textures, this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(potted, model));
     }
 
-    private void createCoralFans(Block block, Block block2) {
-        TexturedModel texturedModel = TexturedModel.CORAL_FAN.get(block);
-        MultiVariant multiVariant = plainVariant(texturedModel.create(block, this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.CORAL_WALL_FAN.create(block2, texturedModel.getMapping(), this.modelOutput));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block2, multiVariant2).with(ROTATION_HORIZONTAL_FACING));
-        this.registerSimpleFlatItemModel(block);
+    private void createCoralFans(final Block fan, final Block wallFan) {
+        TexturedModel fanTemplate = TexturedModel.CORAL_FAN.get(fan);
+        MultiVariant fanModel = plainVariant(fanTemplate.create(fan, this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(fan, fanModel));
+        MultiVariant wallFanModel = plainVariant(ModelTemplates.CORAL_WALL_FAN.create(wallFan, fanTemplate.getMapping(), this.modelOutput));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(wallFan, wallFanModel).with(ROTATION_HORIZONTAL_FACING));
+        this.registerSimpleFlatItemModel(fan);
     }
 
-    private void createStems(Block block, Block block2) {
-        this.registerSimpleFlatItemModel(block.asItem());
-        TextureMapping textureMapping = TextureMapping.stem(block);
-        TextureMapping textureMapping2 = TextureMapping.attachedStem(block, block2);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.ATTACHED_STEM.create(block2, textureMapping2, this.modelOutput));
+    private void createStems(final Block growingStem, final Block attachedStem) {
+        this.registerSimpleFlatItemModel(growingStem.asItem());
+        TextureMapping growingMapping = TextureMapping.stem(growingStem);
+        TextureMapping attachedMapping = TextureMapping.attachedStem(growingStem, attachedStem);
+        MultiVariant attachedStemModel = plainVariant(ModelTemplates.ATTACHED_STEM.create(attachedStem, attachedMapping, this.modelOutput));
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(block2, multiVariant)
+                MultiVariantGenerator.dispatch(attachedStem, attachedStemModel)
                     .with(
                         PropertyDispatch.modify(BlockStateProperties.HORIZONTAL_FACING)
                             .select(Direction.WEST, NOP)
@@ -943,10 +968,10 @@ public class BlockModelGenerators {
             );
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(block)
+                MultiVariantGenerator.dispatch(growingStem)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.AGE_7)
-                            .generate(integer -> plainVariant(ModelTemplates.STEMS[integer].create(block, textureMapping, this.modelOutput)))
+                            .generate(i -> plainVariant(ModelTemplates.STEMS[i].create(growingStem, growingMapping, this.modelOutput)))
                     )
             );
     }
@@ -954,9 +979,9 @@ public class BlockModelGenerators {
     private void createPitcherPlant() {
         Block block = Blocks.PITCHER_PLANT;
         this.registerSimpleFlatItemModel(block.asItem());
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block, "_top"));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(block, "_bottom"));
-        this.createDoubleBlock(block, multiVariant, multiVariant2);
+        MultiVariant topModel = plainVariant(ModelLocationUtils.getModelLocation(block, "_top"));
+        MultiVariant bottomModel = plainVariant(ModelLocationUtils.getModelLocation(block, "_bottom"));
+        this.createDoubleBlock(block, topModel, bottomModel);
     }
 
     private void createPitcherCrop() {
@@ -965,304 +990,309 @@ public class BlockModelGenerators {
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
-                    .with(PropertyDispatch.initial(PitcherCropBlock.AGE, BlockStateProperties.DOUBLE_BLOCK_HALF).generate((integer, doubleBlockHalf) -> {
-                        return switch (doubleBlockHalf) {
-                            case UPPER -> plainVariant(ModelLocationUtils.getModelLocation(block, "_top_stage_" + integer));
-                            case LOWER -> plainVariant(ModelLocationUtils.getModelLocation(block, "_bottom_stage_" + integer));
+                    .with(PropertyDispatch.initial(PitcherCropBlock.AGE, BlockStateProperties.DOUBLE_BLOCK_HALF).generate((age, shape) -> {
+                        return switch (shape) {
+                            case UPPER -> plainVariant(ModelLocationUtils.getModelLocation(block, "_top_stage_" + age));
+                            case LOWER -> plainVariant(ModelLocationUtils.getModelLocation(block, "_bottom_stage_" + age));
                         };
                     }))
             );
     }
 
-    private void createCoral(Block block, Block block2, Block block3, Block block4, Block block5, Block block6, Block block7, Block block8) {
-        this.createCrossBlockWithDefaultItem(block, BlockModelGenerators.PlantType.NOT_TINTED);
-        this.createCrossBlockWithDefaultItem(block2, BlockModelGenerators.PlantType.NOT_TINTED);
-        this.createTrivialCube(block3);
-        this.createTrivialCube(block4);
-        this.createCoralFans(block5, block7);
-        this.createCoralFans(block6, block8);
+    private void createCoral(
+        final Block plant,
+        final Block deadPlant,
+        final Block block,
+        final Block deadBlock,
+        final Block fan,
+        final Block deadFan,
+        final Block wallFan,
+        final Block deadWallFan
+    ) {
+        this.createCrossBlockWithDefaultItem(plant, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createCrossBlockWithDefaultItem(deadPlant, BlockModelGenerators.PlantType.NOT_TINTED);
+        this.createTrivialCube(block);
+        this.createTrivialCube(deadBlock);
+        this.createCoralFans(fan, wallFan);
+        this.createCoralFans(deadFan, deadWallFan);
     }
 
-    private void createDoublePlant(Block block, BlockModelGenerators.PlantType plantType) {
-        MultiVariant multiVariant = plainVariant(this.createSuffixedVariant(block, "_top", plantType.getCross(), TextureMapping::cross));
-        MultiVariant multiVariant2 = plainVariant(this.createSuffixedVariant(block, "_bottom", plantType.getCross(), TextureMapping::cross));
-        this.createDoubleBlock(block, multiVariant, multiVariant2);
+    private void createDoublePlant(final Block block, final BlockModelGenerators.PlantType plantType) {
+        MultiVariant topModel = plainVariant(this.createSuffixedVariant(block, "_top", plantType.getCross(), TextureMapping::cross));
+        MultiVariant bottomModel = plainVariant(this.createSuffixedVariant(block, "_bottom", plantType.getCross(), TextureMapping::cross));
+        this.createDoubleBlock(block, topModel, bottomModel);
     }
 
-    private void createDoublePlantWithDefaultItem(Block block, BlockModelGenerators.PlantType plantType) {
+    private void createDoublePlantWithDefaultItem(final Block block, final BlockModelGenerators.PlantType plantType) {
         this.registerSimpleFlatItemModel(block, "_top");
         this.createDoublePlant(block, plantType);
     }
 
-    private void createTintedDoublePlant(Block block) {
-        ResourceLocation resourceLocation = this.createFlatItemModelWithBlockTexture(block.asItem(), block, "_top");
-        this.registerSimpleTintedItemModel(block, resourceLocation, new GrassColorSource());
+    private void createTintedDoublePlant(final Block block) {
+        Identifier itemModel = this.createFlatItemModelWithBlockTexture(block.asItem(), block, "_top");
+        this.registerSimpleTintedItemModel(block, itemModel, new GrassColorSource());
         this.createDoublePlant(block, BlockModelGenerators.PlantType.TINTED);
     }
 
     private void createSunflower() {
         this.registerSimpleFlatItemModel(Blocks.SUNFLOWER, "_front");
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SUNFLOWER, "_top"));
-        MultiVariant multiVariant2 = plainVariant(
+        MultiVariant topModel = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SUNFLOWER, "_top"));
+        MultiVariant bottomModel = plainVariant(
             this.createSuffixedVariant(Blocks.SUNFLOWER, "_bottom", BlockModelGenerators.PlantType.NOT_TINTED.getCross(), TextureMapping::cross)
         );
-        this.createDoubleBlock(Blocks.SUNFLOWER, multiVariant, multiVariant2);
+        this.createDoubleBlock(Blocks.SUNFLOWER, topModel, bottomModel);
     }
 
     private void createTallSeagrass() {
-        MultiVariant multiVariant = plainVariant(
-            this.createSuffixedVariant(Blocks.TALL_SEAGRASS, "_top", ModelTemplates.SEAGRASS, TextureMapping::defaultTexture)
-        );
-        MultiVariant multiVariant2 = plainVariant(
+        MultiVariant topModel = plainVariant(this.createSuffixedVariant(Blocks.TALL_SEAGRASS, "_top", ModelTemplates.SEAGRASS, TextureMapping::defaultTexture));
+        MultiVariant bottomModel = plainVariant(
             this.createSuffixedVariant(Blocks.TALL_SEAGRASS, "_bottom", ModelTemplates.SEAGRASS, TextureMapping::defaultTexture)
         );
-        this.createDoubleBlock(Blocks.TALL_SEAGRASS, multiVariant, multiVariant2);
+        this.createDoubleBlock(Blocks.TALL_SEAGRASS, topModel, bottomModel);
     }
 
     private void createSmallDripleaf() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SMALL_DRIPLEAF, "_top"));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SMALL_DRIPLEAF, "_bottom"));
+        MultiVariant topModel = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SMALL_DRIPLEAF, "_top"));
+        MultiVariant bottomModel = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SMALL_DRIPLEAF, "_bottom"));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.SMALL_DRIPLEAF)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                            .select(DoubleBlockHalf.LOWER, multiVariant2)
-                            .select(DoubleBlockHalf.UPPER, multiVariant)
+                            .select(DoubleBlockHalf.LOWER, bottomModel)
+                            .select(DoubleBlockHalf.UPPER, topModel)
                     )
                     .with(ROTATION_HORIZONTAL_FACING)
             );
     }
 
-    private void createDoubleBlock(Block block, MultiVariant multiVariant, MultiVariant multiVariant2) {
+    private void createDoubleBlock(final Block block, final MultiVariant topModel, final MultiVariant bottomModel) {
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                            .select(DoubleBlockHalf.LOWER, multiVariant2)
-                            .select(DoubleBlockHalf.UPPER, multiVariant)
+                            .select(DoubleBlockHalf.LOWER, bottomModel)
+                            .select(DoubleBlockHalf.UPPER, topModel)
                     )
             );
     }
 
-    private void createPassiveRail(Block block) {
-        TextureMapping textureMapping = TextureMapping.rail(block);
-        TextureMapping textureMapping2 = TextureMapping.rail(TextureMapping.getBlockTexture(block, "_corner"));
-        MultiVariant multiVariant = plainVariant(ModelTemplates.RAIL_FLAT.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.RAIL_CURVED.create(block, textureMapping2, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.RAIL_RAISED_NE.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant4 = plainVariant(ModelTemplates.RAIL_RAISED_SW.create(block, textureMapping, this.modelOutput));
+    private void createPassiveRail(final Block block) {
+        TextureMapping texture = TextureMapping.rail(block);
+        TextureMapping cornerTexture = TextureMapping.rail(TextureMapping.getBlockTexture(block, "_corner"));
+        MultiVariant flat = plainVariant(ModelTemplates.RAIL_FLAT.create(block, texture, this.modelOutput));
+        MultiVariant curved = plainVariant(ModelTemplates.RAIL_CURVED.create(block, cornerTexture, this.modelOutput));
+        MultiVariant risingNE = plainVariant(ModelTemplates.RAIL_RAISED_NE.create(block, texture, this.modelOutput));
+        MultiVariant risingSW = plainVariant(ModelTemplates.RAIL_RAISED_SW.create(block, texture, this.modelOutput));
         this.registerSimpleFlatItemModel(block);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.RAIL_SHAPE)
-                            .select(RailShape.NORTH_SOUTH, multiVariant)
-                            .select(RailShape.EAST_WEST, multiVariant.with(Y_ROT_90))
-                            .select(RailShape.ASCENDING_EAST, multiVariant3.with(Y_ROT_90))
-                            .select(RailShape.ASCENDING_WEST, multiVariant4.with(Y_ROT_90))
-                            .select(RailShape.ASCENDING_NORTH, multiVariant3)
-                            .select(RailShape.ASCENDING_SOUTH, multiVariant4)
-                            .select(RailShape.SOUTH_EAST, multiVariant2)
-                            .select(RailShape.SOUTH_WEST, multiVariant2.with(Y_ROT_90))
-                            .select(RailShape.NORTH_WEST, multiVariant2.with(Y_ROT_180))
-                            .select(RailShape.NORTH_EAST, multiVariant2.with(Y_ROT_270))
+                            .select(RailShape.NORTH_SOUTH, flat)
+                            .select(RailShape.EAST_WEST, flat.with(Y_ROT_90))
+                            .select(RailShape.ASCENDING_EAST, risingNE.with(Y_ROT_90))
+                            .select(RailShape.ASCENDING_WEST, risingSW.with(Y_ROT_90))
+                            .select(RailShape.ASCENDING_NORTH, risingNE)
+                            .select(RailShape.ASCENDING_SOUTH, risingSW)
+                            .select(RailShape.SOUTH_EAST, curved)
+                            .select(RailShape.SOUTH_WEST, curved.with(Y_ROT_90))
+                            .select(RailShape.NORTH_WEST, curved.with(Y_ROT_180))
+                            .select(RailShape.NORTH_EAST, curved.with(Y_ROT_270))
                     )
             );
     }
 
-    private void createActiveRail(Block block) {
-        MultiVariant multiVariant = plainVariant(this.createSuffixedVariant(block, "", ModelTemplates.RAIL_FLAT, TextureMapping::rail));
-        MultiVariant multiVariant2 = plainVariant(this.createSuffixedVariant(block, "", ModelTemplates.RAIL_RAISED_NE, TextureMapping::rail));
-        MultiVariant multiVariant3 = plainVariant(this.createSuffixedVariant(block, "", ModelTemplates.RAIL_RAISED_SW, TextureMapping::rail));
-        MultiVariant multiVariant4 = plainVariant(this.createSuffixedVariant(block, "_on", ModelTemplates.RAIL_FLAT, TextureMapping::rail));
-        MultiVariant multiVariant5 = plainVariant(this.createSuffixedVariant(block, "_on", ModelTemplates.RAIL_RAISED_NE, TextureMapping::rail));
-        MultiVariant multiVariant6 = plainVariant(this.createSuffixedVariant(block, "_on", ModelTemplates.RAIL_RAISED_SW, TextureMapping::rail));
+    private void createActiveRail(final Block block) {
+        MultiVariant flat = plainVariant(this.createSuffixedVariant(block, "", ModelTemplates.RAIL_FLAT, TextureMapping::rail));
+        MultiVariant risingNE = plainVariant(this.createSuffixedVariant(block, "", ModelTemplates.RAIL_RAISED_NE, TextureMapping::rail));
+        MultiVariant risingSW = plainVariant(this.createSuffixedVariant(block, "", ModelTemplates.RAIL_RAISED_SW, TextureMapping::rail));
+        MultiVariant flatOn = plainVariant(this.createSuffixedVariant(block, "_on", ModelTemplates.RAIL_FLAT, TextureMapping::rail));
+        MultiVariant risingNEOn = plainVariant(this.createSuffixedVariant(block, "_on", ModelTemplates.RAIL_RAISED_NE, TextureMapping::rail));
+        MultiVariant risingSWOn = plainVariant(this.createSuffixedVariant(block, "_on", ModelTemplates.RAIL_RAISED_SW, TextureMapping::rail));
         this.registerSimpleFlatItemModel(block);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
-                    .with(PropertyDispatch.initial(BlockStateProperties.POWERED, BlockStateProperties.RAIL_SHAPE_STRAIGHT).generate((boolean_, railShape) -> {
+                    .with(PropertyDispatch.initial(BlockStateProperties.POWERED, BlockStateProperties.RAIL_SHAPE_STRAIGHT).generate((powered, railShape) -> {
                         return switch (railShape) {
-                            case NORTH_SOUTH -> boolean_ ? multiVariant4 : multiVariant;
-                            case EAST_WEST -> (boolean_ ? multiVariant4 : multiVariant).with(Y_ROT_90);
-                            case ASCENDING_EAST -> (boolean_ ? multiVariant5 : multiVariant2).with(Y_ROT_90);
-                            case ASCENDING_WEST -> (boolean_ ? multiVariant6 : multiVariant3).with(Y_ROT_90);
-                            case ASCENDING_NORTH -> boolean_ ? multiVariant5 : multiVariant2;
-                            case ASCENDING_SOUTH -> boolean_ ? multiVariant6 : multiVariant3;
+                            case NORTH_SOUTH -> powered ? flatOn : flat;
+                            case EAST_WEST -> (powered ? flatOn : flat).with(Y_ROT_90);
+                            case ASCENDING_EAST -> (powered ? risingNEOn : risingNE).with(Y_ROT_90);
+                            case ASCENDING_WEST -> (powered ? risingSWOn : risingSW).with(Y_ROT_90);
+                            case ASCENDING_NORTH -> powered ? risingNEOn : risingNE;
+                            case ASCENDING_SOUTH -> powered ? risingSWOn : risingSW;
                             default -> throw new UnsupportedOperationException("Fix you generator!");
                         };
                     }))
             );
     }
 
-    private void createAirLikeBlock(Block block, Item item) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.PARTICLE_ONLY.create(block, TextureMapping.particleFromItem(item), this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
+    private void createAirLikeBlock(final Block block, final Item particleItem) {
+        MultiVariant dummyModel = plainVariant(ModelTemplates.PARTICLE_ONLY.create(block, TextureMapping.particleFromItem(particleItem), this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(block, dummyModel));
     }
 
-    private void createAirLikeBlock(Block block, ResourceLocation resourceLocation) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.PARTICLE_ONLY.create(block, TextureMapping.particle(resourceLocation), this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
+    private void createAirLikeBlock(final Block block, final Identifier particle) {
+        MultiVariant dummyModel = plainVariant(ModelTemplates.PARTICLE_ONLY.create(block, TextureMapping.particle(particle), this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(block, dummyModel));
     }
 
-    private MultiVariant createParticleOnlyBlockModel(Block block, Block block2) {
-        return plainVariant(ModelTemplates.PARTICLE_ONLY.create(block, TextureMapping.particle(block2), this.modelOutput));
+    private MultiVariant createParticleOnlyBlockModel(final Block block, final Block particleDonor) {
+        return plainVariant(ModelTemplates.PARTICLE_ONLY.create(block, TextureMapping.particle(particleDonor), this.modelOutput));
     }
 
-    public void createParticleOnlyBlock(Block block, Block block2) {
-        this.blockStateOutput.accept(createSimpleBlock(block, this.createParticleOnlyBlockModel(block, block2)));
+    public void createParticleOnlyBlock(final Block block, final Block particleDonor) {
+        this.blockStateOutput.accept(createSimpleBlock(block, this.createParticleOnlyBlockModel(block, particleDonor)));
     }
 
-    private void createParticleOnlyBlock(Block block) {
+    private void createParticleOnlyBlock(final Block block) {
         this.createParticleOnlyBlock(block, block);
     }
 
-    private void createFullAndCarpetBlocks(Block block, Block block2) {
+    private void createFullAndCarpetBlocks(final Block block, final Block carpet) {
         this.createTrivialCube(block);
-        MultiVariant multiVariant = plainVariant(TexturedModel.CARPET.get(block).create(block2, this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block2, multiVariant));
+        MultiVariant model = plainVariant(TexturedModel.CARPET.get(block).create(carpet, this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(carpet, model));
     }
 
-    private void createLeafLitter(Block block) {
-        MultiVariant multiVariant = plainVariant(TexturedModel.LEAF_LITTER_1.create(block, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(TexturedModel.LEAF_LITTER_2.create(block, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(TexturedModel.LEAF_LITTER_3.create(block, this.modelOutput));
-        MultiVariant multiVariant4 = plainVariant(TexturedModel.LEAF_LITTER_4.create(block, this.modelOutput));
+    private void createLeafLitter(final Block block) {
+        MultiVariant model1 = plainVariant(TexturedModel.LEAF_LITTER_1.create(block, this.modelOutput));
+        MultiVariant model2 = plainVariant(TexturedModel.LEAF_LITTER_2.create(block, this.modelOutput));
+        MultiVariant model3 = plainVariant(TexturedModel.LEAF_LITTER_3.create(block, this.modelOutput));
+        MultiVariant model4 = plainVariant(TexturedModel.LEAF_LITTER_4.create(block, this.modelOutput));
         this.registerSimpleFlatItemModel(block.asItem());
         this.createSegmentedBlock(
             block,
-            multiVariant,
+            model1,
             LEAF_LITTER_MODEL_1_SEGMENT_CONDITION,
-            multiVariant2,
+            model2,
             LEAF_LITTER_MODEL_2_SEGMENT_CONDITION,
-            multiVariant3,
+            model3,
             LEAF_LITTER_MODEL_3_SEGMENT_CONDITION,
-            multiVariant4,
+            model4,
             LEAF_LITTER_MODEL_4_SEGMENT_CONDITION
         );
     }
 
-    private void createFlowerBed(Block block) {
-        MultiVariant multiVariant = plainVariant(TexturedModel.FLOWERBED_1.create(block, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(TexturedModel.FLOWERBED_2.create(block, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(TexturedModel.FLOWERBED_3.create(block, this.modelOutput));
-        MultiVariant multiVariant4 = plainVariant(TexturedModel.FLOWERBED_4.create(block, this.modelOutput));
-        this.registerSimpleFlatItemModel(block.asItem());
+    private void createFlowerBed(final Block flowerbed) {
+        MultiVariant model1 = plainVariant(TexturedModel.FLOWERBED_1.create(flowerbed, this.modelOutput));
+        MultiVariant model2 = plainVariant(TexturedModel.FLOWERBED_2.create(flowerbed, this.modelOutput));
+        MultiVariant model3 = plainVariant(TexturedModel.FLOWERBED_3.create(flowerbed, this.modelOutput));
+        MultiVariant model4 = plainVariant(TexturedModel.FLOWERBED_4.create(flowerbed, this.modelOutput));
+        this.registerSimpleFlatItemModel(flowerbed.asItem());
         this.createSegmentedBlock(
-            block,
-            multiVariant,
+            flowerbed,
+            model1,
             FLOWER_BED_MODEL_1_SEGMENT_CONDITION,
-            multiVariant2,
+            model2,
             FLOWER_BED_MODEL_2_SEGMENT_CONDITION,
-            multiVariant3,
+            model3,
             FLOWER_BED_MODEL_3_SEGMENT_CONDITION,
-            multiVariant4,
+            model4,
             FLOWER_BED_MODEL_4_SEGMENT_CONDITION
         );
     }
 
     private void createSegmentedBlock(
-        Block block,
-        MultiVariant multiVariant,
-        Function<ConditionBuilder, ConditionBuilder> function,
-        MultiVariant multiVariant2,
-        Function<ConditionBuilder, ConditionBuilder> function2,
-        MultiVariant multiVariant3,
-        Function<ConditionBuilder, ConditionBuilder> function3,
-        MultiVariant multiVariant4,
-        Function<ConditionBuilder, ConditionBuilder> function4
+        final Block segmentedProperty,
+        final MultiVariant model1,
+        final Function<ConditionBuilder, ConditionBuilder> model1SegmentCondition,
+        final MultiVariant model2,
+        final Function<ConditionBuilder, ConditionBuilder> model2SegmentCondition,
+        final MultiVariant model3,
+        final Function<ConditionBuilder, ConditionBuilder> model3SegmentCondition,
+        final MultiVariant model4,
+        final Function<ConditionBuilder, ConditionBuilder> model4SegmentCondition
     ) {
         this.blockStateOutput
             .accept(
-                MultiPartGenerator.multiPart(block)
-                    .with(function.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), multiVariant)
-                    .with(function.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), multiVariant.with(Y_ROT_90))
-                    .with(function.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), multiVariant.with(Y_ROT_180))
-                    .with(function.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), multiVariant.with(Y_ROT_270))
-                    .with(function2.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), multiVariant2)
-                    .with(function2.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), multiVariant2.with(Y_ROT_90))
-                    .with(function2.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), multiVariant2.with(Y_ROT_180))
-                    .with(function2.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), multiVariant2.with(Y_ROT_270))
-                    .with(function3.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), multiVariant3)
-                    .with(function3.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), multiVariant3.with(Y_ROT_90))
-                    .with(function3.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), multiVariant3.with(Y_ROT_180))
-                    .with(function3.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), multiVariant3.with(Y_ROT_270))
-                    .with(function4.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), multiVariant4)
-                    .with(function4.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), multiVariant4.with(Y_ROT_90))
-                    .with(function4.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), multiVariant4.with(Y_ROT_180))
-                    .with(function4.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), multiVariant4.with(Y_ROT_270))
+                MultiPartGenerator.multiPart(segmentedProperty)
+                    .with(model1SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), model1)
+                    .with(model1SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), model1.with(Y_ROT_90))
+                    .with(model1SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), model1.with(Y_ROT_180))
+                    .with(model1SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), model1.with(Y_ROT_270))
+                    .with(model2SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), model2)
+                    .with(model2SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), model2.with(Y_ROT_90))
+                    .with(model2SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), model2.with(Y_ROT_180))
+                    .with(model2SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), model2.with(Y_ROT_270))
+                    .with(model3SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), model3)
+                    .with(model3SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), model3.with(Y_ROT_90))
+                    .with(model3SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), model3.with(Y_ROT_180))
+                    .with(model3SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), model3.with(Y_ROT_270))
+                    .with(model4SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH)), model4)
+                    .with(model4SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST)), model4.with(Y_ROT_90))
+                    .with(model4SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH)), model4.with(Y_ROT_180))
+                    .with(model4SegmentCondition.apply(condition().term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST)), model4.with(Y_ROT_270))
             );
     }
 
-    private void createColoredBlockWithRandomRotations(TexturedModel.Provider provider, Block... blocks) {
+    private void createColoredBlockWithRandomRotations(final TexturedModel.Provider modelProvider, final Block... blocks) {
         for (Block block : blocks) {
-            Variant variant = plainModel(provider.create(block, this.modelOutput));
-            this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, createRotatedVariants(variant)));
+            Variant model = plainModel(modelProvider.create(block, this.modelOutput));
+            this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, createRotatedVariants(model)));
         }
     }
 
-    private void createColoredBlockWithStateRotations(TexturedModel.Provider provider, Block... blocks) {
+    private void createColoredBlockWithStateRotations(final TexturedModel.Provider modelProvider, final Block... blocks) {
         for (Block block : blocks) {
-            MultiVariant multiVariant = plainVariant(provider.create(block, this.modelOutput));
-            this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, multiVariant).with(ROTATION_HORIZONTAL_FACING_ALT));
+            MultiVariant model = plainVariant(modelProvider.create(block, this.modelOutput));
+            this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, model).with(ROTATION_HORIZONTAL_FACING_ALT));
         }
     }
 
-    private void createGlassBlocks(Block block, Block block2) {
+    private void createGlassBlocks(final Block block, final Block pane) {
         this.createTrivialCube(block);
-        TextureMapping textureMapping = TextureMapping.pane(block, block2);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.STAINED_GLASS_PANE_POST.create(block2, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.STAINED_GLASS_PANE_SIDE.create(block2, textureMapping, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.STAINED_GLASS_PANE_SIDE_ALT.create(block2, textureMapping, this.modelOutput));
-        MultiVariant multiVariant4 = plainVariant(ModelTemplates.STAINED_GLASS_PANE_NOSIDE.create(block2, textureMapping, this.modelOutput));
-        MultiVariant multiVariant5 = plainVariant(ModelTemplates.STAINED_GLASS_PANE_NOSIDE_ALT.create(block2, textureMapping, this.modelOutput));
-        Item item = block2.asItem();
-        this.registerSimpleItemModel(item, this.createFlatItemModelWithBlockTexture(item, block));
+        TextureMapping paneMapping = TextureMapping.pane(block, pane);
+        MultiVariant post = plainVariant(ModelTemplates.STAINED_GLASS_PANE_POST.create(pane, paneMapping, this.modelOutput));
+        MultiVariant side = plainVariant(ModelTemplates.STAINED_GLASS_PANE_SIDE.create(pane, paneMapping, this.modelOutput));
+        MultiVariant sideAlt = plainVariant(ModelTemplates.STAINED_GLASS_PANE_SIDE_ALT.create(pane, paneMapping, this.modelOutput));
+        MultiVariant noSide = plainVariant(ModelTemplates.STAINED_GLASS_PANE_NOSIDE.create(pane, paneMapping, this.modelOutput));
+        MultiVariant noSideAlt = plainVariant(ModelTemplates.STAINED_GLASS_PANE_NOSIDE_ALT.create(pane, paneMapping, this.modelOutput));
+        Item paneItem = pane.asItem();
+        this.registerSimpleItemModel(paneItem, this.createFlatItemModelWithBlockTexture(paneItem, block));
         this.blockStateOutput
             .accept(
-                MultiPartGenerator.multiPart(block2)
-                    .with(multiVariant)
-                    .with(condition().term(BlockStateProperties.NORTH, true), multiVariant2)
-                    .with(condition().term(BlockStateProperties.EAST, true), multiVariant2.with(Y_ROT_90))
-                    .with(condition().term(BlockStateProperties.SOUTH, true), multiVariant3)
-                    .with(condition().term(BlockStateProperties.WEST, true), multiVariant3.with(Y_ROT_90))
-                    .with(condition().term(BlockStateProperties.NORTH, false), multiVariant4)
-                    .with(condition().term(BlockStateProperties.EAST, false), multiVariant5)
-                    .with(condition().term(BlockStateProperties.SOUTH, false), multiVariant5.with(Y_ROT_90))
-                    .with(condition().term(BlockStateProperties.WEST, false), multiVariant4.with(Y_ROT_270))
+                MultiPartGenerator.multiPart(pane)
+                    .with(post)
+                    .with(condition().term(BlockStateProperties.NORTH, true), side)
+                    .with(condition().term(BlockStateProperties.EAST, true), side.with(Y_ROT_90))
+                    .with(condition().term(BlockStateProperties.SOUTH, true), sideAlt)
+                    .with(condition().term(BlockStateProperties.WEST, true), sideAlt.with(Y_ROT_90))
+                    .with(condition().term(BlockStateProperties.NORTH, false), noSide)
+                    .with(condition().term(BlockStateProperties.EAST, false), noSideAlt)
+                    .with(condition().term(BlockStateProperties.SOUTH, false), noSideAlt.with(Y_ROT_90))
+                    .with(condition().term(BlockStateProperties.WEST, false), noSide.with(Y_ROT_270))
             );
     }
 
-    private void createCommandBlock(Block block) {
-        TextureMapping textureMapping = TextureMapping.commandBlock(block);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.COMMAND_BLOCK.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(
-            this.createSuffixedVariant(
-                block, "_conditional", ModelTemplates.COMMAND_BLOCK, resourceLocation -> textureMapping.copyAndUpdate(TextureSlot.SIDE, resourceLocation)
-            )
+    private void createCommandBlock(final Block block) {
+        TextureMapping normalTextures = TextureMapping.commandBlock(block);
+        MultiVariant normalModel = plainVariant(ModelTemplates.COMMAND_BLOCK.create(block, normalTextures, this.modelOutput));
+        MultiVariant conditionalModel = plainVariant(
+            this.createSuffixedVariant(block, "_conditional", ModelTemplates.COMMAND_BLOCK, id -> normalTextures.copyAndUpdate(TextureSlot.SIDE, id))
         );
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
-                    .with(createBooleanModelDispatch(BlockStateProperties.CONDITIONAL, multiVariant2, multiVariant))
+                    .with(createBooleanModelDispatch(BlockStateProperties.CONDITIONAL, conditionalModel, normalModel))
                     .with(ROTATION_FACING)
             );
     }
 
-    private void createAnvil(Block block) {
-        MultiVariant multiVariant = plainVariant(TexturedModel.ANVIL.create(block, this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant).with(ROTATION_HORIZONTAL_FACING_ALT));
+    private void createAnvil(final Block block) {
+        MultiVariant anvilModel = plainVariant(TexturedModel.ANVIL.create(block, this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(block, anvilModel).with(ROTATION_HORIZONTAL_FACING_ALT));
     }
 
-    private static MultiVariant createBambooModels(int i) {
-        String string = "_age" + i;
+    private static MultiVariant createBambooModels(final int age) {
+        String ageSuffix = "_age" + age;
         return new MultiVariant(
             WeightedList.of(
                 IntStream.range(1, 5)
-                    .mapToObj(ix -> new Weighted<>(plainModel(ModelLocationUtils.getModelLocation(Blocks.BAMBOO, ix + string)), 1))
+                    .mapToObj(i -> new Weighted<>(plainModel(ModelLocationUtils.getModelLocation(Blocks.BAMBOO, i + ageSuffix)), 1))
                     .collect(Collectors.toList())
             )
         );
@@ -1286,104 +1316,91 @@ public class BlockModelGenerators {
     }
 
     private void createBarrel() {
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.BARREL, "_top_open");
-        MultiVariant multiVariant = plainVariant(TexturedModel.CUBE_TOP_BOTTOM.create(Blocks.BARREL, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(
+        Identifier openTop = TextureMapping.getBlockTexture(Blocks.BARREL, "_top_open");
+        MultiVariant closedModel = plainVariant(TexturedModel.CUBE_TOP_BOTTOM.create(Blocks.BARREL, this.modelOutput));
+        MultiVariant openModel = plainVariant(
             TexturedModel.CUBE_TOP_BOTTOM
                 .get(Blocks.BARREL)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.TOP, resourceLocation))
+                .updateTextures(t -> t.put(TextureSlot.TOP, openTop))
                 .createWithSuffix(Blocks.BARREL, "_open", this.modelOutput)
         );
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.BARREL)
-                    .with(PropertyDispatch.initial(BlockStateProperties.OPEN).select(false, multiVariant).select(true, multiVariant2))
+                    .with(PropertyDispatch.initial(BlockStateProperties.OPEN).select(false, closedModel).select(true, openModel))
                     .with(ROTATIONS_COLUMN_WITH_FACING)
             );
     }
 
     private static <T extends Comparable<T>> PropertyDispatch<MultiVariant> createEmptyOrFullDispatch(
-        Property<T> property, T comparable, MultiVariant multiVariant, MultiVariant multiVariant2
+        final Property<T> property, final T threshold, final MultiVariant fullModel, final MultiVariant emptyModel
     ) {
-        return PropertyDispatch.initial(property).generate(comparable2 -> {
-            boolean bl = comparable2.compareTo(comparable) >= 0;
-            return bl ? multiVariant : multiVariant2;
+        return PropertyDispatch.initial(property).generate(value -> {
+            boolean isFull = value.compareTo(threshold) >= 0;
+            return isFull ? fullModel : emptyModel;
         });
     }
 
-    private void createBeeNest(Block block, Function<Block, TextureMapping> function) {
-        TextureMapping textureMapping = function.apply(block).copyForced(TextureSlot.SIDE, TextureSlot.PARTICLE);
-        TextureMapping textureMapping2 = textureMapping.copyAndUpdate(TextureSlot.FRONT, TextureMapping.getBlockTexture(block, "_front_honey"));
-        ResourceLocation resourceLocation = ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM.createWithSuffix(block, "_empty", textureMapping, this.modelOutput);
-        ResourceLocation resourceLocation2 = ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM.createWithSuffix(block, "_honey", textureMapping2, this.modelOutput);
+    private void createBeeNest(final Block block, final Function<Block, TextureMapping> mappingFunction) {
+        TextureMapping emptyMapping = mappingFunction.apply(block).copyForced(TextureSlot.SIDE, TextureSlot.PARTICLE);
+        TextureMapping fullMapping = emptyMapping.copyAndUpdate(TextureSlot.FRONT, TextureMapping.getBlockTexture(block, "_front_honey"));
+        Identifier emptyModel = ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM.createWithSuffix(block, "_empty", emptyMapping, this.modelOutput);
+        Identifier fullModel = ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM.createWithSuffix(block, "_honey", fullMapping, this.modelOutput);
         this.itemModelOutput
             .accept(
                 block.asItem(),
                 ItemModelUtils.selectBlockItemProperty(
-                    BeehiveBlock.HONEY_LEVEL, ItemModelUtils.plainModel(resourceLocation), Map.of(5, ItemModelUtils.plainModel(resourceLocation2))
+                    BeehiveBlock.HONEY_LEVEL, ItemModelUtils.plainModel(emptyModel), Map.of(5, ItemModelUtils.plainModel(fullModel))
                 )
             );
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
-                    .with(createEmptyOrFullDispatch(BeehiveBlock.HONEY_LEVEL, 5, plainVariant(resourceLocation2), plainVariant(resourceLocation)))
+                    .with(createEmptyOrFullDispatch(BeehiveBlock.HONEY_LEVEL, 5, plainVariant(fullModel), plainVariant(emptyModel)))
                     .with(ROTATION_HORIZONTAL_FACING)
             );
     }
 
-    private void createCropBlock(Block block, Property<Integer> property, int... is) {
+    private void createCropBlock(final Block block, final Property<Integer> property, final int... stages) {
         this.registerSimpleFlatItemModel(block.asItem());
-        if (property.getPossibleValues().size() != is.length) {
+        if (property.getPossibleValues().size() != stages.length) {
             throw new IllegalArgumentException();
         }
 
-        Int2ObjectMap<ResourceLocation> int2ObjectMap = new Int2ObjectOpenHashMap<>();
-        this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(block)
-                    .with(
-                        PropertyDispatch.initial(property)
-                            .generate(
-                                integer -> {
-                                    int i = is[integer];
-                                    return plainVariant(
-                                        int2ObjectMap.computeIfAbsent(
-                                            i, ix -> this.createSuffixedVariant(block, "_stage" + ix, ModelTemplates.CROP, TextureMapping::crop)
-                                        )
-                                    );
-                                }
-                            )
-                    )
-            );
+        Int2ObjectMap<Identifier> models = new Int2ObjectOpenHashMap<>();
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(property).generate(i -> {
+            int stage = stages[i];
+            return plainVariant(models.computeIfAbsent(stage, s -> this.createSuffixedVariant(block, "_stage" + s, ModelTemplates.CROP, TextureMapping::crop)));
+        })));
     }
 
     private void createBell() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BELL, "_floor"));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BELL, "_ceiling"));
-        MultiVariant multiVariant3 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BELL, "_wall"));
-        MultiVariant multiVariant4 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BELL, "_between_walls"));
+        MultiVariant floor = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BELL, "_floor"));
+        MultiVariant ceiling = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BELL, "_ceiling"));
+        MultiVariant wall = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BELL, "_wall"));
+        MultiVariant betweenWalls = plainVariant(ModelLocationUtils.getModelLocation(Blocks.BELL, "_between_walls"));
         this.registerSimpleFlatItemModel(Items.BELL);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.BELL)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.HORIZONTAL_FACING, BlockStateProperties.BELL_ATTACHMENT)
-                            .select(Direction.NORTH, BellAttachType.FLOOR, multiVariant)
-                            .select(Direction.SOUTH, BellAttachType.FLOOR, multiVariant.with(Y_ROT_180))
-                            .select(Direction.EAST, BellAttachType.FLOOR, multiVariant.with(Y_ROT_90))
-                            .select(Direction.WEST, BellAttachType.FLOOR, multiVariant.with(Y_ROT_270))
-                            .select(Direction.NORTH, BellAttachType.CEILING, multiVariant2)
-                            .select(Direction.SOUTH, BellAttachType.CEILING, multiVariant2.with(Y_ROT_180))
-                            .select(Direction.EAST, BellAttachType.CEILING, multiVariant2.with(Y_ROT_90))
-                            .select(Direction.WEST, BellAttachType.CEILING, multiVariant2.with(Y_ROT_270))
-                            .select(Direction.NORTH, BellAttachType.SINGLE_WALL, multiVariant3.with(Y_ROT_270))
-                            .select(Direction.SOUTH, BellAttachType.SINGLE_WALL, multiVariant3.with(Y_ROT_90))
-                            .select(Direction.EAST, BellAttachType.SINGLE_WALL, multiVariant3)
-                            .select(Direction.WEST, BellAttachType.SINGLE_WALL, multiVariant3.with(Y_ROT_180))
-                            .select(Direction.SOUTH, BellAttachType.DOUBLE_WALL, multiVariant4.with(Y_ROT_90))
-                            .select(Direction.NORTH, BellAttachType.DOUBLE_WALL, multiVariant4.with(Y_ROT_270))
-                            .select(Direction.EAST, BellAttachType.DOUBLE_WALL, multiVariant4)
-                            .select(Direction.WEST, BellAttachType.DOUBLE_WALL, multiVariant4.with(Y_ROT_180))
+                            .select(Direction.NORTH, BellAttachType.FLOOR, floor)
+                            .select(Direction.SOUTH, BellAttachType.FLOOR, floor.with(Y_ROT_180))
+                            .select(Direction.EAST, BellAttachType.FLOOR, floor.with(Y_ROT_90))
+                            .select(Direction.WEST, BellAttachType.FLOOR, floor.with(Y_ROT_270))
+                            .select(Direction.NORTH, BellAttachType.CEILING, ceiling)
+                            .select(Direction.SOUTH, BellAttachType.CEILING, ceiling.with(Y_ROT_180))
+                            .select(Direction.EAST, BellAttachType.CEILING, ceiling.with(Y_ROT_90))
+                            .select(Direction.WEST, BellAttachType.CEILING, ceiling.with(Y_ROT_270))
+                            .select(Direction.NORTH, BellAttachType.SINGLE_WALL, wall.with(Y_ROT_270))
+                            .select(Direction.SOUTH, BellAttachType.SINGLE_WALL, wall.with(Y_ROT_90))
+                            .select(Direction.EAST, BellAttachType.SINGLE_WALL, wall)
+                            .select(Direction.WEST, BellAttachType.SINGLE_WALL, wall.with(Y_ROT_180))
+                            .select(Direction.SOUTH, BellAttachType.DOUBLE_WALL, betweenWalls.with(Y_ROT_90))
+                            .select(Direction.NORTH, BellAttachType.DOUBLE_WALL, betweenWalls.with(Y_ROT_270))
+                            .select(Direction.EAST, BellAttachType.DOUBLE_WALL, betweenWalls)
+                            .select(Direction.WEST, BellAttachType.DOUBLE_WALL, betweenWalls.with(Y_ROT_180))
                     )
             );
     }
@@ -1410,59 +1427,55 @@ public class BlockModelGenerators {
             );
     }
 
-    private void createFurnace(Block block, TexturedModel.Provider provider) {
-        MultiVariant multiVariant = plainVariant(provider.create(block, this.modelOutput));
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(block, "_front_on");
-        MultiVariant multiVariant2 = plainVariant(
-            provider.get(block)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.FRONT, resourceLocation))
-                .createWithSuffix(block, "_on", this.modelOutput)
+    private void createFurnace(final Block furnace, final TexturedModel.Provider provider) {
+        MultiVariant normalModel = plainVariant(provider.create(furnace, this.modelOutput));
+        Identifier frontTexture = TextureMapping.getBlockTexture(furnace, "_front_on");
+        MultiVariant litModel = plainVariant(
+            provider.get(furnace).updateTextures(t -> t.put(TextureSlot.FRONT, frontTexture)).createWithSuffix(furnace, "_on", this.modelOutput)
         );
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(block)
-                    .with(createBooleanModelDispatch(BlockStateProperties.LIT, multiVariant2, multiVariant))
+                MultiVariantGenerator.dispatch(furnace)
+                    .with(createBooleanModelDispatch(BlockStateProperties.LIT, litModel, normalModel))
                     .with(ROTATION_HORIZONTAL_FACING)
             );
     }
 
-    private void createCampfires(Block... blocks) {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.decorateBlockModelLocation("campfire_off"));
+    private void createCampfires(final Block... campFires) {
+        MultiVariant offModel = plainVariant(ModelLocationUtils.decorateBlockModelLocation("campfire_off"));
 
-        for (Block block : blocks) {
-            MultiVariant multiVariant2 = plainVariant(ModelTemplates.CAMPFIRE.create(block, TextureMapping.campfire(block), this.modelOutput));
-            this.registerSimpleFlatItemModel(block.asItem());
+        for (Block campFire : campFires) {
+            MultiVariant litModel = plainVariant(ModelTemplates.CAMPFIRE.create(campFire, TextureMapping.campfire(campFire), this.modelOutput));
+            this.registerSimpleFlatItemModel(campFire.asItem());
             this.blockStateOutput
                 .accept(
-                    MultiVariantGenerator.dispatch(block)
-                        .with(createBooleanModelDispatch(BlockStateProperties.LIT, multiVariant2, multiVariant))
+                    MultiVariantGenerator.dispatch(campFire)
+                        .with(createBooleanModelDispatch(BlockStateProperties.LIT, litModel, offModel))
                         .with(ROTATION_HORIZONTAL_FACING_ALT)
                 );
         }
     }
 
-    private void createAzalea(Block block) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.AZALEA.create(block, TextureMapping.cubeTop(block), this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
+    private void createAzalea(final Block block) {
+        MultiVariant model = plainVariant(ModelTemplates.AZALEA.create(block, TextureMapping.cubeTop(block), this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(block, model));
     }
 
-    private void createPottedAzalea(Block block) {
-        MultiVariant multiVariant;
+    private void createPottedAzalea(final Block block) {
+        MultiVariant model;
         if (block == Blocks.POTTED_FLOWERING_AZALEA) {
-            multiVariant = plainVariant(ModelTemplates.POTTED_FLOWERING_AZALEA.create(block, TextureMapping.pottedAzalea(block), this.modelOutput));
+            model = plainVariant(ModelTemplates.POTTED_FLOWERING_AZALEA.create(block, TextureMapping.pottedAzalea(block), this.modelOutput));
         } else {
-            multiVariant = plainVariant(ModelTemplates.POTTED_AZALEA.create(block, TextureMapping.pottedAzalea(block), this.modelOutput));
+            model = plainVariant(ModelTemplates.POTTED_AZALEA.create(block, TextureMapping.pottedAzalea(block), this.modelOutput));
         }
 
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
+        this.blockStateOutput.accept(createSimpleBlock(block, model));
     }
 
     private void createBookshelf() {
-        TextureMapping textureMapping = TextureMapping.column(
-            TextureMapping.getBlockTexture(Blocks.BOOKSHELF), TextureMapping.getBlockTexture(Blocks.OAK_PLANKS)
-        );
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CUBE_COLUMN.create(Blocks.BOOKSHELF, textureMapping, this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(Blocks.BOOKSHELF, multiVariant));
+        TextureMapping textures = TextureMapping.column(TextureMapping.getBlockTexture(Blocks.BOOKSHELF), TextureMapping.getBlockTexture(Blocks.OAK_PLANKS));
+        MultiVariant model = plainVariant(ModelTemplates.CUBE_COLUMN.create(Blocks.BOOKSHELF, textures, this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(Blocks.BOOKSHELF, model));
     }
 
     private void createRedstoneWire() {
@@ -1544,18 +1557,20 @@ public class BlockModelGenerators {
     }
 
     private void createSmoothStoneSlab() {
-        TextureMapping textureMapping = TextureMapping.cube(Blocks.SMOOTH_STONE);
-        TextureMapping textureMapping2 = TextureMapping.column(
-            TextureMapping.getBlockTexture(Blocks.SMOOTH_STONE_SLAB, "_side"), textureMapping.get(TextureSlot.TOP)
+        TextureMapping smoothStoneTextures = TextureMapping.cube(Blocks.SMOOTH_STONE);
+        TextureMapping smoothStoneSlabTextures = TextureMapping.column(
+            TextureMapping.getBlockTexture(Blocks.SMOOTH_STONE_SLAB, "_side"), smoothStoneTextures.get(TextureSlot.TOP)
         );
-        MultiVariant multiVariant = plainVariant(ModelTemplates.SLAB_BOTTOM.create(Blocks.SMOOTH_STONE_SLAB, textureMapping2, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.SLAB_TOP.create(Blocks.SMOOTH_STONE_SLAB, textureMapping2, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(
-            ModelTemplates.CUBE_COLUMN.createWithOverride(Blocks.SMOOTH_STONE_SLAB, "_double", textureMapping2, this.modelOutput)
+        MultiVariant bottom = plainVariant(ModelTemplates.SLAB_BOTTOM.create(Blocks.SMOOTH_STONE_SLAB, smoothStoneSlabTextures, this.modelOutput));
+        MultiVariant top = plainVariant(ModelTemplates.SLAB_TOP.create(Blocks.SMOOTH_STONE_SLAB, smoothStoneSlabTextures, this.modelOutput));
+        MultiVariant doubleSlab = plainVariant(
+            ModelTemplates.CUBE_COLUMN.createWithOverride(Blocks.SMOOTH_STONE_SLAB, "_double", smoothStoneSlabTextures, this.modelOutput)
         );
-        this.blockStateOutput.accept(createSlab(Blocks.SMOOTH_STONE_SLAB, multiVariant, multiVariant2, multiVariant3));
+        this.blockStateOutput.accept(createSlab(Blocks.SMOOTH_STONE_SLAB, bottom, top, doubleSlab));
         this.blockStateOutput
-            .accept(createSimpleBlock(Blocks.SMOOTH_STONE, plainVariant(ModelTemplates.CUBE_ALL.create(Blocks.SMOOTH_STONE, textureMapping, this.modelOutput))));
+            .accept(
+                createSimpleBlock(Blocks.SMOOTH_STONE, plainVariant(ModelTemplates.CUBE_ALL.create(Blocks.SMOOTH_STONE, smoothStoneTextures, this.modelOutput)))
+            );
     }
 
     private void createBrewingStand() {
@@ -1591,24 +1606,24 @@ public class BlockModelGenerators {
             );
     }
 
-    private void createMushroomBlock(Block block) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.SINGLE_FACE.create(block, TextureMapping.defaultTexture(block), this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.decorateBlockModelLocation("mushroom_block_inside"));
+    private void createMushroomBlock(final Block block) {
+        MultiVariant skin = plainVariant(ModelTemplates.SINGLE_FACE.create(block, TextureMapping.defaultTexture(block), this.modelOutput));
+        MultiVariant skinless = plainVariant(ModelLocationUtils.decorateBlockModelLocation("mushroom_block_inside"));
         this.blockStateOutput
             .accept(
                 MultiPartGenerator.multiPart(block)
-                    .with(condition().term(BlockStateProperties.NORTH, true), multiVariant)
-                    .with(condition().term(BlockStateProperties.EAST, true), multiVariant.with(Y_ROT_90).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.SOUTH, true), multiVariant.with(Y_ROT_180).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.WEST, true), multiVariant.with(Y_ROT_270).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.UP, true), multiVariant.with(X_ROT_270).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.DOWN, true), multiVariant.with(X_ROT_90).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.NORTH, false), multiVariant2)
-                    .with(condition().term(BlockStateProperties.EAST, false), multiVariant2.with(Y_ROT_90))
-                    .with(condition().term(BlockStateProperties.SOUTH, false), multiVariant2.with(Y_ROT_180))
-                    .with(condition().term(BlockStateProperties.WEST, false), multiVariant2.with(Y_ROT_270))
-                    .with(condition().term(BlockStateProperties.UP, false), multiVariant2.with(X_ROT_270))
-                    .with(condition().term(BlockStateProperties.DOWN, false), multiVariant2.with(X_ROT_90))
+                    .with(condition().term(BlockStateProperties.NORTH, true), skin)
+                    .with(condition().term(BlockStateProperties.EAST, true), skin.with(Y_ROT_90).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.SOUTH, true), skin.with(Y_ROT_180).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.WEST, true), skin.with(Y_ROT_270).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.UP, true), skin.with(X_ROT_270).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.DOWN, true), skin.with(X_ROT_90).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.NORTH, false), skinless)
+                    .with(condition().term(BlockStateProperties.EAST, false), skinless.with(Y_ROT_90))
+                    .with(condition().term(BlockStateProperties.SOUTH, false), skinless.with(Y_ROT_180))
+                    .with(condition().term(BlockStateProperties.WEST, false), skinless.with(Y_ROT_270))
+                    .with(condition().term(BlockStateProperties.UP, false), skinless.with(X_ROT_270))
+                    .with(condition().term(BlockStateProperties.DOWN, false), skinless.with(X_ROT_90))
             );
         this.registerSimpleItemModel(block, TexturedModel.CUBE.createWithSuffix(block, "_inventory", this.modelOutput));
     }
@@ -1632,7 +1647,7 @@ public class BlockModelGenerators {
     }
 
     private void createCartographyTable() {
-        TextureMapping textureMapping = new TextureMapping()
+        TextureMapping mapping = new TextureMapping()
             .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(Blocks.CARTOGRAPHY_TABLE, "_side3"))
             .put(TextureSlot.DOWN, TextureMapping.getBlockTexture(Blocks.DARK_OAK_PLANKS))
             .put(TextureSlot.UP, TextureMapping.getBlockTexture(Blocks.CARTOGRAPHY_TABLE, "_top"))
@@ -1641,15 +1656,11 @@ public class BlockModelGenerators {
             .put(TextureSlot.SOUTH, TextureMapping.getBlockTexture(Blocks.CARTOGRAPHY_TABLE, "_side1"))
             .put(TextureSlot.WEST, TextureMapping.getBlockTexture(Blocks.CARTOGRAPHY_TABLE, "_side2"));
         this.blockStateOutput
-            .accept(
-                createSimpleBlock(
-                    Blocks.CARTOGRAPHY_TABLE, plainVariant(ModelTemplates.CUBE.create(Blocks.CARTOGRAPHY_TABLE, textureMapping, this.modelOutput))
-                )
-            );
+            .accept(createSimpleBlock(Blocks.CARTOGRAPHY_TABLE, plainVariant(ModelTemplates.CUBE.create(Blocks.CARTOGRAPHY_TABLE, mapping, this.modelOutput))));
     }
 
     private void createSmithingTable() {
-        TextureMapping textureMapping = new TextureMapping()
+        TextureMapping mapping = new TextureMapping()
             .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(Blocks.SMITHING_TABLE, "_front"))
             .put(TextureSlot.DOWN, TextureMapping.getBlockTexture(Blocks.SMITHING_TABLE, "_bottom"))
             .put(TextureSlot.UP, TextureMapping.getBlockTexture(Blocks.SMITHING_TABLE, "_top"))
@@ -1658,16 +1669,16 @@ public class BlockModelGenerators {
             .put(TextureSlot.EAST, TextureMapping.getBlockTexture(Blocks.SMITHING_TABLE, "_side"))
             .put(TextureSlot.WEST, TextureMapping.getBlockTexture(Blocks.SMITHING_TABLE, "_side"));
         this.blockStateOutput
-            .accept(createSimpleBlock(Blocks.SMITHING_TABLE, plainVariant(ModelTemplates.CUBE.create(Blocks.SMITHING_TABLE, textureMapping, this.modelOutput))));
+            .accept(createSimpleBlock(Blocks.SMITHING_TABLE, plainVariant(ModelTemplates.CUBE.create(Blocks.SMITHING_TABLE, mapping, this.modelOutput))));
     }
 
-    private void createCraftingTableLike(Block block, Block block2, BiFunction<Block, Block, TextureMapping> biFunction) {
-        TextureMapping textureMapping = biFunction.apply(block, block2);
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, textureMapping, this.modelOutput))));
+    private void createCraftingTableLike(final Block block, final Block bottomBlock, final BiFunction<Block, Block, TextureMapping> mappingProvider) {
+        TextureMapping mapping = mappingProvider.apply(block, bottomBlock);
+        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, mapping, this.modelOutput))));
     }
 
-    public void createGenericCube(Block block) {
-        TextureMapping textureMapping = new TextureMapping()
+    public void createGenericCube(final Block block) {
+        TextureMapping mapping = new TextureMapping()
             .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block, "_particle"))
             .put(TextureSlot.DOWN, TextureMapping.getBlockTexture(block, "_down"))
             .put(TextureSlot.UP, TextureMapping.getBlockTexture(block, "_up"))
@@ -1675,22 +1686,21 @@ public class BlockModelGenerators {
             .put(TextureSlot.SOUTH, TextureMapping.getBlockTexture(block, "_south"))
             .put(TextureSlot.EAST, TextureMapping.getBlockTexture(block, "_east"))
             .put(TextureSlot.WEST, TextureMapping.getBlockTexture(block, "_west"));
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, textureMapping, this.modelOutput))));
+        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, mapping, this.modelOutput))));
     }
 
     private void createPumpkins() {
-        TextureMapping textureMapping = TextureMapping.column(Blocks.PUMPKIN);
+        TextureMapping pumpkinTextures = TextureMapping.column(Blocks.PUMPKIN);
         this.blockStateOutput.accept(createSimpleBlock(Blocks.PUMPKIN, plainVariant(ModelLocationUtils.getModelLocation(Blocks.PUMPKIN))));
-        this.createPumpkinVariant(Blocks.CARVED_PUMPKIN, textureMapping);
-        this.createPumpkinVariant(Blocks.JACK_O_LANTERN, textureMapping);
+        this.createPumpkinVariant(Blocks.CARVED_PUMPKIN, pumpkinTextures);
+        this.createPumpkinVariant(Blocks.JACK_O_LANTERN, pumpkinTextures);
     }
 
-    private void createPumpkinVariant(Block block, TextureMapping textureMapping) {
-        MultiVariant multiVariant = plainVariant(
-            ModelTemplates.CUBE_ORIENTABLE
-                .create(block, textureMapping.copyAndUpdate(TextureSlot.FRONT, TextureMapping.getBlockTexture(block)), this.modelOutput)
+    private void createPumpkinVariant(final Block block, final TextureMapping textures) {
+        MultiVariant model = plainVariant(
+            ModelTemplates.CUBE_ORIENTABLE.create(block, textures.copyAndUpdate(TextureSlot.FRONT, TextureMapping.getBlockTexture(block)), this.modelOutput)
         );
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, multiVariant).with(ROTATION_HORIZONTAL_FACING));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, model).with(ROTATION_HORIZONTAL_FACING));
     }
 
     private void createCauldrons() {
@@ -1795,111 +1805,103 @@ public class BlockModelGenerators {
     }
 
     private void createChorusFlower() {
-        TextureMapping textureMapping = TextureMapping.defaultTexture(Blocks.CHORUS_FLOWER);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CHORUS_FLOWER.create(Blocks.CHORUS_FLOWER, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(
-            this.createSuffixedVariant(
-                Blocks.CHORUS_FLOWER,
-                "_dead",
-                ModelTemplates.CHORUS_FLOWER,
-                resourceLocation -> textureMapping.copyAndUpdate(TextureSlot.TEXTURE, resourceLocation)
-            )
+        TextureMapping aliveTextures = TextureMapping.defaultTexture(Blocks.CHORUS_FLOWER);
+        MultiVariant aliveModel = plainVariant(ModelTemplates.CHORUS_FLOWER.create(Blocks.CHORUS_FLOWER, aliveTextures, this.modelOutput));
+        MultiVariant deadModel = plainVariant(
+            this.createSuffixedVariant(Blocks.CHORUS_FLOWER, "_dead", ModelTemplates.CHORUS_FLOWER, id -> aliveTextures.copyAndUpdate(TextureSlot.TEXTURE, id))
         );
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(Blocks.CHORUS_FLOWER)
-                    .with(createEmptyOrFullDispatch(BlockStateProperties.AGE_5, 5, multiVariant2, multiVariant))
-            );
+            .accept(MultiVariantGenerator.dispatch(Blocks.CHORUS_FLOWER).with(createEmptyOrFullDispatch(BlockStateProperties.AGE_5, 5, deadModel, aliveModel)));
     }
 
     private void createCrafterBlock() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CRAFTER));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_triggered"));
-        MultiVariant multiVariant3 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_crafting"));
-        MultiVariant multiVariant4 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_crafting_triggered"));
+        MultiVariant off = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CRAFTER));
+        MultiVariant triggeredLocation = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_triggered"));
+        MultiVariant craftingLocation = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_crafting"));
+        MultiVariant craftingTriggeredLocation = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CRAFTER, "_crafting_triggered"));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.CRAFTER)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.TRIGGERED, CrafterBlock.CRAFTING)
-                            .select(false, false, multiVariant)
-                            .select(true, true, multiVariant4)
-                            .select(true, false, multiVariant2)
-                            .select(false, true, multiVariant3)
+                            .select(false, false, off)
+                            .select(true, true, craftingTriggeredLocation)
+                            .select(true, false, triggeredLocation)
+                            .select(false, true, craftingLocation)
                     )
                     .with(PropertyDispatch.modify(BlockStateProperties.ORIENTATION).generate(BlockModelGenerators::applyRotation))
             );
     }
 
-    private void createDispenserBlock(Block block) {
-        TextureMapping textureMapping = new TextureMapping()
+    private void createDispenserBlock(final Block block) {
+        TextureMapping horizontalTextures = new TextureMapping()
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.FURNACE, "_top"))
             .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.FURNACE, "_side"))
             .put(TextureSlot.FRONT, TextureMapping.getBlockTexture(block, "_front"));
-        TextureMapping textureMapping2 = new TextureMapping()
+        TextureMapping verticalTextures = new TextureMapping()
             .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.FURNACE, "_top"))
             .put(TextureSlot.FRONT, TextureMapping.getBlockTexture(block, "_front_vertical"));
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CUBE_ORIENTABLE.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.CUBE_ORIENTABLE_VERTICAL.create(block, textureMapping2, this.modelOutput));
+        MultiVariant horizontalModel = plainVariant(ModelTemplates.CUBE_ORIENTABLE.create(block, horizontalTextures, this.modelOutput));
+        MultiVariant verticalModel = plainVariant(ModelTemplates.CUBE_ORIENTABLE_VERTICAL.create(block, verticalTextures, this.modelOutput));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.FACING)
-                            .select(Direction.DOWN, multiVariant2.with(X_ROT_180))
-                            .select(Direction.UP, multiVariant2)
-                            .select(Direction.NORTH, multiVariant)
-                            .select(Direction.EAST, multiVariant.with(Y_ROT_90))
-                            .select(Direction.SOUTH, multiVariant.with(Y_ROT_180))
-                            .select(Direction.WEST, multiVariant.with(Y_ROT_270))
+                            .select(Direction.DOWN, verticalModel.with(X_ROT_180))
+                            .select(Direction.UP, verticalModel)
+                            .select(Direction.NORTH, horizontalModel)
+                            .select(Direction.EAST, horizontalModel.with(Y_ROT_90))
+                            .select(Direction.SOUTH, horizontalModel.with(Y_ROT_180))
+                            .select(Direction.WEST, horizontalModel.with(Y_ROT_270))
                     )
             );
     }
 
     private void createEndPortalFrame() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.END_PORTAL_FRAME));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.END_PORTAL_FRAME, "_filled"));
+        MultiVariant empty = plainVariant(ModelLocationUtils.getModelLocation(Blocks.END_PORTAL_FRAME));
+        MultiVariant filled = plainVariant(ModelLocationUtils.getModelLocation(Blocks.END_PORTAL_FRAME, "_filled"));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.END_PORTAL_FRAME)
-                    .with(PropertyDispatch.initial(BlockStateProperties.EYE).select(false, multiVariant).select(true, multiVariant2))
+                    .with(PropertyDispatch.initial(BlockStateProperties.EYE).select(false, empty).select(true, filled))
                     .with(ROTATION_HORIZONTAL_FACING_ALT)
             );
     }
 
     private void createChorusPlant() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_side"));
-        Variant variant = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside"));
-        Variant variant2 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside1"));
-        Variant variant3 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside2"));
-        Variant variant4 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside3"));
-        Variant variant5 = variant.with(UV_LOCK);
-        Variant variant6 = variant2.with(UV_LOCK);
-        Variant variant7 = variant3.with(UV_LOCK);
-        Variant variant8 = variant4.with(UV_LOCK);
+        MultiVariant side = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_side"));
+        Variant noside = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside"));
+        Variant noside1 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside1"));
+        Variant noside2 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside2"));
+        Variant noside3 = plainModel(ModelLocationUtils.getModelLocation(Blocks.CHORUS_PLANT, "_noside3"));
+        Variant nosideUvLock = noside.with(UV_LOCK);
+        Variant noside1uvLock = noside1.with(UV_LOCK);
+        Variant noside2uvLock = noside2.with(UV_LOCK);
+        Variant noside3uvLock = noside3.with(UV_LOCK);
         this.blockStateOutput
             .accept(
                 MultiPartGenerator.multiPart(Blocks.CHORUS_PLANT)
-                    .with(condition().term(BlockStateProperties.NORTH, true), multiVariant)
-                    .with(condition().term(BlockStateProperties.EAST, true), multiVariant.with(Y_ROT_90).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.SOUTH, true), multiVariant.with(Y_ROT_180).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.WEST, true), multiVariant.with(Y_ROT_270).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.UP, true), multiVariant.with(X_ROT_270).with(UV_LOCK))
-                    .with(condition().term(BlockStateProperties.DOWN, true), multiVariant.with(X_ROT_90).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.NORTH, true), side)
+                    .with(condition().term(BlockStateProperties.EAST, true), side.with(Y_ROT_90).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.SOUTH, true), side.with(Y_ROT_180).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.WEST, true), side.with(Y_ROT_270).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.UP, true), side.with(X_ROT_270).with(UV_LOCK))
+                    .with(condition().term(BlockStateProperties.DOWN, true), side.with(X_ROT_90).with(UV_LOCK))
                     .with(
                         condition().term(BlockStateProperties.NORTH, false),
                         new MultiVariant(
-                            WeightedList.of(new Weighted<>(variant, 2), new Weighted<>(variant2, 1), new Weighted<>(variant3, 1), new Weighted<>(variant4, 1))
+                            WeightedList.of(new Weighted<>(noside, 2), new Weighted<>(noside1, 1), new Weighted<>(noside2, 1), new Weighted<>(noside3, 1))
                         )
                     )
                     .with(
                         condition().term(BlockStateProperties.EAST, false),
                         new MultiVariant(
                             WeightedList.of(
-                                new Weighted<>(variant6.with(Y_ROT_90), 1),
-                                new Weighted<>(variant7.with(Y_ROT_90), 1),
-                                new Weighted<>(variant8.with(Y_ROT_90), 1),
-                                new Weighted<>(variant5.with(Y_ROT_90), 2)
+                                new Weighted<>(noside1uvLock.with(Y_ROT_90), 1),
+                                new Weighted<>(noside2uvLock.with(Y_ROT_90), 1),
+                                new Weighted<>(noside3uvLock.with(Y_ROT_90), 1),
+                                new Weighted<>(nosideUvLock.with(Y_ROT_90), 2)
                             )
                         )
                     )
@@ -1907,10 +1909,10 @@ public class BlockModelGenerators {
                         condition().term(BlockStateProperties.SOUTH, false),
                         new MultiVariant(
                             WeightedList.of(
-                                new Weighted<>(variant7.with(Y_ROT_180), 1),
-                                new Weighted<>(variant8.with(Y_ROT_180), 1),
-                                new Weighted<>(variant5.with(Y_ROT_180), 2),
-                                new Weighted<>(variant6.with(Y_ROT_180), 1)
+                                new Weighted<>(noside2uvLock.with(Y_ROT_180), 1),
+                                new Weighted<>(noside3uvLock.with(Y_ROT_180), 1),
+                                new Weighted<>(nosideUvLock.with(Y_ROT_180), 2),
+                                new Weighted<>(noside1uvLock.with(Y_ROT_180), 1)
                             )
                         )
                     )
@@ -1918,10 +1920,10 @@ public class BlockModelGenerators {
                         condition().term(BlockStateProperties.WEST, false),
                         new MultiVariant(
                             WeightedList.of(
-                                new Weighted<>(variant8.with(Y_ROT_270), 1),
-                                new Weighted<>(variant5.with(Y_ROT_270), 2),
-                                new Weighted<>(variant6.with(Y_ROT_270), 1),
-                                new Weighted<>(variant7.with(Y_ROT_270), 1)
+                                new Weighted<>(noside3uvLock.with(Y_ROT_270), 1),
+                                new Weighted<>(nosideUvLock.with(Y_ROT_270), 2),
+                                new Weighted<>(noside1uvLock.with(Y_ROT_270), 1),
+                                new Weighted<>(noside2uvLock.with(Y_ROT_270), 1)
                             )
                         )
                     )
@@ -1929,10 +1931,10 @@ public class BlockModelGenerators {
                         condition().term(BlockStateProperties.UP, false),
                         new MultiVariant(
                             WeightedList.of(
-                                new Weighted<>(variant5.with(X_ROT_270), 2),
-                                new Weighted<>(variant8.with(X_ROT_270), 1),
-                                new Weighted<>(variant6.with(X_ROT_270), 1),
-                                new Weighted<>(variant7.with(X_ROT_270), 1)
+                                new Weighted<>(nosideUvLock.with(X_ROT_270), 2),
+                                new Weighted<>(noside3uvLock.with(X_ROT_270), 1),
+                                new Weighted<>(noside1uvLock.with(X_ROT_270), 1),
+                                new Weighted<>(noside2uvLock.with(X_ROT_270), 1)
                             )
                         )
                     )
@@ -1940,10 +1942,10 @@ public class BlockModelGenerators {
                         condition().term(BlockStateProperties.DOWN, false),
                         new MultiVariant(
                             WeightedList.of(
-                                new Weighted<>(variant8.with(X_ROT_90), 1),
-                                new Weighted<>(variant7.with(X_ROT_90), 1),
-                                new Weighted<>(variant6.with(X_ROT_90), 1),
-                                new Weighted<>(variant5.with(X_ROT_90), 2)
+                                new Weighted<>(noside3uvLock.with(X_ROT_90), 1),
+                                new Weighted<>(noside2uvLock.with(X_ROT_90), 1),
+                                new Weighted<>(noside1uvLock.with(X_ROT_90), 1),
+                                new Weighted<>(nosideUvLock.with(X_ROT_90), 2)
                             )
                         )
                     )
@@ -1983,39 +1985,43 @@ public class BlockModelGenerators {
             );
     }
 
-    private void createCopperBulb(Block block) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CUBE_ALL.create(block, TextureMapping.cube(block), this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(this.createSuffixedVariant(block, "_powered", ModelTemplates.CUBE_ALL, TextureMapping::cube));
-        MultiVariant multiVariant3 = plainVariant(this.createSuffixedVariant(block, "_lit", ModelTemplates.CUBE_ALL, TextureMapping::cube));
-        MultiVariant multiVariant4 = plainVariant(this.createSuffixedVariant(block, "_lit_powered", ModelTemplates.CUBE_ALL, TextureMapping::cube));
-        this.blockStateOutput.accept(createCopperBulb(block, multiVariant, multiVariant3, multiVariant2, multiVariant4));
+    private void createCopperBulb(final Block copperBulb) {
+        MultiVariant baseModel = plainVariant(ModelTemplates.CUBE_ALL.create(copperBulb, TextureMapping.cube(copperBulb), this.modelOutput));
+        MultiVariant baseModelPowered = plainVariant(this.createSuffixedVariant(copperBulb, "_powered", ModelTemplates.CUBE_ALL, TextureMapping::cube));
+        MultiVariant litModel = plainVariant(this.createSuffixedVariant(copperBulb, "_lit", ModelTemplates.CUBE_ALL, TextureMapping::cube));
+        MultiVariant litModelPowered = plainVariant(this.createSuffixedVariant(copperBulb, "_lit_powered", ModelTemplates.CUBE_ALL, TextureMapping::cube));
+        this.blockStateOutput.accept(createCopperBulb(copperBulb, baseModel, litModel, baseModelPowered, litModelPowered));
     }
 
     private static BlockModelDefinitionGenerator createCopperBulb(
-        Block block, MultiVariant multiVariant, MultiVariant multiVariant2, MultiVariant multiVariant3, MultiVariant multiVariant4
+        final Block copperBulb,
+        final MultiVariant baseModel,
+        final MultiVariant litModel,
+        final MultiVariant baseModelPowered,
+        final MultiVariant litModelPowered
     ) {
-        return MultiVariantGenerator.dispatch(block)
-            .with(PropertyDispatch.initial(BlockStateProperties.LIT, BlockStateProperties.POWERED).generate((boolean_, boolean_2) -> {
-                if (boolean_) {
-                    return boolean_2 ? multiVariant4 : multiVariant2;
+        return MultiVariantGenerator.dispatch(copperBulb)
+            .with(PropertyDispatch.initial(BlockStateProperties.LIT, BlockStateProperties.POWERED).generate((emittingLight, powered) -> {
+                if (emittingLight) {
+                    return powered ? litModelPowered : litModel;
                 } else {
-                    return boolean_2 ? multiVariant3 : multiVariant;
+                    return powered ? baseModelPowered : baseModel;
                 }
             }));
     }
 
-    private void copyCopperBulbModel(Block block, Block block2) {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(block, "_powered"));
-        MultiVariant multiVariant3 = plainVariant(ModelLocationUtils.getModelLocation(block, "_lit"));
-        MultiVariant multiVariant4 = plainVariant(ModelLocationUtils.getModelLocation(block, "_lit_powered"));
-        this.itemModelOutput.copy(block.asItem(), block2.asItem());
-        this.blockStateOutput.accept(createCopperBulb(block2, multiVariant, multiVariant3, multiVariant2, multiVariant4));
+    private void copyCopperBulbModel(final Block donor, final Block acceptor) {
+        MultiVariant baseModel = plainVariant(ModelLocationUtils.getModelLocation(donor));
+        MultiVariant baseModelPowered = plainVariant(ModelLocationUtils.getModelLocation(donor, "_powered"));
+        MultiVariant litModel = plainVariant(ModelLocationUtils.getModelLocation(donor, "_lit"));
+        MultiVariant litModelPowered = plainVariant(ModelLocationUtils.getModelLocation(donor, "_lit_powered"));
+        this.itemModelOutput.copy(donor.asItem(), acceptor.asItem());
+        this.blockStateOutput.accept(createCopperBulb(acceptor, baseModel, litModel, baseModelPowered, litModelPowered));
     }
 
-    private void createAmethystCluster(Block block) {
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CROSS.create(block, TextureMapping.cross(block), this.modelOutput));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block, multiVariant).with(ROTATIONS_COLUMN_WITH_FACING));
+    private void createAmethystCluster(final Block clusterBlock) {
+        MultiVariant model = plainVariant(ModelTemplates.CROSS.create(clusterBlock, TextureMapping.cross(clusterBlock), this.modelOutput));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(clusterBlock, model).with(ROTATIONS_COLUMN_WITH_FACING));
     }
 
     private void createAmethystClusters() {
@@ -2026,108 +2032,106 @@ public class BlockModelGenerators {
     }
 
     private void createPointedDripstone() {
-        PropertyDispatch.C2<MultiVariant, Direction, DripstoneThickness> c2 = PropertyDispatch.initial(
+        PropertyDispatch.C2<MultiVariant, Direction, DripstoneThickness> generator = PropertyDispatch.initial(
             BlockStateProperties.VERTICAL_DIRECTION, BlockStateProperties.DRIPSTONE_THICKNESS
         );
 
         for (DripstoneThickness dripstoneThickness : DripstoneThickness.values()) {
-            c2.select(Direction.UP, dripstoneThickness, this.createPointedDripstoneVariant(Direction.UP, dripstoneThickness));
+            generator.select(Direction.UP, dripstoneThickness, this.createPointedDripstoneVariant(Direction.UP, dripstoneThickness));
         }
 
-        for (DripstoneThickness dripstoneThickness2 : DripstoneThickness.values()) {
-            c2.select(Direction.DOWN, dripstoneThickness2, this.createPointedDripstoneVariant(Direction.DOWN, dripstoneThickness2));
+        for (DripstoneThickness dripstoneThickness : DripstoneThickness.values()) {
+            generator.select(Direction.DOWN, dripstoneThickness, this.createPointedDripstoneVariant(Direction.DOWN, dripstoneThickness));
         }
 
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.POINTED_DRIPSTONE).with(c2));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.POINTED_DRIPSTONE).with(generator));
     }
 
-    private MultiVariant createPointedDripstoneVariant(Direction direction, DripstoneThickness dripstoneThickness) {
-        String string = "_" + direction.getSerializedName() + "_" + dripstoneThickness.getSerializedName();
-        TextureMapping textureMapping = TextureMapping.cross(TextureMapping.getBlockTexture(Blocks.POINTED_DRIPSTONE, string));
-        return plainVariant(ModelTemplates.POINTED_DRIPSTONE.createWithSuffix(Blocks.POINTED_DRIPSTONE, string, textureMapping, this.modelOutput));
+    private MultiVariant createPointedDripstoneVariant(final Direction direction, final DripstoneThickness dripstoneThickness) {
+        String suffix = "_" + direction.getSerializedName() + "_" + dripstoneThickness.getSerializedName();
+        TextureMapping texture = TextureMapping.cross(TextureMapping.getBlockTexture(Blocks.POINTED_DRIPSTONE, suffix));
+        return plainVariant(ModelTemplates.POINTED_DRIPSTONE.createWithSuffix(Blocks.POINTED_DRIPSTONE, suffix, texture, this.modelOutput));
     }
 
-    private void createNyliumBlock(Block block) {
-        TextureMapping textureMapping = new TextureMapping()
+    private void createNyliumBlock(final Block block) {
+        TextureMapping mapping = new TextureMapping()
             .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(Blocks.NETHERRACK))
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(block))
             .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_side"));
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE_BOTTOM_TOP.create(block, textureMapping, this.modelOutput))));
+        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE_BOTTOM_TOP.create(block, mapping, this.modelOutput))));
     }
 
     private void createDaylightDetector() {
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.DAYLIGHT_DETECTOR, "_side");
-        TextureMapping textureMapping = new TextureMapping()
+        Identifier sideTexture = TextureMapping.getBlockTexture(Blocks.DAYLIGHT_DETECTOR, "_side");
+        TextureMapping normalTextures = new TextureMapping()
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.DAYLIGHT_DETECTOR, "_top"))
-            .put(TextureSlot.SIDE, resourceLocation);
-        TextureMapping textureMapping2 = new TextureMapping()
+            .put(TextureSlot.SIDE, sideTexture);
+        TextureMapping invertedTextures = new TextureMapping()
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.DAYLIGHT_DETECTOR, "_inverted_top"))
-            .put(TextureSlot.SIDE, resourceLocation);
+            .put(TextureSlot.SIDE, sideTexture);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.DAYLIGHT_DETECTOR)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.INVERTED)
-                            .select(false, plainVariant(ModelTemplates.DAYLIGHT_DETECTOR.create(Blocks.DAYLIGHT_DETECTOR, textureMapping, this.modelOutput)))
+                            .select(false, plainVariant(ModelTemplates.DAYLIGHT_DETECTOR.create(Blocks.DAYLIGHT_DETECTOR, normalTextures, this.modelOutput)))
                             .select(
                                 true,
                                 plainVariant(
                                     ModelTemplates.DAYLIGHT_DETECTOR
-                                        .create(ModelLocationUtils.getModelLocation(Blocks.DAYLIGHT_DETECTOR, "_inverted"), textureMapping2, this.modelOutput)
+                                        .create(ModelLocationUtils.getModelLocation(Blocks.DAYLIGHT_DETECTOR, "_inverted"), invertedTextures, this.modelOutput)
                                 )
                             )
                     )
             );
     }
 
-    private void createRotatableColumn(Block block) {
+    private void createRotatableColumn(final Block block) {
         this.blockStateOutput
             .accept(MultiVariantGenerator.dispatch(block, plainVariant(ModelLocationUtils.getModelLocation(block))).with(ROTATIONS_COLUMN_WITH_FACING));
     }
 
-    private void createLightningRod(Block block, Block block2) {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.LIGHTNING_ROD, "_on"));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.LIGHTNING_ROD.create(block, TextureMapping.defaultTexture(block), this.modelOutput));
+    private void createLightningRod(final Block block, final Block waxedBlock) {
+        MultiVariant on = plainVariant(ModelLocationUtils.getModelLocation(Blocks.LIGHTNING_ROD, "_on"));
+        MultiVariant off = plainVariant(ModelTemplates.LIGHTNING_ROD.create(block, TextureMapping.defaultTexture(block), this.modelOutput));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
-                    .with(createBooleanModelDispatch(BlockStateProperties.POWERED, multiVariant, multiVariant2))
+                    .with(createBooleanModelDispatch(BlockStateProperties.POWERED, on, off))
                     .with(ROTATIONS_COLUMN_WITH_FACING)
             );
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(block2)
-                    .with(createBooleanModelDispatch(BlockStateProperties.POWERED, multiVariant, multiVariant2))
+                MultiVariantGenerator.dispatch(waxedBlock)
+                    .with(createBooleanModelDispatch(BlockStateProperties.POWERED, on, off))
                     .with(ROTATIONS_COLUMN_WITH_FACING)
             );
-        this.itemModelOutput.copy(block.asItem(), block2.asItem());
+        this.itemModelOutput.copy(block.asItem(), waxedBlock.asItem());
     }
 
     private void createFarmland() {
-        TextureMapping textureMapping = new TextureMapping()
+        TextureMapping dryTextures = new TextureMapping()
             .put(TextureSlot.DIRT, TextureMapping.getBlockTexture(Blocks.DIRT))
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.FARMLAND));
-        TextureMapping textureMapping2 = new TextureMapping()
+        TextureMapping moistTextures = new TextureMapping()
             .put(TextureSlot.DIRT, TextureMapping.getBlockTexture(Blocks.DIRT))
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.FARMLAND, "_moist"));
-        MultiVariant multiVariant = plainVariant(ModelTemplates.FARMLAND.create(Blocks.FARMLAND, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(
-            ModelTemplates.FARMLAND.create(TextureMapping.getBlockTexture(Blocks.FARMLAND, "_moist"), textureMapping2, this.modelOutput)
+        MultiVariant dryModel = plainVariant(ModelTemplates.FARMLAND.create(Blocks.FARMLAND, dryTextures, this.modelOutput));
+        MultiVariant moistModel = plainVariant(
+            ModelTemplates.FARMLAND.create(TextureMapping.getBlockTexture(Blocks.FARMLAND, "_moist"), moistTextures, this.modelOutput)
         );
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(Blocks.FARMLAND).with(createEmptyOrFullDispatch(BlockStateProperties.MOISTURE, 7, multiVariant2, multiVariant))
-            );
+            .accept(MultiVariantGenerator.dispatch(Blocks.FARMLAND).with(createEmptyOrFullDispatch(BlockStateProperties.MOISTURE, 7, moistModel, dryModel)));
     }
 
-    private MultiVariant createFloorFireModels(Block block) {
+    private MultiVariant createFloorFireModels(final Block block) {
         return variants(
             plainModel(ModelTemplates.FIRE_FLOOR.create(ModelLocationUtils.getModelLocation(block, "_floor0"), TextureMapping.fire0(block), this.modelOutput)),
             plainModel(ModelTemplates.FIRE_FLOOR.create(ModelLocationUtils.getModelLocation(block, "_floor1"), TextureMapping.fire1(block), this.modelOutput))
         );
     }
 
-    private MultiVariant createSideFireModels(Block block) {
+    private MultiVariant createSideFireModels(final Block block) {
         return variants(
             plainModel(ModelTemplates.FIRE_SIDE.create(ModelLocationUtils.getModelLocation(block, "_side0"), TextureMapping.fire0(block), this.modelOutput)),
             plainModel(ModelTemplates.FIRE_SIDE.create(ModelLocationUtils.getModelLocation(block, "_side1"), TextureMapping.fire1(block), this.modelOutput)),
@@ -2140,7 +2144,7 @@ public class BlockModelGenerators {
         );
     }
 
-    private MultiVariant createTopFireModels(Block block) {
+    private MultiVariant createTopFireModels(final Block block) {
         return variants(
             plainModel(ModelTemplates.FIRE_UP.create(ModelLocationUtils.getModelLocation(block, "_up0"), TextureMapping.fire0(block), this.modelOutput)),
             plainModel(ModelTemplates.FIRE_UP.create(ModelLocationUtils.getModelLocation(block, "_up1"), TextureMapping.fire1(block), this.modelOutput)),
@@ -2150,94 +2154,89 @@ public class BlockModelGenerators {
     }
 
     private void createFire() {
-        ConditionBuilder conditionBuilder = condition()
+        ConditionBuilder noSides = condition()
             .term(BlockStateProperties.NORTH, false)
             .term(BlockStateProperties.EAST, false)
             .term(BlockStateProperties.SOUTH, false)
             .term(BlockStateProperties.WEST, false)
             .term(BlockStateProperties.UP, false);
-        MultiVariant multiVariant = this.createFloorFireModels(Blocks.FIRE);
-        MultiVariant multiVariant2 = this.createSideFireModels(Blocks.FIRE);
-        MultiVariant multiVariant3 = this.createTopFireModels(Blocks.FIRE);
+        MultiVariant floorFireModels = this.createFloorFireModels(Blocks.FIRE);
+        MultiVariant sideFireModels = this.createSideFireModels(Blocks.FIRE);
+        MultiVariant topFireModels = this.createTopFireModels(Blocks.FIRE);
         this.blockStateOutput
             .accept(
                 MultiPartGenerator.multiPart(Blocks.FIRE)
-                    .with(conditionBuilder, multiVariant)
-                    .with(or(condition().term(BlockStateProperties.NORTH, true), conditionBuilder), multiVariant2)
-                    .with(or(condition().term(BlockStateProperties.EAST, true), conditionBuilder), multiVariant2.with(Y_ROT_90))
-                    .with(or(condition().term(BlockStateProperties.SOUTH, true), conditionBuilder), multiVariant2.with(Y_ROT_180))
-                    .with(or(condition().term(BlockStateProperties.WEST, true), conditionBuilder), multiVariant2.with(Y_ROT_270))
-                    .with(condition().term(BlockStateProperties.UP, true), multiVariant3)
+                    .with(noSides, floorFireModels)
+                    .with(or(condition().term(BlockStateProperties.NORTH, true), noSides), sideFireModels)
+                    .with(or(condition().term(BlockStateProperties.EAST, true), noSides), sideFireModels.with(Y_ROT_90))
+                    .with(or(condition().term(BlockStateProperties.SOUTH, true), noSides), sideFireModels.with(Y_ROT_180))
+                    .with(or(condition().term(BlockStateProperties.WEST, true), noSides), sideFireModels.with(Y_ROT_270))
+                    .with(condition().term(BlockStateProperties.UP, true), topFireModels)
             );
     }
 
     private void createSoulFire() {
-        MultiVariant multiVariant = this.createFloorFireModels(Blocks.SOUL_FIRE);
-        MultiVariant multiVariant2 = this.createSideFireModels(Blocks.SOUL_FIRE);
+        MultiVariant floorFireModels = this.createFloorFireModels(Blocks.SOUL_FIRE);
+        MultiVariant sideFireModels = this.createSideFireModels(Blocks.SOUL_FIRE);
         this.blockStateOutput
             .accept(
                 MultiPartGenerator.multiPart(Blocks.SOUL_FIRE)
-                    .with(multiVariant)
-                    .with(multiVariant2)
-                    .with(multiVariant2.with(Y_ROT_90))
-                    .with(multiVariant2.with(Y_ROT_180))
-                    .with(multiVariant2.with(Y_ROT_270))
+                    .with(floorFireModels)
+                    .with(sideFireModels)
+                    .with(sideFireModels.with(Y_ROT_90))
+                    .with(sideFireModels.with(Y_ROT_180))
+                    .with(sideFireModels.with(Y_ROT_270))
             );
     }
 
-    private void createLantern(Block block) {
-        MultiVariant multiVariant = plainVariant(TexturedModel.LANTERN.create(block, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(TexturedModel.HANGING_LANTERN.create(block, this.modelOutput));
+    private void createLantern(final Block block) {
+        MultiVariant ground = plainVariant(TexturedModel.LANTERN.create(block, this.modelOutput));
+        MultiVariant hanging = plainVariant(TexturedModel.HANGING_LANTERN.create(block, this.modelOutput));
         this.registerSimpleFlatItemModel(block.asItem());
-        this.blockStateOutput
-            .accept(MultiVariantGenerator.dispatch(block).with(createBooleanModelDispatch(BlockStateProperties.HANGING, multiVariant2, multiVariant)));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(createBooleanModelDispatch(BlockStateProperties.HANGING, hanging, ground)));
     }
 
-    private void createCopperLantern(Block block, Block block2) {
-        ResourceLocation resourceLocation = TexturedModel.LANTERN.create(block, this.modelOutput);
-        ResourceLocation resourceLocation2 = TexturedModel.HANGING_LANTERN.create(block, this.modelOutput);
-        this.registerSimpleFlatItemModel(block.asItem());
-        this.itemModelOutput.copy(block.asItem(), block2.asItem());
+    private void createCopperLantern(final Block unwaxed, final Block waxed) {
+        Identifier ground = TexturedModel.LANTERN.create(unwaxed, this.modelOutput);
+        Identifier hanging = TexturedModel.HANGING_LANTERN.create(unwaxed, this.modelOutput);
+        this.registerSimpleFlatItemModel(unwaxed.asItem());
+        this.itemModelOutput.copy(unwaxed.asItem(), waxed.asItem());
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(block)
-                    .with(createBooleanModelDispatch(BlockStateProperties.HANGING, plainVariant(resourceLocation2), plainVariant(resourceLocation)))
+                MultiVariantGenerator.dispatch(unwaxed)
+                    .with(createBooleanModelDispatch(BlockStateProperties.HANGING, plainVariant(hanging), plainVariant(ground)))
             );
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(block2)
-                    .with(createBooleanModelDispatch(BlockStateProperties.HANGING, plainVariant(resourceLocation2), plainVariant(resourceLocation)))
+                MultiVariantGenerator.dispatch(waxed)
+                    .with(createBooleanModelDispatch(BlockStateProperties.HANGING, plainVariant(hanging), plainVariant(ground)))
             );
     }
 
-    private void createCopperChain(Block block, Block block2) {
-        MultiVariant multiVariant = plainVariant(TexturedModel.CHAIN.create(block, this.modelOutput));
-        this.createAxisAlignedPillarBlockCustomModel(block, multiVariant);
-        this.createAxisAlignedPillarBlockCustomModel(block2, multiVariant);
+    private void createCopperChain(final Block unwaxed, final Block waxed) {
+        MultiVariant model = plainVariant(TexturedModel.CHAIN.create(unwaxed, this.modelOutput));
+        this.createAxisAlignedPillarBlockCustomModel(unwaxed, model);
+        this.createAxisAlignedPillarBlockCustomModel(waxed, model);
     }
 
     private void createMuddyMangroveRoots() {
-        TextureMapping textureMapping = TextureMapping.column(
+        TextureMapping textures = TextureMapping.column(
             TextureMapping.getBlockTexture(Blocks.MUDDY_MANGROVE_ROOTS, "_side"), TextureMapping.getBlockTexture(Blocks.MUDDY_MANGROVE_ROOTS, "_top")
         );
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CUBE_COLUMN.create(Blocks.MUDDY_MANGROVE_ROOTS, textureMapping, this.modelOutput));
-        this.blockStateOutput.accept(createAxisAlignedPillarBlock(Blocks.MUDDY_MANGROVE_ROOTS, multiVariant));
+        MultiVariant model = plainVariant(ModelTemplates.CUBE_COLUMN.create(Blocks.MUDDY_MANGROVE_ROOTS, textures, this.modelOutput));
+        this.blockStateOutput.accept(createAxisAlignedPillarBlock(Blocks.MUDDY_MANGROVE_ROOTS, model));
     }
 
     private void createMangrovePropagule() {
         this.registerSimpleFlatItemModel(Items.MANGROVE_PROPAGULE);
         Block block = Blocks.MANGROVE_PROPAGULE;
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block));
+        MultiVariant plantedModel = plainVariant(ModelLocationUtils.getModelLocation(block));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.MANGROVE_PROPAGULE)
                     .with(
                         PropertyDispatch.initial(MangrovePropaguleBlock.HANGING, MangrovePropaguleBlock.AGE)
-                            .generate(
-                                (boolean_, integer) -> boolean_
-                                    ? plainVariant(ModelLocationUtils.getModelLocation(block, "_hanging_" + integer))
-                                    : multiVariant
-                            )
+                            .generate((hanging, age) -> hanging ? plainVariant(ModelLocationUtils.getModelLocation(block, "_hanging_" + age)) : plantedModel)
                     )
             );
     }
@@ -2257,42 +2256,39 @@ public class BlockModelGenerators {
     }
 
     private void createGrassBlocks() {
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.DIRT);
-        TextureMapping textureMapping = new TextureMapping()
-            .put(TextureSlot.BOTTOM, resourceLocation)
+        Identifier bottomTexture = TextureMapping.getBlockTexture(Blocks.DIRT);
+        TextureMapping snowyMapping = new TextureMapping()
+            .put(TextureSlot.BOTTOM, bottomTexture)
             .copyForced(TextureSlot.BOTTOM, TextureSlot.PARTICLE)
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.GRASS_BLOCK, "_top"))
             .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.GRASS_BLOCK, "_snow"));
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(Blocks.GRASS_BLOCK, "_snow", textureMapping, this.modelOutput));
-        ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(Blocks.GRASS_BLOCK);
-        this.createGrassLikeBlock(Blocks.GRASS_BLOCK, createRotatedVariants(plainModel(resourceLocation2)), multiVariant);
-        this.registerSimpleTintedItemModel(Blocks.GRASS_BLOCK, resourceLocation2, new GrassColorSource());
-        MultiVariant multiVariant2 = createRotatedVariants(
+        MultiVariant snowyGrass = plainVariant(ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(Blocks.GRASS_BLOCK, "_snow", snowyMapping, this.modelOutput));
+        Identifier plainGrassModel = ModelLocationUtils.getModelLocation(Blocks.GRASS_BLOCK);
+        this.createGrassLikeBlock(Blocks.GRASS_BLOCK, createRotatedVariants(plainModel(plainGrassModel)), snowyGrass);
+        this.registerSimpleTintedItemModel(Blocks.GRASS_BLOCK, plainGrassModel, new GrassColorSource());
+        MultiVariant myceliumModel = createRotatedVariants(
             plainModel(
                 TexturedModel.CUBE_TOP_BOTTOM
                     .get(Blocks.MYCELIUM)
-                    .updateTextures(textureMappingx -> textureMappingx.put(TextureSlot.BOTTOM, resourceLocation))
+                    .updateTextures(m -> m.put(TextureSlot.BOTTOM, bottomTexture))
                     .create(Blocks.MYCELIUM, this.modelOutput)
             )
         );
-        this.createGrassLikeBlock(Blocks.MYCELIUM, multiVariant2, multiVariant);
-        MultiVariant multiVariant3 = createRotatedVariants(
+        this.createGrassLikeBlock(Blocks.MYCELIUM, myceliumModel, snowyGrass);
+        MultiVariant podzolModel = createRotatedVariants(
             plainModel(
                 TexturedModel.CUBE_TOP_BOTTOM
                     .get(Blocks.PODZOL)
-                    .updateTextures(textureMappingx -> textureMappingx.put(TextureSlot.BOTTOM, resourceLocation))
+                    .updateTextures(m -> m.put(TextureSlot.BOTTOM, bottomTexture))
                     .create(Blocks.PODZOL, this.modelOutput)
             )
         );
-        this.createGrassLikeBlock(Blocks.PODZOL, multiVariant3, multiVariant);
+        this.createGrassLikeBlock(Blocks.PODZOL, podzolModel, snowyGrass);
     }
 
-    private void createGrassLikeBlock(Block block, MultiVariant multiVariant, MultiVariant multiVariant2) {
+    private void createGrassLikeBlock(final Block block, final MultiVariant normal, final MultiVariant snowy) {
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(block)
-                    .with(PropertyDispatch.initial(BlockStateProperties.SNOWY).select(true, multiVariant2).select(false, multiVariant))
-            );
+            .accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(BlockStateProperties.SNOWY).select(true, snowy).select(false, normal)));
     }
 
     private void createCocoa() {
@@ -2311,96 +2307,95 @@ public class BlockModelGenerators {
     }
 
     private void createDirtPath() {
-        Variant variant = plainModel(ModelLocationUtils.getModelLocation(Blocks.DIRT_PATH));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.DIRT_PATH, createRotatedVariants(variant)));
+        Variant model = plainModel(ModelLocationUtils.getModelLocation(Blocks.DIRT_PATH));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.DIRT_PATH, createRotatedVariants(model)));
     }
 
-    private void createWeightedPressurePlate(Block block, Block block2) {
-        TextureMapping textureMapping = TextureMapping.defaultTexture(block2);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.PRESSURE_PLATE_UP.create(block, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.PRESSURE_PLATE_DOWN.create(block, textureMapping, this.modelOutput));
-        this.blockStateOutput
-            .accept(MultiVariantGenerator.dispatch(block).with(createEmptyOrFullDispatch(BlockStateProperties.POWER, 1, multiVariant2, multiVariant)));
+    private void createWeightedPressurePlate(final Block block, final Block appearance) {
+        TextureMapping textures = TextureMapping.defaultTexture(appearance);
+        MultiVariant up = plainVariant(ModelTemplates.PRESSURE_PLATE_UP.create(block, textures, this.modelOutput));
+        MultiVariant down = plainVariant(ModelTemplates.PRESSURE_PLATE_DOWN.create(block, textures, this.modelOutput));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(createEmptyOrFullDispatch(BlockStateProperties.POWER, 1, down, up)));
     }
 
     private void createHopper() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.HOPPER));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.HOPPER, "_side"));
+        MultiVariant downBlock = plainVariant(ModelLocationUtils.getModelLocation(Blocks.HOPPER));
+        MultiVariant sideBlock = plainVariant(ModelLocationUtils.getModelLocation(Blocks.HOPPER, "_side"));
         this.registerSimpleFlatItemModel(Items.HOPPER);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.HOPPER)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.FACING_HOPPER)
-                            .select(Direction.DOWN, multiVariant)
-                            .select(Direction.NORTH, multiVariant2)
-                            .select(Direction.EAST, multiVariant2.with(Y_ROT_90))
-                            .select(Direction.SOUTH, multiVariant2.with(Y_ROT_180))
-                            .select(Direction.WEST, multiVariant2.with(Y_ROT_270))
+                            .select(Direction.DOWN, downBlock)
+                            .select(Direction.NORTH, sideBlock)
+                            .select(Direction.EAST, sideBlock.with(Y_ROT_90))
+                            .select(Direction.SOUTH, sideBlock.with(Y_ROT_180))
+                            .select(Direction.WEST, sideBlock.with(Y_ROT_270))
                     )
             );
     }
 
-    private void copyModel(Block block, Block block2) {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block2, multiVariant));
-        this.itemModelOutput.copy(block.asItem(), block2.asItem());
+    private void copyModel(final Block donor, final Block acceptor) {
+        MultiVariant model = plainVariant(ModelLocationUtils.getModelLocation(donor));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(acceptor, model));
+        this.itemModelOutput.copy(donor.asItem(), acceptor.asItem());
     }
 
-    private void createBarsAndItem(Block block) {
-        TextureMapping textureMapping = TextureMapping.bars(block);
+    private void createBarsAndItem(final Block block) {
+        TextureMapping textures = TextureMapping.bars(block);
         this.createBars(
             block,
-            ModelTemplates.BARS_POST_ENDS.create(block, textureMapping, this.modelOutput),
-            ModelTemplates.BARS_POST.create(block, textureMapping, this.modelOutput),
-            ModelTemplates.BARS_CAP.create(block, textureMapping, this.modelOutput),
-            ModelTemplates.BARS_CAP_ALT.create(block, textureMapping, this.modelOutput),
-            ModelTemplates.BARS_POST_SIDE.create(block, textureMapping, this.modelOutput),
-            ModelTemplates.BARS_POST_SIDE_ALT.create(block, textureMapping, this.modelOutput)
+            ModelTemplates.BARS_POST_ENDS.create(block, textures, this.modelOutput),
+            ModelTemplates.BARS_POST.create(block, textures, this.modelOutput),
+            ModelTemplates.BARS_CAP.create(block, textures, this.modelOutput),
+            ModelTemplates.BARS_CAP_ALT.create(block, textures, this.modelOutput),
+            ModelTemplates.BARS_POST_SIDE.create(block, textures, this.modelOutput),
+            ModelTemplates.BARS_POST_SIDE_ALT.create(block, textures, this.modelOutput)
         );
         this.registerSimpleFlatItemModel(block);
     }
 
-    private void createBarsAndItem(Block block, Block block2) {
-        TextureMapping textureMapping = TextureMapping.bars(block);
-        ResourceLocation resourceLocation = ModelTemplates.BARS_POST_ENDS.create(block, textureMapping, this.modelOutput);
-        ResourceLocation resourceLocation2 = ModelTemplates.BARS_POST.create(block, textureMapping, this.modelOutput);
-        ResourceLocation resourceLocation3 = ModelTemplates.BARS_CAP.create(block, textureMapping, this.modelOutput);
-        ResourceLocation resourceLocation4 = ModelTemplates.BARS_CAP_ALT.create(block, textureMapping, this.modelOutput);
-        ResourceLocation resourceLocation5 = ModelTemplates.BARS_POST_SIDE.create(block, textureMapping, this.modelOutput);
-        ResourceLocation resourceLocation6 = ModelTemplates.BARS_POST_SIDE_ALT.create(block, textureMapping, this.modelOutput);
-        this.createBars(block, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5, resourceLocation6);
-        this.createBars(block2, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5, resourceLocation6);
-        this.registerSimpleFlatItemModel(block);
-        this.itemModelOutput.copy(block.asItem(), block2.asItem());
+    private void createBarsAndItem(final Block unwaxed, final Block waxed) {
+        TextureMapping textures = TextureMapping.bars(unwaxed);
+        Identifier postEndResource = ModelTemplates.BARS_POST_ENDS.create(unwaxed, textures, this.modelOutput);
+        Identifier postResource = ModelTemplates.BARS_POST.create(unwaxed, textures, this.modelOutput);
+        Identifier capResource = ModelTemplates.BARS_CAP.create(unwaxed, textures, this.modelOutput);
+        Identifier capAltResource = ModelTemplates.BARS_CAP_ALT.create(unwaxed, textures, this.modelOutput);
+        Identifier sideResource = ModelTemplates.BARS_POST_SIDE.create(unwaxed, textures, this.modelOutput);
+        Identifier sideAltResource = ModelTemplates.BARS_POST_SIDE_ALT.create(unwaxed, textures, this.modelOutput);
+        this.createBars(unwaxed, postEndResource, postResource, capResource, capAltResource, sideResource, sideAltResource);
+        this.createBars(waxed, postEndResource, postResource, capResource, capAltResource, sideResource, sideAltResource);
+        this.registerSimpleFlatItemModel(unwaxed);
+        this.itemModelOutput.copy(unwaxed.asItem(), waxed.asItem());
     }
 
     private void createBars(
-        Block block,
-        ResourceLocation resourceLocation,
-        ResourceLocation resourceLocation2,
-        ResourceLocation resourceLocation3,
-        ResourceLocation resourceLocation4,
-        ResourceLocation resourceLocation5,
-        ResourceLocation resourceLocation6
+        final Block block,
+        final Identifier postEndResource,
+        final Identifier postResource,
+        final Identifier capResource,
+        final Identifier capAltResource,
+        final Identifier sideResource,
+        final Identifier sideAltResource
     ) {
-        MultiVariant multiVariant = plainVariant(resourceLocation);
-        MultiVariant multiVariant2 = plainVariant(resourceLocation2);
-        MultiVariant multiVariant3 = plainVariant(resourceLocation3);
-        MultiVariant multiVariant4 = plainVariant(resourceLocation4);
-        MultiVariant multiVariant5 = plainVariant(resourceLocation5);
-        MultiVariant multiVariant6 = plainVariant(resourceLocation6);
+        MultiVariant postEnds = plainVariant(postEndResource);
+        MultiVariant post = plainVariant(postResource);
+        MultiVariant cap = plainVariant(capResource);
+        MultiVariant capAlt = plainVariant(capAltResource);
+        MultiVariant side = plainVariant(sideResource);
+        MultiVariant sideAlt = plainVariant(sideAltResource);
         this.blockStateOutput
             .accept(
                 MultiPartGenerator.multiPart(block)
-                    .with(multiVariant)
+                    .with(postEnds)
                     .with(
                         condition()
                             .term(BlockStateProperties.NORTH, false)
                             .term(BlockStateProperties.EAST, false)
                             .term(BlockStateProperties.SOUTH, false)
                             .term(BlockStateProperties.WEST, false),
-                        multiVariant2
+                        post
                     )
                     .with(
                         condition()
@@ -2408,7 +2403,7 @@ public class BlockModelGenerators {
                             .term(BlockStateProperties.EAST, false)
                             .term(BlockStateProperties.SOUTH, false)
                             .term(BlockStateProperties.WEST, false),
-                        multiVariant3
+                        cap
                     )
                     .with(
                         condition()
@@ -2416,7 +2411,7 @@ public class BlockModelGenerators {
                             .term(BlockStateProperties.EAST, true)
                             .term(BlockStateProperties.SOUTH, false)
                             .term(BlockStateProperties.WEST, false),
-                        multiVariant3.with(Y_ROT_90)
+                        cap.with(Y_ROT_90)
                     )
                     .with(
                         condition()
@@ -2424,7 +2419,7 @@ public class BlockModelGenerators {
                             .term(BlockStateProperties.EAST, false)
                             .term(BlockStateProperties.SOUTH, true)
                             .term(BlockStateProperties.WEST, false),
-                        multiVariant4
+                        capAlt
                     )
                     .with(
                         condition()
@@ -2432,28 +2427,28 @@ public class BlockModelGenerators {
                             .term(BlockStateProperties.EAST, false)
                             .term(BlockStateProperties.SOUTH, false)
                             .term(BlockStateProperties.WEST, true),
-                        multiVariant4.with(Y_ROT_90)
+                        capAlt.with(Y_ROT_90)
                     )
-                    .with(condition().term(BlockStateProperties.NORTH, true), multiVariant5)
-                    .with(condition().term(BlockStateProperties.EAST, true), multiVariant5.with(Y_ROT_90))
-                    .with(condition().term(BlockStateProperties.SOUTH, true), multiVariant6)
-                    .with(condition().term(BlockStateProperties.WEST, true), multiVariant6.with(Y_ROT_90))
+                    .with(condition().term(BlockStateProperties.NORTH, true), side)
+                    .with(condition().term(BlockStateProperties.EAST, true), side.with(Y_ROT_90))
+                    .with(condition().term(BlockStateProperties.SOUTH, true), sideAlt)
+                    .with(condition().term(BlockStateProperties.WEST, true), sideAlt.with(Y_ROT_90))
             );
     }
 
-    private void createNonTemplateHorizontalBlock(Block block) {
+    private void createNonTemplateHorizontalBlock(final Block block) {
         this.blockStateOutput
             .accept(MultiVariantGenerator.dispatch(block, plainVariant(ModelLocationUtils.getModelLocation(block))).with(ROTATION_HORIZONTAL_FACING));
     }
 
     private void createLever() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.LEVER));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.LEVER, "_on"));
+        MultiVariant off = plainVariant(ModelLocationUtils.getModelLocation(Blocks.LEVER));
+        MultiVariant on = plainVariant(ModelLocationUtils.getModelLocation(Blocks.LEVER, "_on"));
         this.registerSimpleFlatItemModel(Blocks.LEVER);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.LEVER)
-                    .with(createBooleanModelDispatch(BlockStateProperties.POWERED, multiVariant, multiVariant2))
+                    .with(createBooleanModelDispatch(BlockStateProperties.POWERED, off, on))
                     .with(
                         PropertyDispatch.modify(BlockStateProperties.ATTACH_FACE, BlockStateProperties.HORIZONTAL_FACING)
                             .select(AttachFace.CEILING, Direction.NORTH, X_ROT_180.then(Y_ROT_180))
@@ -2473,10 +2468,10 @@ public class BlockModelGenerators {
     }
 
     private void createLilyPad() {
-        ResourceLocation resourceLocation = this.createFlatItemModelWithBlockTexture(Items.LILY_PAD, Blocks.LILY_PAD);
-        this.registerSimpleTintedItemModel(Blocks.LILY_PAD, resourceLocation, ItemModelUtils.constantTint(-9321636));
-        Variant variant = plainModel(ModelLocationUtils.getModelLocation(Blocks.LILY_PAD));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.LILY_PAD, createRotatedVariants(variant)));
+        Identifier itemModel = this.createFlatItemModelWithBlockTexture(Items.LILY_PAD, Blocks.LILY_PAD);
+        this.registerSimpleTintedItemModel(Blocks.LILY_PAD, itemModel, ItemModelUtils.constantTint(-9321636));
+        Variant blockModel = plainModel(ModelLocationUtils.getModelLocation(Blocks.LILY_PAD));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.LILY_PAD, createRotatedVariants(blockModel)));
     }
 
     private void createFrogspawnBlock() {
@@ -2497,79 +2492,77 @@ public class BlockModelGenerators {
     }
 
     private void createNetherrack() {
-        Variant variant = plainModel(TexturedModel.CUBE.create(Blocks.NETHERRACK, this.modelOutput));
+        Variant model = plainModel(TexturedModel.CUBE.create(Blocks.NETHERRACK, this.modelOutput));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(
                     Blocks.NETHERRACK,
                     variants(
-                        variant,
-                        variant.with(X_ROT_90),
-                        variant.with(X_ROT_180),
-                        variant.with(X_ROT_270),
-                        variant.with(Y_ROT_90),
-                        variant.with(Y_ROT_90.then(X_ROT_90)),
-                        variant.with(Y_ROT_90.then(X_ROT_180)),
-                        variant.with(Y_ROT_90.then(X_ROT_270)),
-                        variant.with(Y_ROT_180),
-                        variant.with(Y_ROT_180.then(X_ROT_90)),
-                        variant.with(Y_ROT_180.then(X_ROT_180)),
-                        variant.with(Y_ROT_180.then(X_ROT_270)),
-                        variant.with(Y_ROT_270),
-                        variant.with(Y_ROT_270.then(X_ROT_90)),
-                        variant.with(Y_ROT_270.then(X_ROT_180)),
-                        variant.with(Y_ROT_270.then(X_ROT_270))
+                        model,
+                        model.with(X_ROT_90),
+                        model.with(X_ROT_180),
+                        model.with(X_ROT_270),
+                        model.with(Y_ROT_90),
+                        model.with(Y_ROT_90.then(X_ROT_90)),
+                        model.with(Y_ROT_90.then(X_ROT_180)),
+                        model.with(Y_ROT_90.then(X_ROT_270)),
+                        model.with(Y_ROT_180),
+                        model.with(Y_ROT_180.then(X_ROT_90)),
+                        model.with(Y_ROT_180.then(X_ROT_180)),
+                        model.with(Y_ROT_180.then(X_ROT_270)),
+                        model.with(Y_ROT_270),
+                        model.with(Y_ROT_270.then(X_ROT_90)),
+                        model.with(Y_ROT_270.then(X_ROT_180)),
+                        model.with(Y_ROT_270.then(X_ROT_270))
                     )
                 )
             );
     }
 
     private void createObserver() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.OBSERVER));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.OBSERVER, "_on"));
+        MultiVariant off = plainVariant(ModelLocationUtils.getModelLocation(Blocks.OBSERVER));
+        MultiVariant on = plainVariant(ModelLocationUtils.getModelLocation(Blocks.OBSERVER, "_on"));
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(Blocks.OBSERVER)
-                    .with(createBooleanModelDispatch(BlockStateProperties.POWERED, multiVariant2, multiVariant))
-                    .with(ROTATION_FACING)
+                MultiVariantGenerator.dispatch(Blocks.OBSERVER).with(createBooleanModelDispatch(BlockStateProperties.POWERED, on, off)).with(ROTATION_FACING)
             );
     }
 
     private void createPistons() {
-        TextureMapping textureMapping = new TextureMapping()
+        TextureMapping commonMapping = new TextureMapping()
             .put(TextureSlot.BOTTOM, TextureMapping.getBlockTexture(Blocks.PISTON, "_bottom"))
             .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.PISTON, "_side"));
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.PISTON, "_top_sticky");
-        ResourceLocation resourceLocation2 = TextureMapping.getBlockTexture(Blocks.PISTON, "_top");
-        TextureMapping textureMapping2 = textureMapping.copyAndUpdate(TextureSlot.PLATFORM, resourceLocation);
-        TextureMapping textureMapping3 = textureMapping.copyAndUpdate(TextureSlot.PLATFORM, resourceLocation2);
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.PISTON, "_base"));
-        this.createPistonVariant(Blocks.PISTON, multiVariant, textureMapping3);
-        this.createPistonVariant(Blocks.STICKY_PISTON, multiVariant, textureMapping2);
-        ResourceLocation resourceLocation3 = ModelTemplates.CUBE_BOTTOM_TOP
-            .createWithSuffix(Blocks.PISTON, "_inventory", textureMapping.copyAndUpdate(TextureSlot.TOP, resourceLocation2), this.modelOutput);
-        ResourceLocation resourceLocation4 = ModelTemplates.CUBE_BOTTOM_TOP
-            .createWithSuffix(Blocks.STICKY_PISTON, "_inventory", textureMapping.copyAndUpdate(TextureSlot.TOP, resourceLocation), this.modelOutput);
-        this.registerSimpleItemModel(Blocks.PISTON, resourceLocation3);
-        this.registerSimpleItemModel(Blocks.STICKY_PISTON, resourceLocation4);
+        Identifier topSticky = TextureMapping.getBlockTexture(Blocks.PISTON, "_top_sticky");
+        Identifier top = TextureMapping.getBlockTexture(Blocks.PISTON, "_top");
+        TextureMapping stickyTextures = commonMapping.copyAndUpdate(TextureSlot.PLATFORM, topSticky);
+        TextureMapping normalTextures = commonMapping.copyAndUpdate(TextureSlot.PLATFORM, top);
+        MultiVariant extendedPiston = plainVariant(ModelLocationUtils.getModelLocation(Blocks.PISTON, "_base"));
+        this.createPistonVariant(Blocks.PISTON, extendedPiston, normalTextures);
+        this.createPistonVariant(Blocks.STICKY_PISTON, extendedPiston, stickyTextures);
+        Identifier normalInventory = ModelTemplates.CUBE_BOTTOM_TOP
+            .createWithSuffix(Blocks.PISTON, "_inventory", commonMapping.copyAndUpdate(TextureSlot.TOP, top), this.modelOutput);
+        Identifier stickyInventory = ModelTemplates.CUBE_BOTTOM_TOP
+            .createWithSuffix(Blocks.STICKY_PISTON, "_inventory", commonMapping.copyAndUpdate(TextureSlot.TOP, topSticky), this.modelOutput);
+        this.registerSimpleItemModel(Blocks.PISTON, normalInventory);
+        this.registerSimpleItemModel(Blocks.STICKY_PISTON, stickyInventory);
     }
 
-    private void createPistonVariant(Block block, MultiVariant multiVariant, TextureMapping textureMapping) {
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.PISTON.create(block, textureMapping, this.modelOutput));
+    private void createPistonVariant(final Block block, final MultiVariant extended, final TextureMapping textures) {
+        MultiVariant retracted = plainVariant(ModelTemplates.PISTON.create(block, textures, this.modelOutput));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
-                    .with(createBooleanModelDispatch(BlockStateProperties.EXTENDED, multiVariant, multiVariant2))
+                    .with(createBooleanModelDispatch(BlockStateProperties.EXTENDED, extended, retracted))
                     .with(ROTATION_FACING)
             );
     }
 
     private void createPistonHeads() {
-        TextureMapping textureMapping = new TextureMapping()
+        TextureMapping commonMapping = new TextureMapping()
             .put(TextureSlot.UNSTICKY, TextureMapping.getBlockTexture(Blocks.PISTON, "_top"))
             .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.PISTON, "_side"));
-        TextureMapping textureMapping2 = textureMapping.copyAndUpdate(TextureSlot.PLATFORM, TextureMapping.getBlockTexture(Blocks.PISTON, "_top_sticky"));
-        TextureMapping textureMapping3 = textureMapping.copyAndUpdate(TextureSlot.PLATFORM, TextureMapping.getBlockTexture(Blocks.PISTON, "_top"));
+        TextureMapping stickyTextures = commonMapping.copyAndUpdate(TextureSlot.PLATFORM, TextureMapping.getBlockTexture(Blocks.PISTON, "_top_sticky"));
+        TextureMapping normalTextures = commonMapping.copyAndUpdate(TextureSlot.PLATFORM, TextureMapping.getBlockTexture(Blocks.PISTON, "_top"));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.PISTON_HEAD)
@@ -2578,23 +2571,23 @@ public class BlockModelGenerators {
                             .select(
                                 false,
                                 PistonType.DEFAULT,
-                                plainVariant(ModelTemplates.PISTON_HEAD.createWithSuffix(Blocks.PISTON, "_head", textureMapping3, this.modelOutput))
+                                plainVariant(ModelTemplates.PISTON_HEAD.createWithSuffix(Blocks.PISTON, "_head", normalTextures, this.modelOutput))
                             )
                             .select(
                                 false,
                                 PistonType.STICKY,
-                                plainVariant(ModelTemplates.PISTON_HEAD.createWithSuffix(Blocks.PISTON, "_head_sticky", textureMapping2, this.modelOutput))
+                                plainVariant(ModelTemplates.PISTON_HEAD.createWithSuffix(Blocks.PISTON, "_head_sticky", stickyTextures, this.modelOutput))
                             )
                             .select(
                                 true,
                                 PistonType.DEFAULT,
-                                plainVariant(ModelTemplates.PISTON_HEAD_SHORT.createWithSuffix(Blocks.PISTON, "_head_short", textureMapping3, this.modelOutput))
+                                plainVariant(ModelTemplates.PISTON_HEAD_SHORT.createWithSuffix(Blocks.PISTON, "_head_short", normalTextures, this.modelOutput))
                             )
                             .select(
                                 true,
                                 PistonType.STICKY,
                                 plainVariant(
-                                    ModelTemplates.PISTON_HEAD_SHORT.createWithSuffix(Blocks.PISTON, "_head_short_sticky", textureMapping2, this.modelOutput)
+                                    ModelTemplates.PISTON_HEAD_SHORT.createWithSuffix(Blocks.PISTON, "_head_short_sticky", stickyTextures, this.modelOutput)
                                 )
                             )
                     )
@@ -2604,196 +2597,174 @@ public class BlockModelGenerators {
 
     private void createTrialSpawner() {
         Block block = Blocks.TRIAL_SPAWNER;
-        TextureMapping textureMapping = TextureMapping.trialSpawner(block, "_side_inactive", "_top_inactive");
-        TextureMapping textureMapping2 = TextureMapping.trialSpawner(block, "_side_active", "_top_active");
-        TextureMapping textureMapping3 = TextureMapping.trialSpawner(block, "_side_active", "_top_ejecting_reward");
-        TextureMapping textureMapping4 = TextureMapping.trialSpawner(block, "_side_inactive_ominous", "_top_inactive_ominous");
-        TextureMapping textureMapping5 = TextureMapping.trialSpawner(block, "_side_active_ominous", "_top_active_ominous");
-        TextureMapping textureMapping6 = TextureMapping.trialSpawner(block, "_side_active_ominous", "_top_ejecting_reward_ominous");
-        ResourceLocation resourceLocation = ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.create(block, textureMapping, this.modelOutput);
-        MultiVariant multiVariant = plainVariant(resourceLocation);
-        MultiVariant multiVariant2 = plainVariant(
-            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_active", textureMapping2, this.modelOutput)
+        TextureMapping inactiveTextures = TextureMapping.trialSpawner(block, "_side_inactive", "_top_inactive");
+        TextureMapping activeTextures = TextureMapping.trialSpawner(block, "_side_active", "_top_active");
+        TextureMapping ejectingRewardTextures = TextureMapping.trialSpawner(block, "_side_active", "_top_ejecting_reward");
+        TextureMapping ominousInactiveTextures = TextureMapping.trialSpawner(block, "_side_inactive_ominous", "_top_inactive_ominous");
+        TextureMapping ominousActiveTextures = TextureMapping.trialSpawner(block, "_side_active_ominous", "_top_active_ominous");
+        TextureMapping ominousEjectingRewardTextures = TextureMapping.trialSpawner(block, "_side_active_ominous", "_top_ejecting_reward_ominous");
+        Identifier inactiveModel = ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.create(block, inactiveTextures, this.modelOutput);
+        MultiVariant inactive = plainVariant(inactiveModel);
+        MultiVariant active = plainVariant(ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_active", activeTextures, this.modelOutput));
+        MultiVariant ejectingReward = plainVariant(
+            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_ejecting_reward", ejectingRewardTextures, this.modelOutput)
         );
-        MultiVariant multiVariant3 = plainVariant(
-            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_ejecting_reward", textureMapping3, this.modelOutput)
+        MultiVariant ominousInactive = plainVariant(
+            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_inactive_ominous", ominousInactiveTextures, this.modelOutput)
         );
-        MultiVariant multiVariant4 = plainVariant(
-            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_inactive_ominous", textureMapping4, this.modelOutput)
+        MultiVariant ominousActive = plainVariant(
+            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_active_ominous", ominousActiveTextures, this.modelOutput)
         );
-        MultiVariant multiVariant5 = plainVariant(
-            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_active_ominous", textureMapping5, this.modelOutput)
+        MultiVariant ominousEjectingReward = plainVariant(
+            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_ejecting_reward_ominous", ominousEjectingRewardTextures, this.modelOutput)
         );
-        MultiVariant multiVariant6 = plainVariant(
-            ModelTemplates.CUBE_BOTTOM_TOP_INNER_FACES.createWithSuffix(block, "_ejecting_reward_ominous", textureMapping6, this.modelOutput)
-        );
-        this.registerSimpleItemModel(block, resourceLocation);
+        this.registerSimpleItemModel(block, inactiveModel);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(block)
-                    .with(
-                        PropertyDispatch.initial(BlockStateProperties.TRIAL_SPAWNER_STATE, BlockStateProperties.OMINOUS)
-                            .generate((trialSpawnerState, boolean_) -> {
-                                return switch (trialSpawnerState) {
-                                    case INACTIVE, COOLDOWN -> boolean_ ? multiVariant4 : multiVariant;
-                                    case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> boolean_ ? multiVariant5 : multiVariant2;
-                                    case EJECTING_REWARD -> boolean_ ? multiVariant6 : multiVariant3;
-                                };
-                            })
-                    )
+                    .with(PropertyDispatch.initial(BlockStateProperties.TRIAL_SPAWNER_STATE, BlockStateProperties.OMINOUS).generate((state, ominous) -> {
+                        return switch (state) {
+                            case INACTIVE, COOLDOWN -> ominous ? ominousInactive : inactive;
+                            case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> ominous ? ominousActive : active;
+                            case EJECTING_REWARD -> ominous ? ominousEjectingReward : ejectingReward;
+                        };
+                    }))
             );
     }
 
     private void createVault() {
         Block block = Blocks.VAULT;
-        TextureMapping textureMapping = TextureMapping.vault(block, "_front_off", "_side_off", "_top", "_bottom");
-        TextureMapping textureMapping2 = TextureMapping.vault(block, "_front_on", "_side_on", "_top", "_bottom");
-        TextureMapping textureMapping3 = TextureMapping.vault(block, "_front_ejecting", "_side_on", "_top", "_bottom");
-        TextureMapping textureMapping4 = TextureMapping.vault(block, "_front_ejecting", "_side_on", "_top_ejecting", "_bottom");
-        ResourceLocation resourceLocation = ModelTemplates.VAULT.create(block, textureMapping, this.modelOutput);
-        MultiVariant multiVariant = plainVariant(resourceLocation);
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_active", textureMapping2, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_unlocking", textureMapping3, this.modelOutput));
-        MultiVariant multiVariant4 = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_ejecting_reward", textureMapping4, this.modelOutput));
-        TextureMapping textureMapping5 = TextureMapping.vault(block, "_front_off_ominous", "_side_off_ominous", "_top_ominous", "_bottom_ominous");
-        TextureMapping textureMapping6 = TextureMapping.vault(block, "_front_on_ominous", "_side_on_ominous", "_top_ominous", "_bottom_ominous");
-        TextureMapping textureMapping7 = TextureMapping.vault(block, "_front_ejecting_ominous", "_side_on_ominous", "_top_ominous", "_bottom_ominous");
-        TextureMapping textureMapping8 = TextureMapping.vault(block, "_front_ejecting_ominous", "_side_on_ominous", "_top_ejecting_ominous", "_bottom_ominous");
-        MultiVariant multiVariant5 = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_ominous", textureMapping5, this.modelOutput));
-        MultiVariant multiVariant6 = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_active_ominous", textureMapping6, this.modelOutput));
-        MultiVariant multiVariant7 = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_unlocking_ominous", textureMapping7, this.modelOutput));
-        MultiVariant multiVariant8 = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_ejecting_reward_ominous", textureMapping8, this.modelOutput));
-        this.registerSimpleItemModel(block, resourceLocation);
+        TextureMapping inactiveTextures = TextureMapping.vault(block, "_front_off", "_side_off", "_top", "_bottom");
+        TextureMapping activeTextures = TextureMapping.vault(block, "_front_on", "_side_on", "_top", "_bottom");
+        TextureMapping unlockingTextures = TextureMapping.vault(block, "_front_ejecting", "_side_on", "_top", "_bottom");
+        TextureMapping ejectingRewardTextures = TextureMapping.vault(block, "_front_ejecting", "_side_on", "_top_ejecting", "_bottom");
+        Identifier inactiveModel = ModelTemplates.VAULT.create(block, inactiveTextures, this.modelOutput);
+        MultiVariant inactive = plainVariant(inactiveModel);
+        MultiVariant active = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_active", activeTextures, this.modelOutput));
+        MultiVariant unlocking = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_unlocking", unlockingTextures, this.modelOutput));
+        MultiVariant ejectingReward = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_ejecting_reward", ejectingRewardTextures, this.modelOutput));
+        TextureMapping inactiveTexturesOminous = TextureMapping.vault(block, "_front_off_ominous", "_side_off_ominous", "_top_ominous", "_bottom_ominous");
+        TextureMapping activeTexturesOminous = TextureMapping.vault(block, "_front_on_ominous", "_side_on_ominous", "_top_ominous", "_bottom_ominous");
+        TextureMapping unlockingTexturesOminous = TextureMapping.vault(block, "_front_ejecting_ominous", "_side_on_ominous", "_top_ominous", "_bottom_ominous");
+        TextureMapping ejectingRewardTexturesOminous = TextureMapping.vault(
+            block, "_front_ejecting_ominous", "_side_on_ominous", "_top_ejecting_ominous", "_bottom_ominous"
+        );
+        MultiVariant inactiveOminous = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_ominous", inactiveTexturesOminous, this.modelOutput));
+        MultiVariant activeOminous = plainVariant(ModelTemplates.VAULT.createWithSuffix(block, "_active_ominous", activeTexturesOminous, this.modelOutput));
+        MultiVariant unlockingOminous = plainVariant(
+            ModelTemplates.VAULT.createWithSuffix(block, "_unlocking_ominous", unlockingTexturesOminous, this.modelOutput)
+        );
+        MultiVariant ejectingRewardOminous = plainVariant(
+            ModelTemplates.VAULT.createWithSuffix(block, "_ejecting_reward_ominous", ejectingRewardTexturesOminous, this.modelOutput)
+        );
+        this.registerSimpleItemModel(block, inactiveModel);
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(VaultBlock.STATE, VaultBlock.OMINOUS).generate((vaultState, boolean_) -> {
-                    return switch (vaultState) {
-                        case INACTIVE -> boolean_ ? multiVariant5 : multiVariant;
-                        case ACTIVE -> boolean_ ? multiVariant6 : multiVariant2;
-                        case UNLOCKING -> boolean_ ? multiVariant7 : multiVariant3;
-                        case EJECTING -> boolean_ ? multiVariant8 : multiVariant4;
-                    };
-                })).with(ROTATION_HORIZONTAL_FACING)
-            );
+            .accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(VaultBlock.STATE, VaultBlock.OMINOUS).generate((state, ominous) -> {
+                return switch (state) {
+                    case INACTIVE -> ominous ? inactiveOminous : inactive;
+                    case ACTIVE -> ominous ? activeOminous : active;
+                    case UNLOCKING -> ominous ? unlockingOminous : unlocking;
+                    case EJECTING -> ominous ? ejectingRewardOminous : ejectingReward;
+                };
+            })).with(ROTATION_HORIZONTAL_FACING));
     }
 
     private void createSculkSensor() {
-        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.SCULK_SENSOR, "_inactive");
-        MultiVariant multiVariant = plainVariant(resourceLocation);
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SCULK_SENSOR, "_active"));
-        this.registerSimpleItemModel(Blocks.SCULK_SENSOR, resourceLocation);
+        Identifier inactiveModel = ModelLocationUtils.getModelLocation(Blocks.SCULK_SENSOR, "_inactive");
+        MultiVariant inactive = plainVariant(inactiveModel);
+        MultiVariant active = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SCULK_SENSOR, "_active"));
+        this.registerSimpleItemModel(Blocks.SCULK_SENSOR, inactiveModel);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.SCULK_SENSOR)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.SCULK_SENSOR_PHASE)
-                            .generate(
-                                sculkSensorPhase -> sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN
-                                    ? multiVariant
-                                    : multiVariant2
-                            )
+                            .generate(phase -> phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? inactive : active)
                     )
             );
     }
 
     private void createCalibratedSculkSensor() {
-        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.CALIBRATED_SCULK_SENSOR, "_inactive");
-        MultiVariant multiVariant = plainVariant(resourceLocation);
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CALIBRATED_SCULK_SENSOR, "_active"));
-        this.registerSimpleItemModel(Blocks.CALIBRATED_SCULK_SENSOR, resourceLocation);
+        Identifier inactiveModel = ModelLocationUtils.getModelLocation(Blocks.CALIBRATED_SCULK_SENSOR, "_inactive");
+        MultiVariant inactive = plainVariant(inactiveModel);
+        MultiVariant active = plainVariant(ModelLocationUtils.getModelLocation(Blocks.CALIBRATED_SCULK_SENSOR, "_active"));
+        this.registerSimpleItemModel(Blocks.CALIBRATED_SCULK_SENSOR, inactiveModel);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.CALIBRATED_SCULK_SENSOR)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.SCULK_SENSOR_PHASE)
-                            .generate(
-                                sculkSensorPhase -> sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN
-                                    ? multiVariant
-                                    : multiVariant2
-                            )
+                            .generate(phase -> phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? inactive : active)
                     )
                     .with(ROTATION_HORIZONTAL_FACING)
             );
     }
 
     private void createSculkShrieker() {
-        ResourceLocation resourceLocation = ModelTemplates.SCULK_SHRIEKER.create(Blocks.SCULK_SHRIEKER, TextureMapping.sculkShrieker(false), this.modelOutput);
-        MultiVariant multiVariant = plainVariant(resourceLocation);
-        MultiVariant multiVariant2 = plainVariant(
+        Identifier sculkShriekerModel = ModelTemplates.SCULK_SHRIEKER.create(Blocks.SCULK_SHRIEKER, TextureMapping.sculkShrieker(false), this.modelOutput);
+        MultiVariant sculkShrieker = plainVariant(sculkShriekerModel);
+        MultiVariant sculkShriekerCanSummon = plainVariant(
             ModelTemplates.SCULK_SHRIEKER.createWithSuffix(Blocks.SCULK_SHRIEKER, "_can_summon", TextureMapping.sculkShrieker(true), this.modelOutput)
         );
-        this.registerSimpleItemModel(Blocks.SCULK_SHRIEKER, resourceLocation);
+        this.registerSimpleItemModel(Blocks.SCULK_SHRIEKER, sculkShriekerModel);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.SCULK_SHRIEKER)
-                    .with(createBooleanModelDispatch(BlockStateProperties.CAN_SUMMON, multiVariant2, multiVariant))
+                    .with(createBooleanModelDispatch(BlockStateProperties.CAN_SUMMON, sculkShriekerCanSummon, sculkShrieker))
             );
     }
 
     private void createScaffolding() {
-        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.SCAFFOLDING, "_stable");
-        MultiVariant multiVariant = plainVariant(resourceLocation);
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SCAFFOLDING, "_unstable"));
-        this.registerSimpleItemModel(Blocks.SCAFFOLDING, resourceLocation);
+        Identifier stableModel = ModelLocationUtils.getModelLocation(Blocks.SCAFFOLDING, "_stable");
+        MultiVariant stable = plainVariant(stableModel);
+        MultiVariant unstable = plainVariant(ModelLocationUtils.getModelLocation(Blocks.SCAFFOLDING, "_unstable"));
+        this.registerSimpleItemModel(Blocks.SCAFFOLDING, stableModel);
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(Blocks.SCAFFOLDING).with(createBooleanModelDispatch(BlockStateProperties.BOTTOM, multiVariant2, multiVariant))
-            );
+            .accept(MultiVariantGenerator.dispatch(Blocks.SCAFFOLDING).with(createBooleanModelDispatch(BlockStateProperties.BOTTOM, unstable, stable)));
     }
 
     private void createCaveVines() {
-        MultiVariant multiVariant = plainVariant(this.createSuffixedVariant(Blocks.CAVE_VINES, "", ModelTemplates.CROSS, TextureMapping::cross));
-        MultiVariant multiVariant2 = plainVariant(this.createSuffixedVariant(Blocks.CAVE_VINES, "_lit", ModelTemplates.CROSS, TextureMapping::cross));
+        MultiVariant offHead = plainVariant(this.createSuffixedVariant(Blocks.CAVE_VINES, "", ModelTemplates.CROSS, TextureMapping::cross));
+        MultiVariant onHead = plainVariant(this.createSuffixedVariant(Blocks.CAVE_VINES, "_lit", ModelTemplates.CROSS, TextureMapping::cross));
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(Blocks.CAVE_VINES).with(createBooleanModelDispatch(BlockStateProperties.BERRIES, multiVariant2, multiVariant))
-            );
-        MultiVariant multiVariant3 = plainVariant(this.createSuffixedVariant(Blocks.CAVE_VINES_PLANT, "", ModelTemplates.CROSS, TextureMapping::cross));
-        MultiVariant multiVariant4 = plainVariant(this.createSuffixedVariant(Blocks.CAVE_VINES_PLANT, "_lit", ModelTemplates.CROSS, TextureMapping::cross));
+            .accept(MultiVariantGenerator.dispatch(Blocks.CAVE_VINES).with(createBooleanModelDispatch(BlockStateProperties.BERRIES, onHead, offHead)));
+        MultiVariant offBody = plainVariant(this.createSuffixedVariant(Blocks.CAVE_VINES_PLANT, "", ModelTemplates.CROSS, TextureMapping::cross));
+        MultiVariant onBody = plainVariant(this.createSuffixedVariant(Blocks.CAVE_VINES_PLANT, "_lit", ModelTemplates.CROSS, TextureMapping::cross));
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(Blocks.CAVE_VINES_PLANT)
-                    .with(createBooleanModelDispatch(BlockStateProperties.BERRIES, multiVariant4, multiVariant3))
-            );
+            .accept(MultiVariantGenerator.dispatch(Blocks.CAVE_VINES_PLANT).with(createBooleanModelDispatch(BlockStateProperties.BERRIES, onBody, offBody)));
     }
 
     private void createRedstoneLamp() {
-        MultiVariant multiVariant = plainVariant(TexturedModel.CUBE.create(Blocks.REDSTONE_LAMP, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(this.createSuffixedVariant(Blocks.REDSTONE_LAMP, "_on", ModelTemplates.CUBE_ALL, TextureMapping::cube));
-        this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(Blocks.REDSTONE_LAMP).with(createBooleanModelDispatch(BlockStateProperties.LIT, multiVariant2, multiVariant))
-            );
+        MultiVariant off = plainVariant(TexturedModel.CUBE.create(Blocks.REDSTONE_LAMP, this.modelOutput));
+        MultiVariant on = plainVariant(this.createSuffixedVariant(Blocks.REDSTONE_LAMP, "_on", ModelTemplates.CUBE_ALL, TextureMapping::cube));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.REDSTONE_LAMP).with(createBooleanModelDispatch(BlockStateProperties.LIT, on, off)));
     }
 
-    private void createNormalTorch(Block block, Block block2) {
-        TextureMapping textureMapping = TextureMapping.torch(block);
-        this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.TORCH.create(block, textureMapping, this.modelOutput))));
+    private void createNormalTorch(final Block ground, final Block wall) {
+        TextureMapping textures = TextureMapping.torch(ground);
+        this.blockStateOutput.accept(createSimpleBlock(ground, plainVariant(ModelTemplates.TORCH.create(ground, textures, this.modelOutput))));
         this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(block2, plainVariant(ModelTemplates.WALL_TORCH.create(block2, textureMapping, this.modelOutput)))
-                    .with(ROTATION_TORCH)
-            );
-        this.registerSimpleFlatItemModel(block);
+            .accept(MultiVariantGenerator.dispatch(wall, plainVariant(ModelTemplates.WALL_TORCH.create(wall, textures, this.modelOutput))).with(ROTATION_TORCH));
+        this.registerSimpleFlatItemModel(ground);
     }
 
     private void createRedstoneTorch() {
-        TextureMapping textureMapping = TextureMapping.torch(Blocks.REDSTONE_TORCH);
-        TextureMapping textureMapping2 = TextureMapping.torch(TextureMapping.getBlockTexture(Blocks.REDSTONE_TORCH, "_off"));
-        MultiVariant multiVariant = plainVariant(ModelTemplates.REDSTONE_TORCH.create(Blocks.REDSTONE_TORCH, textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.TORCH_UNLIT.createWithSuffix(Blocks.REDSTONE_TORCH, "_off", textureMapping2, this.modelOutput));
+        TextureMapping onTextures = TextureMapping.torch(Blocks.REDSTONE_TORCH);
+        TextureMapping offTextures = TextureMapping.torch(TextureMapping.getBlockTexture(Blocks.REDSTONE_TORCH, "_off"));
+        MultiVariant groundModelOn = plainVariant(ModelTemplates.REDSTONE_TORCH.create(Blocks.REDSTONE_TORCH, onTextures, this.modelOutput));
+        MultiVariant groundModelOff = plainVariant(ModelTemplates.TORCH_UNLIT.createWithSuffix(Blocks.REDSTONE_TORCH, "_off", offTextures, this.modelOutput));
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(Blocks.REDSTONE_TORCH).with(createBooleanModelDispatch(BlockStateProperties.LIT, multiVariant, multiVariant2))
+                MultiVariantGenerator.dispatch(Blocks.REDSTONE_TORCH).with(createBooleanModelDispatch(BlockStateProperties.LIT, groundModelOn, groundModelOff))
             );
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.REDSTONE_WALL_TORCH.create(Blocks.REDSTONE_WALL_TORCH, textureMapping, this.modelOutput));
-        MultiVariant multiVariant4 = plainVariant(
-            ModelTemplates.WALL_TORCH_UNLIT.createWithSuffix(Blocks.REDSTONE_WALL_TORCH, "_off", textureMapping2, this.modelOutput)
+        MultiVariant wallModelOn = plainVariant(ModelTemplates.REDSTONE_WALL_TORCH.create(Blocks.REDSTONE_WALL_TORCH, onTextures, this.modelOutput));
+        MultiVariant wallModelOff = plainVariant(
+            ModelTemplates.WALL_TORCH_UNLIT.createWithSuffix(Blocks.REDSTONE_WALL_TORCH, "_off", offTextures, this.modelOutput)
         );
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.REDSTONE_WALL_TORCH)
-                    .with(createBooleanModelDispatch(BlockStateProperties.LIT, multiVariant3, multiVariant4))
+                    .with(createBooleanModelDispatch(BlockStateProperties.LIT, wallModelOn, wallModelOff))
                     .with(ROTATION_TORCH)
             );
         this.registerSimpleFlatItemModel(Blocks.REDSTONE_TORCH);
@@ -2806,18 +2777,18 @@ public class BlockModelGenerators {
                 MultiVariantGenerator.dispatch(Blocks.REPEATER)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.DELAY, BlockStateProperties.LOCKED, BlockStateProperties.POWERED)
-                            .generate((integer, boolean_, boolean_2) -> {
-                                StringBuilder stringBuilder = new StringBuilder();
-                                stringBuilder.append('_').append(integer).append("tick");
-                                if (boolean_2) {
-                                    stringBuilder.append("_on");
+                            .generate((delay, locked, powered) -> {
+                                StringBuilder suffix = new StringBuilder();
+                                suffix.append('_').append(delay).append("tick");
+                                if (powered) {
+                                    suffix.append("_on");
                                 }
 
-                                if (boolean_) {
-                                    stringBuilder.append("_locked");
+                                if (locked) {
+                                    suffix.append("_locked");
                                 }
 
-                                return plainVariant(TextureMapping.getBlockTexture(Blocks.REPEATER, stringBuilder.toString()));
+                                return plainVariant(TextureMapping.getBlockTexture(Blocks.REPEATER, suffix.toString()));
                             })
                     )
                     .with(ROTATION_HORIZONTAL_FACING_ALT)
@@ -2844,20 +2815,18 @@ public class BlockModelGenerators {
     }
 
     private void createSnowBlocks() {
-        TextureMapping textureMapping = TextureMapping.cube(Blocks.SNOW);
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CUBE_ALL.create(Blocks.SNOW_BLOCK, textureMapping, this.modelOutput));
+        TextureMapping textures = TextureMapping.cube(Blocks.SNOW);
+        MultiVariant snowModel = plainVariant(ModelTemplates.CUBE_ALL.create(Blocks.SNOW_BLOCK, textures, this.modelOutput));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.SNOW)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.LAYERS)
-                            .generate(
-                                integer -> integer < 8 ? plainVariant(ModelLocationUtils.getModelLocation(Blocks.SNOW, "_height" + integer * 2)) : multiVariant
-                            )
+                            .generate(level -> level < 8 ? plainVariant(ModelLocationUtils.getModelLocation(Blocks.SNOW, "_height" + level * 2)) : snowModel)
                     )
             );
         this.registerSimpleItemModel(Blocks.SNOW, ModelLocationUtils.getModelLocation(Blocks.SNOW, "_height2"));
-        this.blockStateOutput.accept(createSimpleBlock(Blocks.SNOW_BLOCK, multiVariant));
+        this.blockStateOutput.accept(createSimpleBlock(Blocks.SNOW_BLOCK, snowModel));
     }
 
     private void createStonecutter() {
@@ -2869,17 +2838,17 @@ public class BlockModelGenerators {
     }
 
     private void createStructureBlock() {
-        ResourceLocation resourceLocation = TexturedModel.CUBE.create(Blocks.STRUCTURE_BLOCK, this.modelOutput);
-        this.registerSimpleItemModel(Blocks.STRUCTURE_BLOCK, resourceLocation);
+        Identifier inventory = TexturedModel.CUBE.create(Blocks.STRUCTURE_BLOCK, this.modelOutput);
+        this.registerSimpleItemModel(Blocks.STRUCTURE_BLOCK, inventory);
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.STRUCTURE_BLOCK)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.STRUCTUREBLOCK_MODE)
                             .generate(
-                                structureMode -> plainVariant(
+                                model -> plainVariant(
                                     this.createSuffixedVariant(
-                                        Blocks.STRUCTURE_BLOCK, "_" + structureMode.getSerializedName(), ModelTemplates.CUBE_ALL, TextureMapping::cube
+                                        Blocks.STRUCTURE_BLOCK, "_" + model.getSerializedName(), ModelTemplates.CUBE_ALL, TextureMapping::cube
                                     )
                                 )
                             )
@@ -2888,33 +2857,30 @@ public class BlockModelGenerators {
     }
 
     private void createTestBlock() {
-        Map<TestBlockMode, ResourceLocation> map = new HashMap<>();
+        Map<TestBlockMode, Identifier> variantIds = new HashMap<>();
 
-        for (TestBlockMode testBlockMode : TestBlockMode.values()) {
-            map.put(
-                testBlockMode,
-                this.createSuffixedVariant(Blocks.TEST_BLOCK, "_" + testBlockMode.getSerializedName(), ModelTemplates.CUBE_ALL, TextureMapping::cube)
-            );
+        for (TestBlockMode mode : TestBlockMode.values()) {
+            variantIds.put(mode, this.createSuffixedVariant(Blocks.TEST_BLOCK, "_" + mode.getSerializedName(), ModelTemplates.CUBE_ALL, TextureMapping::cube));
         }
 
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.TEST_BLOCK)
-                    .with(PropertyDispatch.initial(BlockStateProperties.TEST_BLOCK_MODE).generate(testBlockModex -> plainVariant(map.get(testBlockModex))))
+                    .with(PropertyDispatch.initial(BlockStateProperties.TEST_BLOCK_MODE).generate(modex -> plainVariant(variantIds.get(modex))))
             );
         this.itemModelOutput
             .accept(
                 Items.TEST_BLOCK,
                 ItemModelUtils.selectBlockItemProperty(
                     TestBlock.MODE,
-                    ItemModelUtils.plainModel(map.get(TestBlockMode.START)),
+                    ItemModelUtils.plainModel(variantIds.get(TestBlockMode.START)),
                     Map.of(
                         TestBlockMode.FAIL,
-                        ItemModelUtils.plainModel(map.get(TestBlockMode.FAIL)),
+                        ItemModelUtils.plainModel(variantIds.get(TestBlockMode.FAIL)),
                         TestBlockMode.LOG,
-                        ItemModelUtils.plainModel(map.get(TestBlockMode.LOG)),
+                        ItemModelUtils.plainModel(variantIds.get(TestBlockMode.LOG)),
                         TestBlockMode.ACCEPT,
-                        ItemModelUtils.plainModel(map.get(TestBlockMode.ACCEPT))
+                        ItemModelUtils.plainModel(variantIds.get(TestBlockMode.ACCEPT))
                     )
                 )
             );
@@ -2928,8 +2894,8 @@ public class BlockModelGenerators {
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.AGE_3)
                             .generate(
-                                integer -> plainVariant(
-                                    this.createSuffixedVariant(Blocks.SWEET_BERRY_BUSH, "_stage" + integer, ModelTemplates.CROSS, TextureMapping::cross)
+                                age -> plainVariant(
+                                    this.createSuffixedVariant(Blocks.SWEET_BERRY_BUSH, "_stage" + age, ModelTemplates.CROSS, TextureMapping::cross)
                                 )
                             )
                     )
@@ -3063,8 +3029,8 @@ public class BlockModelGenerators {
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.ATTACHED, BlockStateProperties.POWERED)
                             .generate(
-                                (boolean_, boolean_2) -> plainVariant(
-                                    ModelLocationUtils.getModelLocation(Blocks.TRIPWIRE_HOOK, (boolean_ ? "_attached" : "") + (boolean_2 ? "_on" : ""))
+                                (attached, powered) -> plainVariant(
+                                    ModelLocationUtils.getModelLocation(Blocks.TRIPWIRE_HOOK, (attached ? "_attached" : "") + (powered ? "_on" : ""))
                                 )
                             )
                     )
@@ -3072,34 +3038,34 @@ public class BlockModelGenerators {
             );
     }
 
-    private Variant createTurtleEggModel(int i, String string, TextureMapping textureMapping) {
-        return switch (i) {
+    private Variant createTurtleEggModel(final int count, final String hatchProgress, final TextureMapping texture) {
+        return switch (count) {
             case 1 -> plainModel(
-                ModelTemplates.TURTLE_EGG.create(ModelLocationUtils.decorateBlockModelLocation(string + "turtle_egg"), textureMapping, this.modelOutput)
+                ModelTemplates.TURTLE_EGG.create(ModelLocationUtils.decorateBlockModelLocation(hatchProgress + "turtle_egg"), texture, this.modelOutput)
             );
             case 2 -> plainModel(
                 ModelTemplates.TWO_TURTLE_EGGS
-                    .create(ModelLocationUtils.decorateBlockModelLocation("two_" + string + "turtle_eggs"), textureMapping, this.modelOutput)
+                    .create(ModelLocationUtils.decorateBlockModelLocation("two_" + hatchProgress + "turtle_eggs"), texture, this.modelOutput)
             );
             case 3 -> plainModel(
                 ModelTemplates.THREE_TURTLE_EGGS
-                    .create(ModelLocationUtils.decorateBlockModelLocation("three_" + string + "turtle_eggs"), textureMapping, this.modelOutput)
+                    .create(ModelLocationUtils.decorateBlockModelLocation("three_" + hatchProgress + "turtle_eggs"), texture, this.modelOutput)
             );
             case 4 -> plainModel(
                 ModelTemplates.FOUR_TURTLE_EGGS
-                    .create(ModelLocationUtils.decorateBlockModelLocation("four_" + string + "turtle_eggs"), textureMapping, this.modelOutput)
+                    .create(ModelLocationUtils.decorateBlockModelLocation("four_" + hatchProgress + "turtle_eggs"), texture, this.modelOutput)
             );
             default -> throw new UnsupportedOperationException();
         };
     }
 
-    private Variant createTurtleEggModel(int i, int j) {
-        return switch (j) {
-            case 0 -> this.createTurtleEggModel(i, "", TextureMapping.cube(TextureMapping.getBlockTexture(Blocks.TURTLE_EGG)));
+    private Variant createTurtleEggModel(final int eggs, final int hatch) {
+        return switch (hatch) {
+            case 0 -> this.createTurtleEggModel(eggs, "", TextureMapping.cube(TextureMapping.getBlockTexture(Blocks.TURTLE_EGG)));
             case 1 -> this.createTurtleEggModel(
-                i, "slightly_cracked_", TextureMapping.cube(TextureMapping.getBlockTexture(Blocks.TURTLE_EGG, "_slightly_cracked"))
+                eggs, "slightly_cracked_", TextureMapping.cube(TextureMapping.getBlockTexture(Blocks.TURTLE_EGG, "_slightly_cracked"))
             );
-            case 2 -> this.createTurtleEggModel(i, "very_cracked_", TextureMapping.cube(TextureMapping.getBlockTexture(Blocks.TURTLE_EGG, "_very_cracked")));
+            case 2 -> this.createTurtleEggModel(eggs, "very_cracked_", TextureMapping.cube(TextureMapping.getBlockTexture(Blocks.TURTLE_EGG, "_very_cracked")));
             default -> throw new UnsupportedOperationException();
         };
     }
@@ -3111,28 +3077,28 @@ public class BlockModelGenerators {
                 MultiVariantGenerator.dispatch(Blocks.TURTLE_EGG)
                     .with(
                         PropertyDispatch.initial(BlockStateProperties.EGGS, BlockStateProperties.HATCH)
-                            .generate((integer, integer2) -> createRotatedVariants(this.createTurtleEggModel(integer, integer2)))
+                            .generate((eggs, hatch) -> createRotatedVariants(this.createTurtleEggModel(eggs, hatch)))
                     )
             );
     }
 
     private void createDriedGhastBlock() {
-        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.DRIED_GHAST, "_hydration_0");
-        this.registerSimpleItemModel(Blocks.DRIED_GHAST, resourceLocation);
-        Function<Integer, ResourceLocation> function = integer -> {
-            String string = switch (integer) {
+        Identifier driedGhast = ModelLocationUtils.getModelLocation(Blocks.DRIED_GHAST, "_hydration_0");
+        this.registerSimpleItemModel(Blocks.DRIED_GHAST, driedGhast);
+        Function<Integer, Identifier> createModel = stage -> {
+            String suffix = switch (stage) {
                 case 1 -> "_hydration_1";
                 case 2 -> "_hydration_2";
                 case 3 -> "_hydration_3";
                 default -> "_hydration_0";
             };
-            TextureMapping textureMapping = TextureMapping.driedGhast(string);
-            return ModelTemplates.DRIED_GHAST.createWithSuffix(Blocks.DRIED_GHAST, string, textureMapping, this.modelOutput);
+            TextureMapping texture = TextureMapping.driedGhast(suffix);
+            return ModelTemplates.DRIED_GHAST.createWithSuffix(Blocks.DRIED_GHAST, suffix, texture, this.modelOutput);
         };
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.DRIED_GHAST)
-                    .with(PropertyDispatch.initial(DriedGhastBlock.HYDRATION_LEVEL).generate(integer -> plainVariant(function.apply(integer))))
+                    .with(PropertyDispatch.initial(DriedGhastBlock.HYDRATION_LEVEL).generate(stage -> plainVariant(createModel.apply(stage))))
                     .with(ROTATION_HORIZONTAL_FACING)
             );
     }
@@ -3140,176 +3106,172 @@ public class BlockModelGenerators {
     private void createSnifferEgg() {
         this.registerSimpleFlatItemModel(Items.SNIFFER_EGG);
         this.blockStateOutput
-            .accept(MultiVariantGenerator.dispatch(Blocks.SNIFFER_EGG).with(PropertyDispatch.initial(SnifferEggBlock.HATCH).generate(integer -> {
-                String string = switch (integer) {
+            .accept(MultiVariantGenerator.dispatch(Blocks.SNIFFER_EGG).with(PropertyDispatch.initial(SnifferEggBlock.HATCH).generate(stage -> {
+                String suffix = switch (stage) {
                     case 1 -> "_slightly_cracked";
                     case 2 -> "_very_cracked";
                     default -> "_not_cracked";
                 };
-                TextureMapping textureMapping = TextureMapping.snifferEgg(string);
-                return plainVariant(ModelTemplates.SNIFFER_EGG.createWithSuffix(Blocks.SNIFFER_EGG, string, textureMapping, this.modelOutput));
+                TextureMapping texture = TextureMapping.snifferEgg(suffix);
+                return plainVariant(ModelTemplates.SNIFFER_EGG.createWithSuffix(Blocks.SNIFFER_EGG, suffix, texture, this.modelOutput));
             })));
     }
 
-    private void createMultiface(Block block) {
+    private void createMultiface(final Block block) {
         this.registerSimpleFlatItemModel(block);
         this.createMultifaceBlockStates(block);
     }
 
-    private void createMultiface(Block block, Item item) {
+    private void createMultiface(final Block block, final Item item) {
         this.registerSimpleFlatItemModel(item);
         this.createMultifaceBlockStates(block);
     }
 
-    private static <T extends Property<?>> Map<T, VariantMutator> selectMultifaceProperties(StateHolder<?, ?> stateHolder, Function<Direction, T> function) {
-        Builder<T, VariantMutator> builder = ImmutableMap.builderWithExpectedSize(MULTIFACE_GENERATOR.size());
-        MULTIFACE_GENERATOR.forEach((direction, variantMutator) -> {
-            T property = function.apply(direction);
-            if (stateHolder.hasProperty(property)) {
-                builder.put(property, variantMutator);
+    private static <T extends Property<?>> Map<T, VariantMutator> selectMultifaceProperties(
+        final StateHolder<?, ?> holder, final Function<Direction, T> converter
+    ) {
+        Builder<T, VariantMutator> result = ImmutableMap.builderWithExpectedSize(MULTIFACE_GENERATOR.size());
+        MULTIFACE_GENERATOR.forEach((direction, mutator) -> {
+            T property = converter.apply(direction);
+            if (holder.hasProperty(property)) {
+                result.put(property, mutator);
             }
         });
-        return builder.build();
+        return result.build();
     }
 
-    private void createMultifaceBlockStates(Block block) {
-        Map<Property<Boolean>, VariantMutator> map = selectMultifaceProperties(block.defaultBlockState(), MultifaceBlock::getFaceProperty);
-        ConditionBuilder conditionBuilder = condition();
-        map.forEach((property, variantMutator) -> conditionBuilder.term((Property<Boolean>)property, false));
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block));
-        MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
-        map.forEach((property, variantMutator) -> {
-            multiPartGenerator.with(condition().term((Property<Boolean>)property, true), multiVariant.with(variantMutator));
-            multiPartGenerator.with(conditionBuilder, multiVariant.with(variantMutator));
+    private void createMultifaceBlockStates(final Block block) {
+        Map<Property<Boolean>, VariantMutator> directionProperties = selectMultifaceProperties(block.defaultBlockState(), MultifaceBlock::getFaceProperty);
+        ConditionBuilder noFaces = condition();
+        directionProperties.forEach((property, mutator) -> noFaces.term((Property<Boolean>)property, false));
+        MultiVariant model = plainVariant(ModelLocationUtils.getModelLocation(block));
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        directionProperties.forEach((property, mutator) -> {
+            generator.with(condition().term((Property<Boolean>)property, true), model.with(mutator));
+            generator.with(noFaces, model.with(mutator));
         });
-        this.blockStateOutput.accept(multiPartGenerator);
+        this.blockStateOutput.accept(generator);
     }
 
-    private void createMossyCarpet(Block block) {
-        Map<Property<WallSide>, VariantMutator> map = selectMultifaceProperties(block.defaultBlockState(), MossyCarpetBlock::getPropertyForFace);
-        ConditionBuilder conditionBuilder = condition().term(MossyCarpetBlock.BASE, false);
-        map.forEach((property, variantMutator) -> conditionBuilder.term((Property<WallSide>)property, WallSide.NONE));
-        MultiVariant multiVariant = plainVariant(TexturedModel.CARPET.create(block, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(
+    private void createMossyCarpet(final Block block) {
+        Map<Property<WallSide>, VariantMutator> directionProperties = selectMultifaceProperties(block.defaultBlockState(), MossyCarpetBlock::getPropertyForFace);
+        ConditionBuilder noFaces = condition().term(MossyCarpetBlock.BASE, false);
+        directionProperties.forEach((property, mutator) -> noFaces.term((Property<WallSide>)property, WallSide.NONE));
+        MultiVariant modelCarpet = plainVariant(TexturedModel.CARPET.create(block, this.modelOutput));
+        MultiVariant modelSideTall = plainVariant(
             TexturedModel.MOSSY_CARPET_SIDE
                 .get(block)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_side_tall")))
+                .updateTextures(m -> m.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_side_tall")))
                 .createWithSuffix(block, "_side_tall", this.modelOutput)
         );
-        MultiVariant multiVariant3 = plainVariant(
+        MultiVariant modelSideSmall = plainVariant(
             TexturedModel.MOSSY_CARPET_SIDE
                 .get(block)
-                .updateTextures(textureMapping -> textureMapping.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_side_small")))
+                .updateTextures(m -> m.put(TextureSlot.SIDE, TextureMapping.getBlockTexture(block, "_side_small")))
                 .createWithSuffix(block, "_side_small", this.modelOutput)
         );
-        MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
-        multiPartGenerator.with(condition().term(MossyCarpetBlock.BASE, true), multiVariant);
-        multiPartGenerator.with(conditionBuilder, multiVariant);
-        map.forEach((property, variantMutator) -> {
-            multiPartGenerator.with(condition().term((Property<WallSide>)property, WallSide.TALL), multiVariant2.with(variantMutator));
-            multiPartGenerator.with(condition().term((Property<WallSide>)property, WallSide.LOW), multiVariant3.with(variantMutator));
-            multiPartGenerator.with(conditionBuilder, multiVariant2.with(variantMutator));
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        generator.with(condition().term(MossyCarpetBlock.BASE, true), modelCarpet);
+        generator.with(noFaces, modelCarpet);
+        directionProperties.forEach((property, mutator) -> {
+            generator.with(condition().term((Property<WallSide>)property, WallSide.TALL), modelSideTall.with(mutator));
+            generator.with(condition().term((Property<WallSide>)property, WallSide.LOW), modelSideSmall.with(mutator));
+            generator.with(noFaces, modelSideTall.with(mutator));
         });
-        this.blockStateOutput.accept(multiPartGenerator);
+        this.blockStateOutput.accept(generator);
     }
 
-    private void createHangingMoss(Block block) {
+    private void createHangingMoss(final Block block) {
         this.registerSimpleFlatItemModel(block);
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(HangingMossBlock.TIP).generate(boolean_ -> {
-            String string = boolean_ ? "_tip" : "";
-            TextureMapping textureMapping = TextureMapping.cross(TextureMapping.getBlockTexture(block, string));
-            return plainVariant(BlockModelGenerators.PlantType.NOT_TINTED.getCross().createWithSuffix(block, string, textureMapping, this.modelOutput));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(block).with(PropertyDispatch.initial(HangingMossBlock.TIP).generate(isTip -> {
+            String suffix = isTip ? "_tip" : "";
+            TextureMapping texture = TextureMapping.cross(TextureMapping.getBlockTexture(block, suffix));
+            return plainVariant(BlockModelGenerators.PlantType.NOT_TINTED.getCross().createWithSuffix(block, suffix, texture, this.modelOutput));
         })));
     }
 
     private void createSculkCatalyst() {
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_bottom");
-        TextureMapping textureMapping = new TextureMapping()
-            .put(TextureSlot.BOTTOM, resourceLocation)
+        Identifier bottom = TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_bottom");
+        TextureMapping defaultTextureMap = new TextureMapping()
+            .put(TextureSlot.BOTTOM, bottom)
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_top"))
             .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_side"));
-        TextureMapping textureMapping2 = new TextureMapping()
-            .put(TextureSlot.BOTTOM, resourceLocation)
+        TextureMapping bloomTextureMap = new TextureMapping()
+            .put(TextureSlot.BOTTOM, bottom)
             .put(TextureSlot.TOP, TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_top_bloom"))
             .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.SCULK_CATALYST, "_side_bloom"));
-        ResourceLocation resourceLocation2 = ModelTemplates.CUBE_BOTTOM_TOP.create(Blocks.SCULK_CATALYST, textureMapping, this.modelOutput);
-        MultiVariant multiVariant = plainVariant(resourceLocation2);
-        MultiVariant multiVariant2 = plainVariant(
-            ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(Blocks.SCULK_CATALYST, "_bloom", textureMapping2, this.modelOutput)
-        );
+        Identifier defaultModel = ModelTemplates.CUBE_BOTTOM_TOP.create(Blocks.SCULK_CATALYST, defaultTextureMap, this.modelOutput);
+        MultiVariant defaultVariant = plainVariant(defaultModel);
+        MultiVariant bloom = plainVariant(ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(Blocks.SCULK_CATALYST, "_bloom", bloomTextureMap, this.modelOutput));
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.SCULK_CATALYST)
-                    .with(PropertyDispatch.initial(BlockStateProperties.BLOOM).generate(boolean_ -> boolean_ ? multiVariant2 : multiVariant))
+                    .with(PropertyDispatch.initial(BlockStateProperties.BLOOM).generate(pulse -> pulse ? bloom : defaultVariant))
             );
-        this.registerSimpleItemModel(Blocks.SCULK_CATALYST, resourceLocation2);
+        this.registerSimpleItemModel(Blocks.SCULK_CATALYST, defaultModel);
     }
 
-    private void createShelf(Block block, Block block2) {
-        TextureMapping textureMapping = new TextureMapping()
+    private void createShelf(final Block block, final Block particle) {
+        TextureMapping mapping = new TextureMapping()
             .put(TextureSlot.ALL, TextureMapping.getBlockTexture(block))
-            .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(block2));
-        MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
-        this.addShelfPart(block, textureMapping, multiPartGenerator, ModelTemplates.SHELF_BODY, null, null);
-        this.addShelfPart(block, textureMapping, multiPartGenerator, ModelTemplates.SHELF_UNPOWERED, false, null);
-        this.addShelfPart(block, textureMapping, multiPartGenerator, ModelTemplates.SHELF_UNCONNECTED, true, SideChainPart.UNCONNECTED);
-        this.addShelfPart(block, textureMapping, multiPartGenerator, ModelTemplates.SHELF_LEFT, true, SideChainPart.LEFT);
-        this.addShelfPart(block, textureMapping, multiPartGenerator, ModelTemplates.SHELF_CENTER, true, SideChainPart.CENTER);
-        this.addShelfPart(block, textureMapping, multiPartGenerator, ModelTemplates.SHELF_RIGHT, true, SideChainPart.RIGHT);
-        this.blockStateOutput.accept(multiPartGenerator);
-        this.registerSimpleItemModel(block, ModelTemplates.SHELF_INVENTORY.create(block, textureMapping, this.modelOutput));
+            .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(particle));
+        MultiPartGenerator generator = MultiPartGenerator.multiPart(block);
+        this.addShelfPart(block, mapping, generator, ModelTemplates.SHELF_BODY, null, null);
+        this.addShelfPart(block, mapping, generator, ModelTemplates.SHELF_UNPOWERED, false, null);
+        this.addShelfPart(block, mapping, generator, ModelTemplates.SHELF_UNCONNECTED, true, SideChainPart.UNCONNECTED);
+        this.addShelfPart(block, mapping, generator, ModelTemplates.SHELF_LEFT, true, SideChainPart.LEFT);
+        this.addShelfPart(block, mapping, generator, ModelTemplates.SHELF_CENTER, true, SideChainPart.CENTER);
+        this.addShelfPart(block, mapping, generator, ModelTemplates.SHELF_RIGHT, true, SideChainPart.RIGHT);
+        this.blockStateOutput.accept(generator);
+        this.registerSimpleItemModel(block, ModelTemplates.SHELF_INVENTORY.create(block, mapping, this.modelOutput));
     }
 
     private void addShelfPart(
-        Block block,
-        TextureMapping textureMapping,
-        MultiPartGenerator multiPartGenerator,
-        ModelTemplate modelTemplate,
-        @Nullable Boolean boolean_,
-        @Nullable SideChainPart sideChainPart
+        final Block block,
+        final TextureMapping mapping,
+        final MultiPartGenerator generator,
+        final ModelTemplate template,
+        final @Nullable Boolean isPowered,
+        final @Nullable SideChainPart sideChainPart
     ) {
-        MultiVariant multiVariant = plainVariant(modelTemplate.create(block, textureMapping, this.modelOutput));
-        forEachHorizontalDirection(
-            (direction, variantMutator) -> multiPartGenerator.with(shelfCondition(direction, boolean_, sideChainPart), multiVariant.with(variantMutator))
-        );
+        MultiVariant variant = plainVariant(template.create(block, mapping, this.modelOutput));
+        forEachHorizontalDirection((direction, rotation) -> generator.with(shelfCondition(direction, isPowered, sideChainPart), variant.with(rotation)));
     }
 
-    private static void forEachHorizontalDirection(BiConsumer<Direction, VariantMutator> biConsumer) {
+    private static void forEachHorizontalDirection(final BiConsumer<Direction, VariantMutator> consumer) {
         List.of(Pair.of(Direction.NORTH, NOP), Pair.of(Direction.EAST, Y_ROT_90), Pair.of(Direction.SOUTH, Y_ROT_180), Pair.of(Direction.WEST, Y_ROT_270))
             .forEach(pair -> {
                 Direction direction = pair.getFirst();
-                VariantMutator variantMutator = pair.getSecond();
-                biConsumer.accept(direction, variantMutator);
+                VariantMutator rotation = pair.getSecond();
+                consumer.accept(direction, rotation);
             });
     }
 
-    private static Condition shelfCondition(Direction direction, @Nullable Boolean boolean_, @Nullable SideChainPart sideChainPart) {
-        ConditionBuilder conditionBuilder = condition(BlockStateProperties.HORIZONTAL_FACING, direction);
-        if (boolean_ == null) {
-            return conditionBuilder.build();
+    private static Condition shelfCondition(final Direction direction, final @Nullable Boolean isPowered, final @Nullable SideChainPart sideChainPart) {
+        ConditionBuilder facing = condition(BlockStateProperties.HORIZONTAL_FACING, direction);
+        if (isPowered == null) {
+            return facing.build();
         }
 
-        ConditionBuilder conditionBuilder2 = condition(BlockStateProperties.POWERED, boolean_);
-        return sideChainPart != null
-            ? and(conditionBuilder, conditionBuilder2, condition(BlockStateProperties.SIDE_CHAIN_PART, sideChainPart))
-            : and(conditionBuilder, conditionBuilder2);
+        ConditionBuilder powered = condition(BlockStateProperties.POWERED, isPowered);
+        return sideChainPart != null ? and(facing, powered, condition(BlockStateProperties.SIDE_CHAIN_PART, sideChainPart)) : and(facing, powered);
     }
 
     private void createChiseledBookshelf() {
         Block block = Blocks.CHISELED_BOOKSHELF;
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block));
+        MultiVariant body = plainVariant(ModelLocationUtils.getModelLocation(block));
         MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
-        forEachHorizontalDirection((direction, variantMutator) -> {
-            Condition condition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).build();
-            multiPartGenerator.with(condition, multiVariant.with(variantMutator).with(UV_LOCK));
-            this.addSlotStateAndRotationVariants(multiPartGenerator, condition, variantMutator);
+        forEachHorizontalDirection((direction, rotation) -> {
+            Condition facingCondition = condition().term(BlockStateProperties.HORIZONTAL_FACING, direction).build();
+            multiPartGenerator.with(facingCondition, body.with(rotation).with(UV_LOCK));
+            this.addSlotStateAndRotationVariants(multiPartGenerator, facingCondition, rotation);
         });
         this.blockStateOutput.accept(multiPartGenerator);
         this.registerSimpleItemModel(block, ModelLocationUtils.getModelLocation(block, "_inventory"));
         CHISELED_BOOKSHELF_SLOT_MODEL_CACHE.clear();
     }
 
-    private void addSlotStateAndRotationVariants(MultiPartGenerator multiPartGenerator, Condition condition, VariantMutator variantMutator) {
+    private void addSlotStateAndRotationVariants(final MultiPartGenerator multiPartGenerator, final Condition facingCondition, final VariantMutator mutator) {
         List.of(
                 Pair.of(ChiseledBookShelfBlock.SLOT_0_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_LEFT),
                 Pair.of(ChiseledBookShelfBlock.SLOT_1_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_MID),
@@ -3319,106 +3281,105 @@ public class BlockModelGenerators {
                 Pair.of(ChiseledBookShelfBlock.SLOT_5_OCCUPIED, ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT)
             )
             .forEach(pair -> {
-                BooleanProperty booleanProperty = pair.getFirst();
+                BooleanProperty stateProperty = pair.getFirst();
                 ModelTemplate modelTemplate = pair.getSecond();
-                this.addBookSlotModel(multiPartGenerator, condition, variantMutator, booleanProperty, modelTemplate, true);
-                this.addBookSlotModel(multiPartGenerator, condition, variantMutator, booleanProperty, modelTemplate, false);
+                this.addBookSlotModel(multiPartGenerator, facingCondition, mutator, stateProperty, modelTemplate, true);
+                this.addBookSlotModel(multiPartGenerator, facingCondition, mutator, stateProperty, modelTemplate, false);
             });
     }
 
     private void addBookSlotModel(
-        MultiPartGenerator multiPartGenerator,
-        Condition condition,
-        VariantMutator variantMutator,
-        BooleanProperty booleanProperty,
-        ModelTemplate modelTemplate,
-        boolean bl
+        final MultiPartGenerator multiPartGenerator,
+        final Condition facingCondition,
+        final VariantMutator mutator,
+        final BooleanProperty stateProperty,
+        final ModelTemplate template,
+        final boolean isSlotOccupied
     ) {
-        String string = bl ? "_occupied" : "_empty";
-        TextureMapping textureMapping = new TextureMapping().put(TextureSlot.TEXTURE, TextureMapping.getBlockTexture(Blocks.CHISELED_BOOKSHELF, string));
-        BlockModelGenerators.BookSlotModelCacheKey bookSlotModelCacheKey = new BlockModelGenerators.BookSlotModelCacheKey(modelTemplate, string);
-        MultiVariant multiVariant = plainVariant(
+        String suffix = isSlotOccupied ? "_occupied" : "_empty";
+        TextureMapping mapping = new TextureMapping().put(TextureSlot.TEXTURE, TextureMapping.getBlockTexture(Blocks.CHISELED_BOOKSHELF, suffix));
+        BlockModelGenerators.BookSlotModelCacheKey cacheKey = new BlockModelGenerators.BookSlotModelCacheKey(template, suffix);
+        MultiVariant model = plainVariant(
             CHISELED_BOOKSHELF_SLOT_MODEL_CACHE.computeIfAbsent(
-                bookSlotModelCacheKey,
-                bookSlotModelCacheKeyx -> modelTemplate.createWithSuffix(Blocks.CHISELED_BOOKSHELF, string, textureMapping, this.modelOutput)
+                cacheKey, key -> template.createWithSuffix(Blocks.CHISELED_BOOKSHELF, suffix, mapping, this.modelOutput)
             )
         );
         multiPartGenerator.with(
-            new CombinedCondition(CombinedCondition.Operation.AND, List.of(condition, condition().term(booleanProperty, bl).build())),
-            multiVariant.with(variantMutator)
+            new CombinedCondition(CombinedCondition.Operation.AND, List.of(facingCondition, condition().term(stateProperty, isSlotOccupied).build())),
+            model.with(mutator)
         );
     }
 
     private void createMagmaBlock() {
-        MultiVariant multiVariant = plainVariant(
+        MultiVariant model = plainVariant(
             ModelTemplates.CUBE_ALL.create(Blocks.MAGMA_BLOCK, TextureMapping.cube(ModelLocationUtils.decorateBlockModelLocation("magma")), this.modelOutput)
         );
-        this.blockStateOutput.accept(createSimpleBlock(Blocks.MAGMA_BLOCK, multiVariant));
+        this.blockStateOutput.accept(createSimpleBlock(Blocks.MAGMA_BLOCK, model));
     }
 
-    private void createShulkerBox(Block block, @Nullable DyeColor dyeColor) {
+    private void createShulkerBox(final Block block, final @Nullable DyeColor color) {
         this.createParticleOnlyBlock(block);
         Item item = block.asItem();
-        ResourceLocation resourceLocation = ModelTemplates.SHULKER_BOX_INVENTORY.create(item, TextureMapping.particle(block), this.modelOutput);
-        ItemModel.Unbaked unbaked = dyeColor != null
-            ? ItemModelUtils.specialModel(resourceLocation, new ShulkerBoxSpecialRenderer.Unbaked(dyeColor))
-            : ItemModelUtils.specialModel(resourceLocation, new ShulkerBoxSpecialRenderer.Unbaked());
-        this.itemModelOutput.accept(item, unbaked);
+        Identifier baseModel = ModelTemplates.SHULKER_BOX_INVENTORY.create(item, TextureMapping.particle(block), this.modelOutput);
+        ItemModel.Unbaked itemModel = color != null
+            ? ItemModelUtils.specialModel(baseModel, new ShulkerBoxSpecialRenderer.Unbaked(color))
+            : ItemModelUtils.specialModel(baseModel, new ShulkerBoxSpecialRenderer.Unbaked());
+        this.itemModelOutput.accept(item, itemModel);
     }
 
-    private void createGrowingPlant(Block block, Block block2, BlockModelGenerators.PlantType plantType) {
-        this.createCrossBlock(block, plantType);
-        this.createCrossBlock(block2, plantType);
+    private void createGrowingPlant(final Block kelp, final Block kelpPlant, final BlockModelGenerators.PlantType type) {
+        this.createCrossBlock(kelp, type);
+        this.createCrossBlock(kelpPlant, type);
     }
 
     private void createInfestedStone() {
-        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.STONE);
-        Variant variant = plainModel(resourceLocation);
-        Variant variant2 = plainModel(ModelLocationUtils.getModelLocation(Blocks.STONE, "_mirrored"));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.INFESTED_STONE, createRotatedVariants(variant, variant2)));
-        this.registerSimpleItemModel(Blocks.INFESTED_STONE, resourceLocation);
+        Identifier normalModel = ModelLocationUtils.getModelLocation(Blocks.STONE);
+        Variant normal = plainModel(normalModel);
+        Variant mirrored = plainModel(ModelLocationUtils.getModelLocation(Blocks.STONE, "_mirrored"));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.INFESTED_STONE, createRotatedVariants(normal, mirrored)));
+        this.registerSimpleItemModel(Blocks.INFESTED_STONE, normalModel);
     }
 
     private void createInfestedDeepslate() {
-        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.DEEPSLATE);
-        Variant variant = plainModel(resourceLocation);
-        Variant variant2 = plainModel(ModelLocationUtils.getModelLocation(Blocks.DEEPSLATE, "_mirrored"));
+        Identifier normalModel = ModelLocationUtils.getModelLocation(Blocks.DEEPSLATE);
+        Variant normal = plainModel(normalModel);
+        Variant mirrored = plainModel(ModelLocationUtils.getModelLocation(Blocks.DEEPSLATE, "_mirrored"));
         this.blockStateOutput
-            .accept(MultiVariantGenerator.dispatch(Blocks.INFESTED_DEEPSLATE, createRotatedVariants(variant, variant2)).with(createRotatedPillar()));
-        this.registerSimpleItemModel(Blocks.INFESTED_DEEPSLATE, resourceLocation);
+            .accept(MultiVariantGenerator.dispatch(Blocks.INFESTED_DEEPSLATE, createRotatedVariants(normal, mirrored)).with(createRotatedPillar()));
+        this.registerSimpleItemModel(Blocks.INFESTED_DEEPSLATE, normalModel);
     }
 
-    private void createNetherRoots(Block block, Block block2) {
-        this.createCrossBlockWithDefaultItem(block, BlockModelGenerators.PlantType.NOT_TINTED);
-        TextureMapping textureMapping = TextureMapping.plant(TextureMapping.getBlockTexture(block, "_pot"));
-        MultiVariant multiVariant = plainVariant(BlockModelGenerators.PlantType.NOT_TINTED.getCrossPot().create(block2, textureMapping, this.modelOutput));
-        this.blockStateOutput.accept(createSimpleBlock(block2, multiVariant));
+    private void createNetherRoots(final Block roots, final Block pottedRoots) {
+        this.createCrossBlockWithDefaultItem(roots, BlockModelGenerators.PlantType.NOT_TINTED);
+        TextureMapping textures = TextureMapping.plant(TextureMapping.getBlockTexture(roots, "_pot"));
+        MultiVariant model = plainVariant(BlockModelGenerators.PlantType.NOT_TINTED.getCrossPot().create(pottedRoots, textures, this.modelOutput));
+        this.blockStateOutput.accept(createSimpleBlock(pottedRoots, model));
     }
 
     private void createRespawnAnchor() {
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.RESPAWN_ANCHOR, "_bottom");
-        ResourceLocation resourceLocation2 = TextureMapping.getBlockTexture(Blocks.RESPAWN_ANCHOR, "_top_off");
-        ResourceLocation resourceLocation3 = TextureMapping.getBlockTexture(Blocks.RESPAWN_ANCHOR, "_top");
-        ResourceLocation[] resourceLocations = new ResourceLocation[5];
+        Identifier bottom = TextureMapping.getBlockTexture(Blocks.RESPAWN_ANCHOR, "_bottom");
+        Identifier topOff = TextureMapping.getBlockTexture(Blocks.RESPAWN_ANCHOR, "_top_off");
+        Identifier topOn = TextureMapping.getBlockTexture(Blocks.RESPAWN_ANCHOR, "_top");
+        Identifier[] chargeLevelModels = new Identifier[5];
 
         for (int i = 0; i < 5; i++) {
-            TextureMapping textureMapping = new TextureMapping()
-                .put(TextureSlot.BOTTOM, resourceLocation)
-                .put(TextureSlot.TOP, i == 0 ? resourceLocation2 : resourceLocation3)
+            TextureMapping mapping = new TextureMapping()
+                .put(TextureSlot.BOTTOM, bottom)
+                .put(TextureSlot.TOP, i == 0 ? topOff : topOn)
                 .put(TextureSlot.SIDE, TextureMapping.getBlockTexture(Blocks.RESPAWN_ANCHOR, "_side" + i));
-            resourceLocations[i] = ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(Blocks.RESPAWN_ANCHOR, "_" + i, textureMapping, this.modelOutput);
+            chargeLevelModels[i] = ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(Blocks.RESPAWN_ANCHOR, "_" + i, mapping, this.modelOutput);
         }
 
         this.blockStateOutput
             .accept(
                 MultiVariantGenerator.dispatch(Blocks.RESPAWN_ANCHOR)
-                    .with(PropertyDispatch.initial(BlockStateProperties.RESPAWN_ANCHOR_CHARGES).generate(integer -> plainVariant(resourceLocations[integer])))
+                    .with(PropertyDispatch.initial(BlockStateProperties.RESPAWN_ANCHOR_CHARGES).generate(ix -> plainVariant(chargeLevelModels[ix])))
             );
-        this.registerSimpleItemModel(Blocks.RESPAWN_ANCHOR, resourceLocations[0]);
+        this.registerSimpleItemModel(Blocks.RESPAWN_ANCHOR, chargeLevelModels[0]);
     }
 
-    private static VariantMutator applyRotation(FrontAndTop frontAndTop) {
-        return switch (frontAndTop) {
+    private static VariantMutator applyRotation(final FrontAndTop orientation) {
+        return switch (orientation) {
             case DOWN_NORTH -> X_ROT_90;
             case DOWN_SOUTH -> X_ROT_90.then(Y_ROT_180);
             case DOWN_WEST -> X_ROT_90.then(Y_ROT_270);
@@ -3435,56 +3396,54 @@ public class BlockModelGenerators {
     }
 
     private void createJigsaw() {
-        ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.JIGSAW, "_top");
-        ResourceLocation resourceLocation2 = TextureMapping.getBlockTexture(Blocks.JIGSAW, "_bottom");
-        ResourceLocation resourceLocation3 = TextureMapping.getBlockTexture(Blocks.JIGSAW, "_side");
-        ResourceLocation resourceLocation4 = TextureMapping.getBlockTexture(Blocks.JIGSAW, "_lock");
-        TextureMapping textureMapping = new TextureMapping()
-            .put(TextureSlot.DOWN, resourceLocation3)
-            .put(TextureSlot.WEST, resourceLocation3)
-            .put(TextureSlot.EAST, resourceLocation3)
-            .put(TextureSlot.PARTICLE, resourceLocation)
-            .put(TextureSlot.NORTH, resourceLocation)
-            .put(TextureSlot.SOUTH, resourceLocation2)
-            .put(TextureSlot.UP, resourceLocation4);
+        Identifier front = TextureMapping.getBlockTexture(Blocks.JIGSAW, "_top");
+        Identifier back = TextureMapping.getBlockTexture(Blocks.JIGSAW, "_bottom");
+        Identifier side = TextureMapping.getBlockTexture(Blocks.JIGSAW, "_side");
+        Identifier lock = TextureMapping.getBlockTexture(Blocks.JIGSAW, "_lock");
+        TextureMapping mapping = new TextureMapping()
+            .put(TextureSlot.DOWN, side)
+            .put(TextureSlot.WEST, side)
+            .put(TextureSlot.EAST, side)
+            .put(TextureSlot.PARTICLE, front)
+            .put(TextureSlot.NORTH, front)
+            .put(TextureSlot.SOUTH, back)
+            .put(TextureSlot.UP, lock);
         this.blockStateOutput
             .accept(
-                MultiVariantGenerator.dispatch(
-                        Blocks.JIGSAW, plainVariant(ModelTemplates.CUBE_DIRECTIONAL.create(Blocks.JIGSAW, textureMapping, this.modelOutput))
-                    )
+                MultiVariantGenerator.dispatch(Blocks.JIGSAW, plainVariant(ModelTemplates.CUBE_DIRECTIONAL.create(Blocks.JIGSAW, mapping, this.modelOutput)))
                     .with(PropertyDispatch.modify(BlockStateProperties.ORIENTATION).generate(BlockModelGenerators::applyRotation))
             );
     }
 
     private void createPetrifiedOakSlab() {
-        Block block = Blocks.OAK_PLANKS;
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(block));
-        TextureMapping textureMapping = TextureMapping.cube(block);
-        Block block2 = Blocks.PETRIFIED_OAK_SLAB;
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.SLAB_BOTTOM.create(block2, textureMapping, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.SLAB_TOP.create(block2, textureMapping, this.modelOutput));
-        this.blockStateOutput.accept(createSlab(block2, multiVariant2, multiVariant3, multiVariant));
+        Block fullBlock = Blocks.OAK_PLANKS;
+        MultiVariant fullBlockModel = plainVariant(ModelLocationUtils.getModelLocation(fullBlock));
+        TextureMapping fullBlockTextures = TextureMapping.cube(fullBlock);
+        Block petrifiedSlab = Blocks.PETRIFIED_OAK_SLAB;
+        MultiVariant petrifiedSlabBottom = plainVariant(ModelTemplates.SLAB_BOTTOM.create(petrifiedSlab, fullBlockTextures, this.modelOutput));
+        MultiVariant petrifiedSlabTop = plainVariant(ModelTemplates.SLAB_TOP.create(petrifiedSlab, fullBlockTextures, this.modelOutput));
+        this.blockStateOutput.accept(createSlab(petrifiedSlab, petrifiedSlabBottom, petrifiedSlabTop, fullBlockModel));
     }
 
-    private void createHead(Block block, Block block2, SkullBlock.Type type, ResourceLocation resourceLocation) {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.decorateBlockModelLocation("skull"));
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
-        this.blockStateOutput.accept(createSimpleBlock(block2, multiVariant));
-        if (type == SkullBlock.Types.PLAYER) {
-            this.itemModelOutput.accept(block.asItem(), ItemModelUtils.specialModel(resourceLocation, new PlayerHeadSpecialRenderer.Unbaked()));
+    private void createHead(final Block standAlone, final Block wall, final SkullBlock.Type skullType, final Identifier itemBase) {
+        MultiVariant blockModel = plainVariant(ModelLocationUtils.decorateBlockModelLocation("skull"));
+        this.blockStateOutput.accept(createSimpleBlock(standAlone, blockModel));
+        this.blockStateOutput.accept(createSimpleBlock(wall, blockModel));
+        if (skullType == SkullBlock.Types.PLAYER) {
+            this.itemModelOutput.accept(standAlone.asItem(), ItemModelUtils.specialModel(itemBase, new PlayerHeadSpecialRenderer.Unbaked()));
         } else {
-            this.itemModelOutput.accept(block.asItem(), ItemModelUtils.specialModel(resourceLocation, new SkullSpecialRenderer.Unbaked(type)));
+            this.itemModelOutput.accept(standAlone.asItem(), ItemModelUtils.specialModel(itemBase, new SkullSpecialRenderer.Unbaked(skullType)));
         }
     }
 
     private void createHeads() {
-        ResourceLocation resourceLocation = ModelLocationUtils.decorateItemModelLocation("template_skull");
-        this.createHead(Blocks.CREEPER_HEAD, Blocks.CREEPER_WALL_HEAD, SkullBlock.Types.CREEPER, resourceLocation);
-        this.createHead(Blocks.PLAYER_HEAD, Blocks.PLAYER_WALL_HEAD, SkullBlock.Types.PLAYER, resourceLocation);
-        this.createHead(Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD, SkullBlock.Types.ZOMBIE, resourceLocation);
-        this.createHead(Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL, SkullBlock.Types.SKELETON, resourceLocation);
-        this.createHead(Blocks.WITHER_SKELETON_SKULL, Blocks.WITHER_SKELETON_WALL_SKULL, SkullBlock.Types.WITHER_SKELETON, resourceLocation);
-        this.createHead(Blocks.PIGLIN_HEAD, Blocks.PIGLIN_WALL_HEAD, SkullBlock.Types.PIGLIN, resourceLocation);
+        Identifier defaultHeadItemBase = ModelLocationUtils.decorateItemModelLocation("template_skull");
+        this.createHead(Blocks.CREEPER_HEAD, Blocks.CREEPER_WALL_HEAD, SkullBlock.Types.CREEPER, defaultHeadItemBase);
+        this.createHead(Blocks.PLAYER_HEAD, Blocks.PLAYER_WALL_HEAD, SkullBlock.Types.PLAYER, defaultHeadItemBase);
+        this.createHead(Blocks.ZOMBIE_HEAD, Blocks.ZOMBIE_WALL_HEAD, SkullBlock.Types.ZOMBIE, defaultHeadItemBase);
+        this.createHead(Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL, SkullBlock.Types.SKELETON, defaultHeadItemBase);
+        this.createHead(Blocks.WITHER_SKELETON_SKULL, Blocks.WITHER_SKELETON_WALL_SKULL, SkullBlock.Types.WITHER_SKELETON, defaultHeadItemBase);
+        this.createHead(Blocks.PIGLIN_HEAD, Blocks.PIGLIN_WALL_HEAD, SkullBlock.Types.PIGLIN, defaultHeadItemBase);
         this.createHead(Blocks.DRAGON_HEAD, Blocks.DRAGON_WALL_HEAD, SkullBlock.Types.DRAGON, ModelLocationUtils.getModelLocation(Items.DRAGON_HEAD));
     }
 
@@ -3499,45 +3458,37 @@ public class BlockModelGenerators {
         this.copyModel(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE);
     }
 
-    private void createCopperGolemStatue(Block block, Block block2, WeatheringCopper.WeatherState weatherState) {
-        MultiVariant multiVariant = plainVariant(
-            ModelTemplates.PARTICLE_ONLY.create(block, TextureMapping.particle(TextureMapping.getBlockTexture(block2)), this.modelOutput)
+    private void createCopperGolemStatue(final Block block, final Block particle, final WeatheringCopper.WeatherState state) {
+        MultiVariant blockModel = plainVariant(
+            ModelTemplates.PARTICLE_ONLY.create(block, TextureMapping.particle(TextureMapping.getBlockTexture(particle)), this.modelOutput)
         );
-        ResourceLocation resourceLocation = ModelLocationUtils.decorateItemModelLocation("template_copper_golem_statue");
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
+        Identifier itemBase = ModelLocationUtils.decorateItemModelLocation("template_copper_golem_statue");
+        this.blockStateOutput.accept(createSimpleBlock(block, blockModel));
         this.itemModelOutput
             .accept(
                 block.asItem(),
                 ItemModelUtils.selectBlockItemProperty(
                     CopperGolemStatueBlock.POSE,
-                    ItemModelUtils.specialModel(
-                        resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.STANDING)
-                    ),
+                    ItemModelUtils.specialModel(itemBase, new CopperGolemStatueSpecialRenderer.Unbaked(state, CopperGolemStatueBlock.Pose.STANDING)),
                     Map.of(
                         CopperGolemStatueBlock.Pose.SITTING,
-                        ItemModelUtils.specialModel(
-                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.SITTING)
-                        ),
+                        ItemModelUtils.specialModel(itemBase, new CopperGolemStatueSpecialRenderer.Unbaked(state, CopperGolemStatueBlock.Pose.SITTING)),
                         CopperGolemStatueBlock.Pose.STAR,
-                        ItemModelUtils.specialModel(
-                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.STAR)
-                        ),
+                        ItemModelUtils.specialModel(itemBase, new CopperGolemStatueSpecialRenderer.Unbaked(state, CopperGolemStatueBlock.Pose.STAR)),
                         CopperGolemStatueBlock.Pose.RUNNING,
-                        ItemModelUtils.specialModel(
-                            resourceLocation, new CopperGolemStatueSpecialRenderer.Unbaked(weatherState, CopperGolemStatueBlock.Pose.RUNNING)
-                        )
+                        ItemModelUtils.specialModel(itemBase, new CopperGolemStatueSpecialRenderer.Unbaked(state, CopperGolemStatueBlock.Pose.RUNNING))
                     )
                 )
             );
     }
 
-    private void createBanner(Block block, Block block2, DyeColor dyeColor) {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.decorateBlockModelLocation("banner"));
-        ResourceLocation resourceLocation = ModelLocationUtils.decorateItemModelLocation("template_banner");
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
-        this.blockStateOutput.accept(createSimpleBlock(block2, multiVariant));
-        Item item = block.asItem();
-        this.itemModelOutput.accept(item, ItemModelUtils.specialModel(resourceLocation, new BannerSpecialRenderer.Unbaked(dyeColor)));
+    private void createBanner(final Block standAlone, final Block wall, final DyeColor baseColor) {
+        MultiVariant blockModel = plainVariant(ModelLocationUtils.decorateBlockModelLocation("banner"));
+        Identifier itemModel = ModelLocationUtils.decorateItemModelLocation("template_banner");
+        this.blockStateOutput.accept(createSimpleBlock(standAlone, blockModel));
+        this.blockStateOutput.accept(createSimpleBlock(wall, blockModel));
+        Item item = standAlone.asItem();
+        this.itemModelOutput.accept(item, ItemModelUtils.specialModel(itemModel, new BannerSpecialRenderer.Unbaked(baseColor)));
     }
 
     private void createBanners() {
@@ -3559,18 +3510,16 @@ public class BlockModelGenerators {
         this.createBanner(Blocks.BLACK_BANNER, Blocks.BLACK_WALL_BANNER, DyeColor.BLACK);
     }
 
-    private void createChest(Block block, Block block2, ResourceLocation resourceLocation, boolean bl) {
-        this.createParticleOnlyBlock(block, block2);
-        Item item = block.asItem();
-        ResourceLocation resourceLocation2 = ModelTemplates.CHEST_INVENTORY.create(item, TextureMapping.particle(block2), this.modelOutput);
-        ItemModel.Unbaked unbaked = ItemModelUtils.specialModel(resourceLocation2, new ChestSpecialRenderer.Unbaked(resourceLocation));
-        if (bl) {
-            ItemModel.Unbaked unbaked2 = ItemModelUtils.specialModel(
-                resourceLocation2, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.GIFT_CHEST_TEXTURE)
-            );
-            this.itemModelOutput.accept(item, ItemModelUtils.isXmas(unbaked2, unbaked));
+    private void createChest(final Block block, final Block particle, final Identifier texture, final boolean hasGiftVariant) {
+        this.createParticleOnlyBlock(block, particle);
+        Item chestItem = block.asItem();
+        Identifier itemModelBase = ModelTemplates.CHEST_INVENTORY.create(chestItem, TextureMapping.particle(particle), this.modelOutput);
+        ItemModel.Unbaked plainModel = ItemModelUtils.specialModel(itemModelBase, new ChestSpecialRenderer.Unbaked(texture));
+        if (hasGiftVariant) {
+            ItemModel.Unbaked giftModel = ItemModelUtils.specialModel(itemModelBase, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.GIFT_CHEST_TEXTURE));
+            this.itemModelOutput.accept(chestItem, ItemModelUtils.isXmas(giftModel, plainModel));
         } else {
-            this.itemModelOutput.accept(item, unbaked);
+            this.itemModelOutput.accept(chestItem, plainModel);
         }
     }
 
@@ -3591,13 +3540,13 @@ public class BlockModelGenerators {
         this.copyModel(Blocks.OXIDIZED_COPPER_CHEST, Blocks.WAXED_OXIDIZED_COPPER_CHEST);
     }
 
-    private void createBed(Block block, Block block2, DyeColor dyeColor) {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.decorateBlockModelLocation("bed"));
-        this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
-        Item item = block.asItem();
-        ResourceLocation resourceLocation = ModelTemplates.BED_INVENTORY
-            .create(ModelLocationUtils.getModelLocation(item), TextureMapping.particle(block2), this.modelOutput);
-        this.itemModelOutput.accept(item, ItemModelUtils.specialModel(resourceLocation, new BedSpecialRenderer.Unbaked(dyeColor)));
+    private void createBed(final Block bed, final Block itemParticle, final DyeColor dyeColor) {
+        MultiVariant blockModel = plainVariant(ModelLocationUtils.decorateBlockModelLocation("bed"));
+        this.blockStateOutput.accept(createSimpleBlock(bed, blockModel));
+        Item bedItem = bed.asItem();
+        Identifier baseModel = ModelTemplates.BED_INVENTORY
+            .create(ModelLocationUtils.getModelLocation(bedItem), TextureMapping.particle(itemParticle), this.modelOutput);
+        this.itemModelOutput.accept(bedItem, ItemModelUtils.specialModel(baseModel, new BedSpecialRenderer.Unbaked(dyeColor)));
     }
 
     private void createBeds() {
@@ -3619,10 +3568,10 @@ public class BlockModelGenerators {
         this.createBed(Blocks.BLACK_BED, Blocks.BLACK_WOOL, DyeColor.BLACK);
     }
 
-    private void generateSimpleSpecialItemModel(Block block, SpecialModelRenderer.Unbaked unbaked) {
+    private void generateSimpleSpecialItemModel(final Block block, final SpecialModelRenderer.Unbaked specialModel) {
         Item item = block.asItem();
-        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(item);
-        this.itemModelOutput.accept(item, ItemModelUtils.specialModel(resourceLocation, unbaked));
+        Identifier harcodedModelBase = ModelLocationUtils.getModelLocation(item);
+        this.itemModelOutput.accept(item, ItemModelUtils.specialModel(harcodedModelBase, specialModel));
     }
 
     public void run() {
@@ -4284,83 +4233,89 @@ public class BlockModelGenerators {
     }
 
     private void createLightBlock() {
-        ItemModel.Unbaked unbaked = ItemModelUtils.plainModel(this.createFlatItemModel(Items.LIGHT));
-        Map<Integer, ItemModel.Unbaked> map = new HashMap<>(16);
-        PropertyDispatch.C1<MultiVariant, Integer> c1 = PropertyDispatch.initial(BlockStateProperties.LEVEL);
+        ItemModel.Unbaked base = ItemModelUtils.plainModel(this.createFlatItemModel(Items.LIGHT));
+        Map<Integer, ItemModel.Unbaked> overrides = new HashMap<>(16);
+        PropertyDispatch.C1<MultiVariant, Integer> light = PropertyDispatch.initial(BlockStateProperties.LEVEL);
 
         for (int i = 0; i <= 15; i++) {
-            String string = String.format(Locale.ROOT, "_%02d", i);
-            ResourceLocation resourceLocation = TextureMapping.getItemTexture(Items.LIGHT, string);
-            c1.select(
-                i,
-                plainVariant(ModelTemplates.PARTICLE_ONLY.createWithSuffix(Blocks.LIGHT, string, TextureMapping.particle(resourceLocation), this.modelOutput))
+            String suffix = String.format(Locale.ROOT, "_%02d", i);
+            Identifier texture = TextureMapping.getItemTexture(Items.LIGHT, suffix);
+            light.select(
+                i, plainVariant(ModelTemplates.PARTICLE_ONLY.createWithSuffix(Blocks.LIGHT, suffix, TextureMapping.particle(texture), this.modelOutput))
             );
-            ItemModel.Unbaked unbaked2 = ItemModelUtils.plainModel(
-                ModelTemplates.FLAT_ITEM
-                    .create(ModelLocationUtils.getModelLocation(Items.LIGHT, string), TextureMapping.layer0(resourceLocation), this.modelOutput)
+            ItemModel.Unbaked overrideItem = ItemModelUtils.plainModel(
+                ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(Items.LIGHT, suffix), TextureMapping.layer0(texture), this.modelOutput)
             );
-            map.put(i, unbaked2);
+            overrides.put(i, overrideItem);
         }
 
-        this.itemModelOutput.accept(Items.LIGHT, ItemModelUtils.selectBlockItemProperty(LightBlock.LEVEL, unbaked, map));
-        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.LIGHT).with(c1));
+        this.itemModelOutput.accept(Items.LIGHT, ItemModelUtils.selectBlockItemProperty(LightBlock.LEVEL, base, overrides));
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.LIGHT).with(light));
     }
 
-    private void createCopperChainItem(Item item, Item item2) {
-        ResourceLocation resourceLocation = this.createFlatItemModel(item);
-        this.registerSimpleItemModel(item, resourceLocation);
-        this.registerSimpleItemModel(item2, resourceLocation);
+    private void createCopperChainItem(final Item unwaxed, final Item waxed) {
+        Identifier model = this.createFlatItemModel(unwaxed);
+        this.registerSimpleItemModel(unwaxed, model);
+        this.registerSimpleItemModel(waxed, model);
     }
 
-    private void createCandleAndCandleCake(Block block, Block block2) {
-        this.registerSimpleFlatItemModel(block.asItem());
-        TextureMapping textureMapping = TextureMapping.cube(TextureMapping.getBlockTexture(block));
-        TextureMapping textureMapping2 = TextureMapping.cube(TextureMapping.getBlockTexture(block, "_lit"));
-        MultiVariant multiVariant = plainVariant(ModelTemplates.CANDLE.createWithSuffix(block, "_one_candle", textureMapping, this.modelOutput));
-        MultiVariant multiVariant2 = plainVariant(ModelTemplates.TWO_CANDLES.createWithSuffix(block, "_two_candles", textureMapping, this.modelOutput));
-        MultiVariant multiVariant3 = plainVariant(ModelTemplates.THREE_CANDLES.createWithSuffix(block, "_three_candles", textureMapping, this.modelOutput));
-        MultiVariant multiVariant4 = plainVariant(ModelTemplates.FOUR_CANDLES.createWithSuffix(block, "_four_candles", textureMapping, this.modelOutput));
-        MultiVariant multiVariant5 = plainVariant(ModelTemplates.CANDLE.createWithSuffix(block, "_one_candle_lit", textureMapping2, this.modelOutput));
-        MultiVariant multiVariant6 = plainVariant(ModelTemplates.TWO_CANDLES.createWithSuffix(block, "_two_candles_lit", textureMapping2, this.modelOutput));
-        MultiVariant multiVariant7 = plainVariant(ModelTemplates.THREE_CANDLES.createWithSuffix(block, "_three_candles_lit", textureMapping2, this.modelOutput));
-        MultiVariant multiVariant8 = plainVariant(ModelTemplates.FOUR_CANDLES.createWithSuffix(block, "_four_candles_lit", textureMapping2, this.modelOutput));
-        this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(block)
-                    .with(
-                        PropertyDispatch.initial(BlockStateProperties.CANDLES, BlockStateProperties.LIT)
-                            .select(1, false, multiVariant)
-                            .select(2, false, multiVariant2)
-                            .select(3, false, multiVariant3)
-                            .select(4, false, multiVariant4)
-                            .select(1, true, multiVariant5)
-                            .select(2, true, multiVariant6)
-                            .select(3, true, multiVariant7)
-                            .select(4, true, multiVariant8)
-                    )
-            );
-        MultiVariant multiVariant9 = plainVariant(ModelTemplates.CANDLE_CAKE.create(block2, TextureMapping.candleCake(block, false), this.modelOutput));
-        MultiVariant multiVariant10 = plainVariant(
-            ModelTemplates.CANDLE_CAKE.createWithSuffix(block2, "_lit", TextureMapping.candleCake(block, true), this.modelOutput)
+    private void createCandleAndCandleCake(final Block candleBlock, final Block candleCakeBlock) {
+        this.registerSimpleFlatItemModel(candleBlock.asItem());
+        TextureMapping candleTexture = TextureMapping.cube(TextureMapping.getBlockTexture(candleBlock));
+        TextureMapping candleLitTexture = TextureMapping.cube(TextureMapping.getBlockTexture(candleBlock, "_lit"));
+        MultiVariant oneCandle = plainVariant(ModelTemplates.CANDLE.createWithSuffix(candleBlock, "_one_candle", candleTexture, this.modelOutput));
+        MultiVariant twoCandles = plainVariant(ModelTemplates.TWO_CANDLES.createWithSuffix(candleBlock, "_two_candles", candleTexture, this.modelOutput));
+        MultiVariant threeCandles = plainVariant(ModelTemplates.THREE_CANDLES.createWithSuffix(candleBlock, "_three_candles", candleTexture, this.modelOutput));
+        MultiVariant fourCandles = plainVariant(ModelTemplates.FOUR_CANDLES.createWithSuffix(candleBlock, "_four_candles", candleTexture, this.modelOutput));
+        MultiVariant oneCandleLit = plainVariant(ModelTemplates.CANDLE.createWithSuffix(candleBlock, "_one_candle_lit", candleLitTexture, this.modelOutput));
+        MultiVariant twoCandlesLit = plainVariant(
+            ModelTemplates.TWO_CANDLES.createWithSuffix(candleBlock, "_two_candles_lit", candleLitTexture, this.modelOutput)
+        );
+        MultiVariant threeCandlesLit = plainVariant(
+            ModelTemplates.THREE_CANDLES.createWithSuffix(candleBlock, "_three_candles_lit", candleLitTexture, this.modelOutput)
+        );
+        MultiVariant fourCandlesLit = plainVariant(
+            ModelTemplates.FOUR_CANDLES.createWithSuffix(candleBlock, "_four_candles_lit", candleLitTexture, this.modelOutput)
         );
         this.blockStateOutput
-            .accept(MultiVariantGenerator.dispatch(block2).with(createBooleanModelDispatch(BlockStateProperties.LIT, multiVariant10, multiVariant9)));
+            .accept(
+                MultiVariantGenerator.dispatch(candleBlock)
+                    .with(
+                        PropertyDispatch.initial(BlockStateProperties.CANDLES, BlockStateProperties.LIT)
+                            .select(1, false, oneCandle)
+                            .select(2, false, twoCandles)
+                            .select(3, false, threeCandles)
+                            .select(4, false, fourCandles)
+                            .select(1, true, oneCandleLit)
+                            .select(2, true, twoCandlesLit)
+                            .select(3, true, threeCandlesLit)
+                            .select(4, true, fourCandlesLit)
+                    )
+            );
+        MultiVariant candleCake = plainVariant(
+            ModelTemplates.CANDLE_CAKE.create(candleCakeBlock, TextureMapping.candleCake(candleBlock, false), this.modelOutput)
+        );
+        MultiVariant litCandleCake = plainVariant(
+            ModelTemplates.CANDLE_CAKE.createWithSuffix(candleCakeBlock, "_lit", TextureMapping.candleCake(candleBlock, true), this.modelOutput)
+        );
+        this.blockStateOutput
+            .accept(MultiVariantGenerator.dispatch(candleCakeBlock).with(createBooleanModelDispatch(BlockStateProperties.LIT, litCandleCake, candleCake)));
     }
 
     @Environment(EnvType.CLIENT)
-    class BlockFamilyProvider {
+    private class BlockFamilyProvider {
         private final TextureMapping mapping;
-        private final Map<ModelTemplate, ResourceLocation> models = new HashMap<>();
+        private final Map<ModelTemplate, Identifier> models = new HashMap<>();
         private @Nullable BlockFamily family;
         private @Nullable Variant fullBlock;
         private final Set<Block> skipGeneratingModelsFor = new HashSet<>();
 
-        public BlockFamilyProvider(final TextureMapping textureMapping) {
-            this.mapping = textureMapping;
+        public BlockFamilyProvider(final TextureMapping mapping) {
+            this.mapping = mapping;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider fullBlock(Block block, ModelTemplate modelTemplate) {
-            this.fullBlock = BlockModelGenerators.plainModel(modelTemplate.create(block, this.mapping, BlockModelGenerators.this.modelOutput));
+        public BlockModelGenerators.BlockFamilyProvider fullBlock(final Block block, final ModelTemplate template) {
+            this.fullBlock = BlockModelGenerators.plainModel(template.create(block, this.mapping, BlockModelGenerators.this.modelOutput));
             if (BlockModelGenerators.FULL_BLOCK_MODEL_CUSTOM_GENERATORS.containsKey(block)) {
                 BlockModelGenerators.this.blockStateOutput
                     .accept(
@@ -4375,203 +4330,187 @@ public class BlockModelGenerators {
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider donateModelTo(Block block, Block block2) {
-            ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(block);
+        public BlockModelGenerators.BlockFamilyProvider donateModelTo(final Block donor, final Block copyTo) {
+            Identifier donorModelLocation = ModelLocationUtils.getModelLocation(donor);
             BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createSimpleBlock(block2, BlockModelGenerators.plainVariant(resourceLocation)));
-            BlockModelGenerators.this.itemModelOutput.copy(block.asItem(), block2.asItem());
-            this.skipGeneratingModelsFor.add(block2);
+                .accept(BlockModelGenerators.createSimpleBlock(copyTo, BlockModelGenerators.plainVariant(donorModelLocation)));
+            BlockModelGenerators.this.itemModelOutput.copy(donor.asItem(), copyTo.asItem());
+            this.skipGeneratingModelsFor.add(copyTo);
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider button(Block block) {
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
-                ModelTemplates.BUTTON.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
-            );
-            MultiVariant multiVariant2 = BlockModelGenerators.plainVariant(
+        public BlockModelGenerators.BlockFamilyProvider button(final Block block) {
+            MultiVariant normal = BlockModelGenerators.plainVariant(ModelTemplates.BUTTON.create(block, this.mapping, BlockModelGenerators.this.modelOutput));
+            MultiVariant pressed = BlockModelGenerators.plainVariant(
                 ModelTemplates.BUTTON_PRESSED.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createButton(block, multiVariant, multiVariant2));
-            ResourceLocation resourceLocation = ModelTemplates.BUTTON_INVENTORY.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createButton(block, normal, pressed));
+            Identifier inventory = ModelTemplates.BUTTON_INVENTORY.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.registerSimpleItemModel(block, inventory);
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider wall(Block block) {
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
-                ModelTemplates.WALL_POST.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
-            );
-            MultiVariant multiVariant2 = BlockModelGenerators.plainVariant(
+        public BlockModelGenerators.BlockFamilyProvider wall(final Block block) {
+            MultiVariant post = BlockModelGenerators.plainVariant(ModelTemplates.WALL_POST.create(block, this.mapping, BlockModelGenerators.this.modelOutput));
+            MultiVariant low = BlockModelGenerators.plainVariant(
                 ModelTemplates.WALL_LOW_SIDE.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant3 = BlockModelGenerators.plainVariant(
+            MultiVariant high = BlockModelGenerators.plainVariant(
                 ModelTemplates.WALL_TALL_SIDE.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createWall(block, multiVariant, multiVariant2, multiVariant3));
-            ResourceLocation resourceLocation = ModelTemplates.WALL_INVENTORY.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createWall(block, post, low, high));
+            Identifier inventory = ModelTemplates.WALL_INVENTORY.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.registerSimpleItemModel(block, inventory);
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider customFence(Block block) {
-            TextureMapping textureMapping = TextureMapping.customParticle(block);
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_POST.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+        public BlockModelGenerators.BlockFamilyProvider customFence(final Block block) {
+            TextureMapping mapping = TextureMapping.customParticle(block);
+            MultiVariant post = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_POST.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant2 = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_SIDE_NORTH.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+            MultiVariant north = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_SIDE_NORTH.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant3 = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_SIDE_EAST.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+            MultiVariant east = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_SIDE_EAST.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant4 = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_SIDE_SOUTH.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+            MultiVariant south = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_SIDE_SOUTH.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant5 = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_SIDE_WEST.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+            MultiVariant west = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_SIDE_WEST.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createCustomFence(block, multiVariant, multiVariant2, multiVariant3, multiVariant4, multiVariant5));
-            ResourceLocation resourceLocation = ModelTemplates.CUSTOM_FENCE_INVENTORY.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createCustomFence(block, post, north, east, south, west));
+            Identifier inventory = ModelTemplates.CUSTOM_FENCE_INVENTORY.create(block, mapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.registerSimpleItemModel(block, inventory);
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider fence(Block block) {
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
-                ModelTemplates.FENCE_POST.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
-            );
-            MultiVariant multiVariant2 = BlockModelGenerators.plainVariant(
-                ModelTemplates.FENCE_SIDE.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
-            );
-            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createFence(block, multiVariant, multiVariant2));
-            ResourceLocation resourceLocation = ModelTemplates.FENCE_INVENTORY.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+        public BlockModelGenerators.BlockFamilyProvider fence(final Block block) {
+            MultiVariant post = BlockModelGenerators.plainVariant(ModelTemplates.FENCE_POST.create(block, this.mapping, BlockModelGenerators.this.modelOutput));
+            MultiVariant side = BlockModelGenerators.plainVariant(ModelTemplates.FENCE_SIDE.create(block, this.mapping, BlockModelGenerators.this.modelOutput));
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createFence(block, post, side));
+            Identifier inventory = ModelTemplates.FENCE_INVENTORY.create(block, this.mapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.registerSimpleItemModel(block, inventory);
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider customFenceGate(Block block) {
-            TextureMapping textureMapping = TextureMapping.customParticle(block);
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_GATE_OPEN.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+        public BlockModelGenerators.BlockFamilyProvider customFenceGate(final Block block) {
+            TextureMapping mapping = TextureMapping.customParticle(block);
+            MultiVariant open = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_GATE_OPEN.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant2 = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_GATE_CLOSED.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+            MultiVariant closed = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_GATE_CLOSED.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant3 = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_GATE_WALL_OPEN.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+            MultiVariant openWall = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_GATE_WALL_OPEN.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant4 = BlockModelGenerators.plainVariant(
-                ModelTemplates.CUSTOM_FENCE_GATE_WALL_CLOSED.create(block, textureMapping, BlockModelGenerators.this.modelOutput)
+            MultiVariant closedWall = BlockModelGenerators.plainVariant(
+                ModelTemplates.CUSTOM_FENCE_GATE_WALL_CLOSED.create(block, mapping, BlockModelGenerators.this.modelOutput)
             );
-            BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createFenceGate(block, multiVariant, multiVariant2, multiVariant3, multiVariant4, false));
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createFenceGate(block, open, closed, openWall, closedWall, false));
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider fenceGate(Block block) {
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
+        public BlockModelGenerators.BlockFamilyProvider fenceGate(final Block block) {
+            MultiVariant open = BlockModelGenerators.plainVariant(
                 ModelTemplates.FENCE_GATE_OPEN.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant2 = BlockModelGenerators.plainVariant(
+            MultiVariant closed = BlockModelGenerators.plainVariant(
                 ModelTemplates.FENCE_GATE_CLOSED.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant3 = BlockModelGenerators.plainVariant(
+            MultiVariant openWall = BlockModelGenerators.plainVariant(
                 ModelTemplates.FENCE_GATE_WALL_OPEN.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant4 = BlockModelGenerators.plainVariant(
+            MultiVariant closedWall = BlockModelGenerators.plainVariant(
                 ModelTemplates.FENCE_GATE_WALL_CLOSED.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createFenceGate(block, multiVariant, multiVariant2, multiVariant3, multiVariant4, true));
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createFenceGate(block, open, closed, openWall, closedWall, true));
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider pressurePlate(Block block) {
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
+        public BlockModelGenerators.BlockFamilyProvider pressurePlate(final Block block) {
+            MultiVariant off = BlockModelGenerators.plainVariant(
                 ModelTemplates.PRESSURE_PLATE_UP.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            MultiVariant multiVariant2 = BlockModelGenerators.plainVariant(
+            MultiVariant on = BlockModelGenerators.plainVariant(
                 ModelTemplates.PRESSURE_PLATE_DOWN.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createPressurePlate(block, multiVariant, multiVariant2));
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createPressurePlate(block, off, on));
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider sign(Block block) {
+        public BlockModelGenerators.BlockFamilyProvider sign(final Block sign) {
             if (this.family == null) {
                 throw new IllegalStateException("Family not defined");
             }
 
-            Block block2 = this.family.getVariants().get(BlockFamily.Variant.WALL_SIGN);
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
-                ModelTemplates.PARTICLE_ONLY.create(block, this.mapping, BlockModelGenerators.this.modelOutput)
+            Block wallSign = this.family.getVariants().get(BlockFamily.Variant.WALL_SIGN);
+            MultiVariant model = BlockModelGenerators.plainVariant(
+                ModelTemplates.PARTICLE_ONLY.create(sign, this.mapping, BlockModelGenerators.this.modelOutput)
             );
-            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, multiVariant));
-            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block2, multiVariant));
-            BlockModelGenerators.this.registerSimpleFlatItemModel(block.asItem());
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(sign, model));
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(wallSign, model));
+            BlockModelGenerators.this.registerSimpleFlatItemModel(sign.asItem());
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider slab(Block block) {
+        public BlockModelGenerators.BlockFamilyProvider slab(final Block slab) {
             if (this.fullBlock == null) {
                 throw new IllegalStateException("Full block not generated yet");
             }
 
-            ResourceLocation resourceLocation = this.getOrCreateModel(ModelTemplates.SLAB_BOTTOM, block);
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(this.getOrCreateModel(ModelTemplates.SLAB_TOP, block));
+            Identifier bottom = this.getOrCreateModel(ModelTemplates.SLAB_BOTTOM, slab);
+            MultiVariant top = BlockModelGenerators.plainVariant(this.getOrCreateModel(ModelTemplates.SLAB_TOP, slab));
             BlockModelGenerators.this.blockStateOutput
-                .accept(
-                    BlockModelGenerators.createSlab(
-                        block, BlockModelGenerators.plainVariant(resourceLocation), multiVariant, BlockModelGenerators.variant(this.fullBlock)
-                    )
-                );
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+                .accept(BlockModelGenerators.createSlab(slab, BlockModelGenerators.plainVariant(bottom), top, BlockModelGenerators.variant(this.fullBlock)));
+            BlockModelGenerators.this.registerSimpleItemModel(slab, bottom);
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider stairs(Block block) {
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(this.getOrCreateModel(ModelTemplates.STAIRS_INNER, block));
-            ResourceLocation resourceLocation = this.getOrCreateModel(ModelTemplates.STAIRS_STRAIGHT, block);
-            MultiVariant multiVariant2 = BlockModelGenerators.plainVariant(this.getOrCreateModel(ModelTemplates.STAIRS_OUTER, block));
+        public BlockModelGenerators.BlockFamilyProvider stairs(final Block stairs) {
+            MultiVariant inner = BlockModelGenerators.plainVariant(this.getOrCreateModel(ModelTemplates.STAIRS_INNER, stairs));
+            Identifier straight = this.getOrCreateModel(ModelTemplates.STAIRS_STRAIGHT, stairs);
+            MultiVariant outer = BlockModelGenerators.plainVariant(this.getOrCreateModel(ModelTemplates.STAIRS_OUTER, stairs));
             BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createStairs(block, multiVariant, BlockModelGenerators.plainVariant(resourceLocation), multiVariant2));
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+                .accept(BlockModelGenerators.createStairs(stairs, inner, BlockModelGenerators.plainVariant(straight), outer));
+            BlockModelGenerators.this.registerSimpleItemModel(stairs, straight);
             return this;
         }
 
-        private BlockModelGenerators.BlockFamilyProvider fullBlockVariant(Block block) {
-            TexturedModel texturedModel = BlockModelGenerators.TEXTURED_MODELS.getOrDefault(block, TexturedModel.CUBE.get(block));
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(texturedModel.create(block, BlockModelGenerators.this.modelOutput));
-            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(block, multiVariant));
+        private BlockModelGenerators.BlockFamilyProvider fullBlockVariant(final Block variant) {
+            TexturedModel model = BlockModelGenerators.TEXTURED_MODELS.getOrDefault(variant, TexturedModel.CUBE.get(variant));
+            MultiVariant variantModel = BlockModelGenerators.plainVariant(model.create(variant, BlockModelGenerators.this.modelOutput));
+            BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createSimpleBlock(variant, variantModel));
             return this;
         }
 
-        private BlockModelGenerators.BlockFamilyProvider door(Block block) {
-            BlockModelGenerators.this.createDoor(block);
+        private BlockModelGenerators.BlockFamilyProvider door(final Block door) {
+            BlockModelGenerators.this.createDoor(door);
             return this;
         }
 
-        private void trapdoor(Block block) {
-            if (BlockModelGenerators.NON_ORIENTABLE_TRAPDOOR.contains(block)) {
-                BlockModelGenerators.this.createTrapdoor(block);
+        private void trapdoor(final Block result) {
+            if (BlockModelGenerators.NON_ORIENTABLE_TRAPDOOR.contains(result)) {
+                BlockModelGenerators.this.createTrapdoor(result);
             } else {
-                BlockModelGenerators.this.createOrientableTrapdoor(block);
+                BlockModelGenerators.this.createOrientableTrapdoor(result);
             }
         }
 
-        private ResourceLocation getOrCreateModel(ModelTemplate modelTemplate, Block block) {
-            return this.models
-                .computeIfAbsent(modelTemplate, modelTemplatex -> modelTemplatex.create(block, this.mapping, BlockModelGenerators.this.modelOutput));
+        private Identifier getOrCreateModel(final ModelTemplate modelTemplate, final Block block) {
+            return this.models.computeIfAbsent(modelTemplate, template -> template.create(block, this.mapping, BlockModelGenerators.this.modelOutput));
         }
 
-        public BlockModelGenerators.BlockFamilyProvider generateFor(BlockFamily blockFamily) {
-            this.family = blockFamily;
-            blockFamily.getVariants().forEach((variant, block) -> {
-                if (!this.skipGeneratingModelsFor.contains(block)) {
-                    BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block> biConsumer = BlockModelGenerators.SHAPE_CONSUMERS.get(variant);
-                    if (biConsumer != null) {
-                        biConsumer.accept(this, block);
+        public BlockModelGenerators.BlockFamilyProvider generateFor(final BlockFamily family) {
+            this.family = family;
+            family.getVariants().forEach((variant, result) -> {
+                if (!this.skipGeneratingModelsFor.contains(result)) {
+                    BiConsumer<BlockModelGenerators.BlockFamilyProvider, Block> consumer = BlockModelGenerators.SHAPE_CONSUMERS.get(variant);
+                    if (consumer != null) {
+                        consumer.accept(this, result);
                     }
                 }
             });
@@ -4581,18 +4520,16 @@ public class BlockModelGenerators {
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    interface BlockStateGeneratorSupplier {
-        BlockModelDefinitionGenerator create(
-            Block block, Variant variant, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer
-        );
+    private interface BlockStateGeneratorSupplier {
+        BlockModelDefinitionGenerator create(Block block, Variant normal, TextureMapping mapping, BiConsumer<Identifier, ModelInstance> modelOutput);
     }
 
     @Environment(EnvType.CLIENT)
-    record BookSlotModelCacheKey(ModelTemplate template, String modelSuffix) {
+    private record BookSlotModelCacheKey(ModelTemplate template, String modelSuffix) {
     }
 
     @Environment(EnvType.CLIENT)
-    enum PlantType {
+    private enum PlantType {
         TINTED(ModelTemplates.TINTED_CROSS, ModelTemplates.TINTED_FLOWER_POT_CROSS, false),
         NOT_TINTED(ModelTemplates.CROSS, ModelTemplates.FLOWER_POT_CROSS, false),
         EMISSIVE_NOT_TINTED(ModelTemplates.CROSS_EMISSIVE, ModelTemplates.FLOWER_POT_CROSS_EMISSIVE, true);
@@ -4601,10 +4538,10 @@ public class BlockModelGenerators {
         private final ModelTemplate flowerPotTemplate;
         private final boolean isEmissive;
 
-        PlantType(final ModelTemplate modelTemplate, final ModelTemplate modelTemplate2, final boolean bl) {
-            this.blockTemplate = modelTemplate;
-            this.flowerPotTemplate = modelTemplate2;
-            this.isEmissive = bl;
+        PlantType(final ModelTemplate blockTemplate, final ModelTemplate flowerPotTemplate, final boolean isEmissive) {
+            this.blockTemplate = blockTemplate;
+            this.flowerPotTemplate = flowerPotTemplate;
+            this.isEmissive = isEmissive;
         }
 
         public ModelTemplate getCross() {
@@ -4615,59 +4552,59 @@ public class BlockModelGenerators {
             return this.flowerPotTemplate;
         }
 
-        public ResourceLocation createItemModel(BlockModelGenerators blockModelGenerators, Block block) {
-            Item item = block.asItem();
+        public Identifier createItemModel(final BlockModelGenerators generator, final Block block) {
+            Item blockItem = block.asItem();
             return this.isEmissive
-                ? blockModelGenerators.createFlatItemModelWithBlockTextureAndOverlay(item, block, "_emissive")
-                : blockModelGenerators.createFlatItemModelWithBlockTexture(item, block);
+                ? generator.createFlatItemModelWithBlockTextureAndOverlay(blockItem, block, "_emissive")
+                : generator.createFlatItemModelWithBlockTexture(blockItem, block);
         }
 
-        public TextureMapping getTextureMapping(Block block) {
+        public TextureMapping getTextureMapping(final Block block) {
             return this.isEmissive ? TextureMapping.crossEmissive(block) : TextureMapping.cross(block);
         }
 
-        public TextureMapping getPlantTextureMapping(Block block) {
-            return this.isEmissive ? TextureMapping.plantEmissive(block) : TextureMapping.plant(block);
+        public TextureMapping getPlantTextureMapping(final Block standAlone) {
+            return this.isEmissive ? TextureMapping.plantEmissive(standAlone) : TextureMapping.plant(standAlone);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class WoodProvider {
+    private class WoodProvider {
         private final TextureMapping logMapping;
 
-        public WoodProvider(final TextureMapping textureMapping) {
-            this.logMapping = textureMapping;
+        public WoodProvider(final TextureMapping logMapping) {
+            this.logMapping = logMapping;
         }
 
-        public BlockModelGenerators.WoodProvider wood(Block block) {
-            TextureMapping textureMapping = this.logMapping.copyAndUpdate(TextureSlot.END, this.logMapping.get(TextureSlot.SIDE));
-            ResourceLocation resourceLocation = ModelTemplates.CUBE_COLUMN.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
+        public BlockModelGenerators.WoodProvider wood(final Block block) {
+            TextureMapping woodMapping = this.logMapping.copyAndUpdate(TextureSlot.END, this.logMapping.get(TextureSlot.SIDE));
+            Identifier model = ModelTemplates.CUBE_COLUMN.create(block, woodMapping, BlockModelGenerators.this.modelOutput);
             BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createAxisAlignedPillarBlock(block, BlockModelGenerators.plainVariant(resourceLocation)));
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+                .accept(BlockModelGenerators.createAxisAlignedPillarBlock(block, BlockModelGenerators.plainVariant(model)));
+            BlockModelGenerators.this.registerSimpleItemModel(block, model);
             return this;
         }
 
-        public BlockModelGenerators.WoodProvider log(Block block) {
-            ResourceLocation resourceLocation = ModelTemplates.CUBE_COLUMN.create(block, this.logMapping, BlockModelGenerators.this.modelOutput);
+        public BlockModelGenerators.WoodProvider log(final Block block) {
+            Identifier model = ModelTemplates.CUBE_COLUMN.create(block, this.logMapping, BlockModelGenerators.this.modelOutput);
             BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createAxisAlignedPillarBlock(block, BlockModelGenerators.plainVariant(resourceLocation)));
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+                .accept(BlockModelGenerators.createAxisAlignedPillarBlock(block, BlockModelGenerators.plainVariant(model)));
+            BlockModelGenerators.this.registerSimpleItemModel(block, model);
             return this;
         }
 
-        public BlockModelGenerators.WoodProvider logWithHorizontal(Block block) {
-            ResourceLocation resourceLocation = ModelTemplates.CUBE_COLUMN.create(block, this.logMapping, BlockModelGenerators.this.modelOutput);
-            MultiVariant multiVariant = BlockModelGenerators.plainVariant(
+        public BlockModelGenerators.WoodProvider logWithHorizontal(final Block block) {
+            Identifier model = ModelTemplates.CUBE_COLUMN.create(block, this.logMapping, BlockModelGenerators.this.modelOutput);
+            MultiVariant horizontalModel = BlockModelGenerators.plainVariant(
                 ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(block, this.logMapping, BlockModelGenerators.this.modelOutput)
             );
             BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createRotatedPillarWithHorizontalVariant(block, BlockModelGenerators.plainVariant(resourceLocation), multiVariant));
-            BlockModelGenerators.this.registerSimpleItemModel(block, resourceLocation);
+                .accept(BlockModelGenerators.createRotatedPillarWithHorizontalVariant(block, BlockModelGenerators.plainVariant(model), horizontalModel));
+            BlockModelGenerators.this.registerSimpleItemModel(block, model);
             return this;
         }
 
-        public BlockModelGenerators.WoodProvider logUVLocked(Block block) {
+        public BlockModelGenerators.WoodProvider logUVLocked(final Block block) {
             BlockModelGenerators.this.blockStateOutput
                 .accept(BlockModelGenerators.createPillarBlockUVLocked(block, this.logMapping, BlockModelGenerators.this.modelOutput));
             BlockModelGenerators.this.registerSimpleItemModel(

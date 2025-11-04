@@ -12,30 +12,29 @@ import net.minecraft.world.level.levelgen.heightproviders.UniformHeight;
 
 public class HeightRangePlacement extends PlacementModifier {
     public static final MapCodec<HeightRangePlacement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(HeightProvider.CODEC.fieldOf("height").forGetter(heightRangePlacement -> heightRangePlacement.height))
-            .apply(instance, HeightRangePlacement::new)
+        i -> i.group(HeightProvider.CODEC.fieldOf("height").forGetter(c -> c.height)).apply(i, HeightRangePlacement::new)
     );
     private final HeightProvider height;
 
-    private HeightRangePlacement(HeightProvider heightProvider) {
-        this.height = heightProvider;
+    private HeightRangePlacement(final HeightProvider height) {
+        this.height = height;
     }
 
-    public static HeightRangePlacement of(HeightProvider heightProvider) {
-        return new HeightRangePlacement(heightProvider);
+    public static HeightRangePlacement of(final HeightProvider height) {
+        return new HeightRangePlacement(height);
     }
 
-    public static HeightRangePlacement uniform(VerticalAnchor verticalAnchor, VerticalAnchor verticalAnchor2) {
-        return of(UniformHeight.of(verticalAnchor, verticalAnchor2));
+    public static HeightRangePlacement uniform(final VerticalAnchor minInclusive, final VerticalAnchor maxInclusive) {
+        return of(UniformHeight.of(minInclusive, maxInclusive));
     }
 
-    public static HeightRangePlacement triangle(VerticalAnchor verticalAnchor, VerticalAnchor verticalAnchor2) {
-        return of(TrapezoidHeight.of(verticalAnchor, verticalAnchor2));
+    public static HeightRangePlacement triangle(final VerticalAnchor minInclusive, final VerticalAnchor maxInclusive) {
+        return of(TrapezoidHeight.of(minInclusive, maxInclusive));
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        return Stream.of(blockPos.atY(this.height.sample(randomSource, placementContext)));
+    public Stream<BlockPos> getPositions(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        return Stream.of(origin.atY(this.height.sample(random, context)));
     }
 
     @Override

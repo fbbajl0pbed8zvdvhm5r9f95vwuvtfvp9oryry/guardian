@@ -14,24 +14,24 @@ import org.slf4j.Logger;
 public record PendingInvitesList(List<PendingInvite> pendingInvites) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static PendingInvitesList parse(String string) {
-        List<PendingInvite> list = new ArrayList<>();
+    public static PendingInvitesList parse(final String json) {
+        List<PendingInvite> pendingInvites = new ArrayList<>();
 
         try {
-            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
+            JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
             if (jsonObject.get("invites").isJsonArray()) {
-                for (JsonElement jsonElement : jsonObject.get("invites").getAsJsonArray()) {
-                    PendingInvite pendingInvite = PendingInvite.parse(jsonElement.getAsJsonObject());
-                    if (pendingInvite != null) {
-                        list.add(pendingInvite);
+                for (JsonElement element : jsonObject.get("invites").getAsJsonArray()) {
+                    PendingInvite entry = PendingInvite.parse(element.getAsJsonObject());
+                    if (entry != null) {
+                        pendingInvites.add(entry);
                     }
                 }
             }
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse PendingInvitesList", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse PendingInvitesList", e);
         }
 
-        return new PendingInvitesList(list);
+        return new PendingInvitesList(pendingInvites);
     }
 }
 

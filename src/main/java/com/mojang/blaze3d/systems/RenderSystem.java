@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.systems;
 
-import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.TracyFrameCapture;
 import com.mojang.blaze3d.buffers.GpuBuffer;
@@ -22,12 +21,12 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.IntConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeSource;
+import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.jspecify.annotations.Nullable;
@@ -37,30 +36,29 @@ import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public class RenderSystem {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
     public static final int PROJECTION_MATRIX_UBO_SIZE = new Std140SizeCalculator().putMat4f().get();
     private static @Nullable Thread renderThread;
     private static @Nullable GpuDevice DEVICE;
     private static double lastDrawTime = Double.MIN_VALUE;
     private static final RenderSystem.AutoStorageIndexBuffer sharedSequential = new RenderSystem.AutoStorageIndexBuffer(1, 1, IntConsumer::accept);
-    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialQuad = new RenderSystem.AutoStorageIndexBuffer(4, 6, (intConsumer, i) -> {
-        intConsumer.accept(i);
-        intConsumer.accept(i + 1);
-        intConsumer.accept(i + 2);
-        intConsumer.accept(i + 2);
-        intConsumer.accept(i + 3);
-        intConsumer.accept(i);
+    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialQuad = new RenderSystem.AutoStorageIndexBuffer(4, 6, (c, i) -> {
+        c.accept(i);
+        c.accept(i + 1);
+        c.accept(i + 2);
+        c.accept(i + 2);
+        c.accept(i + 3);
+        c.accept(i);
     });
-    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialLines = new RenderSystem.AutoStorageIndexBuffer(4, 6, (intConsumer, i) -> {
-        intConsumer.accept(i);
-        intConsumer.accept(i + 1);
-        intConsumer.accept(i + 2);
-        intConsumer.accept(i + 3);
-        intConsumer.accept(i + 2);
-        intConsumer.accept(i + 1);
+    private static final RenderSystem.AutoStorageIndexBuffer sharedSequentialLines = new RenderSystem.AutoStorageIndexBuffer(4, 6, (c, i) -> {
+        c.accept(i);
+        c.accept(i + 1);
+        c.accept(i + 2);
+        c.accept(i + 3);
+        c.accept(i + 2);
+        c.accept(i + 1);
     });
     private static ProjectionType projectionType = ProjectionType.PERSPECTIVE;
     private static ProjectionType savedProjectionType = ProjectionType.PERSPECTIVE;
@@ -117,7 +115,7 @@ public class RenderSystem {
         return pollingEvents.get() && Util.getMillis() - pollEventsWaitStart.get() > 200L;
     }
 
-    public static void flipFrame(Window window, @Nullable TracyFrameCapture tracyFrameCapture) {
+    public static void flipFrame(final Window window, final @Nullable TracyFrameCapture tracyFrameCapture) {
         pollEvents();
         Tesselator.getInstance().clear();
         GLFW.glfwSwapBuffers(window.handle());
@@ -130,35 +128,35 @@ public class RenderSystem {
         pollEvents();
     }
 
-    public static void limitDisplayFPS(int i) {
-        double d = lastDrawTime + 1.0 / i;
+    public static void limitDisplayFPS(final int framerateLimit) {
+        double targetTime = lastDrawTime + 1.0 / framerateLimit;
 
-        double e;
-        for (e = GLFW.glfwGetTime(); e < d; e = GLFW.glfwGetTime()) {
-            GLFW.glfwWaitEventsTimeout(d - e);
+        double drawTime;
+        for (drawTime = GLFW.glfwGetTime(); drawTime < targetTime; drawTime = GLFW.glfwGetTime()) {
+            GLFW.glfwWaitEventsTimeout(targetTime - drawTime);
         }
 
-        lastDrawTime = e;
+        lastDrawTime = drawTime;
     }
 
-    public static void setShaderFog(GpuBufferSlice gpuBufferSlice) {
-        shaderFog = gpuBufferSlice;
+    public static void setShaderFog(final GpuBufferSlice fog) {
+        shaderFog = fog;
     }
 
     public static @Nullable GpuBufferSlice getShaderFog() {
         return shaderFog;
     }
 
-    public static void setShaderLights(GpuBufferSlice gpuBufferSlice) {
-        shaderLightDirections = gpuBufferSlice;
+    public static void setShaderLights(final GpuBufferSlice buffer) {
+        shaderLightDirections = buffer;
     }
 
     public static @Nullable GpuBufferSlice getShaderLights() {
         return shaderLightDirections;
     }
 
-    public static void enableScissorForRenderTypeDraws(int i, int j, int k, int l) {
-        scissorStateForRenderTypeDraws.enable(i, j, k, l);
+    public static void enableScissorForRenderTypeDraws(final int x, final int y, final int width, final int height) {
+        scissorStateForRenderTypeDraws.enable(x, y, width, height);
     }
 
     public static void disableScissorForRenderTypeDraws() {
@@ -181,25 +179,27 @@ public class RenderSystem {
         return GLX._initGlfw()::getAsLong;
     }
 
-    public static void initRenderer(long l, int i, boolean bl, ShaderSource shaderSource, boolean bl2) {
-        DEVICE = new GlDevice(l, i, bl, shaderSource, bl2);
+    public static void initRenderer(
+        final long windowHandle, final int logVerbosity, final boolean synchronousLogs, final ShaderSource shaderSource, final boolean wantsDebugLabels
+    ) {
+        DEVICE = new GlDevice(windowHandle, logVerbosity, synchronousLogs, shaderSource, wantsDebugLabels);
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
         samplerCache.initialize();
     }
 
-    public static void setErrorCallback(GLFWErrorCallbackI gLFWErrorCallbackI) {
-        GLX._setGlfwErrorCallback(gLFWErrorCallbackI);
+    public static void setErrorCallback(final GLFWErrorCallbackI onFullscreenError) {
+        GLX._setGlfwErrorCallback(onFullscreenError);
     }
 
     public static void setupDefaultState() {
         modelViewStack.clear();
     }
 
-    public static void setProjectionMatrix(GpuBufferSlice gpuBufferSlice, ProjectionType projectionType) {
+    public static void setProjectionMatrix(final GpuBufferSlice projectionMatrixBuffer, final ProjectionType type) {
         assertOnRenderThread();
-        projectionMatrixBuffer = gpuBufferSlice;
-        RenderSystem.projectionType = projectionType;
+        RenderSystem.projectionMatrixBuffer = projectionMatrixBuffer;
+        projectionType = type;
     }
 
     public static void backupProjectionMatrix() {
@@ -229,18 +229,18 @@ public class RenderSystem {
         return modelViewStack;
     }
 
-    public static RenderSystem.AutoStorageIndexBuffer getSequentialBuffer(VertexFormat.Mode mode) {
+    public static RenderSystem.AutoStorageIndexBuffer getSequentialBuffer(final VertexFormat.Mode primitiveMode) {
         assertOnRenderThread();
 
-        return switch (mode) {
+        return switch (primitiveMode) {
             case QUADS -> sharedSequentialQuad;
             case LINES -> sharedSequentialLines;
             default -> sharedSequential;
         };
     }
 
-    public static void setGlobalSettingsUniform(GpuBuffer gpuBuffer) {
-        globalSettingsUniform = gpuBuffer;
+    public static void setGlobalSettingsUniform(final GpuBuffer buffer) {
+        globalSettingsUniform = buffer;
     }
 
     public static @Nullable GpuBuffer getGlobalSettingsUniform() {
@@ -252,20 +252,20 @@ public class RenderSystem {
         return projectionType;
     }
 
-    public static void queueFencedTask(Runnable runnable) {
-        PENDING_FENCES.addLast(new RenderSystem.GpuAsyncTask(runnable, getDevice().createCommandEncoder().createFence()));
+    public static void queueFencedTask(final Runnable task) {
+        PENDING_FENCES.addLast(new RenderSystem.GpuAsyncTask(task, getDevice().createCommandEncoder().createFence()));
     }
 
     public static void executePendingTasks() {
-        for (RenderSystem.GpuAsyncTask gpuAsyncTask = PENDING_FENCES.peekFirst(); gpuAsyncTask != null; gpuAsyncTask = PENDING_FENCES.peekFirst()) {
-            if (!gpuAsyncTask.fence.awaitCompletion(0L)) {
+        for (RenderSystem.GpuAsyncTask task = PENDING_FENCES.peekFirst(); task != null; task = PENDING_FENCES.peekFirst()) {
+            if (!task.fence.awaitCompletion(0L)) {
                 return;
             }
 
             try {
-                gpuAsyncTask.callback.run();
+                task.callback.run();
             } finally {
-                gpuAsyncTask.fence.close();
+                task.fence.close();
             }
 
             PENDING_FENCES.removeFirst();
@@ -292,25 +292,25 @@ public class RenderSystem {
         }
     }
 
-    public static void bindDefaultUniforms(RenderPass renderPass) {
-        GpuBufferSlice gpuBufferSlice = getProjectionMatrixBuffer();
-        if (gpuBufferSlice != null) {
-            renderPass.setUniform("Projection", gpuBufferSlice);
+    public static void bindDefaultUniforms(final RenderPass renderPass) {
+        GpuBufferSlice projectionMatrix = getProjectionMatrixBuffer();
+        if (projectionMatrix != null) {
+            renderPass.setUniform("Projection", projectionMatrix);
         }
 
-        GpuBufferSlice gpuBufferSlice2 = getShaderFog();
-        if (gpuBufferSlice2 != null) {
-            renderPass.setUniform("Fog", gpuBufferSlice2);
+        GpuBufferSlice fog = getShaderFog();
+        if (fog != null) {
+            renderPass.setUniform("Fog", fog);
         }
 
-        GpuBuffer gpuBuffer = getGlobalSettingsUniform();
-        if (gpuBuffer != null) {
-            renderPass.setUniform("Globals", gpuBuffer);
+        GpuBuffer globalUniform = getGlobalSettingsUniform();
+        if (globalUniform != null) {
+            renderPass.setUniform("Globals", globalUniform);
         }
 
-        GpuBufferSlice gpuBufferSlice3 = getShaderLights();
-        if (gpuBufferSlice3 != null) {
-            renderPass.setUniform("Lighting", gpuBufferSlice3);
+        GpuBufferSlice shaderLights = getShaderLights();
+        if (shaderLights != null) {
+            renderPass.setUniform("Lighting", shaderLights);
         }
     }
 
@@ -323,60 +323,60 @@ public class RenderSystem {
         private VertexFormat.IndexType type = VertexFormat.IndexType.SHORT;
         private int indexCount;
 
-        AutoStorageIndexBuffer(int i, int j, RenderSystem.AutoStorageIndexBuffer.IndexGenerator indexGenerator) {
-            this.vertexStride = i;
-            this.indexStride = j;
-            this.generator = indexGenerator;
+        private AutoStorageIndexBuffer(final int vertexStride, final int indexStride, final RenderSystem.AutoStorageIndexBuffer.IndexGenerator generator) {
+            this.vertexStride = vertexStride;
+            this.indexStride = indexStride;
+            this.generator = generator;
         }
 
-        public boolean hasStorage(int i) {
-            return i <= this.indexCount;
+        public boolean hasStorage(final int indexCount) {
+            return indexCount <= this.indexCount;
         }
 
-        public GpuBuffer getBuffer(int i) {
-            this.ensureStorage(i);
+        public GpuBuffer getBuffer(final int indexCount) {
+            this.ensureStorage(indexCount);
             return this.buffer;
         }
 
-        private void ensureStorage(int i) {
-            if (!this.hasStorage(i)) {
-                i = Mth.roundToward(i * 2, this.indexStride);
-                RenderSystem.LOGGER.debug("Growing IndexBuffer: Old limit {}, new limit {}.", this.indexCount, i);
-                int j = i / this.indexStride;
-                int k = j * this.vertexStride;
-                VertexFormat.IndexType indexType = VertexFormat.IndexType.least(k);
-                int l = Mth.roundToward(i * indexType.bytes, 4);
-                ByteBuffer byteBuffer = MemoryUtil.memAlloc(l);
+        private void ensureStorage(int indexCount) {
+            if (!this.hasStorage(indexCount)) {
+                indexCount = Mth.roundToward(indexCount * 2, this.indexStride);
+                RenderSystem.LOGGER.debug("Growing IndexBuffer: Old limit {}, new limit {}.", this.indexCount, indexCount);
+                int primitiveCount = indexCount / this.indexStride;
+                int vertexCount = primitiveCount * this.vertexStride;
+                VertexFormat.IndexType type = VertexFormat.IndexType.least(vertexCount);
+                int bufferSize = Mth.roundToward(indexCount * type.bytes, 4);
+                ByteBuffer data = MemoryUtil.memAlloc(bufferSize);
 
                 try {
-                    this.type = indexType;
-                    it.unimi.dsi.fastutil.ints.IntConsumer intConsumer = this.intConsumer(byteBuffer);
+                    this.type = type;
+                    it.unimi.dsi.fastutil.ints.IntConsumer intConsumer = this.intConsumer(data);
 
-                    for (int m = 0; m < i; m += this.indexStride) {
-                        this.generator.accept(intConsumer, m * this.vertexStride / this.indexStride);
+                    for (int ii = 0; ii < indexCount; ii += this.indexStride) {
+                        this.generator.accept(intConsumer, ii * this.vertexStride / this.indexStride);
                     }
 
-                    byteBuffer.flip();
+                    data.flip();
                     if (this.buffer != null) {
                         this.buffer.close();
                     }
 
-                    this.buffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", 64, byteBuffer);
+                    this.buffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", 64, data);
                 } finally {
-                    MemoryUtil.memFree(byteBuffer);
+                    MemoryUtil.memFree(data);
                 }
 
-                this.indexCount = i;
+                this.indexCount = indexCount;
             }
         }
 
-        private it.unimi.dsi.fastutil.ints.IntConsumer intConsumer(ByteBuffer byteBuffer) {
+        private it.unimi.dsi.fastutil.ints.IntConsumer intConsumer(final ByteBuffer buffer) {
             switch (this.type) {
                 case SHORT:
-                    return i -> byteBuffer.putShort((short)i);
+                    return value -> buffer.putShort((short)value);
                 case INT:
                 default:
-                    return byteBuffer::putInt;
+                    return buffer::putInt;
             }
         }
 
@@ -385,8 +385,8 @@ public class RenderSystem {
         }
 
         @Environment(EnvType.CLIENT)
-        interface IndexGenerator {
-            void accept(it.unimi.dsi.fastutil.ints.IntConsumer intConsumer, int i);
+        private interface IndexGenerator {
+            void accept(final it.unimi.dsi.fastutil.ints.IntConsumer consumer, final int start);
         }
     }
 

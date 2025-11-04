@@ -9,6 +9,6 @@ public interface PositionTracker {
 
     BlockPos currentBlockPosition();
 
-    boolean isVisibleBy(LivingEntity livingEntity);
+    boolean isVisibleBy(final LivingEntity body);
 }
 

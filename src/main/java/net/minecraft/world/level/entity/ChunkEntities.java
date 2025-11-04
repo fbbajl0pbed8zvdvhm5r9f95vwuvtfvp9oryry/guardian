@@ -8,9 +8,9 @@ public class ChunkEntities<T> {
     private final ChunkPos pos;
     private final List<T> entities;
 
-    public ChunkEntities(ChunkPos chunkPos, List<T> list) {
-        this.pos = chunkPos;
-        this.entities = list;
+    public ChunkEntities(final ChunkPos pos, final List<T> entities) {
+        this.pos = pos;
+        this.entities = entities;
     }
 
     public ChunkPos getPos() {

@@ -19,24 +19,24 @@ public class ResourceLoadStateTracker {
     private ResourceLoadStateTracker.@Nullable ReloadState reloadState;
     private int reloadCount;
 
-    public void startReload(ResourceLoadStateTracker.ReloadReason reloadReason, List<PackResources> list) {
+    public void startReload(final ResourceLoadStateTracker.ReloadReason reloadReason, final List<PackResources> packs) {
         this.reloadCount++;
         if (this.reloadState != null && !this.reloadState.finished) {
             LOGGER.warn("Reload already ongoing, replacing");
         }
 
         this.reloadState = new ResourceLoadStateTracker.ReloadState(
-            reloadReason, list.stream().map(PackResources::packId).collect(ImmutableList.toImmutableList())
+            reloadReason, packs.stream().map(PackResources::packId).collect(ImmutableList.toImmutableList())
         );
     }
 
-    public void startRecovery(Throwable throwable) {
+    public void startRecovery(final Throwable reason) {
         if (this.reloadState == null) {
             LOGGER.warn("Trying to signal reload recovery, but nothing was started");
             this.reloadState = new ResourceLoadStateTracker.ReloadState(ResourceLoadStateTracker.ReloadReason.UNKNOWN, ImmutableList.of());
         }
 
-        this.reloadState.recoveryReloadInfo = new ResourceLoadStateTracker.RecoveryInfo(throwable);
+        this.reloadState.recoveryReloadInfo = new ResourceLoadStateTracker.RecoveryInfo(reason);
     }
 
     public void finishReload() {
@@ -47,28 +47,28 @@ public class ResourceLoadStateTracker {
         }
     }
 
-    public void fillCrashReport(CrashReport crashReport) {
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Last reload");
-        crashReportCategory.setDetail("Reload number", this.reloadCount);
+    public void fillCrashReport(final CrashReport report) {
+        CrashReportCategory category = report.addCategory("Last reload");
+        category.setDetail("Reload number", this.reloadCount);
         if (this.reloadState != null) {
-            this.reloadState.fillCrashInfo(crashReportCategory);
+            this.reloadState.fillCrashInfo(category);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class RecoveryInfo {
+    private static class RecoveryInfo {
         private final Throwable error;
 
-        RecoveryInfo(Throwable throwable) {
-            this.error = throwable;
+        private RecoveryInfo(final Throwable error) {
+            this.error = error;
         }
 
-        public void fillCrashInfo(CrashReportCategory crashReportCategory) {
-            crashReportCategory.setDetail("Recovery", "Yes");
-            crashReportCategory.setDetail("Recovery reason", () -> {
-                StringWriter stringWriter = new StringWriter();
-                this.error.printStackTrace(new PrintWriter(stringWriter));
-                return stringWriter.toString();
+        public void fillCrashInfo(final CrashReportCategory category) {
+            category.setDetail("Recovery", "Yes");
+            category.setDetail("Recovery reason", () -> {
+                StringWriter writer = new StringWriter();
+                this.error.printStackTrace(new PrintWriter(writer));
+                return writer.toString();
             });
         }
     }
@@ -79,31 +79,31 @@ public class ResourceLoadStateTracker {
         MANUAL("manual"),
         UNKNOWN("unknown");
 
-        final String name;
+        private final String name;
 
-        ReloadReason(final String string) {
-            this.name = string;
+        ReloadReason(final String name) {
+            this.name = name;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class ReloadState {
+    private static class ReloadState {
         private final ResourceLoadStateTracker.ReloadReason reloadReason;
         private final List<String> packs;
-        ResourceLoadStateTracker.@Nullable RecoveryInfo recoveryReloadInfo;
-        boolean finished;
+        private ResourceLoadStateTracker.@Nullable RecoveryInfo recoveryReloadInfo;
+        private boolean finished;
 
-        ReloadState(ResourceLoadStateTracker.ReloadReason reloadReason, List<String> list) {
+        private ReloadState(final ResourceLoadStateTracker.ReloadReason reloadReason, final List<String> packs) {
             this.reloadReason = reloadReason;
-            this.packs = list;
+            this.packs = packs;
         }
 
-        public void fillCrashInfo(CrashReportCategory crashReportCategory) {
-            crashReportCategory.setDetail("Reload reason", this.reloadReason.name);
-            crashReportCategory.setDetail("Finished", this.finished ? "Yes" : "No");
-            crashReportCategory.setDetail("Packs", () -> String.join(", ", this.packs));
+        public void fillCrashInfo(final CrashReportCategory category) {
+            category.setDetail("Reload reason", this.reloadReason.name);
+            category.setDetail("Finished", this.finished ? "Yes" : "No");
+            category.setDetail("Packs", () -> String.join(", ", this.packs));
             if (this.recoveryReloadInfo != null) {
-                this.recoveryReloadInfo.fillCrashInfo(crashReportCategory);
+                this.recoveryReloadInfo.fillCrashInfo(category);
             }
         }
     }

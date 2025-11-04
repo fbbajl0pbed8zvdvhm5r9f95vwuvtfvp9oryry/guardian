@@ -18,22 +18,30 @@ public class GlobalSettingsUniform implements AutoCloseable {
     public static final int UBO_SIZE = new Std140SizeCalculator().putIVec3().putVec3().putVec2().putFloat().putFloat().putInt().get();
     private final GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "Global Settings UBO", 136, UBO_SIZE);
 
-    public void update(int i, int j, double d, long l, DeltaTracker deltaTracker, int k, Camera camera) {
-        Vec3 vec3 = camera.position();
+    public void update(
+        final int width,
+        final int height,
+        final double glintAlpha,
+        final long gameTime,
+        final DeltaTracker deltaTracker,
+        final int menuBlurRadius,
+        final Camera mainCamera
+    ) {
+        Vec3 cameraPos = mainCamera.position();
 
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            int m = Mth.floor(vec3.x);
-            int n = Mth.floor(vec3.y);
-            int o = Mth.floor(vec3.z);
-            ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, UBO_SIZE)
-                .putIVec3(m, n, o)
-                .putVec3((float)(m - vec3.x), (float)(n - vec3.y), (float)(o - vec3.z))
-                .putVec2(i, j)
-                .putFloat((float)d)
-                .putFloat(((float)(l % 24000L) + deltaTracker.getGameTimeDeltaPartialTick(false)) / 24000.0F)
-                .putInt(k)
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            int cameraX = Mth.floor(cameraPos.x);
+            int cameraY = Mth.floor(cameraPos.y);
+            int cameraZ = Mth.floor(cameraPos.z);
+            ByteBuffer data = Std140Builder.onStack(stack, UBO_SIZE)
+                .putIVec3(cameraX, cameraY, cameraZ)
+                .putVec3((float)(cameraX - cameraPos.x), (float)(cameraY - cameraPos.y), (float)(cameraZ - cameraPos.z))
+                .putVec2(width, height)
+                .putFloat((float)glintAlpha)
+                .putFloat(((float)(gameTime % 24000L) + deltaTracker.getGameTimeDeltaPartialTick(false)) / 24000.0F)
+                .putInt(menuBlurRadius)
                 .get();
-            RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), byteBuffer);
+            RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), data);
         }
 
         RenderSystem.setGlobalSettingsUniform(this.buffer);

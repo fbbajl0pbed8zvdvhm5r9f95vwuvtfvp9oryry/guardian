@@ -15,28 +15,28 @@ public final class EnumProperty<T extends Enum<T> & StringRepresentable> extends
     private final Map<String, T> names;
     private final int[] ordinalToIndex;
 
-    private EnumProperty(String string, Class<T> class_, List<T> list) {
-        super(string, class_);
-        if (list.isEmpty()) {
-            throw new IllegalArgumentException("Trying to make empty EnumProperty '" + string + "'");
+    private EnumProperty(final String name, final Class<T> clazz, final List<T> values) {
+        super(name, clazz);
+        if (values.isEmpty()) {
+            throw new IllegalArgumentException("Trying to make empty EnumProperty '" + name + "'");
         }
 
-        this.values = List.copyOf(list);
-        T[] enums = class_.getEnumConstants();
-        this.ordinalToIndex = new int[enums.length];
+        this.values = List.copyOf(values);
+        T[] allEnumValues = clazz.getEnumConstants();
+        this.ordinalToIndex = new int[allEnumValues.length];
 
-        for (T enum_ : enums) {
-            this.ordinalToIndex[enum_.ordinal()] = list.indexOf(enum_);
+        for (T value : allEnumValues) {
+            this.ordinalToIndex[value.ordinal()] = values.indexOf(value);
         }
 
-        Builder<String, T> builder = ImmutableMap.builder();
+        Builder<String, T> names = ImmutableMap.builder();
 
-        for (T enum_2 : list) {
-            String string2 = enum_2.getSerializedName();
-            builder.put(string2, enum_2);
+        for (T value : values) {
+            String key = value.getSerializedName();
+            names.put(key, value);
         }
 
-        this.names = builder.buildOrThrow();
+        this.names = names.buildOrThrow();
     }
 
     @Override
@@ -45,48 +45,48 @@ public final class EnumProperty<T extends Enum<T> & StringRepresentable> extends
     }
 
     @Override
-    public Optional<T> getValue(String string) {
-        return Optional.ofNullable(this.names.get(string));
+    public Optional<T> getValue(final String name) {
+        return Optional.ofNullable(this.names.get(name));
     }
 
-    public String getName(T enum_) {
-        return enum_.getSerializedName();
+    public String getName(final T value) {
+        return value.getSerializedName();
     }
 
-    public int getInternalIndex(T enum_) {
-        return this.ordinalToIndex[enum_.ordinal()];
+    public int getInternalIndex(final T value) {
+        return this.ordinalToIndex[value.ordinal()];
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return object instanceof EnumProperty<?> enumProperty && super.equals(object) ? this.values.equals(enumProperty.values) : false;
+            return o instanceof EnumProperty<?> that && super.equals(o) ? this.values.equals(that.values) : false;
         }
     }
 
     @Override
     public int generateHashCode() {
-        int i = super.generateHashCode();
-        return 31 * i + this.values.hashCode();
+        int result = super.generateHashCode();
+        return 31 * result + this.values.hashCode();
     }
 
-    public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String string, Class<T> class_) {
-        return create(string, class_, enum_ -> true);
+    public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(final String name, final Class<T> clazz) {
+        return create(name, clazz, t -> true);
     }
 
-    public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String string, Class<T> class_, Predicate<T> predicate) {
-        return create(string, class_, Arrays.<T>stream(class_.getEnumConstants()).filter(predicate).collect(Collectors.toList()));
+    public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(final String name, final Class<T> clazz, final Predicate<T> filter) {
+        return create(name, clazz, Arrays.<T>stream(clazz.getEnumConstants()).filter(filter).collect(Collectors.toList()));
     }
 
     @SafeVarargs
-    public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String string, Class<T> class_, T... enums) {
-        return create(string, class_, List.of(enums));
+    public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(final String name, final Class<T> clazz, final T... values) {
+        return create(name, clazz, List.of(values));
     }
 
-    public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(String string, Class<T> class_, List<T> list) {
-        return new EnumProperty<>(string, class_, list);
+    public static <T extends Enum<T> & StringRepresentable> EnumProperty<T> create(final String name, final Class<T> clazz, final List<T> values) {
+        return new EnumProperty<>(name, clazz, values);
     }
 }
 

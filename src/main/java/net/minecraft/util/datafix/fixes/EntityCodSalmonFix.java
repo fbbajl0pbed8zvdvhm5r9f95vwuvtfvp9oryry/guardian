@@ -14,13 +14,13 @@ public class EntityCodSalmonFix extends SimplestEntityRenameFix {
         .put("minecraft:cod_mob_spawn_egg", "minecraft:cod_spawn_egg")
         .build();
 
-    public EntityCodSalmonFix(Schema schema, boolean bl) {
-        super("EntityCodSalmonFix", schema, bl);
+    public EntityCodSalmonFix(final Schema schema, final boolean changesType) {
+        super("EntityCodSalmonFix", schema, changesType);
     }
 
     @Override
-    protected String rename(String string) {
-        return RENAMED_IDS.getOrDefault(string, string);
+    protected String rename(final String name) {
+        return RENAMED_IDS.getOrDefault(name, name);
     }
 }
 

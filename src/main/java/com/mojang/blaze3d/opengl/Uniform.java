@@ -20,8 +20,8 @@ public sealed interface Uniform extends AutoCloseable permits Uniform.Ubo, Unifo
 
     @Environment(EnvType.CLIENT)
     record Utb(int location, int samplerIndex, TextureFormat format, int texture) implements Uniform {
-        public Utb(int i, int j, TextureFormat textureFormat) {
-            this(i, j, textureFormat, GlStateManager._genTexture());
+        public Utb(final int location, final int samplerIndex, final TextureFormat format) {
+            this(location, samplerIndex, format, GlStateManager._genTexture());
         }
 
         @Override

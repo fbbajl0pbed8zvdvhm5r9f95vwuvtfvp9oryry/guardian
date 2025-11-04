@@ -21,41 +21,41 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
     private static final int DEFAULT_ITEM_HEIGHT = 25;
     private final OptionsSubScreen screen;
 
-    public OptionsList(Minecraft minecraft, int i, OptionsSubScreen optionsSubScreen) {
-        super(minecraft, i, optionsSubScreen.layout.getContentHeight(), optionsSubScreen.layout.getHeaderHeight(), 25);
+    public OptionsList(final Minecraft minecraft, final int width, final OptionsSubScreen screen) {
+        super(minecraft, width, screen.layout.getContentHeight(), screen.layout.getHeaderHeight(), 25);
         this.centerListVertically = false;
-        this.screen = optionsSubScreen;
+        this.screen = screen;
     }
 
-    public void addBig(OptionInstance<?> optionInstance) {
-        this.addEntry(OptionsList.Entry.big(this.minecraft.options, optionInstance, this.screen));
+    public void addBig(final OptionInstance<?> option) {
+        this.addEntry(OptionsList.Entry.big(this.minecraft.options, option, this.screen));
     }
 
-    public void addSmall(OptionInstance<?>... optionInstances) {
-        for (int i = 0; i < optionInstances.length; i += 2) {
-            OptionInstance<?> optionInstance = i < optionInstances.length - 1 ? optionInstances[i + 1] : null;
-            this.addEntry(OptionsList.Entry.small(this.minecraft.options, optionInstances[i], optionInstance, this.screen));
+    public void addSmall(final OptionInstance<?>... options) {
+        for (int i = 0; i < options.length; i += 2) {
+            OptionInstance<?> secondOption = i < options.length - 1 ? options[i + 1] : null;
+            this.addEntry(OptionsList.Entry.small(this.minecraft.options, options[i], secondOption, this.screen));
         }
     }
 
-    public void addSmall(List<AbstractWidget> list) {
-        for (int i = 0; i < list.size(); i += 2) {
-            this.addSmall(list.get(i), i < list.size() - 1 ? list.get(i + 1) : null);
+    public void addSmall(final List<AbstractWidget> widgets) {
+        for (int i = 0; i < widgets.size(); i += 2) {
+            this.addSmall(widgets.get(i), i < widgets.size() - 1 ? widgets.get(i + 1) : null);
         }
     }
 
-    public void addSmall(AbstractWidget abstractWidget, @Nullable AbstractWidget abstractWidget2) {
-        this.addEntry(OptionsList.Entry.small(abstractWidget, abstractWidget2, this.screen));
+    public void addSmall(final AbstractWidget firstOption, final @Nullable AbstractWidget secondOption) {
+        this.addEntry(OptionsList.Entry.small(firstOption, secondOption, this.screen));
     }
 
-    public void addSmall(AbstractWidget abstractWidget, OptionInstance<?> optionInstance, @Nullable AbstractWidget abstractWidget2) {
-        this.addEntry(OptionsList.Entry.small(abstractWidget, optionInstance, abstractWidget2, this.screen));
+    public void addSmall(final AbstractWidget firstOption, final OptionInstance<?> firstOptionInstance, final @Nullable AbstractWidget secondOption) {
+        this.addEntry(OptionsList.Entry.small(firstOption, firstOptionInstance, secondOption, this.screen));
     }
 
-    public void addHeader(Component component) {
-        int i = 9;
-        int j = this.children().isEmpty() ? 0 : i * 2;
-        this.addEntry(new OptionsList.HeaderEntry(this.screen, component, j), j + i + 4);
+    public void addHeader(final Component text) {
+        int lineHeight = 9;
+        int paddingTop = this.children().isEmpty() ? 0 : lineHeight * 2;
+        this.addEntry(new OptionsList.HeaderEntry(this.screen, text, paddingTop), paddingTop + lineHeight + 4);
     }
 
     @Override
@@ -63,12 +63,12 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
         return 310;
     }
 
-    public @Nullable AbstractWidget findOption(OptionInstance<?> optionInstance) {
-        for (OptionsList.AbstractEntry abstractEntry : this.children()) {
-            if (abstractEntry instanceof OptionsList.Entry entry) {
-                AbstractWidget abstractWidget = entry.findOption(optionInstance);
-                if (abstractWidget != null) {
-                    return abstractWidget;
+    public @Nullable AbstractWidget findOption(final OptionInstance<?> option) {
+        for (OptionsList.AbstractEntry child : this.children()) {
+            if (child instanceof OptionsList.Entry entry) {
+                AbstractWidget widgetForOption = entry.findOption(option);
+                if (widgetForOption != null) {
+                    return widgetForOption;
                 }
             }
         }
@@ -77,23 +77,23 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
     }
 
     public void applyUnsavedChanges() {
-        for (OptionsList.AbstractEntry abstractEntry : this.children()) {
-            if (abstractEntry instanceof OptionsList.Entry entry) {
+        for (OptionsList.AbstractEntry child : this.children()) {
+            if (child instanceof OptionsList.Entry entry) {
                 for (OptionsList.OptionInstanceWidget optionInstanceWidget : entry.children) {
                     if (optionInstanceWidget.optionInstance() != null
-                        && optionInstanceWidget.widget() instanceof OptionInstance.OptionInstanceSliderButton<?> optionInstanceSliderButton) {
-                        optionInstanceSliderButton.applyUnsavedValue();
+                        && optionInstanceWidget.widget() instanceof OptionInstance.OptionInstanceSliderButton<?> optionSlider) {
+                        optionSlider.applyUnsavedValue();
                     }
                 }
             }
         }
     }
 
-    public void resetOption(OptionInstance<?> optionInstance) {
-        for (OptionsList.AbstractEntry abstractEntry : this.children()) {
-            if (abstractEntry instanceof OptionsList.Entry entry) {
+    public void resetOption(final OptionInstance<?> option) {
+        for (OptionsList.AbstractEntry child : this.children()) {
+            if (child instanceof OptionsList.Entry entry) {
                 for (OptionsList.OptionInstanceWidget optionInstanceWidget : entry.children) {
-                    if (optionInstanceWidget.optionInstance() == optionInstance
+                    if (optionInstanceWidget.optionInstance() == option
                         && optionInstanceWidget.widget() instanceof ResettableOptionWidget resettableOptionWidget) {
                         resettableOptionWidget.resetValue();
                         return;
@@ -109,62 +109,59 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
 
     @Environment(EnvType.CLIENT)
     protected static class Entry extends OptionsList.AbstractEntry {
-        final List<OptionsList.OptionInstanceWidget> children;
+        private final List<OptionsList.OptionInstanceWidget> children;
         private final Screen screen;
         private static final int X_OFFSET = 160;
 
-        private Entry(List<OptionsList.OptionInstanceWidget> list, Screen screen) {
-            this.children = list;
+        private Entry(final List<OptionsList.OptionInstanceWidget> widgets, final Screen screen) {
+            this.children = widgets;
             this.screen = screen;
         }
 
-        public static OptionsList.Entry big(Options options, OptionInstance<?> optionInstance, Screen screen) {
+        public static OptionsList.Entry big(final Options options, final OptionInstance<?> optionInstance, final Screen screen) {
             return new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(optionInstance.createButton(options, 0, 0, 310), optionInstance)), screen);
         }
 
-        public static OptionsList.Entry small(AbstractWidget abstractWidget, @Nullable AbstractWidget abstractWidget2, Screen screen) {
-            return abstractWidget2 == null
-                ? new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(abstractWidget)), screen)
-                : new OptionsList.Entry(
-                    List.of(new OptionsList.OptionInstanceWidget(abstractWidget), new OptionsList.OptionInstanceWidget(abstractWidget2)), screen
-                );
+        public static OptionsList.Entry small(final AbstractWidget leftWidget, final @Nullable AbstractWidget rightWidget, final Screen screen) {
+            return rightWidget == null
+                ? new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(leftWidget)), screen)
+                : new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(leftWidget), new OptionsList.OptionInstanceWidget(rightWidget)), screen);
         }
 
         public static OptionsList.Entry small(
-            AbstractWidget abstractWidget, OptionInstance<?> optionInstance, @Nullable AbstractWidget abstractWidget2, Screen screen
+            final AbstractWidget leftWidget, final OptionInstance<?> leftWidgetOptionInstance, final @Nullable AbstractWidget rightWidget, final Screen screen
         ) {
-            return abstractWidget2 == null
-                ? new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(abstractWidget, optionInstance)), screen)
+            return rightWidget == null
+                ? new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(leftWidget, leftWidgetOptionInstance)), screen)
                 : new OptionsList.Entry(
-                    List.of(new OptionsList.OptionInstanceWidget(abstractWidget, optionInstance), new OptionsList.OptionInstanceWidget(abstractWidget2)),
+                    List.of(new OptionsList.OptionInstanceWidget(leftWidget, leftWidgetOptionInstance), new OptionsList.OptionInstanceWidget(rightWidget)),
                     screen
                 );
         }
 
         public static OptionsList.Entry small(
-            Options options, OptionInstance<?> optionInstance, @Nullable OptionInstance<?> optionInstance2, OptionsSubScreen optionsSubScreen
+            final Options options, final OptionInstance<?> optionA, final @Nullable OptionInstance<?> optionB, final OptionsSubScreen screen
         ) {
-            AbstractWidget abstractWidget = optionInstance.createButton(options);
-            return optionInstance2 == null
-                ? new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(abstractWidget, optionInstance)), optionsSubScreen)
+            AbstractWidget buttonA = optionA.createButton(options);
+            return optionB == null
+                ? new OptionsList.Entry(List.of(new OptionsList.OptionInstanceWidget(buttonA, optionA)), screen)
                 : new OptionsList.Entry(
                     List.of(
-                        new OptionsList.OptionInstanceWidget(abstractWidget, optionInstance),
-                        new OptionsList.OptionInstanceWidget(optionInstance2.createButton(options), optionInstance2)
+                        new OptionsList.OptionInstanceWidget(buttonA, optionA), new OptionsList.OptionInstanceWidget(optionB.createButton(options), optionB)
                     ),
-                    optionsSubScreen
+                    screen
                 );
         }
 
         @Override
-        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-            int k = 0;
-            int l = this.screen.width / 2 - 155;
+        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+            int xOffset = 0;
+            int x = this.screen.width / 2 - 155;
 
             for (OptionsList.OptionInstanceWidget optionInstanceWidget : this.children) {
-                optionInstanceWidget.widget().setPosition(l + k, this.getContentY());
-                optionInstanceWidget.widget().render(guiGraphics, i, j, f);
-                k += 160;
+                optionInstanceWidget.widget().setPosition(x + xOffset, this.getContentY());
+                optionInstanceWidget.widget().render(graphics, mouseX, mouseY, a);
+                xOffset += 160;
             }
         }
 
@@ -178,10 +175,10 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
             return Lists.transform(this.children, OptionsList.OptionInstanceWidget::widget);
         }
 
-        public @Nullable AbstractWidget findOption(OptionInstance<?> optionInstance) {
-            for (OptionsList.OptionInstanceWidget optionInstanceWidget : this.children) {
-                if (optionInstanceWidget.optionInstance == optionInstance) {
-                    return optionInstanceWidget.widget();
+        public @Nullable AbstractWidget findOption(final OptionInstance<?> option) {
+            for (OptionsList.OptionInstanceWidget child : this.children) {
+                if (child.optionInstance == option) {
+                    return child.widget();
                 }
             }
 
@@ -195,10 +192,10 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
         private final int paddingTop;
         private final StringWidget widget;
 
-        protected HeaderEntry(Screen screen, Component component, int i) {
+        protected HeaderEntry(final Screen screen, final Component text, final int paddingTop) {
             this.screen = screen;
-            this.paddingTop = i;
-            this.widget = new StringWidget(component, screen.getFont());
+            this.paddingTop = paddingTop;
+            this.widget = new StringWidget(text, screen.getFont());
         }
 
         @Override
@@ -207,9 +204,9 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
         }
 
         @Override
-        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
+        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
             this.widget.setPosition(this.screen.width / 2 - 155, this.getContentY() + this.paddingTop);
-            this.widget.render(guiGraphics, i, j, f);
+            this.widget.render(graphics, mouseX, mouseY, a);
         }
 
         @Override
@@ -220,8 +217,8 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Abstra
 
     @Environment(EnvType.CLIENT)
     public record OptionInstanceWidget(AbstractWidget widget, @Nullable OptionInstance<?> optionInstance) {
-        public OptionInstanceWidget(AbstractWidget abstractWidget) {
-            this(abstractWidget, null);
+        public OptionInstanceWidget(final AbstractWidget widget) {
+            this(widget, null);
         }
     }
 }

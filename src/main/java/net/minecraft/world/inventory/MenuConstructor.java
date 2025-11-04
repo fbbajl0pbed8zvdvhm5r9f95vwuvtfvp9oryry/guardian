@@ -6,6 +6,6 @@ import org.jspecify.annotations.Nullable;
 
 @FunctionalInterface
 public interface MenuConstructor {
-    @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player);
+    @Nullable AbstractContainerMenu createMenu(int containerId, Inventory inventory, final Player player);
 }
 

@@ -15,47 +15,47 @@ public class NonNullList<E> extends AbstractList<E> {
         return new NonNullList<>(Lists.newArrayList(), null);
     }
 
-    public static <E> NonNullList<E> createWithCapacity(int i) {
-        return new NonNullList<>(Lists.newArrayListWithCapacity(i), null);
+    public static <E> NonNullList<E> createWithCapacity(final int capacity) {
+        return new NonNullList<>(Lists.newArrayListWithCapacity(capacity), null);
     }
 
-    public static <E> NonNullList<E> withSize(int i, E object) {
-        Objects.requireNonNull(object);
-        Object[] objects = new Object[i];
-        Arrays.fill(objects, object);
-        return new NonNullList<>(Arrays.asList((E[])objects), object);
+    public static <E> NonNullList<E> withSize(final int size, final E defaultValue) {
+        Objects.requireNonNull(defaultValue);
+        Object[] objects = new Object[size];
+        Arrays.fill(objects, defaultValue);
+        return new NonNullList<>(Arrays.asList((E[])objects), defaultValue);
     }
 
     @SafeVarargs
-    public static <E> NonNullList<E> of(E object, E... objects) {
-        return new NonNullList<>(Arrays.asList(objects), object);
+    public static <E> NonNullList<E> of(final E defaultValue, final E... values) {
+        return new NonNullList<>(Arrays.asList(values), defaultValue);
     }
 
-    protected NonNullList(List<E> list, @Nullable E object) {
+    protected NonNullList(final List<E> list, final @Nullable E defaultValue) {
         this.list = list;
-        this.defaultValue = object;
+        this.defaultValue = defaultValue;
     }
 
     @Override
-    public E get(int i) {
-        return this.list.get(i);
+    public E get(final int index) {
+        return this.list.get(index);
     }
 
     @Override
-    public E set(int i, E object) {
-        Objects.requireNonNull(object);
-        return this.list.set(i, object);
+    public E set(final int index, final E element) {
+        Objects.requireNonNull(element);
+        return this.list.set(index, element);
     }
 
     @Override
-    public void add(int i, E object) {
-        Objects.requireNonNull(object);
-        this.list.add(i, object);
+    public void add(final int index, final E element) {
+        Objects.requireNonNull(element);
+        this.list.add(index, element);
     }
 
     @Override
-    public E remove(int i) {
-        return this.list.remove(i);
+    public E remove(final int index) {
+        return this.list.remove(index);
     }
 
     @Override

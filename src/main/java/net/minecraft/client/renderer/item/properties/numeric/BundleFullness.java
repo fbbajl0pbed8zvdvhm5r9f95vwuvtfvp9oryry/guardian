@@ -14,7 +14,7 @@ public record BundleFullness() implements RangeSelectItemModelProperty {
     public static final MapCodec<BundleFullness> MAP_CODEC = MapCodec.unit(new BundleFullness());
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
         return BundleItem.getFullnessDisplay(itemStack);
     }
 

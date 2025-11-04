@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class RealmsHttpException extends RuntimeException {
-    public RealmsHttpException(String string, Exception exception) {
-        super(string, exception);
+    public RealmsHttpException(final String s, final Exception e) {
+        super(s, e);
     }
 }
 

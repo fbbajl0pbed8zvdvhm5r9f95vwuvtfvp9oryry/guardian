@@ -30,58 +30,58 @@ public class AquaticPlacements {
     public static final ResourceKey<PlacedFeature> KELP_WARM = PlacementUtils.createKey("kelp_warm");
     public static final ResourceKey<PlacedFeature> WARM_OCEAN_VEGETATION = PlacementUtils.createKey("warm_ocean_vegetation");
 
-    private static List<PlacementModifier> seagrassPlacement(int i) {
-        return List.of(InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_TOP_SOLID, CountPlacement.of(i), BiomeFilter.biome());
+    private static List<PlacementModifier> seagrassPlacement(final int count) {
+        return List.of(InSquarePlacement.spread(), PlacementUtils.HEIGHTMAP_TOP_SOLID, CountPlacement.of(count), BiomeFilter.biome());
     }
 
-    public static void bootstrap(BootstrapContext<PlacedFeature> bootstrapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
-        Holder.Reference<ConfiguredFeature<?, ?>> reference = holderGetter.getOrThrow(AquaticFeatures.SEAGRASS_SHORT);
-        Holder.Reference<ConfiguredFeature<?, ?>> reference2 = holderGetter.getOrThrow(AquaticFeatures.SEAGRASS_SLIGHTLY_LESS_SHORT);
-        Holder.Reference<ConfiguredFeature<?, ?>> reference3 = holderGetter.getOrThrow(AquaticFeatures.SEAGRASS_MID);
-        Holder.Reference<ConfiguredFeature<?, ?>> reference4 = holderGetter.getOrThrow(AquaticFeatures.SEAGRASS_TALL);
-        Holder.Reference<ConfiguredFeature<?, ?>> reference5 = holderGetter.getOrThrow(AquaticFeatures.SEA_PICKLE);
-        Holder.Reference<ConfiguredFeature<?, ?>> reference6 = holderGetter.getOrThrow(AquaticFeatures.KELP);
-        Holder.Reference<ConfiguredFeature<?, ?>> reference7 = holderGetter.getOrThrow(AquaticFeatures.WARM_OCEAN_VEGETATION);
-        PlacementUtils.register(bootstrapContext, SEAGRASS_WARM, reference, seagrassPlacement(80));
-        PlacementUtils.register(bootstrapContext, SEAGRASS_NORMAL, reference, seagrassPlacement(48));
-        PlacementUtils.register(bootstrapContext, SEAGRASS_COLD, reference, seagrassPlacement(32));
-        PlacementUtils.register(bootstrapContext, SEAGRASS_RIVER, reference2, seagrassPlacement(48));
-        PlacementUtils.register(bootstrapContext, SEAGRASS_SWAMP, reference3, seagrassPlacement(64));
-        PlacementUtils.register(bootstrapContext, SEAGRASS_DEEP_WARM, reference4, seagrassPlacement(80));
-        PlacementUtils.register(bootstrapContext, SEAGRASS_DEEP, reference4, seagrassPlacement(48));
-        PlacementUtils.register(bootstrapContext, SEAGRASS_DEEP_COLD, reference4, seagrassPlacement(40));
+    public static void bootstrap(final BootstrapContext<PlacedFeature> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
+        Holder.Reference<ConfiguredFeature<?, ?>> seagrassShort = configuredFeatures.getOrThrow(AquaticFeatures.SEAGRASS_SHORT);
+        Holder.Reference<ConfiguredFeature<?, ?>> seagrassSlightlyLessShort = configuredFeatures.getOrThrow(AquaticFeatures.SEAGRASS_SLIGHTLY_LESS_SHORT);
+        Holder.Reference<ConfiguredFeature<?, ?>> seagrassMid = configuredFeatures.getOrThrow(AquaticFeatures.SEAGRASS_MID);
+        Holder.Reference<ConfiguredFeature<?, ?>> seagrassTall = configuredFeatures.getOrThrow(AquaticFeatures.SEAGRASS_TALL);
+        Holder.Reference<ConfiguredFeature<?, ?>> seaPickle = configuredFeatures.getOrThrow(AquaticFeatures.SEA_PICKLE);
+        Holder.Reference<ConfiguredFeature<?, ?>> kelp = configuredFeatures.getOrThrow(AquaticFeatures.KELP);
+        Holder.Reference<ConfiguredFeature<?, ?>> warmOceanVegetation = configuredFeatures.getOrThrow(AquaticFeatures.WARM_OCEAN_VEGETATION);
+        PlacementUtils.register(context, SEAGRASS_WARM, seagrassShort, seagrassPlacement(80));
+        PlacementUtils.register(context, SEAGRASS_NORMAL, seagrassShort, seagrassPlacement(48));
+        PlacementUtils.register(context, SEAGRASS_COLD, seagrassShort, seagrassPlacement(32));
+        PlacementUtils.register(context, SEAGRASS_RIVER, seagrassSlightlyLessShort, seagrassPlacement(48));
+        PlacementUtils.register(context, SEAGRASS_SWAMP, seagrassMid, seagrassPlacement(64));
+        PlacementUtils.register(context, SEAGRASS_DEEP_WARM, seagrassTall, seagrassPlacement(80));
+        PlacementUtils.register(context, SEAGRASS_DEEP, seagrassTall, seagrassPlacement(48));
+        PlacementUtils.register(context, SEAGRASS_DEEP_COLD, seagrassTall, seagrassPlacement(40));
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             SEA_PICKLE,
-            reference5,
+            seaPickle,
             RarityFilter.onAverageOnceEvery(16),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_TOP_SOLID,
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             KELP_COLD,
-            reference6,
+            kelp,
             NoiseBasedCountPlacement.of(120, 80.0, 0.0),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_TOP_SOLID,
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             KELP_WARM,
-            reference6,
+            kelp,
             NoiseBasedCountPlacement.of(80, 80.0, 0.0),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_TOP_SOLID,
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             WARM_OCEAN_VEGETATION,
-            reference7,
+            warmOceanVegetation,
             NoiseBasedCountPlacement.of(20, 400.0, 0.0),
             InSquarePlacement.spread(),
             PlacementUtils.HEIGHTMAP_TOP_SOLID,

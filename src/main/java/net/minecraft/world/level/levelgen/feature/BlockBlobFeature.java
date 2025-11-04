@@ -8,45 +8,45 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 
 public class BlockBlobFeature extends Feature<BlockStateConfiguration> {
-    public BlockBlobFeature(Codec<BlockStateConfiguration> codec) {
+    public BlockBlobFeature(final Codec<BlockStateConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<BlockStateConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        BlockStateConfiguration blockStateConfiguration = featurePlaceContext.config();
+    public boolean place(final FeaturePlaceContext<BlockStateConfiguration> context) {
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        BlockStateConfiguration config = context.config();
 
-        while (blockPos.getY() > worldGenLevel.getMinY() + 3) {
-            if (!worldGenLevel.isEmptyBlock(blockPos.below())) {
-                BlockState blockState = worldGenLevel.getBlockState(blockPos.below());
-                if (isDirt(blockState) || isStone(blockState)) {
+        while (origin.getY() > level.getMinY() + 3) {
+            if (!level.isEmptyBlock(origin.below())) {
+                BlockState subState = level.getBlockState(origin.below());
+                if (isDirt(subState) || isStone(subState)) {
                     break;
                 }
             }
 
-            blockPos = blockPos.below();
+            origin = origin.below();
         }
 
-        if (blockPos.getY() <= worldGenLevel.getMinY() + 3) {
+        if (origin.getY() <= level.getMinY() + 3) {
             return false;
         }
 
-        for (int i = 0; i < 3; i++) {
-            int j = randomSource.nextInt(2);
-            int k = randomSource.nextInt(2);
-            int l = randomSource.nextInt(2);
-            float f = (j + k + l) * 0.333F + 0.5F;
+        for (int c = 0; c < 3; c++) {
+            int xr = random.nextInt(2);
+            int yr = random.nextInt(2);
+            int zr = random.nextInt(2);
+            float tr = (xr + yr + zr) * 0.333F + 0.5F;
 
-            for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-j, -k, -l), blockPos.offset(j, k, l))) {
-                if (blockPos2.distSqr(blockPos) <= f * f) {
-                    worldGenLevel.setBlock(blockPos2, blockStateConfiguration.state, 3);
+            for (BlockPos blockPos : BlockPos.betweenClosed(origin.offset(-xr, -yr, -zr), origin.offset(xr, yr, zr))) {
+                if (blockPos.distSqr(origin) <= tr * tr) {
+                    level.setBlock(blockPos, config.state, 3);
                 }
             }
 
-            blockPos = blockPos.offset(-1 + randomSource.nextInt(2), -randomSource.nextInt(2), -1 + randomSource.nextInt(2));
+            origin = origin.offset(-1 + random.nextInt(2), -random.nextInt(2), -1 + random.nextInt(2));
         }
 
         return true;

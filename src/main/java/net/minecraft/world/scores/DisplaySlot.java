@@ -32,9 +32,9 @@ public enum DisplaySlot implements StringRepresentable {
     private final int id;
     private final String name;
 
-    DisplaySlot(final int i, final String string) {
-        this.id = i;
-        this.name = string;
+    DisplaySlot(final int id, final String name) {
+        this.id = id;
+        this.name = name;
     }
 
     public int id() {
@@ -46,8 +46,8 @@ public enum DisplaySlot implements StringRepresentable {
         return this.name;
     }
 
-    public static @Nullable DisplaySlot teamColorToSlot(ChatFormatting chatFormatting) {
-        return switch (chatFormatting) {
+    public static @Nullable DisplaySlot teamColorToSlot(final ChatFormatting color) {
+        return switch (color) {
             case BLACK -> TEAM_BLACK;
             case DARK_BLUE -> TEAM_DARK_BLUE;
             case DARK_GREEN -> TEAM_DARK_GREEN;

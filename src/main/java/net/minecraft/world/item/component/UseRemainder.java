@@ -11,31 +11,36 @@ public record UseRemainder(ItemStack convertInto) {
         ItemStack.STREAM_CODEC, UseRemainder::convertInto, UseRemainder::new
     );
 
-    public ItemStack convertIntoRemainder(ItemStack itemStack, int i, boolean bl, UseRemainder.OnExtraCreatedRemainder onExtraCreatedRemainder) {
-        if (bl) {
-            return itemStack;
+    public ItemStack convertIntoRemainder(
+        final ItemStack usedStack,
+        final int stackCountBeforeUsing,
+        final boolean hasInfiniteMaterials,
+        final UseRemainder.OnExtraCreatedRemainder onExtraCreatedRemainder
+    ) {
+        if (hasInfiniteMaterials) {
+            return usedStack;
         }
 
-        if (itemStack.getCount() >= i) {
-            return itemStack;
+        if (usedStack.getCount() >= stackCountBeforeUsing) {
+            return usedStack;
         }
 
-        ItemStack itemStack2 = this.convertInto.copy();
-        if (itemStack.isEmpty()) {
-            return itemStack2;
+        ItemStack remainderStack = this.convertInto.copy();
+        if (usedStack.isEmpty()) {
+            return remainderStack;
         }
 
-        onExtraCreatedRemainder.apply(itemStack2);
-        return itemStack;
+        onExtraCreatedRemainder.apply(remainderStack);
+        return usedStack;
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            UseRemainder useRemainder = (UseRemainder)object;
-            return ItemStack.matches(this.convertInto, useRemainder.convertInto);
+        } else if (o != null && this.getClass() == o.getClass()) {
+            UseRemainder that = (UseRemainder)o;
+            return ItemStack.matches(this.convertInto, that.convertInto);
         } else {
             return false;
         }
@@ -48,7 +53,7 @@ public record UseRemainder(ItemStack convertInto) {
 
     @FunctionalInterface
     public interface OnExtraCreatedRemainder {
-        void apply(ItemStack itemStack);
+        void apply(final ItemStack extraCreatedRemainder);
     }
 }
 

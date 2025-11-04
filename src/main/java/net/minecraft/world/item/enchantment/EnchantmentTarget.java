@@ -11,8 +11,8 @@ public enum EnchantmentTarget implements StringRepresentable {
     public static final Codec<EnchantmentTarget> CODEC = StringRepresentable.fromEnum(EnchantmentTarget::values);
     private final String id;
 
-    EnchantmentTarget(final String string) {
-        this.id = string;
+    EnchantmentTarget(final String id) {
+        this.id = id;
     }
 
     @Override

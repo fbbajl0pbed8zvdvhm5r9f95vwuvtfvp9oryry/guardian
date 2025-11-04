@@ -11,63 +11,64 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 @Environment(EnvType.CLIENT)
 public class ModelTemplate {
-    private final Optional<ResourceLocation> model;
+    private final Optional<Identifier> model;
     private final Set<TextureSlot> requiredSlots;
     private final Optional<String> suffix;
 
-    public ModelTemplate(Optional<ResourceLocation> optional, Optional<String> optional2, TextureSlot... textureSlots) {
-        this.model = optional;
-        this.suffix = optional2;
-        this.requiredSlots = ImmutableSet.copyOf(textureSlots);
+    public ModelTemplate(final Optional<Identifier> model, final Optional<String> suffix, final TextureSlot... requiredSlots) {
+        this.model = model;
+        this.suffix = suffix;
+        this.requiredSlots = ImmutableSet.copyOf(requiredSlots);
     }
 
-    public ResourceLocation getDefaultModelLocation(Block block) {
+    public Identifier getDefaultModelLocation(final Block block) {
         return ModelLocationUtils.getModelLocation(block, this.suffix.orElse(""));
     }
 
-    public ResourceLocation create(Block block, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
-        return this.create(ModelLocationUtils.getModelLocation(block, this.suffix.orElse("")), textureMapping, biConsumer);
+    public Identifier create(final Block block, final TextureMapping textures, final BiConsumer<Identifier, ModelInstance> output) {
+        return this.create(ModelLocationUtils.getModelLocation(block, this.suffix.orElse("")), textures, output);
     }
 
-    public ResourceLocation createWithSuffix(Block block, String string, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
-        return this.create(ModelLocationUtils.getModelLocation(block, string + this.suffix.orElse("")), textureMapping, biConsumer);
-    }
-
-    public ResourceLocation createWithOverride(
-        Block block, String string, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer
+    public Identifier createWithSuffix(
+        final Block block, final String extraSuffix, final TextureMapping textures, final BiConsumer<Identifier, ModelInstance> output
     ) {
-        return this.create(ModelLocationUtils.getModelLocation(block, string), textureMapping, biConsumer);
+        return this.create(ModelLocationUtils.getModelLocation(block, extraSuffix + this.suffix.orElse("")), textures, output);
     }
 
-    public ResourceLocation create(Item item, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
-        return this.create(ModelLocationUtils.getModelLocation(item, this.suffix.orElse("")), textureMapping, biConsumer);
+    public Identifier createWithOverride(
+        final Block block, final String suffixOverride, final TextureMapping textures, final BiConsumer<Identifier, ModelInstance> output
+    ) {
+        return this.create(ModelLocationUtils.getModelLocation(block, suffixOverride), textures, output);
     }
 
-    public ResourceLocation create(ResourceLocation resourceLocation, TextureMapping textureMapping, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
-        Map<TextureSlot, ResourceLocation> map = this.createMap(textureMapping);
-        biConsumer.accept(resourceLocation, () -> {
-            JsonObject jsonObject = new JsonObject();
-            this.model.ifPresent(resourceLocationx -> jsonObject.addProperty("parent", resourceLocationx.toString()));
-            if (!map.isEmpty()) {
-                JsonObject jsonObject2 = new JsonObject();
-                map.forEach((textureSlot, resourceLocationx) -> jsonObject2.addProperty(textureSlot.getId(), resourceLocationx.toString()));
-                jsonObject.add("textures", jsonObject2);
+    public Identifier create(final Item item, final TextureMapping textures, final BiConsumer<Identifier, ModelInstance> output) {
+        return this.create(ModelLocationUtils.getModelLocation(item, this.suffix.orElse("")), textures, output);
+    }
+
+    public Identifier create(final Identifier target, final TextureMapping textures, final BiConsumer<Identifier, ModelInstance> output) {
+        Map<TextureSlot, Identifier> slots = this.createMap(textures);
+        output.accept(target, () -> {
+            JsonObject result = new JsonObject();
+            this.model.ifPresent(m -> result.addProperty("parent", m.toString()));
+            if (!slots.isEmpty()) {
+                JsonObject textureObj = new JsonObject();
+                slots.forEach((slot, value) -> textureObj.addProperty(slot.getId(), value.toString()));
+                result.add("textures", textureObj);
             }
 
-            return jsonObject;
+            return result;
         });
-        return resourceLocation;
+        return target;
     }
 
-    private Map<TextureSlot, ResourceLocation> createMap(TextureMapping textureMapping) {
-        return Streams.concat(this.requiredSlots.stream(), textureMapping.getForced())
-            .collect(ImmutableMap.toImmutableMap(Function.identity(), textureMapping::get));
+    private Map<TextureSlot, Identifier> createMap(final TextureMapping mapping) {
+        return Streams.concat(this.requiredSlots.stream(), mapping.getForced()).collect(ImmutableMap.toImmutableMap(Function.identity(), mapping::get));
     }
 }
 

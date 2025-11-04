@@ -13,9 +13,9 @@ public interface DragonPhaseInstance {
 
     void doClientTick();
 
-    void doServerTick(ServerLevel serverLevel);
+    void doServerTick(final ServerLevel level);
 
-    void onCrystalDestroyed(EndCrystal endCrystal, BlockPos blockPos, DamageSource damageSource, @Nullable Player player);
+    void onCrystalDestroyed(EndCrystal crystal, BlockPos pos, DamageSource source, @Nullable Player player);
 
     void begin();
 
@@ -29,6 +29,6 @@ public interface DragonPhaseInstance {
 
     @Nullable Vec3 getFlyTargetLocation();
 
-    float onHurt(DamageSource damageSource, float f);
+    float onHurt(DamageSource source, float damage);
 }
 

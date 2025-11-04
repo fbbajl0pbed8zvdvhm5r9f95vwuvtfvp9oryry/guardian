@@ -7,22 +7,19 @@ import net.minecraft.core.BlockPos;
 
 public class EndGatewayConfiguration implements FeatureConfiguration {
     public static final Codec<EndGatewayConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockPos.CODEC.optionalFieldOf("exit").forGetter(endGatewayConfiguration -> endGatewayConfiguration.exit),
-                Codec.BOOL.fieldOf("exact").forGetter(endGatewayConfiguration -> endGatewayConfiguration.exact)
-            )
-            .apply(instance, EndGatewayConfiguration::new)
+        i -> i.group(BlockPos.CODEC.optionalFieldOf("exit").forGetter(c -> c.exit), Codec.BOOL.fieldOf("exact").forGetter(c -> c.exact))
+            .apply(i, EndGatewayConfiguration::new)
     );
     private final Optional<BlockPos> exit;
     private final boolean exact;
 
-    private EndGatewayConfiguration(Optional<BlockPos> optional, boolean bl) {
-        this.exit = optional;
-        this.exact = bl;
+    private EndGatewayConfiguration(final Optional<BlockPos> exit, final boolean exact) {
+        this.exit = exit;
+        this.exact = exact;
     }
 
-    public static EndGatewayConfiguration knownExit(BlockPos blockPos, boolean bl) {
-        return new EndGatewayConfiguration(Optional.of(blockPos), bl);
+    public static EndGatewayConfiguration knownExit(final BlockPos exit, final boolean exact) {
+        return new EndGatewayConfiguration(Optional.of(exit), exact);
     }
 
     public static EndGatewayConfiguration delayedExitSearch() {

@@ -1,8 +1,8 @@
 package net.minecraft.advancements;
 
-import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.advancements.criterion.CriterionValidator;
 
 public interface CriterionTriggerInstance {
-    void validate(CriterionValidator criterionValidator);
+    void validate(CriterionValidator validator);
 }
 

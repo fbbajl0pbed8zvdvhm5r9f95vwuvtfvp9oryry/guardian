@@ -9,8 +9,10 @@ import net.minecraft.world.level.storage.loot.LootContextUser;
 public interface LootItemFunction extends LootContextUser, BiFunction<ItemStack, LootContext, ItemStack> {
     LootItemFunctionType<? extends LootItemFunction> getType();
 
-    static Consumer<ItemStack> decorate(BiFunction<ItemStack, LootContext, ItemStack> biFunction, Consumer<ItemStack> consumer, LootContext lootContext) {
-        return itemStack -> consumer.accept(biFunction.apply(itemStack, lootContext));
+    static Consumer<ItemStack> decorate(
+        final BiFunction<ItemStack, LootContext, ItemStack> function, final Consumer<ItemStack> output, final LootContext context
+    ) {
+        return drop -> output.accept(function.apply(drop, context));
     }
 
     interface Builder {

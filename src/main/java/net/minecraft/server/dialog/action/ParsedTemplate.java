@@ -7,33 +7,31 @@ import java.util.Map;
 import net.minecraft.commands.functions.StringTemplate;
 
 public class ParsedTemplate {
-    public static final Codec<ParsedTemplate> CODEC = Codec.STRING.comapFlatMap(ParsedTemplate::parse, parsedTemplate -> parsedTemplate.raw);
+    public static final Codec<ParsedTemplate> CODEC = Codec.STRING.comapFlatMap(ParsedTemplate::parse, t -> t.raw);
     public static final Codec<String> VARIABLE_CODEC = Codec.STRING
-        .validate(
-            string -> StringTemplate.isValidVariableName(string) ? DataResult.success(string) : DataResult.error(() -> string + " is not a valid input name")
-        );
+        .validate(s -> StringTemplate.isValidVariableName(s) ? DataResult.success(s) : DataResult.error(() -> s + " is not a valid input name"));
     private final String raw;
     private final StringTemplate parsed;
 
-    private ParsedTemplate(String string, StringTemplate stringTemplate) {
-        this.raw = string;
-        this.parsed = stringTemplate;
+    private ParsedTemplate(final String raw, final StringTemplate parsed) {
+        this.raw = raw;
+        this.parsed = parsed;
     }
 
-    private static DataResult<ParsedTemplate> parse(String string) {
-        StringTemplate stringTemplate;
+    private static DataResult<ParsedTemplate> parse(final String value) {
+        StringTemplate template;
         try {
-            stringTemplate = StringTemplate.fromString(string);
-        } catch (Exception exception) {
-            return DataResult.error(() -> "Failed to parse template " + string + ": " + exception.getMessage());
+            template = StringTemplate.fromString(value);
+        } catch (Exception e) {
+            return DataResult.error(() -> "Failed to parse template " + value + ": " + e.getMessage());
         }
 
-        return DataResult.success(new ParsedTemplate(string, stringTemplate));
+        return DataResult.success(new ParsedTemplate(value, template));
     }
 
-    public String instantiate(Map<String, String> map) {
-        List<String> list = this.parsed.variables().stream().map(string -> map.getOrDefault(string, "")).toList();
-        return this.parsed.substitute(list);
+    public String instantiate(final Map<String, String> arguments) {
+        List<String> values = this.parsed.variables().stream().map(k -> arguments.getOrDefault(k, "")).toList();
+        return this.parsed.substitute(values);
     }
 }
 

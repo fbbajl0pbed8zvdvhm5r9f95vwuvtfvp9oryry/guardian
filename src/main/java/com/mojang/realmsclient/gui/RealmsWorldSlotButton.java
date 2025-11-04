@@ -15,60 +15,62 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldSlotButton extends Button {
-    private static final ResourceLocation SLOT_FRAME_SPRITE = ResourceLocation.withDefaultNamespace("widget/slot_frame");
-    public static final ResourceLocation EMPTY_SLOT_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/realms/empty_frame.png");
-    public static final ResourceLocation DEFAULT_WORLD_SLOT_1 = ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_0.png");
-    public static final ResourceLocation DEFAULT_WORLD_SLOT_2 = ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_2.png");
-    public static final ResourceLocation DEFAULT_WORLD_SLOT_3 = ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_3.png");
+    private static final Identifier SLOT_FRAME_SPRITE = Identifier.withDefaultNamespace("widget/slot_frame");
+    public static final Identifier EMPTY_SLOT_LOCATION = Identifier.withDefaultNamespace("textures/gui/realms/empty_frame.png");
+    public static final Identifier DEFAULT_WORLD_SLOT_1 = Identifier.withDefaultNamespace("textures/gui/title/background/panorama_0.png");
+    public static final Identifier DEFAULT_WORLD_SLOT_2 = Identifier.withDefaultNamespace("textures/gui/title/background/panorama_2.png");
+    public static final Identifier DEFAULT_WORLD_SLOT_3 = Identifier.withDefaultNamespace("textures/gui/title/background/panorama_3.png");
     private static final Component SWITCH_TO_MINIGAME_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip.minigame");
     private static final Component SWITCH_TO_WORLD_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip");
-    static final Component MINIGAME = Component.translatable("mco.worldSlot.minigame");
+    private static final Component MINIGAME = Component.translatable("mco.worldSlot.minigame");
     private static final int WORLD_NAME_MAX_WIDTH = 64;
     private static final String DOTS = "...";
     private final int slotIndex;
     private RealmsWorldSlotButton.State state;
 
-    public RealmsWorldSlotButton(int i, int j, int k, int l, int m, RealmsServer realmsServer, Button.OnPress onPress) {
-        super(i, j, k, l, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
-        this.slotIndex = m;
-        this.state = this.setServerData(realmsServer);
+    public RealmsWorldSlotButton(
+        final int x, final int y, final int width, final int height, final int slotIndex, final RealmsServer serverData, final Button.OnPress onPress
+    ) {
+        super(x, y, width, height, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
+        this.slotIndex = slotIndex;
+        this.state = this.setServerData(serverData);
     }
 
     public RealmsWorldSlotButton.State getState() {
         return this.state;
     }
 
-    public RealmsWorldSlotButton.State setServerData(RealmsServer realmsServer) {
-        this.state = new RealmsWorldSlotButton.State(realmsServer, this.slotIndex);
-        this.setTooltipAndNarration(this.state, realmsServer.minigameName);
+    public RealmsWorldSlotButton.State setServerData(final RealmsServer serverData) {
+        this.state = new RealmsWorldSlotButton.State(serverData, this.slotIndex);
+        this.setTooltipAndNarration(this.state, serverData.minigameName);
         return this.state;
     }
 
-    private void setTooltipAndNarration(RealmsWorldSlotButton.State state, @Nullable String string) {
-        Component component = switch (state.action) {
+    private void setTooltipAndNarration(final RealmsWorldSlotButton.State state, final @Nullable String minigameName) {
+        Component tooltipComponent = switch (state.action) {
             case SWITCH_SLOT -> state.minigame ? SWITCH_TO_MINIGAME_SLOT_TOOLTIP : SWITCH_TO_WORLD_SLOT_TOOLTIP;
             default -> null;
         };
-        if (component != null) {
-            this.setTooltip(Tooltip.create(component));
+        if (tooltipComponent != null) {
+            this.setTooltip(Tooltip.create(tooltipComponent));
         }
 
-        MutableComponent mutableComponent = Component.literal(state.slotName);
-        if (state.minigame && string != null) {
-            mutableComponent = mutableComponent.append(CommonComponents.SPACE).append(string);
+        MutableComponent slotContents = Component.literal(state.slotName);
+        if (state.minigame && minigameName != null) {
+            slotContents = slotContents.append(CommonComponents.SPACE).append(minigameName);
         }
 
-        this.setMessage(mutableComponent);
+        this.setMessage(slotContents);
     }
 
-    static RealmsWorldSlotButton.Action getAction(boolean bl, boolean bl2, boolean bl3) {
-        return bl || bl2 && bl3 ? RealmsWorldSlotButton.Action.NOTHING : RealmsWorldSlotButton.Action.SWITCH_SLOT;
+    private static RealmsWorldSlotButton.Action getAction(final boolean activeSlot, final boolean empty, final boolean expired) {
+        return activeSlot || empty && expired ? RealmsWorldSlotButton.Action.NOTHING : RealmsWorldSlotButton.Action.SWITCH_SLOT;
     }
 
     @Override
@@ -77,60 +79,58 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-        int k = this.getX();
-        int l = this.getY();
-        boolean bl = this.isHoveredOrFocused();
-        ResourceLocation resourceLocation;
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        int x = this.getX();
+        int y = this.getY();
+        boolean hoveredOrFocused = this.isHoveredOrFocused();
+        Identifier texture;
         if (this.state.minigame) {
-            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);
+            texture = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);
         } else if (this.state.empty) {
-            resourceLocation = EMPTY_SLOT_LOCATION;
+            texture = EMPTY_SLOT_LOCATION;
         } else if (this.state.image != null && this.state.imageId != -1L) {
-            resourceLocation = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);
+            texture = RealmsTextureManager.worldTemplate(String.valueOf(this.state.imageId), this.state.image);
         } else if (this.slotIndex == 1) {
-            resourceLocation = DEFAULT_WORLD_SLOT_1;
+            texture = DEFAULT_WORLD_SLOT_1;
         } else if (this.slotIndex == 2) {
-            resourceLocation = DEFAULT_WORLD_SLOT_2;
+            texture = DEFAULT_WORLD_SLOT_2;
         } else if (this.slotIndex == 3) {
-            resourceLocation = DEFAULT_WORLD_SLOT_3;
+            texture = DEFAULT_WORLD_SLOT_3;
         } else {
-            resourceLocation = EMPTY_SLOT_LOCATION;
+            texture = EMPTY_SLOT_LOCATION;
         }
 
-        int m = -1;
+        int color = -1;
         if (!this.state.activeSlot) {
-            m = ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F);
+            color = ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F);
         }
 
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, k + 1, l + 1, 0.0F, 0.0F, this.width - 2, this.height - 2, 74, 74, 74, 74, m);
-        if (bl && this.state.action != RealmsWorldSlotButton.Action.NOTHING) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, k, l, this.width, this.height);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x + 1, y + 1, 0.0F, 0.0F, this.width - 2, this.height - 2, 74, 74, 74, 74, color);
+        if (hoveredOrFocused && this.state.action != RealmsWorldSlotButton.Action.NOTHING) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, x, y, this.width, this.height);
         } else if (this.state.activeSlot) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, k, l, this.width, this.height, ARGB.colorFromFloat(1.0F, 0.8F, 0.8F, 0.8F));
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, x, y, this.width, this.height, ARGB.colorFromFloat(1.0F, 0.8F, 0.8F, 0.8F));
         } else {
-            guiGraphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, k, l, this.width, this.height, ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F)
-            );
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, x, y, this.width, this.height, ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F));
         }
 
         if (this.state.hardcore) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_MODE_SPRITE, k + 3, l + 4, 9, 8);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_MODE_SPRITE, x + 3, y + 4, 9, 8);
         }
 
         Font font = Minecraft.getInstance().font;
-        String string = this.state.slotName;
-        if (font.width(string) > 64) {
-            string = font.plainSubstrByWidth(string, 64 - font.width("...")) + "...";
+        String slotName = this.state.slotName;
+        if (font.width(slotName) > 64) {
+            slotName = font.plainSubstrByWidth(slotName, 64 - font.width("...")) + "...";
         }
 
-        guiGraphics.drawCenteredString(font, string, k + this.width / 2, l + this.height - 14, -1);
+        graphics.drawCenteredString(font, slotName, x + this.width / 2, y + this.height - 14, -1);
         if (this.state.activeSlot) {
-            guiGraphics.drawCenteredString(
+            graphics.drawCenteredString(
                 font,
                 RealmsMainScreen.getVersionComponent(this.state.slotVersion, this.state.compatibility.isCompatible()),
-                k + this.width / 2,
-                l + this.height + 2,
+                x + this.width / 2,
+                y + this.height + 2,
                 -1
             );
         }
@@ -144,41 +144,41 @@ public class RealmsWorldSlotButton extends Button {
 
     @Environment(EnvType.CLIENT)
     public static class State {
-        final String slotName;
-        final String slotVersion;
-        final RealmsServer.Compatibility compatibility;
-        final long imageId;
-        final @Nullable String image;
+        private final String slotName;
+        private final String slotVersion;
+        private final RealmsServer.Compatibility compatibility;
+        private final long imageId;
+        private final @Nullable String image;
         public final boolean empty;
         public final boolean minigame;
         public final RealmsWorldSlotButton.Action action;
         public final boolean hardcore;
         public final boolean activeSlot;
 
-        public State(RealmsServer realmsServer, int i) {
-            this.minigame = i == 4;
+        public State(final RealmsServer serverData, final int slotIndex) {
+            this.minigame = slotIndex == 4;
             if (this.minigame) {
                 this.slotName = RealmsWorldSlotButton.MINIGAME.getString();
-                this.imageId = realmsServer.minigameId;
-                this.image = realmsServer.minigameImage;
-                this.empty = realmsServer.minigameId == -1;
+                this.imageId = serverData.minigameId;
+                this.image = serverData.minigameImage;
+                this.empty = serverData.minigameId == -1;
                 this.slotVersion = "";
                 this.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
                 this.hardcore = false;
-                this.activeSlot = realmsServer.isMinigameActive();
+                this.activeSlot = serverData.isMinigameActive();
             } else {
-                RealmsSlot realmsSlot = realmsServer.slots.get(i);
-                this.slotName = realmsSlot.options.getSlotName(i);
-                this.imageId = realmsSlot.options.templateId;
-                this.image = realmsSlot.options.templateImage;
-                this.empty = realmsSlot.options.empty;
-                this.slotVersion = realmsSlot.options.version;
-                this.compatibility = realmsSlot.options.compatibility;
-                this.hardcore = realmsSlot.isHardcore();
-                this.activeSlot = realmsServer.activeSlot == i && !realmsServer.isMinigameActive();
+                RealmsSlot slot = serverData.slots.get(slotIndex);
+                this.slotName = slot.options.getSlotName(slotIndex);
+                this.imageId = slot.options.templateId;
+                this.image = slot.options.templateImage;
+                this.empty = slot.options.empty;
+                this.slotVersion = slot.options.version;
+                this.compatibility = slot.options.compatibility;
+                this.hardcore = slot.isHardcore();
+                this.activeSlot = serverData.activeSlot == slotIndex && !serverData.isMinigameActive();
             }
 
-            this.action = RealmsWorldSlotButton.getAction(this.activeSlot, this.empty, realmsServer.expired);
+            this.action = RealmsWorldSlotButton.getAction(this.activeSlot, this.empty, serverData.expired);
         }
     }
 }

@@ -14,8 +14,8 @@ import net.minecraft.util.RandomSource;
 public class WaterCurrentDownParticle extends SingleQuadParticle {
     private float angle;
 
-    WaterCurrentDownParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, textureAtlasSprite);
+    private WaterCurrentDownParticle(final ClientLevel level, final double x, final double y, final double z, final TextureAtlasSprite sprite) {
+        super(level, x, y, z, sprite);
         this.lifetime = (int)(Math.random() * 60.0) + 30;
         this.hasPhysics = false;
         this.xd = 0.0;
@@ -39,7 +39,7 @@ public class WaterCurrentDownParticle extends SingleQuadParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         } else {
-            float f = 0.6F;
+            float radius = 0.6F;
             this.xd = this.xd + 0.6F * Mth.cos(this.angle);
             this.zd = this.zd + 0.6F * Mth.sin(this.angle);
             this.xd *= 0.07;
@@ -57,22 +57,22 @@ public class WaterCurrentDownParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new WaterCurrentDownParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
+            return new WaterCurrentDownParticle(level, x, y, z, this.sprite.get(random));
         }
     }
 }

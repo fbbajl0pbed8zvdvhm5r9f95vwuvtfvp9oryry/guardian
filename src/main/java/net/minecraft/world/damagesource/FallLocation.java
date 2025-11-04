@@ -18,7 +18,7 @@ public record FallLocation(String id) {
     public static final FallLocation OTHER_CLIMBABLE = new FallLocation("other_climbable");
     public static final FallLocation WATER = new FallLocation("water");
 
-    public static FallLocation blockToFallLocation(BlockState blockState) {
+    public static FallLocation blockToFallLocation(final BlockState blockState) {
         if (blockState.is(Blocks.LADDER) || blockState.is(BlockTags.TRAPDOORS)) {
             return LADDER;
         } else if (blockState.is(Blocks.VINE)) {
@@ -32,13 +32,13 @@ public record FallLocation(String id) {
         }
     }
 
-    public static @Nullable FallLocation getCurrentFallLocation(LivingEntity livingEntity) {
-        Optional<BlockPos> optional = livingEntity.getLastClimbablePos();
-        if (optional.isPresent()) {
-            BlockState blockState = livingEntity.level().getBlockState(optional.get());
+    public static @Nullable FallLocation getCurrentFallLocation(final LivingEntity mob) {
+        Optional<BlockPos> lastClimbablePos = mob.getLastClimbablePos();
+        if (lastClimbablePos.isPresent()) {
+            BlockState blockState = mob.level().getBlockState(lastClimbablePos.get());
             return blockToFallLocation(blockState);
         } else {
-            return livingEntity.isInWater() ? WATER : null;
+            return mob.isInWater() ? WATER : null;
         }
     }
 

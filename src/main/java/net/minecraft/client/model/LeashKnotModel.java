@@ -15,16 +15,16 @@ public class LeashKnotModel extends EntityModel<EntityRenderState> {
     private static final String KNOT = "knot";
     private final ModelPart knot;
 
-    public LeashKnotModel(ModelPart modelPart) {
-        super(modelPart);
-        this.knot = modelPart.getChild("knot");
+    public LeashKnotModel(final ModelPart root) {
+        super(root);
+        this.knot = root.getChild("knot");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild("knot", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -8.0F, -3.0F, 6.0F, 8.0F, 6.0F), PartPose.ZERO);
-        return LayerDefinition.create(meshDefinition, 32, 32);
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("knot", CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -8.0F, -3.0F, 6.0F, 8.0F, 6.0F), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 32, 32);
     }
 }
 

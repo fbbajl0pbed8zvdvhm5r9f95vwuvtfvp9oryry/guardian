@@ -38,102 +38,102 @@ public class MinecraftServerGui extends JComponent {
     private final DedicatedServer server;
     private Thread logAppenderThread;
     private final Collection<Runnable> finalizers = Lists.newArrayList();
-    final AtomicBoolean isClosing = new AtomicBoolean();
+    private final AtomicBoolean isClosing = new AtomicBoolean();
 
-    public static MinecraftServerGui showFrameFor(final DedicatedServer dedicatedServer) {
+    public static MinecraftServerGui showFrameFor(final DedicatedServer server) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception var3) {
         }
 
-        final JFrame jFrame = new JFrame("Minecraft server");
-        final MinecraftServerGui minecraftServerGui = new MinecraftServerGui(dedicatedServer);
-        jFrame.setDefaultCloseOperation(2);
-        jFrame.add(minecraftServerGui);
-        jFrame.pack();
-        jFrame.setLocationRelativeTo(null);
-        jFrame.setVisible(true);
-        jFrame.addWindowListener(new WindowAdapter() {
+        final JFrame frame = new JFrame("Minecraft server");
+        final MinecraftServerGui gui = new MinecraftServerGui(server);
+        frame.setDefaultCloseOperation(2);
+        frame.add(gui);
+        frame.pack();
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+        frame.addWindowListener(new WindowAdapter() {
             @Override
-            public void windowClosing(WindowEvent windowEvent) {
-                if (!minecraftServerGui.isClosing.getAndSet(true)) {
-                    jFrame.setTitle("Minecraft server - shutting down!");
-                    dedicatedServer.halt(true);
-                    minecraftServerGui.runFinalizers();
+            public void windowClosing(final WindowEvent event) {
+                if (!gui.isClosing.getAndSet(true)) {
+                    frame.setTitle("Minecraft server - shutting down!");
+                    server.halt(true);
+                    gui.runFinalizers();
                 }
             }
         });
-        minecraftServerGui.addFinalizer(jFrame::dispose);
-        minecraftServerGui.start();
-        return minecraftServerGui;
+        gui.addFinalizer(frame::dispose);
+        gui.start();
+        return gui;
     }
 
-    private MinecraftServerGui(DedicatedServer dedicatedServer) {
-        this.server = dedicatedServer;
+    private MinecraftServerGui(final DedicatedServer server) {
+        this.server = server;
         this.setPreferredSize(new Dimension(854, 480));
         this.setLayout(new BorderLayout());
 
         try {
             this.add(this.buildChatPanel(), "Center");
             this.add(this.buildInfoPanel(), "West");
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't build server GUI", exception);
+        } catch (Exception e) {
+            LOGGER.error("Couldn't build server GUI", e);
         }
     }
 
-    public void addFinalizer(Runnable runnable) {
-        this.finalizers.add(runnable);
+    public void addFinalizer(final Runnable finalizer) {
+        this.finalizers.add(finalizer);
     }
 
     private JComponent buildInfoPanel() {
-        JPanel jPanel = new JPanel(new BorderLayout());
-        StatsComponent statsComponent = new StatsComponent(this.server);
-        this.finalizers.add(statsComponent::close);
-        jPanel.add(statsComponent, "North");
-        jPanel.add(this.buildPlayerPanel(), "Center");
-        jPanel.setBorder(new TitledBorder(new EtchedBorder(), "Stats"));
-        return jPanel;
+        JPanel panel = new JPanel(new BorderLayout());
+        StatsComponent comp = new StatsComponent(this.server);
+        this.finalizers.add(comp::close);
+        panel.add(comp, "North");
+        panel.add(this.buildPlayerPanel(), "Center");
+        panel.setBorder(new TitledBorder(new EtchedBorder(), "Stats"));
+        return panel;
     }
 
     private JComponent buildPlayerPanel() {
-        JList<?> jList = new PlayerListComponent(this.server);
-        JScrollPane jScrollPane = new JScrollPane(jList, 22, 30);
-        jScrollPane.setBorder(new TitledBorder(new EtchedBorder(), "Players"));
-        return jScrollPane;
+        JList<?> playerList = new PlayerListComponent(this.server);
+        JScrollPane scrollPane = new JScrollPane(playerList, 22, 30);
+        scrollPane.setBorder(new TitledBorder(new EtchedBorder(), "Players"));
+        return scrollPane;
     }
 
     private JComponent buildChatPanel() {
-        JPanel jPanel = new JPanel(new BorderLayout());
-        JTextArea jTextArea = new JTextArea();
-        JScrollPane jScrollPane = new JScrollPane(jTextArea, 22, 30);
-        jTextArea.setEditable(false);
-        jTextArea.setFont(MONOSPACED);
-        JTextField jTextField = new JTextField();
-        jTextField.addActionListener(actionEvent -> {
-            String string = jTextField.getText().trim();
-            if (!string.isEmpty()) {
-                this.server.handleConsoleInput(string, this.server.createCommandSourceStack());
+        JPanel panel = new JPanel(new BorderLayout());
+        JTextArea chatArea = new JTextArea();
+        JScrollPane scrollPane = new JScrollPane(chatArea, 22, 30);
+        chatArea.setEditable(false);
+        chatArea.setFont(MONOSPACED);
+        JTextField chatField = new JTextField();
+        chatField.addActionListener(event -> {
+            String text = chatField.getText().trim();
+            if (!text.isEmpty()) {
+                this.server.handleConsoleInput(text, this.server.createCommandSourceStack());
             }
 
-            jTextField.setText("");
+            chatField.setText("");
         });
-        jTextArea.addFocusListener(new FocusAdapter() {
+        chatArea.addFocusListener(new FocusAdapter() {
             @Override
-            public void focusGained(FocusEvent focusEvent) {
+            public void focusGained(final FocusEvent arg0) {
             }
         });
-        jPanel.add(jScrollPane, "Center");
-        jPanel.add(jTextField, "South");
-        jPanel.setBorder(new TitledBorder(new EtchedBorder(), "Log and chat"));
+        panel.add(scrollPane, "Center");
+        panel.add(chatField, "South");
+        panel.setBorder(new TitledBorder(new EtchedBorder(), "Log and chat"));
         this.logAppenderThread = new Thread(() -> {
-            String string;
-            while ((string = LogQueues.getNextLogEvent("ServerGuiConsole")) != null) {
-                this.print(jTextArea, jScrollPane, string);
+            String line;
+            while ((line = LogQueues.getNextLogEvent("ServerGuiConsole")) != null) {
+                this.print(chatArea, scrollPane, line);
             }
         });
         this.logAppenderThread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
         this.logAppenderThread.setDaemon(true);
-        return jPanel;
+        return panel;
     }
 
     public void start() {
@@ -146,28 +146,28 @@ public class MinecraftServerGui extends JComponent {
         }
     }
 
-    void runFinalizers() {
+    private void runFinalizers() {
         this.finalizers.forEach(Runnable::run);
     }
 
-    public void print(JTextArea jTextArea, JScrollPane jScrollPane, String string) {
+    public void print(final JTextArea console, final JScrollPane scrollPane, final String line) {
         if (!SwingUtilities.isEventDispatchThread()) {
-            SwingUtilities.invokeLater(() -> this.print(jTextArea, jScrollPane, string));
+            SwingUtilities.invokeLater(() -> this.print(console, scrollPane, line));
         } else {
-            Document document = jTextArea.getDocument();
-            JScrollBar jScrollBar = jScrollPane.getVerticalScrollBar();
-            boolean bl = false;
-            if (jScrollPane.getViewport().getView() == jTextArea) {
-                bl = jScrollBar.getValue() + jScrollBar.getSize().getHeight() + MONOSPACED.getSize() * 4 > jScrollBar.getMaximum();
+            Document document = console.getDocument();
+            JScrollBar scrollBar = scrollPane.getVerticalScrollBar();
+            boolean shouldScroll = false;
+            if (scrollPane.getViewport().getView() == console) {
+                shouldScroll = scrollBar.getValue() + scrollBar.getSize().getHeight() + MONOSPACED.getSize() * 4 > scrollBar.getMaximum();
             }
 
             try {
-                document.insertString(document.getLength(), string, null);
+                document.insertString(document.getLength(), line, null);
             } catch (BadLocationException var8) {
             }
 
-            if (bl) {
-                jScrollBar.setValue(Integer.MAX_VALUE);
+            if (shouldScroll) {
+                scrollBar.setValue(Integer.MAX_VALUE);
             }
         }
     }

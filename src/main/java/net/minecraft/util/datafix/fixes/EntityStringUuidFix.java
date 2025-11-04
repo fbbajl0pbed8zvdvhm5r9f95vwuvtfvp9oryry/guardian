@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class EntityStringUuidFix extends DataFix {
-    public EntityStringUuidFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityStringUuidFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
@@ -17,17 +17,17 @@ public class EntityStringUuidFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "EntityStringUuidFix",
             this.getInputSchema().getType(References.ENTITY),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> {
-                    Optional<String> optional = dynamic.get("UUID").asString().result();
-                    if (optional.isPresent()) {
-                        UUID uUID = UUID.fromString(optional.get());
-                        return dynamic.remove("UUID")
-                            .set("UUIDMost", dynamic.createLong(uUID.getMostSignificantBits()))
-                            .set("UUIDLeast", dynamic.createLong(uUID.getLeastSignificantBits()));
+                tag -> {
+                    Optional<String> uuidString = tag.get("UUID").asString().result();
+                    if (uuidString.isPresent()) {
+                        UUID uuid = UUID.fromString(uuidString.get());
+                        return tag.remove("UUID")
+                            .set("UUIDMost", tag.createLong(uuid.getMostSignificantBits()))
+                            .set("UUIDLeast", tag.createLong(uuid.getLeastSignificantBits()));
                     } else {
-                        return dynamic;
+                        return tag;
                     }
                 }
             )

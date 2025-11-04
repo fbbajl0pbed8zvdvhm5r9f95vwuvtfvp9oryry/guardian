@@ -14,23 +14,21 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class IglooStructure extends Structure {
     public static final MapCodec<IglooStructure> CODEC = simpleCodec(IglooStructure::new);
 
-    public IglooStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public IglooStructure(final Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        return onTopOfChunkCenter(
-            generationContext, Heightmap.Types.WORLD_SURFACE_WG, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, generationContext)
-        );
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder -> this.generatePieces(builder, context));
     }
 
-    private void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        ChunkPos chunkPos = generationContext.chunkPos();
-        WorldgenRandom worldgenRandom = generationContext.random();
-        BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 90, chunkPos.getMinBlockZ());
-        Rotation rotation = Rotation.getRandom(worldgenRandom);
-        IglooPieces.addPieces(generationContext.structureTemplateManager(), blockPos, rotation, structurePiecesBuilder, worldgenRandom);
+    private void generatePieces(final StructurePiecesBuilder builder, final Structure.GenerationContext context) {
+        ChunkPos chunkPos = context.chunkPos();
+        WorldgenRandom random = context.random();
+        BlockPos startPos = new BlockPos(chunkPos.getMinBlockX(), 90, chunkPos.getMinBlockZ());
+        Rotation rotation = Rotation.getRandom(random);
+        IglooPieces.addPieces(context.structureTemplateManager(), startPos, rotation, builder, random);
     }
 
     @Override

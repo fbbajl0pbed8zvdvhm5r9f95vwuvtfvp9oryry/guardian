@@ -21,40 +21,41 @@ import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.BlockPredicate;
-import net.minecraft.advancements.critereon.ChanneledLightningTrigger;
-import net.minecraft.advancements.critereon.DamagePredicate;
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
-import net.minecraft.advancements.critereon.DataComponentMatchers;
-import net.minecraft.advancements.critereon.DistancePredicate;
-import net.minecraft.advancements.critereon.DistanceTrigger;
-import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.FallAfterExplosionTrigger;
-import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger;
-import net.minecraft.advancements.critereon.KilledByArrowTrigger;
-import net.minecraft.advancements.critereon.KilledTrigger;
-import net.minecraft.advancements.critereon.LightningBoltPredicate;
-import net.minecraft.advancements.critereon.LightningStrikeTrigger;
-import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.LootTableTrigger;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.PlayerHurtEntityTrigger;
-import net.minecraft.advancements.critereon.PlayerInteractTrigger;
-import net.minecraft.advancements.critereon.PlayerPredicate;
-import net.minecraft.advancements.critereon.PlayerTrigger;
-import net.minecraft.advancements.critereon.RecipeCraftedTrigger;
-import net.minecraft.advancements.critereon.ShotCrossbowTrigger;
-import net.minecraft.advancements.critereon.SlideDownBlockTrigger;
-import net.minecraft.advancements.critereon.StatePropertiesPredicate;
-import net.minecraft.advancements.critereon.SummonedEntityTrigger;
-import net.minecraft.advancements.critereon.TagPredicate;
-import net.minecraft.advancements.critereon.TargetBlockTrigger;
-import net.minecraft.advancements.critereon.TradeTrigger;
-import net.minecraft.advancements.critereon.UsedTotemTrigger;
-import net.minecraft.advancements.critereon.UsingItemTrigger;
+import net.minecraft.advancements.criterion.BlockPredicate;
+import net.minecraft.advancements.criterion.ChanneledLightningTrigger;
+import net.minecraft.advancements.criterion.DamagePredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.criterion.DistancePredicate;
+import net.minecraft.advancements.criterion.DistanceTrigger;
+import net.minecraft.advancements.criterion.EntityEquipmentPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.FallAfterExplosionTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemUsedOnLocationTrigger;
+import net.minecraft.advancements.criterion.KilledByArrowTrigger;
+import net.minecraft.advancements.criterion.KilledTrigger;
+import net.minecraft.advancements.criterion.LightningBoltPredicate;
+import net.minecraft.advancements.criterion.LightningStrikeTrigger;
+import net.minecraft.advancements.criterion.LocationPredicate;
+import net.minecraft.advancements.criterion.LootTableTrigger;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.PlayerHurtEntityTrigger;
+import net.minecraft.advancements.criterion.PlayerInteractTrigger;
+import net.minecraft.advancements.criterion.PlayerPredicate;
+import net.minecraft.advancements.criterion.PlayerTrigger;
+import net.minecraft.advancements.criterion.RecipeCraftedTrigger;
+import net.minecraft.advancements.criterion.ShotCrossbowTrigger;
+import net.minecraft.advancements.criterion.SlideDownBlockTrigger;
+import net.minecraft.advancements.criterion.SpearMobsTrigger;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
+import net.minecraft.advancements.criterion.SummonedEntityTrigger;
+import net.minecraft.advancements.criterion.TagPredicate;
+import net.minecraft.advancements.criterion.TargetBlockTrigger;
+import net.minecraft.advancements.criterion.TradeTrigger;
+import net.minecraft.advancements.criterion.UsedTotemTrigger;
+import net.minecraft.advancements.criterion.UsingItemTrigger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -69,8 +70,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.advancements.AdvancementSubProvider;
 import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -159,35 +160,37 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         EntityType.ZOMBIE_NAUTILUS
     );
 
-    private static Criterion<LightningStrikeTrigger.TriggerInstance> fireCountAndBystander(MinMaxBounds.Ints ints, Optional<EntityPredicate> optional) {
+    private static Criterion<LightningStrikeTrigger.TriggerInstance> fireCountAndBystander(
+        final MinMaxBounds.Ints fireCount, final Optional<EntityPredicate> bystander
+    ) {
         return LightningStrikeTrigger.TriggerInstance.lightningStrike(
             Optional.of(
                 EntityPredicate.Builder.entity()
                     .distance(DistancePredicate.absolute(MinMaxBounds.Doubles.atMost(30.0)))
-                    .subPredicate(LightningBoltPredicate.blockSetOnFire(ints))
+                    .subPredicate(LightningBoltPredicate.blockSetOnFire(fireCount))
                     .build()
             ),
-            optional
+            bystander
         );
     }
 
-    private static Criterion<UsingItemTrigger.TriggerInstance> lookAtThroughItem(EntityPredicate.Builder builder, ItemPredicate.Builder builder2) {
+    private static Criterion<UsingItemTrigger.TriggerInstance> lookAtThroughItem(final EntityPredicate.Builder lookingAt, final ItemPredicate.Builder with) {
         return UsingItemTrigger.TriggerInstance.lookingAt(
-            EntityPredicate.Builder.entity().subPredicate(PlayerPredicate.Builder.player().setLookingAt(builder).build()), builder2
+            EntityPredicate.Builder.entity().subPredicate(PlayerPredicate.Builder.player().setLookingAt(lookingAt).build()), with
         );
     }
 
     @Override
-    public void generate(HolderLookup.Provider provider, Consumer<AdvancementHolder> consumer) {
-        HolderLookup<EntityType<?>> holderLookup = provider.lookupOrThrow(Registries.ENTITY_TYPE);
-        HolderLookup<Item> holderLookup2 = provider.lookupOrThrow(Registries.ITEM);
-        HolderLookup<Block> holderLookup3 = provider.lookupOrThrow(Registries.BLOCK);
-        AdvancementHolder advancementHolder = Advancement.Builder.advancement()
+    public void generate(final HolderLookup.Provider registries, final Consumer<AdvancementHolder> output) {
+        HolderLookup<EntityType<?>> entityTypes = registries.lookupOrThrow(Registries.ENTITY_TYPE);
+        HolderLookup<Item> items = registries.lookupOrThrow(Registries.ITEM);
+        HolderLookup<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
+        AdvancementHolder root = Advancement.Builder.advancement()
             .display(
                 Items.MAP,
                 Component.translatable("advancements.adventure.root.title"),
                 Component.translatable("advancements.adventure.root.description"),
-                ResourceLocation.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
+                Identifier.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
                 AdvancementType.TASK,
                 false,
                 false,
@@ -196,9 +199,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .requirements(AdvancementRequirements.Strategy.OR)
             .addCriterion("killed_something", KilledTrigger.TriggerInstance.playerKilledEntity())
             .addCriterion("killed_by_something", KilledTrigger.TriggerInstance.entityKilledPlayer())
-            .save(consumer, "adventure/root");
-        AdvancementHolder advancementHolder2 = Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .save(output, "adventure/root");
+        AdvancementHolder sleepInBed = Advancement.Builder.advancement()
+            .parent(root)
             .display(
                 Blocks.RED_BED,
                 Component.translatable("advancements.adventure.sleep_in_bed.title"),
@@ -210,10 +213,10 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("slept_in_bed", PlayerTrigger.TriggerInstance.sleptInBed())
-            .save(consumer, "adventure/sleep_in_bed");
-        createAdventuringTime(provider, consumer, advancementHolder2, MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD);
-        AdvancementHolder advancementHolder3 = Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .save(output, "adventure/sleep_in_bed");
+        createAdventuringTime(registries, output, sleepInBed, MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD);
+        AdvancementHolder trade = Advancement.Builder.advancement()
+            .parent(root)
             .display(
                 Items.EMERALD,
                 Component.translatable("advancements.adventure.trade.title"),
@@ -225,9 +228,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("traded", TradeTrigger.TriggerInstance.tradedWithVillager())
-            .save(consumer, "adventure/trade");
+            .save(output, "adventure/trade");
         Advancement.Builder.advancement()
-            .parent(advancementHolder3)
+            .parent(trade)
             .display(
                 Items.EMERALD,
                 Component.translatable("advancements.adventure.trade_at_world_height.title"),
@@ -244,12 +247,10 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     EntityPredicate.Builder.entity().located(LocationPredicate.Builder.atYLocation(MinMaxBounds.Doubles.atLeast(319.0)))
                 )
             )
-            .save(consumer, "adventure/trade_at_world_height");
-        AdvancementHolder advancementHolder4 = createMonsterHunterAdvancement(
-            advancementHolder, consumer, holderLookup, validateMobsToKill(MOBS_TO_KILL, holderLookup)
-        );
-        AdvancementHolder advancementHolder5 = Advancement.Builder.advancement()
-            .parent(advancementHolder4)
+            .save(output, "adventure/trade_at_world_height");
+        AdvancementHolder killAMob = createMonsterHunterAdvancement(root, output, entityTypes, validateMobsToKill(MOBS_TO_KILL, entityTypes));
+        AdvancementHolder shootArrow = Advancement.Builder.advancement()
+            .parent(killAMob)
             .display(
                 Items.BOW,
                 Component.translatable("advancements.adventure.shoot_arrow.title"),
@@ -267,13 +268,13 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                         .type(
                             DamageSourcePredicate.Builder.damageType()
                                 .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
-                                .direct(EntityPredicate.Builder.entity().of(holderLookup, EntityTypeTags.ARROWS))
+                                .direct(EntityPredicate.Builder.entity().of(entityTypes, EntityTypeTags.ARROWS))
                         )
                 )
             )
-            .save(consumer, "adventure/shoot_arrow");
-        AdvancementHolder advancementHolder6 = Advancement.Builder.advancement()
-            .parent(advancementHolder4)
+            .save(output, "adventure/shoot_arrow");
+        AdvancementHolder throwTrident = Advancement.Builder.advancement()
+            .parent(killAMob)
             .display(
                 Items.TRIDENT,
                 Component.translatable("advancements.adventure.throw_trident.title"),
@@ -291,13 +292,13 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                         .type(
                             DamageSourcePredicate.Builder.damageType()
                                 .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
-                                .direct(EntityPredicate.Builder.entity().of(holderLookup, EntityType.TRIDENT))
+                                .direct(EntityPredicate.Builder.entity().of(entityTypes, EntityType.TRIDENT))
                         )
                 )
             )
-            .save(consumer, "adventure/throw_trident");
+            .save(output, "adventure/throw_trident");
         Advancement.Builder.advancement()
-            .parent(advancementHolder6)
+            .parent(throwTrident)
             .display(
                 Items.TRIDENT,
                 Component.translatable("advancements.adventure.very_very_frightening.title"),
@@ -310,11 +311,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "struck_villager",
-                ChanneledLightningTrigger.TriggerInstance.channeledLightning(EntityPredicate.Builder.entity().of(holderLookup, EntityType.VILLAGER))
+                ChanneledLightningTrigger.TriggerInstance.channeledLightning(EntityPredicate.Builder.entity().of(entityTypes, EntityType.VILLAGER))
             )
-            .save(consumer, "adventure/very_very_frightening");
+            .save(output, "adventure/very_very_frightening");
         Advancement.Builder.advancement()
-            .parent(advancementHolder3)
+            .parent(trade)
             .display(
                 Blocks.CARVED_PUMPKIN,
                 Component.translatable("advancements.adventure.summon_iron_golem.title"),
@@ -326,12 +327,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion(
-                "summoned_golem",
-                SummonedEntityTrigger.TriggerInstance.summonedEntity(EntityPredicate.Builder.entity().of(holderLookup, EntityType.IRON_GOLEM))
+                "summoned_golem", SummonedEntityTrigger.TriggerInstance.summonedEntity(EntityPredicate.Builder.entity().of(entityTypes, EntityType.IRON_GOLEM))
             )
-            .save(consumer, "adventure/summon_iron_golem");
+            .save(output, "adventure/summon_iron_golem");
         Advancement.Builder.advancement()
-            .parent(advancementHolder5)
+            .parent(shootArrow)
             .display(
                 Items.ARROW,
                 Component.translatable("advancements.adventure.sniper_duel.title"),
@@ -347,14 +347,14 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "killed_skeleton",
                 KilledTrigger.TriggerInstance.playerKilledEntity(
                     EntityPredicate.Builder.entity()
-                        .of(holderLookup, EntityType.SKELETON)
+                        .of(entityTypes, EntityType.SKELETON)
                         .distance(DistancePredicate.horizontal(MinMaxBounds.Doubles.atLeast(50.0))),
                     DamageSourcePredicate.Builder.damageType().tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
                 )
             )
-            .save(consumer, "adventure/sniper_duel");
+            .save(output, "adventure/sniper_duel");
         Advancement.Builder.advancement()
-            .parent(advancementHolder4)
+            .parent(killAMob)
             .display(
                 Items.TOTEM_OF_UNDYING,
                 Component.translatable("advancements.adventure.totem_of_undying.title"),
@@ -365,10 +365,24 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 true,
                 false
             )
-            .addCriterion("used_totem", UsedTotemTrigger.TriggerInstance.usedTotem(holderLookup2, Items.TOTEM_OF_UNDYING))
-            .save(consumer, "adventure/totem_of_undying");
-        AdvancementHolder advancementHolder7 = Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .addCriterion("used_totem", UsedTotemTrigger.TriggerInstance.usedTotem(items, Items.TOTEM_OF_UNDYING))
+            .save(output, "adventure/totem_of_undying");
+        Advancement.Builder.advancement()
+            .parent(killAMob)
+            .display(
+                Items.IRON_SPEAR,
+                Component.translatable("advancements.adventure.spear_many_mobs.title"),
+                Component.translatable("advancements.adventure.spear_many_mobs.description"),
+                null,
+                AdvancementType.CHALLENGE,
+                true,
+                true,
+                false
+            )
+            .addCriterion("spear_many_mobs", SpearMobsTrigger.TriggerInstance.spearMobs(5))
+            .save(output, "adventure/spear_many_mobs");
+        AdvancementHolder olBetsy = Advancement.Builder.advancement()
+            .parent(root)
             .display(
                 Items.CROSSBOW,
                 Component.translatable("advancements.adventure.ol_betsy.title"),
@@ -379,10 +393,10 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 true,
                 false
             )
-            .addCriterion("shot_crossbow", ShotCrossbowTrigger.TriggerInstance.shotCrossbow(holderLookup2, Items.CROSSBOW))
-            .save(consumer, "adventure/ol_betsy");
+            .addCriterion("shot_crossbow", ShotCrossbowTrigger.TriggerInstance.shotCrossbow(items, Items.CROSSBOW))
+            .save(output, "adventure/ol_betsy");
         Advancement.Builder.advancement()
-            .parent(advancementHolder7)
+            .parent(olBetsy)
             .display(
                 Items.CROSSBOW,
                 Component.translatable("advancements.adventure.whos_the_pillager_now.title"),
@@ -395,11 +409,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "kill_pillager",
-                KilledByArrowTrigger.TriggerInstance.crossbowKilled(holderLookup2, EntityPredicate.Builder.entity().of(holderLookup, EntityType.PILLAGER))
+                KilledByArrowTrigger.TriggerInstance.crossbowKilled(items, EntityPredicate.Builder.entity().of(entityTypes, EntityType.PILLAGER))
             )
-            .save(consumer, "adventure/whos_the_pillager_now");
+            .save(output, "adventure/whos_the_pillager_now");
         Advancement.Builder.advancement()
-            .parent(advancementHolder7)
+            .parent(olBetsy)
             .display(
                 Items.CROSSBOW,
                 Component.translatable("advancements.adventure.two_birds_one_arrow.title"),
@@ -414,14 +428,14 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "two_birds",
                 KilledByArrowTrigger.TriggerInstance.crossbowKilled(
-                    holderLookup2,
-                    EntityPredicate.Builder.entity().of(holderLookup, EntityType.PHANTOM),
-                    EntityPredicate.Builder.entity().of(holderLookup, EntityType.PHANTOM)
+                    items,
+                    EntityPredicate.Builder.entity().of(entityTypes, EntityType.PHANTOM),
+                    EntityPredicate.Builder.entity().of(entityTypes, EntityType.PHANTOM)
                 )
             )
-            .save(consumer, "adventure/two_birds_one_arrow");
+            .save(output, "adventure/two_birds_one_arrow");
         Advancement.Builder.advancement()
-            .parent(advancementHolder7)
+            .parent(olBetsy)
             .display(
                 Items.CROSSBOW,
                 Component.translatable("advancements.adventure.arbalistic.title"),
@@ -433,13 +447,13 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 true
             )
             .rewards(AdvancementRewards.Builder.experience(85))
-            .addCriterion("arbalistic", KilledByArrowTrigger.TriggerInstance.crossbowKilled(holderLookup2, MinMaxBounds.Ints.exactly(5)))
-            .save(consumer, "adventure/arbalistic");
-        HolderLookup.RegistryLookup<BannerPattern> registryLookup = provider.lookupOrThrow(Registries.BANNER_PATTERN);
-        AdvancementHolder advancementHolder8 = Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .addCriterion("arbalistic", KilledByArrowTrigger.TriggerInstance.crossbowKilled(items, MinMaxBounds.Ints.exactly(5)))
+            .save(output, "adventure/arbalistic");
+        HolderLookup.RegistryLookup<BannerPattern> patternLookup = registries.lookupOrThrow(Registries.BANNER_PATTERN);
+        AdvancementHolder raidOmen = Advancement.Builder.advancement()
+            .parent(root)
             .display(
-                Raid.getOminousBannerInstance(registryLookup),
+                Raid.getOminousBannerInstance(patternLookup),
                 Component.translatable("advancements.adventure.voluntary_exile.title"),
                 Component.translatable("advancements.adventure.voluntary_exile.description"),
                 null,
@@ -452,15 +466,15 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "voluntary_exile",
                 KilledTrigger.TriggerInstance.playerKilledEntity(
                     EntityPredicate.Builder.entity()
-                        .of(holderLookup, EntityTypeTags.RAIDERS)
-                        .equipment(EntityEquipmentPredicate.captainPredicate(holderLookup2, registryLookup))
+                        .of(entityTypes, EntityTypeTags.RAIDERS)
+                        .equipment(EntityEquipmentPredicate.captainPredicate(items, patternLookup))
                 )
             )
-            .save(consumer, "adventure/voluntary_exile");
+            .save(output, "adventure/voluntary_exile");
         Advancement.Builder.advancement()
-            .parent(advancementHolder8)
+            .parent(raidOmen)
             .display(
-                Raid.getOminousBannerInstance(registryLookup),
+                Raid.getOminousBannerInstance(patternLookup),
                 Component.translatable("advancements.adventure.hero_of_the_village.title"),
                 Component.translatable("advancements.adventure.hero_of_the_village.description"),
                 null,
@@ -471,9 +485,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .rewards(AdvancementRewards.Builder.experience(100))
             .addCriterion("hero_of_the_village", PlayerTrigger.TriggerInstance.raidWon())
-            .save(consumer, "adventure/hero_of_the_village");
+            .save(output, "adventure/hero_of_the_village");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Blocks.HONEY_BLOCK.asItem(),
                 Component.translatable("advancements.adventure.honey_block_slide.title"),
@@ -485,9 +499,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("honey_block_slide", SlideDownBlockTrigger.TriggerInstance.slidesDownBlock(Blocks.HONEY_BLOCK))
-            .save(consumer, "adventure/honey_block_slide");
+            .save(output, "adventure/honey_block_slide");
         Advancement.Builder.advancement()
-            .parent(advancementHolder5)
+            .parent(shootArrow)
             .display(
                 Blocks.TARGET.asItem(),
                 Component.translatable("advancements.adventure.bullseye.title"),
@@ -508,9 +522,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     )
                 )
             )
-            .save(consumer, "adventure/bullseye");
+            .save(output, "adventure/bullseye");
         Advancement.Builder.advancement()
-            .parent(advancementHolder2)
+            .parent(sleepInBed)
             .display(
                 Items.LEATHER_BOOTS,
                 Component.translatable("advancements.adventure.walk_on_powder_snow_with_leather_boots.title"),
@@ -523,11 +537,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "walk_on_powder_snow_with_leather_boots",
-                PlayerTrigger.TriggerInstance.walkOnBlockWithEquipment(holderLookup3, holderLookup2, Blocks.POWDER_SNOW, Items.LEATHER_BOOTS)
+                PlayerTrigger.TriggerInstance.walkOnBlockWithEquipment(blocks, items, Blocks.POWDER_SNOW, Items.LEATHER_BOOTS)
             )
-            .save(consumer, "adventure/walk_on_powder_snow_with_leather_boots");
+            .save(output, "adventure/walk_on_powder_snow_with_leather_boots");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Items.LIGHTNING_ROD,
                 Component.translatable("advancements.adventure.lightning_rod_with_villager_no_fire.title"),
@@ -540,11 +554,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "lightning_rod_with_villager_no_fire",
-                fireCountAndBystander(MinMaxBounds.Ints.exactly(0), Optional.of(EntityPredicate.Builder.entity().of(holderLookup, EntityType.VILLAGER).build()))
+                fireCountAndBystander(MinMaxBounds.Ints.exactly(0), Optional.of(EntityPredicate.Builder.entity().of(entityTypes, EntityType.VILLAGER).build()))
             )
-            .save(consumer, "adventure/lightning_rod_with_villager_no_fire");
-        AdvancementHolder advancementHolder9 = Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .save(output, "adventure/lightning_rod_with_villager_no_fire");
+        AdvancementHolder isItABird = Advancement.Builder.advancement()
+            .parent(root)
             .display(
                 Items.SPYGLASS,
                 Component.translatable("advancements.adventure.spyglass_at_parrot.title"),
@@ -557,13 +571,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "spyglass_at_parrot",
-                lookAtThroughItem(
-                    EntityPredicate.Builder.entity().of(holderLookup, EntityType.PARROT), ItemPredicate.Builder.item().of(holderLookup2, Items.SPYGLASS)
-                )
+                lookAtThroughItem(EntityPredicate.Builder.entity().of(entityTypes, EntityType.PARROT), ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
             )
-            .save(consumer, "adventure/spyglass_at_parrot");
-        AdvancementHolder advancementHolder10 = Advancement.Builder.advancement()
-            .parent(advancementHolder9)
+            .save(output, "adventure/spyglass_at_parrot");
+        AdvancementHolder isItABalloon = Advancement.Builder.advancement()
+            .parent(isItABird)
             .display(
                 Items.SPYGLASS,
                 Component.translatable("advancements.adventure.spyglass_at_ghast.title"),
@@ -576,13 +588,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "spyglass_at_ghast",
-                lookAtThroughItem(
-                    EntityPredicate.Builder.entity().of(holderLookup, EntityType.GHAST), ItemPredicate.Builder.item().of(holderLookup2, Items.SPYGLASS)
-                )
+                lookAtThroughItem(EntityPredicate.Builder.entity().of(entityTypes, EntityType.GHAST), ItemPredicate.Builder.item().of(items, Items.SPYGLASS))
             )
-            .save(consumer, "adventure/spyglass_at_ghast");
+            .save(output, "adventure/spyglass_at_ghast");
         Advancement.Builder.advancement()
-            .parent(advancementHolder2)
+            .parent(sleepInBed)
             .display(
                 Items.JUKEBOX,
                 Component.translatable("advancements.adventure.play_jukebox_in_meadows.title"),
@@ -597,8 +607,8 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "play_jukebox_in_meadows",
                 ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location()
-                        .setBiomes(HolderSet.direct(provider.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.MEADOW)))
-                        .setBlock(BlockPredicate.Builder.block().of(holderLookup3, Blocks.JUKEBOX)),
+                        .setBiomes(HolderSet.direct(registries.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.MEADOW)))
+                        .setBlock(BlockPredicate.Builder.block().of(blocks, Blocks.JUKEBOX)),
                     ItemPredicate.Builder.item()
                         .withComponents(
                             DataComponentMatchers.Builder.components()
@@ -607,9 +617,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                         )
                 )
             )
-            .save(consumer, "adventure/play_jukebox_in_meadows");
+            .save(output, "adventure/play_jukebox_in_meadows");
         Advancement.Builder.advancement()
-            .parent(advancementHolder10)
+            .parent(isItABalloon)
             .display(
                 Items.SPYGLASS,
                 Component.translatable("advancements.adventure.spyglass_at_dragon.title"),
@@ -623,12 +633,12 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "spyglass_at_dragon",
                 lookAtThroughItem(
-                    EntityPredicate.Builder.entity().of(holderLookup, EntityType.ENDER_DRAGON), ItemPredicate.Builder.item().of(holderLookup2, Items.SPYGLASS)
+                    EntityPredicate.Builder.entity().of(entityTypes, EntityType.ENDER_DRAGON), ItemPredicate.Builder.item().of(items, Items.SPYGLASS)
                 )
             )
-            .save(consumer, "adventure/spyglass_at_dragon");
+            .save(output, "adventure/spyglass_at_dragon");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Items.WATER_BUCKET,
                 Component.translatable("advancements.adventure.fall_from_world_height.title"),
@@ -647,9 +657,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LocationPredicate.Builder.atYLocation(MinMaxBounds.Doubles.atLeast(319.0))
                 )
             )
-            .save(consumer, "adventure/fall_from_world_height");
+            .save(output, "adventure/fall_from_world_height");
         Advancement.Builder.advancement()
-            .parent(advancementHolder4)
+            .parent(killAMob)
             .display(
                 Blocks.SCULK_CATALYST,
                 Component.translatable("advancements.adventure.kill_mob_near_sculk_catalyst.title"),
@@ -661,9 +671,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("kill_mob_near_sculk_catalyst", KilledTrigger.TriggerInstance.playerKilledEntityNearSculkCatalyst())
-            .save(consumer, "adventure/kill_mob_near_sculk_catalyst");
+            .save(output, "adventure/kill_mob_near_sculk_catalyst");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Blocks.SCULK_SENSOR,
                 Component.translatable("advancements.adventure.avoid_vibration.title"),
@@ -675,9 +685,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .addCriterion("avoid_vibration", PlayerTrigger.TriggerInstance.avoidVibration())
-            .save(consumer, "adventure/avoid_vibration");
-        AdvancementHolder advancementHolder11 = respectingTheRemnantsCriterions(holderLookup2, Advancement.Builder.advancement())
-            .parent(advancementHolder)
+            .save(output, "adventure/avoid_vibration");
+        AdvancementHolder respectingTheRemnants = respectingTheRemnantsCriterions(items, Advancement.Builder.advancement())
+            .parent(root)
             .display(
                 Items.BRUSH,
                 Component.translatable("advancements.adventure.salvage_sherd.title"),
@@ -688,9 +698,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 true,
                 false
             )
-            .save(consumer, "adventure/salvage_sherd");
+            .save(output, "adventure/salvage_sherd");
         Advancement.Builder.advancement()
-            .parent(advancementHolder11)
+            .parent(respectingTheRemnants)
             .display(
                 DecoratedPotBlockEntity.createDecoratedPotItem(
                     new PotDecorations(Optional.empty(), Optional.of(Items.HEART_POTTERY_SHERD), Optional.empty(), Optional.of(Items.EXPLORER_POTTERY_SHERD))
@@ -706,18 +716,18 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "pot_crafted_using_only_sherds",
                 RecipeCraftedTrigger.TriggerInstance.craftedItem(
-                    ResourceKey.create(Registries.RECIPE, ResourceLocation.withDefaultNamespace("decorated_pot")),
+                    ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace("decorated_pot")),
                     List.of(
-                        ItemPredicate.Builder.item().of(holderLookup2, ItemTags.DECORATED_POT_SHERDS),
-                        ItemPredicate.Builder.item().of(holderLookup2, ItemTags.DECORATED_POT_SHERDS),
-                        ItemPredicate.Builder.item().of(holderLookup2, ItemTags.DECORATED_POT_SHERDS),
-                        ItemPredicate.Builder.item().of(holderLookup2, ItemTags.DECORATED_POT_SHERDS)
+                        ItemPredicate.Builder.item().of(items, ItemTags.DECORATED_POT_SHERDS),
+                        ItemPredicate.Builder.item().of(items, ItemTags.DECORATED_POT_SHERDS),
+                        ItemPredicate.Builder.item().of(items, ItemTags.DECORATED_POT_SHERDS),
+                        ItemPredicate.Builder.item().of(items, ItemTags.DECORATED_POT_SHERDS)
                     )
                 )
             )
-            .save(consumer, "adventure/craft_decorated_pot_using_only_sherds");
-        AdvancementHolder advancementHolder12 = craftingANewLook(Advancement.Builder.advancement())
-            .parent(advancementHolder)
+            .save(output, "adventure/craft_decorated_pot_using_only_sherds");
+        AdvancementHolder craftingANewLook = craftingANewLook(Advancement.Builder.advancement())
+            .parent(root)
             .display(
                 new ItemStack(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE),
                 Component.translatable("advancements.adventure.trim_with_any_armor_pattern.title"),
@@ -728,9 +738,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 true,
                 false
             )
-            .save(consumer, "adventure/trim_with_any_armor_pattern");
+            .save(output, "adventure/trim_with_any_armor_pattern");
         smithingWithStyle(Advancement.Builder.advancement())
-            .parent(advancementHolder12)
+            .parent(craftingANewLook)
             .display(
                 new ItemStack(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE),
                 Component.translatable("advancements.adventure.trim_with_all_exclusive_armor_patterns.title"),
@@ -742,9 +752,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .rewards(AdvancementRewards.Builder.experience(150))
-            .save(consumer, "adventure/trim_with_all_exclusive_armor_patterns");
+            .save(output, "adventure/trim_with_all_exclusive_armor_patterns");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Items.CHISELED_BOOKSHELF,
                 Component.translatable("advancements.adventure.read_power_from_chiseled_bookshelf.title"),
@@ -756,11 +766,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .requirements(AdvancementRequirements.Strategy.OR)
-            .addCriterion("chiseled_bookshelf", placedBlockReadByComparator(holderLookup3, Blocks.CHISELED_BOOKSHELF))
-            .addCriterion("comparator", placedComparatorReadingBlock(holderLookup3, Blocks.CHISELED_BOOKSHELF))
-            .save(consumer, "adventure/read_power_of_chiseled_bookshelf");
+            .addCriterion("chiseled_bookshelf", placedBlockReadByComparator(blocks, Blocks.CHISELED_BOOKSHELF))
+            .addCriterion("comparator", placedComparatorReadingBlock(blocks, Blocks.CHISELED_BOOKSHELF))
+            .save(output, "adventure/read_power_of_chiseled_bookshelf");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Items.ARMADILLO_SCUTE,
                 Component.translatable("advancements.adventure.brush_armadillo.title"),
@@ -774,13 +784,13 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "brush_armadillo",
                 PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
-                    ItemPredicate.Builder.item().of(holderLookup2, Items.BRUSH),
-                    Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(holderLookup, EntityType.ARMADILLO)))
+                    ItemPredicate.Builder.item().of(items, Items.BRUSH),
+                    Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(entityTypes, EntityType.ARMADILLO)))
                 )
             )
-            .save(consumer, "adventure/brush_armadillo");
-        AdvancementHolder advancementHolder13 = Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .save(output, "adventure/brush_armadillo");
+        AdvancementHolder trialsEdition = Advancement.Builder.advancement()
+            .parent(root)
             .display(
                 Blocks.CHISELED_TUFF,
                 Component.translatable("advancements.adventure.minecraft_trials_edition.title"),
@@ -794,12 +804,12 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "minecraft_trials_edition",
                 PlayerTrigger.TriggerInstance.located(
-                    LocationPredicate.Builder.inStructure(provider.lookupOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.TRIAL_CHAMBERS))
+                    LocationPredicate.Builder.inStructure(registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.TRIAL_CHAMBERS))
                 )
             )
-            .save(consumer, "adventure/minecraft_trials_edition");
+            .save(output, "adventure/minecraft_trials_edition");
         Advancement.Builder.advancement()
-            .parent(advancementHolder13)
+            .parent(trialsEdition)
             .display(
                 Items.COPPER_BULB,
                 Component.translatable("advancements.adventure.lighten_up.title"),
@@ -817,7 +827,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                         .setBlock(
                             BlockPredicate.Builder.block()
                                 .of(
-                                    holderLookup3,
+                                    blocks,
                                     Blocks.OXIDIZED_COPPER_BULB,
                                     Blocks.WEATHERED_COPPER_BULB,
                                     Blocks.EXPOSED_COPPER_BULB,
@@ -827,12 +837,12 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                                 )
                                 .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CopperBulbBlock.LIT, true))
                         ),
-                    ItemPredicate.Builder.item().of(holderLookup2, VanillaHusbandryAdvancements.WAX_SCRAPING_TOOLS)
+                    ItemPredicate.Builder.item().of(items, VanillaHusbandryAdvancements.WAX_SCRAPING_TOOLS)
                 )
             )
-            .save(consumer, "adventure/lighten_up");
-        AdvancementHolder advancementHolder14 = Advancement.Builder.advancement()
-            .parent(advancementHolder13)
+            .save(output, "adventure/lighten_up");
+        AdvancementHolder underLockAndKey = Advancement.Builder.advancement()
+            .parent(trialsEdition)
             .display(
                 Items.TRIAL_KEY,
                 Component.translatable("advancements.adventure.under_lock_and_key.title"),
@@ -849,15 +859,15 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LocationPredicate.Builder.location()
                         .setBlock(
                             BlockPredicate.Builder.block()
-                                .of(holderLookup3, Blocks.VAULT)
+                                .of(blocks, Blocks.VAULT)
                                 .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(VaultBlock.OMINOUS, false))
                         ),
-                    ItemPredicate.Builder.item().of(holderLookup2, Items.TRIAL_KEY)
+                    ItemPredicate.Builder.item().of(items, Items.TRIAL_KEY)
                 )
             )
-            .save(consumer, "adventure/under_lock_and_key");
+            .save(output, "adventure/under_lock_and_key");
         Advancement.Builder.advancement()
-            .parent(advancementHolder14)
+            .parent(underLockAndKey)
             .display(
                 Items.OMINOUS_TRIAL_KEY,
                 Component.translatable("advancements.adventure.revaulting.title"),
@@ -874,15 +884,15 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LocationPredicate.Builder.location()
                         .setBlock(
                             BlockPredicate.Builder.block()
-                                .of(holderLookup3, Blocks.VAULT)
+                                .of(blocks, Blocks.VAULT)
                                 .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(VaultBlock.OMINOUS, true))
                         ),
-                    ItemPredicate.Builder.item().of(holderLookup2, Items.OMINOUS_TRIAL_KEY)
+                    ItemPredicate.Builder.item().of(items, Items.OMINOUS_TRIAL_KEY)
                 )
             )
-            .save(consumer, "adventure/revaulting");
+            .save(output, "adventure/revaulting");
         Advancement.Builder.advancement()
-            .parent(advancementHolder13)
+            .parent(trialsEdition)
             .display(
                 Items.WIND_CHARGE,
                 Component.translatable("advancements.adventure.blowback.title"),
@@ -897,15 +907,15 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "blowback",
                 KilledTrigger.TriggerInstance.playerKilledEntity(
-                    EntityPredicate.Builder.entity().of(holderLookup, EntityType.BREEZE),
+                    EntityPredicate.Builder.entity().of(entityTypes, EntityType.BREEZE),
                     DamageSourcePredicate.Builder.damageType()
                         .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
-                        .direct(EntityPredicate.Builder.entity().of(holderLookup, EntityType.BREEZE_WIND_CHARGE))
+                        .direct(EntityPredicate.Builder.entity().of(entityTypes, EntityType.BREEZE_WIND_CHARGE))
                 )
             )
-            .save(consumer, "adventure/blowback");
+            .save(output, "adventure/blowback");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Items.CRAFTER,
                 Component.translatable("advancements.adventure.crafters_crafting_crafters.title"),
@@ -918,11 +928,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "crafter_crafted_crafter",
-                RecipeCraftedTrigger.TriggerInstance.crafterCraftedItem(ResourceKey.create(Registries.RECIPE, ResourceLocation.withDefaultNamespace("crafter")))
+                RecipeCraftedTrigger.TriggerInstance.crafterCraftedItem(ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace("crafter")))
             )
-            .save(consumer, "adventure/crafters_crafting_crafters");
+            .save(output, "adventure/crafters_crafting_crafters");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Items.LODESTONE,
                 Component.translatable("advancements.adventure.use_lodestone.title"),
@@ -936,13 +946,13 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "use_lodestone",
                 ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
-                    LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(holderLookup3, Blocks.LODESTONE)),
-                    ItemPredicate.Builder.item().of(holderLookup2, Items.COMPASS)
+                    LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(blocks, Blocks.LODESTONE)),
+                    ItemPredicate.Builder.item().of(items, Items.COMPASS)
                 )
             )
-            .save(consumer, "adventure/use_lodestone");
+            .save(output, "adventure/use_lodestone");
         Advancement.Builder.advancement()
-            .parent(advancementHolder13)
+            .parent(trialsEdition)
             .display(
                 Items.WIND_CHARGE,
                 Component.translatable("advancements.adventure.who_needs_rockets.title"),
@@ -956,12 +966,12 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .addCriterion(
                 "who_needs_rockets",
                 FallAfterExplosionTrigger.TriggerInstance.fallAfterExplosion(
-                    DistancePredicate.vertical(MinMaxBounds.Doubles.atLeast(7.0)), EntityPredicate.Builder.entity().of(holderLookup, EntityType.WIND_CHARGE)
+                    DistancePredicate.vertical(MinMaxBounds.Doubles.atLeast(7.0)), EntityPredicate.Builder.entity().of(entityTypes, EntityType.WIND_CHARGE)
                 )
             )
-            .save(consumer, "adventure/who_needs_rockets");
+            .save(output, "adventure/who_needs_rockets");
         Advancement.Builder.advancement()
-            .parent(advancementHolder13)
+            .parent(trialsEdition)
             .display(
                 Items.MACE,
                 Component.translatable("advancements.adventure.overoverkill.title"),
@@ -983,17 +993,15 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                                 .tag(TagPredicate.is(DamageTypeTags.IS_MACE_SMASH))
                                 .direct(
                                     EntityPredicate.Builder.entity()
-                                        .of(holderLookup, EntityType.PLAYER)
-                                        .equipment(
-                                            EntityEquipmentPredicate.Builder.equipment().mainhand(ItemPredicate.Builder.item().of(holderLookup2, Items.MACE))
-                                        )
+                                        .of(entityTypes, EntityType.PLAYER)
+                                        .equipment(EntityEquipmentPredicate.Builder.equipment().mainhand(ItemPredicate.Builder.item().of(items, Items.MACE)))
                                 )
                         )
                 )
             )
-            .save(consumer, "adventure/overoverkill");
+            .save(output, "adventure/overoverkill");
         Advancement.Builder.advancement()
-            .parent(advancementHolder)
+            .parent(root)
             .display(
                 Blocks.CREAKING_HEART,
                 Component.translatable("advancements.adventure.heart_transplanter.title"),
@@ -1017,15 +1025,18 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     Blocks.CREAKING_HEART, BlockStateProperties.CREAKING_HEART_STATE, CreakingHeartState.AWAKE
                 )
             )
-            .addCriterion("place_pale_oak_log", placedBlockActivatesCreakingHeart(holderLookup3, BlockTags.PALE_OAK_LOGS))
-            .save(consumer, "adventure/heart_transplanter");
+            .addCriterion("place_pale_oak_log", placedBlockActivatesCreakingHeart(blocks, BlockTags.PALE_OAK_LOGS))
+            .save(output, "adventure/heart_transplanter");
     }
 
     public static AdvancementHolder createMonsterHunterAdvancement(
-        AdvancementHolder advancementHolder, Consumer<AdvancementHolder> consumer, HolderGetter<EntityType<?>> holderGetter, List<EntityType<?>> list
+        final AdvancementHolder parent,
+        final Consumer<AdvancementHolder> output,
+        final HolderGetter<EntityType<?>> entityTypes,
+        final List<EntityType<?>> mobsToKill
     ) {
-        AdvancementHolder advancementHolder2 = addMobsToKill(Advancement.Builder.advancement(), holderGetter, list)
-            .parent(advancementHolder)
+        AdvancementHolder killAMob = addMobsToKill(Advancement.Builder.advancement(), entityTypes, mobsToKill)
+            .parent(parent)
             .display(
                 Items.IRON_SWORD,
                 Component.translatable("advancements.adventure.kill_a_mob.title"),
@@ -1037,9 +1048,9 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .requirements(AdvancementRequirements.Strategy.OR)
-            .save(consumer, "adventure/kill_a_mob");
-        addMobsToKill(Advancement.Builder.advancement(), holderGetter, list)
-            .parent(advancementHolder2)
+            .save(output, "adventure/kill_a_mob");
+        addMobsToKill(Advancement.Builder.advancement(), entityTypes, mobsToKill)
+            .parent(killAMob)
             .display(
                 Items.DIAMOND_SWORD,
                 Component.translatable("advancements.adventure.kill_all_mobs.title"),
@@ -1051,70 +1062,81 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .rewards(AdvancementRewards.Builder.experience(100))
-            .save(consumer, "adventure/kill_all_mobs");
-        return advancementHolder2;
+            .save(output, "adventure/kill_all_mobs");
+        return killAMob;
     }
 
-    private static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockReadByComparator(HolderGetter<Block> holderGetter, Block block) {
-        LootItemCondition.Builder[] builders = ComparatorBlock.FACING.getPossibleValues().stream().map(direction -> {
-            StatePropertiesPredicate.Builder builder = StatePropertiesPredicate.Builder.properties().hasProperty(ComparatorBlock.FACING, direction);
-            BlockPredicate.Builder builder2 = BlockPredicate.Builder.block().of(holderGetter, Blocks.COMPARATOR).setProperties(builder);
-            return LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(builder2), new BlockPos(direction.getOpposite().getUnitVec3i()));
-        }).toArray(LootItemCondition.Builder[]::new);
-        return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(
-            LootItemBlockStatePropertyCondition.hasBlockStateProperties(block), AnyOfCondition.anyOf(builders)
-        );
-    }
-
-    private static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedComparatorReadingBlock(HolderGetter<Block> holderGetter, Block block) {
-        LootItemCondition.Builder[] builders = ComparatorBlock.FACING
+    private static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockReadByComparator(final HolderGetter<Block> blocks, final Block block) {
+        LootItemCondition.Builder[] conditions = ComparatorBlock.FACING
             .getPossibleValues()
             .stream()
             .map(
                 direction -> {
-                    StatePropertiesPredicate.Builder builder = StatePropertiesPredicate.Builder.properties().hasProperty(ComparatorBlock.FACING, direction);
-                    LootItemBlockStatePropertyCondition.Builder builder2 = new LootItemBlockStatePropertyCondition.Builder(Blocks.COMPARATOR)
-                        .setProperties(builder);
-                    LootItemCondition.Builder builder3 = LocationCheck.checkLocation(
-                        LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(holderGetter, block)),
-                        new BlockPos(direction.getUnitVec3i())
+                    StatePropertiesPredicate.Builder comparatorProperties = StatePropertiesPredicate.Builder.properties()
+                        .hasProperty(ComparatorBlock.FACING, direction);
+                    BlockPredicate.Builder comparatorTest = BlockPredicate.Builder.block().of(blocks, Blocks.COMPARATOR).setProperties(comparatorProperties);
+                    return LocationCheck.checkLocation(
+                        LocationPredicate.Builder.location().setBlock(comparatorTest), new BlockPos(direction.getOpposite().getUnitVec3i())
                     );
-                    return AllOfCondition.allOf(builder2, builder3);
                 }
             )
             .toArray(LootItemCondition.Builder[]::new);
-        return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(AnyOfCondition.anyOf(builders));
+        return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(
+            LootItemBlockStatePropertyCondition.hasBlockStateProperties(block), AnyOfCondition.anyOf(conditions)
+        );
+    }
+
+    private static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedComparatorReadingBlock(final HolderGetter<Block> blocks, final Block block) {
+        LootItemCondition.Builder[] conditions = ComparatorBlock.FACING
+            .getPossibleValues()
+            .stream()
+            .map(
+                direction -> {
+                    StatePropertiesPredicate.Builder comparatorProperties = StatePropertiesPredicate.Builder.properties()
+                        .hasProperty(ComparatorBlock.FACING, direction);
+                    LootItemBlockStatePropertyCondition.Builder comparatorTest = new LootItemBlockStatePropertyCondition.Builder(Blocks.COMPARATOR)
+                        .setProperties(comparatorProperties);
+                    LootItemCondition.Builder blockTest = LocationCheck.checkLocation(
+                        LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(blocks, block)), new BlockPos(direction.getUnitVec3i())
+                    );
+                    return AllOfCondition.allOf(comparatorTest, blockTest);
+                }
+            )
+            .toArray(LootItemCondition.Builder[]::new);
+        return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(AnyOfCondition.anyOf(conditions));
     }
 
     private static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockActivatesCreakingHeart(
-        HolderGetter<Block> holderGetter, TagKey<Block> tagKey
+        final HolderGetter<Block> blocks, final TagKey<Block> block
     ) {
-        LootItemCondition.Builder[] builders = Stream.of(Direction.values())
+        LootItemCondition.Builder[] conditions = Stream.of(Direction.values())
             .map(
                 direction -> {
-                    StatePropertiesPredicate.Builder builder = StatePropertiesPredicate.Builder.properties()
+                    StatePropertiesPredicate.Builder creakingHeartProperties = StatePropertiesPredicate.Builder.properties()
                         .hasProperty(CreakingHeartBlock.AXIS, direction.getAxis());
-                    BlockPredicate.Builder builder2 = BlockPredicate.Builder.block().of(holderGetter, tagKey).setProperties(builder);
-                    Vec3i vec3i = direction.getUnitVec3i();
-                    LootItemCondition.Builder builder3 = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(builder2));
-                    LootItemCondition.Builder builder4 = LocationCheck.checkLocation(
+                    BlockPredicate.Builder placedPaleOakLogBlock = BlockPredicate.Builder.block().of(blocks, block).setProperties(creakingHeartProperties);
+                    Vec3i blockOffset = direction.getUnitVec3i();
+                    LootItemCondition.Builder placedPaleOakLogTest = LocationCheck.checkLocation(
+                        LocationPredicate.Builder.location().setBlock(placedPaleOakLogBlock)
+                    );
+                    LootItemCondition.Builder creakingHeartBlockTest = LocationCheck.checkLocation(
                         LocationPredicate.Builder.location()
-                            .setBlock(BlockPredicate.Builder.block().of(holderGetter, Blocks.CREAKING_HEART).setProperties(builder)),
-                        new BlockPos(vec3i)
+                            .setBlock(BlockPredicate.Builder.block().of(blocks, Blocks.CREAKING_HEART).setProperties(creakingHeartProperties)),
+                        new BlockPos(blockOffset)
                     );
-                    LootItemCondition.Builder builder5 = LocationCheck.checkLocation(
-                        LocationPredicate.Builder.location().setBlock(builder2), new BlockPos(vec3i.multiply(2))
+                    LootItemCondition.Builder existingPaleOakLogTest = LocationCheck.checkLocation(
+                        LocationPredicate.Builder.location().setBlock(placedPaleOakLogBlock), new BlockPos(blockOffset.multiply(2))
                     );
-                    return AllOfCondition.allOf(builder3, builder4, builder5);
+                    return AllOfCondition.allOf(placedPaleOakLogTest, creakingHeartBlockTest, existingPaleOakLogTest);
                 }
             )
             .toArray(LootItemCondition.Builder[]::new);
-        return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(AnyOfCondition.anyOf(builders));
+        return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(AnyOfCondition.anyOf(conditions));
     }
 
-    private static Advancement.Builder smithingWithStyle(Advancement.Builder builder) {
-        builder.requirements(AdvancementRequirements.Strategy.AND);
-        Set<Item> set = Set.of(
+    private static Advancement.Builder smithingWithStyle(final Advancement.Builder advancement) {
+        advancement.requirements(AdvancementRequirements.Strategy.AND);
+        Set<Item> required = Set.of(
             Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE,
             Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
             Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE,
@@ -1125,29 +1147,29 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE
         );
         VanillaRecipeProvider.smithingTrims()
-            .filter(trimTemplate -> set.contains(trimTemplate.template()))
+            .filter(trim -> required.contains(trim.template()))
             .forEach(
-                trimTemplate -> builder.addCriterion(
-                    "armor_trimmed_" + trimTemplate.recipeId().location(), RecipeCraftedTrigger.TriggerInstance.craftedItem(trimTemplate.recipeId())
+                trimTemplate -> advancement.addCriterion(
+                    "armor_trimmed_" + trimTemplate.recipeId().identifier(), RecipeCraftedTrigger.TriggerInstance.craftedItem(trimTemplate.recipeId())
                 )
             );
-        return builder;
+        return advancement;
     }
 
-    private static Advancement.Builder craftingANewLook(Advancement.Builder builder) {
-        builder.requirements(AdvancementRequirements.Strategy.OR);
+    private static Advancement.Builder craftingANewLook(final Advancement.Builder advancement) {
+        advancement.requirements(AdvancementRequirements.Strategy.OR);
         VanillaRecipeProvider.smithingTrims()
             .map(VanillaRecipeProvider.TrimTemplate::recipeId)
             .forEach(
-                resourceKey -> builder.addCriterion(
-                    "armor_trimmed_" + resourceKey.location(), RecipeCraftedTrigger.TriggerInstance.craftedItem((ResourceKey<Recipe<?>>)resourceKey)
+                recipeId -> advancement.addCriterion(
+                    "armor_trimmed_" + recipeId.identifier(), RecipeCraftedTrigger.TriggerInstance.craftedItem((ResourceKey<Recipe<?>>)recipeId)
                 )
             );
-        return builder;
+        return advancement;
     }
 
-    private static Advancement.Builder respectingTheRemnantsCriterions(HolderGetter<Item> holderGetter, Advancement.Builder builder) {
-        List<Pair<String, Criterion<LootTableTrigger.TriggerInstance>>> list = List.of(
+    private static Advancement.Builder respectingTheRemnantsCriterions(final HolderGetter<Item> items, final Advancement.Builder advancement) {
+        List<Pair<String, Criterion<LootTableTrigger.TriggerInstance>>> lootCriteria = List.of(
             Pair.of("desert_pyramid", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY)),
             Pair.of("desert_well", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.DESERT_WELL_ARCHAEOLOGY)),
             Pair.of("ocean_ruin_cold", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.OCEAN_RUIN_COLD_ARCHAEOLOGY)),
@@ -1155,23 +1177,23 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             Pair.of("trail_ruins_rare", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_RARE)),
             Pair.of("trail_ruins_common", LootTableTrigger.TriggerInstance.lootTableUsed(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON))
         );
-        list.forEach(pair -> builder.addCriterion(pair.getFirst(), pair.getSecond()));
-        String string = "has_sherd";
-        builder.addCriterion(
-            "has_sherd", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(holderGetter, ItemTags.DECORATED_POT_SHERDS))
+        lootCriteria.forEach(p -> advancement.addCriterion(p.getFirst(), p.getSecond()));
+        String hasSherdCriterion = "has_sherd";
+        advancement.addCriterion(
+            "has_sherd", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(items, ItemTags.DECORATED_POT_SHERDS))
         );
-        builder.requirements(new AdvancementRequirements(List.of(list.stream().map(Pair::getFirst).toList(), List.of("has_sherd"))));
-        return builder;
+        advancement.requirements(new AdvancementRequirements(List.of(lootCriteria.stream().map(Pair::getFirst).toList(), List.of("has_sherd"))));
+        return advancement;
     }
 
     protected static void createAdventuringTime(
-        HolderLookup.Provider provider,
-        Consumer<AdvancementHolder> consumer,
-        AdvancementHolder advancementHolder,
-        MultiNoiseBiomeSourceParameterList.Preset preset
+        final HolderLookup.Provider registries,
+        final Consumer<AdvancementHolder> output,
+        final AdvancementHolder sleepInBed,
+        final MultiNoiseBiomeSourceParameterList.Preset preset
     ) {
-        addBiomes(Advancement.Builder.advancement(), provider, preset.usedBiomes().toList())
-            .parent(advancementHolder)
+        addBiomes(Advancement.Builder.advancement(), registries, preset.usedBiomes().toList())
+            .parent(sleepInBed)
             .display(
                 Items.DIAMOND_BOOTS,
                 Component.translatable("advancements.adventure.adventuring_time.title"),
@@ -1183,78 +1205,81 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 false
             )
             .rewards(AdvancementRewards.Builder.experience(500))
-            .save(consumer, "adventure/adventuring_time");
+            .save(output, "adventure/adventuring_time");
     }
 
-    private static Advancement.Builder addMobsToKill(Advancement.Builder builder, HolderGetter<EntityType<?>> holderGetter, List<EntityType<?>> list) {
-        list.forEach(
-            entityType -> builder.addCriterion(
-                BuiltInRegistries.ENTITY_TYPE.getKey((EntityType<?>)entityType).toString(),
-                KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(holderGetter, (EntityType<?>)entityType))
+    private static Advancement.Builder addMobsToKill(
+        final Advancement.Builder advancement, final HolderGetter<EntityType<?>> entityTypes, final List<EntityType<?>> mobsToKill
+    ) {
+        mobsToKill.forEach(
+            mob -> advancement.addCriterion(
+                BuiltInRegistries.ENTITY_TYPE.getKey((EntityType<?>)mob).toString(),
+                KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(entityTypes, (EntityType<?>)mob))
             )
         );
-        return builder;
+        return advancement;
     }
 
-    protected static Advancement.Builder addBiomes(Advancement.Builder builder, HolderLookup.Provider provider, List<ResourceKey<Biome>> list) {
-        HolderGetter<Biome> holderGetter = provider.lookupOrThrow(Registries.BIOME);
+    protected static Advancement.Builder addBiomes(
+        final Advancement.Builder advancement, final HolderLookup.Provider registries, final List<ResourceKey<Biome>> explorableBiomes
+    ) {
+        HolderGetter<Biome> biomeRegistry = registries.lookupOrThrow(Registries.BIOME);
 
-        for (ResourceKey<Biome> resourceKey : list) {
-            builder.addCriterion(
-                resourceKey.location().toString(),
-                PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(holderGetter.getOrThrow(resourceKey)))
+        for (ResourceKey<Biome> biome : explorableBiomes) {
+            advancement.addCriterion(
+                biome.identifier().toString(), PlayerTrigger.TriggerInstance.located(LocationPredicate.Builder.inBiome(biomeRegistry.getOrThrow(biome)))
             );
         }
 
-        return builder;
+        return advancement;
     }
 
-    private static List<EntityType<?>> validateMobsToKill(List<EntityType<?>> list, HolderLookup<EntityType<?>> holderLookup) {
-        List<String> list2 = new ArrayList<>();
-        Set<? extends EntityType<?>> set = Set.copyOf(list);
-        Set<MobCategory> set2 = set.stream().map(EntityType::getCategory).collect(Collectors.toSet());
-        Set<MobCategory> set3 = Sets.symmetricDifference(EXCEPTIONS_BY_EXPECTED_CATEGORIES.keySet(), set2);
-        if (!set3.isEmpty()) {
-            list2.add(
+    private static List<EntityType<?>> validateMobsToKill(final List<EntityType<?>> data, final HolderLookup<EntityType<?>> entityTypes) {
+        List<String> errors = new ArrayList<>();
+        Set<? extends EntityType<?>> mobsToKill = Set.copyOf(data);
+        Set<MobCategory> specifiedCategories = mobsToKill.stream().map(EntityType::getCategory).collect(Collectors.toSet());
+        Set<MobCategory> categoryDifference = Sets.symmetricDifference(EXCEPTIONS_BY_EXPECTED_CATEGORIES.keySet(), specifiedCategories);
+        if (!categoryDifference.isEmpty()) {
+            errors.add(
                 "Found EntityType with MobCategory only in either expected exceptions or kill_all_mobs advancement: "
-                    + set3.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
+                    + categoryDifference.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
             );
         }
 
-        Set<EntityType<?>> set4 = Sets.intersection(
-            EXCEPTIONS_BY_EXPECTED_CATEGORIES.values().stream().flatMap(Collection::stream).collect(Collectors.toSet()), set
+        Set<EntityType<?>> entityTypeOverlap = Sets.intersection(
+            EXCEPTIONS_BY_EXPECTED_CATEGORIES.values().stream().flatMap(Collection::stream).collect(Collectors.toSet()), mobsToKill
         );
-        if (!set4.isEmpty()) {
-            list2.add(
+        if (!entityTypeOverlap.isEmpty()) {
+            errors.add(
                 "Found EntityType in both expected exceptions and kill_all_mobs advancement: "
-                    + set4.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
+                    + entityTypeOverlap.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
             );
         }
 
-        Map<MobCategory, Set<EntityType<?>>> map = holderLookup.listElements()
+        Map<MobCategory, Set<EntityType<?>>> doNotKillByCategory = entityTypes.listElements()
             .map(Holder.Reference::value)
-            .filter(Predicate.not(set::contains))
+            .filter(Predicate.not(mobsToKill::contains))
             .collect(Collectors.groupingBy(EntityType::getCategory, Collectors.toSet()));
         EXCEPTIONS_BY_EXPECTED_CATEGORIES.forEach(
-            (mobCategory, setx) -> {
-                Set<EntityType<?>> set2x = Sets.difference(map.getOrDefault(mobCategory, Set.of()), setx);
-                if (!set2x.isEmpty()) {
-                    list2.add(
+            (exceptedCategory, exceptedTypes) -> {
+                Set<EntityType<?>> exceptedDiff = Sets.difference(doNotKillByCategory.getOrDefault(exceptedCategory, Set.of()), (Set<?>)exceptedTypes);
+                if (!exceptedDiff.isEmpty()) {
+                    errors.add(
                         String.format(
                             Locale.ROOT,
                             "Found (new?) EntityType with MobCategory %s which are in neither expected exceptions nor kill_all_mobs advancement: %s",
-                            mobCategory,
-                            set2x.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
+                            exceptedCategory,
+                            exceptedDiff.stream().map(Object::toString).sorted().collect(Collectors.joining(", "))
                         )
                     );
                 }
             }
         );
-        if (!list2.isEmpty()) {
-            list2.forEach(LOGGER::error);
+        if (!errors.isEmpty()) {
+            errors.forEach(LOGGER::error);
             throw new IllegalStateException("Found inconsistencies with kill_all_mobs advancement");
         } else {
-            return list;
+            return data;
         }
     }
 }

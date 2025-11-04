@@ -9,8 +9,8 @@ public enum ChestType implements StringRepresentable {
 
     private final String name;
 
-    ChestType(final String string) {
-        this.name = string;
+    ChestType(final String name) {
+        this.name = name;
     }
 
     @Override

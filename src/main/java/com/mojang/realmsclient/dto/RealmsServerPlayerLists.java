@@ -24,55 +24,55 @@ import org.slf4j.Logger;
 public record RealmsServerPlayerLists(Map<Long, List<ResolvableProfile>> servers) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static RealmsServerPlayerLists parse(String string) {
-        Builder<Long, List<ResolvableProfile>> builder = ImmutableMap.builder();
+    public static RealmsServerPlayerLists parse(final String json) {
+        Builder<Long, List<ResolvableProfile>> elements = ImmutableMap.builder();
 
         try {
-            JsonObject jsonObject = GsonHelper.parse(string);
-            if (GsonHelper.isArrayNode(jsonObject, "lists")) {
-                for (JsonElement jsonElement : jsonObject.getAsJsonArray("lists")) {
-                    JsonObject jsonObject2 = jsonElement.getAsJsonObject();
-                    String string2 = JsonUtils.getStringOr("playerList", jsonObject2, null);
-                    List<ResolvableProfile> list;
-                    if (string2 != null) {
-                        JsonElement jsonElement2 = LenientJsonParser.parse(string2);
-                        if (jsonElement2.isJsonArray()) {
-                            list = parsePlayers(jsonElement2.getAsJsonArray());
+            JsonObject object = GsonHelper.parse(json);
+            if (GsonHelper.isArrayNode(object, "lists")) {
+                for (JsonElement jsonElement : object.getAsJsonArray("lists")) {
+                    JsonObject node = jsonElement.getAsJsonObject();
+                    String playerListString = JsonUtils.getStringOr("playerList", node, null);
+                    List<ResolvableProfile> players;
+                    if (playerListString != null) {
+                        JsonElement element = LenientJsonParser.parse(playerListString);
+                        if (element.isJsonArray()) {
+                            players = parsePlayers(element.getAsJsonArray());
                         } else {
-                            list = Lists.newArrayList();
+                            players = Lists.newArrayList();
                         }
                     } else {
-                        list = Lists.newArrayList();
+                        players = Lists.newArrayList();
                     }
 
-                    builder.put(JsonUtils.getLongOr("serverId", jsonObject2, -1L), list);
+                    elements.put(JsonUtils.getLongOr("serverId", node, -1L), players);
                 }
             }
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsServerPlayerLists", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse RealmsServerPlayerLists", e);
         }
 
-        return new RealmsServerPlayerLists(builder.build());
+        return new RealmsServerPlayerLists(elements.build());
     }
 
-    private static List<ResolvableProfile> parsePlayers(JsonArray jsonArray) {
-        List<ResolvableProfile> list = new ArrayList<>(jsonArray.size());
+    private static List<ResolvableProfile> parsePlayers(final JsonArray array) {
+        List<ResolvableProfile> profiles = new ArrayList<>(array.size());
 
-        for (JsonElement jsonElement : jsonArray) {
-            if (jsonElement.isJsonObject()) {
-                UUID uUID = JsonUtils.getUuidOr("playerId", jsonElement.getAsJsonObject(), null);
-                if (uUID != null && !Minecraft.getInstance().isLocalPlayer(uUID)) {
-                    list.add(ResolvableProfile.createUnresolved(uUID));
+        for (JsonElement element : array) {
+            if (element.isJsonObject()) {
+                UUID playerId = JsonUtils.getUuidOr("playerId", element.getAsJsonObject(), null);
+                if (playerId != null && !Minecraft.getInstance().isLocalPlayer(playerId)) {
+                    profiles.add(ResolvableProfile.createUnresolved(playerId));
                 }
             }
         }
 
-        return list;
+        return profiles;
     }
 
-    public List<ResolvableProfile> getProfileResultsFor(long l) {
-        List<ResolvableProfile> list = this.servers.get(l);
-        return list != null ? list : List.of();
+    public List<ResolvableProfile> getProfileResultsFor(final long serverId) {
+        List<ResolvableProfile> profileResults = this.servers.get(serverId);
+        return profileResults != null ? profileResults : List.of();
     }
 }
 

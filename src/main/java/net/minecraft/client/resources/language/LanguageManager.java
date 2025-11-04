@@ -29,48 +29,48 @@ public class LanguageManager implements ResourceManagerReloadListener {
     private String currentCode;
     private final Consumer<ClientLanguage> reloadCallback;
 
-    public LanguageManager(String string, Consumer<ClientLanguage> consumer) {
-        this.currentCode = string;
-        this.reloadCallback = consumer;
+    public LanguageManager(final String languageCode, final Consumer<ClientLanguage> reloadCallback) {
+        this.currentCode = languageCode;
+        this.reloadCallback = reloadCallback;
     }
 
-    private static Map<String, LanguageInfo> extractLanguages(Stream<PackResources> stream) {
-        Map<String, LanguageInfo> map = Maps.newHashMap();
-        stream.forEach(packResources -> {
+    private static Map<String, LanguageInfo> extractLanguages(final Stream<PackResources> resourcePacks) {
+        Map<String, LanguageInfo> result = Maps.newHashMap();
+        resourcePacks.forEach(resourcePack -> {
             try {
-                LanguageMetadataSection languageMetadataSection = packResources.getMetadataSection(LanguageMetadataSection.TYPE);
+                LanguageMetadataSection languageMetadataSection = resourcePack.getMetadataSection(LanguageMetadataSection.TYPE);
                 if (languageMetadataSection != null) {
-                    languageMetadataSection.languages().forEach(map::putIfAbsent);
+                    languageMetadataSection.languages().forEach(result::putIfAbsent);
                 }
-            } catch (RuntimeException | IOException exception) {
-                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", packResources.packId(), exception);
+            } catch (RuntimeException | IOException e) {
+                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", resourcePack.packId(), e);
             }
         });
-        return ImmutableMap.copyOf(map);
+        return ImmutableMap.copyOf(result);
     }
 
     @Override
-    public void onResourceManagerReload(ResourceManager resourceManager) {
+    public void onResourceManagerReload(final ResourceManager resourceManager) {
         this.languages = extractLanguages(resourceManager.listPacks());
-        List<String> list = new ArrayList<>(2);
-        boolean bl = DEFAULT_LANGUAGE.bidirectional();
-        list.add("en_us");
+        List<String> languageStack = new ArrayList<>(2);
+        boolean defaultRightToLeft = DEFAULT_LANGUAGE.bidirectional();
+        languageStack.add("en_us");
         if (!this.currentCode.equals("en_us")) {
-            LanguageInfo languageInfo = this.languages.get(this.currentCode);
-            if (languageInfo != null) {
-                list.add(this.currentCode);
-                bl = languageInfo.bidirectional();
+            LanguageInfo currentLanguage = this.languages.get(this.currentCode);
+            if (currentLanguage != null) {
+                languageStack.add(this.currentCode);
+                defaultRightToLeft = currentLanguage.bidirectional();
             }
         }
 
-        ClientLanguage clientLanguage = ClientLanguage.loadFrom(resourceManager, list, bl);
-        I18n.setLanguage(clientLanguage);
-        Language.inject(clientLanguage);
-        this.reloadCallback.accept(clientLanguage);
+        ClientLanguage locale = ClientLanguage.loadFrom(resourceManager, languageStack, defaultRightToLeft);
+        I18n.setLanguage(locale);
+        Language.inject(locale);
+        this.reloadCallback.accept(locale);
     }
 
-    public void setSelected(String string) {
-        this.currentCode = string;
+    public void setSelected(final String code) {
+        this.currentCode = code;
     }
 
     public String getSelected() {
@@ -81,8 +81,8 @@ public class LanguageManager implements ResourceManagerReloadListener {
         return new TreeMap<>(this.languages);
     }
 
-    public @Nullable LanguageInfo getLanguage(String string) {
-        return this.languages.get(string);
+    public @Nullable LanguageInfo getLanguage(final String code) {
+        return this.languages.get(code);
     }
 }
 

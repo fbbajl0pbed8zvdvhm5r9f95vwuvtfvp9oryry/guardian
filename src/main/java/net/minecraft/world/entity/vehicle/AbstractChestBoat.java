@@ -33,8 +33,8 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     private @Nullable ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
 
-    public AbstractChestBoat(EntityType<? extends AbstractChestBoat> entityType, Level level, Supplier<Item> supplier) {
-        super(entityType, level, supplier);
+    public AbstractChestBoat(final EntityType<? extends AbstractChestBoat> type, final Level level, final Supplier<Item> dropItem) {
+        super(type, level, dropItem);
     }
 
     @Override
@@ -48,58 +48,58 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.addChestVehicleSaveData(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.addChestVehicleSaveData(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.readChestVehicleSaveData(valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readChestVehicleSaveData(input);
     }
 
     @Override
-    public void destroy(ServerLevel serverLevel, DamageSource damageSource) {
-        this.destroy(serverLevel, this.getDropItem());
-        this.chestVehicleDestroyed(damageSource, serverLevel, this);
+    public void destroy(final ServerLevel level, final DamageSource source) {
+        this.destroy(level, this.getDropItem());
+        this.chestVehicleDestroyed(source, level, this);
     }
 
     @Override
-    public void remove(Entity.RemovalReason removalReason) {
-        if (!this.level().isClientSide() && removalReason.shouldDestroy()) {
+    public void remove(final Entity.RemovalReason reason) {
+        if (!this.level().isClientSide() && reason.shouldDestroy()) {
             Containers.dropContents(this.level(), this, this);
         }
 
-        super.remove(removalReason);
+        super.remove(reason);
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        InteractionResult interactionResult = super.interact(player, interactionHand);
-        if (interactionResult != InteractionResult.PASS) {
-            return interactionResult;
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
+        InteractionResult superInteraction = super.interact(player, hand);
+        if (superInteraction != InteractionResult.PASS) {
+            return superInteraction;
         }
 
         if (this.canAddPassenger(player) && !player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }
 
-        InteractionResult interactionResult2 = this.interactWithContainerVehicle(player);
-        if (interactionResult2.consumesAction() && player.level() instanceof ServerLevel serverLevel) {
+        InteractionResult result = this.interactWithContainerVehicle(player);
+        if (result.consumesAction() && player.level() instanceof ServerLevel serverLevel) {
             this.gameEvent(GameEvent.CONTAINER_OPEN, player);
             PiglinAi.angerNearbyPiglins(serverLevel, player, true);
         }
 
-        return interactionResult2;
+        return result;
     }
 
     @Override
-    public void openCustomInventoryScreen(Player player) {
+    public void openCustomInventoryScreen(final Player player) {
         player.openMenu(this);
-        if (player.level() instanceof ServerLevel serverLevel) {
+        if (player.level() instanceof ServerLevel level) {
             this.gameEvent(GameEvent.CONTAINER_OPEN, player);
-            PiglinAi.angerNearbyPiglins(serverLevel, player, true);
+            PiglinAi.angerNearbyPiglins(level, player, true);
         }
     }
 
@@ -114,28 +114,28 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        return this.getChestVehicleItem(i);
+    public ItemStack getItem(final int slot) {
+        return this.getChestVehicleItem(slot);
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
-        return this.removeChestVehicleItem(i, j);
+    public ItemStack removeItem(final int slot, final int count) {
+        return this.removeChestVehicleItem(slot, count);
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int i) {
-        return this.removeChestVehicleItemNoUpdate(i);
+    public ItemStack removeItemNoUpdate(final int slot) {
+        return this.removeChestVehicleItemNoUpdate(slot);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
-        this.setChestVehicleItem(i, itemStack);
+    public void setItem(final int slot, final ItemStack itemStack) {
+        this.setChestVehicleItem(slot, itemStack);
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
-        return this.getChestVehicleSlot(i);
+    public SlotAccess getSlot(final int slot) {
+        return this.getChestVehicleSlot(slot);
     }
 
     @Override
@@ -143,21 +143,21 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.isChestVehicleStillValid(player);
     }
 
     @Override
-    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+    public @Nullable AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
         if (this.lootTable != null && player.isSpectator()) {
             return null;
         }
 
         this.unpackLootTable(inventory.player);
-        return ChestMenu.threeRows(i, inventory, this);
+        return ChestMenu.threeRows(containerId, inventory, this);
     }
 
-    public void unpackLootTable(@Nullable Player player) {
+    public void unpackLootTable(final @Nullable Player player) {
         this.unpackChestVehicleLootTable(player);
     }
 
@@ -167,8 +167,8 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     }
 
     @Override
-    public void setContainerLootTable(@Nullable ResourceKey<LootTable> resourceKey) {
-        this.lootTable = resourceKey;
+    public void setContainerLootTable(final @Nullable ResourceKey<LootTable> lootTable) {
+        this.lootTable = lootTable;
     }
 
     @Override
@@ -177,8 +177,8 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     }
 
     @Override
-    public void setContainerLootTableSeed(long l) {
-        this.lootTableSeed = l;
+    public void setContainerLootTableSeed(final long lootTableSeed) {
+        this.lootTableSeed = lootTableSeed;
     }
 
     @Override
@@ -192,7 +192,7 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     }
 
     @Override
-    public void stopOpen(ContainerUser containerUser) {
+    public void stopOpen(final ContainerUser containerUser) {
         this.level().gameEvent(GameEvent.CONTAINER_CLOSE, this.position(), GameEvent.Context.of(containerUser.getLivingEntity()));
     }
 }

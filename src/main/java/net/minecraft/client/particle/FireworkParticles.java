@@ -4,7 +4,6 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.component.FireworkExplosion;
 
@@ -27,32 +27,32 @@ public class FireworkParticles {
     public static class FlashProvider implements ParticleProvider<ColorParticleOption> {
         private final SpriteSet sprite;
 
-        public FlashProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public FlashProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            ColorParticleOption colorParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final ColorParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            FireworkParticles.OverlayParticle overlayParticle = new FireworkParticles.OverlayParticle(clientLevel, d, e, f, this.sprite.get(randomSource));
-            overlayParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
-            overlayParticle.setAlpha(colorParticleOption.getAlpha());
-            return overlayParticle;
+            FireworkParticles.OverlayParticle particle = new FireworkParticles.OverlayParticle(level, x, y, z, this.sprite.get(random));
+            particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
+            particle.setAlpha(options.getAlpha());
+            return particle;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class OverlayParticle extends SingleQuadParticle {
-        OverlayParticle(ClientLevel clientLevel, double d, double e, double f, TextureAtlasSprite textureAtlasSprite) {
-            super(clientLevel, d, e, f, textureAtlasSprite);
+        private OverlayParticle(final ClientLevel level, final double x, final double y, final double z, final TextureAtlasSprite sprite) {
+            super(level, x, y, z, sprite);
             this.lifetime = 4;
         }
 
@@ -62,19 +62,19 @@ public class FireworkParticles {
         }
 
         @Override
-        public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
-            this.setAlpha(0.6F - (this.age + f - 1.0F) * 0.25F * 0.5F);
-            super.extract(quadParticleRenderState, camera, f);
+        public void extract(final QuadParticleRenderState particleTypeRenderState, final Camera camera, final float partialTickTime) {
+            this.setAlpha(0.6F - (this.age + partialTickTime - 1.0F) * 0.25F * 0.5F);
+            super.extract(particleTypeRenderState, camera, partialTickTime);
         }
 
         @Override
-        public float getQuadSize(float f) {
-            return 7.1F * Mth.sin((this.age + f - 1.0F) * 0.25F * (float) Math.PI);
+        public float getQuadSize(final float a) {
+            return 7.1F * Mth.sin((this.age + a - 1.0F) * 0.25F * (float) Math.PI);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class SparkParticle extends SimpleAnimatedParticle {
+    private static class SparkParticle extends SimpleAnimatedParticle {
         private boolean trail;
         private boolean twinkle;
         private final ParticleEngine engine;
@@ -83,29 +83,39 @@ public class FireworkParticles {
         private float fadeB;
         private boolean hasFade;
 
-        SparkParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, ParticleEngine particleEngine, SpriteSet spriteSet) {
-            super(clientLevel, d, e, f, spriteSet, 0.1F);
-            this.xd = g;
-            this.yd = h;
-            this.zd = i;
-            this.engine = particleEngine;
+        private SparkParticle(
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xa,
+            final double ya,
+            final double za,
+            final ParticleEngine engine,
+            final SpriteSet sprites
+        ) {
+            super(level, x, y, z, sprites, 0.1F);
+            this.xd = xa;
+            this.yd = ya;
+            this.zd = za;
+            this.engine = engine;
             this.quadSize *= 0.75F;
             this.lifetime = 48 + this.random.nextInt(12);
-            this.setSpriteFromAge(spriteSet);
+            this.setSpriteFromAge(sprites);
         }
 
-        public void setTrail(boolean bl) {
-            this.trail = bl;
+        public void setTrail(final boolean trail) {
+            this.trail = trail;
         }
 
-        public void setTwinkle(boolean bl) {
-            this.twinkle = bl;
+        public void setTwinkle(final boolean twinkle) {
+            this.twinkle = twinkle;
         }
 
         @Override
-        public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
+        public void extract(final QuadParticleRenderState particleTypeRenderState, final Camera camera, final float partialTickTime) {
             if (!this.twinkle || this.age < this.lifetime / 3 || (this.age + this.lifetime) / 3 % 2 == 0) {
-                super.extract(quadParticleRenderState, camera, f);
+                super.extract(particleTypeRenderState, camera, partialTickTime);
             }
         }
 
@@ -136,26 +146,26 @@ public class FireworkParticles {
     public static class SparkProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public SparkProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public SparkProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            FireworkParticles.SparkParticle sparkParticle = new FireworkParticles.SparkParticle(
-                clientLevel, d, e, f, g, h, i, Minecraft.getInstance().particleEngine, this.sprites
+            FireworkParticles.SparkParticle particle = new FireworkParticles.SparkParticle(
+                level, x, y, z, xAux, yAux, zAux, Minecraft.getInstance().particleEngine, this.sprites
             );
-            sparkParticle.setAlpha(0.99F);
-            return sparkParticle;
+            particle.setAlpha(0.99F);
+            return particle;
         }
     }
 
@@ -178,22 +188,30 @@ public class FireworkParticles {
         private boolean twinkleDelay;
 
         public Starter(
-            ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, ParticleEngine particleEngine, List<FireworkExplosion> list
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xd,
+            final double yd,
+            final double zd,
+            final ParticleEngine engine,
+            final List<FireworkExplosion> explosions
         ) {
-            super(clientLevel, d, e, f);
-            this.xd = g;
-            this.yd = h;
-            this.zd = i;
-            this.engine = particleEngine;
-            if (list.isEmpty()) {
+            super(level, x, y, z);
+            this.xd = xd;
+            this.yd = yd;
+            this.zd = zd;
+            this.engine = engine;
+            if (explosions.isEmpty()) {
                 throw new IllegalArgumentException("Cannot create firework starter with no explosions");
             }
 
-            this.explosions = list;
-            this.lifetime = list.size() * 2 - 1;
+            this.explosions = explosions;
+            this.lifetime = explosions.size() * 2 - 1;
 
-            for (FireworkExplosion fireworkExplosion : list) {
-                if (fireworkExplosion.hasTwinkle()) {
+            for (FireworkExplosion explosion : explosions) {
+                if (explosion.hasTwinkle()) {
                     this.twinkleDelay = true;
                     this.lifetime += 15;
                     break;
@@ -204,67 +222,67 @@ public class FireworkParticles {
         @Override
         public void tick() {
             if (this.life == 0) {
-                boolean bl = this.isFarAwayFromCamera();
-                boolean bl2 = false;
+                boolean farEffect = this.isFarAwayFromCamera();
+                boolean largeExplosion = false;
                 if (this.explosions.size() >= 3) {
-                    bl2 = true;
+                    largeExplosion = true;
                 } else {
-                    for (FireworkExplosion fireworkExplosion : this.explosions) {
-                        if (fireworkExplosion.shape() == FireworkExplosion.Shape.LARGE_BALL) {
-                            bl2 = true;
+                    for (FireworkExplosion explosion : this.explosions) {
+                        if (explosion.shape() == FireworkExplosion.Shape.LARGE_BALL) {
+                            largeExplosion = true;
                             break;
                         }
                     }
                 }
 
-                SoundEvent soundEvent;
-                if (bl2) {
-                    soundEvent = bl ? SoundEvents.FIREWORK_ROCKET_LARGE_BLAST_FAR : SoundEvents.FIREWORK_ROCKET_LARGE_BLAST;
+                SoundEvent sound;
+                if (largeExplosion) {
+                    sound = farEffect ? SoundEvents.FIREWORK_ROCKET_LARGE_BLAST_FAR : SoundEvents.FIREWORK_ROCKET_LARGE_BLAST;
                 } else {
-                    soundEvent = bl ? SoundEvents.FIREWORK_ROCKET_BLAST_FAR : SoundEvents.FIREWORK_ROCKET_BLAST;
+                    sound = farEffect ? SoundEvents.FIREWORK_ROCKET_BLAST_FAR : SoundEvents.FIREWORK_ROCKET_BLAST;
                 }
 
-                this.level.playLocalSound(this.x, this.y, this.z, soundEvent, SoundSource.AMBIENT, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
+                this.level.playLocalSound(this.x, this.y, this.z, sound, SoundSource.AMBIENT, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
             }
 
             if (this.life % 2 == 0 && this.life / 2 < this.explosions.size()) {
-                int i = this.life / 2;
-                FireworkExplosion fireworkExplosion2 = this.explosions.get(i);
-                boolean bl3 = fireworkExplosion2.hasTrail();
-                boolean bl4 = fireworkExplosion2.hasTwinkle();
-                IntList intList = fireworkExplosion2.colors();
-                IntList intList2 = fireworkExplosion2.fadeColors();
-                if (intList.isEmpty()) {
-                    intList = IntList.of(DyeColor.BLACK.getFireworkColor());
+                int eIndex = this.life / 2;
+                FireworkExplosion explosion = this.explosions.get(eIndex);
+                boolean trail = explosion.hasTrail();
+                boolean twinkle = explosion.hasTwinkle();
+                IntList colors = explosion.colors();
+                IntList fadeColors = explosion.fadeColors();
+                if (colors.isEmpty()) {
+                    colors = IntList.of(DyeColor.BLACK.getFireworkColor());
                 }
 
-                switch (fireworkExplosion2.shape()) {
+                switch (explosion.shape()) {
                     case SMALL_BALL:
-                        this.createParticleBall(0.25, 2, intList, intList2, bl3, bl4);
+                        this.createParticleBall(0.25, 2, colors, fadeColors, trail, twinkle);
                         break;
                     case LARGE_BALL:
-                        this.createParticleBall(0.5, 4, intList, intList2, bl3, bl4);
+                        this.createParticleBall(0.5, 4, colors, fadeColors, trail, twinkle);
                         break;
                     case STAR:
-                        this.createParticleShape(0.5, STAR_PARTICLE_COORDS, intList, intList2, bl3, bl4, false);
+                        this.createParticleShape(0.5, STAR_PARTICLE_COORDS, colors, fadeColors, trail, twinkle, false);
                         break;
                     case CREEPER:
-                        this.createParticleShape(0.5, CREEPER_PARTICLE_COORDS, intList, intList2, bl3, bl4, true);
+                        this.createParticleShape(0.5, CREEPER_PARTICLE_COORDS, colors, fadeColors, trail, twinkle, true);
                         break;
                     case BURST:
-                        this.createParticleBurst(intList, intList2, bl3, bl4);
+                        this.createParticleBurst(colors, fadeColors, trail, twinkle);
                 }
 
-                int j = intList.getInt(0);
-                this.engine.createParticle(ColorParticleOption.create(ParticleTypes.FLASH, j), this.x, this.y, this.z, 0.0, 0.0, 0.0);
+                int color = colors.getInt(0);
+                this.engine.createParticle(ColorParticleOption.create(ParticleTypes.FLASH, color), this.x, this.y, this.z, 0.0, 0.0, 0.0);
             }
 
             this.life++;
             if (this.life > this.lifetime) {
                 if (this.twinkleDelay) {
-                    boolean bl5 = this.isFarAwayFromCamera();
-                    SoundEvent soundEvent3 = bl5 ? SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR : SoundEvents.FIREWORK_ROCKET_TWINKLE;
-                    this.level.playLocalSound(this.x, this.y, this.z, soundEvent3, SoundSource.AMBIENT, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true);
+                    boolean farEffect = this.isFarAwayFromCamera();
+                    SoundEvent sound = farEffect ? SoundEvents.FIREWORK_ROCKET_TWINKLE_FAR : SoundEvents.FIREWORK_ROCKET_TWINKLE;
+                    this.level.playLocalSound(this.x, this.y, this.z, sound, SoundSource.AMBIENT, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true);
                 }
 
                 this.remove();
@@ -272,85 +290,106 @@ public class FireworkParticles {
         }
 
         private boolean isFarAwayFromCamera() {
-            Minecraft minecraft = Minecraft.getInstance();
-            return minecraft.gameRenderer.getMainCamera().position().distanceToSqr(this.x, this.y, this.z) >= 256.0;
+            Minecraft instance = Minecraft.getInstance();
+            return instance.gameRenderer.getMainCamera().position().distanceToSqr(this.x, this.y, this.z) >= 256.0;
         }
 
-        private void createParticle(double d, double e, double f, double g, double h, double i, IntList intList, IntList intList2, boolean bl, boolean bl2) {
+        private void createParticle(
+            final double x,
+            final double y,
+            final double z,
+            final double xa,
+            final double ya,
+            final double za,
+            final IntList rgbColors,
+            final IntList fadeColors,
+            final boolean trail,
+            final boolean twinkle
+        ) {
             FireworkParticles.SparkParticle sparkParticle = (FireworkParticles.SparkParticle)this.engine
-                .createParticle(ParticleTypes.FIREWORK, d, e, f, g, h, i);
-            sparkParticle.setTrail(bl);
-            sparkParticle.setTwinkle(bl2);
+                .createParticle(ParticleTypes.FIREWORK, x, y, z, xa, ya, za);
+            sparkParticle.setTrail(trail);
+            sparkParticle.setTwinkle(twinkle);
             sparkParticle.setAlpha(0.99F);
-            sparkParticle.setColor(Util.getRandom(intList, this.random));
-            if (!intList2.isEmpty()) {
-                sparkParticle.setFadeColor(Util.getRandom(intList2, this.random));
+            sparkParticle.setColor(Util.getRandom(rgbColors, this.random));
+            if (!fadeColors.isEmpty()) {
+                sparkParticle.setFadeColor(Util.getRandom(fadeColors, this.random));
             }
         }
 
-        private void createParticleBall(double d, int i, IntList intList, IntList intList2, boolean bl, boolean bl2) {
-            double e = this.x;
-            double f = this.y;
-            double g = this.z;
+        private void createParticleBall(
+            final double baseSpeed, final int steps, final IntList rgbColors, final IntList fadeColors, final boolean trail, final boolean twinkle
+        ) {
+            double xx = this.x;
+            double yy = this.y;
+            double zz = this.z;
 
-            for (int j = -i; j <= i; j++) {
-                for (int k = -i; k <= i; k++) {
-                    for (int l = -i; l <= i; l++) {
-                        double h = k + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
-                        double m = j + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
-                        double n = l + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
-                        double o = Math.sqrt(h * h + m * m + n * n) / d + this.random.nextGaussian() * 0.05;
-                        this.createParticle(e, f, g, h / o, m / o, n / o, intList, intList2, bl, bl2);
-                        if (j != -i && j != i && k != -i && k != i) {
-                            l += i * 2 - 1;
+            for (int yStep = -steps; yStep <= steps; yStep++) {
+                for (int xStep = -steps; xStep <= steps; xStep++) {
+                    for (int zStep = -steps; zStep <= steps; zStep++) {
+                        double xa = xStep + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
+                        double ya = yStep + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
+                        double za = zStep + (this.random.nextDouble() - this.random.nextDouble()) * 0.5;
+                        double len = Math.sqrt(xa * xa + ya * ya + za * za) / baseSpeed + this.random.nextGaussian() * 0.05;
+                        this.createParticle(xx, yy, zz, xa / len, ya / len, za / len, rgbColors, fadeColors, trail, twinkle);
+                        if (yStep != -steps && yStep != steps && xStep != -steps && xStep != steps) {
+                            zStep += steps * 2 - 1;
                         }
                     }
                 }
             }
         }
 
-        private void createParticleShape(double d, double[][] ds, IntList intList, IntList intList2, boolean bl, boolean bl2, boolean bl3) {
-            double e = ds[0][0];
-            double f = ds[0][1];
-            this.createParticle(this.x, this.y, this.z, e * d, f * d, 0.0, intList, intList2, bl, bl2);
-            float g = this.random.nextFloat() * (float) Math.PI;
-            double h = bl3 ? 0.034 : 0.34;
+        private void createParticleShape(
+            final double baseSpeed,
+            final double[][] coords,
+            final IntList rgbColors,
+            final IntList fadeColors,
+            final boolean trail,
+            final boolean twinkle,
+            final boolean flat
+        ) {
+            double sx = coords[0][0];
+            double sy = coords[0][1];
+            this.createParticle(this.x, this.y, this.z, sx * baseSpeed, sy * baseSpeed, 0.0, rgbColors, fadeColors, trail, twinkle);
+            float baseAngle = this.random.nextFloat() * (float) Math.PI;
+            double angleMod = flat ? 0.034 : 0.34;
 
-            for (int i = 0; i < 3; i++) {
-                double j = g + i * (float) Math.PI * h;
-                double k = e;
-                double l = f;
+            for (int angleStep = 0; angleStep < 3; angleStep++) {
+                double angle = baseAngle + angleStep * (float) Math.PI * angleMod;
+                double ox = sx;
+                double oy = sy;
 
-                for (int m = 1; m < ds.length; m++) {
-                    double n = ds[m][0];
-                    double o = ds[m][1];
+                for (int c = 1; c < coords.length; c++) {
+                    double tx = coords[c][0];
+                    double ty = coords[c][1];
 
-                    for (double p = 0.25; p <= 1.0; p += 0.25) {
-                        double q = Mth.lerp(p, k, n) * d;
-                        double r = Mth.lerp(p, l, o) * d;
-                        double s = q * Math.sin(j);
-                        q *= Math.cos(j);
+                    for (double subStep = 0.25; subStep <= 1.0; subStep += 0.25) {
+                        double xa = Mth.lerp(subStep, ox, tx) * baseSpeed;
+                        double ya = Mth.lerp(subStep, oy, ty) * baseSpeed;
+                        double za = xa * Math.sin(angle);
+                        xa *= Math.cos(angle);
 
-                        for (double t = -1.0; t <= 1.0; t += 2.0) {
-                            this.createParticle(this.x, this.y, this.z, q * t, r, s * t, intList, intList2, bl, bl2);
+                        for (double flip = -1.0; flip <= 1.0; flip += 2.0) {
+                            this.createParticle(this.x, this.y, this.z, xa * flip, ya, za * flip, rgbColors, fadeColors, trail, twinkle);
                         }
                     }
 
-                    k = n;
-                    l = o;
+                    ox = tx;
+                    oy = ty;
                 }
             }
         }
 
-        private void createParticleBurst(IntList intList, IntList intList2, boolean bl, boolean bl2) {
-            double d = this.random.nextGaussian() * 0.05;
-            double e = this.random.nextGaussian() * 0.05;
+        private void createParticleBurst(final IntList rgbColors, final IntList fadeColors, final boolean trail, final boolean twinkle) {
+            double baseOffX = this.random.nextGaussian() * 0.05;
+            double baseOffZ = this.random.nextGaussian() * 0.05;
 
             for (int i = 0; i < 70; i++) {
-                double f = this.xd * 0.5 + this.random.nextGaussian() * 0.15 + d;
-                double g = this.zd * 0.5 + this.random.nextGaussian() * 0.15 + e;
-                double h = this.yd * 0.5 + this.random.nextDouble() * 0.5;
-                this.createParticle(this.x, this.y, this.z, f, h, g, intList, intList2, bl, bl2);
+                double xa = this.xd * 0.5 + this.random.nextGaussian() * 0.15 + baseOffX;
+                double za = this.zd * 0.5 + this.random.nextGaussian() * 0.15 + baseOffZ;
+                double ya = this.yd * 0.5 + this.random.nextDouble() * 0.5;
+                this.createParticle(this.x, this.y, this.z, xa, ya, za, rgbColors, fadeColors, trail, twinkle);
             }
         }
     }

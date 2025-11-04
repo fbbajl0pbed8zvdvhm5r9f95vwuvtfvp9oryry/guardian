@@ -31,14 +31,16 @@ public class MoveThroughVillageGoal extends Goal {
     private final int distanceToPoi;
     private final BooleanSupplier canDealWithDoors;
 
-    public MoveThroughVillageGoal(PathfinderMob pathfinderMob, double d, boolean bl, int i, BooleanSupplier booleanSupplier) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.onlyAtNight = bl;
-        this.distanceToPoi = i;
-        this.canDealWithDoors = booleanSupplier;
+    public MoveThroughVillageGoal(
+        final PathfinderMob mob, final double speedModifier, final boolean onlyAtNight, final int distanceToPoi, final BooleanSupplier canDealWithDoors
+    ) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.onlyAtNight = onlyAtNight;
+        this.distanceToPoi = distanceToPoi;
+        this.canDealWithDoors = canDealWithDoors;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        if (!GoalUtils.hasGroundPathNavigation(pathfinderMob)) {
+        if (!GoalUtils.hasGroundPathNavigation(mob)) {
             throw new IllegalArgumentException("Unsupported mob for MoveThroughVillageGoal");
         }
     }
@@ -54,50 +56,50 @@ public class MoveThroughVillageGoal extends Goal {
             return false;
         }
 
-        ServerLevel serverLevel = (ServerLevel)this.mob.level();
-        BlockPos blockPos = this.mob.blockPosition();
-        if (!serverLevel.isCloseToVillage(blockPos, 6)) {
+        ServerLevel level = (ServerLevel)this.mob.level();
+        BlockPos pos = this.mob.blockPosition();
+        if (!level.isCloseToVillage(pos, 6)) {
             return false;
         }
 
-        Vec3 vec3 = LandRandomPos.getPos(
+        Vec3 landPos = LandRandomPos.getPos(
             this.mob,
             15,
             7,
-            blockPos2x -> {
-                if (!serverLevel.isVillage(blockPos2x)) {
+            p -> {
+                if (!level.isVillage(p)) {
                     return Double.NEGATIVE_INFINITY;
                 }
 
-                Optional<BlockPos> optionalx = serverLevel.getPoiManager()
-                    .find(holder -> holder.is(PoiTypeTags.VILLAGE), this::hasNotVisited, blockPos2x, 10, PoiManager.Occupancy.IS_OCCUPIED);
-                return optionalx.<Double>map(blockPos2xx -> -blockPos2xx.distSqr(blockPos)).orElse(Double.NEGATIVE_INFINITY);
+                Optional<BlockPos> newPoiPos = level.getPoiManager()
+                    .find(e -> e.is(PoiTypeTags.VILLAGE), this::hasNotVisited, p, 10, PoiManager.Occupancy.IS_OCCUPIED);
+                return newPoiPos.<Double>map(poiPos -> -poiPos.distSqr(pos)).orElse(Double.NEGATIVE_INFINITY);
             }
         );
-        if (vec3 == null) {
+        if (landPos == null) {
             return false;
         }
 
-        Optional<BlockPos> optional = serverLevel.getPoiManager()
-            .find(holder -> holder.is(PoiTypeTags.VILLAGE), this::hasNotVisited, BlockPos.containing(vec3), 10, PoiManager.Occupancy.IS_OCCUPIED);
-        if (optional.isEmpty()) {
+        Optional<BlockPos> target = level.getPoiManager()
+            .find(e -> e.is(PoiTypeTags.VILLAGE), this::hasNotVisited, BlockPos.containing(landPos), 10, PoiManager.Occupancy.IS_OCCUPIED);
+        if (target.isEmpty()) {
             return false;
         }
 
-        this.poiPos = optional.get().immutable();
-        PathNavigation pathNavigation = this.mob.getNavigation();
-        pathNavigation.setCanOpenDoors(this.canDealWithDoors.getAsBoolean());
-        this.path = pathNavigation.createPath(this.poiPos, 0);
-        pathNavigation.setCanOpenDoors(true);
+        this.poiPos = target.get().immutable();
+        PathNavigation navigation = this.mob.getNavigation();
+        navigation.setCanOpenDoors(this.canDealWithDoors.getAsBoolean());
+        this.path = navigation.createPath(this.poiPos, 0);
+        navigation.setCanOpenDoors(true);
         if (this.path == null) {
-            Vec3 vec32 = DefaultRandomPos.getPosTowards(this.mob, 10, 7, Vec3.atBottomCenterOf(this.poiPos), (float) (Math.PI / 2));
-            if (vec32 == null) {
+            Vec3 partialStep = DefaultRandomPos.getPosTowards(this.mob, 10, 7, Vec3.atBottomCenterOf(this.poiPos), (float) (Math.PI / 2));
+            if (partialStep == null) {
                 return false;
             }
 
-            pathNavigation.setCanOpenDoors(this.canDealWithDoors.getAsBoolean());
-            this.path = this.mob.getNavigation().createPath(vec32.x, vec32.y, vec32.z, 0);
-            pathNavigation.setCanOpenDoors(true);
+            navigation.setCanOpenDoors(this.canDealWithDoors.getAsBoolean());
+            this.path = this.mob.getNavigation().createPath(partialStep.x, partialStep.y, partialStep.z, 0);
+            navigation.setCanOpenDoors(true);
             if (this.path == null) {
                 return false;
             }
@@ -105,8 +107,8 @@ public class MoveThroughVillageGoal extends Goal {
 
         for (int i = 0; i < this.path.getNodeCount(); i++) {
             Node node = this.path.getNode(i);
-            BlockPos blockPos2 = new BlockPos(node.x, node.y + 1, node.z);
-            if (DoorBlock.isWoodenDoor(this.mob.level(), blockPos2)) {
+            BlockPos doorPos = new BlockPos(node.x, node.y + 1, node.z);
+            if (DoorBlock.isWoodenDoor(this.mob.level(), doorPos)) {
                 this.path = this.mob.getNavigation().createPath(node.x, node.y, node.z, 0);
                 break;
             }
@@ -132,9 +134,9 @@ public class MoveThroughVillageGoal extends Goal {
         }
     }
 
-    private boolean hasNotVisited(BlockPos blockPos) {
-        for (BlockPos blockPos2 : this.visited) {
-            if (Objects.equals(blockPos, blockPos2)) {
+    private boolean hasNotVisited(final BlockPos poi) {
+        for (BlockPos visitedPoi : this.visited) {
+            if (Objects.equals(poi, visitedPoi)) {
                 return false;
             }
         }

@@ -14,7 +14,7 @@ public enum EmptyBlockAndTintGetter implements BlockAndTintGetter {
     INSTANCE;
 
     @Override
-    public float getShade(Direction direction, boolean bl) {
+    public float getShade(final Direction direction, final boolean shade) {
         return 1.0F;
     }
 
@@ -24,22 +24,22 @@ public enum EmptyBlockAndTintGetter implements BlockAndTintGetter {
     }
 
     @Override
-    public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
+    public int getBlockTint(final BlockPos pos, final ColorResolver color) {
         return -1;
     }
 
     @Override
-    public @Nullable BlockEntity getBlockEntity(BlockPos blockPos) {
+    public @Nullable BlockEntity getBlockEntity(final BlockPos pos) {
         return null;
     }
 
     @Override
-    public BlockState getBlockState(BlockPos blockPos) {
+    public BlockState getBlockState(final BlockPos pos) {
         return Blocks.AIR.defaultBlockState();
     }
 
     @Override
-    public FluidState getFluidState(BlockPos blockPos) {
+    public FluidState getFluidState(final BlockPos pos) {
         return Fluids.EMPTY.defaultFluidState();
     }
 

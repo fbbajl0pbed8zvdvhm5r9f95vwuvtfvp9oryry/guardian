@@ -20,18 +20,18 @@ public record MessageSignature(byte[] bytes) {
         Preconditions.checkState(bytes.length == 256, "Invalid message signature size");
     }
 
-    public static MessageSignature read(FriendlyByteBuf friendlyByteBuf) {
-        byte[] bs = new byte[256];
-        friendlyByteBuf.readBytes(bs);
-        return new MessageSignature(bs);
+    public static MessageSignature read(final FriendlyByteBuf input) {
+        byte[] bytes = new byte[256];
+        input.readBytes(bytes);
+        return new MessageSignature(bytes);
     }
 
-    public static void write(FriendlyByteBuf friendlyByteBuf, MessageSignature messageSignature) {
-        friendlyByteBuf.writeBytes(messageSignature.bytes);
+    public static void write(final FriendlyByteBuf output, final MessageSignature signature) {
+        output.writeBytes(signature.bytes);
     }
 
-    public boolean verify(SignatureValidator signatureValidator, SignatureUpdater signatureUpdater) {
-        return signatureValidator.validate(signatureUpdater, this.bytes);
+    public boolean verify(final SignatureValidator signature, final SignatureUpdater updater) {
+        return signature.validate(updater, this.bytes);
     }
 
     public ByteBuffer asByteBuffer() {
@@ -39,8 +39,8 @@ public record MessageSignature(byte[] bytes) {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object || object instanceof MessageSignature messageSignature && Arrays.equals(this.bytes, messageSignature.bytes);
+    public boolean equals(final Object o) {
+        return this == o || o instanceof MessageSignature that && Arrays.equals(this.bytes, that.bytes);
     }
 
     @Override
@@ -53,13 +53,13 @@ public record MessageSignature(byte[] bytes) {
         return Base64.getEncoder().encodeToString(this.bytes);
     }
 
-    public static String describe(@Nullable MessageSignature messageSignature) {
-        return messageSignature == null ? "<no signature>" : messageSignature.toString();
+    public static String describe(final @Nullable MessageSignature signature) {
+        return signature == null ? "<no signature>" : signature.toString();
     }
 
-    public MessageSignature.Packed pack(MessageSignatureCache messageSignatureCache) {
-        int i = messageSignatureCache.pack(this);
-        return i != -1 ? new MessageSignature.Packed(i) : new MessageSignature.Packed(this);
+    public MessageSignature.Packed pack(final MessageSignatureCache cache) {
+        int packedId = cache.pack(this);
+        return packedId != -1 ? new MessageSignature.Packed(packedId) : new MessageSignature.Packed(this);
     }
 
     public int checksum() {
@@ -69,28 +69,28 @@ public record MessageSignature(byte[] bytes) {
     public record Packed(int id, @Nullable MessageSignature fullSignature) {
         public static final int FULL_SIGNATURE = -1;
 
-        public Packed(MessageSignature messageSignature) {
-            this(-1, messageSignature);
+        public Packed(final MessageSignature signature) {
+            this(-1, signature);
         }
 
-        public Packed(int i) {
-            this(i, null);
+        public Packed(final int id) {
+            this(id, null);
         }
 
-        public static MessageSignature.Packed read(FriendlyByteBuf friendlyByteBuf) {
-            int i = friendlyByteBuf.readVarInt() - 1;
-            return i == -1 ? new MessageSignature.Packed(MessageSignature.read(friendlyByteBuf)) : new MessageSignature.Packed(i);
+        public static MessageSignature.Packed read(final FriendlyByteBuf input) {
+            int id = input.readVarInt() - 1;
+            return id == -1 ? new MessageSignature.Packed(MessageSignature.read(input)) : new MessageSignature.Packed(id);
         }
 
-        public static void write(FriendlyByteBuf friendlyByteBuf, MessageSignature.Packed packed) {
-            friendlyByteBuf.writeVarInt(packed.id() + 1);
+        public static void write(final FriendlyByteBuf output, final MessageSignature.Packed packed) {
+            output.writeVarInt(packed.id() + 1);
             if (packed.fullSignature() != null) {
-                MessageSignature.write(friendlyByteBuf, packed.fullSignature());
+                MessageSignature.write(output, packed.fullSignature());
             }
         }
 
-        public Optional<MessageSignature> unpack(MessageSignatureCache messageSignatureCache) {
-            return this.fullSignature != null ? Optional.of(this.fullSignature) : Optional.ofNullable(messageSignatureCache.unpack(this.id));
+        public Optional<MessageSignature> unpack(final MessageSignatureCache cache) {
+            return this.fullSignature != null ? Optional.of(this.fullSignature) : Optional.ofNullable(cache.unpack(this.id));
         }
     }
 }

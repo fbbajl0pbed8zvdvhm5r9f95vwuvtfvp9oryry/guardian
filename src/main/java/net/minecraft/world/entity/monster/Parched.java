@@ -15,18 +15,18 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class Parched extends AbstractSkeleton {
-    public Parched(EntityType<? extends AbstractSkeleton> entityType, Level level) {
-        super(entityType, level);
+    public Parched(final EntityType<? extends AbstractSkeleton> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    protected AbstractArrow getArrow(ItemStack itemStack, float f, @Nullable ItemStack itemStack2) {
-        AbstractArrow abstractArrow = super.getArrow(itemStack, f, itemStack2);
-        if (abstractArrow instanceof Arrow) {
-            ((Arrow)abstractArrow).addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600));
+    protected AbstractArrow getArrow(final ItemStack projectile, final float power, final @Nullable ItemStack firingWeapon) {
+        AbstractArrow arrow = super.getArrow(projectile, power, firingWeapon);
+        if (arrow instanceof Arrow) {
+            ((Arrow)arrow).addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600));
         }
 
-        return abstractArrow;
+        return arrow;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -39,7 +39,7 @@ public class Parched extends AbstractSkeleton {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PARCHED_HURT;
     }
 

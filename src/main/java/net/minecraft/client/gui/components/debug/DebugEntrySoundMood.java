@@ -11,10 +11,15 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntrySoundMood implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            debugScreenDisplayer.addLine(
+            displayer.addLine(
                 minecraft.getSoundManager().getDebugString()
                     + String.format(Locale.ROOT, " (Mood %d%%)", Math.round(minecraft.player.getCurrentMood() * 100.0F))
             );

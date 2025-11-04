@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class FrameLayout extends AbstractLayout {
@@ -20,26 +20,26 @@ public class FrameLayout extends AbstractLayout {
         this(0, 0, 0, 0);
     }
 
-    public FrameLayout(int i, int j) {
-        this(0, 0, i, j);
+    public FrameLayout(final int minWidth, final int minHeight) {
+        this(0, 0, minWidth, minHeight);
     }
 
-    public FrameLayout(int i, int j, int k, int l) {
-        super(i, j, k, l);
-        this.setMinDimensions(k, l);
+    public FrameLayout(final int x, final int y, final int minWidth, final int minHeight) {
+        super(x, y, minWidth, minHeight);
+        this.setMinDimensions(minWidth, minHeight);
     }
 
-    public FrameLayout setMinDimensions(int i, int j) {
-        return this.setMinWidth(i).setMinHeight(j);
+    public FrameLayout setMinDimensions(final int minWidth, final int minHeight) {
+        return this.setMinWidth(minWidth).setMinHeight(minHeight);
     }
 
-    public FrameLayout setMinHeight(int i) {
-        this.minHeight = i;
+    public FrameLayout setMinHeight(final int minHeight) {
+        this.minHeight = minHeight;
         return this;
     }
 
-    public FrameLayout setMinWidth(int i) {
-        this.minWidth = i;
+    public FrameLayout setMinWidth(final int minWidth) {
+        this.minWidth = minWidth;
         return this;
     }
 
@@ -54,67 +54,69 @@ public class FrameLayout extends AbstractLayout {
     @Override
     public void arrangeElements() {
         super.arrangeElements();
-        int i = this.minWidth;
-        int j = this.minHeight;
+        int resultWidth = this.minWidth;
+        int resultHeight = this.minHeight;
 
-        for (FrameLayout.ChildContainer childContainer : this.children) {
-            i = Math.max(i, childContainer.getWidth());
-            j = Math.max(j, childContainer.getHeight());
+        for (FrameLayout.ChildContainer child : this.children) {
+            resultWidth = Math.max(resultWidth, child.getWidth());
+            resultHeight = Math.max(resultHeight, child.getHeight());
         }
 
-        for (FrameLayout.ChildContainer childContainer2 : this.children) {
-            childContainer2.setX(this.getX(), i);
-            childContainer2.setY(this.getY(), j);
+        for (FrameLayout.ChildContainer child : this.children) {
+            child.setX(this.getX(), resultWidth);
+            child.setY(this.getY(), resultHeight);
         }
 
-        this.width = i;
-        this.height = j;
+        this.width = resultWidth;
+        this.height = resultHeight;
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement) {
-        return this.addChild(layoutElement, this.newChildLayoutSettings());
+    public <T extends LayoutElement> T addChild(final T child) {
+        return this.addChild(child, this.newChildLayoutSettings());
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, LayoutSettings layoutSettings) {
-        this.children.add(new FrameLayout.ChildContainer(layoutElement, layoutSettings));
-        return layoutElement;
+    public <T extends LayoutElement> T addChild(final T child, final LayoutSettings childLayoutSettings) {
+        this.children.add(new FrameLayout.ChildContainer(child, childLayoutSettings));
+        return child;
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, Consumer<LayoutSettings> consumer) {
-        return this.addChild(layoutElement, Util.make(this.newChildLayoutSettings(), consumer));
+    public <T extends LayoutElement> T addChild(final T child, final Consumer<LayoutSettings> layoutSettingsAdjustments) {
+        return this.addChild(child, Util.make(this.newChildLayoutSettings(), layoutSettingsAdjustments));
     }
 
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        this.children.forEach(childContainer -> consumer.accept(childContainer.child));
+    public void visitChildren(final Consumer<LayoutElement> layoutElementVisitor) {
+        this.children.forEach(wrapper -> layoutElementVisitor.accept(wrapper.child));
     }
 
-    public static void centerInRectangle(LayoutElement layoutElement, int i, int j, int k, int l) {
-        alignInRectangle(layoutElement, i, j, k, l, 0.5F, 0.5F);
+    public static void centerInRectangle(final LayoutElement widget, final int x, final int y, final int width, final int height) {
+        alignInRectangle(widget, x, y, width, height, 0.5F, 0.5F);
     }
 
-    public static void centerInRectangle(LayoutElement layoutElement, ScreenRectangle screenRectangle) {
-        centerInRectangle(layoutElement, screenRectangle.position().x(), screenRectangle.position().y(), screenRectangle.width(), screenRectangle.height());
+    public static void centerInRectangle(final LayoutElement widget, final ScreenRectangle rectangle) {
+        centerInRectangle(widget, rectangle.position().x(), rectangle.position().y(), rectangle.width(), rectangle.height());
     }
 
-    public static void alignInRectangle(LayoutElement layoutElement, ScreenRectangle screenRectangle, float f, float g) {
-        alignInRectangle(layoutElement, screenRectangle.left(), screenRectangle.top(), screenRectangle.width(), screenRectangle.height(), f, g);
+    public static void alignInRectangle(final LayoutElement widget, final ScreenRectangle rectangle, final float alignX, final float alignY) {
+        alignInRectangle(widget, rectangle.left(), rectangle.top(), rectangle.width(), rectangle.height(), alignX, alignY);
     }
 
-    public static void alignInRectangle(LayoutElement layoutElement, int i, int j, int k, int l, float f, float g) {
-        alignInDimension(i, k, layoutElement.getWidth(), layoutElement::setX, f);
-        alignInDimension(j, l, layoutElement.getHeight(), layoutElement::setY, g);
+    public static void alignInRectangle(
+        final LayoutElement widget, final int x, final int y, final int width, final int height, final float alignX, final float alignY
+    ) {
+        alignInDimension(x, width, widget.getWidth(), widget::setX, alignX);
+        alignInDimension(y, height, widget.getHeight(), widget::setY, alignY);
     }
 
-    public static void alignInDimension(int i, int j, int k, Consumer<Integer> consumer, float f) {
-        int l = (int)Mth.lerp(f, 0.0F, j - k);
-        consumer.accept(i + l);
+    public static void alignInDimension(final int pos, final int length, final int widgetLength, final Consumer<Integer> setWidgetPos, final float align) {
+        int offset = (int)Mth.lerp(align, 0.0F, length - widgetLength);
+        setWidgetPos.accept(pos + offset);
     }
 
     @Environment(EnvType.CLIENT)
-    static class ChildContainer extends AbstractLayout.AbstractChildWrapper {
-        protected ChildContainer(LayoutElement layoutElement, LayoutSettings layoutSettings) {
-            super(layoutElement, layoutSettings);
+    private static class ChildContainer extends AbstractLayout.AbstractChildWrapper {
+        protected ChildContainer(final LayoutElement child, final LayoutSettings layoutSettings) {
+            super(child, layoutSettings);
         }
     }
 }

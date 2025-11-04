@@ -2,8 +2,8 @@ package net.minecraft.client.renderer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public enum FaceInfo {
@@ -44,26 +44,26 @@ public enum FaceInfo {
         new FaceInfo.VertexInfo(FaceInfo.Constants.MAX_X, FaceInfo.Constants.MAX_Y, FaceInfo.Constants.MIN_Z)
     );
 
-    private static final FaceInfo[] BY_FACING = Util.make(new FaceInfo[6], faceInfos -> {
-        faceInfos[FaceInfo.Constants.MIN_Y] = DOWN;
-        faceInfos[FaceInfo.Constants.MAX_Y] = UP;
-        faceInfos[FaceInfo.Constants.MIN_Z] = NORTH;
-        faceInfos[FaceInfo.Constants.MAX_Z] = SOUTH;
-        faceInfos[FaceInfo.Constants.MIN_X] = WEST;
-        faceInfos[FaceInfo.Constants.MAX_X] = EAST;
+    private static final FaceInfo[] BY_FACING = Util.make(new FaceInfo[6], map -> {
+        map[FaceInfo.Constants.MIN_Y] = DOWN;
+        map[FaceInfo.Constants.MAX_Y] = UP;
+        map[FaceInfo.Constants.MIN_Z] = NORTH;
+        map[FaceInfo.Constants.MAX_Z] = SOUTH;
+        map[FaceInfo.Constants.MIN_X] = WEST;
+        map[FaceInfo.Constants.MAX_X] = EAST;
     });
     private final FaceInfo.VertexInfo[] infos;
 
-    public static FaceInfo fromFacing(Direction direction) {
+    public static FaceInfo fromFacing(final Direction direction) {
         return BY_FACING[direction.get3DDataValue()];
     }
 
-    FaceInfo(final FaceInfo.VertexInfo... vertexInfos) {
-        this.infos = vertexInfos;
+    FaceInfo(final FaceInfo.VertexInfo... infos) {
+        this.infos = infos;
     }
 
-    public FaceInfo.VertexInfo getVertexInfo(int i) {
-        return this.infos[i];
+    public FaceInfo.VertexInfo getVertexInfo(final int index) {
+        return this.infos[index];
     }
 
     @Environment(EnvType.CLIENT)
@@ -82,10 +82,10 @@ public enum FaceInfo {
         public final int yFace;
         public final int zFace;
 
-        VertexInfo(int i, int j, int k) {
-            this.xFace = i;
-            this.yFace = j;
-            this.zFace = k;
+        private VertexInfo(final int x, final int y, final int z) {
+            this.xFace = x;
+            this.yFace = y;
+            this.zFace = z;
         }
     }
 }

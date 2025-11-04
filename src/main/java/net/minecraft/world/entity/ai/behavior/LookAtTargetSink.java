@@ -7,20 +7,20 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
 public class LookAtTargetSink extends Behavior<Mob> {
-    public LookAtTargetSink(int i, int j) {
-        super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_PRESENT), i, j);
+    public LookAtTargetSink(final int minDuration, final int maxDuration) {
+        super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_PRESENT), minDuration, maxDuration);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Mob mob, long l) {
-        return mob.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).filter(positionTracker -> positionTracker.isVisibleBy(mob)).isPresent();
+    protected boolean canStillUse(final ServerLevel level, final Mob body, final long timestamp) {
+        return body.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).filter(pos -> pos.isVisibleBy(body)).isPresent();
     }
 
-    protected void stop(ServerLevel serverLevel, Mob mob, long l) {
-        mob.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+    protected void stop(final ServerLevel level, final Mob body, final long timestamp) {
+        body.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
 
-    protected void tick(ServerLevel serverLevel, Mob mob, long l) {
-        mob.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).ifPresent(positionTracker -> mob.getLookControl().setLookAt(positionTracker.currentPosition()));
+    protected void tick(final ServerLevel level, final Mob body, final long timestamp) {
+        body.getBrain().getMemory(MemoryModuleType.LOOK_TARGET).ifPresent(target -> body.getLookControl().setLookAt(target.currentPosition()));
     }
 }
 

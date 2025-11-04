@@ -10,9 +10,9 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class PlayerSocialManager {
@@ -23,25 +23,25 @@ public class PlayerSocialManager {
     private boolean onlineMode;
     private CompletableFuture<?> pendingBlockListRefresh = CompletableFuture.completedFuture(null);
 
-    public PlayerSocialManager(Minecraft minecraft, UserApiService userApiService) {
+    public PlayerSocialManager(final Minecraft minecraft, final UserApiService service) {
         this.minecraft = minecraft;
-        this.service = userApiService;
+        this.service = service;
     }
 
-    public void hidePlayer(UUID uUID) {
-        this.hiddenPlayers.add(uUID);
+    public void hidePlayer(final UUID id) {
+        this.hiddenPlayers.add(id);
     }
 
-    public void showPlayer(UUID uUID) {
-        this.hiddenPlayers.remove(uUID);
+    public void showPlayer(final UUID id) {
+        this.hiddenPlayers.remove(id);
     }
 
-    public boolean shouldHideMessageFrom(UUID uUID) {
-        return this.isHidden(uUID) || this.isBlocked(uUID);
+    public boolean shouldHideMessageFrom(final UUID id) {
+        return this.isHidden(id) || this.isBlocked(id);
     }
 
-    public boolean isHidden(UUID uUID) {
-        return this.hiddenPlayers.contains(uUID);
+    public boolean isHidden(final UUID id) {
+        return this.hiddenPlayers.contains(id);
     }
 
     public void startOnlineMode() {
@@ -53,34 +53,34 @@ public class PlayerSocialManager {
         this.onlineMode = false;
     }
 
-    public boolean isBlocked(UUID uUID) {
+    public boolean isBlocked(final UUID id) {
         if (!this.onlineMode) {
             return false;
         }
 
         this.pendingBlockListRefresh.join();
-        return this.service.isBlockedPlayer(uUID);
+        return this.service.isBlockedPlayer(id);
     }
 
     public Set<UUID> getHiddenPlayers() {
         return this.hiddenPlayers;
     }
 
-    public UUID getDiscoveredUUID(String string) {
-        return this.discoveredNamesToUUID.getOrDefault(string, Util.NIL_UUID);
+    public UUID getDiscoveredUUID(final String name) {
+        return this.discoveredNamesToUUID.getOrDefault(name, Util.NIL_UUID);
     }
 
-    public void addPlayer(PlayerInfo playerInfo) {
-        GameProfile gameProfile = playerInfo.getProfile();
+    public void addPlayer(final PlayerInfo info) {
+        GameProfile gameProfile = info.getProfile();
         this.discoveredNamesToUUID.put(gameProfile.name(), gameProfile.id());
-        if (this.minecraft.screen instanceof SocialInteractionsScreen socialInteractionsScreen) {
-            socialInteractionsScreen.onAddPlayer(playerInfo);
+        if (this.minecraft.screen instanceof SocialInteractionsScreen screen) {
+            screen.onAddPlayer(info);
         }
     }
 
-    public void removePlayer(UUID uUID) {
-        if (this.minecraft.screen instanceof SocialInteractionsScreen socialInteractionsScreen) {
-            socialInteractionsScreen.onRemovePlayer(uUID);
+    public void removePlayer(final UUID id) {
+        if (this.minecraft.screen instanceof SocialInteractionsScreen screen) {
+            screen.onRemovePlayer(id);
         }
     }
 }

@@ -37,11 +37,11 @@ public interface ContainerEntity extends Container, MenuProvider {
 
     @Nullable ResourceKey<LootTable> getContainerLootTable();
 
-    void setContainerLootTable(@Nullable ResourceKey<LootTable> resourceKey);
+    void setContainerLootTable(final @Nullable ResourceKey<LootTable> lootTable);
 
     long getContainerLootTableSeed();
 
-    void setContainerLootTableSeed(long l);
+    void setContainerLootTableSeed(final long lootTableSeed);
 
     NonNullList<ItemStack> getItemStacks();
 
@@ -56,46 +56,46 @@ public interface ContainerEntity extends Container, MenuProvider {
         return this.isChestVehicleEmpty();
     }
 
-    default void addChestVehicleSaveData(ValueOutput valueOutput) {
+    default void addChestVehicleSaveData(final ValueOutput output) {
         if (this.getContainerLootTable() != null) {
-            valueOutput.putString("LootTable", this.getContainerLootTable().location().toString());
+            output.putString("LootTable", this.getContainerLootTable().identifier().toString());
             if (this.getContainerLootTableSeed() != 0L) {
-                valueOutput.putLong("LootTableSeed", this.getContainerLootTableSeed());
+                output.putLong("LootTableSeed", this.getContainerLootTableSeed());
             }
         } else {
-            ContainerHelper.saveAllItems(valueOutput, this.getItemStacks());
+            ContainerHelper.saveAllItems(output, this.getItemStacks());
         }
     }
 
-    default void readChestVehicleSaveData(ValueInput valueInput) {
+    default void readChestVehicleSaveData(final ValueInput input) {
         this.clearItemStacks();
-        ResourceKey<LootTable> resourceKey = valueInput.read("LootTable", LootTable.KEY_CODEC).orElse(null);
-        this.setContainerLootTable(resourceKey);
-        this.setContainerLootTableSeed(valueInput.getLongOr("LootTableSeed", 0L));
-        if (resourceKey == null) {
-            ContainerHelper.loadAllItems(valueInput, this.getItemStacks());
+        ResourceKey<LootTable> lootTable = input.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        this.setContainerLootTable(lootTable);
+        this.setContainerLootTableSeed(input.getLongOr("LootTableSeed", 0L));
+        if (lootTable == null) {
+            ContainerHelper.loadAllItems(input, this.getItemStacks());
         }
     }
 
-    default void chestVehicleDestroyed(DamageSource damageSource, ServerLevel serverLevel, Entity entity) {
-        if (serverLevel.getGameRules().get(GameRules.ENTITY_DROPS)) {
-            Containers.dropContents(serverLevel, entity, this);
-            Entity entity2 = damageSource.getDirectEntity();
-            if (entity2 != null && entity2.getType() == EntityType.PLAYER) {
-                PiglinAi.angerNearbyPiglins(serverLevel, (Player)entity2, true);
+    default void chestVehicleDestroyed(final DamageSource source, final ServerLevel level, final Entity entity) {
+        if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
+            Containers.dropContents(level, entity, this);
+            Entity directEntity = source.getDirectEntity();
+            if (directEntity != null && directEntity.getType() == EntityType.PLAYER) {
+                PiglinAi.angerNearbyPiglins(level, (Player)directEntity, true);
             }
         }
     }
 
-    default InteractionResult interactWithContainerVehicle(Player player) {
+    default InteractionResult interactWithContainerVehicle(final Player player) {
         player.openMenu(this);
         return InteractionResult.SUCCESS;
     }
 
-    default void unpackChestVehicleLootTable(@Nullable Player player) {
-        MinecraftServer minecraftServer = this.level().getServer();
-        if (this.getContainerLootTable() != null && minecraftServer != null) {
-            LootTable lootTable = minecraftServer.reloadableRegistries().getLootTable(this.getContainerLootTable());
+    default void unpackChestVehicleLootTable(final @Nullable Player player) {
+        MinecraftServer server = this.level().getServer();
+        if (this.getContainerLootTable() != null && server != null) {
+            LootTable lootTable = server.reloadableRegistries().getLootTable(this.getContainerLootTable());
             if (player != null) {
                 CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, this.getContainerLootTable());
             }
@@ -125,49 +125,49 @@ public interface ContainerEntity extends Container, MenuProvider {
         return true;
     }
 
-    default ItemStack removeChestVehicleItemNoUpdate(int i) {
+    default ItemStack removeChestVehicleItemNoUpdate(final int slot) {
         this.unpackChestVehicleLootTable(null);
-        ItemStack itemStack = this.getItemStacks().get(i);
+        ItemStack itemStack = this.getItemStacks().get(slot);
         if (itemStack.isEmpty()) {
             return ItemStack.EMPTY;
         }
 
-        this.getItemStacks().set(i, ItemStack.EMPTY);
+        this.getItemStacks().set(slot, ItemStack.EMPTY);
         return itemStack;
     }
 
-    default ItemStack getChestVehicleItem(int i) {
+    default ItemStack getChestVehicleItem(final int slot) {
         this.unpackChestVehicleLootTable(null);
-        return this.getItemStacks().get(i);
+        return this.getItemStacks().get(slot);
     }
 
-    default ItemStack removeChestVehicleItem(int i, int j) {
+    default ItemStack removeChestVehicleItem(final int slot, final int count) {
         this.unpackChestVehicleLootTable(null);
-        return ContainerHelper.removeItem(this.getItemStacks(), i, j);
+        return ContainerHelper.removeItem(this.getItemStacks(), slot, count);
     }
 
-    default void setChestVehicleItem(int i, ItemStack itemStack) {
+    default void setChestVehicleItem(final int slot, final ItemStack itemStack) {
         this.unpackChestVehicleLootTable(null);
-        this.getItemStacks().set(i, itemStack);
+        this.getItemStacks().set(slot, itemStack);
         itemStack.limitSize(this.getMaxStackSize(itemStack));
     }
 
-    default @Nullable SlotAccess getChestVehicleSlot(final int i) {
-        return i >= 0 && i < this.getContainerSize() ? new SlotAccess() {
+    default @Nullable SlotAccess getChestVehicleSlot(final int slot) {
+        return slot >= 0 && slot < this.getContainerSize() ? new SlotAccess() {
             @Override
             public ItemStack get() {
-                return ContainerEntity.this.getChestVehicleItem(i);
+                return ContainerEntity.this.getChestVehicleItem(slot);
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
-                ContainerEntity.this.setChestVehicleItem(i, itemStack);
+            public boolean set(final ItemStack itemStack) {
+                ContainerEntity.this.setChestVehicleItem(slot, itemStack);
                 return true;
             }
         } : null;
     }
 
-    default boolean isChestVehicleStillValid(Player player) {
+    default boolean isChestVehicleStillValid(final Player player) {
         return !this.isRemoved() && player.canInteractWithEntity(this.getBoundingBox(), 4.0);
     }
 }

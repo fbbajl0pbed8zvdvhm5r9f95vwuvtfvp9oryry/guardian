@@ -18,10 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class ConcretePowderBlock extends FallingBlock {
     public static final MapCodec<ConcretePowderBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("concrete").forGetter(concretePowderBlock -> concretePowderBlock.concrete), propertiesCodec()
-            )
-            .apply(instance, ConcretePowderBlock::new)
+        i -> i.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("concrete").forGetter(b -> b.concrete), propertiesCodec())
+            .apply(i, ConcretePowderBlock::new)
     );
     private final Block concrete;
 
@@ -30,72 +28,72 @@ public class ConcretePowderBlock extends FallingBlock {
         return CODEC;
     }
 
-    public ConcretePowderBlock(Block block, BlockBehaviour.Properties properties) {
+    public ConcretePowderBlock(final Block concrete, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.concrete = block;
+        this.concrete = concrete;
     }
 
     @Override
-    public void onLand(Level level, BlockPos blockPos, BlockState blockState, BlockState blockState2, FallingBlockEntity fallingBlockEntity) {
-        if (shouldSolidify(level, blockPos, blockState2)) {
-            level.setBlock(blockPos, this.concrete.defaultBlockState(), 3);
+    public void onLand(final Level level, final BlockPos pos, final BlockState state, final BlockState replacedBlock, final FallingBlockEntity entity) {
+        if (shouldSolidify(level, pos, replacedBlock)) {
+            level.setBlock(pos, this.concrete.defaultBlockState(), 3);
         }
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockGetter blockGetter = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        BlockState blockState = blockGetter.getBlockState(blockPos);
-        return shouldSolidify(blockGetter, blockPos, blockState) ? this.concrete.defaultBlockState() : super.getStateForPlacement(blockPlaceContext);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockGetter level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState replacedBlock = level.getBlockState(pos);
+        return shouldSolidify(level, pos, replacedBlock) ? this.concrete.defaultBlockState() : super.getStateForPlacement(context);
     }
 
-    private static boolean shouldSolidify(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
-        return canSolidify(blockState) || touchesLiquid(blockGetter, blockPos);
+    private static boolean shouldSolidify(final BlockGetter level, final BlockPos pos, final BlockState replacedBlock) {
+        return canSolidify(replacedBlock) || touchesLiquid(level, pos);
     }
 
-    private static boolean touchesLiquid(BlockGetter blockGetter, BlockPos blockPos) {
-        boolean bl = false;
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+    private static boolean touchesLiquid(final BlockGetter level, final BlockPos pos) {
+        boolean touchesLiquid = false;
+        BlockPos.MutableBlockPos testPos = pos.mutable();
 
         for (Direction direction : Direction.values()) {
-            BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
+            BlockState blockState = level.getBlockState(testPos);
             if (direction != Direction.DOWN || canSolidify(blockState)) {
-                mutableBlockPos.setWithOffset(blockPos, direction);
-                blockState = blockGetter.getBlockState(mutableBlockPos);
-                if (canSolidify(blockState) && !blockState.isFaceSturdy(blockGetter, blockPos, direction.getOpposite())) {
-                    bl = true;
+                testPos.setWithOffset(pos, direction);
+                blockState = level.getBlockState(testPos);
+                if (canSolidify(blockState) && !blockState.isFaceSturdy(level, pos, direction.getOpposite())) {
+                    touchesLiquid = true;
                     break;
                 }
             }
         }
 
-        return bl;
+        return touchesLiquid;
     }
 
-    private static boolean canSolidify(BlockState blockState) {
-        return blockState.getFluidState().is(FluidTags.WATER);
+    private static boolean canSolidify(final BlockState state) {
+        return state.getFluidState().is(FluidTags.WATER);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return touchesLiquid(levelReader, blockPos)
+        return touchesLiquid(level, pos)
             ? this.concrete.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.getMapColor(blockGetter, blockPos).col;
+    public int getDustColor(final BlockState blockState, final BlockGetter level, final BlockPos pos) {
+        return blockState.getMapColor(level, pos).col;
     }
 }
 

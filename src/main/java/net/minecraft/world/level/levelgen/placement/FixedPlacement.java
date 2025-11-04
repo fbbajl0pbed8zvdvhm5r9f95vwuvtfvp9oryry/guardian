@@ -10,37 +10,36 @@ import net.minecraft.util.RandomSource;
 
 public class FixedPlacement extends PlacementModifier {
     public static final MapCodec<FixedPlacement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockPos.CODEC.listOf().fieldOf("positions").forGetter(fixedPlacement -> fixedPlacement.positions))
-            .apply(instance, FixedPlacement::new)
+        i -> i.group(BlockPos.CODEC.listOf().fieldOf("positions").forGetter(c -> c.positions)).apply(i, FixedPlacement::new)
     );
     private final List<BlockPos> positions;
 
-    public static FixedPlacement of(BlockPos... blockPoss) {
-        return new FixedPlacement(List.of(blockPoss));
+    public static FixedPlacement of(final BlockPos... pos) {
+        return new FixedPlacement(List.of(pos));
     }
 
-    private FixedPlacement(List<BlockPos> list) {
-        this.positions = list;
+    private FixedPlacement(final List<BlockPos> positions) {
+        this.positions = positions;
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        int i = SectionPos.blockToSectionCoord(blockPos.getX());
-        int j = SectionPos.blockToSectionCoord(blockPos.getZ());
-        boolean bl = false;
+    public Stream<BlockPos> getPositions(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        int chunkX = SectionPos.blockToSectionCoord(origin.getX());
+        int chunkZ = SectionPos.blockToSectionCoord(origin.getZ());
+        boolean hasPositions = false;
 
-        for (BlockPos blockPos2 : this.positions) {
-            if (isSameChunk(i, j, blockPos2)) {
-                bl = true;
+        for (BlockPos position : this.positions) {
+            if (isSameChunk(chunkX, chunkZ, position)) {
+                hasPositions = true;
                 break;
             }
         }
 
-        return !bl ? Stream.empty() : this.positions.stream().filter(blockPosx -> isSameChunk(i, j, blockPosx));
+        return !hasPositions ? Stream.empty() : this.positions.stream().filter(pos -> isSameChunk(chunkX, chunkZ, pos));
     }
 
-    private static boolean isSameChunk(int i, int j, BlockPos blockPos) {
-        return i == SectionPos.blockToSectionCoord(blockPos.getX()) && j == SectionPos.blockToSectionCoord(blockPos.getZ());
+    private static boolean isSameChunk(final int chunkX, final int chunkZ, final BlockPos position) {
+        return chunkX == SectionPos.blockToSectionCoord(position.getX()) && chunkZ == SectionPos.blockToSectionCoord(position.getZ());
     }
 
     @Override

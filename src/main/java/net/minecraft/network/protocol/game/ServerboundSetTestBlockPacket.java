@@ -24,8 +24,8 @@ public record ServerboundSetTestBlockPacket(BlockPos position, TestBlockMode mod
         return GamePacketTypes.SERVERBOUND_SET_TEST_BLOCK;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSetTestBlock(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSetTestBlock(this);
     }
 }
 

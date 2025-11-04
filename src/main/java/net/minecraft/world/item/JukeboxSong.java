@@ -19,13 +19,13 @@ import net.minecraft.util.Mth;
 
 public record JukeboxSong(Holder<SoundEvent> soundEvent, Component description, float lengthInSeconds, int comparatorOutput) {
     public static final Codec<JukeboxSong> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 SoundEvent.CODEC.fieldOf("sound_event").forGetter(JukeboxSong::soundEvent),
                 ComponentSerialization.CODEC.fieldOf("description").forGetter(JukeboxSong::description),
                 ExtraCodecs.POSITIVE_FLOAT.fieldOf("length_in_seconds").forGetter(JukeboxSong::lengthInSeconds),
                 ExtraCodecs.intRange(0, 15).fieldOf("comparator_output").forGetter(JukeboxSong::comparatorOutput)
             )
-            .apply(instance, JukeboxSong::new)
+            .apply(i, JukeboxSong::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, JukeboxSong> DIRECT_STREAM_CODEC = StreamCodec.composite(
         SoundEvent.STREAM_CODEC,
@@ -48,13 +48,13 @@ public record JukeboxSong(Holder<SoundEvent> soundEvent, Component description, 
         return Mth.ceil(this.lengthInSeconds * 20.0F);
     }
 
-    public boolean hasFinished(long l) {
-        return l >= this.lengthInTicks() + 20;
+    public boolean hasFinished(final long ticksElapsed) {
+        return ticksElapsed >= this.lengthInTicks() + 20;
     }
 
-    public static Optional<Holder<JukeboxSong>> fromStack(HolderLookup.Provider provider, ItemStack itemStack) {
-        JukeboxPlayable jukeboxPlayable = itemStack.get(DataComponents.JUKEBOX_PLAYABLE);
-        return jukeboxPlayable != null ? jukeboxPlayable.song().unwrap(provider) : Optional.empty();
+    public static Optional<Holder<JukeboxSong>> fromStack(final HolderLookup.Provider registries, final ItemStack stack) {
+        JukeboxPlayable jukeboxPlayable = stack.get(DataComponents.JUKEBOX_PLAYABLE);
+        return jukeboxPlayable != null ? jukeboxPlayable.song().unwrap(registries) : Optional.empty();
     }
 }
 

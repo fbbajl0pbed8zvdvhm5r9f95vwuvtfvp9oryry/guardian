@@ -15,7 +15,7 @@ public interface EnchantmentEntityEffect extends EnchantmentLocationBasedEffect 
         .byNameCodec()
         .dispatch(EnchantmentEntityEffect::codec, Function.identity());
 
-    static MapCodec<? extends EnchantmentEntityEffect> bootstrap(Registry<MapCodec<? extends EnchantmentEntityEffect>> registry) {
+    static MapCodec<? extends EnchantmentEntityEffect> bootstrap(final Registry<MapCodec<? extends EnchantmentEntityEffect>> registry) {
         Registry.register(registry, "all_of", AllOf.EntityEffects.CODEC);
         Registry.register(registry, "apply_mob_effect", ApplyMobEffect.CODEC);
         Registry.register(registry, "change_item_damage", ChangeItemDamage.CODEC);
@@ -33,11 +33,18 @@ public interface EnchantmentEntityEffect extends EnchantmentLocationBasedEffect 
         return Registry.register(registry, "summon_entity", SummonEntityEffect.CODEC);
     }
 
-    void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3);
+    void apply(ServerLevel serverLevel, int enchantmentLevel, EnchantedItemInUse item, Entity entity, Vec3 position);
 
     @Override
-    default void onChangedBlock(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3, boolean bl) {
-        this.apply(serverLevel, i, enchantedItemInUse, entity, vec3);
+    default void onChangedBlock(
+        final ServerLevel serverLevel,
+        final int enchantmentLevel,
+        final EnchantedItemInUse item,
+        final Entity entity,
+        final Vec3 position,
+        final boolean becameActive
+    ) {
+        this.apply(serverLevel, enchantmentLevel, item, entity, position);
     }
 
     @Override

@@ -9,24 +9,24 @@ public final class QuartPos {
     private QuartPos() {
     }
 
-    public static int fromBlock(int i) {
-        return i >> 2;
+    public static int fromBlock(final int blockCoord) {
+        return blockCoord >> 2;
     }
 
-    public static int quartLocal(int i) {
-        return i & 3;
+    public static int quartLocal(final int blockCoord) {
+        return blockCoord & 3;
     }
 
-    public static int toBlock(int i) {
-        return i << 2;
+    public static int toBlock(final int quart) {
+        return quart << 2;
     }
 
-    public static int fromSection(int i) {
-        return i << 2;
+    public static int fromSection(final int section) {
+        return section << 2;
     }
 
-    public static int toSection(int i) {
-        return i >> 2;
+    public static int toSection(final int quart) {
+        return quart >> 2;
     }
 }
 

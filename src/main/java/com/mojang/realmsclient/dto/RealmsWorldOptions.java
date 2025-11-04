@@ -36,13 +36,21 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
     private RealmsWorldOptions() {
     }
 
-    public RealmsWorldOptions(int i, int j, int k, boolean bl, String string, String string2, RealmsServer.Compatibility compatibility) {
-        this.spawnProtection = i;
-        this.difficulty = j;
-        this.gameMode = k;
-        this.forceGameMode = bl;
-        this.slotName = string;
-        this.version = string2;
+    public RealmsWorldOptions(
+        final int spawnProtection,
+        final int difficulty,
+        final int gameMode,
+        final boolean forceGameMode,
+        final String slotName,
+        final String version,
+        final RealmsServer.Compatibility compatibility
+    ) {
+        this.spawnProtection = spawnProtection;
+        this.difficulty = difficulty;
+        this.gameMode = gameMode;
+        this.forceGameMode = forceGameMode;
+        this.slotName = slotName;
+        this.version = version;
         this.compatibility = compatibility;
     }
 
@@ -50,54 +58,56 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
         return new RealmsWorldOptions();
     }
 
-    public static RealmsWorldOptions createDefaultsWith(GameType gameType, Difficulty difficulty, boolean bl, String string, String string2) {
-        RealmsWorldOptions realmsWorldOptions = createDefaults();
-        realmsWorldOptions.difficulty = difficulty.getId();
-        realmsWorldOptions.gameMode = gameType.getId();
-        realmsWorldOptions.slotName = string2;
-        realmsWorldOptions.version = string;
-        return realmsWorldOptions;
+    public static RealmsWorldOptions createDefaultsWith(
+        final GameType gameMode, final Difficulty difficulty, final boolean hardcore, final String version, final String worldName
+    ) {
+        RealmsWorldOptions options = createDefaults();
+        options.difficulty = difficulty.getId();
+        options.gameMode = gameMode.getId();
+        options.slotName = worldName;
+        options.version = version;
+        return options;
     }
 
-    public static RealmsWorldOptions createFromSettings(LevelSettings levelSettings, String string) {
-        return createDefaultsWith(levelSettings.gameType(), levelSettings.difficulty(), levelSettings.hardcore(), string, levelSettings.levelName());
+    public static RealmsWorldOptions createFromSettings(final LevelSettings settings, final String worldVersion) {
+        return createDefaultsWith(settings.gameType(), settings.difficulty(), settings.hardcore(), worldVersion, settings.levelName());
     }
 
     public static RealmsWorldOptions createEmptyDefaults() {
-        RealmsWorldOptions realmsWorldOptions = createDefaults();
-        realmsWorldOptions.setEmpty(true);
-        return realmsWorldOptions;
+        RealmsWorldOptions options = createDefaults();
+        options.setEmpty(true);
+        return options;
     }
 
-    public void setEmpty(boolean bl) {
-        this.empty = bl;
+    public void setEmpty(final boolean empty) {
+        this.empty = empty;
     }
 
-    public static RealmsWorldOptions parse(GuardedSerializer guardedSerializer, String string) {
-        RealmsWorldOptions realmsWorldOptions = guardedSerializer.fromJson(string, RealmsWorldOptions.class);
-        if (realmsWorldOptions == null) {
+    public static RealmsWorldOptions parse(final GuardedSerializer gson, final String json) {
+        RealmsWorldOptions options = gson.fromJson(json, RealmsWorldOptions.class);
+        if (options == null) {
             return createDefaults();
         }
 
-        finalize(realmsWorldOptions);
-        return realmsWorldOptions;
+        finalize(options);
+        return options;
     }
 
-    private static void finalize(RealmsWorldOptions realmsWorldOptions) {
-        if (realmsWorldOptions.slotName == null) {
-            realmsWorldOptions.slotName = "";
+    private static void finalize(final RealmsWorldOptions options) {
+        if (options.slotName == null) {
+            options.slotName = "";
         }
 
-        if (realmsWorldOptions.version == null) {
-            realmsWorldOptions.version = "";
+        if (options.version == null) {
+            options.version = "";
         }
 
-        if (realmsWorldOptions.compatibility == null) {
-            realmsWorldOptions.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
+        if (options.compatibility == null) {
+            options.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
         }
     }
 
-    public String getSlotName(int i) {
+    public String getSlotName(final int i) {
         if (StringUtil.isBlank(this.slotName)) {
             return this.empty ? I18n.get("mco.configure.world.slot.empty") : this.getDefaultSlotName(i);
         } else {
@@ -105,7 +115,7 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
         }
     }
 
-    public String getDefaultSlotName(int i) {
+    public String getDefaultSlotName(final int i) {
         return I18n.get("mco.configure.world.slot", i);
     }
 

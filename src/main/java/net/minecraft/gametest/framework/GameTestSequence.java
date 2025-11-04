@@ -7,49 +7,49 @@ import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 
 public class GameTestSequence {
-    final GameTestInfo parent;
+    private final GameTestInfo parent;
     private final List<GameTestEvent> events = Lists.newArrayList();
     private int lastTick;
 
-    GameTestSequence(GameTestInfo gameTestInfo) {
-        this.parent = gameTestInfo;
-        this.lastTick = gameTestInfo.getTick();
+    GameTestSequence(final GameTestInfo parent) {
+        this.parent = parent;
+        this.lastTick = parent.getTick();
     }
 
-    public GameTestSequence thenWaitUntil(Runnable runnable) {
-        this.events.add(GameTestEvent.create(runnable));
+    public GameTestSequence thenWaitUntil(final Runnable assertion) {
+        this.events.add(GameTestEvent.create(assertion));
         return this;
     }
 
-    public GameTestSequence thenWaitUntil(long l, Runnable runnable) {
-        this.events.add(GameTestEvent.create(l, runnable));
+    public GameTestSequence thenWaitUntil(final long expectedDelay, final Runnable assertion) {
+        this.events.add(GameTestEvent.create(expectedDelay, assertion));
         return this;
     }
 
-    public GameTestSequence thenIdle(int i) {
-        return this.thenExecuteAfter(i, () -> {});
+    public GameTestSequence thenIdle(final int delta) {
+        return this.thenExecuteAfter(delta, () -> {});
     }
 
-    public GameTestSequence thenExecute(Runnable runnable) {
-        this.events.add(GameTestEvent.create(() -> this.executeWithoutFail(runnable)));
+    public GameTestSequence thenExecute(final Runnable assertion) {
+        this.events.add(GameTestEvent.create(() -> this.executeWithoutFail(assertion)));
         return this;
     }
 
-    public GameTestSequence thenExecuteAfter(int i, Runnable runnable) {
+    public GameTestSequence thenExecuteAfter(final int delta, final Runnable after) {
         this.events.add(GameTestEvent.create(() -> {
-            if (this.parent.getTick() < this.lastTick + i) {
+            if (this.parent.getTick() < this.lastTick + delta) {
                 throw new GameTestAssertException(Component.translatable("test.error.sequence.not_completed"), this.parent.getTick());
             }
 
-            this.executeWithoutFail(runnable);
+            this.executeWithoutFail(after);
         }));
         return this;
     }
 
-    public GameTestSequence thenExecuteFor(int i, Runnable runnable) {
+    public GameTestSequence thenExecuteFor(final int delta, final Runnable check) {
         this.events.add(GameTestEvent.create(() -> {
-            if (this.parent.getTick() < this.lastTick + i) {
-                this.executeWithoutFail(runnable);
+            if (this.parent.getTick() < this.lastTick + delta) {
+                this.executeWithoutFail(check);
                 throw new GameTestAssertException(Component.translatable("test.error.sequence.not_completed"), this.parent.getTick());
             }
         }));
@@ -60,51 +60,51 @@ public class GameTestSequence {
         this.events.add(GameTestEvent.create(this.parent::succeed));
     }
 
-    public void thenFail(Supplier<GameTestException> supplier) {
-        this.events.add(GameTestEvent.create(() -> this.parent.fail(supplier.get())));
+    public void thenFail(final Supplier<GameTestException> e) {
+        this.events.add(GameTestEvent.create(() -> this.parent.fail(e.get())));
     }
 
     public GameTestSequence.Condition thenTrigger() {
-        GameTestSequence.Condition condition = new GameTestSequence.Condition();
-        this.events.add(GameTestEvent.create(() -> condition.trigger(this.parent.getTick())));
-        return condition;
+        GameTestSequence.Condition result = new GameTestSequence.Condition();
+        this.events.add(GameTestEvent.create(() -> result.trigger(this.parent.getTick())));
+        return result;
     }
 
-    public void tickAndContinue(int i) {
+    public void tickAndContinue(final int tick) {
         try {
-            this.tick(i);
+            this.tick(tick);
         } catch (GameTestAssertException var3) {
         }
     }
 
-    public void tickAndFailIfNotComplete(int i) {
+    public void tickAndFailIfNotComplete(final int tick) {
         try {
-            this.tick(i);
-        } catch (GameTestAssertException gameTestAssertException) {
-            this.parent.fail(gameTestAssertException);
+            this.tick(tick);
+        } catch (GameTestAssertException e) {
+            this.parent.fail(e);
         }
     }
 
-    private void executeWithoutFail(Runnable runnable) {
+    private void executeWithoutFail(final Runnable assertion) {
         try {
-            runnable.run();
-        } catch (GameTestAssertException gameTestAssertException) {
-            this.parent.fail(gameTestAssertException);
+            assertion.run();
+        } catch (GameTestAssertException e) {
+            this.parent.fail(e);
         }
     }
 
-    private void tick(int i) {
+    private void tick(final int tick) {
         Iterator<GameTestEvent> iterator = this.events.iterator();
 
         while (iterator.hasNext()) {
-            GameTestEvent gameTestEvent = iterator.next();
-            gameTestEvent.assertion.run();
+            GameTestEvent event = iterator.next();
+            event.assertion.run();
             iterator.remove();
-            int j = i - this.lastTick;
-            int k = this.lastTick;
-            this.lastTick = i;
-            if (gameTestEvent.expectedDelay != null && gameTestEvent.expectedDelay != j) {
-                this.parent.fail(new GameTestAssertException(Component.translatable("test.error.sequence.invalid_tick", k + gameTestEvent.expectedDelay), i));
+            int delay = tick - this.lastTick;
+            int prevTick = this.lastTick;
+            this.lastTick = tick;
+            if (event.expectedDelay != null && event.expectedDelay != delay) {
+                this.parent.fail(new GameTestAssertException(Component.translatable("test.error.sequence.invalid_tick", prevTick + event.expectedDelay), tick));
                 break;
             }
         }
@@ -114,21 +114,21 @@ public class GameTestSequence {
         private static final int NOT_TRIGGERED = -1;
         private int triggerTime = -1;
 
-        void trigger(int i) {
+        void trigger(final int time) {
             if (this.triggerTime != -1) {
                 throw new IllegalStateException("Condition already triggered at " + this.triggerTime);
             }
 
-            this.triggerTime = i;
+            this.triggerTime = time;
         }
 
         public void assertTriggeredThisTick() {
-            int i = GameTestSequence.this.parent.getTick();
-            if (this.triggerTime != i) {
+            int tick = GameTestSequence.this.parent.getTick();
+            if (this.triggerTime != tick) {
                 if (this.triggerTime == -1) {
-                    throw new GameTestAssertException(Component.translatable("test.error.sequence.condition_not_triggered"), i);
+                    throw new GameTestAssertException(Component.translatable("test.error.sequence.condition_not_triggered"), tick);
                 } else {
-                    throw new GameTestAssertException(Component.translatable("test.error.sequence.condition_already_triggered", this.triggerTime), i);
+                    throw new GameTestAssertException(Component.translatable("test.error.sequence.condition_already_triggered", this.triggerTime), tick);
                 }
             }
         }

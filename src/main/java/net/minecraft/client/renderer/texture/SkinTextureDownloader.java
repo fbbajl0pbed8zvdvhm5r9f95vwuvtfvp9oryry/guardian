@@ -14,11 +14,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.FileUtil;
-import net.minecraft.Util;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.FileUtil;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -31,134 +31,136 @@ public class SkinTextureDownloader {
     private final TextureManager textureManager;
     private final Executor mainThreadExecutor;
 
-    public SkinTextureDownloader(Proxy proxy, TextureManager textureManager, Executor executor) {
+    public SkinTextureDownloader(final Proxy proxy, final TextureManager textureManager, final Executor mainThreadExecutor) {
         this.proxy = proxy;
         this.textureManager = textureManager;
-        this.mainThreadExecutor = executor;
+        this.mainThreadExecutor = mainThreadExecutor;
     }
 
-    public CompletableFuture<ClientAsset.Texture> downloadAndRegisterSkin(ResourceLocation resourceLocation, Path path, String string, boolean bl) {
-        ClientAsset.DownloadedTexture downloadedTexture = new ClientAsset.DownloadedTexture(resourceLocation, string);
+    public CompletableFuture<ClientAsset.Texture> downloadAndRegisterSkin(
+        final Identifier textureId, final Path localCopy, final String url, final boolean processLegacySkin
+    ) {
+        ClientAsset.DownloadedTexture texture = new ClientAsset.DownloadedTexture(textureId, url);
         return CompletableFuture.<NativeImage>supplyAsync(() -> {
-            NativeImage nativeImage;
+            NativeImage loadedSkin;
             try {
-                nativeImage = this.downloadSkin(path, downloadedTexture.url());
-            } catch (IOException iOException) {
-                throw new UncheckedIOException(iOException);
+                loadedSkin = this.downloadSkin(localCopy, texture.url());
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
             }
 
-            return bl ? processLegacySkin(nativeImage, downloadedTexture.url()) : nativeImage;
-        }, Util.nonCriticalIoPool().forName("downloadTexture")).thenCompose(nativeImage -> this.registerTextureInManager(downloadedTexture, nativeImage));
+            return processLegacySkin ? processLegacySkin(loadedSkin, texture.url()) : loadedSkin;
+        }, Util.nonCriticalIoPool().forName("downloadTexture")).thenCompose(fixedSkin -> this.registerTextureInManager(texture, fixedSkin));
     }
 
-    private NativeImage downloadSkin(Path path, String string) throws IOException {
-        if (Files.isRegularFile(path)) {
-            LOGGER.debug("Loading HTTP texture from local cache ({})", path);
+    private NativeImage downloadSkin(final Path localCopy, final String url) throws IOException {
+        if (Files.isRegularFile(localCopy)) {
+            LOGGER.debug("Loading HTTP texture from local cache ({})", localCopy);
 
-            try (InputStream inputStream = Files.newInputStream(path)) {
+            try (InputStream inputStream = Files.newInputStream(localCopy)) {
                 return NativeImage.read(inputStream);
             }
         } else {
-            HttpURLConnection httpURLConnection = null;
-            LOGGER.debug("Downloading HTTP texture from {} to {}", string, path);
-            URI uRI = URI.create(string);
+            HttpURLConnection connection = null;
+            LOGGER.debug("Downloading HTTP texture from {} to {}", url, localCopy);
+            URI uri = URI.create(url);
 
             try {
-                httpURLConnection = (HttpURLConnection)uRI.toURL().openConnection(this.proxy);
-                httpURLConnection.setDoInput(true);
-                httpURLConnection.setDoOutput(false);
-                httpURLConnection.connect();
-                int i = httpURLConnection.getResponseCode();
-                if (i / 100 != 2) {
-                    throw new IOException("Failed to open " + uRI + ", HTTP error code: " + i);
+                connection = (HttpURLConnection)uri.toURL().openConnection(this.proxy);
+                connection.setDoInput(true);
+                connection.setDoOutput(false);
+                connection.connect();
+                int responseCode = connection.getResponseCode();
+                if (responseCode / 100 != 2) {
+                    throw new IOException("Failed to open " + uri + ", HTTP error code: " + responseCode);
                 }
 
-                byte[] bs = httpURLConnection.getInputStream().readAllBytes();
+                byte[] imageContents = connection.getInputStream().readAllBytes();
 
                 try {
-                    FileUtil.createDirectoriesSafe(path.getParent());
-                    Files.write(path, bs);
-                } catch (IOException iOException) {
-                    LOGGER.warn("Failed to cache texture {} in {}", string, path);
+                    FileUtil.createDirectoriesSafe(localCopy.getParent());
+                    Files.write(localCopy, imageContents);
+                } catch (IOException e) {
+                    LOGGER.warn("Failed to cache texture {} in {}", url, localCopy);
                 }
 
-                return NativeImage.read(bs);
+                return NativeImage.read(imageContents);
             } finally {
-                if (httpURLConnection != null) {
-                    httpURLConnection.disconnect();
+                if (connection != null) {
+                    connection.disconnect();
                 }
             }
         }
     }
 
-    private CompletableFuture<ClientAsset.Texture> registerTextureInManager(ClientAsset.Texture texture, NativeImage nativeImage) {
+    private CompletableFuture<ClientAsset.Texture> registerTextureInManager(final ClientAsset.Texture textureId, final NativeImage contents) {
         return CompletableFuture.supplyAsync(() -> {
-            DynamicTexture dynamicTexture = new DynamicTexture(texture.texturePath()::toString, nativeImage);
-            this.textureManager.register(texture.texturePath(), dynamicTexture);
-            return texture;
+            DynamicTexture texture = new DynamicTexture(textureId.texturePath()::toString, contents);
+            this.textureManager.register(textureId.texturePath(), texture);
+            return textureId;
         }, this.mainThreadExecutor);
     }
 
-    private static NativeImage processLegacySkin(NativeImage nativeImage, String string) {
-        int i = nativeImage.getHeight();
-        int j = nativeImage.getWidth();
-        if (j == 64 && (i == 32 || i == 64)) {
-            boolean bl = i == 32;
-            if (bl) {
-                NativeImage nativeImage2 = new NativeImage(64, 64, true);
-                nativeImage2.copyFrom(nativeImage);
-                nativeImage.close();
-                nativeImage = nativeImage2;
-                nativeImage.fillRect(0, 32, 64, 32, 0);
-                nativeImage.copyRect(4, 16, 16, 32, 4, 4, true, false);
-                nativeImage.copyRect(8, 16, 16, 32, 4, 4, true, false);
-                nativeImage.copyRect(0, 20, 24, 32, 4, 12, true, false);
-                nativeImage.copyRect(4, 20, 16, 32, 4, 12, true, false);
-                nativeImage.copyRect(8, 20, 8, 32, 4, 12, true, false);
-                nativeImage.copyRect(12, 20, 16, 32, 4, 12, true, false);
-                nativeImage.copyRect(44, 16, -8, 32, 4, 4, true, false);
-                nativeImage.copyRect(48, 16, -8, 32, 4, 4, true, false);
-                nativeImage.copyRect(40, 20, 0, 32, 4, 12, true, false);
-                nativeImage.copyRect(44, 20, -8, 32, 4, 12, true, false);
-                nativeImage.copyRect(48, 20, -16, 32, 4, 12, true, false);
-                nativeImage.copyRect(52, 20, -8, 32, 4, 12, true, false);
+    private static NativeImage processLegacySkin(NativeImage image, final String url) {
+        int height = image.getHeight();
+        int width = image.getWidth();
+        if (width == 64 && (height == 32 || height == 64)) {
+            boolean isLegacy = height == 32;
+            if (isLegacy) {
+                NativeImage newImage = new NativeImage(64, 64, true);
+                newImage.copyFrom(image);
+                image.close();
+                image = newImage;
+                image.fillRect(0, 32, 64, 32, 0);
+                image.copyRect(4, 16, 16, 32, 4, 4, true, false);
+                image.copyRect(8, 16, 16, 32, 4, 4, true, false);
+                image.copyRect(0, 20, 24, 32, 4, 12, true, false);
+                image.copyRect(4, 20, 16, 32, 4, 12, true, false);
+                image.copyRect(8, 20, 8, 32, 4, 12, true, false);
+                image.copyRect(12, 20, 16, 32, 4, 12, true, false);
+                image.copyRect(44, 16, -8, 32, 4, 4, true, false);
+                image.copyRect(48, 16, -8, 32, 4, 4, true, false);
+                image.copyRect(40, 20, 0, 32, 4, 12, true, false);
+                image.copyRect(44, 20, -8, 32, 4, 12, true, false);
+                image.copyRect(48, 20, -16, 32, 4, 12, true, false);
+                image.copyRect(52, 20, -8, 32, 4, 12, true, false);
             }
 
-            setNoAlpha(nativeImage, 0, 0, 32, 16);
-            if (bl) {
-                doNotchTransparencyHack(nativeImage, 32, 0, 64, 32);
+            setNoAlpha(image, 0, 0, 32, 16);
+            if (isLegacy) {
+                doNotchTransparencyHack(image, 32, 0, 64, 32);
             }
 
-            setNoAlpha(nativeImage, 0, 16, 64, 32);
-            setNoAlpha(nativeImage, 16, 48, 48, 64);
-            return nativeImage;
+            setNoAlpha(image, 0, 16, 64, 32);
+            setNoAlpha(image, 16, 48, 48, 64);
+            return image;
         } else {
-            nativeImage.close();
-            throw new IllegalStateException("Discarding incorrectly sized (" + j + "x" + i + ") skin texture from " + string);
+            image.close();
+            throw new IllegalStateException("Discarding incorrectly sized (" + width + "x" + height + ") skin texture from " + url);
         }
     }
 
-    private static void doNotchTransparencyHack(NativeImage nativeImage, int i, int j, int k, int l) {
-        for (int m = i; m < k; m++) {
-            for (int n = j; n < l; n++) {
-                int o = nativeImage.getPixel(m, n);
-                if (ARGB.alpha(o) < 128) {
+    private static void doNotchTransparencyHack(final NativeImage image, final int x0, final int y0, final int x1, final int y1) {
+        for (int x = x0; x < x1; x++) {
+            for (int y = y0; y < y1; y++) {
+                int pix = image.getPixel(x, y);
+                if (ARGB.alpha(pix) < 128) {
                     return;
                 }
             }
         }
 
-        for (int p = i; p < k; p++) {
-            for (int q = j; q < l; q++) {
-                nativeImage.setPixel(p, q, nativeImage.getPixel(p, q) & 16777215);
+        for (int x = x0; x < x1; x++) {
+            for (int y = y0; y < y1; y++) {
+                image.setPixel(x, y, image.getPixel(x, y) & 16777215);
             }
         }
     }
 
-    private static void setNoAlpha(NativeImage nativeImage, int i, int j, int k, int l) {
-        for (int m = i; m < k; m++) {
-            for (int n = j; n < l; n++) {
-                nativeImage.setPixel(m, n, ARGB.opaque(nativeImage.getPixel(m, n)));
+    private static void setNoAlpha(final NativeImage image, final int x0, final int y0, final int x1, final int y1) {
+        for (int x = x0; x < x1; x++) {
+            for (int y = y0; y < y1; y++) {
+                image.setPixel(x, y, ARGB.opaque(image.getPixel(x, y)));
             }
         }
     }

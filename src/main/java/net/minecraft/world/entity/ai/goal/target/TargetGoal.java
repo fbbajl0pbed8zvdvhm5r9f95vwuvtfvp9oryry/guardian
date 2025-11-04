@@ -23,51 +23,51 @@ public abstract class TargetGoal extends Goal {
     protected @Nullable LivingEntity targetMob;
     protected int unseenMemoryTicks = 60;
 
-    public TargetGoal(Mob mob, boolean bl) {
-        this(mob, bl, false);
+    public TargetGoal(final Mob mob, final boolean mustSee) {
+        this(mob, mustSee, false);
     }
 
-    public TargetGoal(Mob mob, boolean bl, boolean bl2) {
+    public TargetGoal(final Mob mob, final boolean mustSee, final boolean mustReach) {
         this.mob = mob;
-        this.mustSee = bl;
-        this.mustReach = bl2;
+        this.mustSee = mustSee;
+        this.mustReach = mustReach;
     }
 
     @Override
     public boolean canContinueToUse() {
-        LivingEntity livingEntity = this.mob.getTarget();
-        if (livingEntity == null) {
-            livingEntity = this.targetMob;
+        LivingEntity target = this.mob.getTarget();
+        if (target == null) {
+            target = this.targetMob;
         }
 
-        if (livingEntity == null) {
+        if (target == null) {
             return false;
         }
 
-        if (!this.mob.canAttack(livingEntity)) {
+        if (!this.mob.canAttack(target)) {
             return false;
         }
 
-        Team team = this.mob.getTeam();
-        Team team2 = livingEntity.getTeam();
-        if (team != null && team2 == team) {
+        Team mobTeam = this.mob.getTeam();
+        Team targetTeam = target.getTeam();
+        if (mobTeam != null && targetTeam == mobTeam) {
             return false;
         }
 
-        double d = this.getFollowDistance();
-        if (this.mob.distanceToSqr(livingEntity) > d * d) {
+        double within = this.getFollowDistance();
+        if (this.mob.distanceToSqr(target) > within * within) {
             return false;
         }
 
         if (this.mustSee) {
-            if (this.mob.getSensing().hasLineOfSight(livingEntity)) {
+            if (this.mob.getSensing().hasLineOfSight(target)) {
                 this.unseenTicks = 0;
             } else if (++this.unseenTicks > reducedTickDelay(this.unseenMemoryTicks)) {
                 return false;
             }
         }
 
-        this.mob.setTarget(livingEntity);
+        this.mob.setTarget(target);
         return true;
     }
 
@@ -88,16 +88,16 @@ public abstract class TargetGoal extends Goal {
         this.targetMob = null;
     }
 
-    protected boolean canAttack(@Nullable LivingEntity livingEntity, TargetingConditions targetingConditions) {
-        if (livingEntity == null) {
+    protected boolean canAttack(final @Nullable LivingEntity target, final TargetingConditions targetConditions) {
+        if (target == null) {
             return false;
         }
 
-        if (!targetingConditions.test(getServerLevel(this.mob), this.mob, livingEntity)) {
+        if (!targetConditions.test(getServerLevel(this.mob), this.mob, target)) {
             return false;
         }
 
-        if (!this.mob.isWithinHome(livingEntity.blockPosition())) {
+        if (!this.mob.isWithinHome(target.blockPosition())) {
             return false;
         }
 
@@ -107,7 +107,7 @@ public abstract class TargetGoal extends Goal {
             }
 
             if (this.reachCache == 0) {
-                this.reachCache = this.canReach(livingEntity) ? 1 : 2;
+                this.reachCache = this.canReach(target) ? 1 : 2;
             }
 
             if (this.reachCache == 2) {
@@ -118,25 +118,25 @@ public abstract class TargetGoal extends Goal {
         return true;
     }
 
-    private boolean canReach(LivingEntity livingEntity) {
+    private boolean canReach(final LivingEntity target) {
         this.reachCacheTime = reducedTickDelay(10 + this.mob.getRandom().nextInt(5));
-        Path path = this.mob.getNavigation().createPath(livingEntity, 0);
+        Path path = this.mob.getNavigation().createPath(target, 0);
         if (path == null) {
             return false;
         }
 
-        Node node = path.getEndNode();
-        if (node == null) {
+        Node last = path.getEndNode();
+        if (last == null) {
             return false;
         }
 
-        int i = node.x - livingEntity.getBlockX();
-        int j = node.z - livingEntity.getBlockZ();
-        return i * i + j * j <= 2.25;
+        int xx = last.x - target.getBlockX();
+        int zz = last.z - target.getBlockZ();
+        return xx * xx + zz * zz <= 2.25;
     }
 
-    public TargetGoal setUnseenMemoryTicks(int i) {
-        this.unseenMemoryTicks = i;
+    public TargetGoal setUnseenMemoryTicks(final int unseenMemoryTicks) {
+        this.unseenMemoryTicks = unseenMemoryTicks;
         return this;
     }
 }

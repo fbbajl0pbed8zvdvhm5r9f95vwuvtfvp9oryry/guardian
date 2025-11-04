@@ -14,9 +14,9 @@ public class MinecraftPlayerListServiceImpl implements MinecraftPlayerListServic
     private final JsonRpcLogger jsonRpcLogger;
     private final DedicatedServer server;
 
-    public MinecraftPlayerListServiceImpl(DedicatedServer dedicatedServer, JsonRpcLogger jsonRpcLogger) {
+    public MinecraftPlayerListServiceImpl(final DedicatedServer server, final JsonRpcLogger jsonRpcLogger) {
         this.jsonRpcLogger = jsonRpcLogger;
-        this.server = dedicatedServer;
+        this.server = server;
     }
 
     @Override
@@ -25,49 +25,48 @@ public class MinecraftPlayerListServiceImpl implements MinecraftPlayerListServic
     }
 
     @Override
-    public @Nullable ServerPlayer getPlayer(UUID uUID) {
-        return this.server.getPlayerList().getPlayer(uUID);
+    public @Nullable ServerPlayer getPlayer(final UUID uuid) {
+        return this.server.getPlayerList().getPlayer(uuid);
     }
 
     @Override
-    public Optional<NameAndId> fetchUserByName(String string) {
-        return this.server.services().nameToIdCache().get(string);
+    public Optional<NameAndId> fetchUserByName(final String name) {
+        return this.server.services().nameToIdCache().get(name);
     }
 
     @Override
-    public Optional<NameAndId> fetchUserById(UUID uUID) {
-        return Optional.ofNullable(this.server.services().sessionService().fetchProfile(uUID, true))
-            .map(profileResult -> new NameAndId(profileResult.profile()));
+    public Optional<NameAndId> fetchUserById(final UUID id) {
+        return Optional.ofNullable(this.server.services().sessionService().fetchProfile(id, true)).map(profile -> new NameAndId(profile.profile()));
     }
 
     @Override
-    public Optional<NameAndId> getCachedUserById(UUID uUID) {
-        return this.server.services().nameToIdCache().get(uUID);
+    public Optional<NameAndId> getCachedUserById(final UUID id) {
+        return this.server.services().nameToIdCache().get(id);
     }
 
     @Override
-    public Optional<ServerPlayer> getPlayer(Optional<UUID> optional, Optional<String> optional2) {
-        if (optional.isPresent()) {
-            return Optional.ofNullable(this.server.getPlayerList().getPlayer(optional.get()));
+    public Optional<ServerPlayer> getPlayer(final Optional<UUID> id, final Optional<String> name) {
+        if (id.isPresent()) {
+            return Optional.ofNullable(this.server.getPlayerList().getPlayer(id.get()));
         } else {
-            return optional2.isPresent() ? Optional.ofNullable(this.server.getPlayerList().getPlayerByName(optional2.get())) : Optional.empty();
+            return name.isPresent() ? Optional.ofNullable(this.server.getPlayerList().getPlayerByName(name.get())) : Optional.empty();
         }
     }
 
     @Override
-    public List<ServerPlayer> getPlayersWithAddress(String string) {
-        return this.server.getPlayerList().getPlayersWithAddress(string);
+    public List<ServerPlayer> getPlayersWithAddress(final String ip) {
+        return this.server.getPlayerList().getPlayersWithAddress(ip);
     }
 
     @Override
-    public void remove(ServerPlayer serverPlayer, ClientInfo clientInfo) {
+    public void remove(final ServerPlayer serverPlayer, final ClientInfo clientInfo) {
         this.server.getPlayerList().remove(serverPlayer);
         this.jsonRpcLogger.log(clientInfo, "Remove player '{}'", serverPlayer.getPlainTextName());
     }
 
     @Override
-    public @Nullable ServerPlayer getPlayerByName(String string) {
-        return this.server.getPlayerList().getPlayerByName(string);
+    public @Nullable ServerPlayer getPlayerByName(final String name) {
+        return this.server.getPlayerList().getPlayerByName(name);
     }
 }
 

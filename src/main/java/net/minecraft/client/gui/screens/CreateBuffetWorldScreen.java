@@ -23,7 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import org.jspecify.annotations.Nullable;
@@ -33,22 +33,22 @@ public class CreateBuffetWorldScreen extends Screen {
     private static final Component SEARCH_HINT = Component.translatable("createWorld.customize.buffet.search").withStyle(EditBox.SEARCH_HINT_STYLE);
     private static final int SPACING = 3;
     private static final int SEARCH_BOX_HEIGHT = 15;
-    final HeaderAndFooterLayout layout;
+    private final HeaderAndFooterLayout layout;
     private final Screen parent;
     private final Consumer<Holder<Biome>> applySettings;
-    final Registry<Biome> biomes;
+    private final Registry<Biome> biomes;
     private CreateBuffetWorldScreen.BiomeList list;
-    Holder<Biome> biome;
+    private Holder<Biome> biome;
     private Button doneButton;
 
-    public CreateBuffetWorldScreen(Screen screen, WorldCreationContext worldCreationContext, Consumer<Holder<Biome>> consumer) {
+    public CreateBuffetWorldScreen(final Screen parent, final WorldCreationContext settings, final Consumer<Holder<Biome>> applySettings) {
         super(Component.translatable("createWorld.customize.buffet.title"));
-        this.parent = screen;
-        this.applySettings = consumer;
+        this.parent = parent;
+        this.applySettings = applySettings;
         this.layout = new HeaderAndFooterLayout(this, 13 + 9 + 3 + 15, 33);
-        this.biomes = worldCreationContext.worldgenLoadContext().lookupOrThrow(Registries.BIOME);
-        Holder<Biome> holder = this.biomes.get(Biomes.PLAINS).or(() -> this.biomes.listElements().findAny()).orElseThrow();
-        this.biome = worldCreationContext.selectedDimensions().overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse(holder);
+        this.biomes = settings.worldgenLoadContext().lookupOrThrow(Registries.BIOME);
+        Holder<Biome> defaultBiome = this.biomes.get(Biomes.PLAINS).or(() -> this.biomes.listElements().findAny()).orElseThrow();
+        this.biome = settings.selectedDimensions().overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse(defaultBiome);
     }
 
     @Override
@@ -58,21 +58,21 @@ public class CreateBuffetWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        LinearLayout linearLayout = this.layout.addToHeader(LinearLayout.vertical().spacing(3));
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(new StringWidget(this.getTitle(), this.font));
-        EditBox editBox = linearLayout.addChild(new EditBox(this.font, 200, 15, Component.empty()));
+        LinearLayout header = this.layout.addToHeader(LinearLayout.vertical().spacing(3));
+        header.defaultCellSetting().alignHorizontallyCenter();
+        header.addChild(new StringWidget(this.getTitle(), this.font));
+        EditBox search = header.addChild(new EditBox(this.font, 200, 15, Component.empty()));
         CreateBuffetWorldScreen.BiomeList biomeList = new CreateBuffetWorldScreen.BiomeList();
-        editBox.setHint(SEARCH_HINT);
-        editBox.setResponder(biomeList::filterEntries);
+        search.setHint(SEARCH_HINT);
+        search.setResponder(biomeList::filterEntries);
         this.list = this.layout.addToContents(biomeList);
-        LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
-        this.doneButton = linearLayout2.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
+        LinearLayout footer = this.layout.addToFooter(LinearLayout.horizontal().spacing(8));
+        this.doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.applySettings.accept(this.biome);
             this.onClose();
         }).build());
-        linearLayout2.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
-        this.list.setSelected(this.list.children().stream().filter(entry -> Objects.equals(entry.biome, this.biome)).findFirst().orElse(null));
+        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
+        this.list.setSelected(this.list.children().stream().filter(e -> Objects.equals(e.biome, this.biome)).findFirst().orElse(null));
         this.layout.visitWidgets(this::addRenderableWidget);
         this.repositionElements();
     }
@@ -83,13 +83,13 @@ public class CreateBuffetWorldScreen extends Screen {
         this.list.updateSize(this.width, this.layout);
     }
 
-    void updateButtonValidity() {
+    private void updateButtonValidity() {
         this.doneButton.active = this.list.getSelected() != null;
     }
 
     @Environment(EnvType.CLIENT)
-    class BiomeList extends ObjectSelectionList<CreateBuffetWorldScreen.BiomeList.Entry> {
-        BiomeList() {
+    private class BiomeList extends ObjectSelectionList<CreateBuffetWorldScreen.BiomeList.Entry> {
+        private BiomeList() {
             super(
                 CreateBuffetWorldScreen.this.minecraft,
                 CreateBuffetWorldScreen.this.width,
@@ -100,41 +100,41 @@ public class CreateBuffetWorldScreen extends Screen {
             this.filterEntries("");
         }
 
-        private void filterEntries(String string) {
-            Collator collator = Collator.getInstance(Locale.getDefault());
-            String string2 = string.toLowerCase(Locale.ROOT);
+        private void filterEntries(final String filter) {
+            Collator localeCollator = Collator.getInstance(Locale.getDefault());
+            String lowercaseFilter = filter.toLowerCase(Locale.ROOT);
             List<CreateBuffetWorldScreen.BiomeList.Entry> list = CreateBuffetWorldScreen.this.biomes
                 .listElements()
-                .map(reference -> new CreateBuffetWorldScreen.BiomeList.Entry((Holder.Reference<Biome>)reference))
-                .sorted(Comparator.comparing(entry -> entry.name.getString(), collator))
-                .filter(entry -> string.isEmpty() || entry.name.getString().toLowerCase(Locale.ROOT).contains(string2))
+                .map(x$0 -> new CreateBuffetWorldScreen.BiomeList.Entry((Holder.Reference<Biome>)x$0))
+                .sorted(Comparator.comparing(e -> e.name.getString(), localeCollator))
+                .filter(entry -> filter.isEmpty() || entry.name.getString().toLowerCase(Locale.ROOT).contains(lowercaseFilter))
                 .toList();
             this.replaceEntries(list);
             this.refreshScrollAmount();
         }
 
-        public void setSelected(CreateBuffetWorldScreen.BiomeList.@Nullable Entry entry) {
-            super.setSelected(entry);
-            if (entry != null) {
-                CreateBuffetWorldScreen.this.biome = entry.biome;
+        public void setSelected(final CreateBuffetWorldScreen.BiomeList.@Nullable Entry selected) {
+            super.setSelected(selected);
+            if (selected != null) {
+                CreateBuffetWorldScreen.this.biome = selected.biome;
             }
 
             CreateBuffetWorldScreen.this.updateButtonValidity();
         }
 
         @Environment(EnvType.CLIENT)
-        class Entry extends ObjectSelectionList.Entry<CreateBuffetWorldScreen.BiomeList.Entry> {
-            final Holder.Reference<Biome> biome;
-            final Component name;
+        private class Entry extends ObjectSelectionList.Entry<CreateBuffetWorldScreen.BiomeList.Entry> {
+            private final Holder.Reference<Biome> biome;
+            private final Component name;
 
-            public Entry(final Holder.Reference<Biome> reference) {
-                this.biome = reference;
-                ResourceLocation resourceLocation = reference.key().location();
-                String string = resourceLocation.toLanguageKey("biome");
-                if (Language.getInstance().has(string)) {
-                    this.name = Component.translatable(string);
+            public Entry(final Holder.Reference<Biome> biome) {
+                this.biome = biome;
+                Identifier id = biome.key().identifier();
+                String translationKey = id.toLanguageKey("biome");
+                if (Language.getInstance().has(translationKey)) {
+                    this.name = Component.translatable(translationKey);
                 } else {
-                    this.name = Component.literal(resourceLocation.toString());
+                    this.name = Component.literal(id.toString());
                 }
             }
 
@@ -144,14 +144,14 @@ public class CreateBuffetWorldScreen extends Screen {
             }
 
             @Override
-            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-                guiGraphics.drawString(CreateBuffetWorldScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
+            public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+                graphics.drawString(CreateBuffetWorldScreen.this.font, this.name, this.getContentX() + 5, this.getContentY() + 2, -1);
             }
 
             @Override
-            public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
+            public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
                 BiomeList.this.setSelected(this);
-                return super.mouseClicked(mouseButtonEvent, bl);
+                return super.mouseClicked(event, doubleClick);
             }
         }
     }

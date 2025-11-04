@@ -11,14 +11,20 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntryGpuUtilization implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
-        String string = "GPU: " + (minecraft.getGpuUtilization() > 100.0 ? ChatFormatting.RED + "100%" : Math.round(minecraft.getGpuUtilization()) + "%");
-        debugScreenDisplayer.addLine(string);
+        String gpuUtilizationString = "GPU: "
+            + (minecraft.getGpuUtilization() > 100.0 ? ChatFormatting.RED + "100%" : Math.round(minecraft.getGpuUtilization()) + "%");
+        displayer.addLine(gpuUtilizationString);
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 import net.minecraft.world.level.redstone.Orientation;
 
@@ -37,20 +37,24 @@ public class DebugSubscriptions<T> {
     public static final DebugSubscription<BlockPos> NEIGHBOR_UPDATES = registerTemporaryValue("neighbor_updates", BlockPos.STREAM_CODEC, 200);
     public static final DebugSubscription<DebugGameEventInfo> GAME_EVENTS = registerTemporaryValue("game_events", DebugGameEventInfo.STREAM_CODEC, 60);
 
-    public static DebugSubscription<?> bootstrap(Registry<DebugSubscription<?>> registry) {
+    public static DebugSubscription<?> bootstrap(final Registry<DebugSubscription<?>> registry) {
         return DEDICATED_SERVER_TICK_TIME;
     }
 
-    private static DebugSubscription<?> registerSimple(String string) {
-        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, ResourceLocation.withDefaultNamespace(string), new DebugSubscription(null));
+    private static DebugSubscription<?> registerSimple(final String id) {
+        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, Identifier.withDefaultNamespace(id), new DebugSubscription(null));
     }
 
-    private static <T> DebugSubscription<T> registerWithValue(String string, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec) {
-        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, ResourceLocation.withDefaultNamespace(string), new DebugSubscription<>(streamCodec));
+    private static <T> DebugSubscription<T> registerWithValue(final String id, final StreamCodec<? super RegistryFriendlyByteBuf, T> valueStreamCodec) {
+        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, Identifier.withDefaultNamespace(id), new DebugSubscription<>(valueStreamCodec));
     }
 
-    private static <T> DebugSubscription<T> registerTemporaryValue(String string, StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec, int i) {
-        return Registry.register(BuiltInRegistries.DEBUG_SUBSCRIPTION, ResourceLocation.withDefaultNamespace(string), new DebugSubscription<>(streamCodec, i));
+    private static <T> DebugSubscription<T> registerTemporaryValue(
+        final String id, final StreamCodec<? super RegistryFriendlyByteBuf, T> valueStreamCodec, final int expireAfterTicks
+    ) {
+        return Registry.register(
+            BuiltInRegistries.DEBUG_SUBSCRIPTION, Identifier.withDefaultNamespace(id), new DebugSubscription<>(valueStreamCodec, expireAfterTicks)
+        );
     }
 }
 

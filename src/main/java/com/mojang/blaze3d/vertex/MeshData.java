@@ -15,39 +15,39 @@ public class MeshData implements AutoCloseable {
     private ByteBufferBuilder.@Nullable Result indexBuffer;
     private final MeshData.DrawState drawState;
 
-    public MeshData(ByteBufferBuilder.Result result, MeshData.DrawState drawState) {
-        this.vertexBuffer = result;
+    public MeshData(final ByteBufferBuilder.Result vertexBuffer, final MeshData.DrawState drawState) {
+        this.vertexBuffer = vertexBuffer;
         this.drawState = drawState;
     }
 
-    private static CompactVectorArray unpackQuadCentroids(ByteBuffer byteBuffer, int i, VertexFormat vertexFormat) {
-        int j = vertexFormat.getOffset(VertexFormatElement.POSITION);
-        if (j == -1) {
+    private static CompactVectorArray unpackQuadCentroids(final ByteBuffer vertexBuffer, final int vertices, final VertexFormat format) {
+        int positionOffset = format.getOffset(VertexFormatElement.POSITION);
+        if (positionOffset == -1) {
             throw new IllegalArgumentException("Cannot identify quad centers with no position element");
         }
 
-        FloatBuffer floatBuffer = byteBuffer.asFloatBuffer();
-        int k = vertexFormat.getVertexSize() / 4;
-        int l = k * 4;
-        int m = i / 4;
-        CompactVectorArray compactVectorArray = new CompactVectorArray(m);
+        FloatBuffer floatBuffer = vertexBuffer.asFloatBuffer();
+        int vertexStride = format.getVertexSize() / 4;
+        int quadStride = vertexStride * 4;
+        int quads = vertices / 4;
+        CompactVectorArray sortingPoints = new CompactVectorArray(quads);
 
-        for (int n = 0; n < m; n++) {
-            int o = n * l + j;
-            int p = o + k * 2;
-            float f = floatBuffer.get(o + 0);
-            float g = floatBuffer.get(o + 1);
-            float h = floatBuffer.get(o + 2);
-            float q = floatBuffer.get(p + 0);
-            float r = floatBuffer.get(p + 1);
-            float s = floatBuffer.get(p + 2);
-            float t = (f + q) / 2.0F;
-            float u = (g + r) / 2.0F;
-            float v = (h + s) / 2.0F;
-            compactVectorArray.set(n, t, u, v);
+        for (int i = 0; i < quads; i++) {
+            int firstPosOffset = i * quadStride + positionOffset;
+            int secondPosOffset = firstPosOffset + vertexStride * 2;
+            float x0 = floatBuffer.get(firstPosOffset + 0);
+            float y0 = floatBuffer.get(firstPosOffset + 1);
+            float z0 = floatBuffer.get(firstPosOffset + 2);
+            float x1 = floatBuffer.get(secondPosOffset + 0);
+            float y1 = floatBuffer.get(secondPosOffset + 1);
+            float z1 = floatBuffer.get(secondPosOffset + 2);
+            float xMid = (x0 + x1) / 2.0F;
+            float yMid = (y0 + y1) / 2.0F;
+            float zMid = (z0 + z1) / 2.0F;
+            sortingPoints.set(i, xMid, yMid, zMid);
         }
 
-        return compactVectorArray;
+        return sortingPoints;
     }
 
     public ByteBuffer vertexBuffer() {
@@ -62,14 +62,14 @@ public class MeshData implements AutoCloseable {
         return this.drawState;
     }
 
-    public MeshData.@Nullable SortState sortQuads(ByteBufferBuilder byteBufferBuilder, VertexSorting vertexSorting) {
+    public MeshData.@Nullable SortState sortQuads(final ByteBufferBuilder indexBufferTarget, final VertexSorting sorting) {
         if (this.drawState.mode() != VertexFormat.Mode.QUADS) {
             return null;
         }
 
-        CompactVectorArray compactVectorArray = unpackQuadCentroids(this.vertexBuffer.byteBuffer(), this.drawState.vertexCount(), this.drawState.format());
-        MeshData.SortState sortState = new MeshData.SortState(compactVectorArray, this.drawState.indexType());
-        this.indexBuffer = sortState.buildSortedIndexBuffer(byteBufferBuilder, vertexSorting);
+        CompactVectorArray centroids = unpackQuadCentroids(this.vertexBuffer.byteBuffer(), this.drawState.vertexCount(), this.drawState.format());
+        MeshData.SortState sortState = new MeshData.SortState(centroids, this.drawState.indexType());
+        this.indexBuffer = sortState.buildSortedIndexBuffer(indexBufferTarget, sorting);
         return sortState;
     }
 
@@ -87,29 +87,29 @@ public class MeshData implements AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     public record SortState(CompactVectorArray centroids, VertexFormat.IndexType indexType) {
-        public ByteBufferBuilder.@Nullable Result buildSortedIndexBuffer(ByteBufferBuilder byteBufferBuilder, VertexSorting vertexSorting) {
-            int[] is = vertexSorting.sort(this.centroids);
-            long l = byteBufferBuilder.reserve(is.length * 6 * this.indexType.bytes);
-            IntConsumer intConsumer = this.indexWriter(l, this.indexType);
+        public ByteBufferBuilder.@Nullable Result buildSortedIndexBuffer(final ByteBufferBuilder target, final VertexSorting sorting) {
+            int[] startIndices = sorting.sort(this.centroids);
+            long pointer = target.reserve(startIndices.length * 6 * this.indexType.bytes);
+            IntConsumer indexWriter = this.indexWriter(pointer, this.indexType);
 
-            for (int i : is) {
-                intConsumer.accept(i * 4 + 0);
-                intConsumer.accept(i * 4 + 1);
-                intConsumer.accept(i * 4 + 2);
-                intConsumer.accept(i * 4 + 2);
-                intConsumer.accept(i * 4 + 3);
-                intConsumer.accept(i * 4 + 0);
+            for (int startIndex : startIndices) {
+                indexWriter.accept(startIndex * 4 + 0);
+                indexWriter.accept(startIndex * 4 + 1);
+                indexWriter.accept(startIndex * 4 + 2);
+                indexWriter.accept(startIndex * 4 + 2);
+                indexWriter.accept(startIndex * 4 + 3);
+                indexWriter.accept(startIndex * 4 + 0);
             }
 
-            return byteBufferBuilder.build();
+            return target.build();
         }
 
-        private IntConsumer indexWriter(long l, VertexFormat.IndexType indexType) {
-            MutableLong mutableLong = new MutableLong(l);
+        private IntConsumer indexWriter(final long pointer, final VertexFormat.IndexType indexType) {
+            MutableLong nextIndex = new MutableLong(pointer);
 
             return switch (indexType) {
-                case SHORT -> i -> MemoryUtil.memPutShort(mutableLong.getAndAdd(2L), (short)i);
-                case INT -> i -> MemoryUtil.memPutInt(mutableLong.getAndAdd(4L), i);
+                case SHORT -> value -> MemoryUtil.memPutShort(nextIndex.getAndAdd(2L), (short)value);
+                case INT -> value -> MemoryUtil.memPutInt(nextIndex.getAndAdd(4L), value);
             };
         }
     }

@@ -27,8 +27,8 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
@@ -85,52 +85,52 @@ public class StructureTemplate {
         return this.size;
     }
 
-    public void setAuthor(String string) {
-        this.author = string;
+    public void setAuthor(final String author) {
+        this.author = author;
     }
 
     public String getAuthor() {
         return this.author;
     }
 
-    public void fillFromWorld(Level level, BlockPos blockPos, Vec3i vec3i, boolean bl, List<Block> list) {
-        if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
-            BlockPos blockPos2 = blockPos.offset(vec3i).offset(-1, -1, -1);
-            List<StructureTemplate.StructureBlockInfo> list2 = Lists.newArrayList();
-            List<StructureTemplate.StructureBlockInfo> list3 = Lists.newArrayList();
-            List<StructureTemplate.StructureBlockInfo> list4 = Lists.newArrayList();
-            BlockPos blockPos3 = new BlockPos(
-                Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ())
+    public void fillFromWorld(final Level level, final BlockPos position, final Vec3i size, final boolean inludeEntities, final List<Block> ignoreBlocks) {
+        if (size.getX() >= 1 && size.getY() >= 1 && size.getZ() >= 1) {
+            BlockPos corner2 = position.offset(size).offset(-1, -1, -1);
+            List<StructureTemplate.StructureBlockInfo> fullBlockList = Lists.newArrayList();
+            List<StructureTemplate.StructureBlockInfo> blockEntitiesList = Lists.newArrayList();
+            List<StructureTemplate.StructureBlockInfo> otherBlocksList = Lists.newArrayList();
+            BlockPos minCorner = new BlockPos(
+                Math.min(position.getX(), corner2.getX()), Math.min(position.getY(), corner2.getY()), Math.min(position.getZ(), corner2.getZ())
             );
-            BlockPos blockPos4 = new BlockPos(
-                Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ())
+            BlockPos maxCorner = new BlockPos(
+                Math.max(position.getX(), corner2.getX()), Math.max(position.getY(), corner2.getY()), Math.max(position.getZ(), corner2.getZ())
             );
-            this.size = vec3i;
+            this.size = size;
 
-            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-                for (BlockPos blockPos5 : BlockPos.betweenClosed(blockPos3, blockPos4)) {
-                    BlockPos blockPos6 = blockPos5.subtract(blockPos3);
-                    BlockState blockState = level.getBlockState(blockPos5);
-                    if (!list.stream().anyMatch(blockState::is)) {
-                        BlockEntity blockEntity = level.getBlockEntity(blockPos5);
-                        StructureTemplate.StructureBlockInfo structureBlockInfo;
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
+                for (BlockPos pos : BlockPos.betweenClosed(minCorner, maxCorner)) {
+                    BlockPos relativePos = pos.subtract(minCorner);
+                    BlockState blockState = level.getBlockState(pos);
+                    if (!ignoreBlocks.stream().anyMatch(blockState::is)) {
+                        BlockEntity blockEntity = level.getBlockEntity(pos);
+                        StructureTemplate.StructureBlockInfo info;
                         if (blockEntity != null) {
-                            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, level.registryAccess());
-                            blockEntity.saveWithId(tagValueOutput);
-                            structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos6, blockState, tagValueOutput.buildResult());
+                            TagValueOutput output = TagValueOutput.createWithContext(reporter, level.registryAccess());
+                            blockEntity.saveWithId(output);
+                            info = new StructureTemplate.StructureBlockInfo(relativePos, blockState, output.buildResult());
                         } else {
-                            structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos6, blockState, null);
+                            info = new StructureTemplate.StructureBlockInfo(relativePos, blockState, null);
                         }
 
-                        addToLists(structureBlockInfo, list2, list3, list4);
+                        addToLists(info, fullBlockList, blockEntitiesList, otherBlocksList);
                     }
                 }
 
-                List<StructureTemplate.StructureBlockInfo> list5 = buildInfoList(list2, list3, list4);
+                List<StructureTemplate.StructureBlockInfo> blockInfoList = buildInfoList(fullBlockList, blockEntitiesList, otherBlocksList);
                 this.palettes.clear();
-                this.palettes.add(new StructureTemplate.Palette(list5));
-                if (bl) {
-                    this.fillEntityList(level, blockPos3, blockPos4, scopedCollector);
+                this.palettes.add(new StructureTemplate.Palette(blockInfoList));
+                if (inludeEntities) {
+                    this.fillEntityList(level, minCorner, maxCorner, reporter);
                 } else {
                     this.entityInfoList.clear();
                 }
@@ -139,193 +139,182 @@ public class StructureTemplate {
     }
 
     private static void addToLists(
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        List<StructureTemplate.StructureBlockInfo> list,
-        List<StructureTemplate.StructureBlockInfo> list2,
-        List<StructureTemplate.StructureBlockInfo> list3
+        final StructureTemplate.StructureBlockInfo info,
+        final List<StructureTemplate.StructureBlockInfo> fullBlockList,
+        final List<StructureTemplate.StructureBlockInfo> blockEntitiesList,
+        final List<StructureTemplate.StructureBlockInfo> otherBlocksList
     ) {
-        if (structureBlockInfo.nbt != null) {
-            list2.add(structureBlockInfo);
-        } else if (!structureBlockInfo.state.getBlock().hasDynamicShape()
-            && structureBlockInfo.state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) {
-            list.add(structureBlockInfo);
+        if (info.nbt != null) {
+            blockEntitiesList.add(info);
+        } else if (!info.state.getBlock().hasDynamicShape() && info.state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) {
+            fullBlockList.add(info);
         } else {
-            list3.add(structureBlockInfo);
+            otherBlocksList.add(info);
         }
     }
 
     private static List<StructureTemplate.StructureBlockInfo> buildInfoList(
-        List<StructureTemplate.StructureBlockInfo> list, List<StructureTemplate.StructureBlockInfo> list2, List<StructureTemplate.StructureBlockInfo> list3
+        final List<StructureTemplate.StructureBlockInfo> fullBlockList,
+        final List<StructureTemplate.StructureBlockInfo> blockEntitiesList,
+        final List<StructureTemplate.StructureBlockInfo> otherBlocksList
     ) {
-        Comparator<StructureTemplate.StructureBlockInfo> comparator = Comparator.<StructureTemplate.StructureBlockInfo>comparingInt(
-                structureBlockInfo -> structureBlockInfo.pos.getY()
-            )
-            .thenComparingInt(structureBlockInfo -> structureBlockInfo.pos.getX())
-            .thenComparingInt(structureBlockInfo -> structureBlockInfo.pos.getZ());
-        list.sort(comparator);
-        list3.sort(comparator);
-        list2.sort(comparator);
-        List<StructureTemplate.StructureBlockInfo> list4 = Lists.newArrayList();
-        list4.addAll(list);
-        list4.addAll(list3);
-        list4.addAll(list2);
-        return list4;
+        Comparator<StructureTemplate.StructureBlockInfo> comparator = Comparator.<StructureTemplate.StructureBlockInfo>comparingInt(o -> o.pos.getY())
+            .thenComparingInt(o -> o.pos.getX())
+            .thenComparingInt(o -> o.pos.getZ());
+        fullBlockList.sort(comparator);
+        otherBlocksList.sort(comparator);
+        blockEntitiesList.sort(comparator);
+        List<StructureTemplate.StructureBlockInfo> blockInfoList = Lists.newArrayList();
+        blockInfoList.addAll(fullBlockList);
+        blockInfoList.addAll(otherBlocksList);
+        blockInfoList.addAll(blockEntitiesList);
+        return blockInfoList;
     }
 
-    private void fillEntityList(Level level, BlockPos blockPos, BlockPos blockPos2, ProblemReporter problemReporter) {
-        List<Entity> list = level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(blockPos, blockPos2), entityx -> !(entityx instanceof Player));
+    private void fillEntityList(final Level level, final BlockPos minCorner, final BlockPos maxCorner, final ProblemReporter reporter) {
+        List<Entity> entities = level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(minCorner, maxCorner), input -> !(input instanceof Player));
         this.entityInfoList.clear();
 
-        for (Entity entity : list) {
-            Vec3 vec3 = new Vec3(entity.getX() - blockPos.getX(), entity.getY() - blockPos.getY(), entity.getZ() - blockPos.getZ());
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(problemReporter.forChild(entity.problemPath()), entity.registryAccess());
-            entity.save(tagValueOutput);
-            BlockPos blockPos3;
+        for (Entity entity : entities) {
+            Vec3 pos = new Vec3(entity.getX() - minCorner.getX(), entity.getY() - minCorner.getY(), entity.getZ() - minCorner.getZ());
+            TagValueOutput output = TagValueOutput.createWithContext(reporter.forChild(entity.problemPath()), entity.registryAccess());
+            entity.save(output);
+            BlockPos blockPos;
             if (entity instanceof Painting painting) {
-                blockPos3 = painting.getPos().subtract(blockPos);
+                blockPos = painting.getPos().subtract(minCorner);
             } else {
-                blockPos3 = BlockPos.containing(vec3);
+                blockPos = BlockPos.containing(pos);
             }
 
-            this.entityInfoList.add(new StructureTemplate.StructureEntityInfo(vec3, blockPos3, tagValueOutput.buildResult().copy()));
+            this.entityInfoList.add(new StructureTemplate.StructureEntityInfo(pos, blockPos, output.buildResult().copy()));
         }
     }
 
-    public List<StructureTemplate.StructureBlockInfo> filterBlocks(BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, Block block) {
-        return this.filterBlocks(blockPos, structurePlaceSettings, block, true);
+    public List<StructureTemplate.StructureBlockInfo> filterBlocks(final BlockPos position, final StructurePlaceSettings settings, final Block block) {
+        return this.filterBlocks(position, settings, block, true);
     }
 
-    public List<StructureTemplate.JigsawBlockInfo> getJigsaws(BlockPos blockPos, Rotation rotation) {
+    public List<StructureTemplate.JigsawBlockInfo> getJigsaws(final BlockPos position, final Rotation rotation) {
         if (this.palettes.isEmpty()) {
             return new ArrayList<>();
         }
 
-        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings().setRotation(rotation);
-        List<StructureTemplate.JigsawBlockInfo> list = structurePlaceSettings.getRandomPalette(this.palettes, blockPos).jigsaws();
-        List<StructureTemplate.JigsawBlockInfo> list2 = new ArrayList<>(list.size());
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
+        List<StructureTemplate.JigsawBlockInfo> jigsaws = settings.getRandomPalette(this.palettes, position).jigsaws();
+        List<StructureTemplate.JigsawBlockInfo> result = new ArrayList<>(jigsaws.size());
 
-        for (StructureTemplate.JigsawBlockInfo jigsawBlockInfo : list) {
-            StructureTemplate.StructureBlockInfo structureBlockInfo = jigsawBlockInfo.info;
-            list2.add(
-                jigsawBlockInfo.withInfo(
+        for (StructureTemplate.JigsawBlockInfo jigsaw : jigsaws) {
+            StructureTemplate.StructureBlockInfo blockInfo = jigsaw.info;
+            result.add(
+                jigsaw.withInfo(
                     new StructureTemplate.StructureBlockInfo(
-                        calculateRelativePosition(structurePlaceSettings, structureBlockInfo.pos()).offset(blockPos),
-                        structureBlockInfo.state.rotate(structurePlaceSettings.getRotation()),
-                        structureBlockInfo.nbt
+                        calculateRelativePosition(settings, blockInfo.pos()).offset(position), blockInfo.state.rotate(settings.getRotation()), blockInfo.nbt
                     )
                 )
             );
         }
 
-        return list2;
+        return result;
     }
 
     public ObjectArrayList<StructureTemplate.StructureBlockInfo> filterBlocks(
-        BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, Block block, boolean bl
+        final BlockPos position, final StructurePlaceSettings settings, final Block block, final boolean absolute
     ) {
-        ObjectArrayList<StructureTemplate.StructureBlockInfo> objectArrayList = new ObjectArrayList<>();
-        BoundingBox boundingBox = structurePlaceSettings.getBoundingBox();
+        ObjectArrayList<StructureTemplate.StructureBlockInfo> result = new ObjectArrayList<>();
+        BoundingBox boundingBox = settings.getBoundingBox();
         if (this.palettes.isEmpty()) {
-            return objectArrayList;
+            return result;
         }
 
-        for (StructureTemplate.StructureBlockInfo structureBlockInfo : structurePlaceSettings.getRandomPalette(this.palettes, blockPos).blocks(block)) {
-            BlockPos blockPos2 = bl ? calculateRelativePosition(structurePlaceSettings, structureBlockInfo.pos).offset(blockPos) : structureBlockInfo.pos;
-            if (boundingBox == null || boundingBox.isInside(blockPos2)) {
-                objectArrayList.add(
-                    new StructureTemplate.StructureBlockInfo(
-                        blockPos2, structureBlockInfo.state.rotate(structurePlaceSettings.getRotation()), structureBlockInfo.nbt
-                    )
-                );
+        for (StructureTemplate.StructureBlockInfo blockInfo : settings.getRandomPalette(this.palettes, position).blocks(block)) {
+            BlockPos blockPos = absolute ? calculateRelativePosition(settings, blockInfo.pos).offset(position) : blockInfo.pos;
+            if (boundingBox == null || boundingBox.isInside(blockPos)) {
+                result.add(new StructureTemplate.StructureBlockInfo(blockPos, blockInfo.state.rotate(settings.getRotation()), blockInfo.nbt));
             }
         }
 
-        return objectArrayList;
+        return result;
     }
 
     public BlockPos calculateConnectedPosition(
-        StructurePlaceSettings structurePlaceSettings, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings2, BlockPos blockPos2
+        final StructurePlaceSettings settings1, final BlockPos connection1, final StructurePlaceSettings settings2, final BlockPos connection2
     ) {
-        BlockPos blockPos3 = calculateRelativePosition(structurePlaceSettings, blockPos);
-        BlockPos blockPos4 = calculateRelativePosition(structurePlaceSettings2, blockPos2);
-        return blockPos3.subtract(blockPos4);
+        BlockPos markerPos1 = calculateRelativePosition(settings1, connection1);
+        BlockPos markerPos2 = calculateRelativePosition(settings2, connection2);
+        return markerPos1.subtract(markerPos2);
     }
 
-    public static BlockPos calculateRelativePosition(StructurePlaceSettings structurePlaceSettings, BlockPos blockPos) {
-        return transform(blockPos, structurePlaceSettings.getMirror(), structurePlaceSettings.getRotation(), structurePlaceSettings.getRotationPivot());
+    public static BlockPos calculateRelativePosition(final StructurePlaceSettings settings, final BlockPos pos) {
+        return transform(pos, settings.getMirror(), settings.getRotation(), settings.getRotationPivot());
     }
 
     public boolean placeInWorld(
-        ServerLevelAccessor serverLevelAccessor,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructurePlaceSettings structurePlaceSettings,
-        RandomSource randomSource,
-        @Block.UpdateFlags int i
+        final ServerLevelAccessor level,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final StructurePlaceSettings settings,
+        final RandomSource random,
+        @Block.UpdateFlags final int updateMode
     ) {
         if (this.palettes.isEmpty()) {
             return false;
         }
 
-        List<StructureTemplate.StructureBlockInfo> list = structurePlaceSettings.getRandomPalette(this.palettes, blockPos).blocks();
-        if ((!list.isEmpty() || !structurePlaceSettings.isIgnoreEntities() && !this.entityInfoList.isEmpty())
+        List<StructureTemplate.StructureBlockInfo> blockInfoList = settings.getRandomPalette(this.palettes, position).blocks();
+        if ((!blockInfoList.isEmpty() || !settings.isIgnoreEntities() && !this.entityInfoList.isEmpty())
             && this.size.getX() >= 1
             && this.size.getY() >= 1
             && this.size.getZ() >= 1) {
-            BoundingBox boundingBox = structurePlaceSettings.getBoundingBox();
-            List<BlockPos> list2 = Lists.newArrayListWithCapacity(structurePlaceSettings.shouldApplyWaterlogging() ? list.size() : 0);
-            List<BlockPos> list3 = Lists.newArrayListWithCapacity(structurePlaceSettings.shouldApplyWaterlogging() ? list.size() : 0);
-            List<Pair<BlockPos, CompoundTag>> list4 = Lists.newArrayListWithCapacity(list.size());
-            int j = Integer.MAX_VALUE;
-            int k = Integer.MAX_VALUE;
-            int l = Integer.MAX_VALUE;
-            int m = Integer.MIN_VALUE;
-            int n = Integer.MIN_VALUE;
-            int o = Integer.MIN_VALUE;
-            List<StructureTemplate.StructureBlockInfo> list5 = processBlockInfos(serverLevelAccessor, blockPos, blockPos2, structurePlaceSettings, list);
+            BoundingBox boundingBox = settings.getBoundingBox();
+            List<BlockPos> toFill = Lists.newArrayListWithCapacity(settings.shouldApplyWaterlogging() ? blockInfoList.size() : 0);
+            List<BlockPos> lockedFluids = Lists.newArrayListWithCapacity(settings.shouldApplyWaterlogging() ? blockInfoList.size() : 0);
+            List<Pair<BlockPos, CompoundTag>> placed = Lists.newArrayListWithCapacity(blockInfoList.size());
+            int minX = Integer.MAX_VALUE;
+            int minY = Integer.MAX_VALUE;
+            int minZ = Integer.MAX_VALUE;
+            int maxX = Integer.MIN_VALUE;
+            int maxY = Integer.MIN_VALUE;
+            int maxZ = Integer.MIN_VALUE;
+            List<StructureTemplate.StructureBlockInfo> processedBlockInfoList = processBlockInfos(level, position, referencePos, settings, blockInfoList);
 
-            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-                for (StructureTemplate.StructureBlockInfo structureBlockInfo : list5) {
-                    BlockPos blockPos3 = structureBlockInfo.pos;
-                    if (boundingBox == null || boundingBox.isInside(blockPos3)) {
-                        FluidState fluidState = structurePlaceSettings.shouldApplyWaterlogging() ? serverLevelAccessor.getFluidState(blockPos3) : null;
-                        BlockState blockState = structureBlockInfo.state
-                            .mirror(structurePlaceSettings.getMirror())
-                            .rotate(structurePlaceSettings.getRotation());
-                        if (structureBlockInfo.nbt != null) {
-                            serverLevelAccessor.setBlock(blockPos3, Blocks.BARRIER.defaultBlockState(), 820);
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
+                for (StructureTemplate.StructureBlockInfo blockInfo : processedBlockInfoList) {
+                    BlockPos blockPos = blockInfo.pos;
+                    if (boundingBox == null || boundingBox.isInside(blockPos)) {
+                        FluidState previousFluidState = settings.shouldApplyWaterlogging() ? level.getFluidState(blockPos) : null;
+                        BlockState state = blockInfo.state.mirror(settings.getMirror()).rotate(settings.getRotation());
+                        if (blockInfo.nbt != null) {
+                            level.setBlock(blockPos, Blocks.BARRIER.defaultBlockState(), 820);
                         }
 
-                        if (serverLevelAccessor.setBlock(blockPos3, blockState, i)) {
-                            j = Math.min(j, blockPos3.getX());
-                            k = Math.min(k, blockPos3.getY());
-                            l = Math.min(l, blockPos3.getZ());
-                            m = Math.max(m, blockPos3.getX());
-                            n = Math.max(n, blockPos3.getY());
-                            o = Math.max(o, blockPos3.getZ());
-                            list4.add(Pair.of(blockPos3, structureBlockInfo.nbt));
-                            if (structureBlockInfo.nbt != null) {
-                                BlockEntity blockEntity = serverLevelAccessor.getBlockEntity(blockPos3);
+                        if (level.setBlock(blockPos, state, updateMode)) {
+                            minX = Math.min(minX, blockPos.getX());
+                            minY = Math.min(minY, blockPos.getY());
+                            minZ = Math.min(minZ, blockPos.getZ());
+                            maxX = Math.max(maxX, blockPos.getX());
+                            maxY = Math.max(maxY, blockPos.getY());
+                            maxZ = Math.max(maxZ, blockPos.getZ());
+                            placed.add(Pair.of(blockPos, blockInfo.nbt));
+                            if (blockInfo.nbt != null) {
+                                BlockEntity blockEntity = level.getBlockEntity(blockPos);
                                 if (blockEntity != null) {
                                     if (!SharedConstants.DEBUG_STRUCTURE_EDIT_MODE && blockEntity instanceof RandomizableContainer) {
-                                        structureBlockInfo.nbt.putLong("LootTableSeed", randomSource.nextLong());
+                                        blockInfo.nbt.putLong("LootTableSeed", random.nextLong());
                                     }
 
                                     blockEntity.loadWithComponents(
-                                        TagValueInput.create(
-                                            scopedCollector.forChild(blockEntity.problemPath()), serverLevelAccessor.registryAccess(), structureBlockInfo.nbt
-                                        )
+                                        TagValueInput.create(reporter.forChild(blockEntity.problemPath()), level.registryAccess(), blockInfo.nbt)
                                     );
                                 }
                             }
 
-                            if (fluidState != null) {
-                                if (blockState.getFluidState().isSource()) {
-                                    list3.add(blockPos3);
-                                } else if (blockState.getBlock() instanceof LiquidBlockContainer) {
-                                    ((LiquidBlockContainer)blockState.getBlock()).placeLiquid(serverLevelAccessor, blockPos3, blockState, fluidState);
-                                    if (!fluidState.isSource()) {
-                                        list2.add(blockPos3);
+                            if (previousFluidState != null) {
+                                if (state.getFluidState().isSource()) {
+                                    lockedFluids.add(blockPos);
+                                } else if (state.getBlock() instanceof LiquidBlockContainer) {
+                                    ((LiquidBlockContainer)state.getBlock()).placeLiquid(level, blockPos, state, previousFluidState);
+                                    if (!previousFluidState.isSource()) {
+                                        toFill.add(blockPos);
                                     }
                                 }
                             }
@@ -333,83 +322,83 @@ public class StructureTemplate {
                     }
                 }
 
-                boolean bl = true;
+                boolean filled = true;
                 Direction[] directions = new Direction[]{Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
 
-                while (bl && !list2.isEmpty()) {
-                    bl = false;
-                    Iterator<BlockPos> iterator = list2.iterator();
+                while (filled && !toFill.isEmpty()) {
+                    filled = false;
+                    Iterator<BlockPos> iterator = toFill.iterator();
 
                     while (iterator.hasNext()) {
-                        BlockPos blockPos4 = iterator.next();
-                        FluidState fluidState2 = serverLevelAccessor.getFluidState(blockPos4);
+                        BlockPos pos = iterator.next();
+                        FluidState toPlace = level.getFluidState(pos);
 
-                        for (int p = 0; p < directions.length && !fluidState2.isSource(); p++) {
-                            BlockPos blockPos5 = blockPos4.relative(directions[p]);
-                            FluidState fluidState3 = serverLevelAccessor.getFluidState(blockPos5);
-                            if (fluidState3.isSource() && !list3.contains(blockPos5)) {
-                                fluidState2 = fluidState3;
+                        for (int i = 0; i < directions.length && !toPlace.isSource(); i++) {
+                            BlockPos neighborPos = pos.relative(directions[i]);
+                            FluidState neighbor = level.getFluidState(neighborPos);
+                            if (neighbor.isSource() && !lockedFluids.contains(neighborPos)) {
+                                toPlace = neighbor;
                             }
                         }
 
-                        if (fluidState2.isSource()) {
-                            BlockState blockState2 = serverLevelAccessor.getBlockState(blockPos4);
-                            Block block = blockState2.getBlock();
+                        if (toPlace.isSource()) {
+                            BlockState state = level.getBlockState(pos);
+                            Block block = state.getBlock();
                             if (block instanceof LiquidBlockContainer) {
-                                ((LiquidBlockContainer)block).placeLiquid(serverLevelAccessor, blockPos4, blockState2, fluidState2);
-                                bl = true;
+                                ((LiquidBlockContainer)block).placeLiquid(level, pos, state, toPlace);
+                                filled = true;
                                 iterator.remove();
                             }
                         }
                     }
                 }
 
-                if (j <= m) {
-                    if (!structurePlaceSettings.getKnownShape()) {
-                        DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(m - j + 1, n - k + 1, o - l + 1);
-                        int q = j;
-                        int r = k;
-                        int s = l;
+                if (minX <= maxX) {
+                    if (!settings.getKnownShape()) {
+                        DiscreteVoxelShape shape = new BitSetDiscreteVoxelShape(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1);
+                        int startX = minX;
+                        int startY = minY;
+                        int startZ = minZ;
 
-                        for (Pair<BlockPos, CompoundTag> pair : list4) {
-                            BlockPos blockPos6 = pair.getFirst();
-                            discreteVoxelShape.fill(blockPos6.getX() - q, blockPos6.getY() - r, blockPos6.getZ() - s);
+                        for (Pair<BlockPos, CompoundTag> blockInfo : placed) {
+                            BlockPos blockPos = blockInfo.getFirst();
+                            shape.fill(blockPos.getX() - startX, blockPos.getY() - startY, blockPos.getZ() - startZ);
                         }
 
-                        updateShapeAtEdge(serverLevelAccessor, i, discreteVoxelShape, q, r, s);
+                        updateShapeAtEdge(level, updateMode, shape, startX, startY, startZ);
                     }
 
-                    for (Pair<BlockPos, CompoundTag> pair2 : list4) {
-                        BlockPos blockPos7 = pair2.getFirst();
-                        if (!structurePlaceSettings.getKnownShape()) {
-                            BlockState blockState3 = serverLevelAccessor.getBlockState(blockPos7);
-                            BlockState blockState4 = Block.updateFromNeighbourShapes(blockState3, serverLevelAccessor, blockPos7);
-                            if (blockState3 != blockState4) {
-                                serverLevelAccessor.setBlock(blockPos7, blockState4, i & -2 | 16);
+                    for (Pair<BlockPos, CompoundTag> blockInfo : placed) {
+                        BlockPos blockPos = blockInfo.getFirst();
+                        if (!settings.getKnownShape()) {
+                            BlockState state = level.getBlockState(blockPos);
+                            BlockState newState = Block.updateFromNeighbourShapes(state, level, blockPos);
+                            if (state != newState) {
+                                level.setBlock(blockPos, newState, updateMode & -2 | 16);
                             }
 
-                            serverLevelAccessor.updateNeighborsAt(blockPos7, blockState4.getBlock());
+                            level.updateNeighborsAt(blockPos, newState.getBlock());
                         }
 
-                        if (pair2.getSecond() != null) {
-                            BlockEntity blockEntity2 = serverLevelAccessor.getBlockEntity(blockPos7);
-                            if (blockEntity2 != null) {
-                                blockEntity2.setChanged();
+                        if (blockInfo.getSecond() != null) {
+                            BlockEntity blockEntity = level.getBlockEntity(blockPos);
+                            if (blockEntity != null) {
+                                blockEntity.setChanged();
                             }
                         }
                     }
                 }
 
-                if (!structurePlaceSettings.isIgnoreEntities()) {
+                if (!settings.isIgnoreEntities()) {
                     this.placeEntities(
-                        serverLevelAccessor,
-                        blockPos,
-                        structurePlaceSettings.getMirror(),
-                        structurePlaceSettings.getRotation(),
-                        structurePlaceSettings.getRotationPivot(),
+                        level,
+                        position,
+                        settings.getMirror(),
+                        settings.getRotation(),
+                        settings.getRotationPivot(),
                         boundingBox,
-                        structurePlaceSettings.shouldFinalizeEntities(),
-                        scopedCollector
+                        settings.shouldFinalizeEntities(),
+                        reporter
                     );
                 }
             }
@@ -420,132 +409,118 @@ public class StructureTemplate {
         }
     }
 
-    public static void updateShapeAtEdge(LevelAccessor levelAccessor, @Block.UpdateFlags int i, DiscreteVoxelShape discreteVoxelShape, BlockPos blockPos) {
-        updateShapeAtEdge(levelAccessor, i, discreteVoxelShape, blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public static void updateShapeAtEdge(final LevelAccessor level, @Block.UpdateFlags final int updateMode, final DiscreteVoxelShape shape, final BlockPos pos) {
+        updateShapeAtEdge(level, updateMode, shape, pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static void updateShapeAtEdge(LevelAccessor levelAccessor, @Block.UpdateFlags int i, DiscreteVoxelShape discreteVoxelShape, int j, int k, int l) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
-        discreteVoxelShape.forAllFaces(
-            (direction, m, n, o) -> {
-                mutableBlockPos.set(j + m, k + n, l + o);
-                mutableBlockPos2.setWithOffset(mutableBlockPos, direction);
-                BlockState blockState = levelAccessor.getBlockState(mutableBlockPos);
-                BlockState blockState2 = levelAccessor.getBlockState(mutableBlockPos2);
-                BlockState blockState3 = blockState.updateShape(
-                    levelAccessor, levelAccessor, mutableBlockPos, direction, mutableBlockPos2, blockState2, levelAccessor.getRandom()
-                );
-                if (blockState != blockState3) {
-                    levelAccessor.setBlock(mutableBlockPos, blockState3, i & -2);
-                }
-
-                BlockState blockState4 = blockState2.updateShape(
-                    levelAccessor, levelAccessor, mutableBlockPos2, direction.getOpposite(), mutableBlockPos, blockState3, levelAccessor.getRandom()
-                );
-                if (blockState2 != blockState4) {
-                    levelAccessor.setBlock(mutableBlockPos2, blockState4, i & -2);
-                }
+    public static void updateShapeAtEdge(
+        final LevelAccessor level,
+        @Block.UpdateFlags final int updateMode,
+        final DiscreteVoxelShape shape,
+        final int startX,
+        final int startY,
+        final int startZ
+    ) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
+        shape.forAllFaces((direction, x, y, z) -> {
+            pos.set(startX + x, startY + y, startZ + z);
+            neighborPos.setWithOffset(pos, direction);
+            BlockState state = level.getBlockState(pos);
+            BlockState neighborState = level.getBlockState(neighborPos);
+            BlockState newState = state.updateShape(level, level, pos, direction, neighborPos, neighborState, level.getRandom());
+            if (state != newState) {
+                level.setBlock(pos, newState, updateMode & -2);
             }
-        );
+
+            BlockState newNeighborState = neighborState.updateShape(level, level, neighborPos, direction.getOpposite(), pos, newState, level.getRandom());
+            if (neighborState != newNeighborState) {
+                level.setBlock(neighborPos, newNeighborState, updateMode & -2);
+            }
+        });
     }
 
     public static List<StructureTemplate.StructureBlockInfo> processBlockInfos(
-        ServerLevelAccessor serverLevelAccessor,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructurePlaceSettings structurePlaceSettings,
-        List<StructureTemplate.StructureBlockInfo> list
+        final ServerLevelAccessor level,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final StructurePlaceSettings settings,
+        final List<StructureTemplate.StructureBlockInfo> blockInfoList
     ) {
-        List<StructureTemplate.StructureBlockInfo> list2 = new ArrayList<>();
-        List<StructureTemplate.StructureBlockInfo> list3 = new ArrayList<>();
+        List<StructureTemplate.StructureBlockInfo> originalBlockInfoList = new ArrayList<>();
+        List<StructureTemplate.StructureBlockInfo> processedBlockInfoList = new ArrayList<>();
 
-        for (StructureTemplate.StructureBlockInfo structureBlockInfo : list) {
-            BlockPos blockPos3 = calculateRelativePosition(structurePlaceSettings, structureBlockInfo.pos).offset(blockPos);
-            StructureTemplate.StructureBlockInfo structureBlockInfo2 = new StructureTemplate.StructureBlockInfo(
-                blockPos3, structureBlockInfo.state, structureBlockInfo.nbt != null ? structureBlockInfo.nbt.copy() : null
+        for (StructureTemplate.StructureBlockInfo blockInfo : blockInfoList) {
+            BlockPos blockPos = calculateRelativePosition(settings, blockInfo.pos).offset(position);
+            StructureTemplate.StructureBlockInfo processedBlockInfo = new StructureTemplate.StructureBlockInfo(
+                blockPos, blockInfo.state, blockInfo.nbt != null ? blockInfo.nbt.copy() : null
             );
-            Iterator<StructureProcessor> iterator = structurePlaceSettings.getProcessors().iterator();
+            Iterator<StructureProcessor> iterator = settings.getProcessors().iterator();
 
-            while (structureBlockInfo2 != null && iterator.hasNext()) {
-                structureBlockInfo2 = iterator.next()
-                    .processBlock(serverLevelAccessor, blockPos, blockPos2, structureBlockInfo, structureBlockInfo2, structurePlaceSettings);
+            while (processedBlockInfo != null && iterator.hasNext()) {
+                processedBlockInfo = iterator.next().processBlock(level, position, referencePos, blockInfo, processedBlockInfo, settings);
             }
 
-            if (structureBlockInfo2 != null) {
-                list3.add(structureBlockInfo2);
-                list2.add(structureBlockInfo);
+            if (processedBlockInfo != null) {
+                processedBlockInfoList.add(processedBlockInfo);
+                originalBlockInfoList.add(blockInfo);
             }
         }
 
-        for (StructureProcessor structureProcessor : structurePlaceSettings.getProcessors()) {
-            list3 = structureProcessor.finalizeProcessing(serverLevelAccessor, blockPos, blockPos2, list2, list3, structurePlaceSettings);
+        for (StructureProcessor processor : settings.getProcessors()) {
+            processedBlockInfoList = processor.finalizeProcessing(level, position, referencePos, originalBlockInfoList, processedBlockInfoList, settings);
         }
 
-        return list3;
+        return processedBlockInfoList;
     }
 
     private void placeEntities(
-        ServerLevelAccessor serverLevelAccessor,
-        BlockPos blockPos,
-        Mirror mirror,
-        Rotation rotation,
-        BlockPos blockPos2,
-        @Nullable BoundingBox boundingBox,
-        boolean bl,
-        ProblemReporter problemReporter
+        final ServerLevelAccessor level,
+        final BlockPos position,
+        final Mirror mirror,
+        final Rotation rotation,
+        final BlockPos pivot,
+        final @Nullable BoundingBox boundingBox,
+        final boolean finalizeEntities,
+        final ProblemReporter problemReporter
     ) {
-        for (StructureTemplate.StructureEntityInfo structureEntityInfo : this.entityInfoList) {
-            BlockPos blockPos3 = transform(structureEntityInfo.blockPos, mirror, rotation, blockPos2).offset(blockPos);
-            if (boundingBox == null || boundingBox.isInside(blockPos3)) {
-                CompoundTag compoundTag = structureEntityInfo.nbt.copy();
-                Vec3 vec3 = transform(structureEntityInfo.pos, mirror, rotation, blockPos2);
-                Vec3 vec32 = vec3.add(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-                ListTag listTag = new ListTag();
-                listTag.add(DoubleTag.valueOf(vec32.x));
-                listTag.add(DoubleTag.valueOf(vec32.y));
-                listTag.add(DoubleTag.valueOf(vec32.z));
-                compoundTag.put("Pos", listTag);
-                compoundTag.remove("UUID");
-                createEntityIgnoreException(problemReporter, serverLevelAccessor, compoundTag)
-                    .ifPresent(
-                        entity -> {
-                            float f = entity.rotate(rotation);
-                            f += entity.mirror(mirror) - entity.getYRot();
-                            entity.snapTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
-                            entity.setYBodyRot(f);
-                            entity.setYHeadRot(f);
-                            if (bl && entity instanceof Mob mob) {
-                                mob.finalizeSpawn(
-                                    serverLevelAccessor,
-                                    serverLevelAccessor.getCurrentDifficultyAt(BlockPos.containing(vec32)),
-                                    EntitySpawnReason.STRUCTURE,
-                                    null
-                                );
-                            }
+        for (StructureTemplate.StructureEntityInfo entityInfo : this.entityInfoList) {
+            BlockPos blockPos = transform(entityInfo.blockPos, mirror, rotation, pivot).offset(position);
+            if (boundingBox == null || boundingBox.isInside(blockPos)) {
+                CompoundTag tag = entityInfo.nbt.copy();
+                Vec3 relativePos = transform(entityInfo.pos, mirror, rotation, pivot);
+                Vec3 pos = relativePos.add(position.getX(), position.getY(), position.getZ());
+                ListTag posTag = new ListTag();
+                posTag.add(DoubleTag.valueOf(pos.x));
+                posTag.add(DoubleTag.valueOf(pos.y));
+                posTag.add(DoubleTag.valueOf(pos.z));
+                tag.put("Pos", posTag);
+                tag.remove("UUID");
+                createEntityIgnoreException(problemReporter, level, tag).ifPresent(entity -> {
+                    float yRot = entity.rotate(rotation);
+                    yRot += entity.mirror(mirror) - entity.getYRot();
+                    entity.snapTo(pos.x, pos.y, pos.z, yRot, entity.getXRot());
+                    entity.setYBodyRot(yRot);
+                    entity.setYHeadRot(yRot);
+                    if (finalizeEntities && entity instanceof Mob mob) {
+                        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(pos)), EntitySpawnReason.STRUCTURE, null);
+                    }
 
-                            serverLevelAccessor.addFreshEntityWithPassengers(entity);
-                        }
-                    );
+                    level.addFreshEntityWithPassengers(entity);
+                });
             }
         }
     }
 
-    private static Optional<Entity> createEntityIgnoreException(
-        ProblemReporter problemReporter, ServerLevelAccessor serverLevelAccessor, CompoundTag compoundTag
-    ) {
+    private static Optional<Entity> createEntityIgnoreException(final ProblemReporter reporter, final ServerLevelAccessor level, final CompoundTag tag) {
         try {
-            return EntityType.create(
-                TagValueInput.create(problemReporter, serverLevelAccessor.registryAccess(), compoundTag),
-                serverLevelAccessor.getLevel(),
-                EntitySpawnReason.STRUCTURE
-            );
-        } catch (Exception exception) {
+            return EntityType.create(TagValueInput.create(reporter, level.registryAccess(), tag), level.getLevel(), EntitySpawnReason.STRUCTURE);
+        } catch (Exception ignored) {
             return Optional.empty();
         }
     }
 
-    public Vec3i getSize(Rotation rotation) {
+    public Vec3i getSize(final Rotation rotation) {
         switch (rotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
@@ -555,289 +530,280 @@ public class StructureTemplate {
         }
     }
 
-    public static BlockPos transform(BlockPos blockPos, Mirror mirror, Rotation rotation, BlockPos blockPos2) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        boolean bl = true;
+    public static BlockPos transform(final BlockPos pos, final Mirror mirror, final Rotation rotation, final BlockPos pivot) {
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        boolean wasMirrored = true;
         switch (mirror) {
             case LEFT_RIGHT:
-                k = -k;
+                z = -z;
                 break;
             case FRONT_BACK:
-                i = -i;
+                x = -x;
                 break;
             default:
-                bl = false;
+                wasMirrored = false;
         }
 
-        int l = blockPos2.getX();
-        int m = blockPos2.getZ();
+        int pivotX = pivot.getX();
+        int pivotZ = pivot.getZ();
         switch (rotation) {
             case COUNTERCLOCKWISE_90:
-                return new BlockPos(l - m + k, j, l + m - i);
+                return new BlockPos(pivotX - pivotZ + z, y, pivotX + pivotZ - x);
             case CLOCKWISE_90:
-                return new BlockPos(l + m - k, j, m - l + i);
+                return new BlockPos(pivotX + pivotZ - z, y, pivotZ - pivotX + x);
             case CLOCKWISE_180:
-                return new BlockPos(l + l - i, j, m + m - k);
+                return new BlockPos(pivotX + pivotX - x, y, pivotZ + pivotZ - z);
             default:
-                return bl ? new BlockPos(i, j, k) : blockPos;
+                return wasMirrored ? new BlockPos(x, y, z) : pos;
         }
     }
 
-    public static Vec3 transform(Vec3 vec3, Mirror mirror, Rotation rotation, BlockPos blockPos) {
-        double d = vec3.x;
-        double e = vec3.y;
-        double f = vec3.z;
-        boolean bl = true;
+    public static Vec3 transform(final Vec3 pos, final Mirror mirror, final Rotation rotation, final BlockPos pivot) {
+        double x = pos.x;
+        double y = pos.y;
+        double z = pos.z;
+        boolean wasMirrored = true;
         switch (mirror) {
             case LEFT_RIGHT:
-                f = 1.0 - f;
+                z = 1.0 - z;
                 break;
             case FRONT_BACK:
-                d = 1.0 - d;
+                x = 1.0 - x;
                 break;
             default:
-                bl = false;
+                wasMirrored = false;
         }
 
-        int i = blockPos.getX();
-        int j = blockPos.getZ();
+        int pivotX = pivot.getX();
+        int pivotZ = pivot.getZ();
         switch (rotation) {
             case COUNTERCLOCKWISE_90:
-                return new Vec3(i - j + f, e, i + j + 1 - d);
+                return new Vec3(pivotX - pivotZ + z, y, pivotX + pivotZ + 1 - x);
             case CLOCKWISE_90:
-                return new Vec3(i + j + 1 - f, e, j - i + d);
+                return new Vec3(pivotX + pivotZ + 1 - z, y, pivotZ - pivotX + x);
             case CLOCKWISE_180:
-                return new Vec3(i + i + 1 - d, e, j + j + 1 - f);
+                return new Vec3(pivotX + pivotX + 1 - x, y, pivotZ + pivotZ + 1 - z);
             default:
-                return bl ? new Vec3(d, e, f) : vec3;
+                return wasMirrored ? new Vec3(x, y, z) : pos;
         }
     }
 
-    public BlockPos getZeroPositionWithTransform(BlockPos blockPos, Mirror mirror, Rotation rotation) {
-        return getZeroPositionWithTransform(blockPos, mirror, rotation, this.getSize().getX(), this.getSize().getZ());
+    public BlockPos getZeroPositionWithTransform(final BlockPos zeroPos, final Mirror mirror, final Rotation rotation) {
+        return getZeroPositionWithTransform(zeroPos, mirror, rotation, this.getSize().getX(), this.getSize().getZ());
     }
 
-    public static BlockPos getZeroPositionWithTransform(BlockPos blockPos, Mirror mirror, Rotation rotation, int i, int j) {
-        i--;
-        j--;
-        int k = mirror == Mirror.FRONT_BACK ? i : 0;
-        int l = mirror == Mirror.LEFT_RIGHT ? j : 0;
-        BlockPos blockPos2 = blockPos;
+    public static BlockPos getZeroPositionWithTransform(final BlockPos zeroPos, final Mirror mirror, final Rotation rotation, int sizeX, int sizeZ) {
+        sizeX--;
+        sizeZ--;
+        int mirrorDeltaX = mirror == Mirror.FRONT_BACK ? sizeX : 0;
+        int mirrorDeltaZ = mirror == Mirror.LEFT_RIGHT ? sizeZ : 0;
+        BlockPos targetPos = zeroPos;
         switch (rotation) {
             case COUNTERCLOCKWISE_90:
-                blockPos2 = blockPos.offset(l, 0, i - k);
+                targetPos = zeroPos.offset(mirrorDeltaZ, 0, sizeX - mirrorDeltaX);
                 break;
             case CLOCKWISE_90:
-                blockPos2 = blockPos.offset(j - l, 0, k);
+                targetPos = zeroPos.offset(sizeZ - mirrorDeltaZ, 0, mirrorDeltaX);
                 break;
             case CLOCKWISE_180:
-                blockPos2 = blockPos.offset(i - k, 0, j - l);
+                targetPos = zeroPos.offset(sizeX - mirrorDeltaX, 0, sizeZ - mirrorDeltaZ);
                 break;
             case NONE:
-                blockPos2 = blockPos.offset(k, 0, l);
+                targetPos = zeroPos.offset(mirrorDeltaX, 0, mirrorDeltaZ);
         }
 
-        return blockPos2;
+        return targetPos;
     }
 
-    public BoundingBox getBoundingBox(StructurePlaceSettings structurePlaceSettings, BlockPos blockPos) {
-        return this.getBoundingBox(
-            blockPos, structurePlaceSettings.getRotation(), structurePlaceSettings.getRotationPivot(), structurePlaceSettings.getMirror()
-        );
+    public BoundingBox getBoundingBox(final StructurePlaceSettings settings, final BlockPos position) {
+        return this.getBoundingBox(position, settings.getRotation(), settings.getRotationPivot(), settings.getMirror());
     }
 
-    public BoundingBox getBoundingBox(BlockPos blockPos, Rotation rotation, BlockPos blockPos2, Mirror mirror) {
-        return getBoundingBox(blockPos, rotation, blockPos2, mirror, this.size);
+    public BoundingBox getBoundingBox(final BlockPos position, final Rotation rotation, final BlockPos pivot, final Mirror mirror) {
+        return getBoundingBox(position, rotation, pivot, mirror, this.size);
     }
 
     @VisibleForTesting
-    protected static BoundingBox getBoundingBox(BlockPos blockPos, Rotation rotation, BlockPos blockPos2, Mirror mirror, Vec3i vec3i) {
-        Vec3i vec3i2 = vec3i.offset(-1, -1, -1);
-        BlockPos blockPos3 = transform(BlockPos.ZERO, mirror, rotation, blockPos2);
-        BlockPos blockPos4 = transform(BlockPos.ZERO.offset(vec3i2), mirror, rotation, blockPos2);
-        return BoundingBox.fromCorners(blockPos3, blockPos4).move(blockPos);
+    protected static BoundingBox getBoundingBox(final BlockPos position, final Rotation rotation, final BlockPos pivot, final Mirror mirror, final Vec3i size) {
+        Vec3i delta = size.offset(-1, -1, -1);
+        BlockPos corner1 = transform(BlockPos.ZERO, mirror, rotation, pivot);
+        BlockPos corner2 = transform(BlockPos.ZERO.offset(delta), mirror, rotation, pivot);
+        return BoundingBox.fromCorners(corner1, corner2).move(position);
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
+    public CompoundTag save(final CompoundTag tag) {
         if (this.palettes.isEmpty()) {
-            compoundTag.put("blocks", new ListTag());
-            compoundTag.put("palette", new ListTag());
+            tag.put("blocks", new ListTag());
+            tag.put("palette", new ListTag());
         } else {
-            List<StructureTemplate.SimplePalette> list = Lists.newArrayList();
-            StructureTemplate.SimplePalette simplePalette = new StructureTemplate.SimplePalette();
-            list.add(simplePalette);
+            List<StructureTemplate.SimplePalette> palettes = Lists.newArrayList();
+            StructureTemplate.SimplePalette mainPalette = new StructureTemplate.SimplePalette();
+            palettes.add(mainPalette);
 
-            for (int i = 1; i < this.palettes.size(); i++) {
-                list.add(new StructureTemplate.SimplePalette());
+            for (int p = 1; p < this.palettes.size(); p++) {
+                palettes.add(new StructureTemplate.SimplePalette());
             }
 
-            ListTag listTag = new ListTag();
-            List<StructureTemplate.StructureBlockInfo> list2 = this.palettes.get(0).blocks();
+            ListTag blockList = new ListTag();
+            List<StructureTemplate.StructureBlockInfo> mainPaletteBlocks = this.palettes.get(0).blocks();
 
-            for (int j = 0; j < list2.size(); j++) {
-                StructureTemplate.StructureBlockInfo structureBlockInfo = list2.get(j);
-                CompoundTag compoundTag2 = new CompoundTag();
-                compoundTag2.put("pos", this.newIntegerList(structureBlockInfo.pos.getX(), structureBlockInfo.pos.getY(), structureBlockInfo.pos.getZ()));
-                int k = simplePalette.idFor(structureBlockInfo.state);
-                compoundTag2.putInt("state", k);
-                if (structureBlockInfo.nbt != null) {
-                    compoundTag2.put("nbt", structureBlockInfo.nbt);
+            for (int i = 0; i < mainPaletteBlocks.size(); i++) {
+                StructureTemplate.StructureBlockInfo blockInfo = mainPaletteBlocks.get(i);
+                CompoundTag blockTag = new CompoundTag();
+                blockTag.put("pos", this.newIntegerList(blockInfo.pos.getX(), blockInfo.pos.getY(), blockInfo.pos.getZ()));
+                int id = mainPalette.idFor(blockInfo.state);
+                blockTag.putInt("state", id);
+                if (blockInfo.nbt != null) {
+                    blockTag.put("nbt", blockInfo.nbt);
                 }
 
-                listTag.add(compoundTag2);
+                blockList.add(blockTag);
 
-                for (int l = 1; l < this.palettes.size(); l++) {
-                    StructureTemplate.SimplePalette simplePalette2 = list.get(l);
-                    simplePalette2.addMapping(this.palettes.get(l).blocks().get(j).state, k);
+                for (int p = 1; p < this.palettes.size(); p++) {
+                    StructureTemplate.SimplePalette palette = palettes.get(p);
+                    palette.addMapping(this.palettes.get(p).blocks().get(i).state, id);
                 }
             }
 
-            compoundTag.put("blocks", listTag);
-            if (list.size() == 1) {
-                ListTag listTag2 = new ListTag();
+            tag.put("blocks", blockList);
+            if (palettes.size() == 1) {
+                ListTag paletteList = new ListTag();
 
-                for (BlockState blockState : simplePalette) {
-                    listTag2.add(NbtUtils.writeBlockState(blockState));
+                for (BlockState state : mainPalette) {
+                    paletteList.add(NbtUtils.writeBlockState(state));
                 }
 
-                compoundTag.put("palette", listTag2);
+                tag.put("palette", paletteList);
             } else {
-                ListTag listTag3 = new ListTag();
+                ListTag paletteListList = new ListTag();
 
-                for (StructureTemplate.SimplePalette simplePalette3 : list) {
-                    ListTag listTag4 = new ListTag();
+                for (StructureTemplate.SimplePalette palette : palettes) {
+                    ListTag paletteList = new ListTag();
 
-                    for (BlockState blockState2 : simplePalette3) {
-                        listTag4.add(NbtUtils.writeBlockState(blockState2));
+                    for (BlockState state : palette) {
+                        paletteList.add(NbtUtils.writeBlockState(state));
                     }
 
-                    listTag3.add(listTag4);
+                    paletteListList.add(paletteList);
                 }
 
-                compoundTag.put("palettes", listTag3);
+                tag.put("palettes", paletteListList);
             }
         }
 
-        ListTag listTag5 = new ListTag();
+        ListTag entityList = new ListTag();
 
-        for (StructureTemplate.StructureEntityInfo structureEntityInfo : this.entityInfoList) {
-            CompoundTag compoundTag3 = new CompoundTag();
-            compoundTag3.put("pos", this.newDoubleList(structureEntityInfo.pos.x, structureEntityInfo.pos.y, structureEntityInfo.pos.z));
-            compoundTag3.put(
-                "blockPos", this.newIntegerList(structureEntityInfo.blockPos.getX(), structureEntityInfo.blockPos.getY(), structureEntityInfo.blockPos.getZ())
-            );
-            if (structureEntityInfo.nbt != null) {
-                compoundTag3.put("nbt", structureEntityInfo.nbt);
+        for (StructureTemplate.StructureEntityInfo entityInfo : this.entityInfoList) {
+            CompoundTag entityTag = new CompoundTag();
+            entityTag.put("pos", this.newDoubleList(entityInfo.pos.x, entityInfo.pos.y, entityInfo.pos.z));
+            entityTag.put("blockPos", this.newIntegerList(entityInfo.blockPos.getX(), entityInfo.blockPos.getY(), entityInfo.blockPos.getZ()));
+            if (entityInfo.nbt != null) {
+                entityTag.put("nbt", entityInfo.nbt);
             }
 
-            listTag5.add(compoundTag3);
+            entityList.add(entityTag);
         }
 
-        compoundTag.put("entities", listTag5);
-        compoundTag.put("size", this.newIntegerList(this.size.getX(), this.size.getY(), this.size.getZ()));
-        return NbtUtils.addCurrentDataVersion(compoundTag);
+        tag.put("entities", entityList);
+        tag.put("size", this.newIntegerList(this.size.getX(), this.size.getY(), this.size.getZ()));
+        return NbtUtils.addCurrentDataVersion(tag);
     }
 
-    public void load(HolderGetter<Block> holderGetter, CompoundTag compoundTag) {
+    public void load(final HolderGetter<Block> blockLookup, final CompoundTag tag) {
         this.palettes.clear();
         this.entityInfoList.clear();
-        ListTag listTag = compoundTag.getListOrEmpty("size");
-        this.size = new Vec3i(listTag.getIntOr(0, 0), listTag.getIntOr(1, 0), listTag.getIntOr(2, 0));
-        ListTag listTag2 = compoundTag.getListOrEmpty("blocks");
-        Optional<ListTag> optional = compoundTag.getList("palettes");
-        if (optional.isPresent()) {
-            for (int i = 0; i < optional.get().size(); i++) {
-                this.loadPalette(holderGetter, optional.get().getListOrEmpty(i), listTag2);
+        ListTag sizeTag = tag.getListOrEmpty("size");
+        this.size = new Vec3i(sizeTag.getIntOr(0, 0), sizeTag.getIntOr(1, 0), sizeTag.getIntOr(2, 0));
+        ListTag blockList = tag.getListOrEmpty("blocks");
+        Optional<ListTag> paletteListList = tag.getList("palettes");
+        if (paletteListList.isPresent()) {
+            for (int p = 0; p < paletteListList.get().size(); p++) {
+                this.loadPalette(blockLookup, paletteListList.get().getListOrEmpty(p), blockList);
             }
         } else {
-            this.loadPalette(holderGetter, compoundTag.getListOrEmpty("palette"), listTag2);
+            this.loadPalette(blockLookup, tag.getListOrEmpty("palette"), blockList);
         }
 
-        compoundTag.getListOrEmpty("entities")
-            .compoundStream()
-            .forEach(
-                compoundTagx -> {
-                    ListTag listTagx = compoundTagx.getListOrEmpty("pos");
-                    Vec3 vec3 = new Vec3(listTagx.getDoubleOr(0, 0.0), listTagx.getDoubleOr(1, 0.0), listTagx.getDoubleOr(2, 0.0));
-                    ListTag listTag2x = compoundTagx.getListOrEmpty("blockPos");
-                    BlockPos blockPos = new BlockPos(listTag2x.getIntOr(0, 0), listTag2x.getIntOr(1, 0), listTag2x.getIntOr(2, 0));
-                    compoundTagx.getCompound("nbt")
-                        .ifPresent(compoundTagxx -> this.entityInfoList.add(new StructureTemplate.StructureEntityInfo(vec3, blockPos, compoundTagxx)));
-                }
-            );
-    }
-
-    private void loadPalette(HolderGetter<Block> holderGetter, ListTag listTag, ListTag listTag2) {
-        StructureTemplate.SimplePalette simplePalette = new StructureTemplate.SimplePalette();
-
-        for (int i = 0; i < listTag.size(); i++) {
-            simplePalette.addMapping(NbtUtils.readBlockState(holderGetter, listTag.getCompoundOrEmpty(i)), i);
-        }
-
-        List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();
-        List<StructureTemplate.StructureBlockInfo> list2 = Lists.newArrayList();
-        List<StructureTemplate.StructureBlockInfo> list3 = Lists.newArrayList();
-        listTag2.compoundStream().forEach(compoundTag -> {
-            ListTag listTagx = compoundTag.getListOrEmpty("pos");
-            BlockPos blockPos = new BlockPos(listTagx.getIntOr(0, 0), listTagx.getIntOr(1, 0), listTagx.getIntOr(2, 0));
-            BlockState blockState = simplePalette.stateFor(compoundTag.getIntOr("state", 0));
-            CompoundTag compoundTag2 = compoundTag.getCompound("nbt").orElse(null);
-            StructureTemplate.StructureBlockInfo structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos, blockState, compoundTag2);
-            addToLists(structureBlockInfo, list, list2, list3);
+        tag.getListOrEmpty("entities").compoundStream().forEach(entityTag -> {
+            ListTag posTag = entityTag.getListOrEmpty("pos");
+            Vec3 pos = new Vec3(posTag.getDoubleOr(0, 0.0), posTag.getDoubleOr(1, 0.0), posTag.getDoubleOr(2, 0.0));
+            ListTag blockPosTag = entityTag.getListOrEmpty("blockPos");
+            BlockPos blockPos = new BlockPos(blockPosTag.getIntOr(0, 0), blockPosTag.getIntOr(1, 0), blockPosTag.getIntOr(2, 0));
+            entityTag.getCompound("nbt").ifPresent(nbt -> this.entityInfoList.add(new StructureTemplate.StructureEntityInfo(pos, blockPos, nbt)));
         });
-        List<StructureTemplate.StructureBlockInfo> list4 = buildInfoList(list, list2, list3);
-        this.palettes.add(new StructureTemplate.Palette(list4));
     }
 
-    private ListTag newIntegerList(int... is) {
-        ListTag listTag = new ListTag();
+    private void loadPalette(final HolderGetter<Block> blockLookup, final ListTag paletteList, final ListTag blockList) {
+        StructureTemplate.SimplePalette palette = new StructureTemplate.SimplePalette();
 
-        for (int i : is) {
-            listTag.add(IntTag.valueOf(i));
+        for (int i = 0; i < paletteList.size(); i++) {
+            palette.addMapping(NbtUtils.readBlockState(blockLookup, paletteList.getCompoundOrEmpty(i)), i);
         }
 
-        return listTag;
+        List<StructureTemplate.StructureBlockInfo> fullBlockList = Lists.newArrayList();
+        List<StructureTemplate.StructureBlockInfo> blockEntitiesList = Lists.newArrayList();
+        List<StructureTemplate.StructureBlockInfo> otherBlocksList = Lists.newArrayList();
+        blockList.compoundStream().forEach(blockTag -> {
+            ListTag posTag = blockTag.getListOrEmpty("pos");
+            BlockPos pos = new BlockPos(posTag.getIntOr(0, 0), posTag.getIntOr(1, 0), posTag.getIntOr(2, 0));
+            BlockState state = palette.stateFor(blockTag.getIntOr("state", 0));
+            CompoundTag nbt = blockTag.getCompound("nbt").orElse(null);
+            StructureTemplate.StructureBlockInfo info = new StructureTemplate.StructureBlockInfo(pos, state, nbt);
+            addToLists(info, fullBlockList, blockEntitiesList, otherBlocksList);
+        });
+        List<StructureTemplate.StructureBlockInfo> blockInfoList = buildInfoList(fullBlockList, blockEntitiesList, otherBlocksList);
+        this.palettes.add(new StructureTemplate.Palette(blockInfoList));
     }
 
-    private ListTag newDoubleList(double... ds) {
-        ListTag listTag = new ListTag();
+    private ListTag newIntegerList(final int... values) {
+        ListTag res = new ListTag();
 
-        for (double d : ds) {
-            listTag.add(DoubleTag.valueOf(d));
+        for (int value : values) {
+            res.add(IntTag.valueOf(value));
         }
 
-        return listTag;
+        return res;
     }
 
-    public static JigsawBlockEntity.JointType getJointType(CompoundTag compoundTag, BlockState blockState) {
-        return compoundTag.read("joint", JigsawBlockEntity.JointType.CODEC).orElseGet(() -> getDefaultJointType(blockState));
+    private ListTag newDoubleList(final double... values) {
+        ListTag res = new ListTag();
+
+        for (double value : values) {
+            res.add(DoubleTag.valueOf(value));
+        }
+
+        return res;
     }
 
-    public static JigsawBlockEntity.JointType getDefaultJointType(BlockState blockState) {
-        return JigsawBlock.getFrontFacing(blockState).getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
+    public static JigsawBlockEntity.JointType getJointType(final CompoundTag nbt, final BlockState state) {
+        return nbt.read("joint", JigsawBlockEntity.JointType.CODEC).orElseGet(() -> getDefaultJointType(state));
+    }
+
+    public static JigsawBlockEntity.JointType getDefaultJointType(final BlockState state) {
+        return JigsawBlock.getFrontFacing(state).getAxis().isHorizontal() ? JigsawBlockEntity.JointType.ALIGNED : JigsawBlockEntity.JointType.ROLLABLE;
     }
 
     public record JigsawBlockInfo(
         StructureTemplate.StructureBlockInfo info,
         JigsawBlockEntity.JointType jointType,
-        ResourceLocation name,
+        Identifier name,
         ResourceKey<StructureTemplatePool> pool,
-        ResourceLocation target,
+        Identifier target,
         int placementPriority,
         int selectionPriority
     ) {
-        public static StructureTemplate.JigsawBlockInfo of(StructureTemplate.StructureBlockInfo structureBlockInfo) {
-            CompoundTag compoundTag = Objects.requireNonNull(structureBlockInfo.nbt(), () -> structureBlockInfo + " nbt was null");
+        public static StructureTemplate.JigsawBlockInfo of(final StructureTemplate.StructureBlockInfo info) {
+            CompoundTag nbt = Objects.requireNonNull(info.nbt(), () -> info + " nbt was null");
             return new StructureTemplate.JigsawBlockInfo(
-                structureBlockInfo,
-                StructureTemplate.getJointType(compoundTag, structureBlockInfo.state()),
-                compoundTag.read("name", ResourceLocation.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
-                compoundTag.read("pool", JigsawBlockEntity.POOL_CODEC).orElse(Pools.EMPTY),
-                compoundTag.read("target", ResourceLocation.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
-                compoundTag.getIntOr("placement_priority", 0),
-                compoundTag.getIntOr("selection_priority", 0)
+                info,
+                StructureTemplate.getJointType(nbt, info.state()),
+                nbt.read("name", Identifier.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
+                nbt.read("pool", JigsawBlockEntity.POOL_CODEC).orElse(Pools.EMPTY),
+                nbt.read("target", Identifier.CODEC).orElse(JigsawBlockEntity.EMPTY_ID),
+                nbt.getIntOr("placement_priority", 0),
+                nbt.getIntOr("selection_priority", 0)
             );
         }
 
@@ -849,7 +815,7 @@ public class StructureTemplate {
                 this.info.pos,
                 this.info.state,
                 this.name,
-                this.pool.location(),
+                this.pool.identifier(),
                 this.target,
                 this.placementPriority,
                 this.selectionPriority,
@@ -857,9 +823,9 @@ public class StructureTemplate {
             );
         }
 
-        public StructureTemplate.JigsawBlockInfo withInfo(StructureTemplate.StructureBlockInfo structureBlockInfo) {
+        public StructureTemplate.JigsawBlockInfo withInfo(final StructureTemplate.StructureBlockInfo info) {
             return new StructureTemplate.JigsawBlockInfo(
-                structureBlockInfo, this.jointType, this.name, this.pool, this.target, this.placementPriority, this.selectionPriority
+                info, this.jointType, this.name, this.pool, this.target, this.placementPriority, this.selectionPriority
             );
         }
     }
@@ -869,8 +835,8 @@ public class StructureTemplate {
         private final Map<Block, List<StructureTemplate.StructureBlockInfo>> cache = Maps.newHashMap();
         private @Nullable List<StructureTemplate.JigsawBlockInfo> cachedJigsaws;
 
-        Palette(List<StructureTemplate.StructureBlockInfo> list) {
-            this.blocks = list;
+        private Palette(final List<StructureTemplate.StructureBlockInfo> blocks) {
+            this.blocks = blocks;
         }
 
         public List<StructureTemplate.JigsawBlockInfo> jigsaws() {
@@ -885,31 +851,28 @@ public class StructureTemplate {
             return this.blocks;
         }
 
-        public List<StructureTemplate.StructureBlockInfo> blocks(Block block) {
-            return this.cache
-                .computeIfAbsent(
-                    block, blockx -> this.blocks.stream().filter(structureBlockInfo -> structureBlockInfo.state.is(blockx)).collect(Collectors.toList())
-                );
+        public List<StructureTemplate.StructureBlockInfo> blocks(final Block filter) {
+            return this.cache.computeIfAbsent(filter, block -> this.blocks.stream().filter(b -> b.state.is(block)).collect(Collectors.toList()));
         }
     }
 
-    static class SimplePalette implements Iterable<BlockState> {
+    private static class SimplePalette implements Iterable<BlockState> {
         public static final BlockState DEFAULT_BLOCK_STATE = Blocks.AIR.defaultBlockState();
         private final IdMapper<BlockState> ids = new IdMapper<>(16);
         private int lastId;
 
-        public int idFor(BlockState blockState) {
-            int i = this.ids.getId(blockState);
-            if (i == -1) {
-                i = this.lastId++;
-                this.ids.addMapping(blockState, i);
+        public int idFor(final BlockState state) {
+            int id = this.ids.getId(state);
+            if (id == -1) {
+                id = this.lastId++;
+                this.ids.addMapping(state, id);
             }
 
-            return i;
+            return id;
         }
 
-        public @Nullable BlockState stateFor(int i) {
-            BlockState blockState = this.ids.byId(i);
+        public @Nullable BlockState stateFor(final int index) {
+            BlockState blockState = this.ids.byId(index);
             return blockState == null ? DEFAULT_BLOCK_STATE : blockState;
         }
 
@@ -918,8 +881,8 @@ public class StructureTemplate {
             return this.ids.iterator();
         }
 
-        public void addMapping(BlockState blockState, int i) {
-            this.ids.addMapping(blockState, i);
+        public void addMapping(final BlockState state, final int id) {
+            this.ids.addMapping(state, id);
         }
     }
 
@@ -935,10 +898,10 @@ public class StructureTemplate {
         public final BlockPos blockPos;
         public final CompoundTag nbt;
 
-        public StructureEntityInfo(Vec3 vec3, BlockPos blockPos, CompoundTag compoundTag) {
-            this.pos = vec3;
+        public StructureEntityInfo(final Vec3 pos, final BlockPos blockPos, final CompoundTag nbt) {
+            this.pos = pos;
             this.blockPos = blockPos;
-            this.nbt = compoundTag;
+            this.nbt = nbt;
         }
     }
 }

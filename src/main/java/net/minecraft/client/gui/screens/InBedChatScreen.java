@@ -14,8 +14,8 @@ import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 public class InBedChatScreen extends ChatScreen {
     private Button leaveBedButton;
 
-    public InBedChatScreen(String string, boolean bl) {
-        super(string, bl);
+    public InBedChatScreen(final String initial, final boolean isDraft) {
+        super(initial, isDraft);
     }
 
     @Override
@@ -28,11 +28,11 @@ public class InBedChatScreen extends ChatScreen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (!this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
-            this.leaveBedButton.render(guiGraphics, i, j, f);
+            this.leaveBedButton.render(graphics, mouseX, mouseY, a);
         } else {
-            super.render(guiGraphics, i, j, f);
+            super.render(graphics, mouseX, mouseY, a);
         }
     }
 
@@ -42,38 +42,38 @@ public class InBedChatScreen extends ChatScreen {
     }
 
     @Override
-    public boolean charTyped(CharacterEvent characterEvent) {
-        return !this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer()) ? true : super.charTyped(characterEvent);
+    public boolean charTyped(final CharacterEvent event) {
+        return !this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer()) ? true : super.charTyped(event);
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.isEscape()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.isEscape()) {
             this.sendWakeUp();
         }
 
         if (!this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
             return true;
-        } else if (keyEvent.isConfirmation()) {
+        } else if (event.isConfirmation()) {
             this.handleChatInput(this.input.getValue(), true);
             this.input.setValue("");
             this.minecraft.gui.getChat().resetChatScroll();
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
     private void sendWakeUp() {
-        ClientPacketListener clientPacketListener = this.minecraft.player.connection;
-        clientPacketListener.send(new ServerboundPlayerCommandPacket(this.minecraft.player, ServerboundPlayerCommandPacket.Action.STOP_SLEEPING));
+        ClientPacketListener connection = this.minecraft.player.connection;
+        connection.send(new ServerboundPlayerCommandPacket(this.minecraft.player, ServerboundPlayerCommandPacket.Action.STOP_SLEEPING));
     }
 
     public void onPlayerWokeUp() {
-        String string = this.input.getValue();
-        if (!this.isDraft && !string.isEmpty()) {
+        String text = this.input.getValue();
+        if (!this.isDraft && !text.isEmpty()) {
             this.exitReason = ChatScreen.ExitReason.DONE;
-            this.minecraft.setScreen(new ChatScreen(string, false));
+            this.minecraft.setScreen(new ChatScreen(text, false));
         } else {
             this.exitReason = ChatScreen.ExitReason.INTERRUPTED;
             this.minecraft.setScreen(null);

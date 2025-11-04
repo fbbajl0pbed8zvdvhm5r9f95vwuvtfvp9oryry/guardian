@@ -21,34 +21,41 @@ public class LongJumpToPreferredBlock<E extends Mob> extends LongJumpToRandomPos
     private boolean currentlyWantingPreferredOnes;
 
     public LongJumpToPreferredBlock(
-        UniformInt uniformInt, int i, int j, float f, Function<E, SoundEvent> function, TagKey<Block> tagKey, float g, BiPredicate<E, BlockPos> biPredicate
+        final UniformInt timeBetweenLongJumps,
+        final int maxLongJumpHeight,
+        final int maxLongJumpWidth,
+        final float maxJumpVelocity,
+        final Function<E, SoundEvent> getJumpSound,
+        final TagKey<Block> preferredBlockTag,
+        final float preferredBlocksChance,
+        final BiPredicate<E, BlockPos> acceptableLandingSpot
     ) {
-        super(uniformInt, i, j, f, function, biPredicate);
-        this.preferredBlockTag = tagKey;
-        this.preferredBlocksChance = g;
+        super(timeBetweenLongJumps, maxLongJumpHeight, maxLongJumpWidth, maxJumpVelocity, getJumpSound, acceptableLandingSpot);
+        this.preferredBlockTag = preferredBlockTag;
+        this.preferredBlocksChance = preferredBlocksChance;
     }
 
     @Override
-    protected void start(ServerLevel serverLevel, E mob, long l) {
-        super.start(serverLevel, mob, l);
+    protected void start(final ServerLevel level, final E body, final long timestamp) {
+        super.start(level, body, timestamp);
         this.notPrefferedJumpCandidates.clear();
-        this.currentlyWantingPreferredOnes = mob.getRandom().nextFloat() < this.preferredBlocksChance;
+        this.currentlyWantingPreferredOnes = body.getRandom().nextFloat() < this.preferredBlocksChance;
     }
 
     @Override
-    protected Optional<LongJumpToRandomPos.PossibleJump> getJumpCandidate(ServerLevel serverLevel) {
+    protected Optional<LongJumpToRandomPos.PossibleJump> getJumpCandidate(final ServerLevel level) {
         if (!this.currentlyWantingPreferredOnes) {
-            return super.getJumpCandidate(serverLevel);
+            return super.getJumpCandidate(level);
         }
 
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos testPos = new BlockPos.MutableBlockPos();
 
         while (!this.jumpCandidates.isEmpty()) {
-            Optional<LongJumpToRandomPos.PossibleJump> optional = super.getJumpCandidate(serverLevel);
-            if (optional.isPresent()) {
-                LongJumpToRandomPos.PossibleJump possibleJump = optional.get();
-                if (serverLevel.getBlockState(mutableBlockPos.setWithOffset(possibleJump.targetPos(), Direction.DOWN)).is(this.preferredBlockTag)) {
-                    return optional;
+            Optional<LongJumpToRandomPos.PossibleJump> jumpCandidate = super.getJumpCandidate(level);
+            if (jumpCandidate.isPresent()) {
+                LongJumpToRandomPos.PossibleJump possibleJump = jumpCandidate.get();
+                if (level.getBlockState(testPos.setWithOffset(possibleJump.targetPos(), Direction.DOWN)).is(this.preferredBlockTag)) {
+                    return jumpCandidate;
                 }
 
                 this.notPrefferedJumpCandidates.add(possibleJump);

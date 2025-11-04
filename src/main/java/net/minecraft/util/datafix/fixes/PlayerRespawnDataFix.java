@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class PlayerRespawnDataFix extends DataFix {
-    public PlayerRespawnDataFix(Schema schema) {
-        super(schema, false);
+    public PlayerRespawnDataFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -15,13 +15,13 @@ public class PlayerRespawnDataFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "PlayerRespawnDataFix",
             this.getInputSchema().getType(References.PLAYER),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> dynamic.update(
+                tag -> tag.update(
                     "respawn",
-                    dynamicx -> dynamicx.set("dimension", dynamicx.createString(dynamicx.get("dimension").asString("minecraft:overworld")))
-                        .set("yaw", dynamicx.createFloat(dynamicx.get("angle").asFloat(0.0F)))
-                        .set("pitch", dynamicx.createFloat(0.0F))
+                    respawnTag -> respawnTag.set("dimension", respawnTag.createString(respawnTag.get("dimension").asString("minecraft:overworld")))
+                        .set("yaw", respawnTag.createFloat(respawnTag.get("angle").asFloat(0.0F)))
+                        .set("pitch", respawnTag.createFloat(0.0F))
                         .remove("angle")
                 )
             )

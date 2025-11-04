@@ -7,60 +7,60 @@ public class LeveledPriorityQueue {
     private final LongLinkedOpenHashSet[] queues;
     private int firstQueuedLevel;
 
-    public LeveledPriorityQueue(int i, final int j) {
-        this.levelCount = i;
-        this.queues = new LongLinkedOpenHashSet[i];
+    public LeveledPriorityQueue(final int levelCount, final int minSize) {
+        this.levelCount = levelCount;
+        this.queues = new LongLinkedOpenHashSet[levelCount];
 
-        for (int k = 0; k < i; k++) {
-            this.queues[k] = new LongLinkedOpenHashSet(j, 0.5F) {
+        for (int i = 0; i < levelCount; i++) {
+            this.queues[i] = new LongLinkedOpenHashSet(minSize, 0.5F) {
                 @Override
-                protected void rehash(int i) {
-                    if (i > j) {
-                        super.rehash(i);
+                protected void rehash(final int newN) {
+                    if (newN > minSize) {
+                        super.rehash(newN);
                     }
                 }
             };
         }
 
-        this.firstQueuedLevel = i;
+        this.firstQueuedLevel = levelCount;
     }
 
     public long removeFirstLong() {
-        LongLinkedOpenHashSet longLinkedOpenHashSet = this.queues[this.firstQueuedLevel];
-        long l = longLinkedOpenHashSet.removeFirstLong();
-        if (longLinkedOpenHashSet.isEmpty()) {
+        LongLinkedOpenHashSet queue = this.queues[this.firstQueuedLevel];
+        long result = queue.removeFirstLong();
+        if (queue.isEmpty()) {
             this.checkFirstQueuedLevel(this.levelCount);
         }
 
-        return l;
+        return result;
     }
 
     public boolean isEmpty() {
         return this.firstQueuedLevel >= this.levelCount;
     }
 
-    public void dequeue(long l, int i, int j) {
-        LongLinkedOpenHashSet longLinkedOpenHashSet = this.queues[i];
-        longLinkedOpenHashSet.remove(l);
-        if (longLinkedOpenHashSet.isEmpty() && this.firstQueuedLevel == i) {
-            this.checkFirstQueuedLevel(j);
+    public void dequeue(final long node, final int key, final int upperBound) {
+        LongLinkedOpenHashSet queue = this.queues[key];
+        queue.remove(node);
+        if (queue.isEmpty() && this.firstQueuedLevel == key) {
+            this.checkFirstQueuedLevel(upperBound);
         }
     }
 
-    public void enqueue(long l, int i) {
-        this.queues[i].add(l);
-        if (this.firstQueuedLevel > i) {
-            this.firstQueuedLevel = i;
+    public void enqueue(final long node, final int key) {
+        this.queues[key].add(node);
+        if (this.firstQueuedLevel > key) {
+            this.firstQueuedLevel = key;
         }
     }
 
-    private void checkFirstQueuedLevel(int i) {
-        int j = this.firstQueuedLevel;
-        this.firstQueuedLevel = i;
+    private void checkFirstQueuedLevel(final int upperBound) {
+        int oldLevel = this.firstQueuedLevel;
+        this.firstQueuedLevel = upperBound;
 
-        for (int k = j + 1; k < i; k++) {
-            if (!this.queues[k].isEmpty()) {
-                this.firstQueuedLevel = k;
+        for (int i = oldLevel + 1; i < upperBound; i++) {
+            if (!this.queues[i].isEmpty()) {
+                this.firstQueuedLevel = i;
                 break;
             }
         }

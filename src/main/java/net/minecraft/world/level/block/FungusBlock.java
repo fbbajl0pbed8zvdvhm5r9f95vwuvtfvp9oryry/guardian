@@ -22,12 +22,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class FungusBlock extends VegetationBlock implements BonemealableBlock {
     public static final MapCodec<FungusBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceKey.codec(Registries.CONFIGURED_FEATURE).fieldOf("feature").forGetter(fungusBlock -> fungusBlock.feature),
-                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("grows_on").forGetter(fungusBlock -> fungusBlock.requiredBlock),
+        i -> i.group(
+                ResourceKey.codec(Registries.CONFIGURED_FEATURE).fieldOf("feature").forGetter(b -> b.feature),
+                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("grows_on").forGetter(b -> b.requiredBlock),
                 propertiesCodec()
             )
-            .apply(instance, FungusBlock::new)
+            .apply(i, FungusBlock::new)
     );
     private static final double BONEMEAL_SUCCESS_PROBABILITY = 0.4;
     private static final VoxelShape SHAPE = Block.column(8.0, 0.0, 9.0);
@@ -39,44 +39,40 @@ public class FungusBlock extends VegetationBlock implements BonemealableBlock {
         return CODEC;
     }
 
-    protected FungusBlock(ResourceKey<ConfiguredFeature<?, ?>> resourceKey, Block block, BlockBehaviour.Properties properties) {
+    protected FungusBlock(final ResourceKey<ConfiguredFeature<?, ?>> feature, final Block requiredBlock, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.feature = resourceKey;
-        this.requiredBlock = block;
+        this.feature = feature;
+        this.requiredBlock = requiredBlock;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.is(BlockTags.NYLIUM)
-            || blockState.is(Blocks.MYCELIUM)
-            || blockState.is(Blocks.SOUL_SOIL)
-            || super.mayPlaceOn(blockState, blockGetter, blockPos);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.is(BlockTags.NYLIUM) || state.is(Blocks.MYCELIUM) || state.is(Blocks.SOUL_SOIL) || super.mayPlaceOn(state, level, pos);
     }
 
-    private Optional<? extends Holder<ConfiguredFeature<?, ?>>> getFeature(LevelReader levelReader) {
-        return levelReader.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(this.feature);
+    private Optional<? extends Holder<ConfiguredFeature<?, ?>>> getFeature(final LevelReader level) {
+        return level.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE).get(this.feature);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        return blockState2.is(this.requiredBlock);
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        BlockState belowState = level.getBlockState(pos.below());
+        return belowState.is(this.requiredBlock);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        return randomSource.nextFloat() < 0.4;
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        return random.nextFloat() < 0.4;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        this.getFeature(serverLevel)
-            .ifPresent(holder -> holder.value().place(serverLevel, serverLevel.getChunkSource().getGenerator(), randomSource, blockPos));
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        this.getFeature(level).ifPresent(feature -> feature.value().place(level, level.getChunkSource().getGenerator(), random, pos));
     }
 }
 

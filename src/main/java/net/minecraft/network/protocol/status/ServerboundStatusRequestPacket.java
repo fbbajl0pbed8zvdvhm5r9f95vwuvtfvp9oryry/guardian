@@ -17,8 +17,8 @@ public class ServerboundStatusRequestPacket implements Packet<ServerStatusPacket
         return StatusPacketTypes.SERVERBOUND_STATUS_REQUEST;
     }
 
-    public void handle(ServerStatusPacketListener serverStatusPacketListener) {
-        serverStatusPacketListener.handleStatusRequest(this);
+    public void handle(final ServerStatusPacketListener listener) {
+        listener.handleStatusRequest(this);
     }
 }
 

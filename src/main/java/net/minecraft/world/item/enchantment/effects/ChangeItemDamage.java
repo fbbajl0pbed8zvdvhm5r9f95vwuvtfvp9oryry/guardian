@@ -13,17 +13,16 @@ import net.minecraft.world.phys.Vec3;
 
 public record ChangeItemDamage(LevelBasedValue amount) implements EnchantmentEntityEffect {
     public static final MapCodec<ChangeItemDamage> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LevelBasedValue.CODEC.fieldOf("amount").forGetter(changeItemDamage -> changeItemDamage.amount))
-            .apply(instance, ChangeItemDamage::new)
+        i -> i.group(LevelBasedValue.CODEC.fieldOf("amount").forGetter(e -> e.amount)).apply(i, ChangeItemDamage::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        ItemStack itemStack = enchantedItemInUse.itemStack();
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        ItemStack itemStack = item.itemStack();
         if (itemStack.has(DataComponents.MAX_DAMAGE) && itemStack.has(DataComponents.DAMAGE)) {
-            ServerPlayer serverPlayer2 = enchantedItemInUse.owner() instanceof ServerPlayer serverPlayer ? serverPlayer : null;
-            int j = (int)this.amount.calculate(i);
-            itemStack.hurtAndBreak(j, serverLevel, serverPlayer2, enchantedItemInUse.onBreak());
+            ServerPlayer player = item.owner() instanceof ServerPlayer sp ? sp : null;
+            int change = (int)this.amount.calculate(enchantmentLevel);
+            itemStack.hurtAndBreak(change, serverLevel, player, item.onBreak());
         }
     }
 

@@ -7,8 +7,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class OptionsAddTextBackgroundFix extends DataFix {
-    public OptionsAddTextBackgroundFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public OptionsAddTextBackgroundFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
@@ -16,18 +16,18 @@ public class OptionsAddTextBackgroundFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "OptionsAddTextBackgroundFix",
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> DataFixUtils.orElse(dynamic.get("chatOpacity").asString().map(string -> {
-                double d = this.calculateBackground(string);
-                return dynamic.set("textBackgroundOpacity", dynamic.createString(String.valueOf(d)));
-            }).result(), dynamic))
+            input -> input.update(DSL.remainderFinder(), tag -> DataFixUtils.orElse(tag.get("chatOpacity").asString().map(value -> {
+                double opacity = this.calculateBackground(value);
+                return tag.set("textBackgroundOpacity", tag.createString(String.valueOf(opacity)));
+            }).result(), tag))
         );
     }
 
-    private double calculateBackground(String string) {
+    private double calculateBackground(final String textOpacity) {
         try {
-            double d = 0.9 * Double.parseDouble(string) + 0.1;
-            return d / 2.0;
-        } catch (NumberFormatException numberFormatException) {
+            double textAlpha = 0.9 * Double.parseDouble(textOpacity) + 0.1;
+            return textAlpha / 2.0;
+        } catch (NumberFormatException e) {
             return 0.5;
         }
     }

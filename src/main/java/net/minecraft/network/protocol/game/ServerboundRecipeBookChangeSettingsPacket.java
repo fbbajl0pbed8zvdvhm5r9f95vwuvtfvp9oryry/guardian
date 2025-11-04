@@ -14,22 +14,22 @@ public class ServerboundRecipeBookChangeSettingsPacket implements Packet<ServerG
     private final boolean isOpen;
     private final boolean isFiltering;
 
-    public ServerboundRecipeBookChangeSettingsPacket(RecipeBookType recipeBookType, boolean bl, boolean bl2) {
-        this.bookType = recipeBookType;
-        this.isOpen = bl;
-        this.isFiltering = bl2;
+    public ServerboundRecipeBookChangeSettingsPacket(final RecipeBookType bookType, final boolean isOpen, final boolean isFiltering) {
+        this.bookType = bookType;
+        this.isOpen = isOpen;
+        this.isFiltering = isFiltering;
     }
 
-    private ServerboundRecipeBookChangeSettingsPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.bookType = friendlyByteBuf.readEnum(RecipeBookType.class);
-        this.isOpen = friendlyByteBuf.readBoolean();
-        this.isFiltering = friendlyByteBuf.readBoolean();
+    private ServerboundRecipeBookChangeSettingsPacket(final FriendlyByteBuf input) {
+        this.bookType = input.readEnum(RecipeBookType.class);
+        this.isOpen = input.readBoolean();
+        this.isFiltering = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.bookType);
-        friendlyByteBuf.writeBoolean(this.isOpen);
-        friendlyByteBuf.writeBoolean(this.isFiltering);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.bookType);
+        output.writeBoolean(this.isOpen);
+        output.writeBoolean(this.isFiltering);
     }
 
     @Override
@@ -37,8 +37,8 @@ public class ServerboundRecipeBookChangeSettingsPacket implements Packet<ServerG
         return GamePacketTypes.SERVERBOUND_RECIPE_BOOK_CHANGE_SETTINGS;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleRecipeBookChangeSettingsPacket(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleRecipeBookChangeSettingsPacket(this);
     }
 
     public RecipeBookType getBookType() {

@@ -8,8 +8,8 @@ import com.mojang.serialization.Dynamic;
 import java.util.stream.IntStream;
 
 public class WorldSpawnDataFix extends DataFix {
-    public WorldSpawnDataFix(Schema schema) {
-        super(schema, false);
+    public WorldSpawnDataFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -17,20 +17,20 @@ public class WorldSpawnDataFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "WorldSpawnDataFix",
             this.getInputSchema().getType(References.LEVEL),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> {
-                    int i = dynamic.get("SpawnX").asInt(0);
-                    int j = dynamic.get("SpawnY").asInt(0);
-                    int k = dynamic.get("SpawnZ").asInt(0);
-                    float f = dynamic.get("SpawnAngle").asFloat(0.0F);
-                    Dynamic<?> dynamic2 = dynamic.emptyMap()
-                        .set("dimension", dynamic.createString("minecraft:overworld"))
-                        .set("pos", dynamic.createIntList(IntStream.of(i, j, k)))
-                        .set("yaw", dynamic.createFloat(f))
-                        .set("pitch", dynamic.createFloat(0.0F));
-                    dynamic = dynamic.remove("SpawnX").remove("SpawnY").remove("SpawnZ").remove("SpawnAngle");
-                    return dynamic.set("spawn", dynamic2);
+                tag -> {
+                    int spawnX = tag.get("SpawnX").asInt(0);
+                    int spawnY = tag.get("SpawnY").asInt(0);
+                    int spawnZ = tag.get("SpawnZ").asInt(0);
+                    float angle = tag.get("SpawnAngle").asFloat(0.0F);
+                    Dynamic<?> spawnData = tag.emptyMap()
+                        .set("dimension", tag.createString("minecraft:overworld"))
+                        .set("pos", tag.createIntList(IntStream.of(spawnX, spawnY, spawnZ)))
+                        .set("yaw", tag.createFloat(angle))
+                        .set("pitch", tag.createFloat(0.0F));
+                    tag = tag.remove("SpawnX").remove("SpawnY").remove("SpawnZ").remove("SpawnAngle");
+                    return tag.set("spawn", spawnData);
                 }
             )
         );

@@ -15,17 +15,21 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record IsKeybindDown(KeyMapping keybind) implements ConditionalItemModelProperty {
-    private static final Codec<KeyMapping> KEYBIND_CODEC = Codec.STRING.comapFlatMap(string -> {
-        KeyMapping keyMapping = KeyMapping.get(string);
-        return keyMapping != null ? DataResult.success(keyMapping) : DataResult.error(() -> "Invalid keybind: " + string);
+    private static final Codec<KeyMapping> KEYBIND_CODEC = Codec.STRING.comapFlatMap(id -> {
+        KeyMapping mapping = KeyMapping.get(id);
+        return mapping != null ? DataResult.success(mapping) : DataResult.error(() -> "Invalid keybind: " + id);
     }, KeyMapping::getName);
     public static final MapCodec<IsKeybindDown> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(KEYBIND_CODEC.fieldOf("keybind").forGetter(IsKeybindDown::keybind)).apply(instance, IsKeybindDown::new)
+        i -> i.group(KEYBIND_CODEC.fieldOf("keybind").forGetter(IsKeybindDown::keybind)).apply(i, IsKeybindDown::new)
     );
 
     @Override
     public boolean get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
         return this.keybind.isDown();
     }

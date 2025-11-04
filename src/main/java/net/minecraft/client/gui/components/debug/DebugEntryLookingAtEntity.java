@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -15,19 +15,24 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryLookingAtEntity implements DebugScreenEntry {
-    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("looking_at_entity");
+    private static final Identifier GROUP = Identifier.withDefaultNamespace("looking_at_entity");
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.crosshairPickEntity;
-        List<String> list = new ArrayList<>();
+        List<String> result = new ArrayList<>();
         if (entity != null) {
-            list.add(ChatFormatting.UNDERLINE + "Targeted Entity");
-            list.add(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())));
+            result.add(ChatFormatting.UNDERLINE + "Targeted Entity");
+            result.add(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())));
         }
 
-        debugScreenDisplayer.addToGroup(GROUP, list);
+        displayer.addToGroup(GROUP, result);
     }
 }
 

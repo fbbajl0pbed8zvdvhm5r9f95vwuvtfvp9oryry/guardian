@@ -62,10 +62,10 @@ import org.jspecify.annotations.Nullable;
 public class Drowned extends Zombie implements RangedAttackMob {
     public static final float NAUTILUS_SHELL_CHANCE = 0.03F;
     private static final float ZOMBIE_NAUTILUS_JOCKEY_CHANCE = 0.5F;
-    boolean searchingForLand;
+    private boolean searchingForLand;
 
-    public Drowned(EntityType<? extends Drowned> entityType, Level level) {
-        super(entityType, level);
+    public Drowned(final EntityType<? extends Drowned> type, final Level level) {
+        super(type, level);
         this.moveControl = new Drowned.DrownedMoveControl(this);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
@@ -75,7 +75,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         return new AmphibiousPathNavigation(this, level);
     }
 
@@ -88,8 +88,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         this.goalSelector.addGoal(6, new Drowned.DrownedSwimUpGoal(this, 1.0, this.level().getSeaLevel()));
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 1.0));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, Drowned.class).setAlertOthers(ZombifiedPiglin.class));
-        this.targetSelector
-            .addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (livingEntity, serverLevel) -> this.okTarget(livingEntity)));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target, level) -> this.okTarget(target)));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Axolotl.class, true, false));
@@ -98,60 +97,53 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
-        if (this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty() && serverLevelAccessor.getRandom().nextFloat() < 0.03F) {
+        groupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
+        if (this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty() && level.getRandom().nextFloat() < 0.03F) {
             this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.NAUTILUS_SHELL));
             this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
         }
 
-        if ((entitySpawnReason == EntitySpawnReason.NATURAL || entitySpawnReason == EntitySpawnReason.STRUCTURE)
+        if ((spawnReason == EntitySpawnReason.NATURAL || spawnReason == EntitySpawnReason.STRUCTURE)
             && this.getMainHandItem().is(Items.TRIDENT)
-            && serverLevelAccessor.getRandom().nextFloat() < 0.5F
+            && level.getRandom().nextFloat() < 0.5F
             && !this.isBaby()
-            && !serverLevelAccessor.getBiome(this.blockPosition()).is(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)) {
+            && !level.getBiome(this.blockPosition()).is(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)) {
             ZombieNautilus zombieNautilus = EntityType.ZOMBIE_NAUTILUS.create(this.level(), EntitySpawnReason.JOCKEY);
             if (zombieNautilus != null) {
                 zombieNautilus.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                zombieNautilus.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, null);
+                zombieNautilus.finalizeSpawn(level, difficulty, spawnReason, null);
                 this.startRiding(zombieNautilus, false, false);
-                serverLevelAccessor.addFreshEntity(zombieNautilus);
+                level.addFreshEntity(zombieNautilus);
             }
         }
 
-        return spawnGroupData;
+        return groupData;
     }
 
     public static boolean checkDrownedSpawnRules(
-        EntityType<Drowned> entityType,
-        ServerLevelAccessor serverLevelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<Drowned> type, final ServerLevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        if (!serverLevelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER) && !EntitySpawnReason.isSpawner(entitySpawnReason)) {
+        if (!level.getFluidState(pos.below()).is(FluidTags.WATER) && !EntitySpawnReason.isSpawner(spawnReason)) {
             return false;
         } else {
-            Holder<Biome> holder = serverLevelAccessor.getBiome(blockPos);
-            boolean bl = serverLevelAccessor.getDifficulty() != Difficulty.PEACEFUL
-                && (EntitySpawnReason.ignoresLightRequirements(entitySpawnReason) || isDarkEnoughToSpawn(serverLevelAccessor, blockPos, randomSource))
-                && (EntitySpawnReason.isSpawner(entitySpawnReason) || serverLevelAccessor.getFluidState(blockPos).is(FluidTags.WATER));
-            if (!bl || !EntitySpawnReason.isSpawner(entitySpawnReason) && entitySpawnReason != EntitySpawnReason.REINFORCEMENT) {
-                return holder.is(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)
-                    ? randomSource.nextInt(15) == 0 && bl
-                    : randomSource.nextInt(40) == 0 && isDeepEnoughToSpawn(serverLevelAccessor, blockPos) && bl;
+            Holder<Biome> biome = level.getBiome(pos);
+            boolean canMonsterSpawn = level.getDifficulty() != Difficulty.PEACEFUL
+                && (EntitySpawnReason.ignoresLightRequirements(spawnReason) || isDarkEnoughToSpawn(level, pos, random))
+                && (EntitySpawnReason.isSpawner(spawnReason) || level.getFluidState(pos).is(FluidTags.WATER));
+            if (!canMonsterSpawn || !EntitySpawnReason.isSpawner(spawnReason) && spawnReason != EntitySpawnReason.REINFORCEMENT) {
+                return biome.is(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)
+                    ? random.nextInt(15) == 0 && canMonsterSpawn
+                    : random.nextInt(40) == 0 && isDeepEnoughToSpawn(level, pos) && canMonsterSpawn;
             } else {
                 return true;
             }
         }
     }
 
-    private static boolean isDeepEnoughToSpawn(LevelAccessor levelAccessor, BlockPos blockPos) {
-        return blockPos.getY() < levelAccessor.getSeaLevel() - 5;
+    private static boolean isDeepEnoughToSpawn(final LevelAccessor level, final BlockPos pos) {
+        return pos.getY() < level.getSeaLevel() - 5;
     }
 
     @Override
@@ -160,7 +152,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isInWater() ? SoundEvents.DROWNED_HURT_WATER : SoundEvents.DROWNED_HURT;
     }
 
@@ -185,10 +177,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
-        if (randomSource.nextFloat() > 0.9) {
-            int i = randomSource.nextInt(16);
-            if (i < 10) {
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
+        if (random.nextFloat() > 0.9) {
+            int rand = random.nextInt(16);
+            if (rand < 10) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
             } else {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.FISHING_ROD));
@@ -197,8 +189,8 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     @Override
-    protected boolean canReplaceCurrentItem(ItemStack itemStack, ItemStack itemStack2, EquipmentSlot equipmentSlot) {
-        return itemStack2.is(Items.NAUTILUS_SHELL) ? false : super.canReplaceCurrentItem(itemStack, itemStack2, equipmentSlot);
+    protected boolean canReplaceCurrentItem(final ItemStack newItemStack, final ItemStack currentItemStack, final EquipmentSlot slot) {
+        return currentItemStack.is(Items.NAUTILUS_SHELL) ? false : super.canReplaceCurrentItem(newItemStack, currentItemStack, slot);
     }
 
     @Override
@@ -207,12 +199,12 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return levelReader.isUnobstructed(this);
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        return level.isUnobstructed(this);
     }
 
-    public boolean okTarget(@Nullable LivingEntity livingEntity) {
-        return livingEntity != null ? !this.level().isBrightOutside() || livingEntity.isInWater() : false;
+    public boolean okTarget(final @Nullable LivingEntity target) {
+        return target != null ? !this.level().isBrightOutside() || target.isInWater() : false;
     }
 
     @Override
@@ -220,23 +212,23 @@ public class Drowned extends Zombie implements RangedAttackMob {
         return !this.isSwimming();
     }
 
-    boolean wantsToSwim() {
+    private boolean wantsToSwim() {
         if (this.searchingForLand) {
             return true;
         }
 
-        LivingEntity livingEntity = this.getTarget();
-        return livingEntity != null && livingEntity.isInWater();
+        LivingEntity target = this.getTarget();
+        return target != null && target.isInWater();
     }
 
     @Override
-    protected boolean shouldTravelInFluid(FluidState fluidState) {
+    protected boolean shouldTravelInFluid(final FluidState fluidState) {
         return this.isUnderWater() && this.wantsToSwim();
     }
 
     @Override
-    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
-        this.moveRelative(0.01F, vec3);
+    protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
+        this.moveRelative(0.01F, input);
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
     }
@@ -256,10 +248,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
     protected boolean closeToNextPos() {
         Path path = this.getNavigation().getPath();
         if (path != null) {
-            BlockPos blockPos = path.getTarget();
-            if (blockPos != null) {
-                double d = this.distanceToSqr(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-                if (d < 4.0) {
+            BlockPos pos = path.getTarget();
+            if (pos != null) {
+                double sqrDistToNextPos = this.distanceToSqr(pos.getX(), pos.getY(), pos.getZ());
+                if (sqrDistToNextPos < 4.0) {
                     return true;
                 }
             }
@@ -269,17 +261,17 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     @Override
-    public void performRangedAttack(LivingEntity livingEntity, float f) {
-        ItemStack itemStack = this.getMainHandItem();
-        ItemStack itemStack2 = itemStack.is(Items.TRIDENT) ? itemStack : new ItemStack(Items.TRIDENT);
-        ThrownTrident thrownTrident = new ThrownTrident(this.level(), this, itemStack2);
-        double d = livingEntity.getX() - this.getX();
-        double e = livingEntity.getY(0.3333333333333333) - thrownTrident.getY();
-        double g = livingEntity.getZ() - this.getZ();
-        double h = Math.sqrt(d * d + g * g);
+    public void performRangedAttack(final LivingEntity target, final float power) {
+        ItemStack mainHandItem = this.getMainHandItem();
+        ItemStack tridentItemStack = mainHandItem.is(Items.TRIDENT) ? mainHandItem : new ItemStack(Items.TRIDENT);
+        ThrownTrident trident = new ThrownTrident(this.level(), this, tridentItemStack);
+        double xd = target.getX() - this.getX();
+        double yd = target.getY(0.3333333333333333) - trident.getY();
+        double zd = target.getZ() - this.getZ();
+        double distanceToTarget = Math.sqrt(xd * xd + zd * zd);
         if (this.level() instanceof ServerLevel serverLevel) {
             Projectile.spawnProjectileUsingShoot(
-                thrownTrident, serverLevel, itemStack2, d, e + h * 0.2F, g, 1.6F, 14 - this.level().getDifficulty().getId() * 4
+                trident, serverLevel, tridentItemStack, xd, yd + distanceToTarget * 0.2F, zd, 1.6F, 14 - this.level().getDifficulty().getId() * 4
             );
         }
 
@@ -291,23 +283,23 @@ public class Drowned extends Zombie implements RangedAttackMob {
         return ItemTags.DROWNED_PREFERRED_WEAPONS;
     }
 
-    public void setSearchingForLand(boolean bl) {
-        this.searchingForLand = bl;
+    public void setSearchingForLand(final boolean searchingForLand) {
+        this.searchingForLand = searchingForLand;
     }
 
     @Override
     public void rideTick() {
         super.rideTick();
-        if (this.getControlledVehicle() instanceof PathfinderMob pathfinderMob) {
-            this.yBodyRot = pathfinderMob.yBodyRot;
+        if (this.getControlledVehicle() instanceof PathfinderMob entity) {
+            this.yBodyRot = entity.yBodyRot;
         }
     }
 
-    static class DrownedAttackGoal extends ZombieAttackGoal {
+    private static class DrownedAttackGoal extends ZombieAttackGoal {
         private final Drowned drowned;
 
-        public DrownedAttackGoal(Drowned drowned, double d, boolean bl) {
-            super(drowned, d, bl);
+        public DrownedAttackGoal(final Drowned drowned, final double speedModifier, final boolean trackTarget) {
+            super(drowned, speedModifier, trackTarget);
             this.drowned = drowned;
         }
 
@@ -322,11 +314,11 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
     }
 
-    static class DrownedGoToBeachGoal extends MoveToBlockGoal {
+    private static class DrownedGoToBeachGoal extends MoveToBlockGoal {
         private final Drowned drowned;
 
-        public DrownedGoToBeachGoal(Drowned drowned, double d) {
-            super(drowned, d, 8, 2);
+        public DrownedGoToBeachGoal(final Drowned drowned, final double speedModifier) {
+            super(drowned, speedModifier, 8, 2);
             this.drowned = drowned;
         }
 
@@ -344,11 +336,9 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
 
         @Override
-        protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-            BlockPos blockPos2 = blockPos.above();
-            return levelReader.isEmptyBlock(blockPos2) && levelReader.isEmptyBlock(blockPos2.above())
-                ? levelReader.getBlockState(blockPos).entityCanStandOn(levelReader, blockPos, this.drowned)
-                : false;
+        protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
+            BlockPos above = pos.above();
+            return level.isEmptyBlock(above) && level.isEmptyBlock(above.above()) ? level.getBlockState(pos).entityCanStandOn(level, pos, this.drowned) : false;
         }
 
         @Override
@@ -363,7 +353,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
     }
 
-    static class DrownedGoToWaterGoal extends Goal {
+    private static class DrownedGoToWaterGoal extends Goal {
         private final PathfinderMob mob;
         private double wantedX;
         private double wantedY;
@@ -371,10 +361,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
         private final double speedModifier;
         private final Level level;
 
-        public DrownedGoToWaterGoal(PathfinderMob pathfinderMob, double d) {
-            this.mob = pathfinderMob;
-            this.speedModifier = d;
-            this.level = pathfinderMob.level();
+        public DrownedGoToWaterGoal(final PathfinderMob mob, final double speedModifier) {
+            this.mob = mob;
+            this.speedModifier = speedModifier;
+            this.level = mob.level();
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -388,14 +378,14 @@ public class Drowned extends Zombie implements RangedAttackMob {
                 return false;
             }
 
-            Vec3 vec3 = this.getWaterPos();
-            if (vec3 == null) {
+            Vec3 pos = this.getWaterPos();
+            if (pos == null) {
                 return false;
             }
 
-            this.wantedX = vec3.x;
-            this.wantedY = vec3.y;
-            this.wantedZ = vec3.z;
+            this.wantedX = pos.x;
+            this.wantedY = pos.y;
+            this.wantedZ = pos.z;
             return true;
         }
 
@@ -410,13 +400,13 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
 
         private @Nullable Vec3 getWaterPos() {
-            RandomSource randomSource = this.mob.getRandom();
-            BlockPos blockPos = this.mob.blockPosition();
+            RandomSource random = this.mob.getRandom();
+            BlockPos pos = this.mob.blockPosition();
 
             for (int i = 0; i < 10; i++) {
-                BlockPos blockPos2 = blockPos.offset(randomSource.nextInt(20) - 10, 2 - randomSource.nextInt(8), randomSource.nextInt(20) - 10);
-                if (this.level.getBlockState(blockPos2).is(Blocks.WATER)) {
-                    return Vec3.atBottomCenterOf(blockPos2);
+                BlockPos randomPos = pos.offset(random.nextInt(20) - 10, 2 - random.nextInt(8), random.nextInt(20) - 10);
+                if (this.level.getBlockState(randomPos).is(Blocks.WATER)) {
+                    return Vec3.atBottomCenterOf(randomPos);
                 }
             }
 
@@ -424,19 +414,19 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
     }
 
-    static class DrownedMoveControl extends MoveControl {
+    private static class DrownedMoveControl extends MoveControl {
         private final Drowned drowned;
 
-        public DrownedMoveControl(Drowned drowned) {
+        public DrownedMoveControl(final Drowned drowned) {
             super(drowned);
             this.drowned = drowned;
         }
 
         @Override
         public void tick() {
-            LivingEntity livingEntity = this.drowned.getTarget();
+            LivingEntity target = this.drowned.getTarget();
             if (this.drowned.wantsToSwim() && this.drowned.isInWater()) {
-                if (livingEntity != null && livingEntity.getY() > this.drowned.getY() || this.drowned.searchingForLand) {
+                if (target != null && target.getY() > this.drowned.getY() || this.drowned.searchingForLand) {
                     this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(0.0, 0.002, 0.0));
                 }
 
@@ -445,18 +435,18 @@ public class Drowned extends Zombie implements RangedAttackMob {
                     return;
                 }
 
-                double d = this.wantedX - this.drowned.getX();
-                double e = this.wantedY - this.drowned.getY();
-                double f = this.wantedZ - this.drowned.getZ();
-                double g = Math.sqrt(d * d + e * e + f * f);
-                e /= g;
-                float h = (float)(Mth.atan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
-                this.drowned.setYRot(this.rotlerp(this.drowned.getYRot(), h, 90.0F));
+                double xd = this.wantedX - this.drowned.getX();
+                double yd = this.wantedY - this.drowned.getY();
+                double zd = this.wantedZ - this.drowned.getZ();
+                double dd = Math.sqrt(xd * xd + yd * yd + zd * zd);
+                yd /= dd;
+                float yRotD = (float)(Mth.atan2(zd, xd) * 180.0F / (float)Math.PI) - 90.0F;
+                this.drowned.setYRot(this.rotlerp(this.drowned.getYRot(), yRotD, 90.0F));
                 this.drowned.yBodyRot = this.drowned.getYRot();
-                float i = (float)(this.speedModifier * this.drowned.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                float j = Mth.lerp(0.125F, this.drowned.getSpeed(), i);
-                this.drowned.setSpeed(j);
-                this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(j * d * 0.005, j * e * 0.1, j * f * 0.005));
+                float targetSpeed = (float)(this.speedModifier * this.drowned.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                float newSpeed = Mth.lerp(0.125F, this.drowned.getSpeed(), targetSpeed);
+                this.drowned.setSpeed(newSpeed);
+                this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(newSpeed * xd * 0.005, newSpeed * yd * 0.1, newSpeed * zd * 0.005));
             } else {
                 if (!this.drowned.onGround()) {
                     this.drowned.setDeltaMovement(this.drowned.getDeltaMovement().add(0.0, -0.008, 0.0));
@@ -467,16 +457,16 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
     }
 
-    static class DrownedSwimUpGoal extends Goal {
+    private static class DrownedSwimUpGoal extends Goal {
         private final Drowned drowned;
         private final double speedModifier;
         private final int seaLevel;
         private boolean stuck;
 
-        public DrownedSwimUpGoal(Drowned drowned, double d, int i) {
+        public DrownedSwimUpGoal(final Drowned drowned, final double speedModifier, final int seaLevel) {
             this.drowned = drowned;
-            this.speedModifier = d;
-            this.seaLevel = i;
+            this.speedModifier = speedModifier;
+            this.seaLevel = seaLevel;
         }
 
         @Override
@@ -492,15 +482,15 @@ public class Drowned extends Zombie implements RangedAttackMob {
         @Override
         public void tick() {
             if (this.drowned.getY() < this.seaLevel - 1 && (this.drowned.getNavigation().isDone() || this.drowned.closeToNextPos())) {
-                Vec3 vec3 = DefaultRandomPos.getPosTowards(
+                Vec3 nextPos = DefaultRandomPos.getPosTowards(
                     this.drowned, 4, 8, new Vec3(this.drowned.getX(), this.seaLevel - 1, this.drowned.getZ()), (float) (Math.PI / 2)
                 );
-                if (vec3 == null) {
+                if (nextPos == null) {
                     this.stuck = true;
                     return;
                 }
 
-                this.drowned.getNavigation().moveTo(vec3.x, vec3.y, vec3.z, this.speedModifier);
+                this.drowned.getNavigation().moveTo(nextPos.x, nextPos.y, nextPos.z, this.speedModifier);
             }
         }
 
@@ -516,12 +506,12 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
     }
 
-    static class DrownedTridentAttackGoal extends RangedAttackGoal {
+    private static class DrownedTridentAttackGoal extends RangedAttackGoal {
         private final Drowned drowned;
 
-        public DrownedTridentAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, float f) {
-            super(rangedAttackMob, d, i, f);
-            this.drowned = (Drowned)rangedAttackMob;
+        public DrownedTridentAttackGoal(final RangedAttackMob mob, final double speedModifier, final int attackInterval, final float attackRadius) {
+            super(mob, speedModifier, attackInterval, attackRadius);
+            this.drowned = (Drowned)mob;
         }
 
         @Override

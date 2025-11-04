@@ -6,19 +6,19 @@ import net.minecraft.util.RandomSource;
 public class MultipliedFloats implements SampledFloat {
     private final SampledFloat[] values;
 
-    public MultipliedFloats(SampledFloat... sampledFloats) {
-        this.values = sampledFloats;
+    public MultipliedFloats(final SampledFloat... values) {
+        this.values = values;
     }
 
     @Override
-    public float sample(RandomSource randomSource) {
-        float f = 1.0F;
+    public float sample(final RandomSource random) {
+        float result = 1.0F;
 
-        for (SampledFloat sampledFloat : this.values) {
-            f *= sampledFloat.sample(randomSource);
+        for (SampledFloat value : this.values) {
+            result *= value.sample(random);
         }
 
-        return f;
+        return result;
     }
 
     @Override

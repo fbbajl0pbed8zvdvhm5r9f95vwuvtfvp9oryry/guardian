@@ -5,8 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public interface LootPoolEntry {
-    int getWeight(float f);
+    int getWeight(final float luck);
 
-    void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext);
+    void createItemStack(Consumer<ItemStack> output, LootContext context);
 }
 

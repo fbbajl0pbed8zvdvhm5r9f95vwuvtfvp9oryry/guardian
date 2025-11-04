@@ -10,30 +10,27 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 
 public class KillCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("kill")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .executes(commandContext -> kill(commandContext.getSource(), ImmutableList.of(commandContext.getSource().getEntityOrException())))
-                .then(
-                    Commands.argument("targets", EntityArgument.entities())
-                        .executes(commandContext -> kill(commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets")))
-                )
+                .executes(c -> kill(c.getSource(), ImmutableList.of(c.getSource().getEntityOrException())))
+                .then(Commands.argument("targets", EntityArgument.entities()).executes(c -> kill(c.getSource(), EntityArgument.getEntities(c, "targets"))))
         );
     }
 
-    private static int kill(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection) {
-        for (Entity entity : collection) {
-            entity.kill(commandSourceStack.getLevel());
+    private static int kill(final CommandSourceStack source, final Collection<? extends Entity> victims) {
+        for (Entity entity : victims) {
+            entity.kill(source.getLevel());
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.kill.success.single", collection.iterator().next().getDisplayName()), true);
+        if (victims.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.kill.success.single", victims.iterator().next().getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.kill.success.multiple", collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.kill.success.multiple", victims.size()), true);
         }
 
-        return collection.size();
+        return victims.size();
     }
 }
 

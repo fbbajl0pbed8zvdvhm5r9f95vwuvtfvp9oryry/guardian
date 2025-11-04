@@ -9,15 +9,13 @@ import net.minecraft.world.level.levelgen.feature.configurations.TreeConfigurati
 
 public class PineFoliagePlacer extends FoliagePlacer {
     public static final MapCodec<PineFoliagePlacer> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> foliagePlacerParts(instance)
-            .and(IntProvider.codec(0, 24).fieldOf("height").forGetter(pineFoliagePlacer -> pineFoliagePlacer.height))
-            .apply(instance, PineFoliagePlacer::new)
+        i -> foliagePlacerParts(i).and(IntProvider.codec(0, 24).fieldOf("height").forGetter(p -> p.height)).apply(i, PineFoliagePlacer::new)
     );
     private final IntProvider height;
 
-    public PineFoliagePlacer(IntProvider intProvider, IntProvider intProvider2, IntProvider intProvider3) {
-        super(intProvider, intProvider2);
-        this.height = intProvider3;
+    public PineFoliagePlacer(final IntProvider radius, final IntProvider offset, final IntProvider height) {
+        super(radius, offset);
+        this.height = height;
     }
 
     @Override
@@ -27,43 +25,41 @@ public class PineFoliagePlacer extends FoliagePlacer {
 
     @Override
     protected void createFoliage(
-        LevelSimulatedReader levelSimulatedReader,
-        FoliagePlacer.FoliageSetter foliageSetter,
-        RandomSource randomSource,
-        TreeConfiguration treeConfiguration,
-        int i,
-        FoliagePlacer.FoliageAttachment foliageAttachment,
-        int j,
-        int k,
-        int l
+        final LevelSimulatedReader level,
+        final FoliagePlacer.FoliageSetter foliageSetter,
+        final RandomSource random,
+        final TreeConfiguration config,
+        final int treeHeight,
+        final FoliagePlacer.FoliageAttachment foliageAttachment,
+        final int foliageHeight,
+        final int leafRadius,
+        final int offset
     ) {
-        int m = 0;
+        int currentRadius = 0;
 
-        for (int n = l; n >= l - j; n--) {
-            this.placeLeavesRow(
-                levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, foliageAttachment.pos(), m, n, foliageAttachment.doubleTrunk()
-            );
-            if (m >= 1 && n == l - j + 1) {
-                m--;
-            } else if (m < k + foliageAttachment.radiusOffset()) {
-                m++;
+        for (int yo = offset; yo >= offset - foliageHeight; yo--) {
+            this.placeLeavesRow(level, foliageSetter, random, config, foliageAttachment.pos(), currentRadius, yo, foliageAttachment.doubleTrunk());
+            if (currentRadius >= 1 && yo == offset - foliageHeight + 1) {
+                currentRadius--;
+            } else if (currentRadius < leafRadius + foliageAttachment.radiusOffset()) {
+                currentRadius++;
             }
         }
     }
 
     @Override
-    public int foliageRadius(RandomSource randomSource, int i) {
-        return super.foliageRadius(randomSource, i) + randomSource.nextInt(Math.max(i + 1, 1));
+    public int foliageRadius(final RandomSource random, final int trunkHeight) {
+        return super.foliageRadius(random, trunkHeight) + random.nextInt(Math.max(trunkHeight + 1, 1));
     }
 
     @Override
-    public int foliageHeight(RandomSource randomSource, int i, TreeConfiguration treeConfiguration) {
-        return this.height.sample(randomSource);
+    public int foliageHeight(final RandomSource random, final int treeHeight, final TreeConfiguration config) {
+        return this.height.sample(random);
     }
 
     @Override
-    protected boolean shouldSkipLocation(RandomSource randomSource, int i, int j, int k, int l, boolean bl) {
-        return i == l && k == l && l > 0;
+    protected boolean shouldSkipLocation(final RandomSource random, final int dx, final int y, final int dz, final int currentRadius, final boolean doubleTrunk) {
+        return dx == currentRadius && dz == currentRadius && currentRadius > 0;
     }
 }
 

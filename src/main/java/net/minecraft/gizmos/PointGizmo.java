@@ -5,8 +5,8 @@ import net.minecraft.world.phys.Vec3;
 
 public record PointGizmo(Vec3 pos, int color, float size) implements Gizmo {
     @Override
-    public void emit(GizmoPrimitives gizmoPrimitives, float f) {
-        gizmoPrimitives.addPoint(this.pos, ARGB.multiplyAlpha(this.color, f), this.size);
+    public void emit(final GizmoPrimitives primitives, final float alphaMultiplier) {
+        primitives.addPoint(this.pos, ARGB.multiplyAlpha(this.color, alphaMultiplier), this.size);
     }
 }
 

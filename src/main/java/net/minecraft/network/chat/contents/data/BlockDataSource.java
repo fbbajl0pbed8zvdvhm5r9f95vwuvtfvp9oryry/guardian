@@ -17,30 +17,30 @@ import org.jspecify.annotations.Nullable;
 
 public record BlockDataSource(String posPattern, @Nullable Coordinates compiledPos) implements DataSource {
     public static final MapCodec<BlockDataSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.STRING.fieldOf("block").forGetter(BlockDataSource::posPattern)).apply(instance, BlockDataSource::new)
+        i -> i.group(Codec.STRING.fieldOf("block").forGetter(BlockDataSource::posPattern)).apply(i, BlockDataSource::new)
     );
 
-    public BlockDataSource(String string) {
-        this(string, compilePos(string));
+    public BlockDataSource(final String pos) {
+        this(pos, compilePos(pos));
     }
 
-    private static @Nullable Coordinates compilePos(String string) {
+    private static @Nullable Coordinates compilePos(final String pos) {
         try {
-            return BlockPosArgument.blockPos().parse(new StringReader(string));
-        } catch (CommandSyntaxException commandSyntaxException) {
+            return BlockPosArgument.blockPos().parse(new StringReader(pos));
+        } catch (CommandSyntaxException e) {
             return null;
         }
     }
 
     @Override
-    public Stream<CompoundTag> getData(CommandSourceStack commandSourceStack) {
+    public Stream<CompoundTag> getData(final CommandSourceStack sender) {
         if (this.compiledPos != null) {
-            ServerLevel serverLevel = commandSourceStack.getLevel();
-            BlockPos blockPos = this.compiledPos.getBlockPos(commandSourceStack);
-            if (serverLevel.isLoaded(blockPos)) {
-                BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-                if (blockEntity != null) {
-                    return Stream.of(blockEntity.saveWithFullMetadata(commandSourceStack.registryAccess()));
+            ServerLevel level = sender.getLevel();
+            BlockPos pos = this.compiledPos.getBlockPos(sender);
+            if (level.isLoaded(pos)) {
+                BlockEntity entity = level.getBlockEntity(pos);
+                if (entity != null) {
+                    return Stream.of(entity.saveWithFullMetadata(sender.registryAccess()));
                 }
             }
         }
@@ -59,8 +59,8 @@ public record BlockDataSource(String posPattern, @Nullable Coordinates compiledP
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof BlockDataSource blockDataSource && this.posPattern.equals(blockDataSource.posPattern);
+    public boolean equals(final Object o) {
+        return this == o ? true : o instanceof BlockDataSource that && this.posPattern.equals(that.posPattern);
     }
 
     @Override

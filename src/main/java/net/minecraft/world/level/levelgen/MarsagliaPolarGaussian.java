@@ -8,7 +8,7 @@ public class MarsagliaPolarGaussian {
     private double nextNextGaussian;
     private boolean haveNextNextGaussian;
 
-    public MarsagliaPolarGaussian(RandomSource randomSource) {
+    public MarsagliaPolarGaussian(final RandomSource randomSource) {
         this.randomSource = randomSource;
     }
 
@@ -22,19 +22,19 @@ public class MarsagliaPolarGaussian {
             return this.nextNextGaussian;
         }
 
-        double d;
-        double e;
-        double f;
+        double x;
+        double y;
+        double radiusSquared;
         do {
-            d = 2.0 * this.randomSource.nextDouble() - 1.0;
-            e = 2.0 * this.randomSource.nextDouble() - 1.0;
-            f = Mth.square(d) + Mth.square(e);
-        } while (f >= 1.0 || f == 0.0);
+            x = 2.0 * this.randomSource.nextDouble() - 1.0;
+            y = 2.0 * this.randomSource.nextDouble() - 1.0;
+            radiusSquared = Mth.square(x) + Mth.square(y);
+        } while (radiusSquared >= 1.0 || radiusSquared == 0.0);
 
-        double g = Math.sqrt(-2.0 * Math.log(f) / f);
-        this.nextNextGaussian = e * g;
+        double multiplier = Math.sqrt(-2.0 * Math.log(radiusSquared) / radiusSquared);
+        this.nextNextGaussian = y * multiplier;
         this.haveNextNextGaussian = true;
-        return d * g;
+        return x * multiplier;
     }
 }
 

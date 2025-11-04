@@ -11,13 +11,13 @@ public record ServerboundHelloPacket(String name, UUID profileId) implements Pac
         ServerboundHelloPacket::write, ServerboundHelloPacket::new
     );
 
-    private ServerboundHelloPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readUtf(16), friendlyByteBuf.readUUID());
+    private ServerboundHelloPacket(final FriendlyByteBuf input) {
+        this(input.readUtf(16), input.readUUID());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.name, 16);
-        friendlyByteBuf.writeUUID(this.profileId);
+    private void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.name, 16);
+        output.writeUUID(this.profileId);
     }
 
     @Override
@@ -25,8 +25,8 @@ public record ServerboundHelloPacket(String name, UUID profileId) implements Pac
         return LoginPacketTypes.SERVERBOUND_HELLO;
     }
 
-    public void handle(ServerLoginPacketListener serverLoginPacketListener) {
-        serverLoginPacketListener.handleHello(this);
+    public void handle(final ServerLoginPacketListener listener) {
+        listener.handleHello(this);
     }
 }
 

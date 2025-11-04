@@ -13,13 +13,13 @@ import org.jspecify.annotations.Nullable;
 
 public class KeybindContents implements ComponentContents {
     public static final MapCodec<KeybindContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.STRING.fieldOf("keybind").forGetter(keybindContents -> keybindContents.name)).apply(instance, KeybindContents::new)
+        i -> i.group(Codec.STRING.fieldOf("keybind").forGetter(o -> o.name)).apply(i, KeybindContents::new)
     );
     private final String name;
     private @Nullable Supplier<Component> nameResolver;
 
-    public KeybindContents(String string) {
-        this.name = string;
+    public KeybindContents(final String name) {
+        this.name = name;
     }
 
     private Component getNestedComponent() {
@@ -31,18 +31,18 @@ public class KeybindContents implements ComponentContents {
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
-        return this.getNestedComponent().visit(contentConsumer);
+    public <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output) {
+        return this.getNestedComponent().visit(output);
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
-        return this.getNestedComponent().visit(styledContentConsumer, style);
+    public <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style currentStyle) {
+        return this.getNestedComponent().visit(output, currentStyle);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof KeybindContents keybindContents && this.name.equals(keybindContents.name);
+    public boolean equals(final Object o) {
+        return this == o ? true : o instanceof KeybindContents that && this.name.equals(that.name);
     }
 
     @Override

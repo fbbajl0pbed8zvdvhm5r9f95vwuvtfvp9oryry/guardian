@@ -18,86 +18,86 @@ public class ScreenManager {
     private final Long2ObjectMap<Monitor> monitors = new Long2ObjectOpenHashMap<>();
     private final MonitorCreator monitorCreator;
 
-    public ScreenManager(MonitorCreator monitorCreator) {
+    public ScreenManager(final MonitorCreator monitorCreator) {
         this.monitorCreator = monitorCreator;
         GLFW.glfwSetMonitorCallback(this::onMonitorChange);
-        PointerBuffer pointerBuffer = GLFW.glfwGetMonitors();
-        if (pointerBuffer != null) {
-            for (int i = 0; i < pointerBuffer.limit(); i++) {
-                long l = pointerBuffer.get(i);
-                this.monitors.put(l, monitorCreator.createMonitor(l));
+        PointerBuffer buffer = GLFW.glfwGetMonitors();
+        if (buffer != null) {
+            for (int i = 0; i < buffer.limit(); i++) {
+                long monitor = buffer.get(i);
+                this.monitors.put(monitor, monitorCreator.createMonitor(monitor));
             }
         }
     }
 
-    private void onMonitorChange(long l, int i) {
+    private void onMonitorChange(final long monitor, final int event) {
         RenderSystem.assertOnRenderThread();
-        if (i == 262145) {
-            this.monitors.put(l, this.monitorCreator.createMonitor(l));
-            LOGGER.debug("Monitor {} connected. Current monitors: {}", l, this.monitors);
-        } else if (i == 262146) {
-            this.monitors.remove(l);
-            LOGGER.debug("Monitor {} disconnected. Current monitors: {}", l, this.monitors);
+        if (event == 262145) {
+            this.monitors.put(monitor, this.monitorCreator.createMonitor(monitor));
+            LOGGER.debug("Monitor {} connected. Current monitors: {}", monitor, this.monitors);
+        } else if (event == 262146) {
+            this.monitors.remove(monitor);
+            LOGGER.debug("Monitor {} disconnected. Current monitors: {}", monitor, this.monitors);
         }
     }
 
-    public @Nullable Monitor getMonitor(long l) {
-        return this.monitors.get(l);
+    public @Nullable Monitor getMonitor(final long monitor) {
+        return this.monitors.get(monitor);
     }
 
-    public @Nullable Monitor findBestMonitor(Window window) {
-        long l = GLFW.glfwGetWindowMonitor(window.handle());
-        if (l != 0L) {
-            return this.getMonitor(l);
+    public @Nullable Monitor findBestMonitor(final Window window) {
+        long windowMonitor = GLFW.glfwGetWindowMonitor(window.handle());
+        if (windowMonitor != 0L) {
+            return this.getMonitor(windowMonitor);
         }
 
-        int i = window.getX();
-        int j = i + window.getScreenWidth();
-        int k = window.getY();
-        int m = k + window.getScreenHeight();
-        int n = -1;
-        Monitor monitor = null;
-        long o = GLFW.glfwGetPrimaryMonitor();
-        LOGGER.debug("Selecting monitor - primary: {}, current monitors: {}", o, this.monitors);
+        int winMinX = window.getX();
+        int winMaxX = winMinX + window.getScreenWidth();
+        int winMinY = window.getY();
+        int winMaxY = winMinY + window.getScreenHeight();
+        int maxArea = -1;
+        Monitor result = null;
+        long primaryMonitor = GLFW.glfwGetPrimaryMonitor();
+        LOGGER.debug("Selecting monitor - primary: {}, current monitors: {}", primaryMonitor, this.monitors);
 
-        for (Monitor monitor2 : this.monitors.values()) {
-            int p = monitor2.getX();
-            int q = p + monitor2.getCurrentMode().getWidth();
-            int r = monitor2.getY();
-            int s = r + monitor2.getCurrentMode().getHeight();
-            int t = clamp(i, p, q);
-            int u = clamp(j, p, q);
-            int v = clamp(k, r, s);
-            int w = clamp(m, r, s);
-            int x = Math.max(0, u - t);
-            int y = Math.max(0, w - v);
-            int z = x * y;
-            if (z > n) {
-                monitor = monitor2;
-                n = z;
-            } else if (z == n && o == monitor2.getMonitor()) {
-                LOGGER.debug("Primary monitor {} is preferred to monitor {}", monitor2, monitor);
-                monitor = monitor2;
+        for (Monitor monitor : this.monitors.values()) {
+            int monMinX = monitor.getX();
+            int monMaxX = monMinX + monitor.getCurrentMode().getWidth();
+            int monMinY = monitor.getY();
+            int monMaxY = monMinY + monitor.getCurrentMode().getHeight();
+            int minX = clamp(winMinX, monMinX, monMaxX);
+            int maxX = clamp(winMaxX, monMinX, monMaxX);
+            int minY = clamp(winMinY, monMinY, monMaxY);
+            int maxY = clamp(winMaxY, monMinY, monMaxY);
+            int sx = Math.max(0, maxX - minX);
+            int sy = Math.max(0, maxY - minY);
+            int area = sx * sy;
+            if (area > maxArea) {
+                result = monitor;
+                maxArea = area;
+            } else if (area == maxArea && primaryMonitor == monitor.getMonitor()) {
+                LOGGER.debug("Primary monitor {} is preferred to monitor {}", monitor, result);
+                result = monitor;
             }
         }
 
-        LOGGER.debug("Selected monitor: {}", monitor);
-        return monitor;
+        LOGGER.debug("Selected monitor: {}", result);
+        return result;
     }
 
-    public static int clamp(int i, int j, int k) {
-        if (i < j) {
-            return j;
+    public static int clamp(final int value, final int min, final int max) {
+        if (value < min) {
+            return min;
         } else {
-            return i > k ? k : i;
+            return value > max ? max : value;
         }
     }
 
     public void shutdown() {
         RenderSystem.assertOnRenderThread();
-        GLFWMonitorCallback gLFWMonitorCallback = GLFW.glfwSetMonitorCallback(null);
-        if (gLFWMonitorCallback != null) {
-            gLFWMonitorCallback.free();
+        GLFWMonitorCallback callback = GLFW.glfwSetMonitorCallback(null);
+        if (callback != null) {
+            callback.free();
         }
     }
 }

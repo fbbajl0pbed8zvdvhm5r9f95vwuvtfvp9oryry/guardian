@@ -51,112 +51,111 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
     private @Nullable UUID lastLookedAtUuid;
 
-    public BrainDebugRenderer(Minecraft minecraft) {
+    public BrainDebugRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        this.doRender(debugValueAccess);
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        this.doRender(debugValues);
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }
     }
 
-    private void doRender(DebugValueAccess debugValueAccess) {
-        debugValueAccess.forEachEntity(DebugSubscriptions.BRAINS, (entity, debugBrainDump) -> {
+    private void doRender(final DebugValueAccess debugValues) {
+        debugValues.forEachEntity(DebugSubscriptions.BRAINS, (entity, brainDump) -> {
             if (this.minecraft.player.closerThan(entity, 30.0)) {
-                this.renderBrainInfo(entity, debugBrainDump);
+                this.renderBrainInfo(entity, brainDump);
             }
         });
     }
 
-    private void renderBrainInfo(Entity entity, DebugBrainDump debugBrainDump) {
-        boolean bl = this.isMobSelected(entity);
-        int i = 0;
-        Gizmos.billboardTextOverMob(entity, i, debugBrainDump.name(), -1, 0.48F);
-        i++;
-        if (bl) {
-            Gizmos.billboardTextOverMob(entity, i, debugBrainDump.profession() + " " + debugBrainDump.xp() + " xp", -1, 0.32F);
-            i++;
+    private void renderBrainInfo(final Entity entity, final DebugBrainDump brainDump) {
+        boolean selected = this.isMobSelected(entity);
+        int row = 0;
+        Gizmos.billboardTextOverMob(entity, row, brainDump.name(), -1, 0.48F);
+        row++;
+        if (selected) {
+            Gizmos.billboardTextOverMob(entity, row, brainDump.profession() + " " + brainDump.xp() + " xp", -1, 0.32F);
+            row++;
         }
 
-        if (bl) {
-            int j = debugBrainDump.health() < debugBrainDump.maxHealth() ? -23296 : -1;
+        if (selected) {
+            int color = brainDump.health() < brainDump.maxHealth() ? -23296 : -1;
             Gizmos.billboardTextOverMob(
                 entity,
-                i,
-                "health: "
-                    + String.format(Locale.ROOT, "%.1f", debugBrainDump.health())
-                    + " / "
-                    + String.format(Locale.ROOT, "%.1f", debugBrainDump.maxHealth()),
-                j,
+                row,
+                "health: " + String.format(Locale.ROOT, "%.1f", brainDump.health()) + " / " + String.format(Locale.ROOT, "%.1f", brainDump.maxHealth()),
+                color,
                 0.32F
             );
-            i++;
+            row++;
         }
 
-        if (bl && !debugBrainDump.inventory().equals("")) {
-            Gizmos.billboardTextOverMob(entity, i, debugBrainDump.inventory(), -98404, 0.32F);
-            i++;
+        if (selected && !brainDump.inventory().equals("")) {
+            Gizmos.billboardTextOverMob(entity, row, brainDump.inventory(), -98404, 0.32F);
+            row++;
         }
 
-        if (bl) {
-            for (String string : debugBrainDump.behaviors()) {
-                Gizmos.billboardTextOverMob(entity, i, string, -16711681, 0.32F);
-                i++;
+        if (selected) {
+            for (String goal : brainDump.behaviors()) {
+                Gizmos.billboardTextOverMob(entity, row, goal, -16711681, 0.32F);
+                row++;
             }
         }
 
-        if (bl) {
-            for (String string2 : debugBrainDump.activities()) {
-                Gizmos.billboardTextOverMob(entity, i, string2, -16711936, 0.32F);
-                i++;
+        if (selected) {
+            for (String activity : brainDump.activities()) {
+                Gizmos.billboardTextOverMob(entity, row, activity, -16711936, 0.32F);
+                row++;
             }
         }
 
-        if (debugBrainDump.wantsGolem()) {
-            Gizmos.billboardTextOverMob(entity, i, "Wants Golem", -23296, 0.32F);
-            i++;
+        if (brainDump.wantsGolem()) {
+            Gizmos.billboardTextOverMob(entity, row, "Wants Golem", -23296, 0.32F);
+            row++;
         }
 
-        if (bl && debugBrainDump.angerLevel() != -1) {
-            Gizmos.billboardTextOverMob(entity, i, "Anger Level: " + debugBrainDump.angerLevel(), -98404, 0.32F);
-            i++;
+        if (selected && brainDump.angerLevel() != -1) {
+            Gizmos.billboardTextOverMob(entity, row, "Anger Level: " + brainDump.angerLevel(), -98404, 0.32F);
+            row++;
         }
 
-        if (bl) {
-            for (String string3 : debugBrainDump.gossips()) {
-                if (string3.startsWith(debugBrainDump.name())) {
-                    Gizmos.billboardTextOverMob(entity, i, string3, -1, 0.32F);
+        if (selected) {
+            for (String gossip : brainDump.gossips()) {
+                if (gossip.startsWith(brainDump.name())) {
+                    Gizmos.billboardTextOverMob(entity, row, gossip, -1, 0.32F);
                 } else {
-                    Gizmos.billboardTextOverMob(entity, i, string3, -23296, 0.32F);
+                    Gizmos.billboardTextOverMob(entity, row, gossip, -23296, 0.32F);
                 }
 
-                i++;
+                row++;
             }
         }
 
-        if (bl) {
-            for (String string4 : Lists.reverse(debugBrainDump.memories())) {
-                Gizmos.billboardTextOverMob(entity, i, string4, -3355444, 0.32F);
-                i++;
+        if (selected) {
+            for (String memory : Lists.reverse(brainDump.memories())) {
+                Gizmos.billboardTextOverMob(entity, row, memory, -3355444, 0.32F);
+                row++;
             }
         }
     }
 
-    private boolean isMobSelected(Entity entity) {
+    private boolean isMobSelected(final Entity entity) {
         return Objects.equals(this.lastLookedAtUuid, entity.getUUID());
     }
 
-    public Map<BlockPos, List<String>> getGhostPois(DebugValueAccess debugValueAccess) {
-        Map<BlockPos, List<String>> map = Maps.newHashMap();
-        debugValueAccess.forEachEntity(DebugSubscriptions.BRAINS, (entity, debugBrainDump) -> {
-            for (BlockPos blockPos : Iterables.concat(debugBrainDump.pois(), debugBrainDump.potentialPois())) {
-                map.computeIfAbsent(blockPos, blockPosx -> Lists.newArrayList()).add(debugBrainDump.name());
+    public Map<BlockPos, List<String>> getGhostPois(final DebugValueAccess debugValues) {
+        Map<BlockPos, List<String>> ghostPois = Maps.newHashMap();
+        debugValues.forEachEntity(DebugSubscriptions.BRAINS, (entity, brainDump) -> {
+            for (BlockPos poiPos : Iterables.concat(brainDump.pois(), brainDump.potentialPois())) {
+                ghostPois.computeIfAbsent(poiPos, k -> Lists.newArrayList()).add(brainDump.name());
             }
         });
-        return map;
+        return ghostPois;
     }
 
     private void updateLastLookedAtUuid() {

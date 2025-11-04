@@ -5,7 +5,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.RandomizableContainer;
@@ -30,137 +30,132 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class EndCityPieces {
     private static final int MAX_GEN_DEPTH = 8;
-    static final EndCityPieces.SectionGenerator HOUSE_TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
+    private static final EndCityPieces.SectionGenerator HOUSE_TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
         @Override
         public void init() {
         }
 
         @Override
         public boolean generate(
-            StructureTemplateManager structureTemplateManager,
-            int i,
-            EndCityPieces.EndCityPiece endCityPiece,
-            BlockPos blockPos,
-            List<StructurePiece> list,
-            RandomSource randomSource
+            final StructureTemplateManager structureTemplateManager,
+            final int genDepth,
+            final EndCityPieces.EndCityPiece parent,
+            final BlockPos offset,
+            final List<StructurePiece> pieces,
+            final RandomSource random
         ) {
-            if (i > 8) {
+            if (genDepth > 8) {
                 return false;
             }
 
-            Rotation rotation = endCityPiece.placeSettings().getRotation();
-            EndCityPieces.EndCityPiece endCityPiece2 = EndCityPieces.addHelper(
-                list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece, blockPos, "base_floor", rotation, true)
+            Rotation rotation = parent.placeSettings().getRotation();
+            EndCityPieces.EndCityPiece lastPiece = EndCityPieces.addHelper(
+                pieces, EndCityPieces.addPiece(structureTemplateManager, parent, offset, "base_floor", rotation, true)
             );
-            int j = randomSource.nextInt(3);
-            if (j == 0) {
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-1, 4, -1), "base_roof", rotation, true)
+            int numFloors = random.nextInt(3);
+            if (numFloors == 0) {
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 4, -1), "base_roof", rotation, true)
                 );
-            } else if (j == 1) {
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-1, 0, -1), "second_floor_2", rotation, false)
+            } else if (numFloors == 1) {
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 0, -1), "second_floor_2", rotation, false)
                 );
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-1, 8, -1), "second_roof", rotation, false)
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 8, -1), "second_roof", rotation, false)
                 );
-                EndCityPieces.recursiveChildren(structureTemplateManager, EndCityPieces.TOWER_GENERATOR, i + 1, endCityPiece2, null, list, randomSource);
-            } else if (j == 2) {
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-1, 0, -1), "second_floor_2", rotation, false)
+                EndCityPieces.recursiveChildren(structureTemplateManager, EndCityPieces.TOWER_GENERATOR, genDepth + 1, lastPiece, null, pieces, random);
+            } else if (numFloors == 2) {
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 0, -1), "second_floor_2", rotation, false)
                 );
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-1, 4, -1), "third_floor_2", rotation, false)
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 4, -1), "third_floor_2", rotation, false)
                 );
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-1, 8, -1), "third_roof", rotation, true)
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 8, -1), "third_roof", rotation, true)
                 );
-                EndCityPieces.recursiveChildren(structureTemplateManager, EndCityPieces.TOWER_GENERATOR, i + 1, endCityPiece2, null, list, randomSource);
+                EndCityPieces.recursiveChildren(structureTemplateManager, EndCityPieces.TOWER_GENERATOR, genDepth + 1, lastPiece, null, pieces, random);
             }
 
             return true;
         }
     };
-    static final List<Tuple<Rotation, BlockPos>> TOWER_BRIDGES = Lists.newArrayList(
+    private static final List<Tuple<Rotation, BlockPos>> TOWER_BRIDGES = Lists.newArrayList(
         new Tuple<>(Rotation.NONE, new BlockPos(1, -1, 0)),
         new Tuple<>(Rotation.CLOCKWISE_90, new BlockPos(6, -1, 1)),
         new Tuple<>(Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 5)),
         new Tuple<>(Rotation.CLOCKWISE_180, new BlockPos(5, -1, 6))
     );
-    static final EndCityPieces.SectionGenerator TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
+    private static final EndCityPieces.SectionGenerator TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
         @Override
         public void init() {
         }
 
         @Override
         public boolean generate(
-            StructureTemplateManager structureTemplateManager,
-            int i,
-            EndCityPieces.EndCityPiece endCityPiece,
-            BlockPos blockPos,
-            List<StructurePiece> list,
-            RandomSource randomSource
+            final StructureTemplateManager structureTemplateManager,
+            final int genDepth,
+            final EndCityPieces.EndCityPiece parent,
+            final BlockPos offset,
+            final List<StructurePiece> pieces,
+            final RandomSource random
         ) {
-            Rotation rotation = endCityPiece.placeSettings().getRotation();
-            EndCityPieces.EndCityPiece endCityPiece2 = endCityPiece;
-            endCityPiece2 = EndCityPieces.addHelper(
-                list,
+            Rotation rotation = parent.placeSettings().getRotation();
+            EndCityPieces.EndCityPiece lastPiece = parent;
+            lastPiece = EndCityPieces.addHelper(
+                pieces,
                 EndCityPieces.addPiece(
-                    structureTemplateManager,
-                    endCityPiece2,
-                    new BlockPos(3 + randomSource.nextInt(2), -3, 3 + randomSource.nextInt(2)),
-                    "tower_base",
-                    rotation,
-                    true
+                    structureTemplateManager, lastPiece, new BlockPos(3 + random.nextInt(2), -3, 3 + random.nextInt(2)), "tower_base", rotation, true
                 )
             );
-            endCityPiece2 = EndCityPieces.addHelper(
-                list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(0, 7, 0), "tower_piece", rotation, true)
+            lastPiece = EndCityPieces.addHelper(
+                pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(0, 7, 0), "tower_piece", rotation, true)
             );
-            EndCityPieces.EndCityPiece endCityPiece3 = randomSource.nextInt(3) == 0 ? endCityPiece2 : null;
-            int j = 1 + randomSource.nextInt(3);
+            EndCityPieces.EndCityPiece bridgePiece = random.nextInt(3) == 0 ? lastPiece : null;
+            int towerHeight = 1 + random.nextInt(3);
 
-            for (int k = 0; k < j; k++) {
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(0, 4, 0), "tower_piece", rotation, true)
+            for (int i = 0; i < towerHeight; i++) {
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(0, 4, 0), "tower_piece", rotation, true)
                 );
-                if (k < j - 1 && randomSource.nextBoolean()) {
-                    endCityPiece3 = endCityPiece2;
+                if (i < towerHeight - 1 && random.nextBoolean()) {
+                    bridgePiece = lastPiece;
                 }
             }
 
-            if (endCityPiece3 != null) {
-                for (Tuple<Rotation, BlockPos> tuple : EndCityPieces.TOWER_BRIDGES) {
-                    if (randomSource.nextBoolean()) {
-                        EndCityPieces.EndCityPiece endCityPiece4 = EndCityPieces.addHelper(
-                            list,
-                            EndCityPieces.addPiece(structureTemplateManager, endCityPiece3, tuple.getB(), "bridge_end", rotation.getRotated(tuple.getA()), true)
+            if (bridgePiece != null) {
+                for (Tuple<Rotation, BlockPos> bridge : EndCityPieces.TOWER_BRIDGES) {
+                    if (random.nextBoolean()) {
+                        EndCityPieces.EndCityPiece bridgeStart = EndCityPieces.addHelper(
+                            pieces,
+                            EndCityPieces.addPiece(structureTemplateManager, bridgePiece, bridge.getB(), "bridge_end", rotation.getRotated(bridge.getA()), true)
                         );
                         EndCityPieces.recursiveChildren(
-                            structureTemplateManager, EndCityPieces.TOWER_BRIDGE_GENERATOR, i + 1, endCityPiece4, null, list, randomSource
+                            structureTemplateManager, EndCityPieces.TOWER_BRIDGE_GENERATOR, genDepth + 1, bridgeStart, null, pieces, random
                         );
                     }
                 }
 
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-1, 4, -1), "tower_top", rotation, true)
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 4, -1), "tower_top", rotation, true)
                 );
             } else {
-                if (i != 7) {
+                if (genDepth != 7) {
                     return EndCityPieces.recursiveChildren(
-                        structureTemplateManager, EndCityPieces.FAT_TOWER_GENERATOR, i + 1, endCityPiece2, null, list, randomSource
+                        structureTemplateManager, EndCityPieces.FAT_TOWER_GENERATOR, genDepth + 1, lastPiece, null, pieces, random
                     );
                 }
 
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-1, 4, -1), "tower_top", rotation, true)
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 4, -1), "tower_top", rotation, true)
                 );
             }
 
             return true;
         }
     };
-    static final EndCityPieces.SectionGenerator TOWER_BRIDGE_GENERATOR = new EndCityPieces.SectionGenerator() {
+    private static final EndCityPieces.SectionGenerator TOWER_BRIDGE_GENERATOR = new EndCityPieces.SectionGenerator() {
         public boolean shipCreated;
 
         @Override
@@ -170,193 +165,189 @@ public class EndCityPieces {
 
         @Override
         public boolean generate(
-            StructureTemplateManager structureTemplateManager,
-            int i,
-            EndCityPieces.EndCityPiece endCityPiece,
-            BlockPos blockPos,
-            List<StructurePiece> list,
-            RandomSource randomSource
+            final StructureTemplateManager structureTemplateManager,
+            final int genDepth,
+            final EndCityPieces.EndCityPiece parent,
+            final BlockPos offset,
+            final List<StructurePiece> pieces,
+            final RandomSource random
         ) {
-            Rotation rotation = endCityPiece.placeSettings().getRotation();
-            int j = randomSource.nextInt(4) + 1;
-            EndCityPieces.EndCityPiece endCityPiece2 = EndCityPieces.addHelper(
-                list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece, new BlockPos(0, 0, -4), "bridge_piece", rotation, true)
+            Rotation rotation = parent.placeSettings().getRotation();
+            int bridgeLength = random.nextInt(4) + 1;
+            EndCityPieces.EndCityPiece lastPiece = EndCityPieces.addHelper(
+                pieces, EndCityPieces.addPiece(structureTemplateManager, parent, new BlockPos(0, 0, -4), "bridge_piece", rotation, true)
             );
-            endCityPiece2.setGenDepth(-1);
-            int k = 0;
+            lastPiece.setGenDepth(-1);
+            int nextY = 0;
 
-            for (int l = 0; l < j; l++) {
-                if (randomSource.nextBoolean()) {
-                    endCityPiece2 = EndCityPieces.addHelper(
-                        list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(0, k, -4), "bridge_piece", rotation, true)
+            for (int i = 0; i < bridgeLength; i++) {
+                if (random.nextBoolean()) {
+                    lastPiece = EndCityPieces.addHelper(
+                        pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(0, nextY, -4), "bridge_piece", rotation, true)
                     );
-                    k = 0;
+                    nextY = 0;
                 } else {
-                    if (randomSource.nextBoolean()) {
-                        endCityPiece2 = EndCityPieces.addHelper(
-                            list,
-                            EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(0, k, -4), "bridge_steep_stairs", rotation, true)
+                    if (random.nextBoolean()) {
+                        lastPiece = EndCityPieces.addHelper(
+                            pieces,
+                            EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(0, nextY, -4), "bridge_steep_stairs", rotation, true)
                         );
                     } else {
-                        endCityPiece2 = EndCityPieces.addHelper(
-                            list,
-                            EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(0, k, -8), "bridge_gentle_stairs", rotation, true)
+                        lastPiece = EndCityPieces.addHelper(
+                            pieces,
+                            EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(0, nextY, -8), "bridge_gentle_stairs", rotation, true)
                         );
                     }
 
-                    k = 4;
+                    nextY = 4;
                 }
             }
 
-            if (!this.shipCreated && randomSource.nextInt(10 - i) == 0) {
+            if (!this.shipCreated && random.nextInt(10 - genDepth) == 0) {
                 EndCityPieces.addHelper(
-                    list,
+                    pieces,
                     EndCityPieces.addPiece(
-                        structureTemplateManager,
-                        endCityPiece2,
-                        new BlockPos(-8 + randomSource.nextInt(8), k, -70 + randomSource.nextInt(10)),
-                        "ship",
-                        rotation,
-                        true
+                        structureTemplateManager, lastPiece, new BlockPos(-8 + random.nextInt(8), nextY, -70 + random.nextInt(10)), "ship", rotation, true
                     )
                 );
                 this.shipCreated = true;
             } else if (!EndCityPieces.recursiveChildren(
-                structureTemplateManager, EndCityPieces.HOUSE_TOWER_GENERATOR, i + 1, endCityPiece2, new BlockPos(-3, k + 1, -11), list, randomSource
+                structureTemplateManager, EndCityPieces.HOUSE_TOWER_GENERATOR, genDepth + 1, lastPiece, new BlockPos(-3, nextY + 1, -11), pieces, random
             )) {
                 return false;
             }
 
-            endCityPiece2 = EndCityPieces.addHelper(
-                list,
+            lastPiece = EndCityPieces.addHelper(
+                pieces,
                 EndCityPieces.addPiece(
-                    structureTemplateManager, endCityPiece2, new BlockPos(4, k, 0), "bridge_end", rotation.getRotated(Rotation.CLOCKWISE_180), true
+                    structureTemplateManager, lastPiece, new BlockPos(4, nextY, 0), "bridge_end", rotation.getRotated(Rotation.CLOCKWISE_180), true
                 )
             );
-            endCityPiece2.setGenDepth(-1);
+            lastPiece.setGenDepth(-1);
             return true;
         }
     };
-    static final List<Tuple<Rotation, BlockPos>> FAT_TOWER_BRIDGES = Lists.newArrayList(
+    private static final List<Tuple<Rotation, BlockPos>> FAT_TOWER_BRIDGES = Lists.newArrayList(
         new Tuple<>(Rotation.NONE, new BlockPos(4, -1, 0)),
         new Tuple<>(Rotation.CLOCKWISE_90, new BlockPos(12, -1, 4)),
         new Tuple<>(Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 8)),
         new Tuple<>(Rotation.CLOCKWISE_180, new BlockPos(8, -1, 12))
     );
-    static final EndCityPieces.SectionGenerator FAT_TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
+    private static final EndCityPieces.SectionGenerator FAT_TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
         @Override
         public void init() {
         }
 
         @Override
         public boolean generate(
-            StructureTemplateManager structureTemplateManager,
-            int i,
-            EndCityPieces.EndCityPiece endCityPiece,
-            BlockPos blockPos,
-            List<StructurePiece> list,
-            RandomSource randomSource
+            final StructureTemplateManager structureTemplateManager,
+            final int genDepth,
+            final EndCityPieces.EndCityPiece parent,
+            final BlockPos offset,
+            final List<StructurePiece> pieces,
+            final RandomSource random
         ) {
-            Rotation rotation = endCityPiece.placeSettings().getRotation();
-            EndCityPieces.EndCityPiece endCityPiece2 = EndCityPieces.addHelper(
-                list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece, new BlockPos(-3, 4, -3), "fat_tower_base", rotation, true)
+            Rotation rotation = parent.placeSettings().getRotation();
+            EndCityPieces.EndCityPiece lastPiece = EndCityPieces.addHelper(
+                pieces, EndCityPieces.addPiece(structureTemplateManager, parent, new BlockPos(-3, 4, -3), "fat_tower_base", rotation, true)
             );
-            endCityPiece2 = EndCityPieces.addHelper(
-                list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(0, 4, 0), "fat_tower_middle", rotation, true)
+            lastPiece = EndCityPieces.addHelper(
+                pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(0, 4, 0), "fat_tower_middle", rotation, true)
             );
 
-            for (int j = 0; j < 2 && randomSource.nextInt(3) != 0; j++) {
-                endCityPiece2 = EndCityPieces.addHelper(
-                    list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(0, 8, 0), "fat_tower_middle", rotation, true)
+            for (int i = 0; i < 2 && random.nextInt(3) != 0; i++) {
+                lastPiece = EndCityPieces.addHelper(
+                    pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(0, 8, 0), "fat_tower_middle", rotation, true)
                 );
 
-                for (Tuple<Rotation, BlockPos> tuple : EndCityPieces.FAT_TOWER_BRIDGES) {
-                    if (randomSource.nextBoolean()) {
-                        EndCityPieces.EndCityPiece endCityPiece3 = EndCityPieces.addHelper(
-                            list,
-                            EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, tuple.getB(), "bridge_end", rotation.getRotated(tuple.getA()), true)
+                for (Tuple<Rotation, BlockPos> bridge : EndCityPieces.FAT_TOWER_BRIDGES) {
+                    if (random.nextBoolean()) {
+                        EndCityPieces.EndCityPiece bridgeStart = EndCityPieces.addHelper(
+                            pieces,
+                            EndCityPieces.addPiece(structureTemplateManager, lastPiece, bridge.getB(), "bridge_end", rotation.getRotated(bridge.getA()), true)
                         );
                         EndCityPieces.recursiveChildren(
-                            structureTemplateManager, EndCityPieces.TOWER_BRIDGE_GENERATOR, i + 1, endCityPiece3, null, list, randomSource
+                            structureTemplateManager, EndCityPieces.TOWER_BRIDGE_GENERATOR, genDepth + 1, bridgeStart, null, pieces, random
                         );
                     }
                 }
             }
 
-            endCityPiece2 = EndCityPieces.addHelper(
-                list, EndCityPieces.addPiece(structureTemplateManager, endCityPiece2, new BlockPos(-2, 8, -2), "fat_tower_top", rotation, true)
+            lastPiece = EndCityPieces.addHelper(
+                pieces, EndCityPieces.addPiece(structureTemplateManager, lastPiece, new BlockPos(-2, 8, -2), "fat_tower_top", rotation, true)
             );
             return true;
         }
     };
 
-    static EndCityPieces.EndCityPiece addPiece(
-        StructureTemplateManager structureTemplateManager,
-        EndCityPieces.EndCityPiece endCityPiece,
-        BlockPos blockPos,
-        String string,
-        Rotation rotation,
-        boolean bl
+    private static EndCityPieces.EndCityPiece addPiece(
+        final StructureTemplateManager structureTemplateManager,
+        final EndCityPieces.EndCityPiece parent,
+        final BlockPos offset,
+        final String templateName,
+        final Rotation rotation,
+        final boolean overwrite
     ) {
-        EndCityPieces.EndCityPiece endCityPiece2 = new EndCityPieces.EndCityPiece(
-            structureTemplateManager, string, endCityPiece.templatePosition(), rotation, bl
+        EndCityPieces.EndCityPiece child = new EndCityPieces.EndCityPiece(
+            structureTemplateManager, templateName, parent.templatePosition(), rotation, overwrite
         );
-        BlockPos blockPos2 = endCityPiece.template()
-            .calculateConnectedPosition(endCityPiece.placeSettings(), blockPos, endCityPiece2.placeSettings(), BlockPos.ZERO);
-        endCityPiece2.move(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-        return endCityPiece2;
+        BlockPos origin = parent.template().calculateConnectedPosition(parent.placeSettings(), offset, child.placeSettings(), BlockPos.ZERO);
+        child.move(origin.getX(), origin.getY(), origin.getZ());
+        return child;
     }
 
     public static void startHouseTower(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, List<StructurePiece> list, RandomSource randomSource
+        final StructureTemplateManager structureTemplateManager,
+        final BlockPos origin,
+        final Rotation rotation,
+        final List<StructurePiece> pieces,
+        final RandomSource random
     ) {
         FAT_TOWER_GENERATOR.init();
         HOUSE_TOWER_GENERATOR.init();
         TOWER_BRIDGE_GENERATOR.init();
         TOWER_GENERATOR.init();
-        EndCityPieces.EndCityPiece endCityPiece = addHelper(
-            list, new EndCityPieces.EndCityPiece(structureTemplateManager, "base_floor", blockPos, rotation, true)
-        );
-        endCityPiece = addHelper(list, addPiece(structureTemplateManager, endCityPiece, new BlockPos(-1, 0, -1), "second_floor_1", rotation, false));
-        endCityPiece = addHelper(list, addPiece(structureTemplateManager, endCityPiece, new BlockPos(-1, 4, -1), "third_floor_1", rotation, false));
-        endCityPiece = addHelper(list, addPiece(structureTemplateManager, endCityPiece, new BlockPos(-1, 8, -1), "third_roof", rotation, true));
-        recursiveChildren(structureTemplateManager, TOWER_GENERATOR, 1, endCityPiece, null, list, randomSource);
+        EndCityPieces.EndCityPiece lastPiece = addHelper(pieces, new EndCityPieces.EndCityPiece(structureTemplateManager, "base_floor", origin, rotation, true));
+        lastPiece = addHelper(pieces, addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 0, -1), "second_floor_1", rotation, false));
+        lastPiece = addHelper(pieces, addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 4, -1), "third_floor_1", rotation, false));
+        lastPiece = addHelper(pieces, addPiece(structureTemplateManager, lastPiece, new BlockPos(-1, 8, -1), "third_roof", rotation, true));
+        recursiveChildren(structureTemplateManager, TOWER_GENERATOR, 1, lastPiece, null, pieces, random);
     }
 
-    static EndCityPieces.EndCityPiece addHelper(List<StructurePiece> list, EndCityPieces.EndCityPiece endCityPiece) {
-        list.add(endCityPiece);
-        return endCityPiece;
+    private static EndCityPieces.EndCityPiece addHelper(final List<StructurePiece> pieces, final EndCityPieces.EndCityPiece piece) {
+        pieces.add(piece);
+        return piece;
     }
 
-    static boolean recursiveChildren(
-        StructureTemplateManager structureTemplateManager,
-        EndCityPieces.SectionGenerator sectionGenerator,
-        int i,
-        EndCityPieces.EndCityPiece endCityPiece,
-        BlockPos blockPos,
-        List<StructurePiece> list,
-        RandomSource randomSource
+    private static boolean recursiveChildren(
+        final StructureTemplateManager structureTemplateManager,
+        final EndCityPieces.SectionGenerator generator,
+        final int genDepth,
+        final EndCityPieces.EndCityPiece parent,
+        final BlockPos offset,
+        final List<StructurePiece> pieces,
+        final RandomSource random
     ) {
-        if (i > 8) {
+        if (genDepth > 8) {
             return false;
         }
 
-        List<StructurePiece> list2 = Lists.newArrayList();
-        if (sectionGenerator.generate(structureTemplateManager, i, endCityPiece, blockPos, list2, randomSource)) {
-            boolean bl = false;
-            int j = randomSource.nextInt();
+        List<StructurePiece> childPieces = Lists.newArrayList();
+        if (generator.generate(structureTemplateManager, genDepth, parent, offset, childPieces, random)) {
+            boolean collision = false;
+            int childTag = random.nextInt();
 
-            for (StructurePiece structurePiece : list2) {
-                structurePiece.setGenDepth(j);
-                StructurePiece structurePiece2 = StructurePiece.findCollisionPiece(list, structurePiece.getBoundingBox());
-                if (structurePiece2 != null && structurePiece2.getGenDepth() != endCityPiece.getGenDepth()) {
-                    bl = true;
+            for (StructurePiece child : childPieces) {
+                child.setGenDepth(childTag);
+                StructurePiece collisionPiece = StructurePiece.findCollisionPiece(pieces, child.getBoundingBox());
+                if (collisionPiece != null && collisionPiece.getGenDepth() != parent.getGenDepth()) {
+                    collision = true;
                     break;
                 }
             }
 
-            if (!bl) {
-                list.addAll(list2);
+            if (!collision) {
+                pieces.addAll(childPieces);
                 return true;
             }
         }
@@ -365,75 +356,89 @@ public class EndCityPieces {
     }
 
     public static class EndCityPiece extends TemplateStructurePiece {
-        public EndCityPiece(StructureTemplateManager structureTemplateManager, String string, BlockPos blockPos, Rotation rotation, boolean bl) {
-            super(StructurePieceType.END_CITY_PIECE, 0, structureTemplateManager, makeResourceLocation(string), string, makeSettings(bl, rotation), blockPos);
-        }
-
-        public EndCityPiece(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag) {
+        public EndCityPiece(
+            final StructureTemplateManager structureTemplateManager,
+            final String templateName,
+            final BlockPos position,
+            final Rotation rotation,
+            final boolean overwrite
+        ) {
             super(
                 StructurePieceType.END_CITY_PIECE,
-                compoundTag,
+                0,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(compoundTag.getBooleanOr("OW", false), compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
+                makeIdentifier(templateName),
+                templateName,
+                makeSettings(overwrite, rotation),
+                position
             );
         }
 
-        private static StructurePlaceSettings makeSettings(boolean bl, Rotation rotation) {
-            BlockIgnoreProcessor blockIgnoreProcessor = bl ? BlockIgnoreProcessor.STRUCTURE_BLOCK : BlockIgnoreProcessor.STRUCTURE_AND_AIR;
-            return new StructurePlaceSettings().setIgnoreEntities(true).addProcessor(blockIgnoreProcessor).setRotation(rotation);
+        public EndCityPiece(final StructureTemplateManager structureTemplateManager, final CompoundTag tag) {
+            super(
+                StructurePieceType.END_CITY_PIECE,
+                tag,
+                structureTemplateManager,
+                location -> makeSettings(tag.getBooleanOr("OW", false), tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
+            );
+        }
+
+        private static StructurePlaceSettings makeSettings(final boolean overwrite, final Rotation rotation) {
+            BlockIgnoreProcessor processor = overwrite ? BlockIgnoreProcessor.STRUCTURE_BLOCK : BlockIgnoreProcessor.STRUCTURE_AND_AIR;
+            return new StructurePlaceSettings().setIgnoreEntities(true).addProcessor(processor).setRotation(rotation);
         }
 
         @Override
-        protected ResourceLocation makeTemplateLocation() {
-            return makeResourceLocation(this.templateName);
+        protected Identifier makeTemplateLocation() {
+            return makeIdentifier(this.templateName);
         }
 
-        private static ResourceLocation makeResourceLocation(String string) {
-            return ResourceLocation.withDefaultNamespace("end_city/" + string);
+        private static Identifier makeIdentifier(final String templateName) {
+            return Identifier.withDefaultNamespace("end_city/" + templateName);
         }
 
         @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
-            compoundTag.putBoolean("OW", this.placeSettings.getProcessors().get(0) == BlockIgnoreProcessor.STRUCTURE_BLOCK);
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
+            tag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
+            tag.putBoolean("OW", this.placeSettings.getProcessors().get(0) == BlockIgnoreProcessor.STRUCTURE_BLOCK);
         }
 
         @Override
         protected void handleDataMarker(
-            String string, BlockPos blockPos, ServerLevelAccessor serverLevelAccessor, RandomSource randomSource, BoundingBox boundingBox
+            final String markerId, final BlockPos position, final ServerLevelAccessor level, final RandomSource random, final BoundingBox chunkBB
         ) {
-            if (string.startsWith("Chest")) {
-                BlockPos blockPos2 = blockPos.below();
-                if (boundingBox.isInside(blockPos2)) {
-                    RandomizableContainer.setBlockEntityLootTable(serverLevelAccessor, randomSource, blockPos2, BuiltInLootTables.END_CITY_TREASURE);
+            if (markerId.startsWith("Chest")) {
+                BlockPos chestPosition = position.below();
+                if (chunkBB.isInside(chestPosition)) {
+                    RandomizableContainer.setBlockEntityLootTable(level, random, chestPosition, BuiltInLootTables.END_CITY_TREASURE);
                 }
-            } else if (boundingBox.isInside(blockPos) && Level.isInSpawnableBounds(blockPos)) {
-                if (string.startsWith("Sentry")) {
-                    Shulker shulker = EntityType.SHULKER.create(serverLevelAccessor.getLevel(), EntitySpawnReason.STRUCTURE);
-                    if (shulker != null) {
-                        shulker.setPos(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
-                        serverLevelAccessor.addFreshEntity(shulker);
+            } else if (chunkBB.isInside(position) && Level.isInSpawnableBounds(position)) {
+                if (markerId.startsWith("Sentry")) {
+                    Shulker sentry = EntityType.SHULKER.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+                    if (sentry != null) {
+                        sentry.setPos(position.getX() + 0.5, position.getY(), position.getZ() + 0.5);
+                        level.addFreshEntity(sentry);
                     }
-                } else if (string.startsWith("Elytra")) {
-                    ItemFrame itemFrame = new ItemFrame(serverLevelAccessor.getLevel(), blockPos, this.placeSettings.getRotation().rotate(Direction.SOUTH));
+                } else if (markerId.startsWith("Elytra")) {
+                    ItemFrame itemFrame = new ItemFrame(level.getLevel(), position, this.placeSettings.getRotation().rotate(Direction.SOUTH));
                     itemFrame.setItem(new ItemStack(Items.ELYTRA), false);
-                    serverLevelAccessor.addFreshEntity(itemFrame);
+                    level.addFreshEntity(itemFrame);
                 }
             }
         }
     }
 
-    interface SectionGenerator {
+    private interface SectionGenerator {
         void init();
 
         boolean generate(
             StructureTemplateManager structureTemplateManager,
-            int i,
-            EndCityPieces.EndCityPiece endCityPiece,
-            BlockPos blockPos,
-            List<StructurePiece> list,
-            RandomSource randomSource
+            int genDepth,
+            EndCityPieces.EndCityPiece parent,
+            BlockPos offset,
+            List<StructurePiece> pieces,
+            RandomSource random
         );
     }
 }

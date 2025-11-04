@@ -14,28 +14,30 @@ public record AnimationMetadataSection(
     Optional<List<AnimationFrame>> frames, Optional<Integer> frameWidth, Optional<Integer> frameHeight, int defaultFrameTime, boolean interpolatedFrames
 ) {
     public static final Codec<AnimationMetadataSection> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 AnimationFrame.CODEC.listOf().optionalFieldOf("frames").forGetter(AnimationMetadataSection::frames),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("width").forGetter(AnimationMetadataSection::frameWidth),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("height").forGetter(AnimationMetadataSection::frameHeight),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("frametime", 1).forGetter(AnimationMetadataSection::defaultFrameTime),
                 Codec.BOOL.optionalFieldOf("interpolate", false).forGetter(AnimationMetadataSection::interpolatedFrames)
             )
-            .apply(instance, AnimationMetadataSection::new)
+            .apply(i, AnimationMetadataSection::new)
     );
     public static final MetadataSectionType<AnimationMetadataSection> TYPE = new MetadataSectionType<>("animation", CODEC);
 
-    public FrameSize calculateFrameSize(int i, int j) {
+    public FrameSize calculateFrameSize(final int spriteWidth, final int spriteHeight) {
         if (this.frameWidth.isPresent()) {
-            return this.frameHeight.isPresent() ? new FrameSize(this.frameWidth.get(), this.frameHeight.get()) : new FrameSize(this.frameWidth.get(), j);
+            return this.frameHeight.isPresent()
+                ? new FrameSize(this.frameWidth.get(), this.frameHeight.get())
+                : new FrameSize(this.frameWidth.get(), spriteHeight);
         }
 
         if (this.frameHeight.isPresent()) {
-            return new FrameSize(i, this.frameHeight.get());
+            return new FrameSize(spriteWidth, this.frameHeight.get());
         }
 
-        int k = Math.min(i, j);
-        return new FrameSize(k, k);
+        int minDimension = Math.min(spriteWidth, spriteHeight);
+        return new FrameSize(minDimension, minDimension);
     }
 }
 

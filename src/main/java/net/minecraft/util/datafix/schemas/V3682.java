@@ -6,12 +6,12 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class V3682 extends NamespacedSchema {
-    public V3682(int i, Schema schema) {
-        super(i, schema);
+    public V3682(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerBlockEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
         schema.register(map, "minecraft:crafter", () -> V1458.nameableInventory(schema));
         return map;

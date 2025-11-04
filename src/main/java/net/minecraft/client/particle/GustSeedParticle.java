@@ -12,21 +12,23 @@ public class GustSeedParticle extends NoRenderParticle {
     private final double scale;
     private final int tickDelayInBetween;
 
-    GustSeedParticle(ClientLevel clientLevel, double d, double e, double f, double g, int i, int j) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0);
-        this.scale = g;
-        this.lifetime = i;
-        this.tickDelayInBetween = j;
+    private GustSeedParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double scale, final int lifetime, final int tickDelayInBetween
+    ) {
+        super(level, x, y, z, 0.0, 0.0, 0.0);
+        this.scale = scale;
+        this.lifetime = lifetime;
+        this.tickDelayInBetween = tickDelayInBetween;
     }
 
     @Override
     public void tick() {
         if (this.age % (this.tickDelayInBetween + 1) == 0) {
             for (int i = 0; i < 3; i++) {
-                double d = this.x + (this.random.nextDouble() - this.random.nextDouble()) * this.scale;
-                double e = this.y + (this.random.nextDouble() - this.random.nextDouble()) * this.scale;
-                double f = this.z + (this.random.nextDouble() - this.random.nextDouble()) * this.scale;
-                this.level.addParticle(ParticleTypes.GUST, d, e, f, (float)this.age / this.lifetime, 0.0, 0.0);
+                double x = this.x + (this.random.nextDouble() - this.random.nextDouble()) * this.scale;
+                double y = this.y + (this.random.nextDouble() - this.random.nextDouble()) * this.scale;
+                double z = this.z + (this.random.nextDouble() - this.random.nextDouble()) * this.scale;
+                this.level.addParticle(ParticleTypes.GUST, x, y, z, (float)this.age / this.lifetime, 0.0, 0.0);
             }
         }
 
@@ -41,24 +43,24 @@ public class GustSeedParticle extends NoRenderParticle {
         private final int lifetime;
         private final int tickDelayInBetween;
 
-        public Provider(double d, int i, int j) {
-            this.scale = d;
-            this.lifetime = i;
-            this.tickDelayInBetween = j;
+        public Provider(final double scale, final int lifetime, final int tickDelayInBetween) {
+            this.scale = scale;
+            this.lifetime = lifetime;
+            this.tickDelayInBetween = tickDelayInBetween;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new GustSeedParticle(clientLevel, d, e, f, this.scale, this.lifetime, this.tickDelayInBetween);
+            return new GustSeedParticle(level, x, y, z, this.scale, this.lifetime, this.tickDelayInBetween);
         }
     }
 }

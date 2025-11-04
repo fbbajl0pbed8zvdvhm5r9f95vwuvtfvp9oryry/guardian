@@ -53,10 +53,10 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     private @Nullable SynchronizeRegistriesTask synchronizeRegistriesTask;
     private @Nullable PrepareSpawnTask prepareSpawnTask;
 
-    public ServerConfigurationPacketListenerImpl(MinecraftServer minecraftServer, Connection connection, CommonListenerCookie commonListenerCookie) {
-        super(minecraftServer, connection, commonListenerCookie);
-        this.gameProfile = commonListenerCookie.gameProfile();
-        this.clientInformation = commonListenerCookie.clientInformation();
+    public ServerConfigurationPacketListenerImpl(final MinecraftServer server, final Connection connection, final CommonListenerCookie cookie) {
+        super(server, connection, cookie);
+        this.gameProfile = cookie.gameProfile();
+        this.clientInformation = cookie.clientInformation();
     }
 
     @Override
@@ -65,14 +65,14 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     }
 
     @Override
-    public void onDisconnect(DisconnectionDetails disconnectionDetails) {
-        LOGGER.info("{} ({}) lost connection: {}", this.gameProfile.name(), this.gameProfile.id(), disconnectionDetails.reason().getString());
+    public void onDisconnect(final DisconnectionDetails details) {
+        LOGGER.info("{} ({}) lost connection: {}", this.gameProfile.name(), this.gameProfile.id(), details.reason().getString());
         if (this.prepareSpawnTask != null) {
             this.prepareSpawnTask.close();
             this.prepareSpawnTask = null;
         }
 
-        super.onDisconnect(disconnectionDetails);
+        super.onDisconnect(details);
     }
 
     @Override
@@ -87,14 +87,14 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
             this.send(new ClientboundServerLinksPacket(serverLinks.untrust()));
         }
 
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess = this.server.registries();
-        List<KnownPack> list = this.server
+        LayeredRegistryAccess<RegistryLayer> registries = this.server.registries();
+        List<KnownPack> knownPacks = this.server
             .getResourceManager()
             .listPacks()
             .flatMap(packResources -> packResources.location().knownPackInfo().stream())
             .toList();
         this.send(new ClientboundUpdateEnabledFeaturesPacket(FeatureFlags.REGISTRY.toNames(this.server.getWorldData().enabledFeatures())));
-        this.synchronizeRegistriesTask = new SynchronizeRegistriesTask(list, layeredRegistryAccess);
+        this.synchronizeRegistriesTask = new SynchronizeRegistriesTask(knownPacks, registries);
         this.configurationTasks.add(this.synchronizeRegistriesTask);
         this.addOptionalTasks();
         this.returnToWorld();
@@ -108,59 +108,57 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     }
 
     private void addOptionalTasks() {
-        Map<String, String> map = this.server.getCodeOfConducts();
-        if (!map.isEmpty()) {
+        Map<String, String> codeOfConducts = this.server.getCodeOfConducts();
+        if (!codeOfConducts.isEmpty()) {
             this.configurationTasks.add(new ServerCodeOfConductConfigurationTask(() -> {
-                String string = map.get(this.clientInformation.language().toLowerCase(Locale.ROOT));
-                if (string == null) {
-                    string = map.get("en_us");
+                String codeOfConduct = codeOfConducts.get(this.clientInformation.language().toLowerCase(Locale.ROOT));
+                if (codeOfConduct == null) {
+                    codeOfConduct = codeOfConducts.get("en_us");
                 }
 
-                if (string == null) {
-                    string = map.values().iterator().next();
+                if (codeOfConduct == null) {
+                    codeOfConduct = codeOfConducts.values().iterator().next();
                 }
 
-                return string;
+                return codeOfConduct;
             }));
         }
 
-        this.server
-            .getServerResourcePack()
-            .ifPresent(serverResourcePackInfo -> this.configurationTasks.add(new ServerResourcePackConfigurationTask(serverResourcePackInfo)));
+        this.server.getServerResourcePack().ifPresent(info -> this.configurationTasks.add(new ServerResourcePackConfigurationTask(info)));
     }
 
     @Override
-    public void handleClientInformation(ServerboundClientInformationPacket serverboundClientInformationPacket) {
-        this.clientInformation = serverboundClientInformationPacket.information();
+    public void handleClientInformation(final ServerboundClientInformationPacket packet) {
+        this.clientInformation = packet.information();
     }
 
     @Override
-    public void handleResourcePackResponse(ServerboundResourcePackPacket serverboundResourcePackPacket) {
-        super.handleResourcePackResponse(serverboundResourcePackPacket);
-        if (serverboundResourcePackPacket.action().isTerminal()) {
+    public void handleResourcePackResponse(final ServerboundResourcePackPacket packet) {
+        super.handleResourcePackResponse(packet);
+        if (packet.action().isTerminal()) {
             this.finishCurrentTask(ServerResourcePackConfigurationTask.TYPE);
         }
     }
 
     @Override
-    public void handleSelectKnownPacks(ServerboundSelectKnownPacks serverboundSelectKnownPacks) {
-        PacketUtils.ensureRunningOnSameThread(serverboundSelectKnownPacks, this, this.server.packetProcessor());
+    public void handleSelectKnownPacks(final ServerboundSelectKnownPacks packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.server.packetProcessor());
         if (this.synchronizeRegistriesTask == null) {
             throw new IllegalStateException("Unexpected response from client: received pack selection, but no negotiation ongoing");
         }
 
-        this.synchronizeRegistriesTask.handleResponse(serverboundSelectKnownPacks.knownPacks(), this::send);
+        this.synchronizeRegistriesTask.handleResponse(packet.knownPacks(), this::send);
         this.finishCurrentTask(SynchronizeRegistriesTask.TYPE);
     }
 
     @Override
-    public void handleAcceptCodeOfConduct(ServerboundAcceptCodeOfConductPacket serverboundAcceptCodeOfConductPacket) {
+    public void handleAcceptCodeOfConduct(final ServerboundAcceptCodeOfConductPacket packet) {
         this.finishCurrentTask(ServerCodeOfConductConfigurationTask.TYPE);
     }
 
     @Override
-    public void handleConfigurationFinished(ServerboundFinishConfigurationPacket serverboundFinishConfigurationPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundFinishConfigurationPacket, this, this.server.packetProcessor());
+    public void handleConfigurationFinished(final ServerboundFinishConfigurationPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.server.packetProcessor());
         this.finishCurrentTask(JoinWorldTask.TYPE);
         this.connection.setupOutboundProtocol(GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())));
 
@@ -171,15 +169,15 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
                 return;
             }
 
-            Component component = playerList.canPlayerLogin(this.connection.getRemoteAddress(), new NameAndId(this.gameProfile));
-            if (component != null) {
-                this.disconnect(component);
+            Component loginError = playerList.canPlayerLogin(this.connection.getRemoteAddress(), new NameAndId(this.gameProfile));
+            if (loginError != null) {
+                this.disconnect(loginError);
                 return;
             }
 
             Objects.requireNonNull(this.prepareSpawnTask).spawnPlayer(this.connection, this.createCookie(this.clientInformation));
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't place player in world", exception);
+        } catch (Exception e) {
+            LOGGER.error("Couldn't place player in world", e);
             this.disconnect(DISCONNECT_REASON_INVALID_DATA);
         }
     }
@@ -187,14 +185,14 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     @Override
     public void tick() {
         this.keepConnectionAlive();
-        ConfigurationTask configurationTask = this.currentTask;
-        if (configurationTask != null) {
+        ConfigurationTask task = this.currentTask;
+        if (task != null) {
             try {
-                if (configurationTask.tick()) {
-                    this.finishCurrentTask(configurationTask.type());
+                if (task.tick()) {
+                    this.finishCurrentTask(task.type());
                 }
-            } catch (Exception exception) {
-                LOGGER.error("Failed to tick configuration task {}", configurationTask.type(), exception);
+            } catch (Exception e) {
+                LOGGER.error("Failed to tick configuration task {}", task.type(), e);
                 this.disconnect(DISCONNECT_REASON_CONFIGURATION_ERROR);
             }
         }
@@ -210,24 +208,24 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
         }
 
         if (this.isAcceptingMessages()) {
-            ConfigurationTask configurationTask = this.configurationTasks.poll();
-            if (configurationTask != null) {
-                this.currentTask = configurationTask;
+            ConfigurationTask task = this.configurationTasks.poll();
+            if (task != null) {
+                this.currentTask = task;
 
                 try {
-                    configurationTask.start(this::send);
-                } catch (Exception exception) {
-                    LOGGER.error("Failed to start configuration task {}", configurationTask.type(), exception);
+                    task.start(this::send);
+                } catch (Exception e) {
+                    LOGGER.error("Failed to start configuration task {}", task.type(), e);
                     this.disconnect(DISCONNECT_REASON_CONFIGURATION_ERROR);
                 }
             }
         }
     }
 
-    private void finishCurrentTask(ConfigurationTask.Type type) {
-        ConfigurationTask.Type type2 = this.currentTask != null ? this.currentTask.type() : null;
-        if (!type.equals(type2)) {
-            throw new IllegalStateException("Unexpected request for task finish, current task: " + type2 + ", requested: " + type);
+    private void finishCurrentTask(final ConfigurationTask.Type taskTypeToFinish) {
+        ConfigurationTask.Type currentTaskType = this.currentTask != null ? this.currentTask.type() : null;
+        if (!taskTypeToFinish.equals(currentTaskType)) {
+            throw new IllegalStateException("Unexpected request for task finish, current task: " + currentTaskType + ", requested: " + taskTypeToFinish);
         }
 
         this.currentTask = null;

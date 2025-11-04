@@ -16,64 +16,61 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
     private final Codec<E> elementCodec;
     private final boolean allowInline;
 
-    public static <E> RegistryFileCodec<E> create(ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec) {
-        return create(resourceKey, codec, true);
+    public static <E> RegistryFileCodec<E> create(final ResourceKey<? extends Registry<E>> registryKey, final Codec<E> elementCodec) {
+        return create(registryKey, elementCodec, true);
     }
 
-    public static <E> RegistryFileCodec<E> create(ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, boolean bl) {
-        return new RegistryFileCodec<>(resourceKey, codec, bl);
+    public static <E> RegistryFileCodec<E> create(final ResourceKey<? extends Registry<E>> registryKey, final Codec<E> elementCodec, final boolean allowInline) {
+        return new RegistryFileCodec<>(registryKey, elementCodec, allowInline);
     }
 
-    private RegistryFileCodec(ResourceKey<? extends Registry<E>> resourceKey, Codec<E> codec, boolean bl) {
-        this.registryKey = resourceKey;
-        this.elementCodec = codec;
-        this.allowInline = bl;
+    private RegistryFileCodec(final ResourceKey<? extends Registry<E>> registryKey, final Codec<E> elementCodec, final boolean allowInline) {
+        this.registryKey = registryKey;
+        this.elementCodec = elementCodec;
+        this.allowInline = allowInline;
     }
 
-    public <T> DataResult<T> encode(Holder<E> holder, DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<?> registryOps) {
-            Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
-            if (optional.isPresent()) {
-                if (!holder.canSerializeIn(optional.get())) {
-                    return DataResult.error(() -> "Element " + holder + " is not valid in current registry set");
+    public <T> DataResult<T> encode(final Holder<E> input, final DynamicOps<T> ops, final T prefix) {
+        if (ops instanceof RegistryOps<?> registryOps) {
+            Optional<HolderOwner<E>> maybeOwner = registryOps.owner(this.registryKey);
+            if (maybeOwner.isPresent()) {
+                if (!input.canSerializeIn(maybeOwner.get())) {
+                    return DataResult.error(() -> "Element " + input + " is not valid in current registry set");
                 }
 
-                return holder.unwrap()
-                    .map(
-                        resourceKey -> ResourceLocation.CODEC.encode(resourceKey.location(), dynamicOps, object),
-                        object2 -> this.elementCodec.encode((E)object2, dynamicOps, object)
-                    );
+                return input.unwrap()
+                    .map(id -> Identifier.CODEC.encode(id.identifier(), ops, prefix), value -> this.elementCodec.encode((E)value, ops, prefix));
             }
         }
 
-        return this.elementCodec.encode(holder.value(), dynamicOps, object);
+        return this.elementCodec.encode(input.value(), ops, prefix);
     }
 
     @Override
-    public <T> DataResult<Pair<Holder<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<?> registryOps) {
-            Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
-            if (optional.isEmpty()) {
+    public <T> DataResult<Pair<Holder<E>, T>> decode(final DynamicOps<T> ops, final T input) {
+        if (ops instanceof RegistryOps<?> registryOps) {
+            Optional<HolderGetter<E>> maybeLookup = registryOps.getter(this.registryKey);
+            if (maybeLookup.isEmpty()) {
                 return DataResult.error(() -> "Registry does not exist: " + this.registryKey);
             }
 
-            HolderGetter<E> holderGetter = optional.get();
-            DataResult<Pair<ResourceLocation, T>> dataResult = ResourceLocation.CODEC.decode(dynamicOps, object);
-            if (dataResult.result().isEmpty()) {
+            HolderGetter<E> lookup = maybeLookup.get();
+            DataResult<Pair<Identifier, T>> decoded = Identifier.CODEC.decode(ops, input);
+            if (decoded.result().isEmpty()) {
                 return !this.allowInline
                     ? DataResult.error(() -> "Inline definitions not allowed here")
-                    : this.elementCodec.decode(dynamicOps, object).map(pairx -> pairx.mapFirst(Holder::direct));
+                    : this.elementCodec.decode(ops, input).map(p -> p.mapFirst(Holder::direct));
             }
 
-            Pair<ResourceLocation, T> pair = dataResult.result().get();
-            ResourceKey<E> resourceKey = ResourceKey.create(this.registryKey, pair.getFirst());
-            return holderGetter.get(resourceKey)
+            Pair<Identifier, T> pair = decoded.result().get();
+            ResourceKey<E> elementKey = ResourceKey.create(this.registryKey, pair.getFirst());
+            return lookup.get(elementKey)
                 .map(DataResult::success)
-                .orElseGet(() -> DataResult.error(() -> "Failed to get element " + resourceKey))
-                .<Pair<Holder<E>, T>>map(reference -> Pair.of(reference, pair.getSecond()))
+                .orElseGet(() -> DataResult.error(() -> "Failed to get element " + elementKey))
+                .<Pair<Holder<E>, T>>map(h -> Pair.of(h, pair.getSecond()))
                 .setLifecycle(Lifecycle.stable());
         } else {
-            return this.elementCodec.decode(dynamicOps, object).map(pairx -> pairx.mapFirst(Holder::direct));
+            return this.elementCodec.decode(ops, input).map(p -> p.mapFirst(Holder::direct));
         }
     }
 

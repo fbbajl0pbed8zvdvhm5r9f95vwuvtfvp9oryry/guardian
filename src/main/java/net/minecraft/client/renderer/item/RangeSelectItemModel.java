@@ -28,65 +28,67 @@ public class RangeSelectItemModel implements ItemModel {
     private final ItemModel[] models;
     private final ItemModel fallback;
 
-    RangeSelectItemModel(RangeSelectItemModelProperty rangeSelectItemModelProperty, float f, float[] fs, ItemModel[] itemModels, ItemModel itemModel) {
-        this.property = rangeSelectItemModelProperty;
-        this.thresholds = fs;
-        this.models = itemModels;
-        this.fallback = itemModel;
-        this.scale = f;
+    private RangeSelectItemModel(
+        final RangeSelectItemModelProperty property, final float scale, final float[] thresholds, final ItemModel[] models, final ItemModel fallback
+    ) {
+        this.property = property;
+        this.thresholds = thresholds;
+        this.models = models;
+        this.fallback = fallback;
+        this.scale = scale;
     }
 
-    private static int lastIndexLessOrEqual(float[] fs, float f) {
-        if (fs.length < 16) {
-            for (int i = 0; i < fs.length; i++) {
-                if (fs[i] > f) {
+    private static int lastIndexLessOrEqual(final float[] haystack, final float needle) {
+        if (haystack.length < 16) {
+            for (int i = 0; i < haystack.length; i++) {
+                if (haystack[i] > needle) {
                     return i - 1;
                 }
             }
 
-            return fs.length - 1;
+            return haystack.length - 1;
         } else {
-            int j = Arrays.binarySearch(fs, f);
-            if (j < 0) {
-                int k = ~j;
-                return k - 1;
+            int index = Arrays.binarySearch(haystack, needle);
+            if (index < 0) {
+                int insertionPoint = ~index;
+                return insertionPoint - 1;
             } else {
-                return j;
+                return index;
             }
         }
     }
 
     @Override
     public void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        final ItemStackRenderState output,
+        final ItemStack item,
+        final ItemModelResolver resolver,
+        final ItemDisplayContext displayContext,
+        final @Nullable ClientLevel level,
+        final @Nullable ItemOwner owner,
+        final int seed
     ) {
-        itemStackRenderState.appendModelIdentityElement(this);
-        float f = this.property.get(itemStack, clientLevel, itemOwner, i) * this.scale;
-        ItemModel itemModel;
-        if (Float.isNaN(f)) {
-            itemModel = this.fallback;
+        output.appendModelIdentityElement(this);
+        float value = this.property.get(item, level, owner, seed) * this.scale;
+        ItemModel selectedModel;
+        if (Float.isNaN(value)) {
+            selectedModel = this.fallback;
         } else {
-            int j = lastIndexLessOrEqual(this.thresholds, f);
-            itemModel = j == -1 ? this.fallback : this.models[j];
+            int index = lastIndexLessOrEqual(this.thresholds, value);
+            selectedModel = index == -1 ? this.fallback : this.models[index];
         }
 
-        itemModel.update(itemStackRenderState, itemStack, itemModelResolver, itemDisplayContext, clientLevel, itemOwner, i);
+        selectedModel.update(output, item, resolver, displayContext, level, owner, seed);
     }
 
     @Environment(EnvType.CLIENT)
     public record Entry(float threshold, ItemModel.Unbaked model) {
         public static final Codec<RangeSelectItemModel.Entry> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.FLOAT.fieldOf("threshold").forGetter(RangeSelectItemModel.Entry::threshold),
                     ItemModels.CODEC.fieldOf("model").forGetter(RangeSelectItemModel.Entry::model)
                 )
-                .apply(instance, RangeSelectItemModel.Entry::new)
+                .apply(i, RangeSelectItemModel.Entry::new)
         );
         public static final Comparator<RangeSelectItemModel.Entry> BY_THRESHOLD = Comparator.comparingDouble(RangeSelectItemModel.Entry::threshold);
     }
@@ -95,13 +97,13 @@ public class RangeSelectItemModel implements ItemModel {
     public record Unbaked(RangeSelectItemModelProperty property, float scale, List<RangeSelectItemModel.Entry> entries, Optional<ItemModel.Unbaked> fallback)
         implements ItemModel.Unbaked {
         public static final MapCodec<RangeSelectItemModel.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     RangeSelectItemModelProperties.MAP_CODEC.forGetter(RangeSelectItemModel.Unbaked::property),
                     Codec.FLOAT.optionalFieldOf("scale", 1.0F).forGetter(RangeSelectItemModel.Unbaked::scale),
                     RangeSelectItemModel.Entry.CODEC.listOf().fieldOf("entries").forGetter(RangeSelectItemModel.Unbaked::entries),
                     ItemModels.CODEC.optionalFieldOf("fallback").forGetter(RangeSelectItemModel.Unbaked::fallback)
                 )
-                .apply(instance, RangeSelectItemModel.Unbaked::new)
+                .apply(i, RangeSelectItemModel.Unbaked::new)
         );
 
         @Override
@@ -110,25 +112,25 @@ public class RangeSelectItemModel implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext bakingContext) {
-            float[] fs = new float[this.entries.size()];
-            ItemModel[] itemModels = new ItemModel[this.entries.size()];
-            List<RangeSelectItemModel.Entry> list = new ArrayList<>(this.entries);
-            list.sort(RangeSelectItemModel.Entry.BY_THRESHOLD);
+        public ItemModel bake(final ItemModel.BakingContext context) {
+            float[] thresholds = new float[this.entries.size()];
+            ItemModel[] models = new ItemModel[this.entries.size()];
+            List<RangeSelectItemModel.Entry> mutableEntries = new ArrayList<>(this.entries);
+            mutableEntries.sort(RangeSelectItemModel.Entry.BY_THRESHOLD);
 
-            for (int i = 0; i < list.size(); i++) {
-                RangeSelectItemModel.Entry entry = list.get(i);
-                fs[i] = entry.threshold;
-                itemModels[i] = entry.model.bake(bakingContext);
+            for (int i = 0; i < mutableEntries.size(); i++) {
+                RangeSelectItemModel.Entry entry = mutableEntries.get(i);
+                thresholds[i] = entry.threshold;
+                models[i] = entry.model.bake(context);
             }
 
-            ItemModel itemModel = this.fallback.<ItemModel>map(unbaked -> unbaked.bake(bakingContext)).orElse(bakingContext.missingItemModel());
-            return new RangeSelectItemModel(this.property, this.scale, fs, itemModels, itemModel);
+            ItemModel bakedFallback = this.fallback.<ItemModel>map(m -> m.bake(context)).orElse(context.missingItemModel());
+            return new RangeSelectItemModel(this.property, this.scale, thresholds, models, bakedFallback);
         }
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
-            this.fallback.ifPresent(unbaked -> unbaked.resolveDependencies(resolver));
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
+            this.fallback.ifPresent(m -> m.resolveDependencies(resolver));
             this.entries.forEach(entry -> entry.model.resolveDependencies(resolver));
         }
     }

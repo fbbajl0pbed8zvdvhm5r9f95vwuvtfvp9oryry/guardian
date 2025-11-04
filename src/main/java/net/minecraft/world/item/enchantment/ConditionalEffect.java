@@ -11,32 +11,32 @@ import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public record ConditionalEffect<T>(T effect, Optional<LootItemCondition> requirements) {
-    public static Codec<LootItemCondition> conditionCodec(ContextKeySet contextKeySet) {
+    public static Codec<LootItemCondition> conditionCodec(final ContextKeySet paramsSet) {
         return LootItemCondition.DIRECT_CODEC
             .validate(
-                lootItemCondition -> {
-                    ProblemReporter.Collector collector = new ProblemReporter.Collector();
-                    ValidationContext validationContext = new ValidationContext(collector, contextKeySet);
-                    lootItemCondition.validate(validationContext);
-                    return !collector.isEmpty()
-                        ? DataResult.error(() -> "Validation error in enchantment effect condition: " + collector.getReport())
-                        : DataResult.success(lootItemCondition);
+                condition -> {
+                    ProblemReporter.Collector problemCollector = new ProblemReporter.Collector();
+                    ValidationContext validationContext = new ValidationContext(problemCollector, paramsSet);
+                    condition.validate(validationContext);
+                    return !problemCollector.isEmpty()
+                        ? DataResult.error(() -> "Validation error in enchantment effect condition: " + problemCollector.getReport())
+                        : DataResult.success(condition);
                 }
             );
     }
 
-    public static <T> Codec<ConditionalEffect<T>> codec(Codec<T> codec, ContextKeySet contextKeySet) {
+    public static <T> Codec<ConditionalEffect<T>> codec(final Codec<T> effectCodec, final ContextKeySet paramsSet) {
         return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    codec.fieldOf("effect").forGetter(ConditionalEffect::effect),
-                    conditionCodec(contextKeySet).optionalFieldOf("requirements").forGetter(ConditionalEffect::requirements)
+            i -> i.group(
+                    effectCodec.fieldOf("effect").forGetter(ConditionalEffect::effect),
+                    conditionCodec(paramsSet).optionalFieldOf("requirements").forGetter(ConditionalEffect::requirements)
                 )
-                .apply(instance, ConditionalEffect::new)
+                .apply(i, ConditionalEffect::new)
         );
     }
 
-    public boolean matches(LootContext lootContext) {
-        return this.requirements.isEmpty() ? true : this.requirements.get().test(lootContext);
+    public boolean matches(final LootContext context) {
+        return this.requirements.isEmpty() ? true : this.requirements.get().test(context);
     }
 }
 

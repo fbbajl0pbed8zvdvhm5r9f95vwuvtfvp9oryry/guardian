@@ -21,33 +21,33 @@ public class CachedOrthoProjectionMatrixBuffer implements AutoCloseable {
     private float width;
     private float height;
 
-    public CachedOrthoProjectionMatrixBuffer(String string, float f, float g, boolean bl) {
-        this.zNear = f;
-        this.zFar = g;
-        this.invertY = bl;
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.buffer = gpuDevice.createBuffer(() -> "Projection matrix UBO " + string, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
+    public CachedOrthoProjectionMatrixBuffer(final String name, final float zNear, final float zFar, final boolean invertY) {
+        this.zNear = zNear;
+        this.zFar = zFar;
+        this.invertY = invertY;
+        GpuDevice device = RenderSystem.getDevice();
+        this.buffer = device.createBuffer(() -> "Projection matrix UBO " + name, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
         this.bufferSlice = this.buffer.slice(0, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
     }
 
-    public GpuBufferSlice getBuffer(float f, float g) {
-        if (this.width != f || this.height != g) {
-            Matrix4f matrix4f = this.createProjectionMatrix(f, g);
+    public GpuBufferSlice getBuffer(final float width, final float height) {
+        if (this.width != width || this.height != height) {
+            Matrix4f projectionMatrix = this.createProjectionMatrix(width, height);
 
-            try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(matrix4f).get();
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                ByteBuffer byteBuffer = Std140Builder.onStack(stack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(projectionMatrix).get();
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), byteBuffer);
             }
 
-            this.width = f;
-            this.height = g;
+            this.width = width;
+            this.height = height;
         }
 
         return this.bufferSlice;
     }
 
-    private Matrix4f createProjectionMatrix(float f, float g) {
-        return new Matrix4f().setOrtho(0.0F, f, this.invertY ? g : 0.0F, this.invertY ? 0.0F : g, this.zNear, this.zFar);
+    private Matrix4f createProjectionMatrix(final float width, final float height) {
+        return new Matrix4f().setOrtho(0.0F, width, this.invertY ? height : 0.0F, this.invertY ? 0.0F : height, this.zNear, this.zFar);
     }
 
     @Override

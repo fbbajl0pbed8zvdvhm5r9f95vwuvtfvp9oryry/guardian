@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
@@ -14,11 +14,11 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public abstract class ItemCombinerScreen<T extends ItemCombinerMenu> extends AbstractContainerScreen<T> implements ContainerListener {
-    private final ResourceLocation menuResource;
+    private final Identifier menuResource;
 
-    public ItemCombinerScreen(T itemCombinerMenu, Inventory inventory, Component component, ResourceLocation resourceLocation) {
-        super(itemCombinerMenu, inventory, component);
-        this.menuResource = resourceLocation;
+    public ItemCombinerScreen(final T menu, final Inventory inventory, final Component title, final Identifier menuResource) {
+        super(menu, inventory, title);
+        this.menuResource = menuResource;
     }
 
     protected void subInit() {
@@ -38,25 +38,25 @@ public abstract class ItemCombinerScreen<T extends ItemCombinerMenu> extends Abs
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        this.renderTooltip(guiGraphics, i, j);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        this.renderTooltip(graphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.menuResource, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        this.renderErrorIcon(guiGraphics, this.leftPos, this.topPos);
+    protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, this.menuResource, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        this.renderErrorIcon(graphics, this.leftPos, this.topPos);
     }
 
-    protected abstract void renderErrorIcon(GuiGraphics guiGraphics, int i, int j);
+    protected abstract void renderErrorIcon(final GuiGraphics graphics, final int xo, final int yo);
 
     @Override
-    public void dataChanged(AbstractContainerMenu abstractContainerMenu, int i, int j) {
+    public void dataChanged(final AbstractContainerMenu container, final int id, final int value) {
     }
 
     @Override
-    public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
+    public void slotChanged(final AbstractContainerMenu container, final int slotIndex, final ItemStack itemStack) {
     }
 }
 

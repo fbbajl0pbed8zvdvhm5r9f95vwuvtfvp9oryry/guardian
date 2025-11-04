@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface WindowEventHandler {
-    void setWindowActive(boolean bl);
+    void setWindowActive(final boolean windowActive);
 
     void resizeDisplay();
 

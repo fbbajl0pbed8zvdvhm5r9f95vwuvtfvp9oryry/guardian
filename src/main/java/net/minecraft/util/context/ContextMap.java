@@ -11,71 +11,71 @@ import org.jspecify.annotations.Nullable;
 public class ContextMap {
     private final Map<ContextKey<?>, Object> params;
 
-    ContextMap(Map<ContextKey<?>, Object> map) {
-        this.params = map;
+    private ContextMap(final Map<ContextKey<?>, Object> params) {
+        this.params = params;
     }
 
-    public boolean has(ContextKey<?> contextKey) {
-        return this.params.containsKey(contextKey);
+    public boolean has(final ContextKey<?> key) {
+        return this.params.containsKey(key);
     }
 
-    public <T> T getOrThrow(ContextKey<T> contextKey) {
-        T object = (T)this.params.get(contextKey);
-        if (object == null) {
-            throw new NoSuchElementException(contextKey.name().toString());
+    public <T> T getOrThrow(final ContextKey<T> key) {
+        T value = (T)this.params.get(key);
+        if (value == null) {
+            throw new NoSuchElementException(key.name().toString());
         } else {
-            return object;
+            return value;
         }
     }
 
-    public <T> @Nullable T getOptional(ContextKey<T> contextKey) {
-        return (T)this.params.get(contextKey);
+    public <T> @Nullable T getOptional(final ContextKey<T> key) {
+        return (T)this.params.get(key);
     }
 
     @Contract("_,!null->!null; _,_->_")
-    public <T> @Nullable T getOrDefault(ContextKey<T> contextKey, @Nullable T object) {
-        return (T)this.params.getOrDefault(contextKey, object);
+    public <T> @Nullable T getOrDefault(final ContextKey<T> param, final @Nullable T _default) {
+        return (T)this.params.getOrDefault(param, _default);
     }
 
     public static class Builder {
         private final Map<ContextKey<?>, Object> params = new IdentityHashMap<>();
 
-        public <T> ContextMap.Builder withParameter(ContextKey<T> contextKey, T object) {
-            this.params.put(contextKey, object);
+        public <T> ContextMap.Builder withParameter(final ContextKey<T> param, final T value) {
+            this.params.put(param, value);
             return this;
         }
 
-        public <T> ContextMap.Builder withOptionalParameter(ContextKey<T> contextKey, @Nullable T object) {
-            if (object == null) {
-                this.params.remove(contextKey);
+        public <T> ContextMap.Builder withOptionalParameter(final ContextKey<T> param, final @Nullable T value) {
+            if (value == null) {
+                this.params.remove(param);
             } else {
-                this.params.put(contextKey, object);
+                this.params.put(param, value);
             }
 
             return this;
         }
 
-        public <T> T getParameter(ContextKey<T> contextKey) {
-            T object = (T)this.params.get(contextKey);
-            if (object == null) {
-                throw new NoSuchElementException(contextKey.name().toString());
+        public <T> T getParameter(final ContextKey<T> param) {
+            T value = (T)this.params.get(param);
+            if (value == null) {
+                throw new NoSuchElementException(param.name().toString());
             } else {
-                return object;
+                return value;
             }
         }
 
-        public <T> @Nullable T getOptionalParameter(ContextKey<T> contextKey) {
-            return (T)this.params.get(contextKey);
+        public <T> @Nullable T getOptionalParameter(final ContextKey<T> param) {
+            return (T)this.params.get(param);
         }
 
-        public ContextMap create(ContextKeySet contextKeySet) {
-            Set<ContextKey<?>> set = Sets.difference(this.params.keySet(), contextKeySet.allowed());
-            if (!set.isEmpty()) {
-                throw new IllegalArgumentException("Parameters not allowed in this parameter set: " + set);
+        public ContextMap create(final ContextKeySet paramSet) {
+            Set<ContextKey<?>> notAllowed = Sets.difference(this.params.keySet(), paramSet.allowed());
+            if (!notAllowed.isEmpty()) {
+                throw new IllegalArgumentException("Parameters not allowed in this parameter set: " + notAllowed);
             } else {
-                Set<ContextKey<?>> set2 = Sets.difference(contextKeySet.required(), this.params.keySet());
-                if (!set2.isEmpty()) {
-                    throw new IllegalArgumentException("Missing required parameters: " + set2);
+                Set<ContextKey<?>> missingRequired = Sets.difference(paramSet.required(), this.params.keySet());
+                if (!missingRequired.isEmpty()) {
+                    throw new IllegalArgumentException("Missing required parameters: " + missingRequired);
                 } else {
                     return new ContextMap(this.params);
                 }

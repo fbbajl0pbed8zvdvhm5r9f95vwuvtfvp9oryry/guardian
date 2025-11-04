@@ -11,16 +11,16 @@ public class ServerboundPingRequestPacket implements Packet<ServerPingPacketList
     );
     private final long time;
 
-    public ServerboundPingRequestPacket(long l) {
-        this.time = l;
+    public ServerboundPingRequestPacket(final long time) {
+        this.time = time;
     }
 
-    private ServerboundPingRequestPacket(ByteBuf byteBuf) {
-        this.time = byteBuf.readLong();
+    private ServerboundPingRequestPacket(final ByteBuf input) {
+        this.time = input.readLong();
     }
 
-    private void write(ByteBuf byteBuf) {
-        byteBuf.writeLong(this.time);
+    private void write(final ByteBuf output) {
+        output.writeLong(this.time);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ServerboundPingRequestPacket implements Packet<ServerPingPacketList
         return PingPacketTypes.SERVERBOUND_PING_REQUEST;
     }
 
-    public void handle(ServerPingPacketListener serverPingPacketListener) {
-        serverPingPacketListener.handlePingRequest(this);
+    public void handle(final ServerPingPacketListener listener) {
+        listener.handlePingRequest(this);
     }
 
     public long getTime() {

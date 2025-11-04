@@ -17,22 +17,27 @@ public class ClientboundLightUpdatePacket implements Packet<ClientGamePacketList
     private final int z;
     private final ClientboundLightUpdatePacketData lightData;
 
-    public ClientboundLightUpdatePacket(ChunkPos chunkPos, LevelLightEngine levelLightEngine, @Nullable BitSet bitSet, @Nullable BitSet bitSet2) {
-        this.x = chunkPos.x;
-        this.z = chunkPos.z;
-        this.lightData = new ClientboundLightUpdatePacketData(chunkPos, levelLightEngine, bitSet, bitSet2);
+    public ClientboundLightUpdatePacket(
+        final ChunkPos pos,
+        final LevelLightEngine lightEngine,
+        final @Nullable BitSet skyChangedLightSectionFilter,
+        final @Nullable BitSet blockChangedLightSectionFilter
+    ) {
+        this.x = pos.x;
+        this.z = pos.z;
+        this.lightData = new ClientboundLightUpdatePacketData(pos, lightEngine, skyChangedLightSectionFilter, blockChangedLightSectionFilter);
     }
 
-    private ClientboundLightUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.x = friendlyByteBuf.readVarInt();
-        this.z = friendlyByteBuf.readVarInt();
-        this.lightData = new ClientboundLightUpdatePacketData(friendlyByteBuf, this.x, this.z);
+    private ClientboundLightUpdatePacket(final FriendlyByteBuf input) {
+        this.x = input.readVarInt();
+        this.z = input.readVarInt();
+        this.lightData = new ClientboundLightUpdatePacketData(input, this.x, this.z);
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.x);
-        friendlyByteBuf.writeVarInt(this.z);
-        this.lightData.write(friendlyByteBuf);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.x);
+        output.writeVarInt(this.z);
+        this.lightData.write(output);
     }
 
     @Override
@@ -40,8 +45,8 @@ public class ClientboundLightUpdatePacket implements Packet<ClientGamePacketList
         return GamePacketTypes.CLIENTBOUND_LIGHT_UPDATE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleLightUpdatePacket(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleLightUpdatePacket(this);
     }
 
     public int getX() {

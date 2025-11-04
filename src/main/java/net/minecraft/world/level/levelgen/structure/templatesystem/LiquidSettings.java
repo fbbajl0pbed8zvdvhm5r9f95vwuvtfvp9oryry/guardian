@@ -10,8 +10,8 @@ public enum LiquidSettings implements StringRepresentable {
     public static Codec<LiquidSettings> CODEC = StringRepresentable.fromValues(LiquidSettings::values);
     private final String name;
 
-    LiquidSettings(final String string) {
-        this.name = string;
+    LiquidSettings(final String name) {
+        this.name = name;
     }
 
     @Override

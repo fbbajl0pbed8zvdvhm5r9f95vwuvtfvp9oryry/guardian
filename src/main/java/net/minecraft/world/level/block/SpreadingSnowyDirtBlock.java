@@ -12,45 +12,45 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LightEngine;
 
 public abstract class SpreadingSnowyDirtBlock extends SnowyDirtBlock {
-    protected SpreadingSnowyDirtBlock(BlockBehaviour.Properties properties) {
+    protected SpreadingSnowyDirtBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
-    private static boolean canBeGrass(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.above();
-        BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        if (blockState2.is(Blocks.SNOW) && blockState2.getValue(SnowLayerBlock.LAYERS) == 1) {
+    private static boolean canBeGrass(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos above = pos.above();
+        BlockState aboveState = level.getBlockState(above);
+        if (aboveState.is(Blocks.SNOW) && aboveState.getValue(SnowLayerBlock.LAYERS) == 1) {
             return true;
         }
 
-        if (blockState2.getFluidState().getAmount() == 8) {
+        if (aboveState.getFluidState().getAmount() == 8) {
             return false;
         }
 
-        int i = LightEngine.getLightBlockInto(blockState, blockState2, Direction.UP, blockState2.getLightBlock());
-        return i < 15;
+        int lightBlockInto = LightEngine.getLightBlockInto(state, aboveState, Direction.UP, aboveState.getLightBlock());
+        return lightBlockInto < 15;
     }
 
     @Override
     protected abstract MapCodec<? extends SpreadingSnowyDirtBlock> codec();
 
-    private static boolean canPropagate(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.above();
-        return canBeGrass(blockState, levelReader, blockPos) && !levelReader.getFluidState(blockPos2).is(FluidTags.WATER);
+    private static boolean canPropagate(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos above = pos.above();
+        return canBeGrass(state, level, pos) && !level.getFluidState(above).is(FluidTags.WATER);
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!canBeGrass(blockState, serverLevel, blockPos)) {
-            serverLevel.setBlockAndUpdate(blockPos, Blocks.DIRT.defaultBlockState());
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!canBeGrass(state, level, pos)) {
+            level.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
         } else {
-            if (serverLevel.getMaxLocalRawBrightness(blockPos.above()) >= 9) {
-                BlockState blockState2 = this.defaultBlockState();
+            if (level.getMaxLocalRawBrightness(pos.above()) >= 9) {
+                BlockState defaultBlockState = this.defaultBlockState();
 
                 for (int i = 0; i < 4; i++) {
-                    BlockPos blockPos2 = blockPos.offset(randomSource.nextInt(3) - 1, randomSource.nextInt(5) - 3, randomSource.nextInt(3) - 1);
-                    if (serverLevel.getBlockState(blockPos2).is(Blocks.DIRT) && canPropagate(blockState2, serverLevel, blockPos2)) {
-                        serverLevel.setBlockAndUpdate(blockPos2, blockState2.setValue(SNOWY, isSnowySetting(serverLevel.getBlockState(blockPos2.above()))));
+                    BlockPos testPos = pos.offset(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
+                    if (level.getBlockState(testPos).is(Blocks.DIRT) && canPropagate(defaultBlockState, level, testPos)) {
+                        level.setBlockAndUpdate(testPos, defaultBlockState.setValue(SNOWY, isSnowySetting(level.getBlockState(testPos.above()))));
                     }
                 }
             }

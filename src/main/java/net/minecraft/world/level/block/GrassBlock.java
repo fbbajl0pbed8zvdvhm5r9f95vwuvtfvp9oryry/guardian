@@ -25,69 +25,66 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
         return CODEC;
     }
 
-    public GrassBlock(BlockBehaviour.Properties properties) {
+    public GrassBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return levelReader.getBlockState(blockPos.above()).isAir();
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return level.getBlockState(pos.above()).isAir();
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockPos blockPos2 = blockPos.above();
-        BlockState blockState2 = Blocks.SHORT_GRASS.defaultBlockState();
-        Optional<Holder.Reference<PlacedFeature>> optional = serverLevel.registryAccess()
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        BlockPos above = pos.above();
+        BlockState grass = Blocks.SHORT_GRASS.defaultBlockState();
+        Optional<Holder.Reference<PlacedFeature>> grassFeature = level.registryAccess()
             .lookupOrThrow(Registries.PLACED_FEATURE)
             .get(VegetationPlacements.GRASS_BONEMEAL);
 
         label51:
-        for (int i = 0; i < 128; i++) {
-            BlockPos blockPos3 = blockPos2;
+        for (int j = 0; j < 128; j++) {
+            BlockPos testPos = above;
 
-            for (int j = 0; j < i / 16; j++) {
-                blockPos3 = blockPos3.offset(
-                    randomSource.nextInt(3) - 1, (randomSource.nextInt(3) - 1) * randomSource.nextInt(3) / 2, randomSource.nextInt(3) - 1
-                );
-                if (!serverLevel.getBlockState(blockPos3.below()).is(this)
-                    || serverLevel.getBlockState(blockPos3).isCollisionShapeFullBlock(serverLevel, blockPos3)) {
+            for (int i = 0; i < j / 16; i++) {
+                testPos = testPos.offset(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
+                if (!level.getBlockState(testPos.below()).is(this) || level.getBlockState(testPos).isCollisionShapeFullBlock(level, testPos)) {
                     continue label51;
                 }
             }
 
-            BlockState blockState3 = serverLevel.getBlockState(blockPos3);
-            if (blockState3.is(blockState2.getBlock()) && randomSource.nextInt(10) == 0) {
-                BonemealableBlock bonemealableBlock = (BonemealableBlock)blockState2.getBlock();
-                if (bonemealableBlock.isValidBonemealTarget(serverLevel, blockPos3, blockState3)) {
-                    bonemealableBlock.performBonemeal(serverLevel, randomSource, blockPos3, blockState3);
+            BlockState testState = level.getBlockState(testPos);
+            if (testState.is(grass.getBlock()) && random.nextInt(10) == 0) {
+                BonemealableBlock bonemealableBlock = (BonemealableBlock)grass.getBlock();
+                if (bonemealableBlock.isValidBonemealTarget(level, testPos, testState)) {
+                    bonemealableBlock.performBonemeal(level, random, testPos, testState);
                 }
             }
 
-            if (blockState3.isAir()) {
-                Holder<PlacedFeature> holder;
-                if (randomSource.nextInt(8) == 0) {
-                    List<ConfiguredFeature<?, ?>> list = serverLevel.getBiome(blockPos3).value().getGenerationSettings().getFlowerFeatures();
-                    if (list.isEmpty()) {
+            if (testState.isAir()) {
+                Holder<PlacedFeature> placementFeature;
+                if (random.nextInt(8) == 0) {
+                    List<ConfiguredFeature<?, ?>> features = level.getBiome(testPos).value().getGenerationSettings().getFlowerFeatures();
+                    if (features.isEmpty()) {
                         continue;
                     }
 
-                    int k = randomSource.nextInt(list.size());
-                    holder = ((RandomPatchConfiguration)list.get(k).config()).feature();
+                    int randomFlowerFeature = random.nextInt(features.size());
+                    placementFeature = ((RandomPatchConfiguration)features.get(randomFlowerFeature).config()).feature();
                 } else {
-                    if (!optional.isPresent()) {
+                    if (!grassFeature.isPresent()) {
                         continue;
                     }
 
-                    holder = optional.get();
+                    placementFeature = grassFeature.get();
                 }
 
-                holder.value().place(serverLevel, serverLevel.getChunkSource().getGenerator(), randomSource, blockPos3);
+                placementFeature.value().place(level, level.getChunkSource().getGenerator(), random, testPos);
             }
         }
     }

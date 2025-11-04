@@ -7,8 +7,8 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public interface GlyphSource {
-    BakedGlyph getGlyph(int i);
+    BakedGlyph getGlyph(int codepoint);
 
-    BakedGlyph getRandomGlyph(RandomSource randomSource, int i);
+    BakedGlyph getRandomGlyph(RandomSource random, int width);
 }
 

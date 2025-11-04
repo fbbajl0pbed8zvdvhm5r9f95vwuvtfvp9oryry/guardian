@@ -31,76 +31,76 @@ public class SuffixArray<T> {
     private IntList offsets = new IntArrayList();
     private int maxStringLength;
 
-    public void add(T object, String string) {
-        this.maxStringLength = Math.max(this.maxStringLength, string.length());
-        int i = this.list.size();
-        this.list.add(object);
+    public void add(final T t, final String text) {
+        this.maxStringLength = Math.max(this.maxStringLength, text.length());
+        int index = this.list.size();
+        this.list.add(t);
         this.wordStarts.add(this.chars.size());
 
-        for (int j = 0; j < string.length(); j++) {
-            this.suffixToT.add(i);
-            this.offsets.add(j);
-            this.chars.add(string.charAt(j));
+        for (int i = 0; i < text.length(); i++) {
+            this.suffixToT.add(index);
+            this.offsets.add(i);
+            this.chars.add(text.charAt(i));
         }
 
-        this.suffixToT.add(i);
-        this.offsets.add(string.length());
+        this.suffixToT.add(index);
+        this.offsets.add(text.length());
         this.chars.add(-1);
     }
 
     public void generate() {
-        int i = this.chars.size();
-        int[] is = new int[i];
-        int[] js = new int[i];
-        int[] ks = new int[i];
-        int[] ls = new int[i];
-        IntComparator intComparator = (ix, j) -> js[ix] == js[j] ? Integer.compare(ks[ix], ks[j]) : Integer.compare(js[ix], js[j]);
-        Swapper swapper = (ix, j) -> {
-            if (ix != j) {
-                int kx = js[ix];
-                js[ix] = js[j];
-                js[j] = kx;
-                kx = ks[ix];
-                ks[ix] = ks[j];
-                ks[j] = kx;
-                kx = ls[ix];
-                ls[ix] = ls[j];
-                ls[j] = kx;
+        int charCount = this.chars.size();
+        int[] positions = new int[charCount];
+        int[] lefts = new int[charCount];
+        int[] rights = new int[charCount];
+        int[] reverse = new int[charCount];
+        IntComparator comparator = (a, b) -> lefts[a] == lefts[b] ? Integer.compare(rights[a], rights[b]) : Integer.compare(lefts[a], lefts[b]);
+        Swapper swapper = (a, b) -> {
+            if (a != b) {
+                int tmp = lefts[a];
+                lefts[a] = lefts[b];
+                lefts[b] = tmp;
+                tmp = rights[a];
+                rights[a] = rights[b];
+                rights[b] = tmp;
+                tmp = reverse[a];
+                reverse[a] = reverse[b];
+                reverse[b] = tmp;
             }
         };
 
-        for (int j = 0; j < i; j++) {
-            is[j] = this.chars.getInt(j);
+        for (int i = 0; i < charCount; i++) {
+            positions[i] = this.chars.getInt(i);
         }
 
-        int k = 1;
+        int count = 1;
 
-        for (int l = Math.min(i, this.maxStringLength); k * 2 < l; k *= 2) {
-            for (int m = 0; m < i; ls[m] = m++) {
-                js[m] = is[m];
-                ks[m] = m + k < i ? is[m + k] : -2;
+        for (int max = Math.min(charCount, this.maxStringLength); count * 2 < max; count *= 2) {
+            for (int i = 0; i < charCount; reverse[i] = i++) {
+                lefts[i] = positions[i];
+                rights[i] = i + count < charCount ? positions[i + count] : -2;
             }
 
-            Arrays.quickSort(0, i, intComparator, swapper);
+            Arrays.quickSort(0, charCount, comparator, swapper);
 
-            for (int n = 0; n < i; n++) {
-                if (n > 0 && js[n] == js[n - 1] && ks[n] == ks[n - 1]) {
-                    is[ls[n]] = is[ls[n - 1]];
+            for (int i = 0; i < charCount; i++) {
+                if (i > 0 && lefts[i] == lefts[i - 1] && rights[i] == rights[i - 1]) {
+                    positions[reverse[i]] = positions[reverse[i - 1]];
                 } else {
-                    is[ls[n]] = n;
+                    positions[reverse[i]] = i;
                 }
             }
         }
 
-        IntList intList = this.suffixToT;
-        IntList intList2 = this.offsets;
-        this.suffixToT = new IntArrayList(intList.size());
-        this.offsets = new IntArrayList(intList2.size());
+        IntList oldSuffixToT = this.suffixToT;
+        IntList oldOffsets = this.offsets;
+        this.suffixToT = new IntArrayList(oldSuffixToT.size());
+        this.offsets = new IntArrayList(oldOffsets.size());
 
-        for (int o = 0; o < i; o++) {
-            int p = ls[o];
-            this.suffixToT.add(intList.getInt(p));
-            this.offsets.add(intList2.getInt(p));
+        for (int i = 0; i < charCount; i++) {
+            int index = reverse[i];
+            this.suffixToT.add(oldSuffixToT.getInt(index));
+            this.offsets.add(oldOffsets.getInt(index));
         }
 
         if (DEBUG_ARRAY) {
@@ -116,44 +116,44 @@ public class SuffixArray<T> {
         LOGGER.debug("");
     }
 
-    private String getString(int i) {
-        int j = this.offsets.getInt(i);
-        int k = this.wordStarts.getInt(this.suffixToT.getInt(i));
-        StringBuilder stringBuilder = new StringBuilder();
+    private String getString(final int i) {
+        int start = this.offsets.getInt(i);
+        int offset = this.wordStarts.getInt(this.suffixToT.getInt(i));
+        StringBuilder builder = new StringBuilder();
 
-        for (int l = 0; k + l < this.chars.size(); l++) {
-            if (l == j) {
-                stringBuilder.append('^');
+        for (int j = 0; offset + j < this.chars.size(); j++) {
+            if (j == start) {
+                builder.append('^');
             }
 
-            int m = this.chars.getInt(k + l);
-            if (m == -1) {
+            int p = this.chars.getInt(offset + j);
+            if (p == -1) {
                 break;
             }
 
-            stringBuilder.append((char)m);
+            builder.append((char)p);
         }
 
-        return stringBuilder.toString();
+        return builder.toString();
     }
 
-    private int compare(String string, int i) {
-        int j = this.wordStarts.getInt(this.suffixToT.getInt(i));
-        int k = this.offsets.getInt(i);
+    private int compare(final String text, final int index) {
+        int start = this.wordStarts.getInt(this.suffixToT.getInt(index));
+        int offset = this.offsets.getInt(index);
 
-        for (int l = 0; l < string.length(); l++) {
-            int m = this.chars.getInt(j + k + l);
-            if (m == -1) {
+        for (int i = 0; i < text.length(); i++) {
+            int p = this.chars.getInt(start + offset + i);
+            if (p == -1) {
                 return 1;
             }
 
-            char c = string.charAt(l);
-            char d = (char)m;
-            if (c < d) {
+            char c = text.charAt(i);
+            char c2 = (char)p;
+            if (c < c2) {
                 return -1;
             }
 
-            if (c > d) {
+            if (c > c2) {
                 return 1;
             }
         }
@@ -161,59 +161,59 @@ public class SuffixArray<T> {
         return 0;
     }
 
-    public List<T> search(String string) {
-        int i = this.suffixToT.size();
-        int j = 0;
-        int k = i;
+    public List<T> search(final String text) {
+        int suffixCount = this.suffixToT.size();
+        int low = 0;
+        int high = suffixCount;
 
-        while (j < k) {
-            int l = j + (k - j) / 2;
-            int m = this.compare(string, l);
+        while (low < high) {
+            int mid = low + (high - low) / 2;
+            int c = this.compare(text, mid);
             if (DEBUG_COMPARISONS) {
-                LOGGER.debug("comparing lower \"{}\" with {} \"{}\": {}", string, l, this.getString(l), m);
+                LOGGER.debug("comparing lower \"{}\" with {} \"{}\": {}", text, mid, this.getString(mid), c);
             }
 
-            if (m > 0) {
-                j = l + 1;
+            if (c > 0) {
+                low = mid + 1;
             } else {
-                k = l;
+                high = mid;
             }
         }
 
-        if (j >= 0 && j < i) {
-            int n = j;
-            k = i;
+        if (low >= 0 && low < suffixCount) {
+            int lowerBound = low;
+            high = suffixCount;
 
-            while (j < k) {
-                int o = j + (k - j) / 2;
-                int p = this.compare(string, o);
+            while (low < high) {
+                int mid = low + (high - low) / 2;
+                int c = this.compare(text, mid);
                 if (DEBUG_COMPARISONS) {
-                    LOGGER.debug("comparing upper \"{}\" with {} \"{}\": {}", string, o, this.getString(o), p);
+                    LOGGER.debug("comparing upper \"{}\" with {} \"{}\": {}", text, mid, this.getString(mid), c);
                 }
 
-                if (p >= 0) {
-                    j = o + 1;
+                if (c >= 0) {
+                    low = mid + 1;
                 } else {
-                    k = o;
+                    high = mid;
                 }
             }
 
-            int q = j;
-            IntSet intSet = new IntOpenHashSet();
+            int upperBound = low;
+            IntSet matches = new IntOpenHashSet();
 
-            for (int r = n; r < q; r++) {
-                intSet.add(this.suffixToT.getInt(r));
+            for (int i = lowerBound; i < upperBound; i++) {
+                matches.add(this.suffixToT.getInt(i));
             }
 
-            int[] is = intSet.toIntArray();
-            java.util.Arrays.sort(is);
-            Set<T> set = Sets.newLinkedHashSet();
+            int[] ints = matches.toIntArray();
+            java.util.Arrays.sort(ints);
+            Set<T> result = Sets.newLinkedHashSet();
 
-            for (int s : is) {
-                set.add(this.list.get(s));
+            for (int t : ints) {
+                result.add(this.list.get(t));
             }
 
-            return Lists.newArrayList(set);
+            return Lists.newArrayList(result);
         } else {
             return Collections.emptyList();
         }

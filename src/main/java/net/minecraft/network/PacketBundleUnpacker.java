@@ -9,14 +9,14 @@ import net.minecraft.network.protocol.Packet;
 public class PacketBundleUnpacker extends MessageToMessageEncoder<Packet<?>> {
     private final BundlerInfo bundlerInfo;
 
-    public PacketBundleUnpacker(BundlerInfo bundlerInfo) {
+    public PacketBundleUnpacker(final BundlerInfo bundlerInfo) {
         this.bundlerInfo = bundlerInfo;
     }
 
-    protected void encode(ChannelHandlerContext channelHandlerContext, Packet<?> packet, List<Object> list) throws Exception {
-        this.bundlerInfo.unbundlePacket(packet, list::add);
-        if (packet.isTerminal()) {
-            channelHandlerContext.pipeline().remove(channelHandlerContext.name());
+    protected void encode(final ChannelHandlerContext ctx, final Packet<?> msg, final List<Object> out) throws Exception {
+        this.bundlerInfo.unbundlePacket(msg, out::add);
+        if (msg.isTerminal()) {
+            ctx.pipeline().remove(ctx.name());
         }
     }
 }

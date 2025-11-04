@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 public interface StrictQueue<T extends Runnable> {
     @Nullable Runnable pop();
 
-    boolean push(T runnable);
+    boolean push(final T t);
 
     boolean isEmpty();
 
@@ -19,35 +19,37 @@ public interface StrictQueue<T extends Runnable> {
         private final Queue<Runnable>[] queues;
         private final AtomicInteger size = new AtomicInteger();
 
-        public FixedPriorityQueue(int i) {
-            this.queues = new Queue[i];
+        public FixedPriorityQueue(final int size) {
+            this.queues = new Queue[size];
 
-            for (int j = 0; j < i; j++) {
-                this.queues[j] = Queues.newConcurrentLinkedQueue();
+            for (int i = 0; i < size; i++) {
+                this.queues[i] = Queues.newConcurrentLinkedQueue();
             }
         }
 
         @Override
         public @Nullable Runnable pop() {
             for (Queue<Runnable> queue : this.queues) {
-                Runnable runnable = queue.poll();
-                if (runnable != null) {
+                Runnable task = queue.poll();
+                if (task != null) {
                     this.size.decrementAndGet();
-                    return runnable;
+                    return task;
                 }
             }
 
             return null;
         }
 
-        public boolean push(StrictQueue.RunnableWithPriority runnableWithPriority) {
-            int i = runnableWithPriority.priority;
-            if (i < this.queues.length && i >= 0) {
-                this.queues[i].add(runnableWithPriority);
+        public boolean push(final StrictQueue.RunnableWithPriority task) {
+            int priority = task.priority;
+            if (priority < this.queues.length && priority >= 0) {
+                this.queues[priority].add(task);
                 this.size.incrementAndGet();
                 return true;
             } else {
-                throw new IndexOutOfBoundsException(String.format(Locale.ROOT, "Priority %d not supported. Expected range [0-%d]", i, this.queues.length - 1));
+                throw new IndexOutOfBoundsException(
+                    String.format(Locale.ROOT, "Priority %d not supported. Expected range [0-%d]", priority, this.queues.length - 1)
+                );
             }
         }
 
@@ -65,7 +67,7 @@ public interface StrictQueue<T extends Runnable> {
     final class QueueStrictQueue implements StrictQueue<Runnable> {
         private final Queue<Runnable> queue;
 
-        public QueueStrictQueue(Queue<Runnable> queue) {
+        public QueueStrictQueue(final Queue<Runnable> queue) {
             this.queue = queue;
         }
 
@@ -75,8 +77,8 @@ public interface StrictQueue<T extends Runnable> {
         }
 
         @Override
-        public boolean push(Runnable runnable) {
-            return this.queue.add(runnable);
+        public boolean push(final Runnable t) {
+            return this.queue.add(t);
         }
 
         @Override

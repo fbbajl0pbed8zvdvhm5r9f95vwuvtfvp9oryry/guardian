@@ -6,7 +6,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -23,40 +23,40 @@ public class SmithingTrimRecipeBuilder {
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
 
     public SmithingTrimRecipeBuilder(
-        RecipeCategory recipeCategory, Ingredient ingredient, Ingredient ingredient2, Ingredient ingredient3, Holder<TrimPattern> holder
+        final RecipeCategory category, final Ingredient template, final Ingredient base, final Ingredient addition, final Holder<TrimPattern> pattern
     ) {
-        this.category = recipeCategory;
-        this.template = ingredient;
-        this.base = ingredient2;
-        this.addition = ingredient3;
-        this.pattern = holder;
+        this.category = category;
+        this.template = template;
+        this.base = base;
+        this.addition = addition;
+        this.pattern = pattern;
     }
 
     public static SmithingTrimRecipeBuilder smithingTrim(
-        Ingredient ingredient, Ingredient ingredient2, Ingredient ingredient3, Holder<TrimPattern> holder, RecipeCategory recipeCategory
+        final Ingredient template, final Ingredient base, final Ingredient addition, final Holder<TrimPattern> pattern, final RecipeCategory category
     ) {
-        return new SmithingTrimRecipeBuilder(recipeCategory, ingredient, ingredient2, ingredient3, holder);
+        return new SmithingTrimRecipeBuilder(category, template, base, addition, pattern);
     }
 
-    public SmithingTrimRecipeBuilder unlocks(String string, Criterion<?> criterion) {
-        this.criteria.put(string, criterion);
+    public SmithingTrimRecipeBuilder unlocks(final String name, final Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
-    public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> resourceKey) {
-        this.ensureValid(resourceKey);
-        Advancement.Builder builder = recipeOutput.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceKey))
-            .rewards(AdvancementRewards.Builder.recipe(resourceKey))
+    public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
+        this.ensureValid(id);
+        Advancement.Builder advancement = output.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+            .rewards(AdvancementRewards.Builder.recipe(id))
             .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(builder::addCriterion);
-        SmithingTrimRecipe smithingTrimRecipe = new SmithingTrimRecipe(this.template, this.base, this.addition, this.pattern);
-        recipeOutput.accept(resourceKey, smithingTrimRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        this.criteria.forEach(advancement::addCriterion);
+        SmithingTrimRecipe recipe = new SmithingTrimRecipe(this.template, this.base, this.addition, this.pattern);
+        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    private void ensureValid(ResourceKey<Recipe<?>> resourceKey) {
+    private void ensureValid(final ResourceKey<Recipe<?>> id) {
         if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + resourceKey.location());
+            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
         }
     }
 }

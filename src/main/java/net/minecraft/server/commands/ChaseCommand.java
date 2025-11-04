@@ -27,113 +27,103 @@ public class ChaseCommand {
     private static @Nullable ChaseServer chaseServer;
     private static @Nullable ChaseClient chaseClient;
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("chase")
                 .then(
                     Commands.literal("follow")
                         .then(
                             Commands.argument("host", StringArgumentType.string())
-                                .executes(commandContext -> follow(commandContext.getSource(), StringArgumentType.getString(commandContext, "host"), 10000))
+                                .executes(c -> follow(c.getSource(), StringArgumentType.getString(c, "host"), 10000))
                                 .then(
                                     Commands.argument("port", IntegerArgumentType.integer(1, 65535))
                                         .executes(
-                                            commandContext -> follow(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "host"),
-                                                IntegerArgumentType.getInteger(commandContext, "port")
-                                            )
+                                            c -> follow(c.getSource(), StringArgumentType.getString(c, "host"), IntegerArgumentType.getInteger(c, "port"))
                                         )
                                 )
                         )
-                        .executes(commandContext -> follow(commandContext.getSource(), "localhost", 10000))
+                        .executes(c -> follow(c.getSource(), "localhost", 10000))
                 )
                 .then(
                     Commands.literal("lead")
                         .then(
                             Commands.argument("bind_address", StringArgumentType.string())
-                                .executes(
-                                    commandContext -> lead(commandContext.getSource(), StringArgumentType.getString(commandContext, "bind_address"), 10000)
-                                )
+                                .executes(c -> lead(c.getSource(), StringArgumentType.getString(c, "bind_address"), 10000))
                                 .then(
                                     Commands.argument("port", IntegerArgumentType.integer(1024, 65535))
                                         .executes(
-                                            commandContext -> lead(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "bind_address"),
-                                                IntegerArgumentType.getInteger(commandContext, "port")
-                                            )
+                                            c -> lead(c.getSource(), StringArgumentType.getString(c, "bind_address"), IntegerArgumentType.getInteger(c, "port"))
                                         )
                                 )
                         )
-                        .executes(commandContext -> lead(commandContext.getSource(), "0.0.0.0", 10000))
+                        .executes(c -> lead(c.getSource(), "0.0.0.0", 10000))
                 )
-                .then(Commands.literal("stop").executes(commandContext -> stop(commandContext.getSource())))
+                .then(Commands.literal("stop").executes(c -> stop(c.getSource())))
         );
     }
 
-    private static int stop(CommandSourceStack commandSourceStack) {
+    private static int stop(final CommandSourceStack source) {
         if (chaseClient != null) {
             chaseClient.stop();
-            commandSourceStack.sendSuccess(() -> Component.literal("You have now stopped chasing"), false);
+            source.sendSuccess(() -> Component.literal("You have now stopped chasing"), false);
             chaseClient = null;
         }
 
         if (chaseServer != null) {
             chaseServer.stop();
-            commandSourceStack.sendSuccess(() -> Component.literal("You are no longer being chased"), false);
+            source.sendSuccess(() -> Component.literal("You are no longer being chased"), false);
             chaseServer = null;
         }
 
         return 0;
     }
 
-    private static boolean alreadyRunning(CommandSourceStack commandSourceStack) {
+    private static boolean alreadyRunning(final CommandSourceStack source) {
         if (chaseServer != null) {
-            commandSourceStack.sendFailure(Component.literal("Chase server is already running. Stop it using /chase stop"));
+            source.sendFailure(Component.literal("Chase server is already running. Stop it using /chase stop"));
             return true;
         } else if (chaseClient != null) {
-            commandSourceStack.sendFailure(Component.literal("You are already chasing someone. Stop it using /chase stop"));
+            source.sendFailure(Component.literal("You are already chasing someone. Stop it using /chase stop"));
             return true;
         } else {
             return false;
         }
     }
 
-    private static int lead(CommandSourceStack commandSourceStack, String string, int i) {
-        if (alreadyRunning(commandSourceStack)) {
+    private static int lead(final CommandSourceStack source, final String serverBindAddress, final int port) {
+        if (alreadyRunning(source)) {
             return 0;
         }
 
-        chaseServer = new ChaseServer(string, i, commandSourceStack.getServer().getPlayerList(), 100);
+        chaseServer = new ChaseServer(serverBindAddress, port, source.getServer().getPlayerList(), 100);
 
         try {
             chaseServer.start();
-            commandSourceStack.sendSuccess(
-                () -> Component.literal("Chase server is now running on port " + i + ". Clients can follow you using /chase follow <ip> <port>"), false
+            source.sendSuccess(
+                () -> Component.literal("Chase server is now running on port " + port + ". Clients can follow you using /chase follow <ip> <port>"), false
             );
-        } catch (IOException iOException) {
-            LOGGER.error("Failed to start chase server", iOException);
-            commandSourceStack.sendFailure(Component.literal("Failed to start chase server on port " + i));
+        } catch (IOException e) {
+            LOGGER.error("Failed to start chase server", e);
+            source.sendFailure(Component.literal("Failed to start chase server on port " + port));
             chaseServer = null;
         }
 
         return 0;
     }
 
-    private static int follow(CommandSourceStack commandSourceStack, String string, int i) {
-        if (alreadyRunning(commandSourceStack)) {
+    private static int follow(final CommandSourceStack source, final String host, final int port) {
+        if (alreadyRunning(source)) {
             return 0;
         }
 
-        chaseClient = new ChaseClient(string, i, commandSourceStack.getServer());
+        chaseClient = new ChaseClient(host, port, source.getServer());
         chaseClient.start();
-        commandSourceStack.sendSuccess(
+        source.sendSuccess(
             () -> Component.literal(
                 "You are now chasing "
-                    + string
+                    + host
                     + ":"
-                    + i
+                    + port
                     + ". If that server does '/chase lead' then you will automatically go to the same position. Use '/chase stop' to stop chasing."
             ),
             false

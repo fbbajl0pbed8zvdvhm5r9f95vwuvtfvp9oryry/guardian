@@ -27,16 +27,16 @@ public class CamelModel extends EntityModel<CamelRenderState> {
     private final KeyframeAnimation idleAnimation;
     private final KeyframeAnimation dashAnimation;
 
-    public CamelModel(ModelPart modelPart) {
-        super(modelPart);
-        ModelPart modelPart2 = modelPart.getChild("body");
-        this.head = modelPart2.getChild("head");
-        this.walkAnimation = CamelAnimation.CAMEL_WALK.bake(modelPart);
-        this.sitAnimation = CamelAnimation.CAMEL_SIT.bake(modelPart);
-        this.sitPoseAnimation = CamelAnimation.CAMEL_SIT_POSE.bake(modelPart);
-        this.standupAnimation = CamelAnimation.CAMEL_STANDUP.bake(modelPart);
-        this.idleAnimation = CamelAnimation.CAMEL_IDLE.bake(modelPart);
-        this.dashAnimation = CamelAnimation.CAMEL_DASH.bake(modelPart);
+    public CamelModel(final ModelPart root) {
+        super(root);
+        ModelPart body = root.getChild("body");
+        this.head = body.getChild("head");
+        this.walkAnimation = CamelAnimation.CAMEL_WALK.bake(root);
+        this.sitAnimation = CamelAnimation.CAMEL_SIT.bake(root);
+        this.sitPoseAnimation = CamelAnimation.CAMEL_SIT_POSE.bake(root);
+        this.standupAnimation = CamelAnimation.CAMEL_STANDUP.bake(root);
+        this.idleAnimation = CamelAnimation.CAMEL_IDLE.bake(root);
+        this.dashAnimation = CamelAnimation.CAMEL_DASH.bake(root);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -44,18 +44,18 @@ public class CamelModel extends EntityModel<CamelRenderState> {
     }
 
     protected static MeshDefinition createBodyMesh() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition body = root.addOrReplaceChild(
             "body", CubeListBuilder.create().texOffs(0, 25).addBox(-7.5F, -12.0F, -23.5F, 15.0F, 12.0F, 27.0F), PartPose.offset(0.0F, 4.0F, 9.5F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "hump", CubeListBuilder.create().texOffs(74, 0).addBox(-4.5F, -5.0F, -5.5F, 9.0F, 5.0F, 11.0F), PartPose.offset(0.0F, -12.0F, -10.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        body.addOrReplaceChild(
             "tail", CubeListBuilder.create().texOffs(122, 0).addBox(-1.5F, 0.0F, 0.0F, 3.0F, 14.0F, 0.0F), PartPose.offset(0.0F, -9.0F, 3.5F)
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        PartDefinition head = body.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(60, 24)
@@ -66,48 +66,48 @@ public class CamelModel extends EntityModel<CamelRenderState> {
                 .addBox(-2.5F, -21.0F, -21.0F, 5.0F, 5.0F, 6.0F),
             PartPose.offset(0.0F, -3.0F, -19.5F)
         );
-        partDefinition3.addOrReplaceChild(
+        head.addOrReplaceChild(
             "left_ear", CubeListBuilder.create().texOffs(45, 0).addBox(-0.5F, 0.5F, -1.0F, 3.0F, 1.0F, 2.0F), PartPose.offset(2.5F, -21.0F, -9.5F)
         );
-        partDefinition3.addOrReplaceChild(
+        head.addOrReplaceChild(
             "right_ear", CubeListBuilder.create().texOffs(67, 0).addBox(-2.5F, 0.5F, -1.0F, 3.0F, 1.0F, 2.0F), PartPose.offset(-2.5F, -21.0F, -9.5F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_hind_leg", CubeListBuilder.create().texOffs(58, 16).addBox(-2.5F, 2.0F, -2.5F, 5.0F, 21.0F, 5.0F), PartPose.offset(4.9F, 1.0F, 9.5F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_hind_leg", CubeListBuilder.create().texOffs(94, 16).addBox(-2.5F, 2.0F, -2.5F, 5.0F, 21.0F, 5.0F), PartPose.offset(-4.9F, 1.0F, 9.5F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_front_leg", CubeListBuilder.create().texOffs(0, 0).addBox(-2.5F, 2.0F, -2.5F, 5.0F, 21.0F, 5.0F), PartPose.offset(4.9F, 1.0F, -10.5F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_front_leg", CubeListBuilder.create().texOffs(0, 26).addBox(-2.5F, 2.0F, -2.5F, 5.0F, 21.0F, 5.0F), PartPose.offset(-4.9F, 1.0F, -10.5F)
         );
-        return meshDefinition;
+        return mesh;
     }
 
-    public void setupAnim(CamelRenderState camelRenderState) {
-        super.setupAnim(camelRenderState);
-        this.applyHeadRotation(camelRenderState, camelRenderState.yRot, camelRenderState.xRot);
-        this.walkAnimation.applyWalk(camelRenderState.walkAnimationPos, camelRenderState.walkAnimationSpeed, 2.0F, 2.5F);
-        this.sitAnimation.apply(camelRenderState.sitAnimationState, camelRenderState.ageInTicks);
-        this.sitPoseAnimation.apply(camelRenderState.sitPoseAnimationState, camelRenderState.ageInTicks);
-        this.standupAnimation.apply(camelRenderState.sitUpAnimationState, camelRenderState.ageInTicks);
-        this.idleAnimation.apply(camelRenderState.idleAnimationState, camelRenderState.ageInTicks);
-        this.dashAnimation.apply(camelRenderState.dashAnimationState, camelRenderState.ageInTicks);
+    public void setupAnim(final CamelRenderState state) {
+        super.setupAnim(state);
+        this.applyHeadRotation(state, state.yRot, state.xRot);
+        this.walkAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 2.0F, 2.5F);
+        this.sitAnimation.apply(state.sitAnimationState, state.ageInTicks);
+        this.sitPoseAnimation.apply(state.sitPoseAnimationState, state.ageInTicks);
+        this.standupAnimation.apply(state.sitUpAnimationState, state.ageInTicks);
+        this.idleAnimation.apply(state.idleAnimationState, state.ageInTicks);
+        this.dashAnimation.apply(state.dashAnimationState, state.ageInTicks);
     }
 
-    private void applyHeadRotation(CamelRenderState camelRenderState, float f, float g) {
-        f = Mth.clamp(f, -30.0F, 30.0F);
-        g = Mth.clamp(g, -25.0F, 45.0F);
-        if (camelRenderState.jumpCooldown > 0.0F) {
-            float h = 45.0F * camelRenderState.jumpCooldown / 55.0F;
-            g = Mth.clamp(g + h, -25.0F, 70.0F);
+    private void applyHeadRotation(final CamelRenderState state, float yRot, float xRot) {
+        yRot = Mth.clamp(yRot, -30.0F, 30.0F);
+        xRot = Mth.clamp(xRot, -25.0F, 45.0F);
+        if (state.jumpCooldown > 0.0F) {
+            float headRotation = 45.0F * state.jumpCooldown / 55.0F;
+            xRot = Mth.clamp(xRot + headRotation, -25.0F, 70.0F);
         }
 
-        this.head.yRot = f * (float) (Math.PI / 180.0);
-        this.head.xRot = g * (float) (Math.PI / 180.0);
+        this.head.yRot = yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = xRot * (float) (Math.PI / 180.0);
     }
 }
 

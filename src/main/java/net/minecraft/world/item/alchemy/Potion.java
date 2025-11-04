@@ -21,13 +21,13 @@ public class Potion implements FeatureElement {
     private final List<MobEffectInstance> effects;
     private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
 
-    public Potion(String string, MobEffectInstance... mobEffectInstances) {
-        this.name = string;
-        this.effects = List.of(mobEffectInstances);
+    public Potion(final String name, final MobEffectInstance... effects) {
+        this.name = name;
+        this.effects = List.of(effects);
     }
 
-    public Potion requiredFeatures(FeatureFlag... featureFlags) {
-        this.requiredFeatures = FeatureFlags.REGISTRY.subset(featureFlags);
+    public Potion requiredFeatures(final FeatureFlag... flags) {
+        this.requiredFeatures = FeatureFlags.REGISTRY.subset(flags);
         return this;
     }
 
@@ -45,8 +45,8 @@ public class Potion implements FeatureElement {
     }
 
     public boolean hasInstantEffects() {
-        for (MobEffectInstance mobEffectInstance : this.effects) {
-            if (mobEffectInstance.getEffect().value().isInstantenous()) {
+        for (MobEffectInstance effect : this.effects) {
+            if (effect.getEffect().value().isInstantenous()) {
                 return true;
             }
         }

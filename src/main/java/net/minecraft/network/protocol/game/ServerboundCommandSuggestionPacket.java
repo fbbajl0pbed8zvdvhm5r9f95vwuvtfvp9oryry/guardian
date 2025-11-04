@@ -12,19 +12,19 @@ public class ServerboundCommandSuggestionPacket implements Packet<ServerGamePack
     private final int id;
     private final String command;
 
-    public ServerboundCommandSuggestionPacket(int i, String string) {
-        this.id = i;
-        this.command = string;
+    public ServerboundCommandSuggestionPacket(final int id, final String command) {
+        this.id = id;
+        this.command = command;
     }
 
-    private ServerboundCommandSuggestionPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
-        this.command = friendlyByteBuf.readUtf(32500);
+    private ServerboundCommandSuggestionPacket(final FriendlyByteBuf input) {
+        this.id = input.readVarInt();
+        this.command = input.readUtf(32500);
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.id);
-        friendlyByteBuf.writeUtf(this.command, 32500);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        output.writeUtf(this.command, 32500);
     }
 
     @Override
@@ -32,8 +32,8 @@ public class ServerboundCommandSuggestionPacket implements Packet<ServerGamePack
         return GamePacketTypes.SERVERBOUND_COMMAND_SUGGESTION;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleCustomCommandSuggestions(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleCustomCommandSuggestions(this);
     }
 
     public int getId() {

@@ -16,8 +16,8 @@ public record ServerboundChangeGameModePacket(GameType mode) implements Packet<S
         return GamePacketTypes.SERVERBOUND_CHANGE_GAME_MODE;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleChangeGameMode(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleChangeGameMode(this);
     }
 }
 

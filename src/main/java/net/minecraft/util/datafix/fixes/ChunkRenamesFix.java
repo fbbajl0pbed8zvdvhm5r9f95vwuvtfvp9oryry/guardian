@@ -17,51 +17,50 @@ import com.mojang.serialization.MapLike;
 import java.util.function.Function;
 
 public class ChunkRenamesFix extends DataFix {
-    public ChunkRenamesFix(Schema schema) {
-        super(schema, true);
+    public ChunkRenamesFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        OpticFinder<?> opticFinder = type.findField("Level");
-        OpticFinder<?> opticFinder2 = opticFinder.type().findField("Structures");
-        Type<?> type2 = this.getOutputSchema().getType(References.CHUNK);
-        Type<?> type3 = type2.findFieldType("structures");
-        return this.fixTypeEverywhereTyped("Chunk Renames; purge Level-tag", type, type2, typed -> {
-            Typed<?> typed2 = typed.getTyped(opticFinder);
-            Typed<?> typed3 = appendChunkName(typed2);
-            typed3 = typed3.set(DSL.remainderFinder(), mergeRemainders(typed, typed2.get(DSL.remainderFinder())));
-            typed3 = renameField(typed3, "TileEntities", "block_entities");
-            typed3 = renameField(typed3, "TileTicks", "block_ticks");
-            typed3 = renameField(typed3, "Entities", "entities");
-            typed3 = renameField(typed3, "Sections", "sections");
-            typed3 = typed3.updateTyped(opticFinder2, type3, typedx -> renameField(typedx, "Starts", "starts"));
-            typed3 = renameField(typed3, "Structures", "structures");
-            return typed3.update(DSL.remainderFinder(), dynamic -> dynamic.remove("Level"));
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        OpticFinder<?> levelFinder = chunkType.findField("Level");
+        OpticFinder<?> structureFinder = levelFinder.type().findField("Structures");
+        Type<?> newChunkType = this.getOutputSchema().getType(References.CHUNK);
+        Type<?> newStructuresType = newChunkType.findFieldType("structures");
+        return this.fixTypeEverywhereTyped("Chunk Renames; purge Level-tag", chunkType, newChunkType, chunk -> {
+            Typed<?> level = chunk.getTyped(levelFinder);
+            Typed<?> chunkTyped = appendChunkName(level);
+            chunkTyped = chunkTyped.set(DSL.remainderFinder(), mergeRemainders(chunk, level.get(DSL.remainderFinder())));
+            chunkTyped = renameField(chunkTyped, "TileEntities", "block_entities");
+            chunkTyped = renameField(chunkTyped, "TileTicks", "block_ticks");
+            chunkTyped = renameField(chunkTyped, "Entities", "entities");
+            chunkTyped = renameField(chunkTyped, "Sections", "sections");
+            chunkTyped = chunkTyped.updateTyped(structureFinder, newStructuresType, structure -> renameField(structure, "Starts", "starts"));
+            chunkTyped = renameField(chunkTyped, "Structures", "structures");
+            return chunkTyped.update(DSL.remainderFinder(), remainder -> remainder.remove("Level"));
         });
     }
 
-    private static Typed<?> renameField(Typed<?> typed, String string, String string2) {
-        return renameFieldHelper(typed, string, string2, typed.getType().findFieldType(string))
-            .update(DSL.remainderFinder(), dynamic -> dynamic.remove(string));
+    private static Typed<?> renameField(final Typed<?> input, final String oldName, final String newName) {
+        return renameFieldHelper(input, oldName, newName, input.getType().findFieldType(oldName)).update(DSL.remainderFinder(), tag -> tag.remove(oldName));
     }
 
-    private static <A> Typed<?> renameFieldHelper(Typed<?> typed, String string, String string2, Type<A> type) {
-        Type<Either<A, Unit>> type2 = DSL.optional(DSL.field(string, type));
-        Type<Either<A, Unit>> type3 = DSL.optional(DSL.field(string2, type));
-        return typed.update(type2.finder(), type3, Function.identity());
+    private static <A> Typed<?> renameFieldHelper(final Typed<?> input, final String oldName, final String newName, final Type<A> fieldType) {
+        Type<Either<A, Unit>> oldType = DSL.optional(DSL.field(oldName, fieldType));
+        Type<Either<A, Unit>> newType = DSL.optional(DSL.field(newName, fieldType));
+        return input.update(oldType.finder(), newType, Function.identity());
     }
 
-    private static <A> Typed<Pair<String, A>> appendChunkName(Typed<A> typed) {
-        return new Typed<>(DSL.named("chunk", typed.getType()), typed.getOps(), Pair.of("chunk", typed.getValue()));
+    private static <A> Typed<Pair<String, A>> appendChunkName(final Typed<A> input) {
+        return new Typed<>(DSL.named("chunk", input.getType()), input.getOps(), Pair.of("chunk", input.getValue()));
     }
 
-    private static <T> Dynamic<T> mergeRemainders(Typed<?> typed, Dynamic<T> dynamic) {
-        DynamicOps<T> dynamicOps = dynamic.getOps();
-        Dynamic<T> dynamic2 = typed.get(DSL.remainderFinder()).convert(dynamicOps);
-        DataResult<T> dataResult = dynamicOps.getMap(dynamic.getValue()).flatMap(mapLike -> dynamicOps.mergeToMap(dynamic2.getValue(), (MapLike<T>)mapLike));
-        return dataResult.result().map(object -> new Dynamic<>(dynamicOps, (T)object)).orElse(dynamic);
+    private static <T> Dynamic<T> mergeRemainders(final Typed<?> chunk, final Dynamic<T> levelRemainder) {
+        DynamicOps<T> ops = levelRemainder.getOps();
+        Dynamic<T> chunkRemainder = chunk.get(DSL.remainderFinder()).convert(ops);
+        DataResult<T> toMap = ops.getMap(levelRemainder.getValue()).flatMap(map -> ops.mergeToMap(chunkRemainder.getValue(), (MapLike<T>)map));
+        return toMap.result().map(v -> new Dynamic<>(ops, (T)v)).orElse(levelRemainder);
     }
 }
 

@@ -17,22 +17,30 @@ public abstract class Button extends AbstractButton {
     public static final int BIG_WIDTH = 200;
     public static final int DEFAULT_HEIGHT = 20;
     public static final int DEFAULT_SPACING = 8;
-    protected static final Button.CreateNarration DEFAULT_NARRATION = supplier -> supplier.get();
+    protected static final Button.CreateNarration DEFAULT_NARRATION = defaultNarrationSupplier -> defaultNarrationSupplier.get();
     protected final Button.OnPress onPress;
     protected final Button.CreateNarration createNarration;
 
-    public static Button.Builder builder(Component component, Button.OnPress onPress) {
-        return new Button.Builder(component, onPress);
+    public static Button.Builder builder(final Component message, final Button.OnPress onPress) {
+        return new Button.Builder(message, onPress);
     }
 
-    protected Button(int i, int j, int k, int l, Component component, Button.OnPress onPress, Button.CreateNarration createNarration) {
-        super(i, j, k, l, component);
+    protected Button(
+        final int x,
+        final int y,
+        final int width,
+        final int height,
+        final Component message,
+        final Button.OnPress onPress,
+        final Button.CreateNarration createNarration
+    ) {
+        super(x, y, width, height, message);
         this.onPress = onPress;
         this.createNarration = createNarration;
     }
 
     @Override
-    public void onPress(InputWithModifiers inputWithModifiers) {
+    public void onPress(final InputWithModifiers input) {
         this.onPress.onPress(this);
     }
 
@@ -42,8 +50,8 @@ public abstract class Button extends AbstractButton {
     }
 
     @Override
-    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        this.defaultButtonNarrationText(narrationElementOutput);
+    public void updateWidgetNarration(final NarrationElementOutput output) {
+        this.defaultButtonNarrationText(output);
     }
 
     @Environment(EnvType.CLIENT)
@@ -57,38 +65,38 @@ public abstract class Button extends AbstractButton {
         private int height = 20;
         private Button.CreateNarration createNarration = Button.DEFAULT_NARRATION;
 
-        public Builder(Component component, Button.OnPress onPress) {
-            this.message = component;
+        public Builder(final Component message, final Button.OnPress onPress) {
+            this.message = message;
             this.onPress = onPress;
         }
 
-        public Button.Builder pos(int i, int j) {
-            this.x = i;
-            this.y = j;
+        public Button.Builder pos(final int x, final int y) {
+            this.x = x;
+            this.y = y;
             return this;
         }
 
-        public Button.Builder width(int i) {
-            this.width = i;
+        public Button.Builder width(final int width) {
+            this.width = width;
             return this;
         }
 
-        public Button.Builder size(int i, int j) {
-            this.width = i;
-            this.height = j;
+        public Button.Builder size(final int width, final int height) {
+            this.width = width;
+            this.height = height;
             return this;
         }
 
-        public Button.Builder bounds(int i, int j, int k, int l) {
-            return this.pos(i, j).size(k, l);
+        public Button.Builder bounds(final int x, final int y, final int width, final int height) {
+            return this.pos(x, y).size(width, height);
         }
 
-        public Button.Builder tooltip(@Nullable Tooltip tooltip) {
+        public Button.Builder tooltip(final @Nullable Tooltip tooltip) {
             this.tooltip = tooltip;
             return this;
         }
 
-        public Button.Builder createNarration(Button.CreateNarration createNarration) {
+        public Button.Builder createNarration(final Button.CreateNarration createNarration) {
             this.createNarration = createNarration;
             return this;
         }
@@ -102,24 +110,32 @@ public abstract class Button extends AbstractButton {
 
     @Environment(EnvType.CLIENT)
     public interface CreateNarration {
-        MutableComponent createNarrationMessage(Supplier<MutableComponent> supplier);
+        MutableComponent createNarrationMessage(Supplier<MutableComponent> defaultNarrationSupplier);
     }
 
     @Environment(EnvType.CLIENT)
     public interface OnPress {
-        void onPress(Button button);
+        void onPress(final Button button);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Plain extends Button {
-        protected Plain(int i, int j, int k, int l, Component component, Button.OnPress onPress, Button.CreateNarration createNarration) {
-            super(i, j, k, l, component, onPress, createNarration);
+        protected Plain(
+            final int x,
+            final int y,
+            final int width,
+            final int height,
+            final Component message,
+            final Button.OnPress onPress,
+            final Button.CreateNarration createNarration
+        ) {
+            super(x, y, width, height, message, onPress, createNarration);
         }
 
         @Override
-        protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-            this.renderDefaultSprite(guiGraphics);
-            this.renderDefaultLabel(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+        protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+            this.renderDefaultSprite(graphics);
+            this.renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
         }
     }
 }

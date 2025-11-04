@@ -15,26 +15,26 @@ import net.minecraft.core.Direction;
 @Environment(EnvType.CLIENT)
 public record SimpleUnbakedGeometry(List<BlockElement> elements) implements UnbakedGeometry {
     @Override
-    public QuadCollection bake(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState, ModelDebugName modelDebugName) {
-        return bake(this.elements, textureSlots, modelBaker.sprites(), modelState, modelDebugName);
+    public QuadCollection bake(final TextureSlots textures, final ModelBaker modelBaker, final ModelState modelState, final ModelDebugName name) {
+        return bake(this.elements, textures, modelBaker.sprites(), modelState, name);
     }
 
     public static QuadCollection bake(
-        List<BlockElement> list, TextureSlots textureSlots, SpriteGetter spriteGetter, ModelState modelState, ModelDebugName modelDebugName
+        final List<BlockElement> elements, final TextureSlots textures, final SpriteGetter sprites, final ModelState modelState, final ModelDebugName name
     ) {
         QuadCollection.Builder builder = new QuadCollection.Builder();
 
-        for (BlockElement blockElement : list) {
-            blockElement.faces()
+        for (BlockElement element : elements) {
+            element.faces()
                 .forEach(
-                    (direction, blockElementFace) -> {
-                        TextureAtlasSprite textureAtlasSprite = spriteGetter.resolveSlot(textureSlots, blockElementFace.texture(), modelDebugName);
-                        if (blockElementFace.cullForDirection() == null) {
-                            builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite, direction, modelState));
+                    (facing, face) -> {
+                        TextureAtlasSprite icon = sprites.resolveSlot(textures, face.texture(), name);
+                        if (face.cullForDirection() == null) {
+                            builder.addUnculledFace(bakeFace(element, face, icon, facing, modelState));
                         } else {
                             builder.addCulledFace(
-                                Direction.rotate(modelState.transformation().getMatrix(), blockElementFace.cullForDirection()),
-                                bakeFace(blockElement, blockElementFace, textureAtlasSprite, direction, modelState)
+                                Direction.rotate(modelState.transformation().getMatrix(), face.cullForDirection()),
+                                bakeFace(element, face, icon, facing, modelState)
                             );
                         }
                     }
@@ -45,19 +45,9 @@ public record SimpleUnbakedGeometry(List<BlockElement> elements) implements Unba
     }
 
     private static BakedQuad bakeFace(
-        BlockElement blockElement, BlockElementFace blockElementFace, TextureAtlasSprite textureAtlasSprite, Direction direction, ModelState modelState
+        final BlockElement element, final BlockElementFace face, final TextureAtlasSprite icon, final Direction facing, final ModelState modelState
     ) {
-        return FaceBakery.bakeQuad(
-            blockElement.from(),
-            blockElement.to(),
-            blockElementFace,
-            textureAtlasSprite,
-            direction,
-            modelState,
-            blockElement.rotation(),
-            blockElement.shade(),
-            blockElement.lightEmission()
-        );
+        return FaceBakery.bakeQuad(element.from(), element.to(), face, icon, facing, modelState, element.rotation(), element.shade(), element.lightEmission());
     }
 }
 

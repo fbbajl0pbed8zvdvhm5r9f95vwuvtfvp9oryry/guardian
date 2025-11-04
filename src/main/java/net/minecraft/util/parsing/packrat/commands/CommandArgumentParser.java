@@ -12,44 +12,41 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
 public interface CommandArgumentParser<T> {
-    T parseForCommands(StringReader stringReader) throws CommandSyntaxException;
+    T parseForCommands(StringReader reader) throws CommandSyntaxException;
 
     CompletableFuture<Suggestions> parseForSuggestions(SuggestionsBuilder suggestionsBuilder);
 
-    default <S> CommandArgumentParser<S> mapResult(final Function<T, S> function) {
+    default <S> CommandArgumentParser<S> mapResult(final Function<T, S> mapper) {
         return new CommandArgumentParser<S>() {
             @Override
-            public S parseForCommands(StringReader stringReader) throws CommandSyntaxException {
-                return function.apply((T)CommandArgumentParser.this.parseForCommands(stringReader));
+            public S parseForCommands(final StringReader reader) throws CommandSyntaxException {
+                return mapper.apply((T)CommandArgumentParser.this.parseForCommands(reader));
             }
 
             @Override
-            public CompletableFuture<Suggestions> parseForSuggestions(SuggestionsBuilder suggestionsBuilder) {
+            public CompletableFuture<Suggestions> parseForSuggestions(final SuggestionsBuilder suggestionsBuilder) {
                 return CommandArgumentParser.this.parseForSuggestions(suggestionsBuilder);
             }
         };
     }
 
     default <T, O> CommandArgumentParser<T> withCodec(
-        final DynamicOps<O> dynamicOps,
-        final CommandArgumentParser<O> commandArgumentParser,
-        final Codec<T> codec,
-        final DynamicCommandExceptionType dynamicCommandExceptionType
+        final DynamicOps<O> ops, final CommandArgumentParser<O> valueParser, final Codec<T> codec, final DynamicCommandExceptionType exceptionType
     ) {
         return new CommandArgumentParser<T>() {
             @Override
-            public T parseForCommands(StringReader stringReader) throws CommandSyntaxException {
-                int i = stringReader.getCursor();
-                O object = commandArgumentParser.parseForCommands(stringReader);
-                DataResult<T> dataResult = codec.parse(dynamicOps, object);
-                return dataResult.getOrThrow(string -> {
-                    stringReader.setCursor(i);
-                    return dynamicCommandExceptionType.createWithContext(stringReader, string);
+            public T parseForCommands(final StringReader reader) throws CommandSyntaxException {
+                int cursor = reader.getCursor();
+                O tag = valueParser.parseForCommands(reader);
+                DataResult<T> result = codec.parse(ops, tag);
+                return result.getOrThrow(message -> {
+                    reader.setCursor(cursor);
+                    return exceptionType.createWithContext(reader, message);
                 });
             }
 
             @Override
-            public CompletableFuture<Suggestions> parseForSuggestions(SuggestionsBuilder suggestionsBuilder) {
+            public CompletableFuture<Suggestions> parseForSuggestions(final SuggestionsBuilder suggestionsBuilder) {
                 return CommandArgumentParser.this.parseForSuggestions(suggestionsBuilder);
             }
         };

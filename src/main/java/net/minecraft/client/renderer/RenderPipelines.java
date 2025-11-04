@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class RenderPipelines {
-    private static final Map<ResourceLocation, RenderPipeline> PIPELINES_BY_LOCATION = new HashMap<>();
+    private static final Map<Identifier, RenderPipeline> PIPELINES_BY_LOCATION = new HashMap<>();
     private static final RenderPipeline.Snippet MATRICES_PROJECTION_SNIPPET = RenderPipeline.builder()
         .withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
         .withUniform("Projection", UniformType.UNIFORM_BUFFER)
@@ -764,9 +764,9 @@ public class RenderPipelines {
             .build()
     );
 
-    private static RenderPipeline register(RenderPipeline renderPipeline) {
-        PIPELINES_BY_LOCATION.put(renderPipeline.getLocation(), renderPipeline);
-        return renderPipeline;
+    private static RenderPipeline register(final RenderPipeline pipeline) {
+        PIPELINES_BY_LOCATION.put(pipeline.getLocation(), pipeline);
+        return pipeline;
     }
 
     public static List<RenderPipeline> getStaticPipelines() {

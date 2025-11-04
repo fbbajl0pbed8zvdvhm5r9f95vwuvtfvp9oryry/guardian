@@ -13,7 +13,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +22,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -72,63 +72,66 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
     private PrimaryLevelData(
-        @Nullable CompoundTag compoundTag,
-        boolean bl,
-        LevelData.RespawnData respawnData,
-        long l,
-        long m,
-        int i,
-        int j,
-        int k,
-        boolean bl2,
-        int n,
-        boolean bl3,
-        boolean bl4,
-        boolean bl5,
-        Optional<WorldBorder.Settings> optional,
-        int o,
-        int p,
-        @Nullable UUID uUID,
-        Set<String> set,
-        Set<String> set2,
-        TimerQueue<MinecraftServer> timerQueue,
-        @Nullable CompoundTag compoundTag2,
-        EndDragonFight.Data data,
-        LevelSettings levelSettings,
-        WorldOptions worldOptions,
-        PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
-        Lifecycle lifecycle
+        final @Nullable CompoundTag loadedPlayerTag,
+        final boolean wasModded,
+        final LevelData.RespawnData respawnData,
+        final long gameTime,
+        final long dayTime,
+        final int version,
+        final int clearWeatherTime,
+        final int rainTime,
+        final boolean raining,
+        final int thunderTime,
+        final boolean thundering,
+        final boolean initialized,
+        final boolean difficultyLocked,
+        final Optional<WorldBorder.Settings> legacyWorldBorderSettings,
+        final int wanderingTraderSpawnDelay,
+        final int wanderingTraderSpawnChance,
+        final @Nullable UUID wanderingTraderId,
+        final Set<String> knownServerBrands,
+        final Set<String> removedFeatureFlags,
+        final TimerQueue<MinecraftServer> scheduledEvents,
+        final @Nullable CompoundTag customBossEvents,
+        final EndDragonFight.Data endDragonFightData,
+        final LevelSettings settings,
+        final WorldOptions worldOptions,
+        final PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
+        final Lifecycle worldGenSettingsLifecycle
     ) {
-        this.wasModded = bl;
+        this.wasModded = wasModded;
         this.respawnData = respawnData;
-        this.gameTime = l;
-        this.dayTime = m;
-        this.version = i;
-        this.clearWeatherTime = j;
-        this.rainTime = k;
-        this.raining = bl2;
-        this.thunderTime = n;
-        this.thundering = bl3;
-        this.initialized = bl4;
-        this.difficultyLocked = bl5;
-        this.legacyWorldBorderSettings = optional;
-        this.wanderingTraderSpawnDelay = o;
-        this.wanderingTraderSpawnChance = p;
-        this.wanderingTraderId = uUID;
-        this.knownServerBrands = set;
-        this.removedFeatureFlags = set2;
-        this.loadedPlayerTag = compoundTag;
-        this.scheduledEvents = timerQueue;
-        this.customBossEvents = compoundTag2;
-        this.endDragonFightData = data;
-        this.settings = levelSettings;
+        this.gameTime = gameTime;
+        this.dayTime = dayTime;
+        this.version = version;
+        this.clearWeatherTime = clearWeatherTime;
+        this.rainTime = rainTime;
+        this.raining = raining;
+        this.thunderTime = thunderTime;
+        this.thundering = thundering;
+        this.initialized = initialized;
+        this.difficultyLocked = difficultyLocked;
+        this.legacyWorldBorderSettings = legacyWorldBorderSettings;
+        this.wanderingTraderSpawnDelay = wanderingTraderSpawnDelay;
+        this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
+        this.wanderingTraderId = wanderingTraderId;
+        this.knownServerBrands = knownServerBrands;
+        this.removedFeatureFlags = removedFeatureFlags;
+        this.loadedPlayerTag = loadedPlayerTag;
+        this.scheduledEvents = scheduledEvents;
+        this.customBossEvents = customBossEvents;
+        this.endDragonFightData = endDragonFightData;
+        this.settings = settings;
         this.worldOptions = worldOptions;
         this.specialWorldProperty = specialWorldProperty;
-        this.worldGenSettingsLifecycle = lifecycle;
+        this.worldGenSettingsLifecycle = worldGenSettingsLifecycle;
     }
 
     public PrimaryLevelData(
-        LevelSettings levelSettings, WorldOptions worldOptions, PrimaryLevelData.SpecialWorldProperty specialWorldProperty, Lifecycle lifecycle
+        final LevelSettings levelSettings,
+        final WorldOptions worldOptions,
+        final PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
+        final Lifecycle lifecycle
     ) {
         this(
             null,
@@ -161,114 +164,111 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     public static <T> PrimaryLevelData parse(
-        Dynamic<T> dynamic,
-        LevelSettings levelSettings,
-        PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
-        WorldOptions worldOptions,
-        Lifecycle lifecycle
+        final Dynamic<T> input,
+        final LevelSettings settings,
+        final PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
+        final WorldOptions worldOptions,
+        final Lifecycle worldGenSettingsLifecycle
     ) {
-        long l = dynamic.get("Time").asLong(0L);
+        long gameTime = input.get("Time").asLong(0L);
         return new PrimaryLevelData(
-            dynamic.get("Player").flatMap(CompoundTag.CODEC::parse).result().orElse(null),
-            dynamic.get("WasModded").asBoolean(false),
-            dynamic.get("spawn").read(LevelData.RespawnData.CODEC).result().orElse(LevelData.RespawnData.DEFAULT),
-            l,
-            dynamic.get("DayTime").asLong(l),
-            LevelVersion.parse(dynamic).levelDataVersion(),
-            dynamic.get("clearWeatherTime").asInt(0),
-            dynamic.get("rainTime").asInt(0),
-            dynamic.get("raining").asBoolean(false),
-            dynamic.get("thunderTime").asInt(0),
-            dynamic.get("thundering").asBoolean(false),
-            dynamic.get("initialized").asBoolean(true),
-            dynamic.get("DifficultyLocked").asBoolean(false),
-            WorldBorder.Settings.CODEC.parse(dynamic.get("world_border").orElseEmptyMap()).result(),
-            dynamic.get("WanderingTraderSpawnDelay").asInt(0),
-            dynamic.get("WanderingTraderSpawnChance").asInt(0),
-            dynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse(null),
-            dynamic.get("ServerBrands")
-                .asStream()
-                .flatMap(dynamicx -> dynamicx.asString().result().stream())
-                .collect(Collectors.toCollection(Sets::newLinkedHashSet)),
-            dynamic.get("removed_features").asStream().flatMap(dynamicx -> dynamicx.asString().result().stream()).collect(Collectors.toSet()),
-            new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()),
-            (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(),
-            dynamic.get("DragonFight").read(EndDragonFight.Data.CODEC).resultOrPartial(LOGGER::error).orElse(EndDragonFight.Data.DEFAULT),
-            levelSettings,
+            input.get("Player").flatMap(CompoundTag.CODEC::parse).result().orElse(null),
+            input.get("WasModded").asBoolean(false),
+            input.get("spawn").read(LevelData.RespawnData.CODEC).result().orElse(LevelData.RespawnData.DEFAULT),
+            gameTime,
+            input.get("DayTime").asLong(gameTime),
+            LevelVersion.parse(input).levelDataVersion(),
+            input.get("clearWeatherTime").asInt(0),
+            input.get("rainTime").asInt(0),
+            input.get("raining").asBoolean(false),
+            input.get("thunderTime").asInt(0),
+            input.get("thundering").asBoolean(false),
+            input.get("initialized").asBoolean(true),
+            input.get("DifficultyLocked").asBoolean(false),
+            WorldBorder.Settings.CODEC.parse(input.get("world_border").orElseEmptyMap()).result(),
+            input.get("WanderingTraderSpawnDelay").asInt(0),
+            input.get("WanderingTraderSpawnChance").asInt(0),
+            input.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse(null),
+            input.get("ServerBrands").asStream().flatMap(b -> b.asString().result().stream()).collect(Collectors.toCollection(Sets::newLinkedHashSet)),
+            input.get("removed_features").asStream().flatMap(b -> b.asString().result().stream()).collect(Collectors.toSet()),
+            new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS, input.get("ScheduledEvents").asStream()),
+            (CompoundTag)input.get("CustomBossEvents").orElseEmptyMap().getValue(),
+            input.get("DragonFight").read(EndDragonFight.Data.CODEC).resultOrPartial(LOGGER::error).orElse(EndDragonFight.Data.DEFAULT),
+            settings,
             worldOptions,
             specialWorldProperty,
-            lifecycle
+            worldGenSettingsLifecycle
         );
     }
 
     @Override
-    public CompoundTag createTag(RegistryAccess registryAccess, @Nullable CompoundTag compoundTag) {
-        if (compoundTag == null) {
-            compoundTag = this.loadedPlayerTag;
+    public CompoundTag createTag(final RegistryAccess registryAccess, @Nullable CompoundTag playerData) {
+        if (playerData == null) {
+            playerData = this.loadedPlayerTag;
         }
 
-        CompoundTag compoundTag2 = new CompoundTag();
-        this.setTagData(registryAccess, compoundTag2, compoundTag);
-        return compoundTag2;
+        CompoundTag tag = new CompoundTag();
+        this.setTagData(registryAccess, tag, playerData);
+        return tag;
     }
 
-    private void setTagData(RegistryAccess registryAccess, CompoundTag compoundTag, @Nullable CompoundTag compoundTag2) {
-        compoundTag.put("ServerBrands", stringCollectionToTag(this.knownServerBrands));
-        compoundTag.putBoolean("WasModded", this.wasModded);
+    private void setTagData(final RegistryAccess registryAccess, final CompoundTag tag, final @Nullable CompoundTag playerTag) {
+        tag.put("ServerBrands", stringCollectionToTag(this.knownServerBrands));
+        tag.putBoolean("WasModded", this.wasModded);
         if (!this.removedFeatureFlags.isEmpty()) {
-            compoundTag.put("removed_features", stringCollectionToTag(this.removedFeatureFlags));
+            tag.put("removed_features", stringCollectionToTag(this.removedFeatureFlags));
         }
 
-        CompoundTag compoundTag3 = new CompoundTag();
-        compoundTag3.putString("Name", SharedConstants.getCurrentVersion().name());
-        compoundTag3.putInt("Id", SharedConstants.getCurrentVersion().dataVersion().version());
-        compoundTag3.putBoolean("Snapshot", !SharedConstants.getCurrentVersion().stable());
-        compoundTag3.putString("Series", SharedConstants.getCurrentVersion().dataVersion().series());
-        compoundTag.put("Version", compoundTag3);
-        NbtUtils.addCurrentDataVersion(compoundTag);
-        DynamicOps<Tag> dynamicOps = registryAccess.createSerializationContext(NbtOps.INSTANCE);
-        WorldGenSettings.encode(dynamicOps, this.worldOptions, registryAccess)
+        CompoundTag worldVersion = new CompoundTag();
+        worldVersion.putString("Name", SharedConstants.getCurrentVersion().name());
+        worldVersion.putInt("Id", SharedConstants.getCurrentVersion().dataVersion().version());
+        worldVersion.putBoolean("Snapshot", !SharedConstants.getCurrentVersion().stable());
+        worldVersion.putString("Series", SharedConstants.getCurrentVersion().dataVersion().series());
+        tag.put("Version", worldVersion);
+        NbtUtils.addCurrentDataVersion(tag);
+        DynamicOps<Tag> ops = registryAccess.createSerializationContext(NbtOps.INSTANCE);
+        WorldGenSettings.encode(ops, this.worldOptions, registryAccess)
             .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
-            .ifPresent(tag -> compoundTag.put("WorldGenSettings", tag));
-        compoundTag.putInt("GameType", this.settings.gameType().getId());
-        compoundTag.store("spawn", LevelData.RespawnData.CODEC, this.respawnData);
-        compoundTag.putLong("Time", this.gameTime);
-        compoundTag.putLong("DayTime", this.dayTime);
-        compoundTag.putLong("LastPlayed", Util.getEpochMillis());
-        compoundTag.putString("LevelName", this.settings.levelName());
-        compoundTag.putInt("version", 19133);
-        compoundTag.putInt("clearWeatherTime", this.clearWeatherTime);
-        compoundTag.putInt("rainTime", this.rainTime);
-        compoundTag.putBoolean("raining", this.raining);
-        compoundTag.putInt("thunderTime", this.thunderTime);
-        compoundTag.putBoolean("thundering", this.thundering);
-        compoundTag.putBoolean("hardcore", this.settings.hardcore());
-        compoundTag.putBoolean("allowCommands", this.settings.allowCommands());
-        compoundTag.putBoolean("initialized", this.initialized);
-        this.legacyWorldBorderSettings.ifPresent(settings -> compoundTag.store("world_border", WorldBorder.Settings.CODEC, settings));
-        compoundTag.putByte("Difficulty", (byte)this.settings.difficulty().getId());
-        compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
-        compoundTag.store("game_rules", GameRules.codec(this.enabledFeatures()), this.settings.gameRules());
-        compoundTag.store("DragonFight", EndDragonFight.Data.CODEC, this.endDragonFightData);
-        if (compoundTag2 != null) {
-            compoundTag.put("Player", compoundTag2);
+            .ifPresent(s -> tag.put("WorldGenSettings", s));
+        tag.putInt("GameType", this.settings.gameType().getId());
+        tag.store("spawn", LevelData.RespawnData.CODEC, this.respawnData);
+        tag.putLong("Time", this.gameTime);
+        tag.putLong("DayTime", this.dayTime);
+        tag.putLong("LastPlayed", Util.getEpochMillis());
+        tag.putString("LevelName", this.settings.levelName());
+        tag.putInt("version", 19133);
+        tag.putInt("clearWeatherTime", this.clearWeatherTime);
+        tag.putInt("rainTime", this.rainTime);
+        tag.putBoolean("raining", this.raining);
+        tag.putInt("thunderTime", this.thunderTime);
+        tag.putBoolean("thundering", this.thundering);
+        tag.putBoolean("hardcore", this.settings.hardcore());
+        tag.putBoolean("allowCommands", this.settings.allowCommands());
+        tag.putBoolean("initialized", this.initialized);
+        this.legacyWorldBorderSettings.ifPresent(settings -> tag.store("world_border", WorldBorder.Settings.CODEC, settings));
+        tag.putByte("Difficulty", (byte)this.settings.difficulty().getId());
+        tag.putBoolean("DifficultyLocked", this.difficultyLocked);
+        tag.store("game_rules", GameRules.codec(this.enabledFeatures()), this.settings.gameRules());
+        tag.store("DragonFight", EndDragonFight.Data.CODEC, this.endDragonFightData);
+        if (playerTag != null) {
+            tag.put("Player", playerTag);
         }
 
-        compoundTag.store(WorldDataConfiguration.MAP_CODEC, this.settings.getDataConfiguration());
+        tag.store(WorldDataConfiguration.MAP_CODEC, this.settings.getDataConfiguration());
         if (this.customBossEvents != null) {
-            compoundTag.put("CustomBossEvents", this.customBossEvents);
+            tag.put("CustomBossEvents", this.customBossEvents);
         }
 
-        compoundTag.put("ScheduledEvents", this.scheduledEvents.store());
-        compoundTag.putInt("WanderingTraderSpawnDelay", this.wanderingTraderSpawnDelay);
-        compoundTag.putInt("WanderingTraderSpawnChance", this.wanderingTraderSpawnChance);
-        compoundTag.storeNullable("WanderingTraderId", UUIDUtil.CODEC, this.wanderingTraderId);
+        tag.put("ScheduledEvents", this.scheduledEvents.store());
+        tag.putInt("WanderingTraderSpawnDelay", this.wanderingTraderSpawnDelay);
+        tag.putInt("WanderingTraderSpawnChance", this.wanderingTraderSpawnChance);
+        tag.storeNullable("WanderingTraderId", UUIDUtil.CODEC, this.wanderingTraderId);
     }
 
-    private static ListTag stringCollectionToTag(Set<String> set) {
-        ListTag listTag = new ListTag();
-        set.stream().map(StringTag::valueOf).forEach(listTag::add);
-        return listTag;
+    private static ListTag stringCollectionToTag(final Set<String> values) {
+        ListTag result = new ListTag();
+        values.stream().map(StringTag::valueOf).forEach(result::add);
+        return result;
     }
 
     @Override
@@ -292,17 +292,17 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setGameTime(long l) {
-        this.gameTime = l;
+    public void setGameTime(final long time) {
+        this.gameTime = time;
     }
 
     @Override
-    public void setDayTime(long l) {
-        this.dayTime = l;
+    public void setDayTime(final long time) {
+        this.dayTime = time;
     }
 
     @Override
-    public void setSpawn(LevelData.RespawnData respawnData) {
+    public void setSpawn(final LevelData.RespawnData respawnData) {
         this.respawnData = respawnData;
     }
 
@@ -322,8 +322,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setClearWeatherTime(int i) {
-        this.clearWeatherTime = i;
+    public void setClearWeatherTime(final int clearWeatherTime) {
+        this.clearWeatherTime = clearWeatherTime;
     }
 
     @Override
@@ -332,8 +332,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setThundering(boolean bl) {
-        this.thundering = bl;
+    public void setThundering(final boolean thundering) {
+        this.thundering = thundering;
     }
 
     @Override
@@ -342,8 +342,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setThunderTime(int i) {
-        this.thunderTime = i;
+    public void setThunderTime(final int thunderTime) {
+        this.thunderTime = thunderTime;
     }
 
     @Override
@@ -352,8 +352,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setRaining(boolean bl) {
-        this.raining = bl;
+    public void setRaining(final boolean raining) {
+        this.raining = raining;
     }
 
     @Override
@@ -362,8 +362,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setRainTime(int i) {
-        this.rainTime = i;
+    public void setRainTime(final int rainTime) {
+        this.rainTime = rainTime;
     }
 
     @Override
@@ -372,7 +372,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setGameType(GameType gameType) {
+    public void setGameType(final GameType gameType) {
         this.settings = this.settings.withGameType(gameType);
     }
 
@@ -392,8 +392,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setInitialized(boolean bl) {
-        this.initialized = bl;
+    public void setInitialized(final boolean initialized) {
+        this.initialized = initialized;
     }
 
     @Override
@@ -407,8 +407,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setLegacyWorldBorderSettings(Optional<WorldBorder.Settings> optional) {
-        this.legacyWorldBorderSettings = optional;
+    public void setLegacyWorldBorderSettings(final Optional<WorldBorder.Settings> settings) {
+        this.legacyWorldBorderSettings = settings;
     }
 
     @Override
@@ -417,7 +417,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setDifficulty(Difficulty difficulty) {
+    public void setDifficulty(final Difficulty difficulty) {
         this.settings = this.settings.withDifficulty(difficulty);
     }
 
@@ -427,8 +427,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setDifficultyLocked(boolean bl) {
-        this.difficultyLocked = bl;
+    public void setDifficultyLocked(final boolean difficultyLocked) {
+        this.difficultyLocked = difficultyLocked;
     }
 
     @Override
@@ -437,9 +437,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor) {
-        ServerLevelData.super.fillCrashReportCategory(crashReportCategory, levelHeightAccessor);
-        WorldData.super.fillCrashReportCategory(crashReportCategory);
+    public void fillCrashReportCategory(final CrashReportCategory category, final LevelHeightAccessor levelHeightAccessor) {
+        ServerLevelData.super.fillCrashReportCategory(category, levelHeightAccessor);
+        WorldData.super.fillCrashReportCategory(category);
     }
 
     @Override
@@ -468,7 +468,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setEndDragonFightData(EndDragonFight.Data data) {
+    public void setEndDragonFightData(final EndDragonFight.Data data) {
         this.endDragonFightData = data;
     }
 
@@ -478,8 +478,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setDataConfiguration(WorldDataConfiguration worldDataConfiguration) {
-        this.settings = this.settings.withDataConfiguration(worldDataConfiguration);
+    public void setDataConfiguration(final WorldDataConfiguration dataConfiguration) {
+        this.settings = this.settings.withDataConfiguration(dataConfiguration);
     }
 
     @Override
@@ -488,8 +488,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setCustomBossEvents(@Nullable CompoundTag compoundTag) {
-        this.customBossEvents = compoundTag;
+    public void setCustomBossEvents(final @Nullable CompoundTag customBossEvents) {
+        this.customBossEvents = customBossEvents;
     }
 
     @Override
@@ -498,8 +498,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setWanderingTraderSpawnDelay(int i) {
-        this.wanderingTraderSpawnDelay = i;
+    public void setWanderingTraderSpawnDelay(final int wanderingTraderSpawnDelay) {
+        this.wanderingTraderSpawnDelay = wanderingTraderSpawnDelay;
     }
 
     @Override
@@ -508,8 +508,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setWanderingTraderSpawnChance(int i) {
-        this.wanderingTraderSpawnChance = i;
+    public void setWanderingTraderSpawnChance(final int wanderingTraderSpawnChance) {
+        this.wanderingTraderSpawnChance = wanderingTraderSpawnChance;
     }
 
     @Override
@@ -518,14 +518,14 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public void setWanderingTraderId(UUID uUID) {
-        this.wanderingTraderId = uUID;
+    public void setWanderingTraderId(final UUID wanderingTraderId) {
+        this.wanderingTraderId = wanderingTraderId;
     }
 
     @Override
-    public void setModdedInfo(String string, boolean bl) {
-        this.knownServerBrands.add(string);
-        this.wasModded |= bl;
+    public void setModdedInfo(final String serverBrand, final boolean isModded) {
+        this.knownServerBrands.add(serverBrand);
+        this.wasModded |= isModded;
     }
 
     @Override

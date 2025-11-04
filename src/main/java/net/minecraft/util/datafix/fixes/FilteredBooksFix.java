@@ -2,16 +2,16 @@ package net.minecraft.util.datafix.fixes;
 
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class FilteredBooksFix extends ItemStackTagFix {
-    public FilteredBooksFix(Schema schema) {
-        super(schema, "Remove filtered text from books", string -> string.equals("minecraft:writable_book") || string.equals("minecraft:written_book"));
+    public FilteredBooksFix(final Schema outputSchema) {
+        super(outputSchema, "Remove filtered text from books", id -> id.equals("minecraft:writable_book") || id.equals("minecraft:written_book"));
     }
 
     @Override
-    protected Typed<?> fixItemStackTag(Typed<?> typed) {
-        return Util.writeAndReadTypedOrThrow(typed, typed.getType(), dynamic -> dynamic.remove("filtered_title").remove("filtered_pages"));
+    protected Typed<?> fixItemStackTag(final Typed<?> tag) {
+        return Util.writeAndReadTypedOrThrow(tag, tag.getType(), dynamic -> dynamic.remove("filtered_title").remove("filtered_pages"));
     }
 }
 

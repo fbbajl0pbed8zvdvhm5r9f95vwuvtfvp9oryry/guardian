@@ -45,8 +45,8 @@ public class WorldGenSettingsFix extends DataFix {
         .put("minecraft:mansion", new WorldGenSettingsFix.StructureFeatureConfiguration(80, 20, 10387319))
         .build();
 
-    public WorldGenSettingsFix(Schema schema) {
-        super(schema, true);
+    public WorldGenSettingsFix(final Schema parent) {
+        super(parent, true);
     }
 
     @Override
@@ -54,220 +54,220 @@ public class WorldGenSettingsFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "WorldGenSettings building",
             this.getInputSchema().getType(References.WORLD_GEN_SETTINGS),
-            typed -> typed.update(DSL.remainderFinder(), WorldGenSettingsFix::fix)
+            settings -> settings.update(DSL.remainderFinder(), WorldGenSettingsFix::fix)
         );
     }
 
-    private static <T> Dynamic<T> noise(long l, DynamicLike<T> dynamicLike, Dynamic<T> dynamic, Dynamic<T> dynamic2) {
-        return dynamicLike.createMap(
+    private static <T> Dynamic<T> noise(final long seed, final DynamicLike<T> input, final Dynamic<T> noiseGeneratorSettings, final Dynamic<T> biomeSource) {
+        return input.createMap(
             ImmutableMap.of(
-                dynamicLike.createString("type"),
-                dynamicLike.createString("minecraft:noise"),
-                dynamicLike.createString("biome_source"),
-                dynamic2,
-                dynamicLike.createString("seed"),
-                dynamicLike.createLong(l),
-                dynamicLike.createString("settings"),
-                dynamic
+                input.createString("type"),
+                input.createString("minecraft:noise"),
+                input.createString("biome_source"),
+                biomeSource,
+                input.createString("seed"),
+                input.createLong(seed),
+                input.createString("settings"),
+                noiseGeneratorSettings
             )
         );
     }
 
-    private static <T> Dynamic<T> vanillaBiomeSource(Dynamic<T> dynamic, long l, boolean bl, boolean bl2) {
+    private static <T> Dynamic<T> vanillaBiomeSource(final Dynamic<T> input, final long seed, final boolean legacyBiomeInitLayer, final boolean largeBiomes) {
         Builder<Dynamic<T>, Dynamic<T>> builder = ImmutableMap.<Dynamic<T>, Dynamic<T>>builder()
-            .put(dynamic.createString("type"), dynamic.createString("minecraft:vanilla_layered"))
-            .put(dynamic.createString("seed"), dynamic.createLong(l))
-            .put(dynamic.createString("large_biomes"), dynamic.createBoolean(bl2));
-        if (bl) {
-            builder.put(dynamic.createString("legacy_biome_init_layer"), dynamic.createBoolean(bl));
+            .put(input.createString("type"), input.createString("minecraft:vanilla_layered"))
+            .put(input.createString("seed"), input.createLong(seed))
+            .put(input.createString("large_biomes"), input.createBoolean(largeBiomes));
+        if (legacyBiomeInitLayer) {
+            builder.put(input.createString("legacy_biome_init_layer"), input.createBoolean(legacyBiomeInitLayer));
         }
 
-        return dynamic.createMap(builder.build());
+        return input.createMap(builder.build());
     }
 
-    private static <T> Dynamic<T> fix(Dynamic<T> dynamic) {
-        DynamicOps<T> dynamicOps = dynamic.getOps();
-        long l = dynamic.get("RandomSeed").asLong(0L);
-        Optional<String> optional = dynamic.get("generatorName").asString().map(string -> string.toLowerCase(Locale.ROOT)).result();
-        Optional<String> optional2 = dynamic.get("legacy_custom_options")
+    private static <T> Dynamic<T> fix(final Dynamic<T> input) {
+        DynamicOps<T> ops = input.getOps();
+        long seed = input.get("RandomSeed").asLong(0L);
+        Optional<String> name = input.get("generatorName").asString().map(n -> n.toLowerCase(Locale.ROOT)).result();
+        Optional<String> legacyCustomOptions = input.get("legacy_custom_options")
             .asString()
             .result()
             .map(Optional::of)
-            .orElseGet(() -> optional.equals(Optional.of("customized")) ? dynamic.get("generatorOptions").asString().result() : Optional.empty());
-        boolean bl = false;
-        Dynamic<T> dynamic2;
-        if (optional.equals(Optional.of("customized"))) {
-            dynamic2 = defaultOverworld(dynamic, l);
-        } else if (optional.isEmpty()) {
-            dynamic2 = defaultOverworld(dynamic, l);
+            .orElseGet(() -> name.equals(Optional.of("customized")) ? input.get("generatorOptions").asString().result() : Optional.empty());
+        boolean caves = false;
+        Dynamic<T> generator;
+        if (name.equals(Optional.of("customized"))) {
+            generator = defaultOverworld(input, seed);
+        } else if (name.isEmpty()) {
+            generator = defaultOverworld(input, seed);
         } else {
-            switch ((String)optional.get()) {
+            switch ((String)name.get()) {
                 case "flat":
-                    OptionalDynamic<T> optionalDynamic = dynamic.get("generatorOptions");
-                    Map<Dynamic<T>, Dynamic<T>> map = fixFlatStructures(dynamicOps, optionalDynamic);
-                    dynamic2 = dynamic.createMap(
+                    OptionalDynamic<T> flatSettings = input.get("generatorOptions");
+                    Map<Dynamic<T>, Dynamic<T>> structureBuilder = fixFlatStructures(ops, flatSettings);
+                    generator = input.createMap(
                         ImmutableMap.of(
-                            dynamic.createString("type"),
-                            dynamic.createString("minecraft:flat"),
-                            dynamic.createString("settings"),
-                            dynamic.createMap(
+                            input.createString("type"),
+                            input.createString("minecraft:flat"),
+                            input.createString("settings"),
+                            input.createMap(
                                 ImmutableMap.of(
-                                    dynamic.createString("structures"),
-                                    dynamic.createMap(map),
-                                    dynamic.createString("layers"),
-                                    optionalDynamic.get("layers")
+                                    input.createString("structures"),
+                                    input.createMap(structureBuilder),
+                                    input.createString("layers"),
+                                    flatSettings.get("layers")
                                         .result()
                                         .orElseGet(
-                                            () -> dynamic.createList(
+                                            () -> input.createList(
                                                 Stream.of(
-                                                    dynamic.createMap(
+                                                    input.createMap(
                                                         ImmutableMap.of(
-                                                            dynamic.createString("height"),
-                                                            dynamic.createInt(1),
-                                                            dynamic.createString("block"),
-                                                            dynamic.createString("minecraft:bedrock")
+                                                            input.createString("height"),
+                                                            input.createInt(1),
+                                                            input.createString("block"),
+                                                            input.createString("minecraft:bedrock")
                                                         )
                                                     ),
-                                                    dynamic.createMap(
+                                                    input.createMap(
                                                         ImmutableMap.of(
-                                                            dynamic.createString("height"),
-                                                            dynamic.createInt(2),
-                                                            dynamic.createString("block"),
-                                                            dynamic.createString("minecraft:dirt")
+                                                            input.createString("height"),
+                                                            input.createInt(2),
+                                                            input.createString("block"),
+                                                            input.createString("minecraft:dirt")
                                                         )
                                                     ),
-                                                    dynamic.createMap(
+                                                    input.createMap(
                                                         ImmutableMap.of(
-                                                            dynamic.createString("height"),
-                                                            dynamic.createInt(1),
-                                                            dynamic.createString("block"),
-                                                            dynamic.createString("minecraft:grass_block")
+                                                            input.createString("height"),
+                                                            input.createInt(1),
+                                                            input.createString("block"),
+                                                            input.createString("minecraft:grass_block")
                                                         )
                                                     )
                                                 )
                                             )
                                         ),
-                                    dynamic.createString("biome"),
-                                    dynamic.createString(optionalDynamic.get("biome").asString("minecraft:plains"))
+                                    input.createString("biome"),
+                                    input.createString(flatSettings.get("biome").asString("minecraft:plains"))
                                 )
                             )
                         )
                     );
                     break;
                 case "debug_all_block_states":
-                    dynamic2 = dynamic.createMap(ImmutableMap.of(dynamic.createString("type"), dynamic.createString("minecraft:debug")));
+                    generator = input.createMap(ImmutableMap.of(input.createString("type"), input.createString("minecraft:debug")));
                     break;
                 case "buffet":
-                    OptionalDynamic<T> optionalDynamic2 = dynamic.get("generatorOptions");
-                    OptionalDynamic<?> optionalDynamic3 = optionalDynamic2.get("chunk_generator");
-                    Optional<String> optional3 = optionalDynamic3.get("type").asString().result();
-                    Dynamic<T> dynamic6;
-                    if (Objects.equals(optional3, Optional.of("minecraft:caves"))) {
-                        dynamic6 = dynamic.createString("minecraft:caves");
-                        bl = true;
-                    } else if (Objects.equals(optional3, Optional.of("minecraft:floating_islands"))) {
-                        dynamic6 = dynamic.createString("minecraft:floating_islands");
+                    OptionalDynamic<T> settings = input.get("generatorOptions");
+                    OptionalDynamic<?> chunkGeneratorObject = settings.get("chunk_generator");
+                    Optional<String> type = chunkGeneratorObject.get("type").asString().result();
+                    Dynamic<T> noiseGeneratorSettings;
+                    if (Objects.equals(type, Optional.of("minecraft:caves"))) {
+                        noiseGeneratorSettings = input.createString("minecraft:caves");
+                        caves = true;
+                    } else if (Objects.equals(type, Optional.of("minecraft:floating_islands"))) {
+                        noiseGeneratorSettings = input.createString("minecraft:floating_islands");
                     } else {
-                        dynamic6 = dynamic.createString("minecraft:overworld");
+                        noiseGeneratorSettings = input.createString("minecraft:overworld");
                     }
 
-                    Dynamic<T> dynamic9 = optionalDynamic2.get("biome_source")
+                    Dynamic<T> biomeSource = settings.get("biome_source")
                         .result()
-                        .orElseGet(() -> dynamic.createMap(ImmutableMap.of(dynamic.createString("type"), dynamic.createString("minecraft:fixed"))));
-                    Dynamic<T> dynamic10;
-                    if (dynamic9.get("type").asString().result().equals(Optional.of("minecraft:fixed"))) {
-                        String string = dynamic9.get("options")
+                        .orElseGet(() -> input.createMap(ImmutableMap.of(input.createString("type"), input.createString("minecraft:fixed"))));
+                    Dynamic<T> fixedSource;
+                    if (biomeSource.get("type").asString().result().equals(Optional.of("minecraft:fixed"))) {
+                        String biome = biomeSource.get("options")
                             .get("biomes")
                             .asStream()
                             .findFirst()
-                            .flatMap(dynamicx -> dynamicx.asString().result())
+                            .flatMap(b -> b.asString().result())
                             .orElse("minecraft:ocean");
-                        dynamic10 = dynamic9.remove("options").set("biome", dynamic.createString(string));
+                        fixedSource = biomeSource.remove("options").set("biome", input.createString(biome));
                     } else {
-                        dynamic10 = dynamic9;
+                        fixedSource = biomeSource;
                     }
 
-                    dynamic2 = noise(l, dynamic, dynamic6, dynamic10);
+                    generator = noise(seed, input, noiseGeneratorSettings, fixedSource);
                     break;
                 default:
-                    boolean bl2 = optional.get().equals("default");
-                    boolean bl3 = optional.get().equals("default_1_1") || bl2 && dynamic.get("generatorVersion").asInt(0) == 0;
-                    boolean bl4 = optional.get().equals("amplified");
-                    boolean bl5 = optional.get().equals("largebiomes");
-                    dynamic2 = noise(
-                        l, dynamic, dynamic.createString(bl4 ? "minecraft:amplified" : "minecraft:overworld"), vanillaBiomeSource(dynamic, l, bl3, bl5)
+                    boolean normal = name.get().equals("default");
+                    boolean legacyBiomeInitLayer = name.get().equals("default_1_1") || normal && input.get("generatorVersion").asInt(0) == 0;
+                    boolean isAmplified = name.get().equals("amplified");
+                    boolean largeBiomes = name.get().equals("largebiomes");
+                    generator = noise(
+                        seed,
+                        input,
+                        input.createString(isAmplified ? "minecraft:amplified" : "minecraft:overworld"),
+                        vanillaBiomeSource(input, seed, legacyBiomeInitLayer, largeBiomes)
                     );
             }
         }
 
-        boolean bl6 = dynamic.get("MapFeatures").asBoolean(true);
-        boolean bl7 = dynamic.get("BonusChest").asBoolean(false);
+        boolean generateMapFeatures = input.get("MapFeatures").asBoolean(true);
+        boolean generateBonusChest = input.get("BonusChest").asBoolean(false);
         Builder<T, T> builder = ImmutableMap.builder();
-        builder.put(dynamicOps.createString("seed"), dynamicOps.createLong(l));
-        builder.put(dynamicOps.createString("generate_features"), dynamicOps.createBoolean(bl6));
-        builder.put(dynamicOps.createString("bonus_chest"), dynamicOps.createBoolean(bl7));
-        builder.put(dynamicOps.createString("dimensions"), vanillaLevels(dynamic, l, dynamic2, bl));
-        optional2.ifPresent(string -> builder.put(dynamicOps.createString("legacy_custom_options"), dynamicOps.createString(string)));
-        return new Dynamic<>(dynamicOps, dynamicOps.createMap(builder.build()));
+        builder.put(ops.createString("seed"), ops.createLong(seed));
+        builder.put(ops.createString("generate_features"), ops.createBoolean(generateMapFeatures));
+        builder.put(ops.createString("bonus_chest"), ops.createBoolean(generateBonusChest));
+        builder.put(ops.createString("dimensions"), vanillaLevels(input, seed, generator, caves));
+        legacyCustomOptions.ifPresent(o -> builder.put(ops.createString("legacy_custom_options"), ops.createString(o)));
+        return new Dynamic<>(ops, ops.createMap(builder.build()));
     }
 
-    protected static <T> Dynamic<T> defaultOverworld(Dynamic<T> dynamic, long l) {
-        return noise(l, dynamic, dynamic.createString("minecraft:overworld"), vanillaBiomeSource(dynamic, l, false, false));
+    protected static <T> Dynamic<T> defaultOverworld(final Dynamic<T> input, final long seed) {
+        return noise(seed, input, input.createString("minecraft:overworld"), vanillaBiomeSource(input, seed, false, false));
     }
 
-    protected static <T> T vanillaLevels(Dynamic<T> dynamic, long l, Dynamic<T> dynamic2, boolean bl) {
-        DynamicOps<T> dynamicOps = dynamic.getOps();
-        return dynamicOps.createMap(
+    protected static <T> T vanillaLevels(final Dynamic<T> input, final long seed, final Dynamic<T> overworldGenerator, final boolean caves) {
+        DynamicOps<T> ops = input.getOps();
+        return ops.createMap(
             ImmutableMap.of(
-                dynamicOps.createString("minecraft:overworld"),
-                dynamicOps.createMap(
+                ops.createString("minecraft:overworld"),
+                ops.createMap(
                     ImmutableMap.of(
-                        dynamicOps.createString("type"),
-                        dynamicOps.createString("minecraft:overworld" + (bl ? "_caves" : "")),
-                        dynamicOps.createString("generator"),
-                        dynamic2.getValue()
+                        ops.createString("type"),
+                        ops.createString("minecraft:overworld" + (caves ? "_caves" : "")),
+                        ops.createString("generator"),
+                        overworldGenerator.getValue()
                     )
                 ),
-                dynamicOps.createString("minecraft:the_nether"),
-                dynamicOps.createMap(
+                ops.createString("minecraft:the_nether"),
+                ops.createMap(
                     ImmutableMap.of(
-                        dynamicOps.createString("type"),
-                        dynamicOps.createString("minecraft:the_nether"),
-                        dynamicOps.createString("generator"),
+                        ops.createString("type"),
+                        ops.createString("minecraft:the_nether"),
+                        ops.createString("generator"),
                         noise(
-                                l,
-                                dynamic,
-                                dynamic.createString("minecraft:nether"),
-                                dynamic.createMap(
+                                seed,
+                                input,
+                                input.createString("minecraft:nether"),
+                                input.createMap(
                                     ImmutableMap.of(
-                                        dynamic.createString("type"),
-                                        dynamic.createString("minecraft:multi_noise"),
-                                        dynamic.createString("seed"),
-                                        dynamic.createLong(l),
-                                        dynamic.createString("preset"),
-                                        dynamic.createString("minecraft:nether")
+                                        input.createString("type"),
+                                        input.createString("minecraft:multi_noise"),
+                                        input.createString("seed"),
+                                        input.createLong(seed),
+                                        input.createString("preset"),
+                                        input.createString("minecraft:nether")
                                     )
                                 )
                             )
                             .getValue()
                     )
                 ),
-                dynamicOps.createString("minecraft:the_end"),
-                dynamicOps.createMap(
+                ops.createString("minecraft:the_end"),
+                ops.createMap(
                     ImmutableMap.of(
-                        dynamicOps.createString("type"),
-                        dynamicOps.createString("minecraft:the_end"),
-                        dynamicOps.createString("generator"),
+                        ops.createString("type"),
+                        ops.createString("minecraft:the_end"),
+                        ops.createString("generator"),
                         noise(
-                                l,
-                                dynamic,
-                                dynamic.createString("minecraft:end"),
-                                dynamic.createMap(
+                                seed,
+                                input,
+                                input.createString("minecraft:end"),
+                                input.createMap(
                                     ImmutableMap.of(
-                                        dynamic.createString("type"),
-                                        dynamic.createString("minecraft:the_end"),
-                                        dynamic.createString("seed"),
-                                        dynamic.createLong(l)
+                                        input.createString("type"), input.createString("minecraft:the_end"), input.createString("seed"), input.createLong(seed)
                                     )
                                 )
                             )
@@ -278,83 +278,81 @@ public class WorldGenSettingsFix extends DataFix {
         );
     }
 
-    private static <T> Map<Dynamic<T>, Dynamic<T>> fixFlatStructures(DynamicOps<T> dynamicOps, OptionalDynamic<T> optionalDynamic) {
-        MutableInt mutableInt = new MutableInt(32);
-        MutableInt mutableInt2 = new MutableInt(3);
-        MutableInt mutableInt3 = new MutableInt(128);
-        MutableBoolean mutableBoolean = new MutableBoolean(false);
-        Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> map = Maps.newHashMap();
-        if (optionalDynamic.result().isEmpty()) {
-            mutableBoolean.setTrue();
-            map.put("minecraft:village", DEFAULTS.get("minecraft:village"));
+    private static <T> Map<Dynamic<T>, Dynamic<T>> fixFlatStructures(final DynamicOps<T> ops, final OptionalDynamic<T> settings) {
+        MutableInt strongholdDistance = new MutableInt(32);
+        MutableInt strongholdSpread = new MutableInt(3);
+        MutableInt strongholdCount = new MutableInt(128);
+        MutableBoolean hasStronghold = new MutableBoolean(false);
+        Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> structureConfig = Maps.newHashMap();
+        if (settings.result().isEmpty()) {
+            hasStronghold.setTrue();
+            structureConfig.put("minecraft:village", DEFAULTS.get("minecraft:village"));
         }
 
-        optionalDynamic.get("structures")
+        settings.get("structures")
             .flatMap(Dynamic::getMapValues)
             .ifSuccess(
-                map2 -> map2.forEach(
-                    (dynamic, dynamic2) -> dynamic2.getMapValues()
+                map -> map.forEach(
+                    (structureKey, value1) -> value1.getMapValues()
                         .result()
                         .ifPresent(
-                            map2x -> map2x.forEach(
-                                (dynamic2x, dynamic3) -> {
-                                    String string = dynamic.asString("");
-                                    String string2 = dynamic2x.asString("");
-                                    String string3 = dynamic3.asString("");
-                                    if ("stronghold".equals(string)) {
-                                        mutableBoolean.setTrue();
-                                        switch (string2) {
+                            m -> m.forEach(
+                                (optionKey, optionValue) -> {
+                                    String structureName = structureKey.asString("");
+                                    String optionName = optionKey.asString("");
+                                    String value = optionValue.asString("");
+                                    if ("stronghold".equals(structureName)) {
+                                        hasStronghold.setTrue();
+                                        switch (optionName) {
                                             case "distance":
-                                                mutableInt.setValue(getInt(string3, mutableInt.intValue(), 1));
+                                                strongholdDistance.setValue(getInt(value, strongholdDistance.intValue(), 1));
                                                 return;
                                             case "spread":
-                                                mutableInt2.setValue(getInt(string3, mutableInt2.intValue(), 1));
+                                                strongholdSpread.setValue(getInt(value, strongholdSpread.intValue(), 1));
                                                 return;
                                             case "count":
-                                                mutableInt3.setValue(getInt(string3, mutableInt3.intValue(), 1));
+                                                strongholdCount.setValue(getInt(value, strongholdCount.intValue(), 1));
                                                 return;
                                         }
                                     } else {
-                                        switch (string2) {
+                                        switch (optionName) {
                                             case "distance":
-                                                switch (string) {
+                                                switch (structureName) {
                                                     case "village":
-                                                        setSpacing(map, "minecraft:village", string3, 9);
+                                                        setSpacing(structureConfig, "minecraft:village", value, 9);
                                                         return;
                                                     case "biome_1":
-                                                        setSpacing(map, "minecraft:desert_pyramid", string3, 9);
-                                                        setSpacing(map, "minecraft:igloo", string3, 9);
-                                                        setSpacing(map, "minecraft:jungle_pyramid", string3, 9);
-                                                        setSpacing(map, "minecraft:swamp_hut", string3, 9);
-                                                        setSpacing(map, "minecraft:pillager_outpost", string3, 9);
+                                                        setSpacing(structureConfig, "minecraft:desert_pyramid", value, 9);
+                                                        setSpacing(structureConfig, "minecraft:igloo", value, 9);
+                                                        setSpacing(structureConfig, "minecraft:jungle_pyramid", value, 9);
+                                                        setSpacing(structureConfig, "minecraft:swamp_hut", value, 9);
+                                                        setSpacing(structureConfig, "minecraft:pillager_outpost", value, 9);
                                                         return;
                                                     case "endcity":
-                                                        setSpacing(map, "minecraft:endcity", string3, 1);
+                                                        setSpacing(structureConfig, "minecraft:endcity", value, 1);
                                                         return;
                                                     case "mansion":
-                                                        setSpacing(map, "minecraft:mansion", string3, 1);
+                                                        setSpacing(structureConfig, "minecraft:mansion", value, 1);
                                                         return;
                                                     default:
                                                         return;
                                                 }
                                             case "separation":
-                                                if ("oceanmonument".equals(string)) {
-                                                    WorldGenSettingsFix.StructureFeatureConfiguration structureFeatureConfiguration = map.getOrDefault(
+                                                if ("oceanmonument".equals(structureName)) {
+                                                    WorldGenSettingsFix.StructureFeatureConfiguration config = structureConfig.getOrDefault(
                                                         "minecraft:monument", DEFAULTS.get("minecraft:monument")
                                                     );
-                                                    int i = getInt(string3, structureFeatureConfiguration.separation, 1);
-                                                    map.put(
+                                                    int spacing = getInt(value, config.separation, 1);
+                                                    structureConfig.put(
                                                         "minecraft:monument",
-                                                        new WorldGenSettingsFix.StructureFeatureConfiguration(
-                                                            i, structureFeatureConfiguration.separation, structureFeatureConfiguration.salt
-                                                        )
+                                                        new WorldGenSettingsFix.StructureFeatureConfiguration(spacing, config.separation, config.salt)
                                                     );
                                                 }
 
                                                 return;
                                             case "spacing":
-                                                if ("oceanmonument".equals(string)) {
-                                                    setSpacing(map, "minecraft:monument", string3, 1);
+                                                if ("oceanmonument".equals(structureName)) {
+                                                    setSpacing(structureConfig, "minecraft:monument", value, 1);
                                                 }
 
                                                 return;
@@ -365,69 +363,69 @@ public class WorldGenSettingsFix extends DataFix {
                         )
                 )
             );
-        Builder<Dynamic<T>, Dynamic<T>> builder = ImmutableMap.builder();
-        builder.put(
-            optionalDynamic.createString("structures"),
-            optionalDynamic.createMap(
-                map.entrySet()
-                    .stream()
-                    .collect(Collectors.toMap(entry -> optionalDynamic.createString(entry.getKey()), entry -> entry.getValue().serialize(dynamicOps)))
+        Builder<Dynamic<T>, Dynamic<T>> structureBuilder = ImmutableMap.builder();
+        structureBuilder.put(
+            settings.createString("structures"),
+            settings.createMap(
+                structureConfig.entrySet().stream().collect(Collectors.toMap(e -> settings.createString(e.getKey()), e -> e.getValue().serialize(ops)))
             )
         );
-        if (mutableBoolean.isTrue()) {
-            builder.put(
-                optionalDynamic.createString("stronghold"),
-                optionalDynamic.createMap(
+        if (hasStronghold.isTrue()) {
+            structureBuilder.put(
+                settings.createString("stronghold"),
+                settings.createMap(
                     ImmutableMap.of(
-                        optionalDynamic.createString("distance"),
-                        optionalDynamic.createInt(mutableInt.intValue()),
-                        optionalDynamic.createString("spread"),
-                        optionalDynamic.createInt(mutableInt2.intValue()),
-                        optionalDynamic.createString("count"),
-                        optionalDynamic.createInt(mutableInt3.intValue())
+                        settings.createString("distance"),
+                        settings.createInt(strongholdDistance.intValue()),
+                        settings.createString("spread"),
+                        settings.createInt(strongholdSpread.intValue()),
+                        settings.createString("count"),
+                        settings.createInt(strongholdCount.intValue())
                     )
                 )
             );
         }
 
-        return builder.build();
+        return structureBuilder.build();
     }
 
-    private static int getInt(String string, int i) {
-        return NumberUtils.toInt(string, i);
+    private static int getInt(final String input, final int def) {
+        return NumberUtils.toInt(input, def);
     }
 
-    private static int getInt(String string, int i, int j) {
-        return Math.max(j, getInt(string, i));
+    private static int getInt(final String input, final int def, final int min) {
+        return Math.max(min, getInt(input, def));
     }
 
-    private static void setSpacing(Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> map, String string, String string2, int i) {
-        WorldGenSettingsFix.StructureFeatureConfiguration structureFeatureConfiguration = map.getOrDefault(string, DEFAULTS.get(string));
-        int j = getInt(string2, structureFeatureConfiguration.spacing, i);
-        map.put(string, new WorldGenSettingsFix.StructureFeatureConfiguration(j, structureFeatureConfiguration.separation, structureFeatureConfiguration.salt));
+    private static void setSpacing(
+        final Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> structureConfig, final String structure, final String optionValue, final int min
+    ) {
+        WorldGenSettingsFix.StructureFeatureConfiguration config = structureConfig.getOrDefault(structure, DEFAULTS.get(structure));
+        int spacing = getInt(optionValue, config.spacing, min);
+        structureConfig.put(structure, new WorldGenSettingsFix.StructureFeatureConfiguration(spacing, config.separation, config.salt));
     }
 
-    static final class StructureFeatureConfiguration {
+    private static final class StructureFeatureConfiguration {
         public static final Codec<WorldGenSettingsFix.StructureFeatureConfiguration> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Codec.INT.fieldOf("spacing").forGetter(structureFeatureConfiguration -> structureFeatureConfiguration.spacing),
-                    Codec.INT.fieldOf("separation").forGetter(structureFeatureConfiguration -> structureFeatureConfiguration.separation),
-                    Codec.INT.fieldOf("salt").forGetter(structureFeatureConfiguration -> structureFeatureConfiguration.salt)
+            i -> i.group(
+                    Codec.INT.fieldOf("spacing").forGetter(c -> c.spacing),
+                    Codec.INT.fieldOf("separation").forGetter(c -> c.separation),
+                    Codec.INT.fieldOf("salt").forGetter(c -> c.salt)
                 )
-                .apply(instance, WorldGenSettingsFix.StructureFeatureConfiguration::new)
+                .apply(i, WorldGenSettingsFix.StructureFeatureConfiguration::new)
         );
-        final int spacing;
-        final int separation;
-        final int salt;
+        private final int spacing;
+        private final int separation;
+        private final int salt;
 
-        public StructureFeatureConfiguration(int i, int j, int k) {
-            this.spacing = i;
-            this.separation = j;
-            this.salt = k;
+        public StructureFeatureConfiguration(final int spacing, final int separation, final int salt) {
+            this.spacing = spacing;
+            this.separation = separation;
+            this.salt = salt;
         }
 
-        public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-            return new Dynamic<>(dynamicOps, CODEC.encodeStart(dynamicOps, this).result().orElse(dynamicOps.emptyMap()));
+        public <T> Dynamic<T> serialize(final DynamicOps<T> ops) {
+            return new Dynamic<>(ops, CODEC.encodeStart(ops, this).result().orElse(ops.emptyMap()));
         }
     }
 }

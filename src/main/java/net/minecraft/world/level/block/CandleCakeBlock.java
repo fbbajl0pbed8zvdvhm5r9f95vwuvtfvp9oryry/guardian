@@ -32,10 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CandleCakeBlock extends AbstractCandleBlock {
     public static final MapCodec<CandleCakeBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("candle").forGetter(candleCakeBlock -> candleCakeBlock.candleBlock), propertiesCodec()
-            )
-            .apply(instance, CandleCakeBlock::new)
+        i -> i.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("candle").forGetter(b -> b.candleBlock), propertiesCodec()).apply(i, CandleCakeBlock::new)
     );
     public static final BooleanProperty LIT = AbstractCandleBlock.LIT;
     private static final VoxelShape SHAPE = Shapes.or(Block.column(2.0, 8.0, 14.0), Block.column(14.0, 0.0, 8.0));
@@ -48,113 +45,115 @@ public class CandleCakeBlock extends AbstractCandleBlock {
         return CODEC;
     }
 
-    protected CandleCakeBlock(Block block, BlockBehaviour.Properties properties) {
+    protected CandleCakeBlock(final Block block, final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
-        if (block instanceof CandleBlock candleBlock) {
-            BY_CANDLE.put(candleBlock, this);
-            this.candleBlock = candleBlock;
+        if (block instanceof CandleBlock matchingCandleBlock) {
+            BY_CANDLE.put(matchingCandleBlock, this);
+            this.candleBlock = matchingCandleBlock;
         } else {
             throw new IllegalArgumentException("Expected block to be of " + CandleBlock.class + " was " + block.getClass());
         }
     }
 
     @Override
-    protected Iterable<Vec3> getParticleOffsets(BlockState blockState) {
+    protected Iterable<Vec3> getParticleOffsets(final BlockState state) {
         return PARTICLE_OFFSETS;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
         if (itemStack.is(Items.FLINT_AND_STEEL) || itemStack.is(Items.FIRE_CHARGE)) {
             return InteractionResult.PASS;
-        } else if (candleHit(blockHitResult) && itemStack.isEmpty() && blockState.getValue(LIT)) {
-            extinguish(player, blockState, level, blockPos);
+        } else if (candleHit(hitResult) && itemStack.isEmpty() && state.getValue(LIT)) {
+            extinguish(player, state, level, pos);
             return InteractionResult.SUCCESS;
         } else {
-            return super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);
+            return super.useItemOn(itemStack, state, level, pos, player, hand, hitResult);
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        InteractionResult interactionResult = CakeBlock.eat(level, blockPos, Blocks.CAKE.defaultBlockState(), player);
-        if (interactionResult.consumesAction()) {
-            dropResources(blockState, level, blockPos);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        InteractionResult eatResult = CakeBlock.eat(level, pos, Blocks.CAKE.defaultBlockState(), player);
+        if (eatResult.consumesAction()) {
+            dropResources(state, level, pos);
         }
 
-        return interactionResult;
+        return eatResult;
     }
 
-    private static boolean candleHit(BlockHitResult blockHitResult) {
-        return blockHitResult.getLocation().y - blockHitResult.getBlockPos().getY() > 0.5;
+    private static boolean candleHit(final BlockHitResult hitResult) {
+        return hitResult.getLocation().y - hitResult.getBlockPos().getY() > 0.5;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return new ItemStack(Blocks.CAKE);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.DOWN && !blockState.canSurvive(levelReader, blockPos)
+        return directionToNeighbour == Direction.DOWN && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.getBlockState(blockPos.below()).isSolid();
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return level.getBlockState(pos.below()).isSolid();
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
         return CakeBlock.FULL_CAKE_SIGNAL;
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
-    public static BlockState byCandle(CandleBlock candleBlock) {
-        return BY_CANDLE.get(candleBlock).defaultBlockState();
+    public static BlockState byCandle(final CandleBlock block) {
+        return BY_CANDLE.get(block).defaultBlockState();
     }
 
-    public static boolean canLight(BlockState blockState) {
-        return blockState.is(BlockTags.CANDLE_CAKES, blockStateBase -> blockStateBase.hasProperty(LIT) && !blockState.getValue(LIT));
+    public static boolean canLight(final BlockState state) {
+        return state.is(BlockTags.CANDLE_CAKES, s -> s.hasProperty(LIT) && !state.getValue(LIT));
     }
 }
 

@@ -11,7 +11,6 @@ import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import net.minecraft.Util;
 import net.minecraft.commands.ExecutionCommandSource;
 import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.execution.UnboundEntryAction;
@@ -24,96 +23,97 @@ import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public class MacroFunction<T extends ExecutionCommandSource<T>> implements CommandFunction<T> {
     private static final DecimalFormat DECIMAL_FORMAT = Util.make(
-        new DecimalFormat("#", DecimalFormatSymbols.getInstance(Locale.ROOT)), decimalFormat -> decimalFormat.setMaximumFractionDigits(15)
+        new DecimalFormat("#", DecimalFormatSymbols.getInstance(Locale.ROOT)), format -> format.setMaximumFractionDigits(15)
     );
     private static final int MAX_CACHE_ENTRIES = 8;
     private final List<String> parameters;
     private final Object2ObjectLinkedOpenHashMap<List<String>, InstantiatedFunction<T>> cache = new Object2ObjectLinkedOpenHashMap<>(8, 0.25F);
-    private final ResourceLocation id;
+    private final Identifier id;
     private final List<MacroFunction.Entry<T>> entries;
 
-    public MacroFunction(ResourceLocation resourceLocation, List<MacroFunction.Entry<T>> list, List<String> list2) {
-        this.id = resourceLocation;
-        this.entries = list;
-        this.parameters = list2;
+    public MacroFunction(final Identifier id, final List<MacroFunction.Entry<T>> entries, final List<String> parameters) {
+        this.id = id;
+        this.entries = entries;
+        this.parameters = parameters;
     }
 
     @Override
-    public ResourceLocation id() {
+    public Identifier id() {
         return this.id;
     }
 
     @Override
-    public InstantiatedFunction<T> instantiate(@Nullable CompoundTag compoundTag, CommandDispatcher<T> commandDispatcher) throws FunctionInstantiationException {
-        if (compoundTag == null) {
+    public InstantiatedFunction<T> instantiate(final @Nullable CompoundTag arguments, final CommandDispatcher<T> dispatcher) throws FunctionInstantiationException {
+        if (arguments == null) {
             throw new FunctionInstantiationException(Component.translatable("commands.function.error.missing_arguments", Component.translationArg(this.id())));
         }
 
-        List<String> list = new ArrayList<>(this.parameters.size());
+        List<String> parameterValues = new ArrayList<>(this.parameters.size());
 
-        for (String string : this.parameters) {
-            Tag tag = compoundTag.get(string);
-            if (tag == null) {
+        for (String argument : this.parameters) {
+            Tag argumentValue = arguments.get(argument);
+            if (argumentValue == null) {
                 throw new FunctionInstantiationException(
-                    Component.translatable("commands.function.error.missing_argument", Component.translationArg(this.id()), string)
+                    Component.translatable("commands.function.error.missing_argument", Component.translationArg(this.id()), argument)
                 );
             }
 
-            list.add(stringify(tag));
+            parameterValues.add(stringify(argumentValue));
         }
 
-        InstantiatedFunction<T> instantiatedFunction = this.cache.getAndMoveToLast(list);
-        if (instantiatedFunction != null) {
-            return instantiatedFunction;
+        InstantiatedFunction<T> cachedFunction = this.cache.getAndMoveToLast(parameterValues);
+        if (cachedFunction != null) {
+            return cachedFunction;
         }
 
         if (this.cache.size() >= 8) {
             this.cache.removeFirst();
         }
 
-        InstantiatedFunction<T> instantiatedFunction2 = this.substituteAndParse(this.parameters, list, commandDispatcher);
-        this.cache.put(list, instantiatedFunction2);
-        return instantiatedFunction2;
+        InstantiatedFunction<T> function = this.substituteAndParse(this.parameters, parameterValues, dispatcher);
+        this.cache.put(parameterValues, function);
+        return function;
     }
 
-    private static String stringify(Tag tag) {
+    private static String stringify(final Tag tag) {
         return switch (tag) {
-            case FloatTag(float f) -> DECIMAL_FORMAT.format(f);
-            case DoubleTag(double d) -> DECIMAL_FORMAT.format(d);
-            case ByteTag(byte b) -> String.valueOf(b);
-            case ShortTag(short s) -> String.valueOf(s);
-            case LongTag(long l) -> String.valueOf(l);
-            case StringTag(String string) -> string;
+            case FloatTag(float value) -> DECIMAL_FORMAT.format(value);
+            case DoubleTag(double value) -> DECIMAL_FORMAT.format(value);
+            case ByteTag(byte value) -> String.valueOf(value);
+            case ShortTag(short value) -> String.valueOf(value);
+            case LongTag(long value) -> String.valueOf(value);
+            case StringTag(String value) -> value;
             default -> tag.toString();
         };
     }
 
-    private static void lookupValues(List<String> list, IntList intList, List<String> list2) {
-        list2.clear();
-        intList.forEach(i -> list2.add(list.get(i)));
+    private static void lookupValues(final List<String> values, final IntList indicesToSelect, final List<String> selectedValuesOutput) {
+        selectedValuesOutput.clear();
+        indicesToSelect.forEach(index -> selectedValuesOutput.add(values.get(index)));
     }
 
-    private InstantiatedFunction<T> substituteAndParse(List<String> list, List<String> list2, CommandDispatcher<T> commandDispatcher) throws FunctionInstantiationException {
-        List<UnboundEntryAction<T>> list3 = new ArrayList<>(this.entries.size());
-        List<String> list4 = new ArrayList<>(list2.size());
+    private InstantiatedFunction<T> substituteAndParse(final List<String> keys, final List<String> values, final CommandDispatcher<T> dispatcher) throws FunctionInstantiationException {
+        List<UnboundEntryAction<T>> newEntries = new ArrayList<>(this.entries.size());
+        List<String> entryArguments = new ArrayList<>(values.size());
 
         for (MacroFunction.Entry<T> entry : this.entries) {
-            lookupValues(list2, entry.parameters(), list4);
-            list3.add(entry.instantiate(list4, commandDispatcher, this.id));
+            lookupValues(values, entry.parameters(), entryArguments);
+            newEntries.add(entry.instantiate(entryArguments, dispatcher, this.id));
         }
 
-        return new PlainTextFunction<>(this.id().withPath(string -> string + "/" + list.hashCode()), list3);
+        return new PlainTextFunction<>(this.id().withPath(id -> id + "/" + keys.hashCode()), newEntries);
     }
 
     interface Entry<T> {
         IntList parameters();
 
-        UnboundEntryAction<T> instantiate(List<String> list, CommandDispatcher<T> commandDispatcher, ResourceLocation resourceLocation) throws FunctionInstantiationException;
+        UnboundEntryAction<T> instantiate(List<String> substitutions, CommandDispatcher<T> dispatcher, Identifier funtionId) throws FunctionInstantiationException;
     }
 
     static class MacroEntry<T extends ExecutionCommandSource<T>> implements MacroFunction.Entry<T> {
@@ -121,10 +121,10 @@ public class MacroFunction<T extends ExecutionCommandSource<T>> implements Comma
         private final IntList parameters;
         private final T compilationContext;
 
-        public MacroEntry(StringTemplate stringTemplate, IntList intList, T executionCommandSource) {
-            this.template = stringTemplate;
-            this.parameters = intList;
-            this.compilationContext = executionCommandSource;
+        public MacroEntry(final StringTemplate template, final IntList parameters, final T compilationContext) {
+            this.template = template;
+            this.parameters = parameters;
+            this.compilationContext = compilationContext;
         }
 
         @Override
@@ -133,16 +133,14 @@ public class MacroFunction<T extends ExecutionCommandSource<T>> implements Comma
         }
 
         @Override
-        public UnboundEntryAction<T> instantiate(List<String> list, CommandDispatcher<T> commandDispatcher, ResourceLocation resourceLocation) throws FunctionInstantiationException {
-            String string = this.template.substitute(list);
+        public UnboundEntryAction<T> instantiate(final List<String> substitutions, final CommandDispatcher<T> dispatcher, final Identifier functionId) throws FunctionInstantiationException {
+            String command = this.template.substitute(substitutions);
 
             try {
-                return CommandFunction.parseCommand(commandDispatcher, this.compilationContext, new StringReader(string));
-            } catch (CommandSyntaxException commandSyntaxException) {
+                return CommandFunction.parseCommand(dispatcher, this.compilationContext, new StringReader(command));
+            } catch (CommandSyntaxException e) {
                 throw new FunctionInstantiationException(
-                    Component.translatable(
-                        "commands.function.error.parse", Component.translationArg(resourceLocation), string, commandSyntaxException.getMessage()
-                    )
+                    Component.translatable("commands.function.error.parse", Component.translationArg(functionId), command, e.getMessage())
                 );
             }
         }
@@ -151,8 +149,8 @@ public class MacroFunction<T extends ExecutionCommandSource<T>> implements Comma
     static class PlainTextEntry<T> implements MacroFunction.Entry<T> {
         private final UnboundEntryAction<T> compiledAction;
 
-        public PlainTextEntry(UnboundEntryAction<T> unboundEntryAction) {
-            this.compiledAction = unboundEntryAction;
+        public PlainTextEntry(final UnboundEntryAction<T> compiledAction) {
+            this.compiledAction = compiledAction;
         }
 
         @Override
@@ -161,7 +159,7 @@ public class MacroFunction<T extends ExecutionCommandSource<T>> implements Comma
         }
 
         @Override
-        public UnboundEntryAction<T> instantiate(List<String> list, CommandDispatcher<T> commandDispatcher, ResourceLocation resourceLocation) {
+        public UnboundEntryAction<T> instantiate(final List<String> substitutions, final CommandDispatcher<T> dispatcher, final Identifier functionId) {
             return this.compiledAction;
         }
     }

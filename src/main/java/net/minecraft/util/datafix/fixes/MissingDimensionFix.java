@@ -18,28 +18,28 @@ import java.util.List;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class MissingDimensionFix extends DataFix {
-    public MissingDimensionFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public MissingDimensionFix(final Schema schema, final boolean changesType) {
+        super(schema, changesType);
     }
 
-    protected static <A> Type<Pair<A, Dynamic<?>>> fields(String string, Type<A> type) {
-        return DSL.and(DSL.field(string, type), DSL.remainderType());
+    protected static <A> Type<Pair<A, Dynamic<?>>> fields(final String name, final Type<A> type) {
+        return DSL.and(DSL.field(name, type), DSL.remainderType());
     }
 
-    protected static <A> Type<Pair<Either<A, Unit>, Dynamic<?>>> optionalFields(String string, Type<A> type) {
-        return DSL.and(DSL.optional(DSL.field(string, type)), DSL.remainderType());
+    protected static <A> Type<Pair<Either<A, Unit>, Dynamic<?>>> optionalFields(final String name, final Type<A> type) {
+        return DSL.and(DSL.optional(DSL.field(name, type)), DSL.remainderType());
     }
 
     protected static <A1, A2> Type<Pair<Either<A1, Unit>, Pair<Either<A2, Unit>, Dynamic<?>>>> optionalFields(
-        String string, Type<A1> type, String string2, Type<A2> type2
+        final String name1, final Type<A1> type1, final String name2, final Type<A2> type2
     ) {
-        return DSL.and(DSL.optional(DSL.field(string, type)), DSL.optional(DSL.field(string2, type2)), DSL.remainderType());
+        return DSL.and(DSL.optional(DSL.field(name1, type1)), DSL.optional(DSL.field(name2, type2)), DSL.remainderType());
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
         Schema schema = this.getInputSchema();
-        Type<?> type = DSL.taggedChoiceType(
+        Type<?> generatorType = DSL.taggedChoiceType(
             "type",
             DSL.string(),
             ImmutableMap.of(
@@ -74,32 +74,34 @@ public class MissingDimensionFix extends DataFix {
                 )
             )
         );
-        CompoundListType<String, ?> compoundListType = DSL.compoundList(NamespacedSchema.namespacedString(), fields("generator", type));
-        Type<?> type2 = DSL.and(compoundListType, DSL.remainderType());
-        Type<?> type3 = schema.getType(References.WORLD_GEN_SETTINGS);
-        FieldFinder<?> fieldFinder = new FieldFinder<>("dimensions", type2);
-        if (!type3.findFieldType("dimensions").equals(type2)) {
+        CompoundListType<String, ?> dimensionsType = DSL.compoundList(NamespacedSchema.namespacedString(), fields("generator", generatorType));
+        Type<?> expectedDimensionsType = DSL.and(dimensionsType, DSL.remainderType());
+        Type<?> settings = schema.getType(References.WORLD_GEN_SETTINGS);
+        FieldFinder<?> dimensionsFinder = new FieldFinder<>("dimensions", expectedDimensionsType);
+        if (!settings.findFieldType("dimensions").equals(expectedDimensionsType)) {
             throw new IllegalStateException();
         }
 
-        OpticFinder<? extends List<? extends Pair<String, ?>>> opticFinder = compoundListType.finder();
+        OpticFinder<? extends List<? extends Pair<String, ?>>> dimensionListFinder = dimensionsType.finder();
         return this.fixTypeEverywhereTyped(
-            "MissingDimensionFix", type3, typed -> typed.updateTyped(fieldFinder, typed2 -> typed2.updateTyped(opticFinder, typed2x -> {
-                if (!(typed2x.getValue() instanceof List)) {
+            "MissingDimensionFix",
+            settings,
+            input -> input.updateTyped(dimensionsFinder, dimensions -> dimensions.updateTyped(dimensionListFinder, generators -> {
+                if (!(generators.getValue() instanceof List)) {
                     throw new IllegalStateException("List exptected");
-                } else if (((List)typed2x.getValue()).isEmpty()) {
-                    Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-                    Dynamic<?> dynamic2 = this.recreateSettings(dynamic);
-                    return DataFixUtils.orElse(compoundListType.readTyped(dynamic2).result().map(Pair::getFirst), typed2x);
+                } else if (((List)generators.getValue()).isEmpty()) {
+                    Dynamic<?> tag = input.get(DSL.remainderFinder());
+                    Dynamic<?> newDimensions = this.recreateSettings(tag);
+                    return DataFixUtils.orElse(dimensionsType.readTyped(newDimensions).result().map(Pair::getFirst), generators);
                 } else {
-                    return typed2x;
+                    return generators;
                 }
             }))
         );
     }
 
     protected static Type<? extends Pair<? extends Either<? extends Pair<? extends Either<?, Unit>, ? extends Pair<? extends Either<? extends List<? extends Pair<? extends Either<?, Unit>, Dynamic<?>>>, Unit>, Dynamic<?>>>, Unit>, Dynamic<?>>> flatType(
-        Schema schema
+        final Schema schema
     ) {
         return optionalFields(
             "settings",
@@ -107,9 +109,9 @@ public class MissingDimensionFix extends DataFix {
         );
     }
 
-    private <T> Dynamic<T> recreateSettings(Dynamic<T> dynamic) {
-        long l = dynamic.get("seed").asLong(0L);
-        return new Dynamic<>(dynamic.getOps(), WorldGenSettingsFix.vanillaLevels(dynamic, l, WorldGenSettingsFix.defaultOverworld(dynamic, l), false));
+    private <T> Dynamic<T> recreateSettings(final Dynamic<T> tag) {
+        long seed = tag.get("seed").asLong(0L);
+        return new Dynamic<>(tag.getOps(), WorldGenSettingsFix.vanillaLevels(tag, seed, WorldGenSettingsFix.defaultOverworld(tag, seed), false));
     }
 }
 

@@ -7,29 +7,18 @@ import net.minecraft.util.valueproviders.IntProvider;
 
 public class LargeDripstoneConfiguration implements FeatureConfiguration {
     public static final Codec<LargeDripstoneConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.intRange(1, 512)
-                    .fieldOf("floor_to_ceiling_search_range")
-                    .orElse(30)
-                    .forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.floorToCeilingSearchRange),
-                IntProvider.codec(1, 60).fieldOf("column_radius").forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.columnRadius),
-                FloatProvider.codec(0.0F, 20.0F).fieldOf("height_scale").forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.heightScale),
-                Codec.floatRange(0.1F, 1.0F)
-                    .fieldOf("max_column_radius_to_cave_height_ratio")
-                    .forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.maxColumnRadiusToCaveHeightRatio),
-                FloatProvider.codec(0.1F, 10.0F)
-                    .fieldOf("stalactite_bluntness")
-                    .forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.stalactiteBluntness),
-                FloatProvider.codec(0.1F, 10.0F)
-                    .fieldOf("stalagmite_bluntness")
-                    .forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.stalagmiteBluntness),
-                FloatProvider.codec(0.0F, 2.0F).fieldOf("wind_speed").forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.windSpeed),
-                Codec.intRange(0, 100).fieldOf("min_radius_for_wind").forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.minRadiusForWind),
-                Codec.floatRange(0.0F, 5.0F)
-                    .fieldOf("min_bluntness_for_wind")
-                    .forGetter(largeDripstoneConfiguration -> largeDripstoneConfiguration.minBluntnessForWind)
+        i -> i.group(
+                Codec.intRange(1, 512).fieldOf("floor_to_ceiling_search_range").orElse(30).forGetter(c -> c.floorToCeilingSearchRange),
+                IntProvider.codec(1, 60).fieldOf("column_radius").forGetter(c -> c.columnRadius),
+                FloatProvider.codec(0.0F, 20.0F).fieldOf("height_scale").forGetter(c -> c.heightScale),
+                Codec.floatRange(0.1F, 1.0F).fieldOf("max_column_radius_to_cave_height_ratio").forGetter(c -> c.maxColumnRadiusToCaveHeightRatio),
+                FloatProvider.codec(0.1F, 10.0F).fieldOf("stalactite_bluntness").forGetter(c -> c.stalactiteBluntness),
+                FloatProvider.codec(0.1F, 10.0F).fieldOf("stalagmite_bluntness").forGetter(c -> c.stalagmiteBluntness),
+                FloatProvider.codec(0.0F, 2.0F).fieldOf("wind_speed").forGetter(c -> c.windSpeed),
+                Codec.intRange(0, 100).fieldOf("min_radius_for_wind").forGetter(c -> c.minRadiusForWind),
+                Codec.floatRange(0.0F, 5.0F).fieldOf("min_bluntness_for_wind").forGetter(c -> c.minBluntnessForWind)
             )
-            .apply(instance, LargeDripstoneConfiguration::new)
+            .apply(i, LargeDripstoneConfiguration::new)
     );
     public final int floorToCeilingSearchRange;
     public final IntProvider columnRadius;
@@ -42,25 +31,25 @@ public class LargeDripstoneConfiguration implements FeatureConfiguration {
     public final float minBluntnessForWind;
 
     public LargeDripstoneConfiguration(
-        int i,
-        IntProvider intProvider,
-        FloatProvider floatProvider,
-        float f,
-        FloatProvider floatProvider2,
-        FloatProvider floatProvider3,
-        FloatProvider floatProvider4,
-        int j,
-        float g
+        final int floorToCeilingSearchRange,
+        final IntProvider columnRadius,
+        final FloatProvider heightScale,
+        final float maxColumnRadiusToCaveHeightRatio,
+        final FloatProvider stalactiteBluntness,
+        final FloatProvider stalagmiteBluntness,
+        final FloatProvider windSpeed,
+        final int minRadiusForWind,
+        final float minBluntnessForWind
     ) {
-        this.floorToCeilingSearchRange = i;
-        this.columnRadius = intProvider;
-        this.heightScale = floatProvider;
-        this.maxColumnRadiusToCaveHeightRatio = f;
-        this.stalactiteBluntness = floatProvider2;
-        this.stalagmiteBluntness = floatProvider3;
-        this.windSpeed = floatProvider4;
-        this.minRadiusForWind = j;
-        this.minBluntnessForWind = g;
+        this.floorToCeilingSearchRange = floorToCeilingSearchRange;
+        this.columnRadius = columnRadius;
+        this.heightScale = heightScale;
+        this.maxColumnRadiusToCaveHeightRatio = maxColumnRadiusToCaveHeightRatio;
+        this.stalactiteBluntness = stalactiteBluntness;
+        this.stalagmiteBluntness = stalagmiteBluntness;
+        this.windSpeed = windSpeed;
+        this.minRadiusForWind = minRadiusForWind;
+        this.minBluntnessForWind = minBluntnessForWind;
     }
 }
 

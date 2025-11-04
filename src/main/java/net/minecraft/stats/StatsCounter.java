@@ -12,20 +12,20 @@ public class StatsCounter {
         this.stats.defaultReturnValue(0);
     }
 
-    public void increment(Player player, Stat<?> stat, int i) {
-        int j = (int)Math.min((long)this.getValue(stat) + i, 2147483647L);
-        this.setValue(player, stat, j);
+    public void increment(final Player player, final Stat<?> stat, final int count) {
+        int result = (int)Math.min((long)this.getValue(stat) + count, 2147483647L);
+        this.setValue(player, stat, result);
     }
 
-    public void setValue(Player player, Stat<?> stat, int i) {
-        this.stats.put(stat, i);
+    public void setValue(final Player player, final Stat<?> stat, final int count) {
+        this.stats.put(stat, count);
     }
 
-    public <T> int getValue(StatType<T> statType, T object) {
-        return statType.contains(object) ? this.getValue(statType.get(object)) : 0;
+    public <T> int getValue(final StatType<T> type, final T key) {
+        return type.contains(key) ? this.getValue(type.get(key)) : 0;
     }
 
-    public int getValue(Stat<?> stat) {
+    public int getValue(final Stat<?> stat) {
         return this.stats.getInt(stat);
     }
 }

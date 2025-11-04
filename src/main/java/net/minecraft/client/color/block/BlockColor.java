@@ -9,6 +9,6 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface BlockColor {
-    int getColor(BlockState blockState, @Nullable BlockAndTintGetter blockAndTintGetter, @Nullable BlockPos blockPos, int i);
+    int getColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex);
 }
 

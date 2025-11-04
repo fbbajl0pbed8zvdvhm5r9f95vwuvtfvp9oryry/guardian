@@ -11,32 +11,39 @@ public class AddNewChoices extends DataFix {
     private final String name;
     private final TypeReference type;
 
-    public AddNewChoices(Schema schema, String string, TypeReference typeReference) {
-        super(schema, true);
-        this.name = string;
-        this.type = typeReference;
+    public AddNewChoices(final Schema outputSchema, final String name, final TypeReference type) {
+        super(outputSchema, true);
+        this.name = name;
+        this.type = type;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        TaggedChoiceType<?> taggedChoiceType = this.getInputSchema().findChoiceType(this.type);
-        TaggedChoiceType<?> taggedChoiceType2 = this.getOutputSchema().findChoiceType(this.type);
-        return this.cap(taggedChoiceType, taggedChoiceType2);
+        TaggedChoiceType<?> inputType = this.getInputSchema().findChoiceType(this.type);
+        TaggedChoiceType<?> outputType = this.getOutputSchema().findChoiceType(this.type);
+        return this.cap(inputType, outputType);
     }
 
-    private <K> TypeRewriteRule cap(TaggedChoiceType<K> taggedChoiceType, TaggedChoiceType<?> taggedChoiceType2) {
-        if (taggedChoiceType.getKeyType() != taggedChoiceType2.getKeyType()) {
+    private <K> TypeRewriteRule cap(final TaggedChoiceType<K> inputType, final TaggedChoiceType<?> outputType) {
+        if (inputType.getKeyType() != outputType.getKeyType()) {
             throw new IllegalStateException("Could not inject: key type is not the same");
         }
 
-        TaggedChoiceType<K> taggedChoiceType3 = (TaggedChoiceType<K>)taggedChoiceType2;
-        return this.fixTypeEverywhere(this.name, taggedChoiceType, taggedChoiceType3, dynamicOps -> pair -> {
-            if (!taggedChoiceType3.hasType(pair.getFirst())) {
-                throw new IllegalArgumentException(String.format(Locale.ROOT, "%s: Unknown type %s in '%s'", this.name, pair.getFirst(), this.type.typeName()));
-            } else {
-                return pair;
+        TaggedChoiceType<K> outputChoiceType = (TaggedChoiceType<K>)outputType;
+        return this.fixTypeEverywhere(
+            this.name,
+            inputType,
+            outputChoiceType,
+            ops -> input -> {
+                if (!outputChoiceType.hasType(input.getFirst())) {
+                    throw new IllegalArgumentException(
+                        String.format(Locale.ROOT, "%s: Unknown type %s in '%s'", this.name, input.getFirst(), this.type.typeName())
+                    );
+                } else {
+                    return input;
+                }
             }
-        });
+        );
     }
 }
 

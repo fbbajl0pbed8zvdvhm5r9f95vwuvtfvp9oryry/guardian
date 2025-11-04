@@ -10,8 +10,8 @@ import net.minecraft.util.RandomSource;
 public abstract class AbstractTickableSoundInstance extends AbstractSoundInstance implements TickableSoundInstance {
     private boolean stopped;
 
-    protected AbstractTickableSoundInstance(SoundEvent soundEvent, SoundSource soundSource, RandomSource randomSource) {
-        super(soundEvent, soundSource, randomSource);
+    protected AbstractTickableSoundInstance(final SoundEvent event, final SoundSource source, final RandomSource random) {
+        super(event, source, random);
     }
 
     @Override

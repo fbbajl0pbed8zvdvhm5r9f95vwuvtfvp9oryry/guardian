@@ -16,26 +16,26 @@ public class Croak extends Behavior<Frog> {
         super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), 100);
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Frog frog) {
-        return frog.getPose() == Pose.STANDING;
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Frog body) {
+        return body.getPose() == Pose.STANDING;
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Frog frog, long l) {
+    protected boolean canStillUse(final ServerLevel level, final Frog body, final long timestamp) {
         return this.croakCounter < 60;
     }
 
-    protected void start(ServerLevel serverLevel, Frog frog, long l) {
-        if (!frog.isInLiquid()) {
-            frog.setPose(Pose.CROAKING);
+    protected void start(final ServerLevel level, final Frog body, final long timestamp) {
+        if (!body.isInLiquid()) {
+            body.setPose(Pose.CROAKING);
             this.croakCounter = 0;
         }
     }
 
-    protected void stop(ServerLevel serverLevel, Frog frog, long l) {
-        frog.setPose(Pose.STANDING);
+    protected void stop(final ServerLevel level, final Frog body, final long timestamp) {
+        body.setPose(Pose.STANDING);
     }
 
-    protected void tick(ServerLevel serverLevel, Frog frog, long l) {
+    protected void tick(final ServerLevel level, final Frog body, final long timestamp) {
         this.croakCounter++;
     }
 }

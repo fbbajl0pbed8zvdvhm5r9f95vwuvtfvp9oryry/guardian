@@ -31,84 +31,82 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
         return CODEC;
     }
 
-    protected RedstoneWallTorchBlock(BlockBehaviour.Properties properties) {
+    protected RedstoneWallTorchBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, true));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return WallTorchBlock.getShape(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return WallTorchBlock.getShape(state);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return WallTorchBlock.canSurvive(levelReader, blockPos, blockState.getValue(FACING));
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return WallTorchBlock.canSurvive(level, pos, state.getValue(FACING));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction.getOpposite() == blockState.getValue(FACING) && !blockState.canSurvive(levelReader, blockPos)
-            ? Blocks.AIR.defaultBlockState()
-            : blockState;
+        return directionToNeighbour.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = Blocks.WALL_TORCH.getStateForPlacement(blockPlaceContext);
-        return blockState == null ? null : this.defaultBlockState().setValue(FACING, blockState.getValue(FACING));
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = Blocks.WALL_TORCH.getStateForPlacement(context);
+        return state == null ? null : this.defaultBlockState().setValue(FACING, state.getValue(FACING));
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(LIT)) {
-            Direction direction = blockState.getValue(FACING).getOpposite();
-            double d = 0.27;
-            double e = blockPos.getX() + 0.5 + (randomSource.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getStepX();
-            double f = blockPos.getY() + 0.7 + (randomSource.nextDouble() - 0.5) * 0.2 + 0.22;
-            double g = blockPos.getZ() + 0.5 + (randomSource.nextDouble() - 0.5) * 0.2 + 0.27 * direction.getStepZ();
-            level.addParticle(DustParticleOptions.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(LIT)) {
+            Direction opposite = state.getValue(FACING).getOpposite();
+            double r = 0.27;
+            double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * opposite.getStepX();
+            double y = pos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2 + 0.22;
+            double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.2 + 0.27 * opposite.getStepZ();
+            level.addParticle(DustParticleOptions.REDSTONE, x, y, z, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    protected boolean hasNeighborSignal(Level level, BlockPos blockPos, BlockState blockState) {
-        Direction direction = blockState.getValue(FACING).getOpposite();
-        return level.hasSignal(blockPos.relative(direction), direction);
+    protected boolean hasNeighborSignal(final Level level, final BlockPos pos, final BlockState state) {
+        Direction opposite = state.getValue(FACING).getOpposite();
+        return level.hasSignal(pos.relative(opposite), opposite);
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(LIT) && blockState.getValue(FACING) != direction ? 15 : 0;
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(LIT) && state.getValue(FACING) != direction ? 15 : 0;
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, LIT);
     }
 
     @Override
-    protected @Nullable Orientation randomOrientation(Level level, BlockState blockState) {
-        return ExperimentalRedstoneUtils.initialOrientation(level, blockState.getValue(FACING).getOpposite(), Direction.UP);
+    protected @Nullable Orientation randomOrientation(final Level level, final BlockState state) {
+        return ExperimentalRedstoneUtils.initialOrientation(level, state.getValue(FACING).getOpposite(), Direction.UP);
     }
 }
 

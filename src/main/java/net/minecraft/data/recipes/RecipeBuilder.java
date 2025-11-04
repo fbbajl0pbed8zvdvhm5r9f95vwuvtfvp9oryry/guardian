@@ -3,8 +3,8 @@ package net.minecraft.data.recipes;
 import net.minecraft.advancements.Criterion;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Recipe;
@@ -12,36 +12,36 @@ import net.minecraft.world.level.ItemLike;
 import org.jspecify.annotations.Nullable;
 
 public interface RecipeBuilder {
-    ResourceLocation ROOT_RECIPE_ADVANCEMENT = ResourceLocation.withDefaultNamespace("recipes/root");
+    Identifier ROOT_RECIPE_ADVANCEMENT = Identifier.withDefaultNamespace("recipes/root");
 
-    RecipeBuilder unlockedBy(String string, Criterion<?> criterion);
+    RecipeBuilder unlockedBy(String name, Criterion<?> criterion);
 
-    RecipeBuilder group(@Nullable String string);
+    RecipeBuilder group(@Nullable String group);
 
     Item getResult();
 
-    void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> resourceKey);
+    void save(RecipeOutput output, ResourceKey<Recipe<?>> location);
 
-    default void save(RecipeOutput recipeOutput) {
-        this.save(recipeOutput, ResourceKey.create(Registries.RECIPE, getDefaultRecipeId(this.getResult())));
+    default void save(final RecipeOutput output) {
+        this.save(output, ResourceKey.create(Registries.RECIPE, getDefaultRecipeId(this.getResult())));
     }
 
-    default void save(RecipeOutput recipeOutput, String string) {
-        ResourceLocation resourceLocation = getDefaultRecipeId(this.getResult());
-        ResourceLocation resourceLocation2 = ResourceLocation.parse(string);
-        if (resourceLocation2.equals(resourceLocation)) {
-            throw new IllegalStateException("Recipe " + string + " should remove its 'save' argument as it is equal to default one");
+    default void save(final RecipeOutput output, final String id) {
+        Identifier key = getDefaultRecipeId(this.getResult());
+        Identifier resourceId = Identifier.parse(id);
+        if (resourceId.equals(key)) {
+            throw new IllegalStateException("Recipe " + id + " should remove its 'save' argument as it is equal to default one");
         }
 
-        this.save(recipeOutput, ResourceKey.create(Registries.RECIPE, resourceLocation2));
+        this.save(output, ResourceKey.create(Registries.RECIPE, resourceId));
     }
 
-    static ResourceLocation getDefaultRecipeId(ItemLike itemLike) {
+    static Identifier getDefaultRecipeId(final ItemLike itemLike) {
         return BuiltInRegistries.ITEM.getKey(itemLike.asItem());
     }
 
-    static CraftingBookCategory determineBookCategory(RecipeCategory recipeCategory) {
-        return switch (recipeCategory) {
+    static CraftingBookCategory determineBookCategory(final RecipeCategory category) {
+        return switch (category) {
             case BUILDING_BLOCKS -> CraftingBookCategory.BUILDING;
             case TOOLS, COMBAT -> CraftingBookCategory.EQUIPMENT;
             case REDSTONE -> CraftingBookCategory.REDSTONE;

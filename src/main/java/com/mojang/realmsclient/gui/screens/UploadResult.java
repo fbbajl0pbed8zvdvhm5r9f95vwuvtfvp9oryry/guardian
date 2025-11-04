@@ -19,13 +19,13 @@ public record UploadResult(int statusCode, @Nullable String errorMessage) {
         private int statusCode = -1;
         private @Nullable String errorMessage;
 
-        public UploadResult.Builder withStatusCode(int i) {
-            this.statusCode = i;
+        public UploadResult.Builder withStatusCode(final int statusCode) {
+            this.statusCode = statusCode;
             return this;
         }
 
-        public UploadResult.Builder withErrorMessage(@Nullable String string) {
-            this.errorMessage = string;
+        public UploadResult.Builder withErrorMessage(final @Nullable String errorMessage) {
+            this.errorMessage = errorMessage;
             return this;
         }
 

@@ -40,7 +40,7 @@ public record ExplodeEffect(
     Holder<SoundEvent> sound
 ) implements EnchantmentEntityEffect {
     public static final MapCodec<ExplodeEffect> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.BOOL.optionalFieldOf("attribute_to_user", false).forGetter(ExplodeEffect::attributeToUser),
                 DamageType.CODEC.optionalFieldOf("damage_type").forGetter(ExplodeEffect::damageType),
                 LevelBasedValue.CODEC.optionalFieldOf("knockback_multiplier").forGetter(ExplodeEffect::knockbackMultiplier),
@@ -54,25 +54,25 @@ public record ExplodeEffect(
                 WeightedList.codec(ExplosionParticleInfo.CODEC).optionalFieldOf("block_particles", WeightedList.of()).forGetter(ExplodeEffect::blockParticles),
                 SoundEvent.CODEC.fieldOf("sound").forGetter(ExplodeEffect::sound)
             )
-            .apply(instance, ExplodeEffect::new)
+            .apply(i, ExplodeEffect::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        Vec3 vec32 = vec3.add(this.offset);
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        Vec3 pos = position.add(this.offset);
         serverLevel.explode(
             this.attributeToUser ? entity : null,
-            this.getDamageSource(entity, vec32),
+            this.getDamageSource(entity, pos),
             new SimpleExplosionDamageCalculator(
                 this.blockInteraction != Level.ExplosionInteraction.NONE,
                 this.damageType.isPresent(),
-                this.knockbackMultiplier.map(levelBasedValue -> levelBasedValue.calculate(i)),
+                this.knockbackMultiplier.map(value -> value.calculate(enchantmentLevel)),
                 this.immuneBlocks
             ),
-            vec32.x(),
-            vec32.y(),
-            vec32.z(),
-            Math.max(this.radius.calculate(i), 0.0F),
+            pos.x(),
+            pos.y(),
+            pos.z(),
+            Math.max(this.radius.calculate(enchantmentLevel), 0.0F),
             this.createFire,
             this.blockInteraction,
             this.smallParticle,
@@ -82,11 +82,11 @@ public record ExplodeEffect(
         );
     }
 
-    private @Nullable DamageSource getDamageSource(Entity entity, Vec3 vec3) {
+    private @Nullable DamageSource getDamageSource(final Entity entity, final Vec3 position) {
         if (this.damageType.isEmpty()) {
             return null;
         } else {
-            return this.attributeToUser ? new DamageSource(this.damageType.get(), entity) : new DamageSource(this.damageType.get(), vec3);
+            return this.attributeToUser ? new DamageSource(this.damageType.get(), entity) : new DamageSource(this.damageType.get(), position);
         }
     }
 

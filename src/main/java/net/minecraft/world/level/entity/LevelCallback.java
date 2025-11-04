@@ -1,18 +1,18 @@
 package net.minecraft.world.level.entity;
 
 public interface LevelCallback<T> {
-    void onCreated(T object);
+    void onCreated(T entity);
 
-    void onDestroyed(T object);
+    void onDestroyed(T entity);
 
-    void onTickingStart(T object);
+    void onTickingStart(T entity);
 
-    void onTickingEnd(T object);
+    void onTickingEnd(T entity);
 
-    void onTrackingStart(T object);
+    void onTrackingStart(T entity);
 
-    void onTrackingEnd(T object);
+    void onTrackingEnd(T entity);
 
-    void onSectionChange(T object);
+    void onSectionChange(T entity);
 }
 

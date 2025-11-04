@@ -11,8 +11,8 @@ public interface PosRuleTestType<P extends PosRuleTest> {
 
     MapCodec<P> codec();
 
-    static <P extends PosRuleTest> PosRuleTestType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.POS_RULE_TEST, string, () -> mapCodec);
+    static <P extends PosRuleTest> PosRuleTestType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.POS_RULE_TEST, id, () -> codec);
     }
 }
 

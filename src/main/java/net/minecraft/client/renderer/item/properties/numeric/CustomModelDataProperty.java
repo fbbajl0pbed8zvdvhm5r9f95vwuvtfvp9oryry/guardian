@@ -15,17 +15,16 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record CustomModelDataProperty(int index) implements RangeSelectItemModelProperty {
     public static final MapCodec<CustomModelDataProperty> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("index", 0).forGetter(CustomModelDataProperty::index))
-            .apply(instance, CustomModelDataProperty::new)
+        i -> i.group(ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("index", 0).forGetter(CustomModelDataProperty::index)).apply(i, CustomModelDataProperty::new)
     );
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
         CustomModelData customModelData = itemStack.get(DataComponents.CUSTOM_MODEL_DATA);
         if (customModelData != null) {
-            Float float_ = customModelData.getFloat(this.index);
-            if (float_ != null) {
-                return float_;
+            Float value = customModelData.getFloat(this.index);
+            if (value != null) {
+                return value;
             }
         }
 

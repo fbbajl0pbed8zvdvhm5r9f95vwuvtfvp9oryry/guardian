@@ -8,30 +8,30 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class EndPlatformFeature extends Feature<NoneFeatureConfiguration> {
-    public EndPlatformFeature(Codec<NoneFeatureConfiguration> codec) {
+    public EndPlatformFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        createEndPlatform(featurePlaceContext.level(), featurePlaceContext.origin(), false);
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        createEndPlatform(context.level(), context.origin(), false);
         return true;
     }
 
-    public static void createEndPlatform(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, boolean bl) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+    public static void createEndPlatform(final ServerLevelAccessor newLevel, final BlockPos origin, final boolean dropResources) {
+        BlockPos.MutableBlockPos pos = origin.mutable();
 
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                for (int k = -1; k < 3; k++) {
-                    BlockPos blockPos2 = mutableBlockPos.set(blockPos).move(j, k, i);
-                    Block block = k == -1 ? Blocks.OBSIDIAN : Blocks.AIR;
-                    if (!serverLevelAccessor.getBlockState(blockPos2).is(block)) {
-                        if (bl) {
-                            serverLevelAccessor.destroyBlock(blockPos2, true, null);
+        for (int dz = -2; dz <= 2; dz++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dy = -1; dy < 3; dy++) {
+                    BlockPos blockPos = pos.set(origin).move(dx, dy, dz);
+                    Block block = dy == -1 ? Blocks.OBSIDIAN : Blocks.AIR;
+                    if (!newLevel.getBlockState(blockPos).is(block)) {
+                        if (dropResources) {
+                            newLevel.destroyBlock(blockPos, true, null);
                         }
 
-                        serverLevelAccessor.setBlock(blockPos2, block.defaultBlockState(), 3);
+                        newLevel.setBlock(blockPos, block.defaultBlockState(), 3);
                     }
                 }
             }

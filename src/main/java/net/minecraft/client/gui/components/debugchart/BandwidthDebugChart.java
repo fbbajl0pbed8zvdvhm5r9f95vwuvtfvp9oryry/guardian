@@ -17,56 +17,58 @@ public class BandwidthDebugChart extends AbstractDebugChart {
     private static final int MEGABYTE = 1048576;
     private static final int CHART_TOP_VALUE = 1048576;
 
-    public BandwidthDebugChart(Font font, SampleStorage sampleStorage) {
+    public BandwidthDebugChart(final Font font, final SampleStorage sampleStorage) {
         super(font, sampleStorage);
     }
 
     @Override
-    protected void renderAdditionalLinesAndLabels(GuiGraphics guiGraphics, int i, int j, int k) {
-        this.drawLabeledLineAtValue(guiGraphics, i, j, k, 64);
-        this.drawLabeledLineAtValue(guiGraphics, i, j, k, 1024);
-        this.drawLabeledLineAtValue(guiGraphics, i, j, k, 16384);
-        this.drawStringWithShade(guiGraphics, toDisplayStringInternal(1048576.0), i + 1, k - getSampleHeightInternal(1048576.0) + 1);
+    protected void renderAdditionalLinesAndLabels(final GuiGraphics graphics, final int left, final int width, final int bottom) {
+        this.drawLabeledLineAtValue(graphics, left, width, bottom, 64);
+        this.drawLabeledLineAtValue(graphics, left, width, bottom, 1024);
+        this.drawLabeledLineAtValue(graphics, left, width, bottom, 16384);
+        this.drawStringWithShade(graphics, toDisplayStringInternal(1048576.0), left + 1, bottom - getSampleHeightInternal(1048576.0) + 1);
     }
 
-    private void drawLabeledLineAtValue(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        this.drawLineWithLabel(guiGraphics, i, j, k - getSampleHeightInternal(l), toDisplayStringInternal(l));
+    private void drawLabeledLineAtValue(final GuiGraphics graphics, final int left, final int width, final int bottom, final int bytesPerSecond) {
+        this.drawLineWithLabel(graphics, left, width, bottom - getSampleHeightInternal(bytesPerSecond), toDisplayStringInternal(bytesPerSecond));
     }
 
-    private void drawLineWithLabel(GuiGraphics guiGraphics, int i, int j, int k, String string) {
-        this.drawStringWithShade(guiGraphics, string, i + 1, k + 1);
-        guiGraphics.hLine(i, i + j - 1, k, -1);
+    private void drawLineWithLabel(final GuiGraphics graphics, final int x, final int width, final int y, final String label) {
+        this.drawStringWithShade(graphics, label, x + 1, y + 1);
+        graphics.hLine(x, x + width - 1, y, -1);
     }
 
     @Override
-    protected String toDisplayString(double d) {
-        return toDisplayStringInternal(toBytesPerSecond(d));
+    protected String toDisplayString(final double bytesPerTick) {
+        return toDisplayStringInternal(toBytesPerSecond(bytesPerTick));
     }
 
-    private static String toDisplayStringInternal(double d) {
-        if (d >= 1048576.0) {
-            return String.format(Locale.ROOT, "%.1f MiB/s", d / 1048576.0);
+    private static String toDisplayStringInternal(final double bytesPerSecond) {
+        if (bytesPerSecond >= 1048576.0) {
+            return String.format(Locale.ROOT, "%.1f MiB/s", bytesPerSecond / 1048576.0);
         } else {
-            return d >= 1024.0 ? String.format(Locale.ROOT, "%.1f KiB/s", d / 1024.0) : String.format(Locale.ROOT, "%d B/s", Mth.floor(d));
+            return bytesPerSecond >= 1024.0
+                ? String.format(Locale.ROOT, "%.1f KiB/s", bytesPerSecond / 1024.0)
+                : String.format(Locale.ROOT, "%d B/s", Mth.floor(bytesPerSecond));
         }
     }
 
     @Override
-    protected int getSampleHeight(double d) {
-        return getSampleHeightInternal(toBytesPerSecond(d));
+    protected int getSampleHeight(final double bytesPerTick) {
+        return getSampleHeightInternal(toBytesPerSecond(bytesPerTick));
     }
 
-    private static int getSampleHeightInternal(double d) {
-        return (int)Math.round(Math.log(d + 1.0) * 60.0 / Math.log(1048576.0));
+    private static int getSampleHeightInternal(final double bytesPerSecond) {
+        return (int)Math.round(Math.log(bytesPerSecond + 1.0) * 60.0 / Math.log(1048576.0));
     }
 
     @Override
-    protected int getSampleColor(long l) {
-        return this.getSampleColor(toBytesPerSecond(l), 0.0, -16711681, 8192.0, -6250241, 1.048576E7, -65536);
+    protected int getSampleColor(final long bytesPerTick) {
+        return this.getSampleColor(toBytesPerSecond(bytesPerTick), 0.0, -16711681, 8192.0, -6250241, 1.048576E7, -65536);
     }
 
-    private static double toBytesPerSecond(double d) {
-        return d * 20.0;
+    private static double toBytesPerSecond(final double bytesPerTick) {
+        return bytesPerTick * 20.0;
     }
 }
 

@@ -28,20 +28,20 @@ public class AllayModel extends EntityModel<AllayRenderState> implements ArmedMo
     private static final float MAX_HAND_HOLDING_ITEM_X_ROT_RAD = -1.134464F;
     private static final float MIN_HAND_HOLDING_ITEM_X_ROT_RAD = (float) (-Math.PI / 3);
 
-    public AllayModel(ModelPart modelPart) {
-        super(modelPart.getChild("root"), RenderTypes::entityTranslucent);
+    public AllayModel(final ModelPart root) {
+        super(root.getChild("root"), RenderTypes::entityTranslucent);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 23.5F, 0.0F));
-        partDefinition2.addOrReplaceChild(
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        PartDefinition root = partdefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 23.5F, 0.0F));
+        root.addOrReplaceChild(
             "head",
             CubeListBuilder.create().texOffs(0, 0).addBox(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, -3.99F, 0.0F)
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        PartDefinition body = root.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .texOffs(0, 10)
@@ -50,74 +50,74 @@ public class AllayModel extends EntityModel<AllayRenderState> implements ArmedMo
                 .addBox(-1.5F, 0.0F, -1.0F, 3.0F, 5.0F, 2.0F, new CubeDeformation(-0.2F)),
             PartPose.offset(0.0F, -4.0F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "right_arm",
             CubeListBuilder.create().texOffs(23, 0).addBox(-0.75F, -0.5F, -1.0F, 1.0F, 4.0F, 2.0F, new CubeDeformation(-0.01F)),
             PartPose.offset(-1.75F, 0.5F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "left_arm",
             CubeListBuilder.create().texOffs(23, 6).addBox(-0.25F, -0.5F, -1.0F, 1.0F, 4.0F, 2.0F, new CubeDeformation(-0.01F)),
             PartPose.offset(1.75F, 0.5F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "right_wing",
             CubeListBuilder.create().texOffs(16, 14).addBox(0.0F, 1.0F, 0.0F, 0.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)),
             PartPose.offset(-0.5F, 0.0F, 0.6F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "left_wing",
             CubeListBuilder.create().texOffs(16, 14).addBox(0.0F, 1.0F, 0.0F, 0.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.5F, 0.0F, 0.6F)
         );
-        return LayerDefinition.create(meshDefinition, 32, 32);
+        return LayerDefinition.create(meshdefinition, 32, 32);
     }
 
-    public void setupAnim(AllayRenderState allayRenderState) {
-        super.setupAnim(allayRenderState);
-        float f = allayRenderState.walkAnimationSpeed;
-        float g = allayRenderState.walkAnimationPos;
-        float h = allayRenderState.ageInTicks * 20.0F * (float) (Math.PI / 180.0) + g;
-        float i = Mth.cos(h) * (float) Math.PI * 0.15F + f;
-        float j = allayRenderState.ageInTicks * 9.0F * (float) (Math.PI / 180.0);
-        float k = Math.min(f / 0.3F, 1.0F);
-        float l = 1.0F - k;
-        float m = allayRenderState.holdingAnimationProgress;
-        if (allayRenderState.isDancing) {
-            float n = allayRenderState.ageInTicks * 8.0F * (float) (Math.PI / 180.0) + f;
-            float o = Mth.cos(n) * 16.0F * (float) (Math.PI / 180.0);
-            float p = allayRenderState.spinningProgress;
-            float q = Mth.cos(n) * 14.0F * (float) (Math.PI / 180.0);
-            float r = Mth.cos(n) * 30.0F * (float) (Math.PI / 180.0);
-            this.root.yRot = allayRenderState.isSpinning ? (float) (Math.PI * 4) * p : this.root.yRot;
-            this.root.zRot = o * (1.0F - p);
-            this.head.yRot = r * (1.0F - p);
-            this.head.zRot = q * (1.0F - p);
+    public void setupAnim(final AllayRenderState state) {
+        super.setupAnim(state);
+        float animationSpeed = state.walkAnimationSpeed;
+        float animationPos = state.walkAnimationPos;
+        float flapSpeed = state.ageInTicks * 20.0F * (float) (Math.PI / 180.0) + animationPos;
+        float flapAmount = Mth.cos(flapSpeed) * (float) Math.PI * 0.15F + animationSpeed;
+        float idleBobSpeed = state.ageInTicks * 9.0F * (float) (Math.PI / 180.0);
+        float flyingFactor = Math.min(animationSpeed / 0.3F, 1.0F);
+        float idleBobFactor = 1.0F - flyingFactor;
+        float holdingItemFactor = state.holdingAnimationProgress;
+        if (state.isDancing) {
+            float danceSpeed = state.ageInTicks * 8.0F * (float) (Math.PI / 180.0) + animationSpeed;
+            float danceFrequency = Mth.cos(danceSpeed) * 16.0F * (float) (Math.PI / 180.0);
+            float spinningRotation = state.spinningProgress;
+            float headTiltZ = Mth.cos(danceSpeed) * 14.0F * (float) (Math.PI / 180.0);
+            float headTiltY = Mth.cos(danceSpeed) * 30.0F * (float) (Math.PI / 180.0);
+            this.root.yRot = state.isSpinning ? (float) (Math.PI * 4) * spinningRotation : this.root.yRot;
+            this.root.zRot = danceFrequency * (1.0F - spinningRotation);
+            this.head.yRot = headTiltY * (1.0F - spinningRotation);
+            this.head.zRot = headTiltZ * (1.0F - spinningRotation);
         } else {
-            this.head.xRot = allayRenderState.xRot * (float) (Math.PI / 180.0);
-            this.head.yRot = allayRenderState.yRot * (float) (Math.PI / 180.0);
+            this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+            this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
         }
 
-        this.right_wing.xRot = 0.43633232F * (1.0F - k);
-        this.right_wing.yRot = (float) (-Math.PI / 4) + i;
-        this.left_wing.xRot = 0.43633232F * (1.0F - k);
-        this.left_wing.yRot = (float) (Math.PI / 4) - i;
-        this.body.xRot = k * (float) (Math.PI / 4);
-        float s = m * Mth.lerp(k, (float) (-Math.PI / 3), -1.134464F);
-        this.root.y = this.root.y + (float)Math.cos(j) * 0.25F * l;
-        this.right_arm.xRot = s;
-        this.left_arm.xRot = s;
-        float t = l * (1.0F - m);
-        float u = 0.43633232F - Mth.cos(j + (float) (Math.PI * 3.0 / 2.0)) * (float) Math.PI * 0.075F * t;
-        this.left_arm.zRot = -u;
-        this.right_arm.zRot = u;
-        this.right_arm.yRot = 0.27925268F * m;
-        this.left_arm.yRot = -0.27925268F * m;
+        this.right_wing.xRot = 0.43633232F * (1.0F - flyingFactor);
+        this.right_wing.yRot = (float) (-Math.PI / 4) + flapAmount;
+        this.left_wing.xRot = 0.43633232F * (1.0F - flyingFactor);
+        this.left_wing.yRot = (float) (Math.PI / 4) - flapAmount;
+        this.body.xRot = flyingFactor * (float) (Math.PI / 4);
+        float armFlyingRotX = holdingItemFactor * Mth.lerp(flyingFactor, (float) (-Math.PI / 3), -1.134464F);
+        this.root.y = this.root.y + (float)Math.cos(idleBobSpeed) * 0.25F * idleBobFactor;
+        this.right_arm.xRot = armFlyingRotX;
+        this.left_arm.xRot = armFlyingRotX;
+        float armIdleBobFactor = idleBobFactor * (1.0F - holdingItemFactor);
+        float armIdleBobAmount = 0.43633232F - Mth.cos(idleBobSpeed + (float) (Math.PI * 3.0 / 2.0)) * (float) Math.PI * 0.075F * armIdleBobFactor;
+        this.left_arm.zRot = -armIdleBobAmount;
+        this.right_arm.zRot = armIdleBobAmount;
+        this.right_arm.yRot = 0.27925268F * holdingItemFactor;
+        this.left_arm.yRot = -0.27925268F * holdingItemFactor;
     }
 
-    public void translateToHand(AllayRenderState allayRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
-        float f = 1.0F;
-        float g = 3.0F;
+    public void translateToHand(final AllayRenderState state, final HumanoidArm arm, final PoseStack poseStack) {
+        float yOffset = 1.0F;
+        float zOffset = 3.0F;
         this.root.translateAndRotate(poseStack);
         this.body.translateAndRotate(poseStack);
         poseStack.translate(0.0F, 0.0625F, 0.1875F);

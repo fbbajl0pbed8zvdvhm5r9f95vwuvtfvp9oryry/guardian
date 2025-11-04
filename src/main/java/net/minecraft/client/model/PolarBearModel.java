@@ -17,14 +17,14 @@ public class PolarBearModel extends QuadrupedModel<PolarBearRenderState> {
     private static final float BABY_HEAD_SCALE = 2.25F;
     private static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(true, 16.0F, 4.0F, 2.25F, 2.0F, 24.0F, Set.of("head"));
 
-    public PolarBearModel(ModelPart modelPart) {
-        super(modelPart);
+    public PolarBearModel(final ModelPart root) {
+        super(root);
     }
 
-    public static LayerDefinition createBodyLayer(boolean bl) {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild(
+    public static LayerDefinition createBodyLayer(final boolean baby) {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -38,7 +38,7 @@ public class PolarBearModel extends QuadrupedModel<PolarBearRenderState> {
                 .addBox("left_ear", 2.5F, -4.0F, -1.0F, 2.0F, 2.0F, 1.0F),
             PartPose.offset(0.0F, 10.0F, -16.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .texOffs(0, 19)
@@ -47,32 +47,32 @@ public class PolarBearModel extends QuadrupedModel<PolarBearRenderState> {
                 .addBox(-4.0F, -25.0F, -7.0F, 12.0F, 12.0F, 10.0F),
             PartPose.offsetAndRotation(-2.0F, 9.0F, 12.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
-        int i = 10;
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(50, 22).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 8.0F);
-        partDefinition.addOrReplaceChild("right_hind_leg", cubeListBuilder, PartPose.offset(-4.5F, 14.0F, 6.0F));
-        partDefinition.addOrReplaceChild("left_hind_leg", cubeListBuilder, PartPose.offset(4.5F, 14.0F, 6.0F));
-        CubeListBuilder cubeListBuilder2 = CubeListBuilder.create().texOffs(50, 40).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 6.0F);
-        partDefinition.addOrReplaceChild("right_front_leg", cubeListBuilder2, PartPose.offset(-3.5F, 14.0F, -8.0F));
-        partDefinition.addOrReplaceChild("left_front_leg", cubeListBuilder2, PartPose.offset(3.5F, 14.0F, -8.0F));
-        return LayerDefinition.create(meshDefinition, 128, 64).apply(bl ? BABY_TRANSFORMER : MeshTransformer.IDENTITY).apply(MeshTransformer.scaling(1.2F));
+        int legSize = 10;
+        CubeListBuilder hindLeg = CubeListBuilder.create().texOffs(50, 22).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 8.0F);
+        root.addOrReplaceChild("right_hind_leg", hindLeg, PartPose.offset(-4.5F, 14.0F, 6.0F));
+        root.addOrReplaceChild("left_hind_leg", hindLeg, PartPose.offset(4.5F, 14.0F, 6.0F));
+        CubeListBuilder frontLeg = CubeListBuilder.create().texOffs(50, 40).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 6.0F);
+        root.addOrReplaceChild("right_front_leg", frontLeg, PartPose.offset(-3.5F, 14.0F, -8.0F));
+        root.addOrReplaceChild("left_front_leg", frontLeg, PartPose.offset(3.5F, 14.0F, -8.0F));
+        return LayerDefinition.create(mesh, 128, 64).apply(baby ? BABY_TRANSFORMER : MeshTransformer.IDENTITY).apply(MeshTransformer.scaling(1.2F));
     }
 
-    public void setupAnim(PolarBearRenderState polarBearRenderState) {
-        super.setupAnim(polarBearRenderState);
-        float f = polarBearRenderState.standScale * polarBearRenderState.standScale;
-        float g = polarBearRenderState.ageScale;
-        float h = polarBearRenderState.isBaby ? 0.44444445F : 1.0F;
-        this.body.xRot -= f * (float) Math.PI * 0.35F;
-        this.body.y += f * g * 2.0F;
-        this.rightFrontLeg.y -= f * g * 20.0F;
-        this.rightFrontLeg.z += f * g * 4.0F;
-        this.rightFrontLeg.xRot -= f * (float) Math.PI * 0.45F;
+    public void setupAnim(final PolarBearRenderState state) {
+        super.setupAnim(state);
+        float standScale = state.standScale * state.standScale;
+        float bodyAgeScale = state.ageScale;
+        float headAgeScale = state.isBaby ? 0.44444445F : 1.0F;
+        this.body.xRot -= standScale * (float) Math.PI * 0.35F;
+        this.body.y += standScale * bodyAgeScale * 2.0F;
+        this.rightFrontLeg.y -= standScale * bodyAgeScale * 20.0F;
+        this.rightFrontLeg.z += standScale * bodyAgeScale * 4.0F;
+        this.rightFrontLeg.xRot -= standScale * (float) Math.PI * 0.45F;
         this.leftFrontLeg.y = this.rightFrontLeg.y;
         this.leftFrontLeg.z = this.rightFrontLeg.z;
-        this.leftFrontLeg.xRot -= f * (float) Math.PI * 0.45F;
-        this.head.y -= f * h * 24.0F;
-        this.head.z += f * h * 13.0F;
-        this.head.xRot += f * (float) Math.PI * 0.15F;
+        this.leftFrontLeg.xRot -= standScale * (float) Math.PI * 0.45F;
+        this.head.y -= standScale * headAgeScale * 24.0F;
+        this.head.z += standScale * headAgeScale * 13.0F;
+        this.head.xRot += standScale * (float) Math.PI * 0.15F;
     }
 }
 

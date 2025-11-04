@@ -20,39 +20,39 @@ public class NameReportScreen extends AbstractReportScreen<NameReport.Builder> {
     private static final Component COMMENT_BOX_LABEL = Component.translatable("gui.abuseReport.name.comment_box_label");
     private @Nullable MultiLineEditBox commentBox;
 
-    private NameReportScreen(Screen screen, ReportingContext reportingContext, NameReport.Builder builder) {
-        super(TITLE, screen, reportingContext, builder);
+    private NameReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final NameReport.Builder reportBuilder) {
+        super(TITLE, lastScreen, reportingContext, reportBuilder);
     }
 
-    public NameReportScreen(Screen screen, ReportingContext reportingContext, UUID uUID, String string) {
-        this(screen, reportingContext, new NameReport.Builder(uUID, string, reportingContext.sender().reportLimits()));
+    public NameReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final UUID playerId, final String reportedName) {
+        this(lastScreen, reportingContext, new NameReport.Builder(playerId, reportedName, reportingContext.sender().reportLimits()));
     }
 
-    public NameReportScreen(Screen screen, ReportingContext reportingContext, NameReport nameReport) {
-        this(screen, reportingContext, new NameReport.Builder(nameReport, reportingContext.sender().reportLimits()));
+    public NameReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final NameReport draft) {
+        this(lastScreen, reportingContext, new NameReport.Builder(draft, reportingContext.sender().reportLimits()));
     }
 
     @Override
     protected void addContent() {
-        Component component = Component.literal(this.reportBuilder.report().getReportedName()).withStyle(ChatFormatting.YELLOW);
+        Component reportedName = Component.literal(this.reportBuilder.report().getReportedName()).withStyle(ChatFormatting.YELLOW);
         this.layout
             .addChild(
-                new StringWidget(Component.translatable("gui.abuseReport.name.reporting", component), this.font),
-                layoutSettings -> layoutSettings.alignHorizontallyCenter().padding(0, 8)
+                new StringWidget(Component.translatable("gui.abuseReport.name.reporting", reportedName), this.font),
+                s -> s.alignHorizontallyCenter().padding(0, 8)
             );
-        this.commentBox = this.createCommentBox(280, 9 * 8, string -> {
-            this.reportBuilder.setComments(string);
+        this.commentBox = this.createCommentBox(280, 9 * 8, comments -> {
+            this.reportBuilder.setComments(comments);
             this.onReportChanged();
         });
-        this.layout.addChild(CommonLayouts.labeledElement(this.font, this.commentBox, COMMENT_BOX_LABEL, layoutSettings -> layoutSettings.paddingBottom(12)));
+        this.layout.addChild(CommonLayouts.labeledElement(this.font, this.commentBox, COMMENT_BOX_LABEL, s -> s.paddingBottom(12)));
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
-        if (super.mouseReleased(mouseButtonEvent)) {
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        if (super.mouseReleased(event)) {
             return true;
         } else {
-            return this.commentBox != null ? this.commentBox.mouseReleased(mouseButtonEvent) : false;
+            return this.commentBox != null ? this.commentBox.mouseReleased(event) : false;
         }
     }
 }

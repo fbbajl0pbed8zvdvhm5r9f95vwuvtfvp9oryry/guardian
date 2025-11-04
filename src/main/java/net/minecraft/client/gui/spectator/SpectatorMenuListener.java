@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface SpectatorMenuListener {
-    void onSpectatorMenuClosed(SpectatorMenu spectatorMenu);
+    void onSpectatorMenuClosed(SpectatorMenu menu);
 }
 

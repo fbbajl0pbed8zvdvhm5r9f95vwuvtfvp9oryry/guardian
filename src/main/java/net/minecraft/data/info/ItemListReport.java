@@ -17,34 +17,34 @@ public class ItemListReport implements DataProvider {
     private final PackOutput output;
     private final CompletableFuture<HolderLookup.Provider> registries;
 
-    public ItemListReport(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        this.output = packOutput;
-        this.registries = completableFuture;
+    public ItemListReport(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
+        this.output = output;
+        this.registries = registries;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(final CachedOutput cache) {
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("items.json");
         return this.registries
             .thenCompose(
-                provider -> {
-                    JsonObject jsonObject = new JsonObject();
-                    RegistryOps<JsonElement> registryOps = provider.createSerializationContext(JsonOps.INSTANCE);
-                    provider.lookupOrThrow(Registries.ITEM)
+                registries -> {
+                    JsonObject root = new JsonObject();
+                    RegistryOps<JsonElement> registryOps = registries.createSerializationContext(JsonOps.INSTANCE);
+                    registries.lookupOrThrow(Registries.ITEM)
                         .listElements()
                         .forEach(
-                            reference -> {
-                                JsonObject jsonObject2 = new JsonObject();
-                                jsonObject2.add(
+                            item -> {
+                                JsonObject entry = new JsonObject();
+                                entry.add(
                                     "components",
                                     DataComponentMap.CODEC
-                                        .encodeStart(registryOps, reference.value().components())
-                                        .getOrThrow(string -> new IllegalStateException("Failed to encode components: " + string))
+                                        .encodeStart(registryOps, item.value().components())
+                                        .getOrThrow(err -> new IllegalStateException("Failed to encode components: " + err))
                                 );
-                                jsonObject.add(reference.getRegisteredName(), jsonObject2);
+                                root.add(item.getRegisteredName(), entry);
                             }
                         );
-                    return DataProvider.saveStable(cachedOutput, jsonObject, path);
+                    return DataProvider.saveStable(cache, root, path);
                 }
             );
     }

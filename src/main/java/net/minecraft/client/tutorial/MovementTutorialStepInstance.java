@@ -32,7 +32,7 @@ public class MovementTutorialStepInstance implements TutorialStepInstance {
     private int moveCompleted = -1;
     private int lookCompleted = -1;
 
-    public MovementTutorialStepInstance(Tutorial tutorial) {
+    public MovementTutorialStepInstance(final Tutorial tutorial) {
         this.tutorial = tutorial;
     }
 
@@ -109,19 +109,15 @@ public class MovementTutorialStepInstance implements TutorialStepInstance {
     }
 
     @Override
-    public void onInput(ClientInput clientInput) {
-        if (clientInput.keyPresses.forward()
-            || clientInput.keyPresses.backward()
-            || clientInput.keyPresses.left()
-            || clientInput.keyPresses.right()
-            || clientInput.keyPresses.jump()) {
+    public void onInput(final ClientInput input) {
+        if (input.keyPresses.forward() || input.keyPresses.backward() || input.keyPresses.left() || input.keyPresses.right() || input.keyPresses.jump()) {
             this.moved = true;
         }
     }
 
     @Override
-    public void onMouse(double d, double e) {
-        if (Math.abs(d) > 0.01 || Math.abs(e) > 0.01) {
+    public void onMouse(final double xd, final double yd) {
+        if (Math.abs(xd) > 0.01 || Math.abs(yd) > 0.01) {
             this.turned = true;
         }
     }

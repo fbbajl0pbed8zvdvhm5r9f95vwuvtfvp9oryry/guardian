@@ -19,64 +19,74 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
     protected final boolean hasPos;
     protected final boolean hasRot;
 
-    static int packFlags(boolean bl, boolean bl2) {
-        int i = 0;
-        if (bl) {
-            i |= 1;
+    private static int packFlags(final boolean onGround, final boolean horizontalCollision) {
+        int flags = 0;
+        if (onGround) {
+            flags |= 1;
         }
 
-        if (bl2) {
-            i |= 2;
+        if (horizontalCollision) {
+            flags |= 2;
         }
 
-        return i;
+        return flags;
     }
 
-    static boolean unpackOnGround(int i) {
-        return (i & 1) != 0;
+    private static boolean unpackOnGround(final int flags) {
+        return (flags & 1) != 0;
     }
 
-    static boolean unpackHorizontalCollision(int i) {
-        return (i & 2) != 0;
+    private static boolean unpackHorizontalCollision(final int flags) {
+        return (flags & 2) != 0;
     }
 
-    protected ServerboundMovePlayerPacket(double d, double e, double f, float g, float h, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        this.x = d;
-        this.y = e;
-        this.z = f;
-        this.yRot = g;
-        this.xRot = h;
-        this.onGround = bl;
-        this.horizontalCollision = bl2;
-        this.hasPos = bl3;
-        this.hasRot = bl4;
+    protected ServerboundMovePlayerPacket(
+        final double x,
+        final double y,
+        final double z,
+        final float yRot,
+        final float xRot,
+        final boolean onGround,
+        final boolean horizontalCollision,
+        final boolean hasPos,
+        final boolean hasRot
+    ) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.yRot = yRot;
+        this.xRot = xRot;
+        this.onGround = onGround;
+        this.horizontalCollision = horizontalCollision;
+        this.hasPos = hasPos;
+        this.hasRot = hasRot;
     }
 
     @Override
     public abstract PacketType<? extends ServerboundMovePlayerPacket> type();
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleMovePlayer(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleMovePlayer(this);
     }
 
-    public double getX(double d) {
-        return this.hasPos ? this.x : d;
+    public double getX(final double fallback) {
+        return this.hasPos ? this.x : fallback;
     }
 
-    public double getY(double d) {
-        return this.hasPos ? this.y : d;
+    public double getY(final double fallback) {
+        return this.hasPos ? this.y : fallback;
     }
 
-    public double getZ(double d) {
-        return this.hasPos ? this.z : d;
+    public double getZ(final double fallback) {
+        return this.hasPos ? this.z : fallback;
     }
 
-    public float getYRot(float f) {
-        return this.hasRot ? this.yRot : f;
+    public float getYRot(final float fallback) {
+        return this.hasRot ? this.yRot : fallback;
     }
 
-    public float getXRot(float f) {
-        return this.hasRot ? this.xRot : f;
+    public float getXRot(final float fallback) {
+        return this.hasRot ? this.xRot : fallback;
     }
 
     public boolean isOnGround() {
@@ -100,29 +110,29 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
             ServerboundMovePlayerPacket.Pos::write, ServerboundMovePlayerPacket.Pos::read
         );
 
-        public Pos(Vec3 vec3, boolean bl, boolean bl2) {
-            super(vec3.x, vec3.y, vec3.z, 0.0F, 0.0F, bl, bl2, true, false);
+        public Pos(final Vec3 pos, final boolean onGround, final boolean horizontalCollision) {
+            super(pos.x, pos.y, pos.z, 0.0F, 0.0F, onGround, horizontalCollision, true, false);
         }
 
-        public Pos(double d, double e, double f, boolean bl, boolean bl2) {
-            super(d, e, f, 0.0F, 0.0F, bl, bl2, true, false);
+        public Pos(final double x, final double y, final double z, final boolean onGround, final boolean horizontalCollision) {
+            super(x, y, z, 0.0F, 0.0F, onGround, horizontalCollision, true, false);
         }
 
-        private static ServerboundMovePlayerPacket.Pos read(FriendlyByteBuf friendlyByteBuf) {
-            double d = friendlyByteBuf.readDouble();
-            double e = friendlyByteBuf.readDouble();
-            double f = friendlyByteBuf.readDouble();
-            short s = friendlyByteBuf.readUnsignedByte();
-            boolean bl = ServerboundMovePlayerPacket.unpackOnGround(s);
-            boolean bl2 = ServerboundMovePlayerPacket.unpackHorizontalCollision(s);
-            return new ServerboundMovePlayerPacket.Pos(d, e, f, bl, bl2);
+        private static ServerboundMovePlayerPacket.Pos read(final FriendlyByteBuf input) {
+            double x = input.readDouble();
+            double y = input.readDouble();
+            double z = input.readDouble();
+            short flags = input.readUnsignedByte();
+            boolean onGround = ServerboundMovePlayerPacket.unpackOnGround(flags);
+            boolean horizontalCollision = ServerboundMovePlayerPacket.unpackHorizontalCollision(flags);
+            return new ServerboundMovePlayerPacket.Pos(x, y, z, onGround, horizontalCollision);
         }
 
-        private void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeDouble(this.x);
-            friendlyByteBuf.writeDouble(this.y);
-            friendlyByteBuf.writeDouble(this.z);
-            friendlyByteBuf.writeByte(ServerboundMovePlayerPacket.packFlags(this.onGround, this.horizontalCollision));
+        private void write(final FriendlyByteBuf output) {
+            output.writeDouble(this.x);
+            output.writeDouble(this.y);
+            output.writeDouble(this.z);
+            output.writeByte(ServerboundMovePlayerPacket.packFlags(this.onGround, this.horizontalCollision));
         }
 
         @Override
@@ -136,33 +146,35 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
             ServerboundMovePlayerPacket.PosRot::write, ServerboundMovePlayerPacket.PosRot::read
         );
 
-        public PosRot(Vec3 vec3, float f, float g, boolean bl, boolean bl2) {
-            super(vec3.x, vec3.y, vec3.z, f, g, bl, bl2, true, true);
+        public PosRot(final Vec3 pos, final float yRot, final float xRot, final boolean onGround, final boolean horizontalCollision) {
+            super(pos.x, pos.y, pos.z, yRot, xRot, onGround, horizontalCollision, true, true);
         }
 
-        public PosRot(double d, double e, double f, float g, float h, boolean bl, boolean bl2) {
-            super(d, e, f, g, h, bl, bl2, true, true);
+        public PosRot(
+            final double x, final double y, final double z, final float yRot, final float xRot, final boolean onGround, final boolean horizontalCollision
+        ) {
+            super(x, y, z, yRot, xRot, onGround, horizontalCollision, true, true);
         }
 
-        private static ServerboundMovePlayerPacket.PosRot read(FriendlyByteBuf friendlyByteBuf) {
-            double d = friendlyByteBuf.readDouble();
-            double e = friendlyByteBuf.readDouble();
-            double f = friendlyByteBuf.readDouble();
-            float g = friendlyByteBuf.readFloat();
-            float h = friendlyByteBuf.readFloat();
-            short s = friendlyByteBuf.readUnsignedByte();
-            boolean bl = ServerboundMovePlayerPacket.unpackOnGround(s);
-            boolean bl2 = ServerboundMovePlayerPacket.unpackHorizontalCollision(s);
-            return new ServerboundMovePlayerPacket.PosRot(d, e, f, g, h, bl, bl2);
+        private static ServerboundMovePlayerPacket.PosRot read(final FriendlyByteBuf input) {
+            double x = input.readDouble();
+            double y = input.readDouble();
+            double z = input.readDouble();
+            float yRot = input.readFloat();
+            float xRot = input.readFloat();
+            short flags = input.readUnsignedByte();
+            boolean onGround = ServerboundMovePlayerPacket.unpackOnGround(flags);
+            boolean horizontalCollision = ServerboundMovePlayerPacket.unpackHorizontalCollision(flags);
+            return new ServerboundMovePlayerPacket.PosRot(x, y, z, yRot, xRot, onGround, horizontalCollision);
         }
 
-        private void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeDouble(this.x);
-            friendlyByteBuf.writeDouble(this.y);
-            friendlyByteBuf.writeDouble(this.z);
-            friendlyByteBuf.writeFloat(this.yRot);
-            friendlyByteBuf.writeFloat(this.xRot);
-            friendlyByteBuf.writeByte(ServerboundMovePlayerPacket.packFlags(this.onGround, this.horizontalCollision));
+        private void write(final FriendlyByteBuf output) {
+            output.writeDouble(this.x);
+            output.writeDouble(this.y);
+            output.writeDouble(this.z);
+            output.writeFloat(this.yRot);
+            output.writeFloat(this.xRot);
+            output.writeByte(ServerboundMovePlayerPacket.packFlags(this.onGround, this.horizontalCollision));
         }
 
         @Override
@@ -176,23 +188,23 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
             ServerboundMovePlayerPacket.Rot::write, ServerboundMovePlayerPacket.Rot::read
         );
 
-        public Rot(float f, float g, boolean bl, boolean bl2) {
-            super(0.0, 0.0, 0.0, f, g, bl, bl2, false, true);
+        public Rot(final float yRot, final float xRot, final boolean onGround, final boolean horizontalCollision) {
+            super(0.0, 0.0, 0.0, yRot, xRot, onGround, horizontalCollision, false, true);
         }
 
-        private static ServerboundMovePlayerPacket.Rot read(FriendlyByteBuf friendlyByteBuf) {
-            float f = friendlyByteBuf.readFloat();
-            float g = friendlyByteBuf.readFloat();
-            short s = friendlyByteBuf.readUnsignedByte();
-            boolean bl = ServerboundMovePlayerPacket.unpackOnGround(s);
-            boolean bl2 = ServerboundMovePlayerPacket.unpackHorizontalCollision(s);
-            return new ServerboundMovePlayerPacket.Rot(f, g, bl, bl2);
+        private static ServerboundMovePlayerPacket.Rot read(final FriendlyByteBuf input) {
+            float yRot = input.readFloat();
+            float xRot = input.readFloat();
+            short flags = input.readUnsignedByte();
+            boolean onGround = ServerboundMovePlayerPacket.unpackOnGround(flags);
+            boolean horizontalCollision = ServerboundMovePlayerPacket.unpackHorizontalCollision(flags);
+            return new ServerboundMovePlayerPacket.Rot(yRot, xRot, onGround, horizontalCollision);
         }
 
-        private void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeFloat(this.yRot);
-            friendlyByteBuf.writeFloat(this.xRot);
-            friendlyByteBuf.writeByte(ServerboundMovePlayerPacket.packFlags(this.onGround, this.horizontalCollision));
+        private void write(final FriendlyByteBuf output) {
+            output.writeFloat(this.yRot);
+            output.writeFloat(this.xRot);
+            output.writeByte(ServerboundMovePlayerPacket.packFlags(this.onGround, this.horizontalCollision));
         }
 
         @Override
@@ -206,19 +218,19 @@ public abstract class ServerboundMovePlayerPacket implements Packet<ServerGamePa
             ServerboundMovePlayerPacket.StatusOnly::write, ServerboundMovePlayerPacket.StatusOnly::read
         );
 
-        public StatusOnly(boolean bl, boolean bl2) {
-            super(0.0, 0.0, 0.0, 0.0F, 0.0F, bl, bl2, false, false);
+        public StatusOnly(final boolean onGround, final boolean horizontalCollision) {
+            super(0.0, 0.0, 0.0, 0.0F, 0.0F, onGround, horizontalCollision, false, false);
         }
 
-        private static ServerboundMovePlayerPacket.StatusOnly read(FriendlyByteBuf friendlyByteBuf) {
-            short s = friendlyByteBuf.readUnsignedByte();
-            boolean bl = ServerboundMovePlayerPacket.unpackOnGround(s);
-            boolean bl2 = ServerboundMovePlayerPacket.unpackHorizontalCollision(s);
-            return new ServerboundMovePlayerPacket.StatusOnly(bl, bl2);
+        private static ServerboundMovePlayerPacket.StatusOnly read(final FriendlyByteBuf input) {
+            short flags = input.readUnsignedByte();
+            boolean onGround = ServerboundMovePlayerPacket.unpackOnGround(flags);
+            boolean horizontalCollision = ServerboundMovePlayerPacket.unpackHorizontalCollision(flags);
+            return new ServerboundMovePlayerPacket.StatusOnly(onGround, horizontalCollision);
         }
 
-        private void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeByte(ServerboundMovePlayerPacket.packFlags(this.onGround, this.horizontalCollision));
+        private void write(final FriendlyByteBuf output) {
+            output.writeByte(ServerboundMovePlayerPacket.packFlags(this.onGround, this.horizontalCollision));
         }
 
         @Override

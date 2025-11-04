@@ -17,15 +17,12 @@ public class TorchBlock extends BaseTorchBlock {
     protected static final MapCodec<SimpleParticleType> PARTICLE_OPTIONS_FIELD = BuiltInRegistries.PARTICLE_TYPE
         .byNameCodec()
         .comapFlatMap(
-            particleType -> particleType instanceof SimpleParticleType simpleParticleType
-                ? DataResult.success(simpleParticleType)
-                : DataResult.error(() -> "Not a SimpleParticleType: " + particleType),
-            simpleParticleType -> (ParticleType<?>)simpleParticleType
+            type -> type instanceof SimpleParticleType simple ? DataResult.success(simple) : DataResult.error(() -> "Not a SimpleParticleType: " + type),
+            type -> (ParticleType<?>)type
         )
         .fieldOf("particle_options");
     public static final MapCodec<TorchBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(PARTICLE_OPTIONS_FIELD.forGetter(torchBlock -> torchBlock.flameParticle), propertiesCodec())
-            .apply(instance, TorchBlock::new)
+        i -> i.group(PARTICLE_OPTIONS_FIELD.forGetter(b -> b.flameParticle), propertiesCodec()).apply(i, TorchBlock::new)
     );
     protected final SimpleParticleType flameParticle;
 
@@ -34,18 +31,18 @@ public class TorchBlock extends BaseTorchBlock {
         return CODEC;
     }
 
-    protected TorchBlock(SimpleParticleType simpleParticleType, BlockBehaviour.Properties properties) {
+    protected TorchBlock(final SimpleParticleType flameParticle, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.flameParticle = simpleParticleType;
+        this.flameParticle = flameParticle;
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        double d = blockPos.getX() + 0.5;
-        double e = blockPos.getY() + 0.7;
-        double f = blockPos.getZ() + 0.5;
-        level.addParticle(ParticleTypes.SMOKE, d, e, f, 0.0, 0.0, 0.0);
-        level.addParticle(this.flameParticle, d, e, f, 0.0, 0.0, 0.0);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        double x = pos.getX() + 0.5;
+        double y = pos.getY() + 0.7;
+        double z = pos.getZ() + 0.5;
+        level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
+        level.addParticle(this.flameParticle, x, y, z, 0.0, 0.0, 0.0);
     }
 }
 

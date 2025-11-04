@@ -24,16 +24,18 @@ public class ConfirmScreen extends Screen {
     private int delayTicker;
     protected final BooleanConsumer callback;
 
-    public ConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2) {
-        this(booleanConsumer, component, component2, CommonComponents.GUI_YES, CommonComponents.GUI_NO);
+    public ConfirmScreen(final BooleanConsumer callback, final Component title, final Component message) {
+        this(callback, title, message, CommonComponents.GUI_YES, CommonComponents.GUI_NO);
     }
 
-    public ConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2, Component component3, Component component4) {
-        super(component);
-        this.callback = booleanConsumer;
-        this.message = component2;
-        this.yesButtonComponent = component3;
-        this.noButtonComponent = component4;
+    public ConfirmScreen(
+        final BooleanConsumer callback, final Component title, final Component message, final Component yesButtonComponent, final Component noButtonComponent
+    ) {
+        super(title);
+        this.callback = callback;
+        this.message = message;
+        this.yesButtonComponent = yesButtonComponent;
+        this.noButtonComponent = noButtonComponent;
     }
 
     @Override
@@ -48,9 +50,9 @@ public class ConfirmScreen extends Screen {
         this.layout.addChild(new StringWidget(this.title, this.font));
         this.layout.addChild(new MultiLineTextWidget(this.message, this.font).setMaxWidth(this.width - 50).setMaxRows(15).setCentered(true));
         this.addAdditionalText();
-        LinearLayout linearLayout = this.layout.addChild(LinearLayout.horizontal().spacing(4));
-        linearLayout.defaultCellSetting().paddingTop(16);
-        this.addButtons(linearLayout);
+        LinearLayout buttonLayout = this.layout.addChild(LinearLayout.horizontal().spacing(4));
+        buttonLayout.defaultCellSetting().paddingTop(16);
+        this.addButtons(buttonLayout);
         this.layout.visitWidgets(this::addRenderableWidget);
         this.repositionElements();
     }
@@ -64,13 +66,13 @@ public class ConfirmScreen extends Screen {
     protected void addAdditionalText() {
     }
 
-    protected void addButtons(LinearLayout linearLayout) {
-        this.yesButton = linearLayout.addChild(Button.builder(this.yesButtonComponent, button -> this.callback.accept(true)).build());
-        this.noButton = linearLayout.addChild(Button.builder(this.noButtonComponent, button -> this.callback.accept(false)).build());
+    protected void addButtons(final LinearLayout buttonLayout) {
+        this.yesButton = buttonLayout.addChild(Button.builder(this.yesButtonComponent, button -> this.callback.accept(true)).build());
+        this.noButton = buttonLayout.addChild(Button.builder(this.noButtonComponent, button -> this.callback.accept(false)).build());
     }
 
-    public void setDelay(int i) {
-        this.delayTicker = i;
+    public void setDelay(final int delay) {
+        this.delayTicker = delay;
         this.yesButton.active = false;
         this.noButton.active = false;
     }
@@ -90,12 +92,12 @@ public class ConfirmScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (this.delayTicker <= 0 && keyEvent.key() == 256) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.delayTicker <= 0 && event.key() == 256) {
             this.callback.accept(false);
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 }

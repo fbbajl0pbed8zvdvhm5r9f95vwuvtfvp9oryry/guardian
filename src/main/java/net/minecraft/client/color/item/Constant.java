@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record Constant(int value) implements ItemTintSource {
     public static final MapCodec<Constant> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("value").forGetter(Constant::value)).apply(instance, Constant::new)
+        i -> i.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("value").forGetter(Constant::value)).apply(i, Constant::new)
     );
 
     public Constant {
@@ -22,7 +22,7 @@ public record Constant(int value) implements ItemTintSource {
     }
 
     @Override
-    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
+    public int calculate(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable LivingEntity owner) {
         return this.value;
     }
 

@@ -12,21 +12,20 @@ public class ItemParticleOption implements ParticleOptions {
     private final ParticleType<ItemParticleOption> type;
     private final ItemStack itemStack;
 
-    public static MapCodec<ItemParticleOption> codec(ParticleType<ItemParticleOption> particleType) {
-        return ITEM_CODEC.xmap(itemStack -> new ItemParticleOption(particleType, itemStack), itemParticleOption -> itemParticleOption.itemStack)
-            .fieldOf("item");
+    public static MapCodec<ItemParticleOption> codec(final ParticleType<ItemParticleOption> type) {
+        return ITEM_CODEC.xmap(stack -> new ItemParticleOption(type, stack), o -> o.itemStack).fieldOf("item");
     }
 
-    public static StreamCodec<? super RegistryFriendlyByteBuf, ItemParticleOption> streamCodec(ParticleType<ItemParticleOption> particleType) {
-        return ItemStack.STREAM_CODEC.map(itemStack -> new ItemParticleOption(particleType, itemStack), itemParticleOption -> itemParticleOption.itemStack);
+    public static StreamCodec<? super RegistryFriendlyByteBuf, ItemParticleOption> streamCodec(final ParticleType<ItemParticleOption> type) {
+        return ItemStack.STREAM_CODEC.map(stack -> new ItemParticleOption(type, stack), o -> o.itemStack);
     }
 
-    public ItemParticleOption(ParticleType<ItemParticleOption> particleType, ItemStack itemStack) {
+    public ItemParticleOption(final ParticleType<ItemParticleOption> type, final ItemStack itemStack) {
         if (itemStack.isEmpty()) {
             throw new IllegalArgumentException("Empty stacks are not allowed");
         }
 
-        this.type = particleType;
+        this.type = type;
         this.itemStack = itemStack;
     }
 

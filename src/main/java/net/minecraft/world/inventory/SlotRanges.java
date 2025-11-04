@@ -8,79 +8,79 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 import org.jspecify.annotations.Nullable;
 
 public class SlotRanges {
-    private static final List<SlotRange> SLOTS = Util.make(new ArrayList<>(), arrayList -> {
-        addSingleSlot(arrayList, "contents", 0);
-        addSlotRange(arrayList, "container.", 0, 54);
-        addSlotRange(arrayList, "hotbar.", 0, 9);
-        addSlotRange(arrayList, "inventory.", 9, 27);
-        addSlotRange(arrayList, "enderchest.", 200, 27);
-        addSlotRange(arrayList, "villager.", 300, 8);
-        addSlotRange(arrayList, "horse.", 500, 15);
-        int i = EquipmentSlot.MAINHAND.getIndex(98);
-        int j = EquipmentSlot.OFFHAND.getIndex(98);
-        addSingleSlot(arrayList, "weapon", i);
-        addSingleSlot(arrayList, "weapon.mainhand", i);
-        addSingleSlot(arrayList, "weapon.offhand", j);
-        addSlots(arrayList, "weapon.*", i, j);
-        i = EquipmentSlot.HEAD.getIndex(100);
-        j = EquipmentSlot.CHEST.getIndex(100);
-        int m = EquipmentSlot.LEGS.getIndex(100);
-        int n = EquipmentSlot.FEET.getIndex(100);
-        int o = EquipmentSlot.BODY.getIndex(105);
-        addSingleSlot(arrayList, "armor.head", i);
-        addSingleSlot(arrayList, "armor.chest", j);
-        addSingleSlot(arrayList, "armor.legs", m);
-        addSingleSlot(arrayList, "armor.feet", n);
-        addSingleSlot(arrayList, "armor.body", o);
-        addSlots(arrayList, "armor.*", i, j, m, n, o);
-        addSingleSlot(arrayList, "saddle", EquipmentSlot.SADDLE.getIndex(106));
-        addSingleSlot(arrayList, "horse.chest", 499);
-        addSingleSlot(arrayList, "player.cursor", 499);
-        addSlotRange(arrayList, "player.crafting.", 500, 4);
+    private static final List<SlotRange> SLOTS = Util.make(new ArrayList<>(), values -> {
+        addSingleSlot(values, "contents", 0);
+        addSlotRange(values, "container.", 0, 54);
+        addSlotRange(values, "hotbar.", 0, 9);
+        addSlotRange(values, "inventory.", 9, 27);
+        addSlotRange(values, "enderchest.", 200, 27);
+        addSlotRange(values, "villager.", 300, 8);
+        addSlotRange(values, "horse.", 500, 15);
+        int mainhand = EquipmentSlot.MAINHAND.getIndex(98);
+        int offhand = EquipmentSlot.OFFHAND.getIndex(98);
+        addSingleSlot(values, "weapon", mainhand);
+        addSingleSlot(values, "weapon.mainhand", mainhand);
+        addSingleSlot(values, "weapon.offhand", offhand);
+        addSlots(values, "weapon.*", mainhand, offhand);
+        mainhand = EquipmentSlot.HEAD.getIndex(100);
+        offhand = EquipmentSlot.CHEST.getIndex(100);
+        int legs = EquipmentSlot.LEGS.getIndex(100);
+        int feet = EquipmentSlot.FEET.getIndex(100);
+        int body = EquipmentSlot.BODY.getIndex(105);
+        addSingleSlot(values, "armor.head", mainhand);
+        addSingleSlot(values, "armor.chest", offhand);
+        addSingleSlot(values, "armor.legs", legs);
+        addSingleSlot(values, "armor.feet", feet);
+        addSingleSlot(values, "armor.body", body);
+        addSlots(values, "armor.*", mainhand, offhand, legs, feet, body);
+        addSingleSlot(values, "saddle", EquipmentSlot.SADDLE.getIndex(106));
+        addSingleSlot(values, "horse.chest", 499);
+        addSingleSlot(values, "player.cursor", 499);
+        addSlotRange(values, "player.crafting.", 500, 4);
     });
     public static final Codec<SlotRange> CODEC = StringRepresentable.fromValues(() -> SLOTS.toArray(SlotRange[]::new));
     private static final Function<String, @Nullable SlotRange> NAME_LOOKUP = StringRepresentable.createNameLookup(SLOTS.toArray(SlotRange[]::new));
 
-    private static SlotRange create(String string, int i) {
-        return SlotRange.of(string, IntLists.singleton(i));
+    private static SlotRange create(final String name, final int id) {
+        return SlotRange.of(name, IntLists.singleton(id));
     }
 
-    private static SlotRange create(String string, IntList intList) {
-        return SlotRange.of(string, IntLists.unmodifiable(intList));
+    private static SlotRange create(final String name, final IntList ids) {
+        return SlotRange.of(name, IntLists.unmodifiable(ids));
     }
 
-    private static SlotRange create(String string, int... is) {
-        return SlotRange.of(string, IntList.of(is));
+    private static SlotRange create(final String name, final int... ids) {
+        return SlotRange.of(name, IntList.of(ids));
     }
 
-    private static void addSingleSlot(List<SlotRange> list, String string, int i) {
-        list.add(create(string, i));
+    private static void addSingleSlot(final List<SlotRange> output, final String name, final int id) {
+        output.add(create(name, id));
     }
 
-    private static void addSlotRange(List<SlotRange> list, String string, int i, int j) {
-        IntList intList = new IntArrayList(j);
+    private static void addSlotRange(final List<SlotRange> output, final String prefix, final int offset, final int size) {
+        IntList allSlots = new IntArrayList(size);
 
-        for (int k = 0; k < j; k++) {
-            int l = i + k;
-            list.add(create(string + k, l));
-            intList.add(l);
+        for (int i = 0; i < size; i++) {
+            int slotId = offset + i;
+            output.add(create(prefix + i, slotId));
+            allSlots.add(slotId);
         }
 
-        list.add(create(string + "*", intList));
+        output.add(create(prefix + "*", allSlots));
     }
 
-    private static void addSlots(List<SlotRange> list, String string, int... is) {
-        list.add(create(string, is));
+    private static void addSlots(final List<SlotRange> output, final String name, final int... values) {
+        output.add(create(name, values));
     }
 
-    public static @Nullable SlotRange nameToIds(String string) {
-        return NAME_LOOKUP.apply(string);
+    public static @Nullable SlotRange nameToIds(final String name) {
+        return NAME_LOOKUP.apply(name);
     }
 
     public static Stream<String> allNames() {
@@ -88,7 +88,7 @@ public class SlotRanges {
     }
 
     public static Stream<String> singleSlotNames() {
-        return SLOTS.stream().filter(slotRange -> slotRange.size() == 1).map(StringRepresentable::getSerializedName);
+        return SLOTS.stream().filter(e -> e.size() == 1).map(StringRepresentable::getSerializedName);
     }
 }
 

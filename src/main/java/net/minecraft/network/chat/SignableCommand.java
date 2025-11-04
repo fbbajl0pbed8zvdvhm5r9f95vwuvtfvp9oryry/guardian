@@ -11,48 +11,44 @@ import net.minecraft.commands.arguments.SignedArgument;
 import org.jspecify.annotations.Nullable;
 
 public record SignableCommand<S>(List<SignableCommand.Argument<S>> arguments) {
-    public static <S> boolean hasSignableArguments(ParseResults<S> parseResults) {
-        return !of(parseResults).arguments().isEmpty();
+    public static <S> boolean hasSignableArguments(final ParseResults<S> command) {
+        return !of(command).arguments().isEmpty();
     }
 
-    public static <S> SignableCommand<S> of(ParseResults<S> parseResults) {
-        String string = parseResults.getReader().getString();
-        CommandContextBuilder<S> commandContextBuilder = parseResults.getContext();
-        CommandContextBuilder<S> commandContextBuilder2 = commandContextBuilder;
-        List<SignableCommand.Argument<S>> list = collectArguments(string, commandContextBuilder2);
+    public static <S> SignableCommand<S> of(final ParseResults<S> command) {
+        String commandString = command.getReader().getString();
+        CommandContextBuilder<S> rootContext = command.getContext();
+        CommandContextBuilder<S> context = rootContext;
+        List<SignableCommand.Argument<S>> arguments = collectArguments(commandString, context);
 
-        CommandContextBuilder<S> commandContextBuilder3;
-        while (
-            (commandContextBuilder3 = commandContextBuilder2.getChild()) != null && commandContextBuilder3.getRootNode() != commandContextBuilder.getRootNode()
-        ) {
-            list.addAll(collectArguments(string, commandContextBuilder3));
-            commandContextBuilder2 = commandContextBuilder3;
+        CommandContextBuilder<S> child;
+        while ((child = context.getChild()) != null && child.getRootNode() != rootContext.getRootNode()) {
+            arguments.addAll(collectArguments(commandString, child));
+            context = child;
         }
 
-        return new SignableCommand<>(list);
+        return new SignableCommand<>(arguments);
     }
 
-    private static <S> List<SignableCommand.Argument<S>> collectArguments(String string, CommandContextBuilder<S> commandContextBuilder) {
-        List<SignableCommand.Argument<S>> list = new ArrayList<>();
+    private static <S> List<SignableCommand.Argument<S>> collectArguments(final String commandString, final CommandContextBuilder<S> context) {
+        List<SignableCommand.Argument<S>> arguments = new ArrayList<>();
 
-        for (ParsedCommandNode<S> parsedCommandNode : commandContextBuilder.getNodes()) {
-            if (parsedCommandNode.getNode() instanceof ArgumentCommandNode<S, ?> argumentCommandNode && argumentCommandNode.getType() instanceof SignedArgument
-                )
-             {
-                ParsedArgument<S, ?> parsedArgument = commandContextBuilder.getArguments().get(argumentCommandNode.getName());
-                if (parsedArgument != null) {
-                    String string2 = parsedArgument.getRange().get(string);
-                    list.add(new SignableCommand.Argument<>(argumentCommandNode, string2));
+        for (ParsedCommandNode<S> node : context.getNodes()) {
+            if (node.getNode() instanceof ArgumentCommandNode<S, ?> argument && argument.getType() instanceof SignedArgument) {
+                ParsedArgument<S, ?> parsed = context.getArguments().get(argument.getName());
+                if (parsed != null) {
+                    String value = parsed.getRange().get(commandString);
+                    arguments.add(new SignableCommand.Argument<>(argument, value));
                 }
             }
         }
 
-        return list;
+        return arguments;
     }
 
-    public SignableCommand.@Nullable Argument<S> getArgument(String string) {
+    public SignableCommand.@Nullable Argument<S> getArgument(final String name) {
         for (SignableCommand.Argument<S> argument : this.arguments) {
-            if (string.equals(argument.name())) {
+            if (name.equals(argument.name())) {
                 return argument;
             }
         }

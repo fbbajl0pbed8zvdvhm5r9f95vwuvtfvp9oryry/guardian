@@ -8,55 +8,55 @@ public class SegmentedAnglePrecision {
     private final float degreeToAngle;
     private final float angleToDegree;
 
-    public SegmentedAnglePrecision(int i) {
-        if (i < 2) {
+    public SegmentedAnglePrecision(final int bitPrecision) {
+        if (bitPrecision < 2) {
             throw new IllegalArgumentException("Precision cannot be less than 2 bits");
         }
 
-        if (i > 30) {
+        if (bitPrecision > 30) {
             throw new IllegalArgumentException("Precision cannot be greater than 30 bits");
         }
 
-        int j = 1 << i;
-        this.mask = j - 1;
-        this.precision = i;
-        this.degreeToAngle = j / 360.0F;
-        this.angleToDegree = 360.0F / j;
+        int twoPi = 1 << bitPrecision;
+        this.mask = twoPi - 1;
+        this.precision = bitPrecision;
+        this.degreeToAngle = twoPi / 360.0F;
+        this.angleToDegree = 360.0F / twoPi;
     }
 
-    public boolean isSameAxis(int i, int j) {
-        int k = this.getMask() >> 1;
-        return (i & k) == (j & k);
+    public boolean isSameAxis(final int binaryAngleA, final int binaryAngleB) {
+        int semicircleMask = this.getMask() >> 1;
+        return (binaryAngleA & semicircleMask) == (binaryAngleB & semicircleMask);
     }
 
-    public int fromDirection(Direction direction) {
+    public int fromDirection(final Direction direction) {
         if (direction.getAxis().isVertical()) {
             return 0;
         }
 
-        int i = direction.get2DDataValue();
-        return i << this.precision - 2;
+        int segmentedAngle2bit = direction.get2DDataValue();
+        return segmentedAngle2bit << this.precision - 2;
     }
 
-    public int fromDegreesWithTurns(float f) {
-        return Math.round(f * this.degreeToAngle);
+    public int fromDegreesWithTurns(final float degrees) {
+        return Math.round(degrees * this.degreeToAngle);
     }
 
-    public int fromDegrees(float f) {
-        return this.normalize(this.fromDegreesWithTurns(f));
+    public int fromDegrees(final float degrees) {
+        return this.normalize(this.fromDegreesWithTurns(degrees));
     }
 
-    public float toDegreesWithTurns(int i) {
-        return i * this.angleToDegree;
+    public float toDegreesWithTurns(final int binaryAngle) {
+        return binaryAngle * this.angleToDegree;
     }
 
-    public float toDegrees(int i) {
-        float f = this.toDegreesWithTurns(this.normalize(i));
-        return f >= 180.0F ? f - 360.0F : f;
+    public float toDegrees(final int binaryAngle) {
+        float degrees = this.toDegreesWithTurns(this.normalize(binaryAngle));
+        return degrees >= 180.0F ? degrees - 360.0F : degrees;
     }
 
-    public int normalize(int i) {
-        return i & this.mask;
+    public int normalize(final int binaryAngle) {
+        return binaryAngle & this.mask;
     }
 
     public int getMask() {

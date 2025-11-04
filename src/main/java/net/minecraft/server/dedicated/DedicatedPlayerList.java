@@ -12,10 +12,10 @@ import org.slf4j.Logger;
 public class DedicatedPlayerList extends PlayerList {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public DedicatedPlayerList(DedicatedServer dedicatedServer, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PlayerDataStorage playerDataStorage) {
-        super(dedicatedServer, layeredRegistryAccess, playerDataStorage, dedicatedServer.notificationManager());
-        this.setViewDistance(dedicatedServer.viewDistance());
-        this.setSimulationDistance(dedicatedServer.simulationDistance());
+    public DedicatedPlayerList(final DedicatedServer server, final LayeredRegistryAccess<RegistryLayer> registries, final PlayerDataStorage playerDataStorage) {
+        super(server, registries, playerDataStorage, server.notificationManager());
+        this.setViewDistance(server.viewDistance());
+        this.setSimulationDistance(server.simulationDistance());
         this.loadUserBanList();
         this.saveUserBanList();
         this.loadIpBanList();
@@ -36,69 +36,69 @@ public class DedicatedPlayerList extends PlayerList {
     private void saveIpBanList() {
         try {
             this.getIpBans().save();
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to save ip banlist: ", iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to save ip banlist: ", e);
         }
     }
 
     private void saveUserBanList() {
         try {
             this.getBans().save();
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to save user banlist: ", iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to save user banlist: ", e);
         }
     }
 
     private void loadIpBanList() {
         try {
             this.getIpBans().load();
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to load ip banlist: ", iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to load ip banlist: ", e);
         }
     }
 
     private void loadUserBanList() {
         try {
             this.getBans().load();
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to load user banlist: ", iOException);
+        } catch (IOException e) {
+            LOGGER.warn("Failed to load user banlist: ", e);
         }
     }
 
     private void loadOps() {
         try {
             this.getOps().load();
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to load operators list: ", exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load operators list: ", e);
         }
     }
 
     private void saveOps() {
         try {
             this.getOps().save();
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to save operators list: ", exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to save operators list: ", e);
         }
     }
 
     private void loadWhiteList() {
         try {
             this.getWhiteList().load();
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to load white-list: ", exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to load white-list: ", e);
         }
     }
 
     private void saveWhiteList() {
         try {
             this.getWhiteList().save();
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to save white-list: ", exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to save white-list: ", e);
         }
     }
 
     @Override
-    public boolean isWhiteListed(NameAndId nameAndId) {
+    public boolean isWhiteListed(final NameAndId nameAndId) {
         return !this.isUsingWhitelist() || this.isOp(nameAndId) || this.getWhiteList().isWhiteListed(nameAndId);
     }
 
@@ -107,7 +107,7 @@ public class DedicatedPlayerList extends PlayerList {
     }
 
     @Override
-    public boolean canBypassPlayerLimit(NameAndId nameAndId) {
+    public boolean canBypassPlayerLimit(final NameAndId nameAndId) {
         return this.getOps().canBypassPlayerLimit(nameAndId);
     }
 }

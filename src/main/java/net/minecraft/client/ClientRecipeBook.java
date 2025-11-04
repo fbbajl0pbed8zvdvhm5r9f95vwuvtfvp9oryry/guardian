@@ -29,13 +29,13 @@ public class ClientRecipeBook extends RecipeBook {
     private Map<ExtendedRecipeBookCategory, List<RecipeCollection>> collectionsByTab = Map.of();
     private List<RecipeCollection> allCollections = List.of();
 
-    public void add(RecipeDisplayEntry recipeDisplayEntry) {
-        this.known.put(recipeDisplayEntry.id(), recipeDisplayEntry);
+    public void add(final RecipeDisplayEntry display) {
+        this.known.put(display.id(), display);
     }
 
-    public void remove(RecipeDisplayId recipeDisplayId) {
-        this.known.remove(recipeDisplayId);
-        this.highlight.remove(recipeDisplayId);
+    public void remove(final RecipeDisplayId id) {
+        this.known.remove(id);
+        this.highlight.remove(id);
     }
 
     public void clear() {
@@ -43,72 +43,72 @@ public class ClientRecipeBook extends RecipeBook {
         this.highlight.clear();
     }
 
-    public boolean willHighlight(RecipeDisplayId recipeDisplayId) {
-        return this.highlight.contains(recipeDisplayId);
+    public boolean willHighlight(final RecipeDisplayId recipe) {
+        return this.highlight.contains(recipe);
     }
 
-    public void removeHighlight(RecipeDisplayId recipeDisplayId) {
-        this.highlight.remove(recipeDisplayId);
+    public void removeHighlight(final RecipeDisplayId id) {
+        this.highlight.remove(id);
     }
 
-    public void addHighlight(RecipeDisplayId recipeDisplayId) {
-        this.highlight.add(recipeDisplayId);
+    public void addHighlight(final RecipeDisplayId id) {
+        this.highlight.add(id);
     }
 
     public void rebuildCollections() {
-        Map<RecipeBookCategory, List<List<RecipeDisplayEntry>>> map = categorizeAndGroupRecipes(this.known.values());
-        Map<ExtendedRecipeBookCategory, List<RecipeCollection>> map2 = new HashMap<>();
-        Builder<RecipeCollection> builder = ImmutableList.builder();
-        map.forEach(
-            (recipeBookCategory, list) -> map2.put(
-                recipeBookCategory, list.stream().map(RecipeCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList())
+        Map<RecipeBookCategory, List<List<RecipeDisplayEntry>>> recipeListsByCategory = categorizeAndGroupRecipes(this.known.values());
+        Map<ExtendedRecipeBookCategory, List<RecipeCollection>> byCategory = new HashMap<>();
+        Builder<RecipeCollection> all = ImmutableList.builder();
+        recipeListsByCategory.forEach(
+            (category, categoryRecipes) -> byCategory.put(
+                category, categoryRecipes.stream().map(RecipeCollection::new).peek(all::add).collect(ImmutableList.toImmutableList())
             )
         );
 
-        for (SearchRecipeBookCategory searchRecipeBookCategory : SearchRecipeBookCategory.values()) {
-            map2.put(
-                searchRecipeBookCategory,
-                searchRecipeBookCategory.includedCategories()
+        for (SearchRecipeBookCategory searchCategory : SearchRecipeBookCategory.values()) {
+            byCategory.put(
+                searchCategory,
+                searchCategory.includedCategories()
                     .stream()
-                    .flatMap(recipeBookCategory -> map2.getOrDefault(recipeBookCategory, List.of()).stream())
+                    .flatMap(subCategory -> byCategory.getOrDefault(subCategory, List.of()).stream())
                     .collect(ImmutableList.toImmutableList())
             );
         }
 
-        this.collectionsByTab = Map.copyOf(map2);
-        this.allCollections = builder.build();
+        this.collectionsByTab = Map.copyOf(byCategory);
+        this.allCollections = all.build();
     }
 
-    private static Map<RecipeBookCategory, List<List<RecipeDisplayEntry>>> categorizeAndGroupRecipes(Iterable<RecipeDisplayEntry> iterable) {
-        Map<RecipeBookCategory, List<List<RecipeDisplayEntry>>> map = new HashMap<>();
-        Table<RecipeBookCategory, Integer, List<RecipeDisplayEntry>> table = HashBasedTable.create();
+    private static Map<RecipeBookCategory, List<List<RecipeDisplayEntry>>> categorizeAndGroupRecipes(final Iterable<RecipeDisplayEntry> recipes) {
+        Map<RecipeBookCategory, List<List<RecipeDisplayEntry>>> result = new HashMap<>();
+        Table<RecipeBookCategory, Integer, List<RecipeDisplayEntry>> multiItemGroups = HashBasedTable.create();
 
-        for (RecipeDisplayEntry recipeDisplayEntry : iterable) {
-            RecipeBookCategory recipeBookCategory = recipeDisplayEntry.category();
-            OptionalInt optionalInt = recipeDisplayEntry.group();
-            if (optionalInt.isEmpty()) {
-                map.computeIfAbsent(recipeBookCategory, recipeBookCategoryx -> new ArrayList<>()).add(List.of(recipeDisplayEntry));
+        for (RecipeDisplayEntry entry : recipes) {
+            RecipeBookCategory category = entry.category();
+            OptionalInt groupId = entry.group();
+            if (groupId.isEmpty()) {
+                result.computeIfAbsent(category, key -> new ArrayList<>()).add(List.of(entry));
             } else {
-                List<RecipeDisplayEntry> list = table.get(recipeBookCategory, optionalInt.getAsInt());
-                if (list == null) {
-                    list = new ArrayList<>();
-                    table.put(recipeBookCategory, optionalInt.getAsInt(), list);
-                    map.computeIfAbsent(recipeBookCategory, recipeBookCategoryx -> new ArrayList<>()).add(list);
+                List<RecipeDisplayEntry> groupRecipes = multiItemGroups.get(category, groupId.getAsInt());
+                if (groupRecipes == null) {
+                    groupRecipes = new ArrayList<>();
+                    multiItemGroups.put(category, groupId.getAsInt(), groupRecipes);
+                    result.computeIfAbsent(category, key -> new ArrayList<>()).add(groupRecipes);
                 }
 
-                list.add(recipeDisplayEntry);
+                groupRecipes.add(entry);
             }
         }
 
-        return map;
+        return result;
     }
 
     public List<RecipeCollection> getCollections() {
         return this.allCollections;
     }
 
-    public List<RecipeCollection> getCollection(ExtendedRecipeBookCategory extendedRecipeBookCategory) {
-        return this.collectionsByTab.getOrDefault(extendedRecipeBookCategory, Collections.emptyList());
+    public List<RecipeCollection> getCollection(final ExtendedRecipeBookCategory category) {
+        return this.collectionsByTab.getOrDefault(category, Collections.emptyList());
     }
 }
 

@@ -8,13 +8,11 @@ import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public class AlterGroundDecorator extends TreeDecorator {
-    public static final MapCodec<AlterGroundDecorator> CODEC = BlockStateProvider.CODEC
-        .fieldOf("provider")
-        .xmap(AlterGroundDecorator::new, alterGroundDecorator -> alterGroundDecorator.provider);
+    public static final MapCodec<AlterGroundDecorator> CODEC = BlockStateProvider.CODEC.fieldOf("provider").xmap(AlterGroundDecorator::new, d -> d.provider);
     private final BlockStateProvider provider;
 
-    public AlterGroundDecorator(BlockStateProvider blockStateProvider) {
-        this.provider = blockStateProvider;
+    public AlterGroundDecorator(final BlockStateProvider provider) {
+        this.provider = provider;
     }
 
     @Override
@@ -23,47 +21,47 @@ public class AlterGroundDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(TreeDecorator.Context context) {
-        List<BlockPos> list = TreeFeature.getLowestTrunkOrRootOfTree(context);
-        if (!list.isEmpty()) {
-            int i = list.get(0).getY();
-            list.stream().filter(blockPos -> blockPos.getY() == i).forEach(blockPos -> {
-                this.placeCircle(context, blockPos.west().north());
-                this.placeCircle(context, blockPos.east(2).north());
-                this.placeCircle(context, blockPos.west().south(2));
-                this.placeCircle(context, blockPos.east(2).south(2));
+    public void place(final TreeDecorator.Context context) {
+        List<BlockPos> blockPositions = TreeFeature.getLowestTrunkOrRootOfTree(context);
+        if (!blockPositions.isEmpty()) {
+            int minY = blockPositions.get(0).getY();
+            blockPositions.stream().filter(pos -> pos.getY() == minY).forEach(pos -> {
+                this.placeCircle(context, pos.west().north());
+                this.placeCircle(context, pos.east(2).north());
+                this.placeCircle(context, pos.west().south(2));
+                this.placeCircle(context, pos.east(2).south(2));
 
-                for (int ix = 0; ix < 5; ix++) {
-                    int j = context.random().nextInt(64);
-                    int k = j % 8;
-                    int l = j / 8;
-                    if (k == 0 || k == 7 || l == 0 || l == 7) {
-                        this.placeCircle(context, blockPos.offset(-3 + k, 0, -3 + l));
+                for (int i = 0; i < 5; i++) {
+                    int placement = context.random().nextInt(64);
+                    int xx = placement % 8;
+                    int zz = placement / 8;
+                    if (xx == 0 || xx == 7 || zz == 0 || zz == 7) {
+                        this.placeCircle(context, pos.offset(-3 + xx, 0, -3 + zz));
                     }
                 }
             });
         }
     }
 
-    private void placeCircle(TreeDecorator.Context context, BlockPos blockPos) {
-        for (int i = -2; i <= 2; i++) {
-            for (int j = -2; j <= 2; j++) {
-                if (Math.abs(i) != 2 || Math.abs(j) != 2) {
-                    this.placeBlockAt(context, blockPos.offset(i, 0, j));
+    private void placeCircle(final TreeDecorator.Context context, final BlockPos pos) {
+        for (int xx = -2; xx <= 2; xx++) {
+            for (int zz = -2; zz <= 2; zz++) {
+                if (Math.abs(xx) != 2 || Math.abs(zz) != 2) {
+                    this.placeBlockAt(context, pos.offset(xx, 0, zz));
                 }
             }
         }
     }
 
-    private void placeBlockAt(TreeDecorator.Context context, BlockPos blockPos) {
-        for (int i = 2; i >= -3; i--) {
-            BlockPos blockPos2 = blockPos.above(i);
-            if (Feature.isGrassOrDirt(context.level(), blockPos2)) {
-                context.setBlock(blockPos2, this.provider.getState(context.random(), blockPos));
+    private void placeBlockAt(final TreeDecorator.Context context, final BlockPos pos) {
+        for (int dy = 2; dy >= -3; dy--) {
+            BlockPos blockPos = pos.above(dy);
+            if (Feature.isGrassOrDirt(context.level(), blockPos)) {
+                context.setBlock(blockPos, this.provider.getState(context.random(), pos));
                 break;
             }
 
-            if (!context.isAir(blockPos2) && i < 0) {
+            if (!context.isAir(blockPos) && dy < 0) {
                 break;
             }
         }

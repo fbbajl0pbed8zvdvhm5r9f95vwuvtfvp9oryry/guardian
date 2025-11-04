@@ -31,7 +31,6 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
@@ -43,45 +42,46 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.DependencySorter;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class FontManager implements PreparableReloadListener, AutoCloseable {
-    static final Logger LOGGER = LogUtils.getLogger();
+public class FontManager implements AutoCloseable, PreparableReloadListener {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final String FONTS_PATH = "fonts.json";
-    public static final ResourceLocation MISSING_FONT = ResourceLocation.withDefaultNamespace("missing");
+    public static final Identifier MISSING_FONT = Identifier.withDefaultNamespace("missing");
     private static final FileToIdConverter FONT_DEFINITIONS = FileToIdConverter.json("font");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    final FontSet missingFontSet;
+    private final FontSet missingFontSet;
     private final List<GlyphProvider> providersToClose = new ArrayList<>();
-    private final Map<ResourceLocation, FontSet> fontSets = new HashMap<>();
+    private final Map<Identifier, FontSet> fontSets = new HashMap<>();
     private final TextureManager textureManager;
     private final FontManager.CachedFontProvider anyGlyphs = new FontManager.CachedFontProvider(false);
     private final FontManager.CachedFontProvider nonFishyGlyphs = new FontManager.CachedFontProvider(true);
     private final AtlasManager atlasManager;
-    private final Map<ResourceLocation, AtlasGlyphProvider> atlasProviders = new HashMap<>();
-    final PlayerGlyphProvider playerProvider;
+    private final Map<Identifier, AtlasGlyphProvider> atlasProviders = new HashMap<>();
+    private final PlayerGlyphProvider playerProvider;
 
-    public FontManager(TextureManager textureManager, AtlasManager atlasManager, PlayerSkinRenderCache playerSkinRenderCache) {
+    public FontManager(final TextureManager textureManager, final AtlasManager atlasManager, final PlayerSkinRenderCache playerSkinRenderCache) {
         this.textureManager = textureManager;
         this.atlasManager = atlasManager;
         this.missingFontSet = this.createFontSet(MISSING_FONT, List.of(createFallbackProvider()), Set.of());
         this.playerProvider = new PlayerGlyphProvider(playerSkinRenderCache);
     }
 
-    private FontSet createFontSet(ResourceLocation resourceLocation, List<GlyphProvider.Conditional> list, Set<FontOption> set) {
-        GlyphStitcher glyphStitcher = new GlyphStitcher(this.textureManager, resourceLocation);
-        FontSet fontSet = new FontSet(glyphStitcher);
-        fontSet.reload(list, set);
-        return fontSet;
+    private FontSet createFontSet(final Identifier id, final List<GlyphProvider.Conditional> providers, final Set<FontOption> options) {
+        GlyphStitcher stitcher = new GlyphStitcher(this.textureManager, id);
+        FontSet result = new FontSet(stitcher);
+        result.reload(providers, options);
+        return result;
     }
 
     private static GlyphProvider.Conditional createFallbackProvider() {
@@ -90,54 +90,57 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
+        final PreparableReloadListener.SharedState currentReload,
+        final Executor taskExecutor,
+        final PreparableReloadListener.PreparationBarrier preparationBarrier,
+        final Executor reloadExecutor
     ) {
-        return this.prepare(sharedState.resourceManager(), executor)
+        return this.prepare(currentReload.resourceManager(), taskExecutor)
             .thenCompose(preparationBarrier::wait)
-            .thenAcceptAsync(preparation -> this.apply(preparation, Profiler.get()), executor2);
+            .thenAcceptAsync(preparations -> this.apply(preparations, Profiler.get()), reloadExecutor);
     }
 
-    private CompletableFuture<FontManager.Preparation> prepare(ResourceManager resourceManager, Executor executor) {
-        List<CompletableFuture<FontManager.UnresolvedBuilderBundle>> list = new ArrayList<>();
+    private CompletableFuture<FontManager.Preparation> prepare(final ResourceManager manager, final Executor executor) {
+        List<CompletableFuture<FontManager.UnresolvedBuilderBundle>> builderFutures = new ArrayList<>();
 
-        for (Entry<ResourceLocation, List<Resource>> entry : FONT_DEFINITIONS.listMatchingResourceStacks(resourceManager).entrySet()) {
-            ResourceLocation resourceLocation = FONT_DEFINITIONS.fileToId(entry.getKey());
-            list.add(CompletableFuture.supplyAsync(() -> {
-                List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> listx = loadResourceStack(entry.getValue(), resourceLocation);
-                FontManager.UnresolvedBuilderBundle unresolvedBuilderBundle = new FontManager.UnresolvedBuilderBundle(resourceLocation);
+        for (Entry<Identifier, List<Resource>> fontStack : FONT_DEFINITIONS.listMatchingResourceStacks(manager).entrySet()) {
+            Identifier fontName = FONT_DEFINITIONS.fileToId(fontStack.getKey());
+            builderFutures.add(CompletableFuture.supplyAsync(() -> {
+                List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> builderStack = loadResourceStack(fontStack.getValue(), fontName);
+                FontManager.UnresolvedBuilderBundle bundle = new FontManager.UnresolvedBuilderBundle(fontName);
 
-                for (Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional> pair : listx) {
-                    FontManager.BuilderId builderId = pair.getFirst();
-                    FontOption.Filter filter = pair.getSecond().filter();
-                    pair.getSecond().definition().unpack().ifLeft(loader -> {
-                        CompletableFuture<Optional<GlyphProvider>> completableFuture = this.safeLoad(builderId, loader, resourceManager, executor);
-                        unresolvedBuilderBundle.add(builderId, filter, completableFuture);
-                    }).ifRight(reference -> unresolvedBuilderBundle.add(builderId, filter, reference));
+                for (Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional> stackEntry : builderStack) {
+                    FontManager.BuilderId id = stackEntry.getFirst();
+                    FontOption.Filter options = stackEntry.getSecond().filter();
+                    stackEntry.getSecond().definition().unpack().ifLeft(provider -> {
+                        CompletableFuture<Optional<GlyphProvider>> loadResult = this.safeLoad(id, provider, manager, executor);
+                        bundle.add(id, options, loadResult);
+                    }).ifRight(reference -> bundle.add(id, options, reference));
                 }
 
-                return unresolvedBuilderBundle;
+                return bundle;
             }, executor));
         }
 
-        return Util.sequence(list)
+        return Util.sequence(builderFutures)
             .thenCompose(
-                listx -> {
-                    List<CompletableFuture<Optional<GlyphProvider>>> list2 = listx.stream()
+                builders -> {
+                    List<CompletableFuture<Optional<GlyphProvider>>> allProviderFutures = builders.stream()
                         .flatMap(FontManager.UnresolvedBuilderBundle::listBuilders)
                         .collect(Util.toMutableList());
-                    GlyphProvider.Conditional conditional = createFallbackProvider();
-                    list2.add(CompletableFuture.completedFuture(Optional.of(conditional.provider())));
-                    return Util.sequence(list2)
+                    GlyphProvider.Conditional fallback = createFallbackProvider();
+                    allProviderFutures.add(CompletableFuture.completedFuture(Optional.of(fallback.provider())));
+                    return Util.sequence(allProviderFutures)
                         .thenCompose(
-                            list2x -> {
-                                Map<ResourceLocation, List<GlyphProvider.Conditional>> map = this.resolveProviders(listx);
-                                CompletableFuture<?>[] completableFutures = map.values()
+                            allProviders -> {
+                                Map<Identifier, List<GlyphProvider.Conditional>> resolved = this.resolveProviders(builders);
+                                CompletableFuture<?>[] finalizers = resolved.values()
                                     .stream()
-                                    .map(listxxx -> CompletableFuture.runAsync(() -> this.finalizeProviderLoading(listxxx, conditional), executor))
+                                    .map(providers -> CompletableFuture.runAsync(() -> this.finalizeProviderLoading(providers, fallback), executor))
                                     .toArray(CompletableFuture[]::new);
-                                return CompletableFuture.allOf(completableFutures).thenApply(void_ -> {
-                                    List<GlyphProvider> list2xx = list2x.stream().flatMap(Optional::stream).toList();
-                                    return new FontManager.Preparation(map, list2xx);
+                                return CompletableFuture.allOf(finalizers).thenApply(ignored -> {
+                                    List<GlyphProvider> providersToClose = allProviders.stream().flatMap(Optional::stream).toList();
+                                    return new FontManager.Preparation(resolved, providersToClose);
                                 });
                             }
                         );
@@ -146,40 +149,38 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     private CompletableFuture<Optional<GlyphProvider>> safeLoad(
-        FontManager.BuilderId builderId, GlyphProviderDefinition.Loader loader, ResourceManager resourceManager, Executor executor
+        final FontManager.BuilderId id, final GlyphProviderDefinition.Loader provider, final ResourceManager manager, final Executor executor
     ) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                return Optional.of(loader.load(resourceManager));
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to load builder {}, rejecting", builderId, exception);
+                return Optional.of(provider.load(manager));
+            } catch (Exception e) {
+                LOGGER.warn("Failed to load builder {}, rejecting", id, e);
                 return Optional.empty();
             }
         }, executor);
     }
 
-    private Map<ResourceLocation, List<GlyphProvider.Conditional>> resolveProviders(List<FontManager.UnresolvedBuilderBundle> list) {
-        Map<ResourceLocation, List<GlyphProvider.Conditional>> map = new HashMap<>();
-        DependencySorter<ResourceLocation, FontManager.UnresolvedBuilderBundle> dependencySorter = new DependencySorter<>();
-        list.forEach(unresolvedBuilderBundle -> dependencySorter.addEntry(unresolvedBuilderBundle.fontId, unresolvedBuilderBundle));
-        dependencySorter.orderByDependencies(
-            (resourceLocation, unresolvedBuilderBundle) -> unresolvedBuilderBundle.resolve(map::get).ifPresent(listx -> map.put(resourceLocation, listx))
-        );
-        return map;
+    private Map<Identifier, List<GlyphProvider.Conditional>> resolveProviders(final List<FontManager.UnresolvedBuilderBundle> unresolvedProviders) {
+        Map<Identifier, List<GlyphProvider.Conditional>> result = new HashMap<>();
+        DependencySorter<Identifier, FontManager.UnresolvedBuilderBundle> sorter = new DependencySorter<>();
+        unresolvedProviders.forEach(e -> sorter.addEntry(e.fontId, e));
+        sorter.orderByDependencies((id, bundle) -> bundle.resolve(result::get).ifPresent(r -> result.put(id, (List<GlyphProvider.Conditional>)r)));
+        return result;
     }
 
-    private void finalizeProviderLoading(List<GlyphProvider.Conditional> list, GlyphProvider.Conditional conditional) {
-        list.add(0, conditional);
-        IntSet intSet = new IntOpenHashSet();
+    private void finalizeProviderLoading(final List<GlyphProvider.Conditional> list, final GlyphProvider.Conditional fallback) {
+        list.add(0, fallback);
+        IntSet supportedGlyphs = new IntOpenHashSet();
 
-        for (GlyphProvider.Conditional conditional2 : list) {
-            intSet.addAll(conditional2.provider().getSupportedGlyphs());
+        for (GlyphProvider.Conditional provider : list) {
+            supportedGlyphs.addAll(provider.provider().getSupportedGlyphs());
         }
 
-        intSet.forEach(i -> {
-            if (i != 32) {
-                for (GlyphProvider.Conditional conditionalx : Lists.reverse(list)) {
-                    if (conditionalx.provider().getGlyph(i) != null) {
+        supportedGlyphs.forEach(codepoint -> {
+            if (codepoint != 32) {
+                for (GlyphProvider.Conditional providerx : Lists.reverse(list)) {
+                    if (providerx.provider().getGlyph(codepoint) != null) {
                         break;
                     }
                 }
@@ -187,75 +188,74 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         });
     }
 
-    private static Set<FontOption> getFontOptions(Options options) {
-        Set<FontOption> set = EnumSet.noneOf(FontOption.class);
+    private static Set<FontOption> getFontOptions(final Options options) {
+        Set<FontOption> result = EnumSet.noneOf(FontOption.class);
         if (options.forceUnicodeFont().get()) {
-            set.add(FontOption.UNIFORM);
+            result.add(FontOption.UNIFORM);
         }
 
         if (options.japaneseGlyphVariants().get()) {
-            set.add(FontOption.JAPANESE_VARIANTS);
+            result.add(FontOption.JAPANESE_VARIANTS);
         }
 
-        return set;
+        return result;
     }
 
-    private void apply(FontManager.Preparation preparation, ProfilerFiller profilerFiller) {
-        profilerFiller.push("closing");
+    private void apply(final FontManager.Preparation preparations, final ProfilerFiller profiler) {
+        profiler.push("closing");
         this.anyGlyphs.invalidate();
         this.nonFishyGlyphs.invalidate();
         this.fontSets.values().forEach(FontSet::close);
         this.fontSets.clear();
         this.providersToClose.forEach(GlyphProvider::close);
         this.providersToClose.clear();
-        Set<FontOption> set = getFontOptions(Minecraft.getInstance().options);
-        profilerFiller.popPush("reloading");
-        preparation.fontSets()
+        Set<FontOption> fontOptions = getFontOptions(Minecraft.getInstance().options);
+        profiler.popPush("reloading");
+        preparations.fontSets()
             .forEach(
-                (resourceLocation, list) -> this.fontSets
-                    .put(resourceLocation, this.createFontSet(resourceLocation, Lists.reverse((List<GlyphProvider.Conditional>)list), set))
+                (id, newProviders) -> this.fontSets.put(id, this.createFontSet(id, Lists.reverse((List<GlyphProvider.Conditional>)newProviders), fontOptions))
             );
-        this.providersToClose.addAll(preparation.allProviders);
-        profilerFiller.pop();
+        this.providersToClose.addAll(preparations.allProviders);
+        profiler.pop();
         if (!this.fontSets.containsKey(Minecraft.DEFAULT_FONT)) {
             throw new IllegalStateException("Default font failed to load");
         }
 
         this.atlasProviders.clear();
-        this.atlasManager.forEach((resourceLocation, textureAtlas) -> this.atlasProviders.put(resourceLocation, new AtlasGlyphProvider(textureAtlas)));
+        this.atlasManager.forEach((atlasId, atlasTexture) -> this.atlasProviders.put(atlasId, new AtlasGlyphProvider(atlasTexture)));
     }
 
-    public void updateOptions(Options options) {
-        Set<FontOption> set = getFontOptions(options);
+    public void updateOptions(final Options options) {
+        Set<FontOption> fontOptions = getFontOptions(options);
 
-        for (FontSet fontSet : this.fontSets.values()) {
-            fontSet.reload(set);
+        for (FontSet value : this.fontSets.values()) {
+            value.reload(fontOptions);
         }
     }
 
     private static List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> loadResourceStack(
-        List<Resource> list, ResourceLocation resourceLocation
+        final List<Resource> resourceStack, final Identifier fontName
     ) {
-        List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> list2 = new ArrayList<>();
+        List<Pair<FontManager.BuilderId, GlyphProviderDefinition.Conditional>> builderStack = new ArrayList<>();
 
-        for (Resource resource : list) {
+        for (Resource resource : resourceStack) {
             try (Reader reader = resource.openAsReader()) {
-                JsonElement jsonElement = GSON.fromJson(reader, JsonElement.class);
-                FontManager.FontDefinitionFile fontDefinitionFile = FontManager.FontDefinitionFile.CODEC
-                    .parse(JsonOps.INSTANCE, jsonElement)
+                JsonElement jsonContents = GSON.fromJson(reader, JsonElement.class);
+                FontManager.FontDefinitionFile definition = FontManager.FontDefinitionFile.CODEC
+                    .parse(JsonOps.INSTANCE, jsonContents)
                     .getOrThrow(JsonParseException::new);
-                List<GlyphProviderDefinition.Conditional> list3 = fontDefinitionFile.providers;
+                List<GlyphProviderDefinition.Conditional> providers = definition.providers;
 
-                for (int i = list3.size() - 1; i >= 0; i--) {
-                    FontManager.BuilderId builderId = new FontManager.BuilderId(resourceLocation, resource.sourcePackId(), i);
-                    list2.add(Pair.of(builderId, list3.get(i)));
+                for (int i = providers.size() - 1; i >= 0; i--) {
+                    FontManager.BuilderId id = new FontManager.BuilderId(fontName, resource.sourcePackId(), i);
+                    builderStack.add(Pair.of(id, providers.get(i)));
                 }
-            } catch (Exception exception) {
-                LOGGER.warn("Unable to load font '{}' in {} in resourcepack: '{}'", resourceLocation, "fonts.json", resource.sourcePackId(), exception);
+            } catch (Exception e) {
+                LOGGER.warn("Unable to load font '{}' in {} in resourcepack: '{}'", fontName, "fonts.json", resource.sourcePackId(), e);
             }
         }
 
-        return list2;
+        return builderStack;
     }
 
     public Font createFont() {
@@ -266,13 +266,13 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         return new Font(this.nonFishyGlyphs);
     }
 
-    FontSet getFontSetRaw(ResourceLocation resourceLocation) {
-        return this.fontSets.getOrDefault(resourceLocation, this.missingFontSet);
+    private FontSet getFontSetRaw(final Identifier id) {
+        return this.fontSets.getOrDefault(id, this.missingFontSet);
     }
 
-    GlyphSource getSpriteFont(FontDescription.AtlasSprite atlasSprite) {
-        AtlasGlyphProvider atlasGlyphProvider = this.atlasProviders.get(atlasSprite.atlasId());
-        return atlasGlyphProvider == null ? this.missingFontSet.source(false) : atlasGlyphProvider.sourceForSprite(atlasSprite.spriteId());
+    private GlyphSource getSpriteFont(final FontDescription.AtlasSprite contents) {
+        AtlasGlyphProvider provider = this.atlasProviders.get(contents.atlasId());
+        return provider == null ? this.missingFontSet.source(false) : provider.sourceForSprite(contents.spriteId());
     }
 
     @Override
@@ -285,7 +285,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record BuilderId(ResourceLocation fontId, String pack, int index) {
+    private record BuilderId(Identifier fontId, String pack, int index) {
         @Override
         public String toString() {
             return "(" + this.fontId + ": builder #" + this.index + " from pack " + this.pack + ")";
@@ -293,41 +293,41 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    record BuilderResult(FontManager.BuilderId id, FontOption.Filter filter, Either<CompletableFuture<Optional<GlyphProvider>>, ResourceLocation> result) {
-        public Optional<List<GlyphProvider.Conditional>> resolve(Function<ResourceLocation, @Nullable List<GlyphProvider.Conditional>> function) {
+    private record BuilderResult(FontManager.BuilderId id, FontOption.Filter filter, Either<CompletableFuture<Optional<GlyphProvider>>, Identifier> result) {
+        public Optional<List<GlyphProvider.Conditional>> resolve(final Function<Identifier, @Nullable List<GlyphProvider.Conditional>> resolver) {
             return this.result
                 .map(
-                    completableFuture -> completableFuture.join().map(glyphProvider -> List.of(new GlyphProvider.Conditional(glyphProvider, this.filter))),
-                    resourceLocation -> {
-                        List<GlyphProvider.Conditional> list = function.apply(resourceLocation);
-                        if (list == null) {
+                    provider -> provider.join().map(p -> List.of(new GlyphProvider.Conditional(p, this.filter))),
+                    reference -> {
+                        List<GlyphProvider.Conditional> resolvedReferences = resolver.apply(reference);
+                        if (resolvedReferences == null) {
                             FontManager.LOGGER
                                 .warn(
                                     "Can't find font {} referenced by builder {}, either because it's missing, failed to load or is part of loading cycle",
-                                    resourceLocation,
+                                    reference,
                                     this.id
                                 );
                             return Optional.empty();
                         } else {
-                            return Optional.of(list.stream().map(this::mergeFilters).toList());
+                            return Optional.of(resolvedReferences.stream().map(this::mergeFilters).toList());
                         }
                     }
                 );
         }
 
-        private GlyphProvider.Conditional mergeFilters(GlyphProvider.Conditional conditional) {
-            return new GlyphProvider.Conditional(conditional.provider(), this.filter.merge(conditional.filter()));
+        private GlyphProvider.Conditional mergeFilters(final GlyphProvider.Conditional original) {
+            return new GlyphProvider.Conditional(original.provider(), this.filter.merge(original.filter()));
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class CachedFontProvider implements Font.Provider, AutoCloseable {
+    private class CachedFontProvider implements Font.Provider, AutoCloseable {
         private final boolean nonFishyOnly;
         private volatile FontManager.CachedFontProvider.@Nullable CachedEntry lastEntry;
         private volatile @Nullable EffectGlyph whiteGlyph;
 
-        CachedFontProvider(final boolean bl) {
-            this.nonFishyOnly = bl;
+        private CachedFontProvider(final boolean nonFishyOnly) {
+            this.nonFishyOnly = nonFishyOnly;
         }
 
         public void invalidate() {
@@ -340,99 +340,97 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
             this.invalidate();
         }
 
-        private GlyphSource getGlyphSource(FontDescription fontDescription) {
-            return switch (fontDescription) {
+        private GlyphSource getGlyphSource(final FontDescription description) {
+            return switch (description) {
                 case FontDescription.Resource resource -> FontManager.this.getFontSetRaw(resource.id()).source(this.nonFishyOnly);
-                case FontDescription.AtlasSprite atlasSprite -> FontManager.this.getSpriteFont(atlasSprite);
-                case FontDescription.PlayerSprite playerSprite -> FontManager.this.playerProvider.sourceForPlayer(playerSprite);
+                case FontDescription.AtlasSprite sprite -> FontManager.this.getSpriteFont(sprite);
+                case FontDescription.PlayerSprite player -> FontManager.this.playerProvider.sourceForPlayer(player);
                 default -> FontManager.this.missingFontSet.source(this.nonFishyOnly);
             };
         }
 
         @Override
-        public GlyphSource glyphs(FontDescription fontDescription) {
-            FontManager.CachedFontProvider.CachedEntry cachedEntry = this.lastEntry;
-            if (cachedEntry != null && fontDescription.equals(cachedEntry.description)) {
-                return cachedEntry.source;
+        public GlyphSource glyphs(final FontDescription description) {
+            FontManager.CachedFontProvider.CachedEntry lastEntry = this.lastEntry;
+            if (lastEntry != null && description.equals(lastEntry.description)) {
+                return lastEntry.source;
             }
 
-            GlyphSource glyphSource = this.getGlyphSource(fontDescription);
-            this.lastEntry = new FontManager.CachedFontProvider.CachedEntry(fontDescription, glyphSource);
-            return glyphSource;
+            GlyphSource result = this.getGlyphSource(description);
+            this.lastEntry = new FontManager.CachedFontProvider.CachedEntry(description, result);
+            return result;
         }
 
         @Override
         public EffectGlyph effect() {
-            EffectGlyph effectGlyph = this.whiteGlyph;
-            if (effectGlyph == null) {
-                effectGlyph = FontManager.this.getFontSetRaw(FontDescription.DEFAULT.id()).whiteGlyph();
-                this.whiteGlyph = effectGlyph;
+            EffectGlyph whiteGlyph = this.whiteGlyph;
+            if (whiteGlyph == null) {
+                whiteGlyph = FontManager.this.getFontSetRaw(FontDescription.DEFAULT.id()).whiteGlyph();
+                this.whiteGlyph = whiteGlyph;
             }
 
-            return effectGlyph;
+            return whiteGlyph;
         }
 
         @Environment(EnvType.CLIENT)
-        record CachedEntry(FontDescription description, GlyphSource source) {
+        private record CachedEntry(FontDescription description, GlyphSource source) {
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record FontDefinitionFile(List<GlyphProviderDefinition.Conditional> providers) {
+    private record FontDefinitionFile(List<GlyphProviderDefinition.Conditional> providers) {
         public static final Codec<FontManager.FontDefinitionFile> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    GlyphProviderDefinition.Conditional.CODEC.listOf().fieldOf("providers").forGetter(FontManager.FontDefinitionFile::providers)
-                )
-                .apply(instance, FontManager.FontDefinitionFile::new)
+            i -> i.group(GlyphProviderDefinition.Conditional.CODEC.listOf().fieldOf("providers").forGetter(FontManager.FontDefinitionFile::providers))
+                .apply(i, FontManager.FontDefinitionFile::new)
         );
     }
 
     @Environment(EnvType.CLIENT)
-    record Preparation(Map<ResourceLocation, List<GlyphProvider.Conditional>> fontSets, List<GlyphProvider> allProviders) {
+    private record Preparation(Map<Identifier, List<GlyphProvider.Conditional>> fontSets, List<GlyphProvider> allProviders) {
     }
 
     @Environment(EnvType.CLIENT)
-    record UnresolvedBuilderBundle(ResourceLocation fontId, List<FontManager.BuilderResult> builders, Set<ResourceLocation> dependencies)
-        implements DependencySorter.Entry<ResourceLocation> {
-        public UnresolvedBuilderBundle(ResourceLocation resourceLocation) {
-            this(resourceLocation, new ArrayList<>(), new HashSet<>());
+    private record UnresolvedBuilderBundle(Identifier fontId, List<FontManager.BuilderResult> builders, Set<Identifier> dependencies)
+        implements DependencySorter.Entry<Identifier> {
+        public UnresolvedBuilderBundle(final Identifier fontId) {
+            this(fontId, new ArrayList<>(), new HashSet<>());
         }
 
-        public void add(FontManager.BuilderId builderId, FontOption.Filter filter, GlyphProviderDefinition.Reference reference) {
+        public void add(final FontManager.BuilderId builderId, final FontOption.Filter filter, final GlyphProviderDefinition.Reference reference) {
             this.builders.add(new FontManager.BuilderResult(builderId, filter, Either.right(reference.id())));
             this.dependencies.add(reference.id());
         }
 
-        public void add(FontManager.BuilderId builderId, FontOption.Filter filter, CompletableFuture<Optional<GlyphProvider>> completableFuture) {
-            this.builders.add(new FontManager.BuilderResult(builderId, filter, Either.left(completableFuture)));
+        public void add(final FontManager.BuilderId builderId, final FontOption.Filter filter, final CompletableFuture<Optional<GlyphProvider>> provider) {
+            this.builders.add(new FontManager.BuilderResult(builderId, filter, Either.left(provider)));
         }
 
         private Stream<CompletableFuture<Optional<GlyphProvider>>> listBuilders() {
-            return this.builders.stream().flatMap(builderResult -> builderResult.result.left().stream());
+            return this.builders.stream().flatMap(e -> e.result.left().stream());
         }
 
-        public Optional<List<GlyphProvider.Conditional>> resolve(Function<ResourceLocation, List<GlyphProvider.Conditional>> function) {
-            List<GlyphProvider.Conditional> list = new ArrayList<>();
+        public Optional<List<GlyphProvider.Conditional>> resolve(final Function<Identifier, List<GlyphProvider.Conditional>> resolver) {
+            List<GlyphProvider.Conditional> resolved = new ArrayList<>();
 
-            for (FontManager.BuilderResult builderResult : this.builders) {
-                Optional<List<GlyphProvider.Conditional>> optional = builderResult.resolve(function);
-                if (!optional.isPresent()) {
+            for (FontManager.BuilderResult builder : this.builders) {
+                Optional<List<GlyphProvider.Conditional>> resolvedBuilder = builder.resolve(resolver);
+                if (!resolvedBuilder.isPresent()) {
                     return Optional.empty();
                 }
 
-                list.addAll(optional.get());
+                resolved.addAll(resolvedBuilder.get());
             }
 
-            return Optional.of(list);
+            return Optional.of(resolved);
         }
 
         @Override
-        public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
-            this.dependencies.forEach(consumer);
+        public void visitRequiredDependencies(final Consumer<Identifier> output) {
+            this.dependencies.forEach(output);
         }
 
         @Override
-        public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+        public void visitOptionalDependencies(final Consumer<Identifier> output) {
         }
     }
 }

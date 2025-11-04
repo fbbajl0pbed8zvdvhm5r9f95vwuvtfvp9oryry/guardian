@@ -8,9 +8,9 @@ public class MaterialDefinition {
     final int xTexSize;
     final int yTexSize;
 
-    public MaterialDefinition(int i, int j) {
-        this.xTexSize = i;
-        this.yTexSize = j;
+    public MaterialDefinition(final int xTexSize, final int yTexSize) {
+        this.xTexSize = xTexSize;
+        this.yTexSize = yTexSize;
     }
 }
 

@@ -13,12 +13,12 @@ public record ClientboundResourcePackPopPacket(Optional<UUID> id) implements Pac
         ClientboundResourcePackPopPacket::write, ClientboundResourcePackPopPacket::new
     );
 
-    private ClientboundResourcePackPopPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readOptional(UUIDUtil.STREAM_CODEC));
+    private ClientboundResourcePackPopPacket(final FriendlyByteBuf input) {
+        this(input.readOptional(UUIDUtil.STREAM_CODEC));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeOptional(this.id, UUIDUtil.STREAM_CODEC);
+    private void write(final FriendlyByteBuf output) {
+        output.writeOptional(this.id, UUIDUtil.STREAM_CODEC);
     }
 
     @Override
@@ -26,8 +26,8 @@ public record ClientboundResourcePackPopPacket(Optional<UUID> id) implements Pac
         return CommonPacketTypes.CLIENTBOUND_RESOURCE_PACK_POP;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleResourcePackPop(this);
+    public void handle(final ClientCommonPacketListener listener) {
+        listener.handleResourcePackPop(this);
     }
 }
 

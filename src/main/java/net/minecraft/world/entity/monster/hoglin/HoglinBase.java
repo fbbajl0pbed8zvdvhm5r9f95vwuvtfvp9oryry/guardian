@@ -13,40 +13,40 @@ public interface HoglinBase {
 
     int getAttackAnimationRemainingTicks();
 
-    static boolean hurtAndThrowTarget(ServerLevel serverLevel, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        float f = (float)livingEntity.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        float g;
-        if (!livingEntity.isBaby() && (int)f > 0) {
-            g = f / 2.0F + serverLevel.random.nextInt((int)f);
+    static boolean hurtAndThrowTarget(final ServerLevel level, final LivingEntity body, final LivingEntity target) {
+        float attackDamage = (float)body.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        float actualDamage;
+        if (!body.isBaby() && (int)attackDamage > 0) {
+            actualDamage = attackDamage / 2.0F + level.random.nextInt((int)attackDamage);
         } else {
-            g = f;
+            actualDamage = attackDamage;
         }
 
-        DamageSource damageSource = livingEntity.damageSources().mobAttack(livingEntity);
-        boolean bl = livingEntity2.hurtServer(serverLevel, damageSource, g);
-        if (bl) {
-            EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity2, damageSource);
-            if (!livingEntity.isBaby()) {
-                throwTarget(livingEntity, livingEntity2);
+        DamageSource damageSource = body.damageSources().mobAttack(body);
+        boolean wasHurt = target.hurtServer(level, damageSource, actualDamage);
+        if (wasHurt) {
+            EnchantmentHelper.doPostAttackEffects(level, target, damageSource);
+            if (!body.isBaby()) {
+                throwTarget(body, target);
             }
         }
 
-        return bl;
+        return wasHurt;
     }
 
-    static void throwTarget(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        double d = livingEntity.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
-        double e = livingEntity2.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
-        double f = d - e;
-        if (!(f <= 0.0)) {
-            double g = livingEntity2.getX() - livingEntity.getX();
-            double h = livingEntity2.getZ() - livingEntity.getZ();
-            float i = livingEntity.level().random.nextInt(21) - 10;
-            double j = f * (livingEntity.level().random.nextFloat() * 0.5F + 0.2F);
-            Vec3 vec3 = new Vec3(g, 0.0, h).normalize().scale(j).yRot(i);
-            double k = f * livingEntity.level().random.nextFloat() * 0.5;
-            livingEntity2.push(vec3.x, k, vec3.z);
-            livingEntity2.hurtMarked = true;
+    static void throwTarget(final LivingEntity body, final LivingEntity target) {
+        double knockbackPower = body.getAttributeValue(Attributes.ATTACK_KNOCKBACK);
+        double knockbackResistance = target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+        double effectiveKnockbackPower = knockbackPower - knockbackResistance;
+        if (!(effectiveKnockbackPower <= 0.0)) {
+            double xd = target.getX() - body.getX();
+            double zd = target.getZ() - body.getZ();
+            float horizontalPushAngle = body.level().random.nextInt(21) - 10;
+            double horizontalScale = effectiveKnockbackPower * (body.level().random.nextFloat() * 0.5F + 0.2F);
+            Vec3 horizontalPushVector = new Vec3(xd, 0.0, zd).normalize().scale(horizontalScale).yRot(horizontalPushAngle);
+            double verticalScale = effectiveKnockbackPower * body.level().random.nextFloat() * 0.5;
+            target.push(horizontalPushVector.x, verticalScale, horizontalPushVector.z);
+            target.hurtMarked = true;
         }
     }
 }

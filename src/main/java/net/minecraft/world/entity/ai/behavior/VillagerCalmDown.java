@@ -9,23 +9,17 @@ public class VillagerCalmDown {
 
     public static BehaviorControl<LivingEntity> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.registered(MemoryModuleType.HURT_BY),
-                    instance.registered(MemoryModuleType.HURT_BY_ENTITY),
-                    instance.registered(MemoryModuleType.NEAREST_HOSTILE)
-                )
+            i -> i.group(i.registered(MemoryModuleType.HURT_BY), i.registered(MemoryModuleType.HURT_BY_ENTITY), i.registered(MemoryModuleType.NEAREST_HOSTILE))
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, livingEntity, l) -> {
-                        boolean bl = instance.tryGet(memoryAccessor).isPresent()
-                            || instance.tryGet(memoryAccessor3).isPresent()
-                            || instance.<LivingEntity>tryGet(memoryAccessor2)
-                                .filter(livingEntity2 -> livingEntity2.distanceToSqr(livingEntity) <= 36.0)
-                                .isPresent();
-                        if (!bl) {
-                            memoryAccessor.erase();
-                            memoryAccessor2.erase();
-                            livingEntity.getBrain().updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
+                    i,
+                    (hurtBy, hurtByEntity, nearestHostile) -> (level, body, timestamp) -> {
+                        boolean feelScared = i.tryGet(hurtBy).isPresent()
+                            || i.tryGet(nearestHostile).isPresent()
+                            || i.<LivingEntity>tryGet(hurtByEntity).filter(entity -> entity.distanceToSqr(body) <= 36.0).isPresent();
+                        if (!feelScared) {
+                            hurtBy.erase();
+                            hurtByEntity.erase();
+                            body.getBrain().updateActivityFromSchedule(level.environmentAttributes(), level.getGameTime(), body.position());
                         }
 
                         return true;

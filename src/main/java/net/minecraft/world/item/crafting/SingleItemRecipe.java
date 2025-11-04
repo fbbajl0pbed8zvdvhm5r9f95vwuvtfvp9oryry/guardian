@@ -17,10 +17,10 @@ public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
     private final String group;
     private @Nullable PlacementInfo placementInfo;
 
-    public SingleItemRecipe(String string, Ingredient ingredient, ItemStack itemStack) {
-        this.group = string;
-        this.input = ingredient;
-        this.result = itemStack;
+    public SingleItemRecipe(final String group, final Ingredient input, final ItemStack result) {
+        this.group = group;
+        this.input = input;
+        this.result = result;
     }
 
     @Override
@@ -29,8 +29,8 @@ public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
     @Override
     public abstract RecipeType<? extends SingleItemRecipe> getType();
 
-    public boolean matches(SingleRecipeInput singleRecipeInput, Level level) {
-        return this.input.test(singleRecipeInput.item());
+    public boolean matches(final SingleRecipeInput input, final Level level) {
+        return this.input.test(input.item());
     }
 
     @Override
@@ -55,27 +55,27 @@ public abstract class SingleItemRecipe implements Recipe<SingleRecipeInput> {
         return this.placementInfo;
     }
 
-    public ItemStack assemble(SingleRecipeInput singleRecipeInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(final SingleRecipeInput input, final HolderLookup.Provider registries) {
         return this.result.copy();
     }
 
     @FunctionalInterface
     public interface Factory<T extends SingleItemRecipe> {
-        T create(String string, Ingredient ingredient, ItemStack itemStack);
+        T create(String group, Ingredient ingredient, ItemStack result);
     }
 
     public static class Serializer<T extends SingleItemRecipe> implements RecipeSerializer<T> {
         private final MapCodec<T> codec;
         private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
 
-        protected Serializer(SingleItemRecipe.Factory<T> factory) {
+        protected Serializer(final SingleItemRecipe.Factory<T> factory) {
             this.codec = RecordCodecBuilder.mapCodec(
-                instance -> instance.group(
+                r -> r.group(
                         Codec.STRING.optionalFieldOf("group", "").forGetter(SingleItemRecipe::group),
                         Ingredient.CODEC.fieldOf("ingredient").forGetter(SingleItemRecipe::input),
                         ItemStack.STRICT_CODEC.fieldOf("result").forGetter(SingleItemRecipe::result)
                     )
-                    .apply(instance, factory::create)
+                    .apply(r, factory::create)
             );
             this.streamCodec = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8,

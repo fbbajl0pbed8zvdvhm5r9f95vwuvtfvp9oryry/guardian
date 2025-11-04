@@ -13,63 +13,65 @@ public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclu
         }
     }
 
-    public InclusiveRange(T comparable) {
-        this(comparable, comparable);
+    public InclusiveRange(final T value) {
+        this(value, value);
     }
 
-    public static <T extends Comparable<T>> Codec<InclusiveRange<T>> codec(Codec<T> codec) {
+    public static <T extends Comparable<T>> Codec<InclusiveRange<T>> codec(final Codec<T> elementCodec) {
         return ExtraCodecs.intervalCodec(
-            codec, "min_inclusive", "max_inclusive", InclusiveRange::create, InclusiveRange::minInclusive, InclusiveRange::maxInclusive
+            elementCodec, "min_inclusive", "max_inclusive", InclusiveRange::create, InclusiveRange::minInclusive, InclusiveRange::maxInclusive
         );
     }
 
-    public static <T extends Comparable<T>> Codec<InclusiveRange<T>> codec(Codec<T> codec, T comparable, T comparable2) {
-        return codec(codec)
+    public static <T extends Comparable<T>> Codec<InclusiveRange<T>> codec(
+        final Codec<T> elementCodec, final T minAllowedInclusive, final T maxAllowedInclusive
+    ) {
+        return codec(elementCodec)
             .validate(
-                inclusiveRange -> {
-                    if (inclusiveRange.minInclusive().compareTo(comparable) < 0) {
+                value -> {
+                    if (value.minInclusive().compareTo(minAllowedInclusive) < 0) {
                         return DataResult.error(
                             () -> "Range limit too low, expected at least "
-                                + comparable
+                                + minAllowedInclusive
                                 + " ["
-                                + inclusiveRange.minInclusive()
+                                + value.minInclusive()
                                 + "-"
-                                + inclusiveRange.maxInclusive()
+                                + value.maxInclusive()
                                 + "]"
                         );
                     } else {
-                        return inclusiveRange.maxInclusive().compareTo(comparable2) > 0
+                        return value.maxInclusive().compareTo(maxAllowedInclusive) > 0
                             ? DataResult.error(
                                 () -> "Range limit too high, expected at most "
-                                    + comparable2
+                                    + maxAllowedInclusive
                                     + " ["
-                                    + inclusiveRange.minInclusive()
+                                    + value.minInclusive()
                                     + "-"
-                                    + inclusiveRange.maxInclusive()
+                                    + value.maxInclusive()
                                     + "]"
                             )
-                            : DataResult.success(inclusiveRange);
+                            : DataResult.success(value);
                     }
                 }
             );
     }
 
-    public static <T extends Comparable<T>> DataResult<InclusiveRange<T>> create(T comparable, T comparable2) {
-        return comparable.compareTo(comparable2) <= 0
-            ? DataResult.success(new InclusiveRange<>(comparable, comparable2))
+    public static <T extends Comparable<T>> DataResult<InclusiveRange<T>> create(final T minInclusive, final T maxInclusive) {
+        return minInclusive.compareTo(maxInclusive) <= 0
+            ? DataResult.success(new InclusiveRange<>(minInclusive, maxInclusive))
             : DataResult.error(() -> "min_inclusive must be less than or equal to max_inclusive");
     }
 
-    public <S extends Comparable<S>> InclusiveRange<S> map(Function<? super T, ? extends S> function) {
-        return new InclusiveRange<>((S)function.apply(this.minInclusive), (S)function.apply(this.maxInclusive));
+    public <S extends Comparable<S>> InclusiveRange<S> map(final Function<? super T, ? extends S> mapper) {
+        return new InclusiveRange<>((S)mapper.apply(this.minInclusive), (S)mapper.apply(this.maxInclusive));
     }
 
-    public boolean isValueInRange(T comparable) {
-        return comparable.compareTo(this.minInclusive) >= 0 && comparable.compareTo(this.maxInclusive) <= 0;
+    public boolean isValueInRange(final T value) {
+        return value.compareTo(this.minInclusive) >= 0 && value.compareTo(this.maxInclusive) <= 0;
     }
 
-    public boolean contains(InclusiveRange<T> inclusiveRange) {
-        return inclusiveRange.minInclusive().compareTo(this.minInclusive) >= 0 && inclusiveRange.maxInclusive.compareTo(this.maxInclusive) <= 0;
+    public boolean contains(final InclusiveRange<T> subRange) {
+        return subRange.minInclusive().compareTo(this.minInclusive) >= 0 && subRange.maxInclusive.compareTo(this.maxInclusive) <= 0;
     }
 
     @Override

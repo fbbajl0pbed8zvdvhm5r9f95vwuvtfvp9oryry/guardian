@@ -16,56 +16,58 @@ public class EnvironmentScanPlacement extends PlacementModifier {
     private final BlockPredicate allowedSearchCondition;
     private final int maxSteps;
     public static final MapCodec<EnvironmentScanPlacement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Direction.VERTICAL_CODEC.fieldOf("direction_of_search").forGetter(environmentScanPlacement -> environmentScanPlacement.directionOfSearch),
-                BlockPredicate.CODEC.fieldOf("target_condition").forGetter(environmentScanPlacement -> environmentScanPlacement.targetCondition),
-                BlockPredicate.CODEC
-                    .optionalFieldOf("allowed_search_condition", BlockPredicate.alwaysTrue())
-                    .forGetter(environmentScanPlacement -> environmentScanPlacement.allowedSearchCondition),
-                Codec.intRange(1, 32).fieldOf("max_steps").forGetter(environmentScanPlacement -> environmentScanPlacement.maxSteps)
+        i -> i.group(
+                Direction.VERTICAL_CODEC.fieldOf("direction_of_search").forGetter(c -> c.directionOfSearch),
+                BlockPredicate.CODEC.fieldOf("target_condition").forGetter(c -> c.targetCondition),
+                BlockPredicate.CODEC.optionalFieldOf("allowed_search_condition", BlockPredicate.alwaysTrue()).forGetter(c -> c.allowedSearchCondition),
+                Codec.intRange(1, 32).fieldOf("max_steps").forGetter(c -> c.maxSteps)
             )
-            .apply(instance, EnvironmentScanPlacement::new)
+            .apply(i, EnvironmentScanPlacement::new)
     );
 
-    private EnvironmentScanPlacement(Direction direction, BlockPredicate blockPredicate, BlockPredicate blockPredicate2, int i) {
-        this.directionOfSearch = direction;
-        this.targetCondition = blockPredicate;
-        this.allowedSearchCondition = blockPredicate2;
-        this.maxSteps = i;
+    private EnvironmentScanPlacement(
+        final Direction directionOfSearch, final BlockPredicate targetCondition, final BlockPredicate allowedSearchCondition, final int maxSteps
+    ) {
+        this.directionOfSearch = directionOfSearch;
+        this.targetCondition = targetCondition;
+        this.allowedSearchCondition = allowedSearchCondition;
+        this.maxSteps = maxSteps;
     }
 
-    public static EnvironmentScanPlacement scanningFor(Direction direction, BlockPredicate blockPredicate, BlockPredicate blockPredicate2, int i) {
-        return new EnvironmentScanPlacement(direction, blockPredicate, blockPredicate2, i);
+    public static EnvironmentScanPlacement scanningFor(
+        final Direction directionOfSearch, final BlockPredicate targetCondition, final BlockPredicate allowedSearchCondition, final int maxSteps
+    ) {
+        return new EnvironmentScanPlacement(directionOfSearch, targetCondition, allowedSearchCondition, maxSteps);
     }
 
-    public static EnvironmentScanPlacement scanningFor(Direction direction, BlockPredicate blockPredicate, int i) {
-        return scanningFor(direction, blockPredicate, BlockPredicate.alwaysTrue(), i);
+    public static EnvironmentScanPlacement scanningFor(final Direction directionOfSearch, final BlockPredicate targetCondition, final int maxSteps) {
+        return scanningFor(directionOfSearch, targetCondition, BlockPredicate.alwaysTrue(), maxSteps);
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        WorldGenLevel worldGenLevel = placementContext.getLevel();
-        if (!this.allowedSearchCondition.test(worldGenLevel, mutableBlockPos)) {
+    public Stream<BlockPos> getPositions(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        BlockPos.MutableBlockPos pos = origin.mutable();
+        WorldGenLevel level = context.getLevel();
+        if (!this.allowedSearchCondition.test(level, pos)) {
             return Stream.of();
         }
 
         for (int i = 0; i < this.maxSteps; i++) {
-            if (this.targetCondition.test(worldGenLevel, mutableBlockPos)) {
-                return Stream.of(mutableBlockPos);
+            if (this.targetCondition.test(level, pos)) {
+                return Stream.of(pos);
             }
 
-            mutableBlockPos.move(this.directionOfSearch);
-            if (worldGenLevel.isOutsideBuildHeight(mutableBlockPos.getY())) {
+            pos.move(this.directionOfSearch);
+            if (level.isOutsideBuildHeight(pos.getY())) {
                 return Stream.of();
             }
 
-            if (!this.allowedSearchCondition.test(worldGenLevel, mutableBlockPos)) {
+            if (!this.allowedSearchCondition.test(level, pos)) {
                 break;
             }
         }
 
-        return this.targetCondition.test(worldGenLevel, mutableBlockPos) ? Stream.of(mutableBlockPos) : Stream.of();
+        return this.targetCondition.test(level, pos) ? Stream.of(pos) : Stream.of();
     }
 
     @Override

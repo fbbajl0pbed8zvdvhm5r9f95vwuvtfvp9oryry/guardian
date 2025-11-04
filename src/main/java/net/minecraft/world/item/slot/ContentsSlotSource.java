@@ -7,15 +7,13 @@ import net.minecraft.world.level.storage.loot.ContainerComponentManipulators;
 
 public class ContentsSlotSource extends TransformedSlotSource {
     public static final MapCodec<ContentsSlotSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(ContainerComponentManipulators.CODEC.fieldOf("component").forGetter(contentsSlotSource -> contentsSlotSource.component))
-            .apply(instance, ContentsSlotSource::new)
+        i -> commonFields(i).and(ContainerComponentManipulators.CODEC.fieldOf("component").forGetter(t -> t.component)).apply(i, ContentsSlotSource::new)
     );
     private final ContainerComponentManipulator<?> component;
 
-    private ContentsSlotSource(SlotSource slotSource, ContainerComponentManipulator<?> containerComponentManipulator) {
+    private ContentsSlotSource(final SlotSource slotSource, final ContainerComponentManipulator<?> component) {
         super(slotSource);
-        this.component = containerComponentManipulator;
+        this.component = component;
     }
 
     @Override
@@ -24,8 +22,8 @@ public class ContentsSlotSource extends TransformedSlotSource {
     }
 
     @Override
-    protected SlotCollection transform(SlotCollection slotCollection) {
-        return slotCollection.flatMap(this.component::getSlots);
+    protected SlotCollection transform(final SlotCollection slots) {
+        return slots.flatMap(this.component::getSlots);
     }
 }
 

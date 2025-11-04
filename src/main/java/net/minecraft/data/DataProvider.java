@@ -19,78 +19,86 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 public interface DataProvider {
-    ToIntFunction<String> FIXED_ORDER_FIELDS = Util.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
-        object2IntOpenHashMap.put("type", 0);
-        object2IntOpenHashMap.put("parent", 1);
-        object2IntOpenHashMap.defaultReturnValue(2);
+    ToIntFunction<String> FIXED_ORDER_FIELDS = Util.make(new Object2IntOpenHashMap<>(), m -> {
+        m.put("type", 0);
+        m.put("parent", 1);
+        m.defaultReturnValue(2);
     });
-    Comparator<String> KEY_COMPARATOR = Comparator.comparingInt(FIXED_ORDER_FIELDS).thenComparing(string -> (String)string);
+    Comparator<String> KEY_COMPARATOR = Comparator.comparingInt(FIXED_ORDER_FIELDS).thenComparing(e -> (String)e);
     Logger LOGGER = LogUtils.getLogger();
 
-    CompletableFuture<?> run(CachedOutput cachedOutput);
+    CompletableFuture<?> run(CachedOutput cache);
 
     String getName();
 
-    static <T> CompletableFuture<?> saveAll(CachedOutput cachedOutput, Codec<T> codec, PackOutput.PathProvider pathProvider, Map<ResourceLocation, T> map) {
-        return saveAll(cachedOutput, codec, pathProvider::json, map);
+    static <T> CompletableFuture<?> saveAll(
+        final CachedOutput cache, final Codec<T> codec, final PackOutput.PathProvider pathProvider, final Map<Identifier, T> entries
+    ) {
+        return saveAll(cache, codec, pathProvider::json, entries);
     }
 
-    static <T, E> CompletableFuture<?> saveAll(CachedOutput cachedOutput, Codec<E> codec, Function<T, Path> function, Map<T, E> map) {
-        return saveAll(cachedOutput, object -> codec.encodeStart(JsonOps.INSTANCE, (E)object).getOrThrow(), function, map);
+    static <T, E> CompletableFuture<?> saveAll(final CachedOutput cache, final Codec<E> codec, final Function<T, Path> pathGetter, final Map<T, E> contents) {
+        return saveAll(cache, e -> codec.encodeStart(JsonOps.INSTANCE, (E)e).getOrThrow(), pathGetter, contents);
     }
 
-    static <T, E> CompletableFuture<?> saveAll(CachedOutput cachedOutput, Function<E, JsonElement> function, Function<T, Path> function2, Map<T, E> map) {
-        return CompletableFuture.allOf(map.entrySet().stream().map(entry -> {
-            Path path = function2.apply(entry.getKey());
-            JsonElement jsonElement = function.apply(entry.getValue());
-            return saveStable(cachedOutput, jsonElement, path);
+    static <T, E> CompletableFuture<?> saveAll(
+        final CachedOutput cache, final Function<E, JsonElement> serializer, final Function<T, Path> pathGetter, final Map<T, E> contents
+    ) {
+        return CompletableFuture.allOf(contents.entrySet().stream().map(entry -> {
+            Path path = pathGetter.apply(entry.getKey());
+            JsonElement json = serializer.apply(entry.getValue());
+            return saveStable(cache, json, path);
         }).toArray(CompletableFuture[]::new));
     }
 
-    static <T> CompletableFuture<?> saveStable(CachedOutput cachedOutput, HolderLookup.Provider provider, Codec<T> codec, T object, Path path) {
-        RegistryOps<JsonElement> registryOps = provider.createSerializationContext(JsonOps.INSTANCE);
-        return saveStable(cachedOutput, registryOps, codec, object, path);
+    static <T> CompletableFuture<?> saveStable(
+        final CachedOutput cache, final HolderLookup.Provider registries, final Codec<T> codec, final T value, final Path path
+    ) {
+        RegistryOps<JsonElement> ops = registries.createSerializationContext(JsonOps.INSTANCE);
+        return saveStable(cache, ops, codec, value, path);
     }
 
-    static <T> CompletableFuture<?> saveStable(CachedOutput cachedOutput, Codec<T> codec, T object, Path path) {
-        return saveStable(cachedOutput, JsonOps.INSTANCE, codec, object, path);
+    static <T> CompletableFuture<?> saveStable(final CachedOutput cache, final Codec<T> codec, final T value, final Path path) {
+        return saveStable(cache, JsonOps.INSTANCE, codec, value, path);
     }
 
-    private static <T> CompletableFuture<?> saveStable(CachedOutput cachedOutput, DynamicOps<JsonElement> dynamicOps, Codec<T> codec, T object, Path path) {
-        JsonElement jsonElement = codec.encodeStart(dynamicOps, object).getOrThrow();
-        return saveStable(cachedOutput, jsonElement, path);
+    private static <T> CompletableFuture<?> saveStable(
+        final CachedOutput cache, final DynamicOps<JsonElement> ops, final Codec<T> codec, final T value, final Path path
+    ) {
+        JsonElement json = codec.encodeStart(ops, value).getOrThrow();
+        return saveStable(cache, json, path);
     }
 
-    static CompletableFuture<?> saveStable(CachedOutput cachedOutput, JsonElement jsonElement, Path path) {
+    static CompletableFuture<?> saveStable(final CachedOutput cache, final JsonElement root, final Path path) {
         return CompletableFuture.runAsync(() -> {
             try {
-                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-                HashingOutputStream hashingOutputStream = new HashingOutputStream(Hashing.sha1(), byteArrayOutputStream);
+                ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                HashingOutputStream hashedBytes = new HashingOutputStream(Hashing.sha1(), bytes);
 
-                try (JsonWriter jsonWriter = new JsonWriter(new OutputStreamWriter(hashingOutputStream, StandardCharsets.UTF_8))) {
+                try (JsonWriter jsonWriter = new JsonWriter(new OutputStreamWriter(hashedBytes, StandardCharsets.UTF_8))) {
                     jsonWriter.setSerializeNulls(false);
                     jsonWriter.setIndent("  ");
-                    GsonHelper.writeValue(jsonWriter, jsonElement, KEY_COMPARATOR);
+                    GsonHelper.writeValue(jsonWriter, root, KEY_COMPARATOR);
                 }
 
-                cachedOutput.writeIfNeeded(path, byteArrayOutputStream.toByteArray(), hashingOutputStream.hash());
-            } catch (IOException iOException) {
-                LOGGER.error("Failed to save file to {}", path, iOException);
+                cache.writeIfNeeded(path, bytes.toByteArray(), hashedBytes.hash());
+            } catch (IOException e) {
+                LOGGER.error("Failed to save file to {}", path, e);
             }
         }, Util.backgroundExecutor().forName("saveStable"));
     }
 
     @FunctionalInterface
     interface Factory<T extends DataProvider> {
-        T create(PackOutput packOutput);
+        T create(PackOutput output);
     }
 }
 

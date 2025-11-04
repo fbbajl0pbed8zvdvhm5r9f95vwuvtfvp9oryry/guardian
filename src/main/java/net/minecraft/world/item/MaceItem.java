@@ -16,6 +16,7 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -31,7 +32,7 @@ public class MaceItem extends Item {
     public static final float SMASH_ATTACK_KNOCKBACK_RADIUS = 3.5F;
     private static final float SMASH_ATTACK_KNOCKBACK_POWER = 0.7F;
 
-    public MaceItem(Item.Properties properties) {
+    public MaceItem(final Item.Properties properties) {
         super(properties);
     }
 
@@ -51,127 +52,114 @@ public class MaceItem extends Item {
     }
 
     @Override
-    public void hurtEnemy(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        if (canSmashAttack(livingEntity2)) {
-            ServerLevel serverLevel = (ServerLevel)livingEntity2.level();
-            livingEntity2.setDeltaMovement(livingEntity2.getDeltaMovement().with(Direction.Axis.Y, 0.01F));
-            if (livingEntity2 instanceof ServerPlayer serverPlayer) {
-                serverPlayer.currentImpulseImpactPos = this.calculateImpactPosition(serverPlayer);
-                serverPlayer.setIgnoreFallDamageFromCurrentImpulse(true);
-                serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+    public void hurtEnemy(final ItemStack itemStack, final LivingEntity mob, final LivingEntity attacker) {
+        if (canSmashAttack(attacker)) {
+            ServerLevel level = (ServerLevel)attacker.level();
+            attacker.setDeltaMovement(attacker.getDeltaMovement().with(Direction.Axis.Y, 0.01F));
+            if (attacker instanceof ServerPlayer player) {
+                player.currentImpulseImpactPos = this.calculateImpactPosition(player);
+                player.setIgnoreFallDamageFromCurrentImpulse(true);
+                player.connection.send(new ClientboundSetEntityMotionPacket(player));
             }
 
-            if (livingEntity.onGround()) {
-                if (livingEntity2 instanceof ServerPlayer serverPlayer2) {
-                    serverPlayer2.setSpawnExtraParticlesOnFall(true);
+            if (mob.onGround()) {
+                if (attacker instanceof ServerPlayer player) {
+                    player.setSpawnExtraParticlesOnFall(true);
                 }
 
-                SoundEvent soundEvent = livingEntity2.fallDistance > 5.0 ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND;
-                serverLevel.playSound(
-                    null, livingEntity2.getX(), livingEntity2.getY(), livingEntity2.getZ(), soundEvent, livingEntity2.getSoundSource(), 1.0F, 1.0F
-                );
+                SoundEvent sound = attacker.fallDistance > 5.0 ? SoundEvents.MACE_SMASH_GROUND_HEAVY : SoundEvents.MACE_SMASH_GROUND;
+                level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), sound, attacker.getSoundSource(), 1.0F, 1.0F);
             } else {
-                serverLevel.playSound(
-                    null,
-                    livingEntity2.getX(),
-                    livingEntity2.getY(),
-                    livingEntity2.getZ(),
-                    SoundEvents.MACE_SMASH_AIR,
-                    livingEntity2.getSoundSource(),
-                    1.0F,
-                    1.0F
-                );
+                level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.MACE_SMASH_AIR, attacker.getSoundSource(), 1.0F, 1.0F);
             }
 
-            knockback(serverLevel, livingEntity2, livingEntity);
+            knockback(level, attacker, mob);
         }
     }
 
-    private Vec3 calculateImpactPosition(ServerPlayer serverPlayer) {
-        return serverPlayer.isIgnoringFallDamageFromCurrentImpulse()
-                && serverPlayer.currentImpulseImpactPos != null
-                && serverPlayer.currentImpulseImpactPos.y <= serverPlayer.position().y
-            ? serverPlayer.currentImpulseImpactPos
-            : serverPlayer.position();
+    private Vec3 calculateImpactPosition(final ServerPlayer player) {
+        return player.isIgnoringFallDamageFromCurrentImpulse()
+                && player.currentImpulseImpactPos != null
+                && player.currentImpulseImpactPos.y <= player.position().y
+            ? player.currentImpulseImpactPos
+            : player.position();
     }
 
     @Override
-    public void postHurtEnemy(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        if (canSmashAttack(livingEntity2)) {
-            livingEntity2.resetFallDistance();
+    public void postHurtEnemy(final ItemStack itemStack, final LivingEntity mob, final LivingEntity attacker) {
+        if (canSmashAttack(attacker)) {
+            attacker.resetFallDistance();
         }
     }
 
     @Override
-    public float getAttackDamageBonus(Entity entity, float f, DamageSource damageSource) {
-        if (damageSource.getDirectEntity() instanceof LivingEntity livingEntity) {
-            if (!canSmashAttack(livingEntity)) {
+    public float getAttackDamageBonus(final Entity victim, final float ignoredDamage, final DamageSource damageSource) {
+        if (damageSource.getDirectEntity() instanceof LivingEntity attacker) {
+            if (!canSmashAttack(attacker)) {
                 return 0.0F;
             }
 
-            double d = 3.0;
-            double e = 8.0;
-            double g = livingEntity.fallDistance;
-            double h;
-            if (g <= 3.0) {
-                h = 4.0 * g;
-            } else if (g <= 8.0) {
-                h = 12.0 + 2.0 * (g - 3.0);
+            double fallHeightThreshold1 = 3.0;
+            double fallHeightThreshold2 = 8.0;
+            double fallDistance = attacker.fallDistance;
+            double damage;
+            if (fallDistance <= 3.0) {
+                damage = 4.0 * fallDistance;
+            } else if (fallDistance <= 8.0) {
+                damage = 12.0 + 2.0 * (fallDistance - 3.0);
             } else {
-                h = 22.0 + g - 8.0;
+                damage = 22.0 + fallDistance - 8.0;
             }
 
-            return livingEntity.level() instanceof ServerLevel serverLevel
-                ? (float)(h + EnchantmentHelper.modifyFallBasedDamage(serverLevel, livingEntity.getWeaponItem(), entity, damageSource, 0.0F) * g)
-                : (float)h;
+            return attacker.level() instanceof ServerLevel level
+                ? (float)(damage + EnchantmentHelper.modifyFallBasedDamage(level, attacker.getWeaponItem(), victim, damageSource, 0.0F) * fallDistance)
+                : (float)damage;
         } else {
             return 0.0F;
         }
     }
 
-    private static void knockback(Level level, Entity entity, Entity entity2) {
-        level.levelEvent(2013, entity2.getOnPos(), 750);
-        level.getEntitiesOfClass(LivingEntity.class, entity2.getBoundingBox().inflate(3.5), knockbackPredicate(entity, entity2)).forEach(livingEntity -> {
-            Vec3 vec3 = livingEntity.position().subtract(entity2.position());
-            double d = getKnockbackPower(entity, livingEntity, vec3);
-            Vec3 vec32 = vec3.normalize().scale(d);
-            if (d > 0.0) {
-                livingEntity.push(vec32.x, 0.7F, vec32.z);
-                if (livingEntity instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+    private static void knockback(final Level level, final Entity attacker, final Entity entity) {
+        level.levelEvent(2013, entity.getOnPos(), 750);
+        level.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(3.5), knockbackPredicate(attacker, entity)).forEach(nearby -> {
+            Vec3 direction = nearby.position().subtract(entity.position());
+            double knockbackPower = getKnockbackPower(attacker, nearby, direction);
+            Vec3 knockbackVector = direction.normalize().scale(knockbackPower);
+            if (knockbackPower > 0.0) {
+                nearby.push(knockbackVector.x, 0.7F, knockbackVector.z);
+                if (nearby instanceof ServerPlayer otherPlayer) {
+                    otherPlayer.connection.send(new ClientboundSetEntityMotionPacket(otherPlayer));
                 }
             }
         });
     }
 
-    private static Predicate<LivingEntity> knockbackPredicate(Entity entity, Entity entity2) {
-        return livingEntity -> {
-            boolean bl = !livingEntity.isSpectator();
-            boolean bl2 = livingEntity != entity && livingEntity != entity2;
-            boolean bl3 = !entity.isAlliedTo(livingEntity);
-            boolean bl4 = !(
-                livingEntity instanceof TamableAnimal tamableAnimal
-                    && entity2 instanceof LivingEntity livingEntity2
-                    && tamableAnimal.isTame()
-                    && tamableAnimal.isOwnedBy(livingEntity2)
+    private static Predicate<LivingEntity> knockbackPredicate(final Entity attacker, final Entity entity) {
+        return nearby -> {
+            boolean notSpectator = !nearby.isSpectator();
+            boolean notPlayer = nearby != attacker && nearby != entity;
+            boolean notAlliedToPlayer = !attacker.isAlliedTo(nearby);
+            boolean notTamedByPlayer = !(
+                nearby instanceof TamableAnimal animal && entity instanceof LivingEntity livingAttacker && animal.isTame() && animal.isOwnedBy(livingAttacker)
             );
-            boolean bl5 = !(livingEntity instanceof ArmorStand armorStand && armorStand.isMarker());
-            boolean bl6 = entity2.distanceToSqr(livingEntity) <= Math.pow(3.5, 2.0);
-            return bl && bl2 && bl3 && bl4 && bl5 && bl6;
+            boolean notArmorStand = !(nearby instanceof ArmorStand armorStand && armorStand.isMarker());
+            boolean withinRange = entity.distanceToSqr(nearby) <= Math.pow(3.5, 2.0);
+            boolean notFlyingInCreative = !(nearby instanceof Player player && player.isCreative() && player.getAbilities().flying);
+            return notSpectator && notPlayer && notAlliedToPlayer && notTamedByPlayer && notArmorStand && withinRange && notFlyingInCreative;
         };
     }
 
-    private static double getKnockbackPower(Entity entity, LivingEntity livingEntity, Vec3 vec3) {
-        return (3.5 - vec3.length()) * 0.7F * (entity.fallDistance > 5.0 ? 2 : 1) * (1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+    private static double getKnockbackPower(final Entity attacker, final LivingEntity nearby, final Vec3 direction) {
+        return (3.5 - direction.length()) * 0.7F * (attacker.fallDistance > 5.0 ? 2 : 1) * (1.0 - nearby.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
     }
 
-    public static boolean canSmashAttack(LivingEntity livingEntity) {
-        return livingEntity.fallDistance > 1.5 && !livingEntity.isFallFlying();
+    public static boolean canSmashAttack(final LivingEntity attacker) {
+        return attacker.fallDistance > 1.5 && !attacker.isFallFlying();
     }
 
     @Override
-    public @Nullable DamageSource getItemDamageSource(LivingEntity livingEntity) {
-        return canSmashAttack(livingEntity) ? livingEntity.damageSources().mace(livingEntity) : super.getItemDamageSource(livingEntity);
+    public @Nullable DamageSource getItemDamageSource(final LivingEntity attacker) {
+        return canSmashAttack(attacker) ? attacker.damageSources().mace(attacker) : super.getItemDamageSource(attacker);
     }
 }
 

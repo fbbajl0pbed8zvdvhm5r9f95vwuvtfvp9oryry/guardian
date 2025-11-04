@@ -14,23 +14,23 @@ public class AddFlagIfNotPresentFix extends DataFix {
     private final String flagKey;
     private final TypeReference typeReference;
 
-    public AddFlagIfNotPresentFix(Schema schema, TypeReference typeReference, String string, boolean bl) {
-        super(schema, true);
-        this.flagValue = bl;
-        this.flagKey = string;
-        this.name = "AddFlagIfNotPresentFix_" + this.flagKey + "=" + this.flagValue + " for " + schema.getVersionKey();
+    public AddFlagIfNotPresentFix(final Schema outputSchema, final TypeReference typeReference, final String flagKey, final boolean flagValue) {
+        super(outputSchema, true);
+        this.flagValue = flagValue;
+        this.flagKey = flagKey;
+        this.name = "AddFlagIfNotPresentFix_" + this.flagKey + "=" + this.flagValue + " for " + outputSchema.getVersionKey();
         this.typeReference = typeReference;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(this.typeReference);
+        Type<?> worldGenSettingsType = this.getInputSchema().getType(this.typeReference);
         return this.fixTypeEverywhereTyped(
             this.name,
-            type,
-            typed -> typed.update(
+            worldGenSettingsType,
+            settings -> settings.update(
                 DSL.remainderFinder(),
-                dynamic -> dynamic.set(this.flagKey, DataFixUtils.orElseGet(dynamic.get(this.flagKey).result(), () -> dynamic.createBoolean(this.flagValue)))
+                tag -> tag.set(this.flagKey, DataFixUtils.orElseGet(tag.get(this.flagKey).result(), () -> tag.createBoolean(this.flagValue)))
             )
         );
     }

@@ -9,32 +9,29 @@ import net.minecraft.util.RandomSource;
 
 public class UniformInt extends IntProvider {
     public static final MapCodec<UniformInt> CODEC = RecordCodecBuilder.<UniformInt>mapCodec(
-            instance -> instance.group(
-                    Codec.INT.fieldOf("min_inclusive").forGetter(uniformInt -> uniformInt.minInclusive),
-                    Codec.INT.fieldOf("max_inclusive").forGetter(uniformInt -> uniformInt.maxInclusive)
-                )
-                .apply(instance, UniformInt::new)
+            i -> i.group(Codec.INT.fieldOf("min_inclusive").forGetter(u -> u.minInclusive), Codec.INT.fieldOf("max_inclusive").forGetter(u -> u.maxInclusive))
+                .apply(i, UniformInt::new)
         )
         .validate(
-            uniformInt -> uniformInt.maxInclusive < uniformInt.minInclusive
-                ? DataResult.error(() -> "Max must be at least min, min_inclusive: " + uniformInt.minInclusive + ", max_inclusive: " + uniformInt.maxInclusive)
-                : DataResult.success(uniformInt)
+            u -> u.maxInclusive < u.minInclusive
+                ? DataResult.error(() -> "Max must be at least min, min_inclusive: " + u.minInclusive + ", max_inclusive: " + u.maxInclusive)
+                : DataResult.success(u)
         );
     private final int minInclusive;
     private final int maxInclusive;
 
-    private UniformInt(int i, int j) {
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    private UniformInt(final int minInclusive, final int maxInclusive) {
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
-    public static UniformInt of(int i, int j) {
-        return new UniformInt(i, j);
+    public static UniformInt of(final int minInclusive, final int maxInclusive) {
+        return new UniformInt(minInclusive, maxInclusive);
     }
 
     @Override
-    public int sample(RandomSource randomSource) {
-        return Mth.randomBetweenInclusive(randomSource, this.minInclusive, this.maxInclusive);
+    public int sample(final RandomSource random) {
+        return Mth.randomBetweenInclusive(random, this.minInclusive, this.maxInclusive);
     }
 
     @Override

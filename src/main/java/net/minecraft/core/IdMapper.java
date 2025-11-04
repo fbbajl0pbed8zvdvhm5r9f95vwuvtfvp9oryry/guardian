@@ -18,37 +18,37 @@ public class IdMapper<T> implements IdMap<T> {
         this(512);
     }
 
-    public IdMapper(int i) {
-        this.idToT = Lists.newArrayListWithExpectedSize(i);
-        this.tToId = new Reference2IntOpenHashMap<>(i);
+    public IdMapper(final int expectedSize) {
+        this.idToT = Lists.newArrayListWithExpectedSize(expectedSize);
+        this.tToId = new Reference2IntOpenHashMap<>(expectedSize);
         this.tToId.defaultReturnValue(-1);
     }
 
-    public void addMapping(T object, int i) {
-        this.tToId.put(object, i);
+    public void addMapping(final T thing, final int id) {
+        this.tToId.put(thing, id);
 
-        while (this.idToT.size() <= i) {
+        while (this.idToT.size() <= id) {
             this.idToT.add(null);
         }
 
-        this.idToT.set(i, object);
-        if (this.nextId <= i) {
-            this.nextId = i + 1;
+        this.idToT.set(id, thing);
+        if (this.nextId <= id) {
+            this.nextId = id + 1;
         }
     }
 
-    public void add(T object) {
-        this.addMapping(object, this.nextId);
+    public void add(final T thing) {
+        this.addMapping(thing, this.nextId);
     }
 
     @Override
-    public int getId(T object) {
-        return this.tToId.getInt(object);
+    public int getId(final T thing) {
+        return this.tToId.getInt(thing);
     }
 
     @Override
-    public final @Nullable T byId(int i) {
-        return i >= 0 && i < this.idToT.size() ? this.idToT.get(i) : null;
+    public final @Nullable T byId(final int id) {
+        return id >= 0 && id < this.idToT.size() ? this.idToT.get(id) : null;
     }
 
     @Override
@@ -56,8 +56,8 @@ public class IdMapper<T> implements IdMap<T> {
         return Iterators.filter(this.idToT.iterator(), Objects::nonNull);
     }
 
-    public boolean contains(int i) {
-        return this.byId(i) != null;
+    public boolean contains(final int id) {
+        return this.byId(id) != null;
     }
 
     @Override

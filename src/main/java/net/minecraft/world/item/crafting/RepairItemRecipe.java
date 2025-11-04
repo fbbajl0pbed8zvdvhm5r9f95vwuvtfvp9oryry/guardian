@@ -12,75 +12,72 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class RepairItemRecipe extends CustomRecipe {
-    public RepairItemRecipe(CraftingBookCategory craftingBookCategory) {
-        super(craftingBookCategory);
+    public RepairItemRecipe(final CraftingBookCategory category) {
+        super(category);
     }
 
-    private static @Nullable Pair<ItemStack, ItemStack> getItemsToCombine(CraftingInput craftingInput) {
-        if (craftingInput.ingredientCount() != 2) {
+    private static @Nullable Pair<ItemStack, ItemStack> getItemsToCombine(final CraftingInput input) {
+        if (input.ingredientCount() != 2) {
             return null;
         }
 
-        ItemStack itemStack = null;
+        ItemStack first = null;
 
-        for (int i = 0; i < craftingInput.size(); i++) {
-            ItemStack itemStack2 = craftingInput.getItem(i);
-            if (!itemStack2.isEmpty()) {
-                if (itemStack != null) {
-                    return canCombine(itemStack, itemStack2) ? Pair.of(itemStack, itemStack2) : null;
+        for (int i = 0; i < input.size(); i++) {
+            ItemStack itemStack = input.getItem(i);
+            if (!itemStack.isEmpty()) {
+                if (first != null) {
+                    return canCombine(first, itemStack) ? Pair.of(first, itemStack) : null;
                 }
 
-                itemStack = itemStack2;
+                first = itemStack;
             }
         }
 
         return null;
     }
 
-    private static boolean canCombine(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack2.is(itemStack.getItem())
-            && itemStack.getCount() == 1
-            && itemStack2.getCount() == 1
-            && itemStack.has(DataComponents.MAX_DAMAGE)
-            && itemStack2.has(DataComponents.MAX_DAMAGE)
-            && itemStack.has(DataComponents.DAMAGE)
-            && itemStack2.has(DataComponents.DAMAGE);
+    private static boolean canCombine(final ItemStack first, final ItemStack second) {
+        return second.is(first.getItem())
+            && first.getCount() == 1
+            && second.getCount() == 1
+            && first.has(DataComponents.MAX_DAMAGE)
+            && second.has(DataComponents.MAX_DAMAGE)
+            && first.has(DataComponents.DAMAGE)
+            && second.has(DataComponents.DAMAGE);
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        return getItemsToCombine(craftingInput) != null;
+    public boolean matches(final CraftingInput input, final Level level) {
+        return getItemsToCombine(input) != null;
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
-        Pair<ItemStack, ItemStack> pair = getItemsToCombine(craftingInput);
-        if (pair == null) {
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
+        Pair<ItemStack, ItemStack> itemsToCombine = getItemsToCombine(input);
+        if (itemsToCombine == null) {
             return ItemStack.EMPTY;
         }
 
-        ItemStack itemStack = pair.getFirst();
-        ItemStack itemStack2 = pair.getSecond();
-        int i = Math.max(itemStack.getMaxDamage(), itemStack2.getMaxDamage());
-        int j = itemStack.getMaxDamage() - itemStack.getDamageValue();
-        int k = itemStack2.getMaxDamage() - itemStack2.getDamageValue();
-        int l = j + k + i * 5 / 100;
-        ItemStack itemStack3 = new ItemStack(itemStack.getItem());
-        itemStack3.set(DataComponents.MAX_DAMAGE, i);
-        itemStack3.setDamageValue(Math.max(i - l, 0));
-        ItemEnchantments itemEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(itemStack);
-        ItemEnchantments itemEnchantments2 = EnchantmentHelper.getEnchantmentsForCrafting(itemStack2);
+        ItemStack first = itemsToCombine.getFirst();
+        ItemStack second = itemsToCombine.getSecond();
+        int durability = Math.max(first.getMaxDamage(), second.getMaxDamage());
+        int remaining1 = first.getMaxDamage() - first.getDamageValue();
+        int remaining2 = second.getMaxDamage() - second.getDamageValue();
+        int remaining = remaining1 + remaining2 + durability * 5 / 100;
+        ItemStack itemStack = new ItemStack(first.getItem());
+        itemStack.set(DataComponents.MAX_DAMAGE, durability);
+        itemStack.setDamageValue(Math.max(durability - remaining, 0));
+        ItemEnchantments firstEnchants = EnchantmentHelper.getEnchantmentsForCrafting(first);
+        ItemEnchantments secondEnchants = EnchantmentHelper.getEnchantmentsForCrafting(second);
         EnchantmentHelper.updateEnchantments(
-            itemStack3,
-            mutable -> provider.lookupOrThrow(Registries.ENCHANTMENT)
-                .listElements()
-                .filter(reference -> reference.is(EnchantmentTags.CURSE))
-                .forEach(reference -> {
-                    int ix = Math.max(itemEnchantments.getLevel(reference), itemEnchantments2.getLevel(reference));
-                    if (ix > 0) {
-                        mutable.upgrade(reference, ix);
-                    }
-                })
+            itemStack,
+            enchantments -> registries.lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(h -> h.is(EnchantmentTags.CURSE)).forEach(enchant -> {
+                int enchantLevel = Math.max(firstEnchants.getLevel(enchant), secondEnchants.getLevel(enchant));
+                if (enchantLevel > 0) {
+                    enchantments.upgrade(enchant, enchantLevel);
+                }
+            })
         );
-        return itemStack3;
+        return itemStack;
     }
 
     @Override

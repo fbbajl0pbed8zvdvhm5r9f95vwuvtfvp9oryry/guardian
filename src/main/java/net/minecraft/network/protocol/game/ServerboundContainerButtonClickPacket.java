@@ -20,8 +20,8 @@ public record ServerboundContainerButtonClickPacket(int containerId, int buttonI
         return GamePacketTypes.SERVERBOUND_CONTAINER_BUTTON_CLICK;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleContainerButtonClick(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleContainerButtonClick(this);
     }
 }
 

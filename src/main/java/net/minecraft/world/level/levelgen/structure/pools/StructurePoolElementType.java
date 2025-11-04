@@ -13,8 +13,8 @@ public interface StructurePoolElementType<P extends StructurePoolElement> {
 
     MapCodec<P> codec();
 
-    static <P extends StructurePoolElement> StructurePoolElementType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.STRUCTURE_POOL_ELEMENT, string, () -> mapCodec);
+    static <P extends StructurePoolElement> StructurePoolElementType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.STRUCTURE_POOL_ELEMENT, id, () -> codec);
     }
 }
 

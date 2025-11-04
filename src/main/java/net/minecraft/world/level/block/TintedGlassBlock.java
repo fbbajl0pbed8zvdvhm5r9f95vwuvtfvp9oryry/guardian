@@ -12,17 +12,17 @@ public class TintedGlassBlock extends TransparentBlock {
         return CODEC;
     }
 
-    public TintedGlassBlock(BlockBehaviour.Properties properties) {
+    public TintedGlassBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
+    protected boolean propagatesSkylightDown(final BlockState state) {
         return false;
     }
 
     @Override
-    protected int getLightBlock(BlockState blockState) {
+    protected int getLightBlock(final BlockState state) {
         return 15;
     }
 }

@@ -22,7 +22,7 @@ public class OversizedItemRenderer extends PictureInPictureRenderer<OversizedIte
     private boolean usedOnThisFrame;
     private @Nullable Object modelOnTextureIdentity;
 
-    public OversizedItemRenderer(MultiBufferSource.BufferSource bufferSource) {
+    public OversizedItemRenderer(final MultiBufferSource.BufferSource bufferSource) {
         super(bufferSource);
     }
 
@@ -43,19 +43,19 @@ public class OversizedItemRenderer extends PictureInPictureRenderer<OversizedIte
         return OversizedItemRenderState.class;
     }
 
-    protected void renderToTexture(OversizedItemRenderState oversizedItemRenderState, PoseStack poseStack) {
+    protected void renderToTexture(final OversizedItemRenderState renderState, final PoseStack poseStack) {
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        GuiItemRenderState guiItemRenderState = oversizedItemRenderState.guiItemRenderState();
-        ScreenRectangle screenRectangle = guiItemRenderState.oversizedItemBounds();
-        Objects.requireNonNull(screenRectangle);
-        float f = (screenRectangle.left() + screenRectangle.right()) / 2.0F;
-        float g = (screenRectangle.top() + screenRectangle.bottom()) / 2.0F;
-        float h = guiItemRenderState.x() + 8.0F;
-        float i = guiItemRenderState.y() + 8.0F;
-        poseStack.translate((h - f) / 16.0F, (g - i) / 16.0F, 0.0F);
-        TrackingItemStackRenderState trackingItemStackRenderState = guiItemRenderState.itemStackRenderState();
-        boolean bl = !trackingItemStackRenderState.usesBlockLight();
-        if (bl) {
+        GuiItemRenderState guiItemRenderState = renderState.guiItemRenderState();
+        ScreenRectangle itemBounds = guiItemRenderState.oversizedItemBounds();
+        Objects.requireNonNull(itemBounds);
+        float itemBoundsCenterX = (itemBounds.left() + itemBounds.right()) / 2.0F;
+        float itemBoundsCenterY = (itemBounds.top() + itemBounds.bottom()) / 2.0F;
+        float slotCenterX = guiItemRenderState.x() + 8.0F;
+        float slotCenterY = guiItemRenderState.y() + 8.0F;
+        poseStack.translate((slotCenterX - itemBoundsCenterX) / 16.0F, (itemBoundsCenterY - slotCenterY) / 16.0F, 0.0F);
+        TrackingItemStackRenderState itemStackRenderState = guiItemRenderState.itemStackRenderState();
+        boolean flat = !itemStackRenderState.usesBlockLight();
+        if (flat) {
             Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         } else {
             Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
@@ -63,24 +63,24 @@ public class OversizedItemRenderer extends PictureInPictureRenderer<OversizedIte
 
         FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
         SubmitNodeStorage submitNodeStorage = featureRenderDispatcher.getSubmitNodeStorage();
-        trackingItemStackRenderState.submit(poseStack, submitNodeStorage, 15728880, OverlayTexture.NO_OVERLAY, 0);
+        itemStackRenderState.submit(poseStack, submitNodeStorage, 15728880, OverlayTexture.NO_OVERLAY, 0);
         featureRenderDispatcher.renderAllFeatures();
-        this.modelOnTextureIdentity = trackingItemStackRenderState.getModelIdentity();
+        this.modelOnTextureIdentity = itemStackRenderState.getModelIdentity();
     }
 
-    public void blitTexture(OversizedItemRenderState oversizedItemRenderState, GuiRenderState guiRenderState) {
-        super.blitTexture(oversizedItemRenderState, guiRenderState);
+    public void blitTexture(final OversizedItemRenderState renderState, final GuiRenderState guiRenderState) {
+        super.blitTexture(renderState, guiRenderState);
         this.usedOnThisFrame = true;
     }
 
-    public boolean textureIsReadyToBlit(OversizedItemRenderState oversizedItemRenderState) {
-        TrackingItemStackRenderState trackingItemStackRenderState = oversizedItemRenderState.guiItemRenderState().itemStackRenderState();
-        return !trackingItemStackRenderState.isAnimated() && trackingItemStackRenderState.getModelIdentity().equals(this.modelOnTextureIdentity);
+    public boolean textureIsReadyToBlit(final OversizedItemRenderState renderState) {
+        TrackingItemStackRenderState itemStackRenderState = renderState.guiItemRenderState().itemStackRenderState();
+        return !itemStackRenderState.isAnimated() && itemStackRenderState.getModelIdentity().equals(this.modelOnTextureIdentity);
     }
 
     @Override
-    protected float getTranslateY(int i, int j) {
-        return i / 2.0F;
+    protected float getTranslateY(final int height, final int guiScale) {
+        return height / 2.0F;
     }
 
     @Override

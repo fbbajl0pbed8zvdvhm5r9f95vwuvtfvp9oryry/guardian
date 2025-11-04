@@ -3,12 +3,12 @@ package net.minecraft.util.thread;
 public abstract class ReentrantBlockableEventLoop<R extends Runnable> extends BlockableEventLoop<R> {
     private int reentrantCount;
 
-    public ReentrantBlockableEventLoop(String string) {
-        super(string);
+    public ReentrantBlockableEventLoop(final String name) {
+        super(name);
     }
 
     @Override
-    public boolean scheduleExecutables() {
+    protected boolean scheduleExecutables() {
         return this.runningTask() || super.scheduleExecutables();
     }
 
@@ -17,11 +17,11 @@ public abstract class ReentrantBlockableEventLoop<R extends Runnable> extends Bl
     }
 
     @Override
-    public void doRunTask(R runnable) {
+    protected void doRunTask(final R task) {
         this.reentrantCount++;
 
         try {
-            super.doRunTask(runnable);
+            super.doRunTask(task);
         } finally {
             this.reentrantCount--;
         }

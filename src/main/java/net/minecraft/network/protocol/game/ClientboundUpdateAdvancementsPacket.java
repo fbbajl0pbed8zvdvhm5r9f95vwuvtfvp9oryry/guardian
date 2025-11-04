@@ -12,7 +12,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePacketListener> {
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundUpdateAdvancementsPacket> STREAM_CODEC = Packet.codec(
@@ -20,38 +20,38 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
     );
     private final boolean reset;
     private final List<AdvancementHolder> added;
-    private final Set<ResourceLocation> removed;
-    private final Map<ResourceLocation, AdvancementProgress> progress;
+    private final Set<Identifier> removed;
+    private final Map<Identifier, AdvancementProgress> progress;
     private final boolean showAdvancements;
 
     public ClientboundUpdateAdvancementsPacket(
-        boolean bl, Collection<AdvancementHolder> collection, Set<ResourceLocation> set, Map<ResourceLocation, AdvancementProgress> map, boolean bl2
+        final boolean reset,
+        final Collection<AdvancementHolder> newAdvancements,
+        final Set<Identifier> removedAdvancements,
+        final Map<Identifier, AdvancementProgress> progress,
+        final boolean showAdvancements
     ) {
-        this.reset = bl;
-        this.added = List.copyOf(collection);
-        this.removed = Set.copyOf(set);
-        this.progress = Map.copyOf(map);
-        this.showAdvancements = bl2;
+        this.reset = reset;
+        this.added = List.copyOf(newAdvancements);
+        this.removed = Set.copyOf(removedAdvancements);
+        this.progress = Map.copyOf(progress);
+        this.showAdvancements = showAdvancements;
     }
 
-    private ClientboundUpdateAdvancementsPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.reset = registryFriendlyByteBuf.readBoolean();
-        this.added = AdvancementHolder.LIST_STREAM_CODEC.decode(registryFriendlyByteBuf);
-        this.removed = registryFriendlyByteBuf.readCollection(Sets::newLinkedHashSetWithExpectedSize, FriendlyByteBuf::readResourceLocation);
-        this.progress = registryFriendlyByteBuf.readMap(FriendlyByteBuf::readResourceLocation, AdvancementProgress::fromNetwork);
-        this.showAdvancements = registryFriendlyByteBuf.readBoolean();
+    private ClientboundUpdateAdvancementsPacket(final RegistryFriendlyByteBuf input) {
+        this.reset = input.readBoolean();
+        this.added = AdvancementHolder.LIST_STREAM_CODEC.decode(input);
+        this.removed = input.readCollection(Sets::newLinkedHashSetWithExpectedSize, FriendlyByteBuf::readIdentifier);
+        this.progress = input.readMap(FriendlyByteBuf::readIdentifier, AdvancementProgress::fromNetwork);
+        this.showAdvancements = input.readBoolean();
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeBoolean(this.reset);
-        AdvancementHolder.LIST_STREAM_CODEC.encode(registryFriendlyByteBuf, this.added);
-        registryFriendlyByteBuf.writeCollection(this.removed, FriendlyByteBuf::writeResourceLocation);
-        registryFriendlyByteBuf.writeMap(
-            this.progress,
-            FriendlyByteBuf::writeResourceLocation,
-            (friendlyByteBuf, advancementProgress) -> advancementProgress.serializeToNetwork(friendlyByteBuf)
-        );
-        registryFriendlyByteBuf.writeBoolean(this.showAdvancements);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeBoolean(this.reset);
+        AdvancementHolder.LIST_STREAM_CODEC.encode(output, this.added);
+        output.writeCollection(this.removed, FriendlyByteBuf::writeIdentifier);
+        output.writeMap(this.progress, FriendlyByteBuf::writeIdentifier, (buffer, value) -> value.serializeToNetwork(buffer));
+        output.writeBoolean(this.showAdvancements);
     }
 
     @Override
@@ -59,19 +59,19 @@ public class ClientboundUpdateAdvancementsPacket implements Packet<ClientGamePac
         return GamePacketTypes.CLIENTBOUND_UPDATE_ADVANCEMENTS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleUpdateAdvancementsPacket(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleUpdateAdvancementsPacket(this);
     }
 
     public List<AdvancementHolder> getAdded() {
         return this.added;
     }
 
-    public Set<ResourceLocation> getRemoved() {
+    public Set<Identifier> getRemoved() {
         return this.removed;
     }
 
-    public Map<ResourceLocation, AdvancementProgress> getProgress() {
+    public Map<Identifier, AdvancementProgress> getProgress() {
         return this.progress;
     }
 

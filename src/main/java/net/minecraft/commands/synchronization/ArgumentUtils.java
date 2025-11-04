@@ -25,116 +25,116 @@ public class ArgumentUtils {
     private static final byte NUMBER_FLAG_MIN = 1;
     private static final byte NUMBER_FLAG_MAX = 2;
 
-    public static int createNumberFlags(boolean bl, boolean bl2) {
-        int i = 0;
-        if (bl) {
-            i |= 1;
+    public static int createNumberFlags(final boolean hasMin, final boolean hasMax) {
+        int result = 0;
+        if (hasMin) {
+            result |= 1;
         }
 
-        if (bl2) {
-            i |= 2;
+        if (hasMax) {
+            result |= 2;
         }
 
-        return i;
+        return result;
     }
 
-    public static boolean numberHasMin(byte b) {
-        return (b & 1) != 0;
+    public static boolean numberHasMin(final byte flags) {
+        return (flags & 1) != 0;
     }
 
-    public static boolean numberHasMax(byte b) {
-        return (b & 2) != 0;
+    public static boolean numberHasMax(final byte flags) {
+        return (flags & 2) != 0;
     }
 
     private static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void serializeArgumentCap(
-        JsonObject jsonObject, ArgumentTypeInfo<A, T> argumentTypeInfo, ArgumentTypeInfo.Template<A> template
+        final JsonObject result, final ArgumentTypeInfo<A, T> info, final ArgumentTypeInfo.Template<A> argumentType
     ) {
-        argumentTypeInfo.serializeToJson((T)template, jsonObject);
+        info.serializeToJson((T)argumentType, result);
     }
 
-    private static <T extends ArgumentType<?>> void serializeArgumentToJson(JsonObject jsonObject, T argumentType) {
-        ArgumentTypeInfo.Template<T> template = ArgumentTypeInfos.unpack(argumentType);
-        jsonObject.addProperty("type", "argument");
-        jsonObject.addProperty("parser", String.valueOf(BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getKey(template.type())));
-        JsonObject jsonObject2 = new JsonObject();
-        serializeArgumentCap(jsonObject2, template.type(), template);
-        if (!jsonObject2.isEmpty()) {
-            jsonObject.add("properties", jsonObject2);
+    private static <T extends ArgumentType<?>> void serializeArgumentToJson(final JsonObject result, final T argument) {
+        ArgumentTypeInfo.Template<T> template = ArgumentTypeInfos.unpack(argument);
+        result.addProperty("type", "argument");
+        result.addProperty("parser", String.valueOf(BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getKey(template.type())));
+        JsonObject type = new JsonObject();
+        serializeArgumentCap(type, template.type(), template);
+        if (!type.isEmpty()) {
+            result.add("properties", type);
         }
     }
 
-    public static <S> JsonObject serializeNodeToJson(CommandDispatcher<S> commandDispatcher, CommandNode<S> commandNode) {
-        JsonObject jsonObject = new JsonObject();
-        switch (commandNode) {
-            case RootCommandNode<S> rootCommandNode:
-                jsonObject.addProperty("type", "root");
+    public static <S> JsonObject serializeNodeToJson(final CommandDispatcher<S> dispatcher, final CommandNode<S> node) {
+        JsonObject result = new JsonObject();
+        switch (node) {
+            case RootCommandNode<S> rootNode:
+                result.addProperty("type", "root");
                 break;
-            case LiteralCommandNode<S> literalCommandNode:
-                jsonObject.addProperty("type", "literal");
+            case LiteralCommandNode<S> literalNode:
+                result.addProperty("type", "literal");
                 break;
-            case ArgumentCommandNode<S, ?> argumentCommandNode:
-                serializeArgumentToJson(jsonObject, argumentCommandNode.getType());
+            case ArgumentCommandNode<S, ?> argumentNode:
+                serializeArgumentToJson(result, argumentNode.getType());
                 break;
             default:
-                LOGGER.error("Could not serialize node {} ({})!", commandNode, commandNode.getClass());
-                jsonObject.addProperty("type", "unknown");
+                LOGGER.error("Could not serialize node {} ({})!", node, node.getClass());
+                result.addProperty("type", "unknown");
         }
 
-        Collection<CommandNode<S>> collection = commandNode.getChildren();
-        if (!collection.isEmpty()) {
-            JsonObject jsonObject2 = new JsonObject();
+        Collection<CommandNode<S>> children = node.getChildren();
+        if (!children.isEmpty()) {
+            JsonObject childrenObject = new JsonObject();
 
-            for (CommandNode<S> commandNode2 : collection) {
-                jsonObject2.add(commandNode2.getName(), serializeNodeToJson(commandDispatcher, commandNode2));
+            for (CommandNode<S> child : children) {
+                childrenObject.add(child.getName(), serializeNodeToJson(dispatcher, child));
             }
 
-            jsonObject.add("children", jsonObject2);
+            result.add("children", childrenObject);
         }
 
-        if (commandNode.getCommand() != null) {
-            jsonObject.addProperty("executable", true);
+        if (node.getCommand() != null) {
+            result.addProperty("executable", true);
         }
 
-        if (commandNode.getRequirement() instanceof PermissionProviderCheck<?> permissionProviderCheck) {
-            JsonElement jsonElement = PermissionCheck.CODEC
-                .encodeStart(JsonOps.INSTANCE, permissionProviderCheck.test())
-                .getOrThrow(stringx -> new IllegalStateException("Failed to serialize requirement: " + stringx));
-            jsonObject.add("permissions", jsonElement);
+        if (node.getRequirement() instanceof PermissionProviderCheck<?> permissionCheck) {
+            JsonElement permissions = PermissionCheck.CODEC
+                .encodeStart(JsonOps.INSTANCE, permissionCheck.test())
+                .getOrThrow(error -> new IllegalStateException("Failed to serialize requirement: " + error));
+            result.add("permissions", permissions);
         }
 
-        if (commandNode.getRedirect() != null) {
-            Collection<String> collection2 = commandDispatcher.getPath(commandNode.getRedirect());
-            if (!collection2.isEmpty()) {
-                JsonArray jsonArray = new JsonArray();
+        if (node.getRedirect() != null) {
+            Collection<String> path = dispatcher.getPath(node.getRedirect());
+            if (!path.isEmpty()) {
+                JsonArray target = new JsonArray();
 
-                for (String string : collection2) {
-                    jsonArray.add(string);
+                for (String piece : path) {
+                    target.add(piece);
                 }
 
-                jsonObject.add("redirect", jsonArray);
+                result.add("redirect", target);
             }
         }
 
-        return jsonObject;
+        return result;
     }
 
-    public static <T> Set<ArgumentType<?>> findUsedArgumentTypes(CommandNode<T> commandNode) {
-        Set<CommandNode<T>> set = new ReferenceOpenHashSet<>();
-        Set<ArgumentType<?>> set2 = new HashSet<>();
-        findUsedArgumentTypes(commandNode, set2, set);
-        return set2;
+    public static <T> Set<ArgumentType<?>> findUsedArgumentTypes(final CommandNode<T> node) {
+        Set<CommandNode<T>> visitedNodes = new ReferenceOpenHashSet<>();
+        Set<ArgumentType<?>> result = new HashSet<>();
+        findUsedArgumentTypes(node, result, visitedNodes);
+        return result;
     }
 
-    private static <T> void findUsedArgumentTypes(CommandNode<T> commandNode, Set<ArgumentType<?>> set, Set<CommandNode<T>> set2) {
-        if (set2.add(commandNode)) {
-            if (commandNode instanceof ArgumentCommandNode<T, ?> argumentCommandNode) {
-                set.add(argumentCommandNode.getType());
+    private static <T> void findUsedArgumentTypes(final CommandNode<T> node, final Set<ArgumentType<?>> output, final Set<CommandNode<T>> visitedNodes) {
+        if (visitedNodes.add(node)) {
+            if (node instanceof ArgumentCommandNode<T, ?> arg) {
+                output.add(arg.getType());
             }
 
-            commandNode.getChildren().forEach(commandNodex -> findUsedArgumentTypes(commandNodex, set, set2));
-            CommandNode<T> commandNode2 = commandNode.getRedirect();
-            if (commandNode2 != null) {
-                findUsedArgumentTypes(commandNode2, set, set2);
+            node.getChildren().forEach(child -> findUsedArgumentTypes((CommandNode<T>)child, output, visitedNodes));
+            CommandNode<T> redirect = node.getRedirect();
+            if (redirect != null) {
+                findUsedArgumentTypes(redirect, output, visitedNodes);
             }
         }
     }

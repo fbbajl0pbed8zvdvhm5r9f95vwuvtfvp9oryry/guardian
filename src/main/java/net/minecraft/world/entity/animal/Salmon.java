@@ -34,8 +34,8 @@ public class Salmon extends AbstractSchoolingFish {
     private static final String TAG_TYPE = "type";
     private static final EntityDataAccessor<Integer> DATA_TYPE = SynchedEntityData.defineId(Salmon.class, EntityDataSerializers.INT);
 
-    public Salmon(EntityType<? extends Salmon> entityType, Level level) {
-        super(entityType, level);
+    public Salmon(final EntityType<? extends Salmon> type, final Level level) {
+        super(type, level);
         this.refreshDimensions();
     }
 
@@ -60,7 +60,7 @@ public class Salmon extends AbstractSchoolingFish {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.SALMON_HURT;
     }
 
@@ -70,38 +70,38 @@ public class Salmon extends AbstractSchoolingFish {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_TYPE, Salmon.Variant.DEFAULT.id());
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_TYPE, Salmon.Variant.DEFAULT.id());
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (DATA_TYPE.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_TYPE.equals(accessor)) {
             this.refreshDimensions();
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("type", Salmon.Variant.CODEC, this.getVariant());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("type", Salmon.Variant.CODEC, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setVariant(valueInput.read("type", Salmon.Variant.CODEC).orElse(Salmon.Variant.DEFAULT));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setVariant(input.read("type", Salmon.Variant.CODEC).orElse(Salmon.Variant.DEFAULT));
     }
 
     @Override
-    public void saveToBucketTag(ItemStack itemStack) {
-        Bucketable.saveDefaultDataToBucketTag(this, itemStack);
-        itemStack.copyFrom(DataComponents.SALMON_SIZE, this);
+    public void saveToBucketTag(final ItemStack bucket) {
+        Bucketable.saveDefaultDataToBucketTag(this, bucket);
+        bucket.copyFrom(DataComponents.SALMON_SIZE, this);
     }
 
-    private void setVariant(Salmon.Variant variant) {
+    private void setVariant(final Salmon.Variant variant) {
         this.entityData.set(DATA_TYPE, variant.id);
     }
 
@@ -110,41 +110,36 @@ public class Salmon extends AbstractSchoolingFish {
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.SALMON_SIZE
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.SALMON_SIZE ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.SALMON_SIZE);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.SALMON_SIZE);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.SALMON_SIZE) {
-            this.setVariant(castComponentValue(DataComponents.SALMON_SIZE, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.SALMON_SIZE) {
+            this.setVariant(castComponentValue(DataComponents.SALMON_SIZE, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
         WeightedList.Builder<Salmon.Variant> builder = WeightedList.builder();
         builder.add(Salmon.Variant.SMALL, 30);
         builder.add(Salmon.Variant.MEDIUM, 50);
         builder.add(Salmon.Variant.LARGE, 15);
         builder.build().getRandom(this.random).ifPresent(this::setVariant);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     public float getSalmonScale() {
@@ -152,7 +147,7 @@ public class Salmon extends AbstractSchoolingFish {
     }
 
     @Override
-    protected EntityDimensions getDefaultDimensions(Pose pose) {
+    protected EntityDimensions getDefaultDimensions(final Pose pose) {
         return super.getDefaultDimensions(pose).scale(this.getSalmonScale());
     }
 
@@ -163,16 +158,16 @@ public class Salmon extends AbstractSchoolingFish {
 
         public static final Salmon.Variant DEFAULT = MEDIUM;
         public static final StringRepresentable.EnumCodec<Salmon.Variant> CODEC = StringRepresentable.fromEnum(Salmon.Variant::values);
-        static final IntFunction<Salmon.Variant> BY_ID = ByIdMap.continuous(Salmon.Variant::id, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
+        private static final IntFunction<Salmon.Variant> BY_ID = ByIdMap.continuous(Salmon.Variant::id, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
         public static final StreamCodec<ByteBuf, Salmon.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Salmon.Variant::id);
         private final String name;
-        final int id;
-        final float boundingBoxScale;
+        private final int id;
+        private final float boundingBoxScale;
 
-        Variant(final String string, final int i, final float f) {
-            this.name = string;
-            this.id = i;
-            this.boundingBoxScale = f;
+        Variant(final String name, final int id, final float boundingBoxScale) {
+            this.name = name;
+            this.id = id;
+            this.boundingBoxScale = boundingBoxScale;
         }
 
         @Override
@@ -180,7 +175,7 @@ public class Salmon extends AbstractSchoolingFish {
             return this.name;
         }
 
-        int id() {
+        private int id() {
             return this.id;
         }
     }

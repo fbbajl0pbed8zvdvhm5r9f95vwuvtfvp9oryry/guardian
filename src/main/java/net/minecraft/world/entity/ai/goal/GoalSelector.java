@@ -25,27 +25,27 @@ public class GoalSelector {
     private final Set<WrappedGoal> availableGoals = new ObjectLinkedOpenHashSet<>();
     private final EnumSet<Goal.Flag> disabledFlags = EnumSet.noneOf(Goal.Flag.class);
 
-    public void addGoal(int i, Goal goal) {
-        this.availableGoals.add(new WrappedGoal(i, goal));
+    public void addGoal(final int prio, final Goal goal) {
+        this.availableGoals.add(new WrappedGoal(prio, goal));
     }
 
-    public void removeAllGoals(Predicate<Goal> predicate) {
-        this.availableGoals.removeIf(wrappedGoal -> predicate.test(wrappedGoal.getGoal()));
+    public void removeAllGoals(final Predicate<Goal> predicate) {
+        this.availableGoals.removeIf(goal -> predicate.test(goal.getGoal()));
     }
 
-    public void removeGoal(Goal goal) {
-        for (WrappedGoal wrappedGoal : this.availableGoals) {
-            if (wrappedGoal.getGoal() == goal && wrappedGoal.isRunning()) {
-                wrappedGoal.stop();
+    public void removeGoal(final Goal toRemove) {
+        for (WrappedGoal availableGoal : this.availableGoals) {
+            if (availableGoal.getGoal() == toRemove && availableGoal.isRunning()) {
+                availableGoal.stop();
             }
         }
 
-        this.availableGoals.removeIf(wrappedGoalx -> wrappedGoalx.getGoal() == goal);
+        this.availableGoals.removeIf(goal -> goal.getGoal() == toRemove);
     }
 
-    private static boolean goalContainsAnyFlags(WrappedGoal wrappedGoal, EnumSet<Goal.Flag> enumSet) {
-        for (Goal.Flag flag : wrappedGoal.getFlags()) {
-            if (enumSet.contains(flag)) {
+    private static boolean goalContainsAnyFlags(final WrappedGoal goal, final EnumSet<Goal.Flag> disabledFlags) {
+        for (Goal.Flag flag : goal.getFlags()) {
+            if (disabledFlags.contains(flag)) {
                 return true;
             }
         }
@@ -53,9 +53,9 @@ public class GoalSelector {
         return false;
     }
 
-    private static boolean goalCanBeReplacedForAllFlags(WrappedGoal wrappedGoal, Map<Goal.Flag, WrappedGoal> map) {
-        for (Goal.Flag flag : wrappedGoal.getFlags()) {
-            if (!map.getOrDefault(flag, NO_GOAL).canBeReplacedBy(wrappedGoal)) {
+    private static boolean goalCanBeReplacedForAllFlags(final WrappedGoal goal, final Map<Goal.Flag, WrappedGoal> lockedFlags) {
+        for (Goal.Flag flag : goal.getFlags()) {
+            if (!lockedFlags.getOrDefault(flag, NO_GOAL).canBeReplacedBy(goal)) {
                 return false;
             }
         }
@@ -64,65 +64,62 @@ public class GoalSelector {
     }
 
     public void tick() {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("goalCleanup");
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("goalCleanup");
 
-        for (WrappedGoal wrappedGoal : this.availableGoals) {
-            if (wrappedGoal.isRunning() && (goalContainsAnyFlags(wrappedGoal, this.disabledFlags) || !wrappedGoal.canContinueToUse())) {
-                wrappedGoal.stop();
+        for (WrappedGoal goal : this.availableGoals) {
+            if (goal.isRunning() && (goalContainsAnyFlags(goal, this.disabledFlags) || !goal.canContinueToUse())) {
+                goal.stop();
             }
         }
 
         this.lockedFlags.entrySet().removeIf(entry -> !entry.getValue().isRunning());
-        profilerFiller.pop();
-        profilerFiller.push("goalUpdate");
+        profiler.pop();
+        profiler.push("goalUpdate");
 
-        for (WrappedGoal wrappedGoal2 : this.availableGoals) {
-            if (!wrappedGoal2.isRunning()
-                && !goalContainsAnyFlags(wrappedGoal2, this.disabledFlags)
-                && goalCanBeReplacedForAllFlags(wrappedGoal2, this.lockedFlags)
-                && wrappedGoal2.canUse()) {
-                for (Goal.Flag flag : wrappedGoal2.getFlags()) {
-                    WrappedGoal wrappedGoal3 = this.lockedFlags.getOrDefault(flag, NO_GOAL);
-                    wrappedGoal3.stop();
-                    this.lockedFlags.put(flag, wrappedGoal2);
+        for (WrappedGoal goal : this.availableGoals) {
+            if (!goal.isRunning() && !goalContainsAnyFlags(goal, this.disabledFlags) && goalCanBeReplacedForAllFlags(goal, this.lockedFlags) && goal.canUse()) {
+                for (Goal.Flag flag : goal.getFlags()) {
+                    WrappedGoal currentGoal = this.lockedFlags.getOrDefault(flag, NO_GOAL);
+                    currentGoal.stop();
+                    this.lockedFlags.put(flag, goal);
                 }
 
-                wrappedGoal2.start();
+                goal.start();
             }
         }
 
-        profilerFiller.pop();
+        profiler.pop();
         this.tickRunningGoals(true);
     }
 
-    public void tickRunningGoals(boolean bl) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("goalTick");
+    public void tickRunningGoals(final boolean forceTickAllRunningGoals) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("goalTick");
 
-        for (WrappedGoal wrappedGoal : this.availableGoals) {
-            if (wrappedGoal.isRunning() && (bl || wrappedGoal.requiresUpdateEveryTick())) {
-                wrappedGoal.tick();
+        for (WrappedGoal goal : this.availableGoals) {
+            if (goal.isRunning() && (forceTickAllRunningGoals || goal.requiresUpdateEveryTick())) {
+                goal.tick();
             }
         }
 
-        profilerFiller.pop();
+        profiler.pop();
     }
 
     public Set<WrappedGoal> getAvailableGoals() {
         return this.availableGoals;
     }
 
-    public void disableControlFlag(Goal.Flag flag) {
+    public void disableControlFlag(final Goal.Flag flag) {
         this.disabledFlags.add(flag);
     }
 
-    public void enableControlFlag(Goal.Flag flag) {
+    public void enableControlFlag(final Goal.Flag flag) {
         this.disabledFlags.remove(flag);
     }
 
-    public void setControlFlag(Goal.Flag flag, boolean bl) {
-        if (bl) {
+    public void setControlFlag(final Goal.Flag flag, final boolean enabled) {
+        if (enabled) {
             this.enableControlFlag(flag);
         } else {
             this.disableControlFlag(flag);

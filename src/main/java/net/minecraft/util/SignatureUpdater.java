@@ -8,7 +8,7 @@ public interface SignatureUpdater {
 
     @FunctionalInterface
     interface Output {
-        void update(byte[] bs) throws SignatureException;
+        void update(byte[] payload) throws SignatureException;
     }
 }
 

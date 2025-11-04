@@ -9,77 +9,75 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ScreenNarrationCollector {
-    int generation;
-    final Map<ScreenNarrationCollector.EntryKey, ScreenNarrationCollector.NarrationEntry> entries = Maps.newTreeMap(
-        Comparator.<ScreenNarrationCollector.EntryKey, NarratedElementType>comparing(entryKey -> entryKey.type).thenComparing(entryKey -> entryKey.depth)
+    private int generation;
+    private final Map<ScreenNarrationCollector.EntryKey, ScreenNarrationCollector.NarrationEntry> entries = Maps.newTreeMap(
+        Comparator.<ScreenNarrationCollector.EntryKey, NarratedElementType>comparing(e -> e.type).thenComparing(e -> e.depth)
     );
 
-    public void update(Consumer<NarrationElementOutput> consumer) {
+    public void update(final Consumer<NarrationElementOutput> updater) {
         this.generation++;
-        consumer.accept(new ScreenNarrationCollector.Output(0));
+        updater.accept(new ScreenNarrationCollector.Output(0));
     }
 
-    public String collectNarrationText(boolean bl) {
-        final StringBuilder stringBuilder = new StringBuilder();
-        Consumer<String> consumer = new Consumer<String>() {
+    public String collectNarrationText(final boolean force) {
+        final StringBuilder result = new StringBuilder();
+        Consumer<String> appender = new Consumer<String>() {
             private boolean firstEntry = true;
 
-            public void accept(String string) {
+            public void accept(final String s) {
                 if (!this.firstEntry) {
-                    stringBuilder.append(". ");
+                    result.append(". ");
                 }
 
                 this.firstEntry = false;
-                stringBuilder.append(string);
+                result.append(s);
             }
         };
-        this.entries.forEach((entryKey, narrationEntry) -> {
-            if (narrationEntry.generation == this.generation && (bl || !narrationEntry.alreadyNarrated)) {
-                narrationEntry.contents.getText(consumer);
-                narrationEntry.alreadyNarrated = true;
+        this.entries.forEach((k, v) -> {
+            if (v.generation == this.generation && (force || !v.alreadyNarrated)) {
+                v.contents.getText(appender);
+                v.alreadyNarrated = true;
             }
         });
-        return stringBuilder.toString();
+        return result.toString();
     }
 
     @Environment(EnvType.CLIENT)
-    record EntryKey(NarratedElementType type, int depth) {
+    private record EntryKey(NarratedElementType type, int depth) {
     }
 
     @Environment(EnvType.CLIENT)
-    static class NarrationEntry {
-        NarrationThunk<?> contents = NarrationThunk.EMPTY;
-        int generation = -1;
-        boolean alreadyNarrated;
+    private static class NarrationEntry {
+        private NarrationThunk<?> contents = NarrationThunk.EMPTY;
+        private int generation = -1;
+        private boolean alreadyNarrated;
 
-        public ScreenNarrationCollector.NarrationEntry update(int i, NarrationThunk<?> narrationThunk) {
-            if (!this.contents.equals(narrationThunk)) {
-                this.contents = narrationThunk;
+        public ScreenNarrationCollector.NarrationEntry update(final int generation, final NarrationThunk<?> contents) {
+            if (!this.contents.equals(contents)) {
+                this.contents = contents;
                 this.alreadyNarrated = false;
-            } else if (this.generation + 1 != i) {
+            } else if (this.generation + 1 != generation) {
                 this.alreadyNarrated = false;
             }
 
-            this.generation = i;
+            this.generation = generation;
             return this;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class Output implements NarrationElementOutput {
+    private class Output implements NarrationElementOutput {
         private final int depth;
 
-        Output(final int i) {
-            this.depth = i;
+        private Output(final int depth) {
+            this.depth = depth;
         }
 
         @Override
-        public void add(NarratedElementType narratedElementType, NarrationThunk<?> narrationThunk) {
+        public void add(final NarratedElementType type, final NarrationThunk<?> contents) {
             ScreenNarrationCollector.this.entries
-                .computeIfAbsent(
-                    new ScreenNarrationCollector.EntryKey(narratedElementType, this.depth), entryKey -> new ScreenNarrationCollector.NarrationEntry()
-                )
-                .update(ScreenNarrationCollector.this.generation, narrationThunk);
+                .computeIfAbsent(new ScreenNarrationCollector.EntryKey(type, this.depth), k -> new ScreenNarrationCollector.NarrationEntry())
+                .update(ScreenNarrationCollector.this.generation, contents);
         }
 
         @Override

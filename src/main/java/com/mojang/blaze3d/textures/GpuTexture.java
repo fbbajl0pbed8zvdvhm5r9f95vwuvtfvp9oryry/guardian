@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.textures;
 
-import com.mojang.blaze3d.DontObfuscate;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -9,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public abstract class GpuTexture implements AutoCloseable {
     public static final int USAGE_COPY_DST = 1;
     public static final int USAGE_COPY_SRC = 2;
@@ -25,22 +23,30 @@ public abstract class GpuTexture implements AutoCloseable {
     private final int usage;
     private final String label;
 
-    public GpuTexture(@GpuTexture.Usage int i, String string, TextureFormat textureFormat, int j, int k, int l, int m) {
-        this.usage = i;
-        this.label = string;
-        this.format = textureFormat;
-        this.width = j;
-        this.height = k;
-        this.depthOrLayers = l;
-        this.mipLevels = m;
+    public GpuTexture(
+        @GpuTexture.Usage final int usage,
+        final String label,
+        final TextureFormat format,
+        final int width,
+        final int height,
+        final int depthOrLayers,
+        final int mipLevels
+    ) {
+        this.usage = usage;
+        this.label = label;
+        this.format = format;
+        this.width = width;
+        this.height = height;
+        this.depthOrLayers = depthOrLayers;
+        this.mipLevels = mipLevels;
     }
 
-    public int getWidth(int i) {
-        return this.width >> i;
+    public int getWidth(final int mipLevel) {
+        return this.width >> mipLevel;
     }
 
-    public int getHeight(int i) {
-        return this.height >> i;
+    public int getHeight(final int mipLevel) {
+        return this.height >> mipLevel;
     }
 
     public int getDepthOrLayers() {

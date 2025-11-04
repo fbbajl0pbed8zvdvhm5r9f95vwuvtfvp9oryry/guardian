@@ -14,22 +14,22 @@ public class ClientboundSetBorderLerpSizePacket implements Packet<ClientGamePack
     private final double newSize;
     private final long lerpTime;
 
-    public ClientboundSetBorderLerpSizePacket(WorldBorder worldBorder) {
-        this.oldSize = worldBorder.getSize();
-        this.newSize = worldBorder.getLerpTarget();
-        this.lerpTime = worldBorder.getLerpTime();
+    public ClientboundSetBorderLerpSizePacket(final WorldBorder border) {
+        this.oldSize = border.getSize();
+        this.newSize = border.getLerpTarget();
+        this.lerpTime = border.getLerpTime();
     }
 
-    private ClientboundSetBorderLerpSizePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.oldSize = friendlyByteBuf.readDouble();
-        this.newSize = friendlyByteBuf.readDouble();
-        this.lerpTime = friendlyByteBuf.readVarLong();
+    private ClientboundSetBorderLerpSizePacket(final FriendlyByteBuf input) {
+        this.oldSize = input.readDouble();
+        this.newSize = input.readDouble();
+        this.lerpTime = input.readVarLong();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeDouble(this.oldSize);
-        friendlyByteBuf.writeDouble(this.newSize);
-        friendlyByteBuf.writeVarLong(this.lerpTime);
+    private void write(final FriendlyByteBuf output) {
+        output.writeDouble(this.oldSize);
+        output.writeDouble(this.newSize);
+        output.writeVarLong(this.lerpTime);
     }
 
     @Override
@@ -37,8 +37,8 @@ public class ClientboundSetBorderLerpSizePacket implements Packet<ClientGamePack
         return GamePacketTypes.CLIENTBOUND_SET_BORDER_LERP_SIZE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderLerpSize(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetBorderLerpSize(this);
     }
 
     public double getOldSize() {

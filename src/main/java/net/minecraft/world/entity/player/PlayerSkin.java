@@ -14,12 +14,12 @@ public record PlayerSkin(
     ClientAsset.Texture body, ClientAsset.@Nullable Texture cape, ClientAsset.@Nullable Texture elytra, PlayerModelType model, boolean secure
 ) {
     public static PlayerSkin insecure(
-        ClientAsset.Texture texture, ClientAsset.@Nullable Texture texture2, ClientAsset.@Nullable Texture texture3, PlayerModelType playerModelType
+        final ClientAsset.Texture body, final ClientAsset.@Nullable Texture cape, final ClientAsset.@Nullable Texture elytra, final PlayerModelType model
     ) {
-        return new PlayerSkin(texture, texture2, texture3, playerModelType, false);
+        return new PlayerSkin(body, cape, elytra, model, false);
     }
 
-    public PlayerSkin with(PlayerSkin.Patch patch) {
+    public PlayerSkin with(final PlayerSkin.Patch patch) {
         return patch.equals(PlayerSkin.Patch.EMPTY)
             ? this
             : insecure(
@@ -38,13 +38,13 @@ public record PlayerSkin(
     ) {
         public static final PlayerSkin.Patch EMPTY = new PlayerSkin.Patch(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
         public static final MapCodec<PlayerSkin.Patch> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     ClientAsset.ResourceTexture.CODEC.optionalFieldOf("texture").forGetter(PlayerSkin.Patch::body),
                     ClientAsset.ResourceTexture.CODEC.optionalFieldOf("cape").forGetter(PlayerSkin.Patch::cape),
                     ClientAsset.ResourceTexture.CODEC.optionalFieldOf("elytra").forGetter(PlayerSkin.Patch::elytra),
                     PlayerModelType.CODEC.optionalFieldOf("model").forGetter(PlayerSkin.Patch::model)
                 )
-                .apply(instance, PlayerSkin.Patch::create)
+                .apply(i, PlayerSkin.Patch::create)
         );
         public static final StreamCodec<ByteBuf, PlayerSkin.Patch> STREAM_CODEC = StreamCodec.composite(
             ClientAsset.ResourceTexture.STREAM_CODEC.apply(ByteBufCodecs::optional),
@@ -59,14 +59,14 @@ public record PlayerSkin(
         );
 
         public static PlayerSkin.Patch create(
-            Optional<ClientAsset.ResourceTexture> optional,
-            Optional<ClientAsset.ResourceTexture> optional2,
-            Optional<ClientAsset.ResourceTexture> optional3,
-            Optional<PlayerModelType> optional4
+            final Optional<ClientAsset.ResourceTexture> texture,
+            final Optional<ClientAsset.ResourceTexture> capeTexture,
+            final Optional<ClientAsset.ResourceTexture> elytraTexture,
+            final Optional<PlayerModelType> model
         ) {
-            return optional.isEmpty() && optional2.isEmpty() && optional3.isEmpty() && optional4.isEmpty()
+            return texture.isEmpty() && capeTexture.isEmpty() && elytraTexture.isEmpty() && model.isEmpty()
                 ? EMPTY
-                : new PlayerSkin.Patch(optional, optional2, optional3, optional4);
+                : new PlayerSkin.Patch(texture, capeTexture, elytraTexture, model);
         }
     }
 }

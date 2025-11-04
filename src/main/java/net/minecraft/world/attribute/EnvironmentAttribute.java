@@ -2,8 +2,8 @@ package net.minecraft.world.attribute;
 
 import com.mojang.serialization.Codec;
 import java.util.Objects;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public class EnvironmentAttribute<Value> {
@@ -14,17 +14,24 @@ public class EnvironmentAttribute<Value> {
     private final boolean isPositional;
     private final boolean isSpatiallyInterpolated;
 
-    EnvironmentAttribute(AttributeType<Value> attributeType, Value object, AttributeRange<Value> attributeRange, boolean bl, boolean bl2, boolean bl3) {
-        this.type = attributeType;
-        this.defaultValue = object;
-        this.valueRange = attributeRange;
-        this.isSyncable = bl;
-        this.isPositional = bl2;
-        this.isSpatiallyInterpolated = bl3;
+    private EnvironmentAttribute(
+        final AttributeType<Value> type,
+        final Value defaultValue,
+        final AttributeRange<Value> valueRange,
+        final boolean isSyncable,
+        final boolean isPositional,
+        final boolean isSpatiallyInterpolated
+    ) {
+        this.type = type;
+        this.defaultValue = defaultValue;
+        this.valueRange = valueRange;
+        this.isSyncable = isSyncable;
+        this.isPositional = isPositional;
+        this.isSpatiallyInterpolated = isSpatiallyInterpolated;
     }
 
-    public static <Value> EnvironmentAttribute.Builder<Value> builder(AttributeType<Value> attributeType) {
-        return new EnvironmentAttribute.Builder<>(attributeType);
+    public static <Value> EnvironmentAttribute.Builder<Value> builder(final AttributeType<Value> type) {
+        return new EnvironmentAttribute.Builder<>(type);
     }
 
     public AttributeType<Value> type() {
@@ -39,8 +46,8 @@ public class EnvironmentAttribute<Value> {
         return this.type.valueCodec().validate(this.valueRange::validate);
     }
 
-    public Value sanitizeValue(Value object) {
-        return this.valueRange.sanitize(object);
+    public Value sanitizeValue(final Value value) {
+        return this.valueRange.sanitize(value);
     }
 
     public boolean isSyncable() {
@@ -68,17 +75,17 @@ public class EnvironmentAttribute<Value> {
         private boolean isPositional = true;
         private boolean isSpatiallyInterpolated = false;
 
-        public Builder(AttributeType<Value> attributeType) {
-            this.type = attributeType;
+        public Builder(final AttributeType<Value> type) {
+            this.type = type;
         }
 
-        public EnvironmentAttribute.Builder<Value> defaultValue(Value object) {
-            this.defaultValue = object;
+        public EnvironmentAttribute.Builder<Value> defaultValue(final Value defaultValue) {
+            this.defaultValue = defaultValue;
             return this;
         }
 
-        public EnvironmentAttribute.Builder<Value> valueRange(AttributeRange<Value> attributeRange) {
-            this.valueRange = attributeRange;
+        public EnvironmentAttribute.Builder<Value> valueRange(final AttributeRange<Value> valueRange) {
+            this.valueRange = valueRange;
             return this;
         }
 

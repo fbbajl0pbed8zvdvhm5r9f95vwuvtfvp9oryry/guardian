@@ -30,7 +30,7 @@ public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBe
         return CODEC;
     }
 
-    public SculkVeinBlock(BlockBehaviour.Properties properties) {
+    public SculkVeinBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -43,87 +43,87 @@ public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBe
         return this.sameSpaceSpreader;
     }
 
-    public static boolean regrow(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, Collection<Direction> collection) {
-        boolean bl = false;
-        BlockState blockState2 = Blocks.SCULK_VEIN.defaultBlockState();
+    public static boolean regrow(final LevelAccessor level, final BlockPos pos, final BlockState existing, final Collection<Direction> faces) {
+        boolean hasAtLeastOneFace = false;
+        BlockState newState = Blocks.SCULK_VEIN.defaultBlockState();
 
-        for (Direction direction : collection) {
-            if (canAttachTo(levelAccessor, blockPos, direction)) {
-                blockState2 = blockState2.setValue(getFaceProperty(direction), true);
-                bl = true;
+        for (Direction face : faces) {
+            if (canAttachTo(level, pos, face)) {
+                newState = newState.setValue(getFaceProperty(face), true);
+                hasAtLeastOneFace = true;
             }
         }
 
-        if (!bl) {
+        if (!hasAtLeastOneFace) {
             return false;
         }
 
-        if (!blockState.getFluidState().isEmpty()) {
-            blockState2 = blockState2.setValue(MultifaceBlock.WATERLOGGED, true);
+        if (!existing.getFluidState().isEmpty()) {
+            newState = newState.setValue(MultifaceBlock.WATERLOGGED, true);
         }
 
-        levelAccessor.setBlock(blockPos, blockState2, 3);
+        level.setBlock(pos, newState, 3);
         return true;
     }
 
     @Override
-    public void onDischarged(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.is(this)) {
-            for (Direction direction : DIRECTIONS) {
-                BooleanProperty booleanProperty = getFaceProperty(direction);
-                if (blockState.getValue(booleanProperty) && levelAccessor.getBlockState(blockPos.relative(direction)).is(Blocks.SCULK)) {
-                    blockState = blockState.setValue(booleanProperty, false);
+    public void onDischarged(final LevelAccessor level, BlockState state, final BlockPos pos, final RandomSource random) {
+        if (state.is(this)) {
+            for (Direction dir : DIRECTIONS) {
+                BooleanProperty sideProperty = getFaceProperty(dir);
+                if (state.getValue(sideProperty) && level.getBlockState(pos.relative(dir)).is(Blocks.SCULK)) {
+                    state = state.setValue(sideProperty, false);
                 }
             }
 
-            if (!hasAnyFace(blockState)) {
-                FluidState fluidState = levelAccessor.getFluidState(blockPos);
-                blockState = (fluidState.isEmpty() ? Blocks.AIR : Blocks.WATER).defaultBlockState();
+            if (!hasAnyFace(state)) {
+                FluidState fluidState = level.getFluidState(pos);
+                state = (fluidState.isEmpty() ? Blocks.AIR : Blocks.WATER).defaultBlockState();
             }
 
-            levelAccessor.setBlock(blockPos, blockState, 3);
-            SculkBehaviour.super.onDischarged(levelAccessor, blockState, blockPos, randomSource);
+            level.setBlock(pos, state, 3);
+            SculkBehaviour.super.onDischarged(level, state, pos, random);
         }
     }
 
     @Override
     public int attemptUseCharge(
-        SculkSpreader.ChargeCursor chargeCursor,
-        LevelAccessor levelAccessor,
-        BlockPos blockPos,
-        RandomSource randomSource,
-        SculkSpreader sculkSpreader,
-        boolean bl
+        final SculkSpreader.ChargeCursor cursor,
+        final LevelAccessor level,
+        final BlockPos originPos,
+        final RandomSource random,
+        final SculkSpreader spreader,
+        final boolean spreadVeins
     ) {
-        if (bl && this.attemptPlaceSculk(sculkSpreader, levelAccessor, chargeCursor.getPos(), randomSource)) {
-            return chargeCursor.getCharge() - 1;
+        if (spreadVeins && this.attemptPlaceSculk(spreader, level, cursor.getPos(), random)) {
+            return cursor.getCharge() - 1;
         } else {
-            return randomSource.nextInt(sculkSpreader.chargeDecayRate()) == 0 ? Mth.floor(chargeCursor.getCharge() * 0.5F) : chargeCursor.getCharge();
+            return random.nextInt(spreader.chargeDecayRate()) == 0 ? Mth.floor(cursor.getCharge() * 0.5F) : cursor.getCharge();
         }
     }
 
-    private boolean attemptPlaceSculk(SculkSpreader sculkSpreader, LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        TagKey<Block> tagKey = sculkSpreader.replaceableBlocks();
+    private boolean attemptPlaceSculk(final SculkSpreader spreader, final LevelAccessor level, final BlockPos pos, final RandomSource random) {
+        BlockState state = level.getBlockState(pos);
+        TagKey<Block> replaceTag = spreader.replaceableBlocks();
 
-        for (Direction direction : Direction.allShuffled(randomSource)) {
-            if (hasFace(blockState, direction)) {
-                BlockPos blockPos2 = blockPos.relative(direction);
-                BlockState blockState2 = levelAccessor.getBlockState(blockPos2);
-                if (blockState2.is(tagKey)) {
-                    BlockState blockState3 = Blocks.SCULK.defaultBlockState();
-                    levelAccessor.setBlock(blockPos2, blockState3, 3);
-                    Block.pushEntitiesUp(blockState2, blockState3, levelAccessor, blockPos2);
-                    levelAccessor.playSound(null, blockPos2, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 1.0F, 1.0F);
-                    this.veinSpreader.spreadAll(blockState3, levelAccessor, blockPos2, sculkSpreader.isWorldGeneration());
-                    Direction direction2 = direction.getOpposite();
+        for (Direction support : Direction.allShuffled(random)) {
+            if (hasFace(state, support)) {
+                BlockPos supportPos = pos.relative(support);
+                BlockState supportState = level.getBlockState(supportPos);
+                if (supportState.is(replaceTag)) {
+                    BlockState defaultSculk = Blocks.SCULK.defaultBlockState();
+                    level.setBlock(supportPos, defaultSculk, 3);
+                    Block.pushEntitiesUp(supportState, defaultSculk, level, supportPos);
+                    level.playSound(null, supportPos, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    this.veinSpreader.spreadAll(defaultSculk, level, supportPos, spreader.isWorldGeneration());
+                    Direction skip = support.getOpposite();
 
-                    for (Direction direction3 : DIRECTIONS) {
-                        if (direction3 != direction2) {
-                            BlockPos blockPos3 = blockPos2.relative(direction3);
-                            BlockState blockState4 = levelAccessor.getBlockState(blockPos3);
-                            if (blockState4.is(this)) {
-                                this.onDischarged(levelAccessor, blockState4, blockPos3, randomSource);
+                    for (Direction veinBlocks : DIRECTIONS) {
+                        if (veinBlocks != skip) {
+                            BlockPos veinPos = supportPos.relative(veinBlocks);
+                            BlockState possibleVeinBlock = level.getBlockState(veinPos);
+                            if (possibleVeinBlock.is(this)) {
+                                this.onDischarged(level, possibleVeinBlock, veinPos, random);
                             }
                         }
                     }
@@ -136,13 +136,13 @@ public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBe
         return false;
     }
 
-    public static boolean hasSubstrateAccess(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos) {
-        if (!blockState.is(Blocks.SCULK_VEIN)) {
+    public static boolean hasSubstrateAccess(final LevelAccessor level, final BlockState state, final BlockPos pos) {
+        if (!state.is(Blocks.SCULK_VEIN)) {
             return false;
         }
 
         for (Direction direction : DIRECTIONS) {
-            if (hasFace(blockState, direction) && levelAccessor.getBlockState(blockPos.relative(direction)).is(BlockTags.SCULK_REPLACEABLE)) {
+            if (hasFace(state, direction) && level.getBlockState(pos.relative(direction)).is(BlockTags.SCULK_REPLACEABLE)) {
                 return true;
             }
         }
@@ -150,7 +150,7 @@ public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBe
         return false;
     }
 
-    class SculkVeinSpreaderConfig extends MultifaceSpreader.DefaultSpreaderConfig {
+    private class SculkVeinSpreaderConfig extends MultifaceSpreader.DefaultSpreaderConfig {
         private final MultifaceSpreader.SpreadType[] spreadTypes;
 
         public SculkVeinSpreaderConfig(final MultifaceSpreader.SpreadType... spreadTypes) {
@@ -159,23 +159,25 @@ public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBe
         }
 
         @Override
-        public boolean stateCanBeReplaced(BlockGetter blockGetter, BlockPos blockPos, BlockPos blockPos2, Direction direction, BlockState blockState) {
-            BlockState blockState2 = blockGetter.getBlockState(blockPos2.relative(direction));
-            if (!blockState2.is(Blocks.SCULK) && !blockState2.is(Blocks.SCULK_CATALYST) && !blockState2.is(Blocks.MOVING_PISTON)) {
-                if (blockPos.distManhattan(blockPos2) == 2) {
-                    BlockPos blockPos3 = blockPos.relative(direction.getOpposite());
-                    if (blockGetter.getBlockState(blockPos3).isFaceSturdy(blockGetter, blockPos3, direction)) {
+        public boolean stateCanBeReplaced(
+            final BlockGetter level, final BlockPos sourcePos, final BlockPos placementPos, final Direction placementDirection, final BlockState existingState
+        ) {
+            BlockState againstState = level.getBlockState(placementPos.relative(placementDirection));
+            if (!againstState.is(Blocks.SCULK) && !againstState.is(Blocks.SCULK_CATALYST) && !againstState.is(Blocks.MOVING_PISTON)) {
+                if (sourcePos.distManhattan(placementPos) == 2) {
+                    BlockPos neighourPos = sourcePos.relative(placementDirection.getOpposite());
+                    if (level.getBlockState(neighourPos).isFaceSturdy(level, neighourPos, placementDirection)) {
                         return false;
                     }
                 }
 
-                FluidState fluidState = blockState.getFluidState();
+                FluidState fluidState = existingState.getFluidState();
                 if (!fluidState.isEmpty() && !fluidState.is(Fluids.WATER)) {
                     return false;
                 } else {
-                    return blockState.is(BlockTags.FIRE)
+                    return existingState.is(BlockTags.FIRE)
                         ? false
-                        : blockState.canBeReplaced() || super.stateCanBeReplaced(blockGetter, blockPos, blockPos2, direction, blockState);
+                        : existingState.canBeReplaced() || super.stateCanBeReplaced(level, sourcePos, placementPos, placementDirection, existingState);
                 }
             } else {
                 return false;
@@ -188,8 +190,8 @@ public class SculkVeinBlock extends MultifaceSpreadeableBlock implements SculkBe
         }
 
         @Override
-        public boolean isOtherBlockValidAsSource(BlockState blockState) {
-            return !blockState.is(Blocks.SCULK_VEIN);
+        public boolean isOtherBlockValidAsSource(final BlockState state) {
+            return !state.is(Blocks.SCULK_VEIN);
         }
     }
 }

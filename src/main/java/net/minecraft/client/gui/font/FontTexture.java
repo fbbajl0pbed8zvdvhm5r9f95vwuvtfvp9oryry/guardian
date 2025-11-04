@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.glyphs.BakedSheetGlyph;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.Dumpable;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -24,38 +24,38 @@ public class FontTexture extends AbstractTexture implements Dumpable {
     private final boolean colored;
     private final FontTexture.Node root;
 
-    public FontTexture(Supplier<String> supplier, GlyphRenderTypes glyphRenderTypes, boolean bl) {
-        this.colored = bl;
+    public FontTexture(final Supplier<String> label, final GlyphRenderTypes renderTypes, final boolean colored) {
+        this.colored = colored;
         this.root = new FontTexture.Node(0, 0, 256, 256);
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture(supplier, 7, bl ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1, 1);
+        GpuDevice device = RenderSystem.getDevice();
+        this.texture = device.createTexture(label, 7, colored ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1, 1);
         this.sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST);
-        this.textureView = gpuDevice.createTextureView(this.texture);
-        this.renderTypes = glyphRenderTypes;
+        this.textureView = device.createTextureView(this.texture);
+        this.renderTypes = renderTypes;
     }
 
-    public @Nullable BakedSheetGlyph add(GlyphInfo glyphInfo, GlyphBitmap glyphBitmap) {
-        if (glyphBitmap.isColored() != this.colored) {
+    public @Nullable BakedSheetGlyph add(final GlyphInfo info, final GlyphBitmap glyph) {
+        if (glyph.isColored() != this.colored) {
             return null;
         } else {
-            FontTexture.Node node = this.root.insert(glyphBitmap);
+            FontTexture.Node node = this.root.insert(glyph);
             if (node != null) {
-                glyphBitmap.upload(node.x, node.y, this.getTexture());
-                float f = 256.0F;
-                float g = 256.0F;
-                float h = 0.01F;
+                glyph.upload(node.x, node.y, this.getTexture());
+                float width = 256.0F;
+                float height = 256.0F;
+                float nudge = 0.01F;
                 return new BakedSheetGlyph(
-                    glyphInfo,
+                    info,
                     this.renderTypes,
                     this.getTextureView(),
                     (node.x + 0.01F) / 256.0F,
-                    (node.x - 0.01F + glyphBitmap.getPixelWidth()) / 256.0F,
+                    (node.x - 0.01F + glyph.getPixelWidth()) / 256.0F,
                     (node.y + 0.01F) / 256.0F,
-                    (node.y - 0.01F + glyphBitmap.getPixelHeight()) / 256.0F,
-                    glyphBitmap.getLeft(),
-                    glyphBitmap.getRight(),
-                    glyphBitmap.getTop(),
-                    glyphBitmap.getBottom()
+                    (node.y - 0.01F + glyph.getPixelHeight()) / 256.0F,
+                    glyph.getLeft(),
+                    glyph.getRight(),
+                    glyph.getTop(),
+                    glyph.getBottom()
                 );
             } else {
                 return null;
@@ -64,65 +64,65 @@ public class FontTexture extends AbstractTexture implements Dumpable {
     }
 
     @Override
-    public void dumpContents(ResourceLocation resourceLocation, Path path) {
+    public void dumpContents(final Identifier selfId, final Path dir) {
         if (this.texture != null) {
-            String string = resourceLocation.toDebugFileName();
-            TextureUtil.writeAsPNG(path, string, this.texture, 0, i -> (i & 0xFF000000) == 0 ? -16777216 : i);
+            String outputId = selfId.toDebugFileName();
+            TextureUtil.writeAsPNG(dir, outputId, this.texture, 0, argb -> (argb & 0xFF000000) == 0 ? -16777216 : argb);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Node {
-        final int x;
-        final int y;
+    private static class Node {
+        private final int x;
+        private final int y;
         private final int width;
         private final int height;
         private FontTexture.@Nullable Node left;
         private FontTexture.@Nullable Node right;
         private boolean occupied;
 
-        Node(int i, int j, int k, int l) {
-            this.x = i;
-            this.y = j;
-            this.width = k;
-            this.height = l;
+        private Node(final int x, final int y, final int width, final int height) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
         }
 
-        FontTexture.@Nullable Node insert(GlyphBitmap glyphBitmap) {
+        FontTexture.@Nullable Node insert(final GlyphBitmap glyph) {
             if (this.left != null && this.right != null) {
-                FontTexture.Node node = this.left.insert(glyphBitmap);
-                if (node == null) {
-                    node = this.right.insert(glyphBitmap);
+                FontTexture.Node newNode = this.left.insert(glyph);
+                if (newNode == null) {
+                    newNode = this.right.insert(glyph);
                 }
 
-                return node;
+                return newNode;
             } else {
                 if (this.occupied) {
                     return null;
                 }
 
-                int i = glyphBitmap.getPixelWidth();
-                int j = glyphBitmap.getPixelHeight();
-                if (i > this.width || j > this.height) {
+                int glyphWidth = glyph.getPixelWidth();
+                int glyphHeight = glyph.getPixelHeight();
+                if (glyphWidth > this.width || glyphHeight > this.height) {
                     return null;
                 }
 
-                if (i == this.width && j == this.height) {
+                if (glyphWidth == this.width && glyphHeight == this.height) {
                     this.occupied = true;
                     return this;
                 }
 
-                int k = this.width - i;
-                int l = this.height - j;
-                if (k > l) {
-                    this.left = new FontTexture.Node(this.x, this.y, i, this.height);
-                    this.right = new FontTexture.Node(this.x + i + 1, this.y, this.width - i - 1, this.height);
+                int deltaWidth = this.width - glyphWidth;
+                int deltaHeight = this.height - glyphHeight;
+                if (deltaWidth > deltaHeight) {
+                    this.left = new FontTexture.Node(this.x, this.y, glyphWidth, this.height);
+                    this.right = new FontTexture.Node(this.x + glyphWidth + 1, this.y, this.width - glyphWidth - 1, this.height);
                 } else {
-                    this.left = new FontTexture.Node(this.x, this.y, this.width, j);
-                    this.right = new FontTexture.Node(this.x, this.y + j + 1, this.width, this.height - j - 1);
+                    this.left = new FontTexture.Node(this.x, this.y, this.width, glyphHeight);
+                    this.right = new FontTexture.Node(this.x, this.y + glyphHeight + 1, this.width, this.height - glyphHeight - 1);
                 }
 
-                return this.left.insert(glyphBitmap);
+                return this.left.insert(glyph);
             }
         }
     }

@@ -28,22 +28,22 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     private LockCode lockKey = LockCode.NO_LOCK;
     private @Nullable Component name;
 
-    protected BaseContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected BaseContainerBlockEntity(final BlockEntityType<?> type, final BlockPos worldPosition, final BlockState blockState) {
+        super(type, worldPosition, blockState);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.lockKey = LockCode.fromTag(valueInput);
-        this.name = parseCustomNameSafe(valueInput, "CustomName");
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.lockKey = LockCode.fromTag(input);
+        this.name = parseCustomNameSafe(input, "CustomName");
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        this.lockKey.addToTag(valueOutput);
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        this.lockKey.addToTag(output);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
     }
 
     @Override
@@ -63,13 +63,13 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
 
     protected abstract Component getDefaultName();
 
-    public boolean canOpen(Player player) {
+    public boolean canOpen(final Player player) {
         return canUnlock(player, this.lockKey, this.getDisplayName());
     }
 
-    public static boolean canUnlock(Player player, LockCode lockCode, Component component) {
-        if (!player.isSpectator() && !lockCode.unlocksWith(player.getMainHandItem())) {
-            player.displayClientMessage(Component.translatable("container.isLocked", component), true);
+    public static boolean canUnlock(final Player player, final LockCode lock, final Component displayName) {
+        if (!player.isSpectator() && !lock.unlocksWith(player.getMainHandItem())) {
+            player.displayClientMessage(Component.translatable("container.isLocked", displayName), true);
             player.playNotifySound(SoundEvents.CHEST_LOCKED, SoundSource.BLOCKS, 1.0F, 1.0F);
             return false;
         } else {
@@ -83,7 +83,7 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
 
     protected abstract NonNullList<ItemStack> getItems();
 
-    protected abstract void setItems(NonNullList<ItemStack> nonNullList);
+    protected abstract void setItems(NonNullList<ItemStack> items);
 
     @Override
     public boolean isEmpty() {
@@ -97,34 +97,34 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        return this.getItems().get(i);
+    public ItemStack getItem(final int slot) {
+        return this.getItems().get(slot);
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
-        ItemStack itemStack = ContainerHelper.removeItem(this.getItems(), i, j);
-        if (!itemStack.isEmpty()) {
+    public ItemStack removeItem(final int slot, final int count) {
+        ItemStack result = ContainerHelper.removeItem(this.getItems(), slot, count);
+        if (!result.isEmpty()) {
             this.setChanged();
         }
 
-        return itemStack;
+        return result;
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int i) {
-        return ContainerHelper.takeItem(this.getItems(), i);
+    public ItemStack removeItemNoUpdate(final int slot) {
+        return ContainerHelper.takeItem(this.getItems(), slot);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
-        this.getItems().set(i, itemStack);
+    public void setItem(final int slot, final ItemStack itemStack) {
+        this.getItems().set(slot, itemStack);
         itemStack.limitSize(this.getMaxStackSize(itemStack));
         this.setChanged();
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
@@ -134,36 +134,36 @@ public abstract class BaseContainerBlockEntity extends BlockEntity implements Co
     }
 
     @Override
-    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        return this.canOpen(player) ? this.createMenu(i, inventory) : null;
+    public @Nullable AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
+        return this.canOpen(player) ? this.createMenu(containerId, inventory) : null;
     }
 
-    protected abstract AbstractContainerMenu createMenu(int i, Inventory inventory);
+    protected abstract AbstractContainerMenu createMenu(final int containerId, final Inventory inventory);
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        this.name = dataComponentGetter.get(DataComponents.CUSTOM_NAME);
-        this.lockKey = dataComponentGetter.getOrDefault(DataComponents.LOCK, LockCode.NO_LOCK);
-        dataComponentGetter.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.getItems());
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        this.name = components.get(DataComponents.CUSTOM_NAME);
+        this.lockKey = components.getOrDefault(DataComponents.LOCK, LockCode.NO_LOCK);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.getItems());
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.CUSTOM_NAME, this.name);
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CUSTOM_NAME, this.name);
         if (this.isLocked()) {
-            builder.set(DataComponents.LOCK, this.lockKey);
+            components.set(DataComponents.LOCK, this.lockKey);
         }
 
-        builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.getItems()));
+        components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.getItems()));
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("CustomName");
-        valueOutput.discard("lock");
-        valueOutput.discard("Items");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        output.discard("CustomName");
+        output.discard("lock");
+        output.discard("Items");
     }
 }
 

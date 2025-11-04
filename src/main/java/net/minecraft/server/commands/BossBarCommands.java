@@ -16,10 +16,10 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.bossevents.CustomBossEvents;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,10 +28,10 @@ import net.minecraft.world.entity.player.Player;
 
 public class BossBarCommands {
     private static final DynamicCommandExceptionType ERROR_ALREADY_EXISTS = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.bossbar.create.failed", object)
+        id -> Component.translatableEscape("commands.bossbar.create.failed", id)
     );
     private static final DynamicCommandExceptionType ERROR_DOESNT_EXIST = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.bossbar.unknown", object)
+        id -> Component.translatableEscape("commands.bossbar.unknown", id)
     );
     private static final SimpleCommandExceptionType ERROR_NO_PLAYER_CHANGE = new SimpleCommandExceptionType(
         Component.translatable("commands.bossbar.set.players.unchanged")
@@ -57,26 +57,22 @@ public class BossBarCommands {
     private static final SimpleCommandExceptionType ERROR_ALREADY_VISIBLE = new SimpleCommandExceptionType(
         Component.translatable("commands.bossbar.set.visibility.unchanged.visible")
     );
-    public static final SuggestionProvider<CommandSourceStack> SUGGEST_BOSS_BAR = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
-        commandContext.getSource().getServer().getCustomBossEvents().getIds(), suggestionsBuilder
+    public static final SuggestionProvider<CommandSourceStack> SUGGEST_BOSS_BAR = (c, b) -> SharedSuggestionProvider.suggestResource(
+        c.getSource().getServer().getCustomBossEvents().getIds(), b
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("bossbar")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("add")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .then(
-                                    Commands.argument("name", ComponentArgument.textComponent(commandBuildContext))
+                                    Commands.argument("name", ComponentArgument.textComponent(context))
                                         .executes(
-                                            commandContext -> createBar(
-                                                commandContext.getSource(),
-                                                ResourceLocationArgument.getId(commandContext, "id"),
-                                                ComponentArgument.getResolvedComponent(commandContext, "name")
-                                            )
+                                            c -> createBar(c.getSource(), IdentifierArgument.getId(c, "id"), ComponentArgument.getResolvedComponent(c, "name"))
                                         )
                                 )
                         )
@@ -84,183 +80,82 @@ public class BossBarCommands {
                 .then(
                     Commands.literal("remove")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
-                                .suggests(SUGGEST_BOSS_BAR)
-                                .executes(commandContext -> removeBar(commandContext.getSource(), getBossBar(commandContext)))
+                            Commands.argument("id", IdentifierArgument.id()).suggests(SUGGEST_BOSS_BAR).executes(c -> removeBar(c.getSource(), getBossBar(c)))
                         )
                 )
-                .then(Commands.literal("list").executes(commandContext -> listBars(commandContext.getSource())))
+                .then(Commands.literal("list").executes(c -> listBars(c.getSource())))
                 .then(
                     Commands.literal("set")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .suggests(SUGGEST_BOSS_BAR)
                                 .then(
                                     Commands.literal("name")
                                         .then(
-                                            Commands.argument("name", ComponentArgument.textComponent(commandBuildContext))
-                                                .executes(
-                                                    commandContext -> setName(
-                                                        commandContext.getSource(),
-                                                        getBossBar(commandContext),
-                                                        ComponentArgument.getResolvedComponent(commandContext, "name")
-                                                    )
-                                                )
+                                            Commands.argument("name", ComponentArgument.textComponent(context))
+                                                .executes(c -> setName(c.getSource(), getBossBar(c), ComponentArgument.getResolvedComponent(c, "name")))
                                         )
                                 )
                                 .then(
                                     Commands.literal("color")
-                                        .then(
-                                            Commands.literal("pink")
-                                                .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarColor.PINK
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("blue")
-                                                .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarColor.BLUE
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("red")
-                                                .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarColor.RED
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("green")
-                                                .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarColor.GREEN
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("yellow")
-                                                .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarColor.YELLOW
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("purple")
-                                                .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarColor.PURPLE
-                                                    )
-                                                )
-                                        )
-                                        .then(
-                                            Commands.literal("white")
-                                                .executes(
-                                                    commandContext -> setColor(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarColor.WHITE
-                                                    )
-                                                )
-                                        )
+                                        .then(Commands.literal("pink").executes(c -> setColor(c.getSource(), getBossBar(c), BossEvent.BossBarColor.PINK)))
+                                        .then(Commands.literal("blue").executes(c -> setColor(c.getSource(), getBossBar(c), BossEvent.BossBarColor.BLUE)))
+                                        .then(Commands.literal("red").executes(c -> setColor(c.getSource(), getBossBar(c), BossEvent.BossBarColor.RED)))
+                                        .then(Commands.literal("green").executes(c -> setColor(c.getSource(), getBossBar(c), BossEvent.BossBarColor.GREEN)))
+                                        .then(Commands.literal("yellow").executes(c -> setColor(c.getSource(), getBossBar(c), BossEvent.BossBarColor.YELLOW)))
+                                        .then(Commands.literal("purple").executes(c -> setColor(c.getSource(), getBossBar(c), BossEvent.BossBarColor.PURPLE)))
+                                        .then(Commands.literal("white").executes(c -> setColor(c.getSource(), getBossBar(c), BossEvent.BossBarColor.WHITE)))
                                 )
                                 .then(
                                     Commands.literal("style")
                                         .then(
                                             Commands.literal("progress")
-                                                .executes(
-                                                    commandContext -> setStyle(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarOverlay.PROGRESS
-                                                    )
-                                                )
+                                                .executes(c -> setStyle(c.getSource(), getBossBar(c), BossEvent.BossBarOverlay.PROGRESS))
                                         )
                                         .then(
                                             Commands.literal("notched_6")
-                                                .executes(
-                                                    commandContext -> setStyle(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarOverlay.NOTCHED_6
-                                                    )
-                                                )
+                                                .executes(c -> setStyle(c.getSource(), getBossBar(c), BossEvent.BossBarOverlay.NOTCHED_6))
                                         )
                                         .then(
                                             Commands.literal("notched_10")
-                                                .executes(
-                                                    commandContext -> setStyle(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarOverlay.NOTCHED_10
-                                                    )
-                                                )
+                                                .executes(c -> setStyle(c.getSource(), getBossBar(c), BossEvent.BossBarOverlay.NOTCHED_10))
                                         )
                                         .then(
                                             Commands.literal("notched_12")
-                                                .executes(
-                                                    commandContext -> setStyle(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarOverlay.NOTCHED_12
-                                                    )
-                                                )
+                                                .executes(c -> setStyle(c.getSource(), getBossBar(c), BossEvent.BossBarOverlay.NOTCHED_12))
                                         )
                                         .then(
                                             Commands.literal("notched_20")
-                                                .executes(
-                                                    commandContext -> setStyle(
-                                                        commandContext.getSource(), getBossBar(commandContext), BossEvent.BossBarOverlay.NOTCHED_20
-                                                    )
-                                                )
+                                                .executes(c -> setStyle(c.getSource(), getBossBar(c), BossEvent.BossBarOverlay.NOTCHED_20))
                                         )
                                 )
                                 .then(
                                     Commands.literal("value")
                                         .then(
                                             Commands.argument("value", IntegerArgumentType.integer(0))
-                                                .executes(
-                                                    commandContext -> setValue(
-                                                        commandContext.getSource(),
-                                                        getBossBar(commandContext),
-                                                        IntegerArgumentType.getInteger(commandContext, "value")
-                                                    )
-                                                )
+                                                .executes(c -> setValue(c.getSource(), getBossBar(c), IntegerArgumentType.getInteger(c, "value")))
                                         )
                                 )
                                 .then(
                                     Commands.literal("max")
                                         .then(
                                             Commands.argument("max", IntegerArgumentType.integer(1))
-                                                .executes(
-                                                    commandContext -> setMax(
-                                                        commandContext.getSource(),
-                                                        getBossBar(commandContext),
-                                                        IntegerArgumentType.getInteger(commandContext, "max")
-                                                    )
-                                                )
+                                                .executes(c -> setMax(c.getSource(), getBossBar(c), IntegerArgumentType.getInteger(c, "max")))
                                         )
                                 )
                                 .then(
                                     Commands.literal("visible")
                                         .then(
                                             Commands.argument("visible", BoolArgumentType.bool())
-                                                .executes(
-                                                    commandContext -> setVisible(
-                                                        commandContext.getSource(),
-                                                        getBossBar(commandContext),
-                                                        BoolArgumentType.getBool(commandContext, "visible")
-                                                    )
-                                                )
+                                                .executes(c -> setVisible(c.getSource(), getBossBar(c), BoolArgumentType.getBool(c, "visible")))
                                         )
                                 )
                                 .then(
                                     Commands.literal("players")
-                                        .executes(commandContext -> setPlayers(commandContext.getSource(), getBossBar(commandContext), Collections.emptyList()))
+                                        .executes(c -> setPlayers(c.getSource(), getBossBar(c), Collections.emptyList()))
                                         .then(
                                             Commands.argument("targets", EntityArgument.players())
-                                                .executes(
-                                                    commandContext -> setPlayers(
-                                                        commandContext.getSource(),
-                                                        getBossBar(commandContext),
-                                                        EntityArgument.getOptionalPlayers(commandContext, "targets")
-                                                    )
-                                                )
+                                                .executes(c -> setPlayers(c.getSource(), getBossBar(c), EntityArgument.getOptionalPlayers(c, "targets")))
                                         )
                                 )
                         )
@@ -268,202 +163,190 @@ public class BossBarCommands {
                 .then(
                     Commands.literal("get")
                         .then(
-                            Commands.argument("id", ResourceLocationArgument.id())
+                            Commands.argument("id", IdentifierArgument.id())
                                 .suggests(SUGGEST_BOSS_BAR)
-                                .then(Commands.literal("value").executes(commandContext -> getValue(commandContext.getSource(), getBossBar(commandContext))))
-                                .then(Commands.literal("max").executes(commandContext -> getMax(commandContext.getSource(), getBossBar(commandContext))))
-                                .then(
-                                    Commands.literal("visible").executes(commandContext -> getVisible(commandContext.getSource(), getBossBar(commandContext)))
-                                )
-                                .then(
-                                    Commands.literal("players").executes(commandContext -> getPlayers(commandContext.getSource(), getBossBar(commandContext)))
-                                )
+                                .then(Commands.literal("value").executes(c -> getValue(c.getSource(), getBossBar(c))))
+                                .then(Commands.literal("max").executes(c -> getMax(c.getSource(), getBossBar(c))))
+                                .then(Commands.literal("visible").executes(c -> getVisible(c.getSource(), getBossBar(c))))
+                                .then(Commands.literal("players").executes(c -> getPlayers(c.getSource(), getBossBar(c))))
                         )
                 )
         );
     }
 
-    private static int getValue(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent) {
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.bossbar.get.value", customBossEvent.getDisplayName(), customBossEvent.getValue()), true
-        );
-        return customBossEvent.getValue();
+    private static int getValue(final CommandSourceStack source, final CustomBossEvent bossBar) {
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.get.value", bossBar.getDisplayName(), bossBar.getValue()), true);
+        return bossBar.getValue();
     }
 
-    private static int getMax(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent) {
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.bossbar.get.max", customBossEvent.getDisplayName(), customBossEvent.getMax()), true
-        );
-        return customBossEvent.getMax();
+    private static int getMax(final CommandSourceStack source, final CustomBossEvent bossBar) {
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.get.max", bossBar.getDisplayName(), bossBar.getMax()), true);
+        return bossBar.getMax();
     }
 
-    private static int getVisible(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent) {
-        if (customBossEvent.isVisible()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.get.visible.visible", customBossEvent.getDisplayName()), true);
+    private static int getVisible(final CommandSourceStack source, final CustomBossEvent bossBar) {
+        if (bossBar.isVisible()) {
+            source.sendSuccess(() -> Component.translatable("commands.bossbar.get.visible.visible", bossBar.getDisplayName()), true);
             return 1;
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.get.visible.hidden", customBossEvent.getDisplayName()), true);
+            source.sendSuccess(() -> Component.translatable("commands.bossbar.get.visible.hidden", bossBar.getDisplayName()), true);
             return 0;
         }
     }
 
-    private static int getPlayers(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent) {
-        if (customBossEvent.getPlayers().isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.get.players.none", customBossEvent.getDisplayName()), true);
+    private static int getPlayers(final CommandSourceStack source, final CustomBossEvent bossBar) {
+        if (bossBar.getPlayers().isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.bossbar.get.players.none", bossBar.getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
                     "commands.bossbar.get.players.some",
-                    customBossEvent.getDisplayName(),
-                    customBossEvent.getPlayers().size(),
-                    ComponentUtils.formatList(customBossEvent.getPlayers(), Player::getDisplayName)
+                    bossBar.getDisplayName(),
+                    bossBar.getPlayers().size(),
+                    ComponentUtils.formatList(bossBar.getPlayers(), Player::getDisplayName)
                 ),
                 true
             );
         }
 
-        return customBossEvent.getPlayers().size();
+        return bossBar.getPlayers().size();
     }
 
-    private static int setVisible(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, boolean bl) throws CommandSyntaxException {
-        if (customBossEvent.isVisible() == bl) {
-            if (bl) {
+    private static int setVisible(final CommandSourceStack source, final CustomBossEvent bossBar, final boolean visible) throws CommandSyntaxException {
+        if (bossBar.isVisible() == visible) {
+            if (visible) {
                 throw ERROR_ALREADY_VISIBLE.create();
             } else {
                 throw ERROR_ALREADY_HIDDEN.create();
             }
         } else {
-            customBossEvent.setVisible(bl);
-            if (bl) {
-                commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.bossbar.set.visible.success.visible", customBossEvent.getDisplayName()), true
-                );
+            bossBar.setVisible(visible);
+            if (visible) {
+                source.sendSuccess(() -> Component.translatable("commands.bossbar.set.visible.success.visible", bossBar.getDisplayName()), true);
             } else {
-                commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.bossbar.set.visible.success.hidden", customBossEvent.getDisplayName()), true
-                );
+                source.sendSuccess(() -> Component.translatable("commands.bossbar.set.visible.success.hidden", bossBar.getDisplayName()), true);
             }
 
             return 0;
         }
     }
 
-    private static int setValue(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, int i) throws CommandSyntaxException {
-        if (customBossEvent.getValue() == i) {
+    private static int setValue(final CommandSourceStack source, final CustomBossEvent bossBar, final int value) throws CommandSyntaxException {
+        if (bossBar.getValue() == value) {
             throw ERROR_NO_VALUE_CHANGE.create();
         }
 
-        customBossEvent.setValue(i);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.set.value.success", customBossEvent.getDisplayName(), i), true);
-        return i;
+        bossBar.setValue(value);
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.set.value.success", bossBar.getDisplayName(), value), true);
+        return value;
     }
 
-    private static int setMax(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, int i) throws CommandSyntaxException {
-        if (customBossEvent.getMax() == i) {
+    private static int setMax(final CommandSourceStack source, final CustomBossEvent bossBar, final int value) throws CommandSyntaxException {
+        if (bossBar.getMax() == value) {
             throw ERROR_NO_MAX_CHANGE.create();
         }
 
-        customBossEvent.setMax(i);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.set.max.success", customBossEvent.getDisplayName(), i), true);
-        return i;
+        bossBar.setMax(value);
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.set.max.success", bossBar.getDisplayName(), value), true);
+        return value;
     }
 
-    private static int setColor(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, BossEvent.BossBarColor bossBarColor) throws CommandSyntaxException {
-        if (customBossEvent.getColor().equals(bossBarColor)) {
+    private static int setColor(final CommandSourceStack source, final CustomBossEvent bossBar, final BossEvent.BossBarColor color) throws CommandSyntaxException {
+        if (bossBar.getColor().equals(color)) {
             throw ERROR_NO_COLOR_CHANGE.create();
         }
 
-        customBossEvent.setColor(bossBarColor);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.set.color.success", customBossEvent.getDisplayName()), true);
+        bossBar.setColor(color);
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.set.color.success", bossBar.getDisplayName()), true);
         return 0;
     }
 
-    private static int setStyle(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, BossEvent.BossBarOverlay bossBarOverlay) throws CommandSyntaxException {
-        if (customBossEvent.getOverlay().equals(bossBarOverlay)) {
+    private static int setStyle(final CommandSourceStack source, final CustomBossEvent bossBar, final BossEvent.BossBarOverlay style) throws CommandSyntaxException {
+        if (bossBar.getOverlay().equals(style)) {
             throw ERROR_NO_STYLE_CHANGE.create();
         }
 
-        customBossEvent.setOverlay(bossBarOverlay);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.set.style.success", customBossEvent.getDisplayName()), true);
+        bossBar.setOverlay(style);
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.set.style.success", bossBar.getDisplayName()), true);
         return 0;
     }
 
-    private static int setName(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, Component component) throws CommandSyntaxException {
-        Component component2 = ComponentUtils.updateForEntity(commandSourceStack, component, null, 0);
-        if (customBossEvent.getName().equals(component2)) {
+    private static int setName(final CommandSourceStack source, final CustomBossEvent bossBar, final Component name) throws CommandSyntaxException {
+        Component replaced = ComponentUtils.updateForEntity(source, name, null, 0);
+        if (bossBar.getName().equals(replaced)) {
             throw ERROR_NO_NAME_CHANGE.create();
         }
 
-        customBossEvent.setName(component2);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.set.name.success", customBossEvent.getDisplayName()), true);
+        bossBar.setName(replaced);
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.set.name.success", bossBar.getDisplayName()), true);
         return 0;
     }
 
-    private static int setPlayers(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent, Collection<ServerPlayer> collection) throws CommandSyntaxException {
-        boolean bl = customBossEvent.setPlayers(collection);
-        if (!bl) {
+    private static int setPlayers(final CommandSourceStack source, final CustomBossEvent bossBar, final Collection<ServerPlayer> targets) throws CommandSyntaxException {
+        boolean changed = bossBar.setPlayers(targets);
+        if (!changed) {
             throw ERROR_NO_PLAYER_CHANGE.create();
         }
 
-        if (customBossEvent.getPlayers().isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.set.players.success.none", customBossEvent.getDisplayName()), true);
+        if (bossBar.getPlayers().isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.bossbar.set.players.success.none", bossBar.getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
                     "commands.bossbar.set.players.success.some",
-                    customBossEvent.getDisplayName(),
-                    collection.size(),
-                    ComponentUtils.formatList(collection, Player::getDisplayName)
+                    bossBar.getDisplayName(),
+                    targets.size(),
+                    ComponentUtils.formatList(targets, Player::getDisplayName)
                 ),
                 true
             );
         }
 
-        return customBossEvent.getPlayers().size();
+        return bossBar.getPlayers().size();
     }
 
-    private static int listBars(CommandSourceStack commandSourceStack) {
-        Collection<CustomBossEvent> collection = commandSourceStack.getServer().getCustomBossEvents().getEvents();
-        if (collection.isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.list.bars.none"), false);
+    private static int listBars(final CommandSourceStack source) {
+        Collection<CustomBossEvent> events = source.getServer().getCustomBossEvents().getEvents();
+        if (events.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.bossbar.list.bars.none"), false);
         } else {
-            commandSourceStack.sendSuccess(
+            source.sendSuccess(
                 () -> Component.translatable(
-                    "commands.bossbar.list.bars.some", collection.size(), ComponentUtils.formatList(collection, CustomBossEvent::getDisplayName)
+                    "commands.bossbar.list.bars.some", events.size(), ComponentUtils.formatList(events, CustomBossEvent::getDisplayName)
                 ),
                 false
             );
         }
 
-        return collection.size();
+        return events.size();
     }
 
-    private static int createBar(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, Component component) throws CommandSyntaxException {
-        CustomBossEvents customBossEvents = commandSourceStack.getServer().getCustomBossEvents();
-        if (customBossEvents.get(resourceLocation) != null) {
-            throw ERROR_ALREADY_EXISTS.create(resourceLocation.toString());
+    private static int createBar(final CommandSourceStack source, final Identifier id, final Component name) throws CommandSyntaxException {
+        CustomBossEvents events = source.getServer().getCustomBossEvents();
+        if (events.get(id) != null) {
+            throw ERROR_ALREADY_EXISTS.create(id.toString());
         }
 
-        CustomBossEvent customBossEvent = customBossEvents.create(resourceLocation, ComponentUtils.updateForEntity(commandSourceStack, component, null, 0));
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.create.success", customBossEvent.getDisplayName()), true);
-        return customBossEvents.getEvents().size();
+        CustomBossEvent event = events.create(id, ComponentUtils.updateForEntity(source, name, null, 0));
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.create.success", event.getDisplayName()), true);
+        return events.getEvents().size();
     }
 
-    private static int removeBar(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent) {
-        CustomBossEvents customBossEvents = commandSourceStack.getServer().getCustomBossEvents();
-        customBossEvent.removeAllPlayers();
-        customBossEvents.remove(customBossEvent);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.remove.success", customBossEvent.getDisplayName()), true);
-        return customBossEvents.getEvents().size();
+    private static int removeBar(final CommandSourceStack source, final CustomBossEvent bossBar) {
+        CustomBossEvents events = source.getServer().getCustomBossEvents();
+        bossBar.removeAllPlayers();
+        events.remove(bossBar);
+        source.sendSuccess(() -> Component.translatable("commands.bossbar.remove.success", bossBar.getDisplayName()), true);
+        return events.getEvents().size();
     }
 
-    public static CustomBossEvent getBossBar(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocationArgument.getId(commandContext, "id");
-        CustomBossEvent customBossEvent = commandContext.getSource().getServer().getCustomBossEvents().get(resourceLocation);
-        if (customBossEvent == null) {
-            throw ERROR_DOESNT_EXIST.create(resourceLocation.toString());
+    public static CustomBossEvent getBossBar(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Identifier id = IdentifierArgument.getId(context, "id");
+        CustomBossEvent event = context.getSource().getServer().getCustomBossEvents().get(id);
+        if (event == null) {
+            throw ERROR_DOESNT_EXIST.create(id.toString());
         } else {
-            return customBossEvent;
+            return event;
         }
     }
 }

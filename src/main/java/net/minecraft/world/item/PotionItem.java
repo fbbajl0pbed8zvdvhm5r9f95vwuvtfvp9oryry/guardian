@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class PotionItem extends Item {
-    public PotionItem(Item.Properties properties) {
+    public PotionItem(final Item.Properties properties) {
         super(properties);
     }
 
@@ -32,25 +32,25 @@ public class PotionItem extends Item {
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        Player player = useOnContext.getPlayer();
-        ItemStack itemStack = useOnContext.getItemInHand();
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Player player = context.getPlayer();
+        ItemStack itemStack = context.getItemInHand();
         PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        BlockState blockState = level.getBlockState(blockPos);
-        if (useOnContext.getClickedFace() != Direction.DOWN && blockState.is(BlockTags.CONVERTABLE_TO_MUD) && potionContents.is(Potions.WATER)) {
-            level.playSound(null, blockPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
-            player.setItemInHand(useOnContext.getHand(), ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
+        BlockState blockState = level.getBlockState(pos);
+        if (context.getClickedFace() != Direction.DOWN && blockState.is(BlockTags.CONVERTABLE_TO_MUD) && potionContents.is(Potions.WATER)) {
+            level.playSound(null, pos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
+            player.setItemInHand(context.getHand(), ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
             if (!level.isClientSide()) {
                 ServerLevel serverLevel = (ServerLevel)level;
 
                 for (int i = 0; i < 5; i++) {
                     serverLevel.sendParticles(
                         ParticleTypes.SPLASH,
-                        blockPos.getX() + level.random.nextDouble(),
-                        blockPos.getY() + 1,
-                        blockPos.getZ() + level.random.nextDouble(),
+                        pos.getX() + level.random.nextDouble(),
+                        pos.getY() + 1,
+                        pos.getZ() + level.random.nextDouble(),
                         1,
                         0.0,
                         0.0,
@@ -60,9 +60,9 @@ public class PotionItem extends Item {
                 }
             }
 
-            level.playSound(null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
-            level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
-            level.setBlockAndUpdate(blockPos, Blocks.MUD.defaultBlockState());
+            level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+            level.setBlockAndUpdate(pos, Blocks.MUD.defaultBlockState());
             return InteractionResult.SUCCESS;
         } else {
             return InteractionResult.PASS;
@@ -70,9 +70,9 @@ public class PotionItem extends Item {
     }
 
     @Override
-    public Component getName(ItemStack itemStack) {
-        PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
-        return potionContents != null ? potionContents.getName(this.descriptionId + ".effect.") : super.getName(itemStack);
+    public Component getName(final ItemStack itemStack) {
+        PotionContents potion = itemStack.get(DataComponents.POTION_CONTENTS);
+        return potion != null ? potion.getName(this.descriptionId + ".effect.") : super.getName(itemStack);
     }
 }
 

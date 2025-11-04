@@ -23,13 +23,13 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 
 public class CopperChestBlock extends ChestBlock {
     public static final MapCodec<CopperChestBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(CopperChestBlock::getState),
                 BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("open_sound").forGetter(ChestBlock::getOpenChestSound),
                 BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("close_sound").forGetter(ChestBlock::getCloseChestSound),
                 propertiesCodec()
             )
-            .apply(instance, CopperChestBlock::new)
+            .apply(i, CopperChestBlock::new)
     );
     private static final Map<Block, Supplier<Block>> COPPER_TO_COPPER_CHEST_MAPPING = Map.of(
         Blocks.COPPER_BLOCK,
@@ -56,78 +56,82 @@ public class CopperChestBlock extends ChestBlock {
         return CODEC;
     }
 
-    public CopperChestBlock(WeatheringCopper.WeatherState weatherState, SoundEvent soundEvent, SoundEvent soundEvent2, BlockBehaviour.Properties properties) {
-        super(() -> BlockEntityType.CHEST, soundEvent, soundEvent2, properties);
+    public CopperChestBlock(
+        final WeatheringCopper.WeatherState weatherState, final SoundEvent openSound, final SoundEvent closeSound, final BlockBehaviour.Properties properties
+    ) {
+        super(() -> BlockEntityType.CHEST, openSound, closeSound, properties);
         this.weatherState = weatherState;
     }
 
     @Override
-    public boolean chestCanConnectTo(BlockState blockState) {
+    public boolean chestCanConnectTo(final BlockState blockState) {
         return blockState.is(BlockTags.COPPER_CHESTS) && blockState.hasProperty(ChestBlock.TYPE);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = super.getStateForPlacement(blockPlaceContext);
-        return getLeastOxidizedChestOfConnectedBlocks(blockState, blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        return getLeastOxidizedChestOfConnectedBlocks(state, context.getLevel(), context.getClickedPos());
     }
 
-    private static BlockState getLeastOxidizedChestOfConnectedBlocks(BlockState blockState, Level level, BlockPos blockPos) {
-        BlockState blockState2 = level.getBlockState(blockPos.relative(getConnectedDirection(blockState)));
-        if (!blockState.getValue(ChestBlock.TYPE).equals(ChestType.SINGLE)
-            && blockState.getBlock() instanceof CopperChestBlock copperChestBlock
-            && blockState2.getBlock() instanceof CopperChestBlock copperChestBlock2) {
-            BlockState blockState3 = blockState;
-            BlockState blockState4 = blockState2;
-            if (copperChestBlock.isWaxed() != copperChestBlock2.isWaxed()) {
-                blockState3 = unwaxBlock(copperChestBlock, blockState).orElse(blockState3);
-                blockState4 = unwaxBlock(copperChestBlock2, blockState2).orElse(blockState4);
+    private static BlockState getLeastOxidizedChestOfConnectedBlocks(final BlockState state, final Level level, final BlockPos pos) {
+        BlockState connectedState = level.getBlockState(pos.relative(getConnectedDirection(state)));
+        if (!state.getValue(ChestBlock.TYPE).equals(ChestType.SINGLE)
+            && state.getBlock() instanceof CopperChestBlock copperChestBlock
+            && connectedState.getBlock() instanceof CopperChestBlock connectedCopperChestBlock) {
+            BlockState updatedBlockState = state;
+            BlockState connectedPredictedBlockState = connectedState;
+            if (copperChestBlock.isWaxed() != connectedCopperChestBlock.isWaxed()) {
+                updatedBlockState = unwaxBlock(copperChestBlock, state).orElse(updatedBlockState);
+                connectedPredictedBlockState = unwaxBlock(connectedCopperChestBlock, connectedState).orElse(connectedPredictedBlockState);
             }
 
-            Block block = copperChestBlock.weatherState.ordinal() <= copperChestBlock2.weatherState.ordinal() ? blockState3.getBlock() : blockState4.getBlock();
-            return block.withPropertiesOf(blockState3);
+            Block leastOxidizedBlock = copperChestBlock.weatherState.ordinal() <= connectedCopperChestBlock.weatherState.ordinal()
+                ? updatedBlockState.getBlock()
+                : connectedPredictedBlockState.getBlock();
+            return leastOxidizedBlock.withPropertiesOf(updatedBlockState);
         } else {
-            return blockState;
+            return state;
         }
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        BlockState blockState3 = super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
-        if (this.chestCanConnectTo(blockState2)) {
-            ChestType chestType = blockState3.getValue(ChestBlock.TYPE);
-            if (!chestType.equals(ChestType.SINGLE) && getConnectedDirection(blockState3) == direction) {
-                return blockState2.getBlock().withPropertiesOf(blockState3);
+        BlockState blockState = super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
+        if (this.chestCanConnectTo(neighbourState)) {
+            ChestType chestType = blockState.getValue(ChestBlock.TYPE);
+            if (!chestType.equals(ChestType.SINGLE) && getConnectedDirection(blockState) == directionToNeighbour) {
+                return neighbourState.getBlock().withPropertiesOf(blockState);
             }
         }
 
-        return blockState3;
+        return blockState;
     }
 
-    private static Optional<BlockState> unwaxBlock(CopperChestBlock copperChestBlock, BlockState blockState) {
+    private static Optional<BlockState> unwaxBlock(final CopperChestBlock copperChestBlock, final BlockState state) {
         return !copperChestBlock.isWaxed()
-            ? Optional.of(blockState)
-            : Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock())).map(block -> block.withPropertiesOf(blockState));
+            ? Optional.of(state)
+            : Optional.ofNullable(HoneycombItem.WAX_OFF_BY_BLOCK.get().get(state.getBlock())).map(b -> b.withPropertiesOf(state));
     }
 
     public WeatheringCopper.WeatherState getState() {
         return this.weatherState;
     }
 
-    public static BlockState getFromCopperBlock(Block block, Direction direction, Level level, BlockPos blockPos) {
-        CopperChestBlock copperChestBlock = (CopperChestBlock)COPPER_TO_COPPER_CHEST_MAPPING.getOrDefault(block, Blocks.COPPER_CHEST::asBlock).get();
-        ChestType chestType = copperChestBlock.getChestType(level, blockPos, direction);
-        BlockState blockState = copperChestBlock.defaultBlockState().setValue(FACING, direction).setValue(TYPE, chestType);
-        return getLeastOxidizedChestOfConnectedBlocks(blockState, level, blockPos);
+    public static BlockState getFromCopperBlock(final Block copperBlock, final Direction facing, final Level level, final BlockPos pos) {
+        CopperChestBlock block = (CopperChestBlock)COPPER_TO_COPPER_CHEST_MAPPING.getOrDefault(copperBlock, Blocks.COPPER_CHEST::asBlock).get();
+        ChestType chestType = block.getChestType(level, pos, facing);
+        BlockState state = block.defaultBlockState().setValue(FACING, facing).setValue(TYPE, chestType);
+        return getLeastOxidizedChestOfConnectedBlocks(state, level, pos);
     }
 
     public boolean isWaxed() {
@@ -135,8 +139,8 @@ public class CopperChestBlock extends ChestBlock {
     }
 
     @Override
-    public boolean shouldChangedStateKeepBlockEntity(BlockState blockState) {
-        return blockState.is(BlockTags.COPPER_CHESTS);
+    public boolean shouldChangedStateKeepBlockEntity(final BlockState oldState) {
+        return oldState.is(BlockTags.COPPER_CHESTS);
     }
 }
 

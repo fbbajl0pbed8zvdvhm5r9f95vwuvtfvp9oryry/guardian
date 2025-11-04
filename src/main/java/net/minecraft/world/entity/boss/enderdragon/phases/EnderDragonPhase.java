@@ -21,18 +21,18 @@ public class EnderDragonPhase<T extends DragonPhaseInstance> {
     private final int id;
     private final String name;
 
-    private EnderDragonPhase(int i, Class<? extends DragonPhaseInstance> class_, String string) {
-        this.id = i;
-        this.instanceClass = class_;
-        this.name = string;
+    private EnderDragonPhase(final int id, final Class<? extends DragonPhaseInstance> instanceClass, final String name) {
+        this.id = id;
+        this.instanceClass = instanceClass;
+        this.name = name;
     }
 
-    public DragonPhaseInstance createInstance(EnderDragon enderDragon) {
+    public DragonPhaseInstance createInstance(final EnderDragon dragon) {
         try {
             Constructor<? extends DragonPhaseInstance> constructor = this.getConstructor();
-            return constructor.newInstance(enderDragon);
-        } catch (Exception exception) {
-            throw new Error(exception);
+            return constructor.newInstance(dragon);
+        } catch (Exception e) {
+            throw new Error(e);
         }
     }
 
@@ -49,19 +49,19 @@ public class EnderDragonPhase<T extends DragonPhaseInstance> {
         return this.name + " (#" + this.id + ")";
     }
 
-    public static EnderDragonPhase<?> getById(int i) {
-        return i >= 0 && i < phases.length ? phases[i] : HOLDING_PATTERN;
+    public static EnderDragonPhase<?> getById(final int id) {
+        return id >= 0 && id < phases.length ? phases[id] : HOLDING_PATTERN;
     }
 
     public static int getCount() {
         return phases.length;
     }
 
-    private static <T extends DragonPhaseInstance> EnderDragonPhase<T> create(Class<T> class_, String string) {
-        EnderDragonPhase<T> enderDragonPhase = new EnderDragonPhase<>(phases.length, class_, string);
+    private static <T extends DragonPhaseInstance> EnderDragonPhase<T> create(final Class<T> instanceClass, final String name) {
+        EnderDragonPhase<T> phase = new EnderDragonPhase<>(phases.length, instanceClass, name);
         phases = Arrays.copyOf(phases, phases.length + 1);
-        phases[enderDragonPhase.getId()] = enderDragonPhase;
-        return enderDragonPhase;
+        phases[phase.getId()] = phase;
+        return phase;
     }
 }
 

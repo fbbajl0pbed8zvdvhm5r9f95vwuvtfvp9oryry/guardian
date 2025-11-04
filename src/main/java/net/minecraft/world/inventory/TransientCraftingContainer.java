@@ -13,15 +13,15 @@ public class TransientCraftingContainer implements CraftingContainer {
     private final int height;
     private final AbstractContainerMenu menu;
 
-    public TransientCraftingContainer(AbstractContainerMenu abstractContainerMenu, int i, int j) {
-        this(abstractContainerMenu, i, j, NonNullList.withSize(i * j, ItemStack.EMPTY));
+    public TransientCraftingContainer(final AbstractContainerMenu menu, final int width, final int height) {
+        this(menu, width, height, NonNullList.withSize(width * height, ItemStack.EMPTY));
     }
 
-    private TransientCraftingContainer(AbstractContainerMenu abstractContainerMenu, int i, int j, NonNullList<ItemStack> nonNullList) {
-        this.items = nonNullList;
-        this.menu = abstractContainerMenu;
-        this.width = i;
-        this.height = j;
+    private TransientCraftingContainer(final AbstractContainerMenu menu, final int width, final int height, final NonNullList<ItemStack> items) {
+        this.items = items;
+        this.menu = menu;
+        this.width = width;
+        this.height = height;
     }
 
     @Override
@@ -41,28 +41,28 @@ public class TransientCraftingContainer implements CraftingContainer {
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        return i >= this.getContainerSize() ? ItemStack.EMPTY : this.items.get(i);
+    public ItemStack getItem(final int slot) {
+        return slot >= this.getContainerSize() ? ItemStack.EMPTY : this.items.get(slot);
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int i) {
-        return ContainerHelper.takeItem(this.items, i);
+    public ItemStack removeItemNoUpdate(final int slot) {
+        return ContainerHelper.takeItem(this.items, slot);
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
-        ItemStack itemStack = ContainerHelper.removeItem(this.items, i, j);
-        if (!itemStack.isEmpty()) {
+    public ItemStack removeItem(final int slot, final int count) {
+        ItemStack result = ContainerHelper.removeItem(this.items, slot, count);
+        if (!result.isEmpty()) {
             this.menu.slotsChanged(this);
         }
 
-        return itemStack;
+        return result;
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
-        this.items.set(i, itemStack);
+    public void setItem(final int slot, final ItemStack itemStack) {
+        this.items.set(slot, itemStack);
         this.menu.slotsChanged(this);
     }
 
@@ -71,7 +71,7 @@ public class TransientCraftingContainer implements CraftingContainer {
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return true;
     }
 
@@ -96,9 +96,9 @@ public class TransientCraftingContainer implements CraftingContainer {
     }
 
     @Override
-    public void fillStackedContents(StackedItemContents stackedItemContents) {
+    public void fillStackedContents(final StackedItemContents contents) {
         for (ItemStack itemStack : this.items) {
-            stackedItemContents.accountSimpleStack(itemStack);
+            contents.accountSimpleStack(itemStack);
         }
     }
 }

@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components.spectator;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.spectator.SpectatorMenu;
@@ -11,93 +10,96 @@ import net.minecraft.client.gui.spectator.SpectatorMenuListener;
 import net.minecraft.client.gui.spectator.categories.SpectatorPage;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SpectatorGui implements SpectatorMenuListener {
-    private static final ResourceLocation HOTBAR_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar");
-    private static final ResourceLocation HOTBAR_SELECTION_SPRITE = ResourceLocation.withDefaultNamespace("hud/hotbar_selection");
+    private static final Identifier HOTBAR_SPRITE = Identifier.withDefaultNamespace("hud/hotbar");
+    private static final Identifier HOTBAR_SELECTION_SPRITE = Identifier.withDefaultNamespace("hud/hotbar_selection");
     private static final long FADE_OUT_DELAY = 5000L;
     private static final long FADE_OUT_TIME = 2000L;
     private final Minecraft minecraft;
     private long lastSelectionTime;
     private @Nullable SpectatorMenu menu;
 
-    public SpectatorGui(Minecraft minecraft) {
+    public SpectatorGui(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
-    public void onHotbarSelected(int i) {
+    public void onHotbarSelected(final int slot) {
         this.lastSelectionTime = Util.getMillis();
         if (this.menu != null) {
-            this.menu.selectSlot(i);
+            this.menu.selectSlot(slot);
         } else {
             this.menu = new SpectatorMenu(this);
         }
     }
 
     private float getHotbarAlpha() {
-        long l = this.lastSelectionTime - Util.getMillis() + 5000L;
-        return Mth.clamp((float)l / 2000.0F, 0.0F, 1.0F);
+        long delta = this.lastSelectionTime - Util.getMillis() + 5000L;
+        return Mth.clamp((float)delta / 2000.0F, 0.0F, 1.0F);
     }
 
-    public void renderHotbar(GuiGraphics guiGraphics) {
+    public void renderHotbar(final GuiGraphics graphics) {
         if (this.menu != null) {
-            float f = this.getHotbarAlpha();
-            if (f <= 0.0F) {
+            float alpha = this.getHotbarAlpha();
+            if (alpha <= 0.0F) {
                 this.menu.exit();
             } else {
-                int i = guiGraphics.guiWidth() / 2;
-                int j = Mth.floor(guiGraphics.guiHeight() - 22.0F * f);
-                SpectatorPage spectatorPage = this.menu.getCurrentPage();
-                this.renderPage(guiGraphics, f, i, j, spectatorPage);
+                int screenCenter = graphics.guiWidth() / 2;
+                int y = Mth.floor(graphics.guiHeight() - 22.0F * alpha);
+                SpectatorPage page = this.menu.getCurrentPage();
+                this.renderPage(graphics, alpha, screenCenter, y, page);
             }
         }
     }
 
-    protected void renderPage(GuiGraphics guiGraphics, float f, int i, int j, SpectatorPage spectatorPage) {
-        int k = ARGB.white(f);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SPRITE, i - 91, j, 182, 22, k);
-        if (spectatorPage.getSelectedSlot() >= 0) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_SPRITE, i - 91 - 1 + spectatorPage.getSelectedSlot() * 20, j - 1, 24, 23, k);
+    protected void renderPage(final GuiGraphics graphics, final float alpha, final int screenCenter, final int y, final SpectatorPage page) {
+        int color = ARGB.white(alpha);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SPRITE, screenCenter - 91, y, 182, 22, color);
+        if (page.getSelectedSlot() >= 0) {
+            graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_SPRITE, screenCenter - 91 - 1 + page.getSelectedSlot() * 20, y - 1, 24, 23, color
+            );
         }
 
-        for (int l = 0; l < 9; l++) {
-            this.renderSlot(guiGraphics, l, guiGraphics.guiWidth() / 2 - 90 + l * 20 + 2, j + 3, f, spectatorPage.getItem(l));
+        for (int slot = 0; slot < 9; slot++) {
+            this.renderSlot(graphics, slot, graphics.guiWidth() / 2 - 90 + slot * 20 + 2, y + 3, alpha, page.getItem(slot));
         }
     }
 
-    private void renderSlot(GuiGraphics guiGraphics, int i, int j, float f, float g, SpectatorMenuItem spectatorMenuItem) {
-        if (spectatorMenuItem != SpectatorMenu.EMPTY_SLOT) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(j, f);
-            float h = spectatorMenuItem.isEnabled() ? 1.0F : 0.25F;
-            spectatorMenuItem.renderIcon(guiGraphics, h, g);
-            guiGraphics.pose().popMatrix();
-            if (g > 0.0F && spectatorMenuItem.isEnabled()) {
-                Component component = this.minecraft.options.keyHotbarSlots[i].getTranslatedKeyMessage();
-                guiGraphics.drawString(this.minecraft.font, component, j + 19 - 2 - this.minecraft.font.width(component), (int)f + 6 + 3, ARGB.white(g));
+    private void renderSlot(final GuiGraphics graphics, final int slot, final int x, final float y, final float alpha, final SpectatorMenuItem item) {
+        if (item != SpectatorMenu.EMPTY_SLOT) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x, y);
+            float brightness = item.isEnabled() ? 1.0F : 0.25F;
+            item.renderIcon(graphics, brightness, alpha);
+            graphics.pose().popMatrix();
+            if (alpha > 0.0F && item.isEnabled()) {
+                Component key = this.minecraft.options.keyHotbarSlots[slot].getTranslatedKeyMessage();
+                graphics.drawString(this.minecraft.font, key, x + 19 - 2 - this.minecraft.font.width(key), (int)y + 6 + 3, ARGB.white(alpha));
             }
         }
     }
 
-    public void renderAction(GuiGraphics guiGraphics) {
-        float f = this.getHotbarAlpha();
-        if (f > 0.0F && this.menu != null) {
-            SpectatorMenuItem spectatorMenuItem = this.menu.getSelectedItem();
-            Component component = spectatorMenuItem == SpectatorMenu.EMPTY_SLOT ? this.menu.getSelectedCategory().getPrompt() : spectatorMenuItem.getName();
-            int i = this.minecraft.font.width(component);
-            int j = (guiGraphics.guiWidth() - i) / 2;
-            int k = guiGraphics.guiHeight() - 35;
-            guiGraphics.drawStringWithBackdrop(this.minecraft.font, component, j, k, i, ARGB.white(f));
+    public void renderAction(final GuiGraphics graphics) {
+        float alpha = this.getHotbarAlpha();
+        if (alpha > 0.0F && this.menu != null) {
+            SpectatorMenuItem item = this.menu.getSelectedItem();
+            Component action = item == SpectatorMenu.EMPTY_SLOT ? this.menu.getSelectedCategory().getPrompt() : item.getName();
+            int strWidth = this.minecraft.font.width(action);
+            int x = (graphics.guiWidth() - strWidth) / 2;
+            int y = graphics.guiHeight() - 35;
+            graphics.drawStringWithBackdrop(this.minecraft.font, action, x, y, strWidth, ARGB.white(alpha));
         }
     }
 
     @Override
-    public void onSpectatorMenuClosed(SpectatorMenu spectatorMenu) {
+    public void onSpectatorMenuClosed(final SpectatorMenu menu) {
         this.menu = null;
         this.lastSelectionTime = 0L;
     }
@@ -106,15 +108,15 @@ public class SpectatorGui implements SpectatorMenuListener {
         return this.menu != null;
     }
 
-    public void onMouseScrolled(int i) {
-        int j = this.menu.getSelectedSlot() + i;
+    public void onMouseScrolled(final int wheel) {
+        int newSlot = this.menu.getSelectedSlot() + wheel;
 
-        while (j >= 0 && j <= 8 && (this.menu.getItem(j) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(j).isEnabled())) {
-            j += i;
+        while (newSlot >= 0 && newSlot <= 8 && (this.menu.getItem(newSlot) == SpectatorMenu.EMPTY_SLOT || !this.menu.getItem(newSlot).isEnabled())) {
+            newSlot += wheel;
         }
 
-        if (j >= 0 && j <= 8) {
-            this.menu.selectSlot(j);
+        if (newSlot >= 0 && newSlot <= 8) {
+            this.menu.selectSlot(newSlot);
             this.lastSelectionTime = Util.getMillis();
         }
     }
@@ -122,9 +124,9 @@ public class SpectatorGui implements SpectatorMenuListener {
     public void onHotbarActionKeyPressed() {
         this.lastSelectionTime = Util.getMillis();
         if (this.isMenuActive()) {
-            int i = this.menu.getSelectedSlot();
-            if (i != -1) {
-                this.menu.selectSlot(i);
+            int selectedSlot = this.menu.getSelectedSlot();
+            if (selectedSlot != -1) {
+                this.menu.selectSlot(selectedSlot);
             }
         } else {
             this.menu = new SpectatorMenu(this);

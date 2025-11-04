@@ -7,25 +7,25 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.raid.Raid;
 
 class BadOmenMobEffect extends MobEffect {
-    protected BadOmenMobEffect(MobEffectCategory mobEffectCategory, int i) {
-        super(mobEffectCategory, i);
+    protected BadOmenMobEffect(final MobEffectCategory category, final int color) {
+        super(category, color);
     }
 
     @Override
-    public boolean shouldApplyEffectTickThisTick(int i, int j) {
+    public boolean shouldApplyEffectTickThisTick(final int remainingDuration, final int amplification) {
         return true;
     }
 
     @Override
-    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity livingEntity, int i) {
-        if (livingEntity instanceof ServerPlayer serverPlayer
-            && !serverPlayer.isSpectator()
-            && serverLevel.getDifficulty() != Difficulty.PEACEFUL
-            && serverLevel.isVillage(serverPlayer.blockPosition())) {
-            Raid raid = serverLevel.getRaidAt(serverPlayer.blockPosition());
+    public boolean applyEffectTick(final ServerLevel level, final LivingEntity mob, final int amplification) {
+        if (mob instanceof ServerPlayer player
+            && !player.isSpectator()
+            && level.getDifficulty() != Difficulty.PEACEFUL
+            && level.isVillage(player.blockPosition())) {
+            Raid raid = level.getRaidAt(player.blockPosition());
             if (raid == null || raid.getRaidOmenLevel() < raid.getMaxRaidOmenLevel()) {
-                serverPlayer.addEffect(new MobEffectInstance(MobEffects.RAID_OMEN, 600, i));
-                serverPlayer.setRaidOmenPosition(serverPlayer.blockPosition());
+                player.addEffect(new MobEffectInstance(MobEffects.RAID_OMEN, 600, amplification));
+                player.setRaidOmenPosition(player.blockPosition());
                 return false;
             }
         }

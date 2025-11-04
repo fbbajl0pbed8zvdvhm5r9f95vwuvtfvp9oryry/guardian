@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.stats.StatType;
 import net.minecraft.util.StringRepresentable;
 
@@ -18,7 +18,7 @@ public class ObjectiveCriteria {
     private static final Map<String, ObjectiveCriteria> CRITERIA_CACHE = Maps.newHashMap();
     public static final Codec<ObjectiveCriteria> CODEC = Codec.STRING
         .comapFlatMap(
-            string -> byName(string).map(DataResult::success).orElse(DataResult.error(() -> "No scoreboard criteria with name: " + string)),
+            name -> byName(name).map(DataResult::success).orElse(DataResult.error(() -> "No scoreboard criteria with name: " + name)),
             ObjectiveCriteria::getName
         );
     public static final ObjectiveCriteria DUMMY = registerCustom("dummy");
@@ -72,47 +72,47 @@ public class ObjectiveCriteria {
     private final boolean readOnly;
     private final ObjectiveCriteria.RenderType renderType;
 
-    private static ObjectiveCriteria registerCustom(String string, boolean bl, ObjectiveCriteria.RenderType renderType) {
-        ObjectiveCriteria objectiveCriteria = new ObjectiveCriteria(string, bl, renderType);
-        CUSTOM_CRITERIA.put(string, objectiveCriteria);
-        return objectiveCriteria;
+    private static ObjectiveCriteria registerCustom(final String name, final boolean readOnly, final ObjectiveCriteria.RenderType renderType) {
+        ObjectiveCriteria result = new ObjectiveCriteria(name, readOnly, renderType);
+        CUSTOM_CRITERIA.put(name, result);
+        return result;
     }
 
-    private static ObjectiveCriteria registerCustom(String string) {
-        return registerCustom(string, false, ObjectiveCriteria.RenderType.INTEGER);
+    private static ObjectiveCriteria registerCustom(final String name) {
+        return registerCustom(name, false, ObjectiveCriteria.RenderType.INTEGER);
     }
 
-    protected ObjectiveCriteria(String string) {
-        this(string, false, ObjectiveCriteria.RenderType.INTEGER);
+    protected ObjectiveCriteria(final String name) {
+        this(name, false, ObjectiveCriteria.RenderType.INTEGER);
     }
 
-    protected ObjectiveCriteria(String string, boolean bl, ObjectiveCriteria.RenderType renderType) {
-        this.name = string;
-        this.readOnly = bl;
+    protected ObjectiveCriteria(final String name, final boolean readOnly, final ObjectiveCriteria.RenderType renderType) {
+        this.name = name;
+        this.readOnly = readOnly;
         this.renderType = renderType;
-        CRITERIA_CACHE.put(string, this);
+        CRITERIA_CACHE.put(name, this);
     }
 
     public static Set<String> getCustomCriteriaNames() {
         return ImmutableSet.copyOf(CUSTOM_CRITERIA.keySet());
     }
 
-    public static Optional<ObjectiveCriteria> byName(String string) {
-        ObjectiveCriteria objectiveCriteria = CRITERIA_CACHE.get(string);
-        if (objectiveCriteria != null) {
-            return Optional.of(objectiveCriteria);
+    public static Optional<ObjectiveCriteria> byName(final String name) {
+        ObjectiveCriteria value = CRITERIA_CACHE.get(name);
+        if (value != null) {
+            return Optional.of(value);
         }
 
-        int i = string.indexOf(58);
-        return i < 0
+        int colonPos = name.indexOf(58);
+        return colonPos < 0
             ? Optional.empty()
             : BuiltInRegistries.STAT_TYPE
-                .getOptional(ResourceLocation.bySeparator(string.substring(0, i), '.'))
-                .flatMap(statType -> getStat((StatType<?>)statType, ResourceLocation.bySeparator(string.substring(i + 1), '.')));
+                .getOptional(Identifier.bySeparator(name.substring(0, colonPos), '.'))
+                .flatMap(statType -> getStat((StatType<?>)statType, Identifier.bySeparator(name.substring(colonPos + 1), '.')));
     }
 
-    private static <T> Optional<ObjectiveCriteria> getStat(StatType<T> statType, ResourceLocation resourceLocation) {
-        return statType.getRegistry().getOptional(resourceLocation).map(statType::get);
+    private static <T> Optional<ObjectiveCriteria> getStat(final StatType<T> statType, final Identifier key) {
+        return statType.getRegistry().getOptional(key).map(statType::get);
     }
 
     public String getName() {
@@ -136,8 +136,8 @@ public class ObjectiveCriteria {
             ObjectiveCriteria.RenderType::values
         );
 
-        RenderType(final String string) {
-            this.id = string;
+        RenderType(final String id) {
+            this.id = id;
         }
 
         public String getId() {
@@ -149,8 +149,8 @@ public class ObjectiveCriteria {
             return this.id;
         }
 
-        public static ObjectiveCriteria.RenderType byId(String string) {
-            return CODEC.byName(string, INTEGER);
+        public static ObjectiveCriteria.RenderType byId(final String key) {
+            return CODEC.byName(key, INTEGER);
         }
     }
 }

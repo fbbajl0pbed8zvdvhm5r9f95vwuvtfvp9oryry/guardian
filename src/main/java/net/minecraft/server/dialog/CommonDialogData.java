@@ -20,7 +20,7 @@ public record CommonDialogData(
     List<Input> inputs
 ) {
     public static final MapCodec<CommonDialogData> MAP_CODEC = RecordCodecBuilder.<CommonDialogData>mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     ComponentSerialization.CODEC.fieldOf("title").forGetter(CommonDialogData::title),
                     ComponentSerialization.CODEC.optionalFieldOf("external_title").forGetter(CommonDialogData::externalTitle),
                     Codec.BOOL.optionalFieldOf("can_close_with_escape", true).forGetter(CommonDialogData::canCloseWithEscape),
@@ -29,12 +29,12 @@ public record CommonDialogData(
                     DialogBody.COMPACT_LIST_CODEC.optionalFieldOf("body", List.of()).forGetter(CommonDialogData::body),
                     Input.CODEC.listOf().optionalFieldOf("inputs", List.of()).forGetter(CommonDialogData::inputs)
                 )
-                .apply(instance, CommonDialogData::new)
+                .apply(i, CommonDialogData::new)
         )
         .validate(
-            commonDialogData -> commonDialogData.pause && !commonDialogData.afterAction.willUnpause()
+            data -> data.pause && !data.afterAction.willUnpause()
                 ? DataResult.error(() -> "Dialogs that pause the game must use after_action values that unpause it after user action!")
-                : DataResult.success(commonDialogData)
+                : DataResult.success(data)
         );
 
     public Component computeExternalTitle() {

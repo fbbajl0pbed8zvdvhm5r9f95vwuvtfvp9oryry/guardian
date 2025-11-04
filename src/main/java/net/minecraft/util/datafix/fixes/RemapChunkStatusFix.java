@@ -14,10 +14,10 @@ public class RemapChunkStatusFix extends DataFix {
     private final String name;
     private final UnaryOperator<String> mapper;
 
-    public RemapChunkStatusFix(Schema schema, String string, UnaryOperator<String> unaryOperator) {
+    public RemapChunkStatusFix(final Schema schema, final String name, final UnaryOperator<String> mapper) {
         super(schema, false);
-        this.name = string;
-        this.mapper = unaryOperator;
+        this.name = name;
+        this.mapper = mapper;
     }
 
     @Override
@@ -25,17 +25,17 @@ public class RemapChunkStatusFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             this.name,
             this.getInputSchema().getType(References.CHUNK),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> dynamic.update("Status", this::fixStatus)
-                    .update("below_zero_retrogen", dynamicx -> dynamicx.update("target_status", this::fixStatus))
+                data -> data.update("Status", this::fixStatus)
+                    .update("below_zero_retrogen", belowZeroRetrogen -> belowZeroRetrogen.update("target_status", this::fixStatus))
             )
         );
     }
 
-    private <T> Dynamic<T> fixStatus(Dynamic<T> dynamic) {
-        Optional<Dynamic<T>> optional = dynamic.asString().result().map(NamespacedSchema::ensureNamespaced).map(this.mapper).map(dynamic::createString);
-        return DataFixUtils.orElse(optional, dynamic);
+    private <T> Dynamic<T> fixStatus(final Dynamic<T> dynamic) {
+        Optional<Dynamic<T>> remapped = dynamic.asString().result().map(NamespacedSchema::ensureNamespaced).map(this.mapper).map(dynamic::createString);
+        return DataFixUtils.orElse(remapped, dynamic);
     }
 }
 

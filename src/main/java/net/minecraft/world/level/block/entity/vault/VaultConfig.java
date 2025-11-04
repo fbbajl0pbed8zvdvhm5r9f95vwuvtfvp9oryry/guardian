@@ -24,14 +24,14 @@ public record VaultConfig(
     static final String TAG_NAME = "config";
     static VaultConfig DEFAULT = new VaultConfig();
     static Codec<VaultConfig> CODEC = RecordCodecBuilder.<VaultConfig>create(
-            instance -> instance.group(
+            i -> i.group(
                     LootTable.KEY_CODEC.lenientOptionalFieldOf("loot_table", DEFAULT.lootTable()).forGetter(VaultConfig::lootTable),
                     Codec.DOUBLE.lenientOptionalFieldOf("activation_range", DEFAULT.activationRange()).forGetter(VaultConfig::activationRange),
                     Codec.DOUBLE.lenientOptionalFieldOf("deactivation_range", DEFAULT.deactivationRange()).forGetter(VaultConfig::deactivationRange),
                     ItemStack.lenientOptionalFieldOf("key_item").forGetter(VaultConfig::keyItem),
                     LootTable.KEY_CODEC.lenientOptionalFieldOf("override_loot_table_to_display").forGetter(VaultConfig::overrideLootTableToDisplay)
                 )
-                .apply(instance, VaultConfig::new)
+                .apply(i, VaultConfig::new)
         )
         .validate(VaultConfig::validate);
 
@@ -47,8 +47,14 @@ public record VaultConfig(
         );
     }
 
-    public VaultConfig(ResourceKey<LootTable> resourceKey, double d, double e, ItemStack itemStack, Optional<ResourceKey<LootTable>> optional) {
-        this(resourceKey, d, e, itemStack, optional, DEFAULT.playerDetector(), DEFAULT.entitySelector());
+    public VaultConfig(
+        final ResourceKey<LootTable> lootTable,
+        final double activationRange,
+        final double deactivationRange,
+        final ItemStack keyItem,
+        final Optional<ResourceKey<LootTable>> overrideDisplayItems
+    ) {
+        this(lootTable, activationRange, deactivationRange, keyItem, overrideDisplayItems, DEFAULT.playerDetector(), DEFAULT.entitySelector());
     }
 
     public PlayerDetector playerDetector() {

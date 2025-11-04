@@ -9,7 +9,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -21,6 +20,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class RealmsCreateRealmScreen extends RealmsScreen {
@@ -35,28 +35,28 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
     private EditBox descriptionBox;
     private final Runnable createWorldRunnable;
 
-    public RealmsCreateRealmScreen(RealmsMainScreen realmsMainScreen, RealmsServer realmsServer, boolean bl) {
+    public RealmsCreateRealmScreen(final RealmsMainScreen lastScreen, final RealmsServer server, final boolean isSnapshot) {
         super(CREATE_REALM_TEXT);
-        this.lastScreen = realmsMainScreen;
-        this.createWorldRunnable = () -> this.createWorld(realmsServer, bl);
+        this.lastScreen = lastScreen;
+        this.createWorldRunnable = () -> this.createWorld(server, isSnapshot);
     }
 
     @Override
     public void init() {
         this.layout.addTitleHeader(this.title, this.font);
-        LinearLayout linearLayout = this.layout.addToContents(LinearLayout.vertical()).spacing(10);
-        Button button = Button.builder(CommonComponents.GUI_CONTINUE, buttonx -> this.createWorldRunnable.run()).build();
-        button.active = false;
+        LinearLayout content = this.layout.addToContents(LinearLayout.vertical()).spacing(10);
+        Button createButton = Button.builder(CommonComponents.GUI_CONTINUE, button -> this.createWorldRunnable.run()).build();
+        createButton.active = false;
         this.nameBox = new EditBox(this.font, 210, 20, NAME_LABEL);
-        this.nameBox.setResponder(string -> button.active = !StringUtil.isBlank(string));
+        this.nameBox.setResponder(value -> createButton.active = !StringUtil.isBlank(value));
         this.descriptionBox = new EditBox(this.font, 210, 20, DESCRIPTION_LABEL);
-        linearLayout.addChild(CommonLayouts.labeledElement(this.font, this.nameBox, NAME_LABEL));
-        linearLayout.addChild(CommonLayouts.labeledElement(this.font, this.descriptionBox, DESCRIPTION_LABEL));
-        LinearLayout linearLayout2 = this.layout.addToFooter(LinearLayout.horizontal().spacing(10));
-        linearLayout2.addChild(button);
-        linearLayout2.addChild(Button.builder(CommonComponents.GUI_BACK, buttonx -> this.onClose()).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        content.addChild(CommonLayouts.labeledElement(this.font, this.nameBox, NAME_LABEL));
+        content.addChild(CommonLayouts.labeledElement(this.font, this.descriptionBox, DESCRIPTION_LABEL));
+        LinearLayout bottomButtons = this.layout.addToFooter(LinearLayout.horizontal().spacing(10));
+        bottomButtons.addChild(createButton);
+        bottomButtons.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -71,54 +71,52 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
         this.layout.arrangeElements();
     }
 
-    private void createWorld(RealmsServer realmsServer, boolean bl) {
-        if (!realmsServer.isSnapshotRealm() && bl) {
-            AtomicBoolean atomicBoolean = new AtomicBoolean();
+    private void createWorld(final RealmsServer server, final boolean initializeSnapshotRealm) {
+        if (!server.isSnapshotRealm() && initializeSnapshotRealm) {
+            AtomicBoolean canceled = new AtomicBoolean();
             this.minecraft.setScreen(new AlertScreen(() -> {
-                atomicBoolean.set(true);
+                canceled.set(true);
                 this.lastScreen.resetScreen();
                 this.minecraft.setScreen(this.lastScreen);
             }, Component.translatable("mco.upload.preparing"), Component.empty()));
-            CompletableFuture.<RealmsServer>supplyAsync(() -> createSnapshotRealm(realmsServer), Util.backgroundExecutor()).thenAcceptAsync(realmsServerx -> {
-                if (!atomicBoolean.get()) {
-                    this.showResetWorldScreen(realmsServerx);
+            CompletableFuture.<RealmsServer>supplyAsync(() -> createSnapshotRealm(server), Util.backgroundExecutor()).thenAcceptAsync(snapshotServer -> {
+                if (!canceled.get()) {
+                    this.showResetWorldScreen(snapshotServer);
                 }
-            }, this.minecraft).exceptionallyAsync(throwable -> {
+            }, this.minecraft).exceptionallyAsync(ex -> {
                 this.lastScreen.resetScreen();
-                Component component;
-                if (throwable.getCause() instanceof RealmsServiceException realmsServiceException) {
-                    component = realmsServiceException.realmsError.errorMessage();
+                Component errorMessage;
+                if (ex.getCause() instanceof RealmsServiceException realmsServiceException) {
+                    errorMessage = realmsServiceException.realmsError.errorMessage();
                 } else {
-                    component = Component.translatable("mco.errorMessage.initialize.failed");
+                    errorMessage = Component.translatable("mco.errorMessage.initialize.failed");
                 }
 
-                this.minecraft.setScreen(new RealmsGenericErrorScreen(component, this.lastScreen));
+                this.minecraft.setScreen(new RealmsGenericErrorScreen(errorMessage, this.lastScreen));
                 return null;
             }, this.minecraft);
         } else {
-            this.showResetWorldScreen(realmsServer);
+            this.showResetWorldScreen(server);
         }
     }
 
-    private static RealmsServer createSnapshotRealm(RealmsServer realmsServer) {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+    private static RealmsServer createSnapshotRealm(final RealmsServer server) {
+        RealmsClient client = RealmsClient.getOrCreate();
 
         try {
-            return realmsClient.createSnapshotRealm(realmsServer.id);
-        } catch (RealmsServiceException realmsServiceException) {
-            throw new RuntimeException(realmsServiceException);
+            return client.createSnapshotRealm(server.id);
+        } catch (RealmsServiceException e) {
+            throw new RuntimeException(e);
         }
     }
 
-    private void showResetWorldScreen(RealmsServer realmsServer) {
-        RealmCreationTask realmCreationTask = new RealmCreationTask(realmsServer.id, this.nameBox.getValue(), this.descriptionBox.getValue());
-        RealmsResetWorldScreen realmsResetWorldScreen = RealmsResetWorldScreen.forNewRealm(
-            this, realmsServer, realmCreationTask, () -> this.minecraft.execute(() -> {
-                RealmsMainScreen.refreshServerList();
-                this.minecraft.setScreen(this.lastScreen);
-            })
-        );
-        this.minecraft.setScreen(realmsResetWorldScreen);
+    private void showResetWorldScreen(final RealmsServer server) {
+        RealmCreationTask realmCreationTask = new RealmCreationTask(server.id, this.nameBox.getValue(), this.descriptionBox.getValue());
+        RealmsResetWorldScreen resetWorldScreen = RealmsResetWorldScreen.forNewRealm(this, server, realmCreationTask, () -> this.minecraft.execute(() -> {
+            RealmsMainScreen.refreshServerList();
+            this.minecraft.setScreen(this.lastScreen);
+        }));
+        this.minecraft.setScreen(resetWorldScreen);
     }
 
     @Override

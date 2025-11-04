@@ -20,38 +20,38 @@ public class Tooltip implements NarrationSupplier {
     private @Nullable Language splitWithLanguage;
     private final @Nullable Component narration;
 
-    private Tooltip(Component component, @Nullable Component component2) {
-        this.message = component;
-        this.narration = component2;
+    private Tooltip(final Component message, final @Nullable Component narration) {
+        this.message = message;
+        this.narration = narration;
     }
 
-    public static Tooltip create(Component component, @Nullable Component component2) {
-        return new Tooltip(component, component2);
+    public static Tooltip create(final Component message, final @Nullable Component narration) {
+        return new Tooltip(message, narration);
     }
 
-    public static Tooltip create(Component component) {
-        return new Tooltip(component, component);
+    public static Tooltip create(final Component message) {
+        return new Tooltip(message, message);
     }
 
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateNarration(final NarrationElementOutput output) {
         if (this.narration != null) {
-            narrationElementOutput.add(NarratedElementType.HINT, this.narration);
+            output.add(NarratedElementType.HINT, this.narration);
         }
     }
 
-    public List<FormattedCharSequence> toCharSequence(Minecraft minecraft) {
-        Language language = Language.getInstance();
-        if (this.cachedTooltip == null || language != this.splitWithLanguage) {
+    public List<FormattedCharSequence> toCharSequence(final Minecraft minecraft) {
+        Language currentLanguage = Language.getInstance();
+        if (this.cachedTooltip == null || currentLanguage != this.splitWithLanguage) {
             this.cachedTooltip = splitTooltip(minecraft, this.message);
-            this.splitWithLanguage = language;
+            this.splitWithLanguage = currentLanguage;
         }
 
         return this.cachedTooltip;
     }
 
-    public static List<FormattedCharSequence> splitTooltip(Minecraft minecraft, Component component) {
-        return minecraft.font.split(component, 170);
+    public static List<FormattedCharSequence> splitTooltip(final Minecraft minecraft, final Component message) {
+        return minecraft.font.split(message, 170);
     }
 }
 

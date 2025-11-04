@@ -13,19 +13,19 @@ public interface TaskChainer {
     static TaskChainer immediate(final Executor executor) {
         return new TaskChainer() {
             @Override
-            public <T> void append(CompletableFuture<T> completableFuture, Consumer<T> consumer) {
-                completableFuture.thenAcceptAsync(consumer, executor).exceptionally(throwable -> {
-                    LOGGER.error("Task failed", throwable);
+            public <T> void append(final CompletableFuture<T> preparation, final Consumer<T> chainedTask) {
+                preparation.thenAcceptAsync(chainedTask, executor).exceptionally(e -> {
+                    LOGGER.error("Task failed", e);
                     return null;
                 });
             }
         };
     }
 
-    default void append(Runnable runnable) {
-        this.append(CompletableFuture.completedFuture(null), object -> runnable.run());
+    default void append(final Runnable task) {
+        this.append(CompletableFuture.completedFuture(null), ignored -> task.run());
     }
 
-    <T> void append(CompletableFuture<T> completableFuture, Consumer<T> consumer);
+    <T> void append(CompletableFuture<T> preparation, Consumer<T> chainedTask);
 }
 

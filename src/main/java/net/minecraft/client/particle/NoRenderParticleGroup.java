@@ -8,14 +8,14 @@ import net.minecraft.client.renderer.state.ParticleGroupRenderState;
 
 @Environment(EnvType.CLIENT)
 public class NoRenderParticleGroup extends ParticleGroup<NoRenderParticle> {
-    private static final ParticleGroupRenderState EMPTY_RENDER_STATE = (submitNodeCollector, cameraRenderState) -> {};
+    private static final ParticleGroupRenderState EMPTY_RENDER_STATE = (ignored, camera) -> {};
 
-    public NoRenderParticleGroup(ParticleEngine particleEngine) {
-        super(particleEngine);
+    public NoRenderParticleGroup(final ParticleEngine engine) {
+        super(engine);
     }
 
     @Override
-    public ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float f) {
+    public ParticleGroupRenderState extractRenderState(final Frustum frustum, final Camera camera, final float partialTickTime) {
         return EMPTY_RENDER_STATE;
     }
 }

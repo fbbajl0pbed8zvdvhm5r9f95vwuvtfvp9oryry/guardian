@@ -22,8 +22,8 @@ public record ClientboundSetTimePacket(long gameTime, long dayTime, boolean tick
         return GamePacketTypes.CLIENTBOUND_SET_TIME;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetTime(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetTime(this);
     }
 }
 

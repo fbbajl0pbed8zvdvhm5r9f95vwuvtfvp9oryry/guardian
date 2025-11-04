@@ -6,12 +6,14 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
 public class IpBanListEntry extends BanListEntry<String> {
-    public IpBanListEntry(String string) {
-        this(string, null, null, null, null);
+    public IpBanListEntry(final String address) {
+        this(address, null, null, null, null);
     }
 
-    public IpBanListEntry(String string, @Nullable Date date, @Nullable String string2, @Nullable Date date2, @Nullable String string3) {
-        super(string, date, string2, date2, string3);
+    public IpBanListEntry(
+        final String address, final @Nullable Date created, final @Nullable String source, final @Nullable Date expires, final @Nullable String reason
+    ) {
+        super(address, created, source, expires, reason);
     }
 
     @Override
@@ -19,19 +21,19 @@ public class IpBanListEntry extends BanListEntry<String> {
         return Component.literal(String.valueOf(this.getUser()));
     }
 
-    public IpBanListEntry(JsonObject jsonObject) {
-        super(createIpInfo(jsonObject), jsonObject);
+    public IpBanListEntry(final JsonObject object) {
+        super(createIpInfo(object), object);
     }
 
-    private static String createIpInfo(JsonObject jsonObject) {
-        return jsonObject.has("ip") ? jsonObject.get("ip").getAsString() : null;
+    private static String createIpInfo(final JsonObject object) {
+        return object.has("ip") ? object.get("ip").getAsString() : null;
     }
 
     @Override
-    protected void serialize(JsonObject jsonObject) {
+    protected void serialize(final JsonObject object) {
         if (this.getUser() != null) {
-            jsonObject.addProperty("ip", this.getUser());
-            super.serialize(jsonObject);
+            object.addProperty("ip", this.getUser());
+            super.serialize(object);
         }
     }
 }

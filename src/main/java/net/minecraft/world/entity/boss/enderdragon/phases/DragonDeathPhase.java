@@ -13,32 +13,32 @@ public class DragonDeathPhase extends AbstractDragonPhaseInstance {
     private @Nullable Vec3 targetLocation;
     private int time;
 
-    public DragonDeathPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonDeathPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
     public void doClientTick() {
         if (this.time++ % 10 == 0) {
-            float f = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
-            float g = (this.dragon.getRandom().nextFloat() - 0.5F) * 4.0F;
-            float h = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
+            float xo = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
+            float yo = (this.dragon.getRandom().nextFloat() - 0.5F) * 4.0F;
+            float zo = (this.dragon.getRandom().nextFloat() - 0.5F) * 8.0F;
             this.dragon
                 .level()
-                .addParticle(ParticleTypes.EXPLOSION_EMITTER, this.dragon.getX() + f, this.dragon.getY() + 2.0 + g, this.dragon.getZ() + h, 0.0, 0.0, 0.0);
+                .addParticle(ParticleTypes.EXPLOSION_EMITTER, this.dragon.getX() + xo, this.dragon.getY() + 2.0 + yo, this.dragon.getZ() + zo, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
+    public void doServerTick(final ServerLevel level) {
         this.time++;
         if (this.targetLocation == null) {
-            BlockPos blockPos = serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.getLocation(this.dragon.getFightOrigin()));
-            this.targetLocation = Vec3.atBottomCenterOf(blockPos);
+            BlockPos egg = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, EndPodiumFeature.getLocation(this.dragon.getFightOrigin()));
+            this.targetLocation = Vec3.atBottomCenterOf(egg);
         }
 
-        double d = this.targetLocation.distanceToSqr(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
-        if (!(d < 100.0) && !(d > 22500.0) && !this.dragon.horizontalCollision && !this.dragon.verticalCollision) {
+        double distToTarget = this.targetLocation.distanceToSqr(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
+        if (!(distToTarget < 100.0) && !(distToTarget > 22500.0) && !this.dragon.horizontalCollision && !this.dragon.verticalCollision) {
             this.dragon.setHealth(1.0F);
         } else {
             this.dragon.setHealth(0.0F);

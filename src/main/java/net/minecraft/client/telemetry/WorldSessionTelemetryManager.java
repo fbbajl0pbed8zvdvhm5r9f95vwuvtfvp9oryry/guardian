@@ -9,7 +9,7 @@ import net.minecraft.client.telemetry.events.PerformanceMetricsEvent;
 import net.minecraft.client.telemetry.events.WorldLoadEvent;
 import net.minecraft.client.telemetry.events.WorldLoadTimesEvent;
 import net.minecraft.client.telemetry.events.WorldUnloadEvent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
@@ -23,13 +23,15 @@ public class WorldSessionTelemetryManager {
     private final PerformanceMetricsEvent performanceMetricsEvent;
     private final WorldLoadTimesEvent worldLoadTimesEvent;
 
-    public WorldSessionTelemetryManager(TelemetryEventSender telemetryEventSender, boolean bl, @Nullable Duration duration, @Nullable String string) {
-        this.worldLoadEvent = new WorldLoadEvent(string);
+    public WorldSessionTelemetryManager(
+        final TelemetryEventSender eventSender, final boolean newWorld, final @Nullable Duration worldLoadDuration, final @Nullable String minigameName
+    ) {
+        this.worldLoadEvent = new WorldLoadEvent(minigameName);
         this.performanceMetricsEvent = new PerformanceMetricsEvent();
-        this.worldLoadTimesEvent = new WorldLoadTimesEvent(bl, duration);
-        this.eventSender = telemetryEventSender.decorate(builder -> {
-            this.worldLoadEvent.addProperties(builder);
-            builder.put(TelemetryProperty.WORLD_SESSION_ID, this.worldSessionId);
+        this.worldLoadTimesEvent = new WorldLoadTimesEvent(newWorld, worldLoadDuration);
+        this.eventSender = eventSender.decorate(properties -> {
+            this.worldLoadEvent.addProperties(properties);
+            properties.put(TelemetryProperty.WORLD_SESSION_ID, this.worldSessionId);
         });
     }
 
@@ -37,19 +39,19 @@ public class WorldSessionTelemetryManager {
         this.performanceMetricsEvent.tick(this.eventSender);
     }
 
-    public void onPlayerInfoReceived(GameType gameType, boolean bl) {
-        this.worldLoadEvent.setGameMode(gameType, bl);
+    public void onPlayerInfoReceived(final GameType type, final boolean hardcore) {
+        this.worldLoadEvent.setGameMode(type, hardcore);
         this.worldUnloadEvent.onPlayerInfoReceived();
         this.worldSessionStart();
     }
 
-    public void onServerBrandReceived(String string) {
-        this.worldLoadEvent.setServerBrand(string);
+    public void onServerBrandReceived(final String serverBrand) {
+        this.worldLoadEvent.setServerBrand(serverBrand);
         this.worldSessionStart();
     }
 
-    public void setTime(long l) {
-        this.worldUnloadEvent.setTime(l);
+    public void setTime(final long gameTime) {
+        this.worldUnloadEvent.setTime(gameTime);
     }
 
     public void worldSessionStart() {
@@ -65,13 +67,13 @@ public class WorldSessionTelemetryManager {
         this.worldUnloadEvent.send(this.eventSender);
     }
 
-    public void onAdvancementDone(Level level, AdvancementHolder advancementHolder) {
-        ResourceLocation resourceLocation = advancementHolder.id();
-        if (advancementHolder.value().sendsTelemetryEvent() && "minecraft".equals(resourceLocation.getNamespace())) {
-            long l = level.getGameTime();
-            this.eventSender.send(TelemetryEventType.ADVANCEMENT_MADE, builder -> {
-                builder.put(TelemetryProperty.ADVANCEMENT_ID, resourceLocation.toString());
-                builder.put(TelemetryProperty.ADVANCEMENT_GAME_TIME, l);
+    public void onAdvancementDone(final Level level, final AdvancementHolder holder) {
+        Identifier advancementId = holder.id();
+        if (holder.value().sendsTelemetryEvent() && "minecraft".equals(advancementId.getNamespace())) {
+            long gameTime = level.getGameTime();
+            this.eventSender.send(TelemetryEventType.ADVANCEMENT_MADE, properties -> {
+                properties.put(TelemetryProperty.ADVANCEMENT_ID, advancementId.toString());
+                properties.put(TelemetryProperty.ADVANCEMENT_GAME_TIME, gameTime);
             });
         }
     }

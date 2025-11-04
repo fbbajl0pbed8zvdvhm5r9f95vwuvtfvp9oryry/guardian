@@ -24,21 +24,21 @@ public class Objective {
     private @Nullable NumberFormat numberFormat;
 
     public Objective(
-        Scoreboard scoreboard,
-        String string,
-        ObjectiveCriteria objectiveCriteria,
-        Component component,
-        ObjectiveCriteria.RenderType renderType,
-        boolean bl,
-        @Nullable NumberFormat numberFormat
+        final Scoreboard scoreboard,
+        final String name,
+        final ObjectiveCriteria criteria,
+        final Component displayName,
+        final ObjectiveCriteria.RenderType renderType,
+        final boolean displayAutoUpdate,
+        final @Nullable NumberFormat numberFormat
     ) {
         this.scoreboard = scoreboard;
-        this.name = string;
-        this.criteria = objectiveCriteria;
-        this.displayName = component;
+        this.name = name;
+        this.criteria = criteria;
+        this.displayName = displayName;
         this.formattedDisplayName = this.createFormattedDisplayName();
         this.renderType = renderType;
-        this.displayAutoUpdate = bl;
+        this.displayAutoUpdate = displayAutoUpdate;
         this.numberFormat = numberFormat;
     }
 
@@ -70,13 +70,13 @@ public class Objective {
         return this.numberFormat;
     }
 
-    public NumberFormat numberFormatOrDefault(NumberFormat numberFormat) {
-        return Objects.requireNonNullElse(this.numberFormat, numberFormat);
+    public NumberFormat numberFormatOrDefault(final NumberFormat _default) {
+        return Objects.requireNonNullElse(this.numberFormat, _default);
     }
 
     private Component createFormattedDisplayName() {
         return ComponentUtils.wrapInSquareBrackets(
-            this.displayName.copy().withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(Component.literal(this.name))))
+            this.displayName.copy().withStyle(s -> s.withHoverEvent(new HoverEvent.ShowText(Component.literal(this.name))))
         );
     }
 
@@ -84,8 +84,8 @@ public class Objective {
         return this.formattedDisplayName;
     }
 
-    public void setDisplayName(Component component) {
-        this.displayName = component;
+    public void setDisplayName(final Component name) {
+        this.displayName = name;
         this.formattedDisplayName = this.createFormattedDisplayName();
         this.scoreboard.onObjectiveChanged(this);
     }
@@ -94,17 +94,17 @@ public class Objective {
         return this.renderType;
     }
 
-    public void setRenderType(ObjectiveCriteria.RenderType renderType) {
+    public void setRenderType(final ObjectiveCriteria.RenderType renderType) {
         this.renderType = renderType;
         this.scoreboard.onObjectiveChanged(this);
     }
 
-    public void setDisplayAutoUpdate(boolean bl) {
-        this.displayAutoUpdate = bl;
+    public void setDisplayAutoUpdate(final boolean displayAutoUpdate) {
+        this.displayAutoUpdate = displayAutoUpdate;
         this.scoreboard.onObjectiveChanged(this);
     }
 
-    public void setNumberFormat(@Nullable NumberFormat numberFormat) {
+    public void setNumberFormat(final @Nullable NumberFormat numberFormat) {
         this.numberFormat = numberFormat;
         this.scoreboard.onObjectiveChanged(this);
     }
@@ -118,7 +118,7 @@ public class Objective {
         Optional<NumberFormat> numberFormat
     ) {
         public static final Codec<Objective.Packed> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.STRING.fieldOf("Name").forGetter(Objective.Packed::name),
                     ObjectiveCriteria.CODEC.optionalFieldOf("CriteriaName", ObjectiveCriteria.DUMMY).forGetter(Objective.Packed::criteria),
                     ComponentSerialization.CODEC.fieldOf("DisplayName").forGetter(Objective.Packed::displayName),
@@ -128,7 +128,7 @@ public class Objective {
                     Codec.BOOL.optionalFieldOf("display_auto_update", false).forGetter(Objective.Packed::displayAutoUpdate),
                     NumberFormatTypes.CODEC.optionalFieldOf("format").forGetter(Objective.Packed::numberFormat)
                 )
-                .apply(instance, Objective.Packed::new)
+                .apply(i, Objective.Packed::new)
         );
     }
 }

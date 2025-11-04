@@ -34,44 +34,44 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
     private final KeyframeAnimation inhaleAnimation;
     private final KeyframeAnimation jumpAnimation;
 
-    public BreezeModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entityTranslucent);
-        this.wind = modelPart.getChild("wind_body");
+    public BreezeModel(final ModelPart root) {
+        super(root, RenderTypes::entityTranslucent);
+        this.wind = root.getChild("wind_body");
         this.windBottom = this.wind.getChild("wind_bottom");
         this.windMid = this.windBottom.getChild("wind_mid");
         this.windTop = this.windMid.getChild("wind_top");
-        this.head = modelPart.getChild("body").getChild("head");
+        this.head = root.getChild("body").getChild("head");
         this.eyes = this.head.getChild("eyes");
-        this.rods = modelPart.getChild("body").getChild("rods");
-        this.idleAnimation = BreezeAnimation.IDLE.bake(modelPart);
-        this.shootAnimation = BreezeAnimation.SHOOT.bake(modelPart);
-        this.slideAnimation = BreezeAnimation.SLIDE.bake(modelPart);
-        this.slideBackAnimation = BreezeAnimation.SLIDE_BACK.bake(modelPart);
-        this.inhaleAnimation = BreezeAnimation.INHALE.bake(modelPart);
-        this.jumpAnimation = BreezeAnimation.JUMP.bake(modelPart);
+        this.rods = root.getChild("body").getChild("rods");
+        this.idleAnimation = BreezeAnimation.IDLE.bake(root);
+        this.shootAnimation = BreezeAnimation.SHOOT.bake(root);
+        this.slideAnimation = BreezeAnimation.SLIDE.bake(root);
+        this.slideBackAnimation = BreezeAnimation.SLIDE_BACK.bake(root);
+        this.inhaleAnimation = BreezeAnimation.INHALE.bake(root);
+        this.jumpAnimation = BreezeAnimation.JUMP.bake(root);
     }
 
     private static MeshDefinition createBaseMesh() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("rods", CubeListBuilder.create(), PartPose.offset(0.0F, 8.0F, 0.0F));
-        partDefinition3.addOrReplaceChild(
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        PartDefinition body = partdefinition.addOrReplaceChild("body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition rods = body.addOrReplaceChild("rods", CubeListBuilder.create(), PartPose.offset(0.0F, 8.0F, 0.0F));
+        rods.addOrReplaceChild(
             "rod_1",
             CubeListBuilder.create().texOffs(0, 17).addBox(-1.0F, 0.0F, -3.0F, 2.0F, 8.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(2.5981F, -3.0F, 1.5F, -2.7489F, -1.0472F, 3.1416F)
         );
-        partDefinition3.addOrReplaceChild(
+        rods.addOrReplaceChild(
             "rod_2",
             CubeListBuilder.create().texOffs(0, 17).addBox(-1.0F, 0.0F, -3.0F, 2.0F, 8.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(-2.5981F, -3.0F, 1.5F, -2.7489F, 1.0472F, 3.1416F)
         );
-        partDefinition3.addOrReplaceChild(
+        rods.addOrReplaceChild(
             "rod_3",
             CubeListBuilder.create().texOffs(0, 17).addBox(-1.0F, 0.0F, -3.0F, 2.0F, 8.0F, 2.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.0F, -3.0F, -3.0F, 0.3927F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition4 = partDefinition2.addOrReplaceChild(
+        PartDefinition head = body.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(4, 24)
@@ -80,7 +80,7 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
                 .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 4.0F, 0.0F)
         );
-        partDefinition4.addOrReplaceChild(
+        head.addOrReplaceChild(
             "eyes",
             CubeListBuilder.create()
                 .texOffs(4, 24)
@@ -89,13 +89,13 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
                 .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition5 = partDefinition.addOrReplaceChild("wind_body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-        PartDefinition partDefinition6 = partDefinition5.addOrReplaceChild(
+        PartDefinition windBody = partdefinition.addOrReplaceChild("wind_body", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition windBottom = windBody.addOrReplaceChild(
             "wind_bottom",
             CubeListBuilder.create().texOffs(1, 83).addBox(-2.5F, -7.0F, -2.5F, 5.0F, 7.0F, 5.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 24.0F, 0.0F)
         );
-        PartDefinition partDefinition7 = partDefinition6.addOrReplaceChild(
+        PartDefinition windMid = windBottom.addOrReplaceChild(
             "wind_mid",
             CubeListBuilder.create()
                 .texOffs(74, 28)
@@ -106,7 +106,7 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
                 .addBox(-2.5F, -6.0F, -2.5F, 5.0F, 6.0F, 5.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, -7.0F, 0.0F)
         );
-        partDefinition7.addOrReplaceChild(
+        windMid.addOrReplaceChild(
             "wind_top",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -117,35 +117,35 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
                 .addBox(-2.5F, -8.0F, -2.5F, 5.0F, 8.0F, 5.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, -6.0F, 0.0F)
         );
-        return meshDefinition;
+        return meshdefinition;
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = createBaseMesh();
-        meshDefinition.getRoot().retainPartsAndChildren(Set.of("head", "rods"));
-        return LayerDefinition.create(meshDefinition, 32, 32);
+        MeshDefinition mesh = createBaseMesh();
+        mesh.getRoot().retainPartsAndChildren(Set.of("head", "rods"));
+        return LayerDefinition.create(mesh, 32, 32);
     }
 
     public static LayerDefinition createWindLayer() {
-        MeshDefinition meshDefinition = createBaseMesh();
-        meshDefinition.getRoot().retainPartsAndChildren(Set.of("wind_body"));
-        return LayerDefinition.create(meshDefinition, 128, 128);
+        MeshDefinition mesh = createBaseMesh();
+        mesh.getRoot().retainPartsAndChildren(Set.of("wind_body"));
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     public static LayerDefinition createEyesLayer() {
-        MeshDefinition meshDefinition = createBaseMesh();
-        meshDefinition.getRoot().retainPartsAndChildren(Set.of("eyes"));
-        return LayerDefinition.create(meshDefinition, 32, 32);
+        MeshDefinition mesh = createBaseMesh();
+        mesh.getRoot().retainPartsAndChildren(Set.of("eyes"));
+        return LayerDefinition.create(mesh, 32, 32);
     }
 
-    public void setupAnim(BreezeRenderState breezeRenderState) {
-        super.setupAnim(breezeRenderState);
-        this.idleAnimation.apply(breezeRenderState.idle, breezeRenderState.ageInTicks);
-        this.shootAnimation.apply(breezeRenderState.shoot, breezeRenderState.ageInTicks);
-        this.slideAnimation.apply(breezeRenderState.slide, breezeRenderState.ageInTicks);
-        this.slideBackAnimation.apply(breezeRenderState.slideBack, breezeRenderState.ageInTicks);
-        this.inhaleAnimation.apply(breezeRenderState.inhale, breezeRenderState.ageInTicks);
-        this.jumpAnimation.apply(breezeRenderState.longJump, breezeRenderState.ageInTicks);
+    public void setupAnim(final BreezeRenderState state) {
+        super.setupAnim(state);
+        this.idleAnimation.apply(state.idle, state.ageInTicks);
+        this.shootAnimation.apply(state.shoot, state.ageInTicks);
+        this.slideAnimation.apply(state.slide, state.ageInTicks);
+        this.slideBackAnimation.apply(state.slideBack, state.ageInTicks);
+        this.inhaleAnimation.apply(state.inhale, state.ageInTicks);
+        this.jumpAnimation.apply(state.longJump, state.ageInTicks);
     }
 
     public ModelPart head() {

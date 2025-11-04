@@ -35,8 +35,8 @@ public final class MinecraftServerStatistics implements DynamicMBean {
         )
         .collect(Collectors.toMap(attributeDescription -> attributeDescription.name, Function.identity()));
 
-    private MinecraftServerStatistics(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    private MinecraftServerStatistics(final MinecraftServer server) {
+        this.server = server;
         MBeanAttributeInfo[] mBeanAttributeInfos = this.attributeDescriptionByName
             .values()
             .stream()
@@ -47,12 +47,11 @@ public final class MinecraftServerStatistics implements DynamicMBean {
         );
     }
 
-    public static void registerJmxMonitoring(MinecraftServer minecraftServer) {
+    public static void registerJmxMonitoring(final MinecraftServer server) {
         try {
-            ManagementFactory.getPlatformMBeanServer()
-                .registerMBean(new MinecraftServerStatistics(minecraftServer), new ObjectName("net.minecraft.server:type=Server"));
-        } catch (MalformedObjectNameException | InstanceAlreadyExistsException | MBeanRegistrationException | NotCompliantMBeanException jMException) {
-            LOGGER.warn("Failed to initialise server as JMX bean", jMException);
+            ManagementFactory.getPlatformMBeanServer().registerMBean(new MinecraftServerStatistics(server), new ObjectName("net.minecraft.server:type=Server"));
+        } catch (MalformedObjectNameException | InstanceAlreadyExistsException | MBeanRegistrationException | NotCompliantMBeanException e) {
+            LOGGER.warn("Failed to initialise server as JMX bean", e);
         }
     }
 
@@ -65,32 +64,32 @@ public final class MinecraftServerStatistics implements DynamicMBean {
     }
 
     @Override
-    public @Nullable Object getAttribute(String string) {
-        MinecraftServerStatistics.AttributeDescription attributeDescription = this.attributeDescriptionByName.get(string);
+    public @Nullable Object getAttribute(final String attribute) {
+        MinecraftServerStatistics.AttributeDescription attributeDescription = this.attributeDescriptionByName.get(attribute);
         return attributeDescription == null ? null : attributeDescription.getter.get();
     }
 
     @Override
-    public void setAttribute(Attribute attribute) {
+    public void setAttribute(final Attribute attribute) {
     }
 
     @Override
-    public AttributeList getAttributes(String[] strings) {
-        List<Attribute> list = Arrays.stream(strings)
+    public AttributeList getAttributes(final String[] attributes) {
+        List<Attribute> attributeList = Arrays.stream(attributes)
             .map(this.attributeDescriptionByName::get)
             .filter(Objects::nonNull)
             .map(attributeDescription -> new Attribute(attributeDescription.name, attributeDescription.getter.get()))
             .collect(Collectors.toList());
-        return new AttributeList(list);
+        return new AttributeList(attributeList);
     }
 
     @Override
-    public AttributeList setAttributes(AttributeList attributeList) {
+    public AttributeList setAttributes(final AttributeList attributes) {
         return new AttributeList();
     }
 
     @Override
-    public @Nullable Object invoke(String string, Object[] objects, String[] strings) {
+    public @Nullable Object invoke(final String actionName, final Object[] params, final String[] signature) {
         return null;
     }
 
@@ -99,17 +98,17 @@ public final class MinecraftServerStatistics implements DynamicMBean {
         return this.mBeanInfo;
     }
 
-    static final class AttributeDescription {
-        final String name;
-        final Supplier<Object> getter;
+    private static final class AttributeDescription {
+        private final String name;
+        private final Supplier<Object> getter;
         private final String description;
         private final Class<?> type;
 
-        AttributeDescription(String string, Supplier<Object> supplier, String string2, Class<?> class_) {
-            this.name = string;
-            this.getter = supplier;
-            this.description = string2;
-            this.type = class_;
+        private AttributeDescription(final String name, final Supplier<Object> getter, final String description, final Class<?> type) {
+            this.name = name;
+            this.getter = getter;
+            this.description = description;
+            this.type = type;
         }
 
         private MBeanAttributeInfo asMBeanAttributeInfo() {

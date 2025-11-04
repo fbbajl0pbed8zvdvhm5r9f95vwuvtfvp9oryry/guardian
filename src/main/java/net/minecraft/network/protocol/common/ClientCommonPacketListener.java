@@ -3,30 +3,30 @@ package net.minecraft.network.protocol.common;
 import net.minecraft.network.protocol.cookie.ClientCookiePacketListener;
 
 public interface ClientCommonPacketListener extends ClientCookiePacketListener {
-    void handleKeepAlive(ClientboundKeepAlivePacket clientboundKeepAlivePacket);
+    void handleKeepAlive(ClientboundKeepAlivePacket packet);
 
-    void handlePing(ClientboundPingPacket clientboundPingPacket);
+    void handlePing(ClientboundPingPacket packet);
 
-    void handleCustomPayload(ClientboundCustomPayloadPacket clientboundCustomPayloadPacket);
+    void handleCustomPayload(ClientboundCustomPayloadPacket packet);
 
-    void handleDisconnect(ClientboundDisconnectPacket clientboundDisconnectPacket);
+    void handleDisconnect(ClientboundDisconnectPacket packet);
 
-    void handleResourcePackPush(ClientboundResourcePackPushPacket clientboundResourcePackPushPacket);
+    void handleResourcePackPush(ClientboundResourcePackPushPacket packet);
 
-    void handleResourcePackPop(ClientboundResourcePackPopPacket clientboundResourcePackPopPacket);
+    void handleResourcePackPop(ClientboundResourcePackPopPacket packet);
 
-    void handleUpdateTags(ClientboundUpdateTagsPacket clientboundUpdateTagsPacket);
+    void handleUpdateTags(ClientboundUpdateTagsPacket packet);
 
-    void handleStoreCookie(ClientboundStoreCookiePacket clientboundStoreCookiePacket);
+    void handleStoreCookie(ClientboundStoreCookiePacket packet);
 
-    void handleTransfer(ClientboundTransferPacket clientboundTransferPacket);
+    void handleTransfer(ClientboundTransferPacket packet);
 
-    void handleCustomReportDetails(ClientboundCustomReportDetailsPacket clientboundCustomReportDetailsPacket);
+    void handleCustomReportDetails(ClientboundCustomReportDetailsPacket packet);
 
-    void handleServerLinks(ClientboundServerLinksPacket clientboundServerLinksPacket);
+    void handleServerLinks(ClientboundServerLinksPacket packet);
 
-    void handleClearDialog(ClientboundClearDialogPacket clientboundClearDialogPacket);
+    void handleClearDialog(ClientboundClearDialogPacket packet);
 
-    void handleShowDialog(ClientboundShowDialogPacket clientboundShowDialogPacket);
+    void handleShowDialog(ClientboundShowDialogPacket packet);
 }
 

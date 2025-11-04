@@ -12,13 +12,13 @@ public record ClientboundCustomChatCompletionsPacket(ClientboundCustomChatComple
         ClientboundCustomChatCompletionsPacket::write, ClientboundCustomChatCompletionsPacket::new
     );
 
-    private ClientboundCustomChatCompletionsPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readEnum(ClientboundCustomChatCompletionsPacket.Action.class), friendlyByteBuf.readList(FriendlyByteBuf::readUtf));
+    private ClientboundCustomChatCompletionsPacket(final FriendlyByteBuf input) {
+        this(input.readEnum(ClientboundCustomChatCompletionsPacket.Action.class), input.readList(FriendlyByteBuf::readUtf));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.action);
-        friendlyByteBuf.writeCollection(this.entries, FriendlyByteBuf::writeUtf);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.action);
+        output.writeCollection(this.entries, FriendlyByteBuf::writeUtf);
     }
 
     @Override
@@ -26,8 +26,8 @@ public record ClientboundCustomChatCompletionsPacket(ClientboundCustomChatComple
         return GamePacketTypes.CLIENTBOUND_CUSTOM_CHAT_COMPLETIONS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleCustomChatCompletions(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleCustomChatCompletions(this);
     }
 
     public enum Action {

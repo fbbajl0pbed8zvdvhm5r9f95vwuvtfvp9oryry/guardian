@@ -29,20 +29,16 @@ public final class BelowZeroRetrogen {
     private static final Codec<ChunkStatus> NON_EMPTY_CHUNK_STATUS = BuiltInRegistries.CHUNK_STATUS
         .byNameCodec()
         .comapFlatMap(
-            chunkStatus -> chunkStatus == ChunkStatus.EMPTY
-                ? DataResult.error(() -> "target_status cannot be empty")
-                : DataResult.success((ChunkStatus)chunkStatus),
+            status -> status == ChunkStatus.EMPTY ? DataResult.error(() -> "target_status cannot be empty") : DataResult.success((ChunkStatus)status),
             Function.identity()
         );
     public static final Codec<BelowZeroRetrogen> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 NON_EMPTY_CHUNK_STATUS.fieldOf("target_status").forGetter(BelowZeroRetrogen::targetStatus),
                 BITSET_CODEC.lenientOptionalFieldOf("missing_bedrock")
-                    .forGetter(
-                        belowZeroRetrogen -> belowZeroRetrogen.missingBedrock.isEmpty() ? Optional.empty() : Optional.of(belowZeroRetrogen.missingBedrock)
-                    )
+                    .forGetter(b -> b.missingBedrock.isEmpty() ? Optional.empty() : Optional.of(b.missingBedrock))
             )
-            .apply(instance, BelowZeroRetrogen::new)
+            .apply(i, BelowZeroRetrogen::new)
     );
     private static final Set<ResourceKey<Biome>> RETAINED_RETROGEN_BIOMES = Set.of(Biomes.LUSH_CAVES, Biomes.DRIPSTONE_CAVES, Biomes.DEEP_DARK);
     public static final LevelHeightAccessor UPGRADE_HEIGHT_ACCESSOR = new LevelHeightAccessor() {
@@ -59,29 +55,29 @@ public final class BelowZeroRetrogen {
     private final ChunkStatus targetStatus;
     private final BitSet missingBedrock;
 
-    private BelowZeroRetrogen(ChunkStatus chunkStatus, Optional<BitSet> optional) {
-        this.targetStatus = chunkStatus;
-        this.missingBedrock = optional.orElse(EMPTY);
+    private BelowZeroRetrogen(final ChunkStatus targetStatus, final Optional<BitSet> missingBedrock) {
+        this.targetStatus = targetStatus;
+        this.missingBedrock = missingBedrock.orElse(EMPTY);
     }
 
-    public static void replaceOldBedrock(ProtoChunk protoChunk) {
-        int i = 4;
-        BlockPos.betweenClosed(0, 0, 0, 15, 4, 15).forEach(blockPos -> {
-            if (protoChunk.getBlockState(blockPos).is(Blocks.BEDROCK)) {
-                protoChunk.setBlockState(blockPos, Blocks.DEEPSLATE.defaultBlockState());
+    public static void replaceOldBedrock(final ProtoChunk chunk) {
+        int maxGeneratedBedrockY = 4;
+        BlockPos.betweenClosed(0, 0, 0, 15, 4, 15).forEach(pos -> {
+            if (chunk.getBlockState(pos).is(Blocks.BEDROCK)) {
+                chunk.setBlockState(pos, Blocks.DEEPSLATE.defaultBlockState());
             }
         });
     }
 
-    public void applyBedrockMask(ProtoChunk protoChunk) {
-        LevelHeightAccessor levelHeightAccessor = protoChunk.getHeightAccessorForGeneration();
-        int i = levelHeightAccessor.getMinY();
-        int j = levelHeightAccessor.getMaxY();
+    public void applyBedrockMask(final ProtoChunk chunk) {
+        LevelHeightAccessor heightAccessor = chunk.getHeightAccessorForGeneration();
+        int minY = heightAccessor.getMinY();
+        int maxY = heightAccessor.getMaxY();
 
-        for (int k = 0; k < 16; k++) {
-            for (int l = 0; l < 16; l++) {
-                if (this.hasBedrockHole(k, l)) {
-                    BlockPos.betweenClosed(k, i, l, k, j, l).forEach(blockPos -> protoChunk.setBlockState(blockPos, Blocks.AIR.defaultBlockState()));
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                if (this.hasBedrockHole(x, z)) {
+                    BlockPos.betweenClosed(x, minY, z, x, maxY, z).forEach(pos -> chunk.setBlockState(pos, Blocks.AIR.defaultBlockState()));
                 }
             }
         }
@@ -95,19 +91,19 @@ public final class BelowZeroRetrogen {
         return !this.missingBedrock.isEmpty();
     }
 
-    public boolean hasBedrockHole(int i, int j) {
-        return this.missingBedrock.get((j & 15) * 16 + (i & 15));
+    public boolean hasBedrockHole(final int x, final int z) {
+        return this.missingBedrock.get((z & 15) * 16 + (x & 15));
     }
 
-    public static BiomeResolver getBiomeResolver(BiomeResolver biomeResolver, ChunkAccess chunkAccess) {
-        if (!chunkAccess.isUpgrading()) {
+    public static BiomeResolver getBiomeResolver(final BiomeResolver biomeResolver, final ChunkAccess protoChunk) {
+        if (!protoChunk.isUpgrading()) {
             return biomeResolver;
         }
 
-        Predicate<ResourceKey<Biome>> predicate = RETAINED_RETROGEN_BIOMES::contains;
-        return (i, j, k, sampler) -> {
-            Holder<Biome> holder = biomeResolver.getNoiseBiome(i, j, k, sampler);
-            return holder.is(predicate) ? holder : chunkAccess.getNoiseBiome(i, 0, k);
+        Predicate<ResourceKey<Biome>> retainedBiomes = RETAINED_RETROGEN_BIOMES::contains;
+        return (quartX, quartY, quartZ, sampler) -> {
+            Holder<Biome> noiseBiome = biomeResolver.getNoiseBiome(quartX, quartY, quartZ, sampler);
+            return noiseBiome.is(retainedBiomes) ? noiseBiome : protoChunk.getNoiseBiome(quartX, 0, quartZ);
         };
     }
 }

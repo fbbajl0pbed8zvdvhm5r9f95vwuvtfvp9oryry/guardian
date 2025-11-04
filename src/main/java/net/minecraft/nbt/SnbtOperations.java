@@ -20,10 +20,10 @@ import net.minecraft.util.parsing.packrat.SuggestionSupplier;
 import org.jspecify.annotations.Nullable;
 
 public class SnbtOperations {
-    static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_STRING_UUID = DelayedException.create(
+    private static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_STRING_UUID = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.expected_string_uuid"))
     );
-    static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_NUMBER_OR_BOOLEAN = DelayedException.create(
+    private static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_NUMBER_OR_BOOLEAN = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.expected_number_or_boolean"))
     );
     public static final String BUILTIN_TRUE = "true";
@@ -31,43 +31,43 @@ public class SnbtOperations {
     public static final Map<SnbtOperations.BuiltinKey, SnbtOperations.BuiltinOperation> BUILTIN_OPERATIONS = Map.of(
         new SnbtOperations.BuiltinKey("bool", 1), new SnbtOperations.BuiltinOperation() {
             @Override
-            public <T> T run(DynamicOps<T> dynamicOps, List<T> list, ParseState<StringReader> parseState) {
-                Boolean boolean_ = convert(dynamicOps, list.getFirst());
-                if (boolean_ == null) {
-                    parseState.errorCollector().store(parseState.mark(), SnbtOperations.ERROR_EXPECTED_NUMBER_OR_BOOLEAN);
+            public <T> T run(final DynamicOps<T> ops, final List<T> arguments, final ParseState<StringReader> state) {
+                Boolean result = convert(ops, arguments.getFirst());
+                if (result == null) {
+                    state.errorCollector().store(state.mark(), SnbtOperations.ERROR_EXPECTED_NUMBER_OR_BOOLEAN);
                     return null;
                 } else {
-                    return dynamicOps.createBoolean(boolean_);
+                    return ops.createBoolean(result);
                 }
             }
 
-            private static <T> @Nullable Boolean convert(DynamicOps<T> dynamicOps, T object) {
-                Optional<Boolean> optional = dynamicOps.getBooleanValue(object).result();
-                if (optional.isPresent()) {
-                    return optional.get();
+            private static <T> @Nullable Boolean convert(final DynamicOps<T> ops, final T arg) {
+                Optional<Boolean> asBoolean = ops.getBooleanValue(arg).result();
+                if (asBoolean.isPresent()) {
+                    return asBoolean.get();
                 }
 
-                Optional<Number> optional2 = dynamicOps.getNumberValue(object).result();
-                return optional2.isPresent() ? optional2.get().doubleValue() != 0.0 : null;
+                Optional<Number> asNumber = ops.getNumberValue(arg).result();
+                return asNumber.isPresent() ? asNumber.get().doubleValue() != 0.0 : null;
             }
         }, new SnbtOperations.BuiltinKey("uuid", 1), new SnbtOperations.BuiltinOperation() {
             @Override
-            public <T> T run(DynamicOps<T> dynamicOps, List<T> list, ParseState<StringReader> parseState) {
-                Optional<String> optional = dynamicOps.getStringValue(list.getFirst()).result();
-                if (optional.isEmpty()) {
-                    parseState.errorCollector().store(parseState.mark(), SnbtOperations.ERROR_EXPECTED_STRING_UUID);
+            public <T> T run(final DynamicOps<T> ops, final List<T> arguments, final ParseState<StringReader> state) {
+                Optional<String> arg = ops.getStringValue(arguments.getFirst()).result();
+                if (arg.isEmpty()) {
+                    state.errorCollector().store(state.mark(), SnbtOperations.ERROR_EXPECTED_STRING_UUID);
                     return null;
                 }
 
-                UUID uUID;
+                UUID uuid;
                 try {
-                    uUID = UUID.fromString(optional.get());
-                } catch (IllegalArgumentException illegalArgumentException) {
-                    parseState.errorCollector().store(parseState.mark(), SnbtOperations.ERROR_EXPECTED_STRING_UUID);
+                    uuid = UUID.fromString(arg.get());
+                } catch (IllegalArgumentException e) {
+                    state.errorCollector().store(state.mark(), SnbtOperations.ERROR_EXPECTED_STRING_UUID);
                     return null;
                 }
 
-                return dynamicOps.createIntList(IntStream.of(UUIDUtil.uuidToIntArray(uUID)));
+                return ops.createIntList(IntStream.of(UUIDUtil.uuidToIntArray(uuid)));
             }
         }
     );
@@ -78,7 +78,7 @@ public class SnbtOperations {
             .collect(Collectors.toSet());
 
         @Override
-        public Stream<String> possibleValues(ParseState<StringReader> parseState) {
+        public Stream<String> possibleValues(final ParseState<StringReader> state) {
             return this.keys.stream();
         }
     };
@@ -91,7 +91,7 @@ public class SnbtOperations {
     }
 
     public interface BuiltinOperation {
-        <T> @Nullable T run(DynamicOps<T> dynamicOps, List<T> list, ParseState<StringReader> parseState);
+        <T> @Nullable T run(DynamicOps<T> ops, List<T> arguments, ParseState<StringReader> state);
     }
 }
 

@@ -12,34 +12,34 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public class RenderRegionCache {
     private final Long2ObjectMap<SectionCopy> sectionCopyCache = new Long2ObjectOpenHashMap<>();
 
-    public RenderSectionRegion createRegion(Level level, long l) {
-        int i = SectionPos.x(l);
-        int j = SectionPos.y(l);
-        int k = SectionPos.z(l);
-        int m = i - 1;
-        int n = j - 1;
-        int o = k - 1;
-        int p = i + 1;
-        int q = j + 1;
-        int r = k + 1;
-        SectionCopy[] sectionCopys = new SectionCopy[27];
+    public RenderSectionRegion createRegion(final Level level, final long sectionNode) {
+        int sectionX = SectionPos.x(sectionNode);
+        int sectionY = SectionPos.y(sectionNode);
+        int sectionZ = SectionPos.z(sectionNode);
+        int minSectionX = sectionX - 1;
+        int minSectionY = sectionY - 1;
+        int minSectionZ = sectionZ - 1;
+        int maxSectionX = sectionX + 1;
+        int maxSectionY = sectionY + 1;
+        int maxSectionZ = sectionZ + 1;
+        SectionCopy[] regionSections = new SectionCopy[27];
 
-        for (int s = o; s <= r; s++) {
-            for (int t = n; t <= q; t++) {
-                for (int u = m; u <= p; u++) {
-                    int v = RenderSectionRegion.index(m, n, o, u, t, s);
-                    sectionCopys[v] = this.getSectionDataCopy(level, u, t, s);
+        for (int regionSectionZ = minSectionZ; regionSectionZ <= maxSectionZ; regionSectionZ++) {
+            for (int regionSectionY = minSectionY; regionSectionY <= maxSectionY; regionSectionY++) {
+                for (int regionSectionX = minSectionX; regionSectionX <= maxSectionX; regionSectionX++) {
+                    int index = RenderSectionRegion.index(minSectionX, minSectionY, minSectionZ, regionSectionX, regionSectionY, regionSectionZ);
+                    regionSections[index] = this.getSectionDataCopy(level, regionSectionX, regionSectionY, regionSectionZ);
                 }
             }
         }
 
-        return new RenderSectionRegion(level, m, n, o, sectionCopys);
+        return new RenderSectionRegion(level, minSectionX, minSectionY, minSectionZ, regionSections);
     }
 
-    private SectionCopy getSectionDataCopy(Level level, int i, int j, int k) {
-        return this.sectionCopyCache.computeIfAbsent(SectionPos.asLong(i, j, k), l -> {
-            LevelChunk levelChunk = level.getChunk(i, k);
-            return new SectionCopy(levelChunk, levelChunk.getSectionIndexFromSectionY(j));
+    private SectionCopy getSectionDataCopy(final Level level, final int sectionX, final int sectionY, final int sectionZ) {
+        return this.sectionCopyCache.computeIfAbsent(SectionPos.asLong(sectionX, sectionY, sectionZ), k -> {
+            LevelChunk chunk = level.getChunk(sectionX, sectionZ);
+            return new SectionCopy(chunk, chunk.getSectionIndexFromSectionY(sectionY));
         });
     }
 }

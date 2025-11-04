@@ -9,42 +9,38 @@ import net.minecraft.util.RandomSource;
 
 public class ClampedNormalFloat extends FloatProvider {
     public static final MapCodec<ClampedNormalFloat> CODEC = RecordCodecBuilder.<ClampedNormalFloat>mapCodec(
-            instance -> instance.group(
-                    Codec.FLOAT.fieldOf("mean").forGetter(clampedNormalFloat -> clampedNormalFloat.mean),
-                    Codec.FLOAT.fieldOf("deviation").forGetter(clampedNormalFloat -> clampedNormalFloat.deviation),
-                    Codec.FLOAT.fieldOf("min").forGetter(clampedNormalFloat -> clampedNormalFloat.min),
-                    Codec.FLOAT.fieldOf("max").forGetter(clampedNormalFloat -> clampedNormalFloat.max)
+            i -> i.group(
+                    Codec.FLOAT.fieldOf("mean").forGetter(c -> c.mean),
+                    Codec.FLOAT.fieldOf("deviation").forGetter(c -> c.deviation),
+                    Codec.FLOAT.fieldOf("min").forGetter(c -> c.min),
+                    Codec.FLOAT.fieldOf("max").forGetter(c -> c.max)
                 )
-                .apply(instance, ClampedNormalFloat::new)
+                .apply(i, ClampedNormalFloat::new)
         )
-        .validate(
-            clampedNormalFloat -> clampedNormalFloat.max < clampedNormalFloat.min
-                ? DataResult.error(() -> "Max must be larger than min: [" + clampedNormalFloat.min + ", " + clampedNormalFloat.max + "]")
-                : DataResult.success(clampedNormalFloat)
-        );
+        .validate(c -> c.max < c.min ? DataResult.error(() -> "Max must be larger than min: [" + c.min + ", " + c.max + "]") : DataResult.success(c));
     private final float mean;
     private final float deviation;
     private final float min;
     private final float max;
 
-    public static ClampedNormalFloat of(float f, float g, float h, float i) {
-        return new ClampedNormalFloat(f, g, h, i);
+    public static ClampedNormalFloat of(final float mean, final float deviation, final float min, final float max) {
+        return new ClampedNormalFloat(mean, deviation, min, max);
     }
 
-    private ClampedNormalFloat(float f, float g, float h, float i) {
-        this.mean = f;
-        this.deviation = g;
-        this.min = h;
-        this.max = i;
+    private ClampedNormalFloat(final float mean, final float deviation, final float min, final float max) {
+        this.mean = mean;
+        this.deviation = deviation;
+        this.min = min;
+        this.max = max;
     }
 
     @Override
-    public float sample(RandomSource randomSource) {
-        return sample(randomSource, this.mean, this.deviation, this.min, this.max);
+    public float sample(final RandomSource random) {
+        return sample(random, this.mean, this.deviation, this.min, this.max);
     }
 
-    public static float sample(RandomSource randomSource, float f, float g, float h, float i) {
-        return Mth.clamp(Mth.normal(randomSource, f, g), h, i);
+    public static float sample(final RandomSource random, final float mean, final float deviation, final float min, final float max) {
+        return Mth.clamp(Mth.normal(random, mean, deviation), min, max);
     }
 
     @Override

@@ -15,23 +15,23 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 public class SkinCustomizationScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("options.skinCustomisation.title");
 
-    public SkinCustomizationScreen(Screen screen, Options options) {
-        super(screen, options, TITLE);
+    public SkinCustomizationScreen(final Screen lastScreen, final Options options) {
+        super(lastScreen, options, TITLE);
     }
 
     @Override
     protected void addOptions() {
-        List<AbstractWidget> list = new ArrayList<>();
+        List<AbstractWidget> widgets = new ArrayList<>();
 
-        for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
-            list.add(
-                CycleButton.onOffBuilder(this.options.isModelPartEnabled(playerModelPart))
-                    .create(playerModelPart.getName(), (cycleButton, boolean_) -> this.options.setModelPart(playerModelPart, boolean_))
+        for (PlayerModelPart part : PlayerModelPart.values()) {
+            widgets.add(
+                CycleButton.onOffBuilder(this.options.isModelPartEnabled(part))
+                    .create(part.getName(), (button, value) -> this.options.setModelPart(part, value))
             );
         }
 
-        list.add(this.options.mainHand().createButton(this.options));
-        this.list.addSmall(list);
+        widgets.add(this.options.mainHand().createButton(this.options));
+        this.list.addSmall(widgets);
     }
 }
 

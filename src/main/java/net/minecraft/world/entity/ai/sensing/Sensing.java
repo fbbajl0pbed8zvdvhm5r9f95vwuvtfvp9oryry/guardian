@@ -12,7 +12,7 @@ public class Sensing {
     private final IntSet seen = new IntOpenHashSet();
     private final IntSet unseen = new IntOpenHashSet();
 
-    public Sensing(Mob mob) {
+    public Sensing(final Mob mob) {
         this.mob = mob;
     }
 
@@ -21,27 +21,27 @@ public class Sensing {
         this.unseen.clear();
     }
 
-    public boolean hasLineOfSight(Entity entity) {
-        int i = entity.getId();
-        if (this.seen.contains(i)) {
+    public boolean hasLineOfSight(final Entity target) {
+        int targetId = target.getId();
+        if (this.seen.contains(targetId)) {
             return true;
         }
 
-        if (this.unseen.contains(i)) {
+        if (this.unseen.contains(targetId)) {
             return false;
         }
 
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("hasLineOfSight");
-        boolean bl = this.mob.hasLineOfSight(entity);
-        profilerFiller.pop();
-        if (bl) {
-            this.seen.add(i);
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("hasLineOfSight");
+        boolean hasLineOfSight = this.mob.hasLineOfSight(target);
+        profiler.pop();
+        if (hasLineOfSight) {
+            this.seen.add(targetId);
         } else {
-            this.unseen.add(i);
+            this.unseen.add(targetId);
         }
 
-        return bl;
+        return hasLineOfSight;
     }
 }
 

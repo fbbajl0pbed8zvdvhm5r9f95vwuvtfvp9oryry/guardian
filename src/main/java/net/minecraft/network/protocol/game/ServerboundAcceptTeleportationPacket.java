@@ -11,16 +11,16 @@ public class ServerboundAcceptTeleportationPacket implements Packet<ServerGamePa
     );
     private final int id;
 
-    public ServerboundAcceptTeleportationPacket(int i) {
-        this.id = i;
+    public ServerboundAcceptTeleportationPacket(final int id) {
+        this.id = id;
     }
 
-    private ServerboundAcceptTeleportationPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
+    private ServerboundAcceptTeleportationPacket(final FriendlyByteBuf input) {
+        this.id = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.id);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.id);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ServerboundAcceptTeleportationPacket implements Packet<ServerGamePa
         return GamePacketTypes.SERVERBOUND_ACCEPT_TELEPORTATION;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleAcceptTeleportPacket(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleAcceptTeleportPacket(this);
     }
 
     public int getId() {

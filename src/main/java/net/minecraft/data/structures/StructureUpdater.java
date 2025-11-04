@@ -15,20 +15,20 @@ public class StructureUpdater implements SnbtToNbt.Filter {
     private static final String PREFIX = PackType.SERVER_DATA.getDirectory() + "/minecraft/structure/";
 
     @Override
-    public CompoundTag apply(String string, CompoundTag compoundTag) {
-        return string.startsWith(PREFIX) ? update(string, compoundTag) : compoundTag;
+    public CompoundTag apply(final String name, final CompoundTag input) {
+        return name.startsWith(PREFIX) ? update(name, input) : input;
     }
 
-    public static CompoundTag update(String string, CompoundTag compoundTag) {
+    public static CompoundTag update(final String name, final CompoundTag tag) {
         StructureTemplate structureTemplate = new StructureTemplate();
-        int i = NbtUtils.getDataVersion(compoundTag, 500);
-        int j = 4650;
-        if (i < 4650) {
-            LOGGER.warn("SNBT Too old, do not forget to update: {} < {}: {}", i, 4650, string);
+        int fromVersion = NbtUtils.getDataVersion(tag, 500);
+        int toVersion = 4650;
+        if (fromVersion < 4650) {
+            LOGGER.warn("SNBT Too old, do not forget to update: {} < {}: {}", fromVersion, 4650, name);
         }
 
-        CompoundTag compoundTag2 = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), compoundTag, i);
-        structureTemplate.load(BuiltInRegistries.BLOCK, compoundTag2);
+        CompoundTag updated = DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), tag, fromVersion);
+        structureTemplate.load(BuiltInRegistries.BLOCK, updated);
         return structureTemplate.save(new CompoundTag());
     }
 }

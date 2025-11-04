@@ -14,22 +14,24 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 
 @Environment(EnvType.CLIENT)
 public class CrossedArmsItemLayer<S extends HoldingEntityRenderState, M extends EntityModel<S> & VillagerLikeModel> extends RenderLayer<S, M> {
-    public CrossedArmsItemLayer(RenderLayerParent<S, M> renderLayerParent) {
-        super(renderLayerParent);
+    public CrossedArmsItemLayer(final RenderLayerParent<S, M> renderer) {
+        super(renderer);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S holdingEntityRenderState, float f, float g) {
-        ItemStackRenderState itemStackRenderState = holdingEntityRenderState.heldItem;
-        if (!itemStackRenderState.isEmpty()) {
+    public void submit(
+        final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords, final S state, final float yRot, final float xRot
+    ) {
+        ItemStackRenderState item = state.heldItem;
+        if (!item.isEmpty()) {
             poseStack.pushPose();
-            this.applyTranslation(holdingEntityRenderState, poseStack);
-            itemStackRenderState.submit(poseStack, submitNodeCollector, i, OverlayTexture.NO_OVERLAY, holdingEntityRenderState.outlineColor);
+            this.applyTranslation(state, poseStack);
+            item.submit(poseStack, submitNodeCollector, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }
 
-    protected void applyTranslation(S holdingEntityRenderState, PoseStack poseStack) {
-        this.getParentModel().translateToArms(holdingEntityRenderState, poseStack);
+    protected void applyTranslation(final S state, final PoseStack poseStack) {
+        this.getParentModel().translateToArms(state, poseStack);
         poseStack.mulPose(Axis.XP.rotation(0.75F));
         poseStack.scale(1.07F, 1.07F, 1.07F);
         poseStack.translate(0.0F, 0.13F, -0.34F);

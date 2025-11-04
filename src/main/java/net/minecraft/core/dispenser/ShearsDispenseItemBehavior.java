@@ -18,31 +18,28 @@ import net.minecraft.world.phys.AABB;
 
 public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
     @Override
-    protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-        ServerLevel serverLevel = blockSource.level();
-        if (!serverLevel.isClientSide()) {
-            BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-            this.setSuccess(tryShearBeehive(serverLevel, itemStack, blockPos) || tryShearEntity(serverLevel, blockPos, itemStack));
+    protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+        ServerLevel level = source.level();
+        if (!level.isClientSide()) {
+            BlockPos pos = source.pos().relative(source.state().getValue(DispenserBlock.FACING));
+            this.setSuccess(tryShearBeehive(level, dispensed, pos) || tryShearEntity(level, pos, dispensed));
             if (this.isSuccess()) {
-                itemStack.hurtAndBreak(1, serverLevel, null, item -> {});
+                dispensed.hurtAndBreak(1, level, null, item -> {});
             }
         }
 
-        return itemStack;
+        return dispensed;
     }
 
-    private static boolean tryShearBeehive(ServerLevel serverLevel, ItemStack itemStack, BlockPos blockPos) {
-        BlockState blockState = serverLevel.getBlockState(blockPos);
-        if (blockState.is(
-            BlockTags.BEEHIVES, blockStateBase -> blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL) && blockStateBase.getBlock() instanceof BeehiveBlock
-        )) {
-            int i = blockState.getValue(BeehiveBlock.HONEY_LEVEL);
-            if (i >= 5) {
-                serverLevel.playSound(null, blockPos, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
-                BeehiveBlock.dropHoneycomb(serverLevel, itemStack, blockState, serverLevel.getBlockEntity(blockPos), null, blockPos);
-                ((BeehiveBlock)blockState.getBlock())
-                    .releaseBeesAndResetHoneyLevel(serverLevel, blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
-                serverLevel.gameEvent(null, GameEvent.SHEAR, blockPos);
+    private static boolean tryShearBeehive(final ServerLevel level, final ItemStack tool, final BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(BlockTags.BEEHIVES, s -> s.hasProperty(BeehiveBlock.HONEY_LEVEL) && s.getBlock() instanceof BeehiveBlock)) {
+            int honeyLevel = state.getValue(BeehiveBlock.HONEY_LEVEL);
+            if (honeyLevel >= 5) {
+                level.playSound(null, pos, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
+                BeehiveBlock.dropHoneycomb(level, tool, state, level.getBlockEntity(pos), null, pos);
+                ((BeehiveBlock)state.getBlock()).releaseBeesAndResetHoneyLevel(level, state, pos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
+                level.gameEvent(null, GameEvent.SHEAR, pos);
                 return true;
             }
         }
@@ -50,15 +47,15 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
         return false;
     }
 
-    private static boolean tryShearEntity(ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack) {
-        for (Entity entity : serverLevel.getEntitiesOfClass(Entity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS)) {
+    private static boolean tryShearEntity(final ServerLevel level, final BlockPos pos, final ItemStack tool) {
+        for (Entity entity : level.getEntitiesOfClass(Entity.class, new AABB(pos), EntitySelector.NO_SPECTATORS)) {
             if (entity.shearOffAllLeashConnections(null)) {
                 return true;
             }
 
             if (entity instanceof Shearable shearable && shearable.readyForShearing()) {
-                shearable.shear(serverLevel, SoundSource.BLOCKS, itemStack);
-                serverLevel.gameEvent(null, GameEvent.SHEAR, blockPos);
+                shearable.shear(level, SoundSource.BLOCKS, tool);
+                level.gameEvent(null, GameEvent.SHEAR, pos);
                 return true;
             }
         }

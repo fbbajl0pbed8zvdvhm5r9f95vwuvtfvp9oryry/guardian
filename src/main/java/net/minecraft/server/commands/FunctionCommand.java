@@ -31,7 +31,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
@@ -40,64 +40,64 @@ import org.jspecify.annotations.Nullable;
 
 public class FunctionCommand {
     private static final DynamicCommandExceptionType ERROR_ARGUMENT_NOT_COMPOUND = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.function.error.argument_not_compound", object)
+        type -> Component.translatableEscape("commands.function.error.argument_not_compound", type)
     );
-    static final DynamicCommandExceptionType ERROR_NO_FUNCTIONS = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.function.scheduled.no_functions", object)
+    private static final DynamicCommandExceptionType ERROR_NO_FUNCTIONS = new DynamicCommandExceptionType(
+        name -> Component.translatableEscape("commands.function.scheduled.no_functions", name)
     );
     @VisibleForTesting
     public static final Dynamic2CommandExceptionType ERROR_FUNCTION_INSTANTATION_FAILURE = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.function.instantiationFailure", object, object2)
+        (id, reason) -> Component.translatableEscape("commands.function.instantiationFailure", id, reason)
     );
-    public static final SuggestionProvider<CommandSourceStack> SUGGEST_FUNCTION = (commandContext, suggestionsBuilder) -> {
-        ServerFunctionManager serverFunctionManager = commandContext.getSource().getServer().getFunctions();
-        SharedSuggestionProvider.suggestResource(serverFunctionManager.getTagNames(), suggestionsBuilder, "#");
-        return SharedSuggestionProvider.suggestResource(serverFunctionManager.getFunctionNames(), suggestionsBuilder);
+    public static final SuggestionProvider<CommandSourceStack> SUGGEST_FUNCTION = (c, p) -> {
+        ServerFunctionManager manager = c.getSource().getServer().getFunctions();
+        SharedSuggestionProvider.suggestResource(manager.getTagNames(), p, "#");
+        return SharedSuggestionProvider.suggestResource(manager.getFunctionNames(), p);
     };
-    static final FunctionCommand.Callbacks<CommandSourceStack> FULL_CONTEXT_CALLBACKS = new FunctionCommand.Callbacks<CommandSourceStack>() {
-        public void signalResult(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, int i) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.function.result", Component.translationArg(resourceLocation), i), true);
+    private static final FunctionCommand.Callbacks<CommandSourceStack> FULL_CONTEXT_CALLBACKS = new FunctionCommand.Callbacks<CommandSourceStack>() {
+        public void signalResult(final CommandSourceStack originalSource, final Identifier id, final int newValue) {
+            originalSource.sendSuccess(() -> Component.translatable("commands.function.result", Component.translationArg(id), newValue), true);
         }
     };
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("with");
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralArgumentBuilder<CommandSourceStack> sources = Commands.literal("with");
 
-        for (DataCommands.DataProvider dataProvider : DataCommands.SOURCE_PROVIDERS) {
-            dataProvider.wrap(literalArgumentBuilder, argumentBuilder -> argumentBuilder.executes(new FunctionCommand.FunctionCustomExecutor() {
+        for (DataCommands.DataProvider provider : DataCommands.SOURCE_PROVIDERS) {
+            provider.wrap(sources, p -> p.executes(new FunctionCommand.FunctionCustomExecutor() {
                 @Override
-                protected CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-                    return dataProvider.access(commandContext).getData();
+                protected CompoundTag arguments(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+                    return provider.access(context).getData();
                 }
             }).then(Commands.argument("path", NbtPathArgument.nbtPath()).executes(new FunctionCommand.FunctionCustomExecutor() {
                 @Override
-                protected CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-                    return FunctionCommand.getArgumentTag(NbtPathArgument.getPath(commandContext, "path"), dataProvider.access(commandContext));
+                protected CompoundTag arguments(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+                    return FunctionCommand.getArgumentTag(NbtPathArgument.getPath(context, "path"), provider.access(context));
                 }
             })));
         }
 
-        commandDispatcher.register(
+        dispatcher.register(
             Commands.literal("function")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.argument("name", FunctionArgument.functions()).suggests(SUGGEST_FUNCTION).executes(new FunctionCommand.FunctionCustomExecutor() {
                         @Override
-                        protected @Nullable CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) {
+                        protected @Nullable CompoundTag arguments(final CommandContext<CommandSourceStack> context) {
                             return null;
                         }
                     }).then(Commands.argument("arguments", CompoundTagArgument.compoundTag()).executes(new FunctionCommand.FunctionCustomExecutor() {
                         @Override
-                        protected CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) {
-                            return CompoundTagArgument.getCompoundTag(commandContext, "arguments");
+                        protected CompoundTag arguments(final CommandContext<CommandSourceStack> context) {
+                            return CompoundTagArgument.getCompoundTag(context, "arguments");
                         }
-                    })).then(literalArgumentBuilder)
+                    })).then(sources)
                 )
         );
     }
 
-    static CompoundTag getArgumentTag(NbtPathArgument.NbtPath nbtPath, DataAccessor dataAccessor) throws CommandSyntaxException {
-        Tag tag = DataCommands.getSingleTag(nbtPath, dataAccessor);
+    private static CompoundTag getArgumentTag(final NbtPathArgument.NbtPath path, final DataAccessor accessor) throws CommandSyntaxException {
+        Tag tag = DataCommands.getSingleTag(path, accessor);
         if (tag instanceof CompoundTag compoundTag) {
             return compoundTag;
         } else {
@@ -105,150 +105,122 @@ public class FunctionCommand {
         }
     }
 
-    public static CommandSourceStack modifySenderForExecution(CommandSourceStack commandSourceStack) {
-        return commandSourceStack.withSuppressedOutput().withMaximumPermission(LevelBasedPermissionSet.GAMEMASTER);
+    public static CommandSourceStack modifySenderForExecution(final CommandSourceStack sender) {
+        return sender.withSuppressedOutput().withMaximumPermission(LevelBasedPermissionSet.GAMEMASTER);
     }
 
     public static <T extends ExecutionCommandSource<T>> void queueFunctions(
-        Collection<CommandFunction<T>> collection,
-        @Nullable CompoundTag compoundTag,
-        T executionCommandSource,
-        T executionCommandSource2,
-        ExecutionControl<T> executionControl,
-        FunctionCommand.Callbacks<T> callbacks,
-        ChainModifiers chainModifiers
+        final Collection<CommandFunction<T>> functions,
+        final @Nullable CompoundTag arguments,
+        final T originalSource,
+        final T functionSource,
+        final ExecutionControl<T> output,
+        final FunctionCommand.Callbacks<T> callbacks,
+        final ChainModifiers modifiers
     ) throws CommandSyntaxException {
-        if (chainModifiers.isReturn()) {
-            queueFunctionsAsReturn(collection, compoundTag, executionCommandSource, executionCommandSource2, executionControl, callbacks);
+        if (modifiers.isReturn()) {
+            queueFunctionsAsReturn(functions, arguments, originalSource, functionSource, output, callbacks);
         } else {
-            queueFunctionsNoReturn(collection, compoundTag, executionCommandSource, executionCommandSource2, executionControl, callbacks);
+            queueFunctionsNoReturn(functions, arguments, originalSource, functionSource, output, callbacks);
         }
     }
 
     private static <T extends ExecutionCommandSource<T>> void instantiateAndQueueFunctions(
-        @Nullable CompoundTag compoundTag,
-        ExecutionControl<T> executionControl,
-        CommandDispatcher<T> commandDispatcher,
-        T executionCommandSource,
-        CommandFunction<T> commandFunction,
-        ResourceLocation resourceLocation,
-        CommandResultCallback commandResultCallback,
-        boolean bl
+        final @Nullable CompoundTag arguments,
+        final ExecutionControl<T> output,
+        final CommandDispatcher<T> dispatcher,
+        final T noCallbackSource,
+        final CommandFunction<T> function,
+        final Identifier id,
+        final CommandResultCallback functionResultCollector,
+        final boolean returnParentFrame
     ) throws CommandSyntaxException {
         try {
-            InstantiatedFunction<T> instantiatedFunction = commandFunction.instantiate(compoundTag, commandDispatcher);
-            executionControl.queueNext(new CallFunction<>(instantiatedFunction, commandResultCallback, bl).bind(executionCommandSource));
-        } catch (FunctionInstantiationException functionInstantiationException) {
-            throw ERROR_FUNCTION_INSTANTATION_FAILURE.create(resourceLocation, functionInstantiationException.messageComponent());
+            InstantiatedFunction<T> instantiatedFunction = function.instantiate(arguments, dispatcher);
+            output.queueNext(new CallFunction<>(instantiatedFunction, functionResultCollector, returnParentFrame).bind(noCallbackSource));
+        } catch (FunctionInstantiationException exception) {
+            throw ERROR_FUNCTION_INSTANTATION_FAILURE.create(id, exception.messageComponent());
         }
     }
 
     private static <T extends ExecutionCommandSource<T>> CommandResultCallback decorateOutputIfNeeded(
-        T executionCommandSource, FunctionCommand.Callbacks<T> callbacks, ResourceLocation resourceLocation, CommandResultCallback commandResultCallback
+        final T originalSource, final FunctionCommand.Callbacks<T> callbacks, final Identifier id, final CommandResultCallback callback
     ) {
-        return executionCommandSource.isSilent() ? commandResultCallback : (bl, i) -> {
-            callbacks.signalResult(executionCommandSource, resourceLocation, i);
-            commandResultCallback.onResult(bl, i);
+        return originalSource.isSilent() ? callback : (success, result) -> {
+            callbacks.signalResult(originalSource, id, result);
+            callback.onResult(success, result);
         };
     }
 
     private static <T extends ExecutionCommandSource<T>> void queueFunctionsAsReturn(
-        Collection<CommandFunction<T>> collection,
-        @Nullable CompoundTag compoundTag,
-        T executionCommandSource,
-        T executionCommandSource2,
-        ExecutionControl<T> executionControl,
-        FunctionCommand.Callbacks<T> callbacks
+        final Collection<CommandFunction<T>> functions,
+        final @Nullable CompoundTag arguments,
+        final T originalSource,
+        final T functionSource,
+        final ExecutionControl<T> output,
+        final FunctionCommand.Callbacks<T> callbacks
     ) throws CommandSyntaxException {
-        CommandDispatcher<T> commandDispatcher = executionCommandSource.dispatcher();
-        T executionCommandSource3 = executionCommandSource2.clearCallbacks();
-        CommandResultCallback commandResultCallback = CommandResultCallback.chain(
-            executionCommandSource.callback(), executionControl.currentFrame().returnValueConsumer()
+        CommandDispatcher<T> dispatcher = originalSource.dispatcher();
+        T noCallbackSource = functionSource.clearCallbacks();
+        CommandResultCallback functionCommandOutputCallback = CommandResultCallback.chain(
+            originalSource.callback(), output.currentFrame().returnValueConsumer()
         );
 
-        for (CommandFunction<T> commandFunction : collection) {
-            ResourceLocation resourceLocation = commandFunction.id();
-            CommandResultCallback commandResultCallback2 = decorateOutputIfNeeded(executionCommandSource, callbacks, resourceLocation, commandResultCallback);
-            instantiateAndQueueFunctions(
-                compoundTag, executionControl, commandDispatcher, executionCommandSource3, commandFunction, resourceLocation, commandResultCallback2, true
-            );
+        for (CommandFunction<T> function : functions) {
+            Identifier id = function.id();
+            CommandResultCallback functionResultCollector = decorateOutputIfNeeded(originalSource, callbacks, id, functionCommandOutputCallback);
+            instantiateAndQueueFunctions(arguments, output, dispatcher, noCallbackSource, function, id, functionResultCollector, true);
         }
 
-        executionControl.queueNext(FallthroughTask.instance());
+        output.queueNext(FallthroughTask.instance());
     }
 
     private static <T extends ExecutionCommandSource<T>> void queueFunctionsNoReturn(
-        Collection<CommandFunction<T>> collection,
-        @Nullable CompoundTag compoundTag,
-        T executionCommandSource,
-        T executionCommandSource2,
-        ExecutionControl<T> executionControl,
-        FunctionCommand.Callbacks<T> callbacks
+        final Collection<CommandFunction<T>> functions,
+        final @Nullable CompoundTag arguments,
+        final T originalSource,
+        final T functionSource,
+        final ExecutionControl<T> output,
+        final FunctionCommand.Callbacks<T> callbacks
     ) throws CommandSyntaxException {
-        CommandDispatcher<T> commandDispatcher = executionCommandSource.dispatcher();
-        T executionCommandSource3 = executionCommandSource2.clearCallbacks();
-        CommandResultCallback commandResultCallback = executionCommandSource.callback();
-        if (!collection.isEmpty()) {
-            if (collection.size() == 1) {
-                CommandFunction<T> commandFunction = collection.iterator().next();
-                ResourceLocation resourceLocation = commandFunction.id();
-                CommandResultCallback commandResultCallback2 = decorateOutputIfNeeded(
-                    executionCommandSource, callbacks, resourceLocation, commandResultCallback
-                );
-                instantiateAndQueueFunctions(
-                    compoundTag, executionControl, commandDispatcher, executionCommandSource3, commandFunction, resourceLocation, commandResultCallback2, false
-                );
-            } else if (commandResultCallback == CommandResultCallback.EMPTY) {
-                for (CommandFunction<T> commandFunction2 : collection) {
-                    ResourceLocation resourceLocation2 = commandFunction2.id();
-                    CommandResultCallback commandResultCallback3 = decorateOutputIfNeeded(
-                        executionCommandSource, callbacks, resourceLocation2, commandResultCallback
-                    );
-                    instantiateAndQueueFunctions(
-                        compoundTag,
-                        executionControl,
-                        commandDispatcher,
-                        executionCommandSource3,
-                        commandFunction2,
-                        resourceLocation2,
-                        commandResultCallback3,
-                        false
-                    );
+        CommandDispatcher<T> dispatcher = originalSource.dispatcher();
+        T noCallbackSource = functionSource.clearCallbacks();
+        CommandResultCallback originalCallback = originalSource.callback();
+        if (!functions.isEmpty()) {
+            if (functions.size() == 1) {
+                CommandFunction<T> function = functions.iterator().next();
+                Identifier id = function.id();
+                CommandResultCallback functionResultCollector = decorateOutputIfNeeded(originalSource, callbacks, id, originalCallback);
+                instantiateAndQueueFunctions(arguments, output, dispatcher, noCallbackSource, function, id, functionResultCollector, false);
+            } else if (originalCallback == CommandResultCallback.EMPTY) {
+                for (CommandFunction<T> function : functions) {
+                    Identifier id = function.id();
+                    CommandResultCallback functionResultCollector = decorateOutputIfNeeded(originalSource, callbacks, id, originalCallback);
+                    instantiateAndQueueFunctions(arguments, output, dispatcher, noCallbackSource, function, id, functionResultCollector, false);
                 }
             } else {
                 class Accumulator {
-                    boolean anyResult;
-                    int sum;
+                    private boolean anyResult;
+                    private int sum;
 
-                    public void add(int i) {
+                    public void add(final int result) {
                         this.anyResult = true;
-                        this.sum += i;
+                        this.sum += result;
                     }
                 }
 
                 Accumulator accumulator = new Accumulator();
-                CommandResultCallback commandResultCallback4 = (bl, i) -> accumulator.add(i);
+                CommandResultCallback partialResultCallback = (success, result) -> accumulator.add(result);
 
-                for (CommandFunction<T> commandFunction3 : collection) {
-                    ResourceLocation resourceLocation3 = commandFunction3.id();
-                    CommandResultCallback commandResultCallback5 = decorateOutputIfNeeded(
-                        executionCommandSource, callbacks, resourceLocation3, commandResultCallback4
-                    );
-                    instantiateAndQueueFunctions(
-                        compoundTag,
-                        executionControl,
-                        commandDispatcher,
-                        executionCommandSource3,
-                        commandFunction3,
-                        resourceLocation3,
-                        commandResultCallback5,
-                        false
-                    );
+                for (CommandFunction<T> function : functions) {
+                    Identifier id = function.id();
+                    CommandResultCallback functionResultCollector = decorateOutputIfNeeded(originalSource, callbacks, id, partialResultCallback);
+                    instantiateAndQueueFunctions(arguments, output, dispatcher, noCallbackSource, function, id, functionResultCollector, false);
                 }
 
-                executionControl.queueNext((executionContext, frame) -> {
+                output.queueNext((context, frame) -> {
                     if (accumulator.anyResult) {
-                        commandResultCallback.onSuccess(accumulator.sum);
+                        originalCallback.onSuccess(accumulator.sum);
                     }
                 });
             }
@@ -256,46 +228,44 @@ public class FunctionCommand {
     }
 
     public interface Callbacks<T> {
-        void signalResult(T object, ResourceLocation resourceLocation, int i);
+        void signalResult(T originalSource, Identifier functionId, int newValue);
     }
 
-    abstract static class FunctionCustomExecutor
+    private abstract static class FunctionCustomExecutor
         extends CustomCommandExecutor.WithErrorHandling<CommandSourceStack>
         implements CustomCommandExecutor.CommandAdapter<CommandSourceStack> {
-        protected abstract @Nullable CompoundTag arguments(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException;
+        protected abstract @Nullable CompoundTag arguments(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
 
         public void runGuarded(
-            CommandSourceStack commandSourceStack,
-            ContextChain<CommandSourceStack> contextChain,
-            ChainModifiers chainModifiers,
-            ExecutionControl<CommandSourceStack> executionControl
+            final CommandSourceStack sender,
+            final ContextChain<CommandSourceStack> currentStep,
+            final ChainModifiers modifiers,
+            final ExecutionControl<CommandSourceStack> output
         ) throws CommandSyntaxException {
-            CommandContext<CommandSourceStack> commandContext = contextChain.getTopContext().copyFor(commandSourceStack);
-            Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> pair = FunctionArgument.getFunctionCollection(commandContext, "name");
-            Collection<CommandFunction<CommandSourceStack>> collection = pair.getSecond();
-            if (collection.isEmpty()) {
-                throw FunctionCommand.ERROR_NO_FUNCTIONS.create(Component.translationArg(pair.getFirst()));
+            CommandContext<CommandSourceStack> currentContext = currentStep.getTopContext().copyFor(sender);
+            Pair<Identifier, Collection<CommandFunction<CommandSourceStack>>> nameAndFunctions = FunctionArgument.getFunctionCollection(currentContext, "name");
+            Collection<CommandFunction<CommandSourceStack>> functions = nameAndFunctions.getSecond();
+            if (functions.isEmpty()) {
+                throw FunctionCommand.ERROR_NO_FUNCTIONS.create(Component.translationArg(nameAndFunctions.getFirst()));
             }
 
-            CompoundTag compoundTag = this.arguments(commandContext);
-            CommandSourceStack commandSourceStack2 = FunctionCommand.modifySenderForExecution(commandSourceStack);
-            if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.function.scheduled.single", Component.translationArg(collection.iterator().next().id())), true
+            CompoundTag arguments = this.arguments(currentContext);
+            CommandSourceStack commonFunctionContext = FunctionCommand.modifySenderForExecution(sender);
+            if (functions.size() == 1) {
+                sender.sendSuccess(
+                    () -> Component.translatable("commands.function.scheduled.single", Component.translationArg(functions.iterator().next().id())), true
                 );
             } else {
-                commandSourceStack.sendSuccess(
+                sender.sendSuccess(
                     () -> Component.translatable(
                         "commands.function.scheduled.multiple",
-                        ComponentUtils.formatList(collection.stream().map(CommandFunction::id).toList(), Component::translationArg)
+                        ComponentUtils.formatList(functions.stream().map(CommandFunction::id).toList(), Component::translationArg)
                     ),
                     true
                 );
             }
 
-            FunctionCommand.queueFunctions(
-                collection, compoundTag, commandSourceStack, commandSourceStack2, executionControl, FunctionCommand.FULL_CONTEXT_CALLBACKS, chainModifiers
-            );
+            FunctionCommand.queueFunctions(functions, arguments, sender, commonFunctionContext, output, FunctionCommand.FULL_CONTEXT_CALLBACKS, modifiers);
         }
     }
 }

@@ -21,20 +21,20 @@ public interface CollisionContext {
         return EntityCollisionContext.Empty.WITH_FLUID_COLLISIONS;
     }
 
-    static CollisionContext of(Entity entity) {
+    static CollisionContext of(final Entity entity) {
         return switch (entity) {
-            case AbstractMinecart abstractMinecart -> AbstractMinecart.useExperimentalMovement(abstractMinecart.level())
-                ? new MinecartCollisionContext(abstractMinecart, false)
+            case AbstractMinecart minecart -> AbstractMinecart.useExperimentalMovement(minecart.level())
+                ? new MinecartCollisionContext(minecart, false)
                 : new EntityCollisionContext(entity, false, false);
             default -> new EntityCollisionContext(entity, false, false);
         };
     }
 
-    static CollisionContext of(Entity entity, boolean bl) {
-        return new EntityCollisionContext(entity, bl, false);
+    static CollisionContext of(final Entity entity, final boolean alwaysCollideWithFluid) {
+        return new EntityCollisionContext(entity, alwaysCollideWithFluid, false);
     }
 
-    static CollisionContext placementContext(@Nullable Player player) {
+    static CollisionContext placementContext(final @Nullable Player player) {
         return new EntityCollisionContext(
             player != null ? player.isDescending() : false,
             true,
@@ -45,11 +45,11 @@ public interface CollisionContext {
         );
     }
 
-    static CollisionContext withPosition(@Nullable Entity entity, double d) {
+    static CollisionContext withPosition(final @Nullable Entity entity, final double position) {
         return new EntityCollisionContext(
             entity != null ? entity.isDescending() : false,
             true,
-            entity != null ? d : -Double.MAX_VALUE,
+            entity != null ? position : -Double.MAX_VALUE,
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
             false,
             entity
@@ -58,15 +58,15 @@ public interface CollisionContext {
 
     boolean isDescending();
 
-    boolean isAbove(VoxelShape voxelShape, BlockPos blockPos, boolean bl);
+    boolean isAbove(final VoxelShape shape, final BlockPos pos, final boolean defaultValue);
 
-    boolean isHoldingItem(Item item);
+    boolean isHoldingItem(final Item item);
 
     boolean alwaysCollideWithFluid();
 
-    boolean canStandOnFluid(FluidState fluidState, FluidState fluidState2);
+    boolean canStandOnFluid(final FluidState fluidStateAbove, final FluidState fluid);
 
-    VoxelShape getCollisionShape(BlockState blockState, CollisionGetter collisionGetter, BlockPos blockPos);
+    VoxelShape getCollisionShape(BlockState state, CollisionGetter collisionGetter, BlockPos pos);
 
     default boolean isPlacement() {
         return false;

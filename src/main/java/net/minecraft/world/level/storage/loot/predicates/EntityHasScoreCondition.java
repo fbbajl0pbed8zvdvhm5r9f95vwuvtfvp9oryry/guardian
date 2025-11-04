@@ -19,11 +19,11 @@ import net.minecraft.world.scores.Scoreboard;
 
 public record EntityHasScoreCondition(Map<String, IntRange> scores, LootContext.EntityTarget entityTarget) implements LootItemCondition {
     public static final MapCodec<EntityHasScoreCondition> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.unboundedMap(Codec.STRING, IntRange.CODEC).fieldOf("scores").forGetter(EntityHasScoreCondition::scores),
                 LootContext.EntityTarget.CODEC.fieldOf("entity").forGetter(EntityHasScoreCondition::entityTarget)
             )
-            .apply(instance, EntityHasScoreCondition::new)
+            .apply(i, EntityHasScoreCondition::new)
     );
 
     @Override
@@ -33,22 +33,20 @@ public record EntityHasScoreCondition(Map<String, IntRange> scores, LootContext.
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return Stream.concat(
-                Stream.of(this.entityTarget.contextParam()), this.scores.values().stream().flatMap(intRange -> intRange.getReferencedContextParams().stream())
-            )
+        return Stream.concat(Stream.of(this.entityTarget.contextParam()), this.scores.values().stream().flatMap(r -> r.getReferencedContextParams().stream()))
             .collect(ImmutableSet.toImmutableSet());
     }
 
-    public boolean test(LootContext lootContext) {
-        Entity entity = lootContext.getOptionalParameter(this.entityTarget.contextParam());
+    public boolean test(final LootContext context) {
+        Entity entity = context.getOptionalParameter(this.entityTarget.contextParam());
         if (entity == null) {
             return false;
         }
 
-        Scoreboard scoreboard = lootContext.getLevel().getScoreboard();
+        Scoreboard scoreboard = context.getLevel().getScoreboard();
 
         for (Entry<String, IntRange> entry : this.scores.entrySet()) {
-            if (!this.hasScore(lootContext, entity, scoreboard, entry.getKey(), entry.getValue())) {
+            if (!this.hasScore(context, entity, scoreboard, entry.getKey(), entry.getValue())) {
                 return false;
             }
         }
@@ -56,30 +54,30 @@ public record EntityHasScoreCondition(Map<String, IntRange> scores, LootContext.
         return true;
     }
 
-    protected boolean hasScore(LootContext lootContext, Entity entity, Scoreboard scoreboard, String string, IntRange intRange) {
-        Objective objective = scoreboard.getObjective(string);
+    protected boolean hasScore(final LootContext context, final Entity entity, final Scoreboard scoreboard, final String objectiveName, final IntRange range) {
+        Objective objective = scoreboard.getObjective(objectiveName);
         if (objective == null) {
             return false;
         }
 
-        ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(entity, objective);
-        return readOnlyScoreInfo == null ? false : intRange.test(lootContext, readOnlyScoreInfo.value());
+        ReadOnlyScoreInfo scoreInfo = scoreboard.getPlayerScoreInfo(entity, objective);
+        return scoreInfo == null ? false : range.test(context, scoreInfo.value());
     }
 
-    public static EntityHasScoreCondition.Builder hasScores(LootContext.EntityTarget entityTarget) {
-        return new EntityHasScoreCondition.Builder(entityTarget);
+    public static EntityHasScoreCondition.Builder hasScores(final LootContext.EntityTarget target) {
+        return new EntityHasScoreCondition.Builder(target);
     }
 
     public static class Builder implements LootItemCondition.Builder {
         private final ImmutableMap.Builder<String, IntRange> scores = ImmutableMap.builder();
         private final LootContext.EntityTarget entityTarget;
 
-        public Builder(LootContext.EntityTarget entityTarget) {
+        public Builder(final LootContext.EntityTarget entityTarget) {
             this.entityTarget = entityTarget;
         }
 
-        public EntityHasScoreCondition.Builder withScore(String string, IntRange intRange) {
-            this.scores.put(string, intRange);
+        public EntityHasScoreCondition.Builder withScore(final String score, final IntRange bounds) {
+            this.scores.put(score, bounds);
             return this;
         }
 

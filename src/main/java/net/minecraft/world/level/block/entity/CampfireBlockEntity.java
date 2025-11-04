@@ -46,79 +46,77 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private final int[] cookingProgress = new int[4];
     private final int[] cookingTime = new int[4];
 
-    public CampfireBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.CAMPFIRE, blockPos, blockState);
+    public CampfireBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.CAMPFIRE, worldPosition, blockState);
     }
 
     public static void cookTick(
-        ServerLevel serverLevel,
-        BlockPos blockPos,
-        BlockState blockState,
-        CampfireBlockEntity campfireBlockEntity,
-        RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> cachedCheck
+        final ServerLevel level,
+        final BlockPos pos,
+        final BlockState state,
+        final CampfireBlockEntity entity,
+        final RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> recipeCache
     ) {
-        boolean bl = false;
+        boolean changed = false;
 
-        for (int i = 0; i < campfireBlockEntity.items.size(); i++) {
-            ItemStack itemStack = campfireBlockEntity.items.get(i);
+        for (int slot = 0; slot < entity.items.size(); slot++) {
+            ItemStack itemStack = entity.items.get(slot);
             if (!itemStack.isEmpty()) {
-                bl = true;
-                campfireBlockEntity.cookingProgress[i]++;
-                if (campfireBlockEntity.cookingProgress[i] >= campfireBlockEntity.cookingTime[i]) {
-                    SingleRecipeInput singleRecipeInput = new SingleRecipeInput(itemStack);
-                    ItemStack itemStack2 = cachedCheck.getRecipeFor(singleRecipeInput, serverLevel)
-                        .map(recipeHolder -> recipeHolder.value().assemble(singleRecipeInput, serverLevel.registryAccess()))
-                        .orElse(itemStack);
-                    if (itemStack2.isItemEnabled(serverLevel.enabledFeatures())) {
-                        Containers.dropItemStack(serverLevel, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
-                        campfireBlockEntity.items.set(i, ItemStack.EMPTY);
-                        serverLevel.sendBlockUpdated(blockPos, blockState, blockState, 3);
-                        serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
+                changed = true;
+                entity.cookingProgress[slot]++;
+                if (entity.cookingProgress[slot] >= entity.cookingTime[slot]) {
+                    SingleRecipeInput input = new SingleRecipeInput(itemStack);
+                    ItemStack result = recipeCache.getRecipeFor(input, level).map(r -> r.value().assemble(input, level.registryAccess())).orElse(itemStack);
+                    if (result.isItemEnabled(level.enabledFeatures())) {
+                        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), result);
+                        entity.items.set(slot, ItemStack.EMPTY);
+                        level.sendBlockUpdated(pos, state, state, 3);
+                        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
                     }
                 }
             }
         }
 
-        if (bl) {
-            setChanged(serverLevel, blockPos, blockState);
+        if (changed) {
+            setChanged(level, pos, state);
         }
     }
 
-    public static void cooldownTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
-        boolean bl = false;
+    public static void cooldownTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
+        boolean changed = false;
 
-        for (int i = 0; i < campfireBlockEntity.items.size(); i++) {
-            if (campfireBlockEntity.cookingProgress[i] > 0) {
-                bl = true;
-                campfireBlockEntity.cookingProgress[i] = Mth.clamp(campfireBlockEntity.cookingProgress[i] - 2, 0, campfireBlockEntity.cookingTime[i]);
+        for (int slot = 0; slot < entity.items.size(); slot++) {
+            if (entity.cookingProgress[slot] > 0) {
+                changed = true;
+                entity.cookingProgress[slot] = Mth.clamp(entity.cookingProgress[slot] - 2, 0, entity.cookingTime[slot]);
             }
         }
 
-        if (bl) {
-            setChanged(level, blockPos, blockState);
+        if (changed) {
+            setChanged(level, pos, state);
         }
     }
 
-    public static void particleTick(Level level, BlockPos blockPos, BlockState blockState, CampfireBlockEntity campfireBlockEntity) {
-        RandomSource randomSource = level.random;
-        if (randomSource.nextFloat() < 0.11F) {
-            for (int i = 0; i < randomSource.nextInt(2) + 2; i++) {
-                CampfireBlock.makeParticles(level, blockPos, blockState.getValue(CampfireBlock.SIGNAL_FIRE), false);
+    public static void particleTick(final Level level, final BlockPos pos, final BlockState state, final CampfireBlockEntity entity) {
+        RandomSource random = level.random;
+        if (random.nextFloat() < 0.11F) {
+            for (int i = 0; i < random.nextInt(2) + 2; i++) {
+                CampfireBlock.makeParticles(level, pos, state.getValue(CampfireBlock.SIGNAL_FIRE), false);
             }
         }
 
-        int j = blockState.getValue(CampfireBlock.FACING).get2DDataValue();
+        int rotation = state.getValue(CampfireBlock.FACING).get2DDataValue();
 
-        for (int k = 0; k < campfireBlockEntity.items.size(); k++) {
-            if (!campfireBlockEntity.items.get(k).isEmpty() && randomSource.nextFloat() < 0.2F) {
-                Direction direction = Direction.from2DDataValue(Math.floorMod(k + j, 4));
-                float f = 0.3125F;
-                double d = blockPos.getX() + 0.5 - direction.getStepX() * 0.3125F + direction.getClockWise().getStepX() * 0.3125F;
-                double e = blockPos.getY() + 0.5;
-                double g = blockPos.getZ() + 0.5 - direction.getStepZ() * 0.3125F + direction.getClockWise().getStepZ() * 0.3125F;
+        for (int slot = 0; slot < entity.items.size(); slot++) {
+            if (!entity.items.get(slot).isEmpty() && random.nextFloat() < 0.2F) {
+                Direction direction = Direction.from2DDataValue(Math.floorMod(slot + rotation, 4));
+                float distanceFromCenter = 0.3125F;
+                double x = pos.getX() + 0.5 - direction.getStepX() * 0.3125F + direction.getClockWise().getStepX() * 0.3125F;
+                double y = pos.getY() + 0.5;
+                double z = pos.getZ() + 0.5 - direction.getStepZ() * 0.3125F + direction.getClockWise().getStepZ() * 0.3125F;
 
-                for (int l = 0; l < 4; l++) {
-                    level.addParticle(ParticleTypes.SMOKE, d, e, g, 0.0, 5.0E-4, 0.0);
+                for (int i = 0; i < 4; i++) {
+                    level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 5.0E-4, 0.0);
                 }
             }
         }
@@ -129,27 +127,28 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
         this.items.clear();
-        ContainerHelper.loadAllItems(valueInput, this.items);
-        valueInput.getIntArray("CookingTimes")
+        ContainerHelper.loadAllItems(input, this.items);
+        input.getIntArray("CookingTimes")
             .ifPresentOrElse(
-                is -> System.arraycopy(is, 0, this.cookingProgress, 0, Math.min(this.cookingTime.length, is.length)),
+                cookingTimes -> System.arraycopy(cookingTimes, 0, this.cookingProgress, 0, Math.min(this.cookingTime.length, cookingTimes.length)),
                 () -> Arrays.fill(this.cookingProgress, 0)
             );
-        valueInput.getIntArray("CookingTotalTimes")
+        input.getIntArray("CookingTotalTimes")
             .ifPresentOrElse(
-                is -> System.arraycopy(is, 0, this.cookingTime, 0, Math.min(this.cookingTime.length, is.length)), () -> Arrays.fill(this.cookingTime, 0)
+                cookingTimes -> System.arraycopy(cookingTimes, 0, this.cookingTime, 0, Math.min(this.cookingTime.length, cookingTimes.length)),
+                () -> Arrays.fill(this.cookingTime, 0)
             );
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        ContainerHelper.saveAllItems(valueOutput, this.items, true);
-        valueOutput.putIntArray("CookingTimes", this.cookingProgress);
-        valueOutput.putIntArray("CookingTotalTimes", this.cookingTime);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        ContainerHelper.saveAllItems(output, this.items, true);
+        output.putIntArray("CookingTimes", this.cookingProgress);
+        output.putIntArray("CookingTotalTimes", this.cookingTime);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -157,28 +156,28 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
-            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, provider);
-            ContainerHelper.saveAllItems(tagValueOutput, this.items, true);
-            return tagValueOutput.buildResult();
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput output = TagValueOutput.createWithContext(reporter, registries);
+            ContainerHelper.saveAllItems(output, this.items, true);
+            return output.buildResult();
         }
     }
 
-    public boolean placeFood(ServerLevel serverLevel, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        for (int i = 0; i < this.items.size(); i++) {
-            ItemStack itemStack2 = this.items.get(i);
-            if (itemStack2.isEmpty()) {
-                Optional<RecipeHolder<CampfireCookingRecipe>> optional = serverLevel.recipeAccess()
-                    .getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SingleRecipeInput(itemStack), serverLevel);
-                if (optional.isEmpty()) {
+    public boolean placeFood(final ServerLevel serverLevel, final @Nullable LivingEntity sourceEntity, final ItemStack placeItem) {
+        for (int slot = 0; slot < this.items.size(); slot++) {
+            ItemStack item = this.items.get(slot);
+            if (item.isEmpty()) {
+                Optional<RecipeHolder<CampfireCookingRecipe>> recipe = serverLevel.recipeAccess()
+                    .getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SingleRecipeInput(placeItem), serverLevel);
+                if (recipe.isEmpty()) {
                     return false;
                 }
 
-                this.cookingTime[i] = optional.get().value().cookingTime();
-                this.cookingProgress[i] = 0;
-                this.items.set(i, itemStack.consumeAndReturn(1, livingEntity));
-                serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(), GameEvent.Context.of(livingEntity, this.getBlockState()));
+                this.cookingTime[slot] = recipe.get().value().cookingTime();
+                this.cookingProgress[slot] = 0;
+                this.items.set(slot, placeItem.consumeAndReturn(1, sourceEntity));
+                serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(), GameEvent.Context.of(sourceEntity, this.getBlockState()));
                 this.markUpdated();
                 return true;
             }
@@ -198,27 +197,27 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
         if (this.level != null) {
-            Containers.dropContents(this.level, blockPos, this.getItems());
+            Containers.dropContents(this.level, pos, this.getItems());
         }
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        dataComponentGetter.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.getItems());
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.getItems());
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.getItems()));
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.getItems()));
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("Items");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        output.discard("Items");
     }
 }
 

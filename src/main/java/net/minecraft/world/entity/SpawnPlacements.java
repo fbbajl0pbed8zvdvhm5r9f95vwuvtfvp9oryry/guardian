@@ -48,33 +48,36 @@ public class SpawnPlacements {
     private static final Map<EntityType<?>, SpawnPlacements.Data> DATA_BY_TYPE = Maps.newHashMap();
 
     private static <T extends Mob> void register(
-        EntityType<T> entityType, SpawnPlacementType spawnPlacementType, Heightmap.Types types, SpawnPlacements.SpawnPredicate<T> spawnPredicate
+        final EntityType<T> type,
+        final SpawnPlacementType placementType,
+        final Heightmap.Types heightmap,
+        final SpawnPlacements.SpawnPredicate<T> spawnPredicate
     ) {
-        SpawnPlacements.Data data = DATA_BY_TYPE.put(entityType, new SpawnPlacements.Data(types, spawnPlacementType, spawnPredicate));
-        if (data != null) {
-            throw new IllegalStateException("Duplicate registration for type " + BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
+        SpawnPlacements.Data previous = DATA_BY_TYPE.put(type, new SpawnPlacements.Data(heightmap, placementType, spawnPredicate));
+        if (previous != null) {
+            throw new IllegalStateException("Duplicate registration for type " + BuiltInRegistries.ENTITY_TYPE.getKey(type));
         }
     }
 
-    public static SpawnPlacementType getPlacementType(EntityType<?> entityType) {
-        SpawnPlacements.Data data = DATA_BY_TYPE.get(entityType);
+    public static SpawnPlacementType getPlacementType(final EntityType<?> type) {
+        SpawnPlacements.Data data = DATA_BY_TYPE.get(type);
         return data == null ? SpawnPlacementTypes.NO_RESTRICTIONS : data.placement;
     }
 
-    public static boolean isSpawnPositionOk(EntityType<?> entityType, LevelReader levelReader, BlockPos blockPos) {
-        return getPlacementType(entityType).isSpawnPositionOk(levelReader, blockPos, entityType);
+    public static boolean isSpawnPositionOk(final EntityType<?> type, final LevelReader level, final BlockPos blockPos) {
+        return getPlacementType(type).isSpawnPositionOk(level, blockPos, type);
     }
 
-    public static Heightmap.Types getHeightmapType(@Nullable EntityType<?> entityType) {
-        SpawnPlacements.Data data = DATA_BY_TYPE.get(entityType);
+    public static Heightmap.Types getHeightmapType(final @Nullable EntityType<?> type) {
+        SpawnPlacements.Data data = DATA_BY_TYPE.get(type);
         return data == null ? Heightmap.Types.MOTION_BLOCKING_NO_LEAVES : data.heightMap;
     }
 
     public static <T extends Entity> boolean checkSpawnRules(
-        EntityType<T> entityType, ServerLevelAccessor serverLevelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<T> type, final ServerLevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        SpawnPlacements.Data data = DATA_BY_TYPE.get(entityType);
-        return data == null || data.predicate.test(entityType, serverLevelAccessor, entitySpawnReason, blockPos, randomSource);
+        SpawnPlacements.Data data = DATA_BY_TYPE.get(type);
+        return data == null || data.predicate.test(type, level, spawnReason, pos, random);
     }
 
     static {
@@ -181,18 +184,12 @@ public class SpawnPlacements {
         register(EntityType.WARDEN, SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
     }
 
-    record Data(Heightmap.Types heightMap, SpawnPlacementType placement, SpawnPlacements.SpawnPredicate<?> predicate) {
+    private record Data(Heightmap.Types heightMap, SpawnPlacementType placement, SpawnPlacements.SpawnPredicate<?> predicate) {
     }
 
     @FunctionalInterface
     public interface SpawnPredicate<T extends Entity> {
-        boolean test(
-            EntityType<T> entityType,
-            ServerLevelAccessor serverLevelAccessor,
-            EntitySpawnReason entitySpawnReason,
-            BlockPos blockPos,
-            RandomSource randomSource
-        );
+        boolean test(EntityType<T> type, ServerLevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random);
     }
 }
 

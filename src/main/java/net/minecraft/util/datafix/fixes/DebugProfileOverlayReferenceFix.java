@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class DebugProfileOverlayReferenceFix extends DataFix {
-    public DebugProfileOverlayReferenceFix(Schema schema) {
-        super(schema, false);
+    public DebugProfileOverlayReferenceFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -17,10 +17,10 @@ public class DebugProfileOverlayReferenceFix extends DataFix {
             this.getInputSchema().getType(References.DEBUG_PROFILE),
             typed -> typed.update(
                 DSL.remainderFinder(),
-                dynamic -> dynamic.update(
+                file -> file.update(
                     "custom",
-                    dynamicx -> dynamicx.updateMapValues(
-                        pair -> pair.mapSecond(dynamicxx -> dynamicxx.asString("").equals("inF3") ? dynamicxx.createString("inOverlay") : dynamicxx)
+                    custom -> custom.updateMapValues(
+                        pair -> pair.mapSecond(value -> value.asString("").equals("inF3") ? value.createString("inOverlay") : value)
                     )
                 )
             )

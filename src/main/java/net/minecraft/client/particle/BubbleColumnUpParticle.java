@@ -11,15 +11,24 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class BubbleColumnUpParticle extends SingleQuadParticle {
-    BubbleColumnUpParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, textureAtlasSprite);
+    private BubbleColumnUpParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xa,
+        final double ya,
+        final double za,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, sprite);
         this.gravity = -0.125F;
         this.friction = 0.85F;
         this.setSize(0.02F, 0.02F);
         this.quadSize = this.quadSize * (this.random.nextFloat() * 0.6F + 0.2F);
-        this.xd = g * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
-        this.yd = h * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
-        this.zd = i * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
+        this.xd = xa * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
+        this.yd = ya * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
+        this.zd = za * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
         this.lifetime = (int)(40.0 / (Math.random() * 0.8 + 0.2));
     }
 
@@ -40,22 +49,22 @@ public class BubbleColumnUpParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new BubbleColumnUpParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
+            return new BubbleColumnUpParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
         }
     }
 }

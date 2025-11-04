@@ -1,7 +1,7 @@
 package net.minecraft.tags;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 public final class BlockTags {
@@ -213,8 +213,8 @@ public final class BlockTags {
     private BlockTags() {
     }
 
-    private static TagKey<Block> create(String string) {
-        return TagKey.create(Registries.BLOCK, ResourceLocation.withDefaultNamespace(string));
+    private static TagKey<Block> create(final String name) {
+        return TagKey.create(Registries.BLOCK, Identifier.withDefaultNamespace(name));
     }
 }
 

@@ -18,42 +18,42 @@ public class WorkAtPoi extends Behavior<Villager> {
         super(ImmutableMap.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT, MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED));
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        if (serverLevel.getGameTime() - this.lastCheck < 300L) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Villager body) {
+        if (level.getGameTime() - this.lastCheck < 300L) {
             return false;
         }
 
-        if (serverLevel.random.nextInt(2) != 0) {
+        if (level.random.nextInt(2) != 0) {
             return false;
         }
 
-        this.lastCheck = serverLevel.getGameTime();
-        GlobalPos globalPos = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).get();
-        return globalPos.dimension() == serverLevel.dimension() && globalPos.pos().closerToCenterThan(villager.position(), 1.73);
+        this.lastCheck = level.getGameTime();
+        GlobalPos target = body.getBrain().getMemory(MemoryModuleType.JOB_SITE).get();
+        return target.dimension() == level.dimension() && target.pos().closerToCenterThan(body.position(), 1.73);
     }
 
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
-        Brain<Villager> brain = villager.getBrain();
-        brain.setMemory(MemoryModuleType.LAST_WORKED_AT_POI, l);
+    protected void start(final ServerLevel level, final Villager body, final long timestamp) {
+        Brain<Villager> brain = body.getBrain();
+        brain.setMemory(MemoryModuleType.LAST_WORKED_AT_POI, timestamp);
         brain.getMemory(MemoryModuleType.JOB_SITE).ifPresent(globalPos -> brain.setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(globalPos.pos())));
-        villager.playWorkSound();
-        this.useWorkstation(serverLevel, villager);
-        if (villager.shouldRestock(serverLevel)) {
-            villager.restock();
+        body.playWorkSound();
+        this.useWorkstation(level, body);
+        if (body.shouldRestock(level)) {
+            body.restock();
         }
     }
 
-    protected void useWorkstation(ServerLevel serverLevel, Villager villager) {
+    protected void useWorkstation(final ServerLevel level, final Villager body) {
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
-        Optional<GlobalPos> optional = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE);
-        if (optional.isEmpty()) {
+    protected boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
+        Optional<GlobalPos> jobSiteMemory = body.getBrain().getMemory(MemoryModuleType.JOB_SITE);
+        if (jobSiteMemory.isEmpty()) {
             return false;
         }
 
-        GlobalPos globalPos = optional.get();
-        return globalPos.dimension() == serverLevel.dimension() && globalPos.pos().closerToCenterThan(villager.position(), 1.73);
+        GlobalPos target = jobSiteMemory.get();
+        return target.dimension() == level.dimension() && target.pos().closerToCenterThan(body.position(), 1.73);
     }
 }
 

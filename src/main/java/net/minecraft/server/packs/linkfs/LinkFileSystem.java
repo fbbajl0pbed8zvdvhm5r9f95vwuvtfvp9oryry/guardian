@@ -25,26 +25,20 @@ public class LinkFileSystem extends FileSystem {
     private final FileSystemProvider provider = new LinkFSProvider();
     private final LinkFSPath root;
 
-    LinkFileSystem(String string, LinkFileSystem.DirectoryEntry directoryEntry) {
-        this.store = new LinkFSFileStore(string);
-        this.root = buildPath(directoryEntry, this, "", null);
+    private LinkFileSystem(final String name, final LinkFileSystem.DirectoryEntry rootEntry) {
+        this.store = new LinkFSFileStore(name);
+        this.root = buildPath(rootEntry, this, "", null);
     }
 
     private static LinkFSPath buildPath(
-        LinkFileSystem.DirectoryEntry directoryEntry, LinkFileSystem linkFileSystem, String string, @Nullable LinkFSPath linkFSPath
+        final LinkFileSystem.DirectoryEntry entry, final LinkFileSystem fileSystem, final String selfName, final @Nullable LinkFSPath parent
     ) {
-        Object2ObjectOpenHashMap<String, LinkFSPath> object2ObjectOpenHashMap = new Object2ObjectOpenHashMap<>();
-        LinkFSPath linkFSPath2 = new LinkFSPath(linkFileSystem, string, linkFSPath, new PathContents.DirectoryContents(object2ObjectOpenHashMap));
-        directoryEntry.files
-            .forEach(
-                (stringx, path) -> object2ObjectOpenHashMap.put(
-                    stringx, new LinkFSPath(linkFileSystem, stringx, linkFSPath2, new PathContents.FileContents(path))
-                )
-            );
-        directoryEntry.children
-            .forEach((stringx, directoryEntryx) -> object2ObjectOpenHashMap.put(stringx, buildPath(directoryEntryx, linkFileSystem, stringx, linkFSPath2)));
-        object2ObjectOpenHashMap.trim();
-        return linkFSPath2;
+        Object2ObjectOpenHashMap<String, LinkFSPath> children = new Object2ObjectOpenHashMap<>();
+        LinkFSPath result = new LinkFSPath(fileSystem, selfName, parent, new PathContents.DirectoryContents(children));
+        entry.files.forEach((name, linkTarget) -> children.put(name, new LinkFSPath(fileSystem, name, result, new PathContents.FileContents(linkTarget))));
+        entry.children.forEach((name, childEntry) -> children.put(name, buildPath(childEntry, fileSystem, name, result)));
+        children.trim();
+        return result;
     }
 
     @Override
@@ -87,50 +81,50 @@ public class LinkFileSystem extends FileSystem {
     }
 
     @Override
-    public Path getPath(String string, String... strings) {
-        Stream<String> stream = Stream.of(string);
-        if (strings.length > 0) {
-            stream = Stream.concat(stream, Stream.of(strings));
+    public Path getPath(final String first, final String... more) {
+        Stream<String> path = Stream.of(first);
+        if (more.length > 0) {
+            path = Stream.concat(path, Stream.of(more));
         }
 
-        String string2 = stream.collect(Collectors.joining("/"));
-        if (string2.equals("/")) {
+        String joinedPath = path.collect(Collectors.joining("/"));
+        if (joinedPath.equals("/")) {
             return this.root;
         }
 
-        if (string2.startsWith("/")) {
-            LinkFSPath linkFSPath = this.root;
+        if (joinedPath.startsWith("/")) {
+            LinkFSPath result = this.root;
 
-            for (String string3 : PATH_SPLITTER.split(string2.substring(1))) {
-                if (string3.isEmpty()) {
+            for (String segment : PATH_SPLITTER.split(joinedPath.substring(1))) {
+                if (segment.isEmpty()) {
                     throw new IllegalArgumentException("Empty paths not allowed");
                 }
 
-                linkFSPath = linkFSPath.resolveName(string3);
+                result = result.resolveName(segment);
             }
 
-            return linkFSPath;
+            return result;
         } else {
-            LinkFSPath linkFSPath2 = null;
+            LinkFSPath result = null;
 
-            for (String string4 : PATH_SPLITTER.split(string2)) {
-                if (string4.isEmpty()) {
+            for (String segment : PATH_SPLITTER.split(joinedPath)) {
+                if (segment.isEmpty()) {
                     throw new IllegalArgumentException("Empty paths not allowed");
                 }
 
-                linkFSPath2 = new LinkFSPath(this, string4, linkFSPath2, PathContents.RELATIVE);
+                result = new LinkFSPath(this, segment, result, PathContents.RELATIVE);
             }
 
-            if (linkFSPath2 == null) {
+            if (result == null) {
                 throw new IllegalArgumentException("Empty paths not allowed");
             } else {
-                return linkFSPath2;
+                return result;
             }
         }
     }
 
     @Override
-    public PathMatcher getPathMatcher(String string) {
+    public PathMatcher getPathMatcher(final String syntaxAndPattern) {
         throw new UnsupportedOperationException();
     }
 
@@ -159,32 +153,32 @@ public class LinkFileSystem extends FileSystem {
     public static class Builder {
         private final LinkFileSystem.DirectoryEntry root = new LinkFileSystem.DirectoryEntry();
 
-        public LinkFileSystem.Builder put(List<String> list, String string, Path path) {
-            LinkFileSystem.DirectoryEntry directoryEntry = this.root;
+        public LinkFileSystem.Builder put(final List<String> path, final String name, final Path target) {
+            LinkFileSystem.DirectoryEntry currentEntry = this.root;
 
-            for (String string2 : list) {
-                directoryEntry = directoryEntry.children.computeIfAbsent(string2, stringx -> new LinkFileSystem.DirectoryEntry());
+            for (String segment : path) {
+                currentEntry = currentEntry.children.computeIfAbsent(segment, n -> new LinkFileSystem.DirectoryEntry());
             }
 
-            directoryEntry.files.put(string, path);
+            currentEntry.files.put(name, target);
             return this;
         }
 
-        public LinkFileSystem.Builder put(List<String> list, Path path) {
-            if (list.isEmpty()) {
+        public LinkFileSystem.Builder put(final List<String> path, final Path target) {
+            if (path.isEmpty()) {
                 throw new IllegalArgumentException("Path can't be empty");
             }
 
-            int i = list.size() - 1;
-            return this.put(list.subList(0, i), list.get(i), path);
+            int lastIndex = path.size() - 1;
+            return this.put(path.subList(0, lastIndex), path.get(lastIndex), target);
         }
 
-        public FileSystem build(String string) {
-            return new LinkFileSystem(string, this.root);
+        public FileSystem build(final String name) {
+            return new LinkFileSystem(name, this.root);
         }
     }
 
-    record DirectoryEntry(Map<String, LinkFileSystem.DirectoryEntry> children, Map<String, Path> files) {
+    private record DirectoryEntry(Map<String, LinkFileSystem.DirectoryEntry> children, Map<String, Path> files) {
         public DirectoryEntry() {
             this(new HashMap<>(), new HashMap<>());
         }

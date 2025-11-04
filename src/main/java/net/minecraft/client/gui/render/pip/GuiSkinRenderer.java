@@ -15,7 +15,7 @@ import org.joml.Matrix4fStack;
 
 @Environment(EnvType.CLIENT)
 public class GuiSkinRenderer extends PictureInPictureRenderer<GuiSkinRenderState> {
-    public GuiSkinRenderer(MultiBufferSource.BufferSource bufferSource) {
+    public GuiSkinRenderer(final MultiBufferSource.BufferSource bufferSource) {
         super(bufferSource);
     }
 
@@ -24,19 +24,19 @@ public class GuiSkinRenderer extends PictureInPictureRenderer<GuiSkinRenderState
         return GuiSkinRenderState.class;
     }
 
-    protected void renderToTexture(GuiSkinRenderState guiSkinRenderState, PoseStack poseStack) {
+    protected void renderToTexture(final GuiSkinRenderState skinState, final PoseStack modelStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.PLAYER_SKIN);
-        int i = Minecraft.getInstance().getWindow().getGuiScale();
-        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-        matrix4fStack.pushMatrix();
-        float f = guiSkinRenderState.scale() * i;
-        matrix4fStack.rotateAround(Axis.XP.rotationDegrees(guiSkinRenderState.rotationX()), 0.0F, f * -guiSkinRenderState.pivotY(), 0.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-guiSkinRenderState.rotationY()));
-        poseStack.translate(0.0F, -1.6010001F, 0.0F);
-        RenderType renderType = guiSkinRenderState.playerModel().renderType(guiSkinRenderState.texture());
-        guiSkinRenderState.playerModel().renderToBuffer(poseStack, this.bufferSource.getBuffer(renderType), 15728880, OverlayTexture.NO_OVERLAY);
+        int guiScale = Minecraft.getInstance().getWindow().getGuiScale();
+        Matrix4fStack viewStack = RenderSystem.getModelViewStack();
+        viewStack.pushMatrix();
+        float scale = skinState.scale() * guiScale;
+        viewStack.rotateAround(Axis.XP.rotationDegrees(skinState.rotationX()), 0.0F, scale * -skinState.pivotY(), 0.0F);
+        modelStack.mulPose(Axis.YP.rotationDegrees(-skinState.rotationY()));
+        modelStack.translate(0.0F, -1.6010001F, 0.0F);
+        RenderType skinRenderType = skinState.playerModel().renderType(skinState.texture());
+        skinState.playerModel().renderToBuffer(modelStack, this.bufferSource.getBuffer(skinRenderType), 15728880, OverlayTexture.NO_OVERLAY);
         this.bufferSource.endBatch();
-        matrix4fStack.popMatrix();
+        viewStack.popMatrix();
     }
 
     @Override

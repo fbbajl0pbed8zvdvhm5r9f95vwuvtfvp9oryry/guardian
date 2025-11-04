@@ -7,7 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.random.WeightedList;
@@ -16,12 +16,12 @@ import net.minecraft.world.entity.EquipmentTable;
 public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpawnRules> customSpawnRules, Optional<EquipmentTable> equipment) {
     public static final String ENTITY_TAG = "entity";
     public static final Codec<SpawnData> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                CompoundTag.CODEC.fieldOf("entity").forGetter(spawnData -> spawnData.entityToSpawn),
-                SpawnData.CustomSpawnRules.CODEC.optionalFieldOf("custom_spawn_rules").forGetter(spawnData -> spawnData.customSpawnRules),
-                EquipmentTable.CODEC.optionalFieldOf("equipment").forGetter(spawnData -> spawnData.equipment)
+        i -> i.group(
+                CompoundTag.CODEC.fieldOf("entity").forGetter(s -> s.entityToSpawn),
+                SpawnData.CustomSpawnRules.CODEC.optionalFieldOf("custom_spawn_rules").forGetter(o -> o.customSpawnRules),
+                EquipmentTable.CODEC.optionalFieldOf("equipment").forGetter(o -> o.equipment)
             )
-            .apply(instance, SpawnData::new)
+            .apply(i, SpawnData::new)
     );
     public static final Codec<WeightedList<SpawnData>> LIST_CODEC = WeightedList.codec(CODEC);
 
@@ -30,9 +30,9 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
     }
 
     public SpawnData {
-        Optional<ResourceLocation> optional3 = entityToSpawn.read("id", ResourceLocation.CODEC);
-        if (optional3.isPresent()) {
-            entityToSpawn.store("id", ResourceLocation.CODEC, optional3.get());
+        Optional<Identifier> id = entityToSpawn.read("id", Identifier.CODEC);
+        if (id.isPresent()) {
+            entityToSpawn.store("id", Identifier.CODEC, id.get());
         } else {
             entityToSpawn.remove("id");
         }
@@ -53,26 +53,21 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
     public record CustomSpawnRules(InclusiveRange<Integer> blockLightLimit, InclusiveRange<Integer> skyLightLimit) {
         private static final InclusiveRange<Integer> LIGHT_RANGE = new InclusiveRange<>(0, 15);
         public static final Codec<SpawnData.CustomSpawnRules> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    lightLimit("block_light_limit").forGetter(customSpawnRules -> customSpawnRules.blockLightLimit),
-                    lightLimit("sky_light_limit").forGetter(customSpawnRules -> customSpawnRules.skyLightLimit)
-                )
-                .apply(instance, SpawnData.CustomSpawnRules::new)
+            i -> i.group(lightLimit("block_light_limit").forGetter(o -> o.blockLightLimit), lightLimit("sky_light_limit").forGetter(o -> o.skyLightLimit))
+                .apply(i, SpawnData.CustomSpawnRules::new)
         );
 
-        private static DataResult<InclusiveRange<Integer>> checkLightBoundaries(InclusiveRange<Integer> inclusiveRange) {
-            return !LIGHT_RANGE.contains(inclusiveRange)
-                ? DataResult.error(() -> "Light values must be withing range " + LIGHT_RANGE)
-                : DataResult.success(inclusiveRange);
+        private static DataResult<InclusiveRange<Integer>> checkLightBoundaries(final InclusiveRange<Integer> range) {
+            return !LIGHT_RANGE.contains(range) ? DataResult.error(() -> "Light values must be withing range " + LIGHT_RANGE) : DataResult.success(range);
         }
 
-        private static MapCodec<InclusiveRange<Integer>> lightLimit(String string) {
-            return InclusiveRange.INT.lenientOptionalFieldOf(string, LIGHT_RANGE).validate(SpawnData.CustomSpawnRules::checkLightBoundaries);
+        private static MapCodec<InclusiveRange<Integer>> lightLimit(final String name) {
+            return InclusiveRange.INT.lenientOptionalFieldOf(name, LIGHT_RANGE).validate(SpawnData.CustomSpawnRules::checkLightBoundaries);
         }
 
-        public boolean isValidPosition(BlockPos blockPos, ServerLevel serverLevel) {
-            return this.blockLightLimit.isValueInRange(serverLevel.getBrightness(LightLayer.BLOCK, blockPos))
-                && this.skyLightLimit.isValueInRange(serverLevel.getBrightness(LightLayer.SKY, blockPos));
+        public boolean isValidPosition(final BlockPos blockSpawnPos, final ServerLevel level) {
+            return this.blockLightLimit.isValueInRange(level.getBrightness(LightLayer.BLOCK, blockSpawnPos))
+                && this.skyLightLimit.isValueInRange(level.getBrightness(LightLayer.SKY, blockSpawnPos));
         }
     }
 }

@@ -17,15 +17,15 @@ public record ReportEnvironment(String clientVersion, ReportEnvironment.@Nullabl
         return create(null);
     }
 
-    public static ReportEnvironment thirdParty(String string) {
-        return create(new ReportEnvironment.Server.ThirdParty(string));
+    public static ReportEnvironment thirdParty(final String ip) {
+        return create(new ReportEnvironment.Server.ThirdParty(ip));
     }
 
-    public static ReportEnvironment realm(RealmsServer realmsServer) {
-        return create(new ReportEnvironment.Server.Realm(realmsServer));
+    public static ReportEnvironment realm(final RealmsServer realm) {
+        return create(new ReportEnvironment.Server.Realm(realm));
     }
 
-    public static ReportEnvironment create(ReportEnvironment.@Nullable Server server) {
+    public static ReportEnvironment create(final ReportEnvironment.@Nullable Server server) {
         return new ReportEnvironment(getClientVersion(), server);
     }
 
@@ -42,21 +42,21 @@ public record ReportEnvironment(String clientVersion, ReportEnvironment.@Nullabl
     }
 
     private static String getClientVersion() {
-        StringBuilder stringBuilder = new StringBuilder();
-        stringBuilder.append(SharedConstants.getCurrentVersion().id());
+        StringBuilder version = new StringBuilder();
+        version.append(SharedConstants.getCurrentVersion().id());
         if (Minecraft.checkModStatus().shouldReportAsModified()) {
-            stringBuilder.append(" (modded)");
+            version.append(" (modded)");
         }
 
-        return stringBuilder.toString();
+        return version.toString();
     }
 
     @Environment(EnvType.CLIENT)
     public interface Server {
         @Environment(EnvType.CLIENT)
         record Realm(long realmId, int slotId) implements ReportEnvironment.Server {
-            public Realm(RealmsServer realmsServer) {
-                this(realmsServer.id, realmsServer.activeSlot);
+            public Realm(final RealmsServer realm) {
+                this(realm.id, realm.activeSlot);
             }
         }
 

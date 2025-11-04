@@ -18,30 +18,30 @@ public record ClientInformation(
 ) {
     public static final int MAX_LANGUAGE_LENGTH = 16;
 
-    public ClientInformation(FriendlyByteBuf friendlyByteBuf) {
+    public ClientInformation(final FriendlyByteBuf input) {
         this(
-            friendlyByteBuf.readUtf(16),
-            friendlyByteBuf.readByte(),
-            friendlyByteBuf.readEnum(ChatVisiblity.class),
-            friendlyByteBuf.readBoolean(),
-            friendlyByteBuf.readUnsignedByte(),
-            friendlyByteBuf.readEnum(HumanoidArm.class),
-            friendlyByteBuf.readBoolean(),
-            friendlyByteBuf.readBoolean(),
-            friendlyByteBuf.readEnum(ParticleStatus.class)
+            input.readUtf(16),
+            input.readByte(),
+            input.readEnum(ChatVisiblity.class),
+            input.readBoolean(),
+            input.readUnsignedByte(),
+            input.readEnum(HumanoidArm.class),
+            input.readBoolean(),
+            input.readBoolean(),
+            input.readEnum(ParticleStatus.class)
         );
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeUtf(this.language);
-        friendlyByteBuf.writeByte(this.viewDistance);
-        friendlyByteBuf.writeEnum(this.chatVisibility);
-        friendlyByteBuf.writeBoolean(this.chatColors);
-        friendlyByteBuf.writeByte(this.modelCustomisation);
-        friendlyByteBuf.writeEnum(this.mainHand);
-        friendlyByteBuf.writeBoolean(this.textFilteringEnabled);
-        friendlyByteBuf.writeBoolean(this.allowsListing);
-        friendlyByteBuf.writeEnum(this.particleStatus);
+    public void write(final FriendlyByteBuf output) {
+        output.writeUtf(this.language);
+        output.writeByte(this.viewDistance);
+        output.writeEnum(this.chatVisibility);
+        output.writeBoolean(this.chatColors);
+        output.writeByte(this.modelCustomisation);
+        output.writeEnum(this.mainHand);
+        output.writeBoolean(this.textFilteringEnabled);
+        output.writeBoolean(this.allowsListing);
+        output.writeEnum(this.particleStatus);
     }
 
     public static ClientInformation createDefault() {

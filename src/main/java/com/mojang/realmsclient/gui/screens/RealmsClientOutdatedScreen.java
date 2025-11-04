@@ -21,9 +21,9 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
     private final Screen lastScreen;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
-    public RealmsClientOutdatedScreen(Screen screen) {
+    public RealmsClientOutdatedScreen(final Screen lastScreen) {
         super(INCOMPATIBLE_TITLE);
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
     }
 
     @Override
@@ -31,8 +31,8 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
         this.layout.addTitleHeader(INCOMPATIBLE_TITLE, this.font);
         this.layout.addToContents(new MultiLineTextWidget(this.getErrorMessage(), this.font).setCentered(true));
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).width(200).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }

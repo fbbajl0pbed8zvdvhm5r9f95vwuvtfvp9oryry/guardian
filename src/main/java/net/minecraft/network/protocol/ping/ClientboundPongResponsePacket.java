@@ -10,12 +10,12 @@ public record ClientboundPongResponsePacket(long time) implements Packet<ClientP
         ClientboundPongResponsePacket::write, ClientboundPongResponsePacket::new
     );
 
-    private ClientboundPongResponsePacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readLong());
+    private ClientboundPongResponsePacket(final FriendlyByteBuf input) {
+        this(input.readLong());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeLong(this.time);
+    private void write(final FriendlyByteBuf output) {
+        output.writeLong(this.time);
     }
 
     @Override
@@ -23,8 +23,8 @@ public record ClientboundPongResponsePacket(long time) implements Packet<ClientP
         return PingPacketTypes.CLIENTBOUND_PONG_RESPONSE;
     }
 
-    public void handle(ClientPongPacketListener clientPongPacketListener) {
-        clientPongPacketListener.handlePongResponse(this);
+    public void handle(final ClientPongPacketListener listener) {
+        listener.handlePongResponse(this);
     }
 }
 

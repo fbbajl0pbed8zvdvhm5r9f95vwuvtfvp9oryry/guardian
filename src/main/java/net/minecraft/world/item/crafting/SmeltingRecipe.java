@@ -5,8 +5,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class SmeltingRecipe extends AbstractCookingRecipe {
-    public SmeltingRecipe(String string, CookingBookCategory cookingBookCategory, Ingredient ingredient, ItemStack itemStack, float f, int i) {
-        super(string, cookingBookCategory, ingredient, itemStack, f, i);
+    public SmeltingRecipe(
+        final String group,
+        final CookingBookCategory category,
+        final Ingredient ingredient,
+        final ItemStack result,
+        final float experience,
+        final int cookingTime
+    ) {
+        super(group, category, ingredient, result, experience, cookingTime);
     }
 
     @Override

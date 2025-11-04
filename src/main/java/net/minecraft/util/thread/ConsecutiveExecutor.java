@@ -4,12 +4,12 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Executor;
 
 public class ConsecutiveExecutor extends AbstractConsecutiveExecutor<Runnable> {
-    public ConsecutiveExecutor(Executor executor, String string) {
-        super(new StrictQueue.QueueStrictQueue(new ConcurrentLinkedQueue<>()), executor, string);
+    public ConsecutiveExecutor(final Executor dispatcher, final String name) {
+        super(new StrictQueue.QueueStrictQueue(new ConcurrentLinkedQueue<>()), dispatcher, name);
     }
 
     @Override
-    public Runnable wrapRunnable(Runnable runnable) {
+    public Runnable wrapRunnable(final Runnable runnable) {
         return runnable;
     }
 }

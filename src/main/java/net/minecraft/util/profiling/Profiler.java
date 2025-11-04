@@ -13,35 +13,35 @@ public final class Profiler {
     private Profiler() {
     }
 
-    public static Profiler.Scope use(ProfilerFiller profilerFiller) {
-        startUsing(profilerFiller);
+    public static Profiler.Scope use(final ProfilerFiller filler) {
+        startUsing(filler);
         return Profiler::stopUsing;
     }
 
-    private static void startUsing(ProfilerFiller profilerFiller) {
+    private static void startUsing(final ProfilerFiller filler) {
         if (ACTIVE.get() != null) {
             throw new IllegalStateException("Profiler is already active");
         }
 
-        ProfilerFiller profilerFiller2 = decorateFiller(profilerFiller);
-        ACTIVE.set(profilerFiller2);
+        ProfilerFiller active = decorateFiller(filler);
+        ACTIVE.set(active);
         ACTIVE_COUNT.incrementAndGet();
-        profilerFiller2.startTick();
+        active.startTick();
     }
 
     private static void stopUsing() {
-        ProfilerFiller profilerFiller = ACTIVE.get();
-        if (profilerFiller == null) {
+        ProfilerFiller active = ACTIVE.get();
+        if (active == null) {
             throw new IllegalStateException("Profiler was not active");
         }
 
         ACTIVE.remove();
         ACTIVE_COUNT.decrementAndGet();
-        profilerFiller.endTick();
+        active.endTick();
     }
 
-    private static ProfilerFiller decorateFiller(ProfilerFiller profilerFiller) {
-        return ProfilerFiller.combine(getDefaultFiller(), profilerFiller);
+    private static ProfilerFiller decorateFiller(final ProfilerFiller filler) {
+        return ProfilerFiller.combine(getDefaultFiller(), filler);
     }
 
     public static ProfilerFiller get() {

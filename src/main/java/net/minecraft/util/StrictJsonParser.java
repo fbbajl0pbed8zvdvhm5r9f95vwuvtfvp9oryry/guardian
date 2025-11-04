@@ -13,25 +13,25 @@ import java.io.Reader;
 import java.io.StringReader;
 
 public class StrictJsonParser {
-    public static JsonElement parse(Reader reader) throws JsonIOException, JsonSyntaxException {
+    public static JsonElement parse(final Reader reader) throws JsonIOException, JsonSyntaxException {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setStrictness(Strictness.STRICT);
-            JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-            if (!jsonElement.isJsonNull() && jsonReader.peek() != JsonToken.END_DOCUMENT) {
+            JsonElement element = JsonParser.parseReader(jsonReader);
+            if (!element.isJsonNull() && jsonReader.peek() != JsonToken.END_DOCUMENT) {
                 throw new JsonSyntaxException("Did not consume the entire document.");
             } else {
-                return jsonElement;
+                return element;
             }
-        } catch (MalformedJsonException | NumberFormatException exception) {
-            throw new JsonSyntaxException(exception);
-        } catch (IOException iOException) {
-            throw new JsonIOException(iOException);
+        } catch (MalformedJsonException | NumberFormatException e) {
+            throw new JsonSyntaxException(e);
+        } catch (IOException e) {
+            throw new JsonIOException(e);
         }
     }
 
-    public static JsonElement parse(String string) throws JsonSyntaxException {
-        return parse(new StringReader(string));
+    public static JsonElement parse(final String json) throws JsonSyntaxException {
+        return parse(new StringReader(json));
     }
 }
 

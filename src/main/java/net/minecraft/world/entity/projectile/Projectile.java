@@ -44,16 +44,16 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     private boolean hasBeenShot = false;
     private @Nullable Entity lastDeflectedBy;
 
-    Projectile(EntityType<? extends Projectile> entityType, Level level) {
-        super(entityType, level);
+    Projectile(final EntityType<? extends Projectile> type, final Level level) {
+        super(type, level);
     }
 
-    protected void setOwner(@Nullable EntityReference<Entity> entityReference) {
-        this.owner = entityReference;
+    protected void setOwner(final @Nullable EntityReference<Entity> owner) {
+        this.owner = owner;
     }
 
-    public void setOwner(@Nullable Entity entity) {
-        this.setOwner(EntityReference.of(entity));
+    public void setOwner(final @Nullable Entity owner) {
+        this.setOwner(EntityReference.of(owner));
     }
 
     @Override
@@ -66,30 +66,30 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        EntityReference.store(this.owner, valueOutput, "Owner");
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        EntityReference.store(this.owner, output, "Owner");
         if (this.leftOwner) {
-            valueOutput.putBoolean("LeftOwner", true);
+            output.putBoolean("LeftOwner", true);
         }
 
-        valueOutput.putBoolean("HasBeenShot", this.hasBeenShot);
+        output.putBoolean("HasBeenShot", this.hasBeenShot);
     }
 
-    protected boolean ownedBy(Entity entity) {
+    protected boolean ownedBy(final Entity entity) {
         return this.owner != null && this.owner.matches(entity);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setOwner(EntityReference.read(valueInput, "Owner"));
-        this.leftOwner = valueInput.getBooleanOr("LeftOwner", false);
-        this.hasBeenShot = valueInput.getBooleanOr("HasBeenShot", false);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.setOwner(EntityReference.read(input, "Owner"));
+        this.leftOwner = input.getBooleanOr("LeftOwner", false);
+        this.hasBeenShot = input.getBooleanOr("HasBeenShot", false);
     }
 
     @Override
-    public void restoreFrom(Entity entity) {
-        super.restoreFrom(entity);
-        if (entity instanceof Projectile projectile) {
+    public void restoreFrom(final Entity oldEntity) {
+        super.restoreFrom(oldEntity);
+        if (oldEntity instanceof Projectile projectile) {
             this.owner = projectile.owner;
         }
     }
@@ -114,130 +114,149 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     private boolean isOutsideOwnerCollisionRange() {
-        Entity entity = this.getOwner();
-        if (entity != null) {
-            AABB aABB = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0);
-            return entity.getRootVehicle()
+        Entity owner = this.getOwner();
+        if (owner != null) {
+            AABB aabb = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(1.0);
+            return owner.getRootVehicle()
                 .getSelfAndPassengers()
                 .filter(EntitySelector.CAN_BE_PICKED)
-                .noneMatch(entityx -> aABB.intersects(entityx.getBoundingBox()));
+                .noneMatch(entity -> aabb.intersects(entity.getBoundingBox()));
         } else {
             return true;
         }
     }
 
-    public Vec3 getMovementToShoot(double d, double e, double f, float g, float h) {
-        return new Vec3(d, e, f)
+    public Vec3 getMovementToShoot(final double xd, final double yd, final double zd, final float pow, final float uncertainty) {
+        return new Vec3(xd, yd, zd)
             .normalize()
-            .add(this.random.triangle(0.0, 0.0172275 * h), this.random.triangle(0.0, 0.0172275 * h), this.random.triangle(0.0, 0.0172275 * h))
-            .scale(g);
+            .add(
+                this.random.triangle(0.0, 0.0172275 * uncertainty),
+                this.random.triangle(0.0, 0.0172275 * uncertainty),
+                this.random.triangle(0.0, 0.0172275 * uncertainty)
+            )
+            .scale(pow);
     }
 
-    public void shoot(double d, double e, double f, float g, float h) {
-        Vec3 vec3 = this.getMovementToShoot(d, e, f, g, h);
-        this.setDeltaMovement(vec3);
-        this.hasImpulse = true;
-        double i = vec3.horizontalDistance();
-        this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
-        this.setXRot((float)(Mth.atan2(vec3.y, i) * 180.0F / (float)Math.PI));
+    public void shoot(final double xd, final double yd, final double zd, final float pow, final float uncertainty) {
+        Vec3 movement = this.getMovementToShoot(xd, yd, zd, pow, uncertainty);
+        this.setDeltaMovement(movement);
+        this.needsSync = true;
+        double sd = movement.horizontalDistance();
+        this.setYRot((float)(Mth.atan2(movement.x, movement.z) * 180.0F / (float)Math.PI));
+        this.setXRot((float)(Mth.atan2(movement.y, sd) * 180.0F / (float)Math.PI));
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
     }
 
-    public void shootFromRotation(Entity entity, float f, float g, float h, float i, float j) {
-        float k = -Mth.sin(g * (float) (Math.PI / 180.0)) * Mth.cos(f * (float) (Math.PI / 180.0));
-        float l = -Mth.sin((f + h) * (float) (Math.PI / 180.0));
-        float m = Mth.cos(g * (float) (Math.PI / 180.0)) * Mth.cos(f * (float) (Math.PI / 180.0));
-        this.shoot(k, l, m, i, j);
-        Vec3 vec3 = entity.getKnownMovement();
-        this.setDeltaMovement(this.getDeltaMovement().add(vec3.x, entity.onGround() ? 0.0 : vec3.y, vec3.z));
+    public void shootFromRotation(final Entity source, final float xRot, final float yRot, final float yOffset, final float pow, final float uncertainty) {
+        float xd = -Mth.sin(yRot * (float) (Math.PI / 180.0)) * Mth.cos(xRot * (float) (Math.PI / 180.0));
+        float yd = -Mth.sin((xRot + yOffset) * (float) (Math.PI / 180.0));
+        float zd = Mth.cos(yRot * (float) (Math.PI / 180.0)) * Mth.cos(xRot * (float) (Math.PI / 180.0));
+        this.shoot(xd, yd, zd, pow, uncertainty);
+        Vec3 sourceMovement = source.getKnownMovement();
+        this.setDeltaMovement(this.getDeltaMovement().add(sourceMovement.x, source.onGround() ? 0.0 : sourceMovement.y, sourceMovement.z));
     }
 
     @Override
-    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
-        double d = bl ? -0.03 : 0.1;
-        this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
-        sendBubbleColumnParticles(this.level(), blockPos);
+    public void onAboveBubbleColumn(final boolean dragDown, final BlockPos pos) {
+        double yd = dragDown ? -0.03 : 0.1;
+        this.setDeltaMovement(this.getDeltaMovement().add(0.0, yd, 0.0));
+        sendBubbleColumnParticles(this.level(), pos);
     }
 
     @Override
-    public void onInsideBubbleColumn(boolean bl) {
-        double d = bl ? -0.03 : 0.06;
-        this.setDeltaMovement(this.getDeltaMovement().add(0.0, d, 0.0));
+    public void onInsideBubbleColumn(final boolean dragDown) {
+        double yd = dragDown ? -0.03 : 0.06;
+        this.setDeltaMovement(this.getDeltaMovement().add(0.0, yd, 0.0));
         this.resetFallDistance();
     }
 
     public static <T extends Projectile> T spawnProjectileFromRotation(
-        Projectile.ProjectileFactory<T> projectileFactory, ServerLevel serverLevel, ItemStack itemStack, LivingEntity livingEntity, float f, float g, float h
+        final Projectile.ProjectileFactory<T> creator,
+        final ServerLevel serverLevel,
+        final ItemStack itemStack,
+        final LivingEntity source,
+        final float yOffset,
+        final float pow,
+        final float uncertainty
     ) {
         return spawnProjectile(
-            projectileFactory.create(serverLevel, livingEntity, itemStack),
+            creator.create(serverLevel, source, itemStack),
             serverLevel,
             itemStack,
-            projectile -> projectile.shootFromRotation(livingEntity, livingEntity.getXRot(), livingEntity.getYRot(), f, g, h)
+            projectile -> projectile.shootFromRotation(source, source.getXRot(), source.getYRot(), yOffset, pow, uncertainty)
         );
     }
 
     public static <T extends Projectile> T spawnProjectileUsingShoot(
-        Projectile.ProjectileFactory<T> projectileFactory,
-        ServerLevel serverLevel,
-        ItemStack itemStack,
-        LivingEntity livingEntity,
-        double d,
-        double e,
-        double f,
-        float g,
-        float h
+        final Projectile.ProjectileFactory<T> creator,
+        final ServerLevel serverLevel,
+        final ItemStack itemStack,
+        final LivingEntity source,
+        final double targetX,
+        final double targetY,
+        final double targetZ,
+        final float pow,
+        final float uncertainty
     ) {
         return spawnProjectile(
-            projectileFactory.create(serverLevel, livingEntity, itemStack), serverLevel, itemStack, projectile -> projectile.shoot(d, e, f, g, h)
+            creator.create(serverLevel, source, itemStack), serverLevel, itemStack, projectile -> projectile.shoot(targetX, targetY, targetZ, pow, uncertainty)
         );
     }
 
     public static <T extends Projectile> T spawnProjectileUsingShoot(
-        T projectile, ServerLevel serverLevel, ItemStack itemStack, double d, double e, double f, float g, float h
+        final T projectile,
+        final ServerLevel serverLevel,
+        final ItemStack itemStack,
+        final double targetX,
+        final double targetY,
+        final double targetZ,
+        final float pow,
+        final float uncertainty
     ) {
-        return spawnProjectile(projectile, serverLevel, itemStack, projectile2 -> projectile.shoot(d, e, f, g, h));
+        return spawnProjectile(projectile, serverLevel, itemStack, i -> projectile.shoot(targetX, targetY, targetZ, pow, uncertainty));
     }
 
-    public static <T extends Projectile> T spawnProjectile(T projectile, ServerLevel serverLevel, ItemStack itemStack) {
-        return spawnProjectile(projectile, serverLevel, itemStack, projectilex -> {});
+    public static <T extends Projectile> T spawnProjectile(final T projectile, final ServerLevel serverLevel, final ItemStack itemStack) {
+        return spawnProjectile(projectile, serverLevel, itemStack, ignored -> {});
     }
 
-    public static <T extends Projectile> T spawnProjectile(T projectile, ServerLevel serverLevel, ItemStack itemStack, Consumer<T> consumer) {
-        consumer.accept(projectile);
+    public static <T extends Projectile> T spawnProjectile(
+        final T projectile, final ServerLevel serverLevel, final ItemStack itemStack, final Consumer<T> shootFunction
+    ) {
+        shootFunction.accept(projectile);
         serverLevel.addFreshEntity(projectile);
         projectile.applyOnProjectileSpawned(serverLevel, itemStack);
         return projectile;
     }
 
-    public void applyOnProjectileSpawned(ServerLevel serverLevel, ItemStack itemStack) {
-        EnchantmentHelper.onProjectileSpawned(serverLevel, itemStack, this, item -> {});
-        if (this instanceof AbstractArrow abstractArrow) {
-            ItemStack itemStack2 = abstractArrow.getWeaponItem();
-            if (itemStack2 != null && !itemStack2.isEmpty() && !itemStack.getItem().equals(itemStack2.getItem())) {
-                EnchantmentHelper.onProjectileSpawned(serverLevel, itemStack2, this, abstractArrow::onItemBreak);
+    public void applyOnProjectileSpawned(final ServerLevel serverLevel, final ItemStack pickupItemStack) {
+        EnchantmentHelper.onProjectileSpawned(serverLevel, pickupItemStack, this, item -> {});
+        if (this instanceof AbstractArrow arrow) {
+            ItemStack weapon = arrow.getWeaponItem();
+            if (weapon != null && !weapon.isEmpty() && !pickupItemStack.getItem().equals(weapon.getItem())) {
+                EnchantmentHelper.onProjectileSpawned(serverLevel, weapon, this, arrow::onItemBreak);
             }
         }
     }
 
-    protected ProjectileDeflection hitTargetOrDeflectSelf(HitResult hitResult) {
+    protected ProjectileDeflection hitTargetOrDeflectSelf(final HitResult hitResult) {
         if (hitResult.getType() == HitResult.Type.ENTITY) {
             EntityHitResult entityHitResult = (EntityHitResult)hitResult;
             Entity entity = entityHitResult.getEntity();
-            ProjectileDeflection projectileDeflection = entity.deflection(this);
-            if (projectileDeflection != ProjectileDeflection.NONE) {
-                if (entity != this.lastDeflectedBy && this.deflect(projectileDeflection, entity, this.owner, false)) {
+            ProjectileDeflection deflection = entity.deflection(this);
+            if (deflection != ProjectileDeflection.NONE) {
+                if (entity != this.lastDeflectedBy && this.deflect(deflection, entity, this.owner, false)) {
                     this.lastDeflectedBy = entity;
                 }
 
-                return projectileDeflection;
+                return deflection;
             }
-        } else if (this.shouldBounceOnWorldBorder() && hitResult instanceof BlockHitResult blockHitResult && blockHitResult.isWorldBorderHit()) {
-            ProjectileDeflection projectileDeflection2 = ProjectileDeflection.REVERSE;
-            if (this.deflect(projectileDeflection2, null, this.owner, false)) {
+        } else if (this.shouldBounceOnWorldBorder() && hitResult instanceof BlockHitResult blockHit && blockHit.isWorldBorderHit()) {
+            ProjectileDeflection deflection = ProjectileDeflection.REVERSE;
+            if (this.deflect(deflection, null, this.owner, false)) {
                 this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
-                return projectileDeflection2;
+                return deflection;
             }
         }
 
@@ -249,100 +268,105 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return false;
     }
 
-    public boolean deflect(ProjectileDeflection projectileDeflection, @Nullable Entity entity, @Nullable EntityReference<Entity> entityReference, boolean bl) {
-        projectileDeflection.deflect(this, entity, this.random);
+    public boolean deflect(
+        final ProjectileDeflection deflection,
+        final @Nullable Entity deflectingEntity,
+        final @Nullable EntityReference<Entity> newOwner,
+        final boolean byAttack
+    ) {
+        deflection.deflect(this, deflectingEntity, this.random);
         if (!this.level().isClientSide()) {
-            this.setOwner(entityReference);
-            this.onDeflection(bl);
+            this.setOwner(newOwner);
+            this.onDeflection(byAttack);
         }
 
         return true;
     }
 
-    protected void onDeflection(boolean bl) {
+    protected void onDeflection(final boolean byAttack) {
     }
 
-    protected void onItemBreak(Item item) {
+    protected void onItemBreak(final Item item) {
     }
 
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         HitResult.Type type = hitResult.getType();
         if (type == HitResult.Type.ENTITY) {
             EntityHitResult entityHitResult = (EntityHitResult)hitResult;
-            Entity entity = entityHitResult.getEntity();
-            if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
+            Entity entityHit = entityHitResult.getEntity();
+            if (entityHit.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entityHit instanceof Projectile projectile) {
                 projectile.deflect(ProjectileDeflection.AIM_DEFLECT, this.getOwner(), this.owner, true);
             }
 
             this.onHitEntity(entityHitResult);
             this.level().gameEvent(GameEvent.PROJECTILE_LAND, hitResult.getLocation(), GameEvent.Context.of(this, null));
         } else if (type == HitResult.Type.BLOCK) {
-            BlockHitResult blockHitResult = (BlockHitResult)hitResult;
-            this.onHitBlock(blockHitResult);
-            BlockPos blockPos = blockHitResult.getBlockPos();
-            this.level().gameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Context.of(this, this.level().getBlockState(blockPos)));
+            BlockHitResult blockHit = (BlockHitResult)hitResult;
+            this.onHitBlock(blockHit);
+            BlockPos target = blockHit.getBlockPos();
+            this.level().gameEvent(GameEvent.PROJECTILE_LAND, target, GameEvent.Context.of(this, this.level().getBlockState(target)));
         }
     }
 
-    protected void onHitEntity(EntityHitResult entityHitResult) {
+    protected void onHitEntity(final EntityHitResult hitResult) {
     }
 
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        BlockState blockState = this.level().getBlockState(blockHitResult.getBlockPos());
-        blockState.onProjectileHit(this.level(), blockState, blockHitResult, this);
+    protected void onHitBlock(final BlockHitResult hitResult) {
+        BlockState state = this.level().getBlockState(hitResult.getBlockPos());
+        state.onProjectileHit(this.level(), state, hitResult, this);
     }
 
-    protected boolean canHitEntity(Entity entity) {
+    protected boolean canHitEntity(final Entity entity) {
         if (!entity.canBeHitByProjectile()) {
             return false;
         }
 
-        Entity entity2 = this.getOwner();
-        return entity2 == null || this.leftOwner || !entity2.isPassengerOfSameVehicle(entity);
+        Entity owner = this.getOwner();
+        return owner == null || this.leftOwner || !owner.isPassengerOfSameVehicle(entity);
     }
 
     protected void updateRotation() {
-        Vec3 vec3 = this.getDeltaMovement();
-        double d = vec3.horizontalDistance();
-        this.setXRot(lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, d) * 180.0F / (float)Math.PI)));
-        this.setYRot(lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI)));
+        Vec3 movement = this.getDeltaMovement();
+        double sd = movement.horizontalDistance();
+        this.setXRot(lerpRotation(this.xRotO, (float)(Mth.atan2(movement.y, sd) * 180.0F / (float)Math.PI)));
+        this.setYRot(lerpRotation(this.yRotO, (float)(Mth.atan2(movement.x, movement.z) * 180.0F / (float)Math.PI)));
     }
 
-    protected static float lerpRotation(float f, float g) {
-        while (g - f < -180.0F) {
-            f -= 360.0F;
+    protected static float lerpRotation(float rotO, final float rot) {
+        while (rot - rotO < -180.0F) {
+            rotO -= 360.0F;
         }
 
-        while (g - f >= 180.0F) {
-            f += 360.0F;
+        while (rot - rotO >= 180.0F) {
+            rotO += 360.0F;
         }
 
-        return Mth.lerp(0.2F, f, g);
+        return Mth.lerp(0.2F, rotO, rot);
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
-        Entity entity = this.getOwner();
-        return new ClientboundAddEntityPacket(this, serverEntity, entity == null ? 0 : entity.getId());
+    public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
+        Entity owner = this.getOwner();
+        return new ClientboundAddEntityPacket(this, serverEntity, owner == null ? 0 : owner.getId());
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        Entity entity = this.level().getEntity(clientboundAddEntityPacket.getData());
-        if (entity != null) {
-            this.setOwner(entity);
+    public void recreateFromPacket(final ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        Entity owner = this.level().getEntity(packet.getData());
+        if (owner != null) {
+            this.setOwner(owner);
         }
     }
 
     @Override
-    public boolean mayInteract(ServerLevel serverLevel, BlockPos blockPos) {
-        Entity entity = this.getOwner();
-        return entity instanceof Player ? entity.mayInteract(serverLevel, blockPos) : entity == null || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING);
+    public boolean mayInteract(final ServerLevel level, final BlockPos pos) {
+        Entity owner = this.getOwner();
+        return owner instanceof Player ? owner.mayInteract(level, pos) : owner == null || level.getGameRules().get(GameRules.MOB_GRIEFING);
     }
 
-    public boolean mayBreak(ServerLevel serverLevel) {
-        return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && serverLevel.getGameRules().get(GameRules.PROJECTILES_CAN_BREAK_BLOCKS);
+    public boolean mayBreak(final ServerLevel level) {
+        return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && level.getGameRules().get(GameRules.PROJECTILES_CAN_BREAK_BLOCKS);
     }
 
     @Override
@@ -355,10 +379,10 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return this.isPickable() ? 1.0F : 0.0F;
     }
 
-    public DoubleDoubleImmutablePair calculateHorizontalHurtKnockbackDirection(LivingEntity livingEntity, DamageSource damageSource) {
-        double d = this.getDeltaMovement().x;
-        double e = this.getDeltaMovement().z;
-        return DoubleDoubleImmutablePair.of(d, e);
+    public DoubleDoubleImmutablePair calculateHorizontalHurtKnockbackDirection(final LivingEntity hurtEntity, final DamageSource damageSource) {
+        double dx = this.getDeltaMovement().x;
+        double dz = this.getDeltaMovement().z;
+        return DoubleDoubleImmutablePair.of(dx, dz);
     }
 
     @Override
@@ -367,8 +391,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (!this.isInvulnerableToBase(damageSource)) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (!this.isInvulnerableToBase(source)) {
             this.markHurt();
         }
 
@@ -377,7 +401,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
 
     @FunctionalInterface
     public interface ProjectileFactory<T extends Projectile> {
-        T create(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack);
+        T create(final ServerLevel level, LivingEntity entity, ItemStack itemStack);
     }
 }
 

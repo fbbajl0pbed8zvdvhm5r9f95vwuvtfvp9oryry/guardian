@@ -5,8 +5,8 @@ import org.jspecify.annotations.Nullable;
 
 @FunctionalInterface
 public interface ChatDecorator {
-    ChatDecorator PLAIN = (serverPlayer, component) -> component;
+    ChatDecorator PLAIN = (player, plain) -> plain;
 
-    Component decorate(@Nullable ServerPlayer serverPlayer, Component component);
+    Component decorate(@Nullable ServerPlayer player, Component plain);
 }
 

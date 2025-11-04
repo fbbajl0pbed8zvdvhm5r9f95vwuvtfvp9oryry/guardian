@@ -13,12 +13,12 @@ import net.minecraft.world.level.gamerules.GameRules;
 
 public class EatBlockGoal extends Goal {
     private static final int EAT_ANIMATION_TICKS = 40;
-    private static final Predicate<BlockState> IS_EDIBLE = blockState -> blockState.is(BlockTags.EDIBLE_FOR_SHEEP);
+    private static final Predicate<BlockState> IS_EDIBLE = state -> state.is(BlockTags.EDIBLE_FOR_SHEEP);
     private final Mob mob;
     private final Level level;
     private int eatAnimationTick;
 
-    public EatBlockGoal(Mob mob) {
+    public EatBlockGoal(final Mob mob) {
         this.mob = mob;
         this.level = mob.level();
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
@@ -30,8 +30,8 @@ public class EatBlockGoal extends Goal {
             return false;
         }
 
-        BlockPos blockPos = this.mob.blockPosition();
-        return IS_EDIBLE.test(this.level.getBlockState(blockPos)) ? true : this.level.getBlockState(blockPos.below()).is(Blocks.GRASS_BLOCK);
+        BlockPos pos = this.mob.blockPosition();
+        return IS_EDIBLE.test(this.level.getBlockState(pos)) ? true : this.level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK);
     }
 
     @Override
@@ -59,19 +59,19 @@ public class EatBlockGoal extends Goal {
     public void tick() {
         this.eatAnimationTick = Math.max(0, this.eatAnimationTick - 1);
         if (this.eatAnimationTick == this.adjustedTickDelay(4)) {
-            BlockPos blockPos = this.mob.blockPosition();
-            if (IS_EDIBLE.test(this.level.getBlockState(blockPos))) {
+            BlockPos pos = this.mob.blockPosition();
+            if (IS_EDIBLE.test(this.level.getBlockState(pos))) {
                 if (getServerLevel(this.level).getGameRules().get(GameRules.MOB_GRIEFING)) {
-                    this.level.destroyBlock(blockPos, false);
+                    this.level.destroyBlock(pos, false);
                 }
 
                 this.mob.ate();
             } else {
-                BlockPos blockPos2 = blockPos.below();
-                if (this.level.getBlockState(blockPos2).is(Blocks.GRASS_BLOCK)) {
+                BlockPos below = pos.below();
+                if (this.level.getBlockState(below).is(Blocks.GRASS_BLOCK)) {
                     if (getServerLevel(this.level).getGameRules().get(GameRules.MOB_GRIEFING)) {
-                        this.level.levelEvent(2001, blockPos2, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
-                        this.level.setBlock(blockPos2, Blocks.DIRT.defaultBlockState(), 2);
+                        this.level.levelEvent(2001, below, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
+                        this.level.setBlock(below, Blocks.DIRT.defaultBlockState(), 2);
                     }
 
                     this.mob.ate();

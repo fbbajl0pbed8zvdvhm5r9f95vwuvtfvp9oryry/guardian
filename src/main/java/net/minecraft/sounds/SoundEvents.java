@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
 
@@ -1791,32 +1791,32 @@ public class SoundEvents {
     public static final Holder.Reference<SoundEvent> NAUTILUS_SADDLE_UNDERWATER_EQUIP = registerForHolder("item.nautilus_saddle_underwater_equip");
     public static final Holder.Reference<SoundEvent> NAUTILUS_SADDLE_EQUIP = registerForHolder("item.nautilus_saddle_equip");
 
-    private static Holder<SoundEvent> register(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, float f) {
-        return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, resourceLocation, SoundEvent.createFixedRangeEvent(resourceLocation2, f));
+    private static Holder<SoundEvent> register(final Identifier id, final Identifier soundId, final float range) {
+        return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createFixedRangeEvent(soundId, range));
     }
 
-    private static SoundEvent register(String string) {
-        return register(ResourceLocation.withDefaultNamespace(string));
+    private static SoundEvent register(final String id) {
+        return register(Identifier.withDefaultNamespace(id));
     }
 
-    private static SoundEvent register(ResourceLocation resourceLocation) {
-        return register(resourceLocation, resourceLocation);
+    private static SoundEvent register(final Identifier id) {
+        return register(id, id);
     }
 
-    private static Holder.Reference<SoundEvent> registerForHolder(String string) {
-        return registerForHolder(ResourceLocation.withDefaultNamespace(string));
+    private static Holder.Reference<SoundEvent> registerForHolder(final String id) {
+        return registerForHolder(Identifier.withDefaultNamespace(id));
     }
 
-    private static Holder.Reference<SoundEvent> registerForHolder(ResourceLocation resourceLocation) {
-        return registerForHolder(resourceLocation, resourceLocation);
+    private static Holder.Reference<SoundEvent> registerForHolder(final Identifier id) {
+        return registerForHolder(id, id);
     }
 
-    private static SoundEvent register(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        return Registry.register(BuiltInRegistries.SOUND_EVENT, resourceLocation, SoundEvent.createVariableRangeEvent(resourceLocation2));
+    private static SoundEvent register(final Identifier id, final Identifier soundId) {
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(soundId));
     }
 
-    private static Holder.Reference<SoundEvent> registerForHolder(ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, resourceLocation, SoundEvent.createVariableRangeEvent(resourceLocation2));
+    private static Holder.Reference<SoundEvent> registerForHolder(final Identifier id, final Identifier soundId) {
+        return Registry.registerForHolder(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(soundId));
     }
 
     private static ImmutableList<Holder.Reference<SoundEvent>> registerGoatHornSoundVariants() {
@@ -1829,14 +1829,14 @@ public class SoundEvents {
                 Collectors.toMap(
                     soundSet -> (WolfSoundVariants.SoundSet)soundSet,
                     soundSet -> {
-                        String string = soundSet.getSoundEventSuffix();
+                        String suffix = soundSet.getSoundEventSuffix();
                         return new WolfSoundVariant(
-                            registerForHolder("entity.wolf" + string + ".ambient"),
-                            registerForHolder("entity.wolf" + string + ".death"),
-                            registerForHolder("entity.wolf" + string + ".growl"),
-                            registerForHolder("entity.wolf" + string + ".hurt"),
-                            registerForHolder("entity.wolf" + string + ".pant"),
-                            registerForHolder("entity.wolf" + string + ".whine")
+                            registerForHolder("entity.wolf" + suffix + ".ambient"),
+                            registerForHolder("entity.wolf" + suffix + ".death"),
+                            registerForHolder("entity.wolf" + suffix + ".growl"),
+                            registerForHolder("entity.wolf" + suffix + ".hurt"),
+                            registerForHolder("entity.wolf" + suffix + ".pant"),
+                            registerForHolder("entity.wolf" + suffix + ".whine")
                         );
                     }
                 )

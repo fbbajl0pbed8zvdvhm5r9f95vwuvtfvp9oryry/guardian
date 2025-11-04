@@ -12,13 +12,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class LimitCount extends LootItemConditionalFunction {
     public static final MapCodec<LimitCount> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance).and(IntRange.CODEC.fieldOf("limit").forGetter(limitCount -> limitCount.limiter)).apply(instance, LimitCount::new)
+        i -> commonFields(i).and(IntRange.CODEC.fieldOf("limit").forGetter(f -> f.limiter)).apply(i, LimitCount::new)
     );
     private final IntRange limiter;
 
-    private LimitCount(List<LootItemCondition> list, IntRange intRange) {
-        super(list);
-        this.limiter = intRange;
+    private LimitCount(final List<LootItemCondition> predicates, final IntRange limiter) {
+        super(predicates);
+        this.limiter = limiter;
     }
 
     @Override
@@ -32,14 +32,14 @@ public class LimitCount extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        int i = this.limiter.clamp(lootContext, itemStack.getCount());
-        itemStack.setCount(i);
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        int limit = this.limiter.clamp(context, itemStack.getCount());
+        itemStack.setCount(limit);
         return itemStack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> limitCount(IntRange intRange) {
-        return simpleBuilder(list -> new LimitCount(list, intRange));
+    public static LootItemConditionalFunction.Builder<?> limitCount(final IntRange limiter) {
+        return simpleBuilder(conditions -> new LimitCount(conditions, limiter));
     }
 }
 

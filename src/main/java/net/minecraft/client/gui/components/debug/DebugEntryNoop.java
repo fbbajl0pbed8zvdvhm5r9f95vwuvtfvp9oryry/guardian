@@ -14,17 +14,22 @@ public class DebugEntryNoop implements DebugScreenEntry {
         this(false);
     }
 
-    public DebugEntryNoop(boolean bl) {
-        this.isAllowedWithReducedDebugInfo = bl;
+    public DebugEntryNoop(final boolean isAllowedWithReducedDebugInfo) {
+        this.isAllowedWithReducedDebugInfo = isAllowedWithReducedDebugInfo;
     }
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
-        return this.isAllowedWithReducedDebugInfo || !bl;
+    public boolean isAllowed(final boolean reducedDebugInfo) {
+        return this.isAllowedWithReducedDebugInfo || !reducedDebugInfo;
     }
 
     @Override

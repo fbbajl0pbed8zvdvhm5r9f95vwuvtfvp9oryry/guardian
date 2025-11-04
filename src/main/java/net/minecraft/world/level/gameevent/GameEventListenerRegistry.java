@@ -11,16 +11,16 @@ public interface GameEventListenerRegistry {
         }
 
         @Override
-        public void register(GameEventListener gameEventListener) {
+        public void register(final GameEventListener listener) {
         }
 
         @Override
-        public void unregister(GameEventListener gameEventListener) {
+        public void unregister(final GameEventListener listener) {
         }
 
         @Override
         public boolean visitInRangeListeners(
-            Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor listenerVisitor
+            final Holder<GameEvent> event, final Vec3 sourcePosition, final GameEvent.Context context, final GameEventListenerRegistry.ListenerVisitor action
         ) {
             return false;
         }
@@ -28,15 +28,15 @@ public interface GameEventListenerRegistry {
 
     boolean isEmpty();
 
-    void register(GameEventListener gameEventListener);
+    void register(GameEventListener listener);
 
-    void unregister(GameEventListener gameEventListener);
+    void unregister(GameEventListener listener);
 
-    boolean visitInRangeListeners(Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor listenerVisitor);
+    boolean visitInRangeListeners(Holder<GameEvent> event, Vec3 sourcePosition, GameEvent.Context context, GameEventListenerRegistry.ListenerVisitor action);
 
     @FunctionalInterface
     interface ListenerVisitor {
-        void visit(GameEventListener gameEventListener, Vec3 vec3);
+        void visit(GameEventListener listener, Vec3 position);
     }
 }
 

@@ -10,8 +10,8 @@ public enum UniformType {
 
     final String name;
 
-    UniformType(final String string) {
-        this.name = string;
+    UniformType(final String name) {
+        this.name = name;
     }
 }
 

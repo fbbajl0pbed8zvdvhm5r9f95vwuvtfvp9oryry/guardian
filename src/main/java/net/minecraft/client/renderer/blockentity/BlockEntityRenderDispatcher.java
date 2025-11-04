@@ -43,42 +43,42 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     private final PlayerSkinRenderCache playerSkinRenderCache;
 
     public BlockEntityRenderDispatcher(
-        Font font,
-        Supplier<EntityModelSet> supplier,
-        BlockRenderDispatcher blockRenderDispatcher,
-        ItemModelResolver itemModelResolver,
-        ItemRenderer itemRenderer,
-        EntityRenderDispatcher entityRenderDispatcher,
-        MaterialSet materialSet,
-        PlayerSkinRenderCache playerSkinRenderCache
+        final Font font,
+        final Supplier<EntityModelSet> entityModelSet,
+        final BlockRenderDispatcher blockRenderDispatcher,
+        final ItemModelResolver itemModelResolver,
+        final ItemRenderer itemRenderer,
+        final EntityRenderDispatcher entityRenderer,
+        final MaterialSet materials,
+        final PlayerSkinRenderCache playerSkinRenderCache
     ) {
         this.itemRenderer = itemRenderer;
         this.itemModelResolver = itemModelResolver;
-        this.entityRenderer = entityRenderDispatcher;
+        this.entityRenderer = entityRenderer;
         this.font = font;
-        this.entityModelSet = supplier;
+        this.entityModelSet = entityModelSet;
         this.blockRenderDispatcher = blockRenderDispatcher;
-        this.materials = materialSet;
+        this.materials = materials;
         this.playerSkinRenderCache = playerSkinRenderCache;
     }
 
-    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable BlockEntityRenderer<E, S> getRenderer(E blockEntity) {
+    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable BlockEntityRenderer<E, S> getRenderer(final E blockEntity) {
         return (BlockEntityRenderer<E, S>)this.renderers.get(blockEntity.getType());
     }
 
-    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable BlockEntityRenderer<E, S> getRenderer(S blockEntityRenderState) {
-        return (BlockEntityRenderer<E, S>)this.renderers.get(blockEntityRenderState.blockEntityType);
+    public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable BlockEntityRenderer<E, S> getRenderer(final S state) {
+        return (BlockEntityRenderer<E, S>)this.renderers.get(state.blockEntityType);
     }
 
-    public void prepare(Camera camera) {
+    public void prepare(final Camera camera) {
         this.cameraPos = camera.position();
     }
 
     public <E extends BlockEntity, S extends BlockEntityRenderState> @Nullable S tryExtractRenderState(
-        E blockEntity, float f, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final E blockEntity, final float partialTicks, final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer<E, S> blockEntityRenderer = this.getRenderer(blockEntity);
-        if (blockEntityRenderer == null) {
+        BlockEntityRenderer<E, S> renderer = this.getRenderer(blockEntity);
+        if (renderer == null) {
             return null;
         }
 
@@ -86,34 +86,34 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             return null;
         }
 
-        if (!blockEntityRenderer.shouldRender(blockEntity, this.cameraPos)) {
+        if (!renderer.shouldRender(blockEntity, this.cameraPos)) {
             return null;
         }
 
-        Vec3 vec3 = this.cameraPos;
-        S blockEntityRenderState = blockEntityRenderer.createRenderState();
-        blockEntityRenderer.extractRenderState(blockEntity, blockEntityRenderState, f, vec3, crumblingOverlay);
-        return blockEntityRenderState;
+        Vec3 cameraPosition = this.cameraPos;
+        S state = renderer.createRenderState();
+        renderer.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        return state;
     }
 
     public <S extends BlockEntityRenderState> void submit(
-        S blockEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        BlockEntityRenderer<?, S> blockEntityRenderer = this.getRenderer(blockEntityRenderState);
-        if (blockEntityRenderer != null) {
+        BlockEntityRenderer<?, S> renderer = this.getRenderer(state);
+        if (renderer != null) {
             try {
-                blockEntityRenderer.submit(blockEntityRenderState, poseStack, submitNodeCollector, cameraRenderState);
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");
-                blockEntityRenderState.fillCrashReportCategory(crashReportCategory);
-                throw new ReportedException(crashReport);
+                renderer.submit(state, poseStack, submitNodeCollector, camera);
+            } catch (Throwable t) {
+                CrashReport report = CrashReport.forThrowable(t, "Rendering Block Entity");
+                CrashReportCategory category = report.addCategory("Block Entity Details");
+                state.fillCrashReportCategory(category);
+                throw new ReportedException(report);
             }
         }
     }
 
     @Override
-    public void onResourceManagerReload(ResourceManager resourceManager) {
+    public void onResourceManagerReload(final ResourceManager resourceManager) {
         BlockEntityRendererProvider.Context context = new BlockEntityRendererProvider.Context(
             this,
             this.blockRenderDispatcher,

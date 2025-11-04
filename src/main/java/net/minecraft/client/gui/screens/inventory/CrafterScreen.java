@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -17,15 +17,15 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
-    private static final ResourceLocation DISABLED_SLOT_LOCATION_SPRITE = ResourceLocation.withDefaultNamespace("container/crafter/disabled_slot");
-    private static final ResourceLocation POWERED_REDSTONE_LOCATION_SPRITE = ResourceLocation.withDefaultNamespace("container/crafter/powered_redstone");
-    private static final ResourceLocation UNPOWERED_REDSTONE_LOCATION_SPRITE = ResourceLocation.withDefaultNamespace("container/crafter/unpowered_redstone");
-    private static final ResourceLocation CONTAINER_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/crafter.png");
+    private static final Identifier DISABLED_SLOT_LOCATION_SPRITE = Identifier.withDefaultNamespace("container/crafter/disabled_slot");
+    private static final Identifier POWERED_REDSTONE_LOCATION_SPRITE = Identifier.withDefaultNamespace("container/crafter/powered_redstone");
+    private static final Identifier UNPOWERED_REDSTONE_LOCATION_SPRITE = Identifier.withDefaultNamespace("container/crafter/unpowered_redstone");
+    private static final Identifier CONTAINER_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/crafter.png");
     private static final Component DISABLED_SLOT_TOOLTIP = Component.translatable("gui.togglable_slot");
     private final Player player;
 
-    public CrafterScreen(CrafterMenu crafterMenu, Inventory inventory, Component component) {
-        super(crafterMenu, inventory, component);
+    public CrafterScreen(final CrafterMenu menu, final Inventory inventory, final Component title) {
+        super(menu, inventory, title);
         this.player = inventory.player;
     }
 
@@ -36,87 +36,87 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
     }
 
     @Override
-    protected void slotClicked(Slot slot, int i, int j, ClickType clickType) {
+    protected void slotClicked(final Slot slot, final int slotId, final int buttonNum, final ClickType clickType) {
         if (slot instanceof CrafterSlot && !slot.hasItem() && !this.player.isSpectator()) {
             switch (clickType) {
                 case PICKUP:
-                    if (this.menu.isSlotDisabled(i)) {
-                        this.enableSlot(i);
+                    if (this.menu.isSlotDisabled(slotId)) {
+                        this.enableSlot(slotId);
                     } else if (this.menu.getCarried().isEmpty()) {
-                        this.disableSlot(i);
+                        this.disableSlot(slotId);
                     }
                     break;
                 case SWAP:
-                    ItemStack itemStack = this.player.getInventory().getItem(j);
-                    if (this.menu.isSlotDisabled(i) && !itemStack.isEmpty()) {
-                        this.enableSlot(i);
+                    ItemStack playerInventoryItem = this.player.getInventory().getItem(buttonNum);
+                    if (this.menu.isSlotDisabled(slotId) && !playerInventoryItem.isEmpty()) {
+                        this.enableSlot(slotId);
                     }
             }
         }
 
-        super.slotClicked(slot, i, j, clickType);
+        super.slotClicked(slot, slotId, buttonNum, clickType);
     }
 
-    private void enableSlot(int i) {
-        this.updateSlotState(i, true);
+    private void enableSlot(final int slotId) {
+        this.updateSlotState(slotId, true);
     }
 
-    private void disableSlot(int i) {
-        this.updateSlotState(i, false);
+    private void disableSlot(final int slotId) {
+        this.updateSlotState(slotId, false);
     }
 
-    private void updateSlotState(int i, boolean bl) {
-        this.menu.setSlotState(i, bl);
-        super.handleSlotStateChanged(i, this.menu.containerId, bl);
-        float f = bl ? 1.0F : 0.75F;
-        this.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.4F, f);
+    private void updateSlotState(final int slotId, final boolean enabled) {
+        this.menu.setSlotState(slotId, enabled);
+        super.handleSlotStateChanged(slotId, this.menu.containerId, enabled);
+        float pitch = enabled ? 1.0F : 0.75F;
+        this.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.4F, pitch);
     }
 
     @Override
-    public void renderSlot(GuiGraphics guiGraphics, Slot slot) {
-        if (slot instanceof CrafterSlot crafterSlot && this.menu.isSlotDisabled(slot.index)) {
-            this.renderDisabledSlot(guiGraphics, crafterSlot);
+    public void renderSlot(final GuiGraphics graphics, final Slot slot) {
+        if (slot instanceof CrafterSlot cs && this.menu.isSlotDisabled(slot.index)) {
+            this.renderDisabledSlot(graphics, cs);
         } else {
-            super.renderSlot(guiGraphics, slot);
+            super.renderSlot(graphics, slot);
         }
     }
 
-    private void renderDisabledSlot(GuiGraphics guiGraphics, CrafterSlot crafterSlot) {
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_SLOT_LOCATION_SPRITE, crafterSlot.x - 1, crafterSlot.y - 1, 18, 18);
+    private void renderDisabledSlot(final GuiGraphics graphics, final CrafterSlot cs) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_SLOT_LOCATION_SPRITE, cs.x - 1, cs.y - 1, 18, 18);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        this.renderRedstone(guiGraphics);
-        this.renderTooltip(guiGraphics, i, j);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        this.renderRedstone(graphics);
+        this.renderTooltip(graphics, mouseX, mouseY);
         if (this.hoveredSlot instanceof CrafterSlot
             && !this.menu.isSlotDisabled(this.hoveredSlot.index)
             && this.menu.getCarried().isEmpty()
             && !this.hoveredSlot.hasItem()
             && !this.player.isSpectator()) {
-            guiGraphics.setTooltipForNextFrame(this.font, DISABLED_SLOT_TOOLTIP, i, j);
+            graphics.setTooltipForNextFrame(this.font, DISABLED_SLOT_TOOLTIP, mouseX, mouseY);
         }
     }
 
-    private void renderRedstone(GuiGraphics guiGraphics) {
-        int i = this.width / 2 + 9;
-        int j = this.height / 2 - 48;
-        ResourceLocation resourceLocation;
+    private void renderRedstone(final GuiGraphics graphics) {
+        int xo = this.width / 2 + 9;
+        int yo = this.height / 2 - 48;
+        Identifier redstoneArrowTexture;
         if (this.menu.isPowered()) {
-            resourceLocation = POWERED_REDSTONE_LOCATION_SPRITE;
+            redstoneArrowTexture = POWERED_REDSTONE_LOCATION_SPRITE;
         } else {
-            resourceLocation = UNPOWERED_REDSTONE_LOCATION_SPRITE;
+            redstoneArrowTexture = UNPOWERED_REDSTONE_LOCATION_SPRITE;
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 16, 16);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, redstoneArrowTexture, xo, yo, 16, 16);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        int k = (this.width - this.imageWidth) / 2;
-        int l = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+    protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
+        int xo = (this.width - this.imageWidth) / 2;
+        int yo = (this.height - this.imageHeight) / 2;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, CONTAINER_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
     }
 }
 

@@ -9,13 +9,13 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.templatesystem.GravityProcessor;
@@ -27,15 +27,15 @@ public class StructureTemplatePool {
     private static final int SIZE_UNSET = Integer.MIN_VALUE;
     private static final MutableObject<Codec<Holder<StructureTemplatePool>>> CODEC_REFERENCE = new MutableObject<>();
     public static final Codec<StructureTemplatePool> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.lazyInitialized(CODEC_REFERENCE).fieldOf("fallback").forGetter(StructureTemplatePool::getFallback),
                 Codec.mapPair(StructurePoolElement.CODEC.fieldOf("element"), Codec.intRange(1, 150).fieldOf("weight"))
                     .codec()
                     .listOf()
                     .fieldOf("elements")
-                    .forGetter(structureTemplatePool -> structureTemplatePool.rawTemplates)
+                    .forGetter(p -> p.rawTemplates)
             )
-            .apply(instance, StructureTemplatePool::new)
+            .apply(i, StructureTemplatePool::new)
     );
     public static final Codec<Holder<StructureTemplatePool>> CODEC = Util.make(
         RegistryFileCodec.create(Registries.TEMPLATE_POOL, DIRECT_CODEC), CODEC_REFERENCE::setValue
@@ -45,47 +45,47 @@ public class StructureTemplatePool {
     private final Holder<StructureTemplatePool> fallback;
     private int maxSize = Integer.MIN_VALUE;
 
-    public StructureTemplatePool(Holder<StructureTemplatePool> holder, List<Pair<StructurePoolElement, Integer>> list) {
-        this.rawTemplates = list;
+    public StructureTemplatePool(final Holder<StructureTemplatePool> fallback, final List<Pair<StructurePoolElement, Integer>> templates) {
+        this.rawTemplates = templates;
         this.templates = new ObjectArrayList<>();
 
-        for (Pair<StructurePoolElement, Integer> pair : list) {
-            StructurePoolElement structurePoolElement = pair.getFirst();
+        for (Pair<StructurePoolElement, Integer> templateDef : templates) {
+            StructurePoolElement element = templateDef.getFirst();
 
-            for (int i = 0; i < pair.getSecond(); i++) {
-                this.templates.add(structurePoolElement);
+            for (int i = 0; i < templateDef.getSecond(); i++) {
+                this.templates.add(element);
             }
         }
 
-        this.fallback = holder;
+        this.fallback = fallback;
     }
 
     public StructureTemplatePool(
-        Holder<StructureTemplatePool> holder,
-        List<Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer>> list,
-        StructureTemplatePool.Projection projection
+        final Holder<StructureTemplatePool> fallback,
+        final List<Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer>> templates,
+        final StructureTemplatePool.Projection projection
     ) {
         this.rawTemplates = Lists.newArrayList();
         this.templates = new ObjectArrayList<>();
 
-        for (Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer> pair : list) {
-            StructurePoolElement structurePoolElement = pair.getFirst().apply(projection);
-            this.rawTemplates.add(Pair.of(structurePoolElement, pair.getSecond()));
+        for (Pair<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>, Integer> templateDef : templates) {
+            StructurePoolElement element = templateDef.getFirst().apply(projection);
+            this.rawTemplates.add(Pair.of(element, templateDef.getSecond()));
 
-            for (int i = 0; i < pair.getSecond(); i++) {
-                this.templates.add(structurePoolElement);
+            for (int i = 0; i < templateDef.getSecond(); i++) {
+                this.templates.add(element);
             }
         }
 
-        this.fallback = holder;
+        this.fallback = fallback;
     }
 
-    public int getMaxSize(StructureTemplateManager structureTemplateManager) {
+    public int getMaxSize(final StructureTemplateManager manager) {
         if (this.maxSize == Integer.MIN_VALUE) {
             this.maxSize = this.templates
                 .stream()
-                .filter(structurePoolElement -> structurePoolElement != EmptyPoolElement.INSTANCE)
-                .mapToInt(structurePoolElement -> structurePoolElement.getBoundingBox(structureTemplateManager, BlockPos.ZERO, Rotation.NONE).getYSpan())
+                .filter(t -> t != EmptyPoolElement.INSTANCE)
+                .mapToInt(t -> t.getBoundingBox(manager, BlockPos.ZERO, Rotation.NONE).getYSpan())
                 .max()
                 .orElse(0);
         }
@@ -102,12 +102,12 @@ public class StructureTemplatePool {
         return this.fallback;
     }
 
-    public StructurePoolElement getRandomTemplate(RandomSource randomSource) {
-        return this.templates.isEmpty() ? EmptyPoolElement.INSTANCE : this.templates.get(randomSource.nextInt(this.templates.size()));
+    public StructurePoolElement getRandomTemplate(final RandomSource random) {
+        return this.templates.isEmpty() ? EmptyPoolElement.INSTANCE : this.templates.get(random.nextInt(this.templates.size()));
     }
 
-    public List<StructurePoolElement> getShuffledTemplates(RandomSource randomSource) {
-        return Util.shuffledCopy(this.templates, randomSource);
+    public List<StructurePoolElement> getShuffledTemplates(final RandomSource random) {
+        return Util.shuffledCopy(this.templates, random);
     }
 
     public int size() {
@@ -124,17 +124,17 @@ public class StructureTemplatePool {
         private final String name;
         private final ImmutableList<StructureProcessor> processors;
 
-        Projection(final String string, final ImmutableList<StructureProcessor> immutableList) {
-            this.name = string;
-            this.processors = immutableList;
+        Projection(final String name, final ImmutableList<StructureProcessor> processors) {
+            this.name = name;
+            this.processors = processors;
         }
 
         public String getName() {
             return this.name;
         }
 
-        public static StructureTemplatePool.Projection byName(String string) {
-            return CODEC.byName(string);
+        public static StructureTemplatePool.Projection byName(final String name) {
+            return CODEC.byName(name);
         }
 
         public ImmutableList<StructureProcessor> getProcessors() {

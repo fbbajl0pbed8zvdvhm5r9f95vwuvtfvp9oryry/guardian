@@ -42,19 +42,19 @@ public class ShulkerBullet extends Projectile {
     private double targetDeltaY;
     private double targetDeltaZ;
 
-    public ShulkerBullet(EntityType<? extends ShulkerBullet> entityType, Level level) {
-        super(entityType, level);
+    public ShulkerBullet(final EntityType<? extends ShulkerBullet> type, final Level level) {
+        super(type, level);
         this.noPhysics = true;
     }
 
-    public ShulkerBullet(Level level, LivingEntity livingEntity, Entity entity, Direction.Axis axis) {
+    public ShulkerBullet(final Level level, final LivingEntity owner, final Entity target, final Direction.Axis invalidStartAxis) {
         this(EntityType.SHULKER_BULLET, level);
-        this.setOwner(livingEntity);
-        Vec3 vec3 = livingEntity.getBoundingBox().getCenter();
-        this.snapTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
-        this.finalTarget = EntityReference.of(entity);
+        this.setOwner(owner);
+        Vec3 position = owner.getBoundingBox().getCenter();
+        this.snapTo(position.x, position.y, position.z, this.getYRot(), this.getXRot());
+        this.finalTarget = EntityReference.of(target);
         this.currentMoveDirection = Direction.UP;
-        this.selectNextMoveDirection(axis, entity);
+        this.selectNextMoveDirection(invalidStartAxis, target);
     }
 
     @Override
@@ -63,113 +63,113 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
         if (this.finalTarget != null) {
-            valueOutput.store("Target", UUIDUtil.CODEC, this.finalTarget.getUUID());
+            output.store("Target", UUIDUtil.CODEC, this.finalTarget.getUUID());
         }
 
-        valueOutput.storeNullable("Dir", Direction.LEGACY_ID_CODEC, this.currentMoveDirection);
-        valueOutput.putInt("Steps", this.flightSteps);
-        valueOutput.putDouble("TXD", this.targetDeltaX);
-        valueOutput.putDouble("TYD", this.targetDeltaY);
-        valueOutput.putDouble("TZD", this.targetDeltaZ);
+        output.storeNullable("Dir", Direction.LEGACY_ID_CODEC, this.currentMoveDirection);
+        output.putInt("Steps", this.flightSteps);
+        output.putDouble("TXD", this.targetDeltaX);
+        output.putDouble("TYD", this.targetDeltaY);
+        output.putDouble("TZD", this.targetDeltaZ);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.flightSteps = valueInput.getIntOr("Steps", 0);
-        this.targetDeltaX = valueInput.getDoubleOr("TXD", 0.0);
-        this.targetDeltaY = valueInput.getDoubleOr("TYD", 0.0);
-        this.targetDeltaZ = valueInput.getDoubleOr("TZD", 0.0);
-        this.currentMoveDirection = valueInput.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
-        this.finalTarget = EntityReference.read(valueInput, "Target");
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.flightSteps = input.getIntOr("Steps", 0);
+        this.targetDeltaX = input.getDoubleOr("TXD", 0.0);
+        this.targetDeltaY = input.getDoubleOr("TYD", 0.0);
+        this.targetDeltaZ = input.getDoubleOr("TZD", 0.0);
+        this.currentMoveDirection = input.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
+        this.finalTarget = EntityReference.read(input, "Target");
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
     }
 
     private @Nullable Direction getMoveDirection() {
         return this.currentMoveDirection;
     }
 
-    private void setMoveDirection(@Nullable Direction direction) {
+    private void setMoveDirection(final @Nullable Direction direction) {
         this.currentMoveDirection = direction;
     }
 
-    private void selectNextMoveDirection(Direction.@Nullable Axis axis, @Nullable Entity entity) {
-        double d = 0.5;
-        BlockPos blockPos;
-        if (entity == null) {
-            blockPos = this.blockPosition().below();
+    private void selectNextMoveDirection(final Direction.@Nullable Axis avoidAxis, final @Nullable Entity target) {
+        double yOffset = 0.5;
+        BlockPos targetPos;
+        if (target == null) {
+            targetPos = this.blockPosition().below();
         } else {
-            d = entity.getBbHeight() * 0.5;
-            blockPos = BlockPos.containing(entity.getX(), entity.getY() + d, entity.getZ());
+            yOffset = target.getBbHeight() * 0.5;
+            targetPos = BlockPos.containing(target.getX(), target.getY() + yOffset, target.getZ());
         }
 
-        double e = blockPos.getX() + 0.5;
-        double f = blockPos.getY() + d;
-        double g = blockPos.getZ() + 0.5;
-        Direction direction = null;
-        if (!blockPos.closerToCenterThan(this.position(), 2.0)) {
-            BlockPos blockPos3 = this.blockPosition();
-            List<Direction> list = Lists.newArrayList();
-            if (axis != Direction.Axis.X) {
-                if (blockPos3.getX() < blockPos.getX() && this.level().isEmptyBlock(blockPos3.east())) {
-                    list.add(Direction.EAST);
-                } else if (blockPos3.getX() > blockPos.getX() && this.level().isEmptyBlock(blockPos3.west())) {
-                    list.add(Direction.WEST);
+        double targetX = targetPos.getX() + 0.5;
+        double targetY = targetPos.getY() + yOffset;
+        double targetZ = targetPos.getZ() + 0.5;
+        Direction selection = null;
+        if (!targetPos.closerToCenterThan(this.position(), 2.0)) {
+            BlockPos current = this.blockPosition();
+            List<Direction> options = Lists.newArrayList();
+            if (avoidAxis != Direction.Axis.X) {
+                if (current.getX() < targetPos.getX() && this.level().isEmptyBlock(current.east())) {
+                    options.add(Direction.EAST);
+                } else if (current.getX() > targetPos.getX() && this.level().isEmptyBlock(current.west())) {
+                    options.add(Direction.WEST);
                 }
             }
 
-            if (axis != Direction.Axis.Y) {
-                if (blockPos3.getY() < blockPos.getY() && this.level().isEmptyBlock(blockPos3.above())) {
-                    list.add(Direction.UP);
-                } else if (blockPos3.getY() > blockPos.getY() && this.level().isEmptyBlock(blockPos3.below())) {
-                    list.add(Direction.DOWN);
+            if (avoidAxis != Direction.Axis.Y) {
+                if (current.getY() < targetPos.getY() && this.level().isEmptyBlock(current.above())) {
+                    options.add(Direction.UP);
+                } else if (current.getY() > targetPos.getY() && this.level().isEmptyBlock(current.below())) {
+                    options.add(Direction.DOWN);
                 }
             }
 
-            if (axis != Direction.Axis.Z) {
-                if (blockPos3.getZ() < blockPos.getZ() && this.level().isEmptyBlock(blockPos3.south())) {
-                    list.add(Direction.SOUTH);
-                } else if (blockPos3.getZ() > blockPos.getZ() && this.level().isEmptyBlock(blockPos3.north())) {
-                    list.add(Direction.NORTH);
+            if (avoidAxis != Direction.Axis.Z) {
+                if (current.getZ() < targetPos.getZ() && this.level().isEmptyBlock(current.south())) {
+                    options.add(Direction.SOUTH);
+                } else if (current.getZ() > targetPos.getZ() && this.level().isEmptyBlock(current.north())) {
+                    options.add(Direction.NORTH);
                 }
             }
 
-            direction = Direction.getRandom(this.random);
-            if (list.isEmpty()) {
-                for (int i = 5; !this.level().isEmptyBlock(blockPos3.relative(direction)) && i > 0; i--) {
-                    direction = Direction.getRandom(this.random);
+            selection = Direction.getRandom(this.random);
+            if (options.isEmpty()) {
+                for (int attempts = 5; !this.level().isEmptyBlock(current.relative(selection)) && attempts > 0; attempts--) {
+                    selection = Direction.getRandom(this.random);
                 }
             } else {
-                direction = list.get(this.random.nextInt(list.size()));
+                selection = options.get(this.random.nextInt(options.size()));
             }
 
-            e = this.getX() + direction.getStepX();
-            f = this.getY() + direction.getStepY();
-            g = this.getZ() + direction.getStepZ();
+            targetX = this.getX() + selection.getStepX();
+            targetY = this.getY() + selection.getStepY();
+            targetZ = this.getZ() + selection.getStepZ();
         }
 
-        this.setMoveDirection(direction);
-        double h = e - this.getX();
-        double j = f - this.getY();
-        double k = g - this.getZ();
-        double l = Math.sqrt(h * h + j * j + k * k);
-        if (l == 0.0) {
+        this.setMoveDirection(selection);
+        double xa = targetX - this.getX();
+        double ya = targetY - this.getY();
+        double za = targetZ - this.getZ();
+        double distance = Math.sqrt(xa * xa + ya * ya + za * za);
+        if (distance == 0.0) {
             this.targetDeltaX = 0.0;
             this.targetDeltaY = 0.0;
             this.targetDeltaZ = 0.0;
         } else {
-            this.targetDeltaX = h / l * 0.15;
-            this.targetDeltaY = j / l * 0.15;
-            this.targetDeltaZ = k / l * 0.15;
+            this.targetDeltaX = xa / distance * 0.15;
+            this.targetDeltaY = ya / distance * 0.15;
+            this.targetDeltaZ = za / distance * 0.15;
         }
 
-        this.hasImpulse = true;
+        this.needsSync = true;
         this.flightSteps = 10 + this.random.nextInt(5) * 10;
     }
 
@@ -188,28 +188,30 @@ public class ShulkerBullet extends Projectile {
     @Override
     public void tick() {
         super.tick();
-        Entity entity = !this.level().isClientSide() ? EntityReference.getEntity(this.finalTarget, this.level()) : null;
+        Entity finalTarget = !this.level().isClientSide() ? EntityReference.getEntity(this.finalTarget, this.level()) : null;
         HitResult hitResult = null;
         if (!this.level().isClientSide()) {
-            if (entity == null) {
+            if (finalTarget == null) {
                 this.finalTarget = null;
             }
 
-            if (entity == null || !entity.isAlive() || entity instanceof Player && entity.isSpectator()) {
+            if (finalTarget == null || !finalTarget.isAlive() || finalTarget instanceof Player && finalTarget.isSpectator()) {
                 this.applyGravity();
             } else {
                 this.targetDeltaX = Mth.clamp(this.targetDeltaX * 1.025, -1.0, 1.0);
                 this.targetDeltaY = Mth.clamp(this.targetDeltaY * 1.025, -1.0, 1.0);
                 this.targetDeltaZ = Mth.clamp(this.targetDeltaZ * 1.025, -1.0, 1.0);
-                Vec3 vec3 = this.getDeltaMovement();
-                this.setDeltaMovement(vec3.add((this.targetDeltaX - vec3.x) * 0.2, (this.targetDeltaY - vec3.y) * 0.2, (this.targetDeltaZ - vec3.z) * 0.2));
+                Vec3 movement = this.getDeltaMovement();
+                this.setDeltaMovement(
+                    movement.add((this.targetDeltaX - movement.x) * 0.2, (this.targetDeltaY - movement.y) * 0.2, (this.targetDeltaZ - movement.z) * 0.2)
+                );
             }
 
             hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
         }
 
-        Vec3 vec32 = this.getDeltaMovement();
-        this.setPos(this.position().add(vec32));
+        Vec3 movement = this.getDeltaMovement();
+        this.setPos(this.position().add(movement));
         this.applyEffectsFromBlocks();
         if (this.portalProcess != null && this.portalProcess.isInsidePortalThisTick()) {
             this.handlePortal();
@@ -221,26 +223,26 @@ public class ShulkerBullet extends Projectile {
 
         ProjectileUtil.rotateTowardsMovement(this, 0.5F);
         if (this.level().isClientSide()) {
-            this.level().addParticle(ParticleTypes.END_ROD, this.getX() - vec32.x, this.getY() - vec32.y + 0.15, this.getZ() - vec32.z, 0.0, 0.0, 0.0);
-        } else if (entity != null) {
+            this.level().addParticle(ParticleTypes.END_ROD, this.getX() - movement.x, this.getY() - movement.y + 0.15, this.getZ() - movement.z, 0.0, 0.0, 0.0);
+        } else if (finalTarget != null) {
             if (this.flightSteps > 0) {
                 this.flightSteps--;
                 if (this.flightSteps == 0) {
-                    this.selectNextMoveDirection(this.currentMoveDirection == null ? null : this.currentMoveDirection.getAxis(), entity);
+                    this.selectNextMoveDirection(this.currentMoveDirection == null ? null : this.currentMoveDirection.getAxis(), finalTarget);
                 }
             }
 
             if (this.currentMoveDirection != null) {
-                BlockPos blockPos = this.blockPosition();
+                BlockPos current = this.blockPosition();
                 Direction.Axis axis = this.currentMoveDirection.getAxis();
-                if (this.level().loadedAndEntityCanStandOn(blockPos.relative(this.currentMoveDirection), this)) {
-                    this.selectNextMoveDirection(axis, entity);
+                if (this.level().loadedAndEntityCanStandOn(current.relative(this.currentMoveDirection), this)) {
+                    this.selectNextMoveDirection(axis, finalTarget);
                 } else {
-                    BlockPos blockPos2 = entity.blockPosition();
-                    if (axis == Direction.Axis.X && blockPos.getX() == blockPos2.getX()
-                        || axis == Direction.Axis.Z && blockPos.getZ() == blockPos2.getZ()
-                        || axis == Direction.Axis.Y && blockPos.getY() == blockPos2.getY()) {
-                        this.selectNextMoveDirection(axis, entity);
+                    BlockPos targetPos = finalTarget.blockPosition();
+                    if (axis == Direction.Axis.X && current.getX() == targetPos.getX()
+                        || axis == Direction.Axis.Z && current.getZ() == targetPos.getZ()
+                        || axis == Direction.Axis.Y && current.getY() == targetPos.getY()) {
+                        this.selectNextMoveDirection(axis, finalTarget);
                     }
                 }
             }
@@ -253,7 +255,7 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected boolean canHitEntity(Entity entity) {
+    protected boolean canHitEntity(final Entity entity) {
         return super.canHitEntity(entity) && !entity.noPhysics;
     }
 
@@ -263,8 +265,8 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        return d < 16384.0;
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        return distance < 16384.0;
     }
 
     @Override
@@ -273,27 +275,27 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
-        Entity entity = entityHitResult.getEntity();
-        Entity entity2 = this.getOwner();
-        LivingEntity livingEntity = entity2 instanceof LivingEntity ? (LivingEntity)entity2 : null;
-        DamageSource damageSource = this.damageSources().mobProjectile(this, livingEntity);
-        boolean bl = entity.hurtOrSimulate(damageSource, 4.0F);
-        if (bl) {
+    protected void onHitEntity(final EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
+        Entity target = hitResult.getEntity();
+        Entity owner = this.getOwner();
+        LivingEntity livingOwner = owner instanceof LivingEntity ? (LivingEntity)owner : null;
+        DamageSource damageSource = this.damageSources().mobProjectile(this, livingOwner);
+        boolean wasHurt = target.hurtOrSimulate(damageSource, 4.0F);
+        if (wasHurt) {
             if (this.level() instanceof ServerLevel serverLevel) {
-                EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
+                EnchantmentHelper.doPostAttackEffects(serverLevel, target, damageSource);
             }
 
-            if (entity instanceof LivingEntity livingEntity2) {
-                livingEntity2.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200), MoreObjects.firstNonNull(entity2, this));
+            if (target instanceof LivingEntity livingTarget) {
+                livingTarget.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200), MoreObjects.firstNonNull(owner, this));
             }
         }
     }
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(final BlockHitResult hitResult) {
+        super.onHitBlock(hitResult);
         ((ServerLevel)this.level()).sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 2, 0.2, 0.2, 0.2, 0.0);
         this.playSound(SoundEvents.SHULKER_BULLET_HIT, 1.0F, 1.0F);
     }
@@ -304,7 +306,7 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
         this.destroy();
     }
@@ -315,22 +317,22 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    public boolean hurtClient(DamageSource damageSource) {
+    public boolean hurtClient(final DamageSource source) {
         return true;
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         this.playSound(SoundEvents.SHULKER_BULLET_HURT, 1.0F, 1.0F);
-        serverLevel.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY(), this.getZ(), 15, 0.2, 0.2, 0.2, 0.0);
+        level.sendParticles(ParticleTypes.CRIT, this.getX(), this.getY(), this.getZ(), 15, 0.2, 0.2, 0.2, 0.0);
         this.destroy();
         return true;
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
-        this.setDeltaMovement(clientboundAddEntityPacket.getMovement());
+    public void recreateFromPacket(final ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        this.setDeltaMovement(packet.getMovement());
     }
 }
 

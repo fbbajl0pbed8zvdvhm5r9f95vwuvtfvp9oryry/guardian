@@ -5,15 +5,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public class ProbabilityFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<ProbabilityFeatureConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(probabilityFeatureConfiguration -> probabilityFeatureConfiguration.probability)
-            )
-            .apply(instance, ProbabilityFeatureConfiguration::new)
+        i -> i.group(Codec.floatRange(0.0F, 1.0F).fieldOf("probability").forGetter(c -> c.probability)).apply(i, ProbabilityFeatureConfiguration::new)
     );
     public final float probability;
 
-    public ProbabilityFeatureConfiguration(float f) {
-        this.probability = f;
+    public ProbabilityFeatureConfiguration(final float probability) {
+        this.probability = probability;
     }
 }
 

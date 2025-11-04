@@ -17,94 +17,92 @@ import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.util.Util;
 
 public class ExtraDataFixUtils {
-    public static Dynamic<?> fixBlockPos(Dynamic<?> dynamic) {
-        Optional<Number> optional = dynamic.get("X").asNumber().result();
-        Optional<Number> optional2 = dynamic.get("Y").asNumber().result();
-        Optional<Number> optional3 = dynamic.get("Z").asNumber().result();
-        return !optional.isEmpty() && !optional2.isEmpty() && !optional3.isEmpty()
-            ? createBlockPos(dynamic, optional.get().intValue(), optional2.get().intValue(), optional3.get().intValue())
-            : dynamic;
+    public static Dynamic<?> fixBlockPos(final Dynamic<?> pos) {
+        Optional<Number> x = pos.get("X").asNumber().result();
+        Optional<Number> y = pos.get("Y").asNumber().result();
+        Optional<Number> z = pos.get("Z").asNumber().result();
+        return !x.isEmpty() && !y.isEmpty() && !z.isEmpty() ? createBlockPos(pos, x.get().intValue(), y.get().intValue(), z.get().intValue()) : pos;
     }
 
-    public static Dynamic<?> fixInlineBlockPos(Dynamic<?> dynamic, String string, String string2, String string3, String string4) {
-        Optional<Number> optional = dynamic.get(string).asNumber().result();
-        Optional<Number> optional2 = dynamic.get(string2).asNumber().result();
-        Optional<Number> optional3 = dynamic.get(string3).asNumber().result();
-        return !optional.isEmpty() && !optional2.isEmpty() && !optional3.isEmpty()
-            ? dynamic.remove(string)
-                .remove(string2)
-                .remove(string3)
-                .set(string4, createBlockPos(dynamic, optional.get().intValue(), optional2.get().intValue(), optional3.get().intValue()))
-            : dynamic;
+    public static Dynamic<?> fixInlineBlockPos(final Dynamic<?> input, final String fieldX, final String fieldY, final String fieldZ, final String newField) {
+        Optional<Number> x = input.get(fieldX).asNumber().result();
+        Optional<Number> y = input.get(fieldY).asNumber().result();
+        Optional<Number> z = input.get(fieldZ).asNumber().result();
+        return !x.isEmpty() && !y.isEmpty() && !z.isEmpty()
+            ? input.remove(fieldX)
+                .remove(fieldY)
+                .remove(fieldZ)
+                .set(newField, createBlockPos(input, x.get().intValue(), y.get().intValue(), z.get().intValue()))
+            : input;
     }
 
-    public static Dynamic<?> createBlockPos(Dynamic<?> dynamic, int i, int j, int k) {
-        return dynamic.createIntList(IntStream.of(i, j, k));
+    public static Dynamic<?> createBlockPos(final Dynamic<?> dynamic, final int x, final int y, final int z) {
+        return dynamic.createIntList(IntStream.of(x, y, z));
     }
 
-    public static <T, R> Typed<R> cast(Type<R> type, Typed<T> typed) {
+    public static <T, R> Typed<R> cast(final Type<R> type, final Typed<T> typed) {
         return new Typed<>(type, typed.getOps(), (R)typed.getValue());
     }
 
-    public static <T> Typed<T> cast(Type<T> type, Object object, DynamicOps<?> dynamicOps) {
-        return new Typed<>(type, dynamicOps, (T)object);
+    public static <T> Typed<T> cast(final Type<T> type, final Object value, final DynamicOps<?> ops) {
+        return new Typed<>(type, ops, (T)value);
     }
 
-    public static Type<?> patchSubType(Type<?> type, Type<?> type2, Type<?> type3) {
-        return type.all(typePatcher(type2, type3), true, false).view().newType();
+    public static Type<?> patchSubType(final Type<?> type, final Type<?> find, final Type<?> replace) {
+        return type.all(typePatcher(find, replace), true, false).view().newType();
     }
 
-    private static <A, B> TypeRewriteRule typePatcher(Type<A> type, Type<B> type2) {
-        RewriteResult<A, B> rewriteResult = RewriteResult.create(View.create("Patcher", type, type2, dynamicOps -> object -> {
+    private static <A, B> TypeRewriteRule typePatcher(final Type<A> inputEntityType, final Type<B> outputEntityType) {
+        RewriteResult<A, B> view = RewriteResult.create(View.create("Patcher", inputEntityType, outputEntityType, ops -> a -> {
             throw new UnsupportedOperationException();
         }), new BitSet());
-        return TypeRewriteRule.everywhere(TypeRewriteRule.ifSame(type, rewriteResult), PointFreeRule.nop(), true, true);
+        return TypeRewriteRule.everywhere(TypeRewriteRule.ifSame(inputEntityType, view), PointFreeRule.nop(), true, true);
     }
 
     @SafeVarargs
-    public static <T> Function<Typed<?>, Typed<?>> chainAllFilters(Function<Typed<?>, Typed<?>>... functions) {
+    public static <T> Function<Typed<?>, Typed<?>> chainAllFilters(final Function<Typed<?>, Typed<?>>... fixers) {
         return typed -> {
-            for (Function<Typed<?>, Typed<?>> function : functions) {
-                typed = function.apply(typed);
+            for (Function<Typed<?>, Typed<?>> fixer : fixers) {
+                typed = fixer.apply(typed);
             }
 
             return typed;
         };
     }
 
-    public static Dynamic<?> blockState(String string, Map<String, String> map) {
+    public static Dynamic<?> blockState(final String id, final Map<String, String> properties) {
         Dynamic<Tag> dynamic = new Dynamic<>(NbtOps.INSTANCE, new CompoundTag());
-        Dynamic<Tag> dynamic2 = dynamic.set("Name", dynamic.createString(string));
-        if (!map.isEmpty()) {
-            dynamic2 = dynamic2.set(
+        Dynamic<Tag> blockState = dynamic.set("Name", dynamic.createString(id));
+        if (!properties.isEmpty()) {
+            blockState = blockState.set(
                 "Properties",
                 dynamic.createMap(
-                    map.entrySet()
+                    properties.entrySet()
                         .stream()
                         .collect(Collectors.toMap(entry -> dynamic.createString(entry.getKey()), entry -> dynamic.createString(entry.getValue())))
                 )
             );
         }
 
-        return dynamic2;
+        return blockState;
     }
 
-    public static Dynamic<?> blockState(String string) {
-        return blockState(string, Map.of());
+    public static Dynamic<?> blockState(final String id) {
+        return blockState(id, Map.of());
     }
 
-    public static Dynamic<?> fixStringField(Dynamic<?> dynamic, String string, UnaryOperator<String> unaryOperator) {
-        return dynamic.update(string, dynamic2 -> DataFixUtils.orElse(dynamic2.asString().map(unaryOperator).map(dynamic::createString).result(), dynamic2));
+    public static Dynamic<?> fixStringField(final Dynamic<?> dynamic, final String fieldName, final UnaryOperator<String> fix) {
+        return dynamic.update(fieldName, field -> DataFixUtils.orElse(field.asString().map(fix).map(dynamic::createString).result(), field));
     }
 
-    public static String dyeColorIdToName(int i) {
-        return switch (i) {
+    public static String dyeColorIdToName(final int id) {
+        return switch (id) {
             case 1 -> "orange";
             case 2 -> "magenta";
             case 3 -> "light_blue";
@@ -124,8 +122,8 @@ public class ExtraDataFixUtils {
         };
     }
 
-    public static <T> Typed<?> readAndSet(Typed<?> typed, OpticFinder<T> opticFinder, Dynamic<?> dynamic) {
-        return typed.set(opticFinder, Util.readTypedOrThrow(opticFinder.type(), dynamic, true));
+    public static <T> Typed<?> readAndSet(final Typed<?> target, final OpticFinder<T> optic, final Dynamic<?> value) {
+        return target.set(optic, Util.readTypedOrThrow(optic.type(), value, true));
     }
 }
 

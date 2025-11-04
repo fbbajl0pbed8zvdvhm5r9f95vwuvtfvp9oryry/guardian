@@ -8,20 +8,20 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
 
 public class StopAdmiringIfItemTooFarAway<E extends Piglin> {
-    public static BehaviorControl<LivingEntity> create(int i) {
+    public static BehaviorControl<LivingEntity> create(final int maxDistanceToItem) {
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(MemoryModuleType.ADMIRING_ITEM), instance.registered(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                    if (!livingEntity.getOffhandItem().isEmpty()) {
+            i -> i.group(i.present(MemoryModuleType.ADMIRING_ITEM), i.registered(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM))
+                .apply(i, (admiring, nearest) -> (level, body, timestamp) -> {
+                    if (!body.getOffhandItem().isEmpty()) {
                         return false;
                     }
 
-                    Optional<ItemEntity> optional = instance.tryGet(memoryAccessor2);
-                    if (optional.isPresent() && optional.get().closerThan(livingEntity, i)) {
+                    Optional<ItemEntity> nearestVisibleWantedItem = i.tryGet(nearest);
+                    if (nearestVisibleWantedItem.isPresent() && nearestVisibleWantedItem.get().closerThan(body, maxDistanceToItem)) {
                         return false;
                     }
 
-                    memoryAccessor.erase();
+                    admiring.erase();
                     return true;
                 })
         );

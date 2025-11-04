@@ -8,29 +8,29 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import org.jspecify.annotations.Nullable;
 
-public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
-    public @Nullable LevelChunk getChunk(int i, int j, boolean bl) {
-        return (LevelChunk)this.getChunk(i, j, ChunkStatus.FULL, bl);
+public abstract class ChunkSource implements AutoCloseable, LightChunkGetter {
+    public @Nullable LevelChunk getChunk(final int x, final int z, final boolean loadOrGenerate) {
+        return (LevelChunk)this.getChunk(x, z, ChunkStatus.FULL, loadOrGenerate);
     }
 
-    public @Nullable LevelChunk getChunkNow(int i, int j) {
-        return this.getChunk(i, j, false);
+    public @Nullable LevelChunk getChunkNow(final int x, final int z) {
+        return this.getChunk(x, z, false);
     }
 
     @Override
-    public @Nullable LightChunk getChunkForLighting(int i, int j) {
-        return this.getChunk(i, j, ChunkStatus.EMPTY, false);
+    public @Nullable LightChunk getChunkForLighting(final int x, final int z) {
+        return this.getChunk(x, z, ChunkStatus.EMPTY, false);
     }
 
-    public boolean hasChunk(int i, int j) {
-        return this.getChunk(i, j, ChunkStatus.FULL, false) != null;
+    public boolean hasChunk(final int x, final int z) {
+        return this.getChunk(x, z, ChunkStatus.FULL, false) != null;
     }
 
-    public abstract @Nullable ChunkAccess getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl);
+    public abstract @Nullable ChunkAccess getChunk(int x, int z, ChunkStatus targetStatus, boolean loadOrGenerate);
 
-    public abstract void tick(BooleanSupplier booleanSupplier, boolean bl);
+    public abstract void tick(BooleanSupplier haveTime, final boolean tickChunks);
 
-    public void onSectionEmptinessChanged(int i, int j, int k, boolean bl) {
+    public void onSectionEmptinessChanged(final int sectionX, final int sectionY, final int sectionZ, final boolean empty) {
     }
 
     public abstract String gatherStats();
@@ -43,10 +43,10 @@ public abstract class ChunkSource implements LightChunkGetter, AutoCloseable {
 
     public abstract LevelLightEngine getLightEngine();
 
-    public void setSpawnSettings(boolean bl) {
+    public void setSpawnSettings(final boolean spawnEnemies) {
     }
 
-    public boolean updateChunkForced(ChunkPos chunkPos, boolean bl) {
+    public boolean updateChunkForced(final ChunkPos pos, final boolean forced) {
         return false;
     }
 

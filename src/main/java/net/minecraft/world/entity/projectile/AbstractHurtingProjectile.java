@@ -21,41 +21,47 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     public static final double DEFLECTION_SCALE = 0.5;
     public double accelerationPower = 0.1;
 
-    protected AbstractHurtingProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, Level level) {
-        super(entityType, level);
+    protected AbstractHurtingProjectile(final EntityType<? extends AbstractHurtingProjectile> type, final Level level) {
+        super(type, level);
     }
 
-    protected AbstractHurtingProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, double d, double e, double f, Level level) {
-        this(entityType, level);
-        this.setPos(d, e, f);
+    protected AbstractHurtingProjectile(
+        final EntityType<? extends AbstractHurtingProjectile> type, final double x, final double y, final double z, final Level level
+    ) {
+        this(type, level);
+        this.setPos(x, y, z);
     }
 
-    public AbstractHurtingProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, double d, double e, double f, Vec3 vec3, Level level) {
-        this(entityType, level);
-        this.snapTo(d, e, f, this.getYRot(), this.getXRot());
+    public AbstractHurtingProjectile(
+        final EntityType<? extends AbstractHurtingProjectile> type, final double x, final double y, final double z, final Vec3 direction, final Level level
+    ) {
+        this(type, level);
+        this.snapTo(x, y, z, this.getYRot(), this.getXRot());
         this.reapplyPosition();
-        this.assignDirectionalMovement(vec3, this.accelerationPower);
+        this.assignDirectionalMovement(direction, this.accelerationPower);
     }
 
-    public AbstractHurtingProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, LivingEntity livingEntity, Vec3 vec3, Level level) {
-        this(entityType, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), vec3, level);
-        this.setOwner(livingEntity);
-        this.setRot(livingEntity.getYRot(), livingEntity.getXRot());
+    public AbstractHurtingProjectile(
+        final EntityType<? extends AbstractHurtingProjectile> type, final LivingEntity mob, final Vec3 direction, final Level level
+    ) {
+        this(type, mob.getX(), mob.getY(), mob.getZ(), direction, level);
+        this.setOwner(mob);
+        this.setRot(mob.getYRot(), mob.getXRot());
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        double e = this.getBoundingBox().getSize() * 4.0;
-        if (Double.isNaN(e)) {
-            e = 4.0;
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        double size = this.getBoundingBox().getSize() * 4.0;
+        if (Double.isNaN(size)) {
+            size = 4.0;
         }
 
-        e *= 64.0;
-        return d < e * e;
+        size *= 64.0;
+        return distance < size * size;
     }
 
     protected ClipContext.Block getClipType() {
@@ -64,19 +70,19 @@ public abstract class AbstractHurtingProjectile extends Projectile {
 
     @Override
     public void tick() {
-        Entity entity = this.getOwner();
+        Entity owner = this.getOwner();
         this.applyInertia();
-        if (this.level().isClientSide() || (entity == null || !entity.isRemoved()) && this.level().hasChunkAt(this.blockPosition())) {
+        if (this.level().isClientSide() || (owner == null || !owner.isRemoved()) && this.level().hasChunkAt(this.blockPosition())) {
             HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity, this.getClipType());
-            Vec3 vec3;
+            Vec3 newPosition;
             if (hitResult.getType() != HitResult.Type.MISS) {
-                vec3 = hitResult.getLocation();
+                newPosition = hitResult.getLocation();
             } else {
-                vec3 = this.position().add(this.getDeltaMovement());
+                newPosition = this.position().add(this.getDeltaMovement());
             }
 
             ProjectileUtil.rotateTowardsMovement(this, 0.2F);
-            this.setPos(vec3);
+            this.setPos(newPosition);
             this.applyEffectsFromBlocks();
             super.tick();
             if (this.shouldBurn()) {
@@ -94,39 +100,47 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     private void applyInertia() {
-        Vec3 vec3 = this.getDeltaMovement();
-        Vec3 vec32 = this.position();
-        float g;
+        Vec3 movement = this.getDeltaMovement();
+        Vec3 position = this.position();
+        float inertia;
         if (this.isInWater()) {
             for (int i = 0; i < 4; i++) {
-                float f = 0.25F;
+                float s = 0.25F;
                 this.level()
-                    .addParticle(ParticleTypes.BUBBLE, vec32.x - vec3.x * 0.25, vec32.y - vec3.y * 0.25, vec32.z - vec3.z * 0.25, vec3.x, vec3.y, vec3.z);
+                    .addParticle(
+                        ParticleTypes.BUBBLE,
+                        position.x - movement.x * 0.25,
+                        position.y - movement.y * 0.25,
+                        position.z - movement.z * 0.25,
+                        movement.x,
+                        movement.y,
+                        movement.z
+                    );
             }
 
-            g = this.getLiquidInertia();
+            inertia = this.getLiquidInertia();
         } else {
-            g = this.getInertia();
+            inertia = this.getInertia();
         }
 
-        this.setDeltaMovement(vec3.add(vec3.normalize().scale(this.accelerationPower)).scale(g));
+        this.setDeltaMovement(movement.add(movement.normalize().scale(this.accelerationPower)).scale(inertia));
     }
 
     private void createParticleTrail() {
-        ParticleOptions particleOptions = this.getTrailParticle();
-        Vec3 vec3 = this.position();
-        if (particleOptions != null) {
-            this.level().addParticle(particleOptions, vec3.x, vec3.y + 0.5, vec3.z, 0.0, 0.0, 0.0);
+        ParticleOptions trailParticle = this.getTrailParticle();
+        Vec3 position = this.position();
+        if (trailParticle != null) {
+            this.level().addParticle(trailParticle, position.x, position.y + 0.5, position.z, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         return false;
     }
 
     @Override
-    protected boolean canHitEntity(Entity entity) {
+    protected boolean canHitEntity(final Entity entity) {
         return super.canHitEntity(entity) && !entity.noPhysics;
     }
 
@@ -147,15 +161,15 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putDouble("acceleration_power", this.accelerationPower);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putDouble("acceleration_power", this.accelerationPower);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.accelerationPower = valueInput.getDoubleOr("acceleration_power", 0.1);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.accelerationPower = input.getDoubleOr("acceleration_power", 0.1);
     }
 
     @Override
@@ -163,15 +177,15 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         return 1.0F;
     }
 
-    private void assignDirectionalMovement(Vec3 vec3, double d) {
-        this.setDeltaMovement(vec3.normalize().scale(d));
-        this.hasImpulse = true;
+    private void assignDirectionalMovement(final Vec3 direction, final double speed) {
+        this.setDeltaMovement(direction.normalize().scale(speed));
+        this.needsSync = true;
     }
 
     @Override
-    protected void onDeflection(boolean bl) {
-        super.onDeflection(bl);
-        if (bl) {
+    protected void onDeflection(final boolean byAttack) {
+        super.onDeflection(byAttack);
+        if (byAttack) {
             this.accelerationPower = 0.1;
         } else {
             this.accelerationPower *= 0.5;

@@ -38,10 +38,10 @@ public class ChaseClient {
     private @Nullable Socket socket;
     private @Nullable Thread thread;
 
-    public ChaseClient(String string, int i, MinecraftServer minecraftServer) {
-        this.serverHost = string;
-        this.serverPort = i;
-        this.server = minecraftServer;
+    public ChaseClient(final String serverHost, final int serverPort, final MinecraftServer server) {
+        this.serverHost = serverHost;
+        this.serverPort = serverPort;
+        this.server = server;
     }
 
     public void start() {
@@ -63,29 +63,29 @@ public class ChaseClient {
     }
 
     public void run() {
-        String string = this.serverHost + ":" + this.serverPort;
+        String serverAddress = this.serverHost + ":" + this.serverPort;
 
         while (this.wantsToRun) {
             try {
-                LOGGER.info("Connecting to remote control server {}", string);
+                LOGGER.info("Connecting to remote control server {}", serverAddress);
                 this.socket = new Socket(this.serverHost, this.serverPort);
                 LOGGER.info("Connected to remote control server! Will continuously execute the command broadcasted by that server.");
 
-                try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(this.socket.getInputStream(), StandardCharsets.US_ASCII))) {
+                try (BufferedReader input = new BufferedReader(new InputStreamReader(this.socket.getInputStream(), StandardCharsets.US_ASCII))) {
                     while (this.wantsToRun) {
-                        String string2 = bufferedReader.readLine();
-                        if (string2 == null) {
-                            LOGGER.warn("Lost connection to remote control server {}. Will retry in {}s.", string, 5);
+                        String message = input.readLine();
+                        if (message == null) {
+                            LOGGER.warn("Lost connection to remote control server {}. Will retry in {}s.", serverAddress, 5);
                             break;
                         }
 
-                        this.handleMessage(string2);
+                        this.handleMessage(message);
                     }
-                } catch (IOException iOException) {
-                    LOGGER.warn("Lost connection to remote control server {}. Will retry in {}s.", string, 5);
+                } catch (IOException err) {
+                    LOGGER.warn("Lost connection to remote control server {}. Will retry in {}s.", serverAddress, 5);
                 }
-            } catch (IOException iOException2) {
-                LOGGER.warn("Failed to connect to remote control server {}. Will retry in {}s.", string, 5);
+            } catch (IOException e) {
+                LOGGER.warn("Failed to connect to remote control server {}. Will retry in {}s.", serverAddress, 5);
             }
 
             if (this.wantsToRun) {
@@ -97,73 +97,73 @@ public class ChaseClient {
         }
     }
 
-    private void handleMessage(String string) {
-        try (Scanner scanner = new Scanner(new StringReader(string))) {
+    private void handleMessage(final String message) {
+        try (Scanner scanner = new Scanner(new StringReader(message))) {
             scanner.useLocale(Locale.ROOT);
-            String string2 = scanner.next();
-            if ("t".equals(string2)) {
+            String head = scanner.next();
+            if ("t".equals(head)) {
                 this.handleTeleport(scanner);
             } else {
-                LOGGER.warn("Unknown message type '{}'", string2);
+                LOGGER.warn("Unknown message type '{}'", head);
             }
-        } catch (NoSuchElementException noSuchElementException) {
-            LOGGER.warn("Could not parse message '{}', ignoring", string);
+        } catch (NoSuchElementException e) {
+            LOGGER.warn("Could not parse message '{}', ignoring", message);
         }
     }
 
-    private void handleTeleport(Scanner scanner) {
+    private void handleTeleport(final Scanner scanner) {
         this.parseTarget(scanner)
             .ifPresent(
-                teleportTarget -> this.executeCommand(
+                target -> this.executeCommand(
                     String.format(
                         Locale.ROOT,
                         "execute in %s run tp @s %.3f %.3f %.3f %.3f %.3f",
-                        teleportTarget.level.location(),
-                        teleportTarget.pos.x,
-                        teleportTarget.pos.y,
-                        teleportTarget.pos.z,
-                        teleportTarget.rot.y,
-                        teleportTarget.rot.x
+                        target.level.identifier(),
+                        target.pos.x,
+                        target.pos.y,
+                        target.pos.z,
+                        target.rot.y,
+                        target.rot.x
                     )
                 )
             );
     }
 
-    private Optional<ChaseClient.TeleportTarget> parseTarget(Scanner scanner) {
-        ResourceKey<Level> resourceKey = ChaseCommand.DIMENSION_NAMES.get(scanner.next());
-        if (resourceKey == null) {
+    private Optional<ChaseClient.TeleportTarget> parseTarget(final Scanner scanner) {
+        ResourceKey<Level> levelType = ChaseCommand.DIMENSION_NAMES.get(scanner.next());
+        if (levelType == null) {
             return Optional.empty();
         }
 
-        float f = scanner.nextFloat();
-        float g = scanner.nextFloat();
-        float h = scanner.nextFloat();
-        float i = scanner.nextFloat();
-        float j = scanner.nextFloat();
-        return Optional.of(new ChaseClient.TeleportTarget(resourceKey, new Vec3(f, g, h), new Vec2(j, i)));
+        float x = scanner.nextFloat();
+        float y = scanner.nextFloat();
+        float z = scanner.nextFloat();
+        float yRot = scanner.nextFloat();
+        float xRot = scanner.nextFloat();
+        return Optional.of(new ChaseClient.TeleportTarget(levelType, new Vec3(x, y, z), new Vec2(xRot, yRot)));
     }
 
-    private void executeCommand(String string) {
+    private void executeCommand(final String command) {
         this.server
             .execute(
                 () -> {
-                    List<ServerPlayer> list = this.server.getPlayerList().getPlayers();
-                    if (!list.isEmpty()) {
-                        ServerPlayer serverPlayer = list.get(0);
-                        ServerLevel serverLevel = this.server.overworld();
+                    List<ServerPlayer> players = this.server.getPlayerList().getPlayers();
+                    if (!players.isEmpty()) {
+                        ServerPlayer player = players.get(0);
+                        ServerLevel level = this.server.overworld();
                         CommandSourceStack commandSourceStack = new CommandSourceStack(
-                            serverPlayer.commandSource(),
-                            Vec3.atLowerCornerOf(serverLevel.getRespawnData().pos()),
+                            player.commandSource(),
+                            Vec3.atLowerCornerOf(level.getRespawnData().pos()),
                             Vec2.ZERO,
-                            serverLevel,
+                            level,
                             LevelBasedPermissionSet.OWNER,
                             "",
                             CommonComponents.EMPTY,
                             this.server,
-                            serverPlayer
+                            player
                         );
                         Commands commands = this.server.getCommands();
-                        commands.performPrefixedCommand(commandSourceStack, string);
+                        commands.performPrefixedCommand(commandSourceStack, command);
                     }
                 }
             );

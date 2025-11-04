@@ -13,34 +13,33 @@ public interface InventoryCarrier {
 
     SimpleContainer getInventory();
 
-    static void pickUpItem(ServerLevel serverLevel, Mob mob, InventoryCarrier inventoryCarrier, ItemEntity itemEntity) {
+    static void pickUpItem(final ServerLevel level, final Mob mob, final InventoryCarrier inventoryCarrier, final ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
-        if (mob.wantsToPickUp(serverLevel, itemStack)) {
-            SimpleContainer simpleContainer = inventoryCarrier.getInventory();
-            boolean bl = simpleContainer.canAddItem(itemStack);
-            if (!bl) {
+        if (mob.wantsToPickUp(level, itemStack)) {
+            SimpleContainer inventory = inventoryCarrier.getInventory();
+            boolean hasSpace = inventory.canAddItem(itemStack);
+            if (!hasSpace) {
                 return;
             }
 
             mob.onItemPickup(itemEntity);
-            int i = itemStack.getCount();
-            ItemStack itemStack2 = simpleContainer.addItem(itemStack);
-            mob.take(itemEntity, i - itemStack2.getCount());
-            if (itemStack2.isEmpty()) {
+            int count = itemStack.getCount();
+            ItemStack remainder = inventory.addItem(itemStack);
+            mob.take(itemEntity, count - remainder.getCount());
+            if (remainder.isEmpty()) {
                 itemEntity.discard();
             } else {
-                itemStack.setCount(itemStack2.getCount());
+                itemStack.setCount(remainder.getCount());
             }
         }
     }
 
-    default void readInventoryFromTag(ValueInput valueInput) {
-        valueInput.list("Inventory", ItemStack.CODEC)
-            .ifPresent(typedInputList -> this.getInventory().fromItemList((ValueInput.TypedInputList<ItemStack>)typedInputList));
+    default void readInventoryFromTag(final ValueInput input) {
+        input.list("Inventory", ItemStack.CODEC).ifPresent(list -> this.getInventory().fromItemList((ValueInput.TypedInputList<ItemStack>)list));
     }
 
-    default void writeInventoryToTag(ValueOutput valueOutput) {
-        this.getInventory().storeAsItemList(valueOutput.list("Inventory", ItemStack.CODEC));
+    default void writeInventoryToTag(final ValueOutput output) {
+        this.getInventory().storeAsItemList(output.list("Inventory", ItemStack.CODEC));
     }
 }
 

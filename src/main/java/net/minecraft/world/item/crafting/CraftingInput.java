@@ -13,83 +13,83 @@ public class CraftingInput implements RecipeInput {
     private final StackedItemContents stackedContents = new StackedItemContents();
     private final int ingredientCount;
 
-    private CraftingInput(int i, int j, List<ItemStack> list) {
-        this.width = i;
-        this.height = j;
-        this.items = list;
-        int k = 0;
+    private CraftingInput(final int width, final int height, final List<ItemStack> items) {
+        this.width = width;
+        this.height = height;
+        this.items = items;
+        int ingredientCount = 0;
 
-        for (ItemStack itemStack : list) {
-            if (!itemStack.isEmpty()) {
-                k++;
-                this.stackedContents.accountStack(itemStack, 1);
+        for (ItemStack item : items) {
+            if (!item.isEmpty()) {
+                ingredientCount++;
+                this.stackedContents.accountStack(item, 1);
             }
         }
 
-        this.ingredientCount = k;
+        this.ingredientCount = ingredientCount;
     }
 
-    public static CraftingInput of(int i, int j, List<ItemStack> list) {
-        return ofPositioned(i, j, list).input();
+    public static CraftingInput of(final int width, final int height, final List<ItemStack> items) {
+        return ofPositioned(width, height, items).input();
     }
 
-    public static CraftingInput.Positioned ofPositioned(int i, int j, List<ItemStack> list) {
-        if (i != 0 && j != 0) {
-            int k = i - 1;
-            int l = 0;
-            int m = j - 1;
-            int n = 0;
+    public static CraftingInput.Positioned ofPositioned(final int width, final int height, final List<ItemStack> items) {
+        if (width != 0 && height != 0) {
+            int left = width - 1;
+            int right = 0;
+            int top = height - 1;
+            int bottom = 0;
 
-            for (int o = 0; o < j; o++) {
-                boolean bl = true;
+            for (int y = 0; y < height; y++) {
+                boolean rowEmpty = true;
 
-                for (int p = 0; p < i; p++) {
-                    ItemStack itemStack = list.get(p + o * i);
-                    if (!itemStack.isEmpty()) {
-                        k = Math.min(k, p);
-                        l = Math.max(l, p);
-                        bl = false;
+                for (int x = 0; x < width; x++) {
+                    ItemStack item = items.get(x + y * width);
+                    if (!item.isEmpty()) {
+                        left = Math.min(left, x);
+                        right = Math.max(right, x);
+                        rowEmpty = false;
                     }
                 }
 
-                if (!bl) {
-                    m = Math.min(m, o);
-                    n = Math.max(n, o);
+                if (!rowEmpty) {
+                    top = Math.min(top, y);
+                    bottom = Math.max(bottom, y);
                 }
             }
 
-            int q = l - k + 1;
-            int r = n - m + 1;
-            if (q <= 0 || r <= 0) {
+            int newWidth = right - left + 1;
+            int newHeight = bottom - top + 1;
+            if (newWidth <= 0 || newHeight <= 0) {
                 return CraftingInput.Positioned.EMPTY;
             }
 
-            if (q == i && r == j) {
-                return new CraftingInput.Positioned(new CraftingInput(i, j, list), k, m);
+            if (newWidth == width && newHeight == height) {
+                return new CraftingInput.Positioned(new CraftingInput(width, height, items), left, top);
             }
 
-            List<ItemStack> list2 = new ArrayList<>(q * r);
+            List<ItemStack> newItems = new ArrayList<>(newWidth * newHeight);
 
-            for (int s = 0; s < r; s++) {
-                for (int t = 0; t < q; t++) {
-                    int u = t + k + (s + m) * i;
-                    list2.add(list.get(u));
+            for (int y = 0; y < newHeight; y++) {
+                for (int x = 0; x < newWidth; x++) {
+                    int index = x + left + (y + top) * width;
+                    newItems.add(items.get(index));
                 }
             }
 
-            return new CraftingInput.Positioned(new CraftingInput(q, r, list2), k, m);
+            return new CraftingInput.Positioned(new CraftingInput(newWidth, newHeight, newItems), left, top);
         } else {
             return CraftingInput.Positioned.EMPTY;
         }
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        return this.items.get(i);
+    public ItemStack getItem(final int index) {
+        return this.items.get(index);
     }
 
-    public ItemStack getItem(int i, int j) {
-        return this.items.get(i + j * this.width);
+    public ItemStack getItem(final int x, final int y) {
+        return this.items.get(x + y * this.width);
     }
 
     @Override
@@ -123,24 +123,24 @@ public class CraftingInput implements RecipeInput {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (object == this) {
+    public boolean equals(final Object obj) {
+        if (obj == this) {
             return true;
         } else {
-            return !(object instanceof CraftingInput craftingInput)
+            return !(obj instanceof CraftingInput input)
                 ? false
-                : this.width == craftingInput.width
-                    && this.height == craftingInput.height
-                    && this.ingredientCount == craftingInput.ingredientCount
-                    && ItemStack.listMatches(this.items, craftingInput.items);
+                : this.width == input.width
+                    && this.height == input.height
+                    && this.ingredientCount == input.ingredientCount
+                    && ItemStack.listMatches(this.items, input.items);
         }
     }
 
     @Override
     public int hashCode() {
-        int i = ItemStack.hashStackList(this.items);
-        i = 31 * i + this.width;
-        return 31 * i + this.height;
+        int result = ItemStack.hashStackList(this.items);
+        result = 31 * result + this.width;
+        return 31 * result + this.height;
     }
 
     public record Positioned(CraftingInput input, int left, int top) {

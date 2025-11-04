@@ -31,32 +31,27 @@ public class ArmedEntityRenderState extends LivingEntityRenderState {
         return this.mainArm == HumanoidArm.RIGHT ? this.rightHandItemStack : this.leftHandItemStack;
     }
 
-    public ItemStack getUseItemStackForArm(HumanoidArm humanoidArm) {
-        return humanoidArm == HumanoidArm.RIGHT ? this.rightHandItemStack : this.leftHandItemStack;
+    public ItemStack getUseItemStackForArm(final HumanoidArm arm) {
+        return arm == HumanoidArm.RIGHT ? this.rightHandItemStack : this.leftHandItemStack;
     }
 
-    public float ticksUsingItem(HumanoidArm humanoidArm) {
+    public float ticksUsingItem(final HumanoidArm arm) {
         return 0.0F;
     }
 
     public static void extractArmedEntityRenderState(
-        LivingEntity livingEntity, ArmedEntityRenderState armedEntityRenderState, ItemModelResolver itemModelResolver, float f
+        final LivingEntity entity, final ArmedEntityRenderState state, final ItemModelResolver itemModelResolver, final float partialTicks
     ) {
-        armedEntityRenderState.mainArm = livingEntity.getMainArm();
-        ItemStack itemStack = livingEntity.getMainHandItem();
-        armedEntityRenderState.swingAnimationType = itemStack.getSwingAnimation().type();
-        armedEntityRenderState.attackTime = livingEntity.getAttackAnim(f);
+        state.mainArm = entity.getMainArm();
+        ItemStack itemStack = entity.getMainHandItem();
+        state.swingAnimationType = itemStack.getSwingAnimation().type();
+        state.attackTime = entity.getAttackAnim(partialTicks);
         itemModelResolver.updateForLiving(
-            armedEntityRenderState.rightHandItemState,
-            livingEntity.getItemHeldByArm(HumanoidArm.RIGHT),
-            ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
-            livingEntity
+            state.rightHandItemState, entity.getItemHeldByArm(HumanoidArm.RIGHT), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity
         );
-        itemModelResolver.updateForLiving(
-            armedEntityRenderState.leftHandItemState, livingEntity.getItemHeldByArm(HumanoidArm.LEFT), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, livingEntity
-        );
-        armedEntityRenderState.leftHandItemStack = livingEntity.getItemHeldByArm(HumanoidArm.LEFT).copy();
-        armedEntityRenderState.rightHandItemStack = livingEntity.getItemHeldByArm(HumanoidArm.RIGHT).copy();
+        itemModelResolver.updateForLiving(state.leftHandItemState, entity.getItemHeldByArm(HumanoidArm.LEFT), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, entity);
+        state.leftHandItemStack = entity.getItemHeldByArm(HumanoidArm.LEFT).copy();
+        state.rightHandItemStack = entity.getItemHeldByArm(HumanoidArm.RIGHT).copy();
     }
 }
 

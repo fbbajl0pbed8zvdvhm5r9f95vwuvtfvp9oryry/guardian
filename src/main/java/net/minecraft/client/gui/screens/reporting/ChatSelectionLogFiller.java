@@ -24,62 +24,62 @@ public class ChatSelectionLogFiller {
     private int missedCount;
     private @Nullable PlayerChatMessage lastMessage;
 
-    public ChatSelectionLogFiller(ReportingContext reportingContext, Predicate<LoggedChatMessage.Player> predicate) {
+    public ChatSelectionLogFiller(final ReportingContext reportingContext, final Predicate<LoggedChatMessage.Player> canReport) {
         this.log = reportingContext.chatLog();
         this.contextBuilder = new ChatReportContextBuilder(reportingContext.sender().reportLimits().leadingContextMessageCount());
-        this.canReport = predicate;
+        this.canReport = canReport;
         this.eventId = this.log.end();
     }
 
-    public void fillNextPage(int i, ChatSelectionLogFiller.Output output) {
-        int j = 0;
+    public void fillNextPage(final int pageSize, final ChatSelectionLogFiller.Output output) {
+        int count = 0;
 
-        while (j < i) {
-            LoggedChatEvent loggedChatEvent = this.log.lookup(this.eventId);
-            if (loggedChatEvent == null) {
+        while (count < pageSize) {
+            LoggedChatEvent event = this.log.lookup(this.eventId);
+            if (event == null) {
                 break;
             }
 
-            int k = this.eventId--;
-            if (loggedChatEvent instanceof LoggedChatMessage.Player player && !player.message().equals(this.lastMessage)) {
-                if (this.acceptMessage(output, player)) {
+            int eventId = this.eventId--;
+            if (event instanceof LoggedChatMessage.Player message && !message.message().equals(this.lastMessage)) {
+                if (this.acceptMessage(output, message)) {
                     if (this.missedCount > 0) {
                         output.acceptDivider(Component.translatable("gui.chatSelection.fold", this.missedCount));
                         this.missedCount = 0;
                     }
 
-                    output.acceptMessage(k, player);
-                    j++;
+                    output.acceptMessage(eventId, message);
+                    count++;
                 } else {
                     this.missedCount++;
                 }
 
-                this.lastMessage = player.message();
+                this.lastMessage = message.message();
             }
         }
     }
 
-    private boolean acceptMessage(ChatSelectionLogFiller.Output output, LoggedChatMessage.Player player) {
-        PlayerChatMessage playerChatMessage = player.message();
-        boolean bl = this.contextBuilder.acceptContext(playerChatMessage);
-        if (this.canReport.test(player)) {
-            this.contextBuilder.trackContext(playerChatMessage);
-            if (this.previousLink != null && !this.previousLink.isDescendantOf(playerChatMessage.link())) {
-                output.acceptDivider(Component.translatable("gui.chatSelection.join", player.profile().name()).withStyle(ChatFormatting.YELLOW));
+    private boolean acceptMessage(final ChatSelectionLogFiller.Output output, final LoggedChatMessage.Player event) {
+        PlayerChatMessage message = event.message();
+        boolean context = this.contextBuilder.acceptContext(message);
+        if (this.canReport.test(event)) {
+            this.contextBuilder.trackContext(message);
+            if (this.previousLink != null && !this.previousLink.isDescendantOf(message.link())) {
+                output.acceptDivider(Component.translatable("gui.chatSelection.join", event.profile().name()).withStyle(ChatFormatting.YELLOW));
             }
 
-            this.previousLink = playerChatMessage.link();
+            this.previousLink = message.link();
             return true;
         } else {
-            return bl;
+            return context;
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface Output {
-        void acceptMessage(int i, LoggedChatMessage.Player player);
+        void acceptMessage(int id, LoggedChatMessage.Player message);
 
-        void acceptDivider(Component component);
+        void acceptDivider(Component text);
     }
 }
 

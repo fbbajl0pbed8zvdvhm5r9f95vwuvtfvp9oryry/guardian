@@ -9,38 +9,38 @@ import org.joml.Vector3fc;
 public class CompactVectorArray {
     private final float[] contents;
 
-    public CompactVectorArray(int i) {
-        this.contents = new float[3 * i];
+    public CompactVectorArray(final int count) {
+        this.contents = new float[3 * count];
     }
 
     public int size() {
         return this.contents.length / 3;
     }
 
-    public void set(int i, Vector3fc vector3fc) {
-        this.set(i, vector3fc.x(), vector3fc.y(), vector3fc.z());
+    public void set(final int index, final Vector3fc v) {
+        this.set(index, v.x(), v.y(), v.z());
     }
 
-    public void set(int i, float f, float g, float h) {
-        this.contents[3 * i + 0] = f;
-        this.contents[3 * i + 1] = g;
-        this.contents[3 * i + 2] = h;
+    public void set(final int index, final float x, final float y, final float z) {
+        this.contents[3 * index + 0] = x;
+        this.contents[3 * index + 1] = y;
+        this.contents[3 * index + 2] = z;
     }
 
-    public Vector3f get(int i, Vector3f vector3f) {
-        return vector3f.set(this.contents[3 * i + 0], this.contents[3 * i + 1], this.contents[3 * i + 2]);
+    public Vector3f get(final int index, final Vector3f output) {
+        return output.set(this.contents[3 * index + 0], this.contents[3 * index + 1], this.contents[3 * index + 2]);
     }
 
-    public float getX(int i) {
-        return this.contents[3 * i + 0];
+    public float getX(final int index) {
+        return this.contents[3 * index + 0];
     }
 
-    public float getY(int i) {
-        return this.contents[3 * i + 1];
+    public float getY(final int index) {
+        return this.contents[3 * index + 1];
     }
 
-    public float getZ(int i) {
-        return this.contents[3 * i + 1];
+    public float getZ(final int index) {
+        return this.contents[3 * index + 1];
     }
 }
 

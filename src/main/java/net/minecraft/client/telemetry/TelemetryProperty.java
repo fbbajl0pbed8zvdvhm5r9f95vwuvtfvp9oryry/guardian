@@ -34,23 +34,17 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
     public static final TelemetryProperty<UUID> WORLD_SESSION_ID = uuid("world_session_id", "worldSessionId");
     public static final TelemetryProperty<Boolean> SERVER_MODDED = bool("server_modded", "serverModded");
     public static final TelemetryProperty<TelemetryProperty.ServerType> SERVER_TYPE = create(
-        "server_type",
-        "serverType",
-        TelemetryProperty.ServerType.CODEC,
-        (telemetryPropertyContainer, string, serverType) -> telemetryPropertyContainer.addProperty(string, serverType.getSerializedName())
+        "server_type", "serverType", TelemetryProperty.ServerType.CODEC, (output, key, value) -> output.addProperty(key, value.getSerializedName())
     );
     public static final TelemetryProperty<Boolean> OPT_IN = bool("opt_in", "isOptional");
     public static final TelemetryProperty<Instant> EVENT_TIMESTAMP_UTC = create(
         "event_timestamp_utc",
         "eventTimestampUtc",
         ExtraCodecs.INSTANT_ISO8601,
-        (telemetryPropertyContainer, string, instant) -> telemetryPropertyContainer.addProperty(string, TIMESTAMP_FORMATTER.format(instant))
+        (output, key, value) -> output.addProperty(key, TIMESTAMP_FORMATTER.format(value))
     );
     public static final TelemetryProperty<TelemetryProperty.GameMode> GAME_MODE = create(
-        "game_mode",
-        "playerGameMode",
-        TelemetryProperty.GameMode.CODEC,
-        (telemetryPropertyContainer, string, gameMode) -> telemetryPropertyContainer.addProperty(string, gameMode.id())
+        "game_mode", "playerGameMode", TelemetryProperty.GameMode.CODEC, (output, key, value) -> output.addProperty(key, value.id())
     );
     public static final TelemetryProperty<String> REALMS_MAP_CONTENT = string("realms_map_content", "realmsMapContent");
     public static final TelemetryProperty<Integer> SECONDS_SINCE_LOAD = integer("seconds_since_load", "secondsSinceLoad");
@@ -78,61 +72,49 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
     public static final TelemetryProperty<String> ADVANCEMENT_ID = string("advancement_id", "advancementId");
     public static final TelemetryProperty<Long> ADVANCEMENT_GAME_TIME = makeLong("advancement_game_time", "advancementGameTime");
 
-    public static <T> TelemetryProperty<T> create(String string, String string2, Codec<T> codec, TelemetryProperty.Exporter<T> exporter) {
-        return new TelemetryProperty<>(string, string2, codec, exporter);
+    public static <T> TelemetryProperty<T> create(final String id, final String exportKey, final Codec<T> codec, final TelemetryProperty.Exporter<T> exporter) {
+        return new TelemetryProperty<>(id, exportKey, codec, exporter);
     }
 
-    public static TelemetryProperty<Boolean> bool(String string, String string2) {
-        return create(string, string2, Codec.BOOL, TelemetryPropertyContainer::addProperty);
+    public static TelemetryProperty<Boolean> bool(final String id, final String exportKey) {
+        return create(id, exportKey, Codec.BOOL, TelemetryPropertyContainer::addProperty);
     }
 
-    public static TelemetryProperty<String> string(String string, String string2) {
-        return create(string, string2, Codec.STRING, TelemetryPropertyContainer::addProperty);
+    public static TelemetryProperty<String> string(final String id, final String exportKey) {
+        return create(id, exportKey, Codec.STRING, TelemetryPropertyContainer::addProperty);
     }
 
-    public static TelemetryProperty<Integer> integer(String string, String string2) {
-        return create(string, string2, Codec.INT, TelemetryPropertyContainer::addProperty);
+    public static TelemetryProperty<Integer> integer(final String id, final String exportKey) {
+        return create(id, exportKey, Codec.INT, TelemetryPropertyContainer::addProperty);
     }
 
-    public static TelemetryProperty<Long> makeLong(String string, String string2) {
-        return create(string, string2, Codec.LONG, TelemetryPropertyContainer::addProperty);
+    public static TelemetryProperty<Long> makeLong(final String id, final String exportKey) {
+        return create(id, exportKey, Codec.LONG, TelemetryPropertyContainer::addProperty);
     }
 
-    public static TelemetryProperty<UUID> uuid(String string, String string2) {
+    public static TelemetryProperty<UUID> uuid(final String id, final String exportKey) {
+        return create(id, exportKey, UUIDUtil.STRING_CODEC, (output, key, value) -> output.addProperty(key, value.toString()));
+    }
+
+    public static TelemetryProperty<GameLoadTimesEvent.Measurement> gameLoadMeasurement(final String id, final String exportKey) {
+        return create(id, exportKey, GameLoadTimesEvent.Measurement.CODEC, (output, key, value) -> output.addProperty(key, value.millis()));
+    }
+
+    public static TelemetryProperty<LongList> longSamples(final String id, final String exportKey) {
         return create(
-            string,
-            string2,
-            UUIDUtil.STRING_CODEC,
-            (telemetryPropertyContainer, stringx, uUID) -> telemetryPropertyContainer.addProperty(stringx, uUID.toString())
-        );
-    }
-
-    public static TelemetryProperty<GameLoadTimesEvent.Measurement> gameLoadMeasurement(String string, String string2) {
-        return create(
-            string,
-            string2,
-            GameLoadTimesEvent.Measurement.CODEC,
-            (telemetryPropertyContainer, stringx, measurement) -> telemetryPropertyContainer.addProperty(stringx, measurement.millis())
-        );
-    }
-
-    public static TelemetryProperty<LongList> longSamples(String string, String string2) {
-        return create(
-            string,
-            string2,
+            id,
+            exportKey,
             Codec.LONG.listOf().xmap(LongArrayList::new, Function.identity()),
-            (telemetryPropertyContainer, stringx, longList) -> telemetryPropertyContainer.addProperty(
-                stringx, longList.longStream().mapToObj(String::valueOf).collect(Collectors.joining(";"))
-            )
+            (output, key, value) -> output.addProperty(key, value.longStream().mapToObj(String::valueOf).collect(Collectors.joining(";")))
         );
     }
 
-    public void export(TelemetryPropertyMap telemetryPropertyMap, TelemetryPropertyContainer telemetryPropertyContainer) {
-        T object = telemetryPropertyMap.get(this);
-        if (object != null) {
-            this.exporter.apply(telemetryPropertyContainer, this.exportKey, object);
+    public void export(final TelemetryPropertyMap input, final TelemetryPropertyContainer output) {
+        T value = input.get(this);
+        if (value != null) {
+            this.exporter.apply(output, this.exportKey, value);
         } else {
-            telemetryPropertyContainer.addNullProperty(this.exportKey);
+            output.addNullProperty(this.exportKey);
         }
     }
 
@@ -147,7 +129,7 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
 
     @Environment(EnvType.CLIENT)
     public interface Exporter<T> {
-        void apply(TelemetryPropertyContainer telemetryPropertyContainer, String string, T object);
+        void apply(TelemetryPropertyContainer output, String key, T value);
     }
 
     @Environment(EnvType.CLIENT)
@@ -162,9 +144,9 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
         private final String key;
         private final int id;
 
-        GameMode(final String string, final int i) {
-            this.key = string;
-            this.id = i;
+        GameMode(final String key, final int id) {
+            this.key = key;
+            this.id = id;
         }
 
         public int id() {
@@ -186,8 +168,8 @@ public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, 
         public static final Codec<TelemetryProperty.ServerType> CODEC = StringRepresentable.fromEnum(TelemetryProperty.ServerType::values);
         private final String key;
 
-        ServerType(final String string) {
-            this.key = string;
+        ServerType(final String key) {
+            this.key = key;
         }
 
         @Override

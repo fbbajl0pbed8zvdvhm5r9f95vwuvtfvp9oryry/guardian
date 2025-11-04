@@ -17,21 +17,21 @@ import net.minecraft.world.phys.Vec3;
 public record ReplaceBlock(Vec3i offset, Optional<BlockPredicate> predicate, BlockStateProvider blockState, Optional<Holder<GameEvent>> triggerGameEvent)
     implements EnchantmentEntityEffect {
     public static final MapCodec<ReplaceBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Vec3i.CODEC.optionalFieldOf("offset", Vec3i.ZERO).forGetter(ReplaceBlock::offset),
                 BlockPredicate.CODEC.optionalFieldOf("predicate").forGetter(ReplaceBlock::predicate),
                 BlockStateProvider.CODEC.fieldOf("block_state").forGetter(ReplaceBlock::blockState),
                 GameEvent.CODEC.optionalFieldOf("trigger_game_event").forGetter(ReplaceBlock::triggerGameEvent)
             )
-            .apply(instance, ReplaceBlock::new)
+            .apply(i, ReplaceBlock::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        BlockPos blockPos = BlockPos.containing(vec3).offset(this.offset);
-        if (this.predicate.map(blockPredicate -> blockPredicate.test(serverLevel, blockPos)).orElse(true)
-            && serverLevel.setBlockAndUpdate(blockPos, this.blockState.getState(entity.getRandom(), blockPos))) {
-            this.triggerGameEvent.ifPresent(holder -> serverLevel.gameEvent(entity, (Holder<GameEvent>)holder, blockPos));
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        BlockPos pos = BlockPos.containing(position).offset(this.offset);
+        if (this.predicate.map(p -> p.test(serverLevel, pos)).orElse(true)
+            && serverLevel.setBlockAndUpdate(pos, this.blockState.getState(entity.getRandom(), pos))) {
+            this.triggerGameEvent.ifPresent(event -> serverLevel.gameEvent(entity, (Holder<GameEvent>)event, pos));
         }
     }
 

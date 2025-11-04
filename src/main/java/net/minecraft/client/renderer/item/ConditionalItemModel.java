@@ -22,36 +22,36 @@ public class ConditionalItemModel implements ItemModel {
     private final ItemModel onTrue;
     private final ItemModel onFalse;
 
-    public ConditionalItemModel(ItemModelPropertyTest itemModelPropertyTest, ItemModel itemModel, ItemModel itemModel2) {
-        this.property = itemModelPropertyTest;
-        this.onTrue = itemModel;
-        this.onFalse = itemModel2;
+    public ConditionalItemModel(final ItemModelPropertyTest property, final ItemModel onTrue, final ItemModel onFalse) {
+        this.property = property;
+        this.onTrue = onTrue;
+        this.onFalse = onFalse;
     }
 
     @Override
     public void update(
-        ItemStackRenderState itemStackRenderState,
-        ItemStack itemStack,
-        ItemModelResolver itemModelResolver,
-        ItemDisplayContext itemDisplayContext,
-        @Nullable ClientLevel clientLevel,
-        @Nullable ItemOwner itemOwner,
-        int i
+        final ItemStackRenderState output,
+        final ItemStack item,
+        final ItemModelResolver resolver,
+        final ItemDisplayContext displayContext,
+        final @Nullable ClientLevel level,
+        final @Nullable ItemOwner owner,
+        final int seed
     ) {
-        itemStackRenderState.appendModelIdentityElement(this);
-        (this.property.get(itemStack, clientLevel, itemOwner == null ? null : itemOwner.asLivingEntity(), i, itemDisplayContext) ? this.onTrue : this.onFalse)
-            .update(itemStackRenderState, itemStack, itemModelResolver, itemDisplayContext, clientLevel, itemOwner, i);
+        output.appendModelIdentityElement(this);
+        (this.property.get(item, level, owner == null ? null : owner.asLivingEntity(), seed, displayContext) ? this.onTrue : this.onFalse)
+            .update(output, item, resolver, displayContext, level, owner, seed);
     }
 
     @Environment(EnvType.CLIENT)
     public record Unbaked(ConditionalItemModelProperty property, ItemModel.Unbaked onTrue, ItemModel.Unbaked onFalse) implements ItemModel.Unbaked {
         public static final MapCodec<ConditionalItemModel.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     ConditionalItemModelProperties.MAP_CODEC.forGetter(ConditionalItemModel.Unbaked::property),
                     ItemModels.CODEC.fieldOf("on_true").forGetter(ConditionalItemModel.Unbaked::onTrue),
                     ItemModels.CODEC.fieldOf("on_false").forGetter(ConditionalItemModel.Unbaked::onFalse)
                 )
-                .apply(instance, ConditionalItemModel.Unbaked::new)
+                .apply(i, ConditionalItemModel.Unbaked::new)
         );
 
         @Override
@@ -60,38 +60,32 @@ public class ConditionalItemModel implements ItemModel {
         }
 
         @Override
-        public ItemModel bake(ItemModel.BakingContext bakingContext) {
-            return new ConditionalItemModel(
-                this.adaptProperty(this.property, bakingContext.contextSwapper()), this.onTrue.bake(bakingContext), this.onFalse.bake(bakingContext)
-            );
+        public ItemModel bake(final ItemModel.BakingContext context) {
+            return new ConditionalItemModel(this.adaptProperty(this.property, context.contextSwapper()), this.onTrue.bake(context), this.onFalse.bake(context));
         }
 
-        private ItemModelPropertyTest adaptProperty(
-            ConditionalItemModelProperty conditionalItemModelProperty, @Nullable RegistryContextSwapper registryContextSwapper
-        ) {
-            if (registryContextSwapper == null) {
-                return conditionalItemModelProperty;
+        private ItemModelPropertyTest adaptProperty(final ConditionalItemModelProperty originalProperty, final @Nullable RegistryContextSwapper contextSwapper) {
+            if (contextSwapper == null) {
+                return originalProperty;
             }
 
-            CacheSlot<ClientLevel, ItemModelPropertyTest> cacheSlot = new CacheSlot<>(
-                clientLevel -> swapContext(conditionalItemModelProperty, registryContextSwapper, clientLevel)
+            CacheSlot<ClientLevel, ItemModelPropertyTest> remappedModelCache = new CacheSlot<>(
+                context -> swapContext(originalProperty, contextSwapper, context)
             );
-            return (itemStack, clientLevel, livingEntity, i, itemDisplayContext) -> {
-                ItemModelPropertyTest itemModelPropertyTest = clientLevel == null ? conditionalItemModelProperty : cacheSlot.compute(clientLevel);
-                return itemModelPropertyTest.get(itemStack, clientLevel, livingEntity, i, itemDisplayContext);
+            return (itemStack, level, owner, seed, displayContext) -> {
+                ItemModelPropertyTest property = level == null ? originalProperty : remappedModelCache.compute(level);
+                return property.get(itemStack, level, owner, seed, displayContext);
             };
         }
 
         private static <T extends ConditionalItemModelProperty> T swapContext(
-            T conditionalItemModelProperty, RegistryContextSwapper registryContextSwapper, ClientLevel clientLevel
+            final T originalProperty, final RegistryContextSwapper contextSwapper, final ClientLevel context
         ) {
-            return (T)registryContextSwapper.swapTo(conditionalItemModelProperty.type().codec(), conditionalItemModelProperty, clientLevel.registryAccess())
-                .result()
-                .orElse(conditionalItemModelProperty);
+            return (T)contextSwapper.swapTo(originalProperty.type().codec(), originalProperty, context.registryAccess()).result().orElse(originalProperty);
         }
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
             this.onTrue.resolveDependencies(resolver);
             this.onFalse.resolveDependencies(resolver);
         }

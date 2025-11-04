@@ -8,12 +8,19 @@ import org.jspecify.annotations.Nullable;
 public class NearestAttackableWitchTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
     private boolean canAttack = true;
 
-    public NearestAttackableWitchTargetGoal(Raider raider, Class<T> class_, int i, boolean bl, boolean bl2, TargetingConditions.@Nullable Selector selector) {
-        super(raider, class_, i, bl, bl2, selector);
+    public NearestAttackableWitchTargetGoal(
+        final Raider raider,
+        final Class<T> targetType,
+        final int randomInterval,
+        final boolean mustSee,
+        final boolean mustReach,
+        final TargetingConditions.@Nullable Selector subselector
+    ) {
+        super(raider, targetType, randomInterval, mustSee, mustReach, subselector);
     }
 
-    public void setCanAttack(boolean bl) {
-        this.canAttack = bl;
+    public void setCanAttack(final boolean canAttack) {
+        this.canAttack = canAttack;
     }
 
     @Override

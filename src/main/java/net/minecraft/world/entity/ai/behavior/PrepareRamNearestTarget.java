@@ -38,7 +38,13 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
     private Optional<PrepareRamNearestTarget.RamCandidate> ramCandidate = Optional.empty();
 
     public PrepareRamNearestTarget(
-        ToIntFunction<E> toIntFunction, int i, int j, float f, TargetingConditions targetingConditions, int k, Function<E, SoundEvent> function
+        final ToIntFunction<E> getCooldownOnFail,
+        final int minRamDistance,
+        final int maxRamDistance,
+        final float walkSpeed,
+        final TargetingConditions ramTargeting,
+        final int ramPrepareTime,
+        final Function<E, SoundEvent> getPrepareRamSound
     ) {
         super(
             ImmutableMap.of(
@@ -53,61 +59,54 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
             ),
             160
         );
-        this.getCooldownOnFail = toIntFunction;
-        this.minRamDistance = i;
-        this.maxRamDistance = j;
-        this.walkSpeed = f;
-        this.ramTargeting = targetingConditions;
-        this.ramPrepareTime = k;
-        this.getPrepareRamSound = function;
+        this.getCooldownOnFail = getCooldownOnFail;
+        this.minRamDistance = minRamDistance;
+        this.maxRamDistance = maxRamDistance;
+        this.walkSpeed = walkSpeed;
+        this.ramTargeting = ramTargeting;
+        this.ramPrepareTime = ramPrepareTime;
+        this.getPrepareRamSound = getPrepareRamSound;
     }
 
-    protected void start(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
-        Brain<?> brain = pathfinderMob.getBrain();
+    protected void start(final ServerLevel level, final PathfinderMob body, final long timestamp) {
+        Brain<?> brain = body.getBrain();
         brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .flatMap(
-                nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(
-                    livingEntity -> this.ramTargeting.test(serverLevel, pathfinderMob, livingEntity)
-                )
-            )
-            .ifPresent(livingEntity -> this.chooseRamPosition(pathfinderMob, livingEntity));
+            .flatMap(livingEntities -> livingEntities.findClosest(entity -> this.ramTargeting.test(level, body, entity)))
+            .ifPresent(livingEntity -> this.chooseRamPosition(body, livingEntity));
     }
 
-    protected void stop(ServerLevel serverLevel, E pathfinderMob, long l) {
-        Brain<?> brain = pathfinderMob.getBrain();
+    protected void stop(final ServerLevel level, final E body, final long timestamp) {
+        Brain<?> brain = body.getBrain();
         if (!brain.hasMemoryValue(MemoryModuleType.RAM_TARGET)) {
-            serverLevel.broadcastEntityEvent(pathfinderMob, (byte)59);
-            brain.setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, this.getCooldownOnFail.applyAsInt(pathfinderMob));
+            level.broadcastEntityEvent(body, (byte)59);
+            brain.setMemory(MemoryModuleType.RAM_COOLDOWN_TICKS, this.getCooldownOnFail.applyAsInt(body));
         }
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
+    protected boolean canStillUse(final ServerLevel level, final PathfinderMob body, final long timestamp) {
         return this.ramCandidate.isPresent() && this.ramCandidate.get().getTarget().isAlive();
     }
 
-    protected void tick(ServerLevel serverLevel, E pathfinderMob, long l) {
+    protected void tick(final ServerLevel level, final E body, final long timestamp) {
         if (!this.ramCandidate.isEmpty()) {
-            pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(this.ramCandidate.get().getStartPosition(), this.walkSpeed, 0));
-            pathfinderMob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.ramCandidate.get().getTarget(), true));
-            boolean bl = !this.ramCandidate.get().getTarget().blockPosition().equals(this.ramCandidate.get().getTargetPosition());
-            if (bl) {
-                serverLevel.broadcastEntityEvent(pathfinderMob, (byte)59);
-                pathfinderMob.getNavigation().stop();
-                this.chooseRamPosition(pathfinderMob, this.ramCandidate.get().target);
+            body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(this.ramCandidate.get().getStartPosition(), this.walkSpeed, 0));
+            body.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.ramCandidate.get().getTarget(), true));
+            boolean didTargetMove = !this.ramCandidate.get().getTarget().blockPosition().equals(this.ramCandidate.get().getTargetPosition());
+            if (didTargetMove) {
+                level.broadcastEntityEvent(body, (byte)59);
+                body.getNavigation().stop();
+                this.chooseRamPosition(body, this.ramCandidate.get().target);
             } else {
-                BlockPos blockPos = pathfinderMob.blockPosition();
-                if (blockPos.equals(this.ramCandidate.get().getStartPosition())) {
-                    serverLevel.broadcastEntityEvent(pathfinderMob, (byte)58);
+                BlockPos startRamPos = body.blockPosition();
+                if (startRamPos.equals(this.ramCandidate.get().getStartPosition())) {
+                    level.broadcastEntityEvent(body, (byte)58);
                     if (this.reachedRamPositionTimestamp.isEmpty()) {
-                        this.reachedRamPositionTimestamp = Optional.of(l);
+                        this.reachedRamPositionTimestamp = Optional.of(timestamp);
                     }
 
-                    if (l - this.reachedRamPositionTimestamp.get() >= this.ramPrepareTime) {
-                        pathfinderMob.getBrain()
-                            .setMemory(MemoryModuleType.RAM_TARGET, this.getEdgeOfBlock(blockPos, this.ramCandidate.get().getTargetPosition()));
-                        serverLevel.playSound(
-                            null, pathfinderMob, this.getPrepareRamSound.apply(pathfinderMob), SoundSource.NEUTRAL, 1.0F, pathfinderMob.getVoicePitch()
-                        );
+                    if (timestamp - this.reachedRamPositionTimestamp.get() >= this.ramPrepareTime) {
+                        body.getBrain().setMemory(MemoryModuleType.RAM_TARGET, this.getEdgeOfBlock(startRamPos, this.ramCandidate.get().getTargetPosition()));
+                        level.playSound(null, body, this.getPrepareRamSound.apply(body), SoundSource.NEUTRAL, 1.0F, body.getVoicePitch());
                         this.ramCandidate = Optional.empty();
                     }
                 }
@@ -115,64 +114,63 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
         }
     }
 
-    private Vec3 getEdgeOfBlock(BlockPos blockPos, BlockPos blockPos2) {
-        double d = 0.5;
-        double e = 0.5 * Mth.sign(blockPos2.getX() - blockPos.getX());
-        double f = 0.5 * Mth.sign(blockPos2.getZ() - blockPos.getZ());
-        return Vec3.atBottomCenterOf(blockPos2).add(e, 0.0, f);
+    private Vec3 getEdgeOfBlock(final BlockPos startRamPos, final BlockPos targetPos) {
+        double offsetDistance = 0.5;
+        double xOffset = 0.5 * Mth.sign(targetPos.getX() - startRamPos.getX());
+        double zOffset = 0.5 * Mth.sign(targetPos.getZ() - startRamPos.getZ());
+        return Vec3.atBottomCenterOf(targetPos).add(xOffset, 0.0, zOffset);
     }
 
-    private Optional<BlockPos> calculateRammingStartPosition(PathfinderMob pathfinderMob, LivingEntity livingEntity) {
-        BlockPos blockPos = livingEntity.blockPosition();
-        if (!this.isWalkableBlock(pathfinderMob, blockPos)) {
+    private Optional<BlockPos> calculateRammingStartPosition(final PathfinderMob body, final LivingEntity ramableTarget) {
+        BlockPos targetPos = ramableTarget.blockPosition();
+        if (!this.isWalkableBlock(body, targetPos)) {
             return Optional.empty();
         }
 
-        List<BlockPos> list = Lists.newArrayList();
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        List<BlockPos> possibleRamPositions = Lists.newArrayList();
+        BlockPos.MutableBlockPos walkablePosFurthestAwayFromTarget = targetPos.mutable();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            mutableBlockPos.set(blockPos);
+            walkablePosFurthestAwayFromTarget.set(targetPos);
 
-            for (int i = 0; i < this.maxRamDistance; i++) {
-                if (!this.isWalkableBlock(pathfinderMob, mutableBlockPos.move(direction))) {
-                    mutableBlockPos.move(direction.getOpposite());
+            for (int distance = 0; distance < this.maxRamDistance; distance++) {
+                if (!this.isWalkableBlock(body, walkablePosFurthestAwayFromTarget.move(direction))) {
+                    walkablePosFurthestAwayFromTarget.move(direction.getOpposite());
                     break;
                 }
             }
 
-            if (mutableBlockPos.distManhattan(blockPos) >= this.minRamDistance) {
-                list.add(mutableBlockPos.immutable());
+            if (walkablePosFurthestAwayFromTarget.distManhattan(targetPos) >= this.minRamDistance) {
+                possibleRamPositions.add(walkablePosFurthestAwayFromTarget.immutable());
             }
         }
 
-        PathNavigation pathNavigation = pathfinderMob.getNavigation();
-        return list.stream().sorted(Comparator.comparingDouble(pathfinderMob.blockPosition()::distSqr)).filter(blockPosx -> {
-            Path path = pathNavigation.createPath(blockPosx, 0);
+        PathNavigation navigation = body.getNavigation();
+        return possibleRamPositions.stream().sorted(Comparator.comparingDouble(body.blockPosition()::distSqr)).filter(pos -> {
+            Path path = navigation.createPath(pos, 0);
             return path != null && path.canReach();
         }).findFirst();
     }
 
-    private boolean isWalkableBlock(PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return pathfinderMob.getNavigation().isStableDestination(blockPos)
-            && pathfinderMob.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(pathfinderMob, blockPos)) == 0.0F;
+    private boolean isWalkableBlock(final PathfinderMob body, final BlockPos targetPos) {
+        return body.getNavigation().isStableDestination(targetPos) && body.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(body, targetPos)) == 0.0F;
     }
 
-    private void chooseRamPosition(PathfinderMob pathfinderMob, LivingEntity livingEntity) {
+    private void chooseRamPosition(final PathfinderMob body, final LivingEntity ramableTarget) {
         this.reachedRamPositionTimestamp = Optional.empty();
-        this.ramCandidate = this.calculateRammingStartPosition(pathfinderMob, livingEntity)
-            .map(blockPos -> new PrepareRamNearestTarget.RamCandidate(blockPos, livingEntity.blockPosition(), livingEntity));
+        this.ramCandidate = this.calculateRammingStartPosition(body, ramableTarget)
+            .map(pos -> new PrepareRamNearestTarget.RamCandidate(pos, ramableTarget.blockPosition(), ramableTarget));
     }
 
     public static class RamCandidate {
         private final BlockPos startPosition;
         private final BlockPos targetPosition;
-        final LivingEntity target;
+        private final LivingEntity target;
 
-        public RamCandidate(BlockPos blockPos, BlockPos blockPos2, LivingEntity livingEntity) {
-            this.startPosition = blockPos;
-            this.targetPosition = blockPos2;
-            this.target = livingEntity;
+        public RamCandidate(final BlockPos startPosition, final BlockPos targetPosition, final LivingEntity target) {
+            this.startPosition = startPosition;
+            this.targetPosition = targetPosition;
+            this.target = target;
         }
 
         public BlockPos getStartPosition() {

@@ -7,8 +7,8 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public enum ProjectionType {
-    PERSPECTIVE(VertexSorting.DISTANCE_TO_ORIGIN, (matrix4f, f) -> matrix4f.scale(1.0F - f / 4096.0F)),
-    ORTHOGRAPHIC(VertexSorting.ORTHOGRAPHIC_Z, (matrix4f, f) -> matrix4f.translate(0.0F, 0.0F, f / 512.0F));
+    PERSPECTIVE(VertexSorting.DISTANCE_TO_ORIGIN, (matrix, bias) -> matrix.scale(1.0F - bias / 4096.0F)),
+    ORTHOGRAPHIC(VertexSorting.ORTHOGRAPHIC_Z, (matrix, bias) -> matrix.translate(0.0F, 0.0F, bias / 512.0F));
 
     private final VertexSorting vertexSorting;
     private final ProjectionType.LayeringTransform layeringTransform;
@@ -22,14 +22,14 @@ public enum ProjectionType {
         return this.vertexSorting;
     }
 
-    public void applyLayeringTransform(Matrix4f matrix4f, float f) {
-        this.layeringTransform.apply(matrix4f, f);
+    public void applyLayeringTransform(final Matrix4f matrix, final float bias) {
+        this.layeringTransform.apply(matrix, bias);
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    interface LayeringTransform {
-        void apply(Matrix4f matrix4f, float f);
+    private interface LayeringTransform {
+        void apply(Matrix4f matrix, float bias);
     }
 }
 

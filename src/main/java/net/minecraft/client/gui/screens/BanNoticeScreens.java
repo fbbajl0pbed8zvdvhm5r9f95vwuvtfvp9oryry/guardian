@@ -8,13 +8,13 @@ import java.time.Instant;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.multiplayer.chat.report.BanReason;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.CommonLinks;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
@@ -27,100 +27,106 @@ public class BanNoticeScreens {
         "gui.banned.skin.description", Component.translationArg(CommonLinks.SUSPENSION_HELP)
     );
 
-    public static ConfirmLinkScreen create(BooleanConsumer booleanConsumer, BanDetails banDetails) {
+    public static ConfirmLinkScreen create(final BooleanConsumer callback, final BanDetails multiplayerBanned) {
         return new ConfirmLinkScreen(
-            booleanConsumer, getBannedTitle(banDetails), getBannedScreenText(banDetails), CommonLinks.SUSPENSION_HELP, CommonComponents.GUI_ACKNOWLEDGE, true
-        );
-    }
-
-    public static ConfirmLinkScreen createSkinBan(Runnable runnable) {
-        URI uRI = CommonLinks.SUSPENSION_HELP;
-        return new ConfirmLinkScreen(bl -> {
-            if (bl) {
-                Util.getPlatform().openUri(uRI);
-            }
-
-            runnable.run();
-        }, SKIN_BAN_TITLE, SKIN_BAN_DESCRIPTION, uRI, CommonComponents.GUI_ACKNOWLEDGE, true);
-    }
-
-    public static ConfirmLinkScreen createNameBan(String string, Runnable runnable) {
-        URI uRI = CommonLinks.SUSPENSION_HELP;
-        return new ConfirmLinkScreen(
-            bl -> {
-                if (bl) {
-                    Util.getPlatform().openUri(uRI);
-                }
-
-                runnable.run();
-            },
-            NAME_BAN_TITLE,
-            Component.translatable(
-                "gui.banned.name.description",
-                Component.literal(string).withStyle(ChatFormatting.YELLOW),
-                Component.translationArg(CommonLinks.SUSPENSION_HELP)
-            ),
-            uRI,
+            callback,
+            getBannedTitle(multiplayerBanned),
+            getBannedScreenText(multiplayerBanned),
+            CommonLinks.SUSPENSION_HELP,
             CommonComponents.GUI_ACKNOWLEDGE,
             true
         );
     }
 
-    private static Component getBannedTitle(BanDetails banDetails) {
-        return isTemporaryBan(banDetails) ? TEMPORARY_BAN_TITLE : PERMANENT_BAN_TITLE;
+    public static ConfirmLinkScreen createSkinBan(final Runnable onClose) {
+        URI uri = CommonLinks.SUSPENSION_HELP;
+        return new ConfirmLinkScreen(result -> {
+            if (result) {
+                Util.getPlatform().openUri(uri);
+            }
+
+            onClose.run();
+        }, SKIN_BAN_TITLE, SKIN_BAN_DESCRIPTION, uri, CommonComponents.GUI_ACKNOWLEDGE, true);
     }
 
-    private static Component getBannedScreenText(BanDetails banDetails) {
-        return Component.translatable(
-            "gui.banned.description", getBanReasonText(banDetails), getBanStatusText(banDetails), Component.translationArg(CommonLinks.SUSPENSION_HELP)
+    public static ConfirmLinkScreen createNameBan(final String name, final Runnable onClose) {
+        URI uri = CommonLinks.SUSPENSION_HELP;
+        return new ConfirmLinkScreen(
+            result -> {
+                if (result) {
+                    Util.getPlatform().openUri(uri);
+                }
+
+                onClose.run();
+            },
+            NAME_BAN_TITLE,
+            Component.translatable(
+                "gui.banned.name.description", Component.literal(name).withStyle(ChatFormatting.YELLOW), Component.translationArg(CommonLinks.SUSPENSION_HELP)
+            ),
+            uri,
+            CommonComponents.GUI_ACKNOWLEDGE,
+            true
         );
     }
 
-    private static Component getBanReasonText(BanDetails banDetails) {
-        String string = banDetails.reason();
-        String string2 = banDetails.reasonMessage();
-        if (StringUtils.isNumeric(string)) {
-            int i = Integer.parseInt(string);
-            BanReason banReason = BanReason.byId(i);
-            Component component;
-            if (banReason != null) {
-                component = ComponentUtils.mergeStyles(banReason.title(), Style.EMPTY.withBold(true));
-            } else if (string2 != null) {
-                component = Component.translatable("gui.banned.description.reason_id_message", i, string2).withStyle(ChatFormatting.BOLD);
+    private static Component getBannedTitle(final BanDetails multiplayerBanned) {
+        return isTemporaryBan(multiplayerBanned) ? TEMPORARY_BAN_TITLE : PERMANENT_BAN_TITLE;
+    }
+
+    private static Component getBannedScreenText(final BanDetails multiplayerBanned) {
+        return Component.translatable(
+            "gui.banned.description",
+            getBanReasonText(multiplayerBanned),
+            getBanStatusText(multiplayerBanned),
+            Component.translationArg(CommonLinks.SUSPENSION_HELP)
+        );
+    }
+
+    private static Component getBanReasonText(final BanDetails multiplayerBanned) {
+        String reasonString = multiplayerBanned.reason();
+        String reasonMessage = multiplayerBanned.reasonMessage();
+        if (StringUtils.isNumeric(reasonString)) {
+            int reasonId = Integer.parseInt(reasonString);
+            BanReason reason = BanReason.byId(reasonId);
+            Component reasonText;
+            if (reason != null) {
+                reasonText = ComponentUtils.mergeStyles(reason.title(), Style.EMPTY.withBold(true));
+            } else if (reasonMessage != null) {
+                reasonText = Component.translatable("gui.banned.description.reason_id_message", reasonId, reasonMessage).withStyle(ChatFormatting.BOLD);
             } else {
-                component = Component.translatable("gui.banned.description.reason_id", i).withStyle(ChatFormatting.BOLD);
+                reasonText = Component.translatable("gui.banned.description.reason_id", reasonId).withStyle(ChatFormatting.BOLD);
             }
 
-            return Component.translatable("gui.banned.description.reason", component);
+            return Component.translatable("gui.banned.description.reason", reasonText);
         } else {
             return Component.translatable("gui.banned.description.unknownreason");
         }
     }
 
-    private static Component getBanStatusText(BanDetails banDetails) {
-        if (isTemporaryBan(banDetails)) {
-            Component component = getBanDurationText(banDetails);
+    private static Component getBanStatusText(final BanDetails multiplayerBanned) {
+        if (isTemporaryBan(multiplayerBanned)) {
+            Component banDurationText = getBanDurationText(multiplayerBanned);
             return Component.translatable(
                 "gui.banned.description.temporary",
-                Component.translatable("gui.banned.description.temporary.duration", component).withStyle(ChatFormatting.BOLD)
+                Component.translatable("gui.banned.description.temporary.duration", banDurationText).withStyle(ChatFormatting.BOLD)
             );
         } else {
             return Component.translatable("gui.banned.description.permanent").withStyle(ChatFormatting.BOLD);
         }
     }
 
-    private static Component getBanDurationText(BanDetails banDetails) {
-        Duration duration = Duration.between(Instant.now(), banDetails.expires());
-        long l = duration.toHours();
-        if (l > 72L) {
-            return CommonComponents.days(duration.toDays());
+    private static Component getBanDurationText(final BanDetails multiplayerBanned) {
+        Duration banDuration = Duration.between(Instant.now(), multiplayerBanned.expires());
+        long durationHours = banDuration.toHours();
+        if (durationHours > 72L) {
+            return CommonComponents.days(banDuration.toDays());
         } else {
-            return l < 1L ? CommonComponents.minutes(duration.toMinutes()) : CommonComponents.hours(duration.toHours());
+            return durationHours < 1L ? CommonComponents.minutes(banDuration.toMinutes()) : CommonComponents.hours(banDuration.toHours());
         }
     }
 
-    private static boolean isTemporaryBan(BanDetails banDetails) {
-        return banDetails.expires() != null;
+    private static boolean isTemporaryBan(final BanDetails multiplayerBanned) {
+        return multiplayerBanned.expires() != null;
     }
 }
 

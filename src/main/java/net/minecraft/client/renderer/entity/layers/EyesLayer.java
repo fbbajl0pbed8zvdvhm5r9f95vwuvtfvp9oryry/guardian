@@ -12,25 +12,16 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 
 @Environment(EnvType.CLIENT)
 public abstract class EyesLayer<S extends EntityRenderState, M extends EntityModel<S>> extends RenderLayer<S, M> {
-    public EyesLayer(RenderLayerParent<S, M> renderLayerParent) {
-        super(renderLayerParent);
+    public EyesLayer(final RenderLayerParent<S, M> renderer) {
+        super(renderer);
     }
 
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S entityRenderState, float f, float g) {
+    public void submit(
+        final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords, final S state, final float yRot, final float xRot
+    ) {
         submitNodeCollector.order(1)
-            .submitModel(
-                this.getParentModel(),
-                entityRenderState,
-                poseStack,
-                this.renderType(),
-                i,
-                OverlayTexture.NO_OVERLAY,
-                -1,
-                null,
-                entityRenderState.outlineColor,
-                null
-            );
+            .submitModel(this.getParentModel(), state, poseStack, this.renderType(), lightCoords, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor, null);
     }
 
     public abstract RenderType renderType();

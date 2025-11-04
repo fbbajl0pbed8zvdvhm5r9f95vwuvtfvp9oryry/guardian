@@ -12,8 +12,8 @@ import org.slf4j.Logger;
 public record WorldDownload(String downloadLink, String resourcePackUrl, String resourcePackHash) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static WorldDownload parse(String string) {
-        JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
+    public static WorldDownload parse(final String json) {
+        JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
 
         try {
             return new WorldDownload(
@@ -21,8 +21,8 @@ public record WorldDownload(String downloadLink, String resourcePackUrl, String 
                 JsonUtils.getStringOr("resourcePackUrl", jsonObject, ""),
                 JsonUtils.getStringOr("resourcePackHash", jsonObject, "")
             );
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse WorldDownload", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse WorldDownload", e);
             return new WorldDownload("", "", "");
         }
     }

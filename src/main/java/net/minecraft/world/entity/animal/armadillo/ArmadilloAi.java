@@ -66,22 +66,21 @@ public class ArmadilloAi {
         MemoryModuleType.DANGER_DETECTED_RECENTLY
     );
     private static final OneShot<Armadillo> ARMADILLO_ROLLING_OUT = BehaviorBuilder.create(
-        instance -> instance.group(instance.absent(MemoryModuleType.DANGER_DETECTED_RECENTLY))
-            .apply(instance, memoryAccessor -> (serverLevel, armadillo, l) -> {
-                if (armadillo.isScared()) {
-                    armadillo.rollOut();
-                    return true;
-                } else {
-                    return false;
-                }
-            })
+        i -> i.group(i.absent(MemoryModuleType.DANGER_DETECTED_RECENTLY)).apply(i, location -> (level, body, timestamp) -> {
+            if (body.isScared()) {
+                body.rollOut();
+                return true;
+            } else {
+                return false;
+            }
+        })
     );
 
     public static Brain.Provider<Armadillo> brainProvider() {
         return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
     }
 
-    protected static Brain<?> makeBrain(Brain<Armadillo> brain) {
+    protected static Brain<?> makeBrain(final Brain<Armadillo> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initScaredActivity(brain);
@@ -91,7 +90,7 @@ public class ArmadilloAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Armadillo> brain) {
+    private static void initCoreActivity(final Brain<Armadillo> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -101,8 +100,8 @@ public class ArmadilloAi {
                 new LookAtTargetSink(45, 90),
                 new MoveToTargetSink() {
                     @Override
-                    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Mob mob) {
-                        return mob instanceof Armadillo armadillo && armadillo.isScared() ? false : super.checkExtraStartConditions(serverLevel, mob);
+                    protected boolean checkExtraStartConditions(final ServerLevel level, final Mob body) {
+                        return body instanceof Armadillo armadillo && armadillo.isScared() ? false : super.checkExtraStartConditions(level, body);
                     }
                 },
                 new CountDownCooldownTicks(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS),
@@ -112,7 +111,7 @@ public class ArmadilloAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Armadillo> brain) {
+    private static void initIdleActivity(final Brain<Armadillo> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
@@ -122,7 +121,7 @@ public class ArmadilloAi {
                     2,
                     new RunOne<>(
                         ImmutableList.of(
-                            Pair.of(new FollowTemptation(livingEntity -> 1.25F, livingEntity -> livingEntity.isBaby() ? 1.0 : 2.0), 1),
+                            Pair.of(new FollowTemptation(armadillo -> 1.25F, armadillo -> armadillo.isBaby() ? 1.0 : 2.0), 1),
                             Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, 1.25F), 1)
                         )
                     )
@@ -141,7 +140,7 @@ public class ArmadilloAi {
         );
     }
 
-    private static void initScaredActivity(Brain<Armadillo> brain) {
+    private static void initScaredActivity(final Brain<Armadillo> brain) {
         brain.addActivityWithConditions(
             Activity.PANIC,
             ImmutableList.of(Pair.of(0, new ArmadilloAi.ArmadilloBallUp())),
@@ -152,8 +151,8 @@ public class ArmadilloAi {
         );
     }
 
-    public static void updateActivity(Armadillo armadillo) {
-        armadillo.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.PANIC, Activity.IDLE));
+    public static void updateActivity(final Armadillo body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.PANIC, Activity.IDLE));
     }
 
     public static class ArmadilloBallUp extends Behavior<Armadillo> {
@@ -167,73 +166,73 @@ public class ArmadilloAi {
             super(Map.of(), BALL_UP_STAY_IN_STATE);
         }
 
-        protected void tick(ServerLevel serverLevel, Armadillo armadillo, long l) {
-            super.tick(serverLevel, armadillo, l);
+        protected void tick(final ServerLevel level, final Armadillo body, final long timestamp) {
+            super.tick(level, body, timestamp);
             if (this.nextPeekTimer > 0) {
                 this.nextPeekTimer--;
             }
 
-            if (armadillo.shouldSwitchToScaredState()) {
-                armadillo.switchToState(Armadillo.ArmadilloState.SCARED);
-                if (armadillo.onGround()) {
-                    armadillo.playSound(SoundEvents.ARMADILLO_LAND);
+            if (body.shouldSwitchToScaredState()) {
+                body.switchToState(Armadillo.ArmadilloState.SCARED);
+                if (body.onGround()) {
+                    body.playSound(SoundEvents.ARMADILLO_LAND);
                 }
             } else {
-                Armadillo.ArmadilloState armadilloState = armadillo.getState();
-                long m = armadillo.getBrain().getTimeUntilExpiry(MemoryModuleType.DANGER_DETECTED_RECENTLY);
-                boolean bl = m > 75L;
-                if (bl != this.dangerWasAround) {
-                    this.nextPeekTimer = this.pickNextPeekTimer(armadillo);
+                Armadillo.ArmadilloState state = body.getState();
+                long dangerTickCounter = body.getBrain().getTimeUntilExpiry(MemoryModuleType.DANGER_DETECTED_RECENTLY);
+                boolean dangerIsAround = dangerTickCounter > 75L;
+                if (dangerIsAround != this.dangerWasAround) {
+                    this.nextPeekTimer = this.pickNextPeekTimer(body);
                 }
 
-                this.dangerWasAround = bl;
-                if (armadilloState == Armadillo.ArmadilloState.SCARED) {
-                    if (this.nextPeekTimer == 0 && armadillo.onGround() && bl) {
-                        serverLevel.broadcastEntityEvent(armadillo, (byte)64);
-                        this.nextPeekTimer = this.pickNextPeekTimer(armadillo);
+                this.dangerWasAround = dangerIsAround;
+                if (state == Armadillo.ArmadilloState.SCARED) {
+                    if (this.nextPeekTimer == 0 && body.onGround() && dangerIsAround) {
+                        level.broadcastEntityEvent(body, (byte)64);
+                        this.nextPeekTimer = this.pickNextPeekTimer(body);
                     }
 
-                    if (m < Armadillo.ArmadilloState.UNROLLING.animationDuration()) {
-                        armadillo.playSound(SoundEvents.ARMADILLO_UNROLL_START);
-                        armadillo.switchToState(Armadillo.ArmadilloState.UNROLLING);
+                    if (dangerTickCounter < Armadillo.ArmadilloState.UNROLLING.animationDuration()) {
+                        body.playSound(SoundEvents.ARMADILLO_UNROLL_START);
+                        body.switchToState(Armadillo.ArmadilloState.UNROLLING);
                     }
-                } else if (armadilloState == Armadillo.ArmadilloState.UNROLLING && m > Armadillo.ArmadilloState.UNROLLING.animationDuration()) {
-                    armadillo.switchToState(Armadillo.ArmadilloState.SCARED);
+                } else if (state == Armadillo.ArmadilloState.UNROLLING && dangerTickCounter > Armadillo.ArmadilloState.UNROLLING.animationDuration()) {
+                    body.switchToState(Armadillo.ArmadilloState.SCARED);
                 }
             }
         }
 
-        private int pickNextPeekTimer(Armadillo armadillo) {
-            return Armadillo.ArmadilloState.SCARED.animationDuration() + armadillo.getRandom().nextIntBetweenInclusive(100, 400);
+        private int pickNextPeekTimer(final Armadillo body) {
+            return Armadillo.ArmadilloState.SCARED.animationDuration() + body.getRandom().nextIntBetweenInclusive(100, 400);
         }
 
-        protected boolean checkExtraStartConditions(ServerLevel serverLevel, Armadillo armadillo) {
-            return armadillo.onGround();
+        protected boolean checkExtraStartConditions(final ServerLevel level, final Armadillo body) {
+            return body.onGround();
         }
 
-        protected boolean canStillUse(ServerLevel serverLevel, Armadillo armadillo, long l) {
-            return armadillo.getState().isThreatened();
+        protected boolean canStillUse(final ServerLevel level, final Armadillo body, final long timestamp) {
+            return body.getState().isThreatened();
         }
 
-        protected void start(ServerLevel serverLevel, Armadillo armadillo, long l) {
-            armadillo.rollUp();
+        protected void start(final ServerLevel level, final Armadillo body, final long timestamp) {
+            body.rollUp();
         }
 
-        protected void stop(ServerLevel serverLevel, Armadillo armadillo, long l) {
-            if (!armadillo.canStayRolledUp()) {
-                armadillo.rollOut();
+        protected void stop(final ServerLevel level, final Armadillo body, final long timestamp) {
+            if (!body.canStayRolledUp()) {
+                body.rollOut();
             }
         }
     }
 
     public static class ArmadilloPanic extends AnimalPanic<Armadillo> {
-        public ArmadilloPanic(float f) {
-            super(f, pathfinderMob -> DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES);
+        public ArmadilloPanic(final float speedMultiplier) {
+            super(speedMultiplier, mob -> DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES);
         }
 
-        protected void start(ServerLevel serverLevel, Armadillo armadillo, long l) {
+        protected void start(final ServerLevel level, final Armadillo armadillo, final long timestamp) {
             armadillo.rollOut();
-            super.start(serverLevel, armadillo, l);
+            super.start(level, armadillo, timestamp);
         }
     }
 }

@@ -10,10 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class ColoredFallingBlock extends FallingBlock {
     public static final MapCodec<ColoredFallingBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ColorRGBA.CODEC.fieldOf("falling_dust_color").forGetter(coloredFallingBlock -> coloredFallingBlock.dustColor), propertiesCodec()
-            )
-            .apply(instance, ColoredFallingBlock::new)
+        i -> i.group(ColorRGBA.CODEC.fieldOf("falling_dust_color").forGetter(b -> b.dustColor), propertiesCodec()).apply(i, ColoredFallingBlock::new)
     );
     protected final ColorRGBA dustColor;
 
@@ -22,13 +19,13 @@ public class ColoredFallingBlock extends FallingBlock {
         return CODEC;
     }
 
-    public ColoredFallingBlock(ColorRGBA colorRGBA, BlockBehaviour.Properties properties) {
+    public ColoredFallingBlock(final ColorRGBA dustColor, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.dustColor = colorRGBA;
+        this.dustColor = dustColor;
     }
 
     @Override
-    public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    public int getDustColor(final BlockState blockState, final BlockGetter level, final BlockPos pos) {
         return this.dustColor.rgba();
     }
 }

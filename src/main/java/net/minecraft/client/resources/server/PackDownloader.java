@@ -9,6 +9,6 @@ import net.minecraft.server.packs.DownloadQueue;
 
 @Environment(EnvType.CLIENT)
 public interface PackDownloader {
-    void download(Map<UUID, DownloadQueue.DownloadRequest> map, Consumer<DownloadQueue.BatchResult> consumer);
+    void download(Map<UUID, DownloadQueue.DownloadRequest> requests, Consumer<DownloadQueue.BatchResult> output);
 }
 

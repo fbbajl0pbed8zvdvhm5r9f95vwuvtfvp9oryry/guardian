@@ -13,32 +13,32 @@ import net.minecraft.world.phys.Vec3;
 public abstract class ThrowableProjectile extends Projectile {
     private static final float MIN_CAMERA_DISTANCE_SQUARED = 12.25F;
 
-    protected ThrowableProjectile(EntityType<? extends ThrowableProjectile> entityType, Level level) {
-        super(entityType, level);
+    protected ThrowableProjectile(final EntityType<? extends ThrowableProjectile> type, final Level level) {
+        super(type, level);
     }
 
-    protected ThrowableProjectile(EntityType<? extends ThrowableProjectile> entityType, double d, double e, double f, Level level) {
-        this(entityType, level);
-        this.setPos(d, e, f);
+    protected ThrowableProjectile(final EntityType<? extends ThrowableProjectile> type, final double x, final double y, final double z, final Level level) {
+        this(type, level);
+        this.setPos(x, y, z);
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        if (this.tickCount < 2 && d < 12.25) {
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        if (this.tickCount < 2 && distance < 12.25) {
             return false;
         }
 
-        double e = this.getBoundingBox().getSize() * 4.0;
-        if (Double.isNaN(e)) {
-            e = 4.0;
+        double size = this.getBoundingBox().getSize() * 4.0;
+        if (Double.isNaN(size)) {
+            size = 4.0;
         }
 
-        e *= 64.0;
-        return d < e * e;
+        size *= 64.0;
+        return distance < size * size;
     }
 
     @Override
-    public boolean canUsePortal(boolean bl) {
+    public boolean canUsePortal(final boolean ignorePassenger) {
         return true;
     }
 
@@ -47,48 +47,56 @@ public abstract class ThrowableProjectile extends Projectile {
         this.handleFirstTickBubbleColumn();
         this.applyGravity();
         this.applyInertia();
-        HitResult hitResult = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
-        Vec3 vec3;
-        if (hitResult.getType() != HitResult.Type.MISS) {
-            vec3 = hitResult.getLocation();
+        HitResult result = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+        Vec3 newPosition;
+        if (result.getType() != HitResult.Type.MISS) {
+            newPosition = result.getLocation();
         } else {
-            vec3 = this.position().add(this.getDeltaMovement());
+            newPosition = this.position().add(this.getDeltaMovement());
         }
 
-        this.setPos(vec3);
+        this.setPos(newPosition);
         this.updateRotation();
         this.applyEffectsFromBlocks();
         super.tick();
-        if (hitResult.getType() != HitResult.Type.MISS && this.isAlive()) {
-            this.hitTargetOrDeflectSelf(hitResult);
+        if (result.getType() != HitResult.Type.MISS && this.isAlive()) {
+            this.hitTargetOrDeflectSelf(result);
         }
     }
 
     private void applyInertia() {
-        Vec3 vec3 = this.getDeltaMovement();
-        Vec3 vec32 = this.position();
-        float g;
+        Vec3 movement = this.getDeltaMovement();
+        Vec3 position = this.position();
+        float inertia;
         if (this.isInWater()) {
             for (int i = 0; i < 4; i++) {
-                float f = 0.25F;
+                float s = 0.25F;
                 this.level()
-                    .addParticle(ParticleTypes.BUBBLE, vec32.x - vec3.x * 0.25, vec32.y - vec3.y * 0.25, vec32.z - vec3.z * 0.25, vec3.x, vec3.y, vec3.z);
+                    .addParticle(
+                        ParticleTypes.BUBBLE,
+                        position.x - movement.x * 0.25,
+                        position.y - movement.y * 0.25,
+                        position.z - movement.z * 0.25,
+                        movement.x,
+                        movement.y,
+                        movement.z
+                    );
             }
 
-            g = 0.8F;
+            inertia = 0.8F;
         } else {
-            g = 0.99F;
+            inertia = 0.99F;
         }
 
-        this.setDeltaMovement(vec3.scale(g));
+        this.setDeltaMovement(movement.scale(inertia));
     }
 
     private void handleFirstTickBubbleColumn() {
         if (this.firstTick) {
-            for (BlockPos blockPos : BlockPos.betweenClosed(this.getBoundingBox())) {
-                BlockState blockState = this.level().getBlockState(blockPos);
-                if (blockState.is(Blocks.BUBBLE_COLUMN)) {
-                    blockState.entityInside(this.level(), blockPos, this, InsideBlockEffectApplier.NOOP, true);
+            for (BlockPos pos : BlockPos.betweenClosed(this.getBoundingBox())) {
+                BlockState state = this.level().getBlockState(pos);
+                if (state.is(Blocks.BUBBLE_COLUMN)) {
+                    state.entityInside(this.level(), pos, this, InsideBlockEffectApplier.NOOP, true);
                 }
             }
         }

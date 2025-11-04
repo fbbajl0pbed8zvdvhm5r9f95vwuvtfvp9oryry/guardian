@@ -33,135 +33,135 @@ public class BlockItem extends Item {
     @Deprecated
     private final Block block;
 
-    public BlockItem(Block block, Item.Properties properties) {
+    public BlockItem(final Block block, final Item.Properties properties) {
         super(properties);
         this.block = block;
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        InteractionResult interactionResult = this.place(new BlockPlaceContext(useOnContext));
-        return !interactionResult.consumesAction() && useOnContext.getItemInHand().has(DataComponents.CONSUMABLE)
-            ? super.use(useOnContext.getLevel(), useOnContext.getPlayer(), useOnContext.getHand())
-            : interactionResult;
+    public InteractionResult useOn(final UseOnContext context) {
+        InteractionResult placeResult = this.place(new BlockPlaceContext(context));
+        return !placeResult.consumesAction() && context.getItemInHand().has(DataComponents.CONSUMABLE)
+            ? super.use(context.getLevel(), context.getPlayer(), context.getHand())
+            : placeResult;
     }
 
-    public InteractionResult place(BlockPlaceContext blockPlaceContext) {
-        if (!this.getBlock().isEnabled(blockPlaceContext.getLevel().enabledFeatures())) {
+    public InteractionResult place(final BlockPlaceContext placeContext) {
+        if (!this.getBlock().isEnabled(placeContext.getLevel().enabledFeatures())) {
             return InteractionResult.FAIL;
         }
 
-        if (!blockPlaceContext.canPlace()) {
+        if (!placeContext.canPlace()) {
             return InteractionResult.FAIL;
         }
 
-        BlockPlaceContext blockPlaceContext2 = this.updatePlacementContext(blockPlaceContext);
-        if (blockPlaceContext2 == null) {
+        BlockPlaceContext updatedPlaceContext = this.updatePlacementContext(placeContext);
+        if (updatedPlaceContext == null) {
             return InteractionResult.FAIL;
         }
 
-        BlockState blockState = this.getPlacementState(blockPlaceContext2);
-        if (blockState == null) {
+        BlockState placementState = this.getPlacementState(updatedPlaceContext);
+        if (placementState == null) {
             return InteractionResult.FAIL;
         }
 
-        if (!this.placeBlock(blockPlaceContext2, blockState)) {
+        if (!this.placeBlock(updatedPlaceContext, placementState)) {
             return InteractionResult.FAIL;
         }
 
-        BlockPos blockPos = blockPlaceContext2.getClickedPos();
-        Level level = blockPlaceContext2.getLevel();
-        Player player = blockPlaceContext2.getPlayer();
-        ItemStack itemStack = blockPlaceContext2.getItemInHand();
-        BlockState blockState2 = level.getBlockState(blockPos);
-        if (blockState2.is(blockState.getBlock())) {
-            blockState2 = this.updateBlockStateFromTag(blockPos, level, itemStack, blockState2);
-            this.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState2);
-            updateBlockEntityComponents(level, blockPos, itemStack);
-            blockState2.getBlock().setPlacedBy(level, blockPos, blockState2, player, itemStack);
+        BlockPos pos = updatedPlaceContext.getClickedPos();
+        Level level = updatedPlaceContext.getLevel();
+        Player player = updatedPlaceContext.getPlayer();
+        ItemStack itemStack = updatedPlaceContext.getItemInHand();
+        BlockState placedState = level.getBlockState(pos);
+        if (placedState.is(placementState.getBlock())) {
+            placedState = this.updateBlockStateFromTag(pos, level, itemStack, placedState);
+            this.updateCustomBlockEntityTag(pos, level, player, itemStack, placedState);
+            updateBlockEntityComponents(level, pos, itemStack);
+            placedState.getBlock().setPlacedBy(level, pos, placedState, player, itemStack);
             if (player instanceof ServerPlayer) {
-                CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockPos, itemStack);
+                CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, pos, itemStack);
             }
         }
 
-        SoundType soundType = blockState2.getSoundType();
-        level.playSound(
-            player, blockPos, this.getPlaceSound(blockState2), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F
-        );
-        level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState2));
+        SoundType soundType = placedState.getSoundType();
+        level.playSound(player, pos, this.getPlaceSound(placedState), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+        level.gameEvent(GameEvent.BLOCK_PLACE, pos, GameEvent.Context.of(player, placedState));
         itemStack.consume(1, player);
         return InteractionResult.SUCCESS;
     }
 
-    protected SoundEvent getPlaceSound(BlockState blockState) {
+    protected SoundEvent getPlaceSound(final BlockState blockState) {
         return blockState.getSoundType().getPlaceSound();
     }
 
-    public @Nullable BlockPlaceContext updatePlacementContext(BlockPlaceContext blockPlaceContext) {
-        return blockPlaceContext;
+    public @Nullable BlockPlaceContext updatePlacementContext(final BlockPlaceContext context) {
+        return context;
     }
 
-    private static void updateBlockEntityComponents(Level level, BlockPos blockPos, ItemStack itemStack) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        if (blockEntity != null) {
-            blockEntity.applyComponentsFromItemStack(itemStack);
-            blockEntity.setChanged();
+    private static void updateBlockEntityComponents(final Level level, final BlockPos pos, final ItemStack itemStack) {
+        BlockEntity entity = level.getBlockEntity(pos);
+        if (entity != null) {
+            entity.applyComponentsFromItemStack(itemStack);
+            entity.setChanged();
         }
     }
 
-    protected boolean updateCustomBlockEntityTag(BlockPos blockPos, Level level, @Nullable Player player, ItemStack itemStack, BlockState blockState) {
-        return updateCustomBlockEntityTag(level, player, blockPos, itemStack);
+    protected boolean updateCustomBlockEntityTag(
+        final BlockPos pos, final Level level, final @Nullable Player player, final ItemStack itemStack, final BlockState placedState
+    ) {
+        return updateCustomBlockEntityTag(level, player, pos, itemStack);
     }
 
-    protected @Nullable BlockState getPlacementState(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = this.getBlock().getStateForPlacement(blockPlaceContext);
-        return blockState != null && this.canPlace(blockPlaceContext, blockState) ? blockState : null;
+    protected @Nullable BlockState getPlacementState(final BlockPlaceContext context) {
+        BlockState stateForPlacement = this.getBlock().getStateForPlacement(context);
+        return stateForPlacement != null && this.canPlace(context, stateForPlacement) ? stateForPlacement : null;
     }
 
-    private BlockState updateBlockStateFromTag(BlockPos blockPos, Level level, ItemStack itemStack, BlockState blockState) {
-        BlockItemStateProperties blockItemStateProperties = itemStack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-        if (blockItemStateProperties.isEmpty()) {
-            return blockState;
+    private BlockState updateBlockStateFromTag(final BlockPos pos, final Level level, final ItemStack itemStack, final BlockState placedState) {
+        BlockItemStateProperties blockState = itemStack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        if (blockState.isEmpty()) {
+            return placedState;
         }
 
-        BlockState blockState2 = blockItemStateProperties.apply(blockState);
-        if (blockState2 != blockState) {
-            level.setBlock(blockPos, blockState2, 2);
+        BlockState modifiedState = blockState.apply(placedState);
+        if (modifiedState != placedState) {
+            level.setBlock(pos, modifiedState, 2);
         }
 
-        return blockState2;
+        return modifiedState;
     }
 
-    protected boolean canPlace(BlockPlaceContext blockPlaceContext, BlockState blockState) {
-        Player player = blockPlaceContext.getPlayer();
-        return (!this.mustSurvive() || blockState.canSurvive(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos()))
-            && blockPlaceContext.getLevel().isUnobstructed(blockState, blockPlaceContext.getClickedPos(), CollisionContext.placementContext(player));
+    protected boolean canPlace(final BlockPlaceContext context, final BlockState stateForPlacement) {
+        Player player = context.getPlayer();
+        return (!this.mustSurvive() || stateForPlacement.canSurvive(context.getLevel(), context.getClickedPos()))
+            && context.getLevel().isUnobstructed(stateForPlacement, context.getClickedPos(), CollisionContext.placementContext(player));
     }
 
     protected boolean mustSurvive() {
         return true;
     }
 
-    protected boolean placeBlock(BlockPlaceContext blockPlaceContext, BlockState blockState) {
-        return blockPlaceContext.getLevel().setBlock(blockPlaceContext.getClickedPos(), blockState, 11);
+    protected boolean placeBlock(final BlockPlaceContext context, final BlockState placementState) {
+        return context.getLevel().setBlock(context.getClickedPos(), placementState, 11);
     }
 
-    public static boolean updateCustomBlockEntityTag(Level level, @Nullable Player player, BlockPos blockPos, ItemStack itemStack) {
+    public static boolean updateCustomBlockEntityTag(final Level level, final @Nullable Player player, final BlockPos pos, final ItemStack itemStack) {
         if (level.isClientSide()) {
             return false;
         }
 
-        TypedEntityData<BlockEntityType<?>> typedEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
-        if (typedEntityData != null) {
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
+        TypedEntityData<BlockEntityType<?>> customData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (customData != null) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
             if (blockEntity != null) {
-                BlockEntityType<?> blockEntityType = blockEntity.getType();
-                if (blockEntityType != typedEntityData.type()) {
+                BlockEntityType<?> type = blockEntity.getType();
+                if (type != customData.type()) {
                     return false;
                 }
 
-                if (!blockEntityType.onlyOpCanSetNbt() || player != null && player.canUseGameMasterBlocks()) {
-                    return typedEntityData.loadInto(blockEntity, level.registryAccess());
+                if (!type.onlyOpCanSetNbt() || player != null && player.canUseGameMasterBlocks()) {
+                    return customData.loadInto(blockEntity, level.registryAccess());
                 }
 
                 return false;
@@ -172,11 +172,11 @@ public class BlockItem extends Item {
     }
 
     @Override
-    public boolean shouldPrintOpWarning(ItemStack itemStack, @Nullable Player player) {
+    public boolean shouldPrintOpWarning(final ItemStack stack, final @Nullable Player player) {
         if (player != null && player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-            TypedEntityData<BlockEntityType<?>> typedEntityData = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
-            if (typedEntityData != null) {
-                return typedEntityData.type().onlyOpCanSetNbt();
+            TypedEntityData<BlockEntityType<?>> blockEntityData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
+            if (blockEntityData != null) {
+                return blockEntityData.type().onlyOpCanSetNbt();
             }
         }
 
@@ -187,7 +187,7 @@ public class BlockItem extends Item {
         return this.block;
     }
 
-    public void registerBlocks(Map<Block, Item> map, Item item) {
+    public void registerBlocks(final Map<Block, Item> map, final Item item) {
         map.put(this.getBlock(), item);
     }
 
@@ -197,20 +197,20 @@ public class BlockItem extends Item {
     }
 
     @Override
-    public void onDestroyed(ItemEntity itemEntity) {
-        ItemContainerContents itemContainerContents = itemEntity.getItem().set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        if (itemContainerContents != null) {
-            ItemUtils.onContainerDestroyed(itemEntity, itemContainerContents.nonEmptyItemsCopy());
+    public void onDestroyed(final ItemEntity entity) {
+        ItemContainerContents container = entity.getItem().set(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        if (container != null) {
+            ItemUtils.onContainerDestroyed(entity, container.nonEmptyItemsCopy());
         }
     }
 
-    public static void setBlockEntityData(ItemStack itemStack, BlockEntityType<?> blockEntityType, TagValueOutput tagValueOutput) {
-        tagValueOutput.discard("id");
-        if (tagValueOutput.isEmpty()) {
-            itemStack.remove(DataComponents.BLOCK_ENTITY_DATA);
+    public static void setBlockEntityData(final ItemStack stack, final BlockEntityType<?> type, final TagValueOutput output) {
+        output.discard("id");
+        if (output.isEmpty()) {
+            stack.remove(DataComponents.BLOCK_ENTITY_DATA);
         } else {
-            BlockEntity.addEntityType(tagValueOutput, blockEntityType);
-            itemStack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(blockEntityType, tagValueOutput.buildResult()));
+            BlockEntity.addEntityType(output, type);
+            stack.set(DataComponents.BLOCK_ENTITY_DATA, TypedEntityData.of(type, output.buildResult()));
         }
     }
 

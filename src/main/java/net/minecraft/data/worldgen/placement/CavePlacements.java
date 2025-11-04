@@ -47,85 +47,85 @@ public class CavePlacements {
     public static final ResourceKey<PlacedFeature> SCULK_PATCH_ANCIENT_CITY = PlacementUtils.createKey("sculk_patch_ancient_city");
     public static final ResourceKey<PlacedFeature> SCULK_VEIN = PlacementUtils.createKey("sculk_vein");
 
-    public static void bootstrap(BootstrapContext<PlacedFeature> bootstrapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
-        Holder<ConfiguredFeature<?, ?>> holder = holderGetter.getOrThrow(CaveFeatures.MONSTER_ROOM);
-        Holder<ConfiguredFeature<?, ?>> holder2 = holderGetter.getOrThrow(CaveFeatures.FOSSIL_COAL);
-        Holder<ConfiguredFeature<?, ?>> holder3 = holderGetter.getOrThrow(CaveFeatures.FOSSIL_DIAMONDS);
-        Holder<ConfiguredFeature<?, ?>> holder4 = holderGetter.getOrThrow(CaveFeatures.DRIPSTONE_CLUSTER);
-        Holder<ConfiguredFeature<?, ?>> holder5 = holderGetter.getOrThrow(CaveFeatures.LARGE_DRIPSTONE);
-        Holder<ConfiguredFeature<?, ?>> holder6 = holderGetter.getOrThrow(CaveFeatures.POINTED_DRIPSTONE);
-        Holder<ConfiguredFeature<?, ?>> holder7 = holderGetter.getOrThrow(CaveFeatures.UNDERWATER_MAGMA);
-        Holder<ConfiguredFeature<?, ?>> holder8 = holderGetter.getOrThrow(CaveFeatures.GLOW_LICHEN);
-        Holder<ConfiguredFeature<?, ?>> holder9 = holderGetter.getOrThrow(CaveFeatures.ROOTED_AZALEA_TREE);
-        Holder<ConfiguredFeature<?, ?>> holder10 = holderGetter.getOrThrow(CaveFeatures.CAVE_VINE);
-        Holder<ConfiguredFeature<?, ?>> holder11 = holderGetter.getOrThrow(CaveFeatures.MOSS_PATCH);
-        Holder<ConfiguredFeature<?, ?>> holder12 = holderGetter.getOrThrow(CaveFeatures.LUSH_CAVES_CLAY);
-        Holder<ConfiguredFeature<?, ?>> holder13 = holderGetter.getOrThrow(CaveFeatures.MOSS_PATCH_CEILING);
-        Holder<ConfiguredFeature<?, ?>> holder14 = holderGetter.getOrThrow(CaveFeatures.SPORE_BLOSSOM);
-        Holder<ConfiguredFeature<?, ?>> holder15 = holderGetter.getOrThrow(VegetationFeatures.VINES);
-        Holder<ConfiguredFeature<?, ?>> holder16 = holderGetter.getOrThrow(CaveFeatures.AMETHYST_GEODE);
-        Holder<ConfiguredFeature<?, ?>> holder17 = holderGetter.getOrThrow(CaveFeatures.SCULK_PATCH_DEEP_DARK);
-        Holder<ConfiguredFeature<?, ?>> holder18 = holderGetter.getOrThrow(CaveFeatures.SCULK_PATCH_ANCIENT_CITY);
-        Holder<ConfiguredFeature<?, ?>> holder19 = holderGetter.getOrThrow(CaveFeatures.SCULK_VEIN);
+    public static void bootstrap(final BootstrapContext<PlacedFeature> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
+        Holder<ConfiguredFeature<?, ?>> monsterRoom = configuredFeatures.getOrThrow(CaveFeatures.MONSTER_ROOM);
+        Holder<ConfiguredFeature<?, ?>> fossilCoal = configuredFeatures.getOrThrow(CaveFeatures.FOSSIL_COAL);
+        Holder<ConfiguredFeature<?, ?>> fossilDiamonds = configuredFeatures.getOrThrow(CaveFeatures.FOSSIL_DIAMONDS);
+        Holder<ConfiguredFeature<?, ?>> dripstoneCluster = configuredFeatures.getOrThrow(CaveFeatures.DRIPSTONE_CLUSTER);
+        Holder<ConfiguredFeature<?, ?>> largeDripstone = configuredFeatures.getOrThrow(CaveFeatures.LARGE_DRIPSTONE);
+        Holder<ConfiguredFeature<?, ?>> pointedDripstone = configuredFeatures.getOrThrow(CaveFeatures.POINTED_DRIPSTONE);
+        Holder<ConfiguredFeature<?, ?>> underwaterMagma = configuredFeatures.getOrThrow(CaveFeatures.UNDERWATER_MAGMA);
+        Holder<ConfiguredFeature<?, ?>> glowLichen = configuredFeatures.getOrThrow(CaveFeatures.GLOW_LICHEN);
+        Holder<ConfiguredFeature<?, ?>> rootedAzaleaTree = configuredFeatures.getOrThrow(CaveFeatures.ROOTED_AZALEA_TREE);
+        Holder<ConfiguredFeature<?, ?>> caveVine = configuredFeatures.getOrThrow(CaveFeatures.CAVE_VINE);
+        Holder<ConfiguredFeature<?, ?>> mossPatch = configuredFeatures.getOrThrow(CaveFeatures.MOSS_PATCH);
+        Holder<ConfiguredFeature<?, ?>> lushCavesClay = configuredFeatures.getOrThrow(CaveFeatures.LUSH_CAVES_CLAY);
+        Holder<ConfiguredFeature<?, ?>> mossPatchCeiling = configuredFeatures.getOrThrow(CaveFeatures.MOSS_PATCH_CEILING);
+        Holder<ConfiguredFeature<?, ?>> sporeBlossom = configuredFeatures.getOrThrow(CaveFeatures.SPORE_BLOSSOM);
+        Holder<ConfiguredFeature<?, ?>> vines = configuredFeatures.getOrThrow(VegetationFeatures.VINES);
+        Holder<ConfiguredFeature<?, ?>> amethystGeode = configuredFeatures.getOrThrow(CaveFeatures.AMETHYST_GEODE);
+        Holder<ConfiguredFeature<?, ?>> sculkPatchDeepDark = configuredFeatures.getOrThrow(CaveFeatures.SCULK_PATCH_DEEP_DARK);
+        Holder<ConfiguredFeature<?, ?>> sculkPatchAncientCity = configuredFeatures.getOrThrow(CaveFeatures.SCULK_PATCH_ANCIENT_CITY);
+        Holder<ConfiguredFeature<?, ?>> sculkVein = configuredFeatures.getOrThrow(CaveFeatures.SCULK_VEIN);
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             MONSTER_ROOM,
-            holder,
+            monsterRoom,
             CountPlacement.of(10),
             InSquarePlacement.spread(),
             HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.top()),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             MONSTER_ROOM_DEEP,
-            holder,
+            monsterRoom,
             CountPlacement.of(4),
             InSquarePlacement.spread(),
             HeightRangePlacement.uniform(VerticalAnchor.aboveBottom(6), VerticalAnchor.absolute(-1)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             FOSSIL_UPPER,
-            holder2,
+            fossilCoal,
             RarityFilter.onAverageOnceEvery(64),
             InSquarePlacement.spread(),
             HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.top()),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             FOSSIL_LOWER,
-            holder3,
+            fossilDiamonds,
             RarityFilter.onAverageOnceEvery(64),
             InSquarePlacement.spread(),
             HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(-8)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             DRIPSTONE_CLUSTER,
-            holder4,
+            dripstoneCluster,
             CountPlacement.of(UniformInt.of(48, 96)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             LARGE_DRIPSTONE,
-            holder5,
+            largeDripstone,
             CountPlacement.of(UniformInt.of(10, 48)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             POINTED_DRIPSTONE,
-            holder6,
+            pointedDripstone,
             CountPlacement.of(UniformInt.of(192, 256)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
@@ -134,9 +134,9 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             UNDERWATER_MAGMA,
-            holder7,
+            underwaterMagma,
             CountPlacement.of(UniformInt.of(44, 52)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
@@ -144,9 +144,9 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             GLOW_LICHEN,
-            holder8,
+            glowLichen,
             CountPlacement.of(UniformInt.of(104, 157)),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             InSquarePlacement.spread(),
@@ -154,9 +154,9 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             ROOTED_AZALEA_TREE,
-            holder9,
+            rootedAzaleaTree,
             CountPlacement.of(UniformInt.of(1, 2)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
@@ -165,9 +165,9 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             CAVE_VINES,
-            holder10,
+            caveVine,
             CountPlacement.of(188),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
@@ -176,9 +176,9 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             LUSH_CAVES_VEGETATION,
-            holder11,
+            mossPatch,
             CountPlacement.of(125),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
@@ -187,9 +187,9 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             LUSH_CAVES_CLAY,
-            holder12,
+            lushCavesClay,
             CountPlacement.of(62),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
@@ -198,9 +198,9 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             LUSH_CAVES_CEILING_VEGETATION,
-            holder13,
+            mossPatchCeiling,
             CountPlacement.of(125),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
@@ -209,9 +209,9 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             SPORE_BLOSSOM,
-            holder14,
+            sporeBlossom,
             CountPlacement.of(25),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
@@ -220,37 +220,37 @@ public class CavePlacements {
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             CLASSIC_VINES,
-            holder15,
+            vines,
             CountPlacement.of(256),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             AMETHYST_GEODE,
-            holder16,
+            amethystGeode,
             RarityFilter.onAverageOnceEvery(24),
             InSquarePlacement.spread(),
             HeightRangePlacement.uniform(VerticalAnchor.aboveBottom(6), VerticalAnchor.absolute(30)),
             BiomeFilter.biome()
         );
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             SCULK_PATCH_DEEP_DARK,
-            holder17,
+            sculkPatchDeepDark,
             CountPlacement.of(ConstantInt.of(256)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,
             BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, SCULK_PATCH_ANCIENT_CITY, holder18);
+        PlacementUtils.register(context, SCULK_PATCH_ANCIENT_CITY, sculkPatchAncientCity);
         PlacementUtils.register(
-            bootstrapContext,
+            context,
             SCULK_VEIN,
-            holder19,
+            sculkVein,
             CountPlacement.of(UniformInt.of(204, 250)),
             InSquarePlacement.spread(),
             PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT,

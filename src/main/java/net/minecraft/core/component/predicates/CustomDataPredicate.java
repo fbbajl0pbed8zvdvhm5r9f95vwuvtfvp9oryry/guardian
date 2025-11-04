@@ -1,19 +1,19 @@
 package net.minecraft.core.component.predicates;
 
 import com.mojang.serialization.Codec;
-import net.minecraft.advancements.critereon.NbtPredicate;
+import net.minecraft.advancements.criterion.NbtPredicate;
 import net.minecraft.core.component.DataComponentGetter;
 
 public record CustomDataPredicate(NbtPredicate value) implements DataComponentPredicate {
     public static final Codec<CustomDataPredicate> CODEC = NbtPredicate.CODEC.xmap(CustomDataPredicate::new, CustomDataPredicate::value);
 
     @Override
-    public boolean matches(DataComponentGetter dataComponentGetter) {
-        return this.value.matches(dataComponentGetter);
+    public boolean matches(final DataComponentGetter components) {
+        return this.value.matches(components);
     }
 
-    public static CustomDataPredicate customData(NbtPredicate nbtPredicate) {
-        return new CustomDataPredicate(nbtPredicate);
+    public static CustomDataPredicate customData(final NbtPredicate value) {
+        return new CustomDataPredicate(value);
     }
 }
 

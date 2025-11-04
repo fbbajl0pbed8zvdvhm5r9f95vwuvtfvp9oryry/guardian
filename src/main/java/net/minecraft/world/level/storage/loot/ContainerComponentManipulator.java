@@ -11,40 +11,40 @@ public interface ContainerComponentManipulator<T> {
 
     T empty();
 
-    T setContents(T object, Stream<ItemStack> stream);
+    T setContents(T component, Stream<ItemStack> newContents);
 
-    Stream<ItemStack> getContents(T object);
+    Stream<ItemStack> getContents(T component);
 
-    default void setContents(ItemStack itemStack, T object, Stream<ItemStack> stream) {
-        T object2 = itemStack.getOrDefault(this.type(), object);
-        T object3 = this.setContents(object2, stream);
-        itemStack.set(this.type(), object3);
+    default void setContents(final ItemStack itemStack, final T defaultValue, final Stream<ItemStack> newContents) {
+        T currentValue = itemStack.getOrDefault(this.type(), defaultValue);
+        T newValue = this.setContents(currentValue, newContents);
+        itemStack.set(this.type(), newValue);
     }
 
-    default void setContents(ItemStack itemStack, Stream<ItemStack> stream) {
-        this.setContents(itemStack, this.empty(), stream);
+    default void setContents(final ItemStack itemStack, final Stream<ItemStack> newContents) {
+        this.setContents(itemStack, this.empty(), newContents);
     }
 
-    default void modifyItems(ItemStack itemStack, UnaryOperator<ItemStack> unaryOperator) {
-        T object = itemStack.get(this.type());
-        if (object != null) {
-            UnaryOperator<ItemStack> unaryOperator2 = itemStackx -> {
-                if (itemStackx.isEmpty()) {
-                    return itemStackx;
+    default void modifyItems(final ItemStack itemStack, final UnaryOperator<ItemStack> modifier) {
+        T contents = itemStack.get(this.type());
+        if (contents != null) {
+            UnaryOperator<ItemStack> nonEmptyModifier = currentItemStack -> {
+                if (currentItemStack.isEmpty()) {
+                    return currentItemStack;
                 }
 
-                ItemStack itemStack2 = unaryOperator.apply(itemStackx);
-                itemStack2.limitSize(itemStack2.getMaxStackSize());
-                return itemStack2;
+                ItemStack newItemStack = modifier.apply(currentItemStack);
+                newItemStack.limitSize(newItemStack.getMaxStackSize());
+                return newItemStack;
             };
-            this.setContents(itemStack, this.getContents(object).map(unaryOperator2));
+            this.setContents(itemStack, this.getContents(contents).map(nonEmptyModifier));
         }
     }
 
-    default SlotCollection getSlots(ItemStack itemStack) {
+    default SlotCollection getSlots(final ItemStack itemStack) {
         return () -> {
-            T object = itemStack.get(this.type());
-            return object != null ? this.getContents(object).filter(itemStackxx -> !itemStackxx.isEmpty()) : Stream.empty();
+            T contents = itemStack.get(this.type());
+            return contents != null ? this.getContents(contents).filter(stack -> !stack.isEmpty()) : Stream.empty();
         };
     }
 }

@@ -56,273 +56,178 @@ public class LevelEventHandler {
     private final ClientLevel level;
     private final Map<BlockPos, SoundInstance> playingJukeboxSongs = new HashMap<>();
 
-    public LevelEventHandler(Minecraft minecraft, ClientLevel clientLevel) {
+    public LevelEventHandler(final Minecraft minecraft, final ClientLevel level) {
         this.minecraft = minecraft;
-        this.level = clientLevel;
+        this.level = level;
     }
 
-    public void globalLevelEvent(int i, BlockPos blockPos, int j) {
-        switch (i) {
+    public void globalLevelEvent(final int type, final BlockPos pos, final int data) {
+        switch (type) {
             case 1023:
             case 1028:
             case 1038:
                 Camera camera = this.minecraft.gameRenderer.getMainCamera();
                 if (camera.isInitialized()) {
-                    Vec3 vec3 = Vec3.atCenterOf(blockPos).subtract(camera.position()).normalize();
-                    Vec3 vec32 = camera.position().add(vec3.scale(2.0));
-                    if (i == 1023) {
-                        this.level.playLocalSound(vec32.x, vec32.y, vec32.z, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
-                    } else if (i == 1038) {
-                        this.level.playLocalSound(vec32.x, vec32.y, vec32.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
+                    Vec3 directionToEvent = Vec3.atCenterOf(pos).subtract(camera.position()).normalize();
+                    Vec3 soundPos = camera.position().add(directionToEvent.scale(2.0));
+                    if (type == 1023) {
+                        this.level.playLocalSound(soundPos.x, soundPos.y, soundPos.z, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
+                    } else if (type == 1038) {
+                        this.level.playLocalSound(soundPos.x, soundPos.y, soundPos.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
                     } else {
-                        this.level.playLocalSound(vec32.x, vec32.y, vec32.z, SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 5.0F, 1.0F, false);
+                        this.level.playLocalSound(soundPos.x, soundPos.y, soundPos.z, SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 5.0F, 1.0F, false);
                     }
                 }
         }
     }
 
-    public void levelEvent(int i, BlockPos blockPos, int j) {
-        RandomSource randomSource = this.level.random;
-        switch (i) {
+    public void levelEvent(final int eventType, final BlockPos pos, final int data) {
+        RandomSource random = this.level.random;
+        switch (eventType) {
             case 1000:
-                this.level.playLocalSound(blockPos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                this.level.playLocalSound(pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1001:
-                this.level.playLocalSound(blockPos, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 1.0F, 1.2F, false);
+                this.level.playLocalSound(pos, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 1.0F, 1.2F, false);
                 break;
             case 1002:
-                this.level.playLocalSound(blockPos, SoundEvents.DISPENSER_LAUNCH, SoundSource.BLOCKS, 1.0F, 1.2F, false);
+                this.level.playLocalSound(pos, SoundEvents.DISPENSER_LAUNCH, SoundSource.BLOCKS, 1.0F, 1.2F, false);
                 break;
             case 1004:
-                this.level.playLocalSound(blockPos, SoundEvents.FIREWORK_ROCKET_SHOOT, SoundSource.NEUTRAL, 1.0F, 1.2F, false);
+                this.level.playLocalSound(pos, SoundEvents.FIREWORK_ROCKET_SHOOT, SoundSource.NEUTRAL, 1.0F, 1.2F, false);
                 break;
             case 1009:
-                if (j == 0) {
+                if (data == 0) {
                     this.level
                         .playLocalSound(
-                            blockPos,
-                            SoundEvents.FIRE_EXTINGUISH,
-                            SoundSource.BLOCKS,
-                            0.5F,
-                            2.6F + (randomSource.nextFloat() - randomSource.nextFloat()) * 0.8F,
-                            false
+                            pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false
                         );
-                } else if (j == 1) {
+                } else if (data == 1) {
                     this.level
                         .playLocalSound(
-                            blockPos,
-                            SoundEvents.GENERIC_EXTINGUISH_FIRE,
-                            SoundSource.BLOCKS,
-                            0.7F,
-                            1.6F + (randomSource.nextFloat() - randomSource.nextFloat()) * 0.4F,
-                            false
+                            pos, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 0.7F, 1.6F + (random.nextFloat() - random.nextFloat()) * 0.4F, false
                         );
                 }
                 break;
             case 1010:
-                this.level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).get(j).ifPresent(reference -> this.playJukeboxSong(reference, blockPos));
+                this.level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).get(data).ifPresent(song -> this.playJukeboxSong(song, pos));
                 break;
             case 1011:
-                this.stopJukeboxSongAndNotifyNearby(blockPos);
+                this.stopJukeboxSongAndNotifyNearby(pos);
                 break;
             case 1015:
                 this.level
-                    .playLocalSound(
-                        blockPos,
-                        SoundEvents.GHAST_WARN,
-                        SoundSource.HOSTILE,
-                        10.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
-                    );
+                    .playLocalSound(pos, SoundEvents.GHAST_WARN, SoundSource.HOSTILE, 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1016:
                 this.level
-                    .playLocalSound(
-                        blockPos,
-                        SoundEvents.GHAST_SHOOT,
-                        SoundSource.HOSTILE,
-                        10.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
-                    );
+                    .playLocalSound(pos, SoundEvents.GHAST_SHOOT, SoundSource.HOSTILE, 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1017:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.ENDER_DRAGON_SHOOT,
-                        SoundSource.HOSTILE,
-                        10.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.HOSTILE, 10.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1018:
                 this.level
-                    .playLocalSound(
-                        blockPos,
-                        SoundEvents.BLAZE_SHOOT,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
-                    );
+                    .playLocalSound(pos, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1019:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1020:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.ZOMBIE_ATTACK_IRON_DOOR,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1021:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1022:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.WITHER_BREAK_BLOCK,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.WITHER_BREAK_BLOCK, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1024:
                 this.level
-                    .playLocalSound(
-                        blockPos,
-                        SoundEvents.WITHER_SHOOT,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
-                    );
+                    .playLocalSound(pos, SoundEvents.WITHER_SHOOT, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1025:
                 this.level
-                    .playLocalSound(
-                        blockPos,
-                        SoundEvents.BAT_TAKEOFF,
-                        SoundSource.NEUTRAL,
-                        0.05F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
-                    );
+                    .playLocalSound(pos, SoundEvents.BAT_TAKEOFF, SoundSource.NEUTRAL, 0.05F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1026:
                 this.level
-                    .playLocalSound(
-                        blockPos,
-                        SoundEvents.ZOMBIE_INFECT,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
-                    );
+                    .playLocalSound(pos, SoundEvents.ZOMBIE_INFECT, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1027:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.ZOMBIE_VILLAGER_CONVERTED,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.ZOMBIE_VILLAGER_CONVERTED, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1029:
-                this.level.playLocalSound(blockPos, SoundEvents.ANVIL_DESTROY, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
+                this.level.playLocalSound(pos, SoundEvents.ANVIL_DESTROY, SoundSource.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1030:
-                this.level.playLocalSound(blockPos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
+                this.level.playLocalSound(pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1031:
-                this.level.playLocalSound(blockPos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                this.level.playLocalSound(pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.3F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1032:
-                this.minecraft
-                    .getSoundManager()
-                    .play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRAVEL, randomSource.nextFloat() * 0.4F + 0.8F, 0.25F));
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRAVEL, random.nextFloat() * 0.4F + 0.8F, 0.25F));
                 break;
             case 1033:
-                this.level.playLocalSound(blockPos, SoundEvents.CHORUS_FLOWER_GROW, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                this.level.playLocalSound(pos, SoundEvents.CHORUS_FLOWER_GROW, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1034:
-                this.level.playLocalSound(blockPos, SoundEvents.CHORUS_FLOWER_DEATH, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                this.level.playLocalSound(pos, SoundEvents.CHORUS_FLOWER_DEATH, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1035:
-                this.level.playLocalSound(blockPos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                this.level.playLocalSound(pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1039:
-                this.level.playLocalSound(blockPos, SoundEvents.PHANTOM_BITE, SoundSource.HOSTILE, 0.3F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                this.level.playLocalSound(pos, SoundEvents.PHANTOM_BITE, SoundSource.HOSTILE, 0.3F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1040:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.ZOMBIE_CONVERTED_TO_DROWNED,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.ZOMBIE_CONVERTED_TO_DROWNED, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1041:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.HUSK_CONVERTED_TO_ZOMBIE,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.HUSK_CONVERTED_TO_ZOMBIE, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1042:
-                this.level.playLocalSound(blockPos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                this.level.playLocalSound(pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1043:
-                this.level.playLocalSound(blockPos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                this.level.playLocalSound(pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1044:
-                this.level
-                    .playLocalSound(blockPos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                this.level.playLocalSound(pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1045:
                 this.level
-                    .playLocalSound(blockPos, SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.BLOCKS, 2.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
+                    .playLocalSound(pos, SoundEvents.POINTED_DRIPSTONE_LAND, SoundSource.BLOCKS, 2.0F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1046:
                 this.level
                     .playLocalSound(
-                        blockPos,
+                        pos,
                         SoundEvents.POINTED_DRIPSTONE_DRIP_LAVA_INTO_CAULDRON,
                         SoundSource.BLOCKS,
                         2.0F,
@@ -333,7 +238,7 @@ public class LevelEventHandler {
             case 1047:
                 this.level
                     .playLocalSound(
-                        blockPos,
+                        pos,
                         SoundEvents.POINTED_DRIPSTONE_DRIP_WATER_INTO_CAULDRON,
                         SoundSource.BLOCKS,
                         2.0F,
@@ -344,233 +249,219 @@ public class LevelEventHandler {
             case 1048:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.SKELETON_CONVERTED_TO_STRAY,
-                        SoundSource.HOSTILE,
-                        2.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        false
+                        pos, SoundEvents.SKELETON_CONVERTED_TO_STRAY, SoundSource.HOSTILE, 2.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, false
                     );
                 break;
             case 1049:
-                this.level.playLocalSound(blockPos, SoundEvents.CRAFTER_CRAFT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                this.level.playLocalSound(pos, SoundEvents.CRAFTER_CRAFT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1050:
-                this.level.playLocalSound(blockPos, SoundEvents.CRAFTER_FAIL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                this.level.playLocalSound(pos, SoundEvents.CRAFTER_FAIL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 1051:
                 this.level
                     .playLocalSound(
-                        blockPos, SoundEvents.WIND_CHARGE_THROW, SoundSource.BLOCKS, 0.5F, 0.4F / (this.level.getRandom().nextFloat() * 0.4F + 0.8F), false
+                        pos, SoundEvents.WIND_CHARGE_THROW, SoundSource.BLOCKS, 0.5F, 0.4F / (this.level.getRandom().nextFloat() * 0.4F + 0.8F), false
                     );
                 break;
             case 1500:
-                ComposterBlock.handleFill(this.level, blockPos, j > 0);
+                ComposterBlock.handleFill(this.level, pos, data > 0);
                 break;
             case 1501:
                 this.level
-                    .playLocalSound(
-                        blockPos,
-                        SoundEvents.LAVA_EXTINGUISH,
-                        SoundSource.BLOCKS,
-                        0.5F,
-                        2.6F + (randomSource.nextFloat() - randomSource.nextFloat()) * 0.8F,
-                        false
-                    );
+                    .playLocalSound(pos, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false);
 
-                for (int tb = 0; tb < 8; tb++) {
+                for (int i = 0; i < 8; i++) {
                     this.level
                         .addParticle(
-                            ParticleTypes.LARGE_SMOKE,
-                            blockPos.getX() + randomSource.nextDouble(),
-                            blockPos.getY() + 1.2,
-                            blockPos.getZ() + randomSource.nextDouble(),
-                            0.0,
-                            0.0,
-                            0.0
+                            ParticleTypes.LARGE_SMOKE, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0
                         );
                 }
                 break;
             case 1502:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.REDSTONE_TORCH_BURNOUT,
-                        SoundSource.BLOCKS,
-                        0.5F,
-                        2.6F + (randomSource.nextFloat() - randomSource.nextFloat()) * 0.8F,
-                        false
+                        pos, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 0.5F, 2.6F + (random.nextFloat() - random.nextFloat()) * 0.8F, false
                     );
 
-                for (int ub = 0; ub < 5; ub++) {
-                    double vb = blockPos.getX() + randomSource.nextDouble() * 0.6 + 0.2;
-                    double wb = blockPos.getY() + randomSource.nextDouble() * 0.6 + 0.2;
-                    double xb = blockPos.getZ() + randomSource.nextDouble() * 0.6 + 0.2;
-                    this.level.addParticle(ParticleTypes.SMOKE, vb, wb, xb, 0.0, 0.0, 0.0);
+                for (int i = 0; i < 5; i++) {
+                    double x = pos.getX() + random.nextDouble() * 0.6 + 0.2;
+                    double y = pos.getY() + random.nextDouble() * 0.6 + 0.2;
+                    double z = pos.getZ() + random.nextDouble() * 0.6 + 0.2;
+                    this.level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
                 }
                 break;
             case 1503:
-                this.level.playLocalSound(blockPos, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                this.level.playLocalSound(pos, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
 
-                for (int yb = 0; yb < 16; yb++) {
-                    double zb = blockPos.getX() + (5.0 + randomSource.nextDouble() * 6.0) / 16.0;
-                    double ac = blockPos.getY() + 0.8125;
-                    double bc = blockPos.getZ() + (5.0 + randomSource.nextDouble() * 6.0) / 16.0;
-                    this.level.addParticle(ParticleTypes.SMOKE, zb, ac, bc, 0.0, 0.0, 0.0);
+                for (int i = 0; i < 16; i++) {
+                    double x = pos.getX() + (5.0 + random.nextDouble() * 6.0) / 16.0;
+                    double y = pos.getY() + 0.8125;
+                    double z = pos.getZ() + (5.0 + random.nextDouble() * 6.0) / 16.0;
+                    this.level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
                 }
                 break;
             case 1504:
-                PointedDripstoneBlock.spawnDripParticle(this.level, blockPos, this.level.getBlockState(blockPos));
+                PointedDripstoneBlock.spawnDripParticle(this.level, pos, this.level.getBlockState(pos));
                 break;
             case 1505:
-                BoneMealItem.addGrowthParticles(this.level, blockPos, j);
-                this.level.playLocalSound(blockPos, SoundEvents.BONE_MEAL_USE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                BoneMealItem.addGrowthParticles(this.level, pos, data);
+                this.level.playLocalSound(pos, SoundEvents.BONE_MEAL_USE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 2000:
-                this.shootParticles(j, blockPos, randomSource, ParticleTypes.SMOKE);
+                this.shootParticles(data, pos, random, ParticleTypes.SMOKE);
                 break;
             case 2001:
-                BlockState blockState = Block.stateById(j);
+                BlockState blockState = Block.stateById(data);
                 if (!blockState.isAir()) {
                     SoundType soundType = blockState.getSoundType();
                     this.level
                         .playLocalSound(
-                            blockPos, soundType.getBreakSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F, false
+                            pos, soundType.getBreakSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F, false
                         );
                 }
 
-                this.level.addDestroyBlockEffect(blockPos, blockState);
+                this.level.addDestroyBlockEffect(pos, blockState);
                 break;
             case 2002:
             case 2007:
-                Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
+                Vec3 particlePos = Vec3.atBottomCenterOf(pos);
 
-                for (int l = 0; l < 8; l++) {
+                for (int i = 0; i < 8; i++) {
                     this.level
                         .addParticle(
                             new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.SPLASH_POTION)),
-                            vec3.x,
-                            vec3.y,
-                            vec3.z,
-                            randomSource.nextGaussian() * 0.15,
-                            randomSource.nextDouble() * 0.2,
-                            randomSource.nextGaussian() * 0.15
+                            particlePos.x,
+                            particlePos.y,
+                            particlePos.z,
+                            random.nextGaussian() * 0.15,
+                            random.nextDouble() * 0.2,
+                            random.nextGaussian() * 0.15
                         );
                 }
 
-                float h = (j >> 16 & 0xFF) / 255.0F;
-                float m = (j >> 8 & 0xFF) / 255.0F;
-                float n = (j >> 0 & 0xFF) / 255.0F;
-                ParticleType<SpellParticleOption> particleType = i == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
+                float red = (data >> 16 & 0xFF) / 255.0F;
+                float green = (data >> 8 & 0xFF) / 255.0F;
+                float blue = (data >> 0 & 0xFF) / 255.0F;
+                ParticleType<SpellParticleOption> particleType = eventType == 2007 ? ParticleTypes.INSTANT_EFFECT : ParticleTypes.EFFECT;
 
-                for (int o = 0; o < 100; o++) {
-                    double p = randomSource.nextDouble() * 4.0;
-                    double q = randomSource.nextDouble() * Math.PI * 2.0;
-                    double r = Math.cos(q) * p;
-                    double s = 0.01 + randomSource.nextDouble() * 0.5;
-                    double t = Math.sin(q) * p;
-                    float u = 0.75F + randomSource.nextFloat() * 0.25F;
-                    SpellParticleOption spellParticleOption = SpellParticleOption.create(particleType, h * u, m * u, n * u, (float)p);
-                    this.level.addParticle(spellParticleOption, vec3.x + r * 0.1, vec3.y + 0.3, vec3.z + t * 0.1, r, s, t);
+                for (int i = 0; i < 100; i++) {
+                    double dist = random.nextDouble() * 4.0;
+                    double angle = random.nextDouble() * Math.PI * 2.0;
+                    double velocityX = Math.cos(angle) * dist;
+                    double velocityY = 0.01 + random.nextDouble() * 0.5;
+                    double velocityZ = Math.sin(angle) * dist;
+                    float randomBrightness = 0.75F + random.nextFloat() * 0.25F;
+                    SpellParticleOption particle = SpellParticleOption.create(
+                        particleType, red * randomBrightness, green * randomBrightness, blue * randomBrightness, (float)dist
+                    );
+                    this.level
+                        .addParticle(
+                            particle, particlePos.x + velocityX * 0.1, particlePos.y + 0.3, particlePos.z + velocityZ * 0.1, velocityX, velocityY, velocityZ
+                        );
                 }
 
-                this.level.playLocalSound(blockPos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
+                this.level.playLocalSound(pos, SoundEvents.SPLASH_POTION_BREAK, SoundSource.NEUTRAL, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2003:
-                double d = blockPos.getX() + 0.5;
-                double e = blockPos.getY();
-                double f = blockPos.getZ() + 0.5;
+                double x = pos.getX() + 0.5;
+                double y = pos.getY();
+                double z = pos.getZ() + 0.5;
 
-                for (int k = 0; k < 8; k++) {
+                for (int i = 0; i < 8; i++) {
                     this.level
                         .addParticle(
                             new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)),
-                            d,
-                            e,
-                            f,
-                            randomSource.nextGaussian() * 0.15,
-                            randomSource.nextDouble() * 0.2,
-                            randomSource.nextGaussian() * 0.15
+                            x,
+                            y,
+                            z,
+                            random.nextGaussian() * 0.15,
+                            random.nextDouble() * 0.2,
+                            random.nextGaussian() * 0.15
                         );
                 }
 
-                for (double g = 0.0; g < Math.PI * 2; g += Math.PI / 20) {
+                for (double angle = 0.0; angle < Math.PI * 2; angle += Math.PI / 20) {
                     this.level
-                        .addParticle(ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -5.0, 0.0, Math.sin(g) * -5.0);
+                        .addParticle(
+                            ParticleTypes.PORTAL,
+                            x + Math.cos(angle) * 5.0,
+                            y - 0.4,
+                            z + Math.sin(angle) * 5.0,
+                            Math.cos(angle) * -5.0,
+                            0.0,
+                            Math.sin(angle) * -5.0
+                        );
                     this.level
-                        .addParticle(ParticleTypes.PORTAL, d + Math.cos(g) * 5.0, e - 0.4, f + Math.sin(g) * 5.0, Math.cos(g) * -7.0, 0.0, Math.sin(g) * -7.0);
+                        .addParticle(
+                            ParticleTypes.PORTAL,
+                            x + Math.cos(angle) * 5.0,
+                            y - 0.4,
+                            z + Math.sin(angle) * 5.0,
+                            Math.cos(angle) * -7.0,
+                            0.0,
+                            Math.sin(angle) * -7.0
+                        );
                 }
                 break;
             case 2004:
-                for (int v = 0; v < 20; v++) {
-                    double w = blockPos.getX() + 0.5 + (randomSource.nextDouble() - 0.5) * 2.0;
-                    double x = blockPos.getY() + 0.5 + (randomSource.nextDouble() - 0.5) * 2.0;
-                    double y = blockPos.getZ() + 0.5 + (randomSource.nextDouble() - 0.5) * 2.0;
-                    this.level.addParticle(ParticleTypes.SMOKE, w, x, y, 0.0, 0.0, 0.0);
-                    this.level.addParticle(ParticleTypes.FLAME, w, x, y, 0.0, 0.0, 0.0);
+                for (int i = 0; i < 20; i++) {
+                    double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
+                    double y = pos.getY() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
+                    double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 2.0;
+                    this.level.addParticle(ParticleTypes.SMOKE, x, y, z, 0.0, 0.0, 0.0);
+                    this.level.addParticle(ParticleTypes.FLAME, x, y, z, 0.0, 0.0, 0.0);
                 }
                 break;
             case 2006:
-                for (int cc = 0; cc < 200; cc++) {
-                    float dc = randomSource.nextFloat() * 4.0F;
-                    float ec = randomSource.nextFloat() * (float) (Math.PI * 2);
-                    double fc = Mth.cos(ec) * dc;
-                    double gc = 0.01 + randomSource.nextDouble() * 0.5;
-                    double hc = Mth.sin(ec) * dc;
+                for (int i = 0; i < 200; i++) {
+                    float dist = random.nextFloat() * 4.0F;
+                    float angle = random.nextFloat() * (float) (Math.PI * 2);
+                    double velocityX = Mth.cos(angle) * dist;
+                    double velocityY = 0.01 + random.nextDouble() * 0.5;
+                    double velocityZ = Mth.sin(angle) * dist;
                     this.level
                         .addParticle(
-                            PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, dc),
-                            blockPos.getX() + fc * 0.1,
-                            blockPos.getY() + 0.3,
-                            blockPos.getZ() + hc * 0.1,
-                            fc,
-                            gc,
-                            hc
+                            PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, dist),
+                            pos.getX() + velocityX * 0.1,
+                            pos.getY() + 0.3,
+                            pos.getZ() + velocityZ * 0.1,
+                            velocityX,
+                            velocityY,
+                            velocityZ
                         );
                 }
 
-                if (j == 1) {
-                    this.level
-                        .playLocalSound(blockPos, SoundEvents.DRAGON_FIREBALL_EXPLODE, SoundSource.HOSTILE, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
+                if (data == 1) {
+                    this.level.playLocalSound(pos, SoundEvents.DRAGON_FIREBALL_EXPLODE, SoundSource.HOSTILE, 1.0F, random.nextFloat() * 0.1F + 0.9F, false);
                 }
                 break;
             case 2008:
-                this.level.addParticle(ParticleTypes.EXPLOSION, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                this.level.addParticle(ParticleTypes.EXPLOSION, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 break;
             case 2009:
-                for (int ic = 0; ic < 8; ic++) {
+                for (int i = 0; i < 8; i++) {
                     this.level
-                        .addParticle(
-                            ParticleTypes.CLOUD,
-                            blockPos.getX() + randomSource.nextDouble(),
-                            blockPos.getY() + 1.2,
-                            blockPos.getZ() + randomSource.nextDouble(),
-                            0.0,
-                            0.0,
-                            0.0
-                        );
+                        .addParticle(ParticleTypes.CLOUD, pos.getX() + random.nextDouble(), pos.getY() + 1.2, pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
                 }
                 break;
             case 2010:
-                this.shootParticles(j, blockPos, randomSource, ParticleTypes.WHITE_SMOKE);
+                this.shootParticles(data, pos, random, ParticleTypes.WHITE_SMOKE);
                 break;
             case 2011:
-                ParticleUtils.spawnParticleInBlock(this.level, blockPos, j, ParticleTypes.HAPPY_VILLAGER);
+                ParticleUtils.spawnParticleInBlock(this.level, pos, data, ParticleTypes.HAPPY_VILLAGER);
                 break;
             case 2012:
-                ParticleUtils.spawnParticleInBlock(this.level, blockPos, j, ParticleTypes.HAPPY_VILLAGER);
+                ParticleUtils.spawnParticleInBlock(this.level, pos, data, ParticleTypes.HAPPY_VILLAGER);
                 break;
             case 2013:
-                ParticleUtils.spawnSmashAttackParticles(this.level, blockPos, j);
+                ParticleUtils.spawnSmashAttackParticles(this.level, pos, data);
                 break;
             case 3000:
-                this.level
-                    .addAlwaysVisibleParticle(
-                        ParticleTypes.EXPLOSION_EMITTER, true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0
-                    );
+                this.level.addAlwaysVisibleParticle(ParticleTypes.EXPLOSION_EMITTER, true, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 this.level
                     .playLocalSound(
-                        blockPos,
+                        pos,
                         SoundEvents.END_GATEWAY_SPAWN,
                         SoundSource.BLOCKS,
                         10.0F,
@@ -579,108 +470,97 @@ public class LevelEventHandler {
                     );
                 break;
             case 3001:
-                this.level
-                    .playLocalSound(blockPos, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 64.0F, 0.8F + this.level.random.nextFloat() * 0.3F, false);
+                this.level.playLocalSound(pos, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 64.0F, 0.8F + this.level.random.nextFloat() * 0.3F, false);
                 break;
             case 3002:
-                if (j >= 0 && j < Direction.Axis.VALUES.length) {
+                if (data >= 0 && data < Direction.Axis.VALUES.length) {
                     ParticleUtils.spawnParticlesAlongAxis(
-                        Direction.Axis.VALUES[j], this.level, blockPos, 0.125, ParticleTypes.ELECTRIC_SPARK, UniformInt.of(10, 19)
+                        Direction.Axis.VALUES[data], this.level, pos, 0.125, ParticleTypes.ELECTRIC_SPARK, UniformInt.of(10, 19)
                     );
                 } else {
-                    ParticleUtils.spawnParticlesOnBlockFaces(this.level, blockPos, ParticleTypes.ELECTRIC_SPARK, UniformInt.of(3, 5));
+                    ParticleUtils.spawnParticlesOnBlockFaces(this.level, pos, ParticleTypes.ELECTRIC_SPARK, UniformInt.of(3, 5));
                 }
                 break;
             case 3003:
-                ParticleUtils.spawnParticlesOnBlockFaces(this.level, blockPos, ParticleTypes.WAX_ON, UniformInt.of(3, 5));
-                this.level.playLocalSound(blockPos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                ParticleUtils.spawnParticlesOnBlockFaces(this.level, pos, ParticleTypes.WAX_ON, UniformInt.of(3, 5));
+                this.level.playLocalSound(pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0F, 1.0F, false);
                 break;
             case 3004:
-                ParticleUtils.spawnParticlesOnBlockFaces(this.level, blockPos, ParticleTypes.WAX_OFF, UniformInt.of(3, 5));
+                ParticleUtils.spawnParticlesOnBlockFaces(this.level, pos, ParticleTypes.WAX_OFF, UniformInt.of(3, 5));
                 break;
             case 3005:
-                ParticleUtils.spawnParticlesOnBlockFaces(this.level, blockPos, ParticleTypes.SCRAPE, UniformInt.of(3, 5));
+                ParticleUtils.spawnParticlesOnBlockFaces(this.level, pos, ParticleTypes.SCRAPE, UniformInt.of(3, 5));
                 break;
             case 3006:
-                int db = j >> 6;
-                if (db > 0) {
-                    if (randomSource.nextFloat() < 0.3F + db * 0.1F) {
-                        float eb = 0.15F + 0.02F * db * db * randomSource.nextFloat();
-                        float fb = 0.4F + 0.3F * db * randomSource.nextFloat();
-                        this.level.playLocalSound(blockPos, SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, eb, fb, false);
+                int count = data >> 6;
+                if (count > 0) {
+                    if (random.nextFloat() < 0.3F + count * 0.1F) {
+                        float volume = 0.15F + 0.02F * count * count * random.nextFloat();
+                        float pitch = 0.4F + 0.3F * count * random.nextFloat();
+                        this.level.playLocalSound(pos, SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, volume, pitch, false);
                     }
 
-                    byte b = (byte)(j & 63);
-                    IntProvider intProvider = UniformInt.of(0, db);
-                    float gb = 0.005F;
-                    Supplier<Vec3> supplier = () -> new Vec3(
-                        Mth.nextDouble(randomSource, -0.005F, 0.005F),
-                        Mth.nextDouble(randomSource, -0.005F, 0.005F),
-                        Mth.nextDouble(randomSource, -0.005F, 0.005F)
+                    byte particleData = (byte)(data & 63);
+                    IntProvider repetition = UniformInt.of(0, count);
+                    float speedVar = 0.005F;
+                    Supplier<Vec3> speedSupplier = () -> new Vec3(
+                        Mth.nextDouble(random, -0.005F, 0.005F), Mth.nextDouble(random, -0.005F, 0.005F), Mth.nextDouble(random, -0.005F, 0.005F)
                     );
-                    if (b == 0) {
+                    if (particleData == 0) {
                         for (Direction direction : Direction.values()) {
-                            float hb = direction == Direction.DOWN ? (float) Math.PI : 0.0F;
-                            double ib = direction.getAxis() == Direction.Axis.Y ? 0.65 : 0.57;
+                            float fullBlockRotation = direction == Direction.DOWN ? (float) Math.PI : 0.0F;
+                            double fullBlockFactor = direction.getAxis() == Direction.Axis.Y ? 0.65 : 0.57;
                             ParticleUtils.spawnParticlesOnBlockFace(
-                                this.level, blockPos, new SculkChargeParticleOptions(hb), intProvider, direction, supplier, ib
+                                this.level, pos, new SculkChargeParticleOptions(fullBlockRotation), repetition, direction, speedSupplier, fullBlockFactor
                             );
                         }
                     } else {
-                        for (Direction direction2 : MultifaceBlock.unpack(b)) {
-                            float jb = direction2 == Direction.UP ? (float) Math.PI : 0.0F;
-                            double kb = 0.35;
+                        for (Direction direction : MultifaceBlock.unpack(particleData)) {
+                            float facesBlockRotation = direction == Direction.UP ? (float) Math.PI : 0.0F;
+                            double facesBlockFactor = 0.35;
                             ParticleUtils.spawnParticlesOnBlockFace(
-                                this.level, blockPos, new SculkChargeParticleOptions(jb), intProvider, direction2, supplier, 0.35
+                                this.level, pos, new SculkChargeParticleOptions(facesBlockRotation), repetition, direction, speedSupplier, 0.35
                             );
                         }
                     }
                 } else {
-                    this.level.playLocalSound(blockPos, SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
-                    boolean bl = this.level.getBlockState(blockPos).isCollisionShapeFullBlock(this.level, blockPos);
-                    int lb = bl ? 40 : 20;
-                    float mb = bl ? 0.45F : 0.25F;
-                    float nb = 0.07F;
+                    this.level.playLocalSound(pos, SoundEvents.SCULK_BLOCK_CHARGE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                    boolean isSolid = this.level.getBlockState(pos).isCollisionShapeFullBlock(this.level, pos);
+                    int particleCount = isSolid ? 40 : 20;
+                    float spread = isSolid ? 0.45F : 0.25F;
+                    float speed = 0.07F;
 
-                    for (int ob = 0; ob < lb; ob++) {
-                        float pb = 2.0F * randomSource.nextFloat() - 1.0F;
-                        float qb = 2.0F * randomSource.nextFloat() - 1.0F;
-                        float rb = 2.0F * randomSource.nextFloat() - 1.0F;
+                    for (int i = 0; i < particleCount; i++) {
+                        float velocityX = 2.0F * random.nextFloat() - 1.0F;
+                        float velocityY = 2.0F * random.nextFloat() - 1.0F;
+                        float velocityZ = 2.0F * random.nextFloat() - 1.0F;
                         this.level
                             .addParticle(
                                 ParticleTypes.SCULK_CHARGE_POP,
-                                blockPos.getX() + 0.5 + pb * mb,
-                                blockPos.getY() + 0.5 + qb * mb,
-                                blockPos.getZ() + 0.5 + rb * mb,
-                                pb * 0.07F,
-                                qb * 0.07F,
-                                rb * 0.07F
+                                pos.getX() + 0.5 + velocityX * spread,
+                                pos.getY() + 0.5 + velocityY * spread,
+                                pos.getZ() + 0.5 + velocityZ * spread,
+                                velocityX * 0.07F,
+                                velocityY * 0.07F,
+                                velocityZ * 0.07F
                             );
                     }
                 }
                 break;
             case 3007:
-                for (int sb = 0; sb < 10; sb++) {
+                for (int i = 0; i < 10; i++) {
                     this.level
-                        .addParticle(
-                            new ShriekParticleOption(sb * 5),
-                            blockPos.getX() + 0.5,
-                            blockPos.getY() + SculkShriekerBlock.TOP_Y,
-                            blockPos.getZ() + 0.5,
-                            0.0,
-                            0.0,
-                            0.0
-                        );
+                        .addParticle(new ShriekParticleOption(i * 5), pos.getX() + 0.5, pos.getY() + SculkShriekerBlock.TOP_Y, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
                 }
 
-                BlockState blockState3 = this.level.getBlockState(blockPos);
-                boolean bl2 = blockState3.hasProperty(BlockStateProperties.WATERLOGGED) && blockState3.getValue(BlockStateProperties.WATERLOGGED);
-                if (!bl2) {
+                BlockState state = this.level.getBlockState(pos);
+                boolean isWaterlogged = state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED);
+                if (!isWaterlogged) {
                     this.level
                         .playLocalSound(
-                            blockPos.getX() + 0.5,
-                            blockPos.getY() + SculkShriekerBlock.TOP_Y,
-                            blockPos.getZ() + 0.5,
+                            pos.getX() + 0.5,
+                            pos.getY() + SculkShriekerBlock.TOP_Y,
+                            pos.getZ() + 0.5,
                             SoundEvents.SCULK_SHRIEKER_SHRIEK,
                             SoundSource.BLOCKS,
                             2.0F,
@@ -690,195 +570,156 @@ public class LevelEventHandler {
                 }
                 break;
             case 3008:
-                BlockState blockState2 = Block.stateById(j);
-                if (blockState2.getBlock() instanceof BrushableBlock brushableBlock) {
-                    this.level.playLocalSound(blockPos, brushableBlock.getBrushCompletedSound(), SoundSource.PLAYERS, 1.0F, 1.0F, false);
+                BlockState blockStateForBrushing = Block.stateById(data);
+                if (blockStateForBrushing.getBlock() instanceof BrushableBlock brushableBlock) {
+                    this.level.playLocalSound(pos, brushableBlock.getBrushCompletedSound(), SoundSource.PLAYERS, 1.0F, 1.0F, false);
                 }
 
-                this.level.addDestroyBlockEffect(blockPos, blockState2);
+                this.level.addDestroyBlockEffect(pos, blockStateForBrushing);
                 break;
             case 3009:
-                ParticleUtils.spawnParticlesOnBlockFaces(this.level, blockPos, ParticleTypes.EGG_CRACK, UniformInt.of(3, 6));
+                ParticleUtils.spawnParticlesOnBlockFaces(this.level, pos, ParticleTypes.EGG_CRACK, UniformInt.of(3, 6));
                 break;
             case 3011:
-                TrialSpawner.addSpawnParticles(this.level, blockPos, randomSource, TrialSpawner.FlameParticle.decode(j).particleType);
+                TrialSpawner.addSpawnParticles(this.level, pos, random, TrialSpawner.FlameParticle.decode(data).particleType);
                 break;
             case 3012:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.TRIAL_SPAWNER_SPAWN_MOB,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        true
+                        pos, SoundEvents.TRIAL_SPAWNER_SPAWN_MOB, SoundSource.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                     );
-                TrialSpawner.addSpawnParticles(this.level, blockPos, randomSource, TrialSpawner.FlameParticle.decode(j).particleType);
+                TrialSpawner.addSpawnParticles(this.level, pos, random, TrialSpawner.FlameParticle.decode(data).particleType);
                 break;
             case 3013:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.TRIAL_SPAWNER_DETECT_PLAYER,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        true
+                        pos, SoundEvents.TRIAL_SPAWNER_DETECT_PLAYER, SoundSource.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                     );
-                TrialSpawner.addDetectPlayerParticles(this.level, blockPos, randomSource, j, ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER);
+                TrialSpawner.addDetectPlayerParticles(this.level, pos, random, data, ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER);
                 break;
             case 3014:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.TRIAL_SPAWNER_EJECT_ITEM,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        true
+                        pos, SoundEvents.TRIAL_SPAWNER_EJECT_ITEM, SoundSource.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                     );
-                TrialSpawner.addEjectItemParticles(this.level, blockPos, randomSource);
+                TrialSpawner.addEjectItemParticles(this.level, pos, random);
                 break;
             case 3015:
-                if (this.level.getBlockEntity(blockPos) instanceof VaultBlockEntity vaultBlockEntity) {
+                if (this.level.getBlockEntity(pos) instanceof VaultBlockEntity entity) {
                     VaultBlockEntity.Client.emitActivationParticles(
                         this.level,
-                        vaultBlockEntity.getBlockPos(),
-                        vaultBlockEntity.getBlockState(),
-                        vaultBlockEntity.getSharedData(),
-                        j == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SOUL_FIRE_FLAME
+                        entity.getBlockPos(),
+                        entity.getBlockState(),
+                        entity.getSharedData(),
+                        data == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SOUL_FIRE_FLAME
                     );
                     this.level
                         .playLocalSound(
-                            blockPos,
-                            SoundEvents.VAULT_ACTIVATE,
-                            SoundSource.BLOCKS,
-                            1.0F,
-                            (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                            true
+                            pos, SoundEvents.VAULT_ACTIVATE, SoundSource.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                         );
                 }
                 break;
             case 3016:
-                VaultBlockEntity.Client.emitDeactivationParticles(this.level, blockPos, j == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SOUL_FIRE_FLAME);
+                VaultBlockEntity.Client.emitDeactivationParticles(this.level, pos, data == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SOUL_FIRE_FLAME);
                 this.level
-                    .playLocalSound(
-                        blockPos,
-                        SoundEvents.VAULT_DEACTIVATE,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        true
-                    );
+                    .playLocalSound(pos, SoundEvents.VAULT_DEACTIVATE, SoundSource.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true);
                 break;
             case 3017:
-                TrialSpawner.addEjectItemParticles(this.level, blockPos, randomSource);
+                TrialSpawner.addEjectItemParticles(this.level, pos, random);
                 break;
             case 3018:
-                for (int z = 0; z < 10; z++) {
-                    double ab = randomSource.nextGaussian() * 0.02;
-                    double bb = randomSource.nextGaussian() * 0.02;
-                    double cb = randomSource.nextGaussian() * 0.02;
+                for (int i = 0; i < 10; i++) {
+                    double velocityX = random.nextGaussian() * 0.02;
+                    double velocityY = random.nextGaussian() * 0.02;
+                    double velocityZ = random.nextGaussian() * 0.02;
                     this.level
                         .addParticle(
                             ParticleTypes.POOF,
-                            blockPos.getX() + randomSource.nextDouble(),
-                            blockPos.getY() + randomSource.nextDouble(),
-                            blockPos.getZ() + randomSource.nextDouble(),
-                            ab,
-                            bb,
-                            cb
+                            pos.getX() + random.nextDouble(),
+                            pos.getY() + random.nextDouble(),
+                            pos.getZ() + random.nextDouble(),
+                            velocityX,
+                            velocityY,
+                            velocityZ
                         );
                 }
 
                 this.level
-                    .playLocalSound(
-                        blockPos, SoundEvents.COBWEB_PLACE, SoundSource.BLOCKS, 1.0F, (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F, true
-                    );
+                    .playLocalSound(pos, SoundEvents.COBWEB_PLACE, SoundSource.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true);
                 break;
             case 3019:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.TRIAL_SPAWNER_DETECT_PLAYER,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        true
+                        pos, SoundEvents.TRIAL_SPAWNER_DETECT_PLAYER, SoundSource.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                     );
-                TrialSpawner.addDetectPlayerParticles(this.level, blockPos, randomSource, j, ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER_OMINOUS);
+                TrialSpawner.addDetectPlayerParticles(this.level, pos, random, data, ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER_OMINOUS);
                 break;
             case 3020:
                 this.level
                     .playLocalSound(
-                        blockPos,
+                        pos,
                         SoundEvents.TRIAL_SPAWNER_OMINOUS_ACTIVATE,
                         SoundSource.BLOCKS,
-                        j == 0 ? 0.3F : 1.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
+                        data == 0 ? 0.3F : 1.0F,
+                        (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F,
                         true
                     );
-                TrialSpawner.addDetectPlayerParticles(this.level, blockPos, randomSource, 0, ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER_OMINOUS);
-                TrialSpawner.addBecomeOminousParticles(this.level, blockPos, randomSource);
+                TrialSpawner.addDetectPlayerParticles(this.level, pos, random, 0, ParticleTypes.TRIAL_SPAWNER_DETECTED_PLAYER_OMINOUS);
+                TrialSpawner.addBecomeOminousParticles(this.level, pos, random);
                 break;
             case 3021:
                 this.level
                     .playLocalSound(
-                        blockPos,
-                        SoundEvents.TRIAL_SPAWNER_SPAWN_ITEM,
-                        SoundSource.BLOCKS,
-                        1.0F,
-                        (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F,
-                        true
+                        pos, SoundEvents.TRIAL_SPAWNER_SPAWN_ITEM, SoundSource.BLOCKS, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F, true
                     );
-                TrialSpawner.addSpawnParticles(this.level, blockPos, randomSource, TrialSpawner.FlameParticle.decode(j).particleType);
+                TrialSpawner.addSpawnParticles(this.level, pos, random, TrialSpawner.FlameParticle.decode(data).particleType);
         }
     }
 
-    private void shootParticles(int i, BlockPos blockPos, RandomSource randomSource, SimpleParticleType simpleParticleType) {
-        Direction direction = Direction.from3DDataValue(i);
-        int j = direction.getStepX();
-        int k = direction.getStepY();
-        int l = direction.getStepZ();
+    private void shootParticles(final int data, final BlockPos pos, final RandomSource random, final SimpleParticleType particle) {
+        Direction direction = Direction.from3DDataValue(data);
+        int normalX = direction.getStepX();
+        int normalY = direction.getStepY();
+        int normalZ = direction.getStepZ();
 
-        for (int m = 0; m < 10; m++) {
-            double d = randomSource.nextDouble() * 0.2 + 0.01;
-            double e = blockPos.getX() + j * 0.6 + 0.5 + j * 0.01 + (randomSource.nextDouble() - 0.5) * l * 0.5;
-            double f = blockPos.getY() + k * 0.6 + 0.5 + k * 0.01 + (randomSource.nextDouble() - 0.5) * k * 0.5;
-            double g = blockPos.getZ() + l * 0.6 + 0.5 + l * 0.01 + (randomSource.nextDouble() - 0.5) * j * 0.5;
-            double h = j * d + randomSource.nextGaussian() * 0.01;
-            double n = k * d + randomSource.nextGaussian() * 0.01;
-            double o = l * d + randomSource.nextGaussian() * 0.01;
-            this.level.addParticle(simpleParticleType, e, f, g, h, n, o);
+        for (int i = 0; i < 10; i++) {
+            double pow = random.nextDouble() * 0.2 + 0.01;
+            double x = pos.getX() + normalX * 0.6 + 0.5 + normalX * 0.01 + (random.nextDouble() - 0.5) * normalZ * 0.5;
+            double y = pos.getY() + normalY * 0.6 + 0.5 + normalY * 0.01 + (random.nextDouble() - 0.5) * normalY * 0.5;
+            double z = pos.getZ() + normalZ * 0.6 + 0.5 + normalZ * 0.01 + (random.nextDouble() - 0.5) * normalX * 0.5;
+            double velocityX = normalX * pow + random.nextGaussian() * 0.01;
+            double velocityY = normalY * pow + random.nextGaussian() * 0.01;
+            double velocityZ = normalZ * pow + random.nextGaussian() * 0.01;
+            this.level.addParticle(particle, x, y, z, velocityX, velocityY, velocityZ);
         }
     }
 
-    private void playJukeboxSong(Holder<JukeboxSong> holder, BlockPos blockPos) {
-        this.stopJukeboxSong(blockPos);
-        JukeboxSong jukeboxSong = holder.value();
-        SoundEvent soundEvent = jukeboxSong.soundEvent().value();
-        SoundInstance soundInstance = SimpleSoundInstance.forJukeboxSong(soundEvent, Vec3.atCenterOf(blockPos));
-        this.playingJukeboxSongs.put(blockPos, soundInstance);
-        this.minecraft.getSoundManager().play(soundInstance);
-        this.minecraft.gui.setNowPlaying(jukeboxSong.description());
-        this.notifyNearbyEntities(this.level, blockPos, true);
+    private void playJukeboxSong(final Holder<JukeboxSong> songHolder, final BlockPos pos) {
+        this.stopJukeboxSong(pos);
+        JukeboxSong song = songHolder.value();
+        SoundEvent sound = song.soundEvent().value();
+        SoundInstance instance = SimpleSoundInstance.forJukeboxSong(sound, Vec3.atCenterOf(pos));
+        this.playingJukeboxSongs.put(pos, instance);
+        this.minecraft.getSoundManager().play(instance);
+        this.minecraft.gui.setNowPlaying(song.description());
+        this.notifyNearbyEntities(this.level, pos, true);
     }
 
-    private void stopJukeboxSong(BlockPos blockPos) {
-        SoundInstance soundInstance = this.playingJukeboxSongs.remove(blockPos);
-        if (soundInstance != null) {
-            this.minecraft.getSoundManager().stop(soundInstance);
+    private void stopJukeboxSong(final BlockPos pos) {
+        SoundInstance removedInstance = this.playingJukeboxSongs.remove(pos);
+        if (removedInstance != null) {
+            this.minecraft.getSoundManager().stop(removedInstance);
         }
     }
 
-    private void stopJukeboxSongAndNotifyNearby(BlockPos blockPos) {
-        this.stopJukeboxSong(blockPos);
-        this.notifyNearbyEntities(this.level, blockPos, false);
+    private void stopJukeboxSongAndNotifyNearby(final BlockPos pos) {
+        this.stopJukeboxSong(pos);
+        this.notifyNearbyEntities(this.level, pos, false);
     }
 
-    private void notifyNearbyEntities(Level level, BlockPos blockPos, boolean bl) {
-        for (LivingEntity livingEntity : level.getEntitiesOfClass(LivingEntity.class, new AABB(blockPos).inflate(3.0))) {
-            livingEntity.setRecordPlayingNearby(blockPos, bl);
+    private void notifyNearbyEntities(final Level level, final BlockPos pos, final boolean isPlaying) {
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(3.0))) {
+            entity.setRecordPlayingNearby(pos, isPlaying);
         }
     }
 }

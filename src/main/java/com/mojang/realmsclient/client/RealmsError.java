@@ -25,28 +25,28 @@ public interface RealmsError {
 
     String logMessage();
 
-    static RealmsError parse(int i, String string) {
-        if (i == 429) {
+    static RealmsError parse(final int httpCode, final String payload) {
+        if (httpCode == 429) {
             return RealmsError.CustomError.SERVICE_BUSY;
         }
 
-        if (Strings.isNullOrEmpty(string)) {
-            return RealmsError.CustomError.noPayload(i);
+        if (Strings.isNullOrEmpty(payload)) {
+            return RealmsError.CustomError.noPayload(httpCode);
         }
 
         try {
-            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
-            String string2 = GsonHelper.getAsString(jsonObject, "reason", null);
-            String string3 = GsonHelper.getAsString(jsonObject, "errorMsg", null);
-            int j = GsonHelper.getAsInt(jsonObject, "errorCode", -1);
-            if (string3 != null || string2 != null || j != -1) {
-                return new RealmsError.ErrorWithJsonPayload(i, j != -1 ? j : i, string2, string3);
+            JsonObject object = LenientJsonParser.parse(payload).getAsJsonObject();
+            String errorReason = GsonHelper.getAsString(object, "reason", null);
+            String errorMessage = GsonHelper.getAsString(object, "errorMsg", null);
+            int errorCode = GsonHelper.getAsInt(object, "errorCode", -1);
+            if (errorMessage != null || errorReason != null || errorCode != -1) {
+                return new RealmsError.ErrorWithJsonPayload(httpCode, errorCode != -1 ? errorCode : httpCode, errorReason, errorMessage);
             }
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse RealmsError", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse RealmsError", e);
         }
 
-        return new RealmsError.ErrorWithRawPayload(i, string);
+        return new RealmsError.ErrorWithRawPayload(httpCode, payload);
     }
 
     @Environment(EnvType.CLIENT)
@@ -76,35 +76,35 @@ public interface RealmsError {
         public static final String BODY_TAG = "<body>";
         public static final String CLOSING_BODY_TAG = "</body>";
 
-        public static RealmsError.CustomError unknownCompatibilityResponse(String string) {
-            return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.unknownCompatibility", string));
+        public static RealmsError.CustomError unknownCompatibilityResponse(final String response) {
+            return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.unknownCompatibility", response));
         }
 
         public static RealmsError.CustomError configurationError() {
             return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.configurationError"));
         }
 
-        public static RealmsError.CustomError connectivityError(RealmsHttpException realmsHttpException) {
-            return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.connectivity", realmsHttpException.getMessage()));
+        public static RealmsError.CustomError connectivityError(final RealmsHttpException exception) {
+            return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.connectivity", exception.getMessage()));
         }
 
-        public static RealmsError.CustomError retry(int i) {
-            return new RealmsError.CustomError(i, RETRY_MESSAGE);
+        public static RealmsError.CustomError retry(final int statusCode) {
+            return new RealmsError.CustomError(statusCode, RETRY_MESSAGE);
         }
 
-        public static RealmsError.CustomError noPayload(int i) {
-            return new RealmsError.CustomError(i, null);
+        public static RealmsError.CustomError noPayload(final int statusCode) {
+            return new RealmsError.CustomError(statusCode, null);
         }
 
-        public static RealmsError.CustomError htmlPayload(int i, String string) {
-            int j = string.indexOf("<body>");
-            int k = string.indexOf("</body>");
-            if (j >= 0 && k > j) {
-                return new RealmsError.CustomError(i, Component.literal(string.substring(j + "<body>".length(), k).trim()));
+        public static RealmsError.CustomError htmlPayload(final int statusCode, final String payload) {
+            int bodyStart = payload.indexOf("<body>");
+            int bodyEnd = payload.indexOf("</body>");
+            if (bodyStart >= 0 && bodyEnd > bodyStart) {
+                return new RealmsError.CustomError(statusCode, Component.literal(payload.substring(bodyStart + "<body>".length(), bodyEnd).trim()));
             }
 
-            LOGGER.error("Got an error with an unreadable html body {}", string);
-            return new RealmsError.CustomError(i, null);
+            LOGGER.error("Got an error with an unreadable html body {}", payload);
+            return new RealmsError.CustomError(statusCode, null);
         }
 
         @Override
@@ -134,15 +134,15 @@ public interface RealmsError {
 
         @Override
         public Component errorMessage() {
-            String string = "mco.errorMessage." + this.code;
-            if (I18n.exists(string)) {
-                return Component.translatable(string);
+            String codeTranslationKey = "mco.errorMessage." + this.code;
+            if (I18n.exists(codeTranslationKey)) {
+                return Component.translatable(codeTranslationKey);
             }
 
             if (this.reason != null) {
-                String string2 = "mco.errorReason." + this.reason;
-                if (I18n.exists(string2)) {
-                    return Component.translatable(string2);
+                String reasonTranslationKey = "mco.errorReason." + this.reason;
+                if (I18n.exists(reasonTranslationKey)) {
+                    return Component.translatable(reasonTranslationKey);
                 }
             }
 

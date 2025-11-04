@@ -3,18 +3,18 @@ package net.minecraft.world.level.storage.loot.predicates;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class AllOfCondition extends CompositeLootItemCondition {
     public static final MapCodec<AllOfCondition> CODEC = createCodec(AllOfCondition::new);
     public static final Codec<AllOfCondition> INLINE_CODEC = createInlineCodec(AllOfCondition::new);
 
-    AllOfCondition(List<LootItemCondition> list) {
-        super(list, Util.allOf(list));
+    private AllOfCondition(final List<LootItemCondition> terms) {
+        super(terms, Util.allOf(terms));
     }
 
-    public static AllOfCondition allOf(List<LootItemCondition> list) {
-        return new AllOfCondition(List.copyOf(list));
+    public static AllOfCondition allOf(final List<LootItemCondition> terms) {
+        return new AllOfCondition(List.copyOf(terms));
     }
 
     @Override
@@ -22,24 +22,24 @@ public class AllOfCondition extends CompositeLootItemCondition {
         return LootItemConditions.ALL_OF;
     }
 
-    public static AllOfCondition.Builder allOf(LootItemCondition.Builder... builders) {
-        return new AllOfCondition.Builder(builders);
+    public static AllOfCondition.Builder allOf(final LootItemCondition.Builder... terms) {
+        return new AllOfCondition.Builder(terms);
     }
 
     public static class Builder extends CompositeLootItemCondition.Builder {
-        public Builder(LootItemCondition.Builder... builders) {
-            super(builders);
+        public Builder(final LootItemCondition.Builder... terms) {
+            super(terms);
         }
 
         @Override
-        public AllOfCondition.Builder and(LootItemCondition.Builder builder) {
-            this.addTerm(builder);
+        public AllOfCondition.Builder and(final LootItemCondition.Builder term) {
+            this.addTerm(term);
             return this;
         }
 
         @Override
-        protected LootItemCondition create(List<LootItemCondition> list) {
-            return new AllOfCondition(list);
+        protected LootItemCondition create(final List<LootItemCondition> terms) {
+            return new AllOfCondition(terms);
         }
     }
 }

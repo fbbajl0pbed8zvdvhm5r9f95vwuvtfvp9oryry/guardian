@@ -11,21 +11,21 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SimpleDialogScreen<T extends SimpleDialog> extends DialogScreen<T> {
-    public SimpleDialogScreen(@Nullable Screen screen, T simpleDialog, DialogConnectionAccess dialogConnectionAccess) {
-        super(screen, simpleDialog, dialogConnectionAccess);
+    public SimpleDialogScreen(final @Nullable Screen previousScreen, final T dialog, final DialogConnectionAccess connectionAccess) {
+        super(previousScreen, dialog, connectionAccess);
     }
 
     protected void updateHeaderAndFooter(
-        HeaderAndFooterLayout headerAndFooterLayout, DialogControlSet dialogControlSet, T simpleDialog, DialogConnectionAccess dialogConnectionAccess
+        final HeaderAndFooterLayout layout, final DialogControlSet controlSet, final T dialog, final DialogConnectionAccess connectionAccess
     ) {
-        super.updateHeaderAndFooter(headerAndFooterLayout, dialogControlSet, simpleDialog, dialogConnectionAccess);
-        LinearLayout linearLayout = LinearLayout.horizontal().spacing(8);
+        super.updateHeaderAndFooter(layout, controlSet, dialog, connectionAccess);
+        LinearLayout buttonLayout = LinearLayout.horizontal().spacing(8);
 
-        for (ActionButton actionButton : simpleDialog.mainActions()) {
-            linearLayout.addChild(dialogControlSet.createActionButton(actionButton).build());
+        for (ActionButton action : dialog.mainActions()) {
+            buttonLayout.addChild(controlSet.createActionButton(action).build());
         }
 
-        headerAndFooterLayout.addToFooter(linearLayout);
+        layout.addToFooter(buttonLayout);
     }
 }
 

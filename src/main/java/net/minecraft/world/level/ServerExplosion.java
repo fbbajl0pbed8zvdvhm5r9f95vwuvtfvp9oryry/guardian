@@ -8,11 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.damagesource.DamageSource;
@@ -51,58 +51,58 @@ public class ServerExplosion implements Explosion {
     private final Map<Player, Vec3> hitPlayers = new HashMap<>();
 
     public ServerExplosion(
-        ServerLevel serverLevel,
-        @Nullable Entity entity,
-        @Nullable DamageSource damageSource,
-        @Nullable ExplosionDamageCalculator explosionDamageCalculator,
-        Vec3 vec3,
-        float f,
-        boolean bl,
-        Explosion.BlockInteraction blockInteraction
+        final ServerLevel level,
+        final @Nullable Entity source,
+        final @Nullable DamageSource damageSource,
+        final @Nullable ExplosionDamageCalculator damageCalculator,
+        final Vec3 center,
+        final float radius,
+        final boolean fire,
+        final Explosion.BlockInteraction blockInteraction
     ) {
-        this.level = serverLevel;
-        this.source = entity;
-        this.radius = f;
-        this.center = vec3;
-        this.fire = bl;
+        this.level = level;
+        this.source = source;
+        this.radius = radius;
+        this.center = center;
+        this.fire = fire;
         this.blockInteraction = blockInteraction;
-        this.damageSource = damageSource == null ? serverLevel.damageSources().explosion(this) : damageSource;
-        this.damageCalculator = explosionDamageCalculator == null ? this.makeDamageCalculator(entity) : explosionDamageCalculator;
+        this.damageSource = damageSource == null ? level.damageSources().explosion(this) : damageSource;
+        this.damageCalculator = damageCalculator == null ? this.makeDamageCalculator(source) : damageCalculator;
     }
 
-    private ExplosionDamageCalculator makeDamageCalculator(@Nullable Entity entity) {
-        return entity == null ? EXPLOSION_DAMAGE_CALCULATOR : new EntityBasedExplosionDamageCalculator(entity);
+    private ExplosionDamageCalculator makeDamageCalculator(final @Nullable Entity source) {
+        return source == null ? EXPLOSION_DAMAGE_CALCULATOR : new EntityBasedExplosionDamageCalculator(source);
     }
 
-    public static float getSeenPercent(Vec3 vec3, Entity entity) {
-        AABB aABB = entity.getBoundingBox();
-        double d = 1.0 / ((aABB.maxX - aABB.minX) * 2.0 + 1.0);
-        double e = 1.0 / ((aABB.maxY - aABB.minY) * 2.0 + 1.0);
-        double f = 1.0 / ((aABB.maxZ - aABB.minZ) * 2.0 + 1.0);
-        double g = (1.0 - Math.floor(1.0 / d) * d) / 2.0;
-        double h = (1.0 - Math.floor(1.0 / f) * f) / 2.0;
-        if (!(d < 0.0) && !(e < 0.0) && !(f < 0.0)) {
-            int i = 0;
-            int j = 0;
+    public static float getSeenPercent(final Vec3 center, final Entity entity) {
+        AABB bb = entity.getBoundingBox();
+        double xs = 1.0 / ((bb.maxX - bb.minX) * 2.0 + 1.0);
+        double ys = 1.0 / ((bb.maxY - bb.minY) * 2.0 + 1.0);
+        double zs = 1.0 / ((bb.maxZ - bb.minZ) * 2.0 + 1.0);
+        double xOffset = (1.0 - Math.floor(1.0 / xs) * xs) / 2.0;
+        double zOffset = (1.0 - Math.floor(1.0 / zs) * zs) / 2.0;
+        if (!(xs < 0.0) && !(ys < 0.0) && !(zs < 0.0)) {
+            int hits = 0;
+            int count = 0;
 
-            for (double k = 0.0; k <= 1.0; k += d) {
-                for (double l = 0.0; l <= 1.0; l += e) {
-                    for (double m = 0.0; m <= 1.0; m += f) {
-                        double n = Mth.lerp(k, aABB.minX, aABB.maxX);
-                        double o = Mth.lerp(l, aABB.minY, aABB.maxY);
-                        double p = Mth.lerp(m, aABB.minZ, aABB.maxZ);
-                        Vec3 vec32 = new Vec3(n + g, o, p + h);
-                        if (entity.level().clip(new ClipContext(vec32, vec3, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType()
+            for (double xx = 0.0; xx <= 1.0; xx += xs) {
+                for (double yy = 0.0; yy <= 1.0; yy += ys) {
+                    for (double zz = 0.0; zz <= 1.0; zz += zs) {
+                        double x = Mth.lerp(xx, bb.minX, bb.maxX);
+                        double y = Mth.lerp(yy, bb.minY, bb.maxY);
+                        double z = Mth.lerp(zz, bb.minZ, bb.maxZ);
+                        Vec3 from = new Vec3(x + xOffset, y, z + zOffset);
+                        if (entity.level().clip(new ClipContext(from, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)).getType()
                             == HitResult.Type.MISS) {
-                            i++;
+                            hits++;
                         }
 
-                        j++;
+                        count++;
                     }
                 }
             }
 
-            return (float)i / j;
+            return (float)hits / count;
         } else {
             return 0.0F;
         }
@@ -119,144 +119,146 @@ public class ServerExplosion implements Explosion {
     }
 
     private List<BlockPos> calculateExplodedPositions() {
-        Set<BlockPos> set = new HashSet<>();
-        int i = 16;
+        Set<BlockPos> toBlowSet = new HashSet<>();
+        int size = 16;
 
-        for (int j = 0; j < 16; j++) {
-            for (int k = 0; k < 16; k++) {
-                for (int l = 0; l < 16; l++) {
-                    if (j == 0 || j == 15 || k == 0 || k == 15 || l == 0 || l == 15) {
-                        double d = j / 15.0F * 2.0F - 1.0F;
-                        double e = k / 15.0F * 2.0F - 1.0F;
-                        double f = l / 15.0F * 2.0F - 1.0F;
-                        double g = Math.sqrt(d * d + e * e + f * f);
-                        d /= g;
-                        e /= g;
-                        f /= g;
-                        float h = this.radius * (0.7F + this.level.random.nextFloat() * 0.6F);
-                        double m = this.center.x;
-                        double n = this.center.y;
-                        double o = this.center.z;
-                        float p = 0.3F;
+        for (int xx = 0; xx < 16; xx++) {
+            for (int yy = 0; yy < 16; yy++) {
+                for (int zz = 0; zz < 16; zz++) {
+                    if (xx == 0 || xx == 15 || yy == 0 || yy == 15 || zz == 0 || zz == 15) {
+                        double xd = xx / 15.0F * 2.0F - 1.0F;
+                        double yd = yy / 15.0F * 2.0F - 1.0F;
+                        double zd = zz / 15.0F * 2.0F - 1.0F;
+                        double d = Math.sqrt(xd * xd + yd * yd + zd * zd);
+                        xd /= d;
+                        yd /= d;
+                        zd /= d;
+                        float remainingPower = this.radius * (0.7F + this.level.random.nextFloat() * 0.6F);
+                        double xp = this.center.x;
+                        double yp = this.center.y;
+                        double zp = this.center.z;
+                        float stepSize = 0.3F;
 
-                        while (h > 0.0F) {
-                            BlockPos blockPos = BlockPos.containing(m, n, o);
-                            BlockState blockState = this.level.getBlockState(blockPos);
-                            FluidState fluidState = this.level.getFluidState(blockPos);
-                            if (!this.level.isInWorldBounds(blockPos)) {
+                        while (remainingPower > 0.0F) {
+                            BlockPos pos = BlockPos.containing(xp, yp, zp);
+                            BlockState block = this.level.getBlockState(pos);
+                            FluidState fluid = this.level.getFluidState(pos);
+                            if (!this.level.isInWorldBounds(pos)) {
                                 break;
                             }
 
-                            Optional<Float> optional = this.damageCalculator.getBlockExplosionResistance(this, this.level, blockPos, blockState, fluidState);
-                            if (optional.isPresent()) {
-                                h -= (optional.get() + 0.3F) * 0.3F;
+                            Optional<Float> resistance = this.damageCalculator.getBlockExplosionResistance(this, this.level, pos, block, fluid);
+                            if (resistance.isPresent()) {
+                                remainingPower -= (resistance.get() + 0.3F) * 0.3F;
                             }
 
-                            if (h > 0.0F && this.damageCalculator.shouldBlockExplode(this, this.level, blockPos, blockState, h)) {
-                                set.add(blockPos);
+                            if (remainingPower > 0.0F && this.damageCalculator.shouldBlockExplode(this, this.level, pos, block, remainingPower)) {
+                                toBlowSet.add(pos);
                             }
 
-                            m += d * 0.3F;
-                            n += e * 0.3F;
-                            o += f * 0.3F;
-                            h -= 0.22500001F;
+                            xp += xd * 0.3F;
+                            yp += yd * 0.3F;
+                            zp += zd * 0.3F;
+                            remainingPower -= 0.22500001F;
                         }
                     }
                 }
             }
         }
 
-        return new ObjectArrayList<>(set);
+        return new ObjectArrayList<>(toBlowSet);
     }
 
     private void hurtEntities() {
-        float f = this.radius * 2.0F;
-        int i = Mth.floor(this.center.x - f - 1.0);
-        int j = Mth.floor(this.center.x + f + 1.0);
-        int k = Mth.floor(this.center.y - f - 1.0);
-        int l = Mth.floor(this.center.y + f + 1.0);
-        int m = Mth.floor(this.center.z - f - 1.0);
-        int n = Mth.floor(this.center.z + f + 1.0);
+        if (!(this.radius < 1.0E-5F)) {
+            float doubleRadius = this.radius * 2.0F;
+            int x0 = Mth.floor(this.center.x - doubleRadius - 1.0);
+            int x1 = Mth.floor(this.center.x + doubleRadius + 1.0);
+            int y0 = Mth.floor(this.center.y - doubleRadius - 1.0);
+            int y1 = Mth.floor(this.center.y + doubleRadius + 1.0);
+            int z0 = Mth.floor(this.center.z - doubleRadius - 1.0);
+            int z1 = Mth.floor(this.center.z + doubleRadius + 1.0);
 
-        for (Entity entity : this.level.getEntities(this.source, new AABB(i, k, m, j, l, n))) {
-            if (!entity.ignoreExplosion(this)) {
-                double d = Math.sqrt(entity.distanceToSqr(this.center)) / f;
-                if (!(d > 1.0)) {
-                    Vec3 vec3 = entity instanceof PrimedTnt ? entity.position() : entity.getEyePosition();
-                    Vec3 vec32 = vec3.subtract(this.center).normalize();
-                    boolean bl = this.damageCalculator.shouldDamageEntity(this, entity);
-                    float g = this.damageCalculator.getKnockbackMultiplier(entity);
-                    float h = !bl && g == 0.0F ? 0.0F : getSeenPercent(this.center, entity);
-                    if (bl) {
-                        entity.hurtServer(this.level, this.damageSource, this.damageCalculator.getEntityDamageAmount(this, entity, h));
+            for (Entity entity : this.level.getEntities(this.source, new AABB(x0, y0, z0, x1, y1, z1))) {
+                if (!entity.ignoreExplosion(this)) {
+                    double dist = Math.sqrt(entity.distanceToSqr(this.center)) / doubleRadius;
+                    if (!(dist > 1.0)) {
+                        Vec3 entityOrigin = entity instanceof PrimedTnt ? entity.position() : entity.getEyePosition();
+                        Vec3 direction = entityOrigin.subtract(this.center).normalize();
+                        boolean shouldDamageEntity = this.damageCalculator.shouldDamageEntity(this, entity);
+                        float knockbackMultiplier = this.damageCalculator.getKnockbackMultiplier(entity);
+                        float exposure = !shouldDamageEntity && knockbackMultiplier == 0.0F ? 0.0F : getSeenPercent(this.center, entity);
+                        if (shouldDamageEntity) {
+                            entity.hurtServer(this.level, this.damageSource, this.damageCalculator.getEntityDamageAmount(this, entity, exposure));
+                        }
+
+                        double knockbackResistance = entity instanceof LivingEntity livingEntity
+                            ? livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE)
+                            : 0.0;
+                        double knockbackPower = (1.0 - dist) * exposure * knockbackMultiplier * (1.0 - knockbackResistance);
+                        Vec3 knockback = direction.scale(knockbackPower);
+                        entity.push(knockback);
+                        if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
+                            projectile.setOwner(this.damageSource.getEntity());
+                        } else if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
+                            this.hitPlayers.put(player, knockback);
+                        }
+
+                        entity.onExplosionHit(this.source);
                     }
-
-                    double e = entity instanceof LivingEntity livingEntity ? livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE) : 0.0;
-                    double o = (1.0 - d) * h * g * (1.0 - e);
-                    Vec3 vec33 = vec32.scale(o);
-                    entity.push(vec33);
-                    if (entity.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE) && entity instanceof Projectile projectile) {
-                        projectile.setOwner(this.damageSource.getEntity());
-                    } else if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                        this.hitPlayers.put(player, vec33);
-                    }
-
-                    entity.onExplosionHit(this.source);
                 }
             }
         }
     }
 
-    private void interactWithBlocks(List<BlockPos> list) {
-        List<ServerExplosion.StackCollector> list2 = new ArrayList<>();
-        Util.shuffle(list, this.level.random);
+    private void interactWithBlocks(final List<BlockPos> targetBlocks) {
+        List<ServerExplosion.StackCollector> stacks = new ArrayList<>();
+        Util.shuffle(targetBlocks, this.level.random);
 
-        for (BlockPos blockPos : list) {
-            this.level
-                .getBlockState(blockPos)
-                .onExplosionHit(this.level, blockPos, this, (itemStack, blockPosx) -> addOrAppendStack(list2, itemStack, blockPosx));
+        for (BlockPos pos : targetBlocks) {
+            this.level.getBlockState(pos).onExplosionHit(this.level, pos, this, (stackx, position) -> addOrAppendStack(stacks, stackx, position));
         }
 
-        for (ServerExplosion.StackCollector stackCollector : list2) {
-            Block.popResource(this.level, stackCollector.pos, stackCollector.stack);
+        for (ServerExplosion.StackCollector stack : stacks) {
+            Block.popResource(this.level, stack.pos, stack.stack);
         }
     }
 
-    private void createFire(List<BlockPos> list) {
-        for (BlockPos blockPos : list) {
-            if (this.level.random.nextInt(3) == 0 && this.level.getBlockState(blockPos).isAir() && this.level.getBlockState(blockPos.below()).isSolidRender()) {
-                this.level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level, blockPos));
+    private void createFire(final List<BlockPos> targetBlocks) {
+        for (BlockPos pos : targetBlocks) {
+            if (this.level.random.nextInt(3) == 0 && this.level.getBlockState(pos).isAir() && this.level.getBlockState(pos.below()).isSolidRender()) {
+                this.level.setBlockAndUpdate(pos, BaseFireBlock.getState(this.level, pos));
             }
         }
     }
 
     public int explode() {
         this.level.gameEvent(this.source, GameEvent.EXPLODE, this.center);
-        List<BlockPos> list = this.calculateExplodedPositions();
+        List<BlockPos> toBlow = this.calculateExplodedPositions();
         this.hurtEntities();
         if (this.interactsWithBlocks()) {
-            ProfilerFiller profilerFiller = Profiler.get();
-            profilerFiller.push("explosion_blocks");
-            this.interactWithBlocks(list);
-            profilerFiller.pop();
+            ProfilerFiller profiler = Profiler.get();
+            profiler.push("explosion_blocks");
+            this.interactWithBlocks(toBlow);
+            profiler.pop();
         }
 
         if (this.fire) {
-            this.createFire(list);
+            this.createFire(toBlow);
         }
 
-        return list.size();
+        return toBlow.size();
     }
 
-    private static void addOrAppendStack(List<ServerExplosion.StackCollector> list, ItemStack itemStack, BlockPos blockPos) {
-        for (ServerExplosion.StackCollector stackCollector : list) {
-            stackCollector.tryMerge(itemStack);
-            if (itemStack.isEmpty()) {
+    private static void addOrAppendStack(final List<ServerExplosion.StackCollector> stacks, final ItemStack stack, final BlockPos pos) {
+        for (ServerExplosion.StackCollector stackCollector : stacks) {
+            stackCollector.tryMerge(stack);
+            if (stack.isEmpty()) {
                 return;
             }
         }
 
-        list.add(new ServerExplosion.StackCollector(blockPos, itemStack));
+        stacks.add(new ServerExplosion.StackCollector(pos, stack));
     }
 
     private boolean interactsWithBlocks() {
@@ -302,27 +304,28 @@ public class ServerExplosion implements Explosion {
 
     @Override
     public boolean shouldAffectBlocklikeEntities() {
-        boolean bl = this.level.getGameRules().get(GameRules.MOB_GRIEFING);
-        boolean bl2 = this.source == null || this.source.getType() != EntityType.BREEZE_WIND_CHARGE && this.source.getType() != EntityType.WIND_CHARGE;
-        return bl ? bl2 : this.blockInteraction.shouldAffectBlocklikeEntities() && bl2;
+        boolean mobGriefingEnabled = this.level.getGameRules().get(GameRules.MOB_GRIEFING);
+        boolean isNotWindCharge = this.source == null
+            || this.source.getType() != EntityType.BREEZE_WIND_CHARGE && this.source.getType() != EntityType.WIND_CHARGE;
+        return mobGriefingEnabled ? isNotWindCharge : this.blockInteraction.shouldAffectBlocklikeEntities() && isNotWindCharge;
     }
 
     public boolean isSmall() {
         return this.radius < 2.0F || !this.interactsWithBlocks();
     }
 
-    static class StackCollector {
-        final BlockPos pos;
-        ItemStack stack;
+    private static class StackCollector {
+        private final BlockPos pos;
+        private ItemStack stack;
 
-        StackCollector(BlockPos blockPos, ItemStack itemStack) {
-            this.pos = blockPos;
-            this.stack = itemStack;
+        private StackCollector(final BlockPos pos, final ItemStack stack) {
+            this.pos = pos;
+            this.stack = stack;
         }
 
-        public void tryMerge(ItemStack itemStack) {
-            if (ItemEntity.areMergable(this.stack, itemStack)) {
-                this.stack = ItemEntity.merge(this.stack, itemStack, 16);
+        public void tryMerge(final ItemStack input) {
+            if (ItemEntity.areMergable(this.stack, input)) {
+                this.stack = ItemEntity.merge(this.stack, input, 16);
             }
         }
     }

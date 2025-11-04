@@ -14,33 +14,33 @@ import java.util.stream.Stream;
 public abstract class AbstractPoiSectionFix extends DataFix {
     private final String name;
 
-    public AbstractPoiSectionFix(Schema schema, String string) {
-        super(schema, false);
-        this.name = string;
+    public AbstractPoiSectionFix(final Schema outputSchema, final String name) {
+        super(outputSchema, false);
+        this.name = name;
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<Pair<String, Dynamic<?>>> type = DSL.named(References.POI_CHUNK.typeName(), DSL.remainderType());
-        if (!Objects.equals(type, this.getInputSchema().getType(References.POI_CHUNK))) {
+        Type<Pair<String, Dynamic<?>>> poiChunkType = DSL.named(References.POI_CHUNK.typeName(), DSL.remainderType());
+        if (!Objects.equals(poiChunkType, this.getInputSchema().getType(References.POI_CHUNK))) {
             throw new IllegalStateException("Poi type is not what was expected.");
         } else {
-            return this.fixTypeEverywhere(this.name, type, dynamicOps -> pair -> pair.mapSecond(this::cap));
+            return this.fixTypeEverywhere(this.name, poiChunkType, ops -> input -> input.mapSecond(this::cap));
         }
     }
 
-    private <T> Dynamic<T> cap(Dynamic<T> dynamic) {
-        return dynamic.update("Sections", dynamicx -> dynamicx.updateMapValues(pair -> pair.mapSecond(this::processSection)));
+    private <T> Dynamic<T> cap(final Dynamic<T> input) {
+        return input.update("Sections", sections -> sections.updateMapValues(entry -> entry.mapSecond(this::processSection)));
     }
 
-    private Dynamic<?> processSection(Dynamic<?> dynamic) {
-        return dynamic.update("Records", this::processSectionRecords);
+    private Dynamic<?> processSection(final Dynamic<?> section) {
+        return section.update("Records", this::processSectionRecords);
     }
 
-    private <T> Dynamic<T> processSectionRecords(Dynamic<T> dynamic) {
-        return DataFixUtils.orElse(dynamic.asStreamOpt().result().map(stream -> dynamic.createList(this.processRecords((Stream<Dynamic<T>>)stream))), dynamic);
+    private <T> Dynamic<T> processSectionRecords(final Dynamic<T> input) {
+        return DataFixUtils.orElse(input.asStreamOpt().result().map(stream -> input.createList(this.processRecords((Stream<Dynamic<T>>)stream))), input);
     }
 
-    protected abstract <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> stream);
+    protected abstract <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> records);
 }
 

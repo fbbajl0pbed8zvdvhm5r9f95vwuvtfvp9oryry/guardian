@@ -9,31 +9,31 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 
 public class SimpleBlockFeature extends Feature<SimpleBlockConfiguration> {
-    public SimpleBlockFeature(Codec<SimpleBlockConfiguration> codec) {
+    public SimpleBlockFeature(final Codec<SimpleBlockConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SimpleBlockConfiguration> featurePlaceContext) {
-        SimpleBlockConfiguration simpleBlockConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        BlockState blockState = simpleBlockConfiguration.toPlace().getState(featurePlaceContext.random(), blockPos);
-        if (blockState.canSurvive(worldGenLevel, blockPos)) {
-            if (blockState.getBlock() instanceof DoublePlantBlock) {
-                if (!worldGenLevel.isEmptyBlock(blockPos.above())) {
+    public boolean place(final FeaturePlaceContext<SimpleBlockConfiguration> context) {
+        SimpleBlockConfiguration config = context.config();
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        BlockState stateToPlace = config.toPlace().getState(context.random(), origin);
+        if (stateToPlace.canSurvive(level, origin)) {
+            if (stateToPlace.getBlock() instanceof DoublePlantBlock) {
+                if (!level.isEmptyBlock(origin.above())) {
                     return false;
                 }
 
-                DoublePlantBlock.placeAt(worldGenLevel, blockState, blockPos, 2);
-            } else if (blockState.getBlock() instanceof MossyCarpetBlock) {
-                MossyCarpetBlock.placeAt(worldGenLevel, blockPos, worldGenLevel.getRandom(), 2);
+                DoublePlantBlock.placeAt(level, stateToPlace, origin, 2);
+            } else if (stateToPlace.getBlock() instanceof MossyCarpetBlock) {
+                MossyCarpetBlock.placeAt(level, origin, level.getRandom(), 2);
             } else {
-                worldGenLevel.setBlock(blockPos, blockState, 2);
+                level.setBlock(origin, stateToPlace, 2);
             }
 
-            if (simpleBlockConfiguration.scheduleTick()) {
-                worldGenLevel.scheduleTick(blockPos, worldGenLevel.getBlockState(blockPos).getBlock(), 1);
+            if (config.scheduleTick()) {
+                level.scheduleTick(origin, level.getBlockState(origin).getBlock(), 1);
             }
 
             return true;

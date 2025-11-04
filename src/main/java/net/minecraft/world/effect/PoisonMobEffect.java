@@ -6,23 +6,23 @@ import net.minecraft.world.entity.LivingEntity;
 public class PoisonMobEffect extends MobEffect {
     public static final int DAMAGE_INTERVAL = 25;
 
-    protected PoisonMobEffect(MobEffectCategory mobEffectCategory, int i) {
-        super(mobEffectCategory, i);
+    protected PoisonMobEffect(final MobEffectCategory category, final int color) {
+        super(category, color);
     }
 
     @Override
-    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity livingEntity, int i) {
-        if (livingEntity.getHealth() > 1.0F) {
-            livingEntity.hurtServer(serverLevel, livingEntity.damageSources().magic(), 1.0F);
+    public boolean applyEffectTick(final ServerLevel level, final LivingEntity mob, final int amplification) {
+        if (mob.getHealth() > 1.0F) {
+            mob.hurtServer(level, mob.damageSources().magic(), 1.0F);
         }
 
         return true;
     }
 
     @Override
-    public boolean shouldApplyEffectTickThisTick(int i, int j) {
-        int k = 25 >> j;
-        return k > 0 ? i % k == 0 : true;
+    public boolean shouldApplyEffectTickThisTick(final int tickCount, final int amplification) {
+        int interval = 25 >> amplification;
+        return interval > 0 ? tickCount % interval == 0 : true;
     }
 }
 

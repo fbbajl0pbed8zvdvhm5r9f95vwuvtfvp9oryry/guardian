@@ -8,31 +8,31 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class BabyFollowAdult {
-    public static OneShot<LivingEntity> create(UniformInt uniformInt, float f) {
-        return create(uniformInt, livingEntity -> f, MemoryModuleType.NEAREST_VISIBLE_ADULT, false);
+    public static OneShot<LivingEntity> create(final UniformInt followRange, final float speedModifier) {
+        return create(followRange, mob -> speedModifier, MemoryModuleType.NEAREST_VISIBLE_ADULT, false);
     }
 
     public static OneShot<LivingEntity> create(
-        UniformInt uniformInt, Function<LivingEntity, Float> function, MemoryModuleType<? extends LivingEntity> memoryModuleType, boolean bl
+        final UniformInt followRange,
+        final Function<LivingEntity, Float> speedModifier,
+        final MemoryModuleType<? extends LivingEntity> nearestVisibleType,
+        final boolean targetEye
     ) {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.present(memoryModuleType), instance.registered(MemoryModuleType.LOOK_TARGET), instance.absent(MemoryModuleType.WALK_TARGET)
-                )
+            i -> i.group(i.present(nearestVisibleType), i.registered(MemoryModuleType.LOOK_TARGET), i.absent(MemoryModuleType.WALK_TARGET))
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, livingEntity, l) -> {
-                        if (!livingEntity.isBaby()) {
+                    i,
+                    (nearestAdult, lookTarget, walkTarget) -> (level, body, timestamp) -> {
+                        if (!body.isBaby()) {
                             return false;
                         } else {
-                            LivingEntity livingEntity2 = instance.get(memoryAccessor);
-                            if (livingEntity.closerThan(livingEntity2, uniformInt.getMaxValue() + 1)
-                                && !livingEntity.closerThan(livingEntity2, uniformInt.getMinValue())) {
-                                WalkTarget walkTarget = new WalkTarget(
-                                    new EntityTracker(livingEntity2, bl, bl), function.apply(livingEntity), uniformInt.getMinValue() - 1
+                            LivingEntity adult = i.get(nearestAdult);
+                            if (body.closerThan(adult, followRange.getMaxValue() + 1) && !body.closerThan(adult, followRange.getMinValue())) {
+                                WalkTarget target = new WalkTarget(
+                                    new EntityTracker(adult, targetEye, targetEye), speedModifier.apply(body), followRange.getMinValue() - 1
                                 );
-                                memoryAccessor2.set(new EntityTracker(livingEntity2, true, bl));
-                                memoryAccessor3.set(walkTarget);
+                                lookTarget.set(new EntityTracker(adult, true, targetEye));
+                                walkTarget.set(target);
                                 return true;
                             } else {
                                 return false;

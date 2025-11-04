@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.commands.ExecutionCommandSource;
 import net.minecraft.commands.execution.UnboundEntryAction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 class FunctionBuilder<T extends ExecutionCommandSource<T>> {
@@ -14,59 +14,57 @@ class FunctionBuilder<T extends ExecutionCommandSource<T>> {
     private @Nullable List<MacroFunction.Entry<T>> macroEntries;
     private final List<String> macroArguments = new ArrayList<>();
 
-    public void addCommand(UnboundEntryAction<T> unboundEntryAction) {
+    public void addCommand(final UnboundEntryAction<T> command) {
         if (this.macroEntries != null) {
-            this.macroEntries.add(new MacroFunction.PlainTextEntry<>(unboundEntryAction));
+            this.macroEntries.add(new MacroFunction.PlainTextEntry<>(command));
         } else {
-            this.plainEntries.add(unboundEntryAction);
+            this.plainEntries.add(command);
         }
     }
 
-    private int getArgumentIndex(String string) {
-        int i = this.macroArguments.indexOf(string);
-        if (i == -1) {
-            i = this.macroArguments.size();
-            this.macroArguments.add(string);
+    private int getArgumentIndex(final String id) {
+        int index = this.macroArguments.indexOf(id);
+        if (index == -1) {
+            index = this.macroArguments.size();
+            this.macroArguments.add(id);
         }
 
-        return i;
+        return index;
     }
 
-    private IntList convertToIndices(List<String> list) {
-        IntArrayList intArrayList = new IntArrayList(list.size());
+    private IntList convertToIndices(final List<String> ids) {
+        IntArrayList result = new IntArrayList(ids.size());
 
-        for (String string : list) {
-            intArrayList.add(this.getArgumentIndex(string));
+        for (String id : ids) {
+            result.add(this.getArgumentIndex(id));
         }
 
-        return intArrayList;
+        return result;
     }
 
-    public void addMacro(String string, int i, T executionCommandSource) {
-        StringTemplate stringTemplate;
+    public void addMacro(final String command, final int line, final T compilationContext) {
+        StringTemplate parseResults;
         try {
-            stringTemplate = StringTemplate.fromString(string);
-        } catch (Exception exception) {
-            throw new IllegalArgumentException("Can't parse function line " + i + ": '" + string + "'", exception);
+            parseResults = StringTemplate.fromString(command);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Can't parse function line " + line + ": '" + command + "'", e);
         }
 
         if (this.plainEntries != null) {
             this.macroEntries = new ArrayList<>(this.plainEntries.size() + 1);
 
-            for (UnboundEntryAction<T> unboundEntryAction : this.plainEntries) {
-                this.macroEntries.add(new MacroFunction.PlainTextEntry<>(unboundEntryAction));
+            for (UnboundEntryAction<T> plainEntry : this.plainEntries) {
+                this.macroEntries.add(new MacroFunction.PlainTextEntry<>(plainEntry));
             }
 
             this.plainEntries = null;
         }
 
-        this.macroEntries.add(new MacroFunction.MacroEntry<>(stringTemplate, this.convertToIndices(stringTemplate.variables()), executionCommandSource));
+        this.macroEntries.add(new MacroFunction.MacroEntry<>(parseResults, this.convertToIndices(parseResults.variables()), compilationContext));
     }
 
-    public CommandFunction<T> build(ResourceLocation resourceLocation) {
-        return this.macroEntries != null
-            ? new MacroFunction<>(resourceLocation, this.macroEntries, this.macroArguments)
-            : new PlainTextFunction<>(resourceLocation, this.plainEntries);
+    public CommandFunction<T> build(final Identifier id) {
+        return this.macroEntries != null ? new MacroFunction<>(id, this.macroEntries, this.macroArguments) : new PlainTextFunction<>(id, this.plainEntries);
     }
 }
 

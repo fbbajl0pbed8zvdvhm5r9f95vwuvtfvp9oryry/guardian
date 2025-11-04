@@ -5,8 +5,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class WorldBorderWarningTimeFix extends DataFix {
-    public WorldBorderWarningTimeFix(Schema schema) {
-        super(schema, false);
+    public WorldBorderWarningTimeFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -15,7 +15,7 @@ public class WorldBorderWarningTimeFix extends DataFix {
             "WorldBorderWarningTimeFix",
             this.getInputSchema().getType(References.SAVED_DATA_WORLD_BORDER),
             this.getOutputSchema().getType(References.SAVED_DATA_WORLD_BORDER),
-            dynamic -> dynamic.update("data", dynamicx -> dynamicx.update("warning_time", dynamic2 -> dynamicx.createInt(dynamic2.asInt(15) * 20)))
+            input -> input.update("data", tag -> tag.update("warning_time", warningTime -> tag.createInt(warningTime.asInt(15) * 20)))
         );
     }
 }

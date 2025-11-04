@@ -27,47 +27,49 @@ public class JigsawBlock extends Block implements EntityBlock, GameMasterBlock {
         return CODEC;
     }
 
-    protected JigsawBlock(BlockBehaviour.Properties properties) {
+    protected JigsawBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(ORIENTATION, FrontAndTop.NORTH_UP));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ORIENTATION);
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(ORIENTATION, rotation.rotation().rotate(blockState.getValue(ORIENTATION)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(ORIENTATION, rotation.rotation().rotate(state.getValue(ORIENTATION)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.setValue(ORIENTATION, mirror.rotation().rotate(blockState.getValue(ORIENTATION)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.setValue(ORIENTATION, mirror.rotation().rotate(state.getValue(ORIENTATION)));
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Direction direction = blockPlaceContext.getClickedFace();
-        Direction direction2;
-        if (direction.getAxis() == Direction.Axis.Y) {
-            direction2 = blockPlaceContext.getHorizontalDirection().getOpposite();
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Direction front = context.getClickedFace();
+        Direction top;
+        if (front.getAxis() == Direction.Axis.Y) {
+            top = context.getHorizontalDirection().getOpposite();
         } else {
-            direction2 = Direction.UP;
+            top = Direction.UP;
         }
 
-        return this.defaultBlockState().setValue(ORIENTATION, FrontAndTop.fromFrontAndTop(direction, direction2));
+        return this.defaultBlockState().setValue(ORIENTATION, FrontAndTop.fromFrontAndTop(front, top));
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new JigsawBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new JigsawBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof JigsawBlockEntity && player.canUseGameMasterBlocks()) {
             player.openJigsawBlock((JigsawBlockEntity)blockEntity);
             return InteractionResult.SUCCESS;
@@ -76,22 +78,22 @@ public class JigsawBlock extends Block implements EntityBlock, GameMasterBlock {
         }
     }
 
-    public static boolean canAttach(StructureTemplate.JigsawBlockInfo jigsawBlockInfo, StructureTemplate.JigsawBlockInfo jigsawBlockInfo2) {
-        Direction direction = getFrontFacing(jigsawBlockInfo.info().state());
-        Direction direction2 = getFrontFacing(jigsawBlockInfo2.info().state());
-        Direction direction3 = getTopFacing(jigsawBlockInfo.info().state());
-        Direction direction4 = getTopFacing(jigsawBlockInfo2.info().state());
-        JigsawBlockEntity.JointType jointType = jigsawBlockInfo.jointType();
-        boolean bl = jointType == JigsawBlockEntity.JointType.ROLLABLE;
-        return direction == direction2.getOpposite() && (bl || direction3 == direction4) && jigsawBlockInfo.target().equals(jigsawBlockInfo2.name());
+    public static boolean canAttach(final StructureTemplate.JigsawBlockInfo source, final StructureTemplate.JigsawBlockInfo target) {
+        Direction sourceFront = getFrontFacing(source.info().state());
+        Direction targetFront = getFrontFacing(target.info().state());
+        Direction sourceTop = getTopFacing(source.info().state());
+        Direction targetTop = getTopFacing(target.info().state());
+        JigsawBlockEntity.JointType jointType = source.jointType();
+        boolean rollable = jointType == JigsawBlockEntity.JointType.ROLLABLE;
+        return sourceFront == targetFront.getOpposite() && (rollable || sourceTop == targetTop) && source.target().equals(target.name());
     }
 
-    public static Direction getFrontFacing(BlockState blockState) {
-        return blockState.getValue(ORIENTATION).front();
+    public static Direction getFrontFacing(final BlockState state) {
+        return state.getValue(ORIENTATION).front();
     }
 
-    public static Direction getTopFacing(BlockState blockState) {
-        return blockState.getValue(ORIENTATION).top();
+    public static Direction getTopFacing(final BlockState state) {
+        return state.getValue(ORIENTATION).top();
     }
 }
 

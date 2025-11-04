@@ -28,14 +28,14 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.FileUtil;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.apache.commons.io.IOUtils;
@@ -44,132 +44,131 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.Configs> implements AutoCloseable {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MAX_LOG_LENGTH = 32768;
     public static final String SHADER_PATH = "shaders";
     private static final String SHADER_INCLUDE_PATH = "shaders/include/";
     private static final FileToIdConverter POST_CHAIN_ID_CONVERTER = FileToIdConverter.json("post_effect");
-    final TextureManager textureManager;
+    private final TextureManager textureManager;
     private final Consumer<Exception> recoveryHandler;
     private ShaderManager.CompilationCache compilationCache = new ShaderManager.CompilationCache(ShaderManager.Configs.EMPTY);
-    final CachedOrthoProjectionMatrixBuffer postChainProjectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer("post", 0.1F, 1000.0F, false);
+    private final CachedOrthoProjectionMatrixBuffer postChainProjectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer("post", 0.1F, 1000.0F, false);
 
-    public ShaderManager(TextureManager textureManager, Consumer<Exception> consumer) {
+    public ShaderManager(final TextureManager textureManager, final Consumer<Exception> recoveryHandler) {
         this.textureManager = textureManager;
-        this.recoveryHandler = consumer;
+        this.recoveryHandler = recoveryHandler;
     }
 
-    protected ShaderManager.Configs prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        Builder<ShaderManager.ShaderSourceKey, String> builder = ImmutableMap.builder();
-        Map<ResourceLocation, Resource> map = resourceManager.listResources("shaders", ShaderManager::isShader);
+    protected ShaderManager.Configs prepare(final ResourceManager manager, final ProfilerFiller profiler) {
+        Builder<ShaderManager.ShaderSourceKey, String> shaderSources = ImmutableMap.builder();
+        Map<Identifier, Resource> files = manager.listResources("shaders", ShaderManager::isShader);
 
-        for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
-            ResourceLocation resourceLocation = entry.getKey();
-            ShaderType shaderType = ShaderType.byLocation(resourceLocation);
+        for (Entry<Identifier, Resource> entry : files.entrySet()) {
+            Identifier location = entry.getKey();
+            ShaderType shaderType = ShaderType.byLocation(location);
             if (shaderType != null) {
-                loadShader(resourceLocation, entry.getValue(), shaderType, map, builder);
+                loadShader(location, entry.getValue(), shaderType, files, shaderSources);
             }
         }
 
-        Builder<ResourceLocation, PostChainConfig> builder2 = ImmutableMap.builder();
+        Builder<Identifier, PostChainConfig> postChains = ImmutableMap.builder();
 
-        for (Entry<ResourceLocation, Resource> entry2 : POST_CHAIN_ID_CONVERTER.listMatchingResources(resourceManager).entrySet()) {
-            loadPostChain(entry2.getKey(), entry2.getValue(), builder2);
+        for (Entry<Identifier, Resource> entry : POST_CHAIN_ID_CONVERTER.listMatchingResources(manager).entrySet()) {
+            loadPostChain(entry.getKey(), entry.getValue(), postChains);
         }
 
-        return new ShaderManager.Configs(builder.build(), builder2.build());
+        return new ShaderManager.Configs(shaderSources.build(), postChains.build());
     }
 
     private static void loadShader(
-        ResourceLocation resourceLocation,
-        Resource resource,
-        ShaderType shaderType,
-        Map<ResourceLocation, Resource> map,
-        Builder<ShaderManager.ShaderSourceKey, String> builder
+        final Identifier location,
+        final Resource resource,
+        final ShaderType type,
+        final Map<Identifier, Resource> files,
+        final Builder<ShaderManager.ShaderSourceKey, String> output
     ) {
-        ResourceLocation resourceLocation2 = shaderType.idConverter().fileToId(resourceLocation);
-        GlslPreprocessor glslPreprocessor = createPreprocessor(map, resourceLocation);
+        Identifier id = type.idConverter().fileToId(location);
+        GlslPreprocessor preprocessor = createPreprocessor(files, location);
 
         try (Reader reader = resource.openAsReader()) {
-            String string = IOUtils.toString(reader);
-            builder.put(new ShaderManager.ShaderSourceKey(resourceLocation2, shaderType), String.join("", glslPreprocessor.process(string)));
-        } catch (IOException iOException) {
-            LOGGER.error("Failed to load shader source at {}", resourceLocation, iOException);
+            String source = IOUtils.toString(reader);
+            output.put(new ShaderManager.ShaderSourceKey(id, type), String.join("", preprocessor.process(source)));
+        } catch (IOException e) {
+            LOGGER.error("Failed to load shader source at {}", location, e);
         }
     }
 
-    private static GlslPreprocessor createPreprocessor(final Map<ResourceLocation, Resource> map, ResourceLocation resourceLocation) {
-        final ResourceLocation resourceLocation2 = resourceLocation.withPath(FileUtil::getFullResourcePath);
+    private static GlslPreprocessor createPreprocessor(final Map<Identifier, Resource> files, final Identifier location) {
+        final Identifier parentLocation = location.withPath(FileUtil::getFullResourcePath);
         return new GlslPreprocessor() {
-            private final Set<ResourceLocation> importedLocations = new ObjectArraySet<>();
+            private final Set<Identifier> importedLocations = new ObjectArraySet<>();
 
             @Override
-            public @Nullable String applyImport(boolean bl, String string) {
-                ResourceLocation resourceLocationx;
+            public @Nullable String applyImport(final boolean isRelative, final String path) {
+                Identifier locationx;
                 try {
-                    if (bl) {
-                        resourceLocationx = resourceLocation2.withPath(string2 -> FileUtil.normalizeResourcePath(string2 + string));
+                    if (isRelative) {
+                        locationx = parentLocation.withPath(parentPath -> FileUtil.normalizeResourcePath(parentPath + path));
                     } else {
-                        resourceLocationx = ResourceLocation.parse(string).withPrefix("shaders/include/");
+                        locationx = Identifier.parse(path).withPrefix("shaders/include/");
                     }
-                } catch (ResourceLocationException resourceLocationException) {
-                    ShaderManager.LOGGER.error("Malformed GLSL import {}: {}", string, resourceLocationException.getMessage());
-                    return "#error " + resourceLocationException.getMessage();
+                } catch (IdentifierException e) {
+                    ShaderManager.LOGGER.error("Malformed GLSL import {}: {}", path, e.getMessage());
+                    return "#error " + e.getMessage();
                 }
 
-                if (!this.importedLocations.add(resourceLocationx)) {
+                if (!this.importedLocations.add(locationx)) {
                     return null;
                 }
 
-                try (Reader reader = map.get(resourceLocationx).openAsReader()) {
-                    return IOUtils.toString(reader);
-                } catch (IOException iOException) {
-                    ShaderManager.LOGGER.error("Could not open GLSL import {}: {}", resourceLocationx, iOException.getMessage());
-                    return "#error " + iOException.getMessage();
+                try (Reader importResource = files.get(locationx).openAsReader()) {
+                    return IOUtils.toString(importResource);
+                } catch (IOException e) {
+                    ShaderManager.LOGGER.error("Could not open GLSL import {}: {}", locationx, e.getMessage());
+                    return "#error " + e.getMessage();
                 }
             }
         };
     }
 
-    private static void loadPostChain(ResourceLocation resourceLocation, Resource resource, Builder<ResourceLocation, PostChainConfig> builder) {
-        ResourceLocation resourceLocation2 = POST_CHAIN_ID_CONVERTER.fileToId(resourceLocation);
+    private static void loadPostChain(final Identifier location, final Resource resource, final Builder<Identifier, PostChainConfig> output) {
+        Identifier id = POST_CHAIN_ID_CONVERTER.fileToId(location);
 
         try (Reader reader = resource.openAsReader()) {
-            JsonElement jsonElement = StrictJsonParser.parse(reader);
-            builder.put(resourceLocation2, PostChainConfig.CODEC.parse(JsonOps.INSTANCE, jsonElement).getOrThrow(JsonSyntaxException::new));
-        } catch (IOException | JsonParseException exception) {
-            LOGGER.error("Failed to parse post chain at {}", resourceLocation, exception);
+            JsonElement json = StrictJsonParser.parse(reader);
+            output.put(id, PostChainConfig.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow(JsonSyntaxException::new));
+        } catch (IOException | JsonParseException e) {
+            LOGGER.error("Failed to parse post chain at {}", location, e);
         }
     }
 
-    private static boolean isShader(ResourceLocation resourceLocation) {
-        return ShaderType.byLocation(resourceLocation) != null || resourceLocation.getPath().endsWith(".glsl");
+    private static boolean isShader(final Identifier location) {
+        return ShaderType.byLocation(location) != null || location.getPath().endsWith(".glsl");
     }
 
-    protected void apply(ShaderManager.Configs configs, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        ShaderManager.CompilationCache compilationCache = new ShaderManager.CompilationCache(configs);
-        Set<RenderPipeline> set = new HashSet<>(RenderPipelines.getStaticPipelines());
-        List<ResourceLocation> list = new ArrayList<>();
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        gpuDevice.clearPipelineCache();
+    protected void apply(final ShaderManager.Configs preparations, final ResourceManager manager, final ProfilerFiller profiler) {
+        ShaderManager.CompilationCache newCompilationCache = new ShaderManager.CompilationCache(preparations);
+        Set<RenderPipeline> pipelinesToPreload = new HashSet<>(RenderPipelines.getStaticPipelines());
+        List<Identifier> failedLoads = new ArrayList<>();
+        GpuDevice device = RenderSystem.getDevice();
+        device.clearPipelineCache();
 
-        for (RenderPipeline renderPipeline : set) {
-            CompiledRenderPipeline compiledRenderPipeline = gpuDevice.precompilePipeline(renderPipeline, compilationCache::getShaderSource);
-            if (!compiledRenderPipeline.isValid()) {
-                list.add(renderPipeline.getLocation());
+        for (RenderPipeline pipeline : pipelinesToPreload) {
+            CompiledRenderPipeline compiled = device.precompilePipeline(pipeline, newCompilationCache::getShaderSource);
+            if (!compiled.isValid()) {
+                failedLoads.add(pipeline.getLocation());
             }
         }
 
-        if (!list.isEmpty()) {
-            gpuDevice.clearPipelineCache();
+        if (!failedLoads.isEmpty()) {
+            device.clearPipelineCache();
             throw new RuntimeException(
-                "Failed to load required shader programs:\n"
-                    + list.stream().map(resourceLocation -> " - " + resourceLocation).collect(Collectors.joining("\n"))
+                "Failed to load required shader programs:\n" + failedLoads.stream().map(entry -> " - " + entry).collect(Collectors.joining("\n"))
             );
         }
 
         this.compilationCache.close();
-        this.compilationCache = compilationCache;
+        this.compilationCache = newCompilationCache;
     }
 
     @Override
@@ -177,20 +176,20 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         return "Shader Loader";
     }
 
-    private void tryTriggerRecovery(Exception exception) {
+    private void tryTriggerRecovery(final Exception exception) {
         if (!this.compilationCache.triggeredRecovery) {
             this.recoveryHandler.accept(exception);
             this.compilationCache.triggeredRecovery = true;
         }
     }
 
-    public @Nullable PostChain getPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) {
+    public @Nullable PostChain getPostChain(final Identifier id, final Set<Identifier> allowedTargets) {
         try {
-            return this.compilationCache.getOrLoadPostChain(resourceLocation, set);
-        } catch (ShaderManager.CompilationException compilationException) {
-            LOGGER.error("Failed to load post chain: {}", resourceLocation, compilationException);
-            this.compilationCache.postChains.put(resourceLocation, Optional.empty());
-            this.tryTriggerRecovery(compilationException);
+            return this.compilationCache.getOrLoadPostChain(id, allowedTargets);
+        } catch (ShaderManager.CompilationException e) {
+            LOGGER.error("Failed to load post chain: {}", id, e);
+            this.compilationCache.postChains.put(id, Optional.empty());
+            this.tryTriggerRecovery(e);
             return null;
         }
     }
@@ -201,67 +200,65 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
         this.postChainProjectionMatrixBuffer.close();
     }
 
-    public @Nullable String getShader(ResourceLocation resourceLocation, ShaderType shaderType) {
-        return this.compilationCache.getShaderSource(resourceLocation, shaderType);
+    public @Nullable String getShader(final Identifier id, final ShaderType type) {
+        return this.compilationCache.getShaderSource(id, type);
     }
 
     @Environment(EnvType.CLIENT)
-    class CompilationCache implements AutoCloseable {
+    private class CompilationCache implements AutoCloseable {
         private final ShaderManager.Configs configs;
-        final Map<ResourceLocation, Optional<PostChain>> postChains = new HashMap<>();
-        boolean triggeredRecovery;
+        private final Map<Identifier, Optional<PostChain>> postChains = new HashMap<>();
+        private boolean triggeredRecovery;
 
-        CompilationCache(final ShaderManager.Configs configs) {
+        private CompilationCache(final ShaderManager.Configs configs) {
             this.configs = configs;
         }
 
-        public @Nullable PostChain getOrLoadPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) throws ShaderManager.CompilationException {
-            Optional<PostChain> optional = this.postChains.get(resourceLocation);
-            if (optional != null) {
-                return optional.orElse(null);
+        public @Nullable PostChain getOrLoadPostChain(final Identifier id, final Set<Identifier> allowedTargets) throws ShaderManager.CompilationException {
+            Optional<PostChain> cached = this.postChains.get(id);
+            if (cached != null) {
+                return cached.orElse(null);
             }
 
-            PostChain postChain = this.loadPostChain(resourceLocation, set);
-            this.postChains.put(resourceLocation, Optional.of(postChain));
+            PostChain postChain = this.loadPostChain(id, allowedTargets);
+            this.postChains.put(id, Optional.of(postChain));
             return postChain;
         }
 
-        private PostChain loadPostChain(ResourceLocation resourceLocation, Set<ResourceLocation> set) throws ShaderManager.CompilationException {
-            PostChainConfig postChainConfig = this.configs.postChains.get(resourceLocation);
-            if (postChainConfig == null) {
-                throw new ShaderManager.CompilationException("Could not find post chain with id: " + resourceLocation);
+        private PostChain loadPostChain(final Identifier id, final Set<Identifier> allowedTargets) throws ShaderManager.CompilationException {
+            PostChainConfig config = this.configs.postChains.get(id);
+            if (config == null) {
+                throw new ShaderManager.CompilationException("Could not find post chain with id: " + id);
             } else {
-                return PostChain.load(
-                    postChainConfig, ShaderManager.this.textureManager, set, resourceLocation, ShaderManager.this.postChainProjectionMatrixBuffer
-                );
+                return PostChain.load(config, ShaderManager.this.textureManager, allowedTargets, id, ShaderManager.this.postChainProjectionMatrixBuffer);
             }
         }
 
         @Override
         public void close() {
-            this.postChains.values().forEach(optional -> optional.ifPresent(PostChain::close));
+            this.postChains.values().forEach(chain -> chain.ifPresent(PostChain::close));
             this.postChains.clear();
         }
 
-        public @Nullable String getShaderSource(ResourceLocation resourceLocation, ShaderType shaderType) {
-            return this.configs.shaderSources.get(new ShaderManager.ShaderSourceKey(resourceLocation, shaderType));
+        public @Nullable String getShaderSource(final Identifier id, final ShaderType type) {
+            return this.configs.shaderSources.get(new ShaderManager.ShaderSourceKey(id, type));
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class CompilationException extends Exception {
-        public CompilationException(String string) {
-            super(string);
+        public CompilationException(final String message) {
+            super(message);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public record Configs(Map<ShaderManager.ShaderSourceKey, String> shaderSources, Map<ResourceLocation, PostChainConfig> postChains) {
+    public record Configs(Map<ShaderManager.ShaderSourceKey, String> shaderSources, Map<Identifier, PostChainConfig> postChains) {
         public static final ShaderManager.Configs EMPTY = new ShaderManager.Configs(Map.of(), Map.of());
     }
 
     @Environment(EnvType.CLIENT)
-    record ShaderSourceKey(ResourceLocation id, ShaderType type) {
+    private record ShaderSourceKey(Identifier id, ShaderType type) {
         @Override
         public String toString() {
             return this.id + " (" + this.type + ")";

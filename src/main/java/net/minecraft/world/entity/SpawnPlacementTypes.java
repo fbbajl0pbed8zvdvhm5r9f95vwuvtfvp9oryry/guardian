@@ -9,42 +9,42 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import org.jspecify.annotations.Nullable;
 
 public interface SpawnPlacementTypes {
-    SpawnPlacementType NO_RESTRICTIONS = (levelReader, blockPos, entityType) -> true;
-    SpawnPlacementType IN_WATER = (levelReader, blockPos, entityType) -> {
-        if (entityType != null && levelReader.getWorldBorder().isWithinBounds(blockPos)) {
-            BlockPos blockPos2 = blockPos.above();
-            return levelReader.getFluidState(blockPos).is(FluidTags.WATER) && !levelReader.getBlockState(blockPos2).isRedstoneConductor(levelReader, blockPos2);
+    SpawnPlacementType NO_RESTRICTIONS = (level, blockPos, type) -> true;
+    SpawnPlacementType IN_WATER = (level, blockPos, type) -> {
+        if (type != null && level.getWorldBorder().isWithinBounds(blockPos)) {
+            BlockPos above = blockPos.above();
+            return level.getFluidState(blockPos).is(FluidTags.WATER) && !level.getBlockState(above).isRedstoneConductor(level, above);
         } else {
             return false;
         }
     };
-    SpawnPlacementType IN_LAVA = (levelReader, blockPos, entityType) -> entityType != null && levelReader.getWorldBorder().isWithinBounds(blockPos)
-        ? levelReader.getFluidState(blockPos).is(FluidTags.LAVA)
+    SpawnPlacementType IN_LAVA = (level, blockPos, type) -> type != null && level.getWorldBorder().isWithinBounds(blockPos)
+        ? level.getFluidState(blockPos).is(FluidTags.LAVA)
         : false;
     SpawnPlacementType ON_GROUND = new SpawnPlacementType() {
         @Override
-        public boolean isSpawnPositionOk(LevelReader levelReader, BlockPos blockPos, @Nullable EntityType<?> entityType) {
-            if (entityType != null && levelReader.getWorldBorder().isWithinBounds(blockPos)) {
-                BlockPos blockPos2 = blockPos.above();
-                BlockPos blockPos3 = blockPos.below();
-                BlockState blockState = levelReader.getBlockState(blockPos3);
-                return !blockState.isValidSpawn(levelReader, blockPos3, entityType)
+        public boolean isSpawnPositionOk(final LevelReader level, final BlockPos blockPos, final @Nullable EntityType<?> type) {
+            if (type != null && level.getWorldBorder().isWithinBounds(blockPos)) {
+                BlockPos above = blockPos.above();
+                BlockPos below = blockPos.below();
+                BlockState belowState = level.getBlockState(below);
+                return !belowState.isValidSpawn(level, below, type)
                     ? false
-                    : this.isValidEmptySpawnBlock(levelReader, blockPos, entityType) && this.isValidEmptySpawnBlock(levelReader, blockPos2, entityType);
+                    : this.isValidEmptySpawnBlock(level, blockPos, type) && this.isValidEmptySpawnBlock(level, above, type);
             } else {
                 return false;
             }
         }
 
-        private boolean isValidEmptySpawnBlock(LevelReader levelReader, BlockPos blockPos, EntityType<?> entityType) {
-            BlockState blockState = levelReader.getBlockState(blockPos);
-            return NaturalSpawner.isValidEmptySpawnBlock(levelReader, blockPos, blockState, blockState.getFluidState(), entityType);
+        private boolean isValidEmptySpawnBlock(final LevelReader level, final BlockPos blockPos, final EntityType<?> type) {
+            BlockState blockState = level.getBlockState(blockPos);
+            return NaturalSpawner.isValidEmptySpawnBlock(level, blockPos, blockState, blockState.getFluidState(), type);
         }
 
         @Override
-        public BlockPos adjustSpawnPosition(LevelReader levelReader, BlockPos blockPos) {
-            BlockPos blockPos2 = blockPos.below();
-            return levelReader.getBlockState(blockPos2).isPathfindable(PathComputationType.LAND) ? blockPos2 : blockPos;
+        public BlockPos adjustSpawnPosition(final LevelReader level, final BlockPos candidate) {
+            BlockPos below = candidate.below();
+            return level.getBlockState(below).isPathfindable(PathComputationType.LAND) ? below : candidate;
         }
     };
 }

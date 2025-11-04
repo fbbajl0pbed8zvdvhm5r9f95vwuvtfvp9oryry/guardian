@@ -40,16 +40,16 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         private int triggered = 0;
 
         @Override
-        public int get(int i) {
-            return i == 9 ? this.triggered : this.slotStates[i];
+        public int get(final int dataId) {
+            return dataId == 9 ? this.triggered : this.slotStates[dataId];
         }
 
         @Override
-        public void set(int i, int j) {
-            if (i == 9) {
-                this.triggered = j;
+        public void set(final int dataId, final int value) {
+            if (dataId == 9) {
+                this.triggered = value;
             } else {
-                this.slotStates[i] = j;
+                this.slotStates[dataId] = value;
             }
         }
 
@@ -59,8 +59,8 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         }
     };
 
-    public CrafterBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.CRAFTER, blockPos, blockState);
+    public CrafterBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.CRAFTER, worldPosition, blockState);
     }
 
     @Override
@@ -69,41 +69,41 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return new CrafterMenu(i, inventory, this, this.containerData);
+    protected AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return new CrafterMenu(containerId, inventory, this, this.containerData);
     }
 
-    public void setSlotState(int i, boolean bl) {
-        if (this.slotCanBeDisabled(i)) {
-            this.containerData.set(i, bl ? 0 : 1);
+    public void setSlotState(final int slotId, final boolean enabled) {
+        if (this.slotCanBeDisabled(slotId)) {
+            this.containerData.set(slotId, enabled ? 0 : 1);
             this.setChanged();
         }
     }
 
-    public boolean isSlotDisabled(int i) {
-        return i >= 0 && i < 9 ? this.containerData.get(i) == 1 : false;
+    public boolean isSlotDisabled(final int slotId) {
+        return slotId >= 0 && slotId < 9 ? this.containerData.get(slotId) == 1 : false;
     }
 
     @Override
-    public boolean canPlaceItem(int i, ItemStack itemStack) {
-        if (this.containerData.get(i) == 1) {
+    public boolean canPlaceItem(final int slot, final ItemStack itemStack) {
+        if (this.containerData.get(slot) == 1) {
             return false;
         } else {
-            ItemStack itemStack2 = this.items.get(i);
-            int j = itemStack2.getCount();
-            if (j >= itemStack2.getMaxStackSize()) {
+            ItemStack slotStack = this.items.get(slot);
+            int currentStackSize = slotStack.getCount();
+            if (currentStackSize >= slotStack.getMaxStackSize()) {
                 return false;
             } else {
-                return itemStack2.isEmpty() ? true : !this.smallerStackExist(j, itemStack2, i);
+                return slotStack.isEmpty() ? true : !this.smallerStackExist(currentStackSize, slotStack, slot);
             }
         }
     }
 
-    private boolean smallerStackExist(int i, ItemStack itemStack, int j) {
-        for (int k = j + 1; k < 9; k++) {
-            if (!this.isSlotDisabled(k)) {
-                ItemStack itemStack2 = this.getItem(k);
-                if (itemStack2.isEmpty() || itemStack2.getCount() < i && ItemStack.isSameItemSameComponents(itemStack2, itemStack)) {
+    private boolean smallerStackExist(final int baseSize, final ItemStack baseItem, final int baseSlot) {
+        for (int i = baseSlot + 1; i < 9; i++) {
+            if (!this.isSlotDisabled(i)) {
+                ItemStack slotStack = this.getItem(i);
+                if (slotStack.isEmpty() || slotStack.getCount() < baseSize && ItemStack.isSameItemSameComponents(slotStack, baseItem)) {
                     return true;
                 }
             }
@@ -113,38 +113,38 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.craftingTicksRemaining = valueInput.getIntOr("crafting_ticks_remaining", 0);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.craftingTicksRemaining = input.getIntOr("crafting_ticks_remaining", 0);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            ContainerHelper.loadAllItems(valueInput, this.items);
+        if (!this.tryLoadLootTable(input)) {
+            ContainerHelper.loadAllItems(input, this.items);
         }
 
         for (int i = 0; i < 9; i++) {
             this.containerData.set(i, 0);
         }
 
-        valueInput.getIntArray("disabled_slots").ifPresent(is -> {
-            for (int ix : is) {
+        input.getIntArray("disabled_slots").ifPresent(disabledSlots -> {
+            for (int ix : disabledSlots) {
                 if (this.slotCanBeDisabled(ix)) {
                     this.containerData.set(ix, 1);
                 }
             }
         });
-        this.containerData.set(9, valueInput.getIntOr("triggered", 0));
+        this.containerData.set(9, input.getIntOr("triggered", 0));
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putInt("crafting_ticks_remaining", this.craftingTicksRemaining);
-        if (!this.trySaveLootTable(valueOutput)) {
-            ContainerHelper.saveAllItems(valueOutput, this.items);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("crafting_ticks_remaining", this.craftingTicksRemaining);
+        if (!this.trySaveLootTable(output)) {
+            ContainerHelper.saveAllItems(output, this.items);
         }
 
-        this.addDisabledSlots(valueOutput);
-        this.addTriggered(valueOutput);
+        this.addDisabledSlots(output);
+        this.addTriggered(output);
     }
 
     @Override
@@ -154,8 +154,8 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
 
     @Override
     public boolean isEmpty() {
-        for (ItemStack itemStack : this.items) {
-            if (!itemStack.isEmpty()) {
+        for (ItemStack is : this.items) {
+            if (!is.isEmpty()) {
                 return false;
             }
         }
@@ -164,21 +164,21 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        return this.items.get(i);
+    public ItemStack getItem(final int slot) {
+        return this.items.get(slot);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
-        if (this.isSlotDisabled(i)) {
-            this.setSlotState(i, true);
+    public void setItem(final int slot, final ItemStack itemStack) {
+        if (this.isSlotDisabled(slot)) {
+            this.setSlotState(slot, true);
         }
 
-        super.setItem(i, itemStack);
+        super.setItem(slot, itemStack);
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return Container.stillValidBlockEntity(this, player);
     }
 
@@ -188,8 +188,8 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     }
 
     @Override
-    protected void setItems(NonNullList<ItemStack> nonNullList) {
-        this.items = nonNullList;
+    protected void setItems(final NonNullList<ItemStack> items) {
+        this.items = items;
     }
 
     @Override
@@ -203,30 +203,30 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     }
 
     @Override
-    public void fillStackedContents(StackedItemContents stackedItemContents) {
+    public void fillStackedContents(final StackedItemContents contents) {
         for (ItemStack itemStack : this.items) {
-            stackedItemContents.accountSimpleStack(itemStack);
+            contents.accountSimpleStack(itemStack);
         }
     }
 
-    private void addDisabledSlots(ValueOutput valueOutput) {
-        IntList intList = new IntArrayList();
+    private void addDisabledSlots(final ValueOutput output) {
+        IntList disabledSlots = new IntArrayList();
 
         for (int i = 0; i < 9; i++) {
             if (this.isSlotDisabled(i)) {
-                intList.add(i);
+                disabledSlots.add(i);
             }
         }
 
-        valueOutput.putIntArray("disabled_slots", intList.toIntArray());
+        output.putIntArray("disabled_slots", disabledSlots.toIntArray());
     }
 
-    private void addTriggered(ValueOutput valueOutput) {
-        valueOutput.putInt("triggered", this.containerData.get(9));
+    private void addTriggered(final ValueOutput output) {
+        output.putInt("triggered", this.containerData.get(9));
     }
 
-    public void setTriggered(boolean bl) {
-        this.containerData.set(9, bl ? 1 : 0);
+    public void setTriggered(final boolean value) {
+        this.containerData.set(9, value ? 1 : 0);
     }
 
     @VisibleForTesting
@@ -234,35 +234,35 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         return this.containerData.get(9) == 1;
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, CrafterBlockEntity crafterBlockEntity) {
-        int i = crafterBlockEntity.craftingTicksRemaining - 1;
-        if (i >= 0) {
-            crafterBlockEntity.craftingTicksRemaining = i;
-            if (i == 0) {
+    public static void serverTick(final Level level, final BlockPos blockPos, final BlockState blockState, final CrafterBlockEntity entity) {
+        int craftingTicksRemaining = entity.craftingTicksRemaining - 1;
+        if (craftingTicksRemaining >= 0) {
+            entity.craftingTicksRemaining = craftingTicksRemaining;
+            if (craftingTicksRemaining == 0) {
                 level.setBlock(blockPos, blockState.setValue(CrafterBlock.CRAFTING, false), 3);
             }
         }
     }
 
-    public void setCraftingTicksRemaining(int i) {
-        this.craftingTicksRemaining = i;
+    public void setCraftingTicksRemaining(final int maxCraftingTicks) {
+        this.craftingTicksRemaining = maxCraftingTicks;
     }
 
     public int getRedstoneSignal() {
-        int i = 0;
+        int count = 0;
 
-        for (int j = 0; j < this.getContainerSize(); j++) {
-            ItemStack itemStack = this.getItem(j);
-            if (!itemStack.isEmpty() || this.isSlotDisabled(j)) {
-                i++;
+        for (int i = 0; i < this.getContainerSize(); i++) {
+            ItemStack itemStack = this.getItem(i);
+            if (!itemStack.isEmpty() || this.isSlotDisabled(i)) {
+                count++;
             }
         }
 
-        return i;
+        return count;
     }
 
-    private boolean slotCanBeDisabled(int i) {
-        return i > -1 && i < 9 && this.items.get(i).isEmpty();
+    private boolean slotCanBeDisabled(final int slotId) {
+        return slotId > -1 && slotId < 9 && this.items.get(slotId).isEmpty();
     }
 }
 

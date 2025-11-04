@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
@@ -17,67 +17,67 @@ public class MipmapGenerator {
     private MipmapGenerator() {
     }
 
-    public static NativeImage[] generateMipLevels(ResourceLocation resourceLocation, NativeImage[] nativeImages, int i, MipmapStrategy mipmapStrategy) {
-        if (i + 1 <= nativeImages.length) {
-            return nativeImages;
+    public static NativeImage[] generateMipLevels(final Identifier name, final NativeImage[] currentMips, final int newMipLevel, MipmapStrategy mipmapStrategy) {
+        if (newMipLevel + 1 <= currentMips.length) {
+            return currentMips;
         }
 
-        NativeImage[] nativeImages2 = new NativeImage[i + 1];
+        NativeImage[] result = new NativeImage[newMipLevel + 1];
         if (mipmapStrategy == MipmapStrategy.AUTO) {
-            if (resourceLocation.getPath().startsWith("item/")) {
+            if (name.getPath().startsWith("item/")) {
                 mipmapStrategy = MipmapStrategy.STRICT_CUTOUT;
             } else {
-                mipmapStrategy = hasTransparentPixel(nativeImages[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
+                mipmapStrategy = hasTransparentPixel(currentMips[0]) ? MipmapStrategy.CUTOUT : MipmapStrategy.MEAN;
             }
         }
 
-        if (nativeImages.length == 1 && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT)) {
-            TextureUtil.solidify(nativeImages[0]);
+        if (currentMips.length == 1 && (mipmapStrategy == MipmapStrategy.CUTOUT || mipmapStrategy == MipmapStrategy.STRICT_CUTOUT)) {
+            TextureUtil.solidify(currentMips[0]);
         }
 
-        nativeImages2[0] = nativeImages[0];
+        result[0] = currentMips[0];
 
-        for (int j = 1; j <= i; j++) {
-            if (j < nativeImages.length) {
-                nativeImages2[j] = nativeImages[j];
+        for (int level = 1; level <= newMipLevel; level++) {
+            if (level < currentMips.length) {
+                result[level] = currentMips[level];
             } else {
-                NativeImage nativeImage = nativeImages2[j - 1];
-                NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
-                int k = nativeImage2.getWidth();
-                int l = nativeImage2.getHeight();
+                NativeImage lastData = result[level - 1];
+                NativeImage data = new NativeImage(lastData.getWidth() >> 1, lastData.getHeight() >> 1, false);
+                int width = data.getWidth();
+                int height = data.getHeight();
 
-                for (int m = 0; m < k; m++) {
-                    for (int n = 0; n < l; n++) {
-                        int u;
+                for (int x = 0; x < width; x++) {
+                    for (int y = 0; y < height; y++) {
+                        int color;
                         if (mipmapStrategy != MipmapStrategy.MEAN && mipmapStrategy != MipmapStrategy.DARK_CUTOUT) {
-                            u = alphaBlend(m, n, nativeImages2[0], j, mipmapStrategy);
+                            color = alphaBlend(x, y, result[0], level, mipmapStrategy);
                         } else {
-                            int o = nativeImage.getPixel(m * 2 + 0, n * 2 + 0);
-                            int p = nativeImage.getPixel(m * 2 + 1, n * 2 + 0);
-                            int q = nativeImage.getPixel(m * 2 + 0, n * 2 + 1);
-                            int r = nativeImage.getPixel(m * 2 + 1, n * 2 + 1);
+                            int color1 = lastData.getPixel(x * 2 + 0, y * 2 + 0);
+                            int color2 = lastData.getPixel(x * 2 + 1, y * 2 + 0);
+                            int color3 = lastData.getPixel(x * 2 + 0, y * 2 + 1);
+                            int color4 = lastData.getPixel(x * 2 + 1, y * 2 + 1);
                             if (mipmapStrategy == MipmapStrategy.DARK_CUTOUT) {
-                                u = darkenedAlphaBlend(o, p, q, r);
+                                color = darkenedAlphaBlend(color1, color2, color3, color4);
                             } else {
-                                u = ARGB.meanLinear(o, p, q, r);
+                                color = ARGB.meanLinear(color1, color2, color3, color4);
                             }
                         }
 
-                        nativeImage2.setPixel(m, n, u);
+                        data.setPixel(x, y, color);
                     }
                 }
 
-                nativeImages2[j] = nativeImage2;
+                result[level] = data;
             }
         }
 
-        return nativeImages2;
+        return result;
     }
 
-    private static boolean hasTransparentPixel(NativeImage nativeImage) {
-        for (int i = 0; i < nativeImage.getWidth(); i++) {
-            for (int j = 0; j < nativeImage.getHeight(); j++) {
-                if (ARGB.alpha(nativeImage.getPixel(i, j)) == 0) {
+    private static boolean hasTransparentPixel(final NativeImage image) {
+        for (int x = 0; x < image.getWidth(); x++) {
+            for (int y = 0; y < image.getHeight(); y++) {
+                if (ARGB.alpha(image.getPixel(x, y)) == 0) {
                     return true;
                 }
             }
@@ -86,91 +86,93 @@ public class MipmapGenerator {
         return false;
     }
 
-    private static int darkenedAlphaBlend(int i, int j, int k, int l) {
-        float f = 0.0F;
-        float g = 0.0F;
-        float h = 0.0F;
-        float m = 0.0F;
-        if (ARGB.alpha(i) != 0) {
-            f += ARGB.srgbToLinearChannel(ARGB.alpha(i));
-            g += ARGB.srgbToLinearChannel(ARGB.red(i));
-            h += ARGB.srgbToLinearChannel(ARGB.green(i));
-            m += ARGB.srgbToLinearChannel(ARGB.blue(i));
+    private static int darkenedAlphaBlend(final int color1, final int color2, final int color3, final int color4) {
+        float aTotal = 0.0F;
+        float rTotal = 0.0F;
+        float gTotal = 0.0F;
+        float bTotal = 0.0F;
+        if (ARGB.alpha(color1) != 0) {
+            aTotal += ARGB.srgbToLinearChannel(ARGB.alpha(color1));
+            rTotal += ARGB.srgbToLinearChannel(ARGB.red(color1));
+            gTotal += ARGB.srgbToLinearChannel(ARGB.green(color1));
+            bTotal += ARGB.srgbToLinearChannel(ARGB.blue(color1));
         }
 
-        if (ARGB.alpha(j) != 0) {
-            f += ARGB.srgbToLinearChannel(ARGB.alpha(j));
-            g += ARGB.srgbToLinearChannel(ARGB.red(j));
-            h += ARGB.srgbToLinearChannel(ARGB.green(j));
-            m += ARGB.srgbToLinearChannel(ARGB.blue(j));
+        if (ARGB.alpha(color2) != 0) {
+            aTotal += ARGB.srgbToLinearChannel(ARGB.alpha(color2));
+            rTotal += ARGB.srgbToLinearChannel(ARGB.red(color2));
+            gTotal += ARGB.srgbToLinearChannel(ARGB.green(color2));
+            bTotal += ARGB.srgbToLinearChannel(ARGB.blue(color2));
         }
 
-        if (ARGB.alpha(k) != 0) {
-            f += ARGB.srgbToLinearChannel(ARGB.alpha(k));
-            g += ARGB.srgbToLinearChannel(ARGB.red(k));
-            h += ARGB.srgbToLinearChannel(ARGB.green(k));
-            m += ARGB.srgbToLinearChannel(ARGB.blue(k));
+        if (ARGB.alpha(color3) != 0) {
+            aTotal += ARGB.srgbToLinearChannel(ARGB.alpha(color3));
+            rTotal += ARGB.srgbToLinearChannel(ARGB.red(color3));
+            gTotal += ARGB.srgbToLinearChannel(ARGB.green(color3));
+            bTotal += ARGB.srgbToLinearChannel(ARGB.blue(color3));
         }
 
-        if (ARGB.alpha(l) != 0) {
-            f += ARGB.srgbToLinearChannel(ARGB.alpha(l));
-            g += ARGB.srgbToLinearChannel(ARGB.red(l));
-            h += ARGB.srgbToLinearChannel(ARGB.green(l));
-            m += ARGB.srgbToLinearChannel(ARGB.blue(l));
+        if (ARGB.alpha(color4) != 0) {
+            aTotal += ARGB.srgbToLinearChannel(ARGB.alpha(color4));
+            rTotal += ARGB.srgbToLinearChannel(ARGB.red(color4));
+            gTotal += ARGB.srgbToLinearChannel(ARGB.green(color4));
+            bTotal += ARGB.srgbToLinearChannel(ARGB.blue(color4));
         }
 
-        f /= 4.0F;
-        g /= 4.0F;
-        h /= 4.0F;
-        m /= 4.0F;
-        int n = ARGB.linearToSrgbChannel(f);
-        if (n < 96) {
-            n = 0;
+        aTotal /= 4.0F;
+        rTotal /= 4.0F;
+        gTotal /= 4.0F;
+        bTotal /= 4.0F;
+        int finalAlpha = ARGB.linearToSrgbChannel(aTotal);
+        if (finalAlpha < 96) {
+            finalAlpha = 0;
         }
 
-        return ARGB.color(n, ARGB.linearToSrgbChannel(g), ARGB.linearToSrgbChannel(h), ARGB.linearToSrgbChannel(m));
+        return ARGB.color(finalAlpha, ARGB.linearToSrgbChannel(rTotal), ARGB.linearToSrgbChannel(gTotal), ARGB.linearToSrgbChannel(bTotal));
     }
 
-    private static int alphaBlend(int i, int j, NativeImage nativeImage, int k, MipmapStrategy mipmapStrategy) {
-        float[] fs = new float[7];
-        int l = 1 << k;
+    private static int alphaBlend(final int x, final int y, final NativeImage originalImage, final int level, final MipmapStrategy mipmapStrategy) {
+        float[] accumulated = new float[7];
+        int size = 1 << level;
 
-        for (int m = i * l; m < i * l + l; m++) {
-            for (int n = j * l; n < j * l + l; n++) {
-                accumulate(nativeImage.getPixel(m, n), fs);
+        for (int xOrig = x * size; xOrig < x * size + size; xOrig++) {
+            for (int yOrig = y * size; yOrig < y * size + size; yOrig++) {
+                accumulate(originalImage.getPixel(xOrig, yOrig), accumulated);
             }
         }
 
-        float f = fs[0];
-        float g = fs[1] / f;
-        float h = fs[2] / f;
-        float o = fs[3] / f;
-        f /= l * l;
-        float p;
-        if (f < (mipmapStrategy == MipmapStrategy.STRICT_CUTOUT ? 0.6F : 0.2F)) {
-            p = 0.0F;
-            g = fs[4] / (l * l);
-            h = fs[5] / (l * l);
-            o = fs[6] / (l * l);
+        float alphaTotal = accumulated[0];
+        float resultRed = accumulated[1] / alphaTotal;
+        float resultGreen = accumulated[2] / alphaTotal;
+        float resultBlue = accumulated[3] / alphaTotal;
+        alphaTotal /= size * size;
+        float resultAlpha;
+        if (alphaTotal < (mipmapStrategy == MipmapStrategy.STRICT_CUTOUT ? 0.6F : 0.2F)) {
+            resultAlpha = 0.0F;
+            resultRed = accumulated[4] / (size * size);
+            resultGreen = accumulated[5] / (size * size);
+            resultBlue = accumulated[6] / (size * size);
         } else {
-            p = 1.0F;
+            resultAlpha = 1.0F;
         }
 
-        return ARGB.color(p, ARGB.color(ARGB.linearToSrgbChannel(g), ARGB.linearToSrgbChannel(h), ARGB.linearToSrgbChannel(o)));
+        return ARGB.color(
+            resultAlpha, ARGB.color(ARGB.linearToSrgbChannel(resultRed), ARGB.linearToSrgbChannel(resultGreen), ARGB.linearToSrgbChannel(resultBlue))
+        );
     }
 
-    private static void accumulate(int i, float[] fs) {
-        float f = ARGB.alphaFloat(i);
-        fs[0] += f;
-        float g = ARGB.srgbToLinearChannel(ARGB.red(i));
-        fs[1] += g * f;
-        fs[4] += g;
-        float h = ARGB.srgbToLinearChannel(ARGB.green(i));
-        fs[2] += h * f;
-        fs[5] += h;
-        float j = ARGB.srgbToLinearChannel(ARGB.blue(i));
-        fs[3] += j * f;
-        fs[6] += j;
+    private static void accumulate(final int color, final float[] accumulated) {
+        float alpha = ARGB.alphaFloat(color);
+        accumulated[0] += alpha;
+        float red = ARGB.srgbToLinearChannel(ARGB.red(color));
+        accumulated[1] += red * alpha;
+        accumulated[4] += red;
+        float green = ARGB.srgbToLinearChannel(ARGB.green(color));
+        accumulated[2] += green * alpha;
+        accumulated[5] += green;
+        float blue = ARGB.srgbToLinearChannel(ARGB.blue(color));
+        accumulated[3] += blue * alpha;
+        accumulated[6] += blue;
     }
 }
 

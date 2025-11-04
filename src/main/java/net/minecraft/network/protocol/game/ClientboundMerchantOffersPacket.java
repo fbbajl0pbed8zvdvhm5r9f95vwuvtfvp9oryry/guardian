@@ -17,31 +17,33 @@ public class ClientboundMerchantOffersPacket implements Packet<ClientGamePacketL
     private final boolean showProgress;
     private final boolean canRestock;
 
-    public ClientboundMerchantOffersPacket(int i, MerchantOffers merchantOffers, int j, int k, boolean bl, boolean bl2) {
-        this.containerId = i;
-        this.offers = merchantOffers.copy();
-        this.villagerLevel = j;
-        this.villagerXp = k;
-        this.showProgress = bl;
-        this.canRestock = bl2;
+    public ClientboundMerchantOffersPacket(
+        final int containerId, final MerchantOffers offers, final int merchantLevel, final int merchantXp, final boolean showProgress, final boolean canRestock
+    ) {
+        this.containerId = containerId;
+        this.offers = offers.copy();
+        this.villagerLevel = merchantLevel;
+        this.villagerXp = merchantXp;
+        this.showProgress = showProgress;
+        this.canRestock = canRestock;
     }
 
-    private ClientboundMerchantOffersPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.containerId = registryFriendlyByteBuf.readContainerId();
-        this.offers = MerchantOffers.STREAM_CODEC.decode(registryFriendlyByteBuf);
-        this.villagerLevel = registryFriendlyByteBuf.readVarInt();
-        this.villagerXp = registryFriendlyByteBuf.readVarInt();
-        this.showProgress = registryFriendlyByteBuf.readBoolean();
-        this.canRestock = registryFriendlyByteBuf.readBoolean();
+    private ClientboundMerchantOffersPacket(final RegistryFriendlyByteBuf input) {
+        this.containerId = input.readContainerId();
+        this.offers = MerchantOffers.STREAM_CODEC.decode(input);
+        this.villagerLevel = input.readVarInt();
+        this.villagerXp = input.readVarInt();
+        this.showProgress = input.readBoolean();
+        this.canRestock = input.readBoolean();
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeContainerId(this.containerId);
-        MerchantOffers.STREAM_CODEC.encode(registryFriendlyByteBuf, this.offers);
-        registryFriendlyByteBuf.writeVarInt(this.villagerLevel);
-        registryFriendlyByteBuf.writeVarInt(this.villagerXp);
-        registryFriendlyByteBuf.writeBoolean(this.showProgress);
-        registryFriendlyByteBuf.writeBoolean(this.canRestock);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeContainerId(this.containerId);
+        MerchantOffers.STREAM_CODEC.encode(output, this.offers);
+        output.writeVarInt(this.villagerLevel);
+        output.writeVarInt(this.villagerXp);
+        output.writeBoolean(this.showProgress);
+        output.writeBoolean(this.canRestock);
     }
 
     @Override
@@ -49,8 +51,8 @@ public class ClientboundMerchantOffersPacket implements Packet<ClientGamePacketL
         return GamePacketTypes.CLIENTBOUND_MERCHANT_OFFERS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleMerchantOffers(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleMerchantOffers(this);
     }
 
     public int getContainerId() {

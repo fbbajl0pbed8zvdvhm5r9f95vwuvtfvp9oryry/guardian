@@ -24,25 +24,27 @@ public record MapId(int id) implements TooltipProvider {
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        MapItemSavedData mapItemSavedData = tooltipContext.mapData(this);
-        if (mapItemSavedData == null) {
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        MapItemSavedData data = context.mapData(this);
+        if (data == null) {
             consumer.accept(Component.translatable("filled_map.unknown").withStyle(ChatFormatting.GRAY));
         } else {
-            MapPostProcessing mapPostProcessing = dataComponentGetter.get(DataComponents.MAP_POST_PROCESSING);
-            if (dataComponentGetter.get(DataComponents.CUSTOM_NAME) == null && mapPostProcessing == null) {
+            MapPostProcessing postProcessing = components.get(DataComponents.MAP_POST_PROCESSING);
+            if (components.get(DataComponents.CUSTOM_NAME) == null && postProcessing == null) {
                 consumer.accept(Component.translatable("filled_map.id", this.id).withStyle(ChatFormatting.GRAY));
             }
 
-            if (mapItemSavedData.locked || mapPostProcessing == MapPostProcessing.LOCK) {
+            if (data.locked || postProcessing == MapPostProcessing.LOCK) {
                 consumer.accept(LOCKED_TEXT);
             }
 
-            if (tooltipFlag.isAdvanced()) {
-                int i = mapPostProcessing == MapPostProcessing.SCALE ? 1 : 0;
-                int j = Math.min(mapItemSavedData.scale + i, 4);
-                consumer.accept(Component.translatable("filled_map.scale", 1 << j).withStyle(ChatFormatting.GRAY));
-                consumer.accept(Component.translatable("filled_map.level", j, 4).withStyle(ChatFormatting.GRAY));
+            if (flag.isAdvanced()) {
+                int scaleToAdd = postProcessing == MapPostProcessing.SCALE ? 1 : 0;
+                int scale = Math.min(data.scale + scaleToAdd, 4);
+                consumer.accept(Component.translatable("filled_map.scale", 1 << scale).withStyle(ChatFormatting.GRAY));
+                consumer.accept(Component.translatable("filled_map.level", scale, 4).withStyle(ChatFormatting.GRAY));
             }
         }
     }

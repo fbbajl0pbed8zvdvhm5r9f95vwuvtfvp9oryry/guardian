@@ -8,20 +8,22 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class EndRodParticle extends SimpleAnimatedParticle {
-    EndRodParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, spriteSet, 0.0125F);
-        this.xd = g;
-        this.yd = h;
-        this.zd = i;
+    private EndRodParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, sprites, 0.0125F);
+        this.xd = xa;
+        this.yd = ya;
+        this.zd = za;
         this.quadSize *= 0.75F;
         this.lifetime = 60 + this.random.nextInt(12);
         this.setFadeColor(15916745);
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
-    public void move(double d, double e, double f) {
-        this.setBoundingBox(this.getBoundingBox().move(d, e, f));
+    public void move(final double xa, final double ya, final double za) {
+        this.setBoundingBox(this.getBoundingBox().move(xa, ya, za));
         this.setLocationFromBoundingbox();
     }
 
@@ -29,22 +31,22 @@ public class EndRodParticle extends SimpleAnimatedParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public Provider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new EndRodParticle(clientLevel, d, e, f, g, h, i, this.sprites);
+            return new EndRodParticle(level, x, y, z, xAux, yAux, zAux, this.sprites);
         }
     }
 }

@@ -24,47 +24,57 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     private final ParticleOptions particle;
 
     public <T extends ParticleOptions> ClientboundLevelParticlesPacket(
-        T particleOptions, boolean bl, boolean bl2, double d, double e, double f, float g, float h, float i, float j, int k
+        final T particle,
+        final boolean overrideLimiter,
+        final boolean alwaysShow,
+        final double x,
+        final double y,
+        final double z,
+        final float xDist,
+        final float yDist,
+        final float zDist,
+        final float maxSpeed,
+        final int count
     ) {
-        this.particle = particleOptions;
-        this.overrideLimiter = bl;
-        this.alwaysShow = bl2;
-        this.x = d;
-        this.y = e;
-        this.z = f;
-        this.xDist = g;
-        this.yDist = h;
-        this.zDist = i;
-        this.maxSpeed = j;
-        this.count = k;
+        this.particle = particle;
+        this.overrideLimiter = overrideLimiter;
+        this.alwaysShow = alwaysShow;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.xDist = xDist;
+        this.yDist = yDist;
+        this.zDist = zDist;
+        this.maxSpeed = maxSpeed;
+        this.count = count;
     }
 
-    private ClientboundLevelParticlesPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.overrideLimiter = registryFriendlyByteBuf.readBoolean();
-        this.alwaysShow = registryFriendlyByteBuf.readBoolean();
-        this.x = registryFriendlyByteBuf.readDouble();
-        this.y = registryFriendlyByteBuf.readDouble();
-        this.z = registryFriendlyByteBuf.readDouble();
-        this.xDist = registryFriendlyByteBuf.readFloat();
-        this.yDist = registryFriendlyByteBuf.readFloat();
-        this.zDist = registryFriendlyByteBuf.readFloat();
-        this.maxSpeed = registryFriendlyByteBuf.readFloat();
-        this.count = registryFriendlyByteBuf.readInt();
-        this.particle = ParticleTypes.STREAM_CODEC.decode(registryFriendlyByteBuf);
+    private ClientboundLevelParticlesPacket(final RegistryFriendlyByteBuf input) {
+        this.overrideLimiter = input.readBoolean();
+        this.alwaysShow = input.readBoolean();
+        this.x = input.readDouble();
+        this.y = input.readDouble();
+        this.z = input.readDouble();
+        this.xDist = input.readFloat();
+        this.yDist = input.readFloat();
+        this.zDist = input.readFloat();
+        this.maxSpeed = input.readFloat();
+        this.count = input.readInt();
+        this.particle = ParticleTypes.STREAM_CODEC.decode(input);
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeBoolean(this.overrideLimiter);
-        registryFriendlyByteBuf.writeBoolean(this.alwaysShow);
-        registryFriendlyByteBuf.writeDouble(this.x);
-        registryFriendlyByteBuf.writeDouble(this.y);
-        registryFriendlyByteBuf.writeDouble(this.z);
-        registryFriendlyByteBuf.writeFloat(this.xDist);
-        registryFriendlyByteBuf.writeFloat(this.yDist);
-        registryFriendlyByteBuf.writeFloat(this.zDist);
-        registryFriendlyByteBuf.writeFloat(this.maxSpeed);
-        registryFriendlyByteBuf.writeInt(this.count);
-        ParticleTypes.STREAM_CODEC.encode(registryFriendlyByteBuf, this.particle);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeBoolean(this.overrideLimiter);
+        output.writeBoolean(this.alwaysShow);
+        output.writeDouble(this.x);
+        output.writeDouble(this.y);
+        output.writeDouble(this.z);
+        output.writeFloat(this.xDist);
+        output.writeFloat(this.yDist);
+        output.writeFloat(this.zDist);
+        output.writeFloat(this.maxSpeed);
+        output.writeInt(this.count);
+        ParticleTypes.STREAM_CODEC.encode(output, this.particle);
     }
 
     @Override
@@ -72,8 +82,8 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
         return GamePacketTypes.CLIENTBOUND_LEVEL_PARTICLES;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleParticleEvent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleParticleEvent(this);
     }
 
     public boolean isOverrideLimiter() {

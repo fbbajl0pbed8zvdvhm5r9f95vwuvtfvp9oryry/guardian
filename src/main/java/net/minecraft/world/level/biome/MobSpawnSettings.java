@@ -9,10 +9,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import java.util.Map.Entry;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -25,39 +25,41 @@ public class MobSpawnSettings {
     public static final WeightedList<MobSpawnSettings.SpawnerData> EMPTY_MOB_LIST = WeightedList.of();
     public static final MobSpawnSettings EMPTY = new MobSpawnSettings.Builder().build();
     public static final MapCodec<MobSpawnSettings> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.floatRange(0.0F, 0.9999999F)
-                    .optionalFieldOf("creature_spawn_probability", 0.1F)
-                    .forGetter(mobSpawnSettings -> mobSpawnSettings.creatureGenerationProbability),
+        i -> i.group(
+                Codec.floatRange(0.0F, 0.9999999F).optionalFieldOf("creature_spawn_probability", 0.1F).forGetter(b -> b.creatureGenerationProbability),
                 Codec.simpleMap(
                         MobCategory.CODEC,
                         WeightedList.codec(MobSpawnSettings.SpawnerData.CODEC).promotePartial(Util.prefix("Spawn data: ", LOGGER::error)),
                         StringRepresentable.keys(MobCategory.values())
                     )
                     .fieldOf("spawners")
-                    .forGetter(mobSpawnSettings -> mobSpawnSettings.spawners),
+                    .forGetter(b -> b.spawners),
                 Codec.simpleMap(BuiltInRegistries.ENTITY_TYPE.byNameCodec(), MobSpawnSettings.MobSpawnCost.CODEC, BuiltInRegistries.ENTITY_TYPE)
                     .fieldOf("spawn_costs")
-                    .forGetter(mobSpawnSettings -> mobSpawnSettings.mobSpawnCosts)
+                    .forGetter(b -> b.mobSpawnCosts)
             )
-            .apply(instance, MobSpawnSettings::new)
+            .apply(i, MobSpawnSettings::new)
     );
     private final float creatureGenerationProbability;
     private final Map<MobCategory, WeightedList<MobSpawnSettings.SpawnerData>> spawners;
     private final Map<EntityType<?>, MobSpawnSettings.MobSpawnCost> mobSpawnCosts;
 
-    MobSpawnSettings(float f, Map<MobCategory, WeightedList<MobSpawnSettings.SpawnerData>> map, Map<EntityType<?>, MobSpawnSettings.MobSpawnCost> map2) {
-        this.creatureGenerationProbability = f;
-        this.spawners = ImmutableMap.copyOf(map);
-        this.mobSpawnCosts = ImmutableMap.copyOf(map2);
+    private MobSpawnSettings(
+        final float creatureGenerationProbability,
+        final Map<MobCategory, WeightedList<MobSpawnSettings.SpawnerData>> spawners,
+        final Map<EntityType<?>, MobSpawnSettings.MobSpawnCost> mobSpawnCosts
+    ) {
+        this.creatureGenerationProbability = creatureGenerationProbability;
+        this.spawners = ImmutableMap.copyOf(spawners);
+        this.mobSpawnCosts = ImmutableMap.copyOf(mobSpawnCosts);
     }
 
-    public WeightedList<MobSpawnSettings.SpawnerData> getMobs(MobCategory mobCategory) {
-        return this.spawners.getOrDefault(mobCategory, EMPTY_MOB_LIST);
+    public WeightedList<MobSpawnSettings.SpawnerData> getMobs(final MobCategory category) {
+        return this.spawners.getOrDefault(category, EMPTY_MOB_LIST);
     }
 
-    public MobSpawnSettings.@Nullable MobSpawnCost getMobSpawnCost(EntityType<?> entityType) {
-        return this.mobSpawnCosts.get(entityType);
+    public MobSpawnSettings.@Nullable MobSpawnCost getMobSpawnCost(final EntityType<?> type) {
+        return this.mobSpawnCosts.get(type);
     }
 
     public float getCreatureProbability() {
@@ -66,30 +68,30 @@ public class MobSpawnSettings {
 
     public static class Builder {
         private final Map<MobCategory, WeightedList.Builder<MobSpawnSettings.SpawnerData>> spawners = Util.makeEnumMap(
-            MobCategory.class, mobCategory -> WeightedList.builder()
+            MobCategory.class, c -> WeightedList.builder()
         );
         private final Map<EntityType<?>, MobSpawnSettings.MobSpawnCost> mobSpawnCosts = Maps.newLinkedHashMap();
         private float creatureGenerationProbability = 0.1F;
 
-        public MobSpawnSettings.Builder addSpawn(MobCategory mobCategory, int i, MobSpawnSettings.SpawnerData spawnerData) {
-            this.spawners.get(mobCategory).add(spawnerData, i);
+        public MobSpawnSettings.Builder addSpawn(final MobCategory category, final int weight, final MobSpawnSettings.SpawnerData spawnerData) {
+            this.spawners.get(category).add(spawnerData, weight);
             return this;
         }
 
-        public MobSpawnSettings.Builder addMobCharge(EntityType<?> entityType, double d, double e) {
-            this.mobSpawnCosts.put(entityType, new MobSpawnSettings.MobSpawnCost(e, d));
+        public MobSpawnSettings.Builder addMobCharge(final EntityType<?> type, final double charge, final double energyBudget) {
+            this.mobSpawnCosts.put(type, new MobSpawnSettings.MobSpawnCost(energyBudget, charge));
             return this;
         }
 
-        public MobSpawnSettings.Builder creatureGenerationProbability(float f) {
-            this.creatureGenerationProbability = f;
+        public MobSpawnSettings.Builder creatureGenerationProbability(final float creatureGenerationProbability) {
+            this.creatureGenerationProbability = creatureGenerationProbability;
             return this;
         }
 
         public MobSpawnSettings build() {
             return new MobSpawnSettings(
                 this.creatureGenerationProbability,
-                this.spawners.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> entry.getValue().build())),
+                this.spawners.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, e -> e.getValue().build())),
                 ImmutableMap.copyOf(this.mobSpawnCosts)
             );
         }
@@ -97,22 +99,19 @@ public class MobSpawnSettings {
 
     public record MobSpawnCost(double energyBudget, double charge) {
         public static final Codec<MobSpawnSettings.MobSpawnCost> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Codec.DOUBLE.fieldOf("energy_budget").forGetter(mobSpawnCost -> mobSpawnCost.energyBudget),
-                    Codec.DOUBLE.fieldOf("charge").forGetter(mobSpawnCost -> mobSpawnCost.charge)
-                )
-                .apply(instance, MobSpawnSettings.MobSpawnCost::new)
+            i -> i.group(Codec.DOUBLE.fieldOf("energy_budget").forGetter(e -> e.energyBudget), Codec.DOUBLE.fieldOf("charge").forGetter(e -> e.charge))
+                .apply(i, MobSpawnSettings.MobSpawnCost::new)
         );
     }
 
     public record SpawnerData(EntityType<?> type, int minCount, int maxCount) {
         public static final MapCodec<MobSpawnSettings.SpawnerData> CODEC = RecordCodecBuilder.<MobSpawnSettings.SpawnerData>mapCodec(
-                instance -> instance.group(
-                        BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(spawnerData -> spawnerData.type),
-                        ExtraCodecs.POSITIVE_INT.fieldOf("minCount").forGetter(spawnerData -> spawnerData.minCount),
-                        ExtraCodecs.POSITIVE_INT.fieldOf("maxCount").forGetter(spawnerData -> spawnerData.maxCount)
+                i -> i.group(
+                        BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(d -> d.type),
+                        ExtraCodecs.POSITIVE_INT.fieldOf("minCount").forGetter(e -> e.minCount),
+                        ExtraCodecs.POSITIVE_INT.fieldOf("maxCount").forGetter(e -> e.maxCount)
                     )
-                    .apply(instance, MobSpawnSettings.SpawnerData::new)
+                    .apply(i, MobSpawnSettings.SpawnerData::new)
             )
             .validate(
                 spawnerData -> spawnerData.minCount > spawnerData.maxCount

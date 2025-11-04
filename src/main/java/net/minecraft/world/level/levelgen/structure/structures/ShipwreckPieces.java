@@ -1,13 +1,13 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -30,43 +30,43 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 public class ShipwreckPieces {
     private static final int NUMBER_OF_BLOCKS_ALLOWED_IN_WORLD_GEN_REGION = 32;
-    static final BlockPos PIVOT = new BlockPos(4, 0, 15);
-    private static final ResourceLocation[] STRUCTURE_LOCATION_BEACHED = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("shipwreck/with_mast"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/with_mast_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_full_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_fronthalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_backhalf_degraded")
+    private static final BlockPos PIVOT = new BlockPos(4, 0, 15);
+    private static final Identifier[] STRUCTURE_LOCATION_BEACHED = new Identifier[]{
+        Identifier.withDefaultNamespace("shipwreck/with_mast"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_full"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_full"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/with_mast_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_full_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_fronthalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_backhalf_degraded")
     };
-    private static final ResourceLocation[] STRUCTURE_LOCATION_OCEAN = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("shipwreck/with_mast"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_full"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_fronthalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_backhalf"),
-        ResourceLocation.withDefaultNamespace("shipwreck/with_mast_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_full_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_fronthalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/upsidedown_backhalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_full_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_fronthalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/sideways_backhalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_full_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_fronthalf_degraded"),
-        ResourceLocation.withDefaultNamespace("shipwreck/rightsideup_backhalf_degraded")
+    private static final Identifier[] STRUCTURE_LOCATION_OCEAN = new Identifier[]{
+        Identifier.withDefaultNamespace("shipwreck/with_mast"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_full"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_full"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_full"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_fronthalf"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_backhalf"),
+        Identifier.withDefaultNamespace("shipwreck/with_mast_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_full_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_fronthalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/upsidedown_backhalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_full_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_fronthalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/sideways_backhalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_full_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_fronthalf_degraded"),
+        Identifier.withDefaultNamespace("shipwreck/rightsideup_backhalf_degraded")
     };
-    static final Map<String, ResourceKey<LootTable>> MARKERS_TO_LOOT = Map.of(
+    private static final Map<String, ResourceKey<LootTable>> MARKERS_TO_LOOT = Map.of(
         "map_chest",
         BuiltInLootTables.SHIPWRECK_MAP,
         "treasure_chest",
@@ -76,55 +76,59 @@ public class ShipwreckPieces {
     );
 
     public static ShipwreckPieces.ShipwreckPiece addRandomPiece(
-        StructureTemplateManager structureTemplateManager,
-        BlockPos blockPos,
-        Rotation rotation,
-        StructurePieceAccessor structurePieceAccessor,
-        RandomSource randomSource,
-        boolean bl
+        final StructureTemplateManager structureTemplateManager,
+        final BlockPos position,
+        final Rotation rotation,
+        final StructurePieceAccessor structurePieceAccessor,
+        final RandomSource random,
+        final boolean isBeached
     ) {
-        ResourceLocation resourceLocation = Util.getRandom(bl ? STRUCTURE_LOCATION_BEACHED : STRUCTURE_LOCATION_OCEAN, randomSource);
-        ShipwreckPieces.ShipwreckPiece shipwreckPiece = new ShipwreckPieces.ShipwreckPiece(structureTemplateManager, resourceLocation, blockPos, rotation, bl);
-        structurePieceAccessor.addPiece(shipwreckPiece);
-        return shipwreckPiece;
+        Identifier identifier = Util.getRandom(isBeached ? STRUCTURE_LOCATION_BEACHED : STRUCTURE_LOCATION_OCEAN, random);
+        ShipwreckPieces.ShipwreckPiece piece = new ShipwreckPieces.ShipwreckPiece(structureTemplateManager, identifier, position, rotation, isBeached);
+        structurePieceAccessor.addPiece(piece);
+        return piece;
     }
 
     public static class ShipwreckPiece extends TemplateStructurePiece {
         private final boolean isBeached;
 
         public ShipwreckPiece(
-            StructureTemplateManager structureTemplateManager, ResourceLocation resourceLocation, BlockPos blockPos, Rotation rotation, boolean bl
+            final StructureTemplateManager structureTemplateManager,
+            final Identifier templateLocation,
+            final BlockPos position,
+            final Rotation rotation,
+            final boolean isBeached
         ) {
             super(
                 StructurePieceType.SHIPWRECK_PIECE,
                 0,
                 structureTemplateManager,
-                resourceLocation,
-                resourceLocation.toString(),
+                templateLocation,
+                templateLocation.toString(),
                 makeSettings(rotation),
-                blockPos
+                position
             );
-            this.isBeached = bl;
+            this.isBeached = isBeached;
         }
 
-        public ShipwreckPiece(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag) {
+        public ShipwreckPiece(final StructureTemplateManager structureTemplateManager, final CompoundTag tag) {
             super(
                 StructurePieceType.SHIPWRECK_PIECE,
-                compoundTag,
+                tag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(compoundTag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
+                location -> makeSettings(tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
-            this.isBeached = compoundTag.getBooleanOr("isBeached", false);
+            this.isBeached = tag.getBooleanOr("isBeached", false);
         }
 
         @Override
-        protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-            super.addAdditionalSaveData(structurePieceSerializationContext, compoundTag);
-            compoundTag.putBoolean("isBeached", this.isBeached);
-            compoundTag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
+        protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+            super.addAdditionalSaveData(context, tag);
+            tag.putBoolean("isBeached", this.isBeached);
+            tag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
         }
 
-        private static StructurePlaceSettings makeSettings(Rotation rotation) {
+        private static StructurePlaceSettings makeSettings(final Rotation rotation) {
             return new StructurePlaceSettings()
                 .setRotation(rotation)
                 .setMirror(Mirror.NONE)
@@ -134,62 +138,62 @@ public class ShipwreckPieces {
 
         @Override
         protected void handleDataMarker(
-            String string, BlockPos blockPos, ServerLevelAccessor serverLevelAccessor, RandomSource randomSource, BoundingBox boundingBox
+            final String markerId, final BlockPos position, final ServerLevelAccessor level, final RandomSource random, final BoundingBox chunkBB
         ) {
-            ResourceKey<LootTable> resourceKey = ShipwreckPieces.MARKERS_TO_LOOT.get(string);
-            if (resourceKey != null) {
-                RandomizableContainer.setBlockEntityLootTable(serverLevelAccessor, randomSource, blockPos.below(), resourceKey);
+            ResourceKey<LootTable> lootTable = ShipwreckPieces.MARKERS_TO_LOOT.get(markerId);
+            if (lootTable != null) {
+                RandomizableContainer.setBlockEntityLootTable(level, random, position.below(), lootTable);
             }
         }
 
         @Override
         public void postProcess(
-            WorldGenLevel worldGenLevel,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource randomSource,
-            BoundingBox boundingBox,
-            ChunkPos chunkPos,
-            BlockPos blockPos
+            final WorldGenLevel level,
+            final StructureManager structureManager,
+            final ChunkGenerator generator,
+            final RandomSource random,
+            final BoundingBox chunkBB,
+            final ChunkPos chunkPos,
+            final BlockPos referencePos
         ) {
             if (this.isTooBigToFitInWorldGenRegion()) {
-                super.postProcess(worldGenLevel, structureManager, chunkGenerator, randomSource, boundingBox, chunkPos, blockPos);
+                super.postProcess(level, structureManager, generator, random, chunkBB, chunkPos, referencePos);
             } else {
-                int i = worldGenLevel.getMaxY() + 1;
-                int j = 0;
-                Vec3i vec3i = this.template.getSize();
-                Heightmap.Types types = this.isBeached ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.OCEAN_FLOOR_WG;
-                int k = vec3i.getX() * vec3i.getZ();
-                if (k == 0) {
-                    j = worldGenLevel.getHeight(types, this.templatePosition.getX(), this.templatePosition.getZ());
+                int minY = level.getMaxY() + 1;
+                int mean = 0;
+                Vec3i templateSize = this.template.getSize();
+                Heightmap.Types heightmapType = this.isBeached ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.OCEAN_FLOOR_WG;
+                int baseSize = templateSize.getX() * templateSize.getZ();
+                if (baseSize == 0) {
+                    mean = level.getHeight(heightmapType, this.templatePosition.getX(), this.templatePosition.getZ());
                 } else {
-                    BlockPos blockPos2 = this.templatePosition.offset(vec3i.getX() - 1, 0, vec3i.getZ() - 1);
+                    BlockPos corner = this.templatePosition.offset(templateSize.getX() - 1, 0, templateSize.getZ() - 1);
 
-                    for (BlockPos blockPos3 : BlockPos.betweenClosed(this.templatePosition, blockPos2)) {
-                        int l = worldGenLevel.getHeight(types, blockPos3.getX(), blockPos3.getZ());
-                        j += l;
-                        i = Math.min(i, l);
+                    for (BlockPos p : BlockPos.betweenClosed(this.templatePosition, corner)) {
+                        int heightmap = level.getHeight(heightmapType, p.getX(), p.getZ());
+                        mean += heightmap;
+                        minY = Math.min(minY, heightmap);
                     }
 
-                    j /= k;
+                    mean /= baseSize;
                 }
 
-                this.adjustPositionHeight(this.isBeached ? this.calculateBeachedPosition(i, randomSource) : j);
-                super.postProcess(worldGenLevel, structureManager, chunkGenerator, randomSource, boundingBox, chunkPos, blockPos);
+                this.adjustPositionHeight(this.isBeached ? this.calculateBeachedPosition(minY, random) : mean);
+                super.postProcess(level, structureManager, generator, random, chunkBB, chunkPos, referencePos);
             }
         }
 
         public boolean isTooBigToFitInWorldGenRegion() {
-            Vec3i vec3i = this.template.getSize();
-            return vec3i.getX() > 32 || vec3i.getY() > 32;
+            Vec3i size = this.template.getSize();
+            return size.getX() > 32 || size.getY() > 32;
         }
 
-        public int calculateBeachedPosition(int i, RandomSource randomSource) {
-            return i - this.template.getSize().getY() / 2 - randomSource.nextInt(3);
+        public int calculateBeachedPosition(final int minY, final RandomSource random) {
+            return minY - this.template.getSize().getY() / 2 - random.nextInt(3);
         }
 
-        public void adjustPositionHeight(int i) {
-            this.templatePosition = new BlockPos(this.templatePosition.getX(), i, this.templatePosition.getZ());
+        public void adjustPositionHeight(final int newHeight) {
+            this.templatePosition = new BlockPos(this.templatePosition.getX(), newHeight, this.templatePosition.getZ());
         }
     }
 }

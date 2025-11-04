@@ -26,25 +26,27 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 public class EnchantedCountIncreaseFunction extends LootItemConditionalFunction {
     public static final int NO_LIMIT = 0;
     public static final MapCodec<EnchantedCountIncreaseFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    Enchantment.CODEC.fieldOf("enchantment").forGetter(enchantedCountIncreaseFunction -> enchantedCountIncreaseFunction.enchantment),
-                    NumberProviders.CODEC.fieldOf("count").forGetter(enchantedCountIncreaseFunction -> enchantedCountIncreaseFunction.value),
-                    Codec.INT.optionalFieldOf("limit", 0).forGetter(enchantedCountIncreaseFunction -> enchantedCountIncreaseFunction.limit)
+                i.group(
+                    Enchantment.CODEC.fieldOf("enchantment").forGetter(f -> f.enchantment),
+                    NumberProviders.CODEC.fieldOf("count").forGetter(f -> f.value),
+                    Codec.INT.optionalFieldOf("limit", 0).forGetter(f -> f.limit)
                 )
             )
-            .apply(instance, EnchantedCountIncreaseFunction::new)
+            .apply(i, EnchantedCountIncreaseFunction::new)
     );
     private final Holder<Enchantment> enchantment;
     private final NumberProvider value;
     private final int limit;
 
-    EnchantedCountIncreaseFunction(List<LootItemCondition> list, Holder<Enchantment> holder, NumberProvider numberProvider, int i) {
-        super(list);
-        this.enchantment = holder;
-        this.value = numberProvider;
-        this.limit = i;
+    private EnchantedCountIncreaseFunction(
+        final List<LootItemCondition> predicates, final Holder<Enchantment> enchantment, final NumberProvider value, final int limit
+    ) {
+        super(predicates);
+        this.enchantment = enchantment;
+        this.value = value;
+        this.limit = limit;
     }
 
     @Override
@@ -62,16 +64,16 @@ public class EnchantedCountIncreaseFunction extends LootItemConditionalFunction 
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        Entity entity = lootContext.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
-        if (entity instanceof LivingEntity livingEntity) {
-            int i = EnchantmentHelper.getEnchantmentLevel(this.enchantment, livingEntity);
-            if (i == 0) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        Entity killer = context.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
+        if (killer instanceof LivingEntity entity) {
+            int level = EnchantmentHelper.getEnchantmentLevel(this.enchantment, entity);
+            if (level == 0) {
                 return itemStack;
             }
 
-            float f = i * this.value.getFloat(lootContext);
-            itemStack.grow(Math.round(f));
+            float addition = level * this.value.getFloat(context);
+            itemStack.grow(Math.round(addition));
             if (this.hasLimit()) {
                 itemStack.limitSize(this.limit);
             }
@@ -80,9 +82,9 @@ public class EnchantedCountIncreaseFunction extends LootItemConditionalFunction 
         return itemStack;
     }
 
-    public static EnchantedCountIncreaseFunction.Builder lootingMultiplier(HolderLookup.Provider provider, NumberProvider numberProvider) {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = provider.lookupOrThrow(Registries.ENCHANTMENT);
-        return new EnchantedCountIncreaseFunction.Builder(registryLookup.getOrThrow(Enchantments.LOOTING), numberProvider);
+    public static EnchantedCountIncreaseFunction.Builder lootingMultiplier(final HolderLookup.Provider registries, final NumberProvider count) {
+        HolderLookup.RegistryLookup<Enchantment> enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
+        return new EnchantedCountIncreaseFunction.Builder(enchantments.getOrThrow(Enchantments.LOOTING), count);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<EnchantedCountIncreaseFunction.Builder> {
@@ -90,17 +92,17 @@ public class EnchantedCountIncreaseFunction extends LootItemConditionalFunction 
         private final NumberProvider count;
         private int limit = 0;
 
-        public Builder(Holder<Enchantment> holder, NumberProvider numberProvider) {
-            this.enchantment = holder;
-            this.count = numberProvider;
+        public Builder(final Holder<Enchantment> enchantment, final NumberProvider count) {
+            this.enchantment = enchantment;
+            this.count = count;
         }
 
         protected EnchantedCountIncreaseFunction.Builder getThis() {
             return this;
         }
 
-        public EnchantedCountIncreaseFunction.Builder setLimit(int i) {
-            this.limit = i;
+        public EnchantedCountIncreaseFunction.Builder setLimit(final int limit) {
+            this.limit = limit;
             return this;
         }
 

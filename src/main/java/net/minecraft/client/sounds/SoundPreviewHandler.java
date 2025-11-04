@@ -14,10 +14,10 @@ public final class SoundPreviewHandler {
     private static @Nullable SoundInstance activePreview;
     private static @Nullable SoundSource previousCategory;
 
-    public static void preview(SoundManager soundManager, SoundSource soundSource, float f) {
-        stopOtherCategoryPreview(soundManager, soundSource);
+    public static void preview(final SoundManager soundManager, final SoundSource category, final float volume) {
+        stopOtherCategoryPreview(soundManager, category);
         if (canPlaySound(soundManager)) {
-            SoundEvent soundEvent = switch (soundSource) {
+            SoundEvent previewSound = switch (category) {
                 case RECORDS -> (SoundEvent)SoundEvents.NOTE_BLOCK_GUITAR.value();
                 case WEATHER -> SoundEvents.LIGHTNING_BOLT_THUNDER;
                 case BLOCKS -> SoundEvents.GRASS_PLACE;
@@ -28,23 +28,23 @@ public final class SoundPreviewHandler {
                 case UI -> (SoundEvent)SoundEvents.UI_BUTTON_CLICK.value();
                 default -> SoundEvents.EMPTY;
             };
-            if (soundEvent != SoundEvents.EMPTY) {
-                activePreview = SimpleSoundInstance.forUI(soundEvent, 1.0F, f);
+            if (previewSound != SoundEvents.EMPTY) {
+                activePreview = SimpleSoundInstance.forUI(previewSound, 1.0F, volume);
                 soundManager.play(activePreview);
             }
         }
     }
 
-    private static void stopOtherCategoryPreview(SoundManager soundManager, SoundSource soundSource) {
-        if (previousCategory != soundSource) {
-            previousCategory = soundSource;
+    private static void stopOtherCategoryPreview(final SoundManager soundManager, final SoundSource category) {
+        if (previousCategory != category) {
+            previousCategory = category;
             if (activePreview != null) {
                 soundManager.stop(activePreview);
             }
         }
     }
 
-    private static boolean canPlaySound(SoundManager soundManager) {
+    private static boolean canPlaySound(final SoundManager soundManager) {
         return activePreview == null || !soundManager.isActive(activePreview);
     }
 }

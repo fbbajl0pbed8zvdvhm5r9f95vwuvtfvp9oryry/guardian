@@ -27,9 +27,9 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public record TradeRebalanceChestLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-        biConsumer.accept(
+    public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        output.accept(
             BuiltInLootTables.ABANDONED_MINESHAFT,
             LootTable.lootTable()
                 .withPool(
@@ -93,18 +93,18 @@ public record TradeRebalanceChestLoot(HolderLookup.Provider registries) implemen
                         .add(
                             LootItem.lootTableItem(Items.BOOK)
                                 .setWeight(1)
-                                .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.EFFICIENCY)))
+                                .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.EFFICIENCY)))
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.ANCIENT_CITY, this.ancientCityLootTable());
-        biConsumer.accept(BuiltInLootTables.DESERT_PYRAMID, this.desertPyramidLootTable());
-        biConsumer.accept(BuiltInLootTables.JUNGLE_TEMPLE, this.jungleTempleLootTable());
-        biConsumer.accept(BuiltInLootTables.PILLAGER_OUTPOST, this.pillagerOutpostLootTable());
+        output.accept(BuiltInLootTables.ANCIENT_CITY, this.ancientCityLootTable());
+        output.accept(BuiltInLootTables.DESERT_PYRAMID, this.desertPyramidLootTable());
+        output.accept(BuiltInLootTables.JUNGLE_TEMPLE, this.jungleTempleLootTable());
+        output.accept(BuiltInLootTables.PILLAGER_OUTPOST, this.pillagerOutpostLootTable());
     }
 
     public LootTable.Builder pillagerOutpostLootTable() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return LootTable.lootTable()
             .withPool(LootPool.lootPool().setRolls(UniformGenerator.between(0.0F, 1.0F)).add(LootItem.lootTableItem(Items.CROSSBOW)))
             .withPool(
@@ -152,13 +152,13 @@ public record TradeRebalanceChestLoot(HolderLookup.Provider registries) implemen
                     .add(
                         LootItem.lootTableItem(Items.BOOK)
                             .setWeight(2)
-                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.QUICK_CHARGE)))
+                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.QUICK_CHARGE)))
                     )
             );
     }
 
     public LootTable.Builder desertPyramidLootTable() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
@@ -201,13 +201,13 @@ public record TradeRebalanceChestLoot(HolderLookup.Provider registries) implemen
                     .add(
                         LootItem.lootTableItem(Items.BOOK)
                             .setWeight(2)
-                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.UNBREAKING)))
+                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.UNBREAKING)))
                     )
             );
     }
 
     public LootTable.Builder ancientCityLootTable() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
@@ -241,7 +241,7 @@ public record TradeRebalanceChestLoot(HolderLookup.Provider registries) implemen
                     .add(
                         LootItem.lootTableItem(Items.BOOK)
                             .setWeight(3)
-                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.SWIFT_SNEAK)))
+                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.SWIFT_SNEAK)))
                     )
                     .add(LootItem.lootTableItem(Items.SCULK).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 10.0F))))
                     .add(LootItem.lootTableItem(Items.SCULK_SENSOR).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
@@ -277,7 +277,7 @@ public record TradeRebalanceChestLoot(HolderLookup.Provider registries) implemen
                     .add(
                         LootItem.lootTableItem(Items.BOOK)
                             .setWeight(4)
-                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.MENDING)))
+                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.MENDING)))
                     )
                     .add(LootItem.lootTableItem(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(4))
                     .add(LootItem.lootTableItem(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE).setWeight(1))
@@ -285,7 +285,7 @@ public record TradeRebalanceChestLoot(HolderLookup.Provider registries) implemen
     }
 
     public LootTable.Builder jungleTempleLootTable() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
@@ -320,7 +320,7 @@ public record TradeRebalanceChestLoot(HolderLookup.Provider registries) implemen
                     .add(EmptyLootItem.emptyItem().setWeight(1))
                     .add(
                         LootItem.lootTableItem(Items.BOOK)
-                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.UNBREAKING)))
+                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.UNBREAKING)))
                     )
             );
     }

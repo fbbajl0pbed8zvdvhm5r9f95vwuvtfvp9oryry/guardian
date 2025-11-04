@@ -23,23 +23,23 @@ public class WorldUnloadEvent {
         }
     }
 
-    public void setTime(long l) {
+    public void setTime(final long gameTime) {
         if (this.lastGameTime != -1L) {
-            this.totalTicks = this.totalTicks + Math.max(0L, l - this.lastGameTime);
+            this.totalTicks = this.totalTicks + Math.max(0L, gameTime - this.lastGameTime);
         }
 
-        this.lastGameTime = l;
+        this.lastGameTime = gameTime;
     }
 
-    private int getTimeInSecondsSinceLoad(Instant instant) {
-        Duration duration = Duration.between(instant, Instant.now());
-        return (int)duration.toSeconds();
+    private int getTimeInSecondsSinceLoad(final Instant loadedTime) {
+        Duration timeBetween = Duration.between(loadedTime, Instant.now());
+        return (int)timeBetween.toSeconds();
     }
 
-    public void send(TelemetryEventSender telemetryEventSender) {
-        this.worldLoadedTime.ifPresent(instant -> telemetryEventSender.send(TelemetryEventType.WORLD_UNLOADED, builder -> {
-            builder.put(TelemetryProperty.SECONDS_SINCE_LOAD, this.getTimeInSecondsSinceLoad(instant));
-            builder.put(TelemetryProperty.TICKS_SINCE_LOAD, (int)this.totalTicks);
+    public void send(final TelemetryEventSender eventSender) {
+        this.worldLoadedTime.ifPresent(loadedTime -> eventSender.send(TelemetryEventType.WORLD_UNLOADED, properties -> {
+            properties.put(TelemetryProperty.SECONDS_SINCE_LOAD, this.getTimeInSecondsSinceLoad(loadedTime));
+            properties.put(TelemetryProperty.TICKS_SINCE_LOAD, (int)this.totalTicks);
         }));
     }
 }

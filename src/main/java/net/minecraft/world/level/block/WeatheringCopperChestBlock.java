@@ -14,13 +14,13 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 
 public class WeatheringCopperChestBlock extends CopperChestBlock implements WeatheringCopper {
     public static final MapCodec<WeatheringCopperChestBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(CopperChestBlock::getState),
                 BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("open_sound").forGetter(ChestBlock::getOpenChestSound),
                 BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("close_sound").forGetter(ChestBlock::getCloseChestSound),
                 propertiesCodec()
             )
-            .apply(instance, WeatheringCopperChestBlock::new)
+            .apply(i, WeatheringCopperChestBlock::new)
     );
 
     @Override
@@ -29,22 +29,22 @@ public class WeatheringCopperChestBlock extends CopperChestBlock implements Weat
     }
 
     public WeatheringCopperChestBlock(
-        WeatheringCopper.WeatherState weatherState, SoundEvent soundEvent, SoundEvent soundEvent2, BlockBehaviour.Properties properties
+        final WeatheringCopper.WeatherState weatherState, final SoundEvent openSound, final SoundEvent closeSound, final BlockBehaviour.Properties properties
     ) {
-        super(weatherState, soundEvent, soundEvent2, properties);
+        super(weatherState, openSound, closeSound, properties);
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return WeatheringCopper.getNext(blockState.getBlock()).isPresent();
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return WeatheringCopper.getNext(state.getBlock()).isPresent();
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!blockState.getValue(ChestBlock.TYPE).equals(ChestType.RIGHT)
-            && serverLevel.getBlockEntity(blockPos) instanceof ChestBlockEntity chestBlockEntity
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!state.getValue(ChestBlock.TYPE).equals(ChestType.RIGHT)
+            && level.getBlockEntity(pos) instanceof ChestBlockEntity chestBlockEntity
             && chestBlockEntity.getEntitiesWithContainerOpen().isEmpty()) {
-            this.changeOverTime(blockState, serverLevel, blockPos, randomSource);
+            this.changeOverTime(state, level, pos, random);
         }
     }
 

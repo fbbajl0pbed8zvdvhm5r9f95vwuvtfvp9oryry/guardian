@@ -3,7 +3,7 @@ package net.minecraft.client.gui.layouts;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class LinearLayout implements Layout {
@@ -11,17 +11,17 @@ public class LinearLayout implements Layout {
     private final LinearLayout.Orientation orientation;
     private int nextChildIndex = 0;
 
-    private LinearLayout(LinearLayout.Orientation orientation) {
+    private LinearLayout(final LinearLayout.Orientation orientation) {
         this(0, 0, orientation);
     }
 
-    public LinearLayout(int i, int j, LinearLayout.Orientation orientation) {
-        this.wrapped = new GridLayout(i, j);
+    public LinearLayout(final int x, final int y, final LinearLayout.Orientation orientation) {
+        this.wrapped = new GridLayout(x, y);
         this.orientation = orientation;
     }
 
-    public LinearLayout spacing(int i) {
-        this.orientation.setSpacing(this.wrapped, i);
+    public LinearLayout spacing(final int spacing) {
+        this.orientation.setSpacing(this.wrapped, spacing);
         return this;
     }
 
@@ -33,21 +33,21 @@ public class LinearLayout implements Layout {
         return this.wrapped.defaultCellSetting();
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, LayoutSettings layoutSettings) {
-        return this.orientation.addChild(this.wrapped, layoutElement, this.nextChildIndex++, layoutSettings);
+    public <T extends LayoutElement> T addChild(final T child, final LayoutSettings cellSettings) {
+        return this.orientation.addChild(this.wrapped, child, this.nextChildIndex++, cellSettings);
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement) {
-        return this.addChild(layoutElement, this.newCellSettings());
+    public <T extends LayoutElement> T addChild(final T child) {
+        return this.addChild(child, this.newCellSettings());
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, Consumer<LayoutSettings> consumer) {
-        return this.orientation.addChild(this.wrapped, layoutElement, this.nextChildIndex++, Util.make(this.newCellSettings(), consumer));
+    public <T extends LayoutElement> T addChild(final T child, final Consumer<LayoutSettings> layoutSettingsAdjustments) {
+        return this.orientation.addChild(this.wrapped, child, this.nextChildIndex++, Util.make(this.newCellSettings(), layoutSettingsAdjustments));
     }
 
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        this.wrapped.visitChildren(consumer);
+    public void visitChildren(final Consumer<LayoutElement> layoutElementVisitor) {
+        this.wrapped.visitChildren(layoutElementVisitor);
     }
 
     @Override
@@ -66,13 +66,13 @@ public class LinearLayout implements Layout {
     }
 
     @Override
-    public void setX(int i) {
-        this.wrapped.setX(i);
+    public void setX(final int x) {
+        this.wrapped.setX(x);
     }
 
     @Override
-    public void setY(int i) {
-        this.wrapped.setY(i);
+    public void setY(final int y) {
+        this.wrapped.setY(y);
     }
 
     @Override
@@ -98,20 +98,20 @@ public class LinearLayout implements Layout {
         HORIZONTAL,
         VERTICAL;
 
-        void setSpacing(GridLayout gridLayout, int i) {
+        private void setSpacing(final GridLayout gridLayout, final int spacing) {
             switch (this) {
                 case HORIZONTAL:
-                    gridLayout.columnSpacing(i);
+                    gridLayout.columnSpacing(spacing);
                     break;
                 case VERTICAL:
-                    gridLayout.rowSpacing(i);
+                    gridLayout.rowSpacing(spacing);
             }
         }
 
-        public <T extends LayoutElement> T addChild(GridLayout gridLayout, T layoutElement, int i, LayoutSettings layoutSettings) {
+        public <T extends LayoutElement> T addChild(final GridLayout gridLayout, final T child, final int index, final LayoutSettings cellSettings) {
             return (T)(switch (this) {
-                case HORIZONTAL -> (LayoutElement)gridLayout.addChild(layoutElement, 0, i, layoutSettings);
-                case VERTICAL -> (LayoutElement)gridLayout.addChild(layoutElement, i, 0, layoutSettings);
+                case HORIZONTAL -> (LayoutElement)gridLayout.addChild(child, 0, index, cellSettings);
+                case VERTICAL -> (LayoutElement)gridLayout.addChild(child, index, 0, cellSettings);
             });
         }
     }

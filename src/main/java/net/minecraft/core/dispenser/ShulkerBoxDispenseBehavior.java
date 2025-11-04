@@ -14,24 +14,24 @@ public class ShulkerBoxDispenseBehavior extends OptionalDispenseItemBehavior {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     @Override
-    protected ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
+    protected ItemStack execute(final BlockSource source, final ItemStack dispensed) {
         this.setSuccess(false);
-        Item item = itemStack.getItem();
+        Item item = dispensed.getItem();
         if (item instanceof BlockItem) {
-            Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
-            BlockPos blockPos = blockSource.pos().relative(direction);
-            Direction direction2 = blockSource.level().isEmptyBlock(blockPos.below()) ? direction : Direction.UP;
+            Direction facing = source.state().getValue(DispenserBlock.FACING);
+            BlockPos relativePos = source.pos().relative(facing);
+            Direction clickedFace = source.level().isEmptyBlock(relativePos.below()) ? facing : Direction.UP;
 
             try {
                 this.setSuccess(
-                    ((BlockItem)item).place(new DirectionalPlaceContext(blockSource.level(), blockPos, direction, itemStack, direction2)).consumesAction()
+                    ((BlockItem)item).place(new DirectionalPlaceContext(source.level(), relativePos, facing, dispensed, clickedFace)).consumesAction()
                 );
-            } catch (Exception exception) {
-                LOGGER.error("Error trying to place shulker box at {}", blockPos, exception);
+            } catch (Exception e) {
+                LOGGER.error("Error trying to place shulker box at {}", relativePos, e);
             }
         }
 
-        return itemStack;
+        return dispensed;
     }
 }
 

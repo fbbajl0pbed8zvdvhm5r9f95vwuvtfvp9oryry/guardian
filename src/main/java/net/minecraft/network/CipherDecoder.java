@@ -9,12 +9,12 @@ import javax.crypto.Cipher;
 public class CipherDecoder extends MessageToMessageDecoder<ByteBuf> {
     private final CipherBase cipher;
 
-    public CipherDecoder(Cipher cipher) {
+    public CipherDecoder(final Cipher cipher) {
         this.cipher = new CipherBase(cipher);
     }
 
-    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
-        list.add(this.cipher.decipher(channelHandlerContext, byteBuf));
+    protected void decode(final ChannelHandlerContext ctx, final ByteBuf msg, final List<Object> out) throws Exception {
+        out.add(this.cipher.decipher(ctx, msg));
     }
 }
 

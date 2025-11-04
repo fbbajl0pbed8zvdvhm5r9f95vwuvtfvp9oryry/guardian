@@ -24,33 +24,22 @@ public class RegionFileVersion {
     private static final Int2ObjectMap<RegionFileVersion> VERSIONS = new Int2ObjectOpenHashMap<>();
     private static final Object2ObjectMap<String, RegionFileVersion> VERSIONS_BY_NAME = new Object2ObjectOpenHashMap<>();
     public static final RegionFileVersion VERSION_GZIP = register(
-        new RegionFileVersion(
-            1,
-            null,
-            inputStream -> new FastBufferedInputStream(new GZIPInputStream(inputStream)),
-            outputStream -> new BufferedOutputStream(new GZIPOutputStream(outputStream))
-        )
+        new RegionFileVersion(1, null, in -> new FastBufferedInputStream(new GZIPInputStream(in)), out -> new BufferedOutputStream(new GZIPOutputStream(out)))
     );
     public static final RegionFileVersion VERSION_DEFLATE = register(
         new RegionFileVersion(
-            2,
-            "deflate",
-            inputStream -> new FastBufferedInputStream(new InflaterInputStream(inputStream)),
-            outputStream -> new BufferedOutputStream(new DeflaterOutputStream(outputStream))
+            2, "deflate", in -> new FastBufferedInputStream(new InflaterInputStream(in)), out -> new BufferedOutputStream(new DeflaterOutputStream(out))
         )
     );
     public static final RegionFileVersion VERSION_NONE = register(new RegionFileVersion(3, "none", FastBufferedInputStream::new, BufferedOutputStream::new));
     public static final RegionFileVersion VERSION_LZ4 = register(
         new RegionFileVersion(
-            4,
-            "lz4",
-            inputStream -> new FastBufferedInputStream(new LZ4BlockInputStream(inputStream)),
-            outputStream -> new BufferedOutputStream(new LZ4BlockOutputStream(outputStream))
+            4, "lz4", in -> new FastBufferedInputStream(new LZ4BlockInputStream(in)), out -> new BufferedOutputStream(new LZ4BlockOutputStream(out))
         )
     );
-    public static final RegionFileVersion VERSION_CUSTOM = register(new RegionFileVersion(127, null, inputStream -> {
+    public static final RegionFileVersion VERSION_CUSTOM = register(new RegionFileVersion(127, null, in -> {
         throw new UnsupportedOperationException();
-    }, outputStream -> {
+    }, out -> {
         throw new UnsupportedOperationException();
     }));
     public static final RegionFileVersion DEFAULT = VERSION_DEFLATE;
@@ -61,38 +50,38 @@ public class RegionFileVersion {
     private final RegionFileVersion.StreamWrapper<OutputStream> outputWrapper;
 
     private RegionFileVersion(
-        int i,
-        @Nullable String string,
-        RegionFileVersion.StreamWrapper<InputStream> streamWrapper,
-        RegionFileVersion.StreamWrapper<OutputStream> streamWrapper2
+        final int id,
+        final @Nullable String optionName,
+        final RegionFileVersion.StreamWrapper<InputStream> inputWrapper,
+        final RegionFileVersion.StreamWrapper<OutputStream> outputWrapper
     ) {
-        this.id = i;
-        this.optionName = string;
-        this.inputWrapper = streamWrapper;
-        this.outputWrapper = streamWrapper2;
+        this.id = id;
+        this.optionName = optionName;
+        this.inputWrapper = inputWrapper;
+        this.outputWrapper = outputWrapper;
     }
 
-    private static RegionFileVersion register(RegionFileVersion regionFileVersion) {
-        VERSIONS.put(regionFileVersion.id, regionFileVersion);
-        if (regionFileVersion.optionName != null) {
-            VERSIONS_BY_NAME.put(regionFileVersion.optionName, regionFileVersion);
+    private static RegionFileVersion register(final RegionFileVersion version) {
+        VERSIONS.put(version.id, version);
+        if (version.optionName != null) {
+            VERSIONS_BY_NAME.put(version.optionName, version);
         }
 
-        return regionFileVersion;
+        return version;
     }
 
-    public static @Nullable RegionFileVersion fromId(int i) {
-        return VERSIONS.get(i);
+    public static @Nullable RegionFileVersion fromId(final int id) {
+        return VERSIONS.get(id);
     }
 
-    public static void configure(String string) {
-        RegionFileVersion regionFileVersion = VERSIONS_BY_NAME.get(string);
-        if (regionFileVersion != null) {
-            selected = regionFileVersion;
+    public static void configure(final String optionName) {
+        RegionFileVersion version = VERSIONS_BY_NAME.get(optionName);
+        if (version != null) {
+            selected = version;
         } else {
             LOGGER.error(
                 "Invalid `region-file-compression` value `{}` in server.properties. Please use one of: {}",
-                string,
+                optionName,
                 String.join(", ", VERSIONS_BY_NAME.keySet())
             );
         }
@@ -102,25 +91,25 @@ public class RegionFileVersion {
         return selected;
     }
 
-    public static boolean isValidVersion(int i) {
-        return VERSIONS.containsKey(i);
+    public static boolean isValidVersion(final int version) {
+        return VERSIONS.containsKey(version);
     }
 
     public int getId() {
         return this.id;
     }
 
-    public OutputStream wrap(OutputStream outputStream) throws IOException {
-        return this.outputWrapper.wrap(outputStream);
+    public OutputStream wrap(final OutputStream is) throws IOException {
+        return this.outputWrapper.wrap(is);
     }
 
-    public InputStream wrap(InputStream inputStream) throws IOException {
-        return this.inputWrapper.wrap(inputStream);
+    public InputStream wrap(final InputStream is) throws IOException {
+        return this.inputWrapper.wrap(is);
     }
 
     @FunctionalInterface
-    interface StreamWrapper<O> {
-        O wrap(O object) throws IOException;
+    private interface StreamWrapper<O> {
+        O wrap(O stream) throws IOException;
     }
 }
 

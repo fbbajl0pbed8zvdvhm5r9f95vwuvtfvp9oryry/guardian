@@ -24,26 +24,26 @@ public abstract class BlockAttachedEntity extends Entity {
     private int checkInterval;
     protected BlockPos pos;
 
-    protected BlockAttachedEntity(EntityType<? extends BlockAttachedEntity> entityType, Level level) {
-        super(entityType, level);
+    protected BlockAttachedEntity(final EntityType<? extends BlockAttachedEntity> type, final Level level) {
+        super(type, level);
     }
 
-    protected BlockAttachedEntity(EntityType<? extends BlockAttachedEntity> entityType, Level level, BlockPos blockPos) {
-        this(entityType, level);
-        this.pos = blockPos;
+    protected BlockAttachedEntity(final EntityType<? extends BlockAttachedEntity> type, final Level level, final BlockPos pos) {
+        this(type, level);
+        this.pos = pos;
     }
 
     protected abstract void recalculateBoundingBox();
 
     @Override
     public void tick() {
-        if (this.level() instanceof ServerLevel serverLevel) {
+        if (this.level() instanceof ServerLevel level) {
             this.checkBelowWorld();
             if (this.checkInterval++ == 100) {
                 this.checkInterval = 0;
                 if (!this.isRemoved() && !this.survives()) {
                     this.discard();
-                    this.dropItem(serverLevel, null);
+                    this.dropItem(level, null);
                 }
             }
         }
@@ -57,8 +57,8 @@ public abstract class BlockAttachedEntity extends Entity {
     }
 
     @Override
-    public boolean skipAttackInteraction(Entity entity) {
-        if (entity instanceof Player player) {
+    public boolean skipAttackInteraction(final Entity source) {
+        if (source instanceof Player player) {
             return !this.level().mayInteract(player, this.pos) ? true : this.hurtOrSimulate(this.damageSources().playerAttack(player), 0.0F);
         } else {
             return false;
@@ -66,33 +66,33 @@ public abstract class BlockAttachedEntity extends Entity {
     }
 
     @Override
-    public boolean hurtClient(DamageSource damageSource) {
-        return !this.isInvulnerableToBase(damageSource);
+    public boolean hurtClient(final DamageSource source) {
+        return !this.isInvulnerableToBase(source);
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (this.isInvulnerableToBase(damageSource)) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (this.isInvulnerableToBase(source)) {
             return false;
         }
 
-        if (!serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) && damageSource.getEntity() instanceof Mob) {
+        if (!level.getGameRules().get(GameRules.MOB_GRIEFING) && source.getEntity() instanceof Mob) {
             return false;
         }
 
         if (!this.isRemoved()) {
-            this.kill(serverLevel);
+            this.kill(level);
             this.markHurt();
-            this.dropItem(serverLevel, damageSource.getEntity());
+            this.dropItem(level, source.getEntity());
         }
 
         return true;
     }
 
     @Override
-    public boolean ignoreExplosion(Explosion explosion) {
-        Entity entity = explosion.getDirectSourceEntity();
-        if (entity != null && entity.isInWater()) {
+    public boolean ignoreExplosion(final Explosion explosion) {
+        Entity directEntity = explosion.getDirectSourceEntity();
+        if (directEntity != null && directEntity.isInWater()) {
             return true;
         } else {
             return explosion.shouldAffectBlocklikeEntities() ? super.ignoreExplosion(explosion) : true;
@@ -100,37 +100,37 @@ public abstract class BlockAttachedEntity extends Entity {
     }
 
     @Override
-    public void move(MoverType moverType, Vec3 vec3) {
-        if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved() && vec3.lengthSqr() > 0.0) {
-            this.kill(serverLevel);
-            this.dropItem(serverLevel, null);
+    public void move(final MoverType moverType, final Vec3 delta) {
+        if (this.level() instanceof ServerLevel level && !this.isRemoved() && delta.lengthSqr() > 0.0) {
+            this.kill(level);
+            this.dropItem(level, null);
         }
     }
 
     @Override
-    public void push(double d, double e, double f) {
-        if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved() && d * d + e * e + f * f > 0.0) {
-            this.kill(serverLevel);
-            this.dropItem(serverLevel, null);
+    public void push(final double xa, final double ya, final double za) {
+        if (this.level() instanceof ServerLevel level && !this.isRemoved() && xa * xa + ya * ya + za * za > 0.0) {
+            this.kill(level);
+            this.dropItem(level, null);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.store("block_pos", BlockPos.CODEC, this.getPos());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.store("block_pos", BlockPos.CODEC, this.getPos());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        BlockPos blockPos = valueInput.read("block_pos", BlockPos.CODEC).orElse(null);
-        if (blockPos != null && blockPos.closerThan(this.blockPosition(), 16.0)) {
-            this.pos = blockPos;
+    protected void readAdditionalSaveData(final ValueInput input) {
+        BlockPos storedPos = input.read("block_pos", BlockPos.CODEC).orElse(null);
+        if (storedPos != null && storedPos.closerThan(this.blockPosition(), 16.0)) {
+            this.pos = storedPos;
         } else {
-            LOGGER.error("Block-attached entity at invalid position: {}", blockPos);
+            LOGGER.error("Block-attached entity at invalid position: {}", storedPos);
         }
     }
 
-    public abstract void dropItem(ServerLevel serverLevel, @Nullable Entity entity);
+    public abstract void dropItem(ServerLevel level, @Nullable Entity causedBy);
 
     @Override
     protected boolean repositionEntityAfterLoad() {
@@ -138,10 +138,10 @@ public abstract class BlockAttachedEntity extends Entity {
     }
 
     @Override
-    public void setPos(double d, double e, double f) {
-        this.pos = BlockPos.containing(d, e, f);
+    public void setPos(final double x, final double y, final double z) {
+        this.pos = BlockPos.containing(x, y, z);
         this.recalculateBoundingBox();
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     public BlockPos getPos() {
@@ -149,7 +149,7 @@ public abstract class BlockAttachedEntity extends Entity {
     }
 
     @Override
-    public void thunderHit(ServerLevel serverLevel, LightningBolt lightningBolt) {
+    public void thunderHit(final ServerLevel level, final LightningBolt lightningBolt) {
     }
 
     @Override

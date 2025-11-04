@@ -10,38 +10,38 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractButton extends AbstractWidget.WithInactiveMessage {
     protected static final int TEXT_MARGIN = 2;
     private static final WidgetSprites SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("widget/button"),
-        ResourceLocation.withDefaultNamespace("widget/button_disabled"),
-        ResourceLocation.withDefaultNamespace("widget/button_highlighted")
+        Identifier.withDefaultNamespace("widget/button"),
+        Identifier.withDefaultNamespace("widget/button_disabled"),
+        Identifier.withDefaultNamespace("widget/button_highlighted")
     );
 
-    public AbstractButton(int i, int j, int k, int l, Component component) {
-        super(i, j, k, l, component);
+    public AbstractButton(final int x, final int y, final int width, final int height, final Component message) {
+        super(x, y, width, height, message);
     }
 
-    public abstract void onPress(InputWithModifiers inputWithModifiers);
+    public abstract void onPress(InputWithModifiers input);
 
     @Override
-    protected final void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderContents(guiGraphics, i, j, f);
-        this.handleCursor(guiGraphics);
+    protected final void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        this.renderContents(graphics, mouseX, mouseY, a);
+        this.handleCursor(graphics);
     }
 
-    protected abstract void renderContents(GuiGraphics guiGraphics, int i, int j, float f);
+    protected abstract void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float a);
 
-    protected void renderDefaultLabel(ActiveTextCollector activeTextCollector) {
-        this.renderScrollingStringOverContents(activeTextCollector, this.getMessage(), 2);
+    protected void renderDefaultLabel(final ActiveTextCollector output) {
+        this.renderScrollingStringOverContents(output, this.getMessage(), 2);
     }
 
-    protected final void renderDefaultSprite(GuiGraphics guiGraphics) {
-        guiGraphics.blitSprite(
+    protected final void renderDefaultSprite(final GuiGraphics graphics) {
+        graphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             SPRITES.get(this.active, this.isHoveredOrFocused()),
             this.getX(),
@@ -53,17 +53,17 @@ public abstract class AbstractButton extends AbstractWidget.WithInactiveMessage 
     }
 
     @Override
-    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        this.onPress(mouseButtonEvent);
+    public void onClick(final MouseButtonEvent event, final boolean doubleClick) {
+        this.onPress(event);
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
+    public boolean keyPressed(final KeyEvent event) {
         if (!this.isActive()) {
             return false;
-        } else if (keyEvent.isSelection()) {
+        } else if (event.isSelection()) {
             this.playDownSound(Minecraft.getInstance().getSoundManager());
-            this.onPress(keyEvent);
+            this.onPress(event);
             return true;
         } else {
             return false;

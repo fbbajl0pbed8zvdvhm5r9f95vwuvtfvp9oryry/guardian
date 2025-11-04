@@ -11,23 +11,23 @@ public class ChainedJsonException extends IOException {
     private final List<ChainedJsonException.Entry> entries = Lists.newArrayList();
     private final String message;
 
-    public ChainedJsonException(String string) {
+    public ChainedJsonException(final String message) {
         this.entries.add(new ChainedJsonException.Entry());
-        this.message = string;
+        this.message = message;
     }
 
-    public ChainedJsonException(String string, Throwable throwable) {
-        super(throwable);
+    public ChainedJsonException(final String message, final Throwable cause) {
+        super(cause);
         this.entries.add(new ChainedJsonException.Entry());
-        this.message = string;
+        this.message = message;
     }
 
-    public void prependJsonKey(String string) {
-        this.entries.get(0).addJsonKey(string);
+    public void prependJsonKey(final String key) {
+        this.entries.get(0).addJsonKey(key);
     }
 
-    public void setFilenameAndFlush(String string) {
-        this.entries.get(0).filename = string;
+    public void setFilenameAndFlush(final String filename) {
+        this.entries.get(0).filename = filename;
         this.entries.add(0, new ChainedJsonException.Entry());
     }
 
@@ -36,28 +36,28 @@ public class ChainedJsonException extends IOException {
         return "Invalid " + this.entries.get(this.entries.size() - 1) + ": " + this.message;
     }
 
-    public static ChainedJsonException forException(Exception exception) {
-        if (exception instanceof ChainedJsonException) {
-            return (ChainedJsonException)exception;
+    public static ChainedJsonException forException(final Exception e) {
+        if (e instanceof ChainedJsonException) {
+            return (ChainedJsonException)e;
         }
 
-        String string = exception.getMessage();
-        if (exception instanceof FileNotFoundException) {
-            string = "File not found";
+        String message = e.getMessage();
+        if (e instanceof FileNotFoundException) {
+            message = "File not found";
         }
 
-        return new ChainedJsonException(string, exception);
+        return new ChainedJsonException(message, e);
     }
 
     public static class Entry {
-        @Nullable String filename;
+        private @Nullable String filename;
         private final List<String> jsonKeys = Lists.newArrayList();
 
-        Entry() {
+        private Entry() {
         }
 
-        void addJsonKey(String string) {
-            this.jsonKeys.add(0, string);
+        private void addJsonKey(final String name) {
+            this.jsonKeys.add(0, name);
         }
 
         public @Nullable String getFilename() {

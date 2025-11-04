@@ -42,27 +42,27 @@ public class QuickPlay {
     private static final Component TO_WORLD_LIST = Component.translatable("gui.toWorld");
     private static final Component TO_REALMS_LIST = Component.translatable("gui.toRealms");
 
-    public static void connect(Minecraft minecraft, GameConfig.QuickPlayVariant quickPlayVariant, RealmsClient realmsClient) {
+    public static void connect(final Minecraft minecraft, final GameConfig.QuickPlayVariant quickPlayVariant, final RealmsClient realmsClient) {
         if (!quickPlayVariant.isEnabled()) {
             LOGGER.error("Quick play disabled");
             minecraft.setScreen(new TitleScreen());
         } else {
             switch (quickPlayVariant) {
-                case GameConfig.QuickPlayMultiplayerData quickPlayMultiplayerData:
-                    joinMultiplayerWorld(minecraft, quickPlayMultiplayerData.serverAddress());
+                case GameConfig.QuickPlayMultiplayerData multiplayerData:
+                    joinMultiplayerWorld(minecraft, multiplayerData.serverAddress());
                     break;
-                case GameConfig.QuickPlayRealmsData quickPlayRealmsData:
-                    joinRealmsWorld(minecraft, realmsClient, quickPlayRealmsData.realmId());
+                case GameConfig.QuickPlayRealmsData realmsData:
+                    joinRealmsWorld(minecraft, realmsClient, realmsData.realmId());
                     break;
-                case GameConfig.QuickPlaySinglePlayerData quickPlaySinglePlayerData:
-                    String string = quickPlaySinglePlayerData.worldId();
-                    if (StringUtil.isBlank(string)) {
-                        string = getLatestSingleplayerWorld(minecraft.getLevelSource());
+                case GameConfig.QuickPlaySinglePlayerData singlePlayerData:
+                    String worldId = singlePlayerData.worldId();
+                    if (StringUtil.isBlank(worldId)) {
+                        worldId = getLatestSingleplayerWorld(minecraft.getLevelSource());
                     }
 
-                    joinSingleplayerWorld(minecraft, string);
+                    joinSingleplayerWorld(minecraft, worldId);
                     break;
-                case GameConfig.QuickPlayDisabled quickPlayDisabled:
+                case GameConfig.QuickPlayDisabled disabled:
                     LOGGER.error("Quick play disabled");
                     minecraft.setScreen(new TitleScreen());
                     break;
@@ -72,67 +72,67 @@ public class QuickPlay {
         }
     }
 
-    private static @Nullable String getLatestSingleplayerWorld(LevelStorageSource levelStorageSource) {
+    private static @Nullable String getLatestSingleplayerWorld(final LevelStorageSource levelSource) {
         try {
-            List<LevelSummary> list = levelStorageSource.loadLevelSummaries(levelStorageSource.findLevelCandidates()).get();
-            if (list.isEmpty()) {
+            List<LevelSummary> levels = levelSource.loadLevelSummaries(levelSource.findLevelCandidates()).get();
+            if (levels.isEmpty()) {
                 LOGGER.warn("no latest singleplayer world found");
                 return null;
             } else {
-                return list.getFirst().getLevelId();
+                return levels.getFirst().getLevelId();
             }
-        } catch (InterruptedException | ExecutionException exception) {
-            LOGGER.error("failed to load singleplayer world summaries", exception);
+        } catch (InterruptedException | ExecutionException e) {
+            LOGGER.error("failed to load singleplayer world summaries", e);
             return null;
         }
     }
 
-    private static void joinSingleplayerWorld(Minecraft minecraft, @Nullable String string) {
-        if (!StringUtil.isBlank(string) && minecraft.getLevelSource().levelExists(string)) {
-            minecraft.createWorldOpenFlows().openWorld(string, () -> minecraft.setScreen(new TitleScreen()));
+    private static void joinSingleplayerWorld(final Minecraft minecraft, final @Nullable String identifier) {
+        if (!StringUtil.isBlank(identifier) && minecraft.getLevelSource().levelExists(identifier)) {
+            minecraft.createWorldOpenFlows().openWorld(identifier, () -> minecraft.setScreen(new TitleScreen()));
         } else {
-            Screen screen = new SelectWorldScreen(new TitleScreen());
-            minecraft.setScreen(new DisconnectedScreen(screen, ERROR_TITLE, INVALID_IDENTIFIER, TO_WORLD_LIST));
+            Screen parent = new SelectWorldScreen(new TitleScreen());
+            minecraft.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, INVALID_IDENTIFIER, TO_WORLD_LIST));
         }
     }
 
-    private static void joinMultiplayerWorld(Minecraft minecraft, String string) {
-        ServerList serverList = new ServerList(minecraft);
-        serverList.load();
-        ServerData serverData = serverList.get(string);
+    private static void joinMultiplayerWorld(final Minecraft minecraft, final String serverAddressString) {
+        ServerList servers = new ServerList(minecraft);
+        servers.load();
+        ServerData serverData = servers.get(serverAddressString);
         if (serverData == null) {
-            serverData = new ServerData(I18n.get("selectServer.defaultName"), string, ServerData.Type.OTHER);
-            serverList.add(serverData, true);
-            serverList.save();
+            serverData = new ServerData(I18n.get("selectServer.defaultName"), serverAddressString, ServerData.Type.OTHER);
+            servers.add(serverData, true);
+            servers.save();
         }
 
-        ServerAddress serverAddress = ServerAddress.parseString(string);
+        ServerAddress serverAddress = ServerAddress.parseString(serverAddressString);
         ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), minecraft, serverAddress, serverData, true, null);
     }
 
-    private static void joinRealmsWorld(Minecraft minecraft, RealmsClient realmsClient, String string) {
-        long l;
+    private static void joinRealmsWorld(final Minecraft minecraft, final RealmsClient realmsClient, final String identifier) {
+        long realmId;
         RealmsServerList realmsServerList;
         try {
-            l = Long.parseLong(string);
+            realmId = Long.parseLong(identifier);
             realmsServerList = realmsClient.listRealms();
-        } catch (NumberFormatException numberFormatException) {
-            Screen screen = new RealmsMainScreen(new TitleScreen());
-            minecraft.setScreen(new DisconnectedScreen(screen, ERROR_TITLE, INVALID_IDENTIFIER, TO_REALMS_LIST));
+        } catch (NumberFormatException e) {
+            Screen parent = new RealmsMainScreen(new TitleScreen());
+            minecraft.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, INVALID_IDENTIFIER, TO_REALMS_LIST));
             return;
-        } catch (RealmsServiceException realmsServiceException) {
-            Screen screen2 = new TitleScreen();
-            minecraft.setScreen(new DisconnectedScreen(screen2, ERROR_TITLE, REALM_CONNECT, TO_TITLE));
+        } catch (RealmsServiceException e) {
+            Screen parent = new TitleScreen();
+            minecraft.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, REALM_CONNECT, TO_TITLE));
             return;
         }
 
-        RealmsServer realmsServer = realmsServerList.servers().stream().filter(realmsServerx -> realmsServerx.id == l).findFirst().orElse(null);
-        if (realmsServer == null) {
-            Screen screen3 = new RealmsMainScreen(new TitleScreen());
-            minecraft.setScreen(new DisconnectedScreen(screen3, ERROR_TITLE, REALM_PERMISSION, TO_REALMS_LIST));
+        RealmsServer server = realmsServerList.servers().stream().filter(realmsServer -> realmsServer.id == realmId).findFirst().orElse(null);
+        if (server == null) {
+            Screen parent = new RealmsMainScreen(new TitleScreen());
+            minecraft.setScreen(new DisconnectedScreen(parent, ERROR_TITLE, REALM_PERMISSION, TO_REALMS_LIST));
         } else {
             TitleScreen titleScreen = new TitleScreen();
-            minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, new GetServerDetailsTask(titleScreen, realmsServer)));
+            minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, new GetServerDetailsTask(titleScreen, server)));
         }
     }
 }

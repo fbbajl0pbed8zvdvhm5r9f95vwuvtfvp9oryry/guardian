@@ -10,53 +10,53 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class BlueIceFeature extends Feature<NoneFeatureConfiguration> {
-    public BlueIceFeature(Codec<NoneFeatureConfiguration> codec) {
+    public BlueIceFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        if (blockPos.getY() > worldGenLevel.getSeaLevel() - 1) {
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        if (origin.getY() > level.getSeaLevel() - 1) {
             return false;
         }
 
-        if (!worldGenLevel.getBlockState(blockPos).is(Blocks.WATER) && !worldGenLevel.getBlockState(blockPos.below()).is(Blocks.WATER)) {
+        if (!level.getBlockState(origin).is(Blocks.WATER) && !level.getBlockState(origin.below()).is(Blocks.WATER)) {
             return false;
         }
 
-        boolean bl = false;
+        boolean foundPackedIce = false;
 
         for (Direction direction : Direction.values()) {
-            if (direction != Direction.DOWN && worldGenLevel.getBlockState(blockPos.relative(direction)).is(Blocks.PACKED_ICE)) {
-                bl = true;
+            if (direction != Direction.DOWN && level.getBlockState(origin.relative(direction)).is(Blocks.PACKED_ICE)) {
+                foundPackedIce = true;
                 break;
             }
         }
 
-        if (!bl) {
+        if (!foundPackedIce) {
             return false;
         }
 
-        worldGenLevel.setBlock(blockPos, Blocks.BLUE_ICE.defaultBlockState(), 2);
+        level.setBlock(origin, Blocks.BLUE_ICE.defaultBlockState(), 2);
 
         for (int i = 0; i < 200; i++) {
-            int j = randomSource.nextInt(5) - randomSource.nextInt(6);
-            int k = 3;
-            if (j < 2) {
-                k += j / 2;
+            int yOff = random.nextInt(5) - random.nextInt(6);
+            int xzDiff = 3;
+            if (yOff < 2) {
+                xzDiff += yOff / 2;
             }
 
-            if (k >= 1) {
-                BlockPos blockPos2 = blockPos.offset(randomSource.nextInt(k) - randomSource.nextInt(k), j, randomSource.nextInt(k) - randomSource.nextInt(k));
-                BlockState blockState = worldGenLevel.getBlockState(blockPos2);
-                if (blockState.isAir() || blockState.is(Blocks.WATER) || blockState.is(Blocks.PACKED_ICE) || blockState.is(Blocks.ICE)) {
-                    for (Direction direction2 : Direction.values()) {
-                        BlockState blockState2 = worldGenLevel.getBlockState(blockPos2.relative(direction2));
-                        if (blockState2.is(Blocks.BLUE_ICE)) {
-                            worldGenLevel.setBlock(blockPos2, Blocks.BLUE_ICE.defaultBlockState(), 2);
+            if (xzDiff >= 1) {
+                BlockPos placePos = origin.offset(random.nextInt(xzDiff) - random.nextInt(xzDiff), yOff, random.nextInt(xzDiff) - random.nextInt(xzDiff));
+                BlockState placeState = level.getBlockState(placePos);
+                if (placeState.isAir() || placeState.is(Blocks.WATER) || placeState.is(Blocks.PACKED_ICE) || placeState.is(Blocks.ICE)) {
+                    for (Direction direction : Direction.values()) {
+                        BlockState relativeBlockState = level.getBlockState(placePos.relative(direction));
+                        if (relativeBlockState.is(Blocks.BLUE_ICE)) {
+                            level.setBlock(placePos, Blocks.BLUE_ICE.defaultBlockState(), 2);
                             break;
                         }
                     }

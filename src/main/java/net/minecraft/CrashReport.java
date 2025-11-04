@@ -13,6 +13,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletionException;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.MemoryReserve;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
@@ -30,9 +31,9 @@ public class CrashReport {
     private StackTraceElement[] uncategorizedStackTrace = new StackTraceElement[0];
     private final SystemReport systemReport = new SystemReport();
 
-    public CrashReport(String string, Throwable throwable) {
-        this.title = string;
-        this.exception = throwable;
+    public CrashReport(final String title, final Throwable t) {
+        this.title = title;
+        this.exception = t;
     }
 
     public String getTitle() {
@@ -44,86 +45,86 @@ public class CrashReport {
     }
 
     public String getDetails() {
-        StringBuilder stringBuilder = new StringBuilder();
-        this.getDetails(stringBuilder);
-        return stringBuilder.toString();
+        StringBuilder builder = new StringBuilder();
+        this.getDetails(builder);
+        return builder.toString();
     }
 
-    public void getDetails(StringBuilder stringBuilder) {
+    public void getDetails(final StringBuilder builder) {
         if ((this.uncategorizedStackTrace == null || this.uncategorizedStackTrace.length <= 0) && !this.details.isEmpty()) {
             this.uncategorizedStackTrace = ArrayUtils.subarray(this.details.get(0).getStacktrace(), 0, 1);
         }
 
         if (this.uncategorizedStackTrace != null && this.uncategorizedStackTrace.length > 0) {
-            stringBuilder.append("-- Head --\n");
-            stringBuilder.append("Thread: ").append(Thread.currentThread().getName()).append("\n");
-            stringBuilder.append("Stacktrace:\n");
+            builder.append("-- Head --\n");
+            builder.append("Thread: ").append(Thread.currentThread().getName()).append("\n");
+            builder.append("Stacktrace:\n");
 
-            for (StackTraceElement stackTraceElement : this.uncategorizedStackTrace) {
-                stringBuilder.append("\t").append("at ").append(stackTraceElement);
-                stringBuilder.append("\n");
+            for (StackTraceElement element : this.uncategorizedStackTrace) {
+                builder.append("\t").append("at ").append(element);
+                builder.append("\n");
             }
 
-            stringBuilder.append("\n");
+            builder.append("\n");
         }
 
-        for (CrashReportCategory crashReportCategory : this.details) {
-            crashReportCategory.getDetails(stringBuilder);
-            stringBuilder.append("\n\n");
+        for (CrashReportCategory entry : this.details) {
+            entry.getDetails(builder);
+            builder.append("\n\n");
         }
 
-        this.systemReport.appendToCrashReportString(stringBuilder);
+        this.systemReport.appendToCrashReportString(builder);
     }
 
     public String getExceptionMessage() {
-        StringWriter stringWriter = null;
+        StringWriter writer = null;
         PrintWriter printWriter = null;
-        Throwable throwable = this.exception;
-        if (throwable.getMessage() == null) {
-            if (throwable instanceof NullPointerException) {
-                throwable = new NullPointerException(this.title);
-            } else if (throwable instanceof StackOverflowError) {
-                throwable = new StackOverflowError(this.title);
-            } else if (throwable instanceof OutOfMemoryError) {
-                throwable = new OutOfMemoryError(this.title);
+        Throwable exception = this.exception;
+        if (exception.getMessage() == null) {
+            if (exception instanceof NullPointerException) {
+                exception = new NullPointerException(this.title);
+            } else if (exception instanceof StackOverflowError) {
+                exception = new StackOverflowError(this.title);
+            } else if (exception instanceof OutOfMemoryError) {
+                exception = new OutOfMemoryError(this.title);
             }
 
-            throwable.setStackTrace(this.exception.getStackTrace());
+            exception.setStackTrace(this.exception.getStackTrace());
         }
 
         try {
-            stringWriter = new StringWriter();
-            printWriter = new PrintWriter(stringWriter);
-            throwable.printStackTrace(printWriter);
-            return stringWriter.toString();
+            writer = new StringWriter();
+            printWriter = new PrintWriter(writer);
+            exception.printStackTrace(printWriter);
+            return writer.toString();
         } finally {
-            IOUtils.closeQuietly(stringWriter);
+            IOUtils.closeQuietly(writer);
             IOUtils.closeQuietly(printWriter);
         }
     }
 
-    public String getFriendlyReport(ReportType reportType, List<String> list) {
-        StringBuilder stringBuilder = new StringBuilder();
-        reportType.appendHeader(stringBuilder, list);
-        stringBuilder.append("Time: ");
-        stringBuilder.append(DATE_TIME_FORMATTER.format(ZonedDateTime.now()));
-        stringBuilder.append("\n");
-        stringBuilder.append("Description: ");
-        stringBuilder.append(this.title);
-        stringBuilder.append("\n\n");
-        stringBuilder.append(this.getExceptionMessage());
-        stringBuilder.append("\n\nA detailed walkthrough of the error, its code path and all known details is as follows:\n");
+    public String getFriendlyReport(final ReportType reportType, final List<String> extraComments) {
+        StringBuilder builder = new StringBuilder();
+        reportType.appendHeader(builder, extraComments);
+        builder.append("Time: ");
+        builder.append(DATE_TIME_FORMATTER.format(ZonedDateTime.now()));
+        builder.append("\n");
+        builder.append("Description: ");
+        builder.append(this.title);
+        builder.append("\n\n");
+        builder.append(this.getExceptionMessage());
+        builder.append("\n\nA detailed walkthrough of the error, its code path and all known details is as follows:\n");
 
         for (int i = 0; i < 87; i++) {
-            stringBuilder.append("-");
+            builder.append("-");
         }
 
-        stringBuilder.append("\n\n");
-        this.getDetails(stringBuilder);
-        return stringBuilder.toString();
+        builder.append("\n\n");
+        this.getDetails(builder);
+        return builder.toString();
     }
 
-    public String getFriendlyReport(ReportType reportType) {
+    public String getFriendlyReport(final ReportType reportType) {
         return this.getFriendlyReport(reportType, List.of());
     }
 
@@ -131,85 +132,85 @@ public class CrashReport {
         return this.saveFile;
     }
 
-    public boolean saveToFile(Path path, ReportType reportType, List<String> list) {
+    public boolean saveToFile(final Path saveFile, final ReportType reportType, final List<String> extraComments) {
         if (this.saveFile != null) {
             return false;
         }
 
         try {
-            if (path.getParent() != null) {
-                FileUtil.createDirectoriesSafe(path.getParent());
+            if (saveFile.getParent() != null) {
+                FileUtil.createDirectoriesSafe(saveFile.getParent());
             }
 
-            try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
-                writer.write(this.getFriendlyReport(reportType, list));
+            try (Writer writer = Files.newBufferedWriter(saveFile, StandardCharsets.UTF_8)) {
+                writer.write(this.getFriendlyReport(reportType, extraComments));
             }
 
-            this.saveFile = path;
+            this.saveFile = saveFile;
             return true;
-        } catch (Throwable throwable) {
-            LOGGER.error("Could not save crash report to {}", path, throwable);
+        } catch (Throwable t) {
+            LOGGER.error("Could not save crash report to {}", saveFile, t);
             return false;
         }
     }
 
-    public boolean saveToFile(Path path, ReportType reportType) {
-        return this.saveToFile(path, reportType, List.of());
+    public boolean saveToFile(final Path file, final ReportType reportType) {
+        return this.saveToFile(file, reportType, List.of());
     }
 
     public SystemReport getSystemReport() {
         return this.systemReport;
     }
 
-    public CrashReportCategory addCategory(String string) {
-        return this.addCategory(string, 1);
+    public CrashReportCategory addCategory(final String name) {
+        return this.addCategory(name, 1);
     }
 
-    public CrashReportCategory addCategory(String string, int i) {
-        CrashReportCategory crashReportCategory = new CrashReportCategory(string);
+    public CrashReportCategory addCategory(final String name, final int nestedOffset) {
+        CrashReportCategory category = new CrashReportCategory(name);
         if (this.trackingStackTrace) {
-            int j = crashReportCategory.fillInStackTrace(i);
-            StackTraceElement[] stackTraceElements = this.exception.getStackTrace();
-            StackTraceElement stackTraceElement = null;
-            StackTraceElement stackTraceElement2 = null;
-            int k = stackTraceElements.length - j;
-            if (k < 0) {
-                LOGGER.error("Negative index in crash report handler ({}/{})", stackTraceElements.length, j);
+            int size = category.fillInStackTrace(nestedOffset);
+            StackTraceElement[] fullTrace = this.exception.getStackTrace();
+            StackTraceElement source = null;
+            StackTraceElement next = null;
+            int traceIndex = fullTrace.length - size;
+            if (traceIndex < 0) {
+                LOGGER.error("Negative index in crash report handler ({}/{})", fullTrace.length, size);
             }
 
-            if (stackTraceElements != null && 0 <= k && k < stackTraceElements.length) {
-                stackTraceElement = stackTraceElements[k];
-                if (stackTraceElements.length + 1 - j < stackTraceElements.length) {
-                    stackTraceElement2 = stackTraceElements[stackTraceElements.length + 1 - j];
+            if (fullTrace != null && 0 <= traceIndex && traceIndex < fullTrace.length) {
+                source = fullTrace[traceIndex];
+                if (fullTrace.length + 1 - size < fullTrace.length) {
+                    next = fullTrace[fullTrace.length + 1 - size];
                 }
             }
 
-            this.trackingStackTrace = crashReportCategory.validateStackTrace(stackTraceElement, stackTraceElement2);
-            if (stackTraceElements != null && stackTraceElements.length >= j && 0 <= k && k < stackTraceElements.length) {
-                this.uncategorizedStackTrace = new StackTraceElement[k];
-                System.arraycopy(stackTraceElements, 0, this.uncategorizedStackTrace, 0, this.uncategorizedStackTrace.length);
+            this.trackingStackTrace = category.validateStackTrace(source, next);
+            if (fullTrace != null && fullTrace.length >= size && 0 <= traceIndex && traceIndex < fullTrace.length) {
+                this.uncategorizedStackTrace = new StackTraceElement[traceIndex];
+                System.arraycopy(fullTrace, 0, this.uncategorizedStackTrace, 0, this.uncategorizedStackTrace.length);
             } else {
                 this.trackingStackTrace = false;
             }
         }
 
-        this.details.add(crashReportCategory);
-        return crashReportCategory;
+        this.details.add(category);
+        return category;
     }
 
-    public static CrashReport forThrowable(Throwable throwable, String string) {
-        while (throwable instanceof CompletionException && throwable.getCause() != null) {
-            throwable = throwable.getCause();
+    public static CrashReport forThrowable(Throwable t, final String title) {
+        while (t instanceof CompletionException && t.getCause() != null) {
+            t = t.getCause();
         }
 
-        CrashReport crashReport;
-        if (throwable instanceof ReportedException reportedException) {
-            crashReport = reportedException.getReport();
+        CrashReport report;
+        if (t instanceof ReportedException reportedException) {
+            report = reportedException.getReport();
         } else {
-            crashReport = new CrashReport(string, throwable);
+            report = new CrashReport(title, t);
         }
 
-        return crashReport;
+        return report;
     }
 
     public static void preload() {

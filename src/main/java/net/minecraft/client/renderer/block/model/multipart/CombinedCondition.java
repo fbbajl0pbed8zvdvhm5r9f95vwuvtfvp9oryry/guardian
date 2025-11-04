@@ -6,38 +6,38 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.StateHolder;
 
 @Environment(EnvType.CLIENT)
 public record CombinedCondition(CombinedCondition.Operation operation, List<Condition> terms) implements Condition {
     @Override
-    public <O, S extends StateHolder<O, S>> Predicate<S> instantiate(StateDefinition<O, S> stateDefinition) {
-        return this.operation.apply(Lists.transform(this.terms, condition -> condition.instantiate(stateDefinition)));
+    public <O, S extends StateHolder<O, S>> Predicate<S> instantiate(final StateDefinition<O, S> definition) {
+        return this.operation.apply(Lists.transform(this.terms, c -> c.instantiate(definition)));
     }
 
     @Environment(EnvType.CLIENT)
     public enum Operation implements StringRepresentable {
         AND("AND") {
             @Override
-            public <V> Predicate<V> apply(List<Predicate<V>> list) {
-                return Util.allOf(list);
+            public <V> Predicate<V> apply(final List<Predicate<V>> terms) {
+                return Util.allOf(terms);
             }
         },
         OR("OR") {
             @Override
-            public <V> Predicate<V> apply(List<Predicate<V>> list) {
-                return Util.anyOf(list);
+            public <V> Predicate<V> apply(final List<Predicate<V>> terms) {
+                return Util.anyOf(terms);
             }
         };
 
         public static final Codec<CombinedCondition.Operation> CODEC = StringRepresentable.fromEnum(CombinedCondition.Operation::values);
         private final String name;
 
-        Operation(final String string) {
-            this.name = string;
+        Operation(final String name) {
+            this.name = name;
         }
 
         @Override
@@ -45,7 +45,7 @@ public record CombinedCondition(CombinedCondition.Operation operation, List<Cond
             return this.name;
         }
 
-        public abstract <V> Predicate<V> apply(List<Predicate<V>> list);
+        public abstract <V> Predicate<V> apply(List<Predicate<V>> terms);
     }
 }
 

@@ -11,13 +11,13 @@ public record ClientboundDebugSamplePacket(long[] sample, RemoteDebugSampleType 
         ClientboundDebugSamplePacket::write, ClientboundDebugSamplePacket::new
     );
 
-    private ClientboundDebugSamplePacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readLongArray(), friendlyByteBuf.readEnum(RemoteDebugSampleType.class));
+    private ClientboundDebugSamplePacket(final FriendlyByteBuf input) {
+        this(input.readLongArray(), input.readEnum(RemoteDebugSampleType.class));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeLongArray(this.sample);
-        friendlyByteBuf.writeEnum(this.debugSampleType);
+    private void write(final FriendlyByteBuf output) {
+        output.writeLongArray(this.sample);
+        output.writeEnum(this.debugSampleType);
     }
 
     @Override
@@ -25,8 +25,8 @@ public record ClientboundDebugSamplePacket(long[] sample, RemoteDebugSampleType 
         return GamePacketTypes.CLIENTBOUND_DEBUG_SAMPLE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleDebugSample(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleDebugSample(this);
     }
 }
 

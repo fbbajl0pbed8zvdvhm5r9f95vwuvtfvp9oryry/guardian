@@ -20,34 +20,36 @@ import net.minecraft.world.phys.Vec3;
 public class WaterDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
 
-    public WaterDebugRenderer(Minecraft minecraft) {
+    public WaterDebugRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        BlockPos blockPos = this.minecraft.player.blockPosition();
-        LevelReader levelReader = this.minecraft.player.level();
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        BlockPos pos = this.minecraft.player.blockPosition();
+        LevelReader level = this.minecraft.player.level();
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10))) {
-            FluidState fluidState = levelReader.getFluidState(blockPos2);
+        for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-10, -10, -10), pos.offset(10, 10, 10))) {
+            FluidState fluidState = level.getFluidState(blockPos);
             if (fluidState.is(FluidTags.WATER)) {
-                double h = blockPos2.getY() + fluidState.getHeight(levelReader, blockPos2);
+                double height = blockPos.getY() + fluidState.getHeight(level, blockPos);
                 Gizmos.cuboid(
                     new AABB(
-                        blockPos2.getX() + 0.01F, blockPos2.getY() + 0.01F, blockPos2.getZ() + 0.01F, blockPos2.getX() + 0.99F, h, blockPos2.getZ() + 0.99F
+                        blockPos.getX() + 0.01F, blockPos.getY() + 0.01F, blockPos.getZ() + 0.01F, blockPos.getX() + 0.99F, height, blockPos.getZ() + 0.99F
                     ),
                     GizmoStyle.fill(ARGB.colorFromFloat(0.15F, 0.0F, 1.0F, 0.0F))
                 );
             }
         }
 
-        for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10))) {
-            FluidState fluidState2 = levelReader.getFluidState(blockPos3);
-            if (fluidState2.is(FluidTags.WATER)) {
+        for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-10, -10, -10), pos.offset(10, 10, 10))) {
+            FluidState fluidState = level.getFluidState(blockPos);
+            if (fluidState.is(FluidTags.WATER)) {
                 Gizmos.billboardText(
-                    String.valueOf(fluidState2.getAmount()),
-                    Vec3.atLowerCornerWithOffset(blockPos3, 0.5, fluidState2.getHeight(levelReader, blockPos3), 0.5),
+                    String.valueOf(fluidState.getAmount()),
+                    Vec3.atLowerCornerWithOffset(blockPos, 0.5, fluidState.getHeight(level, blockPos), 0.5),
                     TextGizmo.Style.forColorAndCentered(-16777216)
                 );
             }

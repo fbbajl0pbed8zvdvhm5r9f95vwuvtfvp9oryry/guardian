@@ -12,13 +12,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -40,146 +40,145 @@ public class SinglePoolElement extends StructurePoolElement {
             StructureTemplate.JigsawBlockInfo::selectionPriority
         )
         .reversed();
-    private static final Codec<Either<ResourceLocation, StructureTemplate>> TEMPLATE_CODEC = Codec.of(
-        SinglePoolElement::encodeTemplate, ResourceLocation.CODEC.map(Either::left)
+    private static final Codec<Either<Identifier, StructureTemplate>> TEMPLATE_CODEC = Codec.of(
+        SinglePoolElement::encodeTemplate, Identifier.CODEC.map(Either::left)
     );
     public static final MapCodec<SinglePoolElement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(templateCodec(), processorsCodec(), projectionCodec(), overrideLiquidSettingsCodec())
-            .apply(instance, SinglePoolElement::new)
+        i -> i.group(templateCodec(), processorsCodec(), projectionCodec(), overrideLiquidSettingsCodec()).apply(i, SinglePoolElement::new)
     );
-    protected final Either<ResourceLocation, StructureTemplate> template;
+    protected final Either<Identifier, StructureTemplate> template;
     protected final Holder<StructureProcessorList> processors;
     protected final Optional<LiquidSettings> overrideLiquidSettings;
 
-    private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> either, DynamicOps<T> dynamicOps, T object) {
-        Optional<ResourceLocation> optional = either.left();
-        return optional.isEmpty()
-            ? DataResult.error(() -> "Can not serialize a runtime pool element")
-            : ResourceLocation.CODEC.encode(optional.get(), dynamicOps, object);
+    private static <T> DataResult<T> encodeTemplate(final Either<Identifier, StructureTemplate> template, final DynamicOps<T> ops, final T prefix) {
+        Optional<Identifier> location = template.left();
+        return location.isEmpty() ? DataResult.error(() -> "Can not serialize a runtime pool element") : Identifier.CODEC.encode(location.get(), ops, prefix);
     }
 
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Holder<StructureProcessorList>> processorsCodec() {
-        return StructureProcessorType.LIST_CODEC.fieldOf("processors").forGetter(singlePoolElement -> singlePoolElement.processors);
+        return StructureProcessorType.LIST_CODEC.fieldOf("processors").forGetter(t -> t.processors);
     }
 
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Optional<LiquidSettings>> overrideLiquidSettingsCodec() {
-        return LiquidSettings.CODEC.optionalFieldOf("override_liquid_settings").forGetter(singlePoolElement -> singlePoolElement.overrideLiquidSettings);
+        return LiquidSettings.CODEC.optionalFieldOf("override_liquid_settings").forGetter(t -> t.overrideLiquidSettings);
     }
 
-    protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Either<ResourceLocation, StructureTemplate>> templateCodec() {
-        return TEMPLATE_CODEC.fieldOf("location").forGetter(singlePoolElement -> singlePoolElement.template);
+    protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Either<Identifier, StructureTemplate>> templateCodec() {
+        return TEMPLATE_CODEC.fieldOf("location").forGetter(t -> t.template);
     }
 
     protected SinglePoolElement(
-        Either<ResourceLocation, StructureTemplate> either,
-        Holder<StructureProcessorList> holder,
-        StructureTemplatePool.Projection projection,
-        Optional<LiquidSettings> optional
+        final Either<Identifier, StructureTemplate> template,
+        final Holder<StructureProcessorList> processors,
+        final StructureTemplatePool.Projection projection,
+        final Optional<LiquidSettings> overrideLiquidSettings
     ) {
         super(projection);
-        this.template = either;
-        this.processors = holder;
-        this.overrideLiquidSettings = optional;
+        this.template = template;
+        this.processors = processors;
+        this.overrideLiquidSettings = overrideLiquidSettings;
     }
 
     @Override
-    public Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation) {
-        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
-        return structureTemplate.getSize(rotation);
+    public Vec3i getSize(final StructureTemplateManager structureTemplateManager, final Rotation rotation) {
+        StructureTemplate template = this.getTemplate(structureTemplateManager);
+        return template.getSize(rotation);
     }
 
-    private StructureTemplate getTemplate(StructureTemplateManager structureTemplateManager) {
+    private StructureTemplate getTemplate(final StructureTemplateManager structureTemplateManager) {
         return this.template.map(structureTemplateManager::getOrCreate, Function.identity());
     }
 
     public List<StructureTemplate.StructureBlockInfo> getDataMarkers(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, boolean bl
+        final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation, final boolean absolute
     ) {
-        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
-        List<StructureTemplate.StructureBlockInfo> list = structureTemplate.filterBlocks(
-            blockPos, new StructurePlaceSettings().setRotation(rotation), Blocks.STRUCTURE_BLOCK, bl
+        StructureTemplate template = this.getTemplate(structureTemplateManager);
+        List<StructureTemplate.StructureBlockInfo> structureBlocks = template.filterBlocks(
+            position, new StructurePlaceSettings().setRotation(rotation), Blocks.STRUCTURE_BLOCK, absolute
         );
-        List<StructureTemplate.StructureBlockInfo> list2 = Lists.newArrayList();
+        List<StructureTemplate.StructureBlockInfo> dataMarkers = Lists.newArrayList();
 
-        for (StructureTemplate.StructureBlockInfo structureBlockInfo : list) {
-            CompoundTag compoundTag = structureBlockInfo.nbt();
-            if (compoundTag != null) {
-                StructureMode structureMode = compoundTag.read("mode", StructureMode.LEGACY_CODEC).orElseThrow();
-                if (structureMode == StructureMode.DATA) {
-                    list2.add(structureBlockInfo);
+        for (StructureTemplate.StructureBlockInfo info : structureBlocks) {
+            CompoundTag nbt = info.nbt();
+            if (nbt != null) {
+                StructureMode mode = nbt.read("mode", StructureMode.LEGACY_CODEC).orElseThrow();
+                if (mode == StructureMode.DATA) {
+                    dataMarkers.add(info);
                 }
             }
         }
 
-        return list2;
+        return dataMarkers;
     }
 
     @Override
     public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+        final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation, final RandomSource random
     ) {
-        List<StructureTemplate.JigsawBlockInfo> list = this.getTemplate(structureTemplateManager).getJigsaws(blockPos, rotation);
-        Util.shuffle(list, randomSource);
-        sortBySelectionPriority(list);
-        return list;
+        List<StructureTemplate.JigsawBlockInfo> jigsaws = this.getTemplate(structureTemplateManager).getJigsaws(position, rotation);
+        Util.shuffle(jigsaws, random);
+        sortBySelectionPriority(jigsaws);
+        return jigsaws;
     }
 
     @VisibleForTesting
-    static void sortBySelectionPriority(List<StructureTemplate.JigsawBlockInfo> list) {
-        list.sort(HIGHEST_SELECTION_PRIORITY_FIRST);
+    static void sortBySelectionPriority(final List<StructureTemplate.JigsawBlockInfo> blocks) {
+        blocks.sort(HIGHEST_SELECTION_PRIORITY_FIRST);
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation) {
-        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
-        return structureTemplate.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), blockPos);
+    public BoundingBox getBoundingBox(final StructureTemplateManager structureTemplateManager, final BlockPos position, final Rotation rotation) {
+        StructureTemplate template = this.getTemplate(structureTemplateManager);
+        return template.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), position);
     }
 
     @Override
     public boolean place(
-        StructureTemplateManager structureTemplateManager,
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        Rotation rotation,
-        BoundingBox boundingBox,
-        RandomSource randomSource,
-        LiquidSettings liquidSettings,
-        boolean bl
+        final StructureTemplateManager structureTemplateManager,
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final BlockPos position,
+        final BlockPos referencePos,
+        final Rotation rotation,
+        final BoundingBox chunkBB,
+        final RandomSource random,
+        final LiquidSettings liquidSettings,
+        final boolean keepJigsaws
     ) {
-        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
-        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, boundingBox, liquidSettings, bl);
-        if (!structureTemplate.placeInWorld(worldGenLevel, blockPos, blockPos2, structurePlaceSettings, randomSource, 18)) {
+        StructureTemplate template = this.getTemplate(structureTemplateManager);
+        StructurePlaceSettings settings = this.getSettings(rotation, chunkBB, liquidSettings, keepJigsaws);
+        if (!template.placeInWorld(level, position, referencePos, settings, random, 18)) {
             return false;
         }
 
-        for (StructureTemplate.StructureBlockInfo structureBlockInfo : StructureTemplate.processBlockInfos(
-            worldGenLevel, blockPos, blockPos2, structurePlaceSettings, this.getDataMarkers(structureTemplateManager, blockPos, rotation, false)
+        for (StructureTemplate.StructureBlockInfo dataMarker : StructureTemplate.processBlockInfos(
+            level, position, referencePos, settings, this.getDataMarkers(structureTemplateManager, position, rotation, false)
         )) {
-            this.handleDataMarker(worldGenLevel, structureBlockInfo, blockPos, rotation, randomSource, boundingBox);
+            this.handleDataMarker(level, dataMarker, position, rotation, random, chunkBB);
         }
 
         return true;
     }
 
-    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, LiquidSettings liquidSettings, boolean bl) {
-        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
-        structurePlaceSettings.setBoundingBox(boundingBox);
-        structurePlaceSettings.setRotation(rotation);
-        structurePlaceSettings.setKnownShape(true);
-        structurePlaceSettings.setIgnoreEntities(false);
-        structurePlaceSettings.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
-        structurePlaceSettings.setFinalizeEntities(true);
-        structurePlaceSettings.setLiquidSettings(this.overrideLiquidSettings.orElse(liquidSettings));
-        if (!bl) {
-            structurePlaceSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);
+    protected StructurePlaceSettings getSettings(
+        final Rotation rotation, final BoundingBox chunkBB, final LiquidSettings liquidSettings, final boolean keepJigsaws
+    ) {
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        settings.setBoundingBox(chunkBB);
+        settings.setRotation(rotation);
+        settings.setKnownShape(true);
+        settings.setIgnoreEntities(false);
+        settings.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
+        settings.setFinalizeEntities(true);
+        settings.setLiquidSettings(this.overrideLiquidSettings.orElse(liquidSettings));
+        if (!keepJigsaws) {
+            settings.addProcessor(JigsawReplacementProcessor.INSTANCE);
         }
 
-        this.processors.value().list().forEach(structurePlaceSettings::addProcessor);
-        this.getProjection().getProcessors().forEach(structurePlaceSettings::addProcessor);
-        return structurePlaceSettings;
+        this.processors.value().list().forEach(settings::addProcessor);
+        this.getProjection().getProcessors().forEach(settings::addProcessor);
+        return settings;
     }
 
     @Override
@@ -193,7 +192,7 @@ public class SinglePoolElement extends StructurePoolElement {
     }
 
     @VisibleForTesting
-    public ResourceLocation getTemplateLocation() {
+    public Identifier getTemplateLocation() {
         return this.template.orThrow();
     }
 }

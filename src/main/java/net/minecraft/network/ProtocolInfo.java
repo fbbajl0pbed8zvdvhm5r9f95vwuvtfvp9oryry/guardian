@@ -24,11 +24,11 @@ public interface ProtocolInfo<T extends PacketListener> {
         PacketFlow flow();
 
         @VisibleForDebug
-        void listPackets(ProtocolInfo.Details.PacketVisitor packetVisitor);
+        void listPackets(ProtocolInfo.Details.PacketVisitor output);
 
         @FunctionalInterface
         interface PacketVisitor {
-            void accept(PacketType<?> packetType, int i);
+            void accept(PacketType<?> type, int networkId);
         }
     }
 

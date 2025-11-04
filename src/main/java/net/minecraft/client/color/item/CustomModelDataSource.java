@@ -16,20 +16,20 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record CustomModelDataSource(int index, int defaultColor) implements ItemTintSource {
     public static final MapCodec<CustomModelDataSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("index", 0).forGetter(CustomModelDataSource::index),
                 ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(CustomModelDataSource::defaultColor)
             )
-            .apply(instance, CustomModelDataSource::new)
+            .apply(i, CustomModelDataSource::new)
     );
 
     @Override
-    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
+    public int calculate(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable LivingEntity owner) {
         CustomModelData customModelData = itemStack.get(DataComponents.CUSTOM_MODEL_DATA);
         if (customModelData != null) {
-            Integer integer = customModelData.getColor(this.index);
-            if (integer != null) {
-                return ARGB.opaque(integer);
+            Integer value = customModelData.getColor(this.index);
+            if (value != null) {
+                return ARGB.opaque(value);
             }
         }
 

@@ -8,11 +8,11 @@ import java.util.Collection;
 import java.util.List;
 
 public interface CustomModifierExecutor<T> {
-    void apply(T object, List<T> list, ContextChain<T> contextChain, ChainModifiers chainModifiers, ExecutionControl<T> executionControl);
+    void apply(T originalSource, List<T> currentSources, ContextChain<T> currentStep, ChainModifiers modifiers, ExecutionControl<T> output);
 
-    interface ModifierAdapter<T> extends RedirectModifier<T>, CustomModifierExecutor<T> {
+    interface ModifierAdapter<T> extends CustomModifierExecutor<T>, RedirectModifier<T> {
         @Override
-        default Collection<T> apply(CommandContext<T> commandContext) throws CommandSyntaxException {
+        default Collection<T> apply(final CommandContext<T> context) throws CommandSyntaxException {
             throw new UnsupportedOperationException("This function should not run");
         }
     }

@@ -10,88 +10,88 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 
 public class BastionBridgePools {
-    public static void bootstrap(BootstrapContext<StructureTemplatePool> bootstrapContext) {
-        HolderGetter<StructureProcessorList> holderGetter = bootstrapContext.lookup(Registries.PROCESSOR_LIST);
-        Holder<StructureProcessorList> holder = holderGetter.getOrThrow(ProcessorLists.ENTRANCE_REPLACEMENT);
-        Holder<StructureProcessorList> holder2 = holderGetter.getOrThrow(ProcessorLists.BASTION_GENERIC_DEGRADATION);
-        Holder<StructureProcessorList> holder3 = holderGetter.getOrThrow(ProcessorLists.BRIDGE);
-        Holder<StructureProcessorList> holder4 = holderGetter.getOrThrow(ProcessorLists.RAMPART_DEGRADATION);
-        HolderGetter<StructureTemplatePool> holderGetter2 = bootstrapContext.lookup(Registries.TEMPLATE_POOL);
-        Holder<StructureTemplatePool> holder5 = holderGetter2.getOrThrow(Pools.EMPTY);
+    public static void bootstrap(final BootstrapContext<StructureTemplatePool> context) {
+        HolderGetter<StructureProcessorList> processorLists = context.lookup(Registries.PROCESSOR_LIST);
+        Holder<StructureProcessorList> entranceReplacement = processorLists.getOrThrow(ProcessorLists.ENTRANCE_REPLACEMENT);
+        Holder<StructureProcessorList> bastionGenericDegradation = processorLists.getOrThrow(ProcessorLists.BASTION_GENERIC_DEGRADATION);
+        Holder<StructureProcessorList> bridge = processorLists.getOrThrow(ProcessorLists.BRIDGE);
+        Holder<StructureProcessorList> rampartDegradation = processorLists.getOrThrow(ProcessorLists.RAMPART_DEGRADATION);
+        HolderGetter<StructureTemplatePool> pools = context.lookup(Registries.TEMPLATE_POOL);
+        Holder<StructureTemplatePool> empty = pools.getOrThrow(Pools.EMPTY);
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/starting_pieces",
             new StructureTemplatePool(
-                holder5,
+                empty,
                 ImmutableList.of(
-                    Pair.of(StructurePoolElement.single("bastion/bridge/starting_pieces/entrance", holder), 1),
-                    Pair.of(StructurePoolElement.single("bastion/bridge/starting_pieces/entrance_face", holder2), 1)
+                    Pair.of(StructurePoolElement.single("bastion/bridge/starting_pieces/entrance", entranceReplacement), 1),
+                    Pair.of(StructurePoolElement.single("bastion/bridge/starting_pieces/entrance_face", bastionGenericDegradation), 1)
                 ),
                 StructureTemplatePool.Projection.RIGID
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/bridge_pieces",
             new StructureTemplatePool(
-                holder5,
-                ImmutableList.of(Pair.of(StructurePoolElement.single("bastion/bridge/bridge_pieces/bridge", holder3), 1)),
+                empty,
+                ImmutableList.of(Pair.of(StructurePoolElement.single("bastion/bridge/bridge_pieces/bridge", bridge), 1)),
                 StructureTemplatePool.Projection.RIGID
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/legs",
             new StructureTemplatePool(
-                holder5,
+                empty,
                 ImmutableList.of(
-                    Pair.of(StructurePoolElement.single("bastion/bridge/legs/leg_0", holder2), 1),
-                    Pair.of(StructurePoolElement.single("bastion/bridge/legs/leg_1", holder2), 1)
+                    Pair.of(StructurePoolElement.single("bastion/bridge/legs/leg_0", bastionGenericDegradation), 1),
+                    Pair.of(StructurePoolElement.single("bastion/bridge/legs/leg_1", bastionGenericDegradation), 1)
                 ),
                 StructureTemplatePool.Projection.RIGID
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/walls",
             new StructureTemplatePool(
-                holder5,
+                empty,
                 ImmutableList.of(
-                    Pair.of(StructurePoolElement.single("bastion/bridge/walls/wall_base_0", holder4), 1),
-                    Pair.of(StructurePoolElement.single("bastion/bridge/walls/wall_base_1", holder4), 1)
+                    Pair.of(StructurePoolElement.single("bastion/bridge/walls/wall_base_0", rampartDegradation), 1),
+                    Pair.of(StructurePoolElement.single("bastion/bridge/walls/wall_base_1", rampartDegradation), 1)
                 ),
                 StructureTemplatePool.Projection.RIGID
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/ramparts",
             new StructureTemplatePool(
-                holder5,
+                empty,
                 ImmutableList.of(
-                    Pair.of(StructurePoolElement.single("bastion/bridge/ramparts/rampart_0", holder4), 1),
-                    Pair.of(StructurePoolElement.single("bastion/bridge/ramparts/rampart_1", holder4), 1)
+                    Pair.of(StructurePoolElement.single("bastion/bridge/ramparts/rampart_0", rampartDegradation), 1),
+                    Pair.of(StructurePoolElement.single("bastion/bridge/ramparts/rampart_1", rampartDegradation), 1)
                 ),
                 StructureTemplatePool.Projection.RIGID
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/rampart_plates",
             new StructureTemplatePool(
-                holder5,
-                ImmutableList.of(Pair.of(StructurePoolElement.single("bastion/bridge/rampart_plates/plate_0", holder4), 1)),
+                empty,
+                ImmutableList.of(Pair.of(StructurePoolElement.single("bastion/bridge/rampart_plates/plate_0", rampartDegradation), 1)),
                 StructureTemplatePool.Projection.RIGID
             )
         );
         Pools.register(
-            bootstrapContext,
+            context,
             "bastion/bridge/connectors",
             new StructureTemplatePool(
-                holder5,
+                empty,
                 ImmutableList.of(
-                    Pair.of(StructurePoolElement.single("bastion/bridge/connectors/back_bridge_top", holder2), 1),
-                    Pair.of(StructurePoolElement.single("bastion/bridge/connectors/back_bridge_bottom", holder2), 1)
+                    Pair.of(StructurePoolElement.single("bastion/bridge/connectors/back_bridge_top", bastionGenericDegradation), 1),
+                    Pair.of(StructurePoolElement.single("bastion/bridge/connectors/back_bridge_bottom", bastionGenericDegradation), 1)
                 ),
                 StructureTemplatePool.Projection.RIGID
             )

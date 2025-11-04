@@ -54,17 +54,17 @@ public final class TextureSlot {
     private final String id;
     private final @Nullable TextureSlot parent;
 
-    private static TextureSlot create(String string) {
-        return new TextureSlot(string, null);
+    private static TextureSlot create(final String id) {
+        return new TextureSlot(id, null);
     }
 
-    private static TextureSlot create(String string, TextureSlot textureSlot) {
-        return new TextureSlot(string, textureSlot);
+    private static TextureSlot create(final String id, final TextureSlot parent) {
+        return new TextureSlot(id, parent);
     }
 
-    private TextureSlot(String string, @Nullable TextureSlot textureSlot) {
-        this.id = string;
-        this.parent = textureSlot;
+    private TextureSlot(final String id, final @Nullable TextureSlot parent) {
+        this.id = id;
+        this.parent = parent;
     }
 
     public String getId() {

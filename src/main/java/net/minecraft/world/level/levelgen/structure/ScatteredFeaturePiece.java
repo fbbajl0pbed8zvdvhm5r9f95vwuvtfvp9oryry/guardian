@@ -14,81 +14,90 @@ public abstract class ScatteredFeaturePiece extends StructurePiece {
     protected final int depth;
     protected int heightPosition = -1;
 
-    protected ScatteredFeaturePiece(StructurePieceType structurePieceType, int i, int j, int k, int l, int m, int n, Direction direction) {
-        super(structurePieceType, 0, StructurePiece.makeBoundingBox(i, j, k, direction, l, m, n));
-        this.width = l;
-        this.height = m;
-        this.depth = n;
+    protected ScatteredFeaturePiece(
+        final StructurePieceType type,
+        final int west,
+        final int floor,
+        final int north,
+        final int width,
+        final int height,
+        final int depth,
+        final Direction direction
+    ) {
+        super(type, 0, StructurePiece.makeBoundingBox(west, floor, north, direction, width, height, depth));
+        this.width = width;
+        this.height = height;
+        this.depth = depth;
         this.setOrientation(direction);
     }
 
-    protected ScatteredFeaturePiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-        super(structurePieceType, compoundTag);
-        this.width = compoundTag.getIntOr("Width", 0);
-        this.height = compoundTag.getIntOr("Height", 0);
-        this.depth = compoundTag.getIntOr("Depth", 0);
-        this.heightPosition = compoundTag.getIntOr("HPos", 0);
+    protected ScatteredFeaturePiece(final StructurePieceType type, final CompoundTag tag) {
+        super(type, tag);
+        this.width = tag.getIntOr("Width", 0);
+        this.height = tag.getIntOr("Height", 0);
+        this.depth = tag.getIntOr("Depth", 0);
+        this.heightPosition = tag.getIntOr("HPos", 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-        compoundTag.putInt("Width", this.width);
-        compoundTag.putInt("Height", this.height);
-        compoundTag.putInt("Depth", this.depth);
-        compoundTag.putInt("HPos", this.heightPosition);
+    protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+        tag.putInt("Width", this.width);
+        tag.putInt("Height", this.height);
+        tag.putInt("Depth", this.depth);
+        tag.putInt("HPos", this.heightPosition);
     }
 
-    protected boolean updateAverageGroundHeight(LevelAccessor levelAccessor, BoundingBox boundingBox, int i) {
+    protected boolean updateAverageGroundHeight(final LevelAccessor level, final BoundingBox chunkBB, final int offset) {
         if (this.heightPosition >= 0) {
             return true;
         }
 
-        int j = 0;
-        int k = 0;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int total = 0;
+        int count = 0;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int l = this.boundingBox.minZ(); l <= this.boundingBox.maxZ(); l++) {
-            for (int m = this.boundingBox.minX(); m <= this.boundingBox.maxX(); m++) {
-                mutableBlockPos.set(m, 64, l);
-                if (boundingBox.isInside(mutableBlockPos)) {
-                    j += levelAccessor.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY();
-                    k++;
+        for (int z = this.boundingBox.minZ(); z <= this.boundingBox.maxZ(); z++) {
+            for (int x = this.boundingBox.minX(); x <= this.boundingBox.maxX(); x++) {
+                pos.set(x, 64, z);
+                if (chunkBB.isInside(pos)) {
+                    total += level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).getY();
+                    count++;
                 }
             }
         }
 
-        if (k == 0) {
+        if (count == 0) {
             return false;
         }
 
-        this.heightPosition = j / k;
-        this.boundingBox.move(0, this.heightPosition - this.boundingBox.minY() + i, 0);
+        this.heightPosition = total / count;
+        this.boundingBox.move(0, this.heightPosition - this.boundingBox.minY() + offset, 0);
         return true;
     }
 
-    protected boolean updateHeightPositionToLowestGroundHeight(LevelAccessor levelAccessor, int i) {
+    protected boolean updateHeightPositionToLowestGroundHeight(final LevelAccessor level, final int offset) {
         if (this.heightPosition >= 0) {
             return true;
         }
 
-        int j = levelAccessor.getMaxY() + 1;
-        boolean bl = false;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int lowestGroundHeight = level.getMaxY() + 1;
+        boolean foundPositionWithinBoundingBox = false;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int k = this.boundingBox.minZ(); k <= this.boundingBox.maxZ(); k++) {
-            for (int l = this.boundingBox.minX(); l <= this.boundingBox.maxX(); l++) {
-                mutableBlockPos.set(l, 0, k);
-                j = Math.min(j, levelAccessor.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY());
-                bl = true;
+        for (int z = this.boundingBox.minZ(); z <= this.boundingBox.maxZ(); z++) {
+            for (int x = this.boundingBox.minX(); x <= this.boundingBox.maxX(); x++) {
+                pos.set(x, 0, z);
+                lowestGroundHeight = Math.min(lowestGroundHeight, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).getY());
+                foundPositionWithinBoundingBox = true;
             }
         }
 
-        if (!bl) {
+        if (!foundPositionWithinBoundingBox) {
             return false;
         }
 
-        this.heightPosition = j;
-        this.boundingBox.move(0, this.heightPosition - this.boundingBox.minY() + i, 0);
+        this.heightPosition = lowestGroundHeight;
+        this.boundingBox.move(0, this.heightPosition - this.boundingBox.minY() + offset, 0);
         return true;
     }
 }

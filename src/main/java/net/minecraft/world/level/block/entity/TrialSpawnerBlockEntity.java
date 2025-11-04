@@ -1,12 +1,12 @@
 package net.minecraft.world.level.block.entity;
 
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Spawner;
@@ -19,11 +19,11 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, TrialSpawner.StateAccessor {
+public class TrialSpawnerBlockEntity extends BlockEntity implements TrialSpawner.StateAccessor, Spawner {
     private final TrialSpawner trialSpawner = this.createDefaultSpawner();
 
-    public TrialSpawnerBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.TRIAL_SPAWNER, blockPos, blockState);
+    public TrialSpawnerBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.TRIAL_SPAWNER, worldPosition, blockState);
     }
 
     private TrialSpawner createDefaultSpawner() {
@@ -35,18 +35,18 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.trialSpawner.load(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.trialSpawner.load(input);
         if (this.level != null) {
             this.markUpdated();
         }
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        this.trialSpawner.store(valueOutput);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        this.trialSpawner.store(output);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -54,16 +54,16 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
         return this.trialSpawner.getStateData().getUpdateTag(this.getBlockState().getValue(TrialSpawnerBlock.STATE));
     }
 
     @Override
-    public void setEntityId(EntityType<?> entityType, RandomSource randomSource) {
+    public void setEntityId(final EntityType<?> type, final RandomSource random) {
         if (this.level == null) {
             Util.logAndPauseIfInIde("Expected non-null level");
         } else {
-            this.trialSpawner.overrideEntityToSpawn(entityType, this.level);
+            this.trialSpawner.overrideEntityToSpawn(type, this.level);
             this.setChanged();
         }
     }
@@ -80,9 +80,9 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     @Override
-    public void setState(Level level, TrialSpawnerState trialSpawnerState) {
+    public void setState(final Level level, final TrialSpawnerState state) {
         this.setChanged();
-        level.setBlockAndUpdate(this.worldPosition, this.getBlockState().setValue(BlockStateProperties.TRIAL_SPAWNER_STATE, trialSpawnerState));
+        level.setBlockAndUpdate(this.worldPosition, this.getBlockState().setValue(BlockStateProperties.TRIAL_SPAWNER_STATE, state));
     }
 
     @Override

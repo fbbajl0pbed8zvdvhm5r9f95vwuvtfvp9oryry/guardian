@@ -13,35 +13,37 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SideChainPart;
 
 public interface SideChainPartBlock {
-    SideChainPart getSideChainPart(BlockState blockState);
+    SideChainPart getSideChainPart(final BlockState state);
 
-    BlockState setSideChainPart(BlockState blockState, SideChainPart sideChainPart);
+    BlockState setSideChainPart(final BlockState state, final SideChainPart newPart);
 
-    Direction getFacing(BlockState blockState);
+    Direction getFacing(final BlockState state);
 
-    boolean isConnectable(BlockState blockState);
+    boolean isConnectable(final BlockState state);
 
     int getMaxChainLength();
 
-    default List<BlockPos> getAllBlocksConnectedTo(LevelAccessor levelAccessor, BlockPos blockPos) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        if (!this.isConnectable(blockState)) {
+    default List<BlockPos> getAllBlocksConnectedTo(final LevelAccessor level, final BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!this.isConnectable(state)) {
             return List.of();
         }
 
-        SideChainPartBlock.Neighbors neighbors = this.getNeighbors(levelAccessor, blockPos, this.getFacing(blockState));
-        List<BlockPos> list = new LinkedList<>();
-        list.add(blockPos);
-        this.addBlocksConnectingTowards(neighbors::left, SideChainPart.LEFT, list::addFirst);
-        this.addBlocksConnectingTowards(neighbors::right, SideChainPart.RIGHT, list::addLast);
-        return list;
+        SideChainPartBlock.Neighbors neighbors = this.getNeighbors(level, pos, this.getFacing(state));
+        List<BlockPos> results = new LinkedList<>();
+        results.add(pos);
+        this.addBlocksConnectingTowards(neighbors::left, SideChainPart.LEFT, results::addFirst);
+        this.addBlocksConnectingTowards(neighbors::right, SideChainPart.RIGHT, results::addLast);
+        return results;
     }
 
-    private void addBlocksConnectingTowards(IntFunction<SideChainPartBlock.Neighbor> intFunction, SideChainPart sideChainPart, Consumer<BlockPos> consumer) {
-        for (int i = 1; i < this.getMaxChainLength(); i++) {
-            SideChainPartBlock.Neighbor neighbor = intFunction.apply(i);
-            if (neighbor.connectsTowards(sideChainPart)) {
-                consumer.accept(neighbor.pos());
+    private void addBlocksConnectingTowards(
+        final IntFunction<SideChainPartBlock.Neighbor> getNeighbor, final SideChainPart endPart, final Consumer<BlockPos> accumulator
+    ) {
+        for (int steps = 1; steps < this.getMaxChainLength(); steps++) {
+            SideChainPartBlock.Neighbor neighbor = getNeighbor.apply(steps);
+            if (neighbor.connectsTowards(endPart)) {
+                accumulator.accept(neighbor.pos());
             }
 
             if (neighbor.isUnconnectableOrChainEnd()) {
@@ -50,54 +52,54 @@ public interface SideChainPartBlock {
         }
     }
 
-    default void updateNeighborsAfterPoweringDown(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        SideChainPartBlock.Neighbors neighbors = this.getNeighbors(levelAccessor, blockPos, this.getFacing(blockState));
+    default void updateNeighborsAfterPoweringDown(final LevelAccessor level, final BlockPos pos, final BlockState state) {
+        SideChainPartBlock.Neighbors neighbors = this.getNeighbors(level, pos, this.getFacing(state));
         neighbors.left().disconnectFromRight();
         neighbors.right().disconnectFromLeft();
     }
 
-    default void updateSelfAndNeighborsOnPoweringUp(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        if (this.isConnectable(blockState)) {
-            if (!this.isBeingUpdatedByNeighbor(blockState, blockState2)) {
-                SideChainPartBlock.Neighbors neighbors = this.getNeighbors(levelAccessor, blockPos, this.getFacing(blockState));
-                SideChainPart sideChainPart = SideChainPart.UNCONNECTED;
-                int i = neighbors.left().isConnectable() ? this.getAllBlocksConnectedTo(levelAccessor, neighbors.left().pos()).size() : 0;
-                int j = neighbors.right().isConnectable() ? this.getAllBlocksConnectedTo(levelAccessor, neighbors.right().pos()).size() : 0;
-                int k = 1;
-                if (this.canConnect(i, k)) {
-                    sideChainPart = sideChainPart.whenConnectedToTheLeft();
+    default void updateSelfAndNeighborsOnPoweringUp(final LevelAccessor level, final BlockPos pos, final BlockState state, final BlockState oldState) {
+        if (this.isConnectable(state)) {
+            if (!this.isBeingUpdatedByNeighbor(state, oldState)) {
+                SideChainPartBlock.Neighbors neighbors = this.getNeighbors(level, pos, this.getFacing(state));
+                SideChainPart newPartForSelf = SideChainPart.UNCONNECTED;
+                int existingChainOnTheLeft = neighbors.left().isConnectable() ? this.getAllBlocksConnectedTo(level, neighbors.left().pos()).size() : 0;
+                int existingChainOnTheRight = neighbors.right().isConnectable() ? this.getAllBlocksConnectedTo(level, neighbors.right().pos()).size() : 0;
+                int currentChainLength = 1;
+                if (this.canConnect(existingChainOnTheLeft, currentChainLength)) {
+                    newPartForSelf = newPartForSelf.whenConnectedToTheLeft();
                     neighbors.left().connectToTheRight();
-                    k += i;
+                    currentChainLength += existingChainOnTheLeft;
                 }
 
-                if (this.canConnect(j, k)) {
-                    sideChainPart = sideChainPart.whenConnectedToTheRight();
+                if (this.canConnect(existingChainOnTheRight, currentChainLength)) {
+                    newPartForSelf = newPartForSelf.whenConnectedToTheRight();
                     neighbors.right().connectToTheLeft();
                 }
 
-                this.setPart(levelAccessor, blockPos, sideChainPart);
+                this.setPart(level, pos, newPartForSelf);
             }
         }
     }
 
-    private boolean canConnect(int i, int j) {
-        return i > 0 && j + i <= this.getMaxChainLength();
+    private boolean canConnect(final int newBlocksToConnectTo, final int currentChainLength) {
+        return newBlocksToConnectTo > 0 && currentChainLength + newBlocksToConnectTo <= this.getMaxChainLength();
     }
 
-    private boolean isBeingUpdatedByNeighbor(BlockState blockState, BlockState blockState2) {
-        boolean bl = this.getSideChainPart(blockState).isConnected();
-        boolean bl2 = this.isConnectable(blockState2) && this.getSideChainPart(blockState2).isConnected();
-        return bl || bl2;
+    private boolean isBeingUpdatedByNeighbor(final BlockState state, final BlockState oldState) {
+        boolean isGettingConnected = this.getSideChainPart(state).isConnected();
+        boolean hasBeenConnectedBefore = this.isConnectable(oldState) && this.getSideChainPart(oldState).isConnected();
+        return isGettingConnected || hasBeenConnectedBefore;
     }
 
-    private SideChainPartBlock.Neighbors getNeighbors(LevelAccessor levelAccessor, BlockPos blockPos, Direction direction) {
-        return new SideChainPartBlock.Neighbors(this, levelAccessor, direction, blockPos, new HashMap<>());
+    private SideChainPartBlock.Neighbors getNeighbors(final LevelAccessor level, final BlockPos center, final Direction facing) {
+        return new SideChainPartBlock.Neighbors(this, level, facing, center, new HashMap<>());
     }
 
-    default void setPart(LevelAccessor levelAccessor, BlockPos blockPos, SideChainPart sideChainPart) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        if (this.getSideChainPart(blockState) != sideChainPart) {
-            levelAccessor.setBlock(blockPos, this.setSideChainPart(blockState, sideChainPart), 3);
+    private void setPart(final LevelAccessor level, final BlockPos pos, final SideChainPart newPart) {
+        BlockState state = level.getBlockState(pos);
+        if (this.getSideChainPart(state) != newPart) {
+            level.setBlock(pos, this.setSideChainPart(state, newPart), 3);
         }
     }
 
@@ -113,7 +115,7 @@ public interface SideChainPartBlock {
         }
 
         @Override
-        public boolean connectsTowards(SideChainPart sideChainPart) {
+        public boolean connectsTowards(final SideChainPart endPart) {
             return false;
         }
     }
@@ -125,7 +127,7 @@ public interface SideChainPartBlock {
 
         boolean isUnconnectableOrChainEnd();
 
-        boolean connectsTowards(SideChainPart sideChainPart);
+        boolean connectsTowards(final SideChainPart endPart);
 
         default void connectToTheRight() {
         }
@@ -141,28 +143,26 @@ public interface SideChainPartBlock {
     }
 
     record Neighbors(SideChainPartBlock block, LevelAccessor level, Direction facing, BlockPos center, Map<BlockPos, SideChainPartBlock.Neighbor> cache) {
-        private boolean isConnectableToThisBlock(BlockState blockState) {
-            return this.block.isConnectable(blockState) && this.block.getFacing(blockState) == this.facing;
+        private boolean isConnectableToThisBlock(final BlockState neighbor) {
+            return this.block.isConnectable(neighbor) && this.block.getFacing(neighbor) == this.facing;
         }
 
-        private SideChainPartBlock.Neighbor createNewNeighbor(BlockPos blockPos) {
-            BlockState blockState = this.level.getBlockState(blockPos);
-            SideChainPart sideChainPart = this.isConnectableToThisBlock(blockState) ? this.block.getSideChainPart(blockState) : null;
-            return sideChainPart == null
-                ? new SideChainPartBlock.EmptyNeighbor(blockPos)
-                : new SideChainPartBlock.SideChainNeighbor(this.level, this.block, blockPos, sideChainPart);
+        private SideChainPartBlock.Neighbor createNewNeighbor(final BlockPos pos) {
+            BlockState neighbor = this.level.getBlockState(pos);
+            SideChainPart part = this.isConnectableToThisBlock(neighbor) ? this.block.getSideChainPart(neighbor) : null;
+            return part == null ? new SideChainPartBlock.EmptyNeighbor(pos) : new SideChainPartBlock.SideChainNeighbor(this.level, this.block, pos, part);
         }
 
-        private SideChainPartBlock.Neighbor getOrCreateNeighbor(Direction direction, Integer integer) {
-            return this.cache.computeIfAbsent(this.center.relative(direction, integer), this::createNewNeighbor);
+        private SideChainPartBlock.Neighbor getOrCreateNeighbor(final Direction dir, final Integer steps) {
+            return this.cache.computeIfAbsent(this.center.relative(dir, steps), this::createNewNeighbor);
         }
 
-        public SideChainPartBlock.Neighbor left(int i) {
-            return this.getOrCreateNeighbor(this.facing.getClockWise(), i);
+        public SideChainPartBlock.Neighbor left(final int steps) {
+            return this.getOrCreateNeighbor(this.facing.getClockWise(), steps);
         }
 
-        public SideChainPartBlock.Neighbor right(int i) {
-            return this.getOrCreateNeighbor(this.facing.getCounterClockWise(), i);
+        public SideChainPartBlock.Neighbor right(final int steps) {
+            return this.getOrCreateNeighbor(this.facing.getCounterClockWise(), steps);
         }
 
         public SideChainPartBlock.Neighbor left() {
@@ -186,8 +186,8 @@ public interface SideChainPartBlock {
         }
 
         @Override
-        public boolean connectsTowards(SideChainPart sideChainPart) {
-            return this.part.isConnectionTowards(sideChainPart);
+        public boolean connectsTowards(final SideChainPart endPart) {
+            return this.part.isConnectionTowards(endPart);
         }
 
         @Override

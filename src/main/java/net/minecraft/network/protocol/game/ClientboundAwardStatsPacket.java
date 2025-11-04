@@ -22,8 +22,8 @@ public record ClientboundAwardStatsPacket(Object2IntMap<Stat<?>> stats) implemen
         return GamePacketTypes.CLIENTBOUND_AWARD_STATS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleAwardStats(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleAwardStats(this);
     }
 }
 

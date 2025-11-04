@@ -43,8 +43,8 @@ public class DamageSources {
     private final DamageSource outsideBorder;
     private final DamageSource genericKill;
 
-    public DamageSources(RegistryAccess registryAccess) {
-        this.damageTypes = registryAccess.lookupOrThrow(Registries.DAMAGE_TYPE);
+    public DamageSources(final RegistryAccess registries) {
+        this.damageTypes = registries.lookupOrThrow(Registries.DAMAGE_TYPE);
         this.inFire = this.source(DamageTypes.IN_FIRE);
         this.campfire = this.source(DamageTypes.CAMPFIRE);
         this.lightningBolt = this.source(DamageTypes.LIGHTNING_BOLT);
@@ -72,16 +72,16 @@ public class DamageSources {
         this.genericKill = this.source(DamageTypes.GENERIC_KILL);
     }
 
-    private DamageSource source(ResourceKey<DamageType> resourceKey) {
-        return new DamageSource(this.damageTypes.getOrThrow(resourceKey));
+    private DamageSource source(final ResourceKey<DamageType> key) {
+        return new DamageSource(this.damageTypes.getOrThrow(key));
     }
 
-    private DamageSource source(ResourceKey<DamageType> resourceKey, @Nullable Entity entity) {
-        return new DamageSource(this.damageTypes.getOrThrow(resourceKey), entity);
+    private DamageSource source(final ResourceKey<DamageType> key, final @Nullable Entity cause) {
+        return new DamageSource(this.damageTypes.getOrThrow(key), cause);
     }
 
-    private DamageSource source(ResourceKey<DamageType> resourceKey, @Nullable Entity entity, @Nullable Entity entity2) {
-        return new DamageSource(this.damageTypes.getOrThrow(resourceKey), entity, entity2);
+    private DamageSource source(final ResourceKey<DamageType> key, final @Nullable Entity directEntity, final @Nullable Entity causingEntity) {
+        return new DamageSource(this.damageTypes.getOrThrow(key), directEntity, causingEntity);
     }
 
     public DamageSource inFire() {
@@ -176,92 +176,92 @@ public class DamageSources {
         return this.stalagmite;
     }
 
-    public DamageSource fallingBlock(Entity entity) {
+    public DamageSource fallingBlock(final Entity entity) {
         return this.source(DamageTypes.FALLING_BLOCK, entity);
     }
 
-    public DamageSource anvil(Entity entity) {
+    public DamageSource anvil(final Entity entity) {
         return this.source(DamageTypes.FALLING_ANVIL, entity);
     }
 
-    public DamageSource fallingStalactite(Entity entity) {
+    public DamageSource fallingStalactite(final Entity entity) {
         return this.source(DamageTypes.FALLING_STALACTITE, entity);
     }
 
-    public DamageSource sting(LivingEntity livingEntity) {
-        return this.source(DamageTypes.STING, livingEntity);
+    public DamageSource sting(final LivingEntity mob) {
+        return this.source(DamageTypes.STING, mob);
     }
 
-    public DamageSource mobAttack(LivingEntity livingEntity) {
-        return this.source(DamageTypes.MOB_ATTACK, livingEntity);
+    public DamageSource mobAttack(final LivingEntity mob) {
+        return this.source(DamageTypes.MOB_ATTACK, mob);
     }
 
-    public DamageSource noAggroMobAttack(LivingEntity livingEntity) {
-        return this.source(DamageTypes.MOB_ATTACK_NO_AGGRO, livingEntity);
+    public DamageSource noAggroMobAttack(final LivingEntity mob) {
+        return this.source(DamageTypes.MOB_ATTACK_NO_AGGRO, mob);
     }
 
-    public DamageSource playerAttack(Player player) {
+    public DamageSource playerAttack(final Player player) {
         return this.source(DamageTypes.PLAYER_ATTACK, player);
     }
 
-    public DamageSource arrow(AbstractArrow abstractArrow, @Nullable Entity entity) {
-        return this.source(DamageTypes.ARROW, abstractArrow, entity);
+    public DamageSource arrow(final AbstractArrow arrow, final @Nullable Entity owner) {
+        return this.source(DamageTypes.ARROW, arrow, owner);
     }
 
-    public DamageSource trident(Entity entity, @Nullable Entity entity2) {
-        return this.source(DamageTypes.TRIDENT, entity, entity2);
+    public DamageSource trident(final Entity trident, final @Nullable Entity owner) {
+        return this.source(DamageTypes.TRIDENT, trident, owner);
     }
 
-    public DamageSource mobProjectile(Entity entity, @Nullable LivingEntity livingEntity) {
-        return this.source(DamageTypes.MOB_PROJECTILE, entity, livingEntity);
+    public DamageSource mobProjectile(final Entity entity, final @Nullable LivingEntity mob) {
+        return this.source(DamageTypes.MOB_PROJECTILE, entity, mob);
     }
 
-    public DamageSource spit(Entity entity, @Nullable LivingEntity livingEntity) {
-        return this.source(DamageTypes.SPIT, entity, livingEntity);
+    public DamageSource spit(final Entity entity, final @Nullable LivingEntity mob) {
+        return this.source(DamageTypes.SPIT, entity, mob);
     }
 
-    public DamageSource windCharge(Entity entity, @Nullable LivingEntity livingEntity) {
-        return this.source(DamageTypes.WIND_CHARGE, entity, livingEntity);
+    public DamageSource windCharge(final Entity entity, final @Nullable LivingEntity mob) {
+        return this.source(DamageTypes.WIND_CHARGE, entity, mob);
     }
 
-    public DamageSource fireworks(FireworkRocketEntity fireworkRocketEntity, @Nullable Entity entity) {
-        return this.source(DamageTypes.FIREWORKS, fireworkRocketEntity, entity);
+    public DamageSource fireworks(final FireworkRocketEntity rocket, final @Nullable Entity owner) {
+        return this.source(DamageTypes.FIREWORKS, rocket, owner);
     }
 
-    public DamageSource fireball(Fireball fireball, @Nullable Entity entity) {
-        return entity == null ? this.source(DamageTypes.UNATTRIBUTED_FIREBALL, fireball) : this.source(DamageTypes.FIREBALL, fireball, entity);
+    public DamageSource fireball(final Fireball fireball, final @Nullable Entity owner) {
+        return owner == null ? this.source(DamageTypes.UNATTRIBUTED_FIREBALL, fireball) : this.source(DamageTypes.FIREBALL, fireball, owner);
     }
 
-    public DamageSource witherSkull(WitherSkull witherSkull, Entity entity) {
-        return this.source(DamageTypes.WITHER_SKULL, witherSkull, entity);
+    public DamageSource witherSkull(final WitherSkull witherSkull, final Entity owner) {
+        return this.source(DamageTypes.WITHER_SKULL, witherSkull, owner);
     }
 
-    public DamageSource thrown(Entity entity, @Nullable Entity entity2) {
-        return this.source(DamageTypes.THROWN, entity, entity2);
+    public DamageSource thrown(final Entity entity, final @Nullable Entity owner) {
+        return this.source(DamageTypes.THROWN, entity, owner);
     }
 
-    public DamageSource indirectMagic(Entity entity, @Nullable Entity entity2) {
-        return this.source(DamageTypes.INDIRECT_MAGIC, entity, entity2);
+    public DamageSource indirectMagic(final Entity entity, final @Nullable Entity owner) {
+        return this.source(DamageTypes.INDIRECT_MAGIC, entity, owner);
     }
 
-    public DamageSource thorns(Entity entity) {
-        return this.source(DamageTypes.THORNS, entity);
+    public DamageSource thorns(final Entity source) {
+        return this.source(DamageTypes.THORNS, source);
     }
 
-    public DamageSource explosion(@Nullable Explosion explosion) {
+    public DamageSource explosion(final @Nullable Explosion explosion) {
         return explosion != null ? this.explosion(explosion.getDirectSourceEntity(), explosion.getIndirectSourceEntity()) : this.explosion(null, null);
     }
 
-    public DamageSource explosion(@Nullable Entity entity, @Nullable Entity entity2) {
-        return this.source(entity2 != null && entity != null ? DamageTypes.PLAYER_EXPLOSION : DamageTypes.EXPLOSION, entity, entity2);
+    public DamageSource explosion(final @Nullable Entity entity, final @Nullable Entity cause) {
+        return this.source(cause != null && entity != null ? DamageTypes.PLAYER_EXPLOSION : DamageTypes.EXPLOSION, entity, cause);
     }
 
-    public DamageSource sonicBoom(Entity entity) {
+    public DamageSource sonicBoom(final Entity entity) {
         return this.source(DamageTypes.SONIC_BOOM, entity);
     }
 
-    public DamageSource badRespawnPointExplosion(Vec3 vec3) {
-        return new DamageSource(this.damageTypes.getOrThrow(DamageTypes.BAD_RESPAWN_POINT), vec3);
+    public DamageSource badRespawnPointExplosion(final Vec3 boomPos) {
+        return new DamageSource(this.damageTypes.getOrThrow(DamageTypes.BAD_RESPAWN_POINT), boomPos);
     }
 
     public DamageSource outOfBorder() {
@@ -272,8 +272,8 @@ public class DamageSources {
         return this.genericKill;
     }
 
-    public DamageSource mace(Entity entity) {
-        return this.source(DamageTypes.MACE_SMASH, entity);
+    public DamageSource mace(final Entity owner) {
+        return this.source(DamageTypes.MACE_SMASH, owner);
     }
 }
 

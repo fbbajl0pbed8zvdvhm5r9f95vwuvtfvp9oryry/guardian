@@ -15,20 +15,20 @@ public class LevelLoadProgressTracker implements LevelLoadListener {
     private float segmentFraction;
     private volatile float progress;
 
-    public LevelLoadProgressTracker(boolean bl) {
-        this.includePlayerChunks = bl;
+    public LevelLoadProgressTracker(final boolean includePlayerChunks) {
+        this.includePlayerChunks = includePlayerChunks;
     }
 
     @Override
-    public void start(LevelLoadListener.Stage stage, int i) {
+    public void start(final LevelLoadListener.Stage stage, final int totalChunks) {
         if (this.tracksStage(stage)) {
             switch (stage) {
                 case LOAD_INITIAL_CHUNKS:
-                    int j = this.includePlayerChunks ? EXPECTED_PLAYER_CHUNKS : 0;
-                    this.totalWeight = 10 + i + j;
+                    int playerChunksWeight = this.includePlayerChunks ? EXPECTED_PLAYER_CHUNKS : 0;
+                    this.totalWeight = 10 + totalChunks + playerChunksWeight;
                     this.beginSegment(10);
                     this.finishSegment();
-                    this.beginSegment(i);
+                    this.beginSegment(totalChunks);
                     break;
                 case LOAD_PLAYER_CHUNKS:
                     this.beginSegment(EXPECTED_PLAYER_CHUNKS);
@@ -36,22 +36,22 @@ public class LevelLoadProgressTracker implements LevelLoadListener {
         }
     }
 
-    private void beginSegment(int i) {
-        this.segmentWeight = i;
+    private void beginSegment(final int weight) {
+        this.segmentWeight = weight;
         this.segmentFraction = 0.0F;
         this.updateProgress();
     }
 
     @Override
-    public void update(LevelLoadListener.Stage stage, int i, int j) {
+    public void update(final LevelLoadListener.Stage stage, final int currentChunks, final int totalChunks) {
         if (this.tracksStage(stage)) {
-            this.segmentFraction = j == 0 ? 0.0F : (float)i / j;
+            this.segmentFraction = totalChunks == 0 ? 0.0F : (float)currentChunks / totalChunks;
             this.updateProgress();
         }
     }
 
     @Override
-    public void finish(LevelLoadListener.Stage stage) {
+    public void finish(final LevelLoadListener.Stage stage) {
         if (this.tracksStage(stage)) {
             this.finishSegment();
         }
@@ -63,7 +63,7 @@ public class LevelLoadProgressTracker implements LevelLoadListener {
         this.updateProgress();
     }
 
-    private boolean tracksStage(LevelLoadListener.Stage stage) {
+    private boolean tracksStage(final LevelLoadListener.Stage stage) {
         return switch (stage) {
             case LOAD_INITIAL_CHUNKS -> true;
             case LOAD_PLAYER_CHUNKS -> this.includePlayerChunks;
@@ -75,8 +75,8 @@ public class LevelLoadProgressTracker implements LevelLoadListener {
         if (this.totalWeight == 0) {
             this.progress = 0.0F;
         } else {
-            float f = this.finalizedWeight + this.segmentFraction * this.segmentWeight;
-            this.progress = f / this.totalWeight;
+            float currentWeight = this.finalizedWeight + this.segmentFraction * this.segmentWeight;
+            this.progress = currentWeight / this.totalWeight;
         }
     }
 
@@ -85,7 +85,7 @@ public class LevelLoadProgressTracker implements LevelLoadListener {
     }
 
     @Override
-    public void updateFocus(ResourceKey<Level> resourceKey, ChunkPos chunkPos) {
+    public void updateFocus(final ResourceKey<Level> dimension, final ChunkPos chunkPos) {
     }
 }
 

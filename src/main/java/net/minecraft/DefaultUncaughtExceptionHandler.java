@@ -6,13 +6,13 @@ import org.slf4j.Logger;
 public class DefaultUncaughtExceptionHandler implements UncaughtExceptionHandler {
     private final Logger logger;
 
-    public DefaultUncaughtExceptionHandler(Logger logger) {
+    public DefaultUncaughtExceptionHandler(final Logger logger) {
         this.logger = logger;
     }
 
     @Override
-    public void uncaughtException(Thread thread, Throwable throwable) {
-        this.logger.error("Caught previously unhandled exception :", throwable);
+    public void uncaughtException(final Thread t, final Throwable e) {
+        this.logger.error("Caught previously unhandled exception :", e);
     }
 }
 

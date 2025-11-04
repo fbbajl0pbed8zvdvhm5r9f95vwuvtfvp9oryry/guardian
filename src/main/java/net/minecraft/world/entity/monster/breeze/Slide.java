@@ -29,39 +29,39 @@ public class Slide extends Behavior<Breeze> {
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Breeze breeze) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Breeze breeze) {
         return breeze.onGround() && !breeze.isInWater() && breeze.getPose() == Pose.STANDING;
     }
 
-    protected void start(ServerLevel serverLevel, Breeze breeze, long l) {
-        LivingEntity livingEntity = breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
-        if (livingEntity != null) {
-            boolean bl = breeze.withinInnerCircleRange(livingEntity.position());
-            Vec3 vec3 = null;
-            if (bl) {
-                Vec3 vec32 = DefaultRandomPos.getPosAway(breeze, 5, 5, livingEntity.position());
-                if (vec32 != null
-                    && BreezeUtil.hasLineOfSight(breeze, vec32)
-                    && livingEntity.distanceToSqr(vec32.x, vec32.y, vec32.z) > livingEntity.distanceToSqr(breeze)) {
-                    vec3 = vec32;
+    protected void start(final ServerLevel level, final Breeze breeze, final long timestamp) {
+        LivingEntity enemy = breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
+        if (enemy != null) {
+            boolean isWithinInnerRing = breeze.withinInnerCircleRange(enemy.position());
+            Vec3 position = null;
+            if (isWithinInnerRing) {
+                Vec3 position0 = DefaultRandomPos.getPosAway(breeze, 5, 5, enemy.position());
+                if (position0 != null
+                    && BreezeUtil.hasLineOfSight(breeze, position0)
+                    && enemy.distanceToSqr(position0.x, position0.y, position0.z) > enemy.distanceToSqr(breeze)) {
+                    position = position0;
                 }
             }
 
-            if (vec3 == null) {
-                vec3 = breeze.getRandom().nextBoolean()
-                    ? BreezeUtil.randomPointBehindTarget(livingEntity, breeze.getRandom())
-                    : randomPointInMiddleCircle(breeze, livingEntity);
+            if (position == null) {
+                position = breeze.getRandom().nextBoolean()
+                    ? BreezeUtil.randomPointBehindTarget(enemy, breeze.getRandom())
+                    : randomPointInMiddleCircle(breeze, enemy);
             }
 
-            breeze.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(BlockPos.containing(vec3), 0.6F, 1));
+            breeze.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(BlockPos.containing(position), 0.6F, 1));
         }
     }
 
-    private static Vec3 randomPointInMiddleCircle(Breeze breeze, LivingEntity livingEntity) {
-        Vec3 vec3 = livingEntity.position().subtract(breeze.position());
-        double d = vec3.length() - Mth.lerp(breeze.getRandom().nextDouble(), 8.0, 4.0);
-        Vec3 vec32 = vec3.normalize().multiply(d, d, d);
-        return breeze.position().add(vec32);
+    private static Vec3 randomPointInMiddleCircle(final Breeze breeze, final LivingEntity enemy) {
+        Vec3 direction = enemy.position().subtract(breeze.position());
+        double distance = direction.length() - Mth.lerp(breeze.getRandom().nextDouble(), 8.0, 4.0);
+        Vec3 target = direction.normalize().multiply(distance, distance, distance);
+        return breeze.position().add(target);
     }
 }
 

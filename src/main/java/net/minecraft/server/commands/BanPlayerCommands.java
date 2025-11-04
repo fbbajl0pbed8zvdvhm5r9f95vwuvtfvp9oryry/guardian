@@ -18,54 +18,44 @@ import org.jspecify.annotations.Nullable;
 public class BanPlayerCommands {
     private static final SimpleCommandExceptionType ERROR_ALREADY_BANNED = new SimpleCommandExceptionType(Component.translatable("commands.ban.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("ban")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
-                        .executes(
-                            commandContext -> banPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets"), null)
-                        )
+                        .executes(c -> banPlayers(c.getSource(), GameProfileArgument.getGameProfiles(c, "targets"), null))
                         .then(
                             Commands.argument("reason", MessageArgument.message())
                                 .executes(
-                                    commandContext -> banPlayers(
-                                        commandContext.getSource(),
-                                        GameProfileArgument.getGameProfiles(commandContext, "targets"),
-                                        MessageArgument.getMessage(commandContext, "reason")
-                                    )
+                                    c -> banPlayers(c.getSource(), GameProfileArgument.getGameProfiles(c, "targets"), MessageArgument.getMessage(c, "reason"))
                                 )
                         )
                 )
         );
     }
 
-    private static int banPlayers(CommandSourceStack commandSourceStack, Collection<NameAndId> collection, @Nullable Component component) throws CommandSyntaxException {
-        UserBanList userBanList = commandSourceStack.getServer().getPlayerList().getBans();
-        int i = 0;
+    private static int banPlayers(final CommandSourceStack source, final Collection<NameAndId> players, final @Nullable Component reason) throws CommandSyntaxException {
+        UserBanList list = source.getServer().getPlayerList().getBans();
+        int count = 0;
 
-        for (NameAndId nameAndId : collection) {
-            if (!userBanList.isBanned(nameAndId)) {
-                UserBanListEntry userBanListEntry = new UserBanListEntry(
-                    nameAndId, null, commandSourceStack.getTextName(), null, component == null ? null : component.getString()
-                );
-                userBanList.add(userBanListEntry);
-                i++;
-                commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.ban.success", Component.literal(nameAndId.name()), userBanListEntry.getReasonMessage()), true
-                );
-                ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayer(nameAndId.id());
-                if (serverPlayer != null) {
-                    serverPlayer.connection.disconnect(Component.translatable("multiplayer.disconnect.banned"));
+        for (NameAndId player : players) {
+            if (!list.isBanned(player)) {
+                UserBanListEntry entry = new UserBanListEntry(player, null, source.getTextName(), null, reason == null ? null : reason.getString());
+                list.add(entry);
+                count++;
+                source.sendSuccess(() -> Component.translatable("commands.ban.success", Component.literal(player.name()), entry.getReasonMessage()), true);
+                ServerPlayer online = source.getServer().getPlayerList().getPlayer(player.id());
+                if (online != null) {
+                    online.connection.disconnect(Component.translatable("multiplayer.disconnect.banned"));
                 }
             }
         }
 
-        if (i == 0) {
+        if (count == 0) {
             throw ERROR_ALREADY_BANNED.create();
         } else {
-            return i;
+            return count;
         }
     }
 }

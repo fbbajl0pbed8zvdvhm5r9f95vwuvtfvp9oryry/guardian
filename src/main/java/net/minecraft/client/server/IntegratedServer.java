@@ -63,15 +63,15 @@ public class IntegratedServer extends MinecraftServer {
     private final SimpleGizmoCollector gizmoCollector = new SimpleGizmoCollector();
 
     public IntegratedServer(
-        Thread thread,
-        Minecraft minecraft,
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        PackRepository packRepository,
-        WorldStem worldStem,
-        Services services,
-        LevelLoadListener levelLoadListener
+        final Thread serverThread,
+        final Minecraft minecraft,
+        final LevelStorageSource.LevelStorageAccess levelStorageAccess,
+        final PackRepository packRepository,
+        final WorldStem worldStem,
+        final Services services,
+        final LevelLoadListener levelLoadListener
     ) {
-        super(thread, levelStorageAccess, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, levelLoadListener);
+        super(serverThread, levelStorageAccess, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, levelLoadListener);
         this.setSingleplayerProfile(minecraft.getGameProfile());
         this.setDemo(minecraft.isDemo());
         this.setPlayerList(new IntegratedPlayerList(this, this.registries(), this.playerDataStorage));
@@ -79,14 +79,14 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean initServer() {
+    protected boolean initServer() {
         LOGGER.info("Starting integrated minecraft server version {}", SharedConstants.getCurrentVersion().name());
         this.setUsesAuthentication(true);
         this.initializeKeyPair();
         this.loadLevel();
-        GameProfile gameProfile = this.getSingleplayerProfile();
-        String string = this.getWorldData().getLevelName();
-        this.setMotd(gameProfile != null ? gameProfile.name() + " - " + string : string);
+        GameProfile host = this.getSingleplayerProfile();
+        String levelName = this.getWorldData().getLevelName();
+        this.setMotd(host != null ? host.name() + " - " + levelName : levelName);
         return true;
     }
 
@@ -96,40 +96,40 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void tickServer(BooleanSupplier booleanSupplier) {
-        boolean bl = this.paused;
+    protected void tickServer(final BooleanSupplier haveTime) {
+        boolean wasPaused = this.paused;
         this.paused = Minecraft.getInstance().isPaused() || this.getPlayerList().getPlayers().isEmpty();
-        ProfilerFiller profilerFiller = Profiler.get();
-        if (!bl && this.paused) {
-            profilerFiller.push("autoSave");
+        ProfilerFiller profiler = Profiler.get();
+        if (!wasPaused && this.paused) {
+            profiler.push("autoSave");
             LOGGER.info("Saving and pausing game...");
             this.saveEverything(false, false, false);
-            profilerFiller.pop();
+            profiler.pop();
         }
 
         if (this.paused) {
             this.tickPaused();
         } else {
-            if (bl) {
+            if (wasPaused) {
                 this.forceTimeSynchronization();
             }
 
-            try (Gizmos.TemporaryCollection temporaryCollection = Gizmos.withCollector(this.gizmoCollector)) {
-                super.tickServer(booleanSupplier);
+            try (Gizmos.TemporaryCollection ignored = Gizmos.withCollector(this.gizmoCollector)) {
+                super.tickServer(haveTime);
             }
 
             this.latestTicksGizmos = this.gizmoCollector.drainGizmos();
-            int i = Math.max(2, this.minecraft.options.renderDistance().get());
-            if (i != this.getPlayerList().getViewDistance()) {
-                LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerList().getViewDistance());
-                this.getPlayerList().setViewDistance(i);
+            int serverViewDistance = Math.max(2, this.minecraft.options.renderDistance().get());
+            if (serverViewDistance != this.getPlayerList().getViewDistance()) {
+                LOGGER.info("Changing view distance to {}, from {}", serverViewDistance, this.getPlayerList().getViewDistance());
+                this.getPlayerList().setViewDistance(serverViewDistance);
             }
 
-            int j = Math.max(2, this.minecraft.options.simulationDistance().get());
-            if (j != this.previousSimulationDistance) {
-                LOGGER.info("Changing simulation distance to {}, from {}", j, this.previousSimulationDistance);
-                this.getPlayerList().setSimulationDistance(j);
-                this.previousSimulationDistance = j;
+            int serverSimulationDistance = Math.max(2, this.minecraft.options.simulationDistance().get());
+            if (serverSimulationDistance != this.previousSimulationDistance) {
+                LOGGER.info("Changing simulation distance to {}, from {}", serverSimulationDistance, this.previousSimulationDistance);
+                this.getPlayerList().setSimulationDistance(serverSimulationDistance);
+                this.previousSimulationDistance = serverSimulationDistance;
             }
         }
     }
@@ -146,8 +146,8 @@ public class IntegratedServer extends MinecraftServer {
     private void tickPaused() {
         this.tickConnection();
 
-        for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
-            serverPlayer.awardStat(Stats.TOTAL_WORLD_TIME);
+        for (ServerPlayer player : this.getPlayerList().getPlayers()) {
+            player.awardStat(Stats.TOTAL_WORLD_TIME);
         }
     }
 
@@ -182,13 +182,13 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void onServerCrash(CrashReport crashReport) {
-        this.minecraft.delayCrashRaw(crashReport);
+    protected void onServerCrash(final CrashReport report) {
+        this.minecraft.delayCrashRaw(report);
     }
 
     @Override
-    public SystemReport fillServerSystemReport(SystemReport systemReport) {
-        systemReport.setDetail("Type", "Integrated Server (map_client.txt)");
+    public SystemReport fillServerSystemReport(final SystemReport systemReport) {
+        systemReport.setDetail("Type", "Integrated Server");
         systemReport.setDetail("Is Modded", () -> this.getModdedStatus().fullDescription());
         systemReport.setDetail("Launched Version", this.minecraft::getLaunchedVersion);
         return systemReport;
@@ -200,22 +200,22 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean publishServer(@Nullable GameType gameType, boolean bl, int i) {
+    public boolean publishServer(final @Nullable GameType gameMode, final boolean allowCommands, final int port) {
         try {
             this.minecraft.prepareForMultiplayer();
             this.minecraft.getConnection().prepareKeyPair();
-            this.getConnection().startTcpServerListener(null, i);
-            LOGGER.info("Started serving on {}", i);
-            this.publishedPort = i;
-            this.lanPinger = new LanServerPinger(this.getMotd(), i + "");
+            this.getConnection().startTcpServerListener(null, port);
+            LOGGER.info("Started serving on {}", port);
+            this.publishedPort = port;
+            this.lanPinger = new LanServerPinger(this.getMotd(), port + "");
             this.lanPinger.start();
-            this.publishedGameType = gameType;
-            this.getPlayerList().setAllowCommandsForAllPlayers(bl);
-            PermissionSet permissionSet = this.getProfilePermissions(this.minecraft.player.nameAndId());
-            this.minecraft.player.setPermissions(permissionSet);
+            this.publishedGameType = gameMode;
+            this.getPlayerList().setAllowCommandsForAllPlayers(allowCommands);
+            PermissionSet newProfilePermissions = this.getProfilePermissions(this.minecraft.player.nameAndId());
+            this.minecraft.player.setPermissions(newProfilePermissions);
 
-            for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
-                this.getCommands().sendCommands(serverPlayer);
+            for (ServerPlayer player : this.getPlayerList().getPlayers()) {
+                this.getCommands().sendCommands(player);
             }
 
             return true;
@@ -234,15 +234,15 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void halt(boolean bl) {
+    public void halt(final boolean wait) {
         this.executeBlocking(() -> {
-            for (ServerPlayer serverPlayer : Lists.newArrayList(this.getPlayerList().getPlayers())) {
-                if (!serverPlayer.getUUID().equals(this.uuid)) {
-                    this.getPlayerList().remove(serverPlayer);
+            for (ServerPlayer player : Lists.newArrayList(this.getPlayerList().getPlayers())) {
+                if (!player.getUUID().equals(this.uuid)) {
+                    this.getPlayerList().remove(player);
                 }
             }
         });
-        super.halt(bl);
+        super.halt(wait);
         if (this.lanPinger != null) {
             this.lanPinger.interrupt();
             this.lanPinger = null;
@@ -260,7 +260,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void setDefaultGameType(GameType gameType) {
+    public void setDefaultGameType(final GameType gameType) {
         super.setDefaultGameType(gameType);
         this.publishedGameType = null;
     }
@@ -274,18 +274,18 @@ public class IntegratedServer extends MinecraftServer {
         return LevelBasedPermissionSet.GAMEMASTER;
     }
 
-    public void setUUID(UUID uUID) {
-        this.uuid = uUID;
+    public void setUUID(final UUID uuid) {
+        this.uuid = uuid;
     }
 
     @Override
-    public boolean isSingleplayerOwner(NameAndId nameAndId) {
+    public boolean isSingleplayerOwner(final NameAndId nameAndId) {
         return this.getSingleplayerProfile() != null && nameAndId.name().equalsIgnoreCase(this.getSingleplayerProfile().name());
     }
 
     @Override
-    public int getScaledTrackingDistance(int i) {
-        return (int)(this.minecraft.options.entityDistanceScaling().get() * i);
+    public int getScaledTrackingDistance(final int baseRange) {
+        return (int)(this.minecraft.options.entityDistanceScaling().get() * baseRange);
     }
 
     @Override
@@ -299,17 +299,17 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public GlobalPos selectLevelLoadFocusPos() {
-        CompoundTag compoundTag = this.worldData.getLoadedPlayerTag();
-        if (compoundTag == null) {
+    protected GlobalPos selectLevelLoadFocusPos() {
+        CompoundTag loadedPlayerTag = this.worldData.getLoadedPlayerTag();
+        if (loadedPlayerTag == null) {
             return super.selectLevelLoadFocusPos();
         }
 
-        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-            ValueInput valueInput = TagValueInput.create(scopedCollector, this.registryAccess(), compoundTag);
-            ServerPlayer.SavedPosition savedPosition = valueInput.read(ServerPlayer.SavedPosition.MAP_CODEC).orElse(ServerPlayer.SavedPosition.EMPTY);
-            if (savedPosition.dimension().isPresent() && savedPosition.position().isPresent()) {
-                return new GlobalPos(savedPosition.dimension().get(), BlockPos.containing(savedPosition.position().get()));
+        try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
+            ValueInput input = TagValueInput.create(reporter, this.registryAccess(), loadedPlayerTag);
+            ServerPlayer.SavedPosition loadedPosition = input.read(ServerPlayer.SavedPosition.MAP_CODEC).orElse(ServerPlayer.SavedPosition.EMPTY);
+            if (loadedPosition.dimension().isPresent() && loadedPosition.position().isPresent()) {
+                return new GlobalPos(loadedPosition.dimension().get(), BlockPos.containing(loadedPosition.position().get()));
             }
         }
 
@@ -317,10 +317,10 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean saveEverything(boolean bl, boolean bl2, boolean bl3) {
-        boolean bl4 = super.saveEverything(bl, bl2, bl3);
+    public boolean saveEverything(final boolean silent, final boolean flush, final boolean force) {
+        boolean retval = super.saveEverything(silent, flush, force);
         this.warnOnLowDiskSpace();
-        return bl4;
+        return retval;
     }
 
     private void warnOnLowDiskSpace() {
@@ -330,17 +330,17 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void reportChunkLoadFailure(Throwable throwable, RegionStorageInfo regionStorageInfo, ChunkPos chunkPos) {
-        super.reportChunkLoadFailure(throwable, regionStorageInfo, chunkPos);
+    public void reportChunkLoadFailure(final Throwable throwable, final RegionStorageInfo storageInfo, final ChunkPos pos) {
+        super.reportChunkLoadFailure(throwable, storageInfo, pos);
         this.warnOnLowDiskSpace();
-        this.minecraft.execute(() -> SystemToast.onChunkLoadFailure(this.minecraft, chunkPos));
+        this.minecraft.execute(() -> SystemToast.onChunkLoadFailure(this.minecraft, pos));
     }
 
     @Override
-    public void reportChunkSaveFailure(Throwable throwable, RegionStorageInfo regionStorageInfo, ChunkPos chunkPos) {
-        super.reportChunkSaveFailure(throwable, regionStorageInfo, chunkPos);
+    public void reportChunkSaveFailure(final Throwable throwable, final RegionStorageInfo storageInfo, final ChunkPos pos) {
+        super.reportChunkSaveFailure(throwable, storageInfo, pos);
         this.warnOnLowDiskSpace();
-        this.minecraft.execute(() -> SystemToast.onChunkSaveFailure(this.minecraft, chunkPos));
+        this.minecraft.execute(() -> SystemToast.onChunkSaveFailure(this.minecraft, pos));
     }
 
     @Override

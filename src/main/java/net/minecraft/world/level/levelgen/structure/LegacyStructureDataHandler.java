@@ -14,11 +14,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -28,24 +28,24 @@ import org.jspecify.annotations.Nullable;
 
 public class LegacyStructureDataHandler implements LegacyTagFixer {
     public static final int LAST_MONOLYTH_STRUCTURE_DATA_VERSION = 1493;
-    private static final Map<String, String> CURRENT_TO_LEGACY_MAP = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("Village", "Village");
-        hashMap.put("Mineshaft", "Mineshaft");
-        hashMap.put("Mansion", "Mansion");
-        hashMap.put("Igloo", "Temple");
-        hashMap.put("Desert_Pyramid", "Temple");
-        hashMap.put("Jungle_Pyramid", "Temple");
-        hashMap.put("Swamp_Hut", "Temple");
-        hashMap.put("Stronghold", "Stronghold");
-        hashMap.put("Monument", "Monument");
-        hashMap.put("Fortress", "Fortress");
-        hashMap.put("EndCity", "EndCity");
+    private static final Map<String, String> CURRENT_TO_LEGACY_MAP = Util.make(Maps.newHashMap(), map -> {
+        map.put("Village", "Village");
+        map.put("Mineshaft", "Mineshaft");
+        map.put("Mansion", "Mansion");
+        map.put("Igloo", "Temple");
+        map.put("Desert_Pyramid", "Temple");
+        map.put("Jungle_Pyramid", "Temple");
+        map.put("Swamp_Hut", "Temple");
+        map.put("Stronghold", "Stronghold");
+        map.put("Monument", "Monument");
+        map.put("Fortress", "Fortress");
+        map.put("EndCity", "EndCity");
     });
-    private static final Map<String, String> LEGACY_TO_CURRENT_MAP = Util.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("Iglu", "Igloo");
-        hashMap.put("TeDP", "Desert_Pyramid");
-        hashMap.put("TeJP", "Jungle_Pyramid");
-        hashMap.put("TeSH", "Swamp_Hut");
+    private static final Map<String, String> LEGACY_TO_CURRENT_MAP = Util.make(Maps.newHashMap(), map -> {
+        map.put("Iglu", "Igloo");
+        map.put("TeDP", "Desert_Pyramid");
+        map.put("TeJP", "Jungle_Pyramid");
+        map.put("TeSH", "Swamp_Hut");
     });
     private static final Set<String> OLD_STRUCTURE_REGISTRY_KEYS = Set.of(
         "pillager_outpost",
@@ -74,28 +74,30 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
     private final List<String> currentKeys;
     private final DataFixer dataFixer;
 
-    public LegacyStructureDataHandler(@Nullable DimensionDataStorage dimensionDataStorage, List<String> list, List<String> list2, DataFixer dataFixer) {
-        this.legacyKeys = list;
-        this.currentKeys = list2;
+    public LegacyStructureDataHandler(
+        final @Nullable DimensionDataStorage dimensionDataStorage, final List<String> legacyKeys, final List<String> currentKeys, final DataFixer dataFixer
+    ) {
+        this.legacyKeys = legacyKeys;
+        this.currentKeys = currentKeys;
         this.dataFixer = dataFixer;
         this.populateCaches(dimensionDataStorage);
-        boolean bl = false;
+        boolean b = false;
 
-        for (String string : this.currentKeys) {
-            bl |= this.dataMap.get(string) != null;
+        for (String legacyKey : this.currentKeys) {
+            b |= this.dataMap.get(legacyKey) != null;
         }
 
-        this.hasLegacyData = bl;
+        this.hasLegacyData = b;
     }
 
     @Override
-    public void markChunkDone(ChunkPos chunkPos) {
-        long l = chunkPos.toLong();
+    public void markChunkDone(final ChunkPos pos) {
+        long index = pos.toLong();
 
-        for (String string : this.legacyKeys) {
-            StructureFeatureIndexSavedData structureFeatureIndexSavedData = this.indexMap.get(string);
-            if (structureFeatureIndexSavedData != null && structureFeatureIndexSavedData.hasUnhandledIndex(l)) {
-                structureFeatureIndexSavedData.removeIndex(l);
+        for (String legacyKey : this.legacyKeys) {
+            StructureFeatureIndexSavedData savedData = this.indexMap.get(legacyKey);
+            if (savedData != null && savedData.hasUnhandledIndex(index)) {
+                savedData.removeIndex(index);
             }
         }
     }
@@ -106,65 +108,65 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
     }
 
     @Override
-    public CompoundTag applyFix(CompoundTag compoundTag) {
-        int i = NbtUtils.getDataVersion(compoundTag);
-        if (i < 1493) {
-            compoundTag = DataFixTypes.CHUNK.update(this.dataFixer, compoundTag, i, 1493);
-            if (compoundTag.getCompound("Level").flatMap(compoundTagx -> compoundTagx.getBoolean("hasLegacyStructureData")).orElse(false)) {
-                compoundTag = this.updateFromLegacy(compoundTag);
+    public CompoundTag applyFix(CompoundTag chunkTag) {
+        int version = NbtUtils.getDataVersion(chunkTag);
+        if (version < 1493) {
+            chunkTag = DataFixTypes.CHUNK.update(this.dataFixer, chunkTag, version, 1493);
+            if (chunkTag.getCompound("Level").flatMap(level -> level.getBoolean("hasLegacyStructureData")).orElse(false)) {
+                chunkTag = this.updateFromLegacy(chunkTag);
             }
         }
 
-        return compoundTag;
+        return chunkTag;
     }
 
-    private CompoundTag updateFromLegacy(CompoundTag compoundTag) {
-        CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Level");
-        ChunkPos chunkPos = new ChunkPos(compoundTag2.getIntOr("xPos", 0), compoundTag2.getIntOr("zPos", 0));
-        if (this.isUnhandledStructureStart(chunkPos.x, chunkPos.z)) {
-            compoundTag = this.updateStructureStart(compoundTag, chunkPos);
+    private CompoundTag updateFromLegacy(CompoundTag tag) {
+        CompoundTag levelTag = tag.getCompoundOrEmpty("Level");
+        ChunkPos pos = new ChunkPos(levelTag.getIntOr("xPos", 0), levelTag.getIntOr("zPos", 0));
+        if (this.isUnhandledStructureStart(pos.x, pos.z)) {
+            tag = this.updateStructureStart(tag, pos);
         }
 
-        CompoundTag compoundTag3 = compoundTag2.getCompoundOrEmpty("Structures");
-        CompoundTag compoundTag4 = compoundTag3.getCompoundOrEmpty("References");
+        CompoundTag structureTag = levelTag.getCompoundOrEmpty("Structures");
+        CompoundTag referencesTag = structureTag.getCompoundOrEmpty("References");
 
-        for (String string : this.currentKeys) {
-            boolean bl = OLD_STRUCTURE_REGISTRY_KEYS.contains(string.toLowerCase(Locale.ROOT));
-            if (!compoundTag4.getLongArray(string).isPresent() && bl) {
-                int i = 8;
-                LongList longList = new LongArrayList();
+        for (String key : this.currentKeys) {
+            boolean featureExists = OLD_STRUCTURE_REGISTRY_KEYS.contains(key.toLowerCase(Locale.ROOT));
+            if (!referencesTag.getLongArray(key).isPresent() && featureExists) {
+                int lookupRange = 8;
+                LongList references = new LongArrayList();
 
-                for (int j = chunkPos.x - 8; j <= chunkPos.x + 8; j++) {
-                    for (int k = chunkPos.z - 8; k <= chunkPos.z + 8; k++) {
-                        if (this.hasLegacyStart(j, k, string)) {
-                            longList.add(ChunkPos.asLong(j, k));
+                for (int sourceX = pos.x - 8; sourceX <= pos.x + 8; sourceX++) {
+                    for (int sourceZ = pos.z - 8; sourceZ <= pos.z + 8; sourceZ++) {
+                        if (this.hasLegacyStart(sourceX, sourceZ, key)) {
+                            references.add(ChunkPos.asLong(sourceX, sourceZ));
                         }
                     }
                 }
 
-                compoundTag4.putLongArray(string, longList.toLongArray());
+                referencesTag.putLongArray(key, references.toLongArray());
             }
         }
 
-        compoundTag3.put("References", compoundTag4);
-        compoundTag2.put("Structures", compoundTag3);
-        compoundTag.put("Level", compoundTag2);
-        return compoundTag;
+        structureTag.put("References", referencesTag);
+        levelTag.put("Structures", structureTag);
+        tag.put("Level", levelTag);
+        return tag;
     }
 
-    private boolean hasLegacyStart(int i, int j, String string) {
+    private boolean hasLegacyStart(final int x, final int z, final String feature) {
         return !this.hasLegacyData
             ? false
-            : this.dataMap.get(string) != null && this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(string)).hasStartIndex(ChunkPos.asLong(i, j));
+            : this.dataMap.get(feature) != null && this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(feature)).hasStartIndex(ChunkPos.asLong(x, z));
     }
 
-    private boolean isUnhandledStructureStart(int i, int j) {
+    private boolean isUnhandledStructureStart(final int x, final int z) {
         if (!this.hasLegacyData) {
             return false;
         }
 
-        for (String string : this.currentKeys) {
-            if (this.dataMap.get(string) != null && this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(string)).hasUnhandledIndex(ChunkPos.asLong(i, j))) {
+        for (String key : this.currentKeys) {
+            if (this.dataMap.get(key) != null && this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(key)).hasUnhandledIndex(ChunkPos.asLong(x, z))) {
                 return true;
             }
         }
@@ -172,95 +174,93 @@ public class LegacyStructureDataHandler implements LegacyTagFixer {
         return false;
     }
 
-    private CompoundTag updateStructureStart(CompoundTag compoundTag, ChunkPos chunkPos) {
-        CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Level");
-        CompoundTag compoundTag3 = compoundTag2.getCompoundOrEmpty("Structures");
-        CompoundTag compoundTag4 = compoundTag3.getCompoundOrEmpty("Starts");
+    private CompoundTag updateStructureStart(final CompoundTag tag, final ChunkPos pos) {
+        CompoundTag levelTag = tag.getCompoundOrEmpty("Level");
+        CompoundTag structureTag = levelTag.getCompoundOrEmpty("Structures");
+        CompoundTag startTag = structureTag.getCompoundOrEmpty("Starts");
 
-        for (String string : this.currentKeys) {
-            Long2ObjectMap<CompoundTag> long2ObjectMap = this.dataMap.get(string);
-            if (long2ObjectMap != null) {
-                long l = chunkPos.toLong();
-                if (this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(string)).hasUnhandledIndex(l)) {
-                    CompoundTag compoundTag5 = long2ObjectMap.get(l);
-                    if (compoundTag5 != null) {
-                        compoundTag4.put(string, compoundTag5);
+        for (String key : this.currentKeys) {
+            Long2ObjectMap<CompoundTag> tagMap = this.dataMap.get(key);
+            if (tagMap != null) {
+                long longPos = pos.toLong();
+                if (this.indexMap.get(CURRENT_TO_LEGACY_MAP.get(key)).hasUnhandledIndex(longPos)) {
+                    CompoundTag featureTag = tagMap.get(longPos);
+                    if (featureTag != null) {
+                        startTag.put(key, featureTag);
                     }
                 }
             }
         }
 
-        compoundTag3.put("Starts", compoundTag4);
-        compoundTag2.put("Structures", compoundTag3);
-        compoundTag.put("Level", compoundTag2);
-        return compoundTag;
+        structureTag.put("Starts", startTag);
+        levelTag.put("Structures", structureTag);
+        tag.put("Level", levelTag);
+        return tag;
     }
 
-    private void populateCaches(@Nullable DimensionDataStorage dimensionDataStorage) {
+    private void populateCaches(final @Nullable DimensionDataStorage dimensionDataStorage) {
         if (dimensionDataStorage != null) {
-            for (String string : this.legacyKeys) {
-                CompoundTag compoundTag = new CompoundTag();
+            for (String legacyKey : this.legacyKeys) {
+                CompoundTag legacyData = new CompoundTag();
 
                 try {
-                    compoundTag = dimensionDataStorage.readTagFromDisk(string, DataFixTypes.SAVED_DATA_STRUCTURE_FEATURE_INDICES, 1493)
+                    legacyData = dimensionDataStorage.readTagFromDisk(legacyKey, DataFixTypes.SAVED_DATA_STRUCTURE_FEATURE_INDICES, 1493)
                         .getCompoundOrEmpty("data")
                         .getCompoundOrEmpty("Features");
-                    if (compoundTag.isEmpty()) {
+                    if (legacyData.isEmpty()) {
                         continue;
                     }
                 } catch (IOException var8) {
                 }
 
-                compoundTag.forEach(
-                    (stringx, tag) -> {
-                        if (tag instanceof CompoundTag compoundTagx) {
-                            long l = ChunkPos.asLong(compoundTagx.getIntOr("ChunkX", 0), compoundTagx.getIntOr("ChunkZ", 0));
-                            ListTag listTag = compoundTagx.getListOrEmpty("Children");
-                            if (!listTag.isEmpty()) {
-                                Optional<String> optional = listTag.getCompound(0).flatMap(compoundTagxx -> compoundTagxx.getString("id"));
-                                optional.map(LEGACY_TO_CURRENT_MAP::get).ifPresent(stringxx -> compoundTagx.putString("id", stringxx));
+                legacyData.forEach(
+                    (tagKey, tag) -> {
+                        if (tag instanceof CompoundTag compoundTag) {
+                            long longPos = ChunkPos.asLong(compoundTag.getIntOr("ChunkX", 0), compoundTag.getIntOr("ChunkZ", 0));
+                            ListTag childList = compoundTag.getListOrEmpty("Children");
+                            if (!childList.isEmpty()) {
+                                Optional<String> startId = childList.getCompound(0).flatMap(t -> t.getString("id"));
+                                startId.map(LEGACY_TO_CURRENT_MAP::get).ifPresent(newId -> compoundTag.putString("id", newId));
                             }
 
-                            compoundTagx.getString("id")
-                                .ifPresent(stringxx -> this.dataMap.computeIfAbsent(stringxx, stringxxx -> new Long2ObjectOpenHashMap<>()).put(l, compoundTagx));
+                            compoundTag.getString("id")
+                                .ifPresent(entryId -> this.dataMap.computeIfAbsent(entryId, k -> new Long2ObjectOpenHashMap<>()).put(longPos, compoundTag));
                         }
                     }
                 );
-                String string2 = string + "_index";
-                StructureFeatureIndexSavedData structureFeatureIndexSavedData = dimensionDataStorage.computeIfAbsent(
-                    StructureFeatureIndexSavedData.type(string2)
-                );
-                if (structureFeatureIndexSavedData.getAll().isEmpty()) {
-                    StructureFeatureIndexSavedData structureFeatureIndexSavedData2 = new StructureFeatureIndexSavedData();
-                    this.indexMap.put(string, structureFeatureIndexSavedData2);
-                    compoundTag.forEach((stringx, tag) -> {
-                        if (tag instanceof CompoundTag compoundTagx) {
-                            structureFeatureIndexSavedData2.addIndex(ChunkPos.asLong(compoundTagx.getIntOr("ChunkX", 0), compoundTagx.getIntOr("ChunkZ", 0)));
+                String indexesID = legacyKey + "_index";
+                StructureFeatureIndexSavedData legacyIndexes = dimensionDataStorage.computeIfAbsent(StructureFeatureIndexSavedData.type(indexesID));
+                if (legacyIndexes.getAll().isEmpty()) {
+                    StructureFeatureIndexSavedData indexSaveData = new StructureFeatureIndexSavedData();
+                    this.indexMap.put(legacyKey, indexSaveData);
+                    legacyData.forEach((key, tag) -> {
+                        if (tag instanceof CompoundTag entryTag) {
+                            indexSaveData.addIndex(ChunkPos.asLong(entryTag.getIntOr("ChunkX", 0), entryTag.getIntOr("ChunkZ", 0)));
                         }
                     });
                 } else {
-                    this.indexMap.put(string, structureFeatureIndexSavedData);
+                    this.indexMap.put(legacyKey, legacyIndexes);
                 }
             }
         }
     }
 
     public static Supplier<LegacyTagFixer> getLegacyTagFixer(
-        ResourceKey<Level> resourceKey, Supplier<@Nullable DimensionDataStorage> supplier, DataFixer dataFixer
+        final ResourceKey<Level> dimension, final Supplier<@Nullable DimensionDataStorage> dimensionDataStorage, final DataFixer dataFixer
     ) {
-        if (resourceKey == Level.OVERWORLD) {
+        if (dimension == Level.OVERWORLD) {
             return () -> new LegacyStructureDataHandler(
-                supplier.get(),
+                dimensionDataStorage.get(),
                 ImmutableList.of("Monument", "Stronghold", "Village", "Mineshaft", "Temple", "Mansion"),
                 ImmutableList.of("Village", "Mineshaft", "Mansion", "Igloo", "Desert_Pyramid", "Jungle_Pyramid", "Swamp_Hut", "Stronghold", "Monument"),
                 dataFixer
             );
-        } else if (resourceKey == Level.NETHER) {
-            List<String> list = ImmutableList.of("Fortress");
-            return () -> new LegacyStructureDataHandler(supplier.get(), list, list, dataFixer);
-        } else if (resourceKey == Level.END) {
-            List<String> list2 = ImmutableList.of("EndCity");
-            return () -> new LegacyStructureDataHandler(supplier.get(), list2, list2, dataFixer);
+        } else if (dimension == Level.NETHER) {
+            List<String> netherKeys = ImmutableList.of("Fortress");
+            return () -> new LegacyStructureDataHandler(dimensionDataStorage.get(), netherKeys, netherKeys, dataFixer);
+        } else if (dimension == Level.END) {
+            List<String> endKeys = ImmutableList.of("EndCity");
+            return () -> new LegacyStructureDataHandler(dimensionDataStorage.get(), endKeys, endKeys, dataFixer);
         } else {
             return LegacyTagFixer.EMPTY;
         }

@@ -22,55 +22,53 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class OceanMonumentStructure extends Structure {
     public static final MapCodec<OceanMonumentStructure> CODEC = simpleCodec(OceanMonumentStructure::new);
 
-    public OceanMonumentStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public OceanMonumentStructure(final Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        int i = generationContext.chunkPos().getBlockX(9);
-        int j = generationContext.chunkPos().getBlockZ(9);
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        int offsetX = context.chunkPos().getBlockX(9);
+        int offsetZ = context.chunkPos().getBlockZ(9);
 
-        for (Holder<Biome> holder : generationContext.biomeSource()
-            .getBiomesWithin(i, generationContext.chunkGenerator().getSeaLevel(), j, 29, generationContext.randomState().sampler())) {
-            if (!holder.is(BiomeTags.REQUIRED_OCEAN_MONUMENT_SURROUNDING)) {
+        for (Holder<Biome> biome : context.biomeSource()
+            .getBiomesWithin(offsetX, context.chunkGenerator().getSeaLevel(), offsetZ, 29, context.randomState().sampler())) {
+            if (!biome.is(BiomeTags.REQUIRED_OCEAN_MONUMENT_SURROUNDING)) {
                 return Optional.empty();
             }
         }
 
-        return onTopOfChunkCenter(
-            generationContext, Heightmap.Types.OCEAN_FLOOR_WG, structurePiecesBuilder -> generatePieces(structurePiecesBuilder, generationContext)
-        );
+        return onTopOfChunkCenter(context, Heightmap.Types.OCEAN_FLOOR_WG, builder -> generatePieces(builder, context));
     }
 
-    private static StructurePiece createTopPiece(ChunkPos chunkPos, WorldgenRandom worldgenRandom) {
-        int i = chunkPos.getMinBlockX() - 29;
-        int j = chunkPos.getMinBlockZ() - 29;
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(worldgenRandom);
-        return new OceanMonumentPieces.MonumentBuilding(worldgenRandom, i, j, direction);
+    private static StructurePiece createTopPiece(final ChunkPos chunkPos, final WorldgenRandom random) {
+        int west = chunkPos.getMinBlockX() - 29;
+        int north = chunkPos.getMinBlockZ() - 29;
+        Direction orientation = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        return new OceanMonumentPieces.MonumentBuilding(random, west, north, orientation);
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        structurePiecesBuilder.addPiece(createTopPiece(generationContext.chunkPos(), generationContext.random()));
+    private static void generatePieces(final StructurePiecesBuilder builder, final Structure.GenerationContext context) {
+        builder.addPiece(createTopPiece(context.chunkPos(), context.random()));
     }
 
-    public static PiecesContainer regeneratePiecesAfterLoad(ChunkPos chunkPos, long l, PiecesContainer piecesContainer) {
-        if (piecesContainer.isEmpty()) {
-            return piecesContainer;
+    public static PiecesContainer regeneratePiecesAfterLoad(final ChunkPos chunkPos, final long seed, final PiecesContainer savedPieces) {
+        if (savedPieces.isEmpty()) {
+            return savedPieces;
         }
 
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
-        worldgenRandom.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
-        StructurePiece structurePiece = piecesContainer.pieces().get(0);
-        BoundingBox boundingBox = structurePiece.getBoundingBox();
-        int i = boundingBox.minX();
-        int j = boundingBox.minZ();
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(worldgenRandom);
-        Direction direction2 = Objects.requireNonNullElse(structurePiece.getOrientation(), direction);
-        StructurePiece structurePiece2 = new OceanMonumentPieces.MonumentBuilding(worldgenRandom, i, j, direction2);
-        StructurePiecesBuilder structurePiecesBuilder = new StructurePiecesBuilder();
-        structurePiecesBuilder.addPiece(structurePiece2);
-        return structurePiecesBuilder.build();
+        WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
+        random.setLargeFeatureSeed(seed, chunkPos.x, chunkPos.z);
+        StructurePiece oldTopPiece = savedPieces.pieces().get(0);
+        BoundingBox oldBoundingBox = oldTopPiece.getBoundingBox();
+        int west = oldBoundingBox.minX();
+        int north = oldBoundingBox.minZ();
+        Direction defaultOrientation = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        Direction orientation = Objects.requireNonNullElse(oldTopPiece.getOrientation(), defaultOrientation);
+        StructurePiece topPiece = new OceanMonumentPieces.MonumentBuilding(random, west, north, orientation);
+        StructurePiecesBuilder result = new StructurePiecesBuilder();
+        result.addPiece(topPiece);
+        return result.build();
     }
 
     @Override

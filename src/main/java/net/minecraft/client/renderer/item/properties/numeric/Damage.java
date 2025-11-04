@@ -14,14 +14,14 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record Damage(boolean normalize) implements RangeSelectItemModelProperty {
     public static final MapCodec<Damage> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.BOOL.optionalFieldOf("normalize", true).forGetter(Damage::normalize)).apply(instance, Damage::new)
+        i -> i.group(Codec.BOOL.optionalFieldOf("normalize", true).forGetter(Damage::normalize)).apply(i, Damage::new)
     );
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
-        float f = itemStack.getDamageValue();
-        float g = itemStack.getMaxDamage();
-        return this.normalize ? Mth.clamp(f / g, 0.0F, 1.0F) : Mth.clamp(f, 0.0F, g);
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
+        float damage = itemStack.getDamageValue();
+        float maxDamage = itemStack.getMaxDamage();
+        return this.normalize ? Mth.clamp(damage / maxDamage, 0.0F, 1.0F) : Mth.clamp(damage, 0.0F, maxDamage);
     }
 
     @Override

@@ -26,7 +26,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -37,25 +37,25 @@ public class ModelProvider implements DataProvider {
     private final PackOutput.PathProvider itemInfoPathProvider;
     private final PackOutput.PathProvider modelPathProvider;
 
-    public ModelProvider(PackOutput packOutput) {
-        this.blockStatePathProvider = packOutput.createPathProvider(PackOutput.Target.RESOURCE_PACK, "blockstates");
-        this.itemInfoPathProvider = packOutput.createPathProvider(PackOutput.Target.RESOURCE_PACK, "items");
-        this.modelPathProvider = packOutput.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models");
+    public ModelProvider(final PackOutput output) {
+        this.blockStatePathProvider = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "blockstates");
+        this.itemInfoPathProvider = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "items");
+        this.modelPathProvider = output.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models");
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        ModelProvider.ItemInfoCollector itemInfoCollector = new ModelProvider.ItemInfoCollector();
-        ModelProvider.BlockStateGeneratorCollector blockStateGeneratorCollector = new ModelProvider.BlockStateGeneratorCollector();
-        ModelProvider.SimpleModelCollector simpleModelCollector = new ModelProvider.SimpleModelCollector();
-        new BlockModelGenerators(blockStateGeneratorCollector, itemInfoCollector, simpleModelCollector).run();
-        new ItemModelGenerators(itemInfoCollector, simpleModelCollector).run();
-        blockStateGeneratorCollector.validate();
-        itemInfoCollector.finalizeAndValidate();
+    public CompletableFuture<?> run(final CachedOutput cache) {
+        ModelProvider.ItemInfoCollector itemModels = new ModelProvider.ItemInfoCollector();
+        ModelProvider.BlockStateGeneratorCollector blockStateGenerators = new ModelProvider.BlockStateGeneratorCollector();
+        ModelProvider.SimpleModelCollector simpleModels = new ModelProvider.SimpleModelCollector();
+        new BlockModelGenerators(blockStateGenerators, itemModels, simpleModels).run();
+        new ItemModelGenerators(itemModels, simpleModels).run();
+        blockStateGenerators.validate();
+        itemModels.finalizeAndValidate();
         return CompletableFuture.allOf(
-            blockStateGeneratorCollector.save(cachedOutput, this.blockStatePathProvider),
-            simpleModelCollector.save(cachedOutput, this.modelPathProvider),
-            itemInfoCollector.save(cachedOutput, this.itemInfoPathProvider)
+            blockStateGenerators.save(cache, this.blockStatePathProvider),
+            simpleModels.save(cache, this.modelPathProvider),
+            itemModels.save(cache, this.itemInfoPathProvider)
         );
     }
 
@@ -65,103 +65,99 @@ public class ModelProvider implements DataProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    static class BlockStateGeneratorCollector implements Consumer<BlockModelDefinitionGenerator> {
+    private static class BlockStateGeneratorCollector implements Consumer<BlockModelDefinitionGenerator> {
         private final Map<Block, BlockModelDefinitionGenerator> generators = new HashMap<>();
 
-        public void accept(BlockModelDefinitionGenerator blockModelDefinitionGenerator) {
-            Block block = blockModelDefinitionGenerator.block();
-            BlockModelDefinitionGenerator blockModelDefinitionGenerator2 = this.generators.put(block, blockModelDefinitionGenerator);
-            if (blockModelDefinitionGenerator2 != null) {
+        public void accept(final BlockModelDefinitionGenerator generator) {
+            Block block = generator.block();
+            BlockModelDefinitionGenerator prev = this.generators.put(block, generator);
+            if (prev != null) {
                 throw new IllegalStateException("Duplicate blockstate definition for " + block);
             }
         }
 
         public void validate() {
-            Stream<Holder.Reference<Block>> stream = BuiltInRegistries.BLOCK.listElements().filter(reference -> true);
-            List<ResourceLocation> list = stream.filter(reference -> !this.generators.containsKey(reference.value()))
-                .map(reference -> reference.key().location())
-                .toList();
-            if (!list.isEmpty()) {
-                throw new IllegalStateException("Missing blockstate definitions for: " + list);
+            Stream<Holder.Reference<Block>> holders = BuiltInRegistries.BLOCK.listElements().filter(entry -> true);
+            List<Identifier> missingDefinitions = holders.filter(e -> !this.generators.containsKey(e.value())).map(e -> e.key().identifier()).toList();
+            if (!missingDefinitions.isEmpty()) {
+                throw new IllegalStateException("Missing blockstate definitions for: " + missingDefinitions);
             }
         }
 
-        public CompletableFuture<?> save(CachedOutput cachedOutput, PackOutput.PathProvider pathProvider) {
-            Map<Block, BlockModelDefinition> map = Maps.transformValues(this.generators, BlockModelDefinitionGenerator::create);
-            Function<Block, Path> function = block -> pathProvider.json(block.builtInRegistryHolder().key().location());
-            return DataProvider.saveAll(cachedOutput, BlockModelDefinition.CODEC, function, map);
+        public CompletableFuture<?> save(final CachedOutput cache, final PackOutput.PathProvider pathProvider) {
+            Map<Block, BlockModelDefinition> definitions = Maps.transformValues(this.generators, BlockModelDefinitionGenerator::create);
+            Function<Block, Path> pathGetter = block -> pathProvider.json(block.builtInRegistryHolder().key().identifier());
+            return DataProvider.saveAll(cache, BlockModelDefinition.CODEC, pathGetter, definitions);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class ItemInfoCollector implements ItemModelOutput {
+    private static class ItemInfoCollector implements ItemModelOutput {
         private final Map<Item, ClientItem> itemInfos = new HashMap<>();
         private final Map<Item, Item> copies = new HashMap<>();
 
         @Override
-        public void accept(Item item, ItemModel.Unbaked unbaked, ClientItem.Properties properties) {
-            this.register(item, new ClientItem(unbaked, properties));
+        public void accept(final Item item, final ItemModel.Unbaked model, final ClientItem.Properties properties) {
+            this.register(item, new ClientItem(model, properties));
         }
 
-        private void register(Item item, ClientItem clientItem) {
-            ClientItem clientItem2 = this.itemInfos.put(item, clientItem);
-            if (clientItem2 != null) {
+        private void register(final Item item, final ClientItem itemInfo) {
+            ClientItem prev = this.itemInfos.put(item, itemInfo);
+            if (prev != null) {
                 throw new IllegalStateException("Duplicate item model definition for " + item);
             }
         }
 
         @Override
-        public void copy(Item item, Item item2) {
-            this.copies.put(item2, item);
+        public void copy(final Item donor, final Item acceptor) {
+            this.copies.put(acceptor, donor);
         }
 
         public void finalizeAndValidate() {
             BuiltInRegistries.ITEM.forEach(item -> {
                 if (!this.copies.containsKey(item)) {
                     if (item instanceof BlockItem blockItem && !this.itemInfos.containsKey(blockItem)) {
-                        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(blockItem.getBlock());
-                        this.accept(blockItem, ItemModelUtils.plainModel(resourceLocation));
+                        Identifier targetModel = ModelLocationUtils.getModelLocation(blockItem.getBlock());
+                        this.accept(blockItem, ItemModelUtils.plainModel(targetModel));
                     }
                 }
             });
-            this.copies.forEach((item, item2) -> {
-                ClientItem clientItem = this.itemInfos.get(item2);
-                if (clientItem == null) {
-                    throw new IllegalStateException("Missing donor: " + item2 + " -> " + item);
+            this.copies.forEach((acceptor, donor) -> {
+                ClientItem donorInfo = this.itemInfos.get(donor);
+                if (donorInfo == null) {
+                    throw new IllegalStateException("Missing donor: " + donor + " -> " + acceptor);
                 }
 
-                this.register(item, clientItem);
+                this.register(acceptor, donorInfo);
             });
-            List<ResourceLocation> list = BuiltInRegistries.ITEM
+            List<Identifier> missingDefinitions = BuiltInRegistries.ITEM
                 .listElements()
-                .filter(reference -> !this.itemInfos.containsKey(reference.value()))
-                .map(reference -> reference.key().location())
+                .filter(e -> !this.itemInfos.containsKey(e.value()))
+                .map(e -> e.key().identifier())
                 .toList();
-            if (!list.isEmpty()) {
-                throw new IllegalStateException("Missing item model definitions for: " + list);
+            if (!missingDefinitions.isEmpty()) {
+                throw new IllegalStateException("Missing item model definitions for: " + missingDefinitions);
             }
         }
 
-        public CompletableFuture<?> save(CachedOutput cachedOutput, PackOutput.PathProvider pathProvider) {
-            return DataProvider.saveAll(
-                cachedOutput, ClientItem.CODEC, item -> pathProvider.json(item.builtInRegistryHolder().key().location()), this.itemInfos
-            );
+        public CompletableFuture<?> save(final CachedOutput cache, final PackOutput.PathProvider pathProvider) {
+            return DataProvider.saveAll(cache, ClientItem.CODEC, item -> pathProvider.json(item.builtInRegistryHolder().key().identifier()), this.itemInfos);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class SimpleModelCollector implements BiConsumer<ResourceLocation, ModelInstance> {
-        private final Map<ResourceLocation, ModelInstance> models = new HashMap<>();
+    private static class SimpleModelCollector implements BiConsumer<Identifier, ModelInstance> {
+        private final Map<Identifier, ModelInstance> models = new HashMap<>();
 
-        public void accept(ResourceLocation resourceLocation, ModelInstance modelInstance) {
-            Supplier<JsonElement> supplier = this.models.put(resourceLocation, modelInstance);
-            if (supplier != null) {
-                throw new IllegalStateException("Duplicate model definition for " + resourceLocation);
+        public void accept(final Identifier id, final ModelInstance contents) {
+            Supplier<JsonElement> prev = this.models.put(id, contents);
+            if (prev != null) {
+                throw new IllegalStateException("Duplicate model definition for " + id);
             }
         }
 
-        public CompletableFuture<?> save(CachedOutput cachedOutput, PackOutput.PathProvider pathProvider) {
-            return DataProvider.saveAll(cachedOutput, Supplier::get, pathProvider::json, this.models);
+        public CompletableFuture<?> save(final CachedOutput cache, final PackOutput.PathProvider pathProvider) {
+            return DataProvider.saveAll(cache, Supplier::get, pathProvider::json, this.models);
         }
     }
 }

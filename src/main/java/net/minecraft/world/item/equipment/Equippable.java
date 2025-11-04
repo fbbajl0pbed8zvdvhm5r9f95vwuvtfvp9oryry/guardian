@@ -12,8 +12,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
@@ -33,7 +33,7 @@ public record Equippable(
     EquipmentSlot slot,
     Holder<SoundEvent> equipSound,
     Optional<ResourceKey<EquipmentAsset>> assetId,
-    Optional<ResourceLocation> cameraOverlay,
+    Optional<Identifier> cameraOverlay,
     Optional<HolderSet<EntityType<?>>> allowedEntities,
     boolean dispensable,
     boolean swappable,
@@ -43,11 +43,11 @@ public record Equippable(
     Holder<SoundEvent> shearingSound
 ) {
     public static final Codec<Equippable> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 EquipmentSlot.CODEC.fieldOf("slot").forGetter(Equippable::slot),
                 SoundEvent.CODEC.optionalFieldOf("equip_sound", SoundEvents.ARMOR_EQUIP_GENERIC).forGetter(Equippable::equipSound),
                 ResourceKey.codec(EquipmentAssets.ROOT_ID).optionalFieldOf("asset_id").forGetter(Equippable::assetId),
-                ResourceLocation.CODEC.optionalFieldOf("camera_overlay").forGetter(Equippable::cameraOverlay),
+                Identifier.CODEC.optionalFieldOf("camera_overlay").forGetter(Equippable::cameraOverlay),
                 RegistryCodecs.homogeneousList(Registries.ENTITY_TYPE).optionalFieldOf("allowed_entities").forGetter(Equippable::allowedEntities),
                 Codec.BOOL.optionalFieldOf("dispensable", true).forGetter(Equippable::dispensable),
                 Codec.BOOL.optionalFieldOf("swappable", true).forGetter(Equippable::swappable),
@@ -58,7 +58,7 @@ public record Equippable(
                     .optionalFieldOf("shearing_sound", BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SHEARS_SNIP))
                     .forGetter(Equippable::shearingSound)
             )
-            .apply(instance, Equippable::new)
+            .apply(i, Equippable::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, Equippable> STREAM_CODEC = StreamCodec.composite(
         EquipmentSlot.STREAM_CODEC,
@@ -67,7 +67,7 @@ public record Equippable(
         Equippable::equipSound,
         ResourceKey.streamCodec(EquipmentAssets.ROOT_ID).apply(ByteBufCodecs::optional),
         Equippable::assetId,
-        ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs::optional),
+        Identifier.STREAM_CODEC.apply(ByteBufCodecs::optional),
         Equippable::cameraOverlay,
         ByteBufCodecs.holderSet(Registries.ENTITY_TYPE).apply(ByteBufCodecs::optional),
         Equippable::allowedEntities,
@@ -86,10 +86,10 @@ public record Equippable(
         Equippable::new
     );
 
-    public static Equippable llamaSwag(DyeColor dyeColor) {
+    public static Equippable llamaSwag(final DyeColor color) {
         return builder(EquipmentSlot.BODY)
             .setEquipSound(SoundEvents.LLAMA_SWAG)
-            .setAsset(EquipmentAssets.CARPETS.get(dyeColor))
+            .setAsset(EquipmentAssets.CARPETS.get(color))
             .setAllowedEntities(EntityType.LLAMA, EntityType.TRADER_LLAMA)
             .setCanBeSheared(true)
             .setShearingSound(SoundEvents.LLAMA_CARPET_UNEQUIP)
@@ -97,57 +97,57 @@ public record Equippable(
     }
 
     public static Equippable saddle() {
-        HolderGetter<EntityType<?>> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
+        HolderGetter<EntityType<?>> entityGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
         return builder(EquipmentSlot.SADDLE)
             .setEquipSound(SoundEvents.HORSE_SADDLE)
             .setAsset(EquipmentAssets.SADDLE)
-            .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_SADDLE))
+            .setAllowedEntities(entityGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_SADDLE))
             .setEquipOnInteract(true)
             .setCanBeSheared(true)
             .setShearingSound(SoundEvents.SADDLE_UNEQUIP)
             .build();
     }
 
-    public static Equippable harness(DyeColor dyeColor) {
-        HolderGetter<EntityType<?>> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
+    public static Equippable harness(final DyeColor color) {
+        HolderGetter<EntityType<?>> entityGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
         return builder(EquipmentSlot.BODY)
             .setEquipSound(SoundEvents.HARNESS_EQUIP)
-            .setAsset(EquipmentAssets.HARNESSES.get(dyeColor))
-            .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
+            .setAsset(EquipmentAssets.HARNESSES.get(color))
+            .setAllowedEntities(entityGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
             .setEquipOnInteract(true)
             .setCanBeSheared(true)
             .setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HARNESS_UNEQUIP))
             .build();
     }
 
-    public static Equippable.Builder builder(EquipmentSlot equipmentSlot) {
-        return new Equippable.Builder(equipmentSlot);
+    public static Equippable.Builder builder(final EquipmentSlot slot) {
+        return new Equippable.Builder(slot);
     }
 
-    public InteractionResult swapWithEquipmentSlot(ItemStack itemStack, Player player) {
+    public InteractionResult swapWithEquipmentSlot(final ItemStack inHand, final Player player) {
         if (player.canUseSlot(this.slot) && this.canBeEquippedBy(player.getType())) {
-            ItemStack itemStack2 = player.getItemBySlot(this.slot);
-            if ((!EnchantmentHelper.has(itemStack2, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())
-                && !ItemStack.isSameItemSameComponents(itemStack, itemStack2)) {
+            ItemStack inEquipmentSlot = player.getItemBySlot(this.slot);
+            if ((!EnchantmentHelper.has(inEquipmentSlot, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())
+                && !ItemStack.isSameItemSameComponents(inHand, inEquipmentSlot)) {
                 if (!player.level().isClientSide()) {
-                    player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+                    player.awardStat(Stats.ITEM_USED.get(inHand.getItem()));
                 }
 
-                if (itemStack.getCount() <= 1) {
-                    ItemStack itemStack3 = itemStack2.isEmpty() ? itemStack : itemStack2.copyAndClear();
-                    ItemStack itemStack4 = player.isCreative() ? itemStack.copy() : itemStack.copyAndClear();
-                    player.setItemSlot(this.slot, itemStack4);
-                    return InteractionResult.SUCCESS.heldItemTransformedTo(itemStack3);
+                if (inHand.getCount() <= 1) {
+                    ItemStack swappedToHand = inEquipmentSlot.isEmpty() ? inHand : inEquipmentSlot.copyAndClear();
+                    ItemStack swappedToEquipment = player.isCreative() ? inHand.copy() : inHand.copyAndClear();
+                    player.setItemSlot(this.slot, swappedToEquipment);
+                    return InteractionResult.SUCCESS.heldItemTransformedTo(swappedToHand);
                 }
 
-                ItemStack itemStack5 = itemStack2.copyAndClear();
-                ItemStack itemStack6 = itemStack.consumeAndReturn(1, player);
-                player.setItemSlot(this.slot, itemStack6);
-                if (!player.getInventory().add(itemStack5)) {
-                    player.drop(itemStack5, false);
+                ItemStack swappedToInventory = inEquipmentSlot.copyAndClear();
+                ItemStack swappedToEquipment = inHand.consumeAndReturn(1, player);
+                player.setItemSlot(this.slot, swappedToEquipment);
+                if (!player.getInventory().add(swappedToInventory)) {
+                    player.drop(swappedToInventory, false);
                 }
 
-                return InteractionResult.SUCCESS.heldItemTransformedTo(itemStack);
+                return InteractionResult.SUCCESS.heldItemTransformedTo(inHand);
             } else {
                 return InteractionResult.FAIL;
             }
@@ -156,11 +156,11 @@ public record Equippable(
         }
     }
 
-    public InteractionResult equipOnTarget(Player player, LivingEntity livingEntity, ItemStack itemStack) {
-        if (livingEntity.isEquippableInSlot(itemStack, this.slot) && !livingEntity.hasItemInSlot(this.slot) && livingEntity.isAlive()) {
+    public InteractionResult equipOnTarget(final Player player, final LivingEntity target, final ItemStack itemStack) {
+        if (target.isEquippableInSlot(itemStack, this.slot) && !target.hasItemInSlot(this.slot) && target.isAlive()) {
             if (!player.level().isClientSide()) {
-                livingEntity.setItemSlot(this.slot, itemStack.split(1));
-                if (livingEntity instanceof Mob mob) {
+                target.setItemSlot(this.slot, itemStack.split(1));
+                if (target instanceof Mob mob) {
                     mob.setGuaranteedDrop(this.slot);
                 }
             }
@@ -171,15 +171,15 @@ public record Equippable(
         }
     }
 
-    public boolean canBeEquippedBy(EntityType<?> entityType) {
-        return this.allowedEntities.isEmpty() || this.allowedEntities.get().contains(entityType.builtInRegistryHolder());
+    public boolean canBeEquippedBy(final EntityType<?> type) {
+        return this.allowedEntities.isEmpty() || this.allowedEntities.get().contains(type.builtInRegistryHolder());
     }
 
     public static class Builder {
         private final EquipmentSlot slot;
         private Holder<SoundEvent> equipSound = SoundEvents.ARMOR_EQUIP_GENERIC;
         private Optional<ResourceKey<EquipmentAsset>> assetId = Optional.empty();
-        private Optional<ResourceLocation> cameraOverlay = Optional.empty();
+        private Optional<Identifier> cameraOverlay = Optional.empty();
         private Optional<HolderSet<EntityType<?>>> allowedEntities = Optional.empty();
         private boolean dispensable = true;
         private boolean swappable = true;
@@ -188,61 +188,61 @@ public record Equippable(
         private boolean canBeSheared;
         private Holder<SoundEvent> shearingSound = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SHEARS_SNIP);
 
-        Builder(EquipmentSlot equipmentSlot) {
-            this.slot = equipmentSlot;
+        private Builder(final EquipmentSlot slot) {
+            this.slot = slot;
         }
 
-        public Equippable.Builder setEquipSound(Holder<SoundEvent> holder) {
-            this.equipSound = holder;
+        public Equippable.Builder setEquipSound(final Holder<SoundEvent> equipSound) {
+            this.equipSound = equipSound;
             return this;
         }
 
-        public Equippable.Builder setAsset(ResourceKey<EquipmentAsset> resourceKey) {
-            this.assetId = Optional.of(resourceKey);
+        public Equippable.Builder setAsset(final ResourceKey<EquipmentAsset> assetId) {
+            this.assetId = Optional.of(assetId);
             return this;
         }
 
-        public Equippable.Builder setCameraOverlay(ResourceLocation resourceLocation) {
-            this.cameraOverlay = Optional.of(resourceLocation);
+        public Equippable.Builder setCameraOverlay(final Identifier cameraOverlay) {
+            this.cameraOverlay = Optional.of(cameraOverlay);
             return this;
         }
 
-        public Equippable.Builder setAllowedEntities(EntityType<?>... entityTypes) {
-            return this.setAllowedEntities(HolderSet.direct(EntityType::builtInRegistryHolder, entityTypes));
+        public Equippable.Builder setAllowedEntities(final EntityType<?>... allowedEntities) {
+            return this.setAllowedEntities(HolderSet.direct(EntityType::builtInRegistryHolder, allowedEntities));
         }
 
-        public Equippable.Builder setAllowedEntities(HolderSet<EntityType<?>> holderSet) {
-            this.allowedEntities = Optional.of(holderSet);
+        public Equippable.Builder setAllowedEntities(final HolderSet<EntityType<?>> allowedEntities) {
+            this.allowedEntities = Optional.of(allowedEntities);
             return this;
         }
 
-        public Equippable.Builder setDispensable(boolean bl) {
-            this.dispensable = bl;
+        public Equippable.Builder setDispensable(final boolean dispensable) {
+            this.dispensable = dispensable;
             return this;
         }
 
-        public Equippable.Builder setSwappable(boolean bl) {
-            this.swappable = bl;
+        public Equippable.Builder setSwappable(final boolean swappable) {
+            this.swappable = swappable;
             return this;
         }
 
-        public Equippable.Builder setDamageOnHurt(boolean bl) {
-            this.damageOnHurt = bl;
+        public Equippable.Builder setDamageOnHurt(final boolean damageOnHurt) {
+            this.damageOnHurt = damageOnHurt;
             return this;
         }
 
-        public Equippable.Builder setEquipOnInteract(boolean bl) {
-            this.equipOnInteract = bl;
+        public Equippable.Builder setEquipOnInteract(final boolean equipOnInteract) {
+            this.equipOnInteract = equipOnInteract;
             return this;
         }
 
-        public Equippable.Builder setCanBeSheared(boolean bl) {
-            this.canBeSheared = bl;
+        public Equippable.Builder setCanBeSheared(final boolean canBeSheared) {
+            this.canBeSheared = canBeSheared;
             return this;
         }
 
-        public Equippable.Builder setShearingSound(Holder<SoundEvent> holder) {
-            this.shearingSound = holder;
+        public Equippable.Builder setShearingSound(final Holder<SoundEvent> shearingSound) {
+            this.shearingSound = shearingSound;
             return this;
         }
 

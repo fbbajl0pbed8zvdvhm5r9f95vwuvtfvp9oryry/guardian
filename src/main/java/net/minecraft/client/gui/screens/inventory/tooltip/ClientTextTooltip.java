@@ -10,23 +10,23 @@ import net.minecraft.util.FormattedCharSequence;
 public class ClientTextTooltip implements ClientTooltipComponent {
     private final FormattedCharSequence text;
 
-    public ClientTextTooltip(FormattedCharSequence formattedCharSequence) {
-        this.text = formattedCharSequence;
+    public ClientTextTooltip(final FormattedCharSequence text) {
+        this.text = text;
     }
 
     @Override
-    public int getWidth(Font font) {
+    public int getWidth(final Font font) {
         return font.width(this.text);
     }
 
     @Override
-    public int getHeight(Font font) {
+    public int getHeight(final Font font) {
         return 10;
     }
 
     @Override
-    public void renderText(GuiGraphics guiGraphics, Font font, int i, int j) {
-        guiGraphics.drawString(font, this.text, i, j, -1, true);
+    public void renderText(final GuiGraphics guiGraphics, final Font font, final int x, final int y) {
+        guiGraphics.drawString(font, this.text, x, y, -1, true);
     }
 }
 

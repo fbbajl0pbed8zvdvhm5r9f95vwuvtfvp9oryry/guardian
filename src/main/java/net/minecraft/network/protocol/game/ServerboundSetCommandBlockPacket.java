@@ -21,43 +21,50 @@ public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacket
     private final boolean automatic;
     private final CommandBlockEntity.Mode mode;
 
-    public ServerboundSetCommandBlockPacket(BlockPos blockPos, String string, CommandBlockEntity.Mode mode, boolean bl, boolean bl2, boolean bl3) {
-        this.pos = blockPos;
-        this.command = string;
-        this.trackOutput = bl;
-        this.conditional = bl2;
-        this.automatic = bl3;
+    public ServerboundSetCommandBlockPacket(
+        final BlockPos pos,
+        final String command,
+        final CommandBlockEntity.Mode mode,
+        final boolean trackOutput,
+        final boolean conditional,
+        final boolean automatic
+    ) {
+        this.pos = pos;
+        this.command = command;
+        this.trackOutput = trackOutput;
+        this.conditional = conditional;
+        this.automatic = automatic;
         this.mode = mode;
     }
 
-    private ServerboundSetCommandBlockPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.command = friendlyByteBuf.readUtf();
-        this.mode = friendlyByteBuf.readEnum(CommandBlockEntity.Mode.class);
-        int i = friendlyByteBuf.readByte();
-        this.trackOutput = (i & 1) != 0;
-        this.conditional = (i & 2) != 0;
-        this.automatic = (i & 4) != 0;
+    private ServerboundSetCommandBlockPacket(final FriendlyByteBuf input) {
+        this.pos = input.readBlockPos();
+        this.command = input.readUtf();
+        this.mode = input.readEnum(CommandBlockEntity.Mode.class);
+        int flags = input.readByte();
+        this.trackOutput = (flags & 1) != 0;
+        this.conditional = (flags & 2) != 0;
+        this.automatic = (flags & 4) != 0;
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeUtf(this.command);
-        friendlyByteBuf.writeEnum(this.mode);
-        int i = 0;
+    private void write(final FriendlyByteBuf output) {
+        output.writeBlockPos(this.pos);
+        output.writeUtf(this.command);
+        output.writeEnum(this.mode);
+        int flags = 0;
         if (this.trackOutput) {
-            i |= 1;
+            flags |= 1;
         }
 
         if (this.conditional) {
-            i |= 2;
+            flags |= 2;
         }
 
         if (this.automatic) {
-            i |= 4;
+            flags |= 4;
         }
 
-        friendlyByteBuf.writeByte(i);
+        output.writeByte(flags);
     }
 
     @Override
@@ -65,8 +72,8 @@ public class ServerboundSetCommandBlockPacket implements Packet<ServerGamePacket
         return GamePacketTypes.SERVERBOUND_SET_COMMAND_BLOCK;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSetCommandBlock(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSetCommandBlock(this);
     }
 
     public BlockPos getPos() {

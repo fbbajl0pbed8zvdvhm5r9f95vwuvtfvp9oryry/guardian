@@ -25,8 +25,8 @@ public record ClientboundLoginDisconnectPacket(Component reason) implements Pack
         return LoginPacketTypes.CLIENTBOUND_LOGIN_DISCONNECT;
     }
 
-    public void handle(ClientLoginPacketListener clientLoginPacketListener) {
-        clientLoginPacketListener.handleDisconnect(this);
+    public void handle(final ClientLoginPacketListener listener) {
+        listener.handleDisconnect(this);
     }
 }
 

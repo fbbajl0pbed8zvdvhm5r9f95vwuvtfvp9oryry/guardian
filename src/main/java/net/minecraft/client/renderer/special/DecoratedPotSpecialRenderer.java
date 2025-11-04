@@ -19,30 +19,31 @@ import org.jspecify.annotations.Nullable;
 public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDecorations> {
     private final DecoratedPotRenderer decoratedPotRenderer;
 
-    public DecoratedPotSpecialRenderer(DecoratedPotRenderer decoratedPotRenderer) {
+    public DecoratedPotSpecialRenderer(final DecoratedPotRenderer decoratedPotRenderer) {
         this.decoratedPotRenderer = decoratedPotRenderer;
     }
 
-    public @Nullable PotDecorations extractArgument(ItemStack itemStack) {
-        return itemStack.get(DataComponents.POT_DECORATIONS);
+    public @Nullable PotDecorations extractArgument(final ItemStack stack) {
+        return stack.get(DataComponents.POT_DECORATIONS);
     }
 
     public void submit(
-        @Nullable PotDecorations potDecorations,
-        ItemDisplayContext itemDisplayContext,
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        int j,
-        boolean bl,
-        int k
+        final @Nullable PotDecorations decorations,
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
     ) {
-        this.decoratedPotRenderer.submit(poseStack, submitNodeCollector, i, j, Objects.requireNonNullElse(potDecorations, PotDecorations.EMPTY), k);
+        this.decoratedPotRenderer
+            .submit(poseStack, submitNodeCollector, lightCoords, overlayCoords, Objects.requireNonNullElse(decorations, PotDecorations.EMPTY), outlineColor);
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.decoratedPotRenderer.getExtents(set);
+    public void getExtents(final Set<Vector3f> result) {
+        this.decoratedPotRenderer.getExtents(result);
     }
 
     @Environment(EnvType.CLIENT)
@@ -55,8 +56,8 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            return new DecoratedPotSpecialRenderer(new DecoratedPotRenderer(bakingContext));
+        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            return new DecoratedPotSpecialRenderer(new DecoratedPotRenderer(context));
         }
     }
 }

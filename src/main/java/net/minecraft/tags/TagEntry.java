@@ -6,114 +6,111 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Collection;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import org.jspecify.annotations.Nullable;
 
 public class TagEntry {
     private static final Codec<TagEntry> FULL_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ExtraCodecs.TAG_OR_ELEMENT_ID.fieldOf("id").forGetter(TagEntry::elementOrTag),
-                Codec.BOOL.optionalFieldOf("required", true).forGetter(tagEntry -> tagEntry.required)
+                Codec.BOOL.optionalFieldOf("required", true).forGetter(e -> e.required)
             )
-            .apply(instance, TagEntry::new)
+            .apply(i, TagEntry::new)
     );
     public static final Codec<TagEntry> CODEC = Codec.either(ExtraCodecs.TAG_OR_ELEMENT_ID, FULL_CODEC)
-        .xmap(
-            either -> either.map(tagOrElementLocation -> new TagEntry(tagOrElementLocation, true), tagEntry -> (TagEntry)tagEntry),
-            tagEntry -> tagEntry.required ? Either.left(tagEntry.elementOrTag()) : Either.right(tagEntry)
-        );
-    private final ResourceLocation id;
+        .xmap(e -> e.map(l -> new TagEntry(l, true), r -> (TagEntry)r), entry -> entry.required ? Either.left(entry.elementOrTag()) : Either.right(entry));
+    private final Identifier id;
     private final boolean tag;
     private final boolean required;
 
-    private TagEntry(ResourceLocation resourceLocation, boolean bl, boolean bl2) {
-        this.id = resourceLocation;
-        this.tag = bl;
-        this.required = bl2;
+    private TagEntry(final Identifier id, final boolean tag, final boolean required) {
+        this.id = id;
+        this.tag = tag;
+        this.required = required;
     }
 
-    private TagEntry(ExtraCodecs.TagOrElementLocation tagOrElementLocation, boolean bl) {
-        this.id = tagOrElementLocation.id();
-        this.tag = tagOrElementLocation.tag();
-        this.required = bl;
+    private TagEntry(final ExtraCodecs.TagOrElementLocation elementOrTag, final boolean required) {
+        this.id = elementOrTag.id();
+        this.tag = elementOrTag.tag();
+        this.required = required;
     }
 
     private ExtraCodecs.TagOrElementLocation elementOrTag() {
         return new ExtraCodecs.TagOrElementLocation(this.id, this.tag);
     }
 
-    public static TagEntry element(ResourceLocation resourceLocation) {
-        return new TagEntry(resourceLocation, false, true);
+    public static TagEntry element(final Identifier id) {
+        return new TagEntry(id, false, true);
     }
 
-    public static TagEntry optionalElement(ResourceLocation resourceLocation) {
-        return new TagEntry(resourceLocation, false, false);
+    public static TagEntry optionalElement(final Identifier id) {
+        return new TagEntry(id, false, false);
     }
 
-    public static TagEntry tag(ResourceLocation resourceLocation) {
-        return new TagEntry(resourceLocation, true, true);
+    public static TagEntry tag(final Identifier id) {
+        return new TagEntry(id, true, true);
     }
 
-    public static TagEntry optionalTag(ResourceLocation resourceLocation) {
-        return new TagEntry(resourceLocation, true, false);
+    public static TagEntry optionalTag(final Identifier id) {
+        return new TagEntry(id, true, false);
     }
 
-    public <T> boolean build(TagEntry.Lookup<T> lookup, Consumer<T> consumer) {
+    public <T> boolean build(final TagEntry.Lookup<T> lookup, final Consumer<T> output) {
         if (this.tag) {
-            Collection<T> collection = lookup.tag(this.id);
-            if (collection == null) {
+            Collection<T> result = lookup.tag(this.id);
+            if (result == null) {
                 return !this.required;
             }
 
-            collection.forEach(consumer);
+            result.forEach(output);
         } else {
-            T object = lookup.element(this.id, this.required);
-            if (object == null) {
+            T result = lookup.element(this.id, this.required);
+            if (result == null) {
                 return !this.required;
             }
 
-            consumer.accept(object);
+            output.accept(result);
         }
 
         return true;
     }
 
-    public void visitRequiredDependencies(Consumer<ResourceLocation> consumer) {
+    public void visitRequiredDependencies(final Consumer<Identifier> output) {
         if (this.tag && this.required) {
-            consumer.accept(this.id);
+            output.accept(this.id);
         }
     }
 
-    public void visitOptionalDependencies(Consumer<ResourceLocation> consumer) {
+    public void visitOptionalDependencies(final Consumer<Identifier> output) {
         if (this.tag && !this.required) {
-            consumer.accept(this.id);
+            output.accept(this.id);
         }
     }
 
-    public boolean verifyIfPresent(Predicate<ResourceLocation> predicate, Predicate<ResourceLocation> predicate2) {
-        return !this.required || (this.tag ? predicate2 : predicate).test(this.id);
+    public boolean verifyIfPresent(final Predicate<Identifier> elementCheck, final Predicate<Identifier> tagCheck) {
+        return !this.required || (this.tag ? tagCheck : elementCheck).test(this.id);
     }
 
     @Override
     public String toString() {
-        StringBuilder stringBuilder = new StringBuilder();
+        StringBuilder result = new StringBuilder();
         if (this.tag) {
-            stringBuilder.append('#');
+            result.append('#');
         }
 
-        stringBuilder.append(this.id);
+        result.append(this.id);
         if (!this.required) {
-            stringBuilder.append('?');
+            result.append('?');
         }
 
-        return stringBuilder.toString();
+        return result.toString();
     }
 
     public interface Lookup<T> {
-        @Nullable T element(ResourceLocation resourceLocation, boolean bl);
+        @Nullable T element(Identifier key, boolean required);
 
-        @Nullable Collection<T> tag(ResourceLocation resourceLocation);
+        @Nullable Collection<T> tag(Identifier key);
     }
 }
 

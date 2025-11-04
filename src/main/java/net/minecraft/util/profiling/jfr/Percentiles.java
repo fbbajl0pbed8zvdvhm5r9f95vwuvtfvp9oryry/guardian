@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.ints.Int2DoubleSortedMap;
 import it.unimi.dsi.fastutil.ints.Int2DoubleSortedMaps;
 import java.util.Comparator;
 import java.util.Map;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class Percentiles {
     public static final ScaleAndIndexes DEFAULT_INDEXES = Quantiles.scale(100).indexes(50, 75, 90, 99);
@@ -15,23 +15,21 @@ public class Percentiles {
     private Percentiles() {
     }
 
-    public static Map<Integer, Double> evaluate(long[] ls) {
-        return ls.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(ls));
+    public static Map<Integer, Double> evaluate(final long[] dataset) {
+        return dataset.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(dataset));
     }
 
-    public static Map<Integer, Double> evaluate(int[] is) {
-        return is.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(is));
+    public static Map<Integer, Double> evaluate(final int[] dataset) {
+        return dataset.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(dataset));
     }
 
-    public static Map<Integer, Double> evaluate(double[] ds) {
-        return ds.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(ds));
+    public static Map<Integer, Double> evaluate(final double[] dataset) {
+        return dataset.length == 0 ? Map.of() : sorted(DEFAULT_INDEXES.compute(dataset));
     }
 
-    private static Map<Integer, Double> sorted(Map<Integer, Double> map) {
-        Int2DoubleSortedMap int2DoubleSortedMap = Util.make(
-            new Int2DoubleRBTreeMap(Comparator.reverseOrder()), int2DoubleRBTreeMap -> int2DoubleRBTreeMap.putAll(map)
-        );
-        return Int2DoubleSortedMaps.unmodifiable(int2DoubleSortedMap);
+    private static Map<Integer, Double> sorted(final Map<Integer, Double> percentiles) {
+        Int2DoubleSortedMap sorted = Util.make(new Int2DoubleRBTreeMap(Comparator.reverseOrder()), it -> it.putAll(percentiles));
+        return Int2DoubleSortedMaps.unmodifiable(sorted);
     }
 }
 

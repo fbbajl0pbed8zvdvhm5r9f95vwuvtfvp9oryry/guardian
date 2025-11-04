@@ -14,25 +14,23 @@ import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class AttributeInstance {
     private final Holder<Attribute> attribute;
-    private final Map<AttributeModifier.Operation, Map<ResourceLocation, AttributeModifier>> modifiersByOperation = Maps.newEnumMap(
-        AttributeModifier.Operation.class
-    );
-    private final Map<ResourceLocation, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
-    private final Map<ResourceLocation, AttributeModifier> permanentModifiers = new Object2ObjectArrayMap<>();
+    private final Map<AttributeModifier.Operation, Map<Identifier, AttributeModifier>> modifiersByOperation = Maps.newEnumMap(AttributeModifier.Operation.class);
+    private final Map<Identifier, AttributeModifier> modifierById = new Object2ObjectArrayMap<>();
+    private final Map<Identifier, AttributeModifier> permanentModifiers = new Object2ObjectArrayMap<>();
     private double baseValue;
     private boolean dirty = true;
     private double cachedValue;
     private final Consumer<AttributeInstance> onDirty;
 
-    public AttributeInstance(Holder<Attribute> holder, Consumer<AttributeInstance> consumer) {
-        this.attribute = holder;
-        this.onDirty = consumer;
-        this.baseValue = holder.value().getDefaultValue();
+    public AttributeInstance(final Holder<Attribute> attribute, final Consumer<AttributeInstance> onDirty) {
+        this.attribute = attribute;
+        this.onDirty = onDirty;
+        this.baseValue = attribute.value().getDefaultValue();
     }
 
     public Holder<Attribute> getAttribute() {
@@ -43,16 +41,16 @@ public class AttributeInstance {
         return this.baseValue;
     }
 
-    public void setBaseValue(double d) {
-        if (d != this.baseValue) {
-            this.baseValue = d;
+    public void setBaseValue(final double baseValue) {
+        if (baseValue != this.baseValue) {
+            this.baseValue = baseValue;
             this.setDirty();
         }
     }
 
     @VisibleForTesting
-    Map<ResourceLocation, AttributeModifier> getModifiers(AttributeModifier.Operation operation) {
-        return this.modifiersByOperation.computeIfAbsent(operation, operationx -> new Object2ObjectOpenHashMap<>());
+    Map<Identifier, AttributeModifier> getModifiers(final AttributeModifier.Operation operation) {
+        return this.modifiersByOperation.computeIfAbsent(operation, key -> new Object2ObjectOpenHashMap<>());
     }
 
     public Set<AttributeModifier> getModifiers() {
@@ -63,50 +61,50 @@ public class AttributeInstance {
         return ImmutableSet.copyOf(this.permanentModifiers.values());
     }
 
-    public @Nullable AttributeModifier getModifier(ResourceLocation resourceLocation) {
-        return this.modifierById.get(resourceLocation);
+    public @Nullable AttributeModifier getModifier(final Identifier id) {
+        return this.modifierById.get(id);
     }
 
-    public boolean hasModifier(ResourceLocation resourceLocation) {
-        return this.modifierById.get(resourceLocation) != null;
+    public boolean hasModifier(final Identifier modifier) {
+        return this.modifierById.get(modifier) != null;
     }
 
-    private void addModifier(AttributeModifier attributeModifier) {
-        AttributeModifier attributeModifier2 = this.modifierById.putIfAbsent(attributeModifier.id(), attributeModifier);
-        if (attributeModifier2 != null) {
+    private void addModifier(final AttributeModifier modifier) {
+        AttributeModifier previous = this.modifierById.putIfAbsent(modifier.id(), modifier);
+        if (previous != null) {
             throw new IllegalArgumentException("Modifier is already applied on this attribute!");
         }
 
-        this.getModifiers(attributeModifier.operation()).put(attributeModifier.id(), attributeModifier);
+        this.getModifiers(modifier.operation()).put(modifier.id(), modifier);
         this.setDirty();
     }
 
-    public void addOrUpdateTransientModifier(AttributeModifier attributeModifier) {
-        AttributeModifier attributeModifier2 = this.modifierById.put(attributeModifier.id(), attributeModifier);
-        if (attributeModifier != attributeModifier2) {
-            this.getModifiers(attributeModifier.operation()).put(attributeModifier.id(), attributeModifier);
+    public void addOrUpdateTransientModifier(final AttributeModifier modifier) {
+        AttributeModifier oldModifier = this.modifierById.put(modifier.id(), modifier);
+        if (modifier != oldModifier) {
+            this.getModifiers(modifier.operation()).put(modifier.id(), modifier);
             this.setDirty();
         }
     }
 
-    public void addTransientModifier(AttributeModifier attributeModifier) {
-        this.addModifier(attributeModifier);
+    public void addTransientModifier(final AttributeModifier modifier) {
+        this.addModifier(modifier);
     }
 
-    public void addOrReplacePermanentModifier(AttributeModifier attributeModifier) {
-        this.removeModifier(attributeModifier.id());
-        this.addModifier(attributeModifier);
-        this.permanentModifiers.put(attributeModifier.id(), attributeModifier);
+    public void addOrReplacePermanentModifier(final AttributeModifier modifier) {
+        this.removeModifier(modifier.id());
+        this.addModifier(modifier);
+        this.permanentModifiers.put(modifier.id(), modifier);
     }
 
-    public void addPermanentModifier(AttributeModifier attributeModifier) {
-        this.addModifier(attributeModifier);
-        this.permanentModifiers.put(attributeModifier.id(), attributeModifier);
+    public void addPermanentModifier(final AttributeModifier modifier) {
+        this.addModifier(modifier);
+        this.permanentModifiers.put(modifier.id(), modifier);
     }
 
-    public void addPermanentModifiers(Collection<AttributeModifier> collection) {
-        for (AttributeModifier attributeModifier : collection) {
-            this.addPermanentModifier(attributeModifier);
+    public void addPermanentModifiers(final Collection<AttributeModifier> modifiers) {
+        for (AttributeModifier modifier : modifiers) {
+            this.addPermanentModifier(modifier);
         }
     }
 
@@ -115,25 +113,25 @@ public class AttributeInstance {
         this.onDirty.accept(this);
     }
 
-    public void removeModifier(AttributeModifier attributeModifier) {
-        this.removeModifier(attributeModifier.id());
+    public void removeModifier(final AttributeModifier modifier) {
+        this.removeModifier(modifier.id());
     }
 
-    public boolean removeModifier(ResourceLocation resourceLocation) {
-        AttributeModifier attributeModifier = this.modifierById.remove(resourceLocation);
-        if (attributeModifier == null) {
+    public boolean removeModifier(final Identifier id) {
+        AttributeModifier modifier = this.modifierById.remove(id);
+        if (modifier == null) {
             return false;
         }
 
-        this.getModifiers(attributeModifier.operation()).remove(resourceLocation);
-        this.permanentModifiers.remove(resourceLocation);
+        this.getModifiers(modifier.operation()).remove(id);
+        this.permanentModifiers.remove(id);
         this.setDirty();
         return true;
     }
 
     public void removeModifiers() {
-        for (AttributeModifier attributeModifier : this.getModifiers()) {
-            this.removeModifier(attributeModifier);
+        for (AttributeModifier modifier : this.getModifiers()) {
+            this.removeModifier(modifier);
         }
     }
 
@@ -147,38 +145,41 @@ public class AttributeInstance {
     }
 
     private double calculateValue() {
-        double d = this.getBaseValue();
+        double base = this.getBaseValue();
 
-        for (AttributeModifier attributeModifier : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_VALUE)) {
-            d += attributeModifier.amount();
+        for (AttributeModifier modifier : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_VALUE)) {
+            base += modifier.amount();
         }
 
-        double e = d;
+        double result = base;
 
-        for (AttributeModifier attributeModifier2 : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_MULTIPLIED_BASE)) {
-            e += d * attributeModifier2.amount();
+        for (AttributeModifier modifier : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_MULTIPLIED_BASE)) {
+            result += base * modifier.amount();
         }
 
-        for (AttributeModifier attributeModifier3 : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)) {
-            e *= 1.0 + attributeModifier3.amount();
+        for (AttributeModifier modifier : this.getModifiersOrEmpty(AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)) {
+            result *= 1.0 + modifier.amount();
         }
 
-        return this.attribute.value().sanitizeValue(e);
+        return this.attribute.value().sanitizeValue(result);
     }
 
-    private Collection<AttributeModifier> getModifiersOrEmpty(AttributeModifier.Operation operation) {
+    private Collection<AttributeModifier> getModifiersOrEmpty(final AttributeModifier.Operation operation) {
         return this.modifiersByOperation.getOrDefault(operation, Map.of()).values();
     }
 
-    public void replaceFrom(AttributeInstance attributeInstance) {
-        this.baseValue = attributeInstance.baseValue;
+    public void replaceFrom(final AttributeInstance other) {
+        this.baseValue = other.baseValue;
         this.modifierById.clear();
-        this.modifierById.putAll(attributeInstance.modifierById);
+        this.modifierById.putAll(other.modifierById);
         this.permanentModifiers.clear();
-        this.permanentModifiers.putAll(attributeInstance.permanentModifiers);
+        this.permanentModifiers.putAll(other.permanentModifiers);
         this.modifiersByOperation.clear();
-        attributeInstance.modifiersByOperation
-            .forEach((operation, map) -> this.getModifiers(operation).putAll((Map<? extends ResourceLocation, ? extends AttributeModifier>)map));
+        other.modifiersByOperation
+            .forEach(
+                (operation, attributeModifiers) -> this.getModifiers(operation)
+                    .putAll((Map<? extends Identifier, ? extends AttributeModifier>)attributeModifiers)
+            );
         this.setDirty();
     }
 
@@ -186,13 +187,13 @@ public class AttributeInstance {
         return new AttributeInstance.Packed(this.attribute, this.baseValue, List.copyOf(this.permanentModifiers.values()));
     }
 
-    public void apply(AttributeInstance.Packed packed) {
+    public void apply(final AttributeInstance.Packed packed) {
         this.baseValue = packed.baseValue;
 
-        for (AttributeModifier attributeModifier : packed.modifiers) {
-            this.modifierById.put(attributeModifier.id(), attributeModifier);
-            this.getModifiers(attributeModifier.operation()).put(attributeModifier.id(), attributeModifier);
-            this.permanentModifiers.put(attributeModifier.id(), attributeModifier);
+        for (AttributeModifier modifier : packed.modifiers) {
+            this.modifierById.put(modifier.id(), modifier);
+            this.getModifiers(modifier.operation()).put(modifier.id(), modifier);
+            this.permanentModifiers.put(modifier.id(), modifier);
         }
 
         this.setDirty();
@@ -200,12 +201,12 @@ public class AttributeInstance {
 
     public record Packed(Holder<Attribute> attribute, double baseValue, List<AttributeModifier> modifiers) {
         public static final Codec<AttributeInstance.Packed> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     BuiltInRegistries.ATTRIBUTE.holderByNameCodec().fieldOf("id").forGetter(AttributeInstance.Packed::attribute),
                     Codec.DOUBLE.fieldOf("base").orElse(0.0).forGetter(AttributeInstance.Packed::baseValue),
                     AttributeModifier.CODEC.listOf().optionalFieldOf("modifiers", List.of()).forGetter(AttributeInstance.Packed::modifiers)
                 )
-                .apply(instance, AttributeInstance.Packed::new)
+                .apply(i, AttributeInstance.Packed::new)
         );
         public static final Codec<List<AttributeInstance.Packed>> LIST_CODEC = CODEC.listOf();
     }

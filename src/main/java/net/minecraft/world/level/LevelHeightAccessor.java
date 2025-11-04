@@ -24,40 +24,40 @@ public interface LevelHeightAccessor {
         return SectionPos.blockToSectionCoord(this.getMaxY());
     }
 
-    default boolean isInsideBuildHeight(int i) {
-        return i >= this.getMinY() && i <= this.getMaxY();
+    default boolean isInsideBuildHeight(final int blockY) {
+        return blockY >= this.getMinY() && blockY <= this.getMaxY();
     }
 
-    default boolean isOutsideBuildHeight(BlockPos blockPos) {
-        return this.isOutsideBuildHeight(blockPos.getY());
+    default boolean isOutsideBuildHeight(final BlockPos pos) {
+        return this.isOutsideBuildHeight(pos.getY());
     }
 
-    default boolean isOutsideBuildHeight(int i) {
-        return i < this.getMinY() || i > this.getMaxY();
+    default boolean isOutsideBuildHeight(final int blockY) {
+        return blockY < this.getMinY() || blockY > this.getMaxY();
     }
 
-    default int getSectionIndex(int i) {
-        return this.getSectionIndexFromSectionY(SectionPos.blockToSectionCoord(i));
+    default int getSectionIndex(final int blockY) {
+        return this.getSectionIndexFromSectionY(SectionPos.blockToSectionCoord(blockY));
     }
 
-    default int getSectionIndexFromSectionY(int i) {
-        return i - this.getMinSectionY();
+    default int getSectionIndexFromSectionY(final int sectionY) {
+        return sectionY - this.getMinSectionY();
     }
 
-    default int getSectionYFromSectionIndex(int i) {
-        return i + this.getMinSectionY();
+    default int getSectionYFromSectionIndex(final int sectionIndex) {
+        return sectionIndex + this.getMinSectionY();
     }
 
-    static LevelHeightAccessor create(final int i, final int j) {
+    static LevelHeightAccessor create(final int minY, final int height) {
         return new LevelHeightAccessor() {
             @Override
             public int getHeight() {
-                return j;
+                return height;
             }
 
             @Override
             public int getMinY() {
-                return i;
+                return minY;
             }
         };
     }

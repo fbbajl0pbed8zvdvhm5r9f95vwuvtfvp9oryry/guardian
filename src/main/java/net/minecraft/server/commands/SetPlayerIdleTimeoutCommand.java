@@ -7,26 +7,26 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 public class SetPlayerIdleTimeoutCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("setidletimeout")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("minutes", IntegerArgumentType.integer(0))
-                        .executes(commandContext -> setIdleTimeout(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "minutes")))
+                        .executes(c -> setIdleTimeout(c.getSource(), IntegerArgumentType.getInteger(c, "minutes")))
                 )
         );
     }
 
-    private static int setIdleTimeout(CommandSourceStack commandSourceStack, int i) {
-        commandSourceStack.getServer().setPlayerIdleTimeout(i);
-        if (i > 0) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.setidletimeout.success", i), true);
+    private static int setIdleTimeout(final CommandSourceStack source, final int time) {
+        source.getServer().setPlayerIdleTimeout(time);
+        if (time > 0) {
+            source.sendSuccess(() -> Component.translatable("commands.setidletimeout.success", time), true);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.setidletimeout.success.disabled"), true);
+            source.sendSuccess(() -> Component.translatable("commands.setidletimeout.success.disabled"), true);
         }
 
-        return i;
+        return time;
     }
 }
 

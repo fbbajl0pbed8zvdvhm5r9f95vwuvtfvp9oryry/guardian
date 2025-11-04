@@ -18,8 +18,8 @@ public abstract class ParticleGroup<P extends Particle> {
     protected final ParticleEngine engine;
     protected final Queue<P> particles = EvictingQueue.create(16384);
 
-    public ParticleGroup(ParticleEngine particleEngine) {
-        this.engine = particleEngine;
+    public ParticleGroup(final ParticleEngine engine) {
+        this.engine = engine;
     }
 
     public boolean isEmpty() {
@@ -34,26 +34,26 @@ public abstract class ParticleGroup<P extends Particle> {
                 P particle = iterator.next();
                 this.tickParticle(particle);
                 if (!particle.isAlive()) {
-                    particle.getParticleLimit().ifPresent(particleLimit -> this.engine.updateCount(particleLimit, -1));
+                    particle.getParticleLimit().ifPresent(options -> this.engine.updateCount(options, -1));
                     iterator.remove();
                 }
             }
         }
     }
 
-    private void tickParticle(Particle particle) {
+    private void tickParticle(final Particle particle) {
         try {
             particle.tick();
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Ticking Particle");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being ticked");
-            crashReportCategory.setDetail("Particle", particle::toString);
-            crashReportCategory.setDetail("Particle Type", particle.getGroup()::toString);
-            throw new ReportedException(crashReport);
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Ticking Particle");
+            CrashReportCategory category = report.addCategory("Particle being ticked");
+            category.setDetail("Particle", particle::toString);
+            category.setDetail("Particle Type", particle.getGroup()::toString);
+            throw new ReportedException(report);
         }
     }
 
-    public void add(Particle particle) {
+    public void add(final Particle particle) {
         this.particles.add((P)particle);
     }
 
@@ -61,7 +61,7 @@ public abstract class ParticleGroup<P extends Particle> {
         return this.particles.size();
     }
 
-    public abstract ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float f);
+    public abstract ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float partialTickTime);
 
     public Queue<P> getAll() {
         return this.particles;

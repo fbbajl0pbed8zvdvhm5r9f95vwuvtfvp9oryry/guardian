@@ -3,18 +3,18 @@ package net.minecraft.world.inventory;
 public class SimpleContainerData implements ContainerData {
     private final int[] ints;
 
-    public SimpleContainerData(int i) {
-        this.ints = new int[i];
+    public SimpleContainerData(final int count) {
+        this.ints = new int[count];
     }
 
     @Override
-    public int get(int i) {
-        return this.ints[i];
+    public int get(final int dataId) {
+        return this.ints[dataId];
     }
 
     @Override
-    public void set(int i, int j) {
-        this.ints[i] = j;
+    public void set(final int dataId, final int value) {
+        this.ints[dataId] = value;
     }
 
     @Override

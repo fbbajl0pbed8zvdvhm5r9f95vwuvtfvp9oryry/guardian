@@ -12,8 +12,8 @@ public interface FloatProviderType<P extends FloatProvider> {
 
     MapCodec<P> codec();
 
-    static <P extends FloatProvider> FloatProviderType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.FLOAT_PROVIDER_TYPE, string, () -> mapCodec);
+    static <P extends FloatProvider> FloatProviderType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.FLOAT_PROVIDER_TYPE, id, () -> codec);
     }
 }
 

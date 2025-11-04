@@ -35,8 +35,8 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(AbstractFish.class, EntityDataSerializers.BOOLEAN);
     private static final boolean DEFAULT_FROM_BUCKET = false;
 
-    public AbstractFish(EntityType<? extends AbstractFish> entityType, Level level) {
-        super(entityType, level);
+    public AbstractFish(final EntityType<? extends AbstractFish> type, final Level level) {
+        super(type, level);
         this.moveControl = new AbstractFish.FishMoveControl(this);
     }
 
@@ -50,7 +50,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return !this.fromBucket() && !this.hasCustomName();
     }
 
@@ -60,9 +60,9 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(FROM_BUCKET, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(FROM_BUCKET, false);
     }
 
     @Override
@@ -71,20 +71,20 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    public void setFromBucket(boolean bl) {
-        this.entityData.set(FROM_BUCKET, bl);
+    public void setFromBucket(final boolean fromBucket) {
+        this.entityData.set(FROM_BUCKET, fromBucket);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("FromBucket", this.fromBucket());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("FromBucket", this.fromBucket());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setFromBucket(valueInput.getBooleanOr("FromBucket", false));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setFromBucket(input.getBooleanOr("FromBucket", false));
     }
 
     @Override
@@ -96,13 +96,13 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         return new WaterBoundPathNavigation(this, level);
     }
 
     @Override
-    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
-        this.moveRelative(0.01F, vec3);
+    protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
+        this.moveRelative(0.01F, input);
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
         if (this.getTarget() == null) {
@@ -117,7 +117,7 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
                 this.getDeltaMovement().add((this.random.nextFloat() * 2.0F - 1.0F) * 0.05F, 0.4F, (this.random.nextFloat() * 2.0F - 1.0F) * 0.05F)
             );
             this.setOnGround(false);
-            this.hasImpulse = true;
+            this.needsSync = true;
             this.makeSound(this.getFlopSound());
         }
 
@@ -125,18 +125,18 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        return Bucketable.bucketMobPickup(player, interactionHand, this).orElse(super.mobInteract(player, interactionHand));
+    protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        return Bucketable.bucketMobPickup(player, hand, this).orElse(super.mobInteract(player, hand));
     }
 
     @Override
-    public void saveToBucketTag(ItemStack itemStack) {
-        Bucketable.saveDefaultDataToBucketTag(this, itemStack);
+    public void saveToBucketTag(final ItemStack bucket) {
+        Bucketable.saveDefaultDataToBucketTag(this, bucket);
     }
 
     @Override
-    public void loadFromBucketTag(CompoundTag compoundTag) {
-        Bucketable.loadDefaultDataFromBucketTag(this, compoundTag);
+    public void loadFromBucketTag(final CompoundTag tag) {
+        Bucketable.loadDefaultDataFromBucketTag(this, tag);
     }
 
     @Override
@@ -156,15 +156,15 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
     }
 
-    static class FishMoveControl extends MoveControl {
+    private static class FishMoveControl extends MoveControl {
         private final AbstractFish fish;
 
-        FishMoveControl(AbstractFish abstractFish) {
-            super(abstractFish);
-            this.fish = abstractFish;
+        FishMoveControl(final AbstractFish fish) {
+            super(fish);
+            this.fish = fish;
         }
 
         @Override
@@ -174,19 +174,19 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
             }
 
             if (this.operation == MoveControl.Operation.MOVE_TO && !this.fish.getNavigation().isDone()) {
-                float f = (float)(this.speedModifier * this.fish.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                this.fish.setSpeed(Mth.lerp(0.125F, this.fish.getSpeed(), f));
-                double d = this.wantedX - this.fish.getX();
-                double e = this.wantedY - this.fish.getY();
-                double g = this.wantedZ - this.fish.getZ();
-                if (e != 0.0) {
-                    double h = Math.sqrt(d * d + e * e + g * g);
-                    this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(0.0, this.fish.getSpeed() * (e / h) * 0.1, 0.0));
+                float targetSpeed = (float)(this.speedModifier * this.fish.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                this.fish.setSpeed(Mth.lerp(0.125F, this.fish.getSpeed(), targetSpeed));
+                double xd = this.wantedX - this.fish.getX();
+                double yd = this.wantedY - this.fish.getY();
+                double zd = this.wantedZ - this.fish.getZ();
+                if (yd != 0.0) {
+                    double dd = Math.sqrt(xd * xd + yd * yd + zd * zd);
+                    this.fish.setDeltaMovement(this.fish.getDeltaMovement().add(0.0, this.fish.getSpeed() * (yd / dd) * 0.1, 0.0));
                 }
 
-                if (d != 0.0 || g != 0.0) {
-                    float i = (float)(Mth.atan2(g, d) * 180.0F / (float)Math.PI) - 90.0F;
-                    this.fish.setYRot(this.rotlerp(this.fish.getYRot(), i, 90.0F));
+                if (xd != 0.0 || zd != 0.0) {
+                    float yRotD = (float)(Mth.atan2(zd, xd) * 180.0F / (float)Math.PI) - 90.0F;
+                    this.fish.setYRot(this.rotlerp(this.fish.getYRot(), yRotD, 90.0F));
                     this.fish.yBodyRot = this.fish.getYRot();
                 }
             } else {
@@ -195,12 +195,12 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
         }
     }
 
-    static class FishSwimGoal extends RandomSwimmingGoal {
+    private static class FishSwimGoal extends RandomSwimmingGoal {
         private final AbstractFish fish;
 
-        public FishSwimGoal(AbstractFish abstractFish) {
-            super(abstractFish, 1.0, 40);
-            this.fish = abstractFish;
+        public FishSwimGoal(final AbstractFish fish) {
+            super(fish, 1.0, 40);
+            this.fish = fish;
         }
 
         @Override

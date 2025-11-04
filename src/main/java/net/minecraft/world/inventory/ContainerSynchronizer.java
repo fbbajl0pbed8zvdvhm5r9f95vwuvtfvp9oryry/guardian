@@ -4,13 +4,13 @@ import java.util.List;
 import net.minecraft.world.item.ItemStack;
 
 public interface ContainerSynchronizer {
-    void sendInitialData(AbstractContainerMenu abstractContainerMenu, List<ItemStack> list, ItemStack itemStack, int[] is);
+    void sendInitialData(AbstractContainerMenu container, List<ItemStack> slotItems, ItemStack carried, int[] dataSlots);
 
-    void sendSlotChange(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack);
+    void sendSlotChange(AbstractContainerMenu container, int slotIndex, ItemStack itemStack);
 
-    void sendCarriedChange(AbstractContainerMenu abstractContainerMenu, ItemStack itemStack);
+    void sendCarriedChange(AbstractContainerMenu container, ItemStack itemStack);
 
-    void sendDataChange(AbstractContainerMenu abstractContainerMenu, int i, int j);
+    void sendDataChange(AbstractContainerMenu container, int id, int value);
 
     RemoteSlot createSlot();
 }

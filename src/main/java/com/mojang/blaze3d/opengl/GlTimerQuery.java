@@ -14,8 +14,8 @@ public class GlTimerQuery implements GpuQuery {
     private boolean closed;
     private OptionalLong result = OptionalLong.empty();
 
-    GlTimerQuery(int i) {
-        this.queryId = i;
+    GlTimerQuery(final int queryId) {
+        this.queryId = queryId;
     }
 
     @Override

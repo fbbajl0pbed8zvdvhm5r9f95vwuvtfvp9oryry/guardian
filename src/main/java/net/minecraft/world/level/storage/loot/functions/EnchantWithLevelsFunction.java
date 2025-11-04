@@ -23,24 +23,22 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     public static final MapCodec<EnchantWithLevelsFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    NumberProviders.CODEC.fieldOf("levels").forGetter(enchantWithLevelsFunction -> enchantWithLevelsFunction.levels),
-                    RegistryCodecs.homogeneousList(Registries.ENCHANTMENT)
-                        .optionalFieldOf("options")
-                        .forGetter(enchantWithLevelsFunction -> enchantWithLevelsFunction.options)
+                i.group(
+                    NumberProviders.CODEC.fieldOf("levels").forGetter(f -> f.levels),
+                    RegistryCodecs.homogeneousList(Registries.ENCHANTMENT).optionalFieldOf("options").forGetter(f -> f.options)
                 )
             )
-            .apply(instance, EnchantWithLevelsFunction::new)
+            .apply(i, EnchantWithLevelsFunction::new)
     );
     private final NumberProvider levels;
     private final Optional<HolderSet<Enchantment>> options;
 
-    EnchantWithLevelsFunction(List<LootItemCondition> list, NumberProvider numberProvider, Optional<HolderSet<Enchantment>> optional) {
-        super(list);
-        this.levels = numberProvider;
-        this.options = optional;
+    private EnchantWithLevelsFunction(final List<LootItemCondition> predicates, final NumberProvider levels, final Optional<HolderSet<Enchantment>> options) {
+        super(predicates);
+        this.levels = levels;
+        this.options = options;
     }
 
     @Override
@@ -54,31 +52,31 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        RandomSource randomSource = lootContext.getRandom();
-        RegistryAccess registryAccess = lootContext.getLevel().registryAccess();
-        return EnchantmentHelper.enchantItem(randomSource, itemStack, this.levels.getInt(lootContext), registryAccess, this.options);
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        RandomSource random = context.getRandom();
+        RegistryAccess registryAccess = context.getLevel().registryAccess();
+        return EnchantmentHelper.enchantItem(random, itemStack, this.levels.getInt(context), registryAccess, this.options);
     }
 
-    public static EnchantWithLevelsFunction.Builder enchantWithLevels(HolderLookup.Provider provider, NumberProvider numberProvider) {
-        return new EnchantWithLevelsFunction.Builder(numberProvider)
-            .fromOptions(provider.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.ON_RANDOM_LOOT));
+    public static EnchantWithLevelsFunction.Builder enchantWithLevels(final HolderLookup.Provider registries, final NumberProvider levels) {
+        return new EnchantWithLevelsFunction.Builder(levels)
+            .fromOptions(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(EnchantmentTags.ON_RANDOM_LOOT));
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<EnchantWithLevelsFunction.Builder> {
         private final NumberProvider levels;
         private Optional<HolderSet<Enchantment>> options = Optional.empty();
 
-        public Builder(NumberProvider numberProvider) {
-            this.levels = numberProvider;
+        public Builder(final NumberProvider levels) {
+            this.levels = levels;
         }
 
         protected EnchantWithLevelsFunction.Builder getThis() {
             return this;
         }
 
-        public EnchantWithLevelsFunction.Builder fromOptions(HolderSet<Enchantment> holderSet) {
-            this.options = Optional.of(holderSet);
+        public EnchantWithLevelsFunction.Builder fromOptions(final HolderSet<Enchantment> tag) {
+            this.options = Optional.of(tag);
             return this;
         }
 

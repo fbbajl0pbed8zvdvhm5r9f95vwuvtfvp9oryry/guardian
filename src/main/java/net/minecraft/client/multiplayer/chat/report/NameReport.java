@@ -17,9 +17,9 @@ import org.jspecify.annotations.Nullable;
 public class NameReport extends Report {
     private final String reportedName;
 
-    NameReport(UUID uUID, Instant instant, UUID uUID2, String string) {
-        super(uUID, instant, uUID2);
-        this.reportedName = string;
+    private NameReport(final UUID reportId, final Instant createdAt, final UUID reportedProfileId, final String reportedName) {
+        super(reportId, createdAt, reportedProfileId);
+        this.reportedName = reportedName;
     }
 
     public String getReportedName() {
@@ -27,25 +27,25 @@ public class NameReport extends Report {
     }
 
     public NameReport copy() {
-        NameReport nameReport = new NameReport(this.reportId, this.createdAt, this.reportedProfileId, this.reportedName);
-        nameReport.comments = this.comments;
-        nameReport.attested = this.attested;
-        return nameReport;
+        NameReport result = new NameReport(this.reportId, this.createdAt, this.reportedProfileId, this.reportedName);
+        result.comments = this.comments;
+        result.attested = this.attested;
+        return result;
     }
 
     @Override
-    public Screen createScreen(Screen screen, ReportingContext reportingContext) {
-        return new NameReportScreen(screen, reportingContext, this);
+    public Screen createScreen(final Screen lastScreen, final ReportingContext context) {
+        return new NameReportScreen(lastScreen, context, this);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder extends Report.Builder<NameReport> {
-        public Builder(NameReport nameReport, AbuseReportLimits abuseReportLimits) {
-            super(nameReport, abuseReportLimits);
+        public Builder(final NameReport report, final AbuseReportLimits limits) {
+            super(report, limits);
         }
 
-        public Builder(UUID uUID, String string, AbuseReportLimits abuseReportLimits) {
-            super(new NameReport(UUID.randomUUID(), Instant.now(), uUID, string), abuseReportLimits);
+        public Builder(final UUID reportedProfileId, final String reportedName, final AbuseReportLimits limits) {
+            super(new NameReport(UUID.randomUUID(), Instant.now(), reportedProfileId, reportedName), limits);
         }
 
         @Override
@@ -59,10 +59,10 @@ public class NameReport extends Report {
         }
 
         @Override
-        public Either<Report.Result, Report.CannotBuildReason> build(ReportingContext reportingContext) {
-            Report.CannotBuildReason cannotBuildReason = this.checkBuildable();
-            if (cannotBuildReason != null) {
-                return Either.right(cannotBuildReason);
+        public Either<Report.Result, Report.CannotBuildReason> build(final ReportingContext reportingContext) {
+            Report.CannotBuildReason error = this.checkBuildable();
+            if (error != null) {
+                return Either.right(error);
             }
 
             ReportedEntity reportedEntity = new ReportedEntity(this.report.reportedProfileId);

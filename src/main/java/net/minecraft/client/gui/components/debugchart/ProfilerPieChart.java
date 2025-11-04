@@ -22,89 +22,89 @@ public class ProfilerPieChart {
     private String profilerTreePath = "root";
     private int bottomOffset = 0;
 
-    public ProfilerPieChart(Font font) {
+    public ProfilerPieChart(final Font font) {
         this.font = font;
     }
 
-    public void setPieChartResults(@Nullable ProfileResults profileResults) {
-        this.profilerPieChartResults = profileResults;
+    public void setPieChartResults(final @Nullable ProfileResults results) {
+        this.profilerPieChartResults = results;
     }
 
-    public void setBottomOffset(int i) {
-        this.bottomOffset = i;
+    public void setBottomOffset(final int bottomOffset) {
+        this.bottomOffset = bottomOffset;
     }
 
-    public void render(GuiGraphics guiGraphics) {
+    public void render(final GuiGraphics graphics) {
         if (this.profilerPieChartResults != null) {
             List<ResultField> list = this.profilerPieChartResults.getTimes(this.profilerTreePath);
-            ResultField resultField = list.removeFirst();
-            int i = guiGraphics.guiWidth() - 105 - 10;
-            int j = i - 105;
-            int k = i + 105;
-            int l = list.size() * 9;
-            int m = guiGraphics.guiHeight() - this.bottomOffset - 5;
-            int n = m - l;
-            int o = 62;
-            int p = n - 62 - 5;
-            guiGraphics.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
-            guiGraphics.submitProfilerChartRenderState(list, j, p - 62 + 10, k, p + 62);
-            DecimalFormat decimalFormat = new DecimalFormat("##0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
-            String string = ProfileResults.demanglePath(resultField.name);
-            String string2 = "";
-            if (!"unspecified".equals(string)) {
-                string2 = string2 + "[0] ";
+            ResultField rootNode = list.removeFirst();
+            int chartCenterX = graphics.guiWidth() - 105 - 10;
+            int left = chartCenterX - 105;
+            int right = chartCenterX + 105;
+            int textUnderChartHeight = list.size() * 9;
+            int bottom = graphics.guiHeight() - this.bottomOffset - 5;
+            int textStartY = bottom - textUnderChartHeight;
+            int chartHalfSizeY = 62;
+            int chartCenterY = textStartY - 62 - 5;
+            graphics.fill(left - 5, chartCenterY - 62 - 5, right + 5, bottom + 5, -1873784752);
+            graphics.submitProfilerChartRenderState(list, left, chartCenterY - 62 + 10, right, chartCenterY + 62);
+            DecimalFormat format = new DecimalFormat("##0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
+            String rootNodeName = ProfileResults.demanglePath(rootNode.name);
+            String topText = "";
+            if (!"unspecified".equals(rootNodeName)) {
+                topText = topText + "[0] ";
             }
 
-            if (string.isEmpty()) {
-                string2 = string2 + "ROOT ";
+            if (rootNodeName.isEmpty()) {
+                topText = topText + "ROOT ";
             } else {
-                string2 = string2 + string + " ";
+                topText = topText + rootNodeName + " ";
             }
 
-            int q = -1;
-            int r = p - 62;
-            guiGraphics.drawString(this.font, string2, j, r, -1);
-            string2 = decimalFormat.format(resultField.globalPercentage) + "%";
-            guiGraphics.drawString(this.font, string2, k - this.font.width(string2), r, -1);
+            int col = -1;
+            int topTextY = chartCenterY - 62;
+            graphics.drawString(this.font, topText, left, topTextY, -1);
+            topText = format.format(rootNode.globalPercentage) + "%";
+            graphics.drawString(this.font, topText, right - this.font.width(topText), topTextY, -1);
 
-            for (int s = 0; s < list.size(); s++) {
-                ResultField resultField2 = list.get(s);
-                StringBuilder stringBuilder = new StringBuilder();
-                if ("unspecified".equals(resultField2.name)) {
-                    stringBuilder.append("[?] ");
+            for (int i = 0; i < list.size(); i++) {
+                ResultField result = list.get(i);
+                StringBuilder string = new StringBuilder();
+                if ("unspecified".equals(result.name)) {
+                    string.append("[?] ");
                 } else {
-                    stringBuilder.append("[").append(s + 1).append("] ");
+                    string.append("[").append(i + 1).append("] ");
                 }
 
-                String string3 = stringBuilder.append(resultField2.name).toString();
-                int t = n + s * 9;
-                guiGraphics.drawString(this.font, string3, j, t, resultField2.getColor());
-                string3 = decimalFormat.format(resultField2.percentage) + "%";
-                guiGraphics.drawString(this.font, string3, k - 50 - this.font.width(string3), t, resultField2.getColor());
-                string3 = decimalFormat.format(resultField2.globalPercentage) + "%";
-                guiGraphics.drawString(this.font, string3, k - this.font.width(string3), t, resultField2.getColor());
+                String msg = string.append(result.name).toString();
+                int textY = textStartY + i * 9;
+                graphics.drawString(this.font, msg, left, textY, result.getColor());
+                msg = format.format(result.percentage) + "%";
+                graphics.drawString(this.font, msg, right - 50 - this.font.width(msg), textY, result.getColor());
+                msg = format.format(result.globalPercentage) + "%";
+                graphics.drawString(this.font, msg, right - this.font.width(msg), textY, result.getColor());
             }
         }
     }
 
-    public void profilerPieChartKeyPress(int i) {
+    public void profilerPieChartKeyPress(int key) {
         if (this.profilerPieChartResults != null) {
             List<ResultField> list = this.profilerPieChartResults.getTimes(this.profilerTreePath);
             if (!list.isEmpty()) {
-                ResultField resultField = list.remove(0);
-                if (i == 0) {
-                    if (!resultField.name.isEmpty()) {
-                        int j = this.profilerTreePath.lastIndexOf(30);
-                        if (j >= 0) {
-                            this.profilerTreePath = this.profilerTreePath.substring(0, j);
+                ResultField node = list.remove(0);
+                if (key == 0) {
+                    if (!node.name.isEmpty()) {
+                        int pos = this.profilerTreePath.lastIndexOf(30);
+                        if (pos >= 0) {
+                            this.profilerTreePath = this.profilerTreePath.substring(0, pos);
                         }
                     }
-                } else if (--i < list.size() && !"unspecified".equals(list.get(i).name)) {
+                } else if (--key < list.size() && !"unspecified".equals(list.get(key).name)) {
                     if (!this.profilerTreePath.isEmpty()) {
                         this.profilerTreePath = this.profilerTreePath + "\u001e";
                     }
 
-                    this.profilerTreePath = this.profilerTreePath + list.get(i).name;
+                    this.profilerTreePath = this.profilerTreePath + list.get(key).name;
                 }
             }
         }

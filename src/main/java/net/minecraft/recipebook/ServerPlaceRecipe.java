@@ -25,42 +25,48 @@ public class ServerPlaceRecipe<R extends Recipe<?>> {
     private final List<Slot> slotsToClear;
 
     public static <I extends RecipeInput, R extends Recipe<I>> RecipeBookMenu.PostPlaceAction placeRecipe(
-        ServerPlaceRecipe.CraftingMenuAccess<R> craftingMenuAccess,
-        int i,
-        int j,
-        List<Slot> list,
-        List<Slot> list2,
-        Inventory inventory,
-        RecipeHolder<R> recipeHolder,
-        boolean bl,
-        boolean bl2
+        final ServerPlaceRecipe.CraftingMenuAccess<R> menu,
+        final int gridWidth,
+        final int gridHeight,
+        final List<Slot> inputGridSlots,
+        final List<Slot> slotsToClear,
+        final Inventory inventory,
+        final RecipeHolder<R> recipe,
+        final boolean useMaxItems,
+        final boolean allowDroppingItemsToClear
     ) {
-        ServerPlaceRecipe<R> serverPlaceRecipe = new ServerPlaceRecipe<>(craftingMenuAccess, inventory, bl, i, j, list, list2);
-        if (!bl2 && !serverPlaceRecipe.testClearGrid()) {
+        ServerPlaceRecipe<R> placer = new ServerPlaceRecipe<>(menu, inventory, useMaxItems, gridWidth, gridHeight, inputGridSlots, slotsToClear);
+        if (!allowDroppingItemsToClear && !placer.testClearGrid()) {
             return RecipeBookMenu.PostPlaceAction.NOTHING;
         }
 
-        StackedItemContents stackedItemContents = new StackedItemContents();
-        inventory.fillStackedContents(stackedItemContents);
-        craftingMenuAccess.fillCraftSlotsStackedContents(stackedItemContents);
-        return serverPlaceRecipe.tryPlaceRecipe(recipeHolder, stackedItemContents);
+        StackedItemContents availableItems = new StackedItemContents();
+        inventory.fillStackedContents(availableItems);
+        menu.fillCraftSlotsStackedContents(availableItems);
+        return placer.tryPlaceRecipe(recipe, availableItems);
     }
 
     private ServerPlaceRecipe(
-        ServerPlaceRecipe.CraftingMenuAccess<R> craftingMenuAccess, Inventory inventory, boolean bl, int i, int j, List<Slot> list, List<Slot> list2
+        final ServerPlaceRecipe.CraftingMenuAccess<R> menu,
+        final Inventory inventory,
+        final boolean useMaxItems,
+        final int gridWidth,
+        final int gridHeight,
+        final List<Slot> inputGridSlots,
+        final List<Slot> slotsToClear
     ) {
-        this.menu = craftingMenuAccess;
+        this.menu = menu;
         this.inventory = inventory;
-        this.useMaxItems = bl;
-        this.gridWidth = i;
-        this.gridHeight = j;
-        this.inputGridSlots = list;
-        this.slotsToClear = list2;
+        this.useMaxItems = useMaxItems;
+        this.gridWidth = gridWidth;
+        this.gridHeight = gridHeight;
+        this.inputGridSlots = inputGridSlots;
+        this.slotsToClear = slotsToClear;
     }
 
-    private RecipeBookMenu.PostPlaceAction tryPlaceRecipe(RecipeHolder<R> recipeHolder, StackedItemContents stackedItemContents) {
-        if (stackedItemContents.canCraft(recipeHolder.value(), null)) {
-            this.placeRecipe(recipeHolder, stackedItemContents);
+    private RecipeBookMenu.PostPlaceAction tryPlaceRecipe(final RecipeHolder<R> recipe, final StackedItemContents availableItems) {
+        if (availableItems.canCraft(recipe.value(), null)) {
+            this.placeRecipe(recipe, availableItems);
             this.inventory.setChanged();
             return RecipeBookMenu.PostPlaceAction.NOTHING;
         } else {
@@ -72,48 +78,52 @@ public class ServerPlaceRecipe<R extends Recipe<?>> {
 
     private void clearGrid() {
         for (Slot slot : this.slotsToClear) {
-            ItemStack itemStack = slot.getItem().copy();
-            this.inventory.placeItemBackInInventory(itemStack, false);
-            slot.set(itemStack);
+            ItemStack itemStackCopy = slot.getItem().copy();
+            this.inventory.placeItemBackInInventory(itemStackCopy, false);
+            slot.set(itemStackCopy);
         }
 
         this.menu.clearCraftingContent();
     }
 
-    private void placeRecipe(RecipeHolder<R> recipeHolder, StackedItemContents stackedItemContents) {
-        boolean bl = this.menu.recipeMatches(recipeHolder);
-        int i = stackedItemContents.getBiggestCraftableStack(recipeHolder.value(), null);
-        if (bl) {
-            for (Slot slot : this.inputGridSlots) {
-                ItemStack itemStack = slot.getItem();
-                if (!itemStack.isEmpty() && Math.min(i, itemStack.getMaxStackSize()) < itemStack.getCount() + 1) {
+    private void placeRecipe(final RecipeHolder<R> recipe, final StackedItemContents availableItems) {
+        boolean recipeMatchesPlaced = this.menu.recipeMatches(recipe);
+        int biggestCraftableStack = availableItems.getBiggestCraftableStack(recipe.value(), null);
+        if (recipeMatchesPlaced) {
+            for (Slot inputSlot : this.inputGridSlots) {
+                ItemStack itemStack = inputSlot.getItem();
+                if (!itemStack.isEmpty() && Math.min(biggestCraftableStack, itemStack.getMaxStackSize()) < itemStack.getCount() + 1) {
                     return;
                 }
             }
         }
 
-        int j = this.calculateAmountToCraft(i, bl);
-        List<Holder<Item>> list = new ArrayList<>();
-        if (stackedItemContents.canCraft(recipeHolder.value(), j, list::add)) {
-            int k = clampToMaxStackSize(j, list);
-            if (k != j) {
-                list.clear();
-                if (!stackedItemContents.canCraft(recipeHolder.value(), k, list::add)) {
+        int amountToCraft = this.calculateAmountToCraft(biggestCraftableStack, recipeMatchesPlaced);
+        List<Holder<Item>> itemsUsedPerIngredient = new ArrayList<>();
+        if (availableItems.canCraft(recipe.value(), amountToCraft, itemsUsedPerIngredient::add)) {
+            int adjustedAmountToCraft = clampToMaxStackSize(amountToCraft, itemsUsedPerIngredient);
+            if (adjustedAmountToCraft != amountToCraft) {
+                itemsUsedPerIngredient.clear();
+                if (!availableItems.canCraft(recipe.value(), adjustedAmountToCraft, itemsUsedPerIngredient::add)) {
                     return;
                 }
             }
 
             this.clearGrid();
             PlaceRecipeHelper.placeRecipe(
-                this.gridWidth, this.gridHeight, recipeHolder.value(), recipeHolder.value().placementInfo().slotsToIngredientIndex(), (integer, jx, kx, l) -> {
-                    if (integer != -1) {
-                        Slot slot = this.inputGridSlots.get(jx);
-                        Holder<Item> holder = list.get(integer);
-                        int m = k;
+                this.gridWidth,
+                this.gridHeight,
+                recipe.value(),
+                recipe.value().placementInfo().slotsToIngredientIndex(),
+                (ingredientIndex, gridIndex, gridXPos, gridYPos) -> {
+                    if (ingredientIndex != -1) {
+                        Slot targetGridSlot = this.inputGridSlots.get(gridIndex);
+                        Holder<Item> itemUsed = itemsUsedPerIngredient.get(ingredientIndex);
+                        int remainingCount = adjustedAmountToCraft;
 
-                        while (m > 0) {
-                            m = this.moveItemToGrid(slot, holder, m);
-                            if (m == -1) {
+                        while (remainingCount > 0) {
+                            remainingCount = this.moveItemToGrid(targetGridSlot, itemUsed, remainingCount);
+                            if (remainingCount == -1) {
                                 return;
                             }
                         }
@@ -123,91 +133,91 @@ public class ServerPlaceRecipe<R extends Recipe<?>> {
         }
     }
 
-    private static int clampToMaxStackSize(int i, List<Holder<Item>> list) {
-        for (Holder<Item> holder : list) {
-            i = Math.min(i, holder.value().getDefaultMaxStackSize());
+    private static int clampToMaxStackSize(int value, final List<Holder<Item>> items) {
+        for (Holder<Item> item : items) {
+            value = Math.min(value, item.value().getDefaultMaxStackSize());
         }
 
-        return i;
+        return value;
     }
 
-    private int calculateAmountToCraft(int i, boolean bl) {
+    private int calculateAmountToCraft(final int biggestCraftableStack, final boolean recipeMatchesPlaced) {
         if (this.useMaxItems) {
-            return i;
+            return biggestCraftableStack;
         }
 
-        if (bl) {
-            int j = Integer.MAX_VALUE;
+        if (recipeMatchesPlaced) {
+            int smallestStackSize = Integer.MAX_VALUE;
 
-            for (Slot slot : this.inputGridSlots) {
-                ItemStack itemStack = slot.getItem();
-                if (!itemStack.isEmpty() && j > itemStack.getCount()) {
-                    j = itemStack.getCount();
+            for (Slot inputSlot : this.inputGridSlots) {
+                ItemStack itemStack = inputSlot.getItem();
+                if (!itemStack.isEmpty() && smallestStackSize > itemStack.getCount()) {
+                    smallestStackSize = itemStack.getCount();
                 }
             }
 
-            if (j != Integer.MAX_VALUE) {
-                j++;
+            if (smallestStackSize != Integer.MAX_VALUE) {
+                smallestStackSize++;
             }
 
-            return j;
+            return smallestStackSize;
         } else {
             return 1;
         }
     }
 
-    private int moveItemToGrid(Slot slot, Holder<Item> holder, int i) {
-        ItemStack itemStack = slot.getItem();
-        int j = this.inventory.findSlotMatchingCraftingIngredient(holder, itemStack);
-        if (j == -1) {
+    private int moveItemToGrid(final Slot targetSlot, final Holder<Item> itemInInventory, final int count) {
+        ItemStack itemInTargetSlot = targetSlot.getItem();
+        int inventorySlotId = this.inventory.findSlotMatchingCraftingIngredient(itemInInventory, itemInTargetSlot);
+        if (inventorySlotId == -1) {
             return -1;
         }
 
-        ItemStack itemStack2 = this.inventory.getItem(j);
-        ItemStack itemStack3;
-        if (i < itemStack2.getCount()) {
-            itemStack3 = this.inventory.removeItem(j, i);
+        ItemStack inventoryItem = this.inventory.getItem(inventorySlotId);
+        ItemStack takenStack;
+        if (count < inventoryItem.getCount()) {
+            takenStack = this.inventory.removeItem(inventorySlotId, count);
         } else {
-            itemStack3 = this.inventory.removeItemNoUpdate(j);
+            takenStack = this.inventory.removeItemNoUpdate(inventorySlotId);
         }
 
-        int k = itemStack3.getCount();
-        if (itemStack.isEmpty()) {
-            slot.set(itemStack3);
+        int takenCount = takenStack.getCount();
+        if (itemInTargetSlot.isEmpty()) {
+            targetSlot.set(takenStack);
         } else {
-            itemStack.grow(k);
+            itemInTargetSlot.grow(takenCount);
         }
 
-        return i - k;
+        return count - takenCount;
     }
 
     private boolean testClearGrid() {
-        List<ItemStack> list = Lists.newArrayList();
-        int i = this.getAmountOfFreeSlotsInInventory();
+        List<ItemStack> freeSlots = Lists.newArrayList();
+        int freeSlotsInInventory = this.getAmountOfFreeSlotsInInventory();
 
-        for (Slot slot : this.inputGridSlots) {
-            ItemStack itemStack = slot.getItem().copy();
+        for (Slot inputSlot : this.inputGridSlots) {
+            ItemStack itemStack = inputSlot.getItem().copy();
             if (!itemStack.isEmpty()) {
-                int j = this.inventory.getSlotWithRemainingSpace(itemStack);
-                if (j == -1 && list.size() <= i) {
-                    for (ItemStack itemStack2 : list) {
-                        if (ItemStack.isSameItem(itemStack2, itemStack)
-                            && itemStack2.getCount() != itemStack2.getMaxStackSize()
-                            && itemStack2.getCount() + itemStack.getCount() <= itemStack2.getMaxStackSize()) {
-                            itemStack2.grow(itemStack.getCount());
+                int slotId = this.inventory.getSlotWithRemainingSpace(itemStack);
+                if (slotId == -1 && freeSlots.size() <= freeSlotsInInventory) {
+                    for (ItemStack itemStackInList : freeSlots) {
+                        if (ItemStack.isSameItem(itemStackInList, itemStack)
+                            && itemStackInList.getCount() != itemStackInList.getMaxStackSize()
+                            && itemStackInList.getCount() + itemStack.getCount() <= itemStackInList.getMaxStackSize()) {
+                            itemStackInList.grow(itemStack.getCount());
                             itemStack.setCount(0);
                             break;
                         }
                     }
 
                     if (!itemStack.isEmpty()) {
-                        if (list.size() >= i) {
+                        if (freeSlots.size() >= freeSlotsInInventory) {
                             return false;
                         }
 
-                        list.add(itemStack);
+                        freeSlots.add(itemStack);
                     }
-                } else if (j == -1) {
+                } else if (slotId == -1) {
                     return false;
                 }
             }
@@ -217,23 +227,23 @@ public class ServerPlaceRecipe<R extends Recipe<?>> {
     }
 
     private int getAmountOfFreeSlotsInInventory() {
-        int i = 0;
+        int freeSlots = 0;
 
-        for (ItemStack itemStack : this.inventory.getNonEquipmentItems()) {
-            if (itemStack.isEmpty()) {
-                i++;
+        for (ItemStack item : this.inventory.getNonEquipmentItems()) {
+            if (item.isEmpty()) {
+                freeSlots++;
             }
         }
 
-        return i;
+        return freeSlots;
     }
 
     public interface CraftingMenuAccess<T extends Recipe<?>> {
-        void fillCraftSlotsStackedContents(StackedItemContents stackedItemContents);
+        void fillCraftSlotsStackedContents(StackedItemContents stackedContents);
 
         void clearCraftingContent();
 
-        boolean recipeMatches(RecipeHolder<T> recipeHolder);
+        boolean recipeMatches(RecipeHolder<T> recipe);
     }
 }
 

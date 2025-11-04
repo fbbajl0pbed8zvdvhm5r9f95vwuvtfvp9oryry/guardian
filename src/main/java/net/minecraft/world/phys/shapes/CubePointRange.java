@@ -5,17 +5,17 @@ import it.unimi.dsi.fastutil.doubles.AbstractDoubleList;
 public class CubePointRange extends AbstractDoubleList {
     private final int parts;
 
-    public CubePointRange(int i) {
-        if (i <= 0) {
+    public CubePointRange(final int parts) {
+        if (parts <= 0) {
             throw new IllegalArgumentException("Need at least 1 part");
         }
 
-        this.parts = i;
+        this.parts = parts;
     }
 
     @Override
-    public double getDouble(int i) {
-        return (double)i / this.parts;
+    public double getDouble(final int index) {
+        return (double)index / this.parts;
     }
 
     @Override

@@ -5,18 +5,18 @@ public class SmoothDouble {
     private double remainingValue;
     private double lastAmount;
 
-    public double getNewDeltaValue(double d, double e) {
-        this.targetValue += d;
-        double f = this.targetValue - this.remainingValue;
-        double g = Mth.lerp(0.5, this.lastAmount, f);
-        double h = Math.signum(f);
-        if (h * f > h * this.lastAmount) {
-            f = g;
+    public double getNewDeltaValue(final double targetDelta, final double time) {
+        this.targetValue += targetDelta;
+        double delta = this.targetValue - this.remainingValue;
+        double newLastAmount = Mth.lerp(0.5, this.lastAmount, delta);
+        double deltaSign = Math.signum(delta);
+        if (deltaSign * delta > deltaSign * this.lastAmount) {
+            delta = newLastAmount;
         }
 
-        this.lastAmount = g;
-        this.remainingValue += f * e;
-        return f * e;
+        this.lastAmount = newLastAmount;
+        this.remainingValue += delta * time;
+        return delta * time;
     }
 
     public void reset() {

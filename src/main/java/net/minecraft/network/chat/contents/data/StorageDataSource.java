@@ -5,17 +5,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-public record StorageDataSource(ResourceLocation id) implements DataSource {
+public record StorageDataSource(Identifier id) implements DataSource {
     public static final MapCodec<StorageDataSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ResourceLocation.CODEC.fieldOf("storage").forGetter(StorageDataSource::id)).apply(instance, StorageDataSource::new)
+        i -> i.group(Identifier.CODEC.fieldOf("storage").forGetter(StorageDataSource::id)).apply(i, StorageDataSource::new)
     );
 
     @Override
-    public Stream<CompoundTag> getData(CommandSourceStack commandSourceStack) {
-        CompoundTag compoundTag = commandSourceStack.getServer().getCommandStorage().get(this.id);
-        return Stream.of(compoundTag);
+    public Stream<CompoundTag> getData(final CommandSourceStack sender) {
+        CompoundTag tag = sender.getServer().getCommandStorage().get(this.id);
+        return Stream.of(tag);
     }
 
     @Override

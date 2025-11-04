@@ -78,24 +78,24 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     private static final float BUBBLE_PROBABILITY_MIN = 0.15F;
     private static final float BUBBLE_PROBABILITY_MAX = 1.0F;
 
-    protected AbstractNautilus(EntityType<? extends AbstractNautilus> entityType, Level level) {
-        super(entityType, level);
+    protected AbstractNautilus(final EntityType<? extends AbstractNautilus> type, final Level level) {
+        super(type, level);
         this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.011F, 0.0F, true);
         this.lookControl = new SmoothSwimmingLookControl(this, 10);
         this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return !this.isTame() && !this.isBaby() ? itemStack.is(ItemTags.NAUTILUS_TAMING_ITEMS) : itemStack.is(ItemTags.NAUTILUS_FOOD);
     }
 
     @Override
-    protected void usePlayerItem(Player player, InteractionHand interactionHand, ItemStack itemStack) {
+    protected void usePlayerItem(final Player player, final InteractionHand hand, final ItemStack itemStack) {
         if (itemStack.is(ItemTags.NAUTILUS_BUCKET_FOOD)) {
-            player.setItemInHand(interactionHand, ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.WATER_BUCKET)));
+            player.setItemInHand(hand, ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.WATER_BUCKET)));
         } else {
-            super.usePlayerItem(player, interactionHand, itemStack);
+            super.usePlayerItem(player, hand, itemStack);
         }
     }
 
@@ -113,44 +113,42 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         return new WaterBoundPathNavigation(this, level);
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
+    public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
         return 0.0F;
     }
 
     public static boolean checkNautilusSpawnRules(
-        EntityType<? extends AbstractNautilus> entityType,
-        LevelAccessor levelAccessor,
-        EntitySpawnReason entitySpawnReason,
-        BlockPos blockPos,
-        RandomSource randomSource
+        final EntityType<? extends AbstractNautilus> type,
+        final LevelAccessor level,
+        final EntitySpawnReason spawnReason,
+        final BlockPos pos,
+        final RandomSource random
     ) {
-        int i = levelAccessor.getSeaLevel();
-        int j = i - 25;
-        return blockPos.getY() >= j
-            && blockPos.getY() <= i - 5
-            && levelAccessor.getFluidState(blockPos.below()).is(FluidTags.WATER)
-            && levelAccessor.getBlockState(blockPos.above()).is(Blocks.WATER);
+        int seaLevel = level.getSeaLevel();
+        int minSpawnLevel = seaLevel - 25;
+        return pos.getY() >= minSpawnLevel
+            && pos.getY() <= seaLevel - 5
+            && level.getFluidState(pos.below()).is(FluidTags.WATER)
+            && level.getBlockState(pos.above()).is(Blocks.WATER);
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return levelReader.isUnobstructed(this);
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        return level.isUnobstructed(this);
     }
 
     @Override
-    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot != EquipmentSlot.SADDLE && equipmentSlot != EquipmentSlot.BODY
-            ? super.canUseSlot(equipmentSlot)
-            : this.isAlive() && !this.isBaby() && this.isTame();
+    public boolean canUseSlot(final EquipmentSlot slot) {
+        return slot != EquipmentSlot.SADDLE && slot != EquipmentSlot.BODY ? super.canUseSlot(slot) : this.isAlive() && !this.isBaby() && this.isTame();
     }
 
     @Override
-    protected boolean canAddPassenger(Entity entity) {
+    protected boolean canAddPassenger(final Entity passenger) {
         return !this.isVehicle();
     }
 
@@ -160,42 +158,42 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    protected Vec3 getRiddenInput(Player player, Vec3 vec3) {
-        float f = player.xxa;
-        float g = 0.0F;
-        float h = 0.0F;
-        if (player.zza != 0.0F) {
-            float i = Mth.cos(player.getXRot() * (float) (Math.PI / 180.0));
-            float j = -Mth.sin(player.getXRot() * (float) (Math.PI / 180.0));
-            if (player.zza < 0.0F) {
-                i *= -0.5F;
-                j *= -0.5F;
+    protected Vec3 getRiddenInput(final Player controller, final Vec3 selfInput) {
+        float strafe = controller.xxa;
+        float forward = 0.0F;
+        float up = 0.0F;
+        if (controller.zza != 0.0F) {
+            float forwardLook = Mth.cos(controller.getXRot() * (float) (Math.PI / 180.0));
+            float upLook = -Mth.sin(controller.getXRot() * (float) (Math.PI / 180.0));
+            if (controller.zza < 0.0F) {
+                forwardLook *= -0.5F;
+                upLook *= -0.5F;
             }
 
-            h = j;
-            g = i;
+            up = upLook;
+            forward = forwardLook;
         }
 
-        return new Vec3(f, h, g);
+        return new Vec3(strafe, up, forward);
     }
 
-    protected Vec2 getRiddenRotation(LivingEntity livingEntity) {
-        return new Vec2(livingEntity.getXRot() * 0.5F, livingEntity.getYRot());
+    protected Vec2 getRiddenRotation(final LivingEntity controller) {
+        return new Vec2(controller.getXRot() * 0.5F, controller.getYRot());
     }
 
     @Override
-    protected void tickRidden(Player player, Vec3 vec3) {
-        super.tickRidden(player, vec3);
-        Vec2 vec2 = this.getRiddenRotation(player);
-        float f = this.getYRot();
-        float g = Mth.wrapDegrees(vec2.y - f);
-        float h = 0.5F;
-        f += g * 0.5F;
-        this.setRot(f, vec2.x);
-        this.yRotO = this.yBodyRot = this.yHeadRot = f;
+    protected void tickRidden(final Player controller, final Vec3 riddenInput) {
+        super.tickRidden(controller, riddenInput);
+        Vec2 rotation = this.getRiddenRotation(controller);
+        float yRot = this.getYRot();
+        float diff = Mth.wrapDegrees(rotation.y - yRot);
+        float turnSpeed = 0.5F;
+        yRot += diff * 0.5F;
+        this.setRot(yRot, rotation.x);
+        this.yRotO = this.yBodyRot = this.yHeadRot = yRot;
         if (this.isLocalInstanceAuthoritative()) {
             if (this.playerJumpPendingScale > 0.0F && !this.isJumping()) {
-                this.executeRidersJump(this.playerJumpPendingScale, player);
+                this.executeRidersJump(this.playerJumpPendingScale, controller);
             }
 
             this.playerJumpPendingScale = 0.0F;
@@ -203,21 +201,21 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    protected void travelInWater(Vec3 vec3, double d, boolean bl, double e) {
-        float f = this.getSpeed();
-        this.moveRelative(f, vec3);
+    protected void travelInWater(final Vec3 input, final double baseGravity, final boolean isFalling, final double oldY) {
+        float speed = this.getSpeed();
+        this.moveRelative(speed, input);
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
     }
 
     @Override
-    protected float getRiddenSpeed(Player player) {
+    protected float getRiddenSpeed(final Player controller) {
         return this.isInWater()
             ? 0.0325F * (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED)
             : 0.02F * (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 
-    protected void doPlayerRide(Player player) {
+    protected void doPlayerRide(final Player player) {
         if (!this.level().isClientSide()) {
             player.startRiding(this);
             if (!this.isVehicle()) {
@@ -232,41 +230,50 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
 
     protected void checkRestriction() {
         if (!this.isLeashed() && !this.isVehicle() && this.isTame()) {
-            int i = this.getNautilusRestrictionRadius();
-            if (!this.hasHome() || !this.getHomePosition().closerThan(this.blockPosition(), i + 8) || i != this.getHomeRadius()) {
-                this.setHomeTo(this.blockPosition(), i);
+            int radius = this.getNautilusRestrictionRadius();
+            if (!this.hasHome() || !this.getHomePosition().closerThan(this.blockPosition(), radius + 8) || radius != this.getHomeRadius()) {
+                this.setHomeTo(this.blockPosition(), radius);
             }
         }
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
+    protected void customServerAiStep(final ServerLevel level) {
         this.checkRestriction();
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
-    private void applyEffects(Level level) {
+    private void applyEffects(final Level level) {
         if (this.getControllingPassenger() instanceof Player player) {
-            boolean bl = player.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS);
-            boolean bl2 = level.getGameTime() % 40L == 0L;
-            if (!bl || bl2) {
+            boolean hasEffect = player.hasEffect(MobEffects.BREATH_OF_THE_NAUTILUS);
+            boolean shouldRefresh = level.getGameTime() % 40L == 0L;
+            if (!hasEffect || shouldRefresh) {
                 player.addEffect(new MobEffectInstance(MobEffects.BREATH_OF_THE_NAUTILUS, 60, 0, true, true, true));
             }
         }
     }
 
     private void spawnBubbles() {
-        double d = this.getDeltaMovement().length();
-        double e = Mth.clamp(d * 2.0, 0.15F, 1.0);
-        if (this.random.nextFloat() < e) {
-            float f = this.getYRot();
-            float g = Mth.clamp(this.getXRot(), -10.0F, 10.0F);
-            Vec3 vec3 = this.calculateViewVector(g, f);
-            double h = this.random.nextDouble() * 0.8 * (1.0 + d);
-            double i = (this.random.nextFloat() - 0.5) * h;
-            double j = (this.random.nextFloat() - 0.5) * h;
-            double k = (this.random.nextFloat() - 0.5) * h;
-            this.level().addParticle(ParticleTypes.BUBBLE, this.getX() - vec3.x * 1.1, this.getY() - vec3.y + 0.25, this.getZ() - vec3.z * 1.1, i, j, k);
+        double speed = this.getDeltaMovement().length();
+        double bubbleProbability = Mth.clamp(speed * 2.0, 0.15F, 1.0);
+        if (this.random.nextFloat() < bubbleProbability) {
+            float yRot = this.getYRot();
+            float xRot = Mth.clamp(this.getXRot(), -10.0F, 10.0F);
+            Vec3 mouthDirectionVector = this.calculateViewVector(xRot, yRot);
+            double spread = this.random.nextDouble() * 0.8 * (1.0 + speed);
+            double dx = (this.random.nextFloat() - 0.5) * spread;
+            double dy = (this.random.nextFloat() - 0.5) * spread;
+            double dz = (this.random.nextFloat() - 0.5) * spread;
+            this.level()
+                .addParticle(
+                    ParticleTypes.BUBBLE,
+                    this.getX() - mouthDirectionVector.x * 1.1,
+                    this.getY() - mouthDirectionVector.y + 0.25,
+                    this.getZ() - mouthDirectionVector.z * 1.1,
+                    dx,
+                    dy,
+                    dz
+                );
         }
     }
 
@@ -299,37 +306,38 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    public void onPlayerJump(int i) {
+    public void onPlayerJump(final int jumpAmount) {
         if (this.isSaddled() && this.dashCooldown <= 0) {
-            this.playerJumpPendingScale = this.getPlayerJumpPendingScale(i);
+            this.playerJumpPendingScale = this.getPlayerJumpPendingScale(jumpAmount);
         }
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DASH, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DASH, false);
     }
 
     public boolean isDashing() {
         return this.entityData.get(DASH);
     }
 
-    public void setDashing(boolean bl) {
-        this.entityData.set(DASH, bl);
+    public void setDashing(final boolean isDashing) {
+        this.entityData.set(DASH, isDashing);
     }
 
-    protected void executeRidersJump(float f, Player player) {
+    protected void executeRidersJump(final float amount, final Player controller) {
         this.addDeltaMovement(
-            player.getLookAngle().scale((this.isInWater() ? 1.2F : 0.5F) * f * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * this.getBlockSpeedFactor())
+            controller.getLookAngle()
+                .scale((this.isInWater() ? 1.2F : 0.5F) * amount * this.getAttributeValue(Attributes.MOVEMENT_SPEED) * this.getBlockSpeedFactor())
         );
         this.dashCooldown = 40;
         this.setDashing(true);
-        this.hasImpulse = true;
+        this.needsSync = true;
     }
 
     @Override
-    public void handleStartJump(int i) {
+    public void handleStartJump(final int jumpScale) {
         this.makeSound(this.getDashSound());
         this.gameEvent(GameEvent.ENTITY_ACTION);
         this.setDashing(true);
@@ -341,12 +349,12 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (!this.firstTick && DASH.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (!this.firstTick && DASH.equals(accessor)) {
             this.dashCooldown = this.dashCooldown == 0 ? 40 : this.dashCooldown;
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
@@ -354,7 +362,7 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
     }
 
     protected @Nullable SoundEvent getDashSound() {
@@ -366,28 +374,34 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
+        this.setPersistenceRequired();
+        return super.interact(player, hand);
+    }
+
+    @Override
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (this.isBaby()) {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
 
         if (!itemStack.isEmpty()) {
             if (!this.level().isClientSide() && !this.isTame() && this.isFood(itemStack)) {
-                this.usePlayerItem(player, interactionHand, itemStack);
+                this.usePlayerItem(player, hand, itemStack);
                 this.tryToTame(player);
                 return InteractionResult.SUCCESS_SERVER;
             }
 
             if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
-                this.usePlayerItem(player, interactionHand, itemStack);
+                this.usePlayerItem(player, hand, itemStack);
                 FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
                 this.heal(foodProperties != null ? 2 * foodProperties.nutrition() : 1.0F);
                 this.playEatingSound();
                 return InteractionResult.SUCCESS;
             }
 
-            InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, interactionHand);
+            InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, hand);
             if (interactionResult.consumesAction()) {
                 return interactionResult;
             }
@@ -397,11 +411,11 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
             this.doPlayerRide(player);
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
-    private void tryToTame(Player player) {
+    private void tryToTame(final Player player) {
         if (this.random.nextInt(3) == 0) {
             this.tame(player);
             this.navigation.stop();
@@ -414,48 +428,40 @@ public abstract class AbstractNautilus extends TamableAnimal implements PlayerRi
     }
 
     @Override
-    public boolean requiresCustomPersistence() {
-        return super.requiresCustomPersistence() || this.isTame();
-    }
-
-    @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return true;
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        boolean bl = super.hurtServer(serverLevel, damageSource, f);
-        if (bl && damageSource.getEntity() instanceof LivingEntity livingEntity) {
-            NautilusAi.setAngerTarget(serverLevel, this, livingEntity);
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        boolean wasHurt = super.hurtServer(level, source, damage);
+        if (wasHurt && source.getEntity() instanceof LivingEntity sourceEntity) {
+            NautilusAi.setAngerTarget(level, this, sourceEntity);
         }
 
-        return bl;
+        return wasHurt;
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance mobEffectInstance) {
-        return mobEffectInstance.getEffect() == MobEffects.POISON ? false : super.canBeAffected(mobEffectInstance);
+    public boolean canBeAffected(final MobEffectInstance newEffect) {
+        return newEffect.getEffect() == MobEffects.POISON ? false : super.canBeAffected(newEffect);
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        NautilusAi.initMemories(this, randomSource);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        RandomSource random = level.getRandom();
+        NautilusAi.initMemories(this, random);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    protected Holder<SoundEvent> getEquipSound(EquipmentSlot equipmentSlot, ItemStack itemStack, Equippable equippable) {
-        if (equipmentSlot == EquipmentSlot.SADDLE && this.isUnderWater()) {
+    protected Holder<SoundEvent> getEquipSound(final EquipmentSlot slot, final ItemStack stack, final Equippable equippable) {
+        if (slot == EquipmentSlot.SADDLE && this.isUnderWater()) {
             return SoundEvents.NAUTILUS_SADDLE_UNDERWATER_EQUIP;
         } else {
-            return equipmentSlot == EquipmentSlot.SADDLE ? SoundEvents.NAUTILUS_SADDLE_EQUIP : super.getEquipSound(equipmentSlot, itemStack, equippable);
+            return slot == EquipmentSlot.SADDLE ? SoundEvents.NAUTILUS_SADDLE_EQUIP : super.getEquipSound(slot, stack, equippable);
         }
     }
 }

@@ -17,45 +17,45 @@ public class DataGenerator {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Path rootOutputFolder;
     private final PackOutput vanillaPackOutput;
-    final Set<String> allProviderIds = new HashSet<>();
-    final Map<String, DataProvider> providersToRun = new LinkedHashMap<>();
+    private final Set<String> allProviderIds = new HashSet<>();
+    private final Map<String, DataProvider> providersToRun = new LinkedHashMap<>();
     private final WorldVersion version;
     private final boolean alwaysGenerate;
 
-    public DataGenerator(Path path, WorldVersion worldVersion, boolean bl) {
-        this.rootOutputFolder = path;
+    public DataGenerator(final Path output, final WorldVersion version, final boolean alwaysGenerate) {
+        this.rootOutputFolder = output;
         this.vanillaPackOutput = new PackOutput(this.rootOutputFolder);
-        this.version = worldVersion;
-        this.alwaysGenerate = bl;
+        this.version = version;
+        this.alwaysGenerate = alwaysGenerate;
     }
 
     public void run() throws IOException {
-        HashCache hashCache = new HashCache(this.rootOutputFolder, this.allProviderIds, this.version);
-        Stopwatch stopwatch = Stopwatch.createStarted();
-        Stopwatch stopwatch2 = Stopwatch.createUnstarted();
-        this.providersToRun.forEach((string, dataProvider) -> {
-            if (!this.alwaysGenerate && !hashCache.shouldRunInThisVersion(string)) {
-                LOGGER.debug("Generator {} already run for version {}", string, this.version.name());
+        HashCache cache = new HashCache(this.rootOutputFolder, this.allProviderIds, this.version);
+        Stopwatch totalTime = Stopwatch.createStarted();
+        Stopwatch stopwatch = Stopwatch.createUnstarted();
+        this.providersToRun.forEach((providerId, provider) -> {
+            if (!this.alwaysGenerate && !cache.shouldRunInThisVersion(providerId)) {
+                LOGGER.debug("Generator {} already run for version {}", providerId, this.version.name());
             } else {
-                LOGGER.info("Starting provider: {}", string);
-                stopwatch2.start();
-                hashCache.applyUpdate(hashCache.generateUpdate(string, dataProvider::run).join());
-                stopwatch2.stop();
-                LOGGER.info("{} finished after {} ms", string, stopwatch2.elapsed(TimeUnit.MILLISECONDS));
-                stopwatch2.reset();
+                LOGGER.info("Starting provider: {}", providerId);
+                stopwatch.start();
+                cache.applyUpdate(cache.generateUpdate(providerId, provider::run).join());
+                stopwatch.stop();
+                LOGGER.info("{} finished after {} ms", providerId, stopwatch.elapsed(TimeUnit.MILLISECONDS));
+                stopwatch.reset();
             }
         });
-        LOGGER.info("All providers took: {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-        hashCache.purgeStaleAndWrite();
+        LOGGER.info("All providers took: {} ms", totalTime.elapsed(TimeUnit.MILLISECONDS));
+        cache.purgeStaleAndWrite();
     }
 
-    public DataGenerator.PackGenerator getVanillaPack(boolean bl) {
-        return new DataGenerator.PackGenerator(bl, "vanilla", this.vanillaPackOutput);
+    public DataGenerator.PackGenerator getVanillaPack(final boolean toRun) {
+        return new DataGenerator.PackGenerator(toRun, "vanilla", this.vanillaPackOutput);
     }
 
-    public DataGenerator.PackGenerator getBuiltinDatapack(boolean bl, String string) {
-        Path path = this.vanillaPackOutput.getOutputFolder(PackOutput.Target.DATA_PACK).resolve("minecraft").resolve("datapacks").resolve(string);
-        return new DataGenerator.PackGenerator(bl, string, new PackOutput(path));
+    public DataGenerator.PackGenerator getBuiltinDatapack(final boolean toRun, final String packId) {
+        Path packOutputDir = this.vanillaPackOutput.getOutputFolder(PackOutput.Target.DATA_PACK).resolve("minecraft").resolve("datapacks").resolve(packId);
+        return new DataGenerator.PackGenerator(toRun, packId, new PackOutput(packOutputDir));
     }
 
     static {
@@ -67,24 +67,24 @@ public class DataGenerator {
         private final String providerPrefix;
         private final PackOutput output;
 
-        PackGenerator(final boolean bl, final String string, final PackOutput packOutput) {
-            this.toRun = bl;
-            this.providerPrefix = string;
-            this.output = packOutput;
+        private PackGenerator(final boolean toRun, final String providerPrefix, final PackOutput output) {
+            this.toRun = toRun;
+            this.providerPrefix = providerPrefix;
+            this.output = output;
         }
 
-        public <T extends DataProvider> T addProvider(DataProvider.Factory<T> factory) {
-            T dataProvider = factory.create(this.output);
-            String string = this.providerPrefix + "/" + dataProvider.getName();
-            if (!DataGenerator.this.allProviderIds.add(string)) {
-                throw new IllegalStateException("Duplicate provider: " + string);
+        public <T extends DataProvider> T addProvider(final DataProvider.Factory<T> factory) {
+            T provider = factory.create(this.output);
+            String providerId = this.providerPrefix + "/" + provider.getName();
+            if (!DataGenerator.this.allProviderIds.add(providerId)) {
+                throw new IllegalStateException("Duplicate provider: " + providerId);
             }
 
             if (this.toRun) {
-                DataGenerator.this.providersToRun.put(string, dataProvider);
+                DataGenerator.this.providersToRun.put(providerId, provider);
             }
 
-            return dataProvider;
+            return provider;
         }
     }
 }

@@ -19,35 +19,37 @@ public final class PatchedDataComponentMap implements DataComponentMap {
     private Reference2ObjectMap<DataComponentType<?>, Optional<?>> patch;
     private boolean copyOnWrite;
 
-    public PatchedDataComponentMap(DataComponentMap dataComponentMap) {
-        this(dataComponentMap, Reference2ObjectMaps.emptyMap(), true);
+    public PatchedDataComponentMap(final DataComponentMap prototype) {
+        this(prototype, Reference2ObjectMaps.emptyMap(), true);
     }
 
-    private PatchedDataComponentMap(DataComponentMap dataComponentMap, Reference2ObjectMap<DataComponentType<?>, Optional<?>> reference2ObjectMap, boolean bl) {
-        this.prototype = dataComponentMap;
-        this.patch = reference2ObjectMap;
-        this.copyOnWrite = bl;
+    private PatchedDataComponentMap(
+        final DataComponentMap prototype, final Reference2ObjectMap<DataComponentType<?>, Optional<?>> patch, final boolean copyOnWrite
+    ) {
+        this.prototype = prototype;
+        this.patch = patch;
+        this.copyOnWrite = copyOnWrite;
     }
 
-    public static PatchedDataComponentMap fromPatch(DataComponentMap dataComponentMap, DataComponentPatch dataComponentPatch) {
-        if (isPatchSanitized(dataComponentMap, dataComponentPatch.map)) {
-            return new PatchedDataComponentMap(dataComponentMap, dataComponentPatch.map, true);
+    public static PatchedDataComponentMap fromPatch(final DataComponentMap prototype, final DataComponentPatch patch) {
+        if (isPatchSanitized(prototype, patch.map)) {
+            return new PatchedDataComponentMap(prototype, patch.map, true);
         }
 
-        PatchedDataComponentMap patchedDataComponentMap = new PatchedDataComponentMap(dataComponentMap);
-        patchedDataComponentMap.applyPatch(dataComponentPatch);
-        return patchedDataComponentMap;
+        PatchedDataComponentMap map = new PatchedDataComponentMap(prototype);
+        map.applyPatch(patch);
+        return map;
     }
 
-    private static boolean isPatchSanitized(DataComponentMap dataComponentMap, Reference2ObjectMap<DataComponentType<?>, Optional<?>> reference2ObjectMap) {
-        for (Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(reference2ObjectMap)) {
-            Object object = dataComponentMap.get(entry.getKey());
-            Optional<?> optional = entry.getValue();
-            if (optional.isPresent() && optional.get().equals(object)) {
+    private static boolean isPatchSanitized(final DataComponentMap prototype, final Reference2ObjectMap<DataComponentType<?>, Optional<?>> patch) {
+        for (Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(patch)) {
+            Object defaultValue = prototype.get(entry.getKey());
+            Optional<?> value = entry.getValue();
+            if (value.isPresent() && value.get().equals(defaultValue)) {
                 return false;
             }
 
-            if (optional.isEmpty() && object == null) {
+            if (value.isEmpty() && defaultValue == null) {
                 return false;
             }
         }
@@ -56,72 +58,72 @@ public final class PatchedDataComponentMap implements DataComponentMap {
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        Optional<? extends T> optional = (Optional<? extends T>)this.patch.get(dataComponentType);
-        return (T)(optional != null ? optional.orElse(null) : this.prototype.get(dataComponentType));
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        Optional<? extends T> value = (Optional<? extends T>)this.patch.get(type);
+        return (T)(value != null ? value.orElse(null) : this.prototype.get(type));
     }
 
-    public boolean hasNonDefault(DataComponentType<?> dataComponentType) {
-        return this.patch.containsKey(dataComponentType);
+    public boolean hasNonDefault(final DataComponentType<?> type) {
+        return this.patch.containsKey(type);
     }
 
-    public <T> @Nullable T set(DataComponentType<T> dataComponentType, @Nullable T object) {
+    public <T> @Nullable T set(final DataComponentType<T> type, final @Nullable T value) {
         this.ensureMapOwnership();
-        T object2 = this.prototype.get(dataComponentType);
-        Optional<T> optional;
-        if (Objects.equals(object, object2)) {
-            optional = (Optional<T>)this.patch.remove(dataComponentType);
+        T defaultValue = this.prototype.get(type);
+        Optional<T> lastValue;
+        if (Objects.equals(value, defaultValue)) {
+            lastValue = (Optional<T>)this.patch.remove(type);
         } else {
-            optional = (Optional<T>)this.patch.put(dataComponentType, Optional.ofNullable(object));
+            lastValue = (Optional<T>)this.patch.put(type, Optional.ofNullable(value));
         }
 
-        return optional != null ? optional.orElse(object2) : object2;
+        return lastValue != null ? lastValue.orElse(defaultValue) : defaultValue;
     }
 
-    public <T> @Nullable T set(TypedDataComponent<T> typedDataComponent) {
-        return this.set(typedDataComponent.type(), typedDataComponent.value());
+    public <T> @Nullable T set(final TypedDataComponent<T> value) {
+        return this.set(value.type(), value.value());
     }
 
-    public <T> @Nullable T remove(DataComponentType<? extends T> dataComponentType) {
+    public <T> @Nullable T remove(final DataComponentType<? extends T> type) {
         this.ensureMapOwnership();
-        T object = this.prototype.get(dataComponentType);
-        Optional<? extends T> optional;
-        if (object != null) {
-            optional = (Optional<? extends T>)this.patch.put(dataComponentType, Optional.empty());
+        T defaultValue = this.prototype.get(type);
+        Optional<? extends T> lastValue;
+        if (defaultValue != null) {
+            lastValue = (Optional<? extends T>)this.patch.put(type, Optional.empty());
         } else {
-            optional = (Optional<? extends T>)this.patch.remove(dataComponentType);
+            lastValue = (Optional<? extends T>)this.patch.remove(type);
         }
 
-        return (T)(optional != null ? optional.orElse(null) : object);
+        return (T)(lastValue != null ? lastValue.orElse(null) : defaultValue);
     }
 
-    public void applyPatch(DataComponentPatch dataComponentPatch) {
+    public void applyPatch(final DataComponentPatch patch) {
         this.ensureMapOwnership();
 
-        for (Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(dataComponentPatch.map)) {
+        for (Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(patch.map)) {
             this.applyPatch(entry.getKey(), entry.getValue());
         }
     }
 
-    private void applyPatch(DataComponentType<?> dataComponentType, Optional<?> optional) {
-        Object object = this.prototype.get(dataComponentType);
-        if (optional.isPresent()) {
-            if (optional.get().equals(object)) {
-                this.patch.remove(dataComponentType);
+    private void applyPatch(final DataComponentType<?> type, final Optional<?> value) {
+        Object defaultValue = this.prototype.get(type);
+        if (value.isPresent()) {
+            if (value.get().equals(defaultValue)) {
+                this.patch.remove(type);
             } else {
-                this.patch.put(dataComponentType, optional);
+                this.patch.put(type, value);
             }
-        } else if (object != null) {
-            this.patch.put(dataComponentType, Optional.empty());
+        } else if (defaultValue != null) {
+            this.patch.put(type, Optional.empty());
         } else {
-            this.patch.remove(dataComponentType);
+            this.patch.remove(type);
         }
     }
 
-    public void restorePatch(DataComponentPatch dataComponentPatch) {
+    public void restorePatch(final DataComponentPatch patch) {
         this.ensureMapOwnership();
         this.patch.clear();
-        this.patch.putAll(dataComponentPatch.map);
+        this.patch.putAll(patch.map);
     }
 
     public void clearPatch() {
@@ -129,9 +131,9 @@ public final class PatchedDataComponentMap implements DataComponentMap {
         this.patch.clear();
     }
 
-    public void setAll(DataComponentMap dataComponentMap) {
-        for (TypedDataComponent<?> typedDataComponent : dataComponentMap) {
-            typedDataComponent.applyTo(this);
+    public void setAll(final DataComponentMap components) {
+        for (TypedDataComponent<?> entry : components) {
+            entry.applyTo(this);
         }
     }
 
@@ -148,18 +150,18 @@ public final class PatchedDataComponentMap implements DataComponentMap {
             return this.prototype.keySet();
         }
 
-        Set<DataComponentType<?>> set = new ReferenceArraySet<>(this.prototype.keySet());
+        Set<DataComponentType<?>> components = new ReferenceArraySet<>(this.prototype.keySet());
 
         for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(this.patch)) {
-            Optional<?> optional = entry.getValue();
-            if (optional.isPresent()) {
-                set.add(entry.getKey());
+            Optional<?> value = entry.getValue();
+            if (value.isPresent()) {
+                components.add(entry.getKey());
             } else {
-                set.remove(entry.getKey());
+                components.remove(entry.getKey());
             }
         }
 
-        return set;
+        return components;
     }
 
     @Override
@@ -168,36 +170,36 @@ public final class PatchedDataComponentMap implements DataComponentMap {
             return this.prototype.iterator();
         }
 
-        List<TypedDataComponent<?>> list = new ArrayList<>(this.patch.size() + this.prototype.size());
+        List<TypedDataComponent<?>> components = new ArrayList<>(this.patch.size() + this.prototype.size());
 
         for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(this.patch)) {
             if (entry.getValue().isPresent()) {
-                list.add(TypedDataComponent.createUnchecked(entry.getKey(), entry.getValue().get()));
+                components.add(TypedDataComponent.createUnchecked(entry.getKey(), entry.getValue().get()));
             }
         }
 
-        for (TypedDataComponent<?> typedDataComponent : this.prototype) {
-            if (!this.patch.containsKey(typedDataComponent.type())) {
-                list.add(typedDataComponent);
+        for (TypedDataComponent<?> component : this.prototype) {
+            if (!this.patch.containsKey(component.type())) {
+                components.add(component);
             }
         }
 
-        return list.iterator();
+        return components.iterator();
     }
 
     @Override
     public int size() {
-        int i = this.prototype.size();
+        int size = this.prototype.size();
 
         for (it.unimi.dsi.fastutil.objects.Reference2ObjectMap.Entry<DataComponentType<?>, Optional<?>> entry : Reference2ObjectMaps.fastIterable(this.patch)) {
-            boolean bl = entry.getValue().isPresent();
-            boolean bl2 = this.prototype.has(entry.getKey());
-            if (bl != bl2) {
-                i += bl ? 1 : -1;
+            boolean inPatch = entry.getValue().isPresent();
+            boolean inPrototype = this.prototype.has(entry.getKey());
+            if (inPatch != inPrototype) {
+                size += inPatch ? 1 : -1;
             }
         }
 
-        return i;
+        return size;
     }
 
     public DataComponentPatch asPatch() {
@@ -219,12 +221,10 @@ public final class PatchedDataComponentMap implements DataComponentMap {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object
+    public boolean equals(final Object obj) {
+        return this == obj
             ? true
-            : object instanceof PatchedDataComponentMap patchedDataComponentMap
-                && this.prototype.equals(patchedDataComponentMap.prototype)
-                && this.patch.equals(patchedDataComponentMap.patch);
+            : obj instanceof PatchedDataComponentMap otherMap && this.prototype.equals(otherMap.prototype) && this.patch.equals(otherMap.patch);
     }
 
     @Override

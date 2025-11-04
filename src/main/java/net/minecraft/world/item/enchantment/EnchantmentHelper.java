@@ -11,7 +11,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryAccess;
@@ -23,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -46,335 +46,337 @@ import org.apache.commons.lang3.mutable.MutableObject;
 import org.jspecify.annotations.Nullable;
 
 public class EnchantmentHelper {
-    public static int getItemEnchantmentLevel(Holder<Enchantment> holder, ItemStack itemStack) {
-        ItemEnchantments itemEnchantments = itemStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        return itemEnchantments.getLevel(holder);
+    public static int getItemEnchantmentLevel(final Holder<Enchantment> enchantment, final ItemStack piece) {
+        ItemEnchantments enchantments = piece.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        return enchantments.getLevel(enchantment);
     }
 
-    public static ItemEnchantments updateEnchantments(ItemStack itemStack, Consumer<ItemEnchantments.Mutable> consumer) {
-        DataComponentType<ItemEnchantments> dataComponentType = getComponentType(itemStack);
-        ItemEnchantments itemEnchantments = itemStack.get(dataComponentType);
-        if (itemEnchantments == null) {
+    public static ItemEnchantments updateEnchantments(final ItemStack itemStack, final Consumer<ItemEnchantments.Mutable> consumer) {
+        DataComponentType<ItemEnchantments> componentType = getComponentType(itemStack);
+        ItemEnchantments oldEnchantments = itemStack.get(componentType);
+        if (oldEnchantments == null) {
             return ItemEnchantments.EMPTY;
         }
 
-        ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(itemEnchantments);
-        consumer.accept(mutable);
-        ItemEnchantments itemEnchantments2 = mutable.toImmutable();
-        itemStack.set(dataComponentType, itemEnchantments2);
-        return itemEnchantments2;
+        ItemEnchantments.Mutable mutableEnchantments = new ItemEnchantments.Mutable(oldEnchantments);
+        consumer.accept(mutableEnchantments);
+        ItemEnchantments newEnchantments = mutableEnchantments.toImmutable();
+        itemStack.set(componentType, newEnchantments);
+        return newEnchantments;
     }
 
-    public static boolean canStoreEnchantments(ItemStack itemStack) {
+    public static boolean canStoreEnchantments(final ItemStack itemStack) {
         return itemStack.has(getComponentType(itemStack));
     }
 
-    public static void setEnchantments(ItemStack itemStack, ItemEnchantments itemEnchantments) {
-        itemStack.set(getComponentType(itemStack), itemEnchantments);
+    public static void setEnchantments(final ItemStack itemStack, final ItemEnchantments enchantments) {
+        itemStack.set(getComponentType(itemStack), enchantments);
     }
 
-    public static ItemEnchantments getEnchantmentsForCrafting(ItemStack itemStack) {
+    public static ItemEnchantments getEnchantmentsForCrafting(final ItemStack itemStack) {
         return itemStack.getOrDefault(getComponentType(itemStack), ItemEnchantments.EMPTY);
     }
 
-    private static DataComponentType<ItemEnchantments> getComponentType(ItemStack itemStack) {
+    private static DataComponentType<ItemEnchantments> getComponentType(final ItemStack itemStack) {
         return itemStack.is(Items.ENCHANTED_BOOK) ? DataComponents.STORED_ENCHANTMENTS : DataComponents.ENCHANTMENTS;
     }
 
-    public static boolean hasAnyEnchantments(ItemStack itemStack) {
+    public static boolean hasAnyEnchantments(final ItemStack itemStack) {
         return !itemStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty()
             || !itemStack.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty();
     }
 
-    public static int processDurabilityChange(ServerLevel serverLevel, ItemStack itemStack, int i) {
-        MutableFloat mutableFloat = new MutableFloat(i);
-        runIterationOnItem(itemStack, (holder, ix) -> holder.value().modifyDurabilityChange(serverLevel, ix, itemStack, mutableFloat));
-        return mutableFloat.intValue();
+    public static int processDurabilityChange(final ServerLevel serverLevel, final ItemStack itemStack, final int amount) {
+        MutableFloat modifiedAmount = new MutableFloat(amount);
+        runIterationOnItem(itemStack, (enchantment, level) -> enchantment.value().modifyDurabilityChange(serverLevel, level, itemStack, modifiedAmount));
+        return modifiedAmount.intValue();
     }
 
-    public static int processAmmoUse(ServerLevel serverLevel, ItemStack itemStack, ItemStack itemStack2, int i) {
-        MutableFloat mutableFloat = new MutableFloat(i);
-        runIterationOnItem(itemStack, (holder, ix) -> holder.value().modifyAmmoCount(serverLevel, ix, itemStack2, mutableFloat));
-        return mutableFloat.intValue();
+    public static int processAmmoUse(final ServerLevel serverLevel, final ItemStack weapon, final ItemStack ammo, final int amount) {
+        MutableFloat modifiedAmount = new MutableFloat(amount);
+        runIterationOnItem(weapon, (enchantment, level) -> enchantment.value().modifyAmmoCount(serverLevel, level, ammo, modifiedAmount));
+        return modifiedAmount.intValue();
     }
 
-    public static int processBlockExperience(ServerLevel serverLevel, ItemStack itemStack, int i) {
-        MutableFloat mutableFloat = new MutableFloat(i);
-        runIterationOnItem(itemStack, (holder, ix) -> holder.value().modifyBlockExperience(serverLevel, ix, itemStack, mutableFloat));
-        return mutableFloat.intValue();
+    public static int processBlockExperience(final ServerLevel serverLevel, final ItemStack itemStack, final int amount) {
+        MutableFloat modifiedAmount = new MutableFloat(amount);
+        runIterationOnItem(itemStack, (enchantment, level) -> enchantment.value().modifyBlockExperience(serverLevel, level, itemStack, modifiedAmount));
+        return modifiedAmount.intValue();
     }
 
-    public static int processMobExperience(ServerLevel serverLevel, @Nullable Entity entity, Entity entity2, int i) {
-        if (entity instanceof LivingEntity livingEntity) {
-            MutableFloat mutableFloat = new MutableFloat(i);
+    public static int processMobExperience(final ServerLevel serverLevel, final @Nullable Entity killer, final Entity killed, final int amount) {
+        if (killer instanceof LivingEntity livingKiller) {
+            MutableFloat modifiedAmount = new MutableFloat(amount);
             runIterationOnEquipment(
-                livingEntity,
-                (holder, ix, enchantedItemInUse) -> holder.value().modifyMobExperience(serverLevel, ix, enchantedItemInUse.itemStack(), entity2, mutableFloat)
+                livingKiller,
+                (enchantment, level, item) -> enchantment.value().modifyMobExperience(serverLevel, level, item.itemStack(), killed, modifiedAmount)
             );
-            return mutableFloat.intValue();
+            return modifiedAmount.intValue();
         } else {
-            return i;
+            return amount;
         }
     }
 
-    public static ItemStack createBook(EnchantmentInstance enchantmentInstance) {
+    public static ItemStack createBook(final EnchantmentInstance enchant) {
         ItemStack itemStack = new ItemStack(Items.ENCHANTED_BOOK);
-        itemStack.enchant(enchantmentInstance.enchantment(), enchantmentInstance.level());
+        itemStack.enchant(enchant.enchantment(), enchant.level());
         return itemStack;
     }
 
-    private static void runIterationOnItem(ItemStack itemStack, EnchantmentHelper.EnchantmentVisitor enchantmentVisitor) {
-        ItemEnchantments itemEnchantments = itemStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+    private static void runIterationOnItem(final ItemStack piece, final EnchantmentHelper.EnchantmentVisitor method) {
+        ItemEnchantments enchantments = piece.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
 
-        for (Entry<Holder<Enchantment>> entry : itemEnchantments.entrySet()) {
-            enchantmentVisitor.accept(entry.getKey(), entry.getIntValue());
+        for (Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+            method.accept(entry.getKey(), entry.getIntValue());
         }
     }
 
     private static void runIterationOnItem(
-        ItemStack itemStack, EquipmentSlot equipmentSlot, LivingEntity livingEntity, EnchantmentHelper.EnchantmentInSlotVisitor enchantmentInSlotVisitor
+        final ItemStack piece, final EquipmentSlot slot, final LivingEntity owner, final EnchantmentHelper.EnchantmentInSlotVisitor method
     ) {
-        if (!itemStack.isEmpty()) {
-            ItemEnchantments itemEnchantments = itemStack.get(DataComponents.ENCHANTMENTS);
+        if (!piece.isEmpty()) {
+            ItemEnchantments itemEnchantments = piece.get(DataComponents.ENCHANTMENTS);
             if (itemEnchantments != null && !itemEnchantments.isEmpty()) {
-                EnchantedItemInUse enchantedItemInUse = new EnchantedItemInUse(itemStack, equipmentSlot, livingEntity);
+                EnchantedItemInUse itemInUse = new EnchantedItemInUse(piece, slot, owner);
 
                 for (Entry<Holder<Enchantment>> entry : itemEnchantments.entrySet()) {
-                    Holder<Enchantment> holder = entry.getKey();
-                    if (holder.value().matchingSlot(equipmentSlot)) {
-                        enchantmentInSlotVisitor.accept(holder, entry.getIntValue(), enchantedItemInUse);
+                    Holder<Enchantment> enchantment = entry.getKey();
+                    if (enchantment.value().matchingSlot(slot)) {
+                        method.accept(enchantment, entry.getIntValue(), itemInUse);
                     }
                 }
             }
         }
     }
 
-    private static void runIterationOnEquipment(LivingEntity livingEntity, EnchantmentHelper.EnchantmentInSlotVisitor enchantmentInSlotVisitor) {
-        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-            runIterationOnItem(livingEntity.getItemBySlot(equipmentSlot), equipmentSlot, livingEntity, enchantmentInSlotVisitor);
+    private static void runIterationOnEquipment(final LivingEntity owner, final EnchantmentHelper.EnchantmentInSlotVisitor method) {
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            runIterationOnItem(owner.getItemBySlot(slot), slot, owner, method);
         }
     }
 
-    public static boolean isImmuneToDamage(ServerLevel serverLevel, LivingEntity livingEntity, DamageSource damageSource) {
-        MutableBoolean mutableBoolean = new MutableBoolean();
+    public static boolean isImmuneToDamage(final ServerLevel serverLevel, final LivingEntity victim, final DamageSource source) {
+        MutableBoolean result = new MutableBoolean();
         runIterationOnEquipment(
-            livingEntity,
-            (holder, i, enchantedItemInUse) -> mutableBoolean.setValue(
-                mutableBoolean.isTrue() || holder.value().isImmuneToDamage(serverLevel, i, livingEntity, damageSource)
-            )
+            victim, (enchantment, level, item) -> result.setValue(result.isTrue() || enchantment.value().isImmuneToDamage(serverLevel, level, victim, source))
         );
-        return mutableBoolean.isTrue();
+        return result.isTrue();
     }
 
-    public static float getDamageProtection(ServerLevel serverLevel, LivingEntity livingEntity, DamageSource damageSource) {
-        MutableFloat mutableFloat = new MutableFloat(0.0F);
+    public static float getDamageProtection(final ServerLevel serverLevel, final LivingEntity victim, final DamageSource source) {
+        MutableFloat result = new MutableFloat(0.0F);
         runIterationOnEquipment(
-            livingEntity,
-            (holder, i, enchantedItemInUse) -> holder.value()
-                .modifyDamageProtection(serverLevel, i, enchantedItemInUse.itemStack(), livingEntity, damageSource, mutableFloat)
+            victim, (enchantment, level, item) -> enchantment.value().modifyDamageProtection(serverLevel, level, item.itemStack(), victim, source, result)
         );
-        return mutableFloat.floatValue();
+        return result.floatValue();
     }
 
-    public static float modifyDamage(ServerLevel serverLevel, ItemStack itemStack, Entity entity, DamageSource damageSource, float f) {
-        MutableFloat mutableFloat = new MutableFloat(f);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyDamage(serverLevel, i, itemStack, entity, damageSource, mutableFloat));
-        return mutableFloat.floatValue();
+    public static float modifyDamage(
+        final ServerLevel serverLevel, final ItemStack itemStack, final Entity victim, final DamageSource damageSource, final float damage
+    ) {
+        MutableFloat result = new MutableFloat(damage);
+        runIterationOnItem(itemStack, (enchantment, level) -> enchantment.value().modifyDamage(serverLevel, level, itemStack, victim, damageSource, result));
+        return result.floatValue();
     }
 
-    public static float modifyFallBasedDamage(ServerLevel serverLevel, ItemStack itemStack, Entity entity, DamageSource damageSource, float f) {
-        MutableFloat mutableFloat = new MutableFloat(f);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyFallBasedDamage(serverLevel, i, itemStack, entity, damageSource, mutableFloat));
-        return mutableFloat.floatValue();
+    public static float modifyFallBasedDamage(
+        final ServerLevel serverLevel, final ItemStack itemStack, final Entity victim, final DamageSource damageSource, final float damage
+    ) {
+        MutableFloat result = new MutableFloat(damage);
+        runIterationOnItem(
+            itemStack, (enchantment, level) -> enchantment.value().modifyFallBasedDamage(serverLevel, level, itemStack, victim, damageSource, result)
+        );
+        return result.floatValue();
     }
 
-    public static float modifyArmorEffectiveness(ServerLevel serverLevel, ItemStack itemStack, Entity entity, DamageSource damageSource, float f) {
-        MutableFloat mutableFloat = new MutableFloat(f);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyArmorEffectivness(serverLevel, i, itemStack, entity, damageSource, mutableFloat));
-        return mutableFloat.floatValue();
+    public static float modifyArmorEffectiveness(
+        final ServerLevel serverLevel, final ItemStack itemStack, final Entity victim, final DamageSource damageSource, final float armorFraction
+    ) {
+        MutableFloat result = new MutableFloat(armorFraction);
+        runIterationOnItem(
+            itemStack, (enchantment, level) -> enchantment.value().modifyArmorEffectivness(serverLevel, level, itemStack, victim, damageSource, result)
+        );
+        return result.floatValue();
     }
 
-    public static float modifyKnockback(ServerLevel serverLevel, ItemStack itemStack, Entity entity, DamageSource damageSource, float f) {
-        MutableFloat mutableFloat = new MutableFloat(f);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyKnockback(serverLevel, i, itemStack, entity, damageSource, mutableFloat));
-        return mutableFloat.floatValue();
+    public static float modifyKnockback(
+        final ServerLevel serverLevel, final ItemStack itemStack, final Entity victim, final DamageSource damageSource, final float knockback
+    ) {
+        MutableFloat result = new MutableFloat(knockback);
+        runIterationOnItem(itemStack, (enchantment, level) -> enchantment.value().modifyKnockback(serverLevel, level, itemStack, victim, damageSource, result));
+        return result.floatValue();
     }
 
-    public static void doPostAttackEffects(ServerLevel serverLevel, Entity entity, DamageSource damageSource) {
-        if (damageSource.getEntity() instanceof LivingEntity livingEntity) {
-            doPostAttackEffectsWithItemSource(serverLevel, entity, damageSource, livingEntity.getWeaponItem());
+    public static void doPostAttackEffects(final ServerLevel serverLevel, final Entity victim, final DamageSource damageSource) {
+        if (damageSource.getEntity() instanceof LivingEntity attacker) {
+            doPostAttackEffectsWithItemSource(serverLevel, victim, damageSource, attacker.getWeaponItem());
         } else {
-            doPostAttackEffectsWithItemSource(serverLevel, entity, damageSource, null);
+            doPostAttackEffectsWithItemSource(serverLevel, victim, damageSource, null);
         }
     }
 
-    public static void doLungeEffects(ServerLevel serverLevel, Entity entity) {
-        if (entity instanceof LivingEntity livingEntity) {
+    public static void doLungeEffects(final ServerLevel serverLevel, final Entity entity) {
+        if (entity instanceof LivingEntity user) {
             runIterationOnItem(
                 entity.getWeaponItem(),
                 EquipmentSlot.MAINHAND,
-                livingEntity,
-                (holder, i, enchantedItemInUse) -> holder.value().doLunge(serverLevel, i, enchantedItemInUse, entity)
+                user,
+                (enchantment, level, item) -> enchantment.value().doLunge(serverLevel, level, item, entity)
             );
         }
     }
 
-    public static void doPostAttackEffectsWithItemSource(ServerLevel serverLevel, Entity entity, DamageSource damageSource, @Nullable ItemStack itemStack) {
-        doPostAttackEffectsWithItemSourceOnBreak(serverLevel, entity, damageSource, itemStack, null);
+    public static void doPostAttackEffectsWithItemSource(
+        final ServerLevel serverLevel, final Entity victim, final DamageSource damageSource, final @Nullable ItemStack source
+    ) {
+        doPostAttackEffectsWithItemSourceOnBreak(serverLevel, victim, damageSource, source, null);
     }
 
     public static void doPostAttackEffectsWithItemSourceOnBreak(
-        ServerLevel serverLevel, Entity entity, DamageSource damageSource, @Nullable ItemStack itemStack, @Nullable Consumer<Item> consumer
+        final ServerLevel serverLevel,
+        final Entity victim,
+        final DamageSource damageSource,
+        final @Nullable ItemStack source,
+        final @Nullable Consumer<Item> attackerlessOnBreak
     ) {
-        if (entity instanceof LivingEntity livingEntity) {
+        if (victim instanceof LivingEntity livingVictim) {
             runIterationOnEquipment(
-                livingEntity,
-                (holder, i, enchantedItemInUse) -> holder.value()
-                    .doPostAttack(serverLevel, i, enchantedItemInUse, EnchantmentTarget.VICTIM, entity, damageSource)
+                livingVictim,
+                (enchantment, level, item) -> enchantment.value().doPostAttack(serverLevel, level, item, EnchantmentTarget.VICTIM, victim, damageSource)
             );
         }
 
-        if (itemStack != null) {
-            if (damageSource.getEntity() instanceof LivingEntity livingEntity2) {
+        if (source != null) {
+            if (damageSource.getEntity() instanceof LivingEntity attacker) {
                 runIterationOnItem(
-                    itemStack,
+                    source,
                     EquipmentSlot.MAINHAND,
-                    livingEntity2,
-                    (holder, i, enchantedItemInUse) -> holder.value()
-                        .doPostAttack(serverLevel, i, enchantedItemInUse, EnchantmentTarget.ATTACKER, entity, damageSource)
+                    attacker,
+                    (enchantment, level, item) -> enchantment.value().doPostAttack(serverLevel, level, item, EnchantmentTarget.ATTACKER, victim, damageSource)
                 );
-            } else if (consumer != null) {
-                EnchantedItemInUse enchantedItemInUse = new EnchantedItemInUse(itemStack, null, null, consumer);
+            } else if (attackerlessOnBreak != null) {
+                EnchantedItemInUse item = new EnchantedItemInUse(source, null, null, attackerlessOnBreak);
                 runIterationOnItem(
-                    itemStack, (holder, i) -> holder.value().doPostAttack(serverLevel, i, enchantedItemInUse, EnchantmentTarget.ATTACKER, entity, damageSource)
+                    source,
+                    (enchantment, level) -> enchantment.value().doPostAttack(serverLevel, level, item, EnchantmentTarget.ATTACKER, victim, damageSource)
                 );
             }
         }
     }
 
-    public static void runLocationChangedEffects(ServerLevel serverLevel, LivingEntity livingEntity) {
-        runIterationOnEquipment(
-            livingEntity, (holder, i, enchantedItemInUse) -> holder.value().runLocationChangedEffects(serverLevel, i, enchantedItemInUse, livingEntity)
-        );
+    public static void runLocationChangedEffects(final ServerLevel serverLevel, final LivingEntity entity) {
+        runIterationOnEquipment(entity, (enchantment, level, item) -> enchantment.value().runLocationChangedEffects(serverLevel, level, item, entity));
     }
 
-    public static void runLocationChangedEffects(ServerLevel serverLevel, ItemStack itemStack, LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
-        runIterationOnItem(
-            itemStack,
-            equipmentSlot,
-            livingEntity,
-            (holder, i, enchantedItemInUse) -> holder.value().runLocationChangedEffects(serverLevel, i, enchantedItemInUse, livingEntity)
-        );
+    public static void runLocationChangedEffects(final ServerLevel serverLevel, final ItemStack stack, final LivingEntity entity, final EquipmentSlot slot) {
+        runIterationOnItem(stack, slot, entity, (enchantment, level, item) -> enchantment.value().runLocationChangedEffects(serverLevel, level, item, entity));
     }
 
-    public static void stopLocationBasedEffects(LivingEntity livingEntity) {
-        runIterationOnEquipment(livingEntity, (holder, i, enchantedItemInUse) -> holder.value().stopLocationBasedEffects(i, enchantedItemInUse, livingEntity));
+    public static void stopLocationBasedEffects(final LivingEntity entity) {
+        runIterationOnEquipment(entity, (enchantment, level, item) -> enchantment.value().stopLocationBasedEffects(level, item, entity));
     }
 
-    public static void stopLocationBasedEffects(ItemStack itemStack, LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
-        runIterationOnItem(
-            itemStack,
-            equipmentSlot,
-            livingEntity,
-            (holder, i, enchantedItemInUse) -> holder.value().stopLocationBasedEffects(i, enchantedItemInUse, livingEntity)
-        );
+    public static void stopLocationBasedEffects(final ItemStack stack, final LivingEntity entity, final EquipmentSlot slot) {
+        runIterationOnItem(stack, slot, entity, (enchantment, level, item) -> enchantment.value().stopLocationBasedEffects(level, item, entity));
     }
 
-    public static void tickEffects(ServerLevel serverLevel, LivingEntity livingEntity) {
-        runIterationOnEquipment(livingEntity, (holder, i, enchantedItemInUse) -> holder.value().tick(serverLevel, i, enchantedItemInUse, livingEntity));
+    public static void tickEffects(final ServerLevel serverLevel, final LivingEntity entity) {
+        runIterationOnEquipment(entity, (enchantment, level, item) -> enchantment.value().tick(serverLevel, level, item, entity));
     }
 
-    public static int getEnchantmentLevel(Holder<Enchantment> holder, LivingEntity livingEntity) {
-        Iterable<ItemStack> iterable = holder.value().getSlotItems(livingEntity).values();
-        int i = 0;
+    public static int getEnchantmentLevel(final Holder<Enchantment> enchantment, final LivingEntity entity) {
+        Iterable<ItemStack> allowedSlots = enchantment.value().getSlotItems(entity).values();
+        int bestLevel = 0;
 
-        for (ItemStack itemStack : iterable) {
-            int j = getItemEnchantmentLevel(holder, itemStack);
-            if (j > i) {
-                i = j;
+        for (ItemStack piece : allowedSlots) {
+            int newLevel = getItemEnchantmentLevel(enchantment, piece);
+            if (newLevel > bestLevel) {
+                bestLevel = newLevel;
             }
         }
 
-        return i;
+        return bestLevel;
     }
 
-    public static int processProjectileCount(ServerLevel serverLevel, ItemStack itemStack, Entity entity, int i) {
-        MutableFloat mutableFloat = new MutableFloat(i);
-        runIterationOnItem(itemStack, (holder, ix) -> holder.value().modifyProjectileCount(serverLevel, ix, itemStack, entity, mutableFloat));
-        return Math.max(0, mutableFloat.intValue());
+    public static int processProjectileCount(final ServerLevel serverLevel, final ItemStack weapon, final Entity shooter, final int count) {
+        MutableFloat modifiedCount = new MutableFloat(count);
+        runIterationOnItem(weapon, (enchantment, level) -> enchantment.value().modifyProjectileCount(serverLevel, level, weapon, shooter, modifiedCount));
+        return Math.max(0, modifiedCount.intValue());
     }
 
-    public static float processProjectileSpread(ServerLevel serverLevel, ItemStack itemStack, Entity entity, float f) {
-        MutableFloat mutableFloat = new MutableFloat(f);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyProjectileSpread(serverLevel, i, itemStack, entity, mutableFloat));
-        return Math.max(0.0F, mutableFloat.floatValue());
+    public static float processProjectileSpread(final ServerLevel serverLevel, final ItemStack weapon, final Entity shooter, final float angle) {
+        MutableFloat modifiedAngle = new MutableFloat(angle);
+        runIterationOnItem(weapon, (enchantment, level) -> enchantment.value().modifyProjectileSpread(serverLevel, level, weapon, shooter, modifiedAngle));
+        return Math.max(0.0F, modifiedAngle.floatValue());
     }
 
-    public static int getPiercingCount(ServerLevel serverLevel, ItemStack itemStack, ItemStack itemStack2) {
-        MutableFloat mutableFloat = new MutableFloat(0.0F);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyPiercingCount(serverLevel, i, itemStack2, mutableFloat));
-        return Math.max(0, mutableFloat.intValue());
+    public static int getPiercingCount(final ServerLevel serverLevel, final ItemStack weapon, final ItemStack ammo) {
+        MutableFloat modifiedAmount = new MutableFloat(0.0F);
+        runIterationOnItem(weapon, (enchantment, level) -> enchantment.value().modifyPiercingCount(serverLevel, level, ammo, modifiedAmount));
+        return Math.max(0, modifiedAmount.intValue());
     }
 
-    public static void onProjectileSpawned(ServerLevel serverLevel, ItemStack itemStack, Projectile projectile, Consumer<Item> consumer) {
-        LivingEntity livingEntity2 = projectile.getOwner() instanceof LivingEntity livingEntity ? livingEntity : null;
-        EnchantedItemInUse enchantedItemInUse = new EnchantedItemInUse(itemStack, null, livingEntity2, consumer);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().onProjectileSpawned(serverLevel, i, enchantedItemInUse, projectile));
+    public static void onProjectileSpawned(
+        final ServerLevel serverLevel, final ItemStack weapon, final Projectile projectileEntity, final Consumer<Item> onBreak
+    ) {
+        LivingEntity owner = projectileEntity.getOwner() instanceof LivingEntity le ? le : null;
+        EnchantedItemInUse item = new EnchantedItemInUse(weapon, null, owner, onBreak);
+        runIterationOnItem(weapon, (enchantment, level) -> enchantment.value().onProjectileSpawned(serverLevel, level, item, projectileEntity));
     }
 
     public static void onHitBlock(
-        ServerLevel serverLevel,
-        ItemStack itemStack,
-        @Nullable LivingEntity livingEntity,
-        Entity entity,
-        @Nullable EquipmentSlot equipmentSlot,
-        Vec3 vec3,
-        BlockState blockState,
-        Consumer<Item> consumer
+        final ServerLevel serverLevel,
+        final ItemStack weapon,
+        final @Nullable LivingEntity owner,
+        final Entity entity,
+        final @Nullable EquipmentSlot slot,
+        final Vec3 hitLocation,
+        final BlockState hitBlock,
+        final Consumer<Item> onBreak
     ) {
-        EnchantedItemInUse enchantedItemInUse = new EnchantedItemInUse(itemStack, equipmentSlot, livingEntity, consumer);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().onHitBlock(serverLevel, i, enchantedItemInUse, entity, vec3, blockState));
+        EnchantedItemInUse item = new EnchantedItemInUse(weapon, slot, owner, onBreak);
+        runIterationOnItem(weapon, (enchantment, level) -> enchantment.value().onHitBlock(serverLevel, level, item, entity, hitLocation, hitBlock));
     }
 
-    public static int modifyDurabilityToRepairFromXp(ServerLevel serverLevel, ItemStack itemStack, int i) {
-        MutableFloat mutableFloat = new MutableFloat(i);
-        runIterationOnItem(itemStack, (holder, ix) -> holder.value().modifyDurabilityToRepairFromXp(serverLevel, ix, itemStack, mutableFloat));
-        return Math.max(0, mutableFloat.intValue());
+    public static int modifyDurabilityToRepairFromXp(final ServerLevel serverLevel, final ItemStack item, final int durability) {
+        MutableFloat modifiedDurability = new MutableFloat(durability);
+        runIterationOnItem(item, (enchantment, level) -> enchantment.value().modifyDurabilityToRepairFromXp(serverLevel, level, item, modifiedDurability));
+        return Math.max(0, modifiedDurability.intValue());
     }
 
-    public static float processEquipmentDropChance(ServerLevel serverLevel, LivingEntity livingEntity, DamageSource damageSource, float f) {
-        MutableFloat mutableFloat = new MutableFloat(f);
-        RandomSource randomSource = livingEntity.getRandom();
+    public static float processEquipmentDropChance(final ServerLevel serverLevel, final LivingEntity entity, final DamageSource killingBlow, final float chance) {
+        MutableFloat modifiedChance = new MutableFloat(chance);
+        RandomSource random = entity.getRandom();
         runIterationOnEquipment(
-            livingEntity,
-            (holder, i, enchantedItemInUse) -> {
-                LootContext lootContext = Enchantment.damageContext(serverLevel, i, livingEntity, damageSource);
-                holder.value()
+            entity,
+            (enchantment, level, item) -> {
+                LootContext context = Enchantment.damageContext(serverLevel, level, entity, killingBlow);
+                enchantment.value()
                     .getEffects(EnchantmentEffectComponents.EQUIPMENT_DROPS)
                     .forEach(
-                        targetedConditionalEffect -> {
-                            if (targetedConditionalEffect.enchanted() == EnchantmentTarget.VICTIM
-                                && targetedConditionalEffect.affected() == EnchantmentTarget.VICTIM
-                                && targetedConditionalEffect.matches(lootContext)) {
-                                mutableFloat.setValue(targetedConditionalEffect.effect().process(i, randomSource, mutableFloat.floatValue()));
+                        filteredEffect -> {
+                            if (filteredEffect.enchanted() == EnchantmentTarget.VICTIM
+                                && filteredEffect.affected() == EnchantmentTarget.VICTIM
+                                && filteredEffect.matches(context)) {
+                                modifiedChance.setValue(filteredEffect.effect().process(level, random, modifiedChance.floatValue()));
                             }
                         }
                     );
             }
         );
-        if (damageSource.getEntity() instanceof LivingEntity livingEntity2) {
+        if (killingBlow.getEntity() instanceof LivingEntity livingAttacker) {
             runIterationOnEquipment(
-                livingEntity2,
-                (holder, i, enchantedItemInUse) -> {
-                    LootContext lootContext = Enchantment.damageContext(serverLevel, i, livingEntity, damageSource);
-                    holder.value()
+                livingAttacker,
+                (enchantment, level, item) -> {
+                    LootContext context = Enchantment.damageContext(serverLevel, level, entity, killingBlow);
+                    enchantment.value()
                         .getEffects(EnchantmentEffectComponents.EQUIPMENT_DROPS)
                         .forEach(
-                            targetedConditionalEffect -> {
-                                if (targetedConditionalEffect.enchanted() == EnchantmentTarget.ATTACKER
-                                    && targetedConditionalEffect.affected() == EnchantmentTarget.VICTIM
-                                    && targetedConditionalEffect.matches(lootContext)) {
-                                    mutableFloat.setValue(targetedConditionalEffect.effect().process(i, randomSource, mutableFloat.floatValue()));
+                            filteredEffect -> {
+                                if (filteredEffect.enchanted() == EnchantmentTarget.ATTACKER
+                                    && filteredEffect.affected() == EnchantmentTarget.VICTIM
+                                    && filteredEffect.matches(context)) {
+                                    modifiedChance.setValue(filteredEffect.effect().process(level, random, modifiedChance.floatValue()));
                                 }
                             }
                         );
@@ -382,61 +384,66 @@ public class EnchantmentHelper {
             );
         }
 
-        return mutableFloat.floatValue();
+        return modifiedChance.floatValue();
     }
 
-    public static void forEachModifier(ItemStack itemStack, EquipmentSlotGroup equipmentSlotGroup, BiConsumer<Holder<Attribute>, AttributeModifier> biConsumer) {
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().getEffects(EnchantmentEffectComponents.ATTRIBUTES).forEach(enchantmentAttributeEffect -> {
-            if (((Enchantment)holder.value()).definition().slots().contains(equipmentSlotGroup)) {
-                biConsumer.accept(enchantmentAttributeEffect.attribute(), enchantmentAttributeEffect.getModifier(i, equipmentSlotGroup));
+    public static void forEachModifier(
+        final ItemStack itemStack, final EquipmentSlotGroup slot, final BiConsumer<Holder<Attribute>, AttributeModifier> consumer
+    ) {
+        runIterationOnItem(itemStack, (enchantment, level) -> enchantment.value().getEffects(EnchantmentEffectComponents.ATTRIBUTES).forEach(effect -> {
+            if (((Enchantment)enchantment.value()).definition().slots().contains(slot)) {
+                consumer.accept(effect.attribute(), effect.getModifier(level, slot));
             }
         }));
     }
 
-    public static void forEachModifier(ItemStack itemStack, EquipmentSlot equipmentSlot, BiConsumer<Holder<Attribute>, AttributeModifier> biConsumer) {
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().getEffects(EnchantmentEffectComponents.ATTRIBUTES).forEach(enchantmentAttributeEffect -> {
-            if (((Enchantment)holder.value()).matchingSlot(equipmentSlot)) {
-                biConsumer.accept(enchantmentAttributeEffect.attribute(), enchantmentAttributeEffect.getModifier(i, equipmentSlot));
+    public static void forEachModifier(final ItemStack itemStack, final EquipmentSlot slot, final BiConsumer<Holder<Attribute>, AttributeModifier> consumer) {
+        runIterationOnItem(itemStack, (enchantment, level) -> enchantment.value().getEffects(EnchantmentEffectComponents.ATTRIBUTES).forEach(effect -> {
+            if (((Enchantment)enchantment.value()).matchingSlot(slot)) {
+                consumer.accept(effect.attribute(), effect.getModifier(level, slot));
             }
         }));
     }
 
-    public static int getFishingLuckBonus(ServerLevel serverLevel, ItemStack itemStack, Entity entity) {
-        MutableFloat mutableFloat = new MutableFloat(0.0F);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyFishingLuckBonus(serverLevel, i, itemStack, entity, mutableFloat));
-        return Math.max(0, mutableFloat.intValue());
+    public static int getFishingLuckBonus(final ServerLevel serverLevel, final ItemStack rod, final Entity fisher) {
+        MutableFloat modifiedSpeed = new MutableFloat(0.0F);
+        runIterationOnItem(rod, (enchantment, level) -> enchantment.value().modifyFishingLuckBonus(serverLevel, level, rod, fisher, modifiedSpeed));
+        return Math.max(0, modifiedSpeed.intValue());
     }
 
-    public static float getFishingTimeReduction(ServerLevel serverLevel, ItemStack itemStack, Entity entity) {
-        MutableFloat mutableFloat = new MutableFloat(0.0F);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyFishingTimeReduction(serverLevel, i, itemStack, entity, mutableFloat));
-        return Math.max(0.0F, mutableFloat.floatValue());
+    public static float getFishingTimeReduction(final ServerLevel serverLevel, final ItemStack rod, final Entity fisher) {
+        MutableFloat modifiedSpeed = new MutableFloat(0.0F);
+        runIterationOnItem(rod, (enchantment, level) -> enchantment.value().modifyFishingTimeReduction(serverLevel, level, rod, fisher, modifiedSpeed));
+        return Math.max(0.0F, modifiedSpeed.floatValue());
     }
 
-    public static int getTridentReturnToOwnerAcceleration(ServerLevel serverLevel, ItemStack itemStack, Entity entity) {
-        MutableFloat mutableFloat = new MutableFloat(0.0F);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyTridentReturnToOwnerAcceleration(serverLevel, i, itemStack, entity, mutableFloat));
-        return Math.max(0, mutableFloat.intValue());
+    public static int getTridentReturnToOwnerAcceleration(final ServerLevel serverLevel, final ItemStack weapon, final Entity trident) {
+        MutableFloat modifiedAcceleration = new MutableFloat(0.0F);
+        runIterationOnItem(
+            weapon,
+            (enchantment, level) -> enchantment.value().modifyTridentReturnToOwnerAcceleration(serverLevel, level, weapon, trident, modifiedAcceleration)
+        );
+        return Math.max(0, modifiedAcceleration.intValue());
     }
 
-    public static float modifyCrossbowChargingTime(ItemStack itemStack, LivingEntity livingEntity, float f) {
-        MutableFloat mutableFloat = new MutableFloat(f);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyCrossbowChargeTime(livingEntity.getRandom(), i, mutableFloat));
-        return Math.max(0.0F, mutableFloat.floatValue());
+    public static float modifyCrossbowChargingTime(final ItemStack crossbow, final LivingEntity holder, final float time) {
+        MutableFloat modifiedTime = new MutableFloat(time);
+        runIterationOnItem(crossbow, (enchantment, level) -> enchantment.value().modifyCrossbowChargeTime(holder.getRandom(), level, modifiedTime));
+        return Math.max(0.0F, modifiedTime.floatValue());
     }
 
-    public static float getTridentSpinAttackStrength(ItemStack itemStack, LivingEntity livingEntity) {
-        MutableFloat mutableFloat = new MutableFloat(0.0F);
-        runIterationOnItem(itemStack, (holder, i) -> holder.value().modifyTridentSpinAttackStrength(livingEntity.getRandom(), i, mutableFloat));
-        return mutableFloat.floatValue();
+    public static float getTridentSpinAttackStrength(final ItemStack trident, final LivingEntity holder) {
+        MutableFloat strength = new MutableFloat(0.0F);
+        runIterationOnItem(trident, (enchantment, level) -> enchantment.value().modifyTridentSpinAttackStrength(holder.getRandom(), level, strength));
+        return strength.floatValue();
     }
 
-    public static boolean hasTag(ItemStack itemStack, TagKey<Enchantment> tagKey) {
-        ItemEnchantments itemEnchantments = itemStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+    public static boolean hasTag(final ItemStack item, final TagKey<Enchantment> tag) {
+        ItemEnchantments enchantments = item.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
 
-        for (Entry<Holder<Enchantment>> entry : itemEnchantments.entrySet()) {
-            Holder<Enchantment> holder = entry.getKey();
-            if (holder.is(tagKey)) {
+        for (Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+            Holder<Enchantment> enchantment = entry.getKey();
+            if (enchantment.is(tag)) {
                 return true;
             }
         }
@@ -444,143 +451,148 @@ public class EnchantmentHelper {
         return false;
     }
 
-    public static boolean has(ItemStack itemStack, DataComponentType<?> dataComponentType) {
-        MutableBoolean mutableBoolean = new MutableBoolean(false);
-        runIterationOnItem(itemStack, (holder, i) -> {
-            if (holder.value().effects().has(dataComponentType)) {
-                mutableBoolean.setTrue();
+    public static boolean has(final ItemStack item, final DataComponentType<?> effectType) {
+        MutableBoolean found = new MutableBoolean(false);
+        runIterationOnItem(item, (enchantment, level) -> {
+            if (enchantment.value().effects().has(effectType)) {
+                found.setTrue();
             }
         });
-        return mutableBoolean.booleanValue();
+        return found.booleanValue();
     }
 
-    public static <T> Optional<T> pickHighestLevel(ItemStack itemStack, DataComponentType<List<T>> dataComponentType) {
-        Pair<List<T>, Integer> pair = getHighestLevel(itemStack, dataComponentType);
-        if (pair != null) {
-            List<T> list = pair.getFirst();
-            int i = pair.getSecond();
-            return Optional.of(list.get(Math.min(i, list.size()) - 1));
+    public static <T> Optional<T> pickHighestLevel(final ItemStack itemStack, final DataComponentType<List<T>> componentType) {
+        Pair<List<T>, Integer> picked = getHighestLevel(itemStack, componentType);
+        if (picked != null) {
+            List<T> list = picked.getFirst();
+            int enchantmentLevel = picked.getSecond();
+            return Optional.of(list.get(Math.min(enchantmentLevel, list.size()) - 1));
         } else {
             return Optional.empty();
         }
     }
 
-    public static <T> Pair<T, Integer> getHighestLevel(ItemStack itemStack, DataComponentType<T> dataComponentType) {
-        MutableObject<Pair<T, Integer>> mutableObject = new MutableObject<>();
-        runIterationOnItem(itemStack, (holder, i) -> {
-            if (mutableObject.get() == null || mutableObject.get().getSecond() < i) {
-                T object = holder.value().effects().get(dataComponentType);
-                if (object != null) {
-                    mutableObject.setValue(Pair.of(object, i));
+    public static <T> Pair<T, Integer> getHighestLevel(final ItemStack item, final DataComponentType<T> effectType) {
+        MutableObject<Pair<T, Integer>> found = new MutableObject<>();
+        runIterationOnItem(item, (enchantment, level) -> {
+            if (found.get() == null || found.get().getSecond() < level) {
+                T effect = enchantment.value().effects().get(effectType);
+                if (effect != null) {
+                    found.setValue(Pair.of(effect, level));
                 }
             }
         });
-        return mutableObject.get();
+        return found.get();
     }
 
     public static Optional<EnchantedItemInUse> getRandomItemWith(
-        DataComponentType<?> dataComponentType, LivingEntity livingEntity, Predicate<ItemStack> predicate
+        final DataComponentType<?> componentType, final LivingEntity source, final Predicate<ItemStack> predicate
     ) {
-        List<EnchantedItemInUse> list = new ArrayList<>();
+        List<EnchantedItemInUse> items = new ArrayList<>();
 
-        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-            ItemStack itemStack = livingEntity.getItemBySlot(equipmentSlot);
-            if (predicate.test(itemStack)) {
-                ItemEnchantments itemEnchantments = itemStack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            ItemStack item = source.getItemBySlot(slot);
+            if (predicate.test(item)) {
+                ItemEnchantments enchantments = item.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
 
-                for (Entry<Holder<Enchantment>> entry : itemEnchantments.entrySet()) {
-                    Holder<Enchantment> holder = entry.getKey();
-                    if (holder.value().effects().has(dataComponentType) && holder.value().matchingSlot(equipmentSlot)) {
-                        list.add(new EnchantedItemInUse(itemStack, equipmentSlot, livingEntity));
+                for (Entry<Holder<Enchantment>> entry : enchantments.entrySet()) {
+                    Holder<Enchantment> enchantment = entry.getKey();
+                    if (enchantment.value().effects().has(componentType) && enchantment.value().matchingSlot(slot)) {
+                        items.add(new EnchantedItemInUse(item, slot, source));
                     }
                 }
             }
         }
 
-        return Util.getRandomSafe(list, livingEntity.getRandom());
+        return Util.getRandomSafe(items, source.getRandom());
     }
 
-    public static int getEnchantmentCost(RandomSource randomSource, int i, int j, ItemStack itemStack) {
+    public static int getEnchantmentCost(final RandomSource random, final int slot, int bookcases, final ItemStack itemStack) {
         Enchantable enchantable = itemStack.get(DataComponents.ENCHANTABLE);
         if (enchantable == null) {
             return 0;
         }
 
-        if (j > 15) {
-            j = 15;
+        if (bookcases > 15) {
+            bookcases = 15;
         }
 
-        int k = randomSource.nextInt(8) + 1 + (j >> 1) + randomSource.nextInt(j + 1);
-        if (i == 0) {
-            return Math.max(k / 3, 1);
+        int selected = random.nextInt(8) + 1 + (bookcases >> 1) + random.nextInt(bookcases + 1);
+        if (slot == 0) {
+            return Math.max(selected / 3, 1);
         } else {
-            return i == 1 ? k * 2 / 3 + 1 : Math.max(k, j * 2);
+            return slot == 1 ? selected * 2 / 3 + 1 : Math.max(selected, bookcases * 2);
         }
     }
 
     public static ItemStack enchantItem(
-        RandomSource randomSource, ItemStack itemStack, int i, RegistryAccess registryAccess, Optional<? extends HolderSet<Enchantment>> optional
+        final RandomSource random,
+        final ItemStack itemStack,
+        final int enchantmentCost,
+        final RegistryAccess registryAccess,
+        final Optional<? extends HolderSet<Enchantment>> set
     ) {
         return enchantItem(
-            randomSource,
+            random,
             itemStack,
-            i,
-            optional.map(HolderSet::stream)
-                .orElseGet(() -> registryAccess.lookupOrThrow(Registries.ENCHANTMENT).listElements().map(reference -> (Holder<Enchantment>)reference))
+            enchantmentCost,
+            set.map(HolderSet::stream).orElseGet(() -> registryAccess.lookupOrThrow(Registries.ENCHANTMENT).listElements().map(h -> (Holder<Enchantment>)h))
         );
     }
 
-    public static ItemStack enchantItem(RandomSource randomSource, ItemStack itemStack, int i, Stream<Holder<Enchantment>> stream) {
-        List<EnchantmentInstance> list = selectEnchantment(randomSource, itemStack, i, stream);
+    public static ItemStack enchantItem(final RandomSource random, ItemStack itemStack, final int enchantmentCost, final Stream<Holder<Enchantment>> source) {
+        List<EnchantmentInstance> enchants = selectEnchantment(random, itemStack, enchantmentCost, source);
         if (itemStack.is(Items.BOOK)) {
             itemStack = new ItemStack(Items.ENCHANTED_BOOK);
         }
 
-        for (EnchantmentInstance enchantmentInstance : list) {
-            itemStack.enchant(enchantmentInstance.enchantment(), enchantmentInstance.level());
+        for (EnchantmentInstance enchant : enchants) {
+            itemStack.enchant(enchant.enchantment(), enchant.level());
         }
 
         return itemStack;
     }
 
-    public static List<EnchantmentInstance> selectEnchantment(RandomSource randomSource, ItemStack itemStack, int i, Stream<Holder<Enchantment>> stream) {
-        List<EnchantmentInstance> list = Lists.newArrayList();
+    public static List<EnchantmentInstance> selectEnchantment(
+        final RandomSource random, final ItemStack itemStack, int enchantmentCost, final Stream<Holder<Enchantment>> source
+    ) {
+        List<EnchantmentInstance> results = Lists.newArrayList();
         Enchantable enchantable = itemStack.get(DataComponents.ENCHANTABLE);
         if (enchantable == null) {
-            return list;
+            return results;
         }
 
-        i += 1 + randomSource.nextInt(enchantable.value() / 4 + 1) + randomSource.nextInt(enchantable.value() / 4 + 1);
-        float f = (randomSource.nextFloat() + randomSource.nextFloat() - 1.0F) * 0.15F;
-        i = Mth.clamp(Math.round(i + i * f), 1, Integer.MAX_VALUE);
-        List<EnchantmentInstance> list2 = getAvailableEnchantmentResults(i, itemStack, stream);
-        if (!list2.isEmpty()) {
-            WeightedRandom.getRandomItem(randomSource, list2, EnchantmentInstance::weight).ifPresent(list::add);
+        enchantmentCost += 1 + random.nextInt(enchantable.value() / 4 + 1) + random.nextInt(enchantable.value() / 4 + 1);
+        float randomSpan = (random.nextFloat() + random.nextFloat() - 1.0F) * 0.15F;
+        enchantmentCost = Mth.clamp(Math.round(enchantmentCost + enchantmentCost * randomSpan), 1, Integer.MAX_VALUE);
+        List<EnchantmentInstance> enchantments = getAvailableEnchantmentResults(enchantmentCost, itemStack, source);
+        if (!enchantments.isEmpty()) {
+            WeightedRandom.getRandomItem(random, enchantments, EnchantmentInstance::weight).ifPresent(results::add);
 
-            while (randomSource.nextInt(50) <= i) {
-                if (!list.isEmpty()) {
-                    filterCompatibleEnchantments(list2, list.getLast());
+            while (random.nextInt(50) <= enchantmentCost) {
+                if (!results.isEmpty()) {
+                    filterCompatibleEnchantments(enchantments, results.getLast());
                 }
 
-                if (list2.isEmpty()) {
+                if (enchantments.isEmpty()) {
                     break;
                 }
 
-                WeightedRandom.getRandomItem(randomSource, list2, EnchantmentInstance::weight).ifPresent(list::add);
-                i /= 2;
+                WeightedRandom.getRandomItem(random, enchantments, EnchantmentInstance::weight).ifPresent(results::add);
+                enchantmentCost /= 2;
             }
         }
 
-        return list;
+        return results;
     }
 
-    public static void filterCompatibleEnchantments(List<EnchantmentInstance> list, EnchantmentInstance enchantmentInstance) {
-        list.removeIf(enchantmentInstance2 -> !Enchantment.areCompatible(enchantmentInstance.enchantment(), enchantmentInstance2.enchantment()));
+    public static void filterCompatibleEnchantments(final List<EnchantmentInstance> enchants, final EnchantmentInstance target) {
+        enchants.removeIf(e -> !Enchantment.areCompatible(target.enchantment(), e.enchantment()));
     }
 
-    public static boolean isEnchantmentCompatible(Collection<Holder<Enchantment>> collection, Holder<Enchantment> holder) {
-        for (Holder<Enchantment> holder2 : collection) {
-            if (!Enchantment.areCompatible(holder2, holder)) {
+    public static boolean isEnchantmentCompatible(final Collection<Holder<Enchantment>> enchants, final Holder<Enchantment> target) {
+        for (Holder<Enchantment> existing : enchants) {
+            if (!Enchantment.areCompatible(existing, target)) {
                 return false;
             }
         }
@@ -588,43 +600,43 @@ public class EnchantmentHelper {
         return true;
     }
 
-    public static List<EnchantmentInstance> getAvailableEnchantmentResults(int i, ItemStack itemStack, Stream<Holder<Enchantment>> stream) {
-        List<EnchantmentInstance> list = Lists.newArrayList();
-        boolean bl = itemStack.is(Items.BOOK);
-        stream.filter(holder -> holder.value().isPrimaryItem(itemStack) || bl).forEach(holder -> {
+    public static List<EnchantmentInstance> getAvailableEnchantmentResults(final int value, final ItemStack itemStack, final Stream<Holder<Enchantment>> source) {
+        List<EnchantmentInstance> results = Lists.newArrayList();
+        boolean isBook = itemStack.is(Items.BOOK);
+        source.filter(enchantment -> enchantment.value().isPrimaryItem(itemStack) || isBook).forEach(holder -> {
             Enchantment enchantment = holder.value();
 
-            for (int j = enchantment.getMaxLevel(); j >= enchantment.getMinLevel(); j--) {
-                if (i >= enchantment.getMinCost(j) && i <= enchantment.getMaxCost(j)) {
-                    list.add(new EnchantmentInstance((Holder<Enchantment>)holder, j));
+            for (int level = enchantment.getMaxLevel(); level >= enchantment.getMinLevel(); level--) {
+                if (value >= enchantment.getMinCost(level) && value <= enchantment.getMaxCost(level)) {
+                    results.add(new EnchantmentInstance((Holder<Enchantment>)holder, level));
                     break;
                 }
             }
         });
-        return list;
+        return results;
     }
 
     public static void enchantItemFromProvider(
-        ItemStack itemStack,
-        RegistryAccess registryAccess,
-        ResourceKey<EnchantmentProvider> resourceKey,
-        DifficultyInstance difficultyInstance,
-        RandomSource randomSource
+        final ItemStack itemStack,
+        final RegistryAccess registryAccess,
+        final ResourceKey<EnchantmentProvider> providerKey,
+        final DifficultyInstance difficulty,
+        final RandomSource random
     ) {
-        EnchantmentProvider enchantmentProvider = registryAccess.lookupOrThrow(Registries.ENCHANTMENT_PROVIDER).getValue(resourceKey);
-        if (enchantmentProvider != null) {
-            updateEnchantments(itemStack, mutable -> enchantmentProvider.enchant(itemStack, mutable, randomSource, difficultyInstance));
+        EnchantmentProvider provider = registryAccess.lookupOrThrow(Registries.ENCHANTMENT_PROVIDER).getValue(providerKey);
+        if (provider != null) {
+            updateEnchantments(itemStack, enchantments -> provider.enchant(itemStack, enchantments, random, difficulty));
         }
     }
 
     @FunctionalInterface
-    interface EnchantmentInSlotVisitor {
-        void accept(Holder<Enchantment> holder, int i, EnchantedItemInUse enchantedItemInUse);
+    private interface EnchantmentInSlotVisitor {
+        void accept(Holder<Enchantment> enchantment, int level, EnchantedItemInUse item);
     }
 
     @FunctionalInterface
-    interface EnchantmentVisitor {
-        void accept(Holder<Enchantment> holder, int i);
+    private interface EnchantmentVisitor {
+        void accept(Holder<Enchantment> enchantment, int level);
     }
 }
 

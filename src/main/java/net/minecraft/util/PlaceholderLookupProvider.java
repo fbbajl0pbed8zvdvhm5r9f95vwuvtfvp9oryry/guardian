@@ -19,28 +19,28 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 
 public class PlaceholderLookupProvider implements HolderGetter.Provider {
-    final HolderLookup.Provider context;
-    final PlaceholderLookupProvider.UniversalLookup lookup = new PlaceholderLookupProvider.UniversalLookup();
-    final Map<ResourceKey<Object>, Holder.Reference<Object>> holders = new HashMap<>();
-    final Map<TagKey<Object>, HolderSet.Named<Object>> holderSets = new HashMap<>();
+    private final HolderLookup.Provider context;
+    private final PlaceholderLookupProvider.UniversalLookup lookup = new PlaceholderLookupProvider.UniversalLookup();
+    private final Map<ResourceKey<Object>, Holder.Reference<Object>> holders = new HashMap<>();
+    private final Map<TagKey<Object>, HolderSet.Named<Object>> holderSets = new HashMap<>();
 
-    public PlaceholderLookupProvider(HolderLookup.Provider provider) {
-        this.context = provider;
+    public PlaceholderLookupProvider(final HolderLookup.Provider context) {
+        this.context = context;
     }
 
     @Override
-    public <T> Optional<? extends HolderGetter<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
+    public <T> Optional<? extends HolderGetter<T>> lookup(final ResourceKey<? extends Registry<? extends T>> key) {
         return Optional.of(this.lookup.castAsLookup());
     }
 
-    public <V> RegistryOps<V> createSerializationContext(DynamicOps<V> dynamicOps) {
+    public <V> RegistryOps<V> createSerializationContext(final DynamicOps<V> parent) {
         return RegistryOps.create(
-            dynamicOps,
+            parent,
             new RegistryOps.RegistryInfoLookup() {
                 @Override
-                public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
+                public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(final ResourceKey<? extends Registry<? extends T>> registryKey) {
                     return PlaceholderLookupProvider.this.context
-                        .lookup(resourceKey)
+                        .lookup(registryKey)
                         .map(RegistryOps.RegistryInfo::fromRegistryLookup)
                         .or(
                             () -> Optional.of(
@@ -59,9 +59,9 @@ public class PlaceholderLookupProvider implements HolderGetter.Provider {
     public RegistryContextSwapper createSwapper() {
         return new RegistryContextSwapper() {
             @Override
-            public <T> DataResult<T> swapTo(Codec<T> codec, T object, HolderLookup.Provider provider) {
-                return codec.encodeStart(PlaceholderLookupProvider.this.createSerializationContext(JavaOps.INSTANCE), object)
-                    .flatMap(objectx -> codec.parse(provider.createSerializationContext(JavaOps.INSTANCE), objectx));
+            public <T> DataResult<T> swapTo(final Codec<T> codec, final T value, final HolderLookup.Provider newContext) {
+                return codec.encodeStart(PlaceholderLookupProvider.this.createSerializationContext(JavaOps.INSTANCE), value)
+                    .flatMap(v -> codec.parse(newContext.createSerializationContext(JavaOps.INSTANCE), v));
             }
         };
     }
@@ -70,33 +70,33 @@ public class PlaceholderLookupProvider implements HolderGetter.Provider {
         return !this.holders.isEmpty() || !this.holderSets.isEmpty();
     }
 
-    class UniversalLookup implements HolderGetter<Object>, HolderOwner<Object> {
+    private class UniversalLookup implements HolderGetter<Object>, HolderOwner<Object> {
         @Override
-        public Optional<Holder.Reference<Object>> get(ResourceKey<Object> resourceKey) {
-            return Optional.of(this.getOrCreate(resourceKey));
-        }
-
-        @Override
-        public Holder.Reference<Object> getOrThrow(ResourceKey<Object> resourceKey) {
-            return this.getOrCreate(resourceKey);
-        }
-
-        private Holder.Reference<Object> getOrCreate(ResourceKey<Object> resourceKey) {
-            return PlaceholderLookupProvider.this.holders.computeIfAbsent(resourceKey, resourceKeyx -> Holder.Reference.createStandAlone(this, resourceKeyx));
+        public Optional<Holder.Reference<Object>> get(final ResourceKey<Object> id) {
+            return Optional.of(this.getOrCreate(id));
         }
 
         @Override
-        public Optional<HolderSet.Named<Object>> get(TagKey<Object> tagKey) {
-            return Optional.of(this.getOrCreate(tagKey));
+        public Holder.Reference<Object> getOrThrow(final ResourceKey<Object> id) {
+            return this.getOrCreate(id);
+        }
+
+        private Holder.Reference<Object> getOrCreate(final ResourceKey<Object> id) {
+            return PlaceholderLookupProvider.this.holders.computeIfAbsent(id, k -> Holder.Reference.createStandAlone(this, (ResourceKey<Object>)k));
         }
 
         @Override
-        public HolderSet.Named<Object> getOrThrow(TagKey<Object> tagKey) {
-            return this.getOrCreate(tagKey);
+        public Optional<HolderSet.Named<Object>> get(final TagKey<Object> id) {
+            return Optional.of(this.getOrCreate(id));
         }
 
-        private HolderSet.Named<Object> getOrCreate(TagKey<Object> tagKey) {
-            return PlaceholderLookupProvider.this.holderSets.computeIfAbsent(tagKey, tagKeyx -> HolderSet.emptyNamed(this, tagKeyx));
+        @Override
+        public HolderSet.Named<Object> getOrThrow(final TagKey<Object> id) {
+            return this.getOrCreate(id);
+        }
+
+        private HolderSet.Named<Object> getOrCreate(final TagKey<Object> id) {
+            return PlaceholderLookupProvider.this.holderSets.computeIfAbsent(id, k -> HolderSet.emptyNamed(this, (TagKey<Object>)k));
         }
 
         public <T> HolderGetter<T> castAsLookup() {

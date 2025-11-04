@@ -15,33 +15,33 @@ public class MenuTooltipPositioner implements ClientTooltipPositioner {
     public static final int MAX_DISTANCE_TO_WIDGET = 5;
     private final ScreenRectangle screenRectangle;
 
-    public MenuTooltipPositioner(ScreenRectangle screenRectangle) {
+    public MenuTooltipPositioner(final ScreenRectangle screenRectangle) {
         this.screenRectangle = screenRectangle;
     }
 
     @Override
-    public Vector2ic positionTooltip(int i, int j, int k, int l, int m, int n) {
-        Vector2i vector2i = new Vector2i(k + 12, l);
-        if (vector2i.x + m > i - 5) {
-            vector2i.x = Math.max(k - 12 - m, 9);
+    public Vector2ic positionTooltip(final int screenWidth, final int screenHeight, final int x, final int y, final int tooltipWidth, final int tooltipHeight) {
+        Vector2i result = new Vector2i(x + 12, y);
+        if (result.x + tooltipWidth > screenWidth - 5) {
+            result.x = Math.max(x - 12 - tooltipWidth, 9);
         }
 
-        vector2i.y += 3;
-        int o = n + 3 + 3;
-        int p = this.screenRectangle.bottom() + 3 + getOffset(0, 0, this.screenRectangle.height());
-        int q = j - 5;
-        if (p + o <= q) {
-            vector2i.y = vector2i.y + getOffset(vector2i.y, this.screenRectangle.top(), this.screenRectangle.height());
+        result.y += 3;
+        int paddedHeight = tooltipHeight + 3 + 3;
+        int lowestPossibleY = this.screenRectangle.bottom() + 3 + getOffset(0, 0, this.screenRectangle.height());
+        int maxY = screenHeight - 5;
+        if (lowestPossibleY + paddedHeight <= maxY) {
+            result.y = result.y + getOffset(result.y, this.screenRectangle.top(), this.screenRectangle.height());
         } else {
-            vector2i.y = vector2i.y - (o + getOffset(vector2i.y, this.screenRectangle.bottom(), this.screenRectangle.height()));
+            result.y = result.y - (paddedHeight + getOffset(result.y, this.screenRectangle.bottom(), this.screenRectangle.height()));
         }
 
-        return vector2i;
+        return result;
     }
 
-    private static int getOffset(int i, int j, int k) {
-        int l = Math.min(Math.abs(i - j), k);
-        return Math.round(Mth.lerp((float)l / k, k - 3, 5.0F));
+    private static int getOffset(final int mouseY, final int widgetY, final int widgetHeight) {
+        int distance = Math.min(Math.abs(mouseY - widgetY), widgetHeight);
+        return Math.round(Mth.lerp((float)distance / widgetHeight, widgetHeight - 3, 5.0F));
     }
 }
 

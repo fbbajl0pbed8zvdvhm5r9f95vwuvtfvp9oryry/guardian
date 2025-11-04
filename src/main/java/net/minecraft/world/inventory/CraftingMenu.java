@@ -31,13 +31,13 @@ public class CraftingMenu extends AbstractCraftingMenu {
     private final Player player;
     private boolean placingRecipe;
 
-    public CraftingMenu(int i, Inventory inventory) {
-        this(i, inventory, ContainerLevelAccess.NULL);
+    public CraftingMenu(final int containerId, final Inventory inventory) {
+        this(containerId, inventory, ContainerLevelAccess.NULL);
     }
 
-    public CraftingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
-        super(MenuType.CRAFTING, i, 3, 3);
-        this.access = containerLevelAccess;
+    public CraftingMenu(final int containerId, final Inventory inventory, final ContainerLevelAccess access) {
+        super(MenuType.CRAFTING, containerId, 3, 3);
+        this.access = access;
         this.player = inventory.player;
         this.addResultSlot(this.player, 124, 35);
         this.addCraftingGridSlots(30, 17);
@@ -45,40 +45,37 @@ public class CraftingMenu extends AbstractCraftingMenu {
     }
 
     protected static void slotChangedCraftingGrid(
-        AbstractContainerMenu abstractContainerMenu,
-        ServerLevel serverLevel,
-        Player player,
-        CraftingContainer craftingContainer,
-        ResultContainer resultContainer,
-        @Nullable RecipeHolder<CraftingRecipe> recipeHolder
+        final AbstractContainerMenu menu,
+        final ServerLevel level,
+        final Player player,
+        final CraftingContainer container,
+        final ResultContainer resultSlots,
+        final @Nullable RecipeHolder<CraftingRecipe> recipeHint
     ) {
-        CraftingInput craftingInput = craftingContainer.asCraftInput();
+        CraftingInput input = container.asCraftInput();
         ServerPlayer serverPlayer = (ServerPlayer)player;
-        ItemStack itemStack = ItemStack.EMPTY;
-        Optional<RecipeHolder<CraftingRecipe>> optional = serverLevel.getServer()
-            .getRecipeManager()
-            .getRecipeFor(RecipeType.CRAFTING, craftingInput, serverLevel, recipeHolder);
-        if (optional.isPresent()) {
-            RecipeHolder<CraftingRecipe> recipeHolder2 = optional.get();
-            CraftingRecipe craftingRecipe = recipeHolder2.value();
-            if (resultContainer.setRecipeUsed(serverPlayer, recipeHolder2)) {
-                ItemStack itemStack2 = craftingRecipe.assemble(craftingInput, serverLevel.registryAccess());
-                if (itemStack2.isItemEnabled(serverLevel.enabledFeatures())) {
-                    itemStack = itemStack2;
+        ItemStack result = ItemStack.EMPTY;
+        Optional<RecipeHolder<CraftingRecipe>> maybeRecipe = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level, recipeHint);
+        if (maybeRecipe.isPresent()) {
+            RecipeHolder<CraftingRecipe> recipeHolder = maybeRecipe.get();
+            CraftingRecipe craftingRecipe = recipeHolder.value();
+            if (resultSlots.setRecipeUsed(serverPlayer, recipeHolder)) {
+                ItemStack recipeResult = craftingRecipe.assemble(input, level.registryAccess());
+                if (recipeResult.isItemEnabled(level.enabledFeatures())) {
+                    result = recipeResult;
                 }
             }
         }
 
-        resultContainer.setItem(0, itemStack);
-        abstractContainerMenu.setRemoteSlot(0, itemStack);
-        serverPlayer.connection
-            .send(new ClientboundContainerSetSlotPacket(abstractContainerMenu.containerId, abstractContainerMenu.incrementStateId(), 0, itemStack));
+        resultSlots.setItem(0, result);
+        menu.setRemoteSlot(0, result);
+        serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId, menu.incrementStateId(), 0, result));
     }
 
     @Override
-    public void slotsChanged(Container container) {
+    public void slotsChanged(final Container container) {
         if (!this.placingRecipe) {
-            this.access.execute((level, blockPos) -> {
+            this.access.execute((level, pos) -> {
                 if (level instanceof ServerLevel serverLevel) {
                     slotChangedCraftingGrid(this, serverLevel, this.player, this.craftSlots, this.resultSlots, null);
                 }
@@ -92,72 +89,72 @@ public class CraftingMenu extends AbstractCraftingMenu {
     }
 
     @Override
-    public void finishPlacingRecipe(ServerLevel serverLevel, RecipeHolder<CraftingRecipe> recipeHolder) {
+    public void finishPlacingRecipe(final ServerLevel level, final RecipeHolder<CraftingRecipe> recipe) {
         this.placingRecipe = false;
-        slotChangedCraftingGrid(this, serverLevel, this.player, this.craftSlots, this.resultSlots, recipeHolder);
+        slotChangedCraftingGrid(this, level, this.player, this.craftSlots, this.resultSlots, recipe);
     }
 
     @Override
-    public void removed(Player player) {
+    public void removed(final Player player) {
         super.removed(player);
-        this.access.execute((level, blockPos) -> this.clearContainer(player, this.craftSlots));
+        this.access.execute((level, pos) -> this.clearContainer(player, this.craftSlots));
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return stillValid(this.access, player, Blocks.CRAFTING_TABLE);
     }
 
     @Override
-    public ItemStack quickMoveStack(Player player, int i) {
-        ItemStack itemStack = ItemStack.EMPTY;
-        Slot slot = this.slots.get(i);
+    public ItemStack quickMoveStack(final Player player, final int slotIndex) {
+        ItemStack clicked = ItemStack.EMPTY;
+        Slot slot = this.slots.get(slotIndex);
         if (slot != null && slot.hasItem()) {
-            ItemStack itemStack2 = slot.getItem();
-            itemStack = itemStack2.copy();
-            if (i == 0) {
-                itemStack2.getItem().onCraftedBy(itemStack2, player);
-                if (!this.moveItemStackTo(itemStack2, 10, 46, true)) {
+            ItemStack stack = slot.getItem();
+            clicked = stack.copy();
+            if (slotIndex == 0) {
+                stack.getItem().onCraftedBy(stack, player);
+                if (!this.moveItemStackTo(stack, 10, 46, true)) {
                     return ItemStack.EMPTY;
                 }
 
-                slot.onQuickCraft(itemStack2, itemStack);
-            } else if (i >= 10 && i < 46) {
-                if (!this.moveItemStackTo(itemStack2, 1, 10, false)) {
-                    if (i < 37) {
-                        if (!this.moveItemStackTo(itemStack2, 37, 46, false)) {
+                slot.onQuickCraft(stack, clicked);
+            } else if (slotIndex >= 10 && slotIndex < 46) {
+                if (!this.moveItemStackTo(stack, 1, 10, false)) {
+                    if (slotIndex < 37) {
+                        if (!this.moveItemStackTo(stack, 37, 46, false)) {
                             return ItemStack.EMPTY;
                         }
-                    } else if (!this.moveItemStackTo(itemStack2, 10, 37, false)) {
+                    } else if (!this.moveItemStackTo(stack, 10, 37, false)) {
                         return ItemStack.EMPTY;
                     }
                 }
-            } else if (!this.moveItemStackTo(itemStack2, 10, 46, false)) {
+            } else if (!this.moveItemStackTo(stack, 10, 46, false)) {
                 return ItemStack.EMPTY;
             }
 
-            if (itemStack2.isEmpty()) {
+            if (stack.isEmpty()) {
                 slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }
 
-            if (itemStack2.getCount() == itemStack.getCount()) {
+            if (stack.getCount() == clicked.getCount()) {
                 return ItemStack.EMPTY;
             }
 
-            slot.onTake(player, itemStack2);
-            if (i == 0) {
-                player.drop(itemStack2, false);
+            slot.onTake(player, stack);
+            if (slotIndex == 0) {
+                player.drop(stack, false);
             }
         }
 
-        return itemStack;
+        return clicked;
     }
 
     @Override
-    public boolean canTakeItemForPickAll(ItemStack itemStack, Slot slot) {
-        return slot.container != this.resultSlots && super.canTakeItemForPickAll(itemStack, slot);
+    public boolean canTakeItemForPickAll(final ItemStack carried, final Slot target) {
+        return target.container != this.resultSlots && super.canTakeItemForPickAll(carried, target);
     }
 
     @Override

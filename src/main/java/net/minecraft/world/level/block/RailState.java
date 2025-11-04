@@ -17,23 +17,23 @@ public class RailState {
     private final boolean isStraight;
     private final List<BlockPos> connections = Lists.newArrayList();
 
-    public RailState(Level level, BlockPos blockPos, BlockState blockState) {
+    public RailState(final Level level, final BlockPos pos, final BlockState state) {
         this.level = level;
-        this.pos = blockPos;
-        this.state = blockState;
-        this.block = (BaseRailBlock)blockState.getBlock();
-        RailShape railShape = blockState.getValue(this.block.getShapeProperty());
+        this.pos = pos;
+        this.state = state;
+        this.block = (BaseRailBlock)state.getBlock();
+        RailShape direction = state.getValue(this.block.getShapeProperty());
         this.isStraight = this.block.isStraight();
-        this.updateConnections(railShape);
+        this.updateConnections(direction);
     }
 
     public List<BlockPos> getConnections() {
         return this.connections;
     }
 
-    private void updateConnections(RailShape railShape) {
+    private void updateConnections(final RailShape direction) {
         this.connections.clear();
-        switch (railShape) {
+        switch (direction) {
             case NORTH_SOUTH:
                 this.connections.add(this.pos.north());
                 this.connections.add(this.pos.south());
@@ -78,47 +78,45 @@ public class RailState {
 
     private void removeSoftConnections() {
         for (int i = 0; i < this.connections.size(); i++) {
-            RailState railState = this.getRail(this.connections.get(i));
-            if (railState != null && railState.connectsTo(this)) {
-                this.connections.set(i, railState.pos);
+            RailState rail = this.getRail(this.connections.get(i));
+            if (rail != null && rail.connectsTo(this)) {
+                this.connections.set(i, rail.pos);
             } else {
                 this.connections.remove(i--);
             }
         }
     }
 
-    private boolean hasRail(BlockPos blockPos) {
-        return BaseRailBlock.isRail(this.level, blockPos)
-            || BaseRailBlock.isRail(this.level, blockPos.above())
-            || BaseRailBlock.isRail(this.level, blockPos.below());
+    private boolean hasRail(final BlockPos pos) {
+        return BaseRailBlock.isRail(this.level, pos) || BaseRailBlock.isRail(this.level, pos.above()) || BaseRailBlock.isRail(this.level, pos.below());
     }
 
-    private @Nullable RailState getRail(BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos;
-        BlockState blockState = this.level.getBlockState(blockPos2);
-        if (BaseRailBlock.isRail(blockState)) {
-            return new RailState(this.level, blockPos2, blockState);
+    private @Nullable RailState getRail(final BlockPos pos) {
+        BlockPos testPos = pos;
+        BlockState testState = this.level.getBlockState(testPos);
+        if (BaseRailBlock.isRail(testState)) {
+            return new RailState(this.level, testPos, testState);
         }
 
-        blockPos2 = blockPos.above();
-        blockState = this.level.getBlockState(blockPos2);
-        if (BaseRailBlock.isRail(blockState)) {
-            return new RailState(this.level, blockPos2, blockState);
+        testPos = pos.above();
+        testState = this.level.getBlockState(testPos);
+        if (BaseRailBlock.isRail(testState)) {
+            return new RailState(this.level, testPos, testState);
         }
 
-        blockPos2 = blockPos.below();
-        blockState = this.level.getBlockState(blockPos2);
-        return BaseRailBlock.isRail(blockState) ? new RailState(this.level, blockPos2, blockState) : null;
+        testPos = pos.below();
+        testState = this.level.getBlockState(testPos);
+        return BaseRailBlock.isRail(testState) ? new RailState(this.level, testPos, testState) : null;
     }
 
-    private boolean connectsTo(RailState railState) {
-        return this.hasConnection(railState.pos);
+    private boolean connectsTo(final RailState rail) {
+        return this.hasConnection(rail.pos);
     }
 
-    private boolean hasConnection(BlockPos blockPos) {
+    private boolean hasConnection(final BlockPos railPos) {
         for (int i = 0; i < this.connections.size(); i++) {
-            BlockPos blockPos2 = this.connections.get(i);
-            if (blockPos2.getX() == blockPos.getX() && blockPos2.getZ() == blockPos.getZ()) {
+            BlockPos pos = this.connections.get(i);
+            if (pos.getX() == railPos.getX() && pos.getZ() == railPos.getZ()) {
                 return true;
             }
         }
@@ -127,219 +125,219 @@ public class RailState {
     }
 
     protected int countPotentialConnections() {
-        int i = 0;
+        int count = 0;
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             if (this.hasRail(this.pos.relative(direction))) {
-                i++;
+                count++;
             }
         }
 
-        return i;
+        return count;
     }
 
-    private boolean canConnectTo(RailState railState) {
-        return this.connectsTo(railState) || this.connections.size() != 2;
+    private boolean canConnectTo(final RailState rail) {
+        return this.connectsTo(rail) || this.connections.size() != 2;
     }
 
-    private void connectTo(RailState railState) {
-        this.connections.add(railState.pos);
-        BlockPos blockPos = this.pos.north();
-        BlockPos blockPos2 = this.pos.south();
-        BlockPos blockPos3 = this.pos.west();
-        BlockPos blockPos4 = this.pos.east();
-        boolean bl = this.hasConnection(blockPos);
-        boolean bl2 = this.hasConnection(blockPos2);
-        boolean bl3 = this.hasConnection(blockPos3);
-        boolean bl4 = this.hasConnection(blockPos4);
-        RailShape railShape = null;
-        if (bl || bl2) {
-            railShape = RailShape.NORTH_SOUTH;
+    private void connectTo(final RailState rail) {
+        this.connections.add(rail.pos);
+        BlockPos north = this.pos.north();
+        BlockPos south = this.pos.south();
+        BlockPos west = this.pos.west();
+        BlockPos east = this.pos.east();
+        boolean n = this.hasConnection(north);
+        boolean s = this.hasConnection(south);
+        boolean w = this.hasConnection(west);
+        boolean e = this.hasConnection(east);
+        RailShape shape = null;
+        if (n || s) {
+            shape = RailShape.NORTH_SOUTH;
         }
 
-        if (bl3 || bl4) {
-            railShape = RailShape.EAST_WEST;
+        if (w || e) {
+            shape = RailShape.EAST_WEST;
         }
 
         if (!this.isStraight) {
-            if (bl2 && bl4 && !bl && !bl3) {
-                railShape = RailShape.SOUTH_EAST;
+            if (s && e && !n && !w) {
+                shape = RailShape.SOUTH_EAST;
             }
 
-            if (bl2 && bl3 && !bl && !bl4) {
-                railShape = RailShape.SOUTH_WEST;
+            if (s && w && !n && !e) {
+                shape = RailShape.SOUTH_WEST;
             }
 
-            if (bl && bl3 && !bl2 && !bl4) {
-                railShape = RailShape.NORTH_WEST;
+            if (n && w && !s && !e) {
+                shape = RailShape.NORTH_WEST;
             }
 
-            if (bl && bl4 && !bl2 && !bl3) {
-                railShape = RailShape.NORTH_EAST;
-            }
-        }
-
-        if (railShape == RailShape.NORTH_SOUTH) {
-            if (BaseRailBlock.isRail(this.level, blockPos.above())) {
-                railShape = RailShape.ASCENDING_NORTH;
-            }
-
-            if (BaseRailBlock.isRail(this.level, blockPos2.above())) {
-                railShape = RailShape.ASCENDING_SOUTH;
+            if (n && e && !s && !w) {
+                shape = RailShape.NORTH_EAST;
             }
         }
 
-        if (railShape == RailShape.EAST_WEST) {
-            if (BaseRailBlock.isRail(this.level, blockPos4.above())) {
-                railShape = RailShape.ASCENDING_EAST;
+        if (shape == RailShape.NORTH_SOUTH) {
+            if (BaseRailBlock.isRail(this.level, north.above())) {
+                shape = RailShape.ASCENDING_NORTH;
             }
 
-            if (BaseRailBlock.isRail(this.level, blockPos3.above())) {
-                railShape = RailShape.ASCENDING_WEST;
+            if (BaseRailBlock.isRail(this.level, south.above())) {
+                shape = RailShape.ASCENDING_SOUTH;
             }
         }
 
-        if (railShape == null) {
-            railShape = RailShape.NORTH_SOUTH;
+        if (shape == RailShape.EAST_WEST) {
+            if (BaseRailBlock.isRail(this.level, east.above())) {
+                shape = RailShape.ASCENDING_EAST;
+            }
+
+            if (BaseRailBlock.isRail(this.level, west.above())) {
+                shape = RailShape.ASCENDING_WEST;
+            }
         }
 
-        this.state = this.state.setValue(this.block.getShapeProperty(), railShape);
+        if (shape == null) {
+            shape = RailShape.NORTH_SOUTH;
+        }
+
+        this.state = this.state.setValue(this.block.getShapeProperty(), shape);
         this.level.setBlock(this.pos, this.state, 3);
     }
 
-    private boolean hasNeighborRail(BlockPos blockPos) {
-        RailState railState = this.getRail(blockPos);
-        if (railState == null) {
+    private boolean hasNeighborRail(final BlockPos railPos) {
+        RailState neighbor = this.getRail(railPos);
+        if (neighbor == null) {
             return false;
         }
 
-        railState.removeSoftConnections();
-        return railState.canConnectTo(this);
+        neighbor.removeSoftConnections();
+        return neighbor.canConnectTo(this);
     }
 
-    public RailState place(boolean bl, boolean bl2, RailShape railShape) {
-        BlockPos blockPos = this.pos.north();
-        BlockPos blockPos2 = this.pos.south();
-        BlockPos blockPos3 = this.pos.west();
-        BlockPos blockPos4 = this.pos.east();
-        boolean bl3 = this.hasNeighborRail(blockPos);
-        boolean bl4 = this.hasNeighborRail(blockPos2);
-        boolean bl5 = this.hasNeighborRail(blockPos3);
-        boolean bl6 = this.hasNeighborRail(blockPos4);
-        RailShape railShape2 = null;
-        boolean bl7 = bl3 || bl4;
-        boolean bl8 = bl5 || bl6;
-        if (bl7 && !bl8) {
-            railShape2 = RailShape.NORTH_SOUTH;
+    public RailState place(final boolean hasSignal, final boolean first, final RailShape defaultShape) {
+        BlockPos north = this.pos.north();
+        BlockPos south = this.pos.south();
+        BlockPos west = this.pos.west();
+        BlockPos east = this.pos.east();
+        boolean n = this.hasNeighborRail(north);
+        boolean s = this.hasNeighborRail(south);
+        boolean w = this.hasNeighborRail(west);
+        boolean e = this.hasNeighborRail(east);
+        RailShape shape = null;
+        boolean northOrSouth = n || s;
+        boolean westOrEast = w || e;
+        if (northOrSouth && !westOrEast) {
+            shape = RailShape.NORTH_SOUTH;
         }
 
-        if (bl8 && !bl7) {
-            railShape2 = RailShape.EAST_WEST;
+        if (westOrEast && !northOrSouth) {
+            shape = RailShape.EAST_WEST;
         }
 
-        boolean bl9 = bl4 && bl6;
-        boolean bl10 = bl4 && bl5;
-        boolean bl11 = bl3 && bl6;
-        boolean bl12 = bl3 && bl5;
+        boolean southAndEast = s && e;
+        boolean southAndWest = s && w;
+        boolean northAndEast = n && e;
+        boolean northAndWest = n && w;
         if (!this.isStraight) {
-            if (bl9 && !bl3 && !bl5) {
-                railShape2 = RailShape.SOUTH_EAST;
+            if (southAndEast && !n && !w) {
+                shape = RailShape.SOUTH_EAST;
             }
 
-            if (bl10 && !bl3 && !bl6) {
-                railShape2 = RailShape.SOUTH_WEST;
+            if (southAndWest && !n && !e) {
+                shape = RailShape.SOUTH_WEST;
             }
 
-            if (bl12 && !bl4 && !bl6) {
-                railShape2 = RailShape.NORTH_WEST;
+            if (northAndWest && !s && !e) {
+                shape = RailShape.NORTH_WEST;
             }
 
-            if (bl11 && !bl4 && !bl5) {
-                railShape2 = RailShape.NORTH_EAST;
+            if (northAndEast && !s && !w) {
+                shape = RailShape.NORTH_EAST;
             }
         }
 
-        if (railShape2 == null) {
-            if (bl7 && bl8) {
-                railShape2 = railShape;
-            } else if (bl7) {
-                railShape2 = RailShape.NORTH_SOUTH;
-            } else if (bl8) {
-                railShape2 = RailShape.EAST_WEST;
+        if (shape == null) {
+            if (northOrSouth && westOrEast) {
+                shape = defaultShape;
+            } else if (northOrSouth) {
+                shape = RailShape.NORTH_SOUTH;
+            } else if (westOrEast) {
+                shape = RailShape.EAST_WEST;
             }
 
             if (!this.isStraight) {
-                if (bl) {
-                    if (bl9) {
-                        railShape2 = RailShape.SOUTH_EAST;
+                if (hasSignal) {
+                    if (southAndEast) {
+                        shape = RailShape.SOUTH_EAST;
                     }
 
-                    if (bl10) {
-                        railShape2 = RailShape.SOUTH_WEST;
+                    if (southAndWest) {
+                        shape = RailShape.SOUTH_WEST;
                     }
 
-                    if (bl11) {
-                        railShape2 = RailShape.NORTH_EAST;
+                    if (northAndEast) {
+                        shape = RailShape.NORTH_EAST;
                     }
 
-                    if (bl12) {
-                        railShape2 = RailShape.NORTH_WEST;
+                    if (northAndWest) {
+                        shape = RailShape.NORTH_WEST;
                     }
                 } else {
-                    if (bl12) {
-                        railShape2 = RailShape.NORTH_WEST;
+                    if (northAndWest) {
+                        shape = RailShape.NORTH_WEST;
                     }
 
-                    if (bl11) {
-                        railShape2 = RailShape.NORTH_EAST;
+                    if (northAndEast) {
+                        shape = RailShape.NORTH_EAST;
                     }
 
-                    if (bl10) {
-                        railShape2 = RailShape.SOUTH_WEST;
+                    if (southAndWest) {
+                        shape = RailShape.SOUTH_WEST;
                     }
 
-                    if (bl9) {
-                        railShape2 = RailShape.SOUTH_EAST;
+                    if (southAndEast) {
+                        shape = RailShape.SOUTH_EAST;
                     }
                 }
             }
         }
 
-        if (railShape2 == RailShape.NORTH_SOUTH) {
-            if (BaseRailBlock.isRail(this.level, blockPos.above())) {
-                railShape2 = RailShape.ASCENDING_NORTH;
+        if (shape == RailShape.NORTH_SOUTH) {
+            if (BaseRailBlock.isRail(this.level, north.above())) {
+                shape = RailShape.ASCENDING_NORTH;
             }
 
-            if (BaseRailBlock.isRail(this.level, blockPos2.above())) {
-                railShape2 = RailShape.ASCENDING_SOUTH;
-            }
-        }
-
-        if (railShape2 == RailShape.EAST_WEST) {
-            if (BaseRailBlock.isRail(this.level, blockPos4.above())) {
-                railShape2 = RailShape.ASCENDING_EAST;
-            }
-
-            if (BaseRailBlock.isRail(this.level, blockPos3.above())) {
-                railShape2 = RailShape.ASCENDING_WEST;
+            if (BaseRailBlock.isRail(this.level, south.above())) {
+                shape = RailShape.ASCENDING_SOUTH;
             }
         }
 
-        if (railShape2 == null) {
-            railShape2 = railShape;
+        if (shape == RailShape.EAST_WEST) {
+            if (BaseRailBlock.isRail(this.level, east.above())) {
+                shape = RailShape.ASCENDING_EAST;
+            }
+
+            if (BaseRailBlock.isRail(this.level, west.above())) {
+                shape = RailShape.ASCENDING_WEST;
+            }
         }
 
-        this.updateConnections(railShape2);
-        this.state = this.state.setValue(this.block.getShapeProperty(), railShape2);
-        if (bl2 || this.level.getBlockState(this.pos) != this.state) {
+        if (shape == null) {
+            shape = defaultShape;
+        }
+
+        this.updateConnections(shape);
+        this.state = this.state.setValue(this.block.getShapeProperty(), shape);
+        if (first || this.level.getBlockState(this.pos) != this.state) {
             this.level.setBlock(this.pos, this.state, 3);
 
             for (int i = 0; i < this.connections.size(); i++) {
-                RailState railState = this.getRail(this.connections.get(i));
-                if (railState != null) {
-                    railState.removeSoftConnections();
-                    if (railState.canConnectTo(this)) {
-                        railState.connectTo(this);
+                RailState neighbor = this.getRail(this.connections.get(i));
+                if (neighbor != null) {
+                    neighbor.removeSoftConnections();
+                    if (neighbor.canConnectTo(this)) {
+                        neighbor.connectTo(this);
                     }
                 }
             }

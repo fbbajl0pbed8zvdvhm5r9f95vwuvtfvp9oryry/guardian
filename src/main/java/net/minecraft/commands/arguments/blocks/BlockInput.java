@@ -25,10 +25,10 @@ public class BlockInput implements Predicate<BlockInWorld> {
     private final Set<Property<?>> properties;
     private final @Nullable CompoundTag tag;
 
-    public BlockInput(BlockState blockState, Set<Property<?>> set, @Nullable CompoundTag compoundTag) {
-        this.state = blockState;
-        this.properties = set;
-        this.tag = compoundTag;
+    public BlockInput(final BlockState state, final Set<Property<?>> properties, final @Nullable CompoundTag tag) {
+        this.state = state;
+        this.properties = properties;
+        this.tag = tag;
     }
 
     public BlockState getState() {
@@ -39,14 +39,14 @@ public class BlockInput implements Predicate<BlockInWorld> {
         return this.properties;
     }
 
-    public boolean test(BlockInWorld blockInWorld) {
-        BlockState blockState = blockInWorld.getState();
-        if (!blockState.is(this.state.getBlock())) {
+    public boolean test(final BlockInWorld blockInWorld) {
+        BlockState state = blockInWorld.getState();
+        if (!state.is(this.state.getBlock())) {
             return false;
         }
 
         for (Property<?> property : this.properties) {
-            if (blockState.getValue(property) != this.state.getValue(property)) {
+            if (state.getValue(property) != this.state.getValue(property)) {
                 return false;
             }
         }
@@ -55,65 +55,65 @@ public class BlockInput implements Predicate<BlockInWorld> {
             return true;
         }
 
-        BlockEntity blockEntity = blockInWorld.getEntity();
-        return blockEntity != null && NbtUtils.compareNbt(this.tag, blockEntity.saveWithFullMetadata(blockInWorld.getLevel().registryAccess()), true);
+        BlockEntity entity = blockInWorld.getEntity();
+        return entity != null && NbtUtils.compareNbt(this.tag, entity.saveWithFullMetadata(blockInWorld.getLevel().registryAccess()), true);
     }
 
-    public boolean test(ServerLevel serverLevel, BlockPos blockPos) {
-        return this.test(new BlockInWorld(serverLevel, blockPos, false));
+    public boolean test(final ServerLevel level, final BlockPos pos) {
+        return this.test(new BlockInWorld(level, pos, false));
     }
 
-    public boolean place(ServerLevel serverLevel, BlockPos blockPos, @Block.UpdateFlags int i) {
-        BlockState blockState = (i & 16) != 0 ? this.state : Block.updateFromNeighbourShapes(this.state, serverLevel, blockPos);
-        if (blockState.isAir()) {
-            blockState = this.state;
+    public boolean place(final ServerLevel level, final BlockPos pos, @Block.UpdateFlags final int update) {
+        BlockState state = (update & 16) != 0 ? this.state : Block.updateFromNeighbourShapes(this.state, level, pos);
+        if (state.isAir()) {
+            state = this.state;
         }
 
-        blockState = this.overwriteWithDefinedProperties(blockState);
-        boolean bl = false;
-        if (serverLevel.setBlock(blockPos, blockState, i)) {
-            bl = true;
+        state = this.overwriteWithDefinedProperties(state);
+        boolean affected = false;
+        if (level.setBlock(pos, state, update)) {
+            affected = true;
         }
 
         if (this.tag != null) {
-            BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
-            if (blockEntity != null) {
-                try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-                    HolderLookup.Provider provider = serverLevel.registryAccess();
-                    ProblemReporter problemReporter = scopedCollector.forChild(blockEntity.problemPath());
-                    TagValueOutput tagValueOutput = TagValueOutput.createWithContext(problemReporter.forChild(() -> "(before)"), provider);
-                    blockEntity.saveWithoutMetadata(tagValueOutput);
-                    CompoundTag compoundTag = tagValueOutput.buildResult();
-                    blockEntity.loadWithComponents(TagValueInput.create(scopedCollector, provider, this.tag));
-                    TagValueOutput tagValueOutput2 = TagValueOutput.createWithContext(problemReporter.forChild(() -> "(after)"), provider);
-                    blockEntity.saveWithoutMetadata(tagValueOutput2);
-                    CompoundTag compoundTag2 = tagValueOutput2.buildResult();
-                    if (!compoundTag2.equals(compoundTag)) {
-                        bl = true;
-                        blockEntity.setChanged();
-                        serverLevel.getChunkSource().blockChanged(blockPos);
+            BlockEntity entity = level.getBlockEntity(pos);
+            if (entity != null) {
+                try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(LOGGER)) {
+                    HolderLookup.Provider registries = level.registryAccess();
+                    ProblemReporter blockEntityReporter = reporter.forChild(entity.problemPath());
+                    TagValueOutput initialOutput = TagValueOutput.createWithContext(blockEntityReporter.forChild(() -> "(before)"), registries);
+                    entity.saveWithoutMetadata(initialOutput);
+                    CompoundTag before = initialOutput.buildResult();
+                    entity.loadWithComponents(TagValueInput.create(reporter, registries, this.tag));
+                    TagValueOutput updatedOutput = TagValueOutput.createWithContext(blockEntityReporter.forChild(() -> "(after)"), registries);
+                    entity.saveWithoutMetadata(updatedOutput);
+                    CompoundTag after = updatedOutput.buildResult();
+                    if (!after.equals(before)) {
+                        affected = true;
+                        entity.setChanged();
+                        level.getChunkSource().blockChanged(pos);
                     }
                 }
             }
         }
 
-        return bl;
+        return affected;
     }
 
-    private BlockState overwriteWithDefinedProperties(BlockState blockState) {
-        if (blockState == this.state) {
-            return blockState;
+    private BlockState overwriteWithDefinedProperties(BlockState state) {
+        if (state == this.state) {
+            return state;
         }
 
         for (Property<?> property : this.properties) {
-            blockState = copyProperty(blockState, this.state, property);
+            state = copyProperty(state, this.state, property);
         }
 
-        return blockState;
+        return state;
     }
 
-    private static <T extends Comparable<T>> BlockState copyProperty(BlockState blockState, BlockState blockState2, Property<T> property) {
-        return blockState.trySetValue(property, blockState2.getValue(property));
+    private static <T extends Comparable<T>> BlockState copyProperty(final BlockState target, final BlockState source, final Property<T> property) {
+        return target.trySetValue(property, source.getValue(property));
     }
 }
 

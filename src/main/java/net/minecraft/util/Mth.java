@@ -4,7 +4,6 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import java.util.stream.IntStream;
-import net.minecraft.Util;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -25,13 +24,16 @@ public class Mth {
     public static final float RAD_TO_DEG = 180.0F / (float)Math.PI;
     public static final float EPSILON = 1.0E-5F;
     public static final float SQRT_OF_TWO = sqrt(2.0F);
-    private static final float SIN_SCALE = 10430.378F;
     public static final Vector3f Y_AXIS = new Vector3f(0.0F, 1.0F, 0.0F);
     public static final Vector3f X_AXIS = new Vector3f(1.0F, 0.0F, 0.0F);
     public static final Vector3f Z_AXIS = new Vector3f(0.0F, 0.0F, 1.0F);
-    private static final float[] SIN = Util.make(new float[65536], fs -> {
-        for (int ix = 0; ix < fs.length; ix++) {
-            fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
+    private static final int SIN_QUANTIZATION = 65536;
+    private static final int SIN_MASK = 65535;
+    private static final int COS_OFFSET = 16384;
+    private static final double SIN_SCALE = 10430.378350470453;
+    private static final float[] SIN = Util.make(new float[65536], sin -> {
+        for (int i = 0; i < sin.length; i++) {
+            sin[i] = (float)Math.sin(i / 10430.378350470453);
         }
     });
     private static final RandomSource RANDOM = RandomSource.createThreadSafe();
@@ -45,688 +47,706 @@ public class Mth {
     private static final double[] ASIN_TAB = new double[257];
     private static final double[] COS_TAB = new double[257];
 
-    public static float sin(float f) {
-        return SIN[(int)(f * 10430.378F) & 65535];
+    public static float sin(final double i) {
+        return SIN[(int)((long)(i * 10430.378350470453) & 65535L)];
     }
 
-    public static float cos(float f) {
-        return SIN[(int)(f * 10430.378F + 16384.0F) & 65535];
+    public static float cos(final double i) {
+        return SIN[(int)((long)(i * 10430.378350470453 + 16384.0) & 65535L)];
     }
 
-    public static float sqrt(float f) {
-        return (float)Math.sqrt(f);
+    public static float sqrt(final float x) {
+        return (float)Math.sqrt(x);
     }
 
-    public static int floor(float f) {
-        int i = (int)f;
-        return f < i ? i - 1 : i;
+    public static int floor(final float v) {
+        int i = (int)v;
+        return v < i ? i - 1 : i;
     }
 
-    public static int floor(double d) {
-        int i = (int)d;
-        return d < i ? i - 1 : i;
+    public static int floor(final double v) {
+        int i = (int)v;
+        return v < i ? i - 1 : i;
     }
 
-    public static long lfloor(double d) {
-        long l = (long)d;
-        return d < l ? l - 1L : l;
+    public static long lfloor(final double v) {
+        long i = (long)v;
+        return v < i ? i - 1L : i;
     }
 
-    public static float abs(float f) {
-        return Math.abs(f);
+    public static float abs(final float v) {
+        return Math.abs(v);
     }
 
-    public static int abs(int i) {
-        return Math.abs(i);
+    public static int abs(final int v) {
+        return Math.abs(v);
     }
 
-    public static int ceil(float f) {
-        int i = (int)f;
-        return f > i ? i + 1 : i;
+    public static int ceil(final float v) {
+        int i = (int)v;
+        return v > i ? i + 1 : i;
     }
 
-    public static int ceil(double d) {
-        int i = (int)d;
-        return d > i ? i + 1 : i;
+    public static int ceil(final double v) {
+        int i = (int)v;
+        return v > i ? i + 1 : i;
     }
 
-    public static long ceilLong(double d) {
-        long l = (long)d;
-        return d > l ? l + 1L : l;
+    public static long ceilLong(final double v) {
+        long l = (long)v;
+        return v > l ? l + 1L : l;
     }
 
-    public static int clamp(int i, int j, int k) {
-        return Math.min(Math.max(i, j), k);
+    public static int clamp(final int value, final int min, final int max) {
+        return Math.min(Math.max(value, min), max);
     }
 
-    public static long clamp(long l, long m, long n) {
-        return Math.min(Math.max(l, m), n);
+    public static long clamp(final long value, final long min, final long max) {
+        return Math.min(Math.max(value, min), max);
     }
 
-    public static float clamp(float f, float g, float h) {
-        return f < g ? g : Math.min(f, h);
+    public static float clamp(final float value, final float min, final float max) {
+        return value < min ? min : Math.min(value, max);
     }
 
-    public static double clamp(double d, double e, double f) {
-        return d < e ? e : Math.min(d, f);
+    public static double clamp(final double value, final double min, final double max) {
+        return value < min ? min : Math.min(value, max);
     }
 
-    public static double clampedLerp(double d, double e, double f) {
-        if (f < 0.0) {
-            return d;
+    public static double clampedLerp(final double factor, final double min, final double max) {
+        if (factor < 0.0) {
+            return min;
         } else {
-            return f > 1.0 ? e : lerp(f, d, e);
+            return factor > 1.0 ? max : lerp(factor, min, max);
         }
     }
 
-    public static float clampedLerp(float f, float g, float h) {
-        if (h < 0.0F) {
-            return f;
+    public static float clampedLerp(final float factor, final float min, final float max) {
+        if (factor < 0.0F) {
+            return min;
         } else {
-            return h > 1.0F ? g : lerp(h, f, g);
+            return factor > 1.0F ? max : lerp(factor, min, max);
         }
     }
 
-    public static double absMax(double d, double e) {
-        return Math.max(Math.abs(d), Math.abs(e));
+    public static double absMax(final double a, final double b) {
+        return Math.max(Math.abs(a), Math.abs(b));
     }
 
-    public static int floorDiv(int i, int j) {
-        return Math.floorDiv(i, j);
+    public static int floorDiv(final int a, final int b) {
+        return Math.floorDiv(a, b);
     }
 
-    public static int nextInt(RandomSource randomSource, int i, int j) {
-        return i >= j ? i : randomSource.nextInt(j - i + 1) + i;
+    public static int nextInt(final RandomSource random, final int minInclusive, final int maxInclusive) {
+        return minInclusive >= maxInclusive ? minInclusive : random.nextInt(maxInclusive - minInclusive + 1) + minInclusive;
     }
 
-    public static float nextFloat(RandomSource randomSource, float f, float g) {
-        return f >= g ? f : randomSource.nextFloat() * (g - f) + f;
+    public static float nextFloat(final RandomSource random, final float min, final float max) {
+        return min >= max ? min : random.nextFloat() * (max - min) + min;
     }
 
-    public static double nextDouble(RandomSource randomSource, double d, double e) {
-        return d >= e ? d : randomSource.nextDouble() * (e - d) + d;
+    public static double nextDouble(final RandomSource random, final double min, final double max) {
+        return min >= max ? min : random.nextDouble() * (max - min) + min;
     }
 
-    public static boolean equal(float f, float g) {
-        return Math.abs(g - f) < 1.0E-5F;
+    public static boolean equal(final float a, final float b) {
+        return Math.abs(b - a) < 1.0E-5F;
     }
 
-    public static boolean equal(double d, double e) {
-        return Math.abs(e - d) < 1.0E-5F;
+    public static boolean equal(final double a, final double b) {
+        return Math.abs(b - a) < 1.0E-5F;
     }
 
-    public static int positiveModulo(int i, int j) {
-        return Math.floorMod(i, j);
+    public static int positiveModulo(final int input, final int mod) {
+        return Math.floorMod(input, mod);
     }
 
-    public static float positiveModulo(float f, float g) {
-        return (f % g + g) % g;
+    public static float positiveModulo(final float input, final float mod) {
+        return (input % mod + mod) % mod;
     }
 
-    public static double positiveModulo(double d, double e) {
-        return (d % e + e) % e;
+    public static double positiveModulo(final double input, final double mod) {
+        return (input % mod + mod) % mod;
     }
 
-    public static boolean isMultipleOf(int i, int j) {
-        return i % j == 0;
+    public static boolean isMultipleOf(final int dividend, final int divisor) {
+        return dividend % divisor == 0;
     }
 
-    public static byte packDegrees(float f) {
-        return (byte)floor(f * 256.0F / 360.0F);
+    public static byte packDegrees(final float angle) {
+        return (byte)floor(angle * 256.0F / 360.0F);
     }
 
-    public static float unpackDegrees(byte b) {
-        return b * 360 / 256.0F;
+    public static float unpackDegrees(final byte rot) {
+        return rot * 360 / 256.0F;
     }
 
-    public static int wrapDegrees(int i) {
-        int j = i % 360;
-        if (j >= 180) {
-            j -= 360;
+    public static int wrapDegrees(final int angle) {
+        int normalizedAngle = angle % 360;
+        if (normalizedAngle >= 180) {
+            normalizedAngle -= 360;
         }
 
-        if (j < -180) {
-            j += 360;
+        if (normalizedAngle < -180) {
+            normalizedAngle += 360;
         }
 
-        return j;
+        return normalizedAngle;
     }
 
-    public static float wrapDegrees(long l) {
-        float f = (float)(l % 360L);
-        if (f >= 180.0F) {
-            f -= 360.0F;
+    public static float wrapDegrees(final long angle) {
+        float normalizedAngle = (float)(angle % 360L);
+        if (normalizedAngle >= 180.0F) {
+            normalizedAngle -= 360.0F;
         }
 
-        if (f < -180.0F) {
-            f += 360.0F;
+        if (normalizedAngle < -180.0F) {
+            normalizedAngle += 360.0F;
         }
 
-        return f;
+        return normalizedAngle;
     }
 
-    public static float wrapDegrees(float f) {
-        float g = f % 360.0F;
-        if (g >= 180.0F) {
-            g -= 360.0F;
+    public static float wrapDegrees(final float angle) {
+        float normalizedAngle = angle % 360.0F;
+        if (normalizedAngle >= 180.0F) {
+            normalizedAngle -= 360.0F;
         }
 
-        if (g < -180.0F) {
-            g += 360.0F;
+        if (normalizedAngle < -180.0F) {
+            normalizedAngle += 360.0F;
         }
 
-        return g;
+        return normalizedAngle;
     }
 
-    public static double wrapDegrees(double d) {
-        double e = d % 360.0;
-        if (e >= 180.0) {
-            e -= 360.0;
+    public static double wrapDegrees(final double angle) {
+        double normalizedAngle = angle % 360.0;
+        if (normalizedAngle >= 180.0) {
+            normalizedAngle -= 360.0;
         }
 
-        if (e < -180.0) {
-            e += 360.0;
+        if (normalizedAngle < -180.0) {
+            normalizedAngle += 360.0;
         }
 
-        return e;
+        return normalizedAngle;
     }
 
-    public static float degreesDifference(float f, float g) {
-        return wrapDegrees(g - f);
+    public static float degreesDifference(final float fromAngle, final float toAngle) {
+        return wrapDegrees(toAngle - fromAngle);
     }
 
-    public static float degreesDifferenceAbs(float f, float g) {
-        return abs(degreesDifference(f, g));
+    public static float degreesDifferenceAbs(final float angleA, final float angleB) {
+        return abs(degreesDifference(angleA, angleB));
     }
 
-    public static float rotateIfNecessary(float f, float g, float h) {
-        float i = degreesDifference(f, g);
-        float j = clamp(i, -h, h);
-        return g - j;
+    public static float rotateIfNecessary(final float baseAngle, final float targetAngle, final float maxAngleDiff) {
+        float deltaAngle = degreesDifference(baseAngle, targetAngle);
+        float deltaAngleClamped = clamp(deltaAngle, -maxAngleDiff, maxAngleDiff);
+        return targetAngle - deltaAngleClamped;
     }
 
-    public static float approach(float f, float g, float h) {
-        h = abs(h);
-        return f < g ? clamp(f + h, f, g) : clamp(f - h, g, f);
+    public static float approach(final float current, final float target, float increment) {
+        increment = abs(increment);
+        return current < target ? clamp(current + increment, current, target) : clamp(current - increment, target, current);
     }
 
-    public static float approachDegrees(float f, float g, float h) {
-        float i = degreesDifference(f, g);
-        return approach(f, f + i, h);
+    public static float approachDegrees(final float current, final float target, final float increment) {
+        float difference = degreesDifference(current, target);
+        return approach(current, current + difference, increment);
     }
 
-    public static int getInt(String string, int i) {
-        return NumberUtils.toInt(string, i);
+    public static int getInt(final String input, final int def) {
+        return NumberUtils.toInt(input, def);
     }
 
-    public static int smallestEncompassingPowerOfTwo(int i) {
-        int j = i - 1;
-        j |= j >> 1;
-        j |= j >> 2;
-        j |= j >> 4;
-        j |= j >> 8;
-        j |= j >> 16;
-        return j + 1;
+    public static int smallestEncompassingPowerOfTwo(final int input) {
+        int result = input - 1;
+        result |= result >> 1;
+        result |= result >> 2;
+        result |= result >> 4;
+        result |= result >> 8;
+        result |= result >> 16;
+        return result + 1;
     }
 
-    public static int smallestSquareSide(int i) {
-        if (i < 0) {
+    public static int smallestSquareSide(final int itemCount) {
+        if (itemCount < 0) {
             throw new IllegalArgumentException("itemCount must be greater than or equal to zero");
         } else {
-            return ceil(Math.sqrt(i));
+            return ceil(Math.sqrt(itemCount));
         }
     }
 
-    public static boolean isPowerOfTwo(int i) {
-        return i != 0 && (i & i - 1) == 0;
+    public static boolean isPowerOfTwo(final int input) {
+        return input != 0 && (input & input - 1) == 0;
     }
 
-    public static int ceillog2(int i) {
-        i = isPowerOfTwo(i) ? i : smallestEncompassingPowerOfTwo(i);
-        return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(i * 125613361L >> 27) & 31];
+    public static int ceillog2(int input) {
+        input = isPowerOfTwo(input) ? input : smallestEncompassingPowerOfTwo(input);
+        return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(input * 125613361L >> 27) & 31];
     }
 
-    public static int log2(int i) {
-        return ceillog2(i) - (isPowerOfTwo(i) ? 0 : 1);
+    public static int log2(final int input) {
+        return ceillog2(input) - (isPowerOfTwo(input) ? 0 : 1);
     }
 
-    public static float frac(float f) {
-        return f - floor(f);
+    public static float frac(final float num) {
+        return num - floor(num);
     }
 
-    public static double frac(double d) {
-        return d - lfloor(d);
-    }
-
-    @Deprecated
-    public static long getSeed(Vec3i vec3i) {
-        return getSeed(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    public static double frac(final double num) {
+        return num - lfloor(num);
     }
 
     @Deprecated
-    public static long getSeed(int i, int j, int k) {
-        long l = i * 3129871 ^ k * 116129781L ^ j;
-        l = l * l * 42317861L + l * 11L;
-        return l >> 16;
+    public static long getSeed(final Vec3i vec) {
+        return getSeed(vec.getX(), vec.getY(), vec.getZ());
     }
 
-    public static UUID createInsecureUUID(RandomSource randomSource) {
-        long l = randomSource.nextLong() & -61441L | 16384L;
-        long m = randomSource.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
-        return new UUID(l, m);
+    @Deprecated
+    public static long getSeed(final int x, final int y, final int z) {
+        long seed = x * 3129871 ^ z * 116129781L ^ y;
+        seed = seed * seed * 42317861L + seed * 11L;
+        return seed >> 16;
+    }
+
+    public static UUID createInsecureUUID(final RandomSource random) {
+        long most = random.nextLong() & -61441L | 16384L;
+        long least = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
+        return new UUID(most, least);
     }
 
     public static UUID createInsecureUUID() {
         return createInsecureUUID(RANDOM);
     }
 
-    public static double inverseLerp(double d, double e, double f) {
-        return (d - e) / (f - e);
+    public static double inverseLerp(final double value, final double min, final double max) {
+        return (value - min) / (max - min);
     }
 
-    public static float inverseLerp(float f, float g, float h) {
-        return (f - g) / (h - g);
+    public static float inverseLerp(final float value, final float min, final float max) {
+        return (value - min) / (max - min);
     }
 
-    public static boolean rayIntersectsAABB(Vec3 vec3, Vec3 vec32, AABB aABB) {
-        double d = (aABB.minX + aABB.maxX) * 0.5;
-        double e = (aABB.maxX - aABB.minX) * 0.5;
-        double f = vec3.x - d;
-        if (Math.abs(f) > e && f * vec32.x >= 0.0) {
+    public static boolean rayIntersectsAABB(final Vec3 rayStart, final Vec3 rayDir, final AABB aabb) {
+        double centerX = (aabb.minX + aabb.maxX) * 0.5;
+        double boxExtentX = (aabb.maxX - aabb.minX) * 0.5;
+        double diffX = rayStart.x - centerX;
+        if (Math.abs(diffX) > boxExtentX && diffX * rayDir.x >= 0.0) {
             return false;
         }
 
-        double g = (aABB.minY + aABB.maxY) * 0.5;
-        double h = (aABB.maxY - aABB.minY) * 0.5;
-        double i = vec3.y - g;
-        if (Math.abs(i) > h && i * vec32.y >= 0.0) {
+        double centerY = (aabb.minY + aabb.maxY) * 0.5;
+        double boxExtentY = (aabb.maxY - aabb.minY) * 0.5;
+        double diffY = rayStart.y - centerY;
+        if (Math.abs(diffY) > boxExtentY && diffY * rayDir.y >= 0.0) {
             return false;
         }
 
-        double j = (aABB.minZ + aABB.maxZ) * 0.5;
-        double k = (aABB.maxZ - aABB.minZ) * 0.5;
-        double l = vec3.z - j;
-        if (Math.abs(l) > k && l * vec32.z >= 0.0) {
+        double centerZ = (aabb.minZ + aabb.maxZ) * 0.5;
+        double boxExtentZ = (aabb.maxZ - aabb.minZ) * 0.5;
+        double diffZ = rayStart.z - centerZ;
+        if (Math.abs(diffZ) > boxExtentZ && diffZ * rayDir.z >= 0.0) {
             return false;
         }
 
-        double m = Math.abs(vec32.x);
-        double n = Math.abs(vec32.y);
-        double o = Math.abs(vec32.z);
-        double p = vec32.y * l - vec32.z * i;
-        if (Math.abs(p) > h * o + k * n) {
+        double andrewWooDiffX = Math.abs(rayDir.x);
+        double andrewWooDiffY = Math.abs(rayDir.y);
+        double andrewWooDiffZ = Math.abs(rayDir.z);
+        double f = rayDir.y * diffZ - rayDir.z * diffY;
+        if (Math.abs(f) > boxExtentY * andrewWooDiffZ + boxExtentZ * andrewWooDiffY) {
             return false;
         }
 
-        p = vec32.z * f - vec32.x * l;
-        if (Math.abs(p) > e * o + k * m) {
+        f = rayDir.z * diffX - rayDir.x * diffZ;
+        if (Math.abs(f) > boxExtentX * andrewWooDiffZ + boxExtentZ * andrewWooDiffX) {
             return false;
         }
 
-        p = vec32.x * i - vec32.y * f;
-        return Math.abs(p) < e * n + h * m;
+        f = rayDir.x * diffY - rayDir.y * diffX;
+        return Math.abs(f) < boxExtentX * andrewWooDiffY + boxExtentY * andrewWooDiffX;
     }
 
-    public static double atan2(double d, double e) {
-        double f = e * e + d * d;
-        if (Double.isNaN(f)) {
+    public static double atan2(double y, double x) {
+        double d2 = x * x + y * y;
+        if (Double.isNaN(d2)) {
             return Double.NaN;
         }
 
-        boolean bl = d < 0.0;
-        if (bl) {
-            d = -d;
+        boolean negY = y < 0.0;
+        if (negY) {
+            y = -y;
         }
 
-        boolean bl2 = e < 0.0;
-        if (bl2) {
-            e = -e;
+        boolean negX = x < 0.0;
+        if (negX) {
+            x = -x;
         }
 
-        boolean bl3 = d > e;
-        if (bl3) {
-            double g = e;
-            e = d;
-            d = g;
+        boolean steep = y > x;
+        if (steep) {
+            double t = x;
+            x = y;
+            y = t;
         }
 
-        double h = fastInvSqrt(f);
-        e *= h;
-        d *= h;
-        double i = FRAC_BIAS + d;
-        int j = (int)Double.doubleToRawLongBits(i);
-        double k = ASIN_TAB[j];
-        double l = COS_TAB[j];
-        double m = i - FRAC_BIAS;
-        double n = d * l - e * m;
-        double o = (6.0 + n * n) * n * 0.16666666666666666;
-        double p = k + o;
-        if (bl3) {
-            p = (Math.PI / 2) - p;
+        double rinv = fastInvSqrt(d2);
+        x *= rinv;
+        y *= rinv;
+        double yp = FRAC_BIAS + y;
+        int index = (int)Double.doubleToRawLongBits(yp);
+        double phi = ASIN_TAB[index];
+        double cPhi = COS_TAB[index];
+        double sPhi = yp - FRAC_BIAS;
+        double sd = y * cPhi - x * sPhi;
+        double d = (6.0 + sd * sd) * sd * 0.16666666666666666;
+        double theta = phi + d;
+        if (steep) {
+            theta = (Math.PI / 2) - theta;
         }
 
-        if (bl2) {
-            p = Math.PI - p;
+        if (negX) {
+            theta = Math.PI - theta;
         }
 
-        if (bl) {
-            p = -p;
+        if (negY) {
+            theta = -theta;
         }
 
-        return p;
+        return theta;
     }
 
-    public static float invSqrt(float f) {
-        return org.joml.Math.invsqrt(f);
+    public static float invSqrt(final float x) {
+        return org.joml.Math.invsqrt(x);
     }
 
-    public static double invSqrt(double d) {
-        return org.joml.Math.invsqrt(d);
+    public static double invSqrt(final double x) {
+        return org.joml.Math.invsqrt(x);
     }
 
     @Deprecated
-    public static double fastInvSqrt(double d) {
-        double e = 0.5 * d;
-        long l = Double.doubleToRawLongBits(d);
-        l = 6910469410427058090L - (l >> 1);
-        d = Double.longBitsToDouble(l);
-        return d * (1.5 - e * d * d);
+    public static double fastInvSqrt(double x) {
+        double xhalf = 0.5 * x;
+        long i = Double.doubleToRawLongBits(x);
+        i = 6910469410427058090L - (i >> 1);
+        x = Double.longBitsToDouble(i);
+        return x * (1.5 - xhalf * x * x);
     }
 
-    public static float fastInvCubeRoot(float f) {
-        int i = Float.floatToIntBits(f);
+    public static float fastInvCubeRoot(final float x) {
+        int i = Float.floatToIntBits(x);
         i = 1419967116 - i / 3;
-        float g = Float.intBitsToFloat(i);
-        g = 0.6666667F * g + 1.0F / (3.0F * g * g * f);
-        return 0.6666667F * g + 1.0F / (3.0F * g * g * f);
+        float y = Float.intBitsToFloat(i);
+        y = 0.6666667F * y + 1.0F / (3.0F * y * y * x);
+        return 0.6666667F * y + 1.0F / (3.0F * y * y * x);
     }
 
-    public static int hsvToRgb(float f, float g, float h) {
-        return hsvToArgb(f, g, h, 0);
+    public static int hsvToRgb(final float hue, final float saturation, final float value) {
+        return hsvToArgb(hue, saturation, value, 0);
     }
 
-    public static int hsvToArgb(float f, float g, float h, int i) {
-        int j = (int)(f * 6.0F) % 6;
-        float k = f * 6.0F - j;
-        float l = h * (1.0F - g);
-        float m = h * (1.0F - k * g);
-        float n = h * (1.0F - (1.0F - k) * g);
-        float o;
-        float p;
-        float q;
-        switch (j) {
+    public static int hsvToArgb(final float hue, final float saturation, final float value, final int alpha) {
+        int h = (int)(hue * 6.0F) % 6;
+        float f = hue * 6.0F - h;
+        float p = value * (1.0F - saturation);
+        float q = value * (1.0F - f * saturation);
+        float t = value * (1.0F - (1.0F - f) * saturation);
+        float red;
+        float green;
+        float blue;
+        switch (h) {
             case 0:
-                o = h;
-                p = n;
-                q = l;
+                red = value;
+                green = t;
+                blue = p;
                 break;
             case 1:
-                o = m;
-                p = h;
-                q = l;
+                red = q;
+                green = value;
+                blue = p;
                 break;
             case 2:
-                o = l;
-                p = h;
-                q = n;
+                red = p;
+                green = value;
+                blue = t;
                 break;
             case 3:
-                o = l;
-                p = m;
-                q = h;
+                red = p;
+                green = q;
+                blue = value;
                 break;
             case 4:
-                o = n;
-                p = l;
-                q = h;
+                red = t;
+                green = p;
+                blue = value;
                 break;
             case 5:
-                o = h;
-                p = l;
-                q = m;
+                red = value;
+                green = p;
+                blue = q;
                 break;
             default:
-                throw new RuntimeException("Something went wrong when converting from HSV to RGB. Input was " + f + ", " + g + ", " + h);
+                throw new RuntimeException("Something went wrong when converting from HSV to RGB. Input was " + hue + ", " + saturation + ", " + value);
         }
 
-        return ARGB.color(i, clamp((int)(o * 255.0F), 0, 255), clamp((int)(p * 255.0F), 0, 255), clamp((int)(q * 255.0F), 0, 255));
+        return ARGB.color(alpha, clamp((int)(red * 255.0F), 0, 255), clamp((int)(green * 255.0F), 0, 255), clamp((int)(blue * 255.0F), 0, 255));
     }
 
-    public static int murmurHash3Mixer(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
+    public static int murmurHash3Mixer(int hash) {
+        hash ^= hash >>> 16;
+        hash *= -2048144789;
+        hash ^= hash >>> 13;
+        hash *= -1028477387;
+        return hash ^ hash >>> 16;
     }
 
-    public static int binarySearch(int i, int j, IntPredicate intPredicate) {
-        int k = j - i;
+    public static int binarySearch(int from, final int to, final IntPredicate condition) {
+        int len = to - from;
 
-        while (k > 0) {
-            int l = k / 2;
-            int m = i + l;
-            if (intPredicate.test(m)) {
-                k = l;
+        while (len > 0) {
+            int half = len / 2;
+            int middle = from + half;
+            if (condition.test(middle)) {
+                len = half;
             } else {
-                i = m + 1;
-                k -= l + 1;
+                from = middle + 1;
+                len -= half + 1;
             }
         }
 
-        return i;
+        return from;
     }
 
-    public static int lerpInt(float f, int i, int j) {
-        return i + floor(f * (j - i));
+    public static int lerpInt(final float alpha1, final int p0, final int p1) {
+        return p0 + floor(alpha1 * (p1 - p0));
     }
 
-    public static int lerpDiscrete(float f, int i, int j) {
-        int k = j - i;
-        return i + floor(f * (k - 1)) + (f > 0.0F ? 1 : 0);
+    public static int lerpDiscrete(final float alpha1, final int p0, final int p1) {
+        int delta = p1 - p0;
+        return p0 + floor(alpha1 * (delta - 1)) + (alpha1 > 0.0F ? 1 : 0);
     }
 
-    public static float lerp(float f, float g, float h) {
-        return g + f * (h - g);
+    public static float lerp(final float alpha1, final float p0, final float p1) {
+        return p0 + alpha1 * (p1 - p0);
     }
 
-    public static Vec3 lerp(double d, Vec3 vec3, Vec3 vec32) {
-        return new Vec3(lerp(d, vec3.x, vec32.x), lerp(d, vec3.y, vec32.y), lerp(d, vec3.z, vec32.z));
+    public static Vec3 lerp(final double alpha, final Vec3 p1, final Vec3 p2) {
+        return new Vec3(lerp(alpha, p1.x, p2.x), lerp(alpha, p1.y, p2.y), lerp(alpha, p1.z, p2.z));
     }
 
-    public static double lerp(double d, double e, double f) {
-        return e + d * (f - e);
+    public static double lerp(final double alpha1, final double p0, final double p1) {
+        return p0 + alpha1 * (p1 - p0);
     }
 
-    public static double lerp2(double d, double e, double f, double g, double h, double i) {
-        return lerp(e, lerp(d, f, g), lerp(d, h, i));
+    public static double lerp2(final double alpha1, final double alpha2, final double x00, final double x10, final double x01, final double x11) {
+        return lerp(alpha2, lerp(alpha1, x00, x10), lerp(alpha1, x01, x11));
     }
 
-    public static double lerp3(double d, double e, double f, double g, double h, double i, double j, double k, double l, double m, double n) {
-        return lerp(f, lerp2(d, e, g, h, i, j), lerp2(d, e, k, l, m, n));
+    public static double lerp3(
+        final double alpha1,
+        final double alpha2,
+        final double alpha3,
+        final double x000,
+        final double x100,
+        final double x010,
+        final double x110,
+        final double x001,
+        final double x101,
+        final double x011,
+        final double x111
+    ) {
+        return lerp(alpha3, lerp2(alpha1, alpha2, x000, x100, x010, x110), lerp2(alpha1, alpha2, x001, x101, x011, x111));
     }
 
-    public static float catmullrom(float f, float g, float h, float i, float j) {
-        return 0.5F * (2.0F * h + (i - g) * f + (2.0F * g - 5.0F * h + 4.0F * i - j) * f * f + (3.0F * h - g - 3.0F * i + j) * f * f * f);
+    public static float catmullrom(final float alpha, final float p0, final float p1, final float p2, final float p3) {
+        return 0.5F
+            * (
+                2.0F * p1
+                    + (p2 - p0) * alpha
+                    + (2.0F * p0 - 5.0F * p1 + 4.0F * p2 - p3) * alpha * alpha
+                    + (3.0F * p1 - p0 - 3.0F * p2 + p3) * alpha * alpha * alpha
+            );
     }
 
-    public static double smoothstep(double d) {
-        return d * d * d * (d * (d * 6.0 - 15.0) + 10.0);
+    public static double smoothstep(final double x) {
+        return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
     }
 
-    public static double smoothstepDerivative(double d) {
-        return 30.0 * d * d * (d - 1.0) * (d - 1.0);
+    public static double smoothstepDerivative(final double x) {
+        return 30.0 * x * x * (x - 1.0) * (x - 1.0);
     }
 
-    public static int sign(double d) {
-        if (d == 0.0) {
+    public static int sign(final double number) {
+        if (number == 0.0) {
             return 0;
         } else {
-            return d > 0.0 ? 1 : -1;
+            return number > 0.0 ? 1 : -1;
         }
     }
 
-    public static float rotLerp(float f, float g, float h) {
-        return g + f * wrapDegrees(h - g);
+    public static float rotLerp(final float a, final float from, final float to) {
+        return from + a * wrapDegrees(to - from);
     }
 
-    public static double rotLerp(double d, double e, double f) {
-        return e + d * wrapDegrees(f - e);
+    public static double rotLerp(final double a, final double from, final double to) {
+        return from + a * wrapDegrees(to - from);
     }
 
-    public static float rotLerpRad(float f, float g, float h) {
-        float i = h - g;
+    public static float rotLerpRad(final float a, final float from, final float to) {
+        float diff = to - from;
 
-        while (i < (float) -Math.PI) {
-            i += (float) (Math.PI * 2);
+        while (diff < (float) -Math.PI) {
+            diff += (float) (Math.PI * 2);
         }
 
-        while (i >= (float) Math.PI) {
-            i -= (float) (Math.PI * 2);
+        while (diff >= (float) Math.PI) {
+            diff -= (float) (Math.PI * 2);
         }
 
-        return g + f * i;
+        return from + a * diff;
     }
 
-    public static float triangleWave(float f, float g) {
-        return (Math.abs(f % g - g * 0.5F) - g * 0.25F) / (g * 0.25F);
+    public static float triangleWave(final float index, final float period) {
+        return (Math.abs(index % period - period * 0.5F) - period * 0.25F) / (period * 0.25F);
     }
 
-    public static float square(float f) {
-        return f * f;
+    public static float square(final float x) {
+        return x * x;
     }
 
-    public static float cube(float f) {
-        return f * f * f;
+    public static float cube(final float x) {
+        return x * x * x;
     }
 
-    public static double square(double d) {
-        return d * d;
+    public static double square(final double x) {
+        return x * x;
     }
 
-    public static int square(int i) {
-        return i * i;
+    public static int square(final int x) {
+        return x * x;
     }
 
-    public static long square(long l) {
-        return l * l;
+    public static long square(final long x) {
+        return x * x;
     }
 
-    public static double clampedMap(double d, double e, double f, double g, double h) {
-        return clampedLerp(g, h, inverseLerp(d, e, f));
+    public static double clampedMap(final double value, final double fromMin, final double fromMax, final double toMin, final double toMax) {
+        return clampedLerp(inverseLerp(value, fromMin, fromMax), toMin, toMax);
     }
 
-    public static float clampedMap(float f, float g, float h, float i, float j) {
-        return clampedLerp(i, j, inverseLerp(f, g, h));
+    public static float clampedMap(final float value, final float fromMin, final float fromMax, final float toMin, final float toMax) {
+        return clampedLerp(inverseLerp(value, fromMin, fromMax), toMin, toMax);
     }
 
-    public static double map(double d, double e, double f, double g, double h) {
-        return lerp(inverseLerp(d, e, f), g, h);
+    public static double map(final double value, final double fromMin, final double fromMax, final double toMin, final double toMax) {
+        return lerp(inverseLerp(value, fromMin, fromMax), toMin, toMax);
     }
 
-    public static float map(float f, float g, float h, float i, float j) {
-        return lerp(inverseLerp(f, g, h), i, j);
+    public static float map(final float value, final float fromMin, final float fromMax, final float toMin, final float toMax) {
+        return lerp(inverseLerp(value, fromMin, fromMax), toMin, toMax);
     }
 
-    public static double wobble(double d) {
-        return d + (2.0 * RandomSource.create(floor(d * 3000.0)).nextDouble() - 1.0) * 1.0E-7 / 2.0;
+    public static double wobble(final double coord) {
+        return coord + (2.0 * RandomSource.create(floor(coord * 3000.0)).nextDouble() - 1.0) * 1.0E-7 / 2.0;
     }
 
-    public static int roundToward(int i, int j) {
-        return positiveCeilDiv(i, j) * j;
+    public static int roundToward(final int input, final int multiple) {
+        return positiveCeilDiv(input, multiple) * multiple;
     }
 
-    public static int positiveCeilDiv(int i, int j) {
-        return -Math.floorDiv(-i, j);
+    public static int positiveCeilDiv(final int input, final int divisor) {
+        return -Math.floorDiv(-input, divisor);
     }
 
-    public static int randomBetweenInclusive(RandomSource randomSource, int i, int j) {
-        return randomSource.nextInt(j - i + 1) + i;
+    public static int randomBetweenInclusive(final RandomSource random, final int min, final int maxInclusive) {
+        return random.nextInt(maxInclusive - min + 1) + min;
     }
 
-    public static float randomBetween(RandomSource randomSource, float f, float g) {
-        return randomSource.nextFloat() * (g - f) + f;
+    public static float randomBetween(final RandomSource random, final float min, final float maxExclusive) {
+        return random.nextFloat() * (maxExclusive - min) + min;
     }
 
-    public static float normal(RandomSource randomSource, float f, float g) {
-        return f + (float)randomSource.nextGaussian() * g;
+    public static float normal(final RandomSource random, final float mean, final float deviation) {
+        return mean + (float)random.nextGaussian() * deviation;
     }
 
-    public static double lengthSquared(double d, double e) {
-        return d * d + e * e;
+    public static double lengthSquared(final double x, final double y) {
+        return x * x + y * y;
     }
 
-    public static double length(double d, double e) {
-        return Math.sqrt(lengthSquared(d, e));
+    public static double length(final double x, final double y) {
+        return Math.sqrt(lengthSquared(x, y));
     }
 
-    public static float length(float f, float g) {
-        return (float)Math.sqrt(lengthSquared(f, g));
+    public static float length(final float x, final float y) {
+        return (float)Math.sqrt(lengthSquared(x, y));
     }
 
-    public static double lengthSquared(double d, double e, double f) {
-        return d * d + e * e + f * f;
+    public static double lengthSquared(final double x, final double y, final double z) {
+        return x * x + y * y + z * z;
     }
 
-    public static double length(double d, double e, double f) {
-        return Math.sqrt(lengthSquared(d, e, f));
+    public static double length(final double x, final double y, final double z) {
+        return Math.sqrt(lengthSquared(x, y, z));
     }
 
-    public static float lengthSquared(float f, float g, float h) {
-        return f * f + g * g + h * h;
+    public static float lengthSquared(final float x, final float y, final float z) {
+        return x * x + y * y + z * z;
     }
 
-    public static int quantize(double d, int i) {
-        return floor(d / i) * i;
+    public static int quantize(final double value, final int quantizeResolution) {
+        return floor(value / quantizeResolution) * quantizeResolution;
     }
 
-    public static IntStream outFromOrigin(int i, int j, int k) {
-        return outFromOrigin(i, j, k, 1);
+    public static IntStream outFromOrigin(final int origin, final int lowerBound, final int upperBound) {
+        return outFromOrigin(origin, lowerBound, upperBound, 1);
     }
 
-    public static IntStream outFromOrigin(int i, int j, int k, int l) {
-        if (j > k) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperBound %d expected to be > lowerBound %d", k, j));
+    public static IntStream outFromOrigin(final int origin, final int lowerBound, final int upperBound, final int stepSize) {
+        if (lowerBound > upperBound) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperBound %d expected to be > lowerBound %d", upperBound, lowerBound));
         }
 
-        if (l < 1) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "step size expected to be >= 1, was %d", l));
+        if (stepSize < 1) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "step size expected to be >= 1, was %d", stepSize));
         }
 
-        int m = clamp(i, j, k);
-        return IntStream.iterate(m, lx -> {
-            int mx = Math.abs(m - lx);
-            return m - mx >= j || m + mx <= k;
-        }, mx -> {
-            boolean bl = mx <= m;
-            int n = Math.abs(m - mx);
-            boolean bl2 = m + n + l <= k;
-            if (!bl || !bl2) {
-                int o = m - n - (bl ? l : 0);
-                if (o >= j) {
-                    return o;
+        int clampedOrigin = clamp(origin, lowerBound, upperBound);
+        return IntStream.iterate(clampedOrigin, cursor -> {
+            int currentDistance = Math.abs(clampedOrigin - cursor);
+            return clampedOrigin - currentDistance >= lowerBound || clampedOrigin + currentDistance <= upperBound;
+        }, cursor -> {
+            boolean previousWasNegative = cursor <= clampedOrigin;
+            int currentDistance = Math.abs(clampedOrigin - cursor);
+            boolean canMovePositive = clampedOrigin + currentDistance + stepSize <= upperBound;
+            if (!previousWasNegative || !canMovePositive) {
+                int attemptedStep = clampedOrigin - currentDistance - (previousWasNegative ? stepSize : 0);
+                if (attemptedStep >= lowerBound) {
+                    return attemptedStep;
                 }
             }
 
-            return m + n + l;
+            return clampedOrigin + currentDistance + stepSize;
         });
     }
 
-    public static Quaternionf rotationAroundAxis(Vector3f vector3f, Quaternionf quaternionf, Quaternionf quaternionf2) {
-        float f = vector3f.dot(quaternionf.x, quaternionf.y, quaternionf.z);
-        return quaternionf2.set(vector3f.x * f, vector3f.y * f, vector3f.z * f, quaternionf.w).normalize();
+    public static Quaternionf rotationAroundAxis(final Vector3f axis, final Quaternionf rotation, final Quaternionf result) {
+        float projectedLength = axis.dot(rotation.x, rotation.y, rotation.z);
+        return result.set(axis.x * projectedLength, axis.y * projectedLength, axis.z * projectedLength, rotation.w).normalize();
     }
 
-    public static int mulAndTruncate(Fraction fraction, int i) {
-        return fraction.getNumerator() * i / fraction.getDenominator();
+    public static int mulAndTruncate(final Fraction fraction, final int factor) {
+        return fraction.getNumerator() * factor / fraction.getDenominator();
     }
 
     static {
-        for (int i = 0; i < 257; i++) {
-            double d = i / 256.0;
-            double e = Math.asin(d);
-            COS_TAB[i] = Math.cos(e);
-            ASIN_TAB[i] = e;
+        for (int ind = 0; ind < 257; ind++) {
+            double v = ind / 256.0;
+            double asinv = Math.asin(v);
+            COS_TAB[ind] = Math.cos(asinv);
+            ASIN_TAB[ind] = asinv;
         }
     }
 }

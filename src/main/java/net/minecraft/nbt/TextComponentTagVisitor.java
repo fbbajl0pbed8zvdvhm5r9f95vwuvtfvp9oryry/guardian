@@ -47,67 +47,67 @@ public class TextComponentTagVisitor implements TagVisitor {
     private int depth;
     private final MutableComponent result = Component.empty();
 
-    public TextComponentTagVisitor(String string) {
-        this.indentation = string;
+    public TextComponentTagVisitor(final String indentation) {
+        this.indentation = indentation;
     }
 
-    public Component visit(Tag tag) {
+    public Component visit(final Tag tag) {
         tag.accept(this);
         return this.result;
     }
 
     @Override
-    public void visitString(StringTag stringTag) {
-        String string = StringTag.quoteAndEscape(stringTag.value());
-        String string2 = string.substring(0, 1);
-        Component component = Component.literal(string.substring(1, string.length() - 1)).withStyle(SYNTAX_HIGHLIGHTING_STRING);
-        this.result.append(string2).append(component).append(string2);
+    public void visitString(final StringTag tag) {
+        String quoted = StringTag.quoteAndEscape(tag.value());
+        String quote = quoted.substring(0, 1);
+        Component inner = Component.literal(quoted.substring(1, quoted.length() - 1)).withStyle(SYNTAX_HIGHLIGHTING_STRING);
+        this.result.append(quote).append(inner).append(quote);
     }
 
     @Override
-    public void visitByte(ByteTag byteTag) {
-        this.result.append(Component.literal(String.valueOf(byteTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(BYTE_TYPE);
+    public void visitByte(final ByteTag tag) {
+        this.result.append(Component.literal(String.valueOf(tag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(BYTE_TYPE);
     }
 
     @Override
-    public void visitShort(ShortTag shortTag) {
-        this.result.append(Component.literal(String.valueOf(shortTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(SHORT_TYPE);
+    public void visitShort(final ShortTag tag) {
+        this.result.append(Component.literal(String.valueOf(tag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(SHORT_TYPE);
     }
 
     @Override
-    public void visitInt(IntTag intTag) {
-        this.result.append(Component.literal(String.valueOf(intTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
+    public void visitInt(final IntTag tag) {
+        this.result.append(Component.literal(String.valueOf(tag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
     }
 
     @Override
-    public void visitLong(LongTag longTag) {
-        this.result.append(Component.literal(String.valueOf(longTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(LONG_TYPE);
+    public void visitLong(final LongTag tag) {
+        this.result.append(Component.literal(String.valueOf(tag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(LONG_TYPE);
     }
 
     @Override
-    public void visitFloat(FloatTag floatTag) {
-        this.result.append(Component.literal(String.valueOf(floatTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(FLOAT_TYPE);
+    public void visitFloat(final FloatTag tag) {
+        this.result.append(Component.literal(String.valueOf(tag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(FLOAT_TYPE);
     }
 
     @Override
-    public void visitDouble(DoubleTag doubleTag) {
-        this.result.append(Component.literal(String.valueOf(doubleTag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(DOUBLE_TYPE);
+    public void visitDouble(final DoubleTag tag) {
+        this.result.append(Component.literal(String.valueOf(tag.value())).withStyle(SYNTAX_HIGHLIGHTING_NUMBER)).append(DOUBLE_TYPE);
     }
 
     @Override
-    public void visitByteArray(ByteArrayTag byteArrayTag) {
+    public void visitByteArray(final ByteArrayTag tag) {
         this.result.append("[").append(BYTE_ARRAY_TYPE).append(";");
-        byte[] bs = byteArrayTag.getAsByteArray();
+        byte[] data = tag.getAsByteArray();
 
-        for (int i = 0; i < bs.length && i < 128; i++) {
-            MutableComponent mutableComponent = Component.literal(String.valueOf(bs[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
-            this.result.append(" ").append(mutableComponent).append(BYTE_ARRAY_TYPE);
-            if (i != bs.length - 1) {
+        for (int i = 0; i < data.length && i < 128; i++) {
+            MutableComponent line = Component.literal(String.valueOf(data[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+            this.result.append(" ").append(line).append(BYTE_ARRAY_TYPE);
+            if (i != data.length - 1) {
                 this.result.append(ELEMENT_SEPARATOR);
             }
         }
 
-        if (bs.length > 128) {
+        if (data.length > 128) {
             this.result.append(FOLDED);
         }
 
@@ -115,18 +115,18 @@ public class TextComponentTagVisitor implements TagVisitor {
     }
 
     @Override
-    public void visitIntArray(IntArrayTag intArrayTag) {
+    public void visitIntArray(final IntArrayTag tag) {
         this.result.append("[").append(INT_TYPE).append(";");
-        int[] is = intArrayTag.getAsIntArray();
+        int[] data = tag.getAsIntArray();
 
-        for (int i = 0; i < is.length && i < 128; i++) {
-            this.result.append(" ").append(Component.literal(String.valueOf(is[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
-            if (i != is.length - 1) {
+        for (int i = 0; i < data.length && i < 128; i++) {
+            this.result.append(" ").append(Component.literal(String.valueOf(data[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER));
+            if (i != data.length - 1) {
                 this.result.append(ELEMENT_SEPARATOR);
             }
         }
 
-        if (is.length > 128) {
+        if (data.length > 128) {
             this.result.append(FOLDED);
         }
 
@@ -134,32 +134,32 @@ public class TextComponentTagVisitor implements TagVisitor {
     }
 
     @Override
-    public void visitLongArray(LongArrayTag longArrayTag) {
+    public void visitLongArray(final LongArrayTag tag) {
         this.result.append("[").append(LONG_TYPE).append(";");
-        long[] ls = longArrayTag.getAsLongArray();
+        long[] data = tag.getAsLongArray();
 
-        for (int i = 0; i < ls.length && i < 128; i++) {
-            Component component = Component.literal(String.valueOf(ls[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
-            this.result.append(" ").append(component).append(LONG_TYPE);
-            if (i != ls.length - 1) {
+        for (int i = 0; i < data.length && i < 128; i++) {
+            Component line = Component.literal(String.valueOf(data[i])).withStyle(SYNTAX_HIGHLIGHTING_NUMBER);
+            this.result.append(" ").append(line).append(LONG_TYPE);
+            if (i != data.length - 1) {
                 this.result.append(ELEMENT_SEPARATOR);
             }
         }
 
-        if (ls.length > 128) {
+        if (data.length > 128) {
             this.result.append(FOLDED);
         }
 
         this.result.append("]");
     }
 
-    private static boolean shouldWrapListElements(ListTag listTag) {
-        if (listTag.size() >= 8) {
+    private static boolean shouldWrapListElements(final ListTag list) {
+        if (list.size() >= 8) {
             return false;
         }
 
-        for (Tag tag : listTag) {
-            if (!(tag instanceof NumericTag)) {
+        for (Tag element : list) {
+            if (!(element instanceof NumericTag)) {
                 return true;
             }
         }
@@ -168,20 +168,20 @@ public class TextComponentTagVisitor implements TagVisitor {
     }
 
     @Override
-    public void visitList(ListTag listTag) {
-        if (listTag.isEmpty()) {
+    public void visitList(final ListTag tag) {
+        if (tag.isEmpty()) {
             this.result.append("[]");
         } else if (this.depth >= 64) {
             this.result.append("[").append(FOLDED).append("]");
-        } else if (!shouldWrapListElements(listTag)) {
+        } else if (!shouldWrapListElements(tag)) {
             this.result.append("[");
 
-            for (int i = 0; i < listTag.size(); i++) {
+            for (int i = 0; i < tag.size(); i++) {
                 if (i != 0) {
                     this.result.append(SPACED_ELEMENT_SEPARATOR);
                 }
 
-                this.appendSubTag(listTag.get(i), false);
+                this.appendSubTag(tag.get(i), false);
             }
 
             this.result.append("]");
@@ -191,18 +191,18 @@ public class TextComponentTagVisitor implements TagVisitor {
                 this.result.append("\n");
             }
 
-            String string = Strings.repeat(this.indentation, this.indentDepth + 1);
+            String entryIndent = Strings.repeat(this.indentation, this.indentDepth + 1);
 
-            for (int j = 0; j < listTag.size() && j < 128; j++) {
-                this.result.append(string);
-                this.appendSubTag(listTag.get(j), true);
-                if (j != listTag.size() - 1) {
+            for (int i = 0; i < tag.size() && i < 128; i++) {
+                this.result.append(entryIndent);
+                this.appendSubTag(tag.get(i), true);
+                if (i != tag.size() - 1) {
                     this.result.append(this.indentation.isEmpty() ? SPACED_ELEMENT_SEPARATOR : WRAPPED_ELEMENT_SEPARATOR);
                 }
             }
 
-            if (listTag.size() > 128) {
-                this.result.append(string).append(FOLDED);
+            if (tag.size() > 128) {
+                this.result.append(entryIndent).append(FOLDED);
             }
 
             if (!this.indentation.isEmpty()) {
@@ -214,31 +214,31 @@ public class TextComponentTagVisitor implements TagVisitor {
     }
 
     @Override
-    public void visitCompound(CompoundTag compoundTag) {
-        if (compoundTag.isEmpty()) {
+    public void visitCompound(final CompoundTag tag) {
+        if (tag.isEmpty()) {
             this.result.append("{}");
         } else if (this.depth >= 64) {
             this.result.append("{").append(FOLDED).append("}");
         } else {
             this.result.append("{");
-            Collection<String> collection = compoundTag.keySet();
+            Collection<String> strings = tag.keySet();
             if (LOGGER.isDebugEnabled()) {
-                List<String> list = Lists.newArrayList(compoundTag.keySet());
-                Collections.sort(list);
-                collection = list;
+                List<String> keys = Lists.newArrayList(tag.keySet());
+                Collections.sort(keys);
+                strings = keys;
             }
 
             if (!this.indentation.isEmpty()) {
                 this.result.append("\n");
             }
 
-            String string = Strings.repeat(this.indentation, this.indentDepth + 1);
-            Iterator<String> iterator = collection.iterator();
+            String entryIndent = Strings.repeat(this.indentation, this.indentDepth + 1);
+            Iterator<String> iterator = strings.iterator();
 
             while (iterator.hasNext()) {
-                String string2 = iterator.next();
-                this.result.append(string).append(handleEscapePretty(string2)).append(": ");
-                this.appendSubTag(compoundTag.get(string2), true);
+                String key = iterator.next();
+                this.result.append(entryIndent).append(handleEscapePretty(key)).append(": ");
+                this.appendSubTag(tag.get(key), true);
                 if (iterator.hasNext()) {
                     this.result.append(this.indentation.isEmpty() ? SPACED_ELEMENT_SEPARATOR : WRAPPED_ELEMENT_SEPARATOR);
                 }
@@ -252,8 +252,8 @@ public class TextComponentTagVisitor implements TagVisitor {
         }
     }
 
-    private void appendSubTag(Tag tag, boolean bl) {
-        if (bl) {
+    private void appendSubTag(final Tag tag, final boolean indent) {
+        if (indent) {
             this.indentDepth++;
         }
 
@@ -262,7 +262,7 @@ public class TextComponentTagVisitor implements TagVisitor {
         try {
             tag.accept(this);
         } finally {
-            if (bl) {
+            if (indent) {
                 this.indentDepth--;
             }
 
@@ -270,19 +270,19 @@ public class TextComponentTagVisitor implements TagVisitor {
         }
     }
 
-    protected static Component handleEscapePretty(String string) {
-        if (SIMPLE_VALUE.matcher(string).matches()) {
-            return Component.literal(string).withStyle(SYNTAX_HIGHLIGHTING_KEY);
+    protected static Component handleEscapePretty(final String input) {
+        if (SIMPLE_VALUE.matcher(input).matches()) {
+            return Component.literal(input).withStyle(SYNTAX_HIGHLIGHTING_KEY);
         }
 
-        String string2 = StringTag.quoteAndEscape(string);
-        String string3 = string2.substring(0, 1);
-        Component component = Component.literal(string2.substring(1, string2.length() - 1)).withStyle(SYNTAX_HIGHLIGHTING_KEY);
-        return Component.literal(string3).append(component).append(string3);
+        String quoted = StringTag.quoteAndEscape(input);
+        String quote = quoted.substring(0, 1);
+        Component inner = Component.literal(quoted.substring(1, quoted.length() - 1)).withStyle(SYNTAX_HIGHLIGHTING_KEY);
+        return Component.literal(quote).append(inner).append(quote);
     }
 
     @Override
-    public void visitEnd(EndTag endTag) {
+    public void visitEnd(final EndTag tag) {
     }
 }
 

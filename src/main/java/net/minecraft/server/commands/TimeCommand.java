@@ -9,82 +9,59 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 public class TimeCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("time")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
                     Commands.literal("set")
-                        .then(Commands.literal("day").executes(commandContext -> setTime(commandContext.getSource(), 1000)))
-                        .then(Commands.literal("noon").executes(commandContext -> setTime(commandContext.getSource(), 6000)))
-                        .then(Commands.literal("night").executes(commandContext -> setTime(commandContext.getSource(), 13000)))
-                        .then(Commands.literal("midnight").executes(commandContext -> setTime(commandContext.getSource(), 18000)))
-                        .then(
-                            Commands.argument("time", TimeArgument.time())
-                                .executes(commandContext -> setTime(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time")))
-                        )
+                        .then(Commands.literal("day").executes(c -> setTime(c.getSource(), 1000)))
+                        .then(Commands.literal("noon").executes(c -> setTime(c.getSource(), 6000)))
+                        .then(Commands.literal("night").executes(c -> setTime(c.getSource(), 13000)))
+                        .then(Commands.literal("midnight").executes(c -> setTime(c.getSource(), 18000)))
+                        .then(Commands.argument("time", TimeArgument.time()).executes(c -> setTime(c.getSource(), IntegerArgumentType.getInteger(c, "time"))))
                 )
                 .then(
                     Commands.literal("add")
-                        .then(
-                            Commands.argument("time", TimeArgument.time())
-                                .executes(commandContext -> addTime(commandContext.getSource(), IntegerArgumentType.getInteger(commandContext, "time")))
-                        )
+                        .then(Commands.argument("time", TimeArgument.time()).executes(c -> addTime(c.getSource(), IntegerArgumentType.getInteger(c, "time"))))
                 )
                 .then(
                     Commands.literal("query")
-                        .then(
-                            Commands.literal("daytime")
-                                .executes(commandContext -> queryTime(commandContext.getSource(), getDayTime(commandContext.getSource().getLevel())))
-                        )
-                        .then(
-                            Commands.literal("gametime")
-                                .executes(
-                                    commandContext -> queryTime(
-                                        commandContext.getSource(), (int)(commandContext.getSource().getLevel().getGameTime() % 2147483647L)
-                                    )
-                                )
-                        )
-                        .then(
-                            Commands.literal("day")
-                                .executes(
-                                    commandContext -> queryTime(
-                                        commandContext.getSource(), (int)(commandContext.getSource().getLevel().getDayCount() % 2147483647L)
-                                    )
-                                )
-                        )
+                        .then(Commands.literal("daytime").executes(c -> queryTime(c.getSource(), getDayTime(c.getSource().getLevel()))))
+                        .then(Commands.literal("gametime").executes(c -> queryTime(c.getSource(), (int)(c.getSource().getLevel().getGameTime() % 2147483647L))))
+                        .then(Commands.literal("day").executes(c -> queryTime(c.getSource(), (int)(c.getSource().getLevel().getDayCount() % 2147483647L))))
                 )
         );
     }
 
-    private static int getDayTime(ServerLevel serverLevel) {
-        return (int)(serverLevel.getDayTime() % 24000L);
+    private static int getDayTime(final ServerLevel level) {
+        return (int)(level.getDayTime() % 24000L);
     }
 
-    private static int queryTime(CommandSourceStack commandSourceStack, int i) {
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.time.query", i), false);
-        return i;
+    private static int queryTime(final CommandSourceStack source, final int time) {
+        source.sendSuccess(() -> Component.translatable("commands.time.query", time), false);
+        return time;
     }
 
-    public static int setTime(CommandSourceStack commandSourceStack, int i) {
-        for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
-            serverLevel.setDayTime(i);
+    public static int setTime(final CommandSourceStack source, final int time) {
+        for (ServerLevel level : source.getServer().getAllLevels()) {
+            level.setDayTime(time);
         }
 
-        commandSourceStack.getServer().forceTimeSynchronization();
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.time.set", i), true);
-        return getDayTime(commandSourceStack.getLevel());
+        source.getServer().forceTimeSynchronization();
+        source.sendSuccess(() -> Component.translatable("commands.time.set", time), true);
+        return getDayTime(source.getLevel());
     }
 
-    public static int addTime(CommandSourceStack commandSourceStack, int i) {
-        for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
-            serverLevel.setDayTime(serverLevel.getDayTime() + i);
+    public static int addTime(final CommandSourceStack source, final int time) {
+        for (ServerLevel level : source.getServer().getAllLevels()) {
+            level.setDayTime(level.getDayTime() + time);
         }
 
-        commandSourceStack.getServer().forceTimeSynchronization();
-        int j = getDayTime(commandSourceStack.getLevel());
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.time.set", j), true);
-        return j;
+        source.getServer().forceTimeSynchronization();
+        int newTime = getDayTime(source.getLevel());
+        source.sendSuccess(() -> Component.translatable("commands.time.set", newTime), true);
+        return newTime;
     }
 }
 

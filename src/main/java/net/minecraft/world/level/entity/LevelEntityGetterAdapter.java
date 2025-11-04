@@ -10,19 +10,19 @@ public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEn
     private final EntityLookup<T> visibleEntities;
     private final EntitySectionStorage<T> sectionStorage;
 
-    public LevelEntityGetterAdapter(EntityLookup<T> entityLookup, EntitySectionStorage<T> entitySectionStorage) {
-        this.visibleEntities = entityLookup;
-        this.sectionStorage = entitySectionStorage;
+    public LevelEntityGetterAdapter(final EntityLookup<T> visibleEntities, final EntitySectionStorage<T> sectionStorage) {
+        this.visibleEntities = visibleEntities;
+        this.sectionStorage = sectionStorage;
     }
 
     @Override
-    public @Nullable T get(int i) {
-        return this.visibleEntities.getEntity(i);
+    public @Nullable T get(final int id) {
+        return this.visibleEntities.getEntity(id);
     }
 
     @Override
-    public @Nullable T get(UUID uUID) {
-        return this.visibleEntities.getEntity(uUID);
+    public @Nullable T get(final UUID id) {
+        return this.visibleEntities.getEntity(id);
     }
 
     @Override
@@ -31,18 +31,18 @@ public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEn
     }
 
     @Override
-    public <U extends T> void get(EntityTypeTest<T, U> entityTypeTest, AbortableIterationConsumer<U> abortableIterationConsumer) {
-        this.visibleEntities.getEntities(entityTypeTest, abortableIterationConsumer);
+    public <U extends T> void get(final EntityTypeTest<T, U> type, final AbortableIterationConsumer<U> consumer) {
+        this.visibleEntities.getEntities(type, consumer);
     }
 
     @Override
-    public void get(AABB aABB, Consumer<T> consumer) {
-        this.sectionStorage.getEntities(aABB, AbortableIterationConsumer.forConsumer(consumer));
+    public void get(final AABB bb, final Consumer<T> output) {
+        this.sectionStorage.getEntities(bb, AbortableIterationConsumer.forConsumer(output));
     }
 
     @Override
-    public <U extends T> void get(EntityTypeTest<T, U> entityTypeTest, AABB aABB, AbortableIterationConsumer<U> abortableIterationConsumer) {
-        this.sectionStorage.getEntities(entityTypeTest, aABB, abortableIterationConsumer);
+    public <U extends T> void get(final EntityTypeTest<T, U> type, final AABB bb, final AbortableIterationConsumer<U> consumer) {
+        this.sectionStorage.getEntities(type, bb, consumer);
     }
 }
 

@@ -22,36 +22,44 @@ public class VibrationSignalParticle extends SingleQuadParticle {
     private float pitch;
     private float pitchO;
 
-    VibrationSignalParticle(ClientLevel clientLevel, double d, double e, double f, PositionSource positionSource, int i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
+    private VibrationSignalParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final PositionSource target,
+        final int arrivalInTicks,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.quadSize = 0.3F;
-        this.target = positionSource;
-        this.lifetime = i;
-        Optional<Vec3> optional = positionSource.getPosition(clientLevel);
-        if (optional.isPresent()) {
-            Vec3 vec3 = optional.get();
-            double g = d - vec3.x();
-            double h = e - vec3.y();
-            double j = f - vec3.z();
-            this.rotO = this.rot = (float)Mth.atan2(g, j);
-            this.pitchO = this.pitch = (float)Mth.atan2(h, Math.sqrt(g * g + j * j));
+        this.target = target;
+        this.lifetime = arrivalInTicks;
+        Optional<Vec3> position = target.getPosition(level);
+        if (position.isPresent()) {
+            Vec3 destination = position.get();
+            double dx = x - destination.x();
+            double dy = y - destination.y();
+            double dz = z - destination.z();
+            this.rotO = this.rot = (float)Mth.atan2(dx, dz);
+            this.pitchO = this.pitch = (float)Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz));
         }
     }
 
     @Override
-    public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
-        float g = Mth.sin((this.age + f - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
-        float h = Mth.lerp(f, this.rotO, this.rot);
-        float i = Mth.lerp(f, this.pitchO, this.pitch) + (float) (Math.PI / 2);
-        Quaternionf quaternionf = new Quaternionf();
-        quaternionf.rotationY(h).rotateX(-i).rotateY(g);
-        this.extractRotatedQuad(quadParticleRenderState, camera, quaternionf, f);
-        quaternionf.rotationY((float) -Math.PI + h).rotateX(i).rotateY(g);
-        this.extractRotatedQuad(quadParticleRenderState, camera, quaternionf, f);
+    public void extract(final QuadParticleRenderState particleTypeRenderState, final Camera camera, final float partialTickTime) {
+        float randomSway = Mth.sin((this.age + partialTickTime - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
+        float lerpedRotation = Mth.lerp(partialTickTime, this.rotO, this.rot);
+        float lerpedPitch = Mth.lerp(partialTickTime, this.pitchO, this.pitch) + (float) (Math.PI / 2);
+        Quaternionf rotation = new Quaternionf();
+        rotation.rotationY(lerpedRotation).rotateX(-lerpedPitch).rotateY(randomSway);
+        this.extractRotatedQuad(particleTypeRenderState, camera, rotation, partialTickTime);
+        rotation.rotationY((float) -Math.PI + lerpedRotation).rotateX(lerpedPitch).rotateY(randomSway);
+        this.extractRotatedQuad(particleTypeRenderState, camera, rotation, partialTickTime);
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 240;
     }
 
@@ -68,23 +76,23 @@ public class VibrationSignalParticle extends SingleQuadParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         } else {
-            Optional<Vec3> optional = this.target.getPosition(this.level);
-            if (optional.isEmpty()) {
+            Optional<Vec3> position = this.target.getPosition(this.level);
+            if (position.isEmpty()) {
                 this.remove();
             } else {
-                int i = this.lifetime - this.age;
-                double d = 1.0 / i;
-                Vec3 vec3 = optional.get();
-                this.x = Mth.lerp(d, this.x, vec3.x());
-                this.y = Mth.lerp(d, this.y, vec3.y());
-                this.z = Mth.lerp(d, this.z, vec3.z());
-                double e = this.x - vec3.x();
-                double f = this.y - vec3.y();
-                double g = this.z - vec3.z();
+                int ticksRemaining = this.lifetime - this.age;
+                double alpha = 1.0 / ticksRemaining;
+                Vec3 destination = position.get();
+                this.x = Mth.lerp(alpha, this.x, destination.x());
+                this.y = Mth.lerp(alpha, this.y, destination.y());
+                this.z = Mth.lerp(alpha, this.z, destination.z());
+                double dx = this.x - destination.x();
+                double dy = this.y - destination.y();
+                double dz = this.z - destination.z();
                 this.rotO = this.rot;
-                this.rot = (float)Mth.atan2(e, g);
+                this.rot = (float)Mth.atan2(dx, dz);
                 this.pitchO = this.pitch;
-                this.pitch = (float)Mth.atan2(f, Math.sqrt(e * e + g * g));
+                this.pitch = (float)Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz));
             }
         }
     }
@@ -93,26 +101,26 @@ public class VibrationSignalParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<VibrationParticleOption> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            VibrationParticleOption vibrationParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final VibrationParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            VibrationSignalParticle vibrationSignalParticle = new VibrationSignalParticle(
-                clientLevel, d, e, f, vibrationParticleOption.getDestination(), vibrationParticleOption.getArrivalInTicks(), this.sprite.get(randomSource)
+            VibrationSignalParticle particle = new VibrationSignalParticle(
+                level, x, y, z, options.getDestination(), options.getArrivalInTicks(), this.sprite.get(random)
             );
-            vibrationSignalParticle.setAlpha(1.0F);
-            return vibrationSignalParticle;
+            particle.setAlpha(1.0F);
+            return particle;
         }
     }
 }

@@ -4,28 +4,25 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
-import net.minecraft.util.ResourceLocationPattern;
+import net.minecraft.util.IdentifierPattern;
 
 public class ResourceFilterSection {
     private static final Codec<ResourceFilterSection> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.list(ResourceLocationPattern.CODEC).fieldOf("block").forGetter(resourceFilterSection -> resourceFilterSection.blockList)
-            )
-            .apply(instance, ResourceFilterSection::new)
+        i -> i.group(Codec.list(IdentifierPattern.CODEC).fieldOf("block").forGetter(o -> o.blockList)).apply(i, ResourceFilterSection::new)
     );
     public static final MetadataSectionType<ResourceFilterSection> TYPE = new MetadataSectionType<>("filter", CODEC);
-    private final List<ResourceLocationPattern> blockList;
+    private final List<IdentifierPattern> blockList;
 
-    public ResourceFilterSection(List<ResourceLocationPattern> list) {
-        this.blockList = List.copyOf(list);
+    public ResourceFilterSection(final List<IdentifierPattern> blockList) {
+        this.blockList = List.copyOf(blockList);
     }
 
-    public boolean isNamespaceFiltered(String string) {
-        return this.blockList.stream().anyMatch(resourceLocationPattern -> resourceLocationPattern.namespacePredicate().test(string));
+    public boolean isNamespaceFiltered(final String namespace) {
+        return this.blockList.stream().anyMatch(p -> p.namespacePredicate().test(namespace));
     }
 
-    public boolean isPathFiltered(String string) {
-        return this.blockList.stream().anyMatch(resourceLocationPattern -> resourceLocationPattern.pathPredicate().test(string));
+    public boolean isPathFiltered(final String path) {
+        return this.blockList.stream().anyMatch(p -> p.pathPredicate().test(path));
     }
 }
 

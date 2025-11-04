@@ -19,24 +19,21 @@ public class RegistriesDatapackGenerator implements DataProvider {
     private final PackOutput output;
     private final CompletableFuture<HolderLookup.Provider> registries;
 
-    public RegistriesDatapackGenerator(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        this.registries = completableFuture;
-        this.output = packOutput;
+    public RegistriesDatapackGenerator(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
+        this.registries = registries;
+        this.output = output;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(final CachedOutput cache) {
         return this.registries
             .thenCompose(
-                provider -> {
-                    DynamicOps<JsonElement> dynamicOps = provider.createSerializationContext(JsonOps.INSTANCE);
+                access -> {
+                    DynamicOps<JsonElement> registryOps = access.createSerializationContext(JsonOps.INSTANCE);
                     return CompletableFuture.allOf(
                         RegistryDataLoader.WORLDGEN_REGISTRIES
                             .stream()
-                            .flatMap(
-                                registryData -> this.dumpRegistryCap(cachedOutput, provider, dynamicOps, (RegistryDataLoader.RegistryData<?>)registryData)
-                                    .stream()
-                            )
+                            .flatMap(v -> this.dumpRegistryCap(cache, access, registryOps, (RegistryDataLoader.RegistryData<?>)v).stream())
                             .toArray(CompletableFuture[]::new)
                     );
                 }
@@ -44,30 +41,28 @@ public class RegistriesDatapackGenerator implements DataProvider {
     }
 
     private <T> Optional<CompletableFuture<?>> dumpRegistryCap(
-        CachedOutput cachedOutput, HolderLookup.Provider provider, DynamicOps<JsonElement> dynamicOps, RegistryDataLoader.RegistryData<T> registryData
+        final CachedOutput cache, final HolderLookup.Provider registries, final DynamicOps<JsonElement> writeOps, final RegistryDataLoader.RegistryData<T> v
     ) {
-        ResourceKey<? extends Registry<T>> resourceKey = registryData.key();
-        return provider.lookup(resourceKey)
+        ResourceKey<? extends Registry<T>> registryKey = v.key();
+        return registries.lookup(registryKey)
             .map(
-                registryLookup -> {
-                    PackOutput.PathProvider pathProvider = this.output.createRegistryElementsPathProvider(resourceKey);
+                registry -> {
+                    PackOutput.PathProvider pathProvider = this.output.createRegistryElementsPathProvider(registryKey);
                     return CompletableFuture.allOf(
-                        registryLookup.listElements()
-                            .map(
-                                reference -> dumpValue(
-                                    pathProvider.json(reference.key().location()), cachedOutput, dynamicOps, registryData.elementCodec(), reference.value()
-                                )
-                            )
+                        registry.listElements()
+                            .map(e -> dumpValue(pathProvider.json(e.key().identifier()), cache, writeOps, v.elementCodec(), e.value()))
                             .toArray(CompletableFuture[]::new)
                     );
                 }
             );
     }
 
-    private static <E> CompletableFuture<?> dumpValue(Path path, CachedOutput cachedOutput, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
-        return encoder.encodeStart(dynamicOps, object)
+    private static <E> CompletableFuture<?> dumpValue(
+        final Path path, final CachedOutput cache, final DynamicOps<JsonElement> ops, final Encoder<E> codec, final E value
+    ) {
+        return codec.encodeStart(ops, value)
             .mapOrElse(
-                jsonElement -> DataProvider.saveStable(cachedOutput, jsonElement, path),
+                result -> DataProvider.saveStable(cache, result, path),
                 error -> CompletableFuture.failedFuture(new IllegalStateException("Couldn't generate file '" + path + "': " + error.message()))
             );
     }

@@ -4,43 +4,47 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class BlockMarker extends SingleQuadParticle {
-    BlockMarker(ClientLevel clientLevel, double d, double e, double f, BlockState blockState) {
-        super(clientLevel, d, e, f, Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState));
+    private final SingleQuadParticle.Layer layer;
+
+    private BlockMarker(final ClientLevel level, final double x, final double y, final double z, final BlockState state) {
+        super(level, x, y, z, Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
         this.gravity = 0.0F;
         this.lifetime = 80;
         this.hasPhysics = false;
+        this.layer = this.sprite.atlasLocation() == TextureAtlas.LOCATION_BLOCKS ? SingleQuadParticle.Layer.TERRAIN : SingleQuadParticle.Layer.ITEMS;
     }
 
     @Override
     public SingleQuadParticle.Layer getLayer() {
-        return SingleQuadParticle.Layer.TERRAIN;
+        return this.layer;
     }
 
     @Override
-    public float getQuadSize(float f) {
+    public float getQuadSize(final float a) {
         return 0.5F;
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<BlockParticleOption> {
         public Particle createParticle(
-            BlockParticleOption blockParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final BlockParticleOption option,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new BlockMarker(clientLevel, d, e, f, blockParticleOption.getState());
+            return new BlockMarker(level, x, y, z, option.getState());
         }
     }
 }

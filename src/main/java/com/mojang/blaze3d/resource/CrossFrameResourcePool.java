@@ -13,46 +13,46 @@ public class CrossFrameResourcePool implements GraphicsResourceAllocator, AutoCl
     private final int framesToKeepResource;
     private final Deque<CrossFrameResourcePool.ResourceEntry<?>> pool = new ArrayDeque<>();
 
-    public CrossFrameResourcePool(int i) {
-        this.framesToKeepResource = i;
+    public CrossFrameResourcePool(final int framesToKeepResource) {
+        this.framesToKeepResource = framesToKeepResource;
     }
 
     public void endFrame() {
         Iterator<? extends CrossFrameResourcePool.ResourceEntry<?>> iterator = this.pool.iterator();
 
         while (iterator.hasNext()) {
-            CrossFrameResourcePool.ResourceEntry<?> resourceEntry = (CrossFrameResourcePool.ResourceEntry<?>)iterator.next();
-            if (resourceEntry.framesToLive-- == 0) {
-                resourceEntry.close();
+            CrossFrameResourcePool.ResourceEntry<?> entry = (CrossFrameResourcePool.ResourceEntry<?>)iterator.next();
+            if (entry.framesToLive-- == 0) {
+                entry.close();
                 iterator.remove();
             }
         }
     }
 
     @Override
-    public <T> T acquire(ResourceDescriptor<T> resourceDescriptor) {
-        T object = this.acquireWithoutPreparing(resourceDescriptor);
-        resourceDescriptor.prepare(object);
-        return object;
+    public <T> T acquire(final ResourceDescriptor<T> descriptor) {
+        T resource = this.acquireWithoutPreparing(descriptor);
+        descriptor.prepare(resource);
+        return resource;
     }
 
-    private <T> T acquireWithoutPreparing(ResourceDescriptor<T> resourceDescriptor) {
+    private <T> T acquireWithoutPreparing(final ResourceDescriptor<T> descriptor) {
         Iterator<? extends CrossFrameResourcePool.ResourceEntry<?>> iterator = this.pool.iterator();
 
         while (iterator.hasNext()) {
-            CrossFrameResourcePool.ResourceEntry<?> resourceEntry = (CrossFrameResourcePool.ResourceEntry<?>)iterator.next();
-            if (resourceDescriptor.canUsePhysicalResource(resourceEntry.descriptor)) {
+            CrossFrameResourcePool.ResourceEntry<?> entry = (CrossFrameResourcePool.ResourceEntry<?>)iterator.next();
+            if (descriptor.canUsePhysicalResource(entry.descriptor)) {
                 iterator.remove();
-                return (T)resourceEntry.value;
+                return (T)entry.value;
             }
         }
 
-        return resourceDescriptor.allocate();
+        return descriptor.allocate();
     }
 
     @Override
-    public <T> void release(ResourceDescriptor<T> resourceDescriptor, T object) {
-        this.pool.addFirst(new CrossFrameResourcePool.ResourceEntry<>(resourceDescriptor, object, this.framesToKeepResource));
+    public <T> void release(final ResourceDescriptor<T> descriptor, final T resource) {
+        this.pool.addFirst(new CrossFrameResourcePool.ResourceEntry<>(descriptor, resource, this.framesToKeepResource));
     }
 
     public void clear() {
@@ -73,14 +73,14 @@ public class CrossFrameResourcePool implements GraphicsResourceAllocator, AutoCl
     @Environment(EnvType.CLIENT)
     @VisibleForTesting
     protected static final class ResourceEntry<T> implements AutoCloseable {
-        final ResourceDescriptor<T> descriptor;
-        final T value;
-        int framesToLive;
+        private final ResourceDescriptor<T> descriptor;
+        private final T value;
+        private int framesToLive;
 
-        ResourceEntry(ResourceDescriptor<T> resourceDescriptor, T object, int i) {
-            this.descriptor = resourceDescriptor;
-            this.value = object;
-            this.framesToLive = i;
+        private ResourceEntry(final ResourceDescriptor<T> descriptor, final T value, final int framesToLive) {
+            this.descriptor = descriptor;
+            this.value = value;
+            this.framesToLive = framesToLive;
         }
 
         @Override

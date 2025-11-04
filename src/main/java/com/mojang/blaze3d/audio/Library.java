@@ -27,7 +27,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Library {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int NO_DEVICE = 0;
     private static final int DEFAULT_CHANNEL_COUNT = 30;
     private long currentDevice;
@@ -41,7 +41,7 @@ public class Library {
         }
 
         @Override
-        public boolean release(Channel channel) {
+        public boolean release(final Channel channel) {
             return false;
         }
 
@@ -67,21 +67,21 @@ public class Library {
         this.defaultDeviceName = getDefaultDeviceName();
     }
 
-    public void init(@Nullable String string, boolean bl) {
-        this.currentDevice = openDeviceOrFallback(string);
+    public void init(final @Nullable String preferredDevice, final boolean useHrtf) {
+        this.currentDevice = openDeviceOrFallback(preferredDevice);
         this.supportsDisconnections = false;
-        ALCCapabilities aLCCapabilities = ALC.createCapabilities(this.currentDevice);
+        ALCCapabilities alcCapabilities = ALC.createCapabilities(this.currentDevice);
         if (OpenAlUtil.checkALCError(this.currentDevice, "Get capabilities")) {
             throw new IllegalStateException("Failed to get OpenAL capabilities");
         }
 
-        if (!aLCCapabilities.OpenALC11) {
+        if (!alcCapabilities.OpenALC11) {
             throw new IllegalStateException("OpenAL 1.1 not supported");
         }
 
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            IntBuffer intBuffer = this.createAttributes(memoryStack, aLCCapabilities.ALC_SOFT_HRTF && bl);
-            this.context = ALC10.alcCreateContext(this.currentDevice, intBuffer);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            IntBuffer attr = this.createAttributes(stack, alcCapabilities.ALC_SOFT_HRTF && useHrtf);
+            this.context = ALC10.alcCreateContext(this.currentDevice, attr);
         }
 
         if (OpenAlUtil.checkALCError(this.currentDevice, "Create context")) {
@@ -89,19 +89,19 @@ public class Library {
         }
 
         ALC10.alcMakeContextCurrent(this.context);
-        int i = this.getChannelCount();
-        int j = Mth.clamp((int)Mth.sqrt(i), 2, 8);
-        int k = Mth.clamp(i - j, 8, 255);
-        this.staticChannels = new Library.CountingChannelPool(k);
-        this.streamingChannels = new Library.CountingChannelPool(j);
-        ALCapabilities aLCapabilities = AL.createCapabilities(aLCCapabilities);
+        int totalChannelCount = this.getChannelCount();
+        int streamingChannelCount = Mth.clamp((int)Mth.sqrt(totalChannelCount), 2, 8);
+        int staticChannelCount = Mth.clamp(totalChannelCount - streamingChannelCount, 8, 255);
+        this.staticChannels = new Library.CountingChannelPool(staticChannelCount);
+        this.streamingChannels = new Library.CountingChannelPool(streamingChannelCount);
+        ALCapabilities alCapabilities = AL.createCapabilities(alcCapabilities);
         OpenAlUtil.checkALError("Initialization");
-        if (!aLCapabilities.AL_EXT_source_distance_model) {
+        if (!alCapabilities.AL_EXT_source_distance_model) {
             throw new IllegalStateException("AL_EXT_source_distance_model is not supported");
         }
 
         AL10.alEnable(512);
-        if (!aLCapabilities.AL_EXT_LINEAR_DISTANCE) {
+        if (!alCapabilities.AL_EXT_LINEAR_DISTANCE) {
             throw new IllegalStateException("AL_EXT_LINEAR_DISTANCE is not supported");
         }
 
@@ -110,43 +110,43 @@ public class Library {
         this.supportsDisconnections = ALC10.alcIsExtensionPresent(this.currentDevice, "ALC_EXT_disconnect");
     }
 
-    private IntBuffer createAttributes(MemoryStack memoryStack, boolean bl) {
-        int i = 5;
-        IntBuffer intBuffer = memoryStack.callocInt(11);
-        int j = ALC10.alcGetInteger(this.currentDevice, 6548);
-        if (j > 0) {
-            intBuffer.put(6546).put(bl ? 1 : 0);
-            intBuffer.put(6550).put(0);
+    private IntBuffer createAttributes(final MemoryStack stack, final boolean enableHrtf) {
+        int maxAttributes = 5;
+        IntBuffer attr = stack.callocInt(11);
+        int numHrtf = ALC10.alcGetInteger(this.currentDevice, 6548);
+        if (numHrtf > 0) {
+            attr.put(6546).put(enableHrtf ? 1 : 0);
+            attr.put(6550).put(0);
         }
 
-        intBuffer.put(6554).put(1);
-        return intBuffer.put(0).flip();
+        attr.put(6554).put(1);
+        return attr.put(0).flip();
     }
 
     private int getChannelCount() {
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            int i = ALC10.alcGetInteger(this.currentDevice, 4098);
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            int size = ALC10.alcGetInteger(this.currentDevice, 4098);
             if (OpenAlUtil.checkALCError(this.currentDevice, "Get attributes size")) {
                 throw new IllegalStateException("Failed to get OpenAL attributes");
             }
 
-            IntBuffer intBuffer = memoryStack.mallocInt(i);
-            ALC10.alcGetIntegerv(this.currentDevice, 4099, intBuffer);
+            IntBuffer attributes = stack.mallocInt(size);
+            ALC10.alcGetIntegerv(this.currentDevice, 4099, attributes);
             if (OpenAlUtil.checkALCError(this.currentDevice, "Get attributes")) {
                 throw new IllegalStateException("Failed to get OpenAL attributes");
             }
 
-            int j = 0;
+            int pos = 0;
 
-            while (j < i) {
-                int k = intBuffer.get(j++);
-                if (k == 0) {
+            while (pos < size) {
+                int attribute = attributes.get(pos++);
+                if (attribute == 0) {
                     break;
                 }
 
-                int l = intBuffer.get(j++);
-                if (k == 4112) {
-                    return l;
+                int attributeValue = attributes.get(pos++);
+                if (attribute == 4112) {
+                    return attributeValue;
                 }
             }
         }
@@ -164,52 +164,52 @@ public class Library {
     }
 
     public String getCurrentDeviceName() {
-        String string = ALC10.alcGetString(this.currentDevice, 4115);
-        if (string == null) {
-            string = ALC10.alcGetString(this.currentDevice, 4101);
+        String name = ALC10.alcGetString(this.currentDevice, 4115);
+        if (name == null) {
+            name = ALC10.alcGetString(this.currentDevice, 4101);
         }
 
-        if (string == null) {
-            string = "Unknown";
+        if (name == null) {
+            name = "Unknown";
         }
 
-        return string;
+        return name;
     }
 
     public synchronized boolean hasDefaultDeviceChanged() {
-        String string = getDefaultDeviceName();
-        if (Objects.equals(this.defaultDeviceName, string)) {
+        String name = getDefaultDeviceName();
+        if (Objects.equals(this.defaultDeviceName, name)) {
             return false;
         }
 
-        this.defaultDeviceName = string;
+        this.defaultDeviceName = name;
         return true;
     }
 
-    private static long openDeviceOrFallback(@Nullable String string) {
-        OptionalLong optionalLong = OptionalLong.empty();
-        if (string != null) {
-            optionalLong = tryOpenDevice(string);
+    private static long openDeviceOrFallback(final @Nullable String preferredDevice) {
+        OptionalLong device = OptionalLong.empty();
+        if (preferredDevice != null) {
+            device = tryOpenDevice(preferredDevice);
         }
 
-        if (optionalLong.isEmpty()) {
-            optionalLong = tryOpenDevice(getDefaultDeviceName());
+        if (device.isEmpty()) {
+            device = tryOpenDevice(getDefaultDeviceName());
         }
 
-        if (optionalLong.isEmpty()) {
-            optionalLong = tryOpenDevice(null);
+        if (device.isEmpty()) {
+            device = tryOpenDevice(null);
         }
 
-        if (optionalLong.isEmpty()) {
+        if (device.isEmpty()) {
             throw new IllegalStateException("Failed to open OpenAL device");
         } else {
-            return optionalLong.getAsLong();
+            return device.getAsLong();
         }
     }
 
-    private static OptionalLong tryOpenDevice(@Nullable String string) {
-        long l = ALC10.alcOpenDevice(string);
-        return l != 0L && !OpenAlUtil.checkALCError(l, "Open device") ? OptionalLong.of(l) : OptionalLong.empty();
+    private static OptionalLong tryOpenDevice(final @Nullable String name) {
+        long device = ALC10.alcOpenDevice(name);
+        return device != 0L && !OpenAlUtil.checkALCError(device, "Open device") ? OptionalLong.of(device) : OptionalLong.empty();
     }
 
     public void cleanup() {
@@ -225,11 +225,11 @@ public class Library {
         return this.listener;
     }
 
-    public @Nullable Channel acquireChannel(Library.Pool pool) {
+    public @Nullable Channel acquireChannel(final Library.Pool pool) {
         return (pool == Library.Pool.STREAMING ? this.streamingChannels : this.staticChannels).acquire();
     }
 
-    public void releaseChannel(Channel channel) {
+    public void releaseChannel(final Channel channel) {
         if (!this.staticChannels.release(channel) && !this.streamingChannels.release(channel)) {
             throw new IllegalStateException("Tried to release unknown channel");
         }
@@ -247,8 +247,8 @@ public class Library {
     }
 
     public List<String> getAvailableSoundDevices() {
-        List<String> list = ALUtil.getStringList(0L, 4115);
-        return list == null ? Collections.emptyList() : list;
+        List<String> result = ALUtil.getStringList(0L, 4115);
+        return result == null ? Collections.emptyList() : result;
     }
 
     public boolean isCurrentDeviceDisconnected() {
@@ -256,10 +256,10 @@ public class Library {
     }
 
     @Environment(EnvType.CLIENT)
-    interface ChannelPool {
+    private interface ChannelPool {
         @Nullable Channel acquire();
 
-        boolean release(Channel channel);
+        boolean release(final Channel channel);
 
         void cleanup();
 
@@ -269,12 +269,12 @@ public class Library {
     }
 
     @Environment(EnvType.CLIENT)
-    static class CountingChannelPool implements Library.ChannelPool {
+    private static class CountingChannelPool implements Library.ChannelPool {
         private final int limit;
         private final Set<Channel> activeChannels = Sets.newIdentityHashSet();
 
-        public CountingChannelPool(int i) {
-            this.limit = i;
+        public CountingChannelPool(final int limit) {
+            this.limit = limit;
         }
 
         @Override
@@ -296,7 +296,7 @@ public class Library {
         }
 
         @Override
-        public boolean release(Channel channel) {
+        public boolean release(final Channel channel) {
             if (!this.activeChannels.remove(channel)) {
                 return false;
             }

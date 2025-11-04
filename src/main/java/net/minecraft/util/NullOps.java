@@ -20,11 +20,11 @@ import org.jspecify.annotations.Nullable;
 public class NullOps implements DynamicOps<Unit> {
     public static final NullOps INSTANCE = new NullOps();
     private static final MapLike<Unit> EMPTY_MAP = new MapLike<Unit>() {
-        public @Nullable Unit get(Unit unit) {
+        public @Nullable Unit get(final Unit key) {
             return null;
         }
 
-        public @Nullable Unit get(String string) {
+        public @Nullable Unit get(final String key) {
             return null;
         }
 
@@ -37,8 +37,8 @@ public class NullOps implements DynamicOps<Unit> {
     private NullOps() {
     }
 
-    public <U> U convertTo(DynamicOps<U> dynamicOps, Unit unit) {
-        return dynamicOps.empty();
+    public <U> U convertTo(final DynamicOps<U> outOps, final Unit input) {
+        return outOps.empty();
     }
 
     public Unit empty() {
@@ -53,132 +53,132 @@ public class NullOps implements DynamicOps<Unit> {
         return Unit.INSTANCE;
     }
 
-    public Unit createNumeric(Number number) {
+    public Unit createNumeric(final Number value) {
         return Unit.INSTANCE;
     }
 
-    public Unit createByte(byte b) {
+    public Unit createByte(final byte value) {
         return Unit.INSTANCE;
     }
 
-    public Unit createShort(short s) {
+    public Unit createShort(final short value) {
         return Unit.INSTANCE;
     }
 
-    public Unit createInt(int i) {
+    public Unit createInt(final int value) {
         return Unit.INSTANCE;
     }
 
-    public Unit createLong(long l) {
+    public Unit createLong(final long value) {
         return Unit.INSTANCE;
     }
 
-    public Unit createFloat(float f) {
+    public Unit createFloat(final float value) {
         return Unit.INSTANCE;
     }
 
-    public Unit createDouble(double d) {
+    public Unit createDouble(final double value) {
         return Unit.INSTANCE;
     }
 
-    public Unit createBoolean(boolean bl) {
+    public Unit createBoolean(final boolean value) {
         return Unit.INSTANCE;
     }
 
-    public Unit createString(String string) {
+    public Unit createString(final String value) {
         return Unit.INSTANCE;
     }
 
-    public DataResult<Number> getNumberValue(Unit unit) {
+    public DataResult<Number> getNumberValue(final Unit input) {
         return DataResult.success(0);
     }
 
-    public DataResult<Boolean> getBooleanValue(Unit unit) {
+    public DataResult<Boolean> getBooleanValue(final Unit input) {
         return DataResult.success(false);
     }
 
-    public DataResult<String> getStringValue(Unit unit) {
+    public DataResult<String> getStringValue(final Unit input) {
         return DataResult.success("");
     }
 
-    public DataResult<Unit> mergeToList(Unit unit, Unit unit2) {
+    public DataResult<Unit> mergeToList(final Unit input, final Unit value) {
         return DataResult.success(Unit.INSTANCE);
     }
 
-    public DataResult<Unit> mergeToList(Unit unit, List<Unit> list) {
+    public DataResult<Unit> mergeToList(final Unit input, final List<Unit> values) {
         return DataResult.success(Unit.INSTANCE);
     }
 
-    public DataResult<Unit> mergeToMap(Unit unit, Unit unit2, Unit unit3) {
+    public DataResult<Unit> mergeToMap(final Unit input, final Unit key, final Unit value) {
         return DataResult.success(Unit.INSTANCE);
     }
 
-    public DataResult<Unit> mergeToMap(Unit unit, Map<Unit, Unit> map) {
+    public DataResult<Unit> mergeToMap(final Unit input, final Map<Unit, Unit> values) {
         return DataResult.success(Unit.INSTANCE);
     }
 
-    public DataResult<Unit> mergeToMap(Unit unit, MapLike<Unit> mapLike) {
+    public DataResult<Unit> mergeToMap(final Unit input, final MapLike<Unit> values) {
         return DataResult.success(Unit.INSTANCE);
     }
 
-    public DataResult<Stream<Pair<Unit, Unit>>> getMapValues(Unit unit) {
+    public DataResult<Stream<Pair<Unit, Unit>>> getMapValues(final Unit input) {
         return DataResult.success(Stream.empty());
     }
 
-    public DataResult<Consumer<BiConsumer<Unit, Unit>>> getMapEntries(Unit unit) {
-        return DataResult.success(biConsumer -> {});
-    }
-
-    public DataResult<MapLike<Unit>> getMap(Unit unit) {
-        return DataResult.success(EMPTY_MAP);
-    }
-
-    public DataResult<Stream<Unit>> getStream(Unit unit) {
-        return DataResult.success(Stream.empty());
-    }
-
-    public DataResult<Consumer<Consumer<Unit>>> getList(Unit unit) {
+    public DataResult<Consumer<BiConsumer<Unit, Unit>>> getMapEntries(final Unit input) {
         return DataResult.success(consumer -> {});
     }
 
-    public DataResult<ByteBuffer> getByteBuffer(Unit unit) {
+    public DataResult<MapLike<Unit>> getMap(final Unit input) {
+        return DataResult.success(EMPTY_MAP);
+    }
+
+    public DataResult<Stream<Unit>> getStream(final Unit input) {
+        return DataResult.success(Stream.empty());
+    }
+
+    public DataResult<Consumer<Consumer<Unit>>> getList(final Unit input) {
+        return DataResult.success(consumer -> {});
+    }
+
+    public DataResult<ByteBuffer> getByteBuffer(final Unit input) {
         return DataResult.success(ByteBuffer.wrap(new byte[0]));
     }
 
-    public DataResult<IntStream> getIntStream(Unit unit) {
+    public DataResult<IntStream> getIntStream(final Unit input) {
         return DataResult.success(IntStream.empty());
     }
 
-    public DataResult<LongStream> getLongStream(Unit unit) {
+    public DataResult<LongStream> getLongStream(final Unit input) {
         return DataResult.success(LongStream.empty());
     }
 
-    public Unit createMap(Stream<Pair<Unit, Unit>> stream) {
+    public Unit createMap(final Stream<Pair<Unit, Unit>> map) {
         return Unit.INSTANCE;
     }
 
-    public Unit createMap(Map<Unit, Unit> map) {
+    public Unit createMap(final Map<Unit, Unit> map) {
         return Unit.INSTANCE;
     }
 
-    public Unit createList(Stream<Unit> stream) {
+    public Unit createList(final Stream<Unit> input) {
         return Unit.INSTANCE;
     }
 
-    public Unit createByteList(ByteBuffer byteBuffer) {
+    public Unit createByteList(final ByteBuffer input) {
         return Unit.INSTANCE;
     }
 
-    public Unit createIntList(IntStream intStream) {
+    public Unit createIntList(final IntStream input) {
         return Unit.INSTANCE;
     }
 
-    public Unit createLongList(LongStream longStream) {
+    public Unit createLongList(final LongStream input) {
         return Unit.INSTANCE;
     }
 
-    public Unit remove(Unit unit, String string) {
-        return unit;
+    public Unit remove(final Unit input, final String key) {
+        return input;
     }
 
     @Override
@@ -196,39 +196,39 @@ public class NullOps implements DynamicOps<Unit> {
         return "Null";
     }
 
-    static final class NullListBuilder extends AbstractListBuilder<Unit, Unit> {
-        public NullListBuilder(DynamicOps<Unit> dynamicOps) {
-            super(dynamicOps);
+    private static final class NullListBuilder extends AbstractListBuilder<Unit, Unit> {
+        public NullListBuilder(final DynamicOps<Unit> ops) {
+            super(ops);
         }
 
         protected Unit initBuilder() {
             return Unit.INSTANCE;
         }
 
-        protected Unit append(Unit unit, Unit unit2) {
-            return unit;
+        protected Unit append(final Unit builder, final Unit value) {
+            return builder;
         }
 
-        protected DataResult<Unit> build(Unit unit, Unit unit2) {
-            return DataResult.success(unit);
+        protected DataResult<Unit> build(final Unit builder, final Unit prefix) {
+            return DataResult.success(builder);
         }
     }
 
-    static final class NullMapBuilder extends AbstractUniversalBuilder<Unit, Unit> {
-        public NullMapBuilder(DynamicOps<Unit> dynamicOps) {
-            super(dynamicOps);
+    private static final class NullMapBuilder extends AbstractUniversalBuilder<Unit, Unit> {
+        public NullMapBuilder(final DynamicOps<Unit> ops) {
+            super(ops);
         }
 
         protected Unit initBuilder() {
             return Unit.INSTANCE;
         }
 
-        protected Unit append(Unit unit, Unit unit2, Unit unit3) {
-            return unit3;
+        protected Unit append(final Unit key, final Unit value, final Unit builder) {
+            return builder;
         }
 
-        protected DataResult<Unit> build(Unit unit, Unit unit2) {
-            return DataResult.success(unit2);
+        protected DataResult<Unit> build(final Unit builder, final Unit prefix) {
+            return DataResult.success(prefix);
         }
     }
 }

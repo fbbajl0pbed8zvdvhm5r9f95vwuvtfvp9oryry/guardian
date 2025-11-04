@@ -10,34 +10,32 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
 public class SetEntityLookTarget {
-    public static BehaviorControl<LivingEntity> create(MobCategory mobCategory, float f) {
-        return create(livingEntity -> mobCategory.equals(livingEntity.getType().getCategory()), f);
+    public static BehaviorControl<LivingEntity> create(final MobCategory category, final float maxDist) {
+        return create(mob -> category.equals(mob.getType().getCategory()), maxDist);
     }
 
-    public static OneShot<LivingEntity> create(EntityType<?> entityType, float f) {
-        return create(livingEntity -> entityType.equals(livingEntity.getType()), f);
+    public static OneShot<LivingEntity> create(final EntityType<?> type, final float maxDist) {
+        return create(mob -> type.equals(mob.getType()), maxDist);
     }
 
-    public static OneShot<LivingEntity> create(float f) {
-        return create(livingEntity -> true, f);
+    public static OneShot<LivingEntity> create(final float maxDist) {
+        return create(mob -> true, maxDist);
     }
 
-    public static OneShot<LivingEntity> create(Predicate<LivingEntity> predicate, float f) {
-        float g = f * f;
+    public static OneShot<LivingEntity> create(final Predicate<LivingEntity> predicate, final float maxDist) {
+        float maxDistSqr = maxDist * maxDist;
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.LOOK_TARGET), instance.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES))
+            i -> i.group(i.absent(MemoryModuleType.LOOK_TARGET), i.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES))
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                        Optional<LivingEntity> optional = instance.<NearestVisibleLivingEntities>get(memoryAccessor2)
-                            .findClosest(
-                                predicate.and(livingEntity2 -> livingEntity2.distanceToSqr(livingEntity) <= g && !livingEntity.hasPassenger(livingEntity2))
-                            );
-                        if (optional.isEmpty()) {
+                    i,
+                    (lookTarget, nearestEntities) -> (level, body, timestamp) -> {
+                        Optional<LivingEntity> target = i.<NearestVisibleLivingEntities>get(nearestEntities)
+                            .findClosest(predicate.and(mob -> mob.distanceToSqr(body) <= maxDistSqr && !body.hasPassenger(mob)));
+                        if (target.isEmpty()) {
                             return false;
                         }
 
-                        memoryAccessor.set(new EntityTracker(optional.get(), true));
+                        lookTarget.set(new EntityTracker(target.get(), true));
                         return true;
                     }
                 )

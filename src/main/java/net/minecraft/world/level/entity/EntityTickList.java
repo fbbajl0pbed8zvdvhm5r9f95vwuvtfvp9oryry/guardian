@@ -21,27 +21,27 @@ public class EntityTickList {
                 this.passive.put(entry.getIntKey(), entry.getValue());
             }
 
-            Int2ObjectMap<Entity> int2ObjectMap = this.active;
+            Int2ObjectMap<Entity> tmp = this.active;
             this.active = this.passive;
-            this.passive = int2ObjectMap;
+            this.passive = tmp;
         }
     }
 
-    public void add(Entity entity) {
+    public void add(final Entity entity) {
         this.ensureActiveIsNotIterated();
         this.active.put(entity.getId(), entity);
     }
 
-    public void remove(Entity entity) {
+    public void remove(final Entity entity) {
         this.ensureActiveIsNotIterated();
         this.active.remove(entity.getId());
     }
 
-    public boolean contains(Entity entity) {
+    public boolean contains(final Entity entity) {
         return this.active.containsKey(entity.getId());
     }
 
-    public void forEach(Consumer<Entity> consumer) {
+    public void forEach(final Consumer<Entity> output) {
         if (this.iterated != null) {
             throw new UnsupportedOperationException("Only one concurrent iteration supported");
         }
@@ -50,7 +50,7 @@ public class EntityTickList {
 
         try {
             for (Entity entity : this.active.values()) {
-                consumer.accept(entity);
+                output.accept(entity);
             }
         } finally {
             this.iterated = null;

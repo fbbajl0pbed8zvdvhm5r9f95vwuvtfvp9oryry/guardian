@@ -21,15 +21,15 @@ public class Node {
     public float costMalus;
     public PathType type = PathType.BLOCKED;
 
-    public Node(int i, int j, int k) {
-        this.x = i;
-        this.y = j;
-        this.z = k;
-        this.hash = createHash(i, j, k);
+    public Node(final int x, final int y, final int z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.hash = createHash(x, y, z);
     }
 
-    public Node cloneAndMove(int i, int j, int k) {
-        Node node = new Node(i, j, k);
+    public Node cloneAndMove(final int x, final int y, final int z) {
+        Node node = new Node(x, y, z);
         node.heapIdx = this.heapIdx;
         node.g = this.g;
         node.h = this.h;
@@ -42,56 +42,56 @@ public class Node {
         return node;
     }
 
-    public static int createHash(int i, int j, int k) {
-        return j & 0xFF | (i & 32767) << 8 | (k & 32767) << 24 | (i < 0 ? Integer.MIN_VALUE : 0) | (k < 0 ? 32768 : 0);
+    public static int createHash(final int x, final int y, final int z) {
+        return y & 0xFF | (x & 32767) << 8 | (z & 32767) << 24 | (x < 0 ? Integer.MIN_VALUE : 0) | (z < 0 ? 32768 : 0);
     }
 
-    public float distanceTo(Node node) {
-        float f = node.x - this.x;
-        float g = node.y - this.y;
-        float h = node.z - this.z;
-        return Mth.sqrt(f * f + g * g + h * h);
+    public float distanceTo(final Node to) {
+        float xd = to.x - this.x;
+        float yd = to.y - this.y;
+        float zd = to.z - this.z;
+        return Mth.sqrt(xd * xd + yd * yd + zd * zd);
     }
 
-    public float distanceToXZ(Node node) {
-        float f = node.x - this.x;
-        float g = node.z - this.z;
-        return Mth.sqrt(f * f + g * g);
+    public float distanceToXZ(final Node to) {
+        float xd = to.x - this.x;
+        float zd = to.z - this.z;
+        return Mth.sqrt(xd * xd + zd * zd);
     }
 
-    public float distanceTo(BlockPos blockPos) {
-        float f = blockPos.getX() - this.x;
-        float g = blockPos.getY() - this.y;
-        float h = blockPos.getZ() - this.z;
-        return Mth.sqrt(f * f + g * g + h * h);
+    public float distanceTo(final BlockPos pos) {
+        float xd = pos.getX() - this.x;
+        float yd = pos.getY() - this.y;
+        float zd = pos.getZ() - this.z;
+        return Mth.sqrt(xd * xd + yd * yd + zd * zd);
     }
 
-    public float distanceToSqr(Node node) {
-        float f = node.x - this.x;
-        float g = node.y - this.y;
-        float h = node.z - this.z;
-        return f * f + g * g + h * h;
+    public float distanceToSqr(final Node to) {
+        float xd = to.x - this.x;
+        float yd = to.y - this.y;
+        float zd = to.z - this.z;
+        return xd * xd + yd * yd + zd * zd;
     }
 
-    public float distanceToSqr(BlockPos blockPos) {
-        float f = blockPos.getX() - this.x;
-        float g = blockPos.getY() - this.y;
-        float h = blockPos.getZ() - this.z;
-        return f * f + g * g + h * h;
+    public float distanceToSqr(final BlockPos pos) {
+        float xd = pos.getX() - this.x;
+        float yd = pos.getY() - this.y;
+        float zd = pos.getZ() - this.z;
+        return xd * xd + yd * yd + zd * zd;
     }
 
-    public float distanceManhattan(Node node) {
-        float f = Math.abs(node.x - this.x);
-        float g = Math.abs(node.y - this.y);
-        float h = Math.abs(node.z - this.z);
-        return f + g + h;
+    public float distanceManhattan(final Node to) {
+        float xd = Math.abs(to.x - this.x);
+        float yd = Math.abs(to.y - this.y);
+        float zd = Math.abs(to.z - this.z);
+        return xd + yd + zd;
     }
 
-    public float distanceManhattan(BlockPos blockPos) {
-        float f = Math.abs(blockPos.getX() - this.x);
-        float g = Math.abs(blockPos.getY() - this.y);
-        float h = Math.abs(blockPos.getZ() - this.z);
-        return f + g + h;
+    public float distanceManhattan(final BlockPos pos) {
+        float xd = Math.abs(pos.getX() - this.x);
+        float yd = Math.abs(pos.getY() - this.y);
+        float zd = Math.abs(pos.getZ() - this.z);
+        return xd + yd + zd;
     }
 
     public BlockPos asBlockPos() {
@@ -103,8 +103,8 @@ public class Node {
     }
 
     @Override
-    public boolean equals(Object object) {
-        return !(object instanceof Node node) ? false : this.hash == node.hash && this.x == node.x && this.y == node.y && this.z == node.z;
+    public boolean equals(final Object o) {
+        return !(o instanceof Node no) ? false : this.hash == no.hash && this.x == no.x && this.y == no.y && this.z == no.z;
     }
 
     @Override
@@ -121,29 +121,29 @@ public class Node {
         return "Node{x=" + this.x + ", y=" + this.y + ", z=" + this.z + "}";
     }
 
-    public void writeToStream(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeInt(this.x);
-        friendlyByteBuf.writeInt(this.y);
-        friendlyByteBuf.writeInt(this.z);
-        friendlyByteBuf.writeFloat(this.walkedDistance);
-        friendlyByteBuf.writeFloat(this.costMalus);
-        friendlyByteBuf.writeBoolean(this.closed);
-        friendlyByteBuf.writeEnum(this.type);
-        friendlyByteBuf.writeFloat(this.f);
+    public void writeToStream(final FriendlyByteBuf buffer) {
+        buffer.writeInt(this.x);
+        buffer.writeInt(this.y);
+        buffer.writeInt(this.z);
+        buffer.writeFloat(this.walkedDistance);
+        buffer.writeFloat(this.costMalus);
+        buffer.writeBoolean(this.closed);
+        buffer.writeEnum(this.type);
+        buffer.writeFloat(this.f);
     }
 
-    public static Node createFromStream(FriendlyByteBuf friendlyByteBuf) {
-        Node node = new Node(friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt());
-        readContents(friendlyByteBuf, node);
+    public static Node createFromStream(final FriendlyByteBuf buffer) {
+        Node node = new Node(buffer.readInt(), buffer.readInt(), buffer.readInt());
+        readContents(buffer, node);
         return node;
     }
 
-    protected static void readContents(FriendlyByteBuf friendlyByteBuf, Node node) {
-        node.walkedDistance = friendlyByteBuf.readFloat();
-        node.costMalus = friendlyByteBuf.readFloat();
-        node.closed = friendlyByteBuf.readBoolean();
-        node.type = friendlyByteBuf.readEnum(PathType.class);
-        node.f = friendlyByteBuf.readFloat();
+    protected static void readContents(final FriendlyByteBuf buffer, final Node node) {
+        node.walkedDistance = buffer.readFloat();
+        node.costMalus = buffer.readFloat();
+        node.closed = buffer.readBoolean();
+        node.type = buffer.readEnum(PathType.class);
+        node.f = buffer.readFloat();
     }
 }
 

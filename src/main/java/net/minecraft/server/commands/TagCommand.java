@@ -19,8 +19,8 @@ public class TagCommand {
     private static final SimpleCommandExceptionType ERROR_ADD_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.tag.add.failed"));
     private static final SimpleCommandExceptionType ERROR_REMOVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.tag.remove.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("tag")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -29,125 +29,104 @@ public class TagCommand {
                             Commands.literal("add")
                                 .then(
                                     Commands.argument("name", StringArgumentType.word())
-                                        .executes(
-                                            commandContext -> addTag(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                StringArgumentType.getString(commandContext, "name")
-                                            )
-                                        )
+                                        .executes(c -> addTag(c.getSource(), EntityArgument.getEntities(c, "targets"), StringArgumentType.getString(c, "name")))
                                 )
                         )
                         .then(
                             Commands.literal("remove")
                                 .then(
                                     Commands.argument("name", StringArgumentType.word())
-                                        .suggests(
-                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                                getTags(EntityArgument.getEntities(commandContext, "targets")), suggestionsBuilder
-                                            )
-                                        )
+                                        .suggests((c, p) -> SharedSuggestionProvider.suggest(getTags(EntityArgument.getEntities(c, "targets")), p))
                                         .executes(
-                                            commandContext -> removeTag(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntities(commandContext, "targets"),
-                                                StringArgumentType.getString(commandContext, "name")
-                                            )
+                                            c -> removeTag(c.getSource(), EntityArgument.getEntities(c, "targets"), StringArgumentType.getString(c, "name"))
                                         )
                                 )
                         )
-                        .then(
-                            Commands.literal("list")
-                                .executes(commandContext -> listTags(commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets")))
-                        )
+                        .then(Commands.literal("list").executes(c -> listTags(c.getSource(), EntityArgument.getEntities(c, "targets"))))
                 )
         );
     }
 
-    private static Collection<String> getTags(Collection<? extends Entity> collection) {
-        Set<String> set = Sets.newHashSet();
+    private static Collection<String> getTags(final Collection<? extends Entity> entities) {
+        Set<String> result = Sets.newHashSet();
 
-        for (Entity entity : collection) {
-            set.addAll(entity.getTags());
+        for (Entity entity : entities) {
+            result.addAll(entity.getTags());
         }
 
-        return set;
+        return result;
     }
 
-    private static int addTag(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, String string) throws CommandSyntaxException {
-        int i = 0;
+    private static int addTag(final CommandSourceStack source, final Collection<? extends Entity> targets, final String name) throws CommandSyntaxException {
+        int count = 0;
 
-        for (Entity entity : collection) {
-            if (entity.addTag(string)) {
-                i++;
+        for (Entity entity : targets) {
+            if (entity.addTag(name)) {
+                count++;
             }
         }
 
-        if (i == 0) {
+        if (count == 0) {
             throw ERROR_ADD_FAILED.create();
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.tag.add.success.single", string, collection.iterator().next().getDisplayName()), true
-            );
+        if (targets.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.tag.add.success.single", name, targets.iterator().next().getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.tag.add.success.multiple", string, collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.tag.add.success.multiple", name, targets.size()), true);
         }
 
-        return i;
+        return count;
     }
 
-    private static int removeTag(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, String string) throws CommandSyntaxException {
-        int i = 0;
+    private static int removeTag(final CommandSourceStack source, final Collection<? extends Entity> targets, final String name) throws CommandSyntaxException {
+        int count = 0;
 
-        for (Entity entity : collection) {
-            if (entity.removeTag(string)) {
-                i++;
+        for (Entity entity : targets) {
+            if (entity.removeTag(name)) {
+                count++;
             }
         }
 
-        if (i == 0) {
+        if (count == 0) {
             throw ERROR_REMOVE_FAILED.create();
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.tag.remove.success.single", string, collection.iterator().next().getDisplayName()), true
-            );
+        if (targets.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.tag.remove.success.single", name, targets.iterator().next().getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.tag.remove.success.multiple", string, collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.tag.remove.success.multiple", name, targets.size()), true);
         }
 
-        return i;
+        return count;
     }
 
-    private static int listTags(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection) {
-        Set<String> set = Sets.newHashSet();
+    private static int listTags(final CommandSourceStack source, final Collection<? extends Entity> targets) {
+        Set<String> tags = Sets.newHashSet();
 
-        for (Entity entity : collection) {
-            set.addAll(entity.getTags());
+        for (Entity entity : targets) {
+            tags.addAll(entity.getTags());
         }
 
-        if (collection.size() == 1) {
-            Entity entity2 = collection.iterator().next();
-            if (set.isEmpty()) {
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.tag.list.single.empty", entity2.getDisplayName()), false);
+        if (targets.size() == 1) {
+            Entity entity = targets.iterator().next();
+            if (tags.isEmpty()) {
+                source.sendSuccess(() -> Component.translatable("commands.tag.list.single.empty", entity.getDisplayName()), false);
             } else {
-                commandSourceStack.sendSuccess(
-                    () -> Component.translatable("commands.tag.list.single.success", entity2.getDisplayName(), set.size(), ComponentUtils.formatList(set)),
+                source.sendSuccess(
+                    () -> Component.translatable("commands.tag.list.single.success", entity.getDisplayName(), tags.size(), ComponentUtils.formatList(tags)),
                     false
                 );
             }
-        } else if (set.isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.tag.list.multiple.empty", collection.size()), false);
+        } else if (tags.isEmpty()) {
+            source.sendSuccess(() -> Component.translatable("commands.tag.list.multiple.empty", targets.size()), false);
         } else {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.tag.list.multiple.success", collection.size(), set.size(), ComponentUtils.formatList(set)), false
+            source.sendSuccess(
+                () -> Component.translatable("commands.tag.list.multiple.success", targets.size(), tags.size(), ComponentUtils.formatList(tags)), false
             );
         }
 
-        return set.size();
+        return tags.size();
     }
 }
 

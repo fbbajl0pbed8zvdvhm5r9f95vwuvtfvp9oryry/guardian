@@ -17,13 +17,19 @@ public class AddFieldFix extends DataFix {
     private final String[] path;
     private final Function<Dynamic<?>, Dynamic<?>> fieldGenerator;
 
-    public AddFieldFix(Schema schema, TypeReference typeReference, String string, Function<Dynamic<?>, Dynamic<?>> function, String... strings) {
-        super(schema, false);
-        this.name = "Adding field `" + string + "` to type `" + typeReference.typeName().toLowerCase(Locale.ROOT) + "`";
-        this.type = typeReference;
-        this.fieldName = string;
-        this.path = strings;
-        this.fieldGenerator = function;
+    public AddFieldFix(
+        final Schema outputSchema,
+        final TypeReference type,
+        final String fieldName,
+        final Function<Dynamic<?>, Dynamic<?>> fieldGenerator,
+        final String... path
+    ) {
+        super(outputSchema, false);
+        this.name = "Adding field `" + fieldName + "` to type `" + type.typeName().toLowerCase(Locale.ROOT) + "`";
+        this.type = type;
+        this.fieldName = fieldName;
+        this.path = path;
+        this.fieldGenerator = fieldGenerator;
     }
 
     @Override
@@ -32,17 +38,17 @@ public class AddFieldFix extends DataFix {
             this.name,
             this.getInputSchema().getType(this.type),
             this.getOutputSchema().getType(this.type),
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> this.addField(dynamic, 0))
+            input -> input.update(DSL.remainderFinder(), dynamic -> this.addField(dynamic, 0))
         );
     }
 
-    private Dynamic<?> addField(Dynamic<?> dynamic, int i) {
-        if (i >= this.path.length) {
+    private Dynamic<?> addField(final Dynamic<?> dynamic, final int pathIndex) {
+        if (pathIndex >= this.path.length) {
             return dynamic.set(this.fieldName, this.fieldGenerator.apply(dynamic));
         }
 
-        Optional<? extends Dynamic<?>> optional = dynamic.get(this.path[i]).result();
-        return optional.isEmpty() ? dynamic : this.addField((Dynamic<?>)optional.get(), i + 1);
+        Optional<? extends Dynamic<?>> field = dynamic.get(this.path[pathIndex]).result();
+        return field.isEmpty() ? dynamic : this.addField((Dynamic<?>)field.get(), pathIndex + 1);
     }
 }
 

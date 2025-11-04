@@ -21,20 +21,20 @@ public class AngleArgument implements ArgumentType<AngleArgument.SingleAngle> {
         return new AngleArgument();
     }
 
-    public static float getAngle(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, AngleArgument.SingleAngle.class).getAngle(commandContext.getSource());
+    public static float getAngle(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, AngleArgument.SingleAngle.class).getAngle(context.getSource());
     }
 
-    public AngleArgument.SingleAngle parse(StringReader stringReader) throws CommandSyntaxException {
-        if (!stringReader.canRead()) {
-            throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+    public AngleArgument.SingleAngle parse(final StringReader reader) throws CommandSyntaxException {
+        if (!reader.canRead()) {
+            throw ERROR_NOT_COMPLETE.createWithContext(reader);
         } else {
-            boolean bl = WorldCoordinate.isRelative(stringReader);
-            float f = stringReader.canRead() && stringReader.peek() != ' ' ? stringReader.readFloat() : 0.0F;
-            if (!Float.isNaN(f) && !Float.isInfinite(f)) {
-                return new AngleArgument.SingleAngle(f, bl);
+            boolean isRelative = WorldCoordinate.isRelative(reader);
+            float value = reader.canRead() && reader.peek() != ' ' ? reader.readFloat() : 0.0F;
+            if (!Float.isNaN(value) && !Float.isInfinite(value)) {
+                return new AngleArgument.SingleAngle(value, isRelative);
             } else {
-                throw ERROR_INVALID_ANGLE.createWithContext(stringReader);
+                throw ERROR_INVALID_ANGLE.createWithContext(reader);
             }
         }
     }
@@ -48,13 +48,13 @@ public class AngleArgument implements ArgumentType<AngleArgument.SingleAngle> {
         private final float angle;
         private final boolean isRelative;
 
-        SingleAngle(float f, boolean bl) {
-            this.angle = f;
-            this.isRelative = bl;
+        private SingleAngle(final float angle, final boolean isRelative) {
+            this.angle = angle;
+            this.isRelative = isRelative;
         }
 
-        public float getAngle(CommandSourceStack commandSourceStack) {
-            return Mth.wrapDegrees(this.isRelative ? this.angle + commandSourceStack.getRotation().y : this.angle);
+        public float getAngle(final CommandSourceStack sender) {
+            return Mth.wrapDegrees(this.isRelative ? this.angle + sender.getRotation().y : this.angle);
         }
     }
 }

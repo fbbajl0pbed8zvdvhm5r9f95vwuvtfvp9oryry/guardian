@@ -17,25 +17,25 @@ public class PathAllowList implements PathMatcher {
     private final List<PathAllowList.ConfigEntry> entries;
     private final Map<String, PathMatcher> compiledPaths = new ConcurrentHashMap<>();
 
-    public PathAllowList(List<PathAllowList.ConfigEntry> list) {
-        this.entries = list;
+    public PathAllowList(final List<PathAllowList.ConfigEntry> entries) {
+        this.entries = entries;
     }
 
-    public PathMatcher getForFileSystem(FileSystem fileSystem) {
-        return this.compiledPaths.computeIfAbsent(fileSystem.provider().getScheme(), string -> {
-            List<PathMatcher> list;
+    public PathMatcher getForFileSystem(final FileSystem fileSystem) {
+        return this.compiledPaths.computeIfAbsent(fileSystem.provider().getScheme(), scheme -> {
+            List<PathMatcher> compiledMatchers;
             try {
-                list = this.entries.stream().map(configEntry -> configEntry.compile(fileSystem)).toList();
-            } catch (Exception exception) {
-                LOGGER.error("Failed to compile file pattern list", exception);
+                compiledMatchers = this.entries.stream().map(e -> e.compile(fileSystem)).toList();
+            } catch (Exception e) {
+                LOGGER.error("Failed to compile file pattern list", e);
                 return path -> false;
             }
-            return switch (list.size()) {
+            return switch (compiledMatchers.size()) {
                 case 0 -> path -> false;
-                case 1 -> (PathMatcher)list.get(0);
+                case 1 -> (PathMatcher)compiledMatchers.get(0);
                 default -> path -> {
-                    for (PathMatcher pathMatcher : list) {
-                        if (pathMatcher.matches(path)) {
+                    for (PathMatcher matcher : compiledMatchers) {
+                        if (matcher.matches(path)) {
                             return true;
                         }
                     }
@@ -47,62 +47,62 @@ public class PathAllowList implements PathMatcher {
     }
 
     @Override
-    public boolean matches(Path path) {
+    public boolean matches(final Path path) {
         return this.getForFileSystem(path.getFileSystem()).matches(path);
     }
 
-    public static PathAllowList readPlain(BufferedReader bufferedReader) {
-        return new PathAllowList(bufferedReader.lines().flatMap(string -> PathAllowList.ConfigEntry.parse(string).stream()).toList());
+    public static PathAllowList readPlain(final BufferedReader reader) {
+        return new PathAllowList(reader.lines().flatMap(line -> PathAllowList.ConfigEntry.parse(line).stream()).toList());
     }
 
     public record ConfigEntry(PathAllowList.EntryType type, String pattern) {
-        public PathMatcher compile(FileSystem fileSystem) {
+        public PathMatcher compile(final FileSystem fileSystem) {
             return this.type().compile(fileSystem, this.pattern);
         }
 
-        static Optional<PathAllowList.ConfigEntry> parse(String string) {
-            if (string.isBlank() || string.startsWith("#")) {
+        static Optional<PathAllowList.ConfigEntry> parse(final String definition) {
+            if (definition.isBlank() || definition.startsWith("#")) {
                 return Optional.empty();
             }
 
-            if (!string.startsWith("[")) {
-                return Optional.of(new PathAllowList.ConfigEntry(PathAllowList.EntryType.PREFIX, string));
+            if (!definition.startsWith("[")) {
+                return Optional.of(new PathAllowList.ConfigEntry(PathAllowList.EntryType.PREFIX, definition));
             }
 
-            int i = string.indexOf(93, 1);
-            if (i == -1) {
-                throw new IllegalArgumentException("Unterminated type in line '" + string + "'");
+            int split = definition.indexOf(93, 1);
+            if (split == -1) {
+                throw new IllegalArgumentException("Unterminated type in line '" + definition + "'");
             }
 
-            String string2 = string.substring(1, i);
-            String string3 = string.substring(i + 1);
+            String type = definition.substring(1, split);
+            String contents = definition.substring(split + 1);
 
-            return switch (string2) {
-                case "glob", "regex" -> Optional.of(new PathAllowList.ConfigEntry(PathAllowList.EntryType.FILESYSTEM, string2 + ":" + string3));
-                case "prefix" -> Optional.of(new PathAllowList.ConfigEntry(PathAllowList.EntryType.PREFIX, string3));
-                default -> throw new IllegalArgumentException("Unsupported definition type in line '" + string + "'");
+            return switch (type) {
+                case "glob", "regex" -> Optional.of(new PathAllowList.ConfigEntry(PathAllowList.EntryType.FILESYSTEM, type + ":" + contents));
+                case "prefix" -> Optional.of(new PathAllowList.ConfigEntry(PathAllowList.EntryType.PREFIX, contents));
+                default -> throw new IllegalArgumentException("Unsupported definition type in line '" + definition + "'");
             };
         }
 
-        static PathAllowList.ConfigEntry glob(String string) {
-            return new PathAllowList.ConfigEntry(PathAllowList.EntryType.FILESYSTEM, "glob:" + string);
+        static PathAllowList.ConfigEntry glob(final String pattern) {
+            return new PathAllowList.ConfigEntry(PathAllowList.EntryType.FILESYSTEM, "glob:" + pattern);
         }
 
-        static PathAllowList.ConfigEntry regex(String string) {
-            return new PathAllowList.ConfigEntry(PathAllowList.EntryType.FILESYSTEM, "regex:" + string);
+        static PathAllowList.ConfigEntry regex(final String pattern) {
+            return new PathAllowList.ConfigEntry(PathAllowList.EntryType.FILESYSTEM, "regex:" + pattern);
         }
 
-        static PathAllowList.ConfigEntry prefix(String string) {
-            return new PathAllowList.ConfigEntry(PathAllowList.EntryType.PREFIX, string);
+        static PathAllowList.ConfigEntry prefix(final String pattern) {
+            return new PathAllowList.ConfigEntry(PathAllowList.EntryType.PREFIX, pattern);
         }
     }
 
     @FunctionalInterface
     public interface EntryType {
         PathAllowList.EntryType FILESYSTEM = FileSystem::getPathMatcher;
-        PathAllowList.EntryType PREFIX = (fileSystem, string) -> path -> path.toString().startsWith(string);
+        PathAllowList.EntryType PREFIX = (fileSystem, pattern) -> path -> path.toString().startsWith(pattern);
 
-        PathMatcher compile(FileSystem fileSystem, String string);
+        PathMatcher compile(FileSystem fileSystem, String pattern);
     }
 }
 

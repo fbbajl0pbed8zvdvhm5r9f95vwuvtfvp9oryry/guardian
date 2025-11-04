@@ -14,13 +14,13 @@ import net.minecraft.world.level.Level;
 public class EnderpearlItem extends Item {
     public static float PROJECTILE_SHOOT_POWER = 1.5F;
 
-    public EnderpearlItem(Item.Properties properties) {
+    public EnderpearlItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         level.playSound(
             null,
             player.getX(),

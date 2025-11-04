@@ -8,7 +8,7 @@ import net.minecraft.util.RandomSource;
 public interface Weighted<T> {
     int getWeight();
 
-    T getSound(RandomSource randomSource);
+    T getSound(RandomSource random);
 
     void preloadIfRequired(SoundEngine soundEngine);
 }

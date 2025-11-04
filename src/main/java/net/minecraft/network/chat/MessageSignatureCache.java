@@ -12,17 +12,17 @@ public class MessageSignatureCache {
     private static final int DEFAULT_CAPACITY = 128;
     private final @Nullable MessageSignature[] entries;
 
-    public MessageSignatureCache(int i) {
-        this.entries = new MessageSignature[i];
+    public MessageSignatureCache(final int capacity) {
+        this.entries = new MessageSignature[capacity];
     }
 
     public static MessageSignatureCache createDefault() {
         return new MessageSignatureCache(128);
     }
 
-    public int pack(MessageSignature messageSignature) {
+    public int pack(final MessageSignature signature) {
         for (int i = 0; i < this.entries.length; i++) {
-            if (messageSignature.equals(this.entries[i])) {
+            if (signature.equals(this.entries[i])) {
                 return i;
             }
         }
@@ -30,34 +30,34 @@ public class MessageSignatureCache {
         return -1;
     }
 
-    public @Nullable MessageSignature unpack(int i) {
-        return this.entries[i];
+    public @Nullable MessageSignature unpack(final int id) {
+        return this.entries[id];
     }
 
-    public void push(SignedMessageBody signedMessageBody, @Nullable MessageSignature messageSignature) {
-        List<MessageSignature> list = signedMessageBody.lastSeen().entries();
-        ArrayDeque<MessageSignature> arrayDeque = new ArrayDeque<>(list.size() + 1);
-        arrayDeque.addAll(list);
-        if (messageSignature != null) {
-            arrayDeque.add(messageSignature);
+    public void push(final SignedMessageBody body, final @Nullable MessageSignature signature) {
+        List<MessageSignature> lastSeen = body.lastSeen().entries();
+        ArrayDeque<MessageSignature> queue = new ArrayDeque<>(lastSeen.size() + 1);
+        queue.addAll(lastSeen);
+        if (signature != null) {
+            queue.add(signature);
         }
 
-        this.push(arrayDeque);
+        this.push(queue);
     }
 
     @VisibleForTesting
-    void push(List<MessageSignature> list) {
-        this.push(new ArrayDeque<>(list));
+    void push(final List<MessageSignature> entries) {
+        this.push(new ArrayDeque<>(entries));
     }
 
-    private void push(ArrayDeque<MessageSignature> arrayDeque) {
-        Set<MessageSignature> set = new ObjectOpenHashSet<>(arrayDeque);
+    private void push(final ArrayDeque<MessageSignature> queue) {
+        Set<MessageSignature> newEntries = new ObjectOpenHashSet<>(queue);
 
-        for (int i = 0; !arrayDeque.isEmpty() && i < this.entries.length; i++) {
-            MessageSignature messageSignature = this.entries[i];
-            this.entries[i] = arrayDeque.removeLast();
-            if (messageSignature != null && !set.contains(messageSignature)) {
-                arrayDeque.addFirst(messageSignature);
+        for (int i = 0; !queue.isEmpty() && i < this.entries.length; i++) {
+            MessageSignature entry = this.entries[i];
+            this.entries[i] = queue.removeLast();
+            if (entry != null && !newEntries.contains(entry)) {
+                queue.addFirst(entry);
             }
         }
     }

@@ -15,105 +15,105 @@ public abstract class DynamicGraphMinFixedPoint {
     private final Long2ByteMap computedLevels;
     private volatile boolean hasWork;
 
-    protected DynamicGraphMinFixedPoint(int i, int j, final int k) {
-        if (i >= 254) {
+    protected DynamicGraphMinFixedPoint(final int levelCount, final int minQueueSize, final int minMapSize) {
+        if (levelCount >= 254) {
             throw new IllegalArgumentException("Level count must be < 254.");
         }
 
-        this.levelCount = i;
-        this.priorityQueue = new LeveledPriorityQueue(i, j);
-        this.computedLevels = new Long2ByteOpenHashMap(k, 0.5F) {
+        this.levelCount = levelCount;
+        this.priorityQueue = new LeveledPriorityQueue(levelCount, minQueueSize);
+        this.computedLevels = new Long2ByteOpenHashMap(minMapSize, 0.5F) {
             @Override
-            protected void rehash(int i) {
-                if (i > k) {
-                    super.rehash(i);
+            protected void rehash(final int newN) {
+                if (newN > minMapSize) {
+                    super.rehash(newN);
                 }
             }
         };
         this.computedLevels.defaultReturnValue((byte)-1);
     }
 
-    protected void removeFromQueue(long l) {
-        int i = this.computedLevels.remove(l) & 255;
-        if (i != 255) {
-            int j = this.getLevel(l);
-            int k = this.calculatePriority(j, i);
-            this.priorityQueue.dequeue(l, k, this.levelCount);
+    protected void removeFromQueue(final long node) {
+        int computedLevel = this.computedLevels.remove(node) & 255;
+        if (computedLevel != 255) {
+            int level = this.getLevel(node);
+            int priority = this.calculatePriority(level, computedLevel);
+            this.priorityQueue.dequeue(node, priority, this.levelCount);
             this.hasWork = !this.priorityQueue.isEmpty();
         }
     }
 
-    public void removeIf(LongPredicate longPredicate) {
-        LongList longList = new LongArrayList();
-        this.computedLevels.keySet().forEach(l -> {
-            if (longPredicate.test(l)) {
-                longList.add(l);
+    public void removeIf(final LongPredicate pred) {
+        LongList nodesToRemove = new LongArrayList();
+        this.computedLevels.keySet().forEach(node -> {
+            if (pred.test(node)) {
+                nodesToRemove.add(node);
             }
         });
-        longList.forEach(this::removeFromQueue);
+        nodesToRemove.forEach(this::removeFromQueue);
     }
 
-    private int calculatePriority(int i, int j) {
-        return Math.min(Math.min(i, j), this.levelCount - 1);
+    private int calculatePriority(final int level, final int computedLevel) {
+        return Math.min(Math.min(level, computedLevel), this.levelCount - 1);
     }
 
-    protected void checkNode(long l) {
-        this.checkEdge(l, l, this.levelCount - 1, false);
+    protected void checkNode(final long node) {
+        this.checkEdge(node, node, this.levelCount - 1, false);
     }
 
-    protected void checkEdge(long l, long m, int i, boolean bl) {
-        this.checkEdge(l, m, i, this.getLevel(m), this.computedLevels.get(m) & 255, bl);
+    protected void checkEdge(final long from, final long to, final int newLevelFrom, final boolean onlyDecreased) {
+        this.checkEdge(from, to, newLevelFrom, this.getLevel(to), this.computedLevels.get(to) & 255, onlyDecreased);
         this.hasWork = !this.priorityQueue.isEmpty();
     }
 
-    private void checkEdge(long l, long m, int i, int j, int k, boolean bl) {
-        if (!this.isSource(m)) {
-            i = Mth.clamp(i, 0, this.levelCount - 1);
-            j = Mth.clamp(j, 0, this.levelCount - 1);
-            boolean bl2 = k == 255;
-            if (bl2) {
-                k = j;
+    private void checkEdge(final long from, final long to, int newLevelFrom, int levelTo, int oldComputedLevel, final boolean onlyDecreased) {
+        if (!this.isSource(to)) {
+            newLevelFrom = Mth.clamp(newLevelFrom, 0, this.levelCount - 1);
+            levelTo = Mth.clamp(levelTo, 0, this.levelCount - 1);
+            boolean wasConsistent = oldComputedLevel == 255;
+            if (wasConsistent) {
+                oldComputedLevel = levelTo;
             }
 
-            int n;
-            if (bl) {
-                n = Math.min(k, i);
+            int newComputedLevel;
+            if (onlyDecreased) {
+                newComputedLevel = Math.min(oldComputedLevel, newLevelFrom);
             } else {
-                n = Mth.clamp(this.getComputedLevel(m, l, i), 0, this.levelCount - 1);
+                newComputedLevel = Mth.clamp(this.getComputedLevel(to, from, newLevelFrom), 0, this.levelCount - 1);
             }
 
-            int p = this.calculatePriority(j, k);
-            if (j != n) {
-                int q = this.calculatePriority(j, n);
-                if (p != q && !bl2) {
-                    this.priorityQueue.dequeue(m, p, q);
+            int oldPriority = this.calculatePriority(levelTo, oldComputedLevel);
+            if (levelTo != newComputedLevel) {
+                int newPriority = this.calculatePriority(levelTo, newComputedLevel);
+                if (oldPriority != newPriority && !wasConsistent) {
+                    this.priorityQueue.dequeue(to, oldPriority, newPriority);
                 }
 
-                this.priorityQueue.enqueue(m, q);
-                this.computedLevels.put(m, (byte)n);
-            } else if (!bl2) {
-                this.priorityQueue.dequeue(m, p, this.levelCount);
-                this.computedLevels.remove(m);
+                this.priorityQueue.enqueue(to, newPriority);
+                this.computedLevels.put(to, (byte)newComputedLevel);
+            } else if (!wasConsistent) {
+                this.priorityQueue.dequeue(to, oldPriority, this.levelCount);
+                this.computedLevels.remove(to);
             }
         }
     }
 
-    protected final void checkNeighbor(long l, long m, int i, boolean bl) {
-        int j = this.computedLevels.get(m) & 255;
-        int k = Mth.clamp(this.computeLevelFromNeighbor(l, m, i), 0, this.levelCount - 1);
-        if (bl) {
-            this.checkEdge(l, m, k, this.getLevel(m), j, bl);
+    protected final void checkNeighbor(final long from, final long to, final int level, final boolean onlyDecreased) {
+        int storedOldComputedLevel = this.computedLevels.get(to) & 255;
+        int levelFrom = Mth.clamp(this.computeLevelFromNeighbor(from, to, level), 0, this.levelCount - 1);
+        if (onlyDecreased) {
+            this.checkEdge(from, to, levelFrom, this.getLevel(to), storedOldComputedLevel, onlyDecreased);
         } else {
-            boolean bl2 = j == 255;
-            int n;
-            if (bl2) {
-                n = Mth.clamp(this.getLevel(m), 0, this.levelCount - 1);
+            boolean wasConsistent = storedOldComputedLevel == 255;
+            int oldComputedLevel;
+            if (wasConsistent) {
+                oldComputedLevel = Mth.clamp(this.getLevel(to), 0, this.levelCount - 1);
             } else {
-                n = j;
+                oldComputedLevel = storedOldComputedLevel;
             }
 
-            if (k == n) {
-                this.checkEdge(l, m, this.levelCount - 1, bl2 ? n : this.getLevel(m), j, bl);
+            if (levelFrom == oldComputedLevel) {
+                this.checkEdge(from, to, this.levelCount - 1, wasConsistent ? oldComputedLevel : this.getLevel(to), storedOldComputedLevel, onlyDecreased);
             }
         }
     }
@@ -122,50 +122,50 @@ public abstract class DynamicGraphMinFixedPoint {
         return this.hasWork;
     }
 
-    protected final int runUpdates(int i) {
+    protected final int runUpdates(int count) {
         if (this.priorityQueue.isEmpty()) {
-            return i;
+            return count;
         }
 
-        while (!this.priorityQueue.isEmpty() && i > 0) {
-            i--;
-            long l = this.priorityQueue.removeFirstLong();
-            int j = Mth.clamp(this.getLevel(l), 0, this.levelCount - 1);
-            int k = this.computedLevels.remove(l) & 255;
-            if (k < j) {
-                this.setLevel(l, k);
-                this.checkNeighborsAfterUpdate(l, k, true);
-            } else if (k > j) {
-                this.setLevel(l, this.levelCount - 1);
-                if (k != this.levelCount - 1) {
-                    this.priorityQueue.enqueue(l, this.calculatePriority(this.levelCount - 1, k));
-                    this.computedLevels.put(l, (byte)k);
+        while (!this.priorityQueue.isEmpty() && count > 0) {
+            count--;
+            long node = this.priorityQueue.removeFirstLong();
+            int level = Mth.clamp(this.getLevel(node), 0, this.levelCount - 1);
+            int computedLevel = this.computedLevels.remove(node) & 255;
+            if (computedLevel < level) {
+                this.setLevel(node, computedLevel);
+                this.checkNeighborsAfterUpdate(node, computedLevel, true);
+            } else if (computedLevel > level) {
+                this.setLevel(node, this.levelCount - 1);
+                if (computedLevel != this.levelCount - 1) {
+                    this.priorityQueue.enqueue(node, this.calculatePriority(this.levelCount - 1, computedLevel));
+                    this.computedLevels.put(node, (byte)computedLevel);
                 }
 
-                this.checkNeighborsAfterUpdate(l, j, false);
+                this.checkNeighborsAfterUpdate(node, level, false);
             }
         }
 
         this.hasWork = !this.priorityQueue.isEmpty();
-        return i;
+        return count;
     }
 
     public int getQueueSize() {
         return this.computedLevels.size();
     }
 
-    protected boolean isSource(long l) {
-        return l == Long.MAX_VALUE;
+    protected boolean isSource(final long node) {
+        return node == Long.MAX_VALUE;
     }
 
-    protected abstract int getComputedLevel(long l, long m, int i);
+    protected abstract int getComputedLevel(final long node, final long knownParent, final int knownLevelFromParent);
 
-    protected abstract void checkNeighborsAfterUpdate(long l, int i, boolean bl);
+    protected abstract void checkNeighborsAfterUpdate(final long node, final int level, final boolean onlyDecrease);
 
-    protected abstract int getLevel(long l);
+    protected abstract int getLevel(long node);
 
-    protected abstract void setLevel(long l, int i);
+    protected abstract void setLevel(long node, int level);
 
-    protected abstract int computeLevelFromNeighbor(long l, long m, int i);
+    protected abstract int computeLevelFromNeighbor(long from, long to, final int fromLevel);
 }
 

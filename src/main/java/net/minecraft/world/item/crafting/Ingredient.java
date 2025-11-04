@@ -21,34 +21,33 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.ItemLike;
 
-public final class Ingredient implements StackedContents.IngredientInfo<Holder<Item>>, Predicate<ItemStack> {
+public final class Ingredient implements Predicate<ItemStack>, StackedContents.IngredientInfo<Holder<Item>> {
     public static final StreamCodec<RegistryFriendlyByteBuf, Ingredient> CONTENTS_STREAM_CODEC = ByteBufCodecs.holderSet(Registries.ITEM)
-        .map(Ingredient::new, ingredient -> ingredient.values);
+        .map(Ingredient::new, i -> i.values);
     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<Ingredient>> OPTIONAL_CONTENTS_STREAM_CODEC = ByteBufCodecs.holderSet(Registries.ITEM)
         .map(
-            holderSet -> holderSet.size() == 0 ? Optional.empty() : Optional.of(new Ingredient((HolderSet<Item>)holderSet)),
-            optional -> optional.<HolderSet.Direct<Item>>map(ingredient -> ingredient.values).orElse(HolderSet.direct())
+            ingredient -> ingredient.size() == 0 ? Optional.empty() : Optional.of(new Ingredient((HolderSet<Item>)ingredient)),
+            ingredient -> ingredient.<HolderSet.Direct<Item>>map(i -> i.values).orElse(HolderSet.direct())
         );
     public static final Codec<HolderSet<Item>> NON_AIR_HOLDER_SET_CODEC = HolderSetCodec.create(Registries.ITEM, Item.CODEC, false);
-    public static final Codec<Ingredient> CODEC = ExtraCodecs.nonEmptyHolderSet(NON_AIR_HOLDER_SET_CODEC)
-        .xmap(Ingredient::new, ingredient -> ingredient.values);
+    public static final Codec<Ingredient> CODEC = ExtraCodecs.nonEmptyHolderSet(NON_AIR_HOLDER_SET_CODEC).xmap(Ingredient::new, i -> i.values);
     private final HolderSet<Item> values;
 
-    private Ingredient(HolderSet<Item> holderSet) {
-        holderSet.unwrap().ifRight(list -> {
-            if (list.isEmpty()) {
+    private Ingredient(final HolderSet<Item> values) {
+        values.unwrap().ifRight(directValues -> {
+            if (directValues.isEmpty()) {
                 throw new UnsupportedOperationException("Ingredients can't be empty");
             }
 
-            if (list.contains(Items.AIR.builtInRegistryHolder())) {
+            if (directValues.contains(Items.AIR.builtInRegistryHolder())) {
                 throw new UnsupportedOperationException("Ingredient can't contain air");
             }
         });
-        this.values = holderSet;
+        this.values = values;
     }
 
-    public static boolean testOptionalIngredient(Optional<Ingredient> optional, ItemStack itemStack) {
-        return optional.<Boolean>map(ingredient -> ingredient.test(itemStack)).orElseGet(itemStack::isEmpty);
+    public static boolean testOptionalIngredient(final Optional<Ingredient> ingredient, final ItemStack stack) {
+        return ingredient.<Boolean>map(value -> value.test(stack)).orElseGet(stack::isEmpty);
     }
 
     @Deprecated
@@ -60,53 +59,53 @@ public final class Ingredient implements StackedContents.IngredientInfo<Holder<I
         return this.values.size() == 0;
     }
 
-    public boolean test(ItemStack itemStack) {
-        return itemStack.is(this.values);
+    public boolean test(final ItemStack input) {
+        return input.is(this.values);
     }
 
-    public boolean acceptsItem(Holder<Item> holder) {
-        return this.values.contains(holder);
+    public boolean acceptsItem(final Holder<Item> item) {
+        return this.values.contains(item);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return object instanceof Ingredient ingredient ? Objects.equals(this.values, ingredient.values) : false;
+    public boolean equals(final Object o) {
+        return o instanceof Ingredient other ? Objects.equals(this.values, other.values) : false;
     }
 
-    public static Ingredient of(ItemLike itemLike) {
+    public static Ingredient of(final ItemLike itemLike) {
         return new Ingredient(HolderSet.direct(itemLike.asItem().builtInRegistryHolder()));
     }
 
-    public static Ingredient of(ItemLike... itemLikes) {
-        return of(Arrays.stream(itemLikes));
+    public static Ingredient of(final ItemLike... items) {
+        return of(Arrays.stream(items));
     }
 
-    public static Ingredient of(Stream<? extends ItemLike> stream) {
-        return new Ingredient(HolderSet.direct(stream.map(itemLike -> itemLike.asItem().builtInRegistryHolder()).toList()));
+    public static Ingredient of(final Stream<? extends ItemLike> stream) {
+        return new Ingredient(HolderSet.direct(stream.map(e -> e.asItem().builtInRegistryHolder()).toList()));
     }
 
-    public static Ingredient of(HolderSet<Item> holderSet) {
-        return new Ingredient(holderSet);
+    public static Ingredient of(final HolderSet<Item> tag) {
+        return new Ingredient(tag);
     }
 
     public SlotDisplay display() {
         return (SlotDisplay)this.values
             .unwrap()
-            .map(SlotDisplay.TagSlotDisplay::new, list -> new SlotDisplay.Composite(list.stream().map(Ingredient::displayForSingleItem).toList()));
+            .map(SlotDisplay.TagSlotDisplay::new, l -> new SlotDisplay.Composite(l.stream().map(Ingredient::displayForSingleItem).toList()));
     }
 
-    public static SlotDisplay optionalIngredientToDisplay(Optional<Ingredient> optional) {
-        return optional.map(Ingredient::display).orElse(SlotDisplay.Empty.INSTANCE);
+    public static SlotDisplay optionalIngredientToDisplay(final Optional<Ingredient> ingredient) {
+        return ingredient.map(Ingredient::display).orElse(SlotDisplay.Empty.INSTANCE);
     }
 
-    private static SlotDisplay displayForSingleItem(Holder<Item> holder) {
-        SlotDisplay slotDisplay = new SlotDisplay.ItemSlotDisplay(holder);
-        ItemStack itemStack = holder.value().getCraftingRemainder();
-        if (!itemStack.isEmpty()) {
-            SlotDisplay slotDisplay2 = new SlotDisplay.ItemStackSlotDisplay(itemStack);
-            return new SlotDisplay.WithRemainder(slotDisplay, slotDisplay2);
+    private static SlotDisplay displayForSingleItem(final Holder<Item> item) {
+        SlotDisplay inputDisplay = new SlotDisplay.ItemSlotDisplay(item);
+        ItemStack remainderStack = item.value().getCraftingRemainder();
+        if (!remainderStack.isEmpty()) {
+            SlotDisplay remainderDisplay = new SlotDisplay.ItemStackSlotDisplay(remainderStack);
+            return new SlotDisplay.WithRemainder(inputDisplay, remainderDisplay);
         } else {
-            return slotDisplay;
+            return inputDisplay;
         }
     }
 }

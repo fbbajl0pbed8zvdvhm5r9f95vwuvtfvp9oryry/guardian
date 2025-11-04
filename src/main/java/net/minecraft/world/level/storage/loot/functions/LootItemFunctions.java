@@ -8,13 +8,13 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public class LootItemFunctions {
-    public static final BiFunction<ItemStack, LootContext, ItemStack> IDENTITY = (itemStack, lootContext) -> itemStack;
+    public static final BiFunction<ItemStack, LootContext, ItemStack> IDENTITY = (stack, context) -> stack;
     public static final Codec<LootItemFunction> TYPED_CODEC = BuiltInRegistries.LOOT_FUNCTION_TYPE
         .byNameCodec()
         .dispatch("function", LootItemFunction::getType, LootItemFunctionType::codec);
@@ -74,24 +74,24 @@ public class LootItemFunctions {
     );
     public static final LootItemFunctionType<DiscardItem> DISCARD = register("discard", DiscardItem.CODEC);
 
-    private static <T extends LootItemFunction> LootItemFunctionType<T> register(String string, MapCodec<T> mapCodec) {
-        return Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, ResourceLocation.withDefaultNamespace(string), new LootItemFunctionType<>(mapCodec));
+    private static <T extends LootItemFunction> LootItemFunctionType<T> register(final String name, final MapCodec<T> codec) {
+        return Registry.register(BuiltInRegistries.LOOT_FUNCTION_TYPE, Identifier.withDefaultNamespace(name), new LootItemFunctionType<>(codec));
     }
 
-    public static BiFunction<ItemStack, LootContext, ItemStack> compose(List<? extends BiFunction<ItemStack, LootContext, ItemStack>> list) {
-        List<BiFunction<ItemStack, LootContext, ItemStack>> list2 = List.copyOf(list);
+    public static BiFunction<ItemStack, LootContext, ItemStack> compose(final List<? extends BiFunction<ItemStack, LootContext, ItemStack>> functions) {
+        List<BiFunction<ItemStack, LootContext, ItemStack>> terms = List.copyOf(functions);
 
-        return switch (list2.size()) {
+        return switch (terms.size()) {
             case 0 -> IDENTITY;
-            case 1 -> (BiFunction)list2.get(0);
+            case 1 -> (BiFunction)terms.get(0);
             case 2 -> {
-                BiFunction<ItemStack, LootContext, ItemStack> biFunction = list2.get(0);
-                BiFunction<ItemStack, LootContext, ItemStack> biFunction2 = list2.get(1);
-                yield (itemStack, lootContext) -> biFunction2.apply(biFunction.apply(itemStack, lootContext), lootContext);
+                BiFunction<ItemStack, LootContext, ItemStack> first = terms.get(0);
+                BiFunction<ItemStack, LootContext, ItemStack> second = terms.get(1);
+                yield (itemStack, context) -> second.apply(first.apply(itemStack, context), context);
             }
-            default -> (itemStack, lootContext) -> {
-                for (BiFunction<ItemStack, LootContext, ItemStack> biFunctionx : list2) {
-                    itemStack = biFunctionx.apply(itemStack, lootContext);
+            default -> (itemStack, context) -> {
+                for (BiFunction<ItemStack, LootContext, ItemStack> function : terms) {
+                    itemStack = function.apply(itemStack, context);
                 }
 
                 return itemStack;

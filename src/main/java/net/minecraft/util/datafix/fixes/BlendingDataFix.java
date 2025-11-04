@@ -19,49 +19,49 @@ public class BlendingDataFix extends DataFix {
         "minecraft:empty", "minecraft:structure_starts", "minecraft:structure_references", "minecraft:biomes"
     );
 
-    public BlendingDataFix(Schema schema) {
-        super(schema, false);
-        this.name = "Blending Data Fix v" + schema.getVersionKey();
+    public BlendingDataFix(final Schema outputSchema) {
+        super(outputSchema, false);
+        this.name = "Blending Data Fix v" + outputSchema.getVersionKey();
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getOutputSchema().getType(References.CHUNK);
+        Type<?> chunkType = this.getOutputSchema().getType(References.CHUNK);
         return this.fixTypeEverywhereTyped(
-            this.name, type, typed -> typed.update(DSL.remainderFinder(), dynamic -> updateChunkTag(dynamic, dynamic.get("__context")))
+            this.name, chunkType, chunk -> chunk.update(DSL.remainderFinder(), chunkTag -> updateChunkTag(chunkTag, chunkTag.get("__context")))
         );
     }
 
-    private static Dynamic<?> updateChunkTag(Dynamic<?> dynamic, OptionalDynamic<?> optionalDynamic) {
-        dynamic = dynamic.remove("blending_data");
-        boolean bl = "minecraft:overworld".equals(optionalDynamic.get("dimension").asString().result().orElse(""));
-        Optional<? extends Dynamic<?>> optional = dynamic.get("Status").result();
-        if (bl && optional.isPresent()) {
-            String string = NamespacedSchema.ensureNamespaced(optional.get().asString("empty"));
-            Optional<? extends Dynamic<?>> optional2 = dynamic.get("below_zero_retrogen").result();
-            if (!STATUSES_TO_SKIP_BLENDING.contains(string)) {
-                dynamic = updateBlendingData(dynamic, 384, -64);
-            } else if (optional2.isPresent()) {
-                Dynamic<?> dynamic2 = (Dynamic<?>)optional2.get();
-                String string2 = NamespacedSchema.ensureNamespaced(dynamic2.get("target_status").asString("empty"));
-                if (!STATUSES_TO_SKIP_BLENDING.contains(string2)) {
-                    dynamic = updateBlendingData(dynamic, 256, 0);
+    private static Dynamic<?> updateChunkTag(Dynamic<?> chunkTag, final OptionalDynamic<?> contextTag) {
+        chunkTag = chunkTag.remove("blending_data");
+        boolean isOverworld = "minecraft:overworld".equals(contextTag.get("dimension").asString().result().orElse(""));
+        Optional<? extends Dynamic<?>> statusOpt = chunkTag.get("Status").result();
+        if (isOverworld && statusOpt.isPresent()) {
+            String status = NamespacedSchema.ensureNamespaced(statusOpt.get().asString("empty"));
+            Optional<? extends Dynamic<?>> belowZeroRetrogenOpt = chunkTag.get("below_zero_retrogen").result();
+            if (!STATUSES_TO_SKIP_BLENDING.contains(status)) {
+                chunkTag = updateBlendingData(chunkTag, 384, -64);
+            } else if (belowZeroRetrogenOpt.isPresent()) {
+                Dynamic<?> belowZeroRetrogen = (Dynamic<?>)belowZeroRetrogenOpt.get();
+                String targetStatus = NamespacedSchema.ensureNamespaced(belowZeroRetrogen.get("target_status").asString("empty"));
+                if (!STATUSES_TO_SKIP_BLENDING.contains(targetStatus)) {
+                    chunkTag = updateBlendingData(chunkTag, 256, 0);
                 }
             }
         }
 
-        return dynamic;
+        return chunkTag;
     }
 
-    private static Dynamic<?> updateBlendingData(Dynamic<?> dynamic, int i, int j) {
-        return dynamic.set(
+    private static Dynamic<?> updateBlendingData(final Dynamic<?> chunkTag, final int height, final int minY) {
+        return chunkTag.set(
             "blending_data",
-            dynamic.createMap(
+            chunkTag.createMap(
                 Map.of(
-                    dynamic.createString("min_section"),
-                    dynamic.createInt(SectionPos.blockToSectionCoord(j)),
-                    dynamic.createString("max_section"),
-                    dynamic.createInt(SectionPos.blockToSectionCoord(j + i))
+                    chunkTag.createString("min_section"),
+                    chunkTag.createInt(SectionPos.blockToSectionCoord(minY)),
+                    chunkTag.createString("max_section"),
+                    chunkTag.createInt(SectionPos.blockToSectionCoord(minY + height))
                 )
             )
         );

@@ -15,71 +15,71 @@ public record LastSeenMessages(List<MessageSignature> entries) {
     public static LastSeenMessages EMPTY = new LastSeenMessages(List.of());
     public static final int LAST_SEEN_MESSAGES_MAX_LENGTH = 20;
 
-    public void updateSignature(SignatureUpdater.Output output) throws SignatureException {
+    public void updateSignature(final SignatureUpdater.Output output) throws SignatureException {
         output.update(Ints.toByteArray(this.entries.size()));
 
-        for (MessageSignature messageSignature : this.entries) {
-            output.update(messageSignature.bytes());
+        for (MessageSignature entry : this.entries) {
+            output.update(entry.bytes());
         }
     }
 
-    public LastSeenMessages.Packed pack(MessageSignatureCache messageSignatureCache) {
-        return new LastSeenMessages.Packed(this.entries.stream().map(messageSignature -> messageSignature.pack(messageSignatureCache)).toList());
+    public LastSeenMessages.Packed pack(final MessageSignatureCache cache) {
+        return new LastSeenMessages.Packed(this.entries.stream().map(entry -> entry.pack(cache)).toList());
     }
 
     public byte computeChecksum() {
-        int i = 1;
+        int checksum = 1;
 
-        for (MessageSignature messageSignature : this.entries) {
-            i = 31 * i + messageSignature.checksum();
+        for (MessageSignature entry : this.entries) {
+            checksum = 31 * checksum + entry.checksum();
         }
 
-        byte b = (byte)i;
-        return b == 0 ? 1 : b;
+        byte checksumByte = (byte)checksum;
+        return checksumByte == 0 ? 1 : checksumByte;
     }
 
     public record Packed(List<MessageSignature.Packed> entries) {
         public static final LastSeenMessages.Packed EMPTY = new LastSeenMessages.Packed(List.of());
 
-        public Packed(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, 20), MessageSignature.Packed::read));
+        public Packed(final FriendlyByteBuf input) {
+            this(input.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, 20), MessageSignature.Packed::read));
         }
 
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeCollection(this.entries, MessageSignature.Packed::write);
+        public void write(final FriendlyByteBuf output) {
+            output.writeCollection(this.entries, MessageSignature.Packed::write);
         }
 
-        public Optional<LastSeenMessages> unpack(MessageSignatureCache messageSignatureCache) {
-            List<MessageSignature> list = new ArrayList<>(this.entries.size());
+        public Optional<LastSeenMessages> unpack(final MessageSignatureCache cache) {
+            List<MessageSignature> unpacked = new ArrayList<>(this.entries.size());
 
             for (MessageSignature.Packed packed : this.entries) {
-                Optional<MessageSignature> optional = packed.unpack(messageSignatureCache);
-                if (optional.isEmpty()) {
+                Optional<MessageSignature> entry = packed.unpack(cache);
+                if (entry.isEmpty()) {
                     return Optional.empty();
                 }
 
-                list.add(optional.get());
+                unpacked.add(entry.get());
             }
 
-            return Optional.of(new LastSeenMessages(list));
+            return Optional.of(new LastSeenMessages(unpacked));
         }
     }
 
     public record Update(int offset, BitSet acknowledged, byte checksum) {
         public static final byte IGNORE_CHECKSUM = 0;
 
-        public Update(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readFixedBitSet(20), friendlyByteBuf.readByte());
+        public Update(final FriendlyByteBuf input) {
+            this(input.readVarInt(), input.readFixedBitSet(20), input.readByte());
         }
 
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeVarInt(this.offset);
-            friendlyByteBuf.writeFixedBitSet(this.acknowledged, 20);
-            friendlyByteBuf.writeByte(this.checksum);
+        public void write(final FriendlyByteBuf output) {
+            output.writeVarInt(this.offset);
+            output.writeFixedBitSet(this.acknowledged, 20);
+            output.writeByte(this.checksum);
         }
 
-        public boolean verifyChecksum(LastSeenMessages lastSeenMessages) {
-            return this.checksum == 0 || this.checksum == lastSeenMessages.computeChecksum();
+        public boolean verifyChecksum(final LastSeenMessages lastSeen) {
+            return this.checksum == 0 || this.checksum == lastSeen.computeChecksum();
         }
     }
 }

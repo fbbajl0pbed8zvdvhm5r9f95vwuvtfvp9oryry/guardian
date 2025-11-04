@@ -16,15 +16,15 @@ public class OverlayTexture implements AutoCloseable {
     private final DynamicTexture texture = new DynamicTexture("Entity Color Overlay", 16, 16, false);
 
     public OverlayTexture() {
-        NativeImage nativeImage = this.texture.getPixels();
+        NativeImage pixels = this.texture.getPixels();
 
-        for (int i = 0; i < 16; i++) {
-            for (int j = 0; j < 16; j++) {
-                if (i < 8) {
-                    nativeImage.setPixel(j, i, -1291911168);
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                if (y < 8) {
+                    pixels.setPixel(x, y, -1291911168);
                 } else {
-                    int k = (int)((1.0F - j / 15.0F * 0.75F) * 255.0F);
-                    nativeImage.setPixel(j, i, ARGB.white(k));
+                    int a = (int)((1.0F - x / 15.0F * 0.75F) * 255.0F);
+                    pixels.setPixel(x, y, ARGB.white(a));
                 }
             }
         }
@@ -37,20 +37,20 @@ public class OverlayTexture implements AutoCloseable {
         this.texture.close();
     }
 
-    public static int u(float f) {
-        return (int)(f * 15.0F);
+    public static int u(final float whiteOverlayProgress) {
+        return (int)(whiteOverlayProgress * 15.0F);
     }
 
-    public static int v(boolean bl) {
-        return bl ? 3 : 10;
+    public static int v(final boolean hurtOverlay) {
+        return hurtOverlay ? 3 : 10;
     }
 
-    public static int pack(int i, int j) {
-        return i | j << 16;
+    public static int pack(final int u, final int v) {
+        return u | v << 16;
     }
 
-    public static int pack(float f, boolean bl) {
-        return pack(u(f), v(bl));
+    public static int pack(final float whiteOverlayProgress, final boolean redOverlay) {
+        return pack(u(whiteOverlayProgress), v(redOverlay));
     }
 
     public GpuTextureView getTextureView() {

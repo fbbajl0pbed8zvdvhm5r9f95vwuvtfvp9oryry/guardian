@@ -24,50 +24,50 @@ public class TimeArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0d", "0s", "0t", "0");
     private static final SimpleCommandExceptionType ERROR_INVALID_UNIT = new SimpleCommandExceptionType(Component.translatable("argument.time.invalid_unit"));
     private static final Dynamic2CommandExceptionType ERROR_TICK_COUNT_TOO_LOW = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("argument.time.tick_count_too_low", object2, object)
+        (value, limit) -> Component.translatableEscape("argument.time.tick_count_too_low", limit, value)
     );
     private static final Object2IntMap<String> UNITS = new Object2IntOpenHashMap<>();
-    final int minimum;
+    private final int minimum;
 
-    private TimeArgument(int i) {
-        this.minimum = i;
+    private TimeArgument(final int minimum) {
+        this.minimum = minimum;
     }
 
     public static TimeArgument time() {
         return new TimeArgument(0);
     }
 
-    public static TimeArgument time(int i) {
-        return new TimeArgument(i);
+    public static TimeArgument time(final int minimum) {
+        return new TimeArgument(minimum);
     }
 
-    public Integer parse(StringReader stringReader) throws CommandSyntaxException {
-        float f = stringReader.readFloat();
-        String string = stringReader.readUnquotedString();
-        int i = UNITS.getOrDefault(string, 0);
-        if (i == 0) {
-            throw ERROR_INVALID_UNIT.createWithContext(stringReader);
+    public Integer parse(final StringReader reader) throws CommandSyntaxException {
+        float value = reader.readFloat();
+        String unit = reader.readUnquotedString();
+        int factor = UNITS.getOrDefault(unit, 0);
+        if (factor == 0) {
+            throw ERROR_INVALID_UNIT.createWithContext(reader);
         } else {
-            int j = Math.round(f * i);
-            if (j < this.minimum) {
-                throw ERROR_TICK_COUNT_TOO_LOW.createWithContext(stringReader, j, this.minimum);
+            int ticks = Math.round(value * factor);
+            if (ticks < this.minimum) {
+                throw ERROR_TICK_COUNT_TOO_LOW.createWithContext(reader, ticks, this.minimum);
             } else {
-                return j;
+                return ticks;
             }
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        StringReader stringReader = new StringReader(suggestionsBuilder.getRemaining());
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        StringReader reader = new StringReader(builder.getRemaining());
 
         try {
-            stringReader.readFloat();
-        } catch (CommandSyntaxException commandSyntaxException) {
-            return suggestionsBuilder.buildFuture();
+            reader.readFloat();
+        } catch (CommandSyntaxException ignored) {
+            return builder.buildFuture();
         }
 
-        return SharedSuggestionProvider.suggest(UNITS.keySet(), suggestionsBuilder.createOffset(suggestionsBuilder.getStart() + stringReader.getCursor()));
+        return SharedSuggestionProvider.suggest(UNITS.keySet(), builder.createOffset(builder.getStart() + reader.getCursor()));
     }
 
     @Override
@@ -83,31 +83,31 @@ public class TimeArgument implements ArgumentType<Integer> {
     }
 
     public static class Info implements ArgumentTypeInfo<TimeArgument, TimeArgument.Info.Template> {
-        public void serializeToNetwork(TimeArgument.Info.Template template, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeInt(template.min);
+        public void serializeToNetwork(final TimeArgument.Info.Template template, final FriendlyByteBuf out) {
+            out.writeInt(template.min);
         }
 
-        public TimeArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            int i = friendlyByteBuf.readInt();
-            return new TimeArgument.Info.Template(i);
+        public TimeArgument.Info.Template deserializeFromNetwork(final FriendlyByteBuf in) {
+            int min = in.readInt();
+            return new TimeArgument.Info.Template(min);
         }
 
-        public void serializeToJson(TimeArgument.Info.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("min", template.min);
+        public void serializeToJson(final TimeArgument.Info.Template template, final JsonObject out) {
+            out.addProperty("min", template.min);
         }
 
-        public TimeArgument.Info.Template unpack(TimeArgument timeArgument) {
-            return new TimeArgument.Info.Template(timeArgument.minimum);
+        public TimeArgument.Info.Template unpack(final TimeArgument argument) {
+            return new TimeArgument.Info.Template(argument.minimum);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<TimeArgument> {
-            final int min;
+            private final int min;
 
-            Template(final int i) {
-                this.min = i;
+            private Template(final int min) {
+                this.min = min;
             }
 
-            public TimeArgument instantiate(CommandBuildContext commandBuildContext) {
+            public TimeArgument instantiate(final CommandBuildContext context) {
                 return TimeArgument.time(this.min);
             }
 

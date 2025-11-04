@@ -8,19 +8,19 @@ import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.AllayRenderState;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.allay.Allay;
 
 @Environment(EnvType.CLIENT)
 public class AllayRenderer extends MobRenderer<Allay, AllayRenderState, AllayModel> {
-    private static final ResourceLocation ALLAY_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/allay/allay.png");
+    private static final Identifier ALLAY_TEXTURE = Identifier.withDefaultNamespace("textures/entity/allay/allay.png");
 
-    public AllayRenderer(EntityRendererProvider.Context context) {
+    public AllayRenderer(final EntityRendererProvider.Context context) {
         super(context, new AllayModel(context.bakeLayer(ModelLayers.ALLAY)), 0.4F);
         this.addLayer(new ItemInHandLayer<>(this));
     }
 
-    public ResourceLocation getTextureLocation(AllayRenderState allayRenderState) {
+    public Identifier getTextureLocation(final AllayRenderState state) {
         return ALLAY_TEXTURE;
     }
 
@@ -28,16 +28,16 @@ public class AllayRenderer extends MobRenderer<Allay, AllayRenderState, AllayMod
         return new AllayRenderState();
     }
 
-    public void extractRenderState(Allay allay, AllayRenderState allayRenderState, float f) {
-        super.extractRenderState(allay, allayRenderState, f);
-        ArmedEntityRenderState.extractArmedEntityRenderState(allay, allayRenderState, this.itemModelResolver, f);
-        allayRenderState.isDancing = allay.isDancing();
-        allayRenderState.isSpinning = allay.isSpinning();
-        allayRenderState.spinningProgress = allay.getSpinningProgress(f);
-        allayRenderState.holdingAnimationProgress = allay.getHoldingItemAnimationProgress(f);
+    public void extractRenderState(final Allay entity, final AllayRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, this.itemModelResolver, partialTicks);
+        state.isDancing = entity.isDancing();
+        state.isSpinning = entity.isSpinning();
+        state.spinningProgress = entity.getSpinningProgress(partialTicks);
+        state.holdingAnimationProgress = entity.getHoldingItemAnimationProgress(partialTicks);
     }
 
-    protected int getBlockLightLevel(Allay allay, BlockPos blockPos) {
+    protected int getBlockLightLevel(final Allay entity, final BlockPos blockPos) {
         return 15;
     }
 }

@@ -13,15 +13,15 @@ import net.minecraft.world.level.block.state.StateHolder;
 @Environment(EnvType.CLIENT)
 public record Selector(Optional<Condition> condition, BlockStateModel.Unbaked variant) {
     public static final Codec<Selector> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Condition.CODEC.optionalFieldOf("when").forGetter(Selector::condition),
                 BlockStateModel.Unbaked.CODEC.fieldOf("apply").forGetter(Selector::variant)
             )
-            .apply(instance, Selector::new)
+            .apply(i, Selector::new)
     );
 
-    public <O, S extends StateHolder<O, S>> Predicate<S> instantiate(StateDefinition<O, S> stateDefinition) {
-        return this.condition.<Predicate<S>>map(condition -> condition.instantiate(stateDefinition)).orElse(stateHolder -> true);
+    public <O, S extends StateHolder<O, S>> Predicate<S> instantiate(final StateDefinition<O, S> definition) {
+        return this.condition.<Predicate<S>>map(c -> c.instantiate(definition)).orElse(state -> true);
     }
 }
 

@@ -60,35 +60,35 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatheringCopper.W
     );
     Supplier<BiMap<Block, Block>> PREVIOUS_BY_BLOCK = Suppliers.memoize(() -> NEXT_BY_BLOCK.get().inverse());
 
-    static Optional<Block> getPrevious(Block block) {
+    static Optional<Block> getPrevious(final Block block) {
         return Optional.ofNullable(PREVIOUS_BY_BLOCK.get().get(block));
     }
 
-    static Block getFirst(Block block) {
-        Block block2 = block;
+    static Block getFirst(final Block block) {
+        Block candiate = block;
 
-        for (Block block3 = PREVIOUS_BY_BLOCK.get().get(block2); block3 != null; block3 = PREVIOUS_BY_BLOCK.get().get(block2)) {
-            block2 = block3;
+        for (Block previous = PREVIOUS_BY_BLOCK.get().get(candiate); previous != null; previous = PREVIOUS_BY_BLOCK.get().get(candiate)) {
+            candiate = previous;
         }
 
-        return block2;
+        return candiate;
     }
 
-    static Optional<BlockState> getPrevious(BlockState blockState) {
-        return getPrevious(blockState.getBlock()).map(block -> block.withPropertiesOf(blockState));
+    static Optional<BlockState> getPrevious(final BlockState state) {
+        return getPrevious(state.getBlock()).map(s -> s.withPropertiesOf(state));
     }
 
-    static Optional<Block> getNext(Block block) {
+    static Optional<Block> getNext(final Block block) {
         return Optional.ofNullable(NEXT_BY_BLOCK.get().get(block));
     }
 
-    static BlockState getFirst(BlockState blockState) {
-        return getFirst(blockState.getBlock()).withPropertiesOf(blockState);
+    static BlockState getFirst(final BlockState state) {
+        return getFirst(state.getBlock()).withPropertiesOf(state);
     }
 
     @Override
-    default Optional<BlockState> getNext(BlockState blockState) {
-        return getNext(blockState.getBlock()).map(block -> block.withPropertiesOf(blockState));
+    default Optional<BlockState> getNext(final BlockState state) {
+        return getNext(state.getBlock()).map(s -> s.withPropertiesOf(state));
     }
 
     @Override
@@ -107,8 +107,8 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatheringCopper.W
         public static final StreamCodec<ByteBuf, WeatheringCopper.WeatherState> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Enum::ordinal);
         private final String name;
 
-        WeatherState(final String string) {
-            this.name = string;
+        WeatherState(final String name) {
+            this.name = name;
         }
 
         @Override

@@ -18,9 +18,9 @@ public class StrollThroughVillageGoal extends Goal {
     private final int interval;
     private @Nullable BlockPos wantedPos;
 
-    public StrollThroughVillageGoal(PathfinderMob pathfinderMob, int i) {
-        this.mob = pathfinderMob;
-        this.interval = reducedTickDelay(i);
+    public StrollThroughVillageGoal(final PathfinderMob mob, final int interval) {
+        this.mob = mob;
+        this.interval = reducedTickDelay(interval);
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
@@ -38,14 +38,14 @@ public class StrollThroughVillageGoal extends Goal {
             return false;
         }
 
-        ServerLevel serverLevel = (ServerLevel)this.mob.level();
-        BlockPos blockPos = this.mob.blockPosition();
-        if (!serverLevel.isCloseToVillage(blockPos, 6)) {
+        ServerLevel level = (ServerLevel)this.mob.level();
+        BlockPos pos = this.mob.blockPosition();
+        if (!level.isCloseToVillage(pos, 6)) {
             return false;
         }
 
-        Vec3 vec3 = LandRandomPos.getPos(this.mob, 15, 7, blockPosx -> -serverLevel.sectionsToVillage(SectionPos.of(blockPosx)));
-        this.wantedPos = vec3 == null ? null : BlockPos.containing(vec3);
+        Vec3 landPos = LandRandomPos.getPos(this.mob, 15, 7, p -> -level.sectionsToVillage(SectionPos.of(p)));
+        this.wantedPos = landPos == null ? null : BlockPos.containing(landPos);
         return this.wantedPos != null;
     }
 
@@ -57,16 +57,16 @@ public class StrollThroughVillageGoal extends Goal {
     @Override
     public void tick() {
         if (this.wantedPos != null) {
-            PathNavigation pathNavigation = this.mob.getNavigation();
-            if (pathNavigation.isDone() && !this.wantedPos.closerToCenterThan(this.mob.position(), 10.0)) {
-                Vec3 vec3 = Vec3.atBottomCenterOf(this.wantedPos);
-                Vec3 vec32 = this.mob.position();
-                Vec3 vec33 = vec32.subtract(vec3);
-                vec3 = vec33.scale(0.4).add(vec3);
-                Vec3 vec34 = vec3.subtract(vec32).normalize().scale(10.0).add(vec32);
-                BlockPos blockPos = BlockPos.containing(vec34);
-                blockPos = this.mob.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos);
-                if (!pathNavigation.moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0)) {
+            PathNavigation navigation = this.mob.getNavigation();
+            if (navigation.isDone() && !this.wantedPos.closerToCenterThan(this.mob.position(), 10.0)) {
+                Vec3 longDistanceTarget = Vec3.atBottomCenterOf(this.wantedPos);
+                Vec3 selfVector = this.mob.position();
+                Vec3 distance = selfVector.subtract(longDistanceTarget);
+                longDistanceTarget = distance.scale(0.4).add(longDistanceTarget);
+                Vec3 moveTarget = longDistanceTarget.subtract(selfVector).normalize().scale(10.0).add(selfVector);
+                BlockPos pathTarget = BlockPos.containing(moveTarget);
+                pathTarget = this.mob.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pathTarget);
+                if (!navigation.moveTo(pathTarget.getX(), pathTarget.getY(), pathTarget.getZ(), 1.0)) {
                     this.moveRandomly();
                 }
             }
@@ -74,13 +74,11 @@ public class StrollThroughVillageGoal extends Goal {
     }
 
     private void moveRandomly() {
-        RandomSource randomSource = this.mob.getRandom();
-        BlockPos blockPos = this.mob
+        RandomSource random = this.mob.getRandom();
+        BlockPos pathTarget = this.mob
             .level()
-            .getHeightmapPos(
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, this.mob.blockPosition().offset(-8 + randomSource.nextInt(16), 0, -8 + randomSource.nextInt(16))
-            );
-        this.mob.getNavigation().moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0);
+            .getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, this.mob.blockPosition().offset(-8 + random.nextInt(16), 0, -8 + random.nextInt(16)));
+        this.mob.getNavigation().moveTo(pathTarget.getX(), pathTarget.getY(), pathTarget.getZ(), 1.0);
     }
 }
 

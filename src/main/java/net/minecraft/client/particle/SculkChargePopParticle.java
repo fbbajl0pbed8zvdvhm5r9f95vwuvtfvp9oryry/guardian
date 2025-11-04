@@ -10,17 +10,19 @@ import net.minecraft.util.RandomSource;
 public class SculkChargePopParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    SculkChargePopParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, g, h, i, spriteSet.first());
+    private SculkChargePopParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xd, final double yd, final double zd, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, xd, yd, zd, sprites.first());
         this.friction = 0.96F;
-        this.sprites = spriteSet;
+        this.sprites = sprites;
         this.scale(1.0F);
         this.hasPhysics = false;
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 240;
     }
 
@@ -38,21 +40,21 @@ public class SculkChargePopParticle extends SingleQuadParticle {
     @Environment(EnvType.CLIENT)
     public record Provider(SpriteSet sprite) implements ParticleProvider<SimpleParticleType> {
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            SculkChargePopParticle sculkChargePopParticle = new SculkChargePopParticle(clientLevel, d, e, f, g, h, i, this.sprite);
-            sculkChargePopParticle.setAlpha(1.0F);
-            sculkChargePopParticle.setParticleSpeed(g, h, i);
-            sculkChargePopParticle.setLifetime(randomSource.nextInt(4) + 6);
-            return sculkChargePopParticle;
+            SculkChargePopParticle particle = new SculkChargePopParticle(level, x, y, z, xAux, yAux, zAux, this.sprite);
+            particle.setAlpha(1.0F);
+            particle.setParticleSpeed(xAux, yAux, zAux);
+            particle.setLifetime(random.nextInt(4) + 6);
+            return particle;
         }
     }
 }

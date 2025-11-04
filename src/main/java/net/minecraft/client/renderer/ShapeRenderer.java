@@ -9,12 +9,21 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShapeRenderer {
-    public static void renderShape(PoseStack poseStack, VertexConsumer vertexConsumer, VoxelShape voxelShape, double d, double e, double f, int i, float g) {
+    public static void renderShape(
+        final PoseStack poseStack,
+        final VertexConsumer builder,
+        final VoxelShape shape,
+        final double x,
+        final double y,
+        final double z,
+        final int color,
+        final float width
+    ) {
         PoseStack.Pose pose = poseStack.last();
-        voxelShape.forAllEdges((h, j, k, l, m, n) -> {
-            Vector3f vector3f = new Vector3f((float)(l - h), (float)(m - j), (float)(n - k)).normalize();
-            vertexConsumer.addVertex(pose, (float)(h + d), (float)(j + e), (float)(k + f)).setColor(i).setNormal(pose, vector3f).setLineWidth(g);
-            vertexConsumer.addVertex(pose, (float)(l + d), (float)(m + e), (float)(n + f)).setColor(i).setNormal(pose, vector3f).setLineWidth(g);
+        shape.forAllEdges((x1, y1, z1, x2, y2, z2) -> {
+            Vector3f normal = new Vector3f((float)(x2 - x1), (float)(y2 - y1), (float)(z2 - z1)).normalize();
+            builder.addVertex(pose, (float)(x1 + x), (float)(y1 + y), (float)(z1 + z)).setColor(color).setNormal(pose, normal).setLineWidth(width);
+            builder.addVertex(pose, (float)(x2 + x), (float)(y2 + y), (float)(z2 + z)).setColor(color).setNormal(pose, normal).setLineWidth(width);
         });
     }
 }

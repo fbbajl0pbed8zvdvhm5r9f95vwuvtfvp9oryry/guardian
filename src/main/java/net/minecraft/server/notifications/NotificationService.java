@@ -8,9 +8,9 @@ import net.minecraft.server.players.UserBanListEntry;
 import net.minecraft.world.level.gamerules.GameRule;
 
 public interface NotificationService {
-    void playerJoined(ServerPlayer serverPlayer);
+    void playerJoined(ServerPlayer player);
 
-    void playerLeft(ServerPlayer serverPlayer);
+    void playerLeft(ServerPlayer player);
 
     void serverStarted();
 
@@ -22,23 +22,23 @@ public interface NotificationService {
 
     void serverActivityOccured();
 
-    void playerOped(ServerOpListEntry serverOpListEntry);
+    void playerOped(ServerOpListEntry operator);
 
-    void playerDeoped(ServerOpListEntry serverOpListEntry);
+    void playerDeoped(ServerOpListEntry operator);
 
-    void playerAddedToAllowlist(NameAndId nameAndId);
+    void playerAddedToAllowlist(NameAndId player);
 
-    void playerRemovedFromAllowlist(NameAndId nameAndId);
+    void playerRemovedFromAllowlist(NameAndId player);
 
-    void ipBanned(IpBanListEntry ipBanListEntry);
+    void ipBanned(IpBanListEntry ban);
 
-    void ipUnbanned(String string);
+    void ipUnbanned(String ip);
 
-    void playerBanned(UserBanListEntry userBanListEntry);
+    void playerBanned(UserBanListEntry ban);
 
-    void playerUnbanned(NameAndId nameAndId);
+    void playerUnbanned(NameAndId player);
 
-    <T> void onGameRuleChanged(GameRule<T> gameRule, T object);
+    <T> void onGameRuleChanged(GameRule<T> gameRule, T value);
 
     void statusHeartbeat();
 }

@@ -8,18 +8,18 @@ import com.mojang.serialization.Dynamic;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class EmptyItemInVillagerTradeFix extends DataFix {
-    public EmptyItemInVillagerTradeFix(Schema schema) {
-        super(schema, false);
+    public EmptyItemInVillagerTradeFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.VILLAGER_TRADE);
-        return this.writeFixAndRead("EmptyItemInVillagerTradeFix", type, type, dynamic -> {
-            Dynamic<?> dynamic2 = dynamic.get("buyB").orElseEmptyMap();
-            String string = NamespacedSchema.ensureNamespaced(dynamic2.get("id").asString("minecraft:air"));
-            int i = dynamic2.get("count").asInt(0);
-            return !string.equals("minecraft:air") && i != 0 ? dynamic : dynamic.remove("buyB");
+        Type<?> tradeType = this.getInputSchema().getType(References.VILLAGER_TRADE);
+        return this.writeFixAndRead("EmptyItemInVillagerTradeFix", tradeType, tradeType, input -> {
+            Dynamic<?> buyB = input.get("buyB").orElseEmptyMap();
+            String id = NamespacedSchema.ensureNamespaced(buyB.get("id").asString("minecraft:air"));
+            int count = buyB.get("count").asInt(0);
+            return !id.equals("minecraft:air") && count != 0 ? input : input.remove("buyB");
         });
     }
 }

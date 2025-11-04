@@ -6,8 +6,8 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 
 public class ForcedChunkToTicketFix extends DataFix {
-    public ForcedChunkToTicketFix(Schema schema) {
-        super(schema, false);
+    public ForcedChunkToTicketFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -15,21 +15,21 @@ public class ForcedChunkToTicketFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "ForcedChunkToTicketFix",
             this.getInputSchema().getType(References.SAVED_DATA_TICKETS),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> dynamic.update(
+                remainder -> remainder.update(
                     "data",
-                    dynamic2 -> dynamic2.renameAndFixField(
+                    data -> data.renameAndFixField(
                         "Forced",
                         "tickets",
-                        dynamic2x -> dynamic2x.createList(
-                            dynamic2x.asLongStream()
+                        forcedChunks -> forcedChunks.createList(
+                            forcedChunks.asLongStream()
                                 .mapToObj(
-                                    l -> dynamic.emptyMap()
-                                        .set("type", dynamic.createString("minecraft:forced"))
-                                        .set("level", dynamic.createInt(31))
-                                        .set("ticks_left", dynamic.createLong(0L))
-                                        .set("chunk_pos", dynamic.createLong(l))
+                                    l -> remainder.emptyMap()
+                                        .set("type", remainder.createString("minecraft:forced"))
+                                        .set("level", remainder.createInt(31))
+                                        .set("ticks_left", remainder.createLong(0L))
+                                        .set("chunk_pos", remainder.createLong(l))
                                 )
                         )
                     )

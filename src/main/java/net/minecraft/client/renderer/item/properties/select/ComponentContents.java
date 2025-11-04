@@ -20,26 +20,22 @@ public record ComponentContents<T>(DataComponentType<T> componentType) implement
     private static final SelectItemModelProperty.Type<? extends ComponentContents<?>, ?> TYPE = createType();
 
     private static <T> SelectItemModelProperty.Type<ComponentContents<T>, T> createType() {
-        Codec<? extends DataComponentType<?>> codec = BuiltInRegistries.DATA_COMPONENT_TYPE
+        Codec<? extends DataComponentType<?>> rawComponentCodec = BuiltInRegistries.DATA_COMPONENT_TYPE
             .byNameCodec()
-            .validate(
-                dataComponentType -> dataComponentType.isTransient()
-                    ? DataResult.error(() -> "Component can't be serialized")
-                    : DataResult.success(dataComponentType)
-            );
-        Codec<DataComponentType<T>> codec2 = (Codec<DataComponentType<T>>)codec;
-        MapCodec<SelectItemModel.UnbakedSwitch<ComponentContents<T>, T>> mapCodec = codec2.dispatchMap(
+            .validate(t -> t.isTransient() ? DataResult.error(() -> "Component can't be serialized") : DataResult.success(t));
+        Codec<DataComponentType<T>> componentCodec = (Codec<DataComponentType<T>>)rawComponentCodec;
+        MapCodec<SelectItemModel.UnbakedSwitch<ComponentContents<T>, T>> switchCodec = componentCodec.dispatchMap(
             "component",
-            unbakedSwitch -> unbakedSwitch.property().componentType,
-            dataComponentType -> SelectItemModelProperty.Type.createCasesFieldCodec(dataComponentType.codecOrThrow())
+            switchObject -> switchObject.property().componentType,
+            componentType -> SelectItemModelProperty.Type.createCasesFieldCodec(componentType.codecOrThrow())
                 .xmap(
-                    list -> new SelectItemModel.UnbakedSwitch<>(
-                        new ComponentContents<>((DataComponentType<T>)dataComponentType), (List<SelectItemModel.SwitchCase<T>>)list
+                    cases -> new SelectItemModel.UnbakedSwitch<>(
+                        new ComponentContents<>((DataComponentType<T>)componentType), (List<SelectItemModel.SwitchCase<T>>)cases
                     ),
                     SelectItemModel.UnbakedSwitch::cases
                 )
         );
-        return new SelectItemModelProperty.Type<>(mapCodec);
+        return new SelectItemModelProperty.Type<>(switchCodec);
     }
 
     public static <T> SelectItemModelProperty.Type<ComponentContents<T>, T> castType() {
@@ -48,7 +44,11 @@ public record ComponentContents<T>(DataComponentType<T> componentType) implement
 
     @Override
     public @Nullable T get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
         return itemStack.get(this.componentType);
     }

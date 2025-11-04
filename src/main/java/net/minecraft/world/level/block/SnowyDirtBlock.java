@@ -23,39 +23,39 @@ public class SnowyDirtBlock extends Block {
         return CODEC;
     }
 
-    protected SnowyDirtBlock(BlockBehaviour.Properties properties) {
+    protected SnowyDirtBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(SNOWY, false));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.UP
-            ? blockState.setValue(SNOWY, isSnowySetting(blockState2))
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return directionToNeighbour == Direction.UP
+            ? state.setValue(SNOWY, isSnowySetting(neighbourState))
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().above());
-        return this.defaultBlockState().setValue(SNOWY, isSnowySetting(blockState));
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState aboveState = context.getLevel().getBlockState(context.getClickedPos().above());
+        return this.defaultBlockState().setValue(SNOWY, isSnowySetting(aboveState));
     }
 
-    protected static boolean isSnowySetting(BlockState blockState) {
-        return blockState.is(BlockTags.SNOW);
+    protected static boolean isSnowySetting(final BlockState aboveState) {
+        return aboveState.is(BlockTags.SNOW);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SNOWY);
     }
 }

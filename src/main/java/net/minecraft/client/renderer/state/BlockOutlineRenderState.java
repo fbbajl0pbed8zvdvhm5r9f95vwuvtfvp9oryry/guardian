@@ -16,8 +16,8 @@ public record BlockOutlineRenderState(
     @Nullable VoxelShape occlusionShape,
     @Nullable VoxelShape interactionShape
 ) {
-    public BlockOutlineRenderState(BlockPos blockPos, boolean bl, boolean bl2, VoxelShape voxelShape) {
-        this(blockPos, bl, bl2, voxelShape, null, null, null);
+    public BlockOutlineRenderState(final BlockPos pos, final boolean isTranslucent, final boolean highContrast, final VoxelShape shape) {
+        this(pos, isTranslucent, highContrast, shape, null, null, null);
     }
 }
 

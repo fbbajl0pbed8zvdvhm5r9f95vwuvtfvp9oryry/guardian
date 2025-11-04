@@ -16,43 +16,48 @@ public class ValidationContext {
     private final Optional<HolderGetter.Provider> resolver;
     private final Set<ResourceKey<?>> visitedElements;
 
-    public ValidationContext(ProblemReporter problemReporter, ContextKeySet contextKeySet, HolderGetter.Provider provider) {
-        this(problemReporter, contextKeySet, Optional.of(provider), Set.of());
+    public ValidationContext(final ProblemReporter reporter, final ContextKeySet contextKeySet, final HolderGetter.Provider resolver) {
+        this(reporter, contextKeySet, Optional.of(resolver), Set.of());
     }
 
-    public ValidationContext(ProblemReporter problemReporter, ContextKeySet contextKeySet) {
-        this(problemReporter, contextKeySet, Optional.empty(), Set.of());
+    public ValidationContext(final ProblemReporter reporter, final ContextKeySet contextKeySet) {
+        this(reporter, contextKeySet, Optional.empty(), Set.of());
     }
 
-    private ValidationContext(ProblemReporter problemReporter, ContextKeySet contextKeySet, Optional<HolderGetter.Provider> optional, Set<ResourceKey<?>> set) {
-        this.reporter = problemReporter;
+    private ValidationContext(
+        final ProblemReporter reporter,
+        final ContextKeySet contextKeySet,
+        final Optional<HolderGetter.Provider> resolver,
+        final Set<ResourceKey<?>> visitedElements
+    ) {
+        this.reporter = reporter;
         this.contextKeySet = contextKeySet;
-        this.resolver = optional;
-        this.visitedElements = set;
+        this.resolver = resolver;
+        this.visitedElements = visitedElements;
     }
 
-    public ValidationContext forChild(ProblemReporter.PathElement pathElement) {
-        return new ValidationContext(this.reporter.forChild(pathElement), this.contextKeySet, this.resolver, this.visitedElements);
+    public ValidationContext forChild(final ProblemReporter.PathElement subContext) {
+        return new ValidationContext(this.reporter.forChild(subContext), this.contextKeySet, this.resolver, this.visitedElements);
     }
 
-    public ValidationContext enterElement(ProblemReporter.PathElement pathElement, ResourceKey<?> resourceKey) {
-        Set<ResourceKey<?>> set = ImmutableSet.<ResourceKey<?>>builder().addAll(this.visitedElements).add(resourceKey).build();
-        return new ValidationContext(this.reporter.forChild(pathElement), this.contextKeySet, this.resolver, set);
+    public ValidationContext enterElement(final ProblemReporter.PathElement subContext, final ResourceKey<?> element) {
+        Set<ResourceKey<?>> newVisitedElements = ImmutableSet.<ResourceKey<?>>builder().addAll(this.visitedElements).add(element).build();
+        return new ValidationContext(this.reporter.forChild(subContext), this.contextKeySet, this.resolver, newVisitedElements);
     }
 
-    public boolean hasVisitedElement(ResourceKey<?> resourceKey) {
-        return this.visitedElements.contains(resourceKey);
+    public boolean hasVisitedElement(final ResourceKey<?> element) {
+        return this.visitedElements.contains(element);
     }
 
-    public void reportProblem(ProblemReporter.Problem problem) {
-        this.reporter.report(problem);
+    public void reportProblem(final ProblemReporter.Problem description) {
+        this.reporter.report(description);
     }
 
-    public void validateContextUsage(LootContextUser lootContextUser) {
-        Set<ContextKey<?>> set = lootContextUser.getReferencedContextParams();
-        Set<ContextKey<?>> set2 = Sets.difference(set, this.contextKeySet.allowed());
-        if (!set2.isEmpty()) {
-            this.reporter.report(new ValidationContext.ParametersNotProvidedProblem(set2));
+    public void validateContextUsage(final LootContextUser lootContextUser) {
+        Set<ContextKey<?>> allReferenced = lootContextUser.getReferencedContextParams();
+        Set<ContextKey<?>> notProvided = Sets.difference(allReferenced, this.contextKeySet.allowed());
+        if (!notProvided.isEmpty()) {
+            this.reporter.report(new ValidationContext.ParametersNotProvidedProblem(notProvided));
         }
     }
 
@@ -64,7 +69,7 @@ public class ValidationContext {
         return this.resolver.isPresent();
     }
 
-    public ValidationContext setContextKeySet(ContextKeySet contextKeySet) {
+    public ValidationContext setContextKeySet(final ContextKeySet contextKeySet) {
         return new ValidationContext(this.reporter, contextKeySet, this.resolver, this.visitedElements);
     }
 
@@ -75,7 +80,7 @@ public class ValidationContext {
     public record MissingReferenceProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
         @Override
         public String description() {
-            return "Missing element " + this.referenced.location() + " of type " + this.referenced.registry();
+            return "Missing element " + this.referenced.identifier() + " of type " + this.referenced.registry();
         }
     }
 
@@ -89,14 +94,14 @@ public class ValidationContext {
     public record RecursiveReferenceProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
         @Override
         public String description() {
-            return this.referenced.location() + " of type " + this.referenced.registry() + " is recursively called";
+            return this.referenced.identifier() + " of type " + this.referenced.registry() + " is recursively called";
         }
     }
 
     public record ReferenceNotAllowedProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
         @Override
         public String description() {
-            return "Reference to " + this.referenced.location() + " of type " + this.referenced.registry() + " was used, but references are not allowed";
+            return "Reference to " + this.referenced.identifier() + " of type " + this.referenced.registry() + " was used, but references are not allowed";
         }
     }
 }

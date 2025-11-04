@@ -16,30 +16,30 @@ public interface RegistryAccess extends HolderLookup.Provider {
     RegistryAccess.Frozen EMPTY = new RegistryAccess.ImmutableRegistryAccess(Map.of()).freeze();
 
     @Override
-    <E> Optional<Registry<E>> lookup(ResourceKey<? extends Registry<? extends E>> resourceKey);
+    <E> Optional<Registry<E>> lookup(final ResourceKey<? extends Registry<? extends E>> registryKey);
 
-    default <E> Registry<E> lookupOrThrow(ResourceKey<? extends Registry<? extends E>> resourceKey) {
-        return this.lookup(resourceKey).orElseThrow(() -> new IllegalStateException("Missing registry: " + resourceKey));
+    default <E> Registry<E> lookupOrThrow(final ResourceKey<? extends Registry<? extends E>> name) {
+        return this.lookup(name).orElseThrow(() -> new IllegalStateException("Missing registry: " + name));
     }
 
     Stream<RegistryAccess.RegistryEntry<?>> registries();
 
     @Override
     default Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() {
-        return this.registries().map(registryEntry -> registryEntry.key);
+        return this.registries().map(e -> e.key);
     }
 
-    static RegistryAccess.Frozen fromRegistryOfRegistries(final Registry<? extends Registry<?>> registry) {
+    static RegistryAccess.Frozen fromRegistryOfRegistries(final Registry<? extends Registry<?>> registries) {
         return new RegistryAccess.Frozen() {
             @Override
-            public <T> Optional<Registry<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-                Registry<Registry<T>> registryx = (Registry<Registry<T>>)registry;
-                return registryx.getOptional((ResourceKey<Registry<T>>)resourceKey);
+            public <T> Optional<Registry<T>> lookup(final ResourceKey<? extends Registry<? extends T>> registryKey) {
+                Registry<Registry<T>> registry = (Registry<Registry<T>>)registries;
+                return registry.getOptional((ResourceKey<Registry<T>>)registryKey);
             }
 
             @Override
             public Stream<RegistryAccess.RegistryEntry<?>> registries() {
-                return registry.entrySet().stream().map(RegistryAccess.RegistryEntry::fromMapEntry);
+                return registries.entrySet().stream().map(RegistryAccess.RegistryEntry::fromMapEntry);
             }
 
             @Override
@@ -51,8 +51,8 @@ public interface RegistryAccess extends HolderLookup.Provider {
 
     default RegistryAccess.Frozen freeze() {
         class FrozenAccess extends RegistryAccess.ImmutableRegistryAccess implements RegistryAccess.Frozen {
-            protected FrozenAccess(final Stream<RegistryAccess.RegistryEntry<?>> stream) {
-                super(stream);
+            protected FrozenAccess(final Stream<RegistryAccess.RegistryEntry<?>> entries) {
+                super(entries);
             }
         }
 
@@ -65,21 +65,21 @@ public interface RegistryAccess extends HolderLookup.Provider {
     class ImmutableRegistryAccess implements RegistryAccess {
         private final Map<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> registries;
 
-        public ImmutableRegistryAccess(List<? extends Registry<?>> list) {
-            this.registries = list.stream().collect(Collectors.toUnmodifiableMap(Registry::key, registry -> registry));
+        public ImmutableRegistryAccess(final List<? extends Registry<?>> registries) {
+            this.registries = registries.stream().collect(Collectors.toUnmodifiableMap(Registry::key, v -> v));
         }
 
-        public ImmutableRegistryAccess(Map<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> map) {
-            this.registries = Map.copyOf(map);
+        public ImmutableRegistryAccess(final Map<? extends ResourceKey<? extends Registry<?>>, ? extends Registry<?>> registries) {
+            this.registries = Map.copyOf(registries);
         }
 
-        public ImmutableRegistryAccess(Stream<RegistryAccess.RegistryEntry<?>> stream) {
-            this.registries = stream.collect(ImmutableMap.toImmutableMap(RegistryAccess.RegistryEntry::key, RegistryAccess.RegistryEntry::value));
+        public ImmutableRegistryAccess(final Stream<RegistryAccess.RegistryEntry<?>> entries) {
+            this.registries = entries.collect(ImmutableMap.toImmutableMap(RegistryAccess.RegistryEntry::key, RegistryAccess.RegistryEntry::value));
         }
 
         @Override
-        public <E> Optional<Registry<E>> lookup(ResourceKey<? extends Registry<? extends E>> resourceKey) {
-            return Optional.ofNullable(this.registries.get(resourceKey)).map(registry -> (Registry<E>)registry);
+        public <E> Optional<Registry<E>> lookup(final ResourceKey<? extends Registry<? extends E>> registryKey) {
+            return Optional.ofNullable(this.registries.get(registryKey)).map(r -> (Registry<E>)r);
         }
 
         @Override
@@ -90,13 +90,13 @@ public interface RegistryAccess extends HolderLookup.Provider {
 
     record RegistryEntry<T>(ResourceKey<? extends Registry<T>> key, Registry<T> value) {
         private static <T, R extends Registry<? extends T>> RegistryAccess.RegistryEntry<T> fromMapEntry(
-            Entry<? extends ResourceKey<? extends Registry<?>>, R> entry
+            final Entry<? extends ResourceKey<? extends Registry<?>>, R> e
         ) {
-            return fromUntyped((ResourceKey<? extends Registry<?>>)entry.getKey(), entry.getValue());
+            return fromUntyped((ResourceKey<? extends Registry<?>>)e.getKey(), e.getValue());
         }
 
-        private static <T> RegistryAccess.RegistryEntry<T> fromUntyped(ResourceKey<? extends Registry<?>> resourceKey, Registry<?> registry) {
-            return new RegistryAccess.RegistryEntry<>((ResourceKey<? extends Registry<T>>)resourceKey, (Registry<T>)registry);
+        private static <T> RegistryAccess.RegistryEntry<T> fromUntyped(final ResourceKey<? extends Registry<?>> key, final Registry<?> value) {
+            return new RegistryAccess.RegistryEntry<>((ResourceKey<? extends Registry<T>>)key, (Registry<T>)value);
         }
 
         private RegistryAccess.RegistryEntry<T> freeze() {

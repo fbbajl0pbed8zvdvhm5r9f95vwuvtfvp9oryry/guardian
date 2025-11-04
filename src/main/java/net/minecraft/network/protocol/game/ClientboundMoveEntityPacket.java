@@ -20,23 +20,33 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
     protected final boolean hasRot;
     protected final boolean hasPos;
 
-    protected ClientboundMoveEntityPacket(int i, short s, short t, short u, byte b, byte c, boolean bl, boolean bl2, boolean bl3) {
-        this.entityId = i;
-        this.xa = s;
-        this.ya = t;
-        this.za = u;
-        this.yRot = b;
-        this.xRot = c;
-        this.onGround = bl;
-        this.hasRot = bl2;
-        this.hasPos = bl3;
+    protected ClientboundMoveEntityPacket(
+        final int entityId,
+        final short xa,
+        final short ya,
+        final short za,
+        final byte yRot,
+        final byte xRot,
+        final boolean onGround,
+        final boolean hasRot,
+        final boolean hasPos
+    ) {
+        this.entityId = entityId;
+        this.xa = xa;
+        this.ya = ya;
+        this.za = za;
+        this.yRot = yRot;
+        this.xRot = xRot;
+        this.onGround = onGround;
+        this.hasRot = hasRot;
+        this.hasPos = hasPos;
     }
 
     @Override
     public abstract PacketType<? extends ClientboundMoveEntityPacket> type();
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleMoveEntity(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleMoveEntity(this);
     }
 
     @Override
@@ -44,7 +54,7 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
         return "Entity_" + super.toString();
     }
 
-    public @Nullable Entity getEntity(Level level) {
+    public @Nullable Entity getEntity(final Level level) {
         return level.getEntity(this.entityId);
     }
 
@@ -85,25 +95,25 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
             ClientboundMoveEntityPacket.Pos::write, ClientboundMoveEntityPacket.Pos::read
         );
 
-        public Pos(int i, short s, short t, short u, boolean bl) {
-            super(i, s, t, u, (byte)0, (byte)0, bl, false, true);
+        public Pos(final int id, final short xa, final short ya, final short za, final boolean onGround) {
+            super(id, xa, ya, za, (byte)0, (byte)0, onGround, false, true);
         }
 
-        private static ClientboundMoveEntityPacket.Pos read(FriendlyByteBuf friendlyByteBuf) {
-            int i = friendlyByteBuf.readVarInt();
-            short s = friendlyByteBuf.readShort();
-            short t = friendlyByteBuf.readShort();
-            short u = friendlyByteBuf.readShort();
-            boolean bl = friendlyByteBuf.readBoolean();
-            return new ClientboundMoveEntityPacket.Pos(i, s, t, u, bl);
+        private static ClientboundMoveEntityPacket.Pos read(final FriendlyByteBuf input) {
+            int entityId = input.readVarInt();
+            short xa = input.readShort();
+            short ya = input.readShort();
+            short za = input.readShort();
+            boolean onGround = input.readBoolean();
+            return new ClientboundMoveEntityPacket.Pos(entityId, xa, ya, za, onGround);
         }
 
-        private void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeVarInt(this.entityId);
-            friendlyByteBuf.writeShort(this.xa);
-            friendlyByteBuf.writeShort(this.ya);
-            friendlyByteBuf.writeShort(this.za);
-            friendlyByteBuf.writeBoolean(this.onGround);
+        private void write(final FriendlyByteBuf output) {
+            output.writeVarInt(this.entityId);
+            output.writeShort(this.xa);
+            output.writeShort(this.ya);
+            output.writeShort(this.za);
+            output.writeBoolean(this.onGround);
         }
 
         @Override
@@ -117,29 +127,29 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
             ClientboundMoveEntityPacket.PosRot::write, ClientboundMoveEntityPacket.PosRot::read
         );
 
-        public PosRot(int i, short s, short t, short u, byte b, byte c, boolean bl) {
-            super(i, s, t, u, b, c, bl, true, true);
+        public PosRot(final int id, final short xa, final short ya, final short za, final byte yRot, final byte xRot, final boolean onGround) {
+            super(id, xa, ya, za, yRot, xRot, onGround, true, true);
         }
 
-        private static ClientboundMoveEntityPacket.PosRot read(FriendlyByteBuf friendlyByteBuf) {
-            int i = friendlyByteBuf.readVarInt();
-            short s = friendlyByteBuf.readShort();
-            short t = friendlyByteBuf.readShort();
-            short u = friendlyByteBuf.readShort();
-            byte b = friendlyByteBuf.readByte();
-            byte c = friendlyByteBuf.readByte();
-            boolean bl = friendlyByteBuf.readBoolean();
-            return new ClientboundMoveEntityPacket.PosRot(i, s, t, u, b, c, bl);
+        private static ClientboundMoveEntityPacket.PosRot read(final FriendlyByteBuf input) {
+            int entityId = input.readVarInt();
+            short xa = input.readShort();
+            short ya = input.readShort();
+            short za = input.readShort();
+            byte yRot = input.readByte();
+            byte xRot = input.readByte();
+            boolean onGround = input.readBoolean();
+            return new ClientboundMoveEntityPacket.PosRot(entityId, xa, ya, za, yRot, xRot, onGround);
         }
 
-        private void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeVarInt(this.entityId);
-            friendlyByteBuf.writeShort(this.xa);
-            friendlyByteBuf.writeShort(this.ya);
-            friendlyByteBuf.writeShort(this.za);
-            friendlyByteBuf.writeByte(this.yRot);
-            friendlyByteBuf.writeByte(this.xRot);
-            friendlyByteBuf.writeBoolean(this.onGround);
+        private void write(final FriendlyByteBuf output) {
+            output.writeVarInt(this.entityId);
+            output.writeShort(this.xa);
+            output.writeShort(this.ya);
+            output.writeShort(this.za);
+            output.writeByte(this.yRot);
+            output.writeByte(this.xRot);
+            output.writeBoolean(this.onGround);
         }
 
         @Override
@@ -153,23 +163,23 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
             ClientboundMoveEntityPacket.Rot::write, ClientboundMoveEntityPacket.Rot::read
         );
 
-        public Rot(int i, byte b, byte c, boolean bl) {
-            super(i, (short)0, (short)0, (short)0, b, c, bl, true, false);
+        public Rot(final int id, final byte yRot, final byte xRot, final boolean onGround) {
+            super(id, (short)0, (short)0, (short)0, yRot, xRot, onGround, true, false);
         }
 
-        private static ClientboundMoveEntityPacket.Rot read(FriendlyByteBuf friendlyByteBuf) {
-            int i = friendlyByteBuf.readVarInt();
-            byte b = friendlyByteBuf.readByte();
-            byte c = friendlyByteBuf.readByte();
-            boolean bl = friendlyByteBuf.readBoolean();
-            return new ClientboundMoveEntityPacket.Rot(i, b, c, bl);
+        private static ClientboundMoveEntityPacket.Rot read(final FriendlyByteBuf input) {
+            int entityId = input.readVarInt();
+            byte yRot = input.readByte();
+            byte xRot = input.readByte();
+            boolean onGround = input.readBoolean();
+            return new ClientboundMoveEntityPacket.Rot(entityId, yRot, xRot, onGround);
         }
 
-        private void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeVarInt(this.entityId);
-            friendlyByteBuf.writeByte(this.yRot);
-            friendlyByteBuf.writeByte(this.xRot);
-            friendlyByteBuf.writeBoolean(this.onGround);
+        private void write(final FriendlyByteBuf output) {
+            output.writeVarInt(this.entityId);
+            output.writeByte(this.yRot);
+            output.writeByte(this.xRot);
+            output.writeBoolean(this.onGround);
         }
 
         @Override

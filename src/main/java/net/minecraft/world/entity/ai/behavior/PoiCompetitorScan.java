@@ -14,21 +14,21 @@ import net.minecraft.world.entity.npc.VillagerProfession;
 public class PoiCompetitorScan {
     public static BehaviorControl<Villager> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(MemoryModuleType.JOB_SITE), instance.present(MemoryModuleType.NEAREST_LIVING_ENTITIES))
+            i -> i.group(i.present(MemoryModuleType.JOB_SITE), i.present(MemoryModuleType.NEAREST_LIVING_ENTITIES))
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2) -> (serverLevel, villager, l) -> {
-                        GlobalPos globalPos = instance.get(memoryAccessor);
-                        serverLevel.getPoiManager()
-                            .getType(globalPos.pos())
+                    i,
+                    (jobSite, nearestEntities) -> (level, body, timestamp) -> {
+                        GlobalPos pos = i.get(jobSite);
+                        level.getPoiManager()
+                            .getType(pos.pos())
                             .ifPresent(
-                                holder -> instance.<List<LivingEntity>>get(memoryAccessor2)
+                                poiType -> i.<List<LivingEntity>>get(nearestEntities)
                                     .stream()
-                                    .filter(livingEntity -> livingEntity instanceof Villager && livingEntity != villager)
-                                    .map(livingEntity -> (Villager)livingEntity)
+                                    .filter(v -> v instanceof Villager && v != body)
+                                    .map(v -> (Villager)v)
                                     .filter(LivingEntity::isAlive)
-                                    .filter(villagerxx -> competesForSameJobsite(globalPos, holder, villagerxx))
-                                    .reduce(villager, PoiCompetitorScan::selectWinner)
+                                    .filter(nearbyVillager -> competesForSameJobsite(pos, poiType, nearbyVillager))
+                                    .reduce(body, PoiCompetitorScan::selectWinner)
                             );
                         return true;
                     }
@@ -36,28 +36,28 @@ public class PoiCompetitorScan {
         );
     }
 
-    private static Villager selectWinner(Villager villager, Villager villager2) {
-        Villager villager3;
-        Villager villager4;
-        if (villager.getVillagerXp() > villager2.getVillagerXp()) {
-            villager3 = villager;
-            villager4 = villager2;
+    private static Villager selectWinner(final Villager first, final Villager second) {
+        Villager winner;
+        Villager loser;
+        if (first.getVillagerXp() > second.getVillagerXp()) {
+            winner = first;
+            loser = second;
         } else {
-            villager3 = villager2;
-            villager4 = villager;
+            winner = second;
+            loser = first;
         }
 
-        villager4.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
-        return villager3;
+        loser.getBrain().eraseMemory(MemoryModuleType.JOB_SITE);
+        return winner;
     }
 
-    private static boolean competesForSameJobsite(GlobalPos globalPos, Holder<PoiType> holder, Villager villager) {
-        Optional<GlobalPos> optional = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE);
-        return optional.isPresent() && globalPos.equals(optional.get()) && hasMatchingProfession(holder, villager.getVillagerData().profession());
+    private static boolean competesForSameJobsite(final GlobalPos pos, final Holder<PoiType> poiType, final Villager nearbyVillager) {
+        Optional<GlobalPos> jobSite = nearbyVillager.getBrain().getMemory(MemoryModuleType.JOB_SITE);
+        return jobSite.isPresent() && pos.equals(jobSite.get()) && hasMatchingProfession(poiType, nearbyVillager.getVillagerData().profession());
     }
 
-    private static boolean hasMatchingProfession(Holder<PoiType> holder, Holder<VillagerProfession> holder2) {
-        return holder2.value().heldJobSite().test(holder);
+    private static boolean hasMatchingProfession(final Holder<PoiType> poiType, final Holder<VillagerProfession> profession) {
+        return profession.value().heldJobSite().test(poiType);
     }
 }
 

@@ -18,11 +18,11 @@ public class BegGoal extends Goal {
     private int lookTime;
     private final TargetingConditions begTargeting;
 
-    public BegGoal(Wolf wolf, float f) {
+    public BegGoal(final Wolf wolf, final float lookDistance) {
         this.wolf = wolf;
         this.level = getServerLevel(wolf);
-        this.lookDistance = f;
-        this.begTargeting = TargetingConditions.forNonCombat().range(f);
+        this.lookDistance = lookDistance;
+        this.begTargeting = TargetingConditions.forNonCombat().range(lookDistance);
         this.setFlags(EnumSet.of(Goal.Flag.LOOK));
     }
 
@@ -61,9 +61,9 @@ public class BegGoal extends Goal {
         this.lookTime--;
     }
 
-    private boolean playerHoldingInteresting(Player player) {
-        for (InteractionHand interactionHand : InteractionHand.values()) {
-            ItemStack itemStack = player.getItemInHand(interactionHand);
+    private boolean playerHoldingInteresting(final Player player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack itemStack = player.getItemInHand(hand);
             if (itemStack.is(Items.BONE) || this.wolf.isFood(itemStack)) {
                 return true;
             }

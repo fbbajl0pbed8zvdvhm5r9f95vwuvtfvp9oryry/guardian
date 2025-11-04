@@ -32,110 +32,113 @@ public class DoublePlantBlock extends VegetationBlock {
         return CODEC;
     }
 
-    public DoublePlantBlock(BlockBehaviour.Properties properties) {
+    public DoublePlantBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        DoubleBlockHalf doubleBlockHalf = blockState.getValue(HALF);
-        if (direction.getAxis() != Direction.Axis.Y
-            || doubleBlockHalf == DoubleBlockHalf.LOWER != (direction == Direction.UP)
-            || blockState2.is(this) && blockState2.getValue(HALF) != doubleBlockHalf) {
-            return doubleBlockHalf == DoubleBlockHalf.LOWER && direction == Direction.DOWN && !blockState.canSurvive(levelReader, blockPos)
+        DoubleBlockHalf half = state.getValue(HALF);
+        if (directionToNeighbour.getAxis() != Direction.Axis.Y
+            || half == DoubleBlockHalf.LOWER != (directionToNeighbour == Direction.UP)
+            || neighbourState.is(this) && neighbourState.getValue(HALF) != half) {
+            return half == DoubleBlockHalf.LOWER && directionToNeighbour == Direction.DOWN && !state.canSurvive(level, pos)
                 ? Blocks.AIR.defaultBlockState()
-                : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+                : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
         } else {
             return Blocks.AIR.defaultBlockState();
         }
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        Level level = blockPlaceContext.getLevel();
-        return blockPos.getY() < level.getMaxY() && level.getBlockState(blockPos.above()).canBeReplaced(blockPlaceContext)
-            ? super.getStateForPlacement(blockPlaceContext)
-            : null;
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        Level level = context.getLevel();
+        return pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context) ? super.getStateForPlacement(context) : null;
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        BlockPos blockPos2 = blockPos.above();
-        level.setBlock(blockPos2, copyWaterloggedFrom(level, blockPos2, this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER)), 3);
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        BlockPos abovePos = pos.above();
+        level.setBlock(abovePos, copyWaterloggedFrom(level, abovePos, this.defaultBlockState().setValue(HALF, DoubleBlockHalf.UPPER)), 3);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        if (blockState.getValue(HALF) != DoubleBlockHalf.UPPER) {
-            return super.canSurvive(blockState, levelReader, blockPos);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        if (state.getValue(HALF) != DoubleBlockHalf.UPPER) {
+            return super.canSurvive(state, level, pos);
         }
 
-        BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        return blockState2.is(this) && blockState2.getValue(HALF) == DoubleBlockHalf.LOWER;
+        BlockState belowState = level.getBlockState(pos.below());
+        return belowState.is(this) && belowState.getValue(HALF) == DoubleBlockHalf.LOWER;
     }
 
-    public static void placeAt(LevelAccessor levelAccessor, BlockState blockState, BlockPos blockPos, @Block.UpdateFlags int i) {
-        BlockPos blockPos2 = blockPos.above();
-        levelAccessor.setBlock(blockPos, copyWaterloggedFrom(levelAccessor, blockPos, blockState.setValue(HALF, DoubleBlockHalf.LOWER)), i);
-        levelAccessor.setBlock(blockPos2, copyWaterloggedFrom(levelAccessor, blockPos2, blockState.setValue(HALF, DoubleBlockHalf.UPPER)), i);
+    public static void placeAt(final LevelAccessor level, final BlockState state, final BlockPos lowerPos, @Block.UpdateFlags final int updateType) {
+        BlockPos upperPos = lowerPos.above();
+        level.setBlock(lowerPos, copyWaterloggedFrom(level, lowerPos, state.setValue(HALF, DoubleBlockHalf.LOWER)), updateType);
+        level.setBlock(upperPos, copyWaterloggedFrom(level, upperPos, state.setValue(HALF, DoubleBlockHalf.UPPER)), updateType);
     }
 
-    public static BlockState copyWaterloggedFrom(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return blockState.hasProperty(BlockStateProperties.WATERLOGGED)
-            ? blockState.setValue(BlockStateProperties.WATERLOGGED, levelReader.isWaterAt(blockPos))
-            : blockState;
+    public static BlockState copyWaterloggedFrom(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return state.hasProperty(BlockStateProperties.WATERLOGGED) ? state.setValue(BlockStateProperties.WATERLOGGED, level.isWaterAt(pos)) : state;
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
         if (!level.isClientSide()) {
             if (player.preventsBlockDrops()) {
-                preventDropFromBottomPart(level, blockPos, blockState, player);
+                preventDropFromBottomPart(level, pos, state, player);
             } else {
-                dropResources(blockState, level, blockPos, null, player, player.getMainHandItem());
+                dropResources(state, level, pos, null, player, player.getMainHandItem());
             }
         }
 
-        return super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
-    public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack) {
-        super.playerDestroy(level, player, blockPos, Blocks.AIR.defaultBlockState(), blockEntity, itemStack);
+    public void playerDestroy(
+        final Level level,
+        final Player player,
+        final BlockPos pos,
+        final BlockState state,
+        final @Nullable BlockEntity blockEntity,
+        final ItemStack destroyedWith
+    ) {
+        super.playerDestroy(level, player, pos, Blocks.AIR.defaultBlockState(), blockEntity, destroyedWith);
     }
 
-    protected static void preventDropFromBottomPart(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        DoubleBlockHalf doubleBlockHalf = blockState.getValue(HALF);
-        if (doubleBlockHalf == DoubleBlockHalf.UPPER) {
-            BlockPos blockPos2 = blockPos.below();
-            BlockState blockState2 = level.getBlockState(blockPos2);
-            if (blockState2.is(blockState.getBlock()) && blockState2.getValue(HALF) == DoubleBlockHalf.LOWER) {
-                BlockState blockState3 = blockState2.getFluidState().is(Fluids.WATER) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
-                level.setBlock(blockPos2, blockState3, 35);
-                level.levelEvent(player, 2001, blockPos2, Block.getId(blockState2));
+    protected static void preventDropFromBottomPart(final Level level, final BlockPos pos, final BlockState state, final Player player) {
+        DoubleBlockHalf part = state.getValue(HALF);
+        if (part == DoubleBlockHalf.UPPER) {
+            BlockPos bottomPos = pos.below();
+            BlockState bottomState = level.getBlockState(bottomPos);
+            if (bottomState.is(state.getBlock()) && bottomState.getValue(HALF) == DoubleBlockHalf.LOWER) {
+                BlockState blockState = bottomState.getFluidState().is(Fluids.WATER) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                level.setBlock(bottomPos, blockState, 35);
+                level.levelEvent(player, 2001, bottomPos, Block.getId(bottomState));
             }
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(HALF);
     }
 
     @Override
-    protected long getSeed(BlockState blockState, BlockPos blockPos) {
-        return Mth.getSeed(blockPos.getX(), blockPos.below(blockState.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), blockPos.getZ());
+    protected long getSeed(final BlockState state, final BlockPos pos) {
+        return Mth.getSeed(pos.getX(), pos.below(state.getValue(HALF) == DoubleBlockHalf.LOWER ? 0 : 1).getY(), pos.getZ());
     }
 }
 

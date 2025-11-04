@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface GuiElementRenderState extends ScreenArea {
-    void buildVertices(VertexConsumer vertexConsumer);
+    void buildVertices(final VertexConsumer vertexConsumer);
 
     RenderPipeline pipeline();
 

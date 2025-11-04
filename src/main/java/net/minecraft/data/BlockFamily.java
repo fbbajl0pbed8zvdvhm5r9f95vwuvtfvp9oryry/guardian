@@ -9,14 +9,14 @@ import org.jspecify.annotations.Nullable;
 
 public class BlockFamily {
     private final Block baseBlock;
-    final Map<BlockFamily.Variant, Block> variants = Maps.newHashMap();
-    boolean generateModel = true;
-    boolean generateRecipe = true;
-    @Nullable String recipeGroupPrefix;
-    @Nullable String recipeUnlockedBy;
+    private final Map<BlockFamily.Variant, Block> variants = Maps.newHashMap();
+    private boolean generateModel = true;
+    private boolean generateRecipe = true;
+    private @Nullable String recipeGroupPrefix;
+    private @Nullable String recipeUnlockedBy;
 
-    BlockFamily(Block block) {
-        this.baseBlock = block;
+    private BlockFamily(final Block baseBlock) {
+        this.baseBlock = baseBlock;
     }
 
     public Block getBaseBlock() {
@@ -27,7 +27,7 @@ public class BlockFamily {
         return this.variants;
     }
 
-    public Block get(BlockFamily.Variant variant) {
+    public Block get(final BlockFamily.Variant variant) {
         return this.variants.get(variant);
     }
 
@@ -50,97 +50,97 @@ public class BlockFamily {
     public static class Builder {
         private final BlockFamily family;
 
-        public Builder(Block block) {
-            this.family = new BlockFamily(block);
+        public Builder(final Block baseBlock) {
+            this.family = new BlockFamily(baseBlock);
         }
 
         public BlockFamily getFamily() {
             return this.family;
         }
 
-        public BlockFamily.Builder button(Block block) {
-            this.family.variants.put(BlockFamily.Variant.BUTTON, block);
+        public BlockFamily.Builder button(final Block button) {
+            this.family.variants.put(BlockFamily.Variant.BUTTON, button);
             return this;
         }
 
-        public BlockFamily.Builder chiseled(Block block) {
-            this.family.variants.put(BlockFamily.Variant.CHISELED, block);
+        public BlockFamily.Builder chiseled(final Block chiseled) {
+            this.family.variants.put(BlockFamily.Variant.CHISELED, chiseled);
             return this;
         }
 
-        public BlockFamily.Builder mosaic(Block block) {
-            this.family.variants.put(BlockFamily.Variant.MOSAIC, block);
+        public BlockFamily.Builder mosaic(final Block mosaic) {
+            this.family.variants.put(BlockFamily.Variant.MOSAIC, mosaic);
             return this;
         }
 
-        public BlockFamily.Builder cracked(Block block) {
-            this.family.variants.put(BlockFamily.Variant.CRACKED, block);
+        public BlockFamily.Builder cracked(final Block cracked) {
+            this.family.variants.put(BlockFamily.Variant.CRACKED, cracked);
             return this;
         }
 
-        public BlockFamily.Builder cut(Block block) {
-            this.family.variants.put(BlockFamily.Variant.CUT, block);
+        public BlockFamily.Builder cut(final Block cut) {
+            this.family.variants.put(BlockFamily.Variant.CUT, cut);
             return this;
         }
 
-        public BlockFamily.Builder door(Block block) {
-            this.family.variants.put(BlockFamily.Variant.DOOR, block);
+        public BlockFamily.Builder door(final Block door) {
+            this.family.variants.put(BlockFamily.Variant.DOOR, door);
             return this;
         }
 
-        public BlockFamily.Builder customFence(Block block) {
-            this.family.variants.put(BlockFamily.Variant.CUSTOM_FENCE, block);
+        public BlockFamily.Builder customFence(final Block fence) {
+            this.family.variants.put(BlockFamily.Variant.CUSTOM_FENCE, fence);
             return this;
         }
 
-        public BlockFamily.Builder fence(Block block) {
-            this.family.variants.put(BlockFamily.Variant.FENCE, block);
+        public BlockFamily.Builder fence(final Block fence) {
+            this.family.variants.put(BlockFamily.Variant.FENCE, fence);
             return this;
         }
 
-        public BlockFamily.Builder customFenceGate(Block block) {
-            this.family.variants.put(BlockFamily.Variant.CUSTOM_FENCE_GATE, block);
+        public BlockFamily.Builder customFenceGate(final Block fenceGate) {
+            this.family.variants.put(BlockFamily.Variant.CUSTOM_FENCE_GATE, fenceGate);
             return this;
         }
 
-        public BlockFamily.Builder fenceGate(Block block) {
-            this.family.variants.put(BlockFamily.Variant.FENCE_GATE, block);
+        public BlockFamily.Builder fenceGate(final Block fenceGate) {
+            this.family.variants.put(BlockFamily.Variant.FENCE_GATE, fenceGate);
             return this;
         }
 
-        public BlockFamily.Builder sign(Block block, Block block2) {
-            this.family.variants.put(BlockFamily.Variant.SIGN, block);
-            this.family.variants.put(BlockFamily.Variant.WALL_SIGN, block2);
+        public BlockFamily.Builder sign(final Block sign, final Block wallSign) {
+            this.family.variants.put(BlockFamily.Variant.SIGN, sign);
+            this.family.variants.put(BlockFamily.Variant.WALL_SIGN, wallSign);
             return this;
         }
 
-        public BlockFamily.Builder slab(Block block) {
-            this.family.variants.put(BlockFamily.Variant.SLAB, block);
+        public BlockFamily.Builder slab(final Block slab) {
+            this.family.variants.put(BlockFamily.Variant.SLAB, slab);
             return this;
         }
 
-        public BlockFamily.Builder stairs(Block block) {
-            this.family.variants.put(BlockFamily.Variant.STAIRS, block);
+        public BlockFamily.Builder stairs(final Block stairs) {
+            this.family.variants.put(BlockFamily.Variant.STAIRS, stairs);
             return this;
         }
 
-        public BlockFamily.Builder pressurePlate(Block block) {
-            this.family.variants.put(BlockFamily.Variant.PRESSURE_PLATE, block);
+        public BlockFamily.Builder pressurePlate(final Block pressurePlate) {
+            this.family.variants.put(BlockFamily.Variant.PRESSURE_PLATE, pressurePlate);
             return this;
         }
 
-        public BlockFamily.Builder polished(Block block) {
-            this.family.variants.put(BlockFamily.Variant.POLISHED, block);
+        public BlockFamily.Builder polished(final Block polished) {
+            this.family.variants.put(BlockFamily.Variant.POLISHED, polished);
             return this;
         }
 
-        public BlockFamily.Builder trapdoor(Block block) {
-            this.family.variants.put(BlockFamily.Variant.TRAPDOOR, block);
+        public BlockFamily.Builder trapdoor(final Block trapdoor) {
+            this.family.variants.put(BlockFamily.Variant.TRAPDOOR, trapdoor);
             return this;
         }
 
-        public BlockFamily.Builder wall(Block block) {
-            this.family.variants.put(BlockFamily.Variant.WALL, block);
+        public BlockFamily.Builder wall(final Block wall) {
+            this.family.variants.put(BlockFamily.Variant.WALL, wall);
             return this;
         }
 
@@ -154,13 +154,13 @@ public class BlockFamily {
             return this;
         }
 
-        public BlockFamily.Builder recipeGroupPrefix(String string) {
-            this.family.recipeGroupPrefix = string;
+        public BlockFamily.Builder recipeGroupPrefix(final String recipeGroupPrefix) {
+            this.family.recipeGroupPrefix = recipeGroupPrefix;
             return this;
         }
 
-        public BlockFamily.Builder recipeUnlockedBy(String string) {
-            this.family.recipeUnlockedBy = string;
+        public BlockFamily.Builder recipeUnlockedBy(final String recipeUnlockedBy) {
+            this.family.recipeUnlockedBy = recipeUnlockedBy;
             return this;
         }
     }
@@ -187,8 +187,8 @@ public class BlockFamily {
 
         private final String recipeGroup;
 
-        Variant(final String string) {
-            this.recipeGroup = string;
+        Variant(final String recipeGroup) {
+            this.recipeGroup = recipeGroup;
         }
 
         public String getRecipeGroup() {

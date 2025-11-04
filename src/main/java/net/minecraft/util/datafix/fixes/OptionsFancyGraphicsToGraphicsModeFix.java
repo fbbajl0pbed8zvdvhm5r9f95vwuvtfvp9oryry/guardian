@@ -7,8 +7,8 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class OptionsFancyGraphicsToGraphicsModeFix extends DataFix {
-    public OptionsFancyGraphicsToGraphicsModeFix(Schema schema) {
-        super(schema, true);
+    public OptionsFancyGraphicsToGraphicsModeFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
     @Override
@@ -16,15 +16,14 @@ public class OptionsFancyGraphicsToGraphicsModeFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "fancyGraphics to graphicsMode",
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(
-                DSL.remainderFinder(),
-                dynamic -> dynamic.renameAndFixField("fancyGraphics", "graphicsMode", OptionsFancyGraphicsToGraphicsModeFix::fixGraphicsMode)
+            input -> input.update(
+                DSL.remainderFinder(), tag -> tag.renameAndFixField("fancyGraphics", "graphicsMode", OptionsFancyGraphicsToGraphicsModeFix::fixGraphicsMode)
             )
         );
     }
 
-    private static <T> Dynamic<T> fixGraphicsMode(Dynamic<T> dynamic) {
-        return "true".equals(dynamic.asString("true")) ? dynamic.createString("1") : dynamic.createString("0");
+    private static <T> Dynamic<T> fixGraphicsMode(final Dynamic<T> field) {
+        return "true".equals(field.asString("true")) ? field.createString("1") : field.createString("0");
     }
 }
 

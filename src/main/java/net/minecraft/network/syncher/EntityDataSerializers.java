@@ -19,12 +19,14 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.entity.animal.ChickenVariant;
 import net.minecraft.world.entity.animal.CowVariant;
 import net.minecraft.world.entity.animal.PigVariant;
+import net.minecraft.world.entity.animal.ZombieNautilusVariant;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemState;
 import net.minecraft.world.entity.animal.frog.FrogVariant;
@@ -59,23 +61,23 @@ public class EntityDataSerializers {
             return ItemStack.OPTIONAL_STREAM_CODEC;
         }
 
-        public ItemStack copy(ItemStack itemStack) {
-            return itemStack.copy();
+        public ItemStack copy(final ItemStack value) {
+            return value.copy();
         }
     };
     public static final EntityDataSerializer<BlockState> BLOCK_STATE = EntityDataSerializer.forValueType(ByteBufCodecs.idMapper(Block.BLOCK_STATE_REGISTRY));
     private static final StreamCodec<ByteBuf, Optional<BlockState>> OPTIONAL_BLOCK_STATE_CODEC = new StreamCodec<ByteBuf, Optional<BlockState>>() {
-        public void encode(ByteBuf byteBuf, Optional<BlockState> optional) {
-            if (optional.isPresent()) {
-                VarInt.write(byteBuf, Block.getId(optional.get()));
+        public void encode(final ByteBuf output, final Optional<BlockState> value) {
+            if (value.isPresent()) {
+                VarInt.write(output, Block.getId(value.get()));
             } else {
-                VarInt.write(byteBuf, 0);
+                VarInt.write(output, 0);
             }
         }
 
-        public Optional<BlockState> decode(ByteBuf byteBuf) {
-            int i = VarInt.read(byteBuf);
-            return i == 0 ? Optional.empty() : Optional.of(Block.stateById(i));
+        public Optional<BlockState> decode(final ByteBuf input) {
+            int id = VarInt.read(input);
+            return id == 0 ? Optional.empty() : Optional.of(Block.stateById(id));
         }
     };
     public static final EntityDataSerializer<Optional<BlockState>> OPTIONAL_BLOCK_STATE = EntityDataSerializer.forValueType(OPTIONAL_BLOCK_STATE_CODEC);
@@ -98,13 +100,13 @@ public class EntityDataSerializers {
     );
     public static final EntityDataSerializer<VillagerData> VILLAGER_DATA = EntityDataSerializer.forValueType(VillagerData.STREAM_CODEC);
     private static final StreamCodec<ByteBuf, OptionalInt> OPTIONAL_UNSIGNED_INT_CODEC = new StreamCodec<ByteBuf, OptionalInt>() {
-        public OptionalInt decode(ByteBuf byteBuf) {
-            int i = VarInt.read(byteBuf);
-            return i == 0 ? OptionalInt.empty() : OptionalInt.of(i - 1);
+        public OptionalInt decode(final ByteBuf input) {
+            int v = VarInt.read(input);
+            return v == 0 ? OptionalInt.empty() : OptionalInt.of(v - 1);
         }
 
-        public void encode(ByteBuf byteBuf, OptionalInt optionalInt) {
-            VarInt.write(byteBuf, optionalInt.orElse(-1) + 1);
+        public void encode(final ByteBuf output, final OptionalInt value) {
+            VarInt.write(output, value.orElse(-1) + 1);
         }
     };
     public static final EntityDataSerializer<OptionalInt> OPTIONAL_UNSIGNED_INT = EntityDataSerializer.forValueType(OPTIONAL_UNSIGNED_INT_CODEC);
@@ -116,6 +118,9 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<Holder<WolfSoundVariant>> WOLF_SOUND_VARIANT = EntityDataSerializer.forValueType(WolfSoundVariant.STREAM_CODEC);
     public static final EntityDataSerializer<Holder<FrogVariant>> FROG_VARIANT = EntityDataSerializer.forValueType(FrogVariant.STREAM_CODEC);
     public static final EntityDataSerializer<Holder<PigVariant>> PIG_VARIANT = EntityDataSerializer.forValueType(PigVariant.STREAM_CODEC);
+    public static final EntityDataSerializer<Holder<ZombieNautilusVariant>> ZOMBIE_NAUTILUS_VARIANT = EntityDataSerializer.forValueType(
+        ZombieNautilusVariant.STREAM_CODEC
+    );
     public static final EntityDataSerializer<Holder<PaintingVariant>> PAINTING_VARIANT = EntityDataSerializer.forValueType(PaintingVariant.STREAM_CODEC);
     public static final EntityDataSerializer<Armadillo.ArmadilloState> ARMADILLO_STATE = EntityDataSerializer.forValueType(
         Armadillo.ArmadilloState.STREAM_CODEC
@@ -128,17 +133,18 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<Vector3fc> VECTOR3 = EntityDataSerializer.forValueType(ByteBufCodecs.VECTOR3F);
     public static final EntityDataSerializer<Quaternionfc> QUATERNION = EntityDataSerializer.forValueType(ByteBufCodecs.QUATERNIONF);
     public static final EntityDataSerializer<ResolvableProfile> RESOLVABLE_PROFILE = EntityDataSerializer.forValueType(ResolvableProfile.STREAM_CODEC);
+    public static final EntityDataSerializer<HumanoidArm> HUMANOID_ARM = EntityDataSerializer.forValueType(HumanoidArm.STREAM_CODEC);
 
-    public static void registerSerializer(EntityDataSerializer<?> entityDataSerializer) {
-        SERIALIZERS.add(entityDataSerializer);
+    public static void registerSerializer(final EntityDataSerializer<?> serializer) {
+        SERIALIZERS.add(serializer);
     }
 
-    public static @Nullable EntityDataSerializer<?> getSerializer(int i) {
-        return SERIALIZERS.byId(i);
+    public static @Nullable EntityDataSerializer<?> getSerializer(final int id) {
+        return SERIALIZERS.byId(id);
     }
 
-    public static int getSerializedId(EntityDataSerializer<?> entityDataSerializer) {
-        return SERIALIZERS.getId(entityDataSerializer);
+    public static int getSerializedId(final EntityDataSerializer<?> serializer) {
+        return SERIALIZERS.getId(serializer);
     }
 
     private EntityDataSerializers() {
@@ -173,6 +179,7 @@ public class EntityDataSerializers {
         registerSerializer(FROG_VARIANT);
         registerSerializer(PIG_VARIANT);
         registerSerializer(CHICKEN_VARIANT);
+        registerSerializer(ZOMBIE_NAUTILUS_VARIANT);
         registerSerializer(OPTIONAL_GLOBAL_POS);
         registerSerializer(PAINTING_VARIANT);
         registerSerializer(SNIFFER_STATE);
@@ -182,6 +189,7 @@ public class EntityDataSerializers {
         registerSerializer(VECTOR3);
         registerSerializer(QUATERNION);
         registerSerializer(RESOLVABLE_PROFILE);
+        registerSerializer(HUMANOID_ARM);
     }
 }
 

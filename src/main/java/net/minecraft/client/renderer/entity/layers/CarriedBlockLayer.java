@@ -17,24 +17,31 @@ public class CarriedBlockLayer extends RenderLayer<EndermanRenderState, Enderman
     private final BlockRenderDispatcher blockRenderer;
 
     public CarriedBlockLayer(
-        RenderLayerParent<EndermanRenderState, EndermanModel<EndermanRenderState>> renderLayerParent, BlockRenderDispatcher blockRenderDispatcher
+        final RenderLayerParent<EndermanRenderState, EndermanModel<EndermanRenderState>> renderer, final BlockRenderDispatcher blockRenderer
     ) {
-        super(renderLayerParent);
-        this.blockRenderer = blockRenderDispatcher;
+        super(renderer);
+        this.blockRenderer = blockRenderer;
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, EndermanRenderState endermanRenderState, float f, float g) {
-        BlockState blockState = endermanRenderState.carriedBlock;
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final EndermanRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        BlockState blockState = state.carriedBlock;
         if (blockState != null) {
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.6875F, -0.75F);
             poseStack.mulPose(Axis.XP.rotationDegrees(20.0F));
             poseStack.mulPose(Axis.YP.rotationDegrees(45.0F));
             poseStack.translate(0.25F, 0.1875F, 0.25F);
-            float h = 0.5F;
+            float s = 0.5F;
             poseStack.scale(-0.5F, -0.5F, 0.5F);
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            submitNodeCollector.submitBlock(poseStack, blockState, i, OverlayTexture.NO_OVERLAY, endermanRenderState.outlineColor);
+            submitNodeCollector.submitBlock(poseStack, blockState, lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
         }
     }

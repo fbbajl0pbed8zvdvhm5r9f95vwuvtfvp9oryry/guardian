@@ -32,49 +32,40 @@ public class PlayerSkinWidget extends AbstractWidget {
     private float rotationX = -5.0F;
     private float rotationY = 30.0F;
 
-    public PlayerSkinWidget(int i, int j, EntityModelSet entityModelSet, Supplier<PlayerSkin> supplier) {
-        super(0, 0, i, j, CommonComponents.EMPTY);
-        this.wideModel = new PlayerModel(entityModelSet.bakeLayer(ModelLayers.PLAYER), false);
-        this.slimModel = new PlayerModel(entityModelSet.bakeLayer(ModelLayers.PLAYER_SLIM), true);
-        this.skin = supplier;
+    public PlayerSkinWidget(final int width, final int height, final EntityModelSet models, final Supplier<PlayerSkin> skin) {
+        super(0, 0, width, height, CommonComponents.EMPTY);
+        this.wideModel = new PlayerModel(models.bakeLayer(ModelLayers.PLAYER), false);
+        this.slimModel = new PlayerModel(models.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        this.skin = skin;
     }
 
     @Override
-    protected void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        float g = 0.97F * this.getHeight() / 2.125F;
-        float h = -1.0625F;
-        PlayerSkin playerSkin = this.skin.get();
-        PlayerModel playerModel = playerSkin.model() == PlayerModelType.SLIM ? this.slimModel : this.wideModel;
-        guiGraphics.submitSkinRenderState(
-            playerModel,
-            playerSkin.body().texturePath(),
-            g,
-            this.rotationX,
-            this.rotationY,
-            -1.0625F,
-            this.getX(),
-            this.getY(),
-            this.getRight(),
-            this.getBottom()
+    protected void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        float scale = 0.97F * this.getHeight() / 2.125F;
+        float pivotY = -1.0625F;
+        PlayerSkin skin = this.skin.get();
+        PlayerModel model = skin.model() == PlayerModelType.SLIM ? this.slimModel : this.wideModel;
+        graphics.submitSkinRenderState(
+            model, skin.body().texturePath(), scale, this.rotationX, this.rotationY, -1.0625F, this.getX(), this.getY(), this.getRight(), this.getBottom()
         );
     }
 
     @Override
-    protected void onDrag(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        this.rotationX = Mth.clamp(this.rotationX - (float)e * 2.5F, -50.0F, 50.0F);
-        this.rotationY += (float)d * 2.5F;
+    protected void onDrag(final MouseButtonEvent event, final double dx, final double dy) {
+        this.rotationX = Mth.clamp(this.rotationX - (float)dy * 2.5F, -50.0F, 50.0F);
+        this.rotationY += (float)dx * 2.5F;
     }
 
     @Override
-    public void playDownSound(SoundManager soundManager) {
+    public void playDownSound(final SoundManager soundManager) {
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+    protected void updateWidgetNarration(final NarrationElementOutput output) {
     }
 
     @Override
-    public @Nullable ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+    public @Nullable ComponentPath nextFocusPath(final FocusNavigationEvent navigationEvent) {
         return null;
     }
 }

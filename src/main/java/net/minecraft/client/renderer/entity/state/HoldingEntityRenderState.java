@@ -12,9 +12,9 @@ public class HoldingEntityRenderState extends LivingEntityRenderState {
     public final ItemStackRenderState heldItem = new ItemStackRenderState();
 
     public static void extractHoldingEntityRenderState(
-        LivingEntity livingEntity, HoldingEntityRenderState holdingEntityRenderState, ItemModelResolver itemModelResolver
+        final LivingEntity entity, final HoldingEntityRenderState state, final ItemModelResolver itemModelResolver
     ) {
-        itemModelResolver.updateForLiving(holdingEntityRenderState.heldItem, livingEntity.getMainHandItem(), ItemDisplayContext.GROUND, livingEntity);
+        itemModelResolver.updateForLiving(state.heldItem, entity.getMainHandItem(), ItemDisplayContext.GROUND, entity);
     }
 }
 

@@ -10,14 +10,14 @@ public record ServerboundContainerSlotStateChangedPacket(int slotId, int contain
         ServerboundContainerSlotStateChangedPacket::write, ServerboundContainerSlotStateChangedPacket::new
     );
 
-    private ServerboundContainerSlotStateChangedPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readContainerId(), friendlyByteBuf.readBoolean());
+    private ServerboundContainerSlotStateChangedPacket(final FriendlyByteBuf input) {
+        this(input.readVarInt(), input.readContainerId(), input.readBoolean());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.slotId);
-        friendlyByteBuf.writeContainerId(this.containerId);
-        friendlyByteBuf.writeBoolean(this.newState);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.slotId);
+        output.writeContainerId(this.containerId);
+        output.writeBoolean(this.newState);
     }
 
     @Override
@@ -25,8 +25,8 @@ public record ServerboundContainerSlotStateChangedPacket(int slotId, int contain
         return GamePacketTypes.SERVERBOUND_CONTAINER_SLOT_STATE_CHANGED;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleContainerSlotStateChanged(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleContainerSlotStateChanged(this);
     }
 }
 

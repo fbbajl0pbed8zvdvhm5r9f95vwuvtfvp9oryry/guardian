@@ -21,46 +21,43 @@ import net.minecraft.util.StringRepresentable;
 
 public class StringRepresentableArgument<T extends Enum<T> & StringRepresentable> implements ArgumentType<T> {
     private static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.enum.invalid", object)
+        value -> Component.translatableEscape("argument.enum.invalid", value)
     );
     private final Codec<T> codec;
     private final Supplier<T[]> values;
 
-    protected StringRepresentableArgument(Codec<T> codec, Supplier<T[]> supplier) {
+    protected StringRepresentableArgument(final Codec<T> codec, final Supplier<T[]> values) {
         this.codec = codec;
-        this.values = supplier;
+        this.values = values;
     }
 
-    public T parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
-        return this.codec
-            .parse(JsonOps.INSTANCE, new JsonPrimitive(string))
-            .result()
-            .orElseThrow(() -> ERROR_INVALID_VALUE.createWithContext(stringReader, string));
+    public T parse(final StringReader reader) throws CommandSyntaxException {
+        String id = reader.readUnquotedString();
+        return this.codec.parse(JsonOps.INSTANCE, new JsonPrimitive(id)).result().orElseThrow(() -> ERROR_INVALID_VALUE.createWithContext(reader, id));
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
         return SharedSuggestionProvider.suggest(
             Arrays.<Enum>stream((Enum[])this.values.get())
-                .map(object -> ((StringRepresentable)object).getSerializedName())
+                .map(rec$ -> ((StringRepresentable)rec$).getSerializedName())
                 .map(this::convertId)
                 .collect(Collectors.toList()),
-            suggestionsBuilder
+            builder
         );
     }
 
     @Override
     public Collection<String> getExamples() {
         return Arrays.<Enum>stream((Enum[])this.values.get())
-            .map(object -> ((StringRepresentable)object).getSerializedName())
+            .map(rec$ -> ((StringRepresentable)rec$).getSerializedName())
             .map(this::convertId)
             .limit(2L)
             .collect(Collectors.toList());
     }
 
-    protected String convertId(String string) {
-        return string;
+    protected String convertId(final String id) {
+        return id;
     }
 }
 

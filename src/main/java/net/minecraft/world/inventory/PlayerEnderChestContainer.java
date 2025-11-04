@@ -17,42 +17,42 @@ public class PlayerEnderChestContainer extends SimpleContainer {
         super(27);
     }
 
-    public void setActiveChest(EnderChestBlockEntity enderChestBlockEntity) {
-        this.activeChest = enderChestBlockEntity;
+    public void setActiveChest(final EnderChestBlockEntity activeChest) {
+        this.activeChest = activeChest;
     }
 
-    public boolean isActiveChest(EnderChestBlockEntity enderChestBlockEntity) {
-        return this.activeChest == enderChestBlockEntity;
+    public boolean isActiveChest(final EnderChestBlockEntity chest) {
+        return this.activeChest == chest;
     }
 
-    public void fromSlots(ValueInput.TypedInputList<ItemStackWithSlot> typedInputList) {
+    public void fromSlots(final ValueInput.TypedInputList<ItemStackWithSlot> list) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             this.setItem(i, ItemStack.EMPTY);
         }
 
-        for (ItemStackWithSlot itemStackWithSlot : typedInputList) {
-            if (itemStackWithSlot.isValidInContainer(this.getContainerSize())) {
-                this.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
+        for (ItemStackWithSlot item : list) {
+            if (item.isValidInContainer(this.getContainerSize())) {
+                this.setItem(item.slot(), item.stack());
             }
         }
     }
 
-    public void storeAsSlots(ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList) {
+    public void storeAsSlots(final ValueOutput.TypedOutputList<ItemStackWithSlot> output) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             ItemStack itemStack = this.getItem(i);
             if (!itemStack.isEmpty()) {
-                typedOutputList.add(new ItemStackWithSlot(i, itemStack));
+                output.add(new ItemStackWithSlot(i, itemStack));
             }
         }
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.activeChest != null && !this.activeChest.stillValid(player) ? false : super.stillValid(player);
     }
 
     @Override
-    public void startOpen(ContainerUser containerUser) {
+    public void startOpen(final ContainerUser containerUser) {
         if (this.activeChest != null) {
             this.activeChest.startOpen(containerUser);
         }
@@ -61,7 +61,7 @@ public class PlayerEnderChestContainer extends SimpleContainer {
     }
 
     @Override
-    public void stopOpen(ContainerUser containerUser) {
+    public void stopOpen(final ContainerUser containerUser) {
         if (this.activeChest != null) {
             this.activeChest.stopOpen(containerUser);
         }

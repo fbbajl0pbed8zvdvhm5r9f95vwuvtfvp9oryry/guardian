@@ -16,27 +16,27 @@ public class RotationSegment {
         return MAX_SEGMENT_INDEX;
     }
 
-    public static int convertToSegment(Direction direction) {
+    public static int convertToSegment(final Direction direction) {
         return SEGMENTED_ANGLE16.fromDirection(direction);
     }
 
-    public static int convertToSegment(float f) {
-        return SEGMENTED_ANGLE16.fromDegrees(f);
+    public static int convertToSegment(final float rotDegrees) {
+        return SEGMENTED_ANGLE16.fromDegrees(rotDegrees);
     }
 
-    public static Optional<Direction> convertToDirection(int i) {
-        Direction direction = switch (i) {
+    public static Optional<Direction> convertToDirection(final int segment) {
+        Direction result = switch (segment) {
             case 0 -> Direction.NORTH;
             case 4 -> Direction.EAST;
             case 8 -> Direction.SOUTH;
             case 12 -> Direction.WEST;
             default -> null;
         };
-        return Optional.ofNullable(direction);
+        return Optional.ofNullable(result);
     }
 
-    public static float convertToDegrees(int i) {
-        return SEGMENTED_ANGLE16.toDegrees(i);
+    public static float convertToDegrees(final int segment) {
+        return SEGMENTED_ANGLE16.toDegrees(segment);
     }
 }
 

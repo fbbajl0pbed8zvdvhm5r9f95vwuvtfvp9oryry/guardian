@@ -20,31 +20,31 @@ public class LevelChunkSection {
     private final PalettedContainer<BlockState> states;
     private PalettedContainerRO<Holder<Biome>> biomes;
 
-    private LevelChunkSection(LevelChunkSection levelChunkSection) {
-        this.nonEmptyBlockCount = levelChunkSection.nonEmptyBlockCount;
-        this.tickingBlockCount = levelChunkSection.tickingBlockCount;
-        this.tickingFluidCount = levelChunkSection.tickingFluidCount;
-        this.states = levelChunkSection.states.copy();
-        this.biomes = levelChunkSection.biomes.copy();
+    private LevelChunkSection(final LevelChunkSection source) {
+        this.nonEmptyBlockCount = source.nonEmptyBlockCount;
+        this.tickingBlockCount = source.tickingBlockCount;
+        this.tickingFluidCount = source.tickingFluidCount;
+        this.states = source.states.copy();
+        this.biomes = source.biomes.copy();
     }
 
-    public LevelChunkSection(PalettedContainer<BlockState> palettedContainer, PalettedContainerRO<Holder<Biome>> palettedContainerRO) {
-        this.states = palettedContainer;
-        this.biomes = palettedContainerRO;
+    public LevelChunkSection(final PalettedContainer<BlockState> states, final PalettedContainerRO<Holder<Biome>> biomes) {
+        this.states = states;
+        this.biomes = biomes;
         this.recalcBlockCounts();
     }
 
-    public LevelChunkSection(PalettedContainerFactory palettedContainerFactory) {
-        this.states = palettedContainerFactory.createForBlockStates();
-        this.biomes = palettedContainerFactory.createForBiomes();
+    public LevelChunkSection(final PalettedContainerFactory containerFactory) {
+        this.states = containerFactory.createForBlockStates();
+        this.biomes = containerFactory.createForBiomes();
     }
 
-    public BlockState getBlockState(int i, int j, int k) {
-        return this.states.get(i, j, k);
+    public BlockState getBlockState(final int sectionX, final int sectionY, final int sectionZ) {
+        return this.states.get(sectionX, sectionY, sectionZ);
     }
 
-    public FluidState getFluidState(int i, int j, int k) {
-        return this.states.get(i, j, k).getFluidState();
+    public FluidState getFluidState(final int sectionX, final int sectionY, final int sectionZ) {
+        return this.states.get(sectionX, sectionY, sectionZ).getFluidState();
     }
 
     public void acquire() {
@@ -55,43 +55,43 @@ public class LevelChunkSection {
         this.states.release();
     }
 
-    public BlockState setBlockState(int i, int j, int k, BlockState blockState) {
-        return this.setBlockState(i, j, k, blockState, true);
+    public BlockState setBlockState(final int sectionX, final int sectionY, final int sectionZ, final BlockState state) {
+        return this.setBlockState(sectionX, sectionY, sectionZ, state, true);
     }
 
-    public BlockState setBlockState(int i, int j, int k, BlockState blockState, boolean bl) {
-        BlockState blockState2;
-        if (bl) {
-            blockState2 = this.states.getAndSet(i, j, k, blockState);
+    public BlockState setBlockState(final int sectionX, final int sectionY, final int sectionZ, final BlockState state, final boolean checkThreading) {
+        BlockState previous;
+        if (checkThreading) {
+            previous = this.states.getAndSet(sectionX, sectionY, sectionZ, state);
         } else {
-            blockState2 = this.states.getAndSetUnchecked(i, j, k, blockState);
+            previous = this.states.getAndSetUnchecked(sectionX, sectionY, sectionZ, state);
         }
 
-        FluidState fluidState = blockState2.getFluidState();
-        FluidState fluidState2 = blockState.getFluidState();
-        if (!blockState2.isAir()) {
+        FluidState previousFluid = previous.getFluidState();
+        FluidState fluid = state.getFluidState();
+        if (!previous.isAir()) {
             this.nonEmptyBlockCount--;
-            if (blockState2.isRandomlyTicking()) {
+            if (previous.isRandomlyTicking()) {
                 this.tickingBlockCount--;
             }
         }
 
-        if (!fluidState.isEmpty()) {
+        if (!previousFluid.isEmpty()) {
             this.tickingFluidCount--;
         }
 
-        if (!blockState.isAir()) {
+        if (!state.isAir()) {
             this.nonEmptyBlockCount++;
-            if (blockState.isRandomlyTicking()) {
+            if (state.isRandomlyTicking()) {
                 this.tickingBlockCount++;
             }
         }
 
-        if (!fluidState2.isEmpty()) {
+        if (!fluid.isEmpty()) {
             this.tickingFluidCount++;
         }
 
-        return blockState2;
+        return previous;
     }
 
     public boolean hasOnlyAir() {
@@ -116,19 +116,19 @@ public class LevelChunkSection {
             public int tickingBlockCount;
             public int tickingFluidCount;
 
-            public void accept(BlockState blockState, int i) {
-                FluidState fluidState = blockState.getFluidState();
-                if (!blockState.isAir()) {
-                    this.nonEmptyBlockCount += i;
-                    if (blockState.isRandomlyTicking()) {
-                        this.tickingBlockCount += i;
+            public void accept(final BlockState state, final int count) {
+                FluidState fluid = state.getFluidState();
+                if (!state.isAir()) {
+                    this.nonEmptyBlockCount += count;
+                    if (state.isRandomlyTicking()) {
+                        this.tickingBlockCount += count;
                     }
                 }
 
-                if (!fluidState.isEmpty()) {
-                    this.nonEmptyBlockCount += i;
-                    if (fluidState.isRandomlyTicking()) {
-                        this.tickingFluidCount += i;
+                if (!fluid.isEmpty()) {
+                    this.nonEmptyBlockCount += count;
+                    if (fluid.isRandomlyTicking()) {
+                        this.tickingFluidCount += count;
                     }
                 }
             }
@@ -149,51 +149,53 @@ public class LevelChunkSection {
         return this.biomes;
     }
 
-    public void read(FriendlyByteBuf friendlyByteBuf) {
-        this.nonEmptyBlockCount = friendlyByteBuf.readShort();
-        this.states.read(friendlyByteBuf);
-        PalettedContainer<Holder<Biome>> palettedContainer = this.biomes.recreate();
-        palettedContainer.read(friendlyByteBuf);
-        this.biomes = palettedContainer;
+    public void read(final FriendlyByteBuf buffer) {
+        this.nonEmptyBlockCount = buffer.readShort();
+        this.states.read(buffer);
+        PalettedContainer<Holder<Biome>> biomes = this.biomes.recreate();
+        biomes.read(buffer);
+        this.biomes = biomes;
     }
 
-    public void readBiomes(FriendlyByteBuf friendlyByteBuf) {
-        PalettedContainer<Holder<Biome>> palettedContainer = this.biomes.recreate();
-        palettedContainer.read(friendlyByteBuf);
-        this.biomes = palettedContainer;
+    public void readBiomes(final FriendlyByteBuf buffer) {
+        PalettedContainer<Holder<Biome>> biomes = this.biomes.recreate();
+        biomes.read(buffer);
+        this.biomes = biomes;
     }
 
-    public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeShort(this.nonEmptyBlockCount);
-        this.states.write(friendlyByteBuf);
-        this.biomes.write(friendlyByteBuf);
+    public void write(final FriendlyByteBuf buffer) {
+        buffer.writeShort(this.nonEmptyBlockCount);
+        this.states.write(buffer);
+        this.biomes.write(buffer);
     }
 
     public int getSerializedSize() {
         return 2 + this.states.getSerializedSize() + this.biomes.getSerializedSize();
     }
 
-    public boolean maybeHas(Predicate<BlockState> predicate) {
+    public boolean maybeHas(final Predicate<BlockState> predicate) {
         return this.states.maybeHas(predicate);
     }
 
-    public Holder<Biome> getNoiseBiome(int i, int j, int k) {
-        return this.biomes.get(i, j, k);
+    public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ) {
+        return this.biomes.get(quartX, quartY, quartZ);
     }
 
-    public void fillBiomesFromNoise(BiomeResolver biomeResolver, Climate.Sampler sampler, int i, int j, int k) {
-        PalettedContainer<Holder<Biome>> palettedContainer = this.biomes.recreate();
-        int l = 4;
+    public void fillBiomesFromNoise(
+        final BiomeResolver biomeResolver, final Climate.Sampler sampler, final int quartMinX, final int quartMinY, final int quartMinZ
+    ) {
+        PalettedContainer<Holder<Biome>> newBiomes = this.biomes.recreate();
+        int size = 4;
 
-        for (int m = 0; m < 4; m++) {
-            for (int n = 0; n < 4; n++) {
-                for (int o = 0; o < 4; o++) {
-                    palettedContainer.getAndSetUnchecked(m, n, o, biomeResolver.getNoiseBiome(i + m, j + n, k + o, sampler));
+        for (int x = 0; x < 4; x++) {
+            for (int y = 0; y < 4; y++) {
+                for (int z = 0; z < 4; z++) {
+                    newBiomes.getAndSetUnchecked(x, y, z, biomeResolver.getNoiseBiome(quartMinX + x, quartMinY + y, quartMinZ + z, sampler));
                 }
             }
         }
 
-        this.biomes = palettedContainer;
+        this.biomes = newBiomes;
     }
 
     public LevelChunkSection copy() {

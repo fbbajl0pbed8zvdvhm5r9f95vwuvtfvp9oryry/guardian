@@ -22,51 +22,51 @@ public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketLis
     private final EntityAnchorArgument.Anchor toAnchor;
     private final boolean atEntity;
 
-    public ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor anchor, double d, double e, double f) {
-        this.fromAnchor = anchor;
-        this.x = d;
-        this.y = e;
-        this.z = f;
+    public ClientboundPlayerLookAtPacket(final EntityAnchorArgument.Anchor fromAnchor, final double x, final double y, final double z) {
+        this.fromAnchor = fromAnchor;
+        this.x = x;
+        this.y = y;
+        this.z = z;
         this.entity = 0;
         this.atEntity = false;
         this.toAnchor = null;
     }
 
-    public ClientboundPlayerLookAtPacket(EntityAnchorArgument.Anchor anchor, Entity entity, EntityAnchorArgument.Anchor anchor2) {
-        this.fromAnchor = anchor;
+    public ClientboundPlayerLookAtPacket(final EntityAnchorArgument.Anchor fromAnchor, final Entity entity, final EntityAnchorArgument.Anchor toAnchor) {
+        this.fromAnchor = fromAnchor;
         this.entity = entity.getId();
-        this.toAnchor = anchor2;
-        Vec3 vec3 = anchor2.apply(entity);
-        this.x = vec3.x;
-        this.y = vec3.y;
-        this.z = vec3.z;
+        this.toAnchor = toAnchor;
+        Vec3 pos = toAnchor.apply(entity);
+        this.x = pos.x;
+        this.y = pos.y;
+        this.z = pos.z;
         this.atEntity = true;
     }
 
-    private ClientboundPlayerLookAtPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.fromAnchor = friendlyByteBuf.readEnum(EntityAnchorArgument.Anchor.class);
-        this.x = friendlyByteBuf.readDouble();
-        this.y = friendlyByteBuf.readDouble();
-        this.z = friendlyByteBuf.readDouble();
-        this.atEntity = friendlyByteBuf.readBoolean();
+    private ClientboundPlayerLookAtPacket(final FriendlyByteBuf input) {
+        this.fromAnchor = input.readEnum(EntityAnchorArgument.Anchor.class);
+        this.x = input.readDouble();
+        this.y = input.readDouble();
+        this.z = input.readDouble();
+        this.atEntity = input.readBoolean();
         if (this.atEntity) {
-            this.entity = friendlyByteBuf.readVarInt();
-            this.toAnchor = friendlyByteBuf.readEnum(EntityAnchorArgument.Anchor.class);
+            this.entity = input.readVarInt();
+            this.toAnchor = input.readEnum(EntityAnchorArgument.Anchor.class);
         } else {
             this.entity = 0;
             this.toAnchor = null;
         }
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.fromAnchor);
-        friendlyByteBuf.writeDouble(this.x);
-        friendlyByteBuf.writeDouble(this.y);
-        friendlyByteBuf.writeDouble(this.z);
-        friendlyByteBuf.writeBoolean(this.atEntity);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.fromAnchor);
+        output.writeDouble(this.x);
+        output.writeDouble(this.y);
+        output.writeDouble(this.z);
+        output.writeBoolean(this.atEntity);
         if (this.atEntity) {
-            friendlyByteBuf.writeVarInt(this.entity);
-            friendlyByteBuf.writeEnum(this.toAnchor);
+            output.writeVarInt(this.entity);
+            output.writeEnum(this.toAnchor);
         }
     }
 
@@ -75,15 +75,15 @@ public class ClientboundPlayerLookAtPacket implements Packet<ClientGamePacketLis
         return GamePacketTypes.CLIENTBOUND_PLAYER_LOOK_AT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleLookAt(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleLookAt(this);
     }
 
     public EntityAnchorArgument.Anchor getFromAnchor() {
         return this.fromAnchor;
     }
 
-    public @Nullable Vec3 getPosition(Level level) {
+    public @Nullable Vec3 getPosition(final Level level) {
         if (this.atEntity) {
             Entity entity = level.getEntity(this.entity);
             return entity == null ? new Vec3(this.x, this.y, this.z) : this.toAnchor.apply(entity);

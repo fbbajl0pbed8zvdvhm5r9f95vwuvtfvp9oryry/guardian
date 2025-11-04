@@ -6,13 +6,11 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SimpleStateProvider extends BlockStateProvider {
-    public static final MapCodec<SimpleStateProvider> CODEC = BlockState.CODEC
-        .fieldOf("state")
-        .xmap(SimpleStateProvider::new, simpleStateProvider -> simpleStateProvider.state);
+    public static final MapCodec<SimpleStateProvider> CODEC = BlockState.CODEC.fieldOf("state").xmap(SimpleStateProvider::new, p -> p.state);
     private final BlockState state;
 
-    protected SimpleStateProvider(BlockState blockState) {
-        this.state = blockState;
+    protected SimpleStateProvider(final BlockState state) {
+        this.state = state;
     }
 
     @Override
@@ -21,7 +19,7 @@ public class SimpleStateProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource randomSource, BlockPos blockPos) {
+    public BlockState getState(final RandomSource random, final BlockPos pos) {
         return this.state;
     }
 }

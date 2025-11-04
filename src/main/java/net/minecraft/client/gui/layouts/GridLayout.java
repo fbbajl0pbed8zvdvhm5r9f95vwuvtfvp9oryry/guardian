@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class GridLayout extends AbstractLayout {
@@ -21,128 +21,132 @@ public class GridLayout extends AbstractLayout {
         this(0, 0);
     }
 
-    public GridLayout(int i, int j) {
-        super(i, j, 0, 0);
+    public GridLayout(final int x, final int y) {
+        super(x, y, 0, 0);
     }
 
     @Override
     public void arrangeElements() {
         super.arrangeElements();
-        int i = 0;
-        int j = 0;
+        int maxRow = 0;
+        int maxColumn = 0;
 
         for (GridLayout.CellInhabitant cellInhabitant : this.cellInhabitants) {
-            i = Math.max(cellInhabitant.getLastOccupiedRow(), i);
-            j = Math.max(cellInhabitant.getLastOccupiedColumn(), j);
+            maxRow = Math.max(cellInhabitant.getLastOccupiedRow(), maxRow);
+            maxColumn = Math.max(cellInhabitant.getLastOccupiedColumn(), maxColumn);
         }
 
-        int[] is = new int[j + 1];
-        int[] js = new int[i + 1];
+        int[] maxColumnWidths = new int[maxColumn + 1];
+        int[] maxRowHeights = new int[maxRow + 1];
 
-        for (GridLayout.CellInhabitant cellInhabitant2 : this.cellInhabitants) {
-            int k = cellInhabitant2.getHeight() - (cellInhabitant2.occupiedRows - 1) * this.rowSpacing;
-            Divisor divisor = new Divisor(k, cellInhabitant2.occupiedRows);
+        for (GridLayout.CellInhabitant cellInhabitant : this.cellInhabitants) {
+            int cellInhabitantHeight = cellInhabitant.getHeight() - (cellInhabitant.occupiedRows - 1) * this.rowSpacing;
+            Divisor heightDivisor = new Divisor(cellInhabitantHeight, cellInhabitant.occupiedRows);
 
-            for (int l = cellInhabitant2.row; l <= cellInhabitant2.getLastOccupiedRow(); l++) {
-                js[l] = Math.max(js[l], divisor.nextInt());
+            for (int row = cellInhabitant.row; row <= cellInhabitant.getLastOccupiedRow(); row++) {
+                maxRowHeights[row] = Math.max(maxRowHeights[row], heightDivisor.nextInt());
             }
 
-            int m = cellInhabitant2.getWidth() - (cellInhabitant2.occupiedColumns - 1) * this.columnSpacing;
-            Divisor divisor2 = new Divisor(m, cellInhabitant2.occupiedColumns);
+            int cellInhabitantWidth = cellInhabitant.getWidth() - (cellInhabitant.occupiedColumns - 1) * this.columnSpacing;
+            Divisor widthDivisor = new Divisor(cellInhabitantWidth, cellInhabitant.occupiedColumns);
 
-            for (int n = cellInhabitant2.column; n <= cellInhabitant2.getLastOccupiedColumn(); n++) {
-                is[n] = Math.max(is[n], divisor2.nextInt());
+            for (int column = cellInhabitant.column; column <= cellInhabitant.getLastOccupiedColumn(); column++) {
+                maxColumnWidths[column] = Math.max(maxColumnWidths[column], widthDivisor.nextInt());
             }
         }
 
-        int[] ks = new int[j + 1];
-        int[] ls = new int[i + 1];
-        ks[0] = 0;
+        int[] columnXOffsets = new int[maxColumn + 1];
+        int[] rowYOffsets = new int[maxRow + 1];
+        columnXOffsets[0] = 0;
 
-        for (int o = 1; o <= j; o++) {
-            ks[o] = ks[o - 1] + is[o - 1] + this.columnSpacing;
+        for (int column = 1; column <= maxColumn; column++) {
+            columnXOffsets[column] = columnXOffsets[column - 1] + maxColumnWidths[column - 1] + this.columnSpacing;
         }
 
-        ls[0] = 0;
+        rowYOffsets[0] = 0;
 
-        for (int p = 1; p <= i; p++) {
-            ls[p] = ls[p - 1] + js[p - 1] + this.rowSpacing;
+        for (int row = 1; row <= maxRow; row++) {
+            rowYOffsets[row] = rowYOffsets[row - 1] + maxRowHeights[row - 1] + this.rowSpacing;
         }
 
-        for (GridLayout.CellInhabitant cellInhabitant3 : this.cellInhabitants) {
-            int q = 0;
+        for (GridLayout.CellInhabitant cellInhabitant : this.cellInhabitants) {
+            int availableWidth = 0;
 
-            for (int r = cellInhabitant3.column; r <= cellInhabitant3.getLastOccupiedColumn(); r++) {
-                q += is[r];
+            for (int column = cellInhabitant.column; column <= cellInhabitant.getLastOccupiedColumn(); column++) {
+                availableWidth += maxColumnWidths[column];
             }
 
-            q += this.columnSpacing * (cellInhabitant3.occupiedColumns - 1);
-            cellInhabitant3.setX(this.getX() + ks[cellInhabitant3.column], q);
-            int s = 0;
+            availableWidth += this.columnSpacing * (cellInhabitant.occupiedColumns - 1);
+            cellInhabitant.setX(this.getX() + columnXOffsets[cellInhabitant.column], availableWidth);
+            int availableHeight = 0;
 
-            for (int t = cellInhabitant3.row; t <= cellInhabitant3.getLastOccupiedRow(); t++) {
-                s += js[t];
+            for (int row = cellInhabitant.row; row <= cellInhabitant.getLastOccupiedRow(); row++) {
+                availableHeight += maxRowHeights[row];
             }
 
-            s += this.rowSpacing * (cellInhabitant3.occupiedRows - 1);
-            cellInhabitant3.setY(this.getY() + ls[cellInhabitant3.row], s);
+            availableHeight += this.rowSpacing * (cellInhabitant.occupiedRows - 1);
+            cellInhabitant.setY(this.getY() + rowYOffsets[cellInhabitant.row], availableHeight);
         }
 
-        this.width = ks[j] + is[j];
-        this.height = ls[i] + js[i];
+        this.width = columnXOffsets[maxColumn] + maxColumnWidths[maxColumn];
+        this.height = rowYOffsets[maxRow] + maxRowHeights[maxRow];
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j) {
-        return this.addChild(layoutElement, i, j, this.newCellSettings());
+    public <T extends LayoutElement> T addChild(final T child, final int row, final int column) {
+        return this.addChild(child, row, column, this.newCellSettings());
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, LayoutSettings layoutSettings) {
-        return this.addChild(layoutElement, i, j, 1, 1, layoutSettings);
+    public <T extends LayoutElement> T addChild(final T child, final int row, final int column, final LayoutSettings cellSettings) {
+        return this.addChild(child, row, column, 1, 1, cellSettings);
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, Consumer<LayoutSettings> consumer) {
-        return this.addChild(layoutElement, i, j, 1, 1, Util.make(this.newCellSettings(), consumer));
+    public <T extends LayoutElement> T addChild(final T child, final int row, final int column, final Consumer<LayoutSettings> layoutSettingsAdjustments) {
+        return this.addChild(child, row, column, 1, 1, Util.make(this.newCellSettings(), layoutSettingsAdjustments));
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, int k, int l) {
-        return this.addChild(layoutElement, i, j, k, l, this.newCellSettings());
+    public <T extends LayoutElement> T addChild(final T child, final int row, final int column, final int rows, final int columns) {
+        return this.addChild(child, row, column, rows, columns, this.newCellSettings());
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, int k, int l, LayoutSettings layoutSettings) {
-        if (k < 1) {
+    public <T extends LayoutElement> T addChild(
+        final T child, final int row, final int column, final int rows, final int columns, final LayoutSettings cellSettings
+    ) {
+        if (rows < 1) {
             throw new IllegalArgumentException("Occupied rows must be at least 1");
         }
 
-        if (l < 1) {
+        if (columns < 1) {
             throw new IllegalArgumentException("Occupied columns must be at least 1");
         }
 
-        this.cellInhabitants.add(new GridLayout.CellInhabitant(layoutElement, i, j, k, l, layoutSettings));
-        this.children.add(layoutElement);
-        return layoutElement;
+        this.cellInhabitants.add(new GridLayout.CellInhabitant(child, row, column, rows, columns, cellSettings));
+        this.children.add(child);
+        return child;
     }
 
-    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, int k, int l, Consumer<LayoutSettings> consumer) {
-        return this.addChild(layoutElement, i, j, k, l, Util.make(this.newCellSettings(), consumer));
+    public <T extends LayoutElement> T addChild(
+        final T child, final int row, final int column, final int rows, final int columns, final Consumer<LayoutSettings> layoutSettingsAdjustments
+    ) {
+        return this.addChild(child, row, column, rows, columns, Util.make(this.newCellSettings(), layoutSettingsAdjustments));
     }
 
-    public GridLayout columnSpacing(int i) {
-        this.columnSpacing = i;
+    public GridLayout columnSpacing(final int columnSpacing) {
+        this.columnSpacing = columnSpacing;
         return this;
     }
 
-    public GridLayout rowSpacing(int i) {
-        this.rowSpacing = i;
+    public GridLayout rowSpacing(final int rowSpacing) {
+        this.rowSpacing = rowSpacing;
         return this;
     }
 
-    public GridLayout spacing(int i) {
-        return this.columnSpacing(i).rowSpacing(i);
+    public GridLayout spacing(final int spacing) {
+        return this.columnSpacing(spacing).rowSpacing(spacing);
     }
 
     @Override
-    public void visitChildren(Consumer<LayoutElement> consumer) {
-        this.children.forEach(consumer);
+    public void visitChildren(final Consumer<LayoutElement> layoutElementVisitor) {
+        this.children.forEach(layoutElementVisitor);
     }
 
     public LayoutSettings newCellSettings() {
@@ -153,23 +157,25 @@ public class GridLayout extends AbstractLayout {
         return this.defaultCellSettings;
     }
 
-    public GridLayout.RowHelper createRowHelper(int i) {
-        return new GridLayout.RowHelper(i);
+    public GridLayout.RowHelper createRowHelper(final int columns) {
+        return new GridLayout.RowHelper(columns);
     }
 
     @Environment(EnvType.CLIENT)
-    static class CellInhabitant extends AbstractLayout.AbstractChildWrapper {
-        final int row;
-        final int column;
-        final int occupiedRows;
-        final int occupiedColumns;
+    private static class CellInhabitant extends AbstractLayout.AbstractChildWrapper {
+        private final int row;
+        private final int column;
+        private final int occupiedRows;
+        private final int occupiedColumns;
 
-        CellInhabitant(LayoutElement layoutElement, int i, int j, int k, int l, LayoutSettings layoutSettings) {
-            super(layoutElement, layoutSettings.getExposed());
-            this.row = i;
-            this.column = j;
-            this.occupiedRows = k;
-            this.occupiedColumns = l;
+        private CellInhabitant(
+            final LayoutElement widget, final int row, final int column, final int occupiedRows, final int occupiedColumns, final LayoutSettings cellSettings
+        ) {
+            super(widget, cellSettings.getExposed());
+            this.row = row;
+            this.column = column;
+            this.occupiedRows = occupiedRows;
+            this.occupiedColumns = occupiedColumns;
         }
 
         public int getLastOccupiedRow() {
@@ -186,33 +192,33 @@ public class GridLayout extends AbstractLayout {
         private final int columns;
         private int index;
 
-        RowHelper(final int i) {
-            this.columns = i;
+        private RowHelper(final int columns) {
+            this.columns = columns;
         }
 
-        public <T extends LayoutElement> T addChild(T layoutElement) {
-            return this.addChild(layoutElement, 1);
+        public <T extends LayoutElement> T addChild(final T widget) {
+            return this.addChild(widget, 1);
         }
 
-        public <T extends LayoutElement> T addChild(T layoutElement, int i) {
-            return this.addChild(layoutElement, i, this.defaultCellSetting());
+        public <T extends LayoutElement> T addChild(final T widget, final int columnWidth) {
+            return this.addChild(widget, columnWidth, this.defaultCellSetting());
         }
 
-        public <T extends LayoutElement> T addChild(T layoutElement, LayoutSettings layoutSettings) {
-            return this.addChild(layoutElement, 1, layoutSettings);
+        public <T extends LayoutElement> T addChild(final T widget, final LayoutSettings layoutSettings) {
+            return this.addChild(widget, 1, layoutSettings);
         }
 
-        public <T extends LayoutElement> T addChild(T layoutElement, int i, LayoutSettings layoutSettings) {
-            int j = this.index / this.columns;
-            int k = this.index % this.columns;
-            if (k + i > this.columns) {
-                j++;
-                k = 0;
+        public <T extends LayoutElement> T addChild(final T widget, final int columnWidth, final LayoutSettings layoutSettings) {
+            int row = this.index / this.columns;
+            int columnBegin = this.index % this.columns;
+            if (columnBegin + columnWidth > this.columns) {
+                row++;
+                columnBegin = 0;
                 this.index = Mth.roundToward(this.index, this.columns);
             }
 
-            this.index += i;
-            return GridLayout.this.addChild(layoutElement, j, k, 1, i, layoutSettings);
+            this.index += columnWidth;
+            return GridLayout.this.addChild(widget, row, columnBegin, 1, columnWidth, layoutSettings);
         }
 
         public GridLayout getGrid() {

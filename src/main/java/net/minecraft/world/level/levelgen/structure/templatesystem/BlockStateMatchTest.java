@@ -5,17 +5,15 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BlockStateMatchTest extends RuleTest {
-    public static final MapCodec<BlockStateMatchTest> CODEC = BlockState.CODEC
-        .fieldOf("block_state")
-        .xmap(BlockStateMatchTest::new, blockStateMatchTest -> blockStateMatchTest.blockState);
+    public static final MapCodec<BlockStateMatchTest> CODEC = BlockState.CODEC.fieldOf("block_state").xmap(BlockStateMatchTest::new, t -> t.blockState);
     private final BlockState blockState;
 
-    public BlockStateMatchTest(BlockState blockState) {
+    public BlockStateMatchTest(final BlockState blockState) {
         this.blockState = blockState;
     }
 
     @Override
-    public boolean test(BlockState blockState, RandomSource randomSource) {
+    public boolean test(final BlockState blockState, final RandomSource random) {
         return blockState == this.blockState;
     }
 

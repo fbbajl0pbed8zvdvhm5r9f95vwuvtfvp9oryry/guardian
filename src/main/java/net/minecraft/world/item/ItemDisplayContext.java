@@ -22,9 +22,9 @@ public enum ItemDisplayContext implements StringRepresentable {
     private final byte id;
     private final String name;
 
-    ItemDisplayContext(final int i, final String string) {
-        this.name = string;
-        this.id = (byte)i;
+    ItemDisplayContext(final int id, final String name) {
+        this.name = name;
+        this.id = (byte)id;
     }
 
     @Override

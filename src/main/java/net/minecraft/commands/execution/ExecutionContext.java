@@ -28,48 +28,36 @@ public class ExecutionContext<T> implements AutoCloseable {
     private final List<CommandQueueEntry<T>> newTopCommands = new ObjectArrayList<>();
     private int currentFrameDepth;
 
-    public ExecutionContext(int i, int j, ProfilerFiller profilerFiller) {
-        this.commandLimit = i;
-        this.forkLimit = j;
-        this.profiler = profilerFiller;
-        this.commandQuota = i;
+    public ExecutionContext(final int commandLimit, final int forkLimit, final ProfilerFiller profiler) {
+        this.commandLimit = commandLimit;
+        this.forkLimit = forkLimit;
+        this.profiler = profiler;
+        this.commandQuota = commandLimit;
     }
 
-    private static <T extends ExecutionCommandSource<T>> Frame createTopFrame(ExecutionContext<T> executionContext, CommandResultCallback commandResultCallback) {
-        if (executionContext.currentFrameDepth == 0) {
-            return new Frame(0, commandResultCallback, executionContext.commandQueue::clear);
+    private static <T extends ExecutionCommandSource<T>> Frame createTopFrame(final ExecutionContext<T> context, final CommandResultCallback frameResult) {
+        if (context.currentFrameDepth == 0) {
+            return new Frame(0, frameResult, context.commandQueue::clear);
         }
 
-        int i = executionContext.currentFrameDepth + 1;
-        return new Frame(i, commandResultCallback, executionContext.frameControlForDepth(i));
+        int reentrantFrameDepth = context.currentFrameDepth + 1;
+        return new Frame(reentrantFrameDepth, frameResult, context.frameControlForDepth(reentrantFrameDepth));
     }
 
     public static <T extends ExecutionCommandSource<T>> void queueInitialFunctionCall(
-        ExecutionContext<T> executionContext,
-        InstantiatedFunction<T> instantiatedFunction,
-        T executionCommandSource,
-        CommandResultCallback commandResultCallback
+        final ExecutionContext<T> context, final InstantiatedFunction<T> function, final T sender, final CommandResultCallback functionReturn
     ) {
-        executionContext.queueNext(
-            new CommandQueueEntry<>(
-                createTopFrame(executionContext, commandResultCallback),
-                new CallFunction<>(instantiatedFunction, executionCommandSource.callback(), false).bind(executionCommandSource)
-            )
-        );
+        context.queueNext(new CommandQueueEntry<>(createTopFrame(context, functionReturn), new CallFunction<>(function, sender.callback(), false).bind(sender)));
     }
 
     public static <T extends ExecutionCommandSource<T>> void queueInitialCommandExecution(
-        ExecutionContext<T> executionContext,
-        String string,
-        ContextChain<T> contextChain,
-        T executionCommandSource,
-        CommandResultCallback commandResultCallback
+        final ExecutionContext<T> context,
+        final String command,
+        final ContextChain<T> executionChain,
+        final T sender,
+        final CommandResultCallback commandReturn
     ) {
-        executionContext.queueNext(
-            new CommandQueueEntry<>(
-                createTopFrame(executionContext, commandResultCallback), new BuildContexts.TopLevel<>(string, contextChain, executionCommandSource)
-            )
-        );
+        context.queueNext(new CommandQueueEntry<>(createTopFrame(context, commandReturn), new BuildContexts.TopLevel<>(command, executionChain, sender)));
     }
 
     private void handleQueueOverflow() {
@@ -78,24 +66,24 @@ public class ExecutionContext<T> implements AutoCloseable {
         this.commandQueue.clear();
     }
 
-    public void queueNext(CommandQueueEntry<T> commandQueueEntry) {
+    public void queueNext(final CommandQueueEntry<T> entry) {
         if (this.newTopCommands.size() + this.commandQueue.size() > 10000000) {
             this.handleQueueOverflow();
         }
 
         if (!this.queueOverflow) {
-            this.newTopCommands.add(commandQueueEntry);
+            this.newTopCommands.add(entry);
         }
     }
 
-    public void discardAtDepthOrHigher(int i) {
-        while (!this.commandQueue.isEmpty() && this.commandQueue.peek().frame().depth() >= i) {
+    public void discardAtDepthOrHigher(final int depthToDiscard) {
+        while (!this.commandQueue.isEmpty() && this.commandQueue.peek().frame().depth() >= depthToDiscard) {
             this.commandQueue.removeFirst();
         }
     }
 
-    public Frame.FrameControl frameControlForDepth(int i) {
-        return () -> this.discardAtDepthOrHigher(i);
+    public Frame.FrameControl frameControlForDepth(final int depthToDiscard) {
+        return () -> this.discardAtDepthOrHigher(depthToDiscard);
     }
 
     public void runCommandQueue() {
@@ -107,13 +95,13 @@ public class ExecutionContext<T> implements AutoCloseable {
                 break;
             }
 
-            CommandQueueEntry<T> commandQueueEntry = this.commandQueue.pollFirst();
-            if (commandQueueEntry == null) {
+            CommandQueueEntry<T> command = this.commandQueue.pollFirst();
+            if (command == null) {
                 return;
             }
 
-            this.currentFrameDepth = commandQueueEntry.frame().depth();
-            commandQueueEntry.execute(this);
+            this.currentFrameDepth = command.frame().depth();
+            command.execute(this);
             if (this.queueOverflow) {
                 LOGGER.error("Command execution stopped due to command queue overflow (max {})", 10000000);
                 break;
@@ -133,8 +121,8 @@ public class ExecutionContext<T> implements AutoCloseable {
         this.newTopCommands.clear();
     }
 
-    public void tracer(@Nullable TraceCallbacks traceCallbacks) {
-        this.tracer = traceCallbacks;
+    public void tracer(final @Nullable TraceCallbacks tracer) {
+        this.tracer = tracer;
     }
 
     public @Nullable TraceCallbacks tracer() {

@@ -9,60 +9,60 @@ public interface FormattedText {
     Optional<Unit> STOP_ITERATION = Optional.of(Unit.INSTANCE);
     FormattedText EMPTY = new FormattedText() {
         @Override
-        public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
+        public <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output) {
             return Optional.empty();
         }
 
         @Override
-        public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
+        public <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style parentStyle) {
             return Optional.empty();
         }
     };
 
-    <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer);
+    <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output);
 
-    <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style);
+    <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style parentStyle);
 
-    static FormattedText of(final String string) {
+    static FormattedText of(final String text) {
         return new FormattedText() {
             @Override
-            public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
-                return contentConsumer.accept(string);
+            public <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output) {
+                return output.accept(text);
             }
 
             @Override
-            public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
-                return styledContentConsumer.accept(style, string);
+            public <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style parentStyle) {
+                return output.accept(parentStyle, text);
             }
         };
     }
 
-    static FormattedText of(final String string, final Style style) {
+    static FormattedText of(final String text, final Style style) {
         return new FormattedText() {
             @Override
-            public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
-                return contentConsumer.accept(string);
+            public <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output) {
+                return output.accept(text);
             }
 
             @Override
-            public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style stylex) {
-                return styledContentConsumer.accept(style.applyTo(style), string);
+            public <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style parentStyle) {
+                return output.accept(style.applyTo(parentStyle), text);
             }
         };
     }
 
-    static FormattedText composite(FormattedText... formattedTexts) {
-        return composite(ImmutableList.copyOf(formattedTexts));
+    static FormattedText composite(final FormattedText... parts) {
+        return composite(ImmutableList.copyOf(parts));
     }
 
-    static FormattedText composite(final List<? extends FormattedText> list) {
+    static FormattedText composite(final List<? extends FormattedText> parts) {
         return new FormattedText() {
             @Override
-            public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
-                for (FormattedText formattedText : list) {
-                    Optional<T> optional = formattedText.visit(contentConsumer);
-                    if (optional.isPresent()) {
-                        return optional;
+            public <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output) {
+                for (FormattedText part : parts) {
+                    Optional<T> result = part.visit(output);
+                    if (result.isPresent()) {
+                        return result;
                     }
                 }
 
@@ -70,11 +70,11 @@ public interface FormattedText {
             }
 
             @Override
-            public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
-                for (FormattedText formattedText : list) {
-                    Optional<T> optional = formattedText.visit(styledContentConsumer, style);
-                    if (optional.isPresent()) {
-                        return optional;
+            public <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style parentStyle) {
+                for (FormattedText part : parts) {
+                    Optional<T> result = part.visit(output, parentStyle);
+                    if (result.isPresent()) {
+                        return result;
                     }
                 }
 
@@ -84,20 +84,20 @@ public interface FormattedText {
     }
 
     default String getString() {
-        StringBuilder stringBuilder = new StringBuilder();
-        this.visit(string -> {
-            stringBuilder.append(string);
+        StringBuilder builder = new StringBuilder();
+        this.visit(contents -> {
+            builder.append(contents);
             return Optional.empty();
         });
-        return stringBuilder.toString();
+        return builder.toString();
     }
 
     interface ContentConsumer<T> {
-        Optional<T> accept(String string);
+        Optional<T> accept(final String contents);
     }
 
     interface StyledContentConsumer<T> {
-        Optional<T> accept(Style style, String string);
+        Optional<T> accept(final Style style, final String contents);
     }
 }
 

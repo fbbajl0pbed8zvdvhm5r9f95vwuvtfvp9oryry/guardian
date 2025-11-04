@@ -11,43 +11,43 @@ import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 
 @Environment(EnvType.CLIENT)
 public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRenderState> extends EntityRenderer<T, S> {
     private final ArrowModel model;
 
-    public ArrowRenderer(EntityRendererProvider.Context context) {
+    public ArrowRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.model = new ArrowModel(context.bakeLayer(ModelLayers.ARROW));
     }
 
-    public void submit(S arrowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(final S state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(arrowRenderState.yRot - 90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(arrowRenderState.xRot));
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot));
         submitNodeCollector.submitModel(
             this.model,
-            arrowRenderState,
+            state,
             poseStack,
-            RenderTypes.entityCutout(this.getTextureLocation(arrowRenderState)),
-            arrowRenderState.lightCoords,
+            RenderTypes.entityCutout(this.getTextureLocation(state)),
+            state.lightCoords,
             OverlayTexture.NO_OVERLAY,
-            arrowRenderState.outlineColor,
+            state.outlineColor,
             null
         );
         poseStack.popPose();
-        super.submit(arrowRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
-    protected abstract ResourceLocation getTextureLocation(S arrowRenderState);
+    protected abstract Identifier getTextureLocation(S state);
 
-    public void extractRenderState(T abstractArrow, S arrowRenderState, float f) {
-        super.extractRenderState(abstractArrow, arrowRenderState, f);
-        arrowRenderState.xRot = abstractArrow.getXRot(f);
-        arrowRenderState.yRot = abstractArrow.getYRot(f);
-        arrowRenderState.shake = abstractArrow.shakeTime - f;
+    public void extractRenderState(final T entity, final S state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.xRot = entity.getXRot(partialTicks);
+        state.yRot = entity.getYRot(partialTicks);
+        state.shake = entity.shakeTime - partialTicks;
     }
 }
 

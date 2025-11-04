@@ -18,35 +18,33 @@ class InfestedMobEffect extends MobEffect {
     private final float chanceToSpawn;
     private final ToIntFunction<RandomSource> spawnedCount;
 
-    protected InfestedMobEffect(MobEffectCategory mobEffectCategory, int i, float f, ToIntFunction<RandomSource> toIntFunction) {
-        super(mobEffectCategory, i, ParticleTypes.INFESTED);
-        this.chanceToSpawn = f;
-        this.spawnedCount = toIntFunction;
+    protected InfestedMobEffect(final MobEffectCategory category, final int color, final float chanceToSpawn, final ToIntFunction<RandomSource> spawnedCount) {
+        super(category, color, ParticleTypes.INFESTED);
+        this.chanceToSpawn = chanceToSpawn;
+        this.spawnedCount = spawnedCount;
     }
 
     @Override
-    public void onMobHurt(ServerLevel serverLevel, LivingEntity livingEntity, int i, DamageSource damageSource, float f) {
-        if (livingEntity.getRandom().nextFloat() <= this.chanceToSpawn) {
-            int j = this.spawnedCount.applyAsInt(livingEntity.getRandom());
+    public void onMobHurt(final ServerLevel level, final LivingEntity mob, final int amplifier, final DamageSource source, final float damage) {
+        if (mob.getRandom().nextFloat() <= this.chanceToSpawn) {
+            int count = this.spawnedCount.applyAsInt(mob.getRandom());
 
-            for (int k = 0; k < j; k++) {
-                this.spawnSilverfish(
-                    serverLevel, livingEntity, livingEntity.getX(), livingEntity.getY() + livingEntity.getBbHeight() / 2.0, livingEntity.getZ()
-                );
+            for (int i = 0; i < count; i++) {
+                this.spawnSilverfish(level, mob, mob.getX(), mob.getY() + mob.getBbHeight() / 2.0, mob.getZ());
             }
         }
     }
 
-    private void spawnSilverfish(ServerLevel serverLevel, LivingEntity livingEntity, double d, double e, double f) {
-        Silverfish silverfish = EntityType.SILVERFISH.create(serverLevel, EntitySpawnReason.TRIGGERED);
+    private void spawnSilverfish(final ServerLevel level, final LivingEntity mob, final double x, final double y, final double z) {
+        Silverfish silverfish = EntityType.SILVERFISH.create(level, EntitySpawnReason.TRIGGERED);
         if (silverfish != null) {
-            RandomSource randomSource = livingEntity.getRandom();
-            float g = (float) (Math.PI / 2);
-            float h = Mth.randomBetween(randomSource, (float) (-Math.PI / 2), (float) (Math.PI / 2));
-            Vector3f vector3f = livingEntity.getLookAngle().toVector3f().mul(0.3F).mul(1.0F, 1.5F, 1.0F).rotateY(h);
-            silverfish.snapTo(d, e, f, serverLevel.getRandom().nextFloat() * 360.0F, 0.0F);
-            silverfish.setDeltaMovement(new Vec3(vector3f));
-            serverLevel.addFreshEntity(silverfish);
+            RandomSource random = mob.getRandom();
+            float angle = (float) (Math.PI / 2);
+            float randomAngle = Mth.randomBetween(random, (float) (-Math.PI / 2), (float) (Math.PI / 2));
+            Vector3f viewDirection = mob.getLookAngle().toVector3f().mul(0.3F).mul(1.0F, 1.5F, 1.0F).rotateY(randomAngle);
+            silverfish.snapTo(x, y, z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+            silverfish.setDeltaMovement(new Vec3(viewDirection));
+            level.addFreshEntity(silverfish);
             silverfish.playSound(SoundEvents.SILVERFISH_HURT);
         }
     }

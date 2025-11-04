@@ -32,32 +32,32 @@ public class HoeItem extends Item {
             Blocks.COARSE_DIRT,
             Pair.of(HoeItem::onlyIfAirAbove, changeIntoState(Blocks.DIRT.defaultBlockState())),
             Blocks.ROOTED_DIRT,
-            Pair.of(useOnContext -> true, changeIntoStateAndDropItem(Blocks.DIRT.defaultBlockState(), Items.HANGING_ROOTS))
+            Pair.of(context -> true, changeIntoStateAndDropItem(Blocks.DIRT.defaultBlockState(), Items.HANGING_ROOTS))
         )
     );
 
-    public HoeItem(ToolMaterial toolMaterial, float f, float g, Item.Properties properties) {
-        super(properties.hoe(toolMaterial, f, g));
+    public HoeItem(final ToolMaterial material, final float attackDamageBaseline, final float attackSpeedBaseline, final Item.Properties properties) {
+        super(properties.hoe(material, attackDamageBaseline, attackSpeedBaseline));
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> pair = TILLABLES.get(level.getBlockState(blockPos).getBlock());
-        if (pair == null) {
+    public InteractionResult useOn(final UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> logicPair = TILLABLES.get(level.getBlockState(pos).getBlock());
+        if (logicPair == null) {
             return InteractionResult.PASS;
         }
 
-        Predicate<UseOnContext> predicate = pair.getFirst();
-        Consumer<UseOnContext> consumer = pair.getSecond();
-        if (predicate.test(useOnContext)) {
-            Player player = useOnContext.getPlayer();
-            level.playSound(player, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
+        Predicate<UseOnContext> predicate = logicPair.getFirst();
+        Consumer<UseOnContext> action = logicPair.getSecond();
+        if (predicate.test(context)) {
+            Player player = context.getPlayer();
+            level.playSound(player, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (!level.isClientSide()) {
-                consumer.accept(useOnContext);
+                action.accept(context);
                 if (player != null) {
-                    useOnContext.getItemInHand().hurtAndBreak(1, player, useOnContext.getHand().asEquipmentSlot());
+                    context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
                 }
             }
 
@@ -67,23 +67,23 @@ public class HoeItem extends Item {
         }
     }
 
-    public static Consumer<UseOnContext> changeIntoState(BlockState blockState) {
-        return useOnContext -> {
-            useOnContext.getLevel().setBlock(useOnContext.getClickedPos(), blockState, 11);
-            useOnContext.getLevel().gameEvent(GameEvent.BLOCK_CHANGE, useOnContext.getClickedPos(), GameEvent.Context.of(useOnContext.getPlayer(), blockState));
+    public static Consumer<UseOnContext> changeIntoState(final BlockState state) {
+        return context -> {
+            context.getLevel().setBlock(context.getClickedPos(), state, 11);
+            context.getLevel().gameEvent(GameEvent.BLOCK_CHANGE, context.getClickedPos(), GameEvent.Context.of(context.getPlayer(), state));
         };
     }
 
-    public static Consumer<UseOnContext> changeIntoStateAndDropItem(BlockState blockState, ItemLike itemLike) {
-        return useOnContext -> {
-            useOnContext.getLevel().setBlock(useOnContext.getClickedPos(), blockState, 11);
-            useOnContext.getLevel().gameEvent(GameEvent.BLOCK_CHANGE, useOnContext.getClickedPos(), GameEvent.Context.of(useOnContext.getPlayer(), blockState));
-            Block.popResourceFromFace(useOnContext.getLevel(), useOnContext.getClickedPos(), useOnContext.getClickedFace(), new ItemStack(itemLike));
+    public static Consumer<UseOnContext> changeIntoStateAndDropItem(final BlockState state, final ItemLike item) {
+        return context -> {
+            context.getLevel().setBlock(context.getClickedPos(), state, 11);
+            context.getLevel().gameEvent(GameEvent.BLOCK_CHANGE, context.getClickedPos(), GameEvent.Context.of(context.getPlayer(), state));
+            Block.popResourceFromFace(context.getLevel(), context.getClickedPos(), context.getClickedFace(), new ItemStack(item));
         };
     }
 
-    public static boolean onlyIfAirAbove(UseOnContext useOnContext) {
-        return useOnContext.getClickedFace() != Direction.DOWN && useOnContext.getLevel().getBlockState(useOnContext.getClickedPos().above()).isAir();
+    public static boolean onlyIfAirAbove(final UseOnContext context) {
+        return context.getClickedFace() != Direction.DOWN && context.getLevel().getBlockState(context.getClickedPos().above()).isAir();
     }
 }
 

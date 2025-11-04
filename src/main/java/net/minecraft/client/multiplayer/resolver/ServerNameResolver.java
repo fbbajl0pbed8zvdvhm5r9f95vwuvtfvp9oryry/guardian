@@ -15,21 +15,21 @@ public class ServerNameResolver {
     private final AddressCheck addressCheck;
 
     @VisibleForTesting
-    ServerNameResolver(ServerAddressResolver serverAddressResolver, ServerRedirectHandler serverRedirectHandler, AddressCheck addressCheck) {
-        this.resolver = serverAddressResolver;
-        this.redirectHandler = serverRedirectHandler;
+    ServerNameResolver(final ServerAddressResolver resolver, final ServerRedirectHandler redirectHandler, final AddressCheck addressCheck) {
+        this.resolver = resolver;
+        this.redirectHandler = redirectHandler;
         this.addressCheck = addressCheck;
     }
 
-    public Optional<ResolvedServerAddress> resolveAddress(ServerAddress serverAddress) {
-        Optional<ResolvedServerAddress> optional = this.resolver.resolve(serverAddress);
-        if ((!optional.isPresent() || this.addressCheck.isAllowed(optional.get())) && this.addressCheck.isAllowed(serverAddress)) {
-            Optional<ServerAddress> optional2 = this.redirectHandler.lookupRedirect(serverAddress);
-            if (optional2.isPresent()) {
-                optional = this.resolver.resolve(optional2.get()).filter(this.addressCheck::isAllowed);
+    public Optional<ResolvedServerAddress> resolveAddress(final ServerAddress address) {
+        Optional<ResolvedServerAddress> resolvedAddress = this.resolver.resolve(address);
+        if ((!resolvedAddress.isPresent() || this.addressCheck.isAllowed(resolvedAddress.get())) && this.addressCheck.isAllowed(address)) {
+            Optional<ServerAddress> redirectedAddress = this.redirectHandler.lookupRedirect(address);
+            if (redirectedAddress.isPresent()) {
+                resolvedAddress = this.resolver.resolve(redirectedAddress.get()).filter(this.addressCheck::isAllowed);
             }
 
-            return optional;
+            return resolvedAddress;
         } else {
             return Optional.empty();
         }

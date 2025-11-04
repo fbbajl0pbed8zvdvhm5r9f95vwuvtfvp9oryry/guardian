@@ -20,13 +20,13 @@ public class AllMissingGlyphProvider implements GlyphProvider {
         }
 
         @Override
-        public BakedGlyph bake(UnbakedGlyph.Stitcher stitcher) {
+        public BakedGlyph bake(final UnbakedGlyph.Stitcher stitcher) {
             return stitcher.getMissing();
         }
     };
 
     @Override
-    public @Nullable UnbakedGlyph getGlyph(int i) {
+    public @Nullable UnbakedGlyph getGlyph(final int codepoint) {
         return MISSING_INSTANCE;
     }
 

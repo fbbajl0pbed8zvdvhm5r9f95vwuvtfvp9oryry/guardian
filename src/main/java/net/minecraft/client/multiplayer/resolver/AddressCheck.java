@@ -11,27 +11,27 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface AddressCheck {
-    boolean isAllowed(ResolvedServerAddress resolvedServerAddress);
+    boolean isAllowed(ResolvedServerAddress address);
 
-    boolean isAllowed(ServerAddress serverAddress);
+    boolean isAllowed(ServerAddress address);
 
     static AddressCheck createFromService() {
-        final ImmutableList<Predicate<String>> immutableList = Streams.stream(ServiceLoader.load(BlockListSupplier.class))
+        final ImmutableList<Predicate<String>> blockLists = Streams.stream(ServiceLoader.load(BlockListSupplier.class))
             .map(BlockListSupplier::createBlockList)
             .filter(Objects::nonNull)
             .collect(ImmutableList.toImmutableList());
         return new AddressCheck() {
             @Override
-            public boolean isAllowed(ResolvedServerAddress resolvedServerAddress) {
-                String string = resolvedServerAddress.getHostName();
-                String string2 = resolvedServerAddress.getHostIp();
-                return immutableList.stream().noneMatch(predicate -> predicate.test(string) || predicate.test(string2));
+            public boolean isAllowed(final ResolvedServerAddress address) {
+                String hostName = address.getHostName();
+                String hostIp = address.getHostIp();
+                return blockLists.stream().noneMatch(p -> p.test(hostName) || p.test(hostIp));
             }
 
             @Override
-            public boolean isAllowed(ServerAddress serverAddress) {
-                String string = serverAddress.getHost();
-                return immutableList.stream().noneMatch(predicate -> predicate.test(string));
+            public boolean isAllowed(final ServerAddress address) {
+                String hostName = address.getHost();
+                return blockLists.stream().noneMatch(p -> p.test(hostName));
             }
         };
     }

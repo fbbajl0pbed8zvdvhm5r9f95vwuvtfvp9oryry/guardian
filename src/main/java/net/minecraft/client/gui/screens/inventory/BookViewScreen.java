@@ -22,7 +22,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -40,7 +40,7 @@ public class BookViewScreen extends Screen {
     private static final Component TITLE = Component.translatable("book.view.title");
     private static final Style PAGE_TEXT_STYLE = Style.EMPTY.withoutShadow().withColor(-16777216);
     public static final BookViewScreen.BookAccess EMPTY_ACCESS = new BookViewScreen.BookAccess(List.of());
-    public static final ResourceLocation BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/book.png");
+    public static final Identifier BOOK_LOCATION = Identifier.withDefaultNamespace("textures/gui/book.png");
     protected static final int TEXT_WIDTH = 114;
     protected static final int TEXT_HEIGHT = 128;
     protected static final int IMAGE_WIDTH = 192;
@@ -58,7 +58,7 @@ public class BookViewScreen extends Screen {
     private PageButton backButton;
     private final boolean playTurnSound;
 
-    public BookViewScreen(BookViewScreen.BookAccess bookAccess) {
+    public BookViewScreen(final BookViewScreen.BookAccess bookAccess) {
         this(bookAccess, true);
     }
 
@@ -66,23 +66,23 @@ public class BookViewScreen extends Screen {
         this(EMPTY_ACCESS, false);
     }
 
-    private BookViewScreen(BookViewScreen.BookAccess bookAccess, boolean bl) {
+    private BookViewScreen(final BookViewScreen.BookAccess bookAccess, final boolean playTurnSound) {
         super(TITLE);
         this.bookAccess = bookAccess;
-        this.playTurnSound = bl;
+        this.playTurnSound = playTurnSound;
     }
 
-    public void setBookAccess(BookViewScreen.BookAccess bookAccess) {
+    public void setBookAccess(final BookViewScreen.BookAccess bookAccess) {
         this.bookAccess = bookAccess;
         this.currentPage = Mth.clamp(this.currentPage, 0, bookAccess.getPageCount());
         this.updateButtonVisibility();
         this.cachedPage = -1;
     }
 
-    public boolean setPage(int i) {
-        int j = Mth.clamp(i, 0, this.bookAccess.getPageCount() - 1);
-        if (j != this.currentPage) {
-            this.currentPage = j;
+    public boolean setPage(final int page) {
+        int clampedPage = Mth.clamp(page, 0, this.bookAccess.getPageCount() - 1);
+        if (clampedPage != this.currentPage) {
+            this.currentPage = clampedPage;
             this.updateButtonVisibility();
             this.cachedPage = -1;
             return true;
@@ -91,8 +91,8 @@ public class BookViewScreen extends Screen {
         }
     }
 
-    protected boolean forcePage(int i) {
-        return this.setPage(i);
+    protected boolean forcePage(final int page) {
+        return this.setPage(page);
     }
 
     @Override
@@ -117,10 +117,10 @@ public class BookViewScreen extends Screen {
     }
 
     protected void createPageControlButtons() {
-        int i = this.backgroundLeft();
-        int j = this.backgroundTop();
-        this.forwardButton = this.addRenderableWidget(new PageButton(i + 116, j + 157, true, button -> this.pageForward(), this.playTurnSound));
-        this.backButton = this.addRenderableWidget(new PageButton(i + 43, j + 157, false, button -> this.pageBack(), this.playTurnSound));
+        int left = this.backgroundLeft();
+        int top = this.backgroundTop();
+        this.forwardButton = this.addRenderableWidget(new PageButton(left + 116, top + 157, true, button -> this.pageForward(), this.playTurnSound));
+        this.backButton = this.addRenderableWidget(new PageButton(left + 43, top + 157, false, button -> this.pageBack(), this.playTurnSound));
         this.updateButtonVisibility();
     }
 
@@ -150,17 +150,17 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (super.keyPressed(keyEvent)) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (super.keyPressed(event)) {
             return true;
         }
 
-        switch (keyEvent.key()) {
+        switch (event.key()) {
             case 266:
-                this.backButton.onPress(keyEvent);
+                this.backButton.onPress(event);
                 return true;
             case 267:
-                this.forwardButton.onPress(keyEvent);
+                this.forwardButton.onPress(event);
                 return true;
             default:
                 return false;
@@ -168,37 +168,37 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        this.visitText(guiGraphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR), false);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        this.visitText(graphics.textRenderer(GuiGraphics.HoveredTextEffects.TOOLTIP_AND_CURSOR), false);
     }
 
-    private void visitText(ActiveTextCollector activeTextCollector, boolean bl) {
+    private void visitText(final ActiveTextCollector collector, final boolean clickableOnly) {
         if (this.cachedPage != this.currentPage) {
-            FormattedText formattedText = ComponentUtils.mergeStyles(this.bookAccess.getPage(this.currentPage), PAGE_TEXT_STYLE);
-            this.cachedPageComponents = this.font.split(formattedText, 114);
+            FormattedText pageText = ComponentUtils.mergeStyles(this.bookAccess.getPage(this.currentPage), PAGE_TEXT_STYLE);
+            this.cachedPageComponents = this.font.split(pageText, 114);
             this.pageMsg = this.getPageNumberMessage();
             this.cachedPage = this.currentPage;
         }
 
-        int i = this.backgroundLeft();
-        int j = this.backgroundTop();
-        if (!bl) {
-            activeTextCollector.accept(TextAlignment.RIGHT, i + 148, j + 16, this.pageMsg);
+        int left = this.backgroundLeft();
+        int top = this.backgroundTop();
+        if (!clickableOnly) {
+            collector.accept(TextAlignment.RIGHT, left + 148, top + 16, this.pageMsg);
         }
 
-        int k = Math.min(128 / 9, this.cachedPageComponents.size());
+        int shownLines = Math.min(128 / 9, this.cachedPageComponents.size());
 
-        for (int l = 0; l < k; l++) {
-            FormattedCharSequence formattedCharSequence = this.cachedPageComponents.get(l);
-            activeTextCollector.accept(i + 36, j + 30 + l * 9, formattedCharSequence);
+        for (int i = 0; i < shownLines; i++) {
+            FormattedCharSequence component = this.cachedPageComponents.get(i);
+            collector.accept(left + 36, top + 30 + i * 9, component);
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.renderBackground(guiGraphics, i, j, f);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_LOCATION, this.backgroundLeft(), this.backgroundTop(), 0.0F, 0.0F, 192, 192, 256, 256);
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.renderBackground(graphics, mouseX, mouseY, a);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_LOCATION, this.backgroundLeft(), this.backgroundTop(), 0.0F, 0.0F, 192, 192, 256, 256);
     }
 
     private int backgroundLeft() {
@@ -214,37 +214,35 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        if (mouseButtonEvent.button() == 0) {
-            ActiveTextCollector.ClickableStyleFinder clickableStyleFinder = new ActiveTextCollector.ClickableStyleFinder(
-                this.font, (int)mouseButtonEvent.x(), (int)mouseButtonEvent.y()
-            );
-            this.visitText(clickableStyleFinder, true);
-            Style style = clickableStyleFinder.result();
-            if (style != null && this.handleClickEvent(style.getClickEvent())) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        if (event.button() == 0) {
+            ActiveTextCollector.ClickableStyleFinder finder = new ActiveTextCollector.ClickableStyleFinder(this.font, (int)event.x(), (int)event.y());
+            this.visitText(finder, true);
+            Style clickedStyle = finder.result();
+            if (clickedStyle != null && this.handleClickEvent(clickedStyle.getClickEvent())) {
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseButtonEvent, bl);
+        return super.mouseClicked(event, doubleClick);
     }
 
-    protected boolean handleClickEvent(@Nullable ClickEvent clickEvent) {
-        if (clickEvent == null) {
+    protected boolean handleClickEvent(final @Nullable ClickEvent event) {
+        if (event == null) {
             return false;
         }
 
-        LocalPlayer localPlayer = Objects.requireNonNull(this.minecraft.player, "Player not available");
-        switch (clickEvent) {
-            case ClickEvent.ChangePage(int i):
-                this.forcePage(i - 1);
+        LocalPlayer player = Objects.requireNonNull(this.minecraft.player, "Player not available");
+        switch (event) {
+            case ClickEvent.ChangePage(int page):
+                this.forcePage(page - 1);
                 break;
-            case ClickEvent.RunCommand(String string):
+            case ClickEvent.RunCommand(String command):
                 this.closeContainerOnServer();
-                clickCommandAction(localPlayer, string, null);
+                clickCommandAction(player, command, null);
                 break;
             default:
-                defaultHandleGameClickEvent(clickEvent, this.minecraft, this);
+                defaultHandleGameClickEvent(event, this.minecraft, this);
         }
 
         return true;
@@ -264,19 +262,19 @@ public class BookViewScreen extends Screen {
             return this.pages.size();
         }
 
-        public Component getPage(int i) {
-            return i >= 0 && i < this.getPageCount() ? this.pages.get(i) : CommonComponents.EMPTY;
+        public Component getPage(final int page) {
+            return page >= 0 && page < this.getPageCount() ? this.pages.get(page) : CommonComponents.EMPTY;
         }
 
-        public static BookViewScreen.@Nullable BookAccess fromItem(ItemStack itemStack) {
-            boolean bl = Minecraft.getInstance().isTextFilteringEnabled();
-            WrittenBookContent writtenBookContent = itemStack.get(DataComponents.WRITTEN_BOOK_CONTENT);
-            if (writtenBookContent != null) {
-                return new BookViewScreen.BookAccess(writtenBookContent.getPages(bl));
+        public static BookViewScreen.@Nullable BookAccess fromItem(final ItemStack itemStack) {
+            boolean filterEnabled = Minecraft.getInstance().isTextFilteringEnabled();
+            WrittenBookContent writtenContent = itemStack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+            if (writtenContent != null) {
+                return new BookViewScreen.BookAccess(writtenContent.getPages(filterEnabled));
             }
 
-            WritableBookContent writableBookContent = itemStack.get(DataComponents.WRITABLE_BOOK_CONTENT);
-            return writableBookContent != null ? new BookViewScreen.BookAccess(writableBookContent.getPages(bl).map(Component::literal).toList()) : null;
+            WritableBookContent writableContent = itemStack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+            return writableContent != null ? new BookViewScreen.BookAccess(writableContent.getPages(filterEnabled).map(Component::literal).toList()) : null;
         }
     }
 }

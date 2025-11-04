@@ -26,7 +26,7 @@ public class IronBarsBlock extends CrossCollisionBlock {
         return CODEC;
     }
 
-    protected IronBarsBlock(BlockBehaviour.Properties properties) {
+    protected IronBarsBlock(final BlockBehaviour.Properties properties) {
         super(2.0F, 16.0F, 2.0F, 16.0F, 16.0F, properties);
         this.registerDefaultState(
             this.stateDefinition.any().setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false).setValue(WATERLOGGED, false)
@@ -34,75 +34,76 @@ public class IronBarsBlock extends CrossCollisionBlock {
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockGetter blockGetter = blockPlaceContext.getLevel();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        BlockPos blockPos2 = blockPos.north();
-        BlockPos blockPos3 = blockPos.south();
-        BlockPos blockPos4 = blockPos.west();
-        BlockPos blockPos5 = blockPos.east();
-        BlockState blockState = blockGetter.getBlockState(blockPos2);
-        BlockState blockState2 = blockGetter.getBlockState(blockPos3);
-        BlockState blockState3 = blockGetter.getBlockState(blockPos4);
-        BlockState blockState4 = blockGetter.getBlockState(blockPos5);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockGetter level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        BlockPos north = pos.north();
+        BlockPos south = pos.south();
+        BlockPos west = pos.west();
+        BlockPos east = pos.east();
+        BlockState northState = level.getBlockState(north);
+        BlockState southState = level.getBlockState(south);
+        BlockState westState = level.getBlockState(west);
+        BlockState eastState = level.getBlockState(east);
         return this.defaultBlockState()
-            .setValue(NORTH, this.attachsTo(blockState, blockState.isFaceSturdy(blockGetter, blockPos2, Direction.SOUTH)))
-            .setValue(SOUTH, this.attachsTo(blockState2, blockState2.isFaceSturdy(blockGetter, blockPos3, Direction.NORTH)))
-            .setValue(WEST, this.attachsTo(blockState3, blockState3.isFaceSturdy(blockGetter, blockPos4, Direction.EAST)))
-            .setValue(EAST, this.attachsTo(blockState4, blockState4.isFaceSturdy(blockGetter, blockPos5, Direction.WEST)))
-            .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+            .setValue(NORTH, this.attachsTo(northState, northState.isFaceSturdy(level, north, Direction.SOUTH)))
+            .setValue(SOUTH, this.attachsTo(southState, southState.isFaceSturdy(level, south, Direction.NORTH)))
+            .setValue(WEST, this.attachsTo(westState, westState.isFaceSturdy(level, west, Direction.EAST)))
+            .setValue(EAST, this.attachsTo(eastState, eastState.isFaceSturdy(level, east, Direction.WEST)))
+            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return direction.getAxis().isHorizontal()
-            ? blockState.setValue(
-                PROPERTY_BY_DIRECTION.get(direction), this.attachsTo(blockState2, blockState2.isFaceSturdy(levelReader, blockPos2, direction.getOpposite()))
+        return directionToNeighbour.getAxis().isHorizontal()
+            ? state.setValue(
+                PROPERTY_BY_DIRECTION.get(directionToNeighbour),
+                this.attachsTo(neighbourState, neighbourState.isFaceSturdy(level, neighbourPos, directionToNeighbour.getOpposite()))
             )
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected VoxelShape getVisualShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getVisualShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return Shapes.empty();
     }
 
     @Override
-    protected boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
-        if (blockState2.is(this)
-            || blockState2.is(BlockTags.BARS) && blockState.is(BlockTags.BARS) && blockState2.hasProperty(PROPERTY_BY_DIRECTION.get(direction.getOpposite()))) {
+    protected boolean skipRendering(final BlockState state, final BlockState neighborState, final Direction direction) {
+        if (neighborState.is(this)
+            || neighborState.is(BlockTags.BARS) && state.is(BlockTags.BARS) && neighborState.hasProperty(PROPERTY_BY_DIRECTION.get(direction.getOpposite()))) {
             if (!direction.getAxis().isHorizontal()) {
                 return true;
             }
 
-            if (blockState.getValue(PROPERTY_BY_DIRECTION.get(direction)) && blockState2.getValue(PROPERTY_BY_DIRECTION.get(direction.getOpposite()))) {
+            if (state.getValue(PROPERTY_BY_DIRECTION.get(direction)) && neighborState.getValue(PROPERTY_BY_DIRECTION.get(direction.getOpposite()))) {
                 return true;
             }
         }
 
-        return super.skipRendering(blockState, blockState2, direction);
+        return super.skipRendering(state, neighborState, direction);
     }
 
-    public final boolean attachsTo(BlockState blockState, boolean bl) {
-        return !isExceptionForConnection(blockState) && bl || blockState.getBlock() instanceof IronBarsBlock || blockState.is(BlockTags.WALLS);
+    public final boolean attachsTo(final BlockState state, final boolean faceSolid) {
+        return !isExceptionForConnection(state) && faceSolid || state.getBlock() instanceof IronBarsBlock || state.is(BlockTags.WALLS);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, WEST, SOUTH, WATERLOGGED);
     }
 }

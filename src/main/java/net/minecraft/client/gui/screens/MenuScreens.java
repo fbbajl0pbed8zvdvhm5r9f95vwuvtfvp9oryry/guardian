@@ -40,39 +40,39 @@ public class MenuScreens {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<MenuType<?>, MenuScreens.ScreenConstructor<?, ?>> SCREENS = Maps.newHashMap();
 
-    public static <T extends AbstractContainerMenu> void create(MenuType<T> menuType, Minecraft minecraft, int i, Component component) {
-        MenuScreens.ScreenConstructor<T, ?> screenConstructor = getConstructor(menuType);
-        if (screenConstructor == null) {
-            LOGGER.warn("Failed to create screen for menu type: {}", BuiltInRegistries.MENU.getKey(menuType));
+    public static <T extends AbstractContainerMenu> void create(final MenuType<T> type, final Minecraft minecraft, final int containerId, final Component title) {
+        MenuScreens.ScreenConstructor<T, ?> constructor = getConstructor(type);
+        if (constructor == null) {
+            LOGGER.warn("Failed to create screen for menu type: {}", BuiltInRegistries.MENU.getKey(type));
         } else {
-            screenConstructor.fromPacket(component, menuType, minecraft, i);
+            constructor.fromPacket(title, type, minecraft, containerId);
         }
     }
 
-    private static <T extends AbstractContainerMenu> MenuScreens.@Nullable ScreenConstructor<T, ?> getConstructor(MenuType<T> menuType) {
-        return (MenuScreens.ScreenConstructor<T, ?>)SCREENS.get(menuType);
+    private static <T extends AbstractContainerMenu> MenuScreens.@Nullable ScreenConstructor<T, ?> getConstructor(final MenuType<T> type) {
+        return (MenuScreens.ScreenConstructor<T, ?>)SCREENS.get(type);
     }
 
     private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
-        MenuType<? extends M> menuType, MenuScreens.ScreenConstructor<M, U> screenConstructor
+        final MenuType<? extends M> type, final MenuScreens.ScreenConstructor<M, U> factory
     ) {
-        MenuScreens.ScreenConstructor<?, ?> screenConstructor2 = SCREENS.put(menuType, screenConstructor);
-        if (screenConstructor2 != null) {
-            throw new IllegalStateException("Duplicate registration for " + BuiltInRegistries.MENU.getKey(menuType));
+        MenuScreens.ScreenConstructor<?, ?> prev = SCREENS.put(type, factory);
+        if (prev != null) {
+            throw new IllegalStateException("Duplicate registration for " + BuiltInRegistries.MENU.getKey(type));
         }
     }
 
     public static boolean selfTest() {
-        boolean bl = false;
+        boolean failed = false;
 
         for (MenuType<?> menuType : BuiltInRegistries.MENU) {
             if (!SCREENS.containsKey(menuType)) {
                 LOGGER.debug("Menu {} has no matching screen", BuiltInRegistries.MENU.getKey(menuType));
-                bl = true;
+                failed = true;
             }
         }
 
-        return bl;
+        return failed;
     }
 
     static {
@@ -104,14 +104,14 @@ public class MenuScreens {
     }
 
     @Environment(EnvType.CLIENT)
-    interface ScreenConstructor<T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> {
-        default void fromPacket(Component component, MenuType<T> menuType, Minecraft minecraft, int i) {
-            U screen = this.create(menuType.create(i, minecraft.player.getInventory()), minecraft.player.getInventory(), component);
+    private interface ScreenConstructor<T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> {
+        default void fromPacket(final Component title, final MenuType<T> type, final Minecraft minecraft, final int containerId) {
+            U screen = this.create(type.create(containerId, minecraft.player.getInventory()), minecraft.player.getInventory(), title);
             minecraft.player.containerMenu = screen.getMenu();
             minecraft.setScreen(screen);
         }
 
-        U create(T abstractContainerMenu, Inventory inventory, Component component);
+        U create(T menu, Inventory inventory, final Component title);
     }
 }
 

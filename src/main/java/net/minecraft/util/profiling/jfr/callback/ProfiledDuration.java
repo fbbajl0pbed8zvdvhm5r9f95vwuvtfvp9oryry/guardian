@@ -2,6 +2,6 @@ package net.minecraft.util.profiling.jfr.callback;
 
 @FunctionalInterface
 public interface ProfiledDuration {
-    void finish(boolean bl);
+    void finish(boolean success);
 }
 

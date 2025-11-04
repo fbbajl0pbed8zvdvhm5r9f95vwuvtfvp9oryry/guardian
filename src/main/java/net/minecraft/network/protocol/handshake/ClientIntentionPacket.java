@@ -15,15 +15,15 @@ public record ClientIntentionPacket(int protocolVersion, String hostName, int po
     public ClientIntentionPacket {
     }
 
-    private ClientIntentionPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt(), friendlyByteBuf.readUtf(255), friendlyByteBuf.readUnsignedShort(), ClientIntent.byId(friendlyByteBuf.readVarInt()));
+    private ClientIntentionPacket(final FriendlyByteBuf input) {
+        this(input.readVarInt(), input.readUtf(255), input.readUnsignedShort(), ClientIntent.byId(input.readVarInt()));
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.protocolVersion);
-        friendlyByteBuf.writeUtf(this.hostName);
-        friendlyByteBuf.writeShort(this.port);
-        friendlyByteBuf.writeVarInt(this.intention.id());
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.protocolVersion);
+        output.writeUtf(this.hostName);
+        output.writeShort(this.port);
+        output.writeVarInt(this.intention.id());
     }
 
     @Override
@@ -31,8 +31,8 @@ public record ClientIntentionPacket(int protocolVersion, String hostName, int po
         return HandshakePacketTypes.CLIENT_INTENTION;
     }
 
-    public void handle(ServerHandshakePacketListener serverHandshakePacketListener) {
-        serverHandshakePacketListener.handleIntention(this);
+    public void handle(final ServerHandshakePacketListener listener) {
+        listener.handleIntention(this);
     }
 
     @Override

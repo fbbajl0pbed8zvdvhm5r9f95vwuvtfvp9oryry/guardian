@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SelectItemModelProperty<T> {
-    @Nullable T get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext);
+    @Nullable T get(ItemStack itemStack, @Nullable ClientLevel level, @Nullable LivingEntity owner, int seed, ItemDisplayContext displayContext);
 
     Codec<T> valueCodec();
 
@@ -27,42 +27,40 @@ public interface SelectItemModelProperty<T> {
 
     @Environment(EnvType.CLIENT)
     record Type<P extends SelectItemModelProperty<T>, T>(MapCodec<SelectItemModel.UnbakedSwitch<P, T>> switchCodec) {
-        public static <P extends SelectItemModelProperty<T>, T> SelectItemModelProperty.Type<P, T> create(MapCodec<P> mapCodec, Codec<T> codec) {
-            MapCodec<SelectItemModel.UnbakedSwitch<P, T>> mapCodec2 = RecordCodecBuilder.mapCodec(
-                instance -> instance.group(
-                        mapCodec.forGetter(SelectItemModel.UnbakedSwitch::property),
-                        createCasesFieldCodec(codec).forGetter(SelectItemModel.UnbakedSwitch::cases)
+        public static <P extends SelectItemModelProperty<T>, T> SelectItemModelProperty.Type<P, T> create(
+            final MapCodec<P> propertyMapCodec, final Codec<T> valueCodec
+        ) {
+            MapCodec<SelectItemModel.UnbakedSwitch<P, T>> switchCodec = RecordCodecBuilder.mapCodec(
+                i -> i.group(
+                        propertyMapCodec.forGetter(SelectItemModel.UnbakedSwitch::property),
+                        createCasesFieldCodec(valueCodec).forGetter(SelectItemModel.UnbakedSwitch::cases)
                     )
-                    .apply(instance, SelectItemModel.UnbakedSwitch::new)
+                    .apply(i, SelectItemModel.UnbakedSwitch::new)
             );
-            return new SelectItemModelProperty.Type<>(mapCodec2);
+            return new SelectItemModelProperty.Type<>(switchCodec);
         }
 
-        public static <T> MapCodec<List<SelectItemModel.SwitchCase<T>>> createCasesFieldCodec(Codec<T> codec) {
-            return SelectItemModel.SwitchCase.codec(codec).listOf().validate(SelectItemModelProperty.Type::validateCases).fieldOf("cases");
+        public static <T> MapCodec<List<SelectItemModel.SwitchCase<T>>> createCasesFieldCodec(final Codec<T> valueCodec) {
+            return SelectItemModel.SwitchCase.codec(valueCodec).listOf().validate(SelectItemModelProperty.Type::validateCases).fieldOf("cases");
         }
 
-        private static <T> DataResult<List<SelectItemModel.SwitchCase<T>>> validateCases(List<SelectItemModel.SwitchCase<T>> list) {
-            if (list.isEmpty()) {
+        private static <T> DataResult<List<SelectItemModel.SwitchCase<T>>> validateCases(final List<SelectItemModel.SwitchCase<T>> cases) {
+            if (cases.isEmpty()) {
                 return DataResult.error(() -> "Empty case list");
             }
 
-            Multiset<T> multiset = HashMultiset.create();
+            Multiset<T> counts = HashMultiset.create();
 
-            for (SelectItemModel.SwitchCase<T> switchCase : list) {
-                multiset.addAll(switchCase.values());
+            for (SelectItemModel.SwitchCase<T> c : cases) {
+                counts.addAll(c.values());
             }
 
-            return multiset.size() != multiset.entrySet().size()
+            return counts.size() != counts.entrySet().size()
                 ? DataResult.error(
                     () -> "Duplicate case conditions: "
-                        + multiset.entrySet()
-                            .stream()
-                            .filter(entry -> entry.getCount() > 1)
-                            .map(entry -> entry.getElement().toString())
-                            .collect(Collectors.joining(", "))
+                        + counts.entrySet().stream().filter(e -> e.getCount() > 1).map(e -> e.getElement().toString()).collect(Collectors.joining(", "))
                 )
-                : DataResult.success(list);
+                : DataResult.success(cases);
         }
     }
 }

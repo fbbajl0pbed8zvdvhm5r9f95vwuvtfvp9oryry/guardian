@@ -24,12 +24,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.network.chat.FilterMask;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.thread.ConsecutiveExecutor;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -44,40 +44,43 @@ public abstract class ServerTextFilter implements AutoCloseable {
     };
     private final URL chatEndpoint;
     private final ServerTextFilter.MessageEncoder chatEncoder;
-    final ServerTextFilter.IgnoreStrategy chatIgnoreStrategy;
-    final ExecutorService workerPool;
+    private final ServerTextFilter.IgnoreStrategy chatIgnoreStrategy;
+    private final ExecutorService workerPool;
 
-    protected static ExecutorService createWorkerPool(int i) {
-        return Executors.newFixedThreadPool(i, THREAD_FACTORY);
+    protected static ExecutorService createWorkerPool(final int maxConcurrentRequests) {
+        return Executors.newFixedThreadPool(maxConcurrentRequests, THREAD_FACTORY);
     }
 
     protected ServerTextFilter(
-        URL uRL, ServerTextFilter.MessageEncoder messageEncoder, ServerTextFilter.IgnoreStrategy ignoreStrategy, ExecutorService executorService
+        final URL chatEndpoint,
+        final ServerTextFilter.MessageEncoder chatEncoder,
+        final ServerTextFilter.IgnoreStrategy chatIgnoreStrategy,
+        final ExecutorService workerPool
     ) {
-        this.chatIgnoreStrategy = ignoreStrategy;
-        this.workerPool = executorService;
-        this.chatEndpoint = uRL;
-        this.chatEncoder = messageEncoder;
+        this.chatIgnoreStrategy = chatIgnoreStrategy;
+        this.workerPool = workerPool;
+        this.chatEndpoint = chatEndpoint;
+        this.chatEncoder = chatEncoder;
     }
 
-    protected static URL getEndpoint(URI uRI, @Nullable JsonObject jsonObject, String string, String string2) throws MalformedURLException {
-        String string3 = getEndpointFromConfig(jsonObject, string, string2);
-        return uRI.resolve("/" + string3).toURL();
+    protected static URL getEndpoint(final URI host, final @Nullable JsonObject source, final String id, final String def) throws MalformedURLException {
+        String endpointConfig = getEndpointFromConfig(source, id, def);
+        return host.resolve("/" + endpointConfig).toURL();
     }
 
-    protected static String getEndpointFromConfig(@Nullable JsonObject jsonObject, String string, String string2) {
-        return jsonObject != null ? GsonHelper.getAsString(jsonObject, string, string2) : string2;
+    protected static String getEndpointFromConfig(final @Nullable JsonObject source, final String id, final String def) {
+        return source != null ? GsonHelper.getAsString(source, id, def) : def;
     }
 
-    public static @Nullable ServerTextFilter createFromConfig(DedicatedServerProperties dedicatedServerProperties) {
-        String string = dedicatedServerProperties.textFilteringConfig;
-        if (StringUtil.isBlank(string)) {
+    public static @Nullable ServerTextFilter createFromConfig(final DedicatedServerProperties config) {
+        String textFilteringConfig = config.textFilteringConfig;
+        if (StringUtil.isBlank(textFilteringConfig)) {
             return null;
         }
 
-        return switch (dedicatedServerProperties.textFilteringVersion) {
-            case 0 -> LegacyTextFilter.createTextFilterFromConfig(string);
-            case 1 -> PlayerSafetyServiceTextFilter.createTextFilterFromConfig(string);
+        return switch (config.textFilteringVersion) {
+            case 0 -> LegacyTextFilter.createTextFilterFromConfig(textFilteringConfig);
+            case 1 -> PlayerSafetyServiceTextFilter.createTextFilterFromConfig(textFilteringConfig);
             default -> {
                 LOGGER.warn("Could not create text filter - unsupported text filtering version used");
                 yield null;
@@ -86,39 +89,39 @@ public abstract class ServerTextFilter implements AutoCloseable {
     }
 
     protected CompletableFuture<FilteredText> requestMessageProcessing(
-        GameProfile gameProfile, String string, ServerTextFilter.IgnoreStrategy ignoreStrategy, Executor executor
+        final GameProfile sender, final String message, final ServerTextFilter.IgnoreStrategy ignoreStrategy, final Executor executor
     ) {
-        return string.isEmpty() ? CompletableFuture.completedFuture(FilteredText.EMPTY) : CompletableFuture.supplyAsync(() -> {
-            JsonObject jsonObject = this.chatEncoder.encode(gameProfile, string);
+        return message.isEmpty() ? CompletableFuture.completedFuture(FilteredText.EMPTY) : CompletableFuture.supplyAsync(() -> {
+            JsonObject object = this.chatEncoder.encode(sender, message);
 
             try {
-                JsonObject jsonObject2 = this.processRequestResponse(jsonObject, this.chatEndpoint);
-                return this.filterText(string, ignoreStrategy, jsonObject2);
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to validate message '{}'", string, exception);
-                return FilteredText.fullyFiltered(string);
+                JsonObject result = this.processRequestResponse(object, this.chatEndpoint);
+                return this.filterText(message, ignoreStrategy, result);
+            } catch (Exception e) {
+                LOGGER.warn("Failed to validate message '{}'", message, e);
+                return FilteredText.fullyFiltered(message);
             }
         }, executor);
     }
 
-    protected abstract FilteredText filterText(String string, ServerTextFilter.IgnoreStrategy ignoreStrategy, JsonObject jsonObject);
+    protected abstract FilteredText filterText(final String message, final ServerTextFilter.IgnoreStrategy ignoreStrategy, final JsonObject result);
 
-    protected FilterMask parseMask(String string, JsonArray jsonArray, ServerTextFilter.IgnoreStrategy ignoreStrategy) {
-        if (jsonArray.isEmpty()) {
+    protected FilterMask parseMask(final String message, final JsonArray removedChars, final ServerTextFilter.IgnoreStrategy ignoreStrategy) {
+        if (removedChars.isEmpty()) {
             return FilterMask.PASS_THROUGH;
         }
 
-        if (ignoreStrategy.shouldIgnore(string, jsonArray.size())) {
+        if (ignoreStrategy.shouldIgnore(message, removedChars.size())) {
             return FilterMask.FULLY_FILTERED;
         }
 
-        FilterMask filterMask = new FilterMask(string.length());
+        FilterMask mask = new FilterMask(message.length());
 
-        for (int i = 0; i < jsonArray.size(); i++) {
-            filterMask.setFiltered(jsonArray.get(i).getAsInt());
+        for (int i = 0; i < removedChars.size(); i++) {
+            mask.setFiltered(removedChars.get(i).getAsInt());
         }
 
-        return filterMask;
+        return mask;
     }
 
     @Override
@@ -126,39 +129,39 @@ public abstract class ServerTextFilter implements AutoCloseable {
         this.workerPool.shutdownNow();
     }
 
-    protected void drainStream(InputStream inputStream) throws IOException {
-        byte[] bs = new byte[1024];
+    protected void drainStream(final InputStream input) throws IOException {
+        byte[] trashcan = new byte[1024];
 
-        while (inputStream.read(bs) != -1) {
+        while (input.read(trashcan) != -1) {
         }
     }
 
-    private JsonObject processRequestResponse(JsonObject jsonObject, URL uRL) throws IOException {
-        HttpURLConnection httpURLConnection = this.makeRequest(jsonObject, uRL);
+    private JsonObject processRequestResponse(final JsonObject payload, final URL url) throws IOException {
+        HttpURLConnection connection = this.makeRequest(payload, url);
 
-        try (InputStream inputStream = httpURLConnection.getInputStream()) {
-            if (httpURLConnection.getResponseCode() == 204) {
+        try (InputStream is = connection.getInputStream()) {
+            if (connection.getResponseCode() == 204) {
                 return new JsonObject();
             }
 
             try {
-                return LenientJsonParser.parse(new InputStreamReader(inputStream, StandardCharsets.UTF_8)).getAsJsonObject();
+                return LenientJsonParser.parse(new InputStreamReader(is, StandardCharsets.UTF_8)).getAsJsonObject();
             } finally {
-                this.drainStream(inputStream);
+                this.drainStream(is);
             }
         }
     }
 
-    protected HttpURLConnection makeRequest(JsonObject jsonObject, URL uRL) throws IOException {
-        HttpURLConnection httpURLConnection = this.getURLConnection(uRL);
-        this.setAuthorizationProperty(httpURLConnection);
-        OutputStreamWriter outputStreamWriter = new OutputStreamWriter(httpURLConnection.getOutputStream(), StandardCharsets.UTF_8);
+    protected HttpURLConnection makeRequest(final JsonObject payload, final URL url) throws IOException {
+        HttpURLConnection connection = this.getURLConnection(url);
+        this.setAuthorizationProperty(connection);
+        OutputStreamWriter writer = new OutputStreamWriter(connection.getOutputStream(), StandardCharsets.UTF_8);
 
-        try (JsonWriter jsonWriter = new JsonWriter(outputStreamWriter)) {
-            Streams.write(jsonObject, jsonWriter);
+        try (JsonWriter jsonWriter = new JsonWriter(writer)) {
+            Streams.write(payload, jsonWriter);
         } catch (Throwable var11) {
             try {
-                outputStreamWriter.close();
+                writer.close();
             } catch (Throwable var8) {
                 var11.addSuppressed(var8);
             }
@@ -166,95 +169,95 @@ public abstract class ServerTextFilter implements AutoCloseable {
             throw var11;
         }
 
-        outputStreamWriter.close();
-        int i = httpURLConnection.getResponseCode();
-        if (i >= 200 && i < 300) {
-            return httpURLConnection;
+        writer.close();
+        int responseCode = connection.getResponseCode();
+        if (responseCode >= 200 && responseCode < 300) {
+            return connection;
         } else {
-            throw new ServerTextFilter.RequestFailedException(i + " " + httpURLConnection.getResponseMessage());
+            throw new ServerTextFilter.RequestFailedException(responseCode + " " + connection.getResponseMessage());
         }
     }
 
-    protected abstract void setAuthorizationProperty(HttpURLConnection httpURLConnection);
+    protected abstract void setAuthorizationProperty(final HttpURLConnection connection);
 
     protected int connectionReadTimeout() {
         return 2000;
     }
 
-    protected HttpURLConnection getURLConnection(URL uRL) throws IOException {
-        HttpURLConnection httpURLConnection = (HttpURLConnection)uRL.openConnection();
-        httpURLConnection.setConnectTimeout(15000);
-        httpURLConnection.setReadTimeout(this.connectionReadTimeout());
-        httpURLConnection.setUseCaches(false);
-        httpURLConnection.setDoOutput(true);
-        httpURLConnection.setDoInput(true);
-        httpURLConnection.setRequestMethod("POST");
-        httpURLConnection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-        httpURLConnection.setRequestProperty("Accept", "application/json");
-        httpURLConnection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getCurrentVersion().name());
-        return httpURLConnection;
+    protected HttpURLConnection getURLConnection(final URL url) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection)url.openConnection();
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(this.connectionReadTimeout());
+        connection.setUseCaches(false);
+        connection.setDoOutput(true);
+        connection.setDoInput(true);
+        connection.setRequestMethod("POST");
+        connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+        connection.setRequestProperty("Accept", "application/json");
+        connection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getCurrentVersion().name());
+        return connection;
     }
 
-    public TextFilter createContext(GameProfile gameProfile) {
+    public TextFilter createContext(final GameProfile gameProfile) {
         return new ServerTextFilter.PlayerContext(gameProfile);
     }
 
     @FunctionalInterface
     public interface IgnoreStrategy {
-        ServerTextFilter.IgnoreStrategy NEVER_IGNORE = (string, i) -> false;
-        ServerTextFilter.IgnoreStrategy IGNORE_FULLY_FILTERED = (string, i) -> string.length() == i;
+        ServerTextFilter.IgnoreStrategy NEVER_IGNORE = (message, removedCharCount) -> false;
+        ServerTextFilter.IgnoreStrategy IGNORE_FULLY_FILTERED = (message, removedCharCount) -> message.length() == removedCharCount;
 
-        static ServerTextFilter.IgnoreStrategy ignoreOverThreshold(int i) {
-            return (string, j) -> j >= i;
+        static ServerTextFilter.IgnoreStrategy ignoreOverThreshold(final int threshold) {
+            return (message, removedCharCount) -> removedCharCount >= threshold;
         }
 
-        static ServerTextFilter.IgnoreStrategy select(int i) {
-            return switch (i) {
+        static ServerTextFilter.IgnoreStrategy select(final int hashesToDrop) {
+            return switch (hashesToDrop) {
                 case -1 -> NEVER_IGNORE;
                 case 0 -> IGNORE_FULLY_FILTERED;
-                default -> ignoreOverThreshold(i);
+                default -> ignoreOverThreshold(hashesToDrop);
             };
         }
 
-        boolean shouldIgnore(String string, int i);
+        boolean shouldIgnore(final String message, final int removedCharCount);
     }
 
     @FunctionalInterface
     protected interface MessageEncoder {
-        JsonObject encode(GameProfile gameProfile, String string);
+        JsonObject encode(GameProfile profile, String message);
     }
 
     protected class PlayerContext implements TextFilter {
         protected final GameProfile profile;
         protected final Executor streamExecutor;
 
-        protected PlayerContext(final GameProfile gameProfile) {
-            this.profile = gameProfile;
-            ConsecutiveExecutor consecutiveExecutor = new ConsecutiveExecutor(ServerTextFilter.this.workerPool, "chat stream for " + gameProfile.name());
-            this.streamExecutor = consecutiveExecutor::schedule;
+        protected PlayerContext(final GameProfile profile) {
+            this.profile = profile;
+            ConsecutiveExecutor streamProcessor = new ConsecutiveExecutor(ServerTextFilter.this.workerPool, "chat stream for " + profile.name());
+            this.streamExecutor = streamProcessor::schedule;
         }
 
         @Override
-        public CompletableFuture<List<FilteredText>> processMessageBundle(List<String> list) {
-            List<CompletableFuture<FilteredText>> list2 = list.stream()
+        public CompletableFuture<List<FilteredText>> processMessageBundle(final List<String> messages) {
+            List<CompletableFuture<FilteredText>> requests = messages.stream()
                 .map(
-                    string -> ServerTextFilter.this.requestMessageProcessing(
-                        this.profile, string, ServerTextFilter.this.chatIgnoreStrategy, this.streamExecutor
+                    message -> ServerTextFilter.this.requestMessageProcessing(
+                        this.profile, message, ServerTextFilter.this.chatIgnoreStrategy, this.streamExecutor
                     )
                 )
                 .collect(ImmutableList.toImmutableList());
-            return Util.sequenceFailFast(list2).exceptionally(throwable -> ImmutableList.of());
+            return Util.sequenceFailFast(requests).exceptionally(e -> ImmutableList.of());
         }
 
         @Override
-        public CompletableFuture<FilteredText> processStreamMessage(String string) {
-            return ServerTextFilter.this.requestMessageProcessing(this.profile, string, ServerTextFilter.this.chatIgnoreStrategy, this.streamExecutor);
+        public CompletableFuture<FilteredText> processStreamMessage(final String message) {
+            return ServerTextFilter.this.requestMessageProcessing(this.profile, message, ServerTextFilter.this.chatIgnoreStrategy, this.streamExecutor);
         }
     }
 
     protected static class RequestFailedException extends RuntimeException {
-        protected RequestFailedException(String string) {
-            super(string);
+        protected RequestFailedException(final String message) {
+            super(message);
         }
     }
 }

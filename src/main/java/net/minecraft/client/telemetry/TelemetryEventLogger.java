@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface TelemetryEventLogger {
-    void log(TelemetryEventInstance telemetryEventInstance);
+    void log(TelemetryEventInstance event);
 }
 

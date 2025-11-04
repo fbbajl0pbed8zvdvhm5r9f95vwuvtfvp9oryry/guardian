@@ -66,14 +66,18 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
     public RealmsUploadScreen(
-        @Nullable RealmCreationTask realmCreationTask, long l, int i, RealmsResetWorldScreen realmsResetWorldScreen, LevelSummary levelSummary
+        final @Nullable RealmCreationTask realmCreationTask,
+        final long realmId,
+        final int slotId,
+        final RealmsResetWorldScreen lastScreen,
+        final LevelSummary selectedLevel
     ) {
         super(GameNarrator.NO_TITLE);
         this.realmCreationTask = realmCreationTask;
-        this.realmId = l;
-        this.slotId = i;
-        this.lastScreen = realmsResetWorldScreen;
-        this.selectedLevel = levelSummary;
+        this.realmId = realmId;
+        this.slotId = slotId;
+        this.lastScreen = lastScreen;
+        this.selectedLevel = selectedLevel;
         this.uploadStatus = new UploadStatus();
         this.narrationRateLimiter = RateLimiter.create(0.1F);
     }
@@ -88,12 +92,12 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
                 this.uploadStarted = true;
                 this.upload();
             } else {
-                List<LongRunningTask> list = new ArrayList<>();
+                List<LongRunningTask> tasks = new ArrayList<>();
                 if (this.realmCreationTask != null) {
-                    list.add(this.realmCreationTask);
+                    tasks.add(this.realmCreationTask);
                 }
 
-                list.add(new SwitchSlotTask(this.realmId, this.lastScreen.slot, () -> {
+                tasks.add(new SwitchSlotTask(this.realmId, this.lastScreen.slot, () -> {
                     if (!this.uploadStarted) {
                         this.uploadStarted = true;
                         this.minecraft.execute(() -> {
@@ -102,12 +106,12 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
                         });
                     }
                 }));
-                this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, list.toArray(new LongRunningTask[0])));
+                this.minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(this.lastScreen, tasks.toArray(new LongRunningTask[0])));
             }
         }
 
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -132,8 +136,8 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.key() == 256) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.key() == 256) {
             if (this.showDots) {
                 this.onCancel();
             } else {
@@ -142,56 +146,56 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
 
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
+    public void render(final GuiGraphics graphics, final int xm, final int ym, final float a) {
+        super.render(graphics, xm, ym, a);
         if (!this.uploadFinished && this.uploadStatus.uploadStarted() && this.uploadStatus.uploadCompleted() && this.cancelButton != null) {
             this.status = VERIFYING_TEXT;
             this.cancelButton.active = false;
         }
 
-        guiGraphics.drawCenteredString(this.font, this.status, this.width / 2, 50, -1);
+        graphics.drawCenteredString(this.font, this.status, this.width / 2, 50, -1);
         if (this.showDots) {
-            guiGraphics.drawString(this.font, DOTS[this.tickCount / 10 % DOTS.length], this.width / 2 + this.font.width(this.status) / 2 + 5, 50, -1);
+            graphics.drawString(this.font, DOTS[this.tickCount / 10 % DOTS.length], this.width / 2 + this.font.width(this.status) / 2 + 5, 50, -1);
         }
 
         if (this.uploadStatus.uploadStarted() && !this.cancelled) {
-            this.drawProgressBar(guiGraphics);
-            this.drawUploadSpeed(guiGraphics);
+            this.drawProgressBar(graphics);
+            this.drawUploadSpeed(graphics);
         }
 
-        Component[] components = this.errorMessage;
-        if (components != null) {
-            for (int k = 0; k < components.length; k++) {
-                guiGraphics.drawCenteredString(this.font, components[k], this.width / 2, 110 + 12 * k, -65536);
+        Component[] errorMessages = this.errorMessage;
+        if (errorMessages != null) {
+            for (int i = 0; i < errorMessages.length; i++) {
+                graphics.drawCenteredString(this.font, errorMessages[i], this.width / 2, 110 + 12 * i, -65536);
             }
         }
     }
 
-    private void drawProgressBar(GuiGraphics guiGraphics) {
-        double d = this.uploadStatus.getPercentage();
-        this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
-        int i = (this.width - 200) / 2;
-        int j = i + (int)Math.round(200.0 * d);
-        guiGraphics.fill(i - 1, 79, j + 1, 96, -1);
-        guiGraphics.fill(i, 80, j, 95, -8355712);
-        guiGraphics.drawCenteredString(this.font, Component.translatable("mco.upload.percent", this.progress), this.width / 2, 84, -1);
+    private void drawProgressBar(final GuiGraphics graphics) {
+        double percentage = this.uploadStatus.getPercentage();
+        this.progress = String.format(Locale.ROOT, "%.1f", percentage * 100.0);
+        int left = (this.width - 200) / 2;
+        int right = left + (int)Math.round(200.0 * percentage);
+        graphics.fill(left - 1, 79, right + 1, 96, -1);
+        graphics.fill(left, 80, right, 95, -8355712);
+        graphics.drawCenteredString(this.font, Component.translatable("mco.upload.percent", this.progress), this.width / 2, 84, -1);
     }
 
-    private void drawUploadSpeed(GuiGraphics guiGraphics) {
-        this.drawUploadSpeed0(guiGraphics, this.uploadStatus.getBytesPerSecond());
+    private void drawUploadSpeed(final GuiGraphics graphics) {
+        this.drawUploadSpeed0(graphics, this.uploadStatus.getBytesPerSecond());
     }
 
-    private void drawUploadSpeed0(GuiGraphics guiGraphics, long l) {
-        String string = this.progress;
-        if (l > 0L && string != null) {
-            int i = this.font.width(string);
-            String string2 = "(" + Unit.humanReadable(l) + "/s)";
-            guiGraphics.drawString(this.font, string2, this.width / 2 + i / 2 + 15, 84, -1);
+    private void drawUploadSpeed0(final GuiGraphics graphics, final long bytesPerSecond) {
+        String uploadProgress = this.progress;
+        if (bytesPerSecond > 0L && uploadProgress != null) {
+            int progressLength = this.font.width(uploadProgress);
+            String stringPresentation = "(" + Unit.humanReadable(bytesPerSecond) + "/s)";
+            graphics.drawString(this.font, stringPresentation, this.width / 2 + progressLength / 2 + 15, 84, -1);
         }
     }
 
@@ -201,53 +205,51 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
         this.tickCount++;
         this.uploadStatus.refreshBytesPerSecond();
         if (this.narrationRateLimiter.tryAcquire(1)) {
-            Component component = this.createProgressNarrationMessage();
-            this.minecraft.getNarrator().saySystemNow(component);
+            Component message = this.createProgressNarrationMessage();
+            this.minecraft.getNarrator().saySystemNow(message);
         }
     }
 
     private Component createProgressNarrationMessage() {
-        List<Component> list = Lists.newArrayList();
-        list.add(this.status);
+        List<Component> elements = Lists.newArrayList();
+        elements.add(this.status);
         if (this.progress != null) {
-            list.add(Component.translatable("mco.upload.percent", this.progress));
+            elements.add(Component.translatable("mco.upload.percent", this.progress));
         }
 
-        Component[] components = this.errorMessage;
-        if (components != null) {
-            list.addAll(Arrays.asList(components));
+        Component[] errorMessages = this.errorMessage;
+        if (errorMessages != null) {
+            elements.addAll(Arrays.asList(errorMessages));
         }
 
-        return CommonComponents.joinLines(list);
+        return CommonComponents.joinLines(elements);
     }
 
     private void upload() {
-        Path path = this.minecraft.gameDirectory.toPath().resolve("saves").resolve(this.selectedLevel.getLevelId());
-        RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.createFromSettings(
+        Path worldFolder = this.minecraft.gameDirectory.toPath().resolve("saves").resolve(this.selectedLevel.getLevelId());
+        RealmsWorldOptions worldOptions = RealmsWorldOptions.createFromSettings(
             this.selectedLevel.getSettings(), this.selectedLevel.levelVersion().minecraftVersionName()
         );
-        RealmsSlot realmsSlot = new RealmsSlot(
-            this.slotId, realmsWorldOptions, List.of(RealmsSetting.hardcoreSetting(this.selectedLevel.getSettings().hardcore()))
-        );
-        RealmsWorldUpload realmsWorldUpload = new RealmsWorldUpload(path, realmsSlot, this.minecraft.getUser(), this.realmId, this);
-        if (!this.currentUpload.compareAndSet(null, realmsWorldUpload)) {
+        RealmsSlot realmsSlot = new RealmsSlot(this.slotId, worldOptions, List.of(RealmsSetting.hardcoreSetting(this.selectedLevel.getSettings().hardcore())));
+        RealmsWorldUpload newUpload = new RealmsWorldUpload(worldFolder, realmsSlot, this.minecraft.getUser(), this.realmId, this);
+        if (!this.currentUpload.compareAndSet(null, newUpload)) {
             throw new IllegalStateException("Tried to start uploading but was already uploading");
         }
 
-        realmsWorldUpload.packAndUpload().handleAsync((object, throwable) -> {
-            if (throwable != null) {
-                if (throwable instanceof CompletionException completionException) {
-                    throwable = completionException.getCause();
+        newUpload.packAndUpload().handleAsync((result, exception) -> {
+            if (exception != null) {
+                if (exception instanceof CompletionException e) {
+                    exception = e.getCause();
                 }
 
-                if (throwable instanceof RealmsUploadException realmsUploadException) {
-                    if (realmsUploadException.getStatusMessage() != null) {
-                        this.status = realmsUploadException.getStatusMessage();
+                if (exception instanceof RealmsUploadException e) {
+                    if (e.getStatusMessage() != null) {
+                        this.status = e.getStatusMessage();
                     }
 
-                    this.setErrorMessage(realmsUploadException.getErrorMessages());
+                    this.setErrorMessage(e.getErrorMessages());
                 } else {
-                    this.status = Component.translatable("mco.upload.failed", throwable.getMessage());
+                    this.status = Component.translatable("mco.upload.failed", exception.getMessage());
                 }
             } else {
                 this.status = Component.translatable("mco.upload.done");
@@ -271,8 +273,8 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
         }, this.minecraft);
     }
 
-    private void setErrorMessage(Component @Nullable ... components) {
-        this.errorMessage = components;
+    private void setErrorMessage(final Component @Nullable ... messages) {
+        this.errorMessage = messages;
     }
 
     @Override

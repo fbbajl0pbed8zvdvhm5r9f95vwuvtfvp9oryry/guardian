@@ -16,20 +16,20 @@ public record VillagerData(Holder<VillagerType> type, Holder<VillagerProfession>
     public static final int MAX_VILLAGER_LEVEL = 5;
     private static final int[] NEXT_LEVEL_XP_THRESHOLDS = new int[]{0, 10, 70, 150, 250};
     public static final Codec<VillagerData> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 BuiltInRegistries.VILLAGER_TYPE
                     .holderByNameCodec()
                     .fieldOf("type")
                     .orElseGet(() -> BuiltInRegistries.VILLAGER_TYPE.getOrThrow(VillagerType.PLAINS))
-                    .forGetter(villagerData -> villagerData.type),
+                    .forGetter(d -> d.type),
                 BuiltInRegistries.VILLAGER_PROFESSION
                     .holderByNameCodec()
                     .fieldOf("profession")
                     .orElseGet(() -> BuiltInRegistries.VILLAGER_PROFESSION.getOrThrow(VillagerProfession.NONE))
-                    .forGetter(villagerData -> villagerData.profession),
-                Codec.INT.fieldOf("level").orElse(1).forGetter(villagerData -> villagerData.level)
+                    .forGetter(d -> d.profession),
+                Codec.INT.fieldOf("level").orElse(1).forGetter(d -> d.level)
             )
-            .apply(instance, VillagerData::new)
+            .apply(i, VillagerData::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, VillagerData> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.holderRegistry(Registries.VILLAGER_TYPE),
@@ -45,36 +45,36 @@ public record VillagerData(Holder<VillagerType> type, Holder<VillagerProfession>
         level = Math.max(1, level);
     }
 
-    public VillagerData withType(Holder<VillagerType> holder) {
-        return new VillagerData(holder, this.profession, this.level);
+    public VillagerData withType(final Holder<VillagerType> type) {
+        return new VillagerData(type, this.profession, this.level);
     }
 
-    public VillagerData withType(HolderGetter.Provider provider, ResourceKey<VillagerType> resourceKey) {
-        return this.withType(provider.getOrThrow(resourceKey));
+    public VillagerData withType(final HolderGetter.Provider registries, final ResourceKey<VillagerType> type) {
+        return this.withType(registries.getOrThrow(type));
     }
 
-    public VillagerData withProfession(Holder<VillagerProfession> holder) {
-        return new VillagerData(this.type, holder, this.level);
+    public VillagerData withProfession(final Holder<VillagerProfession> profession) {
+        return new VillagerData(this.type, profession, this.level);
     }
 
-    public VillagerData withProfession(HolderGetter.Provider provider, ResourceKey<VillagerProfession> resourceKey) {
-        return this.withProfession(provider.getOrThrow(resourceKey));
+    public VillagerData withProfession(final HolderGetter.Provider registries, final ResourceKey<VillagerProfession> profession) {
+        return this.withProfession(registries.getOrThrow(profession));
     }
 
-    public VillagerData withLevel(int i) {
-        return new VillagerData(this.type, this.profession, i);
+    public VillagerData withLevel(final int level) {
+        return new VillagerData(this.type, this.profession, level);
     }
 
-    public static int getMinXpPerLevel(int i) {
-        return canLevelUp(i) ? NEXT_LEVEL_XP_THRESHOLDS[i - 1] : 0;
+    public static int getMinXpPerLevel(final int level) {
+        return canLevelUp(level) ? NEXT_LEVEL_XP_THRESHOLDS[level - 1] : 0;
     }
 
-    public static int getMaxXpPerLevel(int i) {
-        return canLevelUp(i) ? NEXT_LEVEL_XP_THRESHOLDS[i] : 0;
+    public static int getMaxXpPerLevel(final int level) {
+        return canLevelUp(level) ? NEXT_LEVEL_XP_THRESHOLDS[level] : 0;
     }
 
-    public static boolean canLevelUp(int i) {
-        return i >= 1 && i < 5;
+    public static boolean canLevelUp(final int currentLevel) {
+        return currentLevel >= 1 && currentLevel < 5;
     }
 }
 

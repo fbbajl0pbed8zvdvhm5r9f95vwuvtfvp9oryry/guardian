@@ -21,23 +21,23 @@ public class DryVegetationBlock extends VegetationBlock {
         return CODEC;
     }
 
-    protected DryVegetationBlock(BlockBehaviour.Properties properties) {
+    protected DryVegetationBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.is(BlockTags.DRY_VEGETATION_MAY_PLACE_ON);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.is(BlockTags.DRY_VEGETATION_MAY_PLACE_ON);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        AmbientDesertBlockSoundsPlayer.playAmbientDeadBushSounds(level, blockPos, randomSource);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        AmbientDesertBlockSoundsPlayer.playAmbientDeadBushSounds(level, pos, random);
     }
 }
 

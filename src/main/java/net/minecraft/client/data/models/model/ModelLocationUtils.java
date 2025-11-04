@@ -3,39 +3,39 @@ package net.minecraft.client.data.models.model;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
 @Environment(EnvType.CLIENT)
 public class ModelLocationUtils {
     @Deprecated
-    public static ResourceLocation decorateBlockModelLocation(String string) {
-        return ResourceLocation.withDefaultNamespace("block/" + string);
+    public static Identifier decorateBlockModelLocation(final String id) {
+        return Identifier.withDefaultNamespace("block/" + id);
     }
 
-    public static ResourceLocation decorateItemModelLocation(String string) {
-        return ResourceLocation.withDefaultNamespace("item/" + string);
+    public static Identifier decorateItemModelLocation(final String id) {
+        return Identifier.withDefaultNamespace("item/" + id);
     }
 
-    public static ResourceLocation getModelLocation(Block block, String string) {
-        ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(block);
-        return resourceLocation.withPath(string2 -> "block/" + string2 + string);
+    public static Identifier getModelLocation(final Block block, final String suffix) {
+        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+        return key.withPath(path -> "block/" + path + suffix);
     }
 
-    public static ResourceLocation getModelLocation(Block block) {
-        ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(block);
-        return resourceLocation.withPrefix("block/");
+    public static Identifier getModelLocation(final Block block) {
+        Identifier key = BuiltInRegistries.BLOCK.getKey(block);
+        return key.withPrefix("block/");
     }
 
-    public static ResourceLocation getModelLocation(Item item) {
-        ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(item);
-        return resourceLocation.withPrefix("item/");
+    public static Identifier getModelLocation(final Item item) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(item);
+        return key.withPrefix("item/");
     }
 
-    public static ResourceLocation getModelLocation(Item item, String string) {
-        ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(item);
-        return resourceLocation.withPath(string2 -> "item/" + string2 + string);
+    public static Identifier getModelLocation(final Item item, final String suffix) {
+        Identifier key = BuiltInRegistries.ITEM.getKey(item);
+        return key.withPath(path -> "item/" + path + suffix);
     }
 }
 

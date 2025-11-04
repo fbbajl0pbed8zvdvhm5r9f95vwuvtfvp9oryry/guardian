@@ -35,13 +35,13 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
     private static final int COLUMN_SPACING = 10;
     private static final int DETAILS_BUTTON_WIDTH = 100;
     private final BooleanConsumer callback;
-    final Collection<Pack> enabledPacks;
+    private final Collection<Pack> enabledPacks;
     private final GridLayout layout = new GridLayout().columnSpacing(10).rowSpacing(20);
 
-    public ConfirmExperimentalFeaturesScreen(Collection<Pack> collection, BooleanConsumer booleanConsumer) {
+    public ConfirmExperimentalFeaturesScreen(final Collection<Pack> enabledPacks, final BooleanConsumer callback) {
         super(TITLE);
-        this.enabledPacks = collection;
-        this.callback = booleanConsumer;
+        this.enabledPacks = enabledPacks;
+        this.callback = callback;
     }
 
     @Override
@@ -52,20 +52,20 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        GridLayout.RowHelper rowHelper = this.layout.createRowHelper(2);
-        LayoutSettings layoutSettings = rowHelper.newCellSettings().alignHorizontallyCenter();
-        rowHelper.addChild(new StringWidget(this.title, this.font), 2, layoutSettings);
-        MultiLineTextWidget multiLineTextWidget = rowHelper.addChild(new MultiLineTextWidget(MESSAGE, this.font).setCentered(true), 2, layoutSettings);
-        multiLineTextWidget.setMaxWidth(310);
-        rowHelper.addChild(
+        GridLayout.RowHelper helper = this.layout.createRowHelper(2);
+        LayoutSettings centered = helper.newCellSettings().alignHorizontallyCenter();
+        helper.addChild(new StringWidget(this.title, this.font), 2, centered);
+        MultiLineTextWidget messageLabel = helper.addChild(new MultiLineTextWidget(MESSAGE, this.font).setCentered(true), 2, centered);
+        messageLabel.setMaxWidth(310);
+        helper.addChild(
             Button.builder(DETAILS_BUTTON, button -> this.minecraft.setScreen(new ConfirmExperimentalFeaturesScreen.DetailsScreen())).width(100).build(),
             2,
-            layoutSettings
+            centered
         );
-        rowHelper.addChild(Button.builder(CommonComponents.GUI_PROCEED, button -> this.callback.accept(true)).build());
-        rowHelper.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.callback.accept(false)).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        helper.addChild(Button.builder(CommonComponents.GUI_PROCEED, button -> this.callback.accept(true)).build());
+        helper.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.callback.accept(false)).build());
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.layout.arrangeElements();
         this.repositionElements();
@@ -82,12 +82,12 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    class DetailsScreen extends Screen {
+    private class DetailsScreen extends Screen {
         private static final Component TITLE = Component.translatable("selectWorld.experimental.details.title");
-        final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+        private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
         private ConfirmExperimentalFeaturesScreen.DetailsScreen.@Nullable PackList list;
 
-        DetailsScreen() {
+        private DetailsScreen() {
             super(TITLE);
         }
 
@@ -99,8 +99,8 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
                     new ConfirmExperimentalFeaturesScreen.DetailsScreen.PackList(this.minecraft, ConfirmExperimentalFeaturesScreen.this.enabledPacks)
                 );
             this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-            this.layout.visitWidgets(guiEventListener -> {
-                AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+            this.layout.visitWidgets(x$0 -> {
+                AbstractWidget var10000 = this.addRenderableWidget(x$0);
             });
             this.repositionElements();
         }
@@ -120,21 +120,19 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        class PackList extends ObjectSelectionList<ConfirmExperimentalFeaturesScreen.DetailsScreen.PackListEntry> {
-            public PackList(final Minecraft minecraft, final Collection<Pack> collection) {
+        private class PackList extends ObjectSelectionList<ConfirmExperimentalFeaturesScreen.DetailsScreen.PackListEntry> {
+            public PackList(final Minecraft minecraft, final Collection<Pack> selectedPacks) {
                 super(
                     minecraft, DetailsScreen.this.width, DetailsScreen.this.layout.getContentHeight(), DetailsScreen.this.layout.getHeaderHeight(), (9 + 2) * 3
                 );
 
-                for (Pack pack : collection) {
-                    String string = FeatureFlags.printMissingFlags(FeatureFlags.VANILLA_SET, pack.getRequestedFeatures());
-                    if (!string.isEmpty()) {
-                        Component component = ComponentUtils.mergeStyles(pack.getTitle(), Style.EMPTY.withBold(true));
-                        Component component2 = Component.translatable("selectWorld.experimental.details.entry", string);
+                for (Pack pack : selectedPacks) {
+                    String nonVanillaFeatures = FeatureFlags.printMissingFlags(FeatureFlags.VANILLA_SET, pack.getRequestedFeatures());
+                    if (!nonVanillaFeatures.isEmpty()) {
+                        Component title = ComponentUtils.mergeStyles(pack.getTitle(), Style.EMPTY.withBold(true));
+                        Component message = Component.translatable("selectWorld.experimental.details.entry", nonVanillaFeatures);
                         this.addEntry(
-                            DetailsScreen.this.new PackListEntry(
-                                component, component2, MultiLineLabel.create(DetailsScreen.this.font, component2, this.getRowWidth())
-                            )
+                            DetailsScreen.this.new PackListEntry(title, message, MultiLineLabel.create(DetailsScreen.this.font, message, this.getRowWidth()))
                         );
                     }
                 }
@@ -147,22 +145,22 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         }
 
         @Environment(EnvType.CLIENT)
-        class PackListEntry extends ObjectSelectionList.Entry<ConfirmExperimentalFeaturesScreen.DetailsScreen.PackListEntry> {
+        private class PackListEntry extends ObjectSelectionList.Entry<ConfirmExperimentalFeaturesScreen.DetailsScreen.PackListEntry> {
             private final Component packId;
             private final Component message;
             private final MultiLineLabel splitMessage;
 
-            PackListEntry(final Component component, final Component component2, final MultiLineLabel multiLineLabel) {
-                this.packId = component;
-                this.message = component2;
-                this.splitMessage = multiLineLabel;
+            private PackListEntry(final Component packId, final Component message, final MultiLineLabel splitMessage) {
+                this.packId = packId;
+                this.message = message;
+                this.splitMessage = splitMessage;
             }
 
             @Override
-            public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-                ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
-                guiGraphics.drawString(DetailsScreen.this.minecraft.font, this.packId, this.getContentX(), this.getContentY(), -1);
-                this.splitMessage.visitLines(TextAlignment.LEFT, this.getContentX(), this.getContentY() + 12, 9, activeTextCollector);
+            public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+                ActiveTextCollector textRenderer = graphics.textRenderer();
+                graphics.drawString(DetailsScreen.this.minecraft.font, this.packId, this.getContentX(), this.getContentY(), -1);
+                this.splitMessage.visitLines(TextAlignment.LEFT, this.getContentX(), this.getContentY() + 12, 9, textRenderer);
             }
 
             @Override

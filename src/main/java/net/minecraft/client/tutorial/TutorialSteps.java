@@ -16,12 +16,12 @@ public enum TutorialSteps {
     private final String name;
     private final Function<Tutorial, ? extends TutorialStepInstance> constructor;
 
-    <T extends TutorialStepInstance> TutorialSteps(final String string, final Function<Tutorial, T> function) {
-        this.name = string;
-        this.constructor = function;
+    <T extends TutorialStepInstance> TutorialSteps(final String name, final Function<Tutorial, T> constructor) {
+        this.name = name;
+        this.constructor = constructor;
     }
 
-    public TutorialStepInstance create(Tutorial tutorial) {
+    public TutorialStepInstance create(final Tutorial tutorial) {
         return this.constructor.apply(tutorial);
     }
 
@@ -29,10 +29,10 @@ public enum TutorialSteps {
         return this.name;
     }
 
-    public static TutorialSteps getByName(String string) {
-        for (TutorialSteps tutorialSteps : values()) {
-            if (tutorialSteps.name.equals(string)) {
-                return tutorialSteps;
+    public static TutorialSteps getByName(final String name) {
+        for (TutorialSteps step : values()) {
+            if (step.name.equals(name)) {
+                return step;
             }
         }
 

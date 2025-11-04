@@ -4,13 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.model.BookModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record GuiBookModelRenderState(
     BookModel bookModel,
-    ResourceLocation texture,
+    Identifier texture,
     float open,
     float flip,
     int x0,
@@ -22,18 +22,18 @@ public record GuiBookModelRenderState(
     @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
     public GuiBookModelRenderState(
-        BookModel bookModel,
-        ResourceLocation resourceLocation,
-        float f,
-        float g,
-        int i,
-        int j,
-        int k,
-        int l,
-        float h,
-        @Nullable ScreenRectangle screenRectangle
+        final BookModel bookModel,
+        final Identifier texture,
+        final float open,
+        final float flip,
+        final int x0,
+        final int y0,
+        final int x1,
+        final int y1,
+        final float scale,
+        final @Nullable ScreenRectangle scissorArea
     ) {
-        this(bookModel, resourceLocation, f, g, i, j, k, l, h, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+        this(bookModel, texture, open, flip, x0, y0, x1, y1, scale, scissorArea, PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea));
     }
 }
 

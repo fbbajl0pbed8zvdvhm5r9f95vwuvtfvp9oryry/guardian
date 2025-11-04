@@ -18,9 +18,13 @@ public record DisplayContext() implements SelectItemModelProperty<ItemDisplayCon
     );
 
     public ItemDisplayContext get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        return itemDisplayContext;
+        return displayContext;
     }
 
     @Override

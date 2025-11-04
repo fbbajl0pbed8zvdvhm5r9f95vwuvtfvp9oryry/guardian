@@ -2,8 +2,8 @@ package net.minecraft.world.phys;
 
 import com.mojang.serialization.Codec;
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 public class Vec2 {
     public static final Vec2 ZERO = new Vec2(0.0F, 0.0F);
@@ -16,40 +16,38 @@ public class Vec2 {
     public static final Vec2 MIN = new Vec2(Float.MIN_VALUE, Float.MIN_VALUE);
     public static final Codec<Vec2> CODEC = Codec.FLOAT
         .listOf()
-        .comapFlatMap(
-            list -> Util.fixedSize((List<Float>)list, 2).map(listx -> new Vec2((Float)listx.get(0), (Float)listx.get(1))), vec2 -> List.of(vec2.x, vec2.y)
-        );
+        .comapFlatMap(input -> Util.fixedSize((List<Float>)input, 2).map(floats -> new Vec2(floats.get(0), floats.get(1))), vec -> List.of(vec.x, vec.y));
     public final float x;
     public final float y;
 
-    public Vec2(float f, float g) {
-        this.x = f;
-        this.y = g;
+    public Vec2(final float x, final float y) {
+        this.x = x;
+        this.y = y;
     }
 
-    public Vec2 scale(float f) {
-        return new Vec2(this.x * f, this.y * f);
+    public Vec2 scale(final float s) {
+        return new Vec2(this.x * s, this.y * s);
     }
 
-    public float dot(Vec2 vec2) {
-        return this.x * vec2.x + this.y * vec2.y;
+    public float dot(final Vec2 v) {
+        return this.x * v.x + this.y * v.y;
     }
 
-    public Vec2 add(Vec2 vec2) {
-        return new Vec2(this.x + vec2.x, this.y + vec2.y);
+    public Vec2 add(final Vec2 rhs) {
+        return new Vec2(this.x + rhs.x, this.y + rhs.y);
     }
 
-    public Vec2 add(float f) {
-        return new Vec2(this.x + f, this.y + f);
+    public Vec2 add(final float v) {
+        return new Vec2(this.x + v, this.y + v);
     }
 
-    public boolean equals(Vec2 vec2) {
-        return this.x == vec2.x && this.y == vec2.y;
+    public boolean equals(final Vec2 rhs) {
+        return this.x == rhs.x && this.y == rhs.y;
     }
 
     public Vec2 normalized() {
-        float f = Mth.sqrt(this.x * this.x + this.y * this.y);
-        return f < 1.0E-4F ? ZERO : new Vec2(this.x / f, this.y / f);
+        float dist = Mth.sqrt(this.x * this.x + this.y * this.y);
+        return dist < 1.0E-4F ? ZERO : new Vec2(this.x / dist, this.y / dist);
     }
 
     public float length() {
@@ -60,10 +58,10 @@ public class Vec2 {
         return this.x * this.x + this.y * this.y;
     }
 
-    public float distanceToSqr(Vec2 vec2) {
-        float f = vec2.x - this.x;
-        float g = vec2.y - this.y;
-        return f * f + g * g;
+    public float distanceToSqr(final Vec2 p) {
+        float xd = p.x - this.x;
+        float yd = p.y - this.y;
+        return xd * xd + yd * yd;
     }
 
     public Vec2 negated() {

@@ -12,16 +12,16 @@ public class ServerboundSwingPacket implements Packet<ServerGamePacketListener> 
     );
     private final InteractionHand hand;
 
-    public ServerboundSwingPacket(InteractionHand interactionHand) {
-        this.hand = interactionHand;
+    public ServerboundSwingPacket(final InteractionHand hand) {
+        this.hand = hand;
     }
 
-    private ServerboundSwingPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.hand = friendlyByteBuf.readEnum(InteractionHand.class);
+    private ServerboundSwingPacket(final FriendlyByteBuf input) {
+        this.hand = input.readEnum(InteractionHand.class);
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.hand);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.hand);
     }
 
     @Override
@@ -29,8 +29,8 @@ public class ServerboundSwingPacket implements Packet<ServerGamePacketListener> 
         return GamePacketTypes.SERVERBOUND_SWING;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleAnimate(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleAnimate(this);
     }
 
     public InteractionHand getHand() {

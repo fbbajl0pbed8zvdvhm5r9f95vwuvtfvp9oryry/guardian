@@ -25,11 +25,11 @@ public record ClientboundMoveMinecartPacket(int entityId, List<NewMinecartBehavi
         return GamePacketTypes.CLIENTBOUND_MOVE_MINECART_ALONG_TRACK;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleMinecartAlongTrack(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleMinecartAlongTrack(this);
     }
 
-    public @Nullable Entity getEntity(Level level) {
+    public @Nullable Entity getEntity(final Level level) {
         return level.getEntity(this.entityId);
     }
 }

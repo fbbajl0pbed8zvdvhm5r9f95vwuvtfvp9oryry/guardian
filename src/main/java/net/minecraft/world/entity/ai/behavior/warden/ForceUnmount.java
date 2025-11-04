@@ -11,13 +11,13 @@ public class ForceUnmount extends Behavior<LivingEntity> {
     }
 
     @Override
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
-        return livingEntity.isPassenger();
+    protected boolean checkExtraStartConditions(final ServerLevel level, final LivingEntity body) {
+        return body.isPassenger();
     }
 
     @Override
-    protected void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
-        livingEntity.unRide();
+    protected void start(final ServerLevel level, final LivingEntity body, final long timestamp) {
+        body.unRide();
     }
 }
 

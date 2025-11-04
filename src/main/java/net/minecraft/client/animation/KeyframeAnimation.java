@@ -16,80 +16,80 @@ public class KeyframeAnimation {
     private final AnimationDefinition definition;
     private final List<KeyframeAnimation.Entry> entries;
 
-    private KeyframeAnimation(AnimationDefinition animationDefinition, List<KeyframeAnimation.Entry> list) {
-        this.definition = animationDefinition;
-        this.entries = list;
+    private KeyframeAnimation(final AnimationDefinition definition, final List<KeyframeAnimation.Entry> entries) {
+        this.definition = definition;
+        this.entries = entries;
     }
 
-    static KeyframeAnimation bake(ModelPart modelPart, AnimationDefinition animationDefinition) {
-        List<KeyframeAnimation.Entry> list = new ArrayList<>();
-        Function<String, ModelPart> function = modelPart.createPartLookup();
+    static KeyframeAnimation bake(final ModelPart root, final AnimationDefinition definition) {
+        List<KeyframeAnimation.Entry> entries = new ArrayList<>();
+        Function<String, ModelPart> partLookup = root.createPartLookup();
 
-        for (Map.Entry<String, List<AnimationChannel>> entry : animationDefinition.boneAnimations().entrySet()) {
-            String string = entry.getKey();
-            List<AnimationChannel> list2 = entry.getValue();
-            ModelPart modelPart2 = function.apply(string);
-            if (modelPart2 == null) {
-                throw new IllegalArgumentException("Cannot animate " + string + ", which does not exist in model");
+        for (Map.Entry<String, List<AnimationChannel>> entry : definition.boneAnimations().entrySet()) {
+            String partName = entry.getKey();
+            List<AnimationChannel> channels = entry.getValue();
+            ModelPart part = partLookup.apply(partName);
+            if (part == null) {
+                throw new IllegalArgumentException("Cannot animate " + partName + ", which does not exist in model");
             }
 
-            for (AnimationChannel animationChannel : list2) {
-                list.add(new KeyframeAnimation.Entry(modelPart2, animationChannel.target(), animationChannel.keyframes()));
+            for (AnimationChannel channel : channels) {
+                entries.add(new KeyframeAnimation.Entry(part, channel.target(), channel.keyframes()));
             }
         }
 
-        return new KeyframeAnimation(animationDefinition, List.copyOf(list));
+        return new KeyframeAnimation(definition, List.copyOf(entries));
     }
 
     public void applyStatic() {
         this.apply(0L, 1.0F);
     }
 
-    public void applyWalk(float f, float g, float h, float i) {
-        long l = (long)(f * 50.0F * h);
-        float j = Math.min(g * i, 1.0F);
-        this.apply(l, j);
+    public void applyWalk(final float animationPos, final float animationSpeed, final float speedFactor, final float scaleFactor) {
+        long time = (long)(animationPos * 50.0F * speedFactor);
+        float scale = Math.min(animationSpeed * scaleFactor, 1.0F);
+        this.apply(time, scale);
     }
 
-    public void apply(AnimationState animationState, float f) {
-        this.apply(animationState, f, 1.0F);
+    public void apply(final AnimationState animationState, final float currentTime) {
+        this.apply(animationState, currentTime, 1.0F);
     }
 
-    public void apply(AnimationState animationState, float f, float g) {
-        animationState.ifStarted(animationStatex -> this.apply((long)((float)animationStatex.getTimeInMillis(f) * g), 1.0F));
+    public void apply(final AnimationState animationState, final float currentTime, final float speedFactor) {
+        animationState.ifStarted(state -> this.apply((long)((float)state.getTimeInMillis(currentTime) * speedFactor), 1.0F));
     }
 
-    public void apply(long l, float f) {
-        float g = this.getElapsedSeconds(l);
-        Vector3f vector3f = new Vector3f();
+    public void apply(final long millisSinceStart, final float targetScale) {
+        float secondsSinceStart = this.getElapsedSeconds(millisSinceStart);
+        Vector3f scratchVector = new Vector3f();
 
         for (KeyframeAnimation.Entry entry : this.entries) {
-            entry.apply(g, f, vector3f);
+            entry.apply(secondsSinceStart, targetScale, scratchVector);
         }
     }
 
-    private float getElapsedSeconds(long l) {
-        float f = (float)l / 1000.0F;
-        return this.definition.looping() ? f % this.definition.lengthInSeconds() : f;
+    private float getElapsedSeconds(final long millisSinceStart) {
+        float secondsSinceStart = (float)millisSinceStart / 1000.0F;
+        return this.definition.looping() ? secondsSinceStart % this.definition.lengthInSeconds() : secondsSinceStart;
     }
 
     @Environment(EnvType.CLIENT)
-    record Entry(ModelPart part, AnimationChannel.Target target, Keyframe[] keyframes) {
-        public void apply(float f, float g, Vector3f vector3f) {
-            int i = Math.max(0, Mth.binarySearch(0, this.keyframes.length, ix -> f <= this.keyframes[ix].timestamp()) - 1);
-            int j = Math.min(this.keyframes.length - 1, i + 1);
-            Keyframe keyframe = this.keyframes[i];
-            Keyframe keyframe2 = this.keyframes[j];
-            float h = f - keyframe.timestamp();
-            float k;
-            if (j != i) {
-                k = Mth.clamp(h / (keyframe2.timestamp() - keyframe.timestamp()), 0.0F, 1.0F);
+    private record Entry(ModelPart part, AnimationChannel.Target target, Keyframe[] keyframes) {
+        public void apply(final float secondsSinceStart, final float targetScale, final Vector3f scratchVector) {
+            int prev = Math.max(0, Mth.binarySearch(0, this.keyframes.length, i -> secondsSinceStart <= this.keyframes[i].timestamp()) - 1);
+            int next = Math.min(this.keyframes.length - 1, prev + 1);
+            Keyframe previousFrame = this.keyframes[prev];
+            Keyframe nextFrame = this.keyframes[next];
+            float keyframeTimeDelta = secondsSinceStart - previousFrame.timestamp();
+            float lerpAlpha;
+            if (next != prev) {
+                lerpAlpha = Mth.clamp(keyframeTimeDelta / (nextFrame.timestamp() - previousFrame.timestamp()), 0.0F, 1.0F);
             } else {
-                k = 0.0F;
+                lerpAlpha = 0.0F;
             }
 
-            keyframe2.interpolation().apply(vector3f, k, this.keyframes, i, j, g);
-            this.target.apply(this.part, vector3f);
+            nextFrame.interpolation().apply(scratchVector, lerpAlpha, this.keyframes, prev, next, targetScale);
+            this.target.apply(this.part, scratchVector);
         }
     }
 }

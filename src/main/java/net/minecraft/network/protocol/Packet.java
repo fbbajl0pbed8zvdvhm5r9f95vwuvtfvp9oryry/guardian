@@ -9,7 +9,7 @@ import net.minecraft.network.codec.StreamMemberEncoder;
 public interface Packet<T extends PacketListener> {
     PacketType<? extends Packet<T>> type();
 
-    void handle(T packetListener);
+    void handle(T listener);
 
     default boolean isSkippable() {
         return false;
@@ -19,8 +19,8 @@ public interface Packet<T extends PacketListener> {
         return false;
     }
 
-    static <B extends ByteBuf, T extends Packet<?>> StreamCodec<B, T> codec(StreamMemberEncoder<B, T> streamMemberEncoder, StreamDecoder<B, T> streamDecoder) {
-        return StreamCodec.ofMember(streamMemberEncoder, streamDecoder);
+    static <B extends ByteBuf, T extends Packet<?>> StreamCodec<B, T> codec(final StreamMemberEncoder<B, T> writer, final StreamDecoder<B, T> reader) {
+        return StreamCodec.ofMember(writer, reader);
     }
 }
 

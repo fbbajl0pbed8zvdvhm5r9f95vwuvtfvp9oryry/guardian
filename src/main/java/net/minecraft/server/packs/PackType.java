@@ -6,8 +6,8 @@ public enum PackType {
 
     private final String directory;
 
-    PackType(final String string) {
-        this.directory = string;
+    PackType(final String directory) {
+        this.directory = directory;
     }
 
     public String getDirectory() {

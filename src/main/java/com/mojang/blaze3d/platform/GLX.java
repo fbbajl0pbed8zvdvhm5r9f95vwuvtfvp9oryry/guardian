@@ -2,7 +2,6 @@ package com.mojang.blaze3d.platform;
 
 import com.google.common.base.Joiner;
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.util.List;
@@ -24,20 +23,19 @@ import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public class GLX {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static @Nullable String cpuInfo;
 
-    public static int _getRefreshRate(Window window) {
+    public static int _getRefreshRate(final Window window) {
         RenderSystem.assertOnRenderThread();
-        long l = GLFW.glfwGetWindowMonitor(window.handle());
-        if (l == 0L) {
-            l = GLFW.glfwGetPrimaryMonitor();
+        long monitor = GLFW.glfwGetWindowMonitor(window.handle());
+        if (monitor == 0L) {
+            monitor = GLFW.glfwGetPrimaryMonitor();
         }
 
-        GLFWVidMode gLFWVidMode = l == 0L ? null : GLFW.glfwGetVideoMode(l);
-        return gLFWVidMode == null ? 0 : gLFWVidMode.refreshRate();
+        GLFWVidMode videoMode = monitor == 0L ? null : GLFW.glfwGetVideoMode(monitor);
+        return videoMode == null ? 0 : videoMode.refreshRate();
     }
 
     public static String _getLWJGLVersion() {
@@ -45,36 +43,36 @@ public class GLX {
     }
 
     public static LongSupplier _initGlfw() {
-        Window.checkGlfwError((integer, stringx) -> {
-            throw new IllegalStateException(String.format(Locale.ROOT, "GLFW error before init: [0x%X]%s", integer, stringx));
+        Window.checkGlfwError((errorx, description) -> {
+            throw new IllegalStateException(String.format(Locale.ROOT, "GLFW error before init: [0x%X]%s", errorx, description));
         });
-        List<String> list = Lists.newArrayList();
-        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback((i, l) -> {
-            String stringx = l == 0L ? "" : MemoryUtil.memUTF8(l);
-            list.add(String.format(Locale.ROOT, "GLFW error during init: [0x%X]%s", i, stringx));
+        List<String> collectedErrors = Lists.newArrayList();
+        GLFWErrorCallback prevCallback = GLFW.glfwSetErrorCallback((errorx, descriptionPtr) -> {
+            String description = descriptionPtr == 0L ? "" : MemoryUtil.memUTF8(descriptionPtr);
+            collectedErrors.add(String.format(Locale.ROOT, "GLFW error during init: [0x%X]%s", errorx, description));
         });
         if (!GLFW.glfwInit()) {
-            throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join(list));
+            throw new IllegalStateException("Failed to initialize GLFW, errors: " + Joiner.on(",").join(collectedErrors));
         }
 
-        LongSupplier longSupplier = () -> (long)(GLFW.glfwGetTime() * 1.0E9);
+        LongSupplier timeSource = () -> (long)(GLFW.glfwGetTime() * 1.0E9);
 
-        for (String string : list) {
-            LOGGER.error("GLFW error collected during initialization: {}", string);
+        for (String error : collectedErrors) {
+            LOGGER.error("GLFW error collected during initialization: {}", error);
         }
 
-        RenderSystem.setErrorCallback(gLFWErrorCallback);
-        return longSupplier;
+        RenderSystem.setErrorCallback(prevCallback);
+        return timeSource;
     }
 
-    public static void _setGlfwErrorCallback(GLFWErrorCallbackI gLFWErrorCallbackI) {
-        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(gLFWErrorCallbackI);
-        if (gLFWErrorCallback != null) {
-            gLFWErrorCallback.free();
+    public static void _setGlfwErrorCallback(final GLFWErrorCallbackI onFullscreenError) {
+        GLFWErrorCallback previousCallback = GLFW.glfwSetErrorCallback(onFullscreenError);
+        if (previousCallback != null) {
+            previousCallback.free();
         }
     }
 
-    public static boolean _shouldClose(Window window) {
+    public static boolean _shouldClose(final Window window) {
         return GLFW.glfwWindowShouldClose(window.handle());
     }
 
@@ -83,8 +81,8 @@ public class GLX {
             cpuInfo = "<unknown>";
 
             try {
-                CentralProcessor centralProcessor = new SystemInfo().getHardware().getProcessor();
-                cpuInfo = String.format(Locale.ROOT, "%dx %s", centralProcessor.getLogicalProcessorCount(), centralProcessor.getProcessorIdentifier().getName())
+                CentralProcessor processor = new SystemInfo().getHardware().getProcessor();
+                cpuInfo = String.format(Locale.ROOT, "%dx %s", processor.getLogicalProcessorCount(), processor.getProcessorIdentifier().getName())
                     .replaceAll("\\s+", " ");
             } catch (Throwable var1) {
             }
@@ -93,13 +91,13 @@ public class GLX {
         return cpuInfo;
     }
 
-    public static <T> T make(Supplier<T> supplier) {
-        return supplier.get();
+    public static <T> T make(final Supplier<T> factory) {
+        return factory.get();
     }
 
-    public static <T> T make(T object, Consumer<T> consumer) {
-        consumer.accept(object);
-        return object;
+    public static <T> T make(final T t, final Consumer<T> consumer) {
+        consumer.accept(t);
+        return t;
     }
 }
 

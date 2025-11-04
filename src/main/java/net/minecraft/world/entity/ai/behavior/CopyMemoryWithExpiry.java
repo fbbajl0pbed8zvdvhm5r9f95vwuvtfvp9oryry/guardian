@@ -8,19 +8,19 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 
 public class CopyMemoryWithExpiry {
     public static <E extends LivingEntity, T> BehaviorControl<E> create(
-        Predicate<E> predicate, MemoryModuleType<? extends T> memoryModuleType, MemoryModuleType<T> memoryModuleType2, UniformInt uniformInt
+        final Predicate<E> copyIfTrue,
+        final MemoryModuleType<? extends T> sourceMemory,
+        final MemoryModuleType<T> targetMemory,
+        final UniformInt durationOfCopy
     ) {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(memoryModuleType), instance.absent(memoryModuleType2))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                    if (!predicate.test(livingEntity)) {
-                        return false;
-                    }
+        return BehaviorBuilder.create(i -> i.group(i.present(sourceMemory), i.absent(targetMemory)).apply(i, (source, target) -> (level, body, timestamp) -> {
+            if (!copyIfTrue.test(body)) {
+                return false;
+            }
 
-                    memoryAccessor2.setWithExpiry(instance.get(memoryAccessor), uniformInt.sample(serverLevel.random));
-                    return true;
-                })
-        );
+            target.setWithExpiry(i.get(source), durationOfCopy.sample(level.random));
+            return true;
+        }));
     }
 }
 

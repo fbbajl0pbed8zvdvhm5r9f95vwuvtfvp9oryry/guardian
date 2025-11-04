@@ -11,26 +11,28 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 public class SignItem extends StandingAndWallBlockItem {
-    public SignItem(Block block, Block block2, Item.Properties properties) {
-        super(block, block2, Direction.DOWN, properties);
+    public SignItem(final Block sign, final Block wallSign, final Item.Properties properties) {
+        super(sign, wallSign, Direction.DOWN, properties);
     }
 
-    public SignItem(Item.Properties properties, Block block, Block block2, Direction direction) {
-        super(block, block2, direction, properties);
+    public SignItem(final Item.Properties properties, final Block sign, final Block wallSign, final Direction direction) {
+        super(sign, wallSign, direction, properties);
     }
 
     @Override
-    protected boolean updateCustomBlockEntityTag(BlockPos blockPos, Level level, @Nullable Player player, ItemStack itemStack, BlockState blockState) {
-        boolean bl = super.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState);
+    protected boolean updateCustomBlockEntityTag(
+        final BlockPos pos, final Level level, final @Nullable Player player, final ItemStack itemStack, final BlockState placedState
+    ) {
+        boolean success = super.updateCustomBlockEntityTag(pos, level, player, itemStack, placedState);
         if (!level.isClientSide()
-            && !bl
+            && !success
             && player != null
-            && level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity
-            && level.getBlockState(blockPos).getBlock() instanceof SignBlock signBlock) {
-            signBlock.openTextEdit(player, signBlockEntity, true);
+            && level.getBlockEntity(pos) instanceof SignBlockEntity signEntity
+            && level.getBlockState(pos).getBlock() instanceof SignBlock sign) {
+            sign.openTextEdit(player, signEntity, true);
         }
 
-        return bl;
+        return success;
     }
 }
 

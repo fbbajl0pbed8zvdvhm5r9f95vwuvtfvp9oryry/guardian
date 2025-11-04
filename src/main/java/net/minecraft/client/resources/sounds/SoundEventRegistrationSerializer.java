@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.valueproviders.ConstantFloat;
 import net.minecraft.util.valueproviders.FloatProvider;
@@ -22,56 +22,56 @@ import org.apache.commons.lang3.Validate;
 public class SoundEventRegistrationSerializer implements JsonDeserializer<SoundEventRegistration> {
     private static final FloatProvider DEFAULT_FLOAT = ConstantFloat.of(1.0F);
 
-    public SoundEventRegistration deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-        JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "entry");
-        boolean bl = GsonHelper.getAsBoolean(jsonObject, "replace", false);
-        String string = GsonHelper.getAsString(jsonObject, "subtitle", null);
-        List<Sound> list = this.getSounds(jsonObject);
-        return new SoundEventRegistration(list, bl, string);
+    public SoundEventRegistration deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context) throws JsonParseException {
+        JsonObject object = GsonHelper.convertToJsonObject(json, "entry");
+        boolean replace = GsonHelper.getAsBoolean(object, "replace", false);
+        String subtitle = GsonHelper.getAsString(object, "subtitle", null);
+        List<Sound> sounds = this.getSounds(object);
+        return new SoundEventRegistration(sounds, replace, subtitle);
     }
 
-    private List<Sound> getSounds(JsonObject jsonObject) {
-        List<Sound> list = Lists.newArrayList();
-        if (jsonObject.has("sounds")) {
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "sounds");
+    private List<Sound> getSounds(final JsonObject object) {
+        List<Sound> result = Lists.newArrayList();
+        if (object.has("sounds")) {
+            JsonArray array = GsonHelper.getAsJsonArray(object, "sounds");
 
-            for (int i = 0; i < jsonArray.size(); i++) {
-                JsonElement jsonElement = jsonArray.get(i);
-                if (GsonHelper.isStringValue(jsonElement)) {
-                    ResourceLocation resourceLocation = ResourceLocation.parse(GsonHelper.convertToString(jsonElement, "sound"));
-                    list.add(new Sound(resourceLocation, DEFAULT_FLOAT, DEFAULT_FLOAT, 1, Sound.Type.FILE, false, false, 16));
+            for (int i = 0; i < array.size(); i++) {
+                JsonElement element = array.get(i);
+                if (GsonHelper.isStringValue(element)) {
+                    Identifier name = Identifier.parse(GsonHelper.convertToString(element, "sound"));
+                    result.add(new Sound(name, DEFAULT_FLOAT, DEFAULT_FLOAT, 1, Sound.Type.FILE, false, false, 16));
                 } else {
-                    list.add(this.getSound(GsonHelper.convertToJsonObject(jsonElement, "sound")));
+                    result.add(this.getSound(GsonHelper.convertToJsonObject(element, "sound")));
                 }
             }
         }
 
-        return list;
+        return result;
     }
 
-    private Sound getSound(JsonObject jsonObject) {
-        ResourceLocation resourceLocation = ResourceLocation.parse(GsonHelper.getAsString(jsonObject, "name"));
-        Sound.Type type = this.getType(jsonObject, Sound.Type.FILE);
-        float f = GsonHelper.getAsFloat(jsonObject, "volume", 1.0F);
-        Validate.isTrue(f > 0.0F, "Invalid volume");
-        float g = GsonHelper.getAsFloat(jsonObject, "pitch", 1.0F);
-        Validate.isTrue(g > 0.0F, "Invalid pitch");
-        int i = GsonHelper.getAsInt(jsonObject, "weight", 1);
-        Validate.isTrue(i > 0, "Invalid weight");
-        boolean bl = GsonHelper.getAsBoolean(jsonObject, "preload", false);
-        boolean bl2 = GsonHelper.getAsBoolean(jsonObject, "stream", false);
-        int j = GsonHelper.getAsInt(jsonObject, "attenuation_distance", 16);
-        return new Sound(resourceLocation, ConstantFloat.of(f), ConstantFloat.of(g), i, type, bl2, bl, j);
+    private Sound getSound(final JsonObject object) {
+        Identifier name = Identifier.parse(GsonHelper.getAsString(object, "name"));
+        Sound.Type type = this.getType(object, Sound.Type.FILE);
+        float volume = GsonHelper.getAsFloat(object, "volume", 1.0F);
+        Validate.isTrue(volume > 0.0F, "Invalid volume");
+        float pitch = GsonHelper.getAsFloat(object, "pitch", 1.0F);
+        Validate.isTrue(pitch > 0.0F, "Invalid pitch");
+        int weight = GsonHelper.getAsInt(object, "weight", 1);
+        Validate.isTrue(weight > 0, "Invalid weight");
+        boolean preload = GsonHelper.getAsBoolean(object, "preload", false);
+        boolean stream = GsonHelper.getAsBoolean(object, "stream", false);
+        int attenuationDistance = GsonHelper.getAsInt(object, "attenuation_distance", 16);
+        return new Sound(name, ConstantFloat.of(volume), ConstantFloat.of(pitch), weight, type, stream, preload, attenuationDistance);
     }
 
-    private Sound.Type getType(JsonObject jsonObject, Sound.Type type) {
-        Sound.Type type2 = type;
-        if (jsonObject.has("type")) {
-            type2 = Sound.Type.getByName(GsonHelper.getAsString(jsonObject, "type"));
-            Objects.requireNonNull(type2, "Invalid type");
+    private Sound.Type getType(final JsonObject sound, final Sound.Type fallback) {
+        Sound.Type type = fallback;
+        if (sound.has("type")) {
+            type = Sound.Type.getByName(GsonHelper.getAsString(sound, "type"));
+            Objects.requireNonNull(type, "Invalid type");
         }
 
-        return type2;
+        return type;
     }
 }
 

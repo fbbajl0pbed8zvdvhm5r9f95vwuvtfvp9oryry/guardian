@@ -32,24 +32,24 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     private volatile Component title;
     private @Nullable LoadingDotsWidget loadingDotsWidget;
 
-    public RealmsLongRunningMcoTaskScreen(Screen screen, LongRunningTask... longRunningTasks) {
+    public RealmsLongRunningMcoTaskScreen(final Screen lastScreen, final LongRunningTask... tasks) {
         super(GameNarrator.NO_TITLE);
-        this.lastScreen = screen;
-        this.queuedTasks = List.of(longRunningTasks);
+        this.lastScreen = lastScreen;
+        this.queuedTasks = List.of(tasks);
         if (this.queuedTasks.isEmpty()) {
             throw new IllegalArgumentException("No tasks added");
         }
 
         this.title = this.queuedTasks.get(0).getTitle();
         Runnable runnable = () -> {
-            for (LongRunningTask longRunningTask : longRunningTasks) {
-                this.setTitle(longRunningTask.getTitle());
-                if (longRunningTask.aborted()) {
+            for (LongRunningTask task : tasks) {
+                this.setTitle(task.getTitle());
+                if (task.aborted()) {
                     break;
                 }
 
-                longRunningTask.run();
-                if (longRunningTask.aborted()) {
+                task.run();
+                if (task.aborted()) {
                     return;
                 }
             }
@@ -73,12 +73,12 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.key() == 256) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.key() == 256) {
             this.cancel();
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
@@ -89,8 +89,8 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
         this.loadingDotsWidget = new LoadingDotsWidget(this.font, this.title);
         this.layout.addChild(this.loadingDotsWidget, layoutSettings -> layoutSettings.paddingTop(10).paddingBottom(30));
         this.layout.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.cancel()).build());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -102,19 +102,19 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen {
     }
 
     protected void cancel() {
-        for (LongRunningTask longRunningTask : this.queuedTasks) {
-            longRunningTask.abortTask();
+        for (LongRunningTask queuedTask : this.queuedTasks) {
+            queuedTask.abortTask();
         }
 
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    public void setTitle(Component component) {
+    public void setTitle(final Component title) {
         if (this.loadingDotsWidget != null) {
-            this.loadingDotsWidget.setMessage(component);
+            this.loadingDotsWidget.setMessage(title);
         }
 
-        this.title = component;
+        this.title = title;
     }
 }
 

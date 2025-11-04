@@ -11,19 +11,17 @@ public class ColorParticleOption implements ParticleOptions {
     private final ParticleType<ColorParticleOption> type;
     private final int color;
 
-    public static MapCodec<ColorParticleOption> codec(ParticleType<ColorParticleOption> particleType) {
-        return ExtraCodecs.ARGB_COLOR_CODEC
-            .xmap(integer -> new ColorParticleOption(particleType, integer), colorParticleOption -> colorParticleOption.color)
-            .fieldOf("color");
+    public static MapCodec<ColorParticleOption> codec(final ParticleType<ColorParticleOption> type) {
+        return ExtraCodecs.ARGB_COLOR_CODEC.xmap(color -> new ColorParticleOption(type, color), o -> o.color).fieldOf("color");
     }
 
-    public static StreamCodec<? super ByteBuf, ColorParticleOption> streamCodec(ParticleType<ColorParticleOption> particleType) {
-        return ByteBufCodecs.INT.map(integer -> new ColorParticleOption(particleType, integer), colorParticleOption -> colorParticleOption.color);
+    public static StreamCodec<? super ByteBuf, ColorParticleOption> streamCodec(final ParticleType<ColorParticleOption> type) {
+        return ByteBufCodecs.INT.map(color -> new ColorParticleOption(type, color), o -> o.color);
     }
 
-    private ColorParticleOption(ParticleType<ColorParticleOption> particleType, int i) {
-        this.type = particleType;
-        this.color = i;
+    private ColorParticleOption(final ParticleType<ColorParticleOption> type, final int color) {
+        this.type = type;
+        this.color = color;
     }
 
     @Override
@@ -47,12 +45,12 @@ public class ColorParticleOption implements ParticleOptions {
         return ARGB.alpha(this.color) / 255.0F;
     }
 
-    public static ColorParticleOption create(ParticleType<ColorParticleOption> particleType, int i) {
-        return new ColorParticleOption(particleType, i);
+    public static ColorParticleOption create(final ParticleType<ColorParticleOption> type, final int color) {
+        return new ColorParticleOption(type, color);
     }
 
-    public static ColorParticleOption create(ParticleType<ColorParticleOption> particleType, float f, float g, float h) {
-        return create(particleType, ARGB.colorFromFloat(1.0F, f, g, h));
+    public static ColorParticleOption create(final ParticleType<ColorParticleOption> type, final float red, final float green, final float blue) {
+        return create(type, ARGB.colorFromFloat(1.0F, red, green, blue));
     }
 }
 

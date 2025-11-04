@@ -6,10 +6,10 @@ import java.util.List;
 
 public record TagFile(List<TagEntry> entries, boolean replace) {
     public static final Codec<TagFile> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 TagEntry.CODEC.listOf().fieldOf("values").forGetter(TagFile::entries), Codec.BOOL.optionalFieldOf("replace", false).forGetter(TagFile::replace)
             )
-            .apply(instance, TagFile::new)
+            .apply(i, TagFile::new)
     );
 }
 

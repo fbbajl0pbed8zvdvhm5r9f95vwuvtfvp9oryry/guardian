@@ -21,47 +21,47 @@ class OozingMobEffect extends MobEffect {
     public static final int SLIME_SIZE = 2;
     private final ToIntFunction<RandomSource> spawnedCount;
 
-    protected OozingMobEffect(MobEffectCategory mobEffectCategory, int i, ToIntFunction<RandomSource> toIntFunction) {
-        super(mobEffectCategory, i, ParticleTypes.ITEM_SLIME);
-        this.spawnedCount = toIntFunction;
+    protected OozingMobEffect(final MobEffectCategory category, final int color, final ToIntFunction<RandomSource> spawnedCount) {
+        super(category, color, ParticleTypes.ITEM_SLIME);
+        this.spawnedCount = spawnedCount;
     }
 
     @VisibleForTesting
-    protected static int numberOfSlimesToSpawn(int i, OozingMobEffect.NearbySlimes nearbySlimes, int j) {
-        return i < 1 ? j : Mth.clamp(0, i - nearbySlimes.count(i), j);
+    protected static int numberOfSlimesToSpawn(final int maxEntityCramming, final OozingMobEffect.NearbySlimes nearbySlimes, final int numberRequested) {
+        return maxEntityCramming < 1 ? numberRequested : Mth.clamp(0, maxEntityCramming - nearbySlimes.count(maxEntityCramming), numberRequested);
     }
 
     @Override
-    public void onMobRemoved(ServerLevel serverLevel, LivingEntity livingEntity, int i, Entity.RemovalReason removalReason) {
-        if (removalReason == Entity.RemovalReason.KILLED) {
-            int j = this.spawnedCount.applyAsInt(livingEntity.getRandom());
-            int k = serverLevel.getGameRules().get(GameRules.MAX_ENTITY_CRAMMING);
-            int l = numberOfSlimesToSpawn(k, OozingMobEffect.NearbySlimes.closeTo(livingEntity), j);
+    public void onMobRemoved(final ServerLevel level, final LivingEntity mob, final int amplifier, final Entity.RemovalReason reason) {
+        if (reason == Entity.RemovalReason.KILLED) {
+            int requestedSlimesToSpawn = this.spawnedCount.applyAsInt(mob.getRandom());
+            int maxEntityCramming = level.getGameRules().get(GameRules.MAX_ENTITY_CRAMMING);
+            int numberOfSlimesToSpawn = numberOfSlimesToSpawn(maxEntityCramming, OozingMobEffect.NearbySlimes.closeTo(mob), requestedSlimesToSpawn);
 
-            for (int m = 0; m < l; m++) {
-                this.spawnSlimeOffspring(livingEntity.level(), livingEntity.getX(), livingEntity.getY() + 0.5, livingEntity.getZ());
+            for (int i = 0; i < numberOfSlimesToSpawn; i++) {
+                this.spawnSlimeOffspring(mob.level(), mob.getX(), mob.getY() + 0.5, mob.getZ());
             }
         }
     }
 
-    private void spawnSlimeOffspring(Level level, double d, double e, double f) {
+    private void spawnSlimeOffspring(final Level level, final double x, final double y, final double z) {
         Slime slime = EntityType.SLIME.create(level, EntitySpawnReason.TRIGGERED);
         if (slime != null) {
             slime.setSize(2, true);
-            slime.snapTo(d, e, f, level.getRandom().nextFloat() * 360.0F, 0.0F);
+            slime.snapTo(x, y, z, level.getRandom().nextFloat() * 360.0F, 0.0F);
             level.addFreshEntity(slime);
         }
     }
 
     @FunctionalInterface
     protected interface NearbySlimes {
-        int count(int i);
+        int count(final int maxResults);
 
-        static OozingMobEffect.NearbySlimes closeTo(LivingEntity livingEntity) {
-            return i -> {
-                List<Slime> list = new ArrayList<>();
-                livingEntity.level().getEntities(EntityType.SLIME, livingEntity.getBoundingBox().inflate(2.0), slime -> slime != livingEntity, list, i);
-                return list.size();
+        private static OozingMobEffect.NearbySlimes closeTo(final LivingEntity mob) {
+            return maxResults -> {
+                List<Slime> slimesNearby = new ArrayList<>();
+                mob.level().getEntities(EntityType.SLIME, mob.getBoundingBox().inflate(2.0), slime -> slime != mob, slimesNearby, maxResults);
+                return slimesNearby.size();
             };
         }
     }

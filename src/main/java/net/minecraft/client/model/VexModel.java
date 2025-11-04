@@ -24,20 +24,20 @@ public class VexModel extends EntityModel<VexRenderState> implements ArmedModel<
     private final ModelPart leftWing = this.body.getChild("left_wing");
     private final ModelPart head = this.root.getChild("head");
 
-    public VexModel(ModelPart modelPart) {
-        super(modelPart.getChild("root"), RenderTypes::entityTranslucent);
+    public VexModel(final ModelPart root) {
+        super(root.getChild("root"), RenderTypes::entityTranslucent);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, -2.5F, 0.0F));
-        partDefinition2.addOrReplaceChild(
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        PartDefinition root = partdefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, -2.5F, 0.0F));
+        root.addOrReplaceChild(
             "head",
             CubeListBuilder.create().texOffs(0, 0).addBox(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 20.0F, 0.0F)
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        PartDefinition body = root.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .texOffs(0, 10)
@@ -46,44 +46,44 @@ public class VexModel extends EntityModel<VexRenderState> implements ArmedModel<
                 .addBox(-1.5F, 1.0F, -1.0F, 3.0F, 5.0F, 2.0F, new CubeDeformation(-0.2F)),
             PartPose.offset(0.0F, 20.0F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "right_arm",
             CubeListBuilder.create().texOffs(23, 0).addBox(-1.25F, -0.5F, -1.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(-0.1F)),
             PartPose.offset(-1.75F, 0.25F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "left_arm",
             CubeListBuilder.create().texOffs(23, 6).addBox(-0.75F, -0.5F, -1.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(-0.1F)),
             PartPose.offset(1.75F, 0.25F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "left_wing",
             CubeListBuilder.create().texOffs(16, 14).mirror().addBox(0.0F, 0.0F, 0.0F, 0.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)).mirror(false),
             PartPose.offset(0.5F, 1.0F, 1.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "right_wing",
             CubeListBuilder.create().texOffs(16, 14).addBox(0.0F, 0.0F, 0.0F, 0.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)),
             PartPose.offset(-0.5F, 1.0F, 1.0F)
         );
-        return LayerDefinition.create(meshDefinition, 32, 32);
+        return LayerDefinition.create(meshdefinition, 32, 32);
     }
 
-    public void setupAnim(VexRenderState vexRenderState) {
-        super.setupAnim(vexRenderState);
-        this.head.yRot = vexRenderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = vexRenderState.xRot * (float) (Math.PI / 180.0);
-        float f = Mth.cos(vexRenderState.ageInTicks * 5.5F * (float) (Math.PI / 180.0)) * 0.1F;
-        this.rightArm.zRot = (float) (Math.PI / 5) + f;
-        this.leftArm.zRot = -((float) (Math.PI / 5) + f);
-        if (vexRenderState.isCharging) {
+    public void setupAnim(final VexRenderState state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        float movingArmZBob = Mth.cos(state.ageInTicks * 5.5F * (float) (Math.PI / 180.0)) * 0.1F;
+        this.rightArm.zRot = (float) (Math.PI / 5) + movingArmZBob;
+        this.leftArm.zRot = -((float) (Math.PI / 5) + movingArmZBob);
+        if (state.isCharging) {
             this.body.xRot = 0.0F;
-            this.setArmsCharging(!vexRenderState.rightHandItemState.isEmpty(), !vexRenderState.leftHandItemState.isEmpty(), f);
+            this.setArmsCharging(!state.rightHandItemState.isEmpty(), !state.leftHandItemState.isEmpty(), movingArmZBob);
         } else {
             this.body.xRot = (float) (Math.PI / 20);
         }
 
-        this.leftWing.yRot = 1.0995574F + Mth.cos(vexRenderState.ageInTicks * 45.836624F * (float) (Math.PI / 180.0)) * (float) (Math.PI / 180.0) * 16.2F;
+        this.leftWing.yRot = 1.0995574F + Mth.cos(state.ageInTicks * 45.836624F * (float) (Math.PI / 180.0)) * (float) (Math.PI / 180.0) * 16.2F;
         this.rightWing.yRot = -this.leftWing.yRot;
         this.leftWing.xRot = 0.47123888F;
         this.leftWing.zRot = -0.47123888F;
@@ -91,41 +91,41 @@ public class VexModel extends EntityModel<VexRenderState> implements ArmedModel<
         this.rightWing.zRot = 0.47123888F;
     }
 
-    private void setArmsCharging(boolean bl, boolean bl2, float f) {
-        if (!bl && !bl2) {
+    private void setArmsCharging(final boolean hasItemInRightHand, final boolean hasItemInLeftHand, final float movingArmZBob) {
+        if (!hasItemInRightHand && !hasItemInLeftHand) {
             this.rightArm.xRot = -1.2217305F;
             this.rightArm.yRot = (float) (Math.PI / 12);
-            this.rightArm.zRot = -0.47123888F - f;
+            this.rightArm.zRot = -0.47123888F - movingArmZBob;
             this.leftArm.xRot = -1.2217305F;
             this.leftArm.yRot = (float) (-Math.PI / 12);
-            this.leftArm.zRot = 0.47123888F + f;
+            this.leftArm.zRot = 0.47123888F + movingArmZBob;
         } else {
-            if (bl) {
+            if (hasItemInRightHand) {
                 this.rightArm.xRot = (float) (Math.PI * 7.0 / 6.0);
                 this.rightArm.yRot = (float) (Math.PI / 12);
-                this.rightArm.zRot = -0.47123888F - f;
+                this.rightArm.zRot = -0.47123888F - movingArmZBob;
             }
 
-            if (bl2) {
+            if (hasItemInLeftHand) {
                 this.leftArm.xRot = (float) (Math.PI * 7.0 / 6.0);
                 this.leftArm.yRot = (float) (-Math.PI / 12);
-                this.leftArm.zRot = 0.47123888F + f;
+                this.leftArm.zRot = 0.47123888F + movingArmZBob;
             }
         }
     }
 
-    public void translateToHand(VexRenderState vexRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
-        boolean bl = humanoidArm == HumanoidArm.RIGHT;
-        ModelPart modelPart = bl ? this.rightArm : this.leftArm;
+    public void translateToHand(final VexRenderState state, final HumanoidArm arm, final PoseStack poseStack) {
+        boolean mainArm = arm == HumanoidArm.RIGHT;
+        ModelPart activeArm = mainArm ? this.rightArm : this.leftArm;
         this.root.translateAndRotate(poseStack);
         this.body.translateAndRotate(poseStack);
-        modelPart.translateAndRotate(poseStack);
+        activeArm.translateAndRotate(poseStack);
         poseStack.scale(0.55F, 0.55F, 0.55F);
-        this.offsetStackPosition(poseStack, bl);
+        this.offsetStackPosition(poseStack, mainArm);
     }
 
-    private void offsetStackPosition(PoseStack poseStack, boolean bl) {
-        if (bl) {
+    private void offsetStackPosition(final PoseStack poseStack, final boolean mainArm) {
+        if (mainArm) {
             poseStack.translate(0.046875, -0.15625, 0.078125);
         } else {
             poseStack.translate(-0.046875, -0.15625, 0.078125);

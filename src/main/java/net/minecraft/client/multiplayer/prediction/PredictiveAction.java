@@ -8,6 +8,6 @@ import net.minecraft.network.protocol.game.ServerGamePacketListener;
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
 public interface PredictiveAction {
-    Packet<ServerGamePacketListener> predict(int i);
+    Packet<ServerGamePacketListener> predict(int sequence);
 }
 

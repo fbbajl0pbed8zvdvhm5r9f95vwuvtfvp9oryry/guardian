@@ -7,8 +7,8 @@ import net.minecraft.client.renderer.block.model.TextureSlots;
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
 public interface UnbakedGeometry {
-    UnbakedGeometry EMPTY = (textureSlots, modelBaker, modelState, modelDebugName) -> QuadCollection.EMPTY;
+    UnbakedGeometry EMPTY = (textureSlots, modelBaker, modelState, name) -> QuadCollection.EMPTY;
 
-    QuadCollection bake(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState, ModelDebugName modelDebugName);
+    QuadCollection bake(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState, ModelDebugName name);
 }
 

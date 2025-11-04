@@ -19,90 +19,86 @@ public class PartDefinition {
     private final PartPose partPose;
     private final Map<String, PartDefinition> children = Maps.newHashMap();
 
-    PartDefinition(List<CubeDefinition> list, PartPose partPose) {
-        this.cubes = list;
+    PartDefinition(final List<CubeDefinition> cubes, final PartPose partPose) {
+        this.cubes = cubes;
         this.partPose = partPose;
     }
 
-    public PartDefinition addOrReplaceChild(String string, CubeListBuilder cubeListBuilder, PartPose partPose) {
-        PartDefinition partDefinition = new PartDefinition(cubeListBuilder.getCubes(), partPose);
-        return this.addOrReplaceChild(string, partDefinition);
+    public PartDefinition addOrReplaceChild(final String name, final CubeListBuilder cubes, final PartPose partPose) {
+        PartDefinition child = new PartDefinition(cubes.getCubes(), partPose);
+        return this.addOrReplaceChild(name, child);
     }
 
-    public PartDefinition addOrReplaceChild(String string, PartDefinition partDefinition) {
-        PartDefinition partDefinition2 = this.children.put(string, partDefinition);
-        if (partDefinition2 != null) {
-            partDefinition.children.putAll(partDefinition2.children);
+    public PartDefinition addOrReplaceChild(final String name, final PartDefinition child) {
+        PartDefinition previous = this.children.put(name, child);
+        if (previous != null) {
+            child.children.putAll(previous.children);
         }
 
-        return partDefinition;
+        return child;
     }
 
     public PartDefinition clearRecursively() {
-        for (String string : this.children.keySet()) {
-            this.clearChild(string).clearRecursively();
+        for (String name : this.children.keySet()) {
+            this.clearChild(name).clearRecursively();
         }
 
         return this;
     }
 
-    public PartDefinition clearChild(String string) {
-        PartDefinition partDefinition = this.children.get(string);
-        if (partDefinition == null) {
-            throw new IllegalArgumentException("No child with name: " + string);
+    public PartDefinition clearChild(final String name) {
+        PartDefinition child = this.children.get(name);
+        if (child == null) {
+            throw new IllegalArgumentException("No child with name: " + name);
         } else {
-            return this.addOrReplaceChild(string, CubeListBuilder.create(), partDefinition.partPose);
+            return this.addOrReplaceChild(name, CubeListBuilder.create(), child.partPose);
         }
     }
 
-    public void retainPartsAndChildren(Set<String> set) {
+    public void retainPartsAndChildren(final Set<String> parts) {
         for (Entry<String, PartDefinition> entry : this.children.entrySet()) {
-            PartDefinition partDefinition = entry.getValue();
-            if (!set.contains(entry.getKey())) {
-                this.addOrReplaceChild(entry.getKey(), CubeListBuilder.create(), partDefinition.partPose).retainPartsAndChildren(set);
+            PartDefinition child = entry.getValue();
+            if (!parts.contains(entry.getKey())) {
+                this.addOrReplaceChild(entry.getKey(), CubeListBuilder.create(), child.partPose).retainPartsAndChildren(parts);
             }
         }
     }
 
-    public void retainExactParts(Set<String> set) {
+    public void retainExactParts(final Set<String> parts) {
         for (Entry<String, PartDefinition> entry : this.children.entrySet()) {
-            PartDefinition partDefinition = entry.getValue();
-            if (set.contains(entry.getKey())) {
-                partDefinition.clearRecursively();
+            PartDefinition child = entry.getValue();
+            if (parts.contains(entry.getKey())) {
+                child.clearRecursively();
             } else {
-                this.addOrReplaceChild(entry.getKey(), CubeListBuilder.create(), partDefinition.partPose).retainExactParts(set);
+                this.addOrReplaceChild(entry.getKey(), CubeListBuilder.create(), child.partPose).retainExactParts(parts);
             }
         }
     }
 
-    public ModelPart bake(int i, int j) {
-        Object2ObjectArrayMap<String, ModelPart> object2ObjectArrayMap = this.children
+    public ModelPart bake(final int texScaleX, final int texScaleY) {
+        Object2ObjectArrayMap<String, ModelPart> bakedChildren = this.children
             .entrySet()
             .stream()
-            .collect(
-                Collectors.toMap(
-                    Entry::getKey, entry -> ((PartDefinition)entry.getValue()).bake(i, j), (modelPartx, modelPart2) -> modelPartx, Object2ObjectArrayMap::new
-                )
-            );
-        List<ModelPart.Cube> list = this.cubes.stream().map(cubeDefinition -> cubeDefinition.bake(i, j)).toList();
-        ModelPart modelPart = new ModelPart(list, object2ObjectArrayMap);
-        modelPart.setInitialPose(this.partPose);
-        modelPart.loadPose(this.partPose);
-        return modelPart;
+            .collect(Collectors.toMap(Entry::getKey, e -> ((PartDefinition)e.getValue()).bake(texScaleX, texScaleY), (a, b) -> a, Object2ObjectArrayMap::new));
+        List<ModelPart.Cube> bakedCubes = this.cubes.stream().map(definition -> definition.bake(texScaleX, texScaleY)).toList();
+        ModelPart result = new ModelPart(bakedCubes, bakedChildren);
+        result.setInitialPose(this.partPose);
+        result.loadPose(this.partPose);
+        return result;
     }
 
-    public PartDefinition getChild(String string) {
-        return this.children.get(string);
+    public PartDefinition getChild(final String name) {
+        return this.children.get(name);
     }
 
     public Set<Entry<String, PartDefinition>> getChildren() {
         return this.children.entrySet();
     }
 
-    public PartDefinition transformed(UnaryOperator<PartPose> unaryOperator) {
-        PartDefinition partDefinition = new PartDefinition(this.cubes, unaryOperator.apply(this.partPose));
-        partDefinition.children.putAll(this.children);
-        return partDefinition;
+    public PartDefinition transformed(final UnaryOperator<PartPose> function) {
+        PartDefinition newPart = new PartDefinition(this.cubes, function.apply(this.partPose));
+        newPart.children.putAll(this.children);
+        return newPart;
     }
 }
 

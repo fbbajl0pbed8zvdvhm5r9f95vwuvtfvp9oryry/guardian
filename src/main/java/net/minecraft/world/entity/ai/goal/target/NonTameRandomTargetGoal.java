@@ -8,9 +8,11 @@ import org.jspecify.annotations.Nullable;
 public class NonTameRandomTargetGoal<T extends LivingEntity> extends NearestAttackableTargetGoal<T> {
     private final TamableAnimal tamableMob;
 
-    public NonTameRandomTargetGoal(TamableAnimal tamableAnimal, Class<T> class_, boolean bl, TargetingConditions.@Nullable Selector selector) {
-        super(tamableAnimal, class_, 10, bl, false, selector);
-        this.tamableMob = tamableAnimal;
+    public NonTameRandomTargetGoal(
+        final TamableAnimal mob, final Class<T> targetType, final boolean mustSee, final TargetingConditions.@Nullable Selector subselector
+    ) {
+        super(mob, targetType, 10, mustSee, false, subselector);
+        this.tamableMob = mob;
     }
 
     @Override

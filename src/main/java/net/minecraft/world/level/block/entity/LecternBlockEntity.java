@@ -46,38 +46,38 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         }
 
         @Override
-        public ItemStack getItem(int i) {
-            return i == 0 ? LecternBlockEntity.this.book : ItemStack.EMPTY;
+        public ItemStack getItem(final int slot) {
+            return slot == 0 ? LecternBlockEntity.this.book : ItemStack.EMPTY;
         }
 
         @Override
-        public ItemStack removeItem(int i, int j) {
-            if (i == 0) {
-                ItemStack itemStack = LecternBlockEntity.this.book.split(j);
+        public ItemStack removeItem(final int slot, final int count) {
+            if (slot == 0) {
+                ItemStack result = LecternBlockEntity.this.book.split(count);
                 if (LecternBlockEntity.this.book.isEmpty()) {
                     LecternBlockEntity.this.onBookItemRemove();
                 }
 
-                return itemStack;
+                return result;
             } else {
                 return ItemStack.EMPTY;
             }
         }
 
         @Override
-        public ItemStack removeItemNoUpdate(int i) {
-            if (i == 0) {
-                ItemStack itemStack = LecternBlockEntity.this.book;
+        public ItemStack removeItemNoUpdate(final int slot) {
+            if (slot == 0) {
+                ItemStack prev = LecternBlockEntity.this.book;
                 LecternBlockEntity.this.book = ItemStack.EMPTY;
                 LecternBlockEntity.this.onBookItemRemove();
-                return itemStack;
+                return prev;
             } else {
                 return ItemStack.EMPTY;
             }
         }
 
         @Override
-        public void setItem(int i, ItemStack itemStack) {
+        public void setItem(final int slot, final ItemStack itemStack) {
         }
 
         @Override
@@ -91,12 +91,12 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         }
 
         @Override
-        public boolean stillValid(Player player) {
+        public boolean stillValid(final Player player) {
             return Container.stillValidBlockEntity(LecternBlockEntity.this, player) && LecternBlockEntity.this.hasBook();
         }
 
         @Override
-        public boolean canPlaceItem(int i, ItemStack itemStack) {
+        public boolean canPlaceItem(final int slot, final ItemStack itemStack) {
             return false;
         }
 
@@ -106,14 +106,14 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     };
     private final ContainerData dataAccess = new ContainerData() {
         @Override
-        public int get(int i) {
-            return i == 0 ? LecternBlockEntity.this.page : 0;
+        public int get(final int dataId) {
+            return dataId == 0 ? LecternBlockEntity.this.page : 0;
         }
 
         @Override
-        public void set(int i, int j) {
-            if (i == 0) {
-                LecternBlockEntity.this.setPage(j);
+        public void set(final int dataId, final int value) {
+            if (dataId == 0) {
+                LecternBlockEntity.this.setPage(value);
             }
         }
 
@@ -122,12 +122,12 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
             return 1;
         }
     };
-    ItemStack book = ItemStack.EMPTY;
-    int page;
+    private ItemStack book = ItemStack.EMPTY;
+    private int page;
     private int pageCount;
 
-    public LecternBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.LECTERN, blockPos, blockState);
+    public LecternBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.LECTERN, worldPosition, blockState);
     }
 
     public ItemStack getBook() {
@@ -138,27 +138,27 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         return this.book.has(DataComponents.WRITABLE_BOOK_CONTENT) || this.book.has(DataComponents.WRITTEN_BOOK_CONTENT);
     }
 
-    public void setBook(ItemStack itemStack) {
-        this.setBook(itemStack, null);
+    public void setBook(final ItemStack book) {
+        this.setBook(book, null);
     }
 
-    void onBookItemRemove() {
+    private void onBookItemRemove() {
         this.page = 0;
         this.pageCount = 0;
         LecternBlock.resetBookState(null, this.getLevel(), this.getBlockPos(), this.getBlockState(), false);
     }
 
-    public void setBook(ItemStack itemStack, @Nullable Player player) {
-        this.book = this.resolveBook(itemStack, player);
+    public void setBook(final ItemStack book, final @Nullable Player resolutionContext) {
+        this.book = this.resolveBook(book, resolutionContext);
         this.page = 0;
         this.pageCount = getPageCount(this.book);
         this.setChanged();
     }
 
-    void setPage(int i) {
-        int j = Mth.clamp(i, 0, this.pageCount - 1);
-        if (j != this.page) {
-            this.page = j;
+    private void setPage(final int page) {
+        int newPage = Mth.clamp(page, 0, this.pageCount - 1);
+        if (newPage != this.page) {
+            this.page = newPage;
             this.setChanged();
             LecternBlock.signalPageChange(this.getLevel(), this.getBlockPos(), this.getBlockState());
         }
@@ -169,49 +169,49 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     public int getRedstoneSignal() {
-        float f = this.pageCount > 1 ? this.getPage() / (this.pageCount - 1.0F) : 1.0F;
-        return Mth.floor(f * 14.0F) + (this.hasBook() ? 1 : 0);
+        float pageProgress = this.pageCount > 1 ? this.getPage() / (this.pageCount - 1.0F) : 1.0F;
+        return Mth.floor(pageProgress * 14.0F) + (this.hasBook() ? 1 : 0);
     }
 
-    private ItemStack resolveBook(ItemStack itemStack, @Nullable Player player) {
+    private ItemStack resolveBook(final ItemStack book, final @Nullable Player player) {
         if (this.level instanceof ServerLevel serverLevel) {
-            WrittenBookContent.resolveForItem(itemStack, this.createCommandSourceStack(player, serverLevel), player);
+            WrittenBookContent.resolveForItem(book, this.createCommandSourceStack(player, serverLevel), player);
         }
 
-        return itemStack;
+        return book;
     }
 
-    private CommandSourceStack createCommandSourceStack(@Nullable Player player, ServerLevel serverLevel) {
-        String string;
-        Component component;
+    private CommandSourceStack createCommandSourceStack(final @Nullable Player player, final ServerLevel level) {
+        String textName;
+        Component displayName;
         if (player == null) {
-            string = "Lectern";
-            component = Component.literal("Lectern");
+            textName = "Lectern";
+            displayName = Component.literal("Lectern");
         } else {
-            string = player.getPlainTextName();
-            component = player.getDisplayName();
+            textName = player.getPlainTextName();
+            displayName = player.getDisplayName();
         }
 
-        Vec3 vec3 = Vec3.atCenterOf(this.worldPosition);
+        Vec3 pos = Vec3.atCenterOf(this.worldPosition);
         return new CommandSourceStack(
-            CommandSource.NULL, vec3, Vec2.ZERO, serverLevel, LevelBasedPermissionSet.GAMEMASTER, string, component, serverLevel.getServer(), player
+            CommandSource.NULL, pos, Vec2.ZERO, level, LevelBasedPermissionSet.GAMEMASTER, textName, displayName, level.getServer(), player
         );
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.book = valueInput.read("Book", ItemStack.CODEC).map(itemStack -> this.resolveBook(itemStack, null)).orElse(ItemStack.EMPTY);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.book = input.read("Book", ItemStack.CODEC).map(book -> this.resolveBook(book, null)).orElse(ItemStack.EMPTY);
         this.pageCount = getPageCount(this.book);
-        this.page = Mth.clamp(valueInput.getIntOr("Page", 0), 0, this.pageCount - 1);
+        this.page = Mth.clamp(input.getIntOr("Page", 0), 0, this.pageCount - 1);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
         if (!this.getBook().isEmpty()) {
-            valueOutput.store("Book", ItemStack.CODEC, this.getBook());
-            valueOutput.putInt("Page", this.page);
+            output.store("Book", ItemStack.CODEC, this.getBook());
+            output.putInt("Page", this.page);
         }
     }
 
@@ -221,21 +221,21 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
-        if (blockState.getValue(LecternBlock.HAS_BOOK) && this.level != null) {
-            Direction direction = blockState.getValue(LecternBlock.FACING);
-            ItemStack itemStack = this.getBook().copy();
-            float f = 0.25F * direction.getStepX();
-            float g = 0.25F * direction.getStepZ();
-            ItemEntity itemEntity = new ItemEntity(this.level, blockPos.getX() + 0.5 + f, blockPos.getY() + 1, blockPos.getZ() + 0.5 + g, itemStack);
-            itemEntity.setDefaultPickUpDelay();
-            this.level.addFreshEntity(itemEntity);
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
+        if (state.getValue(LecternBlock.HAS_BOOK) && this.level != null) {
+            Direction direction = state.getValue(LecternBlock.FACING);
+            ItemStack book = this.getBook().copy();
+            float xo = 0.25F * direction.getStepX();
+            float zo = 0.25F * direction.getStepZ();
+            ItemEntity entity = new ItemEntity(this.level, pos.getX() + 0.5 + xo, pos.getY() + 1, pos.getZ() + 0.5 + zo, book);
+            entity.setDefaultPickUpDelay();
+            this.level.addFreshEntity(entity);
         }
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-        return new LecternMenu(i, this.bookAccess, this.dataAccess);
+    public AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
+        return new LecternMenu(containerId, this.bookAccess, this.dataAccess);
     }
 
     @Override
@@ -243,14 +243,14 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         return Component.translatable("container.lectern");
     }
 
-    private static int getPageCount(ItemStack itemStack) {
-        WrittenBookContent writtenBookContent = itemStack.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        if (writtenBookContent != null) {
-            return writtenBookContent.pages().size();
+    private static int getPageCount(final ItemStack book) {
+        WrittenBookContent writtenContent = book.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        if (writtenContent != null) {
+            return writtenContent.pages().size();
         }
 
-        WritableBookContent writableBookContent = itemStack.get(DataComponents.WRITABLE_BOOK_CONTENT);
-        return writableBookContent != null ? writableBookContent.pages().size() : 0;
+        WritableBookContent writableContent = book.get(DataComponents.WRITABLE_BOOK_CONTENT);
+        return writableContent != null ? writableContent.pages().size() : 0;
     }
 }
 

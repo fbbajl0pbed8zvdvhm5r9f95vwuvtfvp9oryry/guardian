@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import org.jspecify.annotations.Nullable;
@@ -18,25 +18,25 @@ public class CompositePackResources implements PackResources {
     private final PackResources primaryPackResources;
     private final List<PackResources> packResourcesStack;
 
-    public CompositePackResources(PackResources packResources, List<PackResources> list) {
-        this.primaryPackResources = packResources;
-        List<PackResources> list2 = new ArrayList<>(list.size() + 1);
-        list2.addAll(Lists.reverse(list));
-        list2.add(packResources);
-        this.packResourcesStack = List.copyOf(list2);
+    public CompositePackResources(final PackResources primaryPackResources, final List<PackResources> overlayPackResources) {
+        this.primaryPackResources = primaryPackResources;
+        List<PackResources> stack = new ArrayList<>(overlayPackResources.size() + 1);
+        stack.addAll(Lists.reverse(overlayPackResources));
+        stack.add(primaryPackResources);
+        this.packResourcesStack = List.copyOf(stack);
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getRootResource(String... strings) {
-        return this.primaryPackResources.getRootResource(strings);
+    public @Nullable IoSupplier<InputStream> getRootResource(final String... path) {
+        return this.primaryPackResources.getRootResource(path);
     }
 
     @Override
-    public @Nullable IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
+    public @Nullable IoSupplier<InputStream> getResource(final PackType type, final Identifier location) {
         for (PackResources packResources : this.packResourcesStack) {
-            IoSupplier<InputStream> ioSupplier = packResources.getResource(packType, resourceLocation);
-            if (ioSupplier != null) {
-                return ioSupplier;
+            IoSupplier<InputStream> resource = packResources.getResource(type, location);
+            if (resource != null) {
+                return resource;
             }
         }
 
@@ -44,30 +44,30 @@ public class CompositePackResources implements PackResources {
     }
 
     @Override
-    public void listResources(PackType packType, String string, String string2, PackResources.ResourceOutput resourceOutput) {
-        Map<ResourceLocation, IoSupplier<InputStream>> map = new HashMap<>();
+    public void listResources(final PackType type, final String namespace, final String directory, final PackResources.ResourceOutput output) {
+        Map<Identifier, IoSupplier<InputStream>> result = new HashMap<>();
 
         for (PackResources packResources : this.packResourcesStack) {
-            packResources.listResources(packType, string, string2, map::putIfAbsent);
+            packResources.listResources(type, namespace, directory, result::putIfAbsent);
         }
 
-        map.forEach(resourceOutput);
+        result.forEach(output);
     }
 
     @Override
-    public Set<String> getNamespaces(PackType packType) {
-        Set<String> set = new HashSet<>();
+    public Set<String> getNamespaces(final PackType type) {
+        Set<String> result = new HashSet<>();
 
-        for (PackResources packResources : this.packResourcesStack) {
-            set.addAll(packResources.getNamespaces(packType));
+        for (PackResources overlayPackResource : this.packResourcesStack) {
+            result.addAll(overlayPackResource.getNamespaces(type));
         }
 
-        return set;
+        return result;
     }
 
     @Override
-    public <T> @Nullable T getMetadataSection(MetadataSectionType<T> metadataSectionType) throws IOException {
-        return this.primaryPackResources.getMetadataSection(metadataSectionType);
+    public <T> @Nullable T getMetadataSection(final MetadataSectionType<T> metadataSerializer) throws IOException {
+        return this.primaryPackResources.getMetadataSection(metadataSerializer);
     }
 
     @Override

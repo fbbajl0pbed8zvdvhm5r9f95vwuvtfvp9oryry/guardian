@@ -31,93 +31,93 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class EventLogDirectory {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int COMPRESS_BUFFER_SIZE = 4096;
     private static final String COMPRESSED_EXTENSION = ".gz";
     private final Path root;
     private final String extension;
 
-    private EventLogDirectory(Path path, String string) {
-        this.root = path;
-        this.extension = string;
+    private EventLogDirectory(final Path root, final String extension) {
+        this.root = root;
+        this.extension = extension;
     }
 
-    public static EventLogDirectory open(Path path, String string) throws IOException {
-        Files.createDirectories(path);
-        return new EventLogDirectory(path, string);
+    public static EventLogDirectory open(final Path root, final String extension) throws IOException {
+        Files.createDirectories(root);
+        return new EventLogDirectory(root, extension);
     }
 
     public EventLogDirectory.FileList listFiles() throws IOException {
-        try (Stream<Path> stream = Files.list(this.root)) {
-            return new EventLogDirectory.FileList(stream.filter(path -> Files.isRegularFile(path)).map(this::parseFile).filter(Objects::nonNull).toList());
+        try (Stream<Path> list = Files.list(this.root)) {
+            return new EventLogDirectory.FileList(list.filter(x$0 -> Files.isRegularFile(x$0)).map(this::parseFile).filter(Objects::nonNull).toList());
         }
     }
 
-    private EventLogDirectory.@Nullable File parseFile(Path path) {
-        String string = path.getFileName().toString();
-        int i = string.indexOf(46);
-        if (i == -1) {
+    private EventLogDirectory.@Nullable File parseFile(final Path path) {
+        String fileName = path.getFileName().toString();
+        int extensionIndex = fileName.indexOf(46);
+        if (extensionIndex == -1) {
             return null;
         }
 
-        EventLogDirectory.FileId fileId = EventLogDirectory.FileId.parse(string.substring(0, i));
-        if (fileId != null) {
-            String string2 = string.substring(i);
-            if (string2.equals(this.extension)) {
-                return new EventLogDirectory.RawFile(path, fileId);
+        EventLogDirectory.FileId id = EventLogDirectory.FileId.parse(fileName.substring(0, extensionIndex));
+        if (id != null) {
+            String extension = fileName.substring(extensionIndex);
+            if (extension.equals(this.extension)) {
+                return new EventLogDirectory.RawFile(path, id);
             }
 
-            if (string2.equals(this.extension + ".gz")) {
-                return new EventLogDirectory.CompressedFile(path, fileId);
+            if (extension.equals(this.extension + ".gz")) {
+                return new EventLogDirectory.CompressedFile(path, id);
             }
         }
 
         return null;
     }
 
-    static void tryCompress(Path path, Path path2) throws IOException {
-        if (Files.exists(path2)) {
-            throw new IOException("Compressed target file already exists: " + path2);
+    private static void tryCompress(final Path raw, final Path compressed) throws IOException {
+        if (Files.exists(compressed)) {
+            throw new IOException("Compressed target file already exists: " + compressed);
         }
 
-        try (FileChannel fileChannel = FileChannel.open(path, StandardOpenOption.WRITE, StandardOpenOption.READ)) {
-            FileLock fileLock = fileChannel.tryLock();
-            if (fileLock == null) {
-                throw new IOException("Raw log file is already locked, cannot compress: " + path);
+        try (FileChannel channel = FileChannel.open(raw, StandardOpenOption.WRITE, StandardOpenOption.READ)) {
+            FileLock lock = channel.tryLock();
+            if (lock == null) {
+                throw new IOException("Raw log file is already locked, cannot compress: " + raw);
             }
 
-            writeCompressed(fileChannel, path2);
-            fileChannel.truncate(0L);
+            writeCompressed(channel, compressed);
+            channel.truncate(0L);
         }
 
-        Files.delete(path);
+        Files.delete(raw);
     }
 
-    private static void writeCompressed(ReadableByteChannel readableByteChannel, Path path) throws IOException {
-        try (OutputStream outputStream = new GZIPOutputStream(Files.newOutputStream(path))) {
-            byte[] bs = new byte[4096];
-            ByteBuffer byteBuffer = ByteBuffer.wrap(bs);
+    private static void writeCompressed(final ReadableByteChannel channel, final Path target) throws IOException {
+        try (OutputStream output = new GZIPOutputStream(Files.newOutputStream(target))) {
+            byte[] bytes = new byte[4096];
+            ByteBuffer buffer = ByteBuffer.wrap(bytes);
 
-            while (readableByteChannel.read(byteBuffer) >= 0) {
-                byteBuffer.flip();
-                outputStream.write(bs, 0, byteBuffer.limit());
-                byteBuffer.clear();
+            while (channel.read(buffer) >= 0) {
+                buffer.flip();
+                output.write(bytes, 0, buffer.limit());
+                buffer.clear();
             }
         }
     }
 
-    public EventLogDirectory.RawFile createNewFile(LocalDate localDate) throws IOException {
-        int i = 1;
-        Set<EventLogDirectory.FileId> set = this.listFiles().ids();
+    public EventLogDirectory.RawFile createNewFile(final LocalDate date) throws IOException {
+        int index = 1;
+        Set<EventLogDirectory.FileId> files = this.listFiles().ids();
 
-        EventLogDirectory.FileId fileId;
+        EventLogDirectory.FileId id;
         do {
-            fileId = new EventLogDirectory.FileId(localDate, i++);
-        } while (set.contains(fileId));
+            id = new EventLogDirectory.FileId(date, index++);
+        } while (files.contains(id));
 
-        EventLogDirectory.RawFile rawFile = new EventLogDirectory.RawFile(this.root.resolve(fileId.toFileName(this.extension)), fileId);
-        Files.createFile(rawFile.path());
-        return rawFile;
+        EventLogDirectory.RawFile file = new EventLogDirectory.RawFile(this.root.resolve(id.toFileName(this.extension)), id);
+        Files.createFile(file.path());
+        return file;
     }
 
     public record CompressedFile(Path path, EventLogDirectory.FileId id) implements EventLogDirectory.File {
@@ -147,18 +147,18 @@ public class EventLogDirectory {
     public record FileId(LocalDate date, int index) {
         private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.BASIC_ISO_DATE;
 
-        public static EventLogDirectory.@Nullable FileId parse(String string) {
-            int i = string.indexOf("-");
-            if (i == -1) {
+        public static EventLogDirectory.@Nullable FileId parse(final String name) {
+            int separator = name.indexOf("-");
+            if (separator == -1) {
                 return null;
             }
 
-            String string2 = string.substring(0, i);
-            String string3 = string.substring(i + 1);
+            String date = name.substring(0, separator);
+            String index = name.substring(separator + 1);
 
             try {
-                return new EventLogDirectory.FileId(LocalDate.parse(string2, DATE_FORMATTER), Integer.parseInt(string3));
-            } catch (NumberFormatException | DateTimeParseException runtimeException) {
+                return new EventLogDirectory.FileId(LocalDate.parse(date, DATE_FORMATTER), Integer.parseInt(index));
+            } catch (NumberFormatException | DateTimeParseException e) {
                 return null;
             }
         }
@@ -168,28 +168,28 @@ public class EventLogDirectory {
             return DATE_FORMATTER.format(this.date) + "-" + this.index;
         }
 
-        public String toFileName(String string) {
-            return this + string;
+        public String toFileName(final String extension) {
+            return this + extension;
         }
     }
 
     public static class FileList implements Iterable<EventLogDirectory.File> {
         private final List<EventLogDirectory.File> files;
 
-        FileList(List<EventLogDirectory.File> list) {
-            this.files = new ArrayList<>(list);
+        private FileList(final List<EventLogDirectory.File> files) {
+            this.files = new ArrayList<>(files);
         }
 
-        public EventLogDirectory.FileList prune(LocalDate localDate, int i) {
+        public EventLogDirectory.FileList prune(final LocalDate date, final int expiryDays) {
             this.files.removeIf(file -> {
-                EventLogDirectory.FileId fileId = file.id();
-                LocalDate localDate2 = fileId.date().plusDays(i);
-                if (!localDate.isBefore(localDate2)) {
+                EventLogDirectory.FileId id = file.id();
+                LocalDate expiresAt = id.date().plusDays(expiryDays);
+                if (!date.isBefore(expiresAt)) {
                     try {
                         Files.delete(file.path());
                         return true;
-                    } catch (IOException iOException) {
-                        EventLogDirectory.LOGGER.warn("Failed to delete expired event log file: {}", file.path(), iOException);
+                    } catch (IOException e) {
+                        EventLogDirectory.LOGGER.warn("Failed to delete expired event log file: {}", file.path(), e);
                     }
                 }
 
@@ -199,15 +199,15 @@ public class EventLogDirectory {
         }
 
         public EventLogDirectory.FileList compressAll() {
-            ListIterator<EventLogDirectory.File> listIterator = this.files.listIterator();
+            ListIterator<EventLogDirectory.File> iterator = this.files.listIterator();
 
-            while (listIterator.hasNext()) {
-                EventLogDirectory.File file = listIterator.next();
+            while (iterator.hasNext()) {
+                EventLogDirectory.File file = iterator.next();
 
                 try {
-                    listIterator.set(file.compress());
-                } catch (IOException iOException) {
-                    EventLogDirectory.LOGGER.warn("Failed to compress event log file: {}", file.path(), iOException);
+                    iterator.set(file.compress());
+                } catch (IOException e) {
+                    EventLogDirectory.LOGGER.warn("Failed to compress event log file: {}", file.path(), e);
                 }
             }
 
@@ -240,9 +240,9 @@ public class EventLogDirectory {
 
         @Override
         public EventLogDirectory.CompressedFile compress() throws IOException {
-            Path path = this.path.resolveSibling(this.path.getFileName().toString() + ".gz");
-            EventLogDirectory.tryCompress(this.path, path);
-            return new EventLogDirectory.CompressedFile(path, this.id);
+            Path compressedPath = this.path.resolveSibling(this.path.getFileName().toString() + ".gz");
+            EventLogDirectory.tryCompress(this.path, compressedPath);
+            return new EventLogDirectory.CompressedFile(compressedPath, this.id);
         }
     }
 }

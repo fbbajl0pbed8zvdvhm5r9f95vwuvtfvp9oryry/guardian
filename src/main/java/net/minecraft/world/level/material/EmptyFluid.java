@@ -19,17 +19,17 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public boolean canBeReplacedWith(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos, Fluid fluid, Direction direction) {
+    public boolean canBeReplacedWith(final FluidState state, final BlockGetter level, final BlockPos pos, final Fluid other, final Direction direction) {
         return true;
     }
 
     @Override
-    public Vec3 getFlow(BlockGetter blockGetter, BlockPos blockPos, FluidState fluidState) {
+    public Vec3 getFlow(final BlockGetter level, final BlockPos pos, final FluidState fluidState) {
         return Vec3.ZERO;
     }
 
     @Override
-    public int getTickDelay(LevelReader levelReader) {
+    public int getTickDelay(final LevelReader level) {
         return 0;
     }
 
@@ -44,32 +44,32 @@ public class EmptyFluid extends Fluid {
     }
 
     @Override
-    public float getHeight(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {
+    public float getHeight(final FluidState fluidState, final BlockGetter level, final BlockPos pos) {
         return 0.0F;
     }
 
     @Override
-    public float getOwnHeight(FluidState fluidState) {
+    public float getOwnHeight(final FluidState fluidState) {
         return 0.0F;
     }
 
     @Override
-    protected BlockState createLegacyBlock(FluidState fluidState) {
+    protected BlockState createLegacyBlock(final FluidState fluidState) {
         return Blocks.AIR.defaultBlockState();
     }
 
     @Override
-    public boolean isSource(FluidState fluidState) {
+    public boolean isSource(final FluidState fluidState) {
         return false;
     }
 
     @Override
-    public int getAmount(FluidState fluidState) {
+    public int getAmount(final FluidState fluidState) {
         return 0;
     }
 
     @Override
-    public VoxelShape getShape(FluidState fluidState, BlockGetter blockGetter, BlockPos blockPos) {
+    public VoxelShape getShape(final FluidState state, final BlockGetter level, final BlockPos pos) {
         return Shapes.empty();
     }
 }

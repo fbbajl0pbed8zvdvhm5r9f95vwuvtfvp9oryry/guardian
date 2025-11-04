@@ -15,24 +15,24 @@ public class RemotePlayer extends AbstractClientPlayer {
     private Vec3 lerpDeltaMovement = Vec3.ZERO;
     private int lerpDeltaMovementSteps;
 
-    public RemotePlayer(ClientLevel clientLevel, GameProfile gameProfile) {
-        super(clientLevel, gameProfile);
+    public RemotePlayer(final ClientLevel level, final GameProfile gameProfile) {
+        super(level, gameProfile);
         this.noPhysics = true;
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        double e = this.getBoundingBox().getSize() * 10.0;
-        if (Double.isNaN(e)) {
-            e = 1.0;
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        double size = this.getBoundingBox().getSize() * 10.0;
+        if (Double.isNaN(size)) {
+            size = 1.0;
         }
 
-        e *= 64.0 * getViewScale();
-        return d < e * e;
+        size *= 64.0 * getViewScale();
+        return distance < size * size;
     }
 
     @Override
-    public boolean hurtClient(DamageSource damageSource) {
+    public boolean hurtClient(final DamageSource source) {
         return true;
     }
 
@@ -67,14 +67,14 @@ public class RemotePlayer extends AbstractClientPlayer {
         this.updateSwingTime();
         this.updateBob();
 
-        try (Zone zone = Profiler.get().zone("push")) {
+        try (Zone ignored = Profiler.get().zone("push")) {
             this.pushEntities();
         }
     }
 
     @Override
-    public void lerpMotion(Vec3 vec3) {
-        this.lerpDeltaMovement = vec3;
+    public void lerpMotion(final Vec3 movement) {
+        this.lerpDeltaMovement = movement;
         this.lerpDeltaMovementSteps = this.getType().updateInterval() + 1;
     }
 
@@ -83,8 +83,8 @@ public class RemotePlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
-        super.recreateFromPacket(clientboundAddEntityPacket);
+    public void recreateFromPacket(final ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
         this.setOldPosAndRot();
     }
 }

@@ -21,36 +21,35 @@ public class MobBucketItem extends BucketItem {
     private final EntityType<? extends Mob> type;
     private final SoundEvent emptySound;
 
-    public MobBucketItem(EntityType<? extends Mob> entityType, Fluid fluid, SoundEvent soundEvent, Item.Properties properties) {
-        super(fluid, properties);
-        this.type = entityType;
-        this.emptySound = soundEvent;
+    public MobBucketItem(final EntityType<? extends Mob> type, final Fluid content, final SoundEvent emptySound, final Item.Properties properties) {
+        super(content, properties);
+        this.type = type;
+        this.emptySound = emptySound;
     }
 
     @Override
-    public void checkExtraContent(@Nullable LivingEntity livingEntity, Level level, ItemStack itemStack, BlockPos blockPos) {
+    public void checkExtraContent(final @Nullable LivingEntity user, final Level level, final ItemStack itemStack, final BlockPos pos) {
         if (level instanceof ServerLevel) {
-            this.spawn((ServerLevel)level, itemStack, blockPos);
-            level.gameEvent(livingEntity, GameEvent.ENTITY_PLACE, blockPos);
+            this.spawn((ServerLevel)level, itemStack, pos);
+            level.gameEvent(user, GameEvent.ENTITY_PLACE, pos);
         }
     }
 
     @Override
-    protected void playEmptySound(@Nullable LivingEntity livingEntity, LevelAccessor levelAccessor, BlockPos blockPos) {
-        levelAccessor.playSound(livingEntity, blockPos, this.emptySound, SoundSource.NEUTRAL, 1.0F, 1.0F);
+    protected void playEmptySound(final @Nullable LivingEntity user, final LevelAccessor level, final BlockPos pos) {
+        level.playSound(user, pos, this.emptySound, SoundSource.NEUTRAL, 1.0F, 1.0F);
     }
 
-    private void spawn(ServerLevel serverLevel, ItemStack itemStack, BlockPos blockPos) {
-        Mob mob = this.type
-            .create(serverLevel, EntityType.createDefaultStackConfig(serverLevel, itemStack, null), blockPos, EntitySpawnReason.BUCKET, true, false);
+    private void spawn(final ServerLevel level, final ItemStack itemStack, final BlockPos spawnPos) {
+        Mob mob = this.type.create(level, EntityType.createDefaultStackConfig(level, itemStack, null), spawnPos, EntitySpawnReason.BUCKET, true, false);
         if (mob instanceof Bucketable bucketable) {
-            CustomData customData = itemStack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
-            bucketable.loadFromBucketTag(customData.copyTag());
+            CustomData entityData = itemStack.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY);
+            bucketable.loadFromBucketTag(entityData.copyTag());
             bucketable.setFromBucket(true);
         }
 
         if (mob != null) {
-            serverLevel.addFreshEntityWithPassengers(mob);
+            level.addFreshEntityWithPassengers(mob);
             mob.playAmbientSound();
         }
     }

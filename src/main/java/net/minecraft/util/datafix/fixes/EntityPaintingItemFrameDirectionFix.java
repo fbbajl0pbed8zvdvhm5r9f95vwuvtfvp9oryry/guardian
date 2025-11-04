@@ -11,52 +11,52 @@ import com.mojang.serialization.Dynamic;
 public class EntityPaintingItemFrameDirectionFix extends DataFix {
     private static final int[][] DIRECTIONS = new int[][]{{0, 0, 1}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0}};
 
-    public EntityPaintingItemFrameDirectionFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityPaintingItemFrameDirectionFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
-    private Dynamic<?> doFix(Dynamic<?> dynamic, boolean bl, boolean bl2) {
-        if ((bl || bl2) && dynamic.get("Facing").asNumber().result().isEmpty()) {
-            int i;
-            if (dynamic.get("Direction").asNumber().result().isPresent()) {
-                i = dynamic.get("Direction").asByte((byte)0) % DIRECTIONS.length;
-                int[] is = DIRECTIONS[i];
-                dynamic = dynamic.set("TileX", dynamic.createInt(dynamic.get("TileX").asInt(0) + is[0]));
-                dynamic = dynamic.set("TileY", dynamic.createInt(dynamic.get("TileY").asInt(0) + is[1]));
-                dynamic = dynamic.set("TileZ", dynamic.createInt(dynamic.get("TileZ").asInt(0) + is[2]));
-                dynamic = dynamic.remove("Direction");
-                if (bl2 && dynamic.get("ItemRotation").asNumber().result().isPresent()) {
-                    dynamic = dynamic.set("ItemRotation", dynamic.createByte((byte)(dynamic.get("ItemRotation").asByte((byte)0) * 2)));
+    private Dynamic<?> doFix(Dynamic<?> input, final boolean isPainting, final boolean isItemFrame) {
+        if ((isPainting || isItemFrame) && input.get("Facing").asNumber().result().isEmpty()) {
+            int direction;
+            if (input.get("Direction").asNumber().result().isPresent()) {
+                direction = input.get("Direction").asByte((byte)0) % DIRECTIONS.length;
+                int[] steps = DIRECTIONS[direction];
+                input = input.set("TileX", input.createInt(input.get("TileX").asInt(0) + steps[0]));
+                input = input.set("TileY", input.createInt(input.get("TileY").asInt(0) + steps[1]));
+                input = input.set("TileZ", input.createInt(input.get("TileZ").asInt(0) + steps[2]));
+                input = input.remove("Direction");
+                if (isItemFrame && input.get("ItemRotation").asNumber().result().isPresent()) {
+                    input = input.set("ItemRotation", input.createByte((byte)(input.get("ItemRotation").asByte((byte)0) * 2)));
                 }
             } else {
-                i = dynamic.get("Dir").asByte((byte)0) % DIRECTIONS.length;
-                dynamic = dynamic.remove("Dir");
+                direction = input.get("Dir").asByte((byte)0) % DIRECTIONS.length;
+                input = input.remove("Dir");
             }
 
-            dynamic = dynamic.set("Facing", dynamic.createByte((byte)i));
+            input = input.set("Facing", input.createByte((byte)direction));
         }
 
-        return dynamic;
+        return input;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, "Painting");
-        OpticFinder<?> opticFinder = DSL.namedChoice("Painting", type);
-        Type<?> type2 = this.getInputSchema().getChoiceType(References.ENTITY, "ItemFrame");
-        OpticFinder<?> opticFinder2 = DSL.namedChoice("ItemFrame", type2);
-        Type<?> type3 = this.getInputSchema().getType(References.ENTITY);
-        TypeRewriteRule typeRewriteRule = this.fixTypeEverywhereTyped(
+        Type<?> paintingType = this.getInputSchema().getChoiceType(References.ENTITY, "Painting");
+        OpticFinder<?> paintingF = DSL.namedChoice("Painting", paintingType);
+        Type<?> itemFrameType = this.getInputSchema().getChoiceType(References.ENTITY, "ItemFrame");
+        OpticFinder<?> itemFrameF = DSL.namedChoice("ItemFrame", itemFrameType);
+        Type<?> entityType = this.getInputSchema().getType(References.ENTITY);
+        TypeRewriteRule paintingRule = this.fixTypeEverywhereTyped(
             "EntityPaintingFix",
-            type3,
-            typed -> typed.updateTyped(opticFinder, type, typedx -> typedx.update(DSL.remainderFinder(), dynamic -> this.doFix(dynamic, true, false)))
+            entityType,
+            input -> input.updateTyped(paintingF, paintingType, entity -> entity.update(DSL.remainderFinder(), tag -> this.doFix(tag, true, false)))
         );
-        TypeRewriteRule typeRewriteRule2 = this.fixTypeEverywhereTyped(
+        TypeRewriteRule itemFrameRule = this.fixTypeEverywhereTyped(
             "EntityItemFrameFix",
-            type3,
-            typed -> typed.updateTyped(opticFinder2, type2, typedx -> typedx.update(DSL.remainderFinder(), dynamic -> this.doFix(dynamic, false, true)))
+            entityType,
+            input -> input.updateTyped(itemFrameF, itemFrameType, entity -> entity.update(DSL.remainderFinder(), tag -> this.doFix(tag, false, true)))
         );
-        return TypeRewriteRule.seq(typeRewriteRule, typeRewriteRule2);
+        return TypeRewriteRule.seq(paintingRule, itemFrameRule);
     }
 }
 

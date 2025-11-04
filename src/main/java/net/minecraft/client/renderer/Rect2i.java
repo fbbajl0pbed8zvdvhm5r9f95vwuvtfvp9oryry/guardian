@@ -10,26 +10,26 @@ public class Rect2i {
     private int width;
     private int height;
 
-    public Rect2i(int i, int j, int k, int l) {
-        this.xPos = i;
-        this.yPos = j;
-        this.width = k;
-        this.height = l;
+    public Rect2i(final int x, final int y, final int width, final int height) {
+        this.xPos = x;
+        this.yPos = y;
+        this.width = width;
+        this.height = height;
     }
 
-    public Rect2i intersect(Rect2i rect2i) {
-        int i = this.xPos;
-        int j = this.yPos;
-        int k = this.xPos + this.width;
-        int l = this.yPos + this.height;
-        int m = rect2i.getX();
-        int n = rect2i.getY();
-        int o = m + rect2i.getWidth();
-        int p = n + rect2i.getHeight();
-        this.xPos = Math.max(i, m);
-        this.yPos = Math.max(j, n);
-        this.width = Math.max(0, Math.min(k, o) - this.xPos);
-        this.height = Math.max(0, Math.min(l, p) - this.yPos);
+    public Rect2i intersect(final Rect2i other) {
+        int x0 = this.xPos;
+        int y0 = this.yPos;
+        int x1 = this.xPos + this.width;
+        int y1 = this.yPos + this.height;
+        int x2 = other.getX();
+        int y2 = other.getY();
+        int x3 = x2 + other.getWidth();
+        int y3 = y2 + other.getHeight();
+        this.xPos = Math.max(x0, x2);
+        this.yPos = Math.max(y0, y2);
+        this.width = Math.max(0, Math.min(x1, x3) - this.xPos);
+        this.height = Math.max(0, Math.min(y1, y3) - this.yPos);
         return this;
     }
 
@@ -41,12 +41,12 @@ public class Rect2i {
         return this.yPos;
     }
 
-    public void setX(int i) {
-        this.xPos = i;
+    public void setX(final int x) {
+        this.xPos = x;
     }
 
-    public void setY(int i) {
-        this.yPos = i;
+    public void setY(final int y) {
+        this.yPos = y;
     }
 
     public int getWidth() {
@@ -57,21 +57,21 @@ public class Rect2i {
         return this.height;
     }
 
-    public void setWidth(int i) {
-        this.width = i;
+    public void setWidth(final int width) {
+        this.width = width;
     }
 
-    public void setHeight(int i) {
-        this.height = i;
+    public void setHeight(final int height) {
+        this.height = height;
     }
 
-    public void setPosition(int i, int j) {
-        this.xPos = i;
-        this.yPos = j;
+    public void setPosition(final int x, final int y) {
+        this.xPos = x;
+        this.yPos = y;
     }
 
-    public boolean contains(int i, int j) {
-        return i >= this.xPos && i <= this.xPos + this.width && j >= this.yPos && j <= this.yPos + this.height;
+    public boolean contains(final int x, final int y) {
+        return x >= this.xPos && x <= this.xPos + this.width && y >= this.yPos && y <= this.yPos + this.height;
     }
 }
 

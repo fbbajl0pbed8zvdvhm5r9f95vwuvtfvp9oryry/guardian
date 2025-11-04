@@ -17,8 +17,8 @@ public enum InsideBlockEffectType {
 
     private final Consumer<Entity> effect;
 
-    InsideBlockEffectType(final Consumer<Entity> consumer) {
-        this.effect = consumer;
+    InsideBlockEffectType(final Consumer<Entity> effect) {
+        this.effect = effect;
     }
 
     public Consumer<Entity> effect() {

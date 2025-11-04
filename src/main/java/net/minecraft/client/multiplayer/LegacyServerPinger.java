@@ -18,63 +18,63 @@ public class LegacyServerPinger extends SimpleChannelInboundHandler<ByteBuf> {
     private final ServerAddress address;
     private final LegacyServerPinger.Output output;
 
-    public LegacyServerPinger(ServerAddress serverAddress, LegacyServerPinger.Output output) {
-        this.address = serverAddress;
+    public LegacyServerPinger(final ServerAddress address, final LegacyServerPinger.Output output) {
+        this.address = address;
         this.output = output;
     }
 
     @Override
-    public void channelActive(ChannelHandlerContext channelHandlerContext) throws Exception {
-        super.channelActive(channelHandlerContext);
-        ByteBuf byteBuf = channelHandlerContext.alloc().buffer();
+    public void channelActive(final ChannelHandlerContext ctx) throws Exception {
+        super.channelActive(ctx);
+        ByteBuf toSend = ctx.alloc().buffer();
 
         try {
-            byteBuf.writeByte(254);
-            byteBuf.writeByte(1);
-            byteBuf.writeByte(250);
-            LegacyProtocolUtils.writeLegacyString(byteBuf, "MC|PingHost");
-            int i = byteBuf.writerIndex();
-            byteBuf.writeShort(0);
-            int j = byteBuf.writerIndex();
-            byteBuf.writeByte(127);
-            LegacyProtocolUtils.writeLegacyString(byteBuf, this.address.getHost());
-            byteBuf.writeInt(this.address.getPort());
-            int k = byteBuf.writerIndex() - j;
-            byteBuf.setShort(i, k);
-            channelHandlerContext.channel().writeAndFlush(byteBuf).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
-        } catch (Exception exception) {
-            byteBuf.release();
-            throw exception;
+            toSend.writeByte(254);
+            toSend.writeByte(1);
+            toSend.writeByte(250);
+            LegacyProtocolUtils.writeLegacyString(toSend, "MC|PingHost");
+            int sizeIndex = toSend.writerIndex();
+            toSend.writeShort(0);
+            int payloadStart = toSend.writerIndex();
+            toSend.writeByte(127);
+            LegacyProtocolUtils.writeLegacyString(toSend, this.address.getHost());
+            toSend.writeInt(this.address.getPort());
+            int payloadSize = toSend.writerIndex() - payloadStart;
+            toSend.setShort(sizeIndex, payloadSize);
+            ctx.channel().writeAndFlush(toSend).addListener(ChannelFutureListener.CLOSE_ON_FAILURE);
+        } catch (Exception e) {
+            toSend.release();
+            throw e;
         }
     }
 
-    protected void channelRead0(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) {
-        short s = byteBuf.readUnsignedByte();
-        if (s == 255) {
-            String string = LegacyProtocolUtils.readLegacyString(byteBuf);
-            List<String> list = SPLITTER.splitToList(string);
-            if ("§1".equals(list.get(0))) {
-                int i = Mth.getInt(list.get(1), 0);
-                String string2 = list.get(2);
-                String string3 = list.get(3);
-                int j = Mth.getInt(list.get(4), -1);
-                int k = Mth.getInt(list.get(5), -1);
-                this.output.handleResponse(i, string2, string3, j, k);
+    protected void channelRead0(final ChannelHandlerContext ctx, final ByteBuf msg) {
+        short firstByte = msg.readUnsignedByte();
+        if (firstByte == 255) {
+            String str = LegacyProtocolUtils.readLegacyString(msg);
+            List<String> split = SPLITTER.splitToList(str);
+            if ("§1".equals(split.get(0))) {
+                int protocolVersion = Mth.getInt(split.get(1), 0);
+                String version = split.get(2);
+                String motd = split.get(3);
+                int curPlayers = Mth.getInt(split.get(4), -1);
+                int maxPlayers = Mth.getInt(split.get(5), -1);
+                this.output.handleResponse(protocolVersion, version, motd, curPlayers, maxPlayers);
             }
         }
 
-        channelHandlerContext.close();
+        ctx.close();
     }
 
     @Override
-    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) {
-        channelHandlerContext.close();
+    public void exceptionCaught(final ChannelHandlerContext ctx, final Throwable cause) {
+        ctx.close();
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Output {
-        void handleResponse(int i, String string, String string2, int j, int k);
+        void handleResponse(int protocolVersion, String gameVersion, String motd, int players, int maxPlayers);
     }
 }
 

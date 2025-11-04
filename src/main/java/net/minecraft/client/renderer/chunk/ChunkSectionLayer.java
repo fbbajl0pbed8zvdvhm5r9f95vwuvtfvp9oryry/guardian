@@ -18,10 +18,10 @@ public enum ChunkSectionLayer {
     private final boolean sortOnUpload;
     private final String label;
 
-    ChunkSectionLayer(final RenderPipeline renderPipeline, final int i, final boolean bl) {
-        this.pipeline = renderPipeline;
-        this.bufferSize = i;
-        this.sortOnUpload = bl;
+    ChunkSectionLayer(final RenderPipeline pipeline, final int bufferSize, final boolean sortOnUpload) {
+        this.pipeline = pipeline;
+        this.bufferSize = bufferSize;
+        this.sortOnUpload = sortOnUpload;
         this.label = this.toString().toLowerCase(Locale.ROOT);
     }
 

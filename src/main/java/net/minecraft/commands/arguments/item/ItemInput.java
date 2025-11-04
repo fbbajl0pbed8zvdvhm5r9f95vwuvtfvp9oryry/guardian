@@ -15,70 +15,70 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemInput {
     private static final Dynamic2CommandExceptionType ERROR_STACK_TOO_BIG = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("arguments.item.overstacked", object, object2)
+        (item, count) -> Component.translatableEscape("arguments.item.overstacked", item, count)
     );
     private final Holder<Item> item;
     private final DataComponentPatch components;
 
-    public ItemInput(Holder<Item> holder, DataComponentPatch dataComponentPatch) {
-        this.item = holder;
-        this.components = dataComponentPatch;
+    public ItemInput(final Holder<Item> item, final DataComponentPatch components) {
+        this.item = item;
+        this.components = components;
     }
 
     public Item getItem() {
         return this.item.value();
     }
 
-    public ItemStack createItemStack(int i, boolean bl) throws CommandSyntaxException {
-        ItemStack itemStack = new ItemStack(this.item, i);
-        itemStack.applyComponents(this.components);
-        if (bl && i > itemStack.getMaxStackSize()) {
-            throw ERROR_STACK_TOO_BIG.create(this.getItemName(), itemStack.getMaxStackSize());
+    public ItemStack createItemStack(final int count, final boolean checkSize) throws CommandSyntaxException {
+        ItemStack result = new ItemStack(this.item, count);
+        result.applyComponents(this.components);
+        if (checkSize && count > result.getMaxStackSize()) {
+            throw ERROR_STACK_TOO_BIG.create(this.getItemName(), result.getMaxStackSize());
         } else {
-            return itemStack;
+            return result;
         }
     }
 
-    public String serialize(HolderLookup.Provider provider) {
-        StringBuilder stringBuilder = new StringBuilder(this.getItemName());
-        String string = this.serializeComponents(provider);
-        if (!string.isEmpty()) {
-            stringBuilder.append('[');
-            stringBuilder.append(string);
-            stringBuilder.append(']');
+    public String serialize(final HolderLookup.Provider registries) {
+        StringBuilder result = new StringBuilder(this.getItemName());
+        String serializedComponents = this.serializeComponents(registries);
+        if (!serializedComponents.isEmpty()) {
+            result.append('[');
+            result.append(serializedComponents);
+            result.append(']');
         }
 
-        return stringBuilder.toString();
+        return result.toString();
     }
 
-    private String serializeComponents(HolderLookup.Provider provider) {
-        DynamicOps<Tag> dynamicOps = provider.createSerializationContext(NbtOps.INSTANCE);
+    private String serializeComponents(final HolderLookup.Provider registries) {
+        DynamicOps<Tag> ops = registries.createSerializationContext(NbtOps.INSTANCE);
         return this.components.entrySet().stream().flatMap(entry -> {
-            DataComponentType<?> dataComponentType = entry.getKey();
-            ResourceLocation resourceLocation = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(dataComponentType);
-            if (resourceLocation == null) {
+            DataComponentType<?> type = entry.getKey();
+            Identifier key = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type);
+            if (key == null) {
                 return Stream.empty();
             } else {
-                Optional<?> optional = entry.getValue();
-                if (optional.isPresent()) {
-                    TypedDataComponent<?> typedDataComponent = TypedDataComponent.createUnchecked(dataComponentType, optional.get());
-                    return typedDataComponent.encodeValue(dynamicOps).result().stream().map(tag -> resourceLocation.toString() + "=" + tag);
+                Optional<?> value = entry.getValue();
+                if (value.isPresent()) {
+                    TypedDataComponent<?> typedComponent = TypedDataComponent.createUnchecked(type, value.get());
+                    return typedComponent.encodeValue(ops).result().stream().map(tag -> key.toString() + "=" + tag);
                 } else {
-                    return Stream.of("!" + resourceLocation.toString());
+                    return Stream.of("!" + key.toString());
                 }
             }
         }).collect(Collectors.joining(String.valueOf(',')));
     }
 
     private String getItemName() {
-        return this.item.unwrapKey().map(ResourceKey::location).orElseGet(() -> "unknown[" + this.item + "]").toString();
+        return this.item.unwrapKey().map(ResourceKey::identifier).orElseGet(() -> "unknown[" + this.item + "]").toString();
     }
 }
 

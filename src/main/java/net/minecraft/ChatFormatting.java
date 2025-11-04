@@ -40,13 +40,11 @@ public enum ChatFormatting implements StringRepresentable {
 
     public static final Codec<ChatFormatting> CODEC = StringRepresentable.fromEnum(ChatFormatting::values);
     public static final Codec<ChatFormatting> COLOR_CODEC = CODEC.validate(
-        chatFormatting -> chatFormatting.isFormat()
-            ? DataResult.error(() -> "Formatting was not a valid color: " + chatFormatting)
-            : DataResult.success(chatFormatting)
+        color -> color.isFormat() ? DataResult.error(() -> "Formatting was not a valid color: " + color) : DataResult.success(color)
     );
     public static final char PREFIX_CODE = '§';
     private static final Map<String, ChatFormatting> FORMATTING_BY_NAME = Arrays.stream(values())
-        .collect(Collectors.toMap(chatFormatting -> cleanName(chatFormatting.name), chatFormatting -> (ChatFormatting)chatFormatting));
+        .collect(Collectors.toMap(format -> cleanName(format.name), f -> (ChatFormatting)f));
     private static final Pattern STRIP_FORMATTING_PATTERN = Pattern.compile("(?i)§[0-9A-FK-OR]");
     private final String name;
     private final char code;
@@ -55,25 +53,25 @@ public enum ChatFormatting implements StringRepresentable {
     private final int id;
     private final @Nullable Integer color;
 
-    private static String cleanName(String string) {
-        return string.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+    private static String cleanName(final String name) {
+        return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
 
-    ChatFormatting(final String string, final char c, final int i, final @Nullable Integer integer) {
-        this(string, c, false, i, integer);
+    ChatFormatting(final String name, final char code, final int id, final @Nullable Integer color) {
+        this(name, code, false, id, color);
     }
 
-    ChatFormatting(final String string, final char c, final boolean bl) {
-        this(string, c, bl, -1, null);
+    ChatFormatting(final String name, final char code, final boolean isFormat) {
+        this(name, code, isFormat, -1, null);
     }
 
-    ChatFormatting(final String string, final char c, final boolean bl, final int i, final @Nullable Integer integer) {
-        this.name = string;
-        this.code = c;
-        this.isFormat = bl;
-        this.id = i;
-        this.color = integer;
-        this.toString = "§" + c;
+    ChatFormatting(final String name, final char code, final boolean isFormat, final int id, final @Nullable Integer color) {
+        this.name = name;
+        this.code = code;
+        this.isFormat = isFormat;
+        this.id = id;
+        this.color = color;
+        this.toString = "§" + code;
     }
 
     public char getChar() {
@@ -106,50 +104,50 @@ public enum ChatFormatting implements StringRepresentable {
     }
 
     @Contract("!null->!null;_->_")
-    public static @Nullable String stripFormatting(@Nullable String string) {
-        return string == null ? null : STRIP_FORMATTING_PATTERN.matcher(string).replaceAll("");
+    public static @Nullable String stripFormatting(final @Nullable String input) {
+        return input == null ? null : STRIP_FORMATTING_PATTERN.matcher(input).replaceAll("");
     }
 
-    public static @Nullable ChatFormatting getByName(@Nullable String string) {
-        return string == null ? null : FORMATTING_BY_NAME.get(cleanName(string));
+    public static @Nullable ChatFormatting getByName(final @Nullable String name) {
+        return name == null ? null : FORMATTING_BY_NAME.get(cleanName(name));
     }
 
-    public static @Nullable ChatFormatting getById(int i) {
-        if (i < 0) {
+    public static @Nullable ChatFormatting getById(final int id) {
+        if (id < 0) {
             return RESET;
         }
 
-        for (ChatFormatting chatFormatting : values()) {
-            if (chatFormatting.getId() == i) {
-                return chatFormatting;
+        for (ChatFormatting format : values()) {
+            if (format.getId() == id) {
+                return format;
             }
         }
 
         return null;
     }
 
-    public static @Nullable ChatFormatting getByCode(char c) {
-        char d = Character.toLowerCase(c);
+    public static @Nullable ChatFormatting getByCode(final char code) {
+        char sanitized = Character.toLowerCase(code);
 
-        for (ChatFormatting chatFormatting : values()) {
-            if (chatFormatting.code == d) {
-                return chatFormatting;
+        for (ChatFormatting format : values()) {
+            if (format.code == sanitized) {
+                return format;
             }
         }
 
         return null;
     }
 
-    public static Collection<String> getNames(boolean bl, boolean bl2) {
-        List<String> list = Lists.newArrayList();
+    public static Collection<String> getNames(final boolean getColors, final boolean getFormats) {
+        List<String> result = Lists.newArrayList();
 
-        for (ChatFormatting chatFormatting : values()) {
-            if ((!chatFormatting.isColor() || bl) && (!chatFormatting.isFormat() || bl2)) {
-                list.add(chatFormatting.getName());
+        for (ChatFormatting format : values()) {
+            if ((!format.isColor() || getColors) && (!format.isFormat() || getFormats)) {
+                result.add(format.getName());
             }
         }
 
-        return list;
+        return result;
     }
 
     @Override

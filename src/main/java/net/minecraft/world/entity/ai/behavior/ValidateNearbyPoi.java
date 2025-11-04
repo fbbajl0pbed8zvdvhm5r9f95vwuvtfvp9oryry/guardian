@@ -19,39 +19,37 @@ import net.minecraft.world.phys.AABB;
 public class ValidateNearbyPoi {
     private static final int MAX_DISTANCE = 16;
 
-    public static BehaviorControl<LivingEntity> create(Predicate<Holder<PoiType>> predicate, MemoryModuleType<GlobalPos> memoryModuleType) {
-        return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(memoryModuleType)).apply(instance, memoryAccessor -> (serverLevel, livingEntity, l) -> {
-                GlobalPos globalPos = instance.get(memoryAccessor);
-                BlockPos blockPos = globalPos.pos();
-                if (serverLevel.dimension() == globalPos.dimension() && blockPos.closerToCenterThan(livingEntity.position(), 16.0)) {
-                    ServerLevel serverLevel2 = serverLevel.getServer().getLevel(globalPos.dimension());
-                    if (serverLevel2 == null || !serverLevel2.getPoiManager().exists(blockPos, predicate)) {
-                        memoryAccessor.erase();
-                    } else if (bedIsOccupied(serverLevel2, blockPos, livingEntity)) {
-                        memoryAccessor.erase();
-                        if (!bedIsOccupiedByVillager(serverLevel2, blockPos)) {
-                            serverLevel.getPoiManager().release(blockPos);
-                            serverLevel.debugSynchronizers().updatePoi(blockPos);
-                        }
+    public static BehaviorControl<LivingEntity> create(final Predicate<Holder<PoiType>> poiType, final MemoryModuleType<GlobalPos> memoryType) {
+        return BehaviorBuilder.create(i -> i.group(i.present(memoryType)).apply(i, memory -> (level, body, timestamp) -> {
+            GlobalPos globalPos = i.get(memory);
+            BlockPos pos = globalPos.pos();
+            if (level.dimension() == globalPos.dimension() && pos.closerToCenterThan(body.position(), 16.0)) {
+                ServerLevel poiLevel = level.getServer().getLevel(globalPos.dimension());
+                if (poiLevel == null || !poiLevel.getPoiManager().exists(pos, poiType)) {
+                    memory.erase();
+                } else if (bedIsOccupied(poiLevel, pos, body)) {
+                    memory.erase();
+                    if (!bedIsOccupiedByVillager(poiLevel, pos)) {
+                        level.getPoiManager().release(pos);
+                        level.debugSynchronizers().updatePoi(pos);
                     }
-
-                    return true;
-                } else {
-                    return false;
                 }
-            })
-        );
+
+                return true;
+            } else {
+                return false;
+            }
+        }));
     }
 
-    private static boolean bedIsOccupied(ServerLevel serverLevel, BlockPos blockPos, LivingEntity livingEntity) {
-        BlockState blockState = serverLevel.getBlockState(blockPos);
-        return blockState.is(BlockTags.BEDS) && blockState.getValue(BedBlock.OCCUPIED) && !livingEntity.isSleeping();
+    private static boolean bedIsOccupied(final ServerLevel poiLevel, final BlockPos poiPos, final LivingEntity body) {
+        BlockState blockState = poiLevel.getBlockState(poiPos);
+        return blockState.is(BlockTags.BEDS) && blockState.getValue(BedBlock.OCCUPIED) && !body.isSleeping();
     }
 
-    private static boolean bedIsOccupiedByVillager(ServerLevel serverLevel, BlockPos blockPos) {
-        List<Villager> list = serverLevel.getEntitiesOfClass(Villager.class, new AABB(blockPos), LivingEntity::isSleeping);
-        return !list.isEmpty();
+    private static boolean bedIsOccupiedByVillager(final ServerLevel poiLevel, final BlockPos poiPos) {
+        List<Villager> villagers = poiLevel.getEntitiesOfClass(Villager.class, new AABB(poiPos), LivingEntity::isSleeping);
+        return !villagers.isEmpty();
     }
 }
 

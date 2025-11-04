@@ -9,8 +9,8 @@ public enum DoubleBlockHalf implements StringRepresentable {
 
     private final Direction directionToOther;
 
-    DoubleBlockHalf(final Direction direction) {
-        this.directionToOther = direction;
+    DoubleBlockHalf(final Direction directionToOther) {
+        this.directionToOther = directionToOther;
     }
 
     public Direction getDirectionToOther() {

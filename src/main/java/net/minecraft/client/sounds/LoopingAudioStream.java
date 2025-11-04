@@ -15,11 +15,11 @@ public class LoopingAudioStream implements AudioStream {
     private AudioStream stream;
     private final BufferedInputStream bufferedInputStream;
 
-    public LoopingAudioStream(LoopingAudioStream.AudioStreamProvider audioStreamProvider, InputStream inputStream) throws IOException {
-        this.provider = audioStreamProvider;
-        this.bufferedInputStream = new BufferedInputStream(inputStream);
+    public LoopingAudioStream(final LoopingAudioStream.AudioStreamProvider provider, final InputStream originalInputStream) throws IOException {
+        this.provider = provider;
+        this.bufferedInputStream = new BufferedInputStream(originalInputStream);
         this.bufferedInputStream.mark(Integer.MAX_VALUE);
-        this.stream = audioStreamProvider.create(new LoopingAudioStream.NoCloseBuffer(this.bufferedInputStream));
+        this.stream = provider.create(new LoopingAudioStream.NoCloseBuffer(this.bufferedInputStream));
     }
 
     @Override
@@ -28,16 +28,16 @@ public class LoopingAudioStream implements AudioStream {
     }
 
     @Override
-    public ByteBuffer read(int i) throws IOException {
-        ByteBuffer byteBuffer = this.stream.read(i);
-        if (!byteBuffer.hasRemaining()) {
+    public ByteBuffer read(final int expectedSize) throws IOException {
+        ByteBuffer result = this.stream.read(expectedSize);
+        if (!result.hasRemaining()) {
             this.stream.close();
             this.bufferedInputStream.reset();
             this.stream = this.provider.create(new LoopingAudioStream.NoCloseBuffer(this.bufferedInputStream));
-            byteBuffer = this.stream.read(i);
+            result = this.stream.read(expectedSize);
         }
 
-        return byteBuffer;
+        return result;
     }
 
     @Override
@@ -49,13 +49,13 @@ public class LoopingAudioStream implements AudioStream {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface AudioStreamProvider {
-        AudioStream create(InputStream inputStream) throws IOException;
+        AudioStream create(final InputStream inputStream) throws IOException;
     }
 
     @Environment(EnvType.CLIENT)
-    static class NoCloseBuffer extends FilterInputStream {
-        NoCloseBuffer(InputStream inputStream) {
-            super(inputStream);
+    private static class NoCloseBuffer extends FilterInputStream {
+        private NoCloseBuffer(final InputStream in) {
+            super(in);
         }
 
         @Override

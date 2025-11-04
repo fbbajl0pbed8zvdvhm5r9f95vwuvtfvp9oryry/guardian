@@ -8,10 +8,10 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class DiscardItem extends LootItemConditionalFunction {
-    public static final MapCodec<DiscardItem> CODEC = RecordCodecBuilder.mapCodec(instance -> commonFields(instance).apply(instance, DiscardItem::new));
+    public static final MapCodec<DiscardItem> CODEC = RecordCodecBuilder.mapCodec(i -> commonFields(i).apply(i, DiscardItem::new));
 
-    protected DiscardItem(List<LootItemCondition> list) {
-        super(list);
+    protected DiscardItem(final List<LootItemCondition> predicates) {
+        super(predicates);
     }
 
     @Override
@@ -20,7 +20,7 @@ public class DiscardItem extends LootItemConditionalFunction {
     }
 
     @Override
-    protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    protected ItemStack run(final ItemStack itemStack, final LootContext context) {
         return ItemStack.EMPTY;
     }
 

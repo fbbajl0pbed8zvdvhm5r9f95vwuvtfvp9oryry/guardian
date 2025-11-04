@@ -25,8 +25,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     private boolean enabled = true;
     private boolean consumedItemThisFrame = false;
 
-    public MinecartHopper(EntityType<? extends MinecartHopper> entityType, Level level) {
-        super(entityType, level);
+    public MinecartHopper(final EntityType<? extends MinecartHopper> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -45,10 +45,10 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     }
 
     @Override
-    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
-        boolean bl2 = !bl;
-        if (bl2 != this.isEnabled()) {
-            this.setEnabled(bl2);
+    public void activateMinecart(final ServerLevel level, final int xt, final int yt, final int zt, final boolean state) {
+        boolean newEnabled = !state;
+        if (newEnabled != this.isEnabled()) {
+            this.setEnabled(newEnabled);
         }
     }
 
@@ -56,8 +56,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
         return this.enabled;
     }
 
-    public void setEnabled(boolean bl) {
-        this.enabled = bl;
+    public void setEnabled(final boolean enabled) {
+        this.enabled = enabled;
     }
 
     @Override
@@ -88,10 +88,10 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     }
 
     @Override
-    protected double makeStepAlongTrack(BlockPos blockPos, RailShape railShape, double d) {
-        double e = super.makeStepAlongTrack(blockPos, railShape, d);
+    protected double makeStepAlongTrack(final BlockPos pos, final RailShape shape, final double movementLeft) {
+        double left = super.makeStepAlongTrack(pos, shape, movementLeft);
         this.tryConsumeItems();
-        return e;
+        return left;
     }
 
     private void tryConsumeItems() {
@@ -106,9 +106,9 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
             return true;
         }
 
-        for (ItemEntity itemEntity : this.level()
+        for (ItemEntity entity : this.level()
             .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.25, 0.0, 0.25), EntitySelector.ENTITY_STILL_ALIVE)) {
-            if (HopperBlockEntity.addItem(this, itemEntity)) {
+            if (HopperBlockEntity.addItem(this, entity)) {
                 return true;
             }
         }
@@ -127,20 +127,20 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("Enabled", this.enabled);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Enabled", this.enabled);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.enabled = valueInput.getBooleanOr("Enabled", true);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.enabled = input.getBooleanOr("Enabled", true);
     }
 
     @Override
-    public AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return new HopperMenu(i, inventory, this);
+    public AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return new HopperMenu(containerId, inventory, this);
     }
 }
 

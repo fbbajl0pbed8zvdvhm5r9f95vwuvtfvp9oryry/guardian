@@ -33,115 +33,115 @@ public class SectionPos extends Vec3i {
     private static final int RELATIVE_Z_SHIFT = 4;
     public static final StreamCodec<ByteBuf, SectionPos> STREAM_CODEC = ByteBufCodecs.LONG.map(SectionPos::of, SectionPos::asLong);
 
-    SectionPos(int i, int j, int k) {
-        super(i, j, k);
+    private SectionPos(final int x, final int y, final int z) {
+        super(x, y, z);
     }
 
-    public static SectionPos of(int i, int j, int k) {
-        return new SectionPos(i, j, k);
+    public static SectionPos of(final int x, final int y, final int z) {
+        return new SectionPos(x, y, z);
     }
 
-    public static SectionPos of(BlockPos blockPos) {
-        return new SectionPos(blockToSectionCoord(blockPos.getX()), blockToSectionCoord(blockPos.getY()), blockToSectionCoord(blockPos.getZ()));
+    public static SectionPos of(final BlockPos pos) {
+        return new SectionPos(blockToSectionCoord(pos.getX()), blockToSectionCoord(pos.getY()), blockToSectionCoord(pos.getZ()));
     }
 
-    public static SectionPos of(ChunkPos chunkPos, int i) {
-        return new SectionPos(chunkPos.x, i, chunkPos.z);
+    public static SectionPos of(final ChunkPos pos, final int sectionY) {
+        return new SectionPos(pos.x, sectionY, pos.z);
     }
 
-    public static SectionPos of(EntityAccess entityAccess) {
-        return of(entityAccess.blockPosition());
+    public static SectionPos of(final EntityAccess entity) {
+        return of(entity.blockPosition());
     }
 
-    public static SectionPos of(Position position) {
-        return new SectionPos(blockToSectionCoord(position.x()), blockToSectionCoord(position.y()), blockToSectionCoord(position.z()));
+    public static SectionPos of(final Position pos) {
+        return new SectionPos(blockToSectionCoord(pos.x()), blockToSectionCoord(pos.y()), blockToSectionCoord(pos.z()));
     }
 
-    public static SectionPos of(long l) {
-        return new SectionPos(x(l), y(l), z(l));
+    public static SectionPos of(final long sectionNode) {
+        return new SectionPos(x(sectionNode), y(sectionNode), z(sectionNode));
     }
 
-    public static SectionPos bottomOf(ChunkAccess chunkAccess) {
-        return of(chunkAccess.getPos(), chunkAccess.getMinSectionY());
+    public static SectionPos bottomOf(final ChunkAccess chunk) {
+        return of(chunk.getPos(), chunk.getMinSectionY());
     }
 
-    public static long offset(long l, Direction direction) {
-        return offset(l, direction.getStepX(), direction.getStepY(), direction.getStepZ());
+    public static long offset(final long sectionNode, final Direction offset) {
+        return offset(sectionNode, offset.getStepX(), offset.getStepY(), offset.getStepZ());
     }
 
-    public static long offset(long l, int i, int j, int k) {
-        return asLong(x(l) + i, y(l) + j, z(l) + k);
+    public static long offset(final long sectionNode, final int stepX, final int stepY, final int stepZ) {
+        return asLong(x(sectionNode) + stepX, y(sectionNode) + stepY, z(sectionNode) + stepZ);
     }
 
-    public static int posToSectionCoord(double d) {
-        return blockToSectionCoord(Mth.floor(d));
+    public static int posToSectionCoord(final double pos) {
+        return blockToSectionCoord(Mth.floor(pos));
     }
 
-    public static int blockToSectionCoord(int i) {
-        return i >> 4;
+    public static int blockToSectionCoord(final int blockCoord) {
+        return blockCoord >> 4;
     }
 
-    public static int blockToSectionCoord(double d) {
-        return Mth.floor(d) >> 4;
+    public static int blockToSectionCoord(final double coord) {
+        return Mth.floor(coord) >> 4;
     }
 
-    public static int sectionRelative(int i) {
-        return i & 15;
+    public static int sectionRelative(final int blockCoord) {
+        return blockCoord & 15;
     }
 
-    public static short sectionRelativePos(BlockPos blockPos) {
-        int i = sectionRelative(blockPos.getX());
-        int j = sectionRelative(blockPos.getY());
-        int k = sectionRelative(blockPos.getZ());
-        return (short)(i << 8 | k << 4 | j << 0);
+    public static short sectionRelativePos(final BlockPos pos) {
+        int x = sectionRelative(pos.getX());
+        int y = sectionRelative(pos.getY());
+        int z = sectionRelative(pos.getZ());
+        return (short)(x << 8 | z << 4 | y << 0);
     }
 
-    public static int sectionRelativeX(short s) {
-        return s >>> 8 & 15;
+    public static int sectionRelativeX(final short relative) {
+        return relative >>> 8 & 15;
     }
 
-    public static int sectionRelativeY(short s) {
-        return s >>> 0 & 15;
+    public static int sectionRelativeY(final short relative) {
+        return relative >>> 0 & 15;
     }
 
-    public static int sectionRelativeZ(short s) {
-        return s >>> 4 & 15;
+    public static int sectionRelativeZ(final short relative) {
+        return relative >>> 4 & 15;
     }
 
-    public int relativeToBlockX(short s) {
-        return this.minBlockX() + sectionRelativeX(s);
+    public int relativeToBlockX(final short relative) {
+        return this.minBlockX() + sectionRelativeX(relative);
     }
 
-    public int relativeToBlockY(short s) {
-        return this.minBlockY() + sectionRelativeY(s);
+    public int relativeToBlockY(final short relative) {
+        return this.minBlockY() + sectionRelativeY(relative);
     }
 
-    public int relativeToBlockZ(short s) {
-        return this.minBlockZ() + sectionRelativeZ(s);
+    public int relativeToBlockZ(final short relative) {
+        return this.minBlockZ() + sectionRelativeZ(relative);
     }
 
-    public BlockPos relativeToBlockPos(short s) {
-        return new BlockPos(this.relativeToBlockX(s), this.relativeToBlockY(s), this.relativeToBlockZ(s));
+    public BlockPos relativeToBlockPos(final short relative) {
+        return new BlockPos(this.relativeToBlockX(relative), this.relativeToBlockY(relative), this.relativeToBlockZ(relative));
     }
 
-    public static int sectionToBlockCoord(int i) {
-        return i << 4;
+    public static int sectionToBlockCoord(final int sectionCoord) {
+        return sectionCoord << 4;
     }
 
-    public static int sectionToBlockCoord(int i, int j) {
-        return sectionToBlockCoord(i) + j;
+    public static int sectionToBlockCoord(final int sectionCoord, final int offset) {
+        return sectionToBlockCoord(sectionCoord) + offset;
     }
 
-    public static int x(long l) {
-        return (int)(l << 0 >> 42);
+    public static int x(final long sectionNode) {
+        return (int)(sectionNode << 0 >> 42);
     }
 
-    public static int y(long l) {
-        return (int)(l << 44 >> 44);
+    public static int y(final long sectionNode) {
+        return (int)(sectionNode << 44 >> 44);
     }
 
-    public static int z(long l) {
-        return (int)(l << 22 >> 42);
+    public static int z(final long sectionNode) {
+        return (int)(sectionNode << 22 >> 42);
     }
 
     public int x() {
@@ -180,20 +180,22 @@ public class SectionPos extends Vec3i {
         return sectionToBlockCoord(this.z(), 15);
     }
 
-    public static long blockToSection(long l) {
-        return asLong(blockToSectionCoord(BlockPos.getX(l)), blockToSectionCoord(BlockPos.getY(l)), blockToSectionCoord(BlockPos.getZ(l)));
+    public static long blockToSection(final long blockNode) {
+        return asLong(
+            blockToSectionCoord(BlockPos.getX(blockNode)), blockToSectionCoord(BlockPos.getY(blockNode)), blockToSectionCoord(BlockPos.getZ(blockNode))
+        );
     }
 
-    public static long getZeroNode(int i, int j) {
-        return getZeroNode(asLong(i, 0, j));
+    public static long getZeroNode(final int x, final int z) {
+        return getZeroNode(asLong(x, 0, z));
     }
 
-    public static long getZeroNode(long l) {
-        return l & -1048576L;
+    public static long getZeroNode(final long sectionNode) {
+        return sectionNode & -1048576L;
     }
 
-    public static long sectionToChunk(long l) {
-        return ChunkPos.asLong(x(l), z(l));
+    public static long sectionToChunk(final long sectionNode) {
+        return ChunkPos.asLong(x(sectionNode), z(sectionNode));
     }
 
     public BlockPos origin() {
@@ -201,7 +203,7 @@ public class SectionPos extends Vec3i {
     }
 
     public BlockPos center() {
-        int i = 8;
+        int delta = 8;
         return this.origin().offset(8, 8, 8);
     }
 
@@ -209,50 +211,50 @@ public class SectionPos extends Vec3i {
         return new ChunkPos(this.x(), this.z());
     }
 
-    public static long asLong(BlockPos blockPos) {
-        return asLong(blockToSectionCoord(blockPos.getX()), blockToSectionCoord(blockPos.getY()), blockToSectionCoord(blockPos.getZ()));
+    public static long asLong(final BlockPos pos) {
+        return asLong(blockToSectionCoord(pos.getX()), blockToSectionCoord(pos.getY()), blockToSectionCoord(pos.getZ()));
     }
 
-    public static long asLong(int i, int j, int k) {
-        long l = 0L;
-        l |= (i & 4194303L) << 42;
-        l |= (j & 1048575L) << 0;
-        return l | (k & 4194303L) << 20;
+    public static long asLong(final int x, final int y, final int z) {
+        long node = 0L;
+        node |= (x & 4194303L) << 42;
+        node |= (y & 1048575L) << 0;
+        return node | (z & 4194303L) << 20;
     }
 
     public long asLong() {
         return asLong(this.x(), this.y(), this.z());
     }
 
-    public SectionPos offset(int i, int j, int k) {
-        return i == 0 && j == 0 && k == 0 ? this : new SectionPos(this.x() + i, this.y() + j, this.z() + k);
+    public SectionPos offset(final int x, final int y, final int z) {
+        return x == 0 && y == 0 && z == 0 ? this : new SectionPos(this.x() + x, this.y() + y, this.z() + z);
     }
 
     public Stream<BlockPos> blocksInside() {
         return BlockPos.betweenClosedStream(this.minBlockX(), this.minBlockY(), this.minBlockZ(), this.maxBlockX(), this.maxBlockY(), this.maxBlockZ());
     }
 
-    public static Stream<SectionPos> cube(SectionPos sectionPos, int i) {
-        int j = sectionPos.x();
-        int k = sectionPos.y();
-        int l = sectionPos.z();
-        return betweenClosedStream(j - i, k - i, l - i, j + i, k + i, l + i);
+    public static Stream<SectionPos> cube(final SectionPos center, final int radius) {
+        int x = center.x();
+        int y = center.y();
+        int z = center.z();
+        return betweenClosedStream(x - radius, y - radius, z - radius, x + radius, y + radius, z + radius);
     }
 
-    public static Stream<SectionPos> aroundChunk(ChunkPos chunkPos, int i, int j, int k) {
-        int l = chunkPos.x;
-        int m = chunkPos.z;
-        return betweenClosedStream(l - i, j, m - i, l + i, k, m + i);
+    public static Stream<SectionPos> aroundChunk(final ChunkPos center, final int radius, final int minSection, final int maxSection) {
+        int x = center.x;
+        int z = center.z;
+        return betweenClosedStream(x - radius, minSection, z - radius, x + radius, maxSection, z + radius);
     }
 
-    public static Stream<SectionPos> betweenClosedStream(final int i, final int j, final int k, final int l, final int m, final int n) {
-        return StreamSupport.stream(new AbstractSpliterator<SectionPos>((l - i + 1) * (m - j + 1) * (n - k + 1), 64) {
-            final Cursor3D cursor = new Cursor3D(i, j, k, l, m, n);
+    public static Stream<SectionPos> betweenClosedStream(final int minX, final int minY, final int minZ, final int maxX, final int maxY, final int maxZ) {
+        return StreamSupport.stream(new AbstractSpliterator<SectionPos>((maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1), 64) {
+            final Cursor3D cursor = new Cursor3D(minX, minY, minZ, maxX, maxY, maxZ);
 
             @Override
-            public boolean tryAdvance(Consumer<? super SectionPos> consumer) {
+            public boolean tryAdvance(final Consumer<? super SectionPos> action) {
                 if (this.cursor.advance()) {
-                    consumer.accept(new SectionPos(this.cursor.nextX(), this.cursor.nextY(), this.cursor.nextZ()));
+                    action.accept(new SectionPos(this.cursor.nextX(), this.cursor.nextY(), this.cursor.nextZ()));
                     return true;
                 } else {
                     return false;
@@ -261,28 +263,28 @@ public class SectionPos extends Vec3i {
         }, false);
     }
 
-    public static void aroundAndAtBlockPos(BlockPos blockPos, LongConsumer longConsumer) {
-        aroundAndAtBlockPos(blockPos.getX(), blockPos.getY(), blockPos.getZ(), longConsumer);
+    public static void aroundAndAtBlockPos(final BlockPos blockPos, final LongConsumer sectionConsumer) {
+        aroundAndAtBlockPos(blockPos.getX(), blockPos.getY(), blockPos.getZ(), sectionConsumer);
     }
 
-    public static void aroundAndAtBlockPos(long l, LongConsumer longConsumer) {
-        aroundAndAtBlockPos(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l), longConsumer);
+    public static void aroundAndAtBlockPos(final long blockPos, final LongConsumer sectionConsumer) {
+        aroundAndAtBlockPos(BlockPos.getX(blockPos), BlockPos.getY(blockPos), BlockPos.getZ(blockPos), sectionConsumer);
     }
 
-    public static void aroundAndAtBlockPos(int i, int j, int k, LongConsumer longConsumer) {
-        int l = blockToSectionCoord(i - 1);
-        int m = blockToSectionCoord(i + 1);
-        int n = blockToSectionCoord(j - 1);
-        int o = blockToSectionCoord(j + 1);
-        int p = blockToSectionCoord(k - 1);
-        int q = blockToSectionCoord(k + 1);
-        if (l == m && n == o && p == q) {
-            longConsumer.accept(asLong(l, n, p));
+    public static void aroundAndAtBlockPos(final int blockX, final int blockY, final int blockZ, final LongConsumer sectionConsumer) {
+        int minSectionX = blockToSectionCoord(blockX - 1);
+        int maxSectionX = blockToSectionCoord(blockX + 1);
+        int minSectionY = blockToSectionCoord(blockY - 1);
+        int maxSectionY = blockToSectionCoord(blockY + 1);
+        int minSectionZ = blockToSectionCoord(blockZ - 1);
+        int maxSectionZ = blockToSectionCoord(blockZ + 1);
+        if (minSectionX == maxSectionX && minSectionY == maxSectionY && minSectionZ == maxSectionZ) {
+            sectionConsumer.accept(asLong(minSectionX, minSectionY, minSectionZ));
         } else {
-            for (int r = l; r <= m; r++) {
-                for (int s = n; s <= o; s++) {
-                    for (int t = p; t <= q; t++) {
-                        longConsumer.accept(asLong(r, s, t));
+            for (int sectionX = minSectionX; sectionX <= maxSectionX; sectionX++) {
+                for (int sectionY = minSectionY; sectionY <= maxSectionY; sectionY++) {
+                    for (int sectionZ = minSectionZ; sectionZ <= maxSectionZ; sectionZ++) {
+                        sectionConsumer.accept(asLong(sectionX, sectionY, sectionZ));
                     }
                 }
             }

@@ -20,12 +20,12 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 public record LootItemRandomChanceWithEnchantedBonusCondition(float unenchantedChance, LevelBasedValue enchantedChance, Holder<Enchantment> enchantment)
     implements LootItemCondition {
     public static final MapCodec<LootItemRandomChanceWithEnchantedBonusCondition> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Codec.floatRange(0.0F, 1.0F).fieldOf("unenchanted_chance").forGetter(LootItemRandomChanceWithEnchantedBonusCondition::unenchantedChance),
                 LevelBasedValue.CODEC.fieldOf("enchanted_chance").forGetter(LootItemRandomChanceWithEnchantedBonusCondition::enchantedChance),
                 Enchantment.CODEC.fieldOf("enchantment").forGetter(LootItemRandomChanceWithEnchantedBonusCondition::enchantment)
             )
-            .apply(instance, LootItemRandomChanceWithEnchantedBonusCondition::new)
+            .apply(i, LootItemRandomChanceWithEnchantedBonusCondition::new)
     );
 
     @Override
@@ -38,17 +38,19 @@ public record LootItemRandomChanceWithEnchantedBonusCondition(float unenchantedC
         return Set.of(LootContextParams.ATTACKING_ENTITY);
     }
 
-    public boolean test(LootContext lootContext) {
-        Entity entity = lootContext.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
-        int i = entity instanceof LivingEntity livingEntity ? EnchantmentHelper.getEnchantmentLevel(this.enchantment, livingEntity) : 0;
-        float f = i > 0 ? this.enchantedChance.calculate(i) : this.unenchantedChance;
-        return lootContext.getRandom().nextFloat() < f;
+    public boolean test(final LootContext context) {
+        Entity killerEntity = context.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);
+        int enchantmentLevel = killerEntity instanceof LivingEntity livingKiller ? EnchantmentHelper.getEnchantmentLevel(this.enchantment, livingKiller) : 0;
+        float chance = enchantmentLevel > 0 ? this.enchantedChance.calculate(enchantmentLevel) : this.unenchantedChance;
+        return context.getRandom().nextFloat() < chance;
     }
 
-    public static LootItemCondition.Builder randomChanceAndLootingBoost(HolderLookup.Provider provider, float f, float g) {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = provider.lookupOrThrow(Registries.ENCHANTMENT);
+    public static LootItemCondition.Builder randomChanceAndLootingBoost(
+        final HolderLookup.Provider registries, final float chance, final float perEnchantmentLevel
+    ) {
+        HolderLookup.RegistryLookup<Enchantment> enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
         return () -> new LootItemRandomChanceWithEnchantedBonusCondition(
-            f, new LevelBasedValue.Linear(f + g, g), registryLookup.getOrThrow(Enchantments.LOOTING)
+            chance, new LevelBasedValue.Linear(chance + perEnchantmentLevel, perEnchantmentLevel), enchantments.getOrThrow(Enchantments.LOOTING)
         );
     }
 }

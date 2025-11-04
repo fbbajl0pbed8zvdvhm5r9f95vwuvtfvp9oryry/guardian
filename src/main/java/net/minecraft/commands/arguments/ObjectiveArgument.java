@@ -19,29 +19,29 @@ import net.minecraft.world.scores.Scoreboard;
 public class ObjectiveArgument implements ArgumentType<String> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "*", "012");
     private static final DynamicCommandExceptionType ERROR_OBJECTIVE_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("arguments.objective.notFound", object)
+        name -> Component.translatableEscape("arguments.objective.notFound", name)
     );
     private static final DynamicCommandExceptionType ERROR_OBJECTIVE_READ_ONLY = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("arguments.objective.readonly", object)
+        name -> Component.translatableEscape("arguments.objective.readonly", name)
     );
 
     public static ObjectiveArgument objective() {
         return new ObjectiveArgument();
     }
 
-    public static Objective getObjective(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        String string2 = commandContext.getArgument(string, String.class);
-        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
-        Objective objective = scoreboard.getObjective(string2);
+    public static Objective getObjective(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        String id = context.getArgument(name, String.class);
+        Scoreboard scoreboard = context.getSource().getServer().getScoreboard();
+        Objective objective = scoreboard.getObjective(id);
         if (objective == null) {
-            throw ERROR_OBJECTIVE_NOT_FOUND.create(string2);
+            throw ERROR_OBJECTIVE_NOT_FOUND.create(id);
         } else {
             return objective;
         }
     }
 
-    public static Objective getWritableObjective(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        Objective objective = getObjective(commandContext, string);
+    public static Objective getWritableObjective(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        Objective objective = getObjective(context, name);
         if (objective.getCriteria().isReadOnly()) {
             throw ERROR_OBJECTIVE_READ_ONLY.create(objective.getName());
         } else {
@@ -49,19 +49,17 @@ public class ObjectiveArgument implements ArgumentType<String> {
         }
     }
 
-    public String parse(StringReader stringReader) throws CommandSyntaxException {
-        return stringReader.readUnquotedString();
+    public String parse(final StringReader reader) throws CommandSyntaxException {
+        return reader.readUnquotedString();
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        S object = commandContext.getSource();
-        if (object instanceof CommandSourceStack commandSourceStack) {
-            return SharedSuggestionProvider.suggest(commandSourceStack.getServer().getScoreboard().getObjectiveNames(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        S rawSource = context.getSource();
+        if (rawSource instanceof CommandSourceStack source) {
+            return SharedSuggestionProvider.suggest(source.getServer().getScoreboard().getObjectiveNames(), builder);
         } else {
-            return object instanceof SharedSuggestionProvider sharedSuggestionProvider
-                ? sharedSuggestionProvider.customSuggestion(commandContext)
-                : Suggestions.empty();
+            return rawSource instanceof SharedSuggestionProvider source ? source.customSuggestion(context) : Suggestions.empty();
         }
     }
 

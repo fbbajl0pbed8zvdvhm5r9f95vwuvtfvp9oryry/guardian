@@ -12,20 +12,20 @@ import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.phys.Vec3;
 
 public interface AllOf {
-    static <T, A extends T> MapCodec<A> codec(Codec<T> codec, Function<List<T>, A> function, Function<A, List<T>> function2) {
-        return RecordCodecBuilder.mapCodec(instance -> instance.group(codec.listOf().fieldOf("effects").forGetter(function2)).apply(instance, function));
+    static <T, A extends T> MapCodec<A> codec(final Codec<T> topLevelCodec, final Function<List<T>, A> constructor, final Function<A, List<T>> accessor) {
+        return RecordCodecBuilder.mapCodec(i -> i.group(topLevelCodec.listOf().fieldOf("effects").forGetter(accessor)).apply(i, constructor));
     }
 
-    static AllOf.EntityEffects entityEffects(EnchantmentEntityEffect... enchantmentEntityEffects) {
-        return new AllOf.EntityEffects(List.of(enchantmentEntityEffects));
+    static AllOf.EntityEffects entityEffects(final EnchantmentEntityEffect... effects) {
+        return new AllOf.EntityEffects(List.of(effects));
     }
 
-    static AllOf.LocationBasedEffects locationBasedEffects(EnchantmentLocationBasedEffect... enchantmentLocationBasedEffects) {
-        return new AllOf.LocationBasedEffects(List.of(enchantmentLocationBasedEffects));
+    static AllOf.LocationBasedEffects locationBasedEffects(final EnchantmentLocationBasedEffect... effects) {
+        return new AllOf.LocationBasedEffects(List.of(effects));
     }
 
-    static AllOf.ValueEffects valueEffects(EnchantmentValueEffect... enchantmentValueEffects) {
-        return new AllOf.ValueEffects(List.of(enchantmentValueEffects));
+    static AllOf.ValueEffects valueEffects(final EnchantmentValueEffect... effects) {
+        return new AllOf.ValueEffects(List.of(effects));
     }
 
     record EntityEffects(List<EnchantmentEntityEffect> effects) implements EnchantmentEntityEffect {
@@ -34,9 +34,9 @@ public interface AllOf {
         );
 
         @Override
-        public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-            for (EnchantmentEntityEffect enchantmentEntityEffect : this.effects) {
-                enchantmentEntityEffect.apply(serverLevel, i, enchantedItemInUse, entity, vec3);
+        public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+            for (EnchantmentEntityEffect effect : this.effects) {
+                effect.apply(serverLevel, enchantmentLevel, item, entity, position);
             }
         }
 
@@ -52,16 +52,23 @@ public interface AllOf {
         );
 
         @Override
-        public void onChangedBlock(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3, boolean bl) {
-            for (EnchantmentLocationBasedEffect enchantmentLocationBasedEffect : this.effects) {
-                enchantmentLocationBasedEffect.onChangedBlock(serverLevel, i, enchantedItemInUse, entity, vec3, bl);
+        public void onChangedBlock(
+            final ServerLevel serverLevel,
+            final int enchantmentLevel,
+            final EnchantedItemInUse item,
+            final Entity entity,
+            final Vec3 position,
+            final boolean becameActive
+        ) {
+            for (EnchantmentLocationBasedEffect effect : this.effects) {
+                effect.onChangedBlock(serverLevel, enchantmentLevel, item, entity, position, becameActive);
             }
         }
 
         @Override
-        public void onDeactivated(EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3, int i) {
-            for (EnchantmentLocationBasedEffect enchantmentLocationBasedEffect : this.effects) {
-                enchantmentLocationBasedEffect.onDeactivated(enchantedItemInUse, entity, vec3, i);
+        public void onDeactivated(final EnchantedItemInUse item, final Entity entity, final Vec3 position, final int level) {
+            for (EnchantmentLocationBasedEffect effect : this.effects) {
+                effect.onDeactivated(item, entity, position, level);
             }
         }
 
@@ -75,12 +82,12 @@ public interface AllOf {
         public static final MapCodec<AllOf.ValueEffects> CODEC = AllOf.codec(EnchantmentValueEffect.CODEC, AllOf.ValueEffects::new, AllOf.ValueEffects::effects);
 
         @Override
-        public float process(int i, RandomSource randomSource, float f) {
-            for (EnchantmentValueEffect enchantmentValueEffect : this.effects) {
-                f = enchantmentValueEffect.process(i, randomSource, f);
+        public float process(final int enchantmentLevel, final RandomSource random, float value) {
+            for (EnchantmentValueEffect effect : this.effects) {
+                value = effect.process(enchantmentLevel, random, value);
             }
 
-            return f;
+            return value;
         }
 
         @Override

@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
@@ -22,30 +22,30 @@ import net.minecraft.util.Mth;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public record Unstitcher(ResourceLocation resource, List<Unstitcher.Region> regions, double xDivisor, double yDivisor) implements SpriteSource {
-    static final Logger LOGGER = LogUtils.getLogger();
+public record Unstitcher(Identifier resource, List<Unstitcher.Region> regions, double xDivisor, double yDivisor) implements SpriteSource {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<Unstitcher> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("resource").forGetter(Unstitcher::resource),
+        i -> i.group(
+                Identifier.CODEC.fieldOf("resource").forGetter(Unstitcher::resource),
                 ExtraCodecs.nonEmptyList(Unstitcher.Region.CODEC.listOf()).fieldOf("regions").forGetter(Unstitcher::regions),
                 Codec.DOUBLE.optionalFieldOf("divisor_x", 1.0).forGetter(Unstitcher::xDivisor),
                 Codec.DOUBLE.optionalFieldOf("divisor_y", 1.0).forGetter(Unstitcher::yDivisor)
             )
-            .apply(instance, Unstitcher::new)
+            .apply(i, Unstitcher::new)
     );
 
     @Override
-    public void run(ResourceManager resourceManager, SpriteSource.Output output) {
-        ResourceLocation resourceLocation = TEXTURE_ID_CONVERTER.idToFile(this.resource);
-        Optional<Resource> optional = resourceManager.getResource(resourceLocation);
-        if (optional.isPresent()) {
-            LazyLoadedImage lazyLoadedImage = new LazyLoadedImage(resourceLocation, optional.get(), this.regions.size());
+    public void run(final ResourceManager resourceManager, final SpriteSource.Output output) {
+        Identifier resourceId = TEXTURE_ID_CONVERTER.idToFile(this.resource);
+        Optional<Resource> resource = resourceManager.getResource(resourceId);
+        if (resource.isPresent()) {
+            LazyLoadedImage image = new LazyLoadedImage(resourceId, resource.get(), this.regions.size());
 
             for (Unstitcher.Region region : this.regions) {
-                output.add(region.sprite, new Unstitcher.RegionInstance(lazyLoadedImage, region, this.xDivisor, this.yDivisor));
+                output.add(region.sprite, new Unstitcher.RegionInstance(image, region, this.xDivisor, this.yDivisor));
             }
         } else {
-            LOGGER.warn("Missing sprite: {}", resourceLocation);
+            LOGGER.warn("Missing sprite: {}", resourceId);
         }
     }
 
@@ -55,48 +55,48 @@ public record Unstitcher(ResourceLocation resource, List<Unstitcher.Region> regi
     }
 
     @Environment(EnvType.CLIENT)
-    public record Region(ResourceLocation sprite, double x, double y, double width, double height) {
+    public record Region(Identifier sprite, double x, double y, double width, double height) {
         public static final Codec<Unstitcher.Region> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("sprite").forGetter(Unstitcher.Region::sprite),
+            i -> i.group(
+                    Identifier.CODEC.fieldOf("sprite").forGetter(Unstitcher.Region::sprite),
                     Codec.DOUBLE.fieldOf("x").forGetter(Unstitcher.Region::x),
                     Codec.DOUBLE.fieldOf("y").forGetter(Unstitcher.Region::y),
                     Codec.DOUBLE.fieldOf("width").forGetter(Unstitcher.Region::width),
                     Codec.DOUBLE.fieldOf("height").forGetter(Unstitcher.Region::height)
                 )
-                .apply(instance, Unstitcher.Region::new)
+                .apply(i, Unstitcher.Region::new)
         );
     }
 
     @Environment(EnvType.CLIENT)
-    static class RegionInstance implements SpriteSource.DiscardableLoader {
+    private static class RegionInstance implements SpriteSource.DiscardableLoader {
         private final LazyLoadedImage image;
         private final Unstitcher.Region region;
         private final double xDivisor;
         private final double yDivisor;
 
-        RegionInstance(LazyLoadedImage lazyLoadedImage, Unstitcher.Region region, double d, double e) {
-            this.image = lazyLoadedImage;
+        private RegionInstance(final LazyLoadedImage image, final Unstitcher.Region region, final double xDivisor, final double yDivisor) {
+            this.image = image;
             this.region = region;
-            this.xDivisor = d;
-            this.yDivisor = e;
+            this.xDivisor = xDivisor;
+            this.yDivisor = yDivisor;
         }
 
         @Override
-        public SpriteContents get(SpriteResourceLoader spriteResourceLoader) {
+        public SpriteContents get(final SpriteResourceLoader loader) {
             try {
-                NativeImage nativeImage = this.image.get();
-                double d = nativeImage.getWidth() / this.xDivisor;
-                double e = nativeImage.getHeight() / this.yDivisor;
-                int i = Mth.floor(this.region.x * d);
-                int j = Mth.floor(this.region.y * e);
-                int k = Mth.floor(this.region.width * d);
-                int l = Mth.floor(this.region.height * e);
-                NativeImage nativeImage2 = new NativeImage(NativeImage.Format.RGBA, k, l, false);
-                nativeImage.copyRect(nativeImage2, i, j, 0, 0, k, l, false, false);
-                return new SpriteContents(this.region.sprite, new FrameSize(k, l), nativeImage2);
-            } catch (Exception exception) {
-                Unstitcher.LOGGER.error("Failed to unstitch region {}", this.region.sprite, exception);
+                NativeImage fullImage = this.image.get();
+                double xScale = fullImage.getWidth() / this.xDivisor;
+                double yScale = fullImage.getHeight() / this.yDivisor;
+                int x = Mth.floor(this.region.x * xScale);
+                int y = Mth.floor(this.region.y * yScale);
+                int width = Mth.floor(this.region.width * xScale);
+                int height = Mth.floor(this.region.height * yScale);
+                NativeImage target = new NativeImage(NativeImage.Format.RGBA, width, height, false);
+                fullImage.copyRect(target, x, y, 0, 0, width, height, false, false);
+                return new SpriteContents(this.region.sprite, new FrameSize(width, height), target);
+            } catch (Exception e) {
+                Unstitcher.LOGGER.error("Failed to unstitch region {}", this.region.sprite, e);
             } finally {
                 this.image.release();
             }

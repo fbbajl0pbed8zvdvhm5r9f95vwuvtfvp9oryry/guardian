@@ -24,66 +24,68 @@ public interface RandomizableContainer extends Container {
 
     @Nullable ResourceKey<LootTable> getLootTable();
 
-    void setLootTable(@Nullable ResourceKey<LootTable> resourceKey);
+    void setLootTable(final @Nullable ResourceKey<LootTable> lootTable);
 
-    default void setLootTable(ResourceKey<LootTable> resourceKey, long l) {
-        this.setLootTable(resourceKey);
-        this.setLootTableSeed(l);
+    default void setLootTable(final ResourceKey<LootTable> lootTable, final long seed) {
+        this.setLootTable(lootTable);
+        this.setLootTableSeed(seed);
     }
 
     long getLootTableSeed();
 
-    void setLootTableSeed(long l);
+    void setLootTableSeed(final long lootTableSeed);
 
     BlockPos getBlockPos();
 
     @Nullable Level getLevel();
 
-    static void setBlockEntityLootTable(BlockGetter blockGetter, RandomSource randomSource, BlockPos blockPos, ResourceKey<LootTable> resourceKey) {
-        if (blockGetter.getBlockEntity(blockPos) instanceof RandomizableContainer randomizableContainer) {
-            randomizableContainer.setLootTable(resourceKey, randomSource.nextLong());
+    static void setBlockEntityLootTable(
+        final BlockGetter level, final RandomSource random, final BlockPos blockEntityPos, final ResourceKey<LootTable> lootTable
+    ) {
+        if (level.getBlockEntity(blockEntityPos) instanceof RandomizableContainer randomizableContainer) {
+            randomizableContainer.setLootTable(lootTable, random.nextLong());
         }
     }
 
-    default boolean tryLoadLootTable(ValueInput valueInput) {
-        ResourceKey<LootTable> resourceKey = valueInput.read("LootTable", LootTable.KEY_CODEC).orElse(null);
-        this.setLootTable(resourceKey);
-        this.setLootTableSeed(valueInput.getLongOr("LootTableSeed", 0L));
-        return resourceKey != null;
+    default boolean tryLoadLootTable(final ValueInput base) {
+        ResourceKey<LootTable> lootTable = base.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        this.setLootTable(lootTable);
+        this.setLootTableSeed(base.getLongOr("LootTableSeed", 0L));
+        return lootTable != null;
     }
 
-    default boolean trySaveLootTable(ValueOutput valueOutput) {
-        ResourceKey<LootTable> resourceKey = this.getLootTable();
-        if (resourceKey == null) {
+    default boolean trySaveLootTable(final ValueOutput base) {
+        ResourceKey<LootTable> lootTable = this.getLootTable();
+        if (lootTable == null) {
             return false;
         }
 
-        valueOutput.store("LootTable", LootTable.KEY_CODEC, resourceKey);
-        long l = this.getLootTableSeed();
-        if (l != 0L) {
-            valueOutput.putLong("LootTableSeed", l);
+        base.store("LootTable", LootTable.KEY_CODEC, lootTable);
+        long lootTableSeed = this.getLootTableSeed();
+        if (lootTableSeed != 0L) {
+            base.putLong("LootTableSeed", lootTableSeed);
         }
 
         return true;
     }
 
-    default void unpackLootTable(@Nullable Player player) {
+    default void unpackLootTable(final @Nullable Player player) {
         Level level = this.getLevel();
-        BlockPos blockPos = this.getBlockPos();
-        ResourceKey<LootTable> resourceKey = this.getLootTable();
-        if (resourceKey != null && level != null && level.getServer() != null) {
-            LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(resourceKey);
+        BlockPos worldPosition = this.getBlockPos();
+        ResourceKey<LootTable> lootTableKey = this.getLootTable();
+        if (lootTableKey != null && level != null && level.getServer() != null) {
+            LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(lootTableKey);
             if (player instanceof ServerPlayer) {
-                CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, resourceKey);
+                CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, lootTableKey);
             }
 
             this.setLootTable(null);
-            LootParams.Builder builder = new LootParams.Builder((ServerLevel)level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos));
+            LootParams.Builder params = new LootParams.Builder((ServerLevel)level).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(worldPosition));
             if (player != null) {
-                builder.withLuck(player.getLuck()).withParameter(LootContextParams.THIS_ENTITY, player);
+                params.withLuck(player.getLuck()).withParameter(LootContextParams.THIS_ENTITY, player);
             }
 
-            lootTable.fill(this, builder.create(LootContextParamSets.CHEST), this.getLootTableSeed());
+            lootTable.fill(this, params.create(LootContextParamSets.CHEST), this.getLootTableSeed());
         }
     }
 }

@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 public class InfestedRotatedPillarBlock extends InfestedBlock {
     public static final MapCodec<InfestedRotatedPillarBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("host").forGetter(InfestedBlock::getHostBlock), propertiesCodec())
-            .apply(instance, InfestedRotatedPillarBlock::new)
+        i -> i.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("host").forGetter(InfestedBlock::getHostBlock), propertiesCodec())
+            .apply(i, InfestedRotatedPillarBlock::new)
     );
 
     @Override
@@ -20,24 +20,24 @@ public class InfestedRotatedPillarBlock extends InfestedBlock {
         return CODEC;
     }
 
-    public InfestedRotatedPillarBlock(Block block, BlockBehaviour.Properties properties) {
-        super(block, properties);
+    public InfestedRotatedPillarBlock(final Block hostBlock, final BlockBehaviour.Properties properties) {
+        super(hostBlock, properties);
         this.registerDefaultState(this.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return RotatedPillarBlock.rotatePillar(blockState, rotation);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return RotatedPillarBlock.rotatePillar(state, rotation);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(RotatedPillarBlock.AXIS);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(RotatedPillarBlock.AXIS, blockPlaceContext.getClickedFace().getAxis());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(RotatedPillarBlock.AXIS, context.getClickedFace().getAxis());
     }
 }
 

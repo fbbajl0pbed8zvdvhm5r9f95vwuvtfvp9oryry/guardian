@@ -1,7 +1,7 @@
 package net.minecraft.core;
 
-import net.minecraft.Util;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 
 public enum FrontAndTop implements StringRepresentable {
     DOWN_EAST("down_east", Direction.DOWN, Direction.EAST),
@@ -18,23 +18,23 @@ public enum FrontAndTop implements StringRepresentable {
     SOUTH_UP("south_up", Direction.SOUTH, Direction.UP);
 
     private static final int NUM_DIRECTIONS = Direction.values().length;
-    private static final FrontAndTop[] BY_TOP_FRONT = Util.make(new FrontAndTop[NUM_DIRECTIONS * NUM_DIRECTIONS], frontAndTops -> {
-        for (FrontAndTop frontAndTop : values()) {
-            frontAndTops[lookupKey(frontAndTop.front, frontAndTop.top)] = frontAndTop;
+    private static final FrontAndTop[] BY_TOP_FRONT = Util.make(new FrontAndTop[NUM_DIRECTIONS * NUM_DIRECTIONS], map -> {
+        for (FrontAndTop value : values()) {
+            map[lookupKey(value.front, value.top)] = value;
         }
     });
     private final String name;
     private final Direction top;
     private final Direction front;
 
-    private static int lookupKey(Direction direction, Direction direction2) {
-        return direction.ordinal() * NUM_DIRECTIONS + direction2.ordinal();
+    private static int lookupKey(final Direction front, final Direction top) {
+        return front.ordinal() * NUM_DIRECTIONS + top.ordinal();
     }
 
-    FrontAndTop(final String string, final Direction direction, final Direction direction2) {
-        this.name = string;
-        this.front = direction;
-        this.top = direction2;
+    FrontAndTop(final String name, final Direction front, final Direction top) {
+        this.name = name;
+        this.front = front;
+        this.top = top;
     }
 
     @Override
@@ -42,8 +42,8 @@ public enum FrontAndTop implements StringRepresentable {
         return this.name;
     }
 
-    public static FrontAndTop fromFrontAndTop(Direction direction, Direction direction2) {
-        return BY_TOP_FRONT[lookupKey(direction, direction2)];
+    public static FrontAndTop fromFrontAndTop(final Direction front, final Direction top) {
+        return BY_TOP_FRONT[lookupKey(front, top)];
     }
 
     public Direction front() {

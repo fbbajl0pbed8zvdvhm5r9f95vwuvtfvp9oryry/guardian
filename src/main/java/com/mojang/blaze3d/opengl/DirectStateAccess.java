@@ -15,9 +15,9 @@ import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
 public abstract class DirectStateAccess {
-    public static DirectStateAccess create(GLCapabilities gLCapabilities, Set<String> set, GraphicsWorkarounds graphicsWorkarounds) {
-        if (gLCapabilities.GL_ARB_direct_state_access && GlDevice.USE_GL_ARB_direct_state_access && !graphicsWorkarounds.isGlOnDx12()) {
-            set.add("GL_ARB_direct_state_access");
+    public static DirectStateAccess create(final GLCapabilities capabilities, final Set<String> enabledExtensions, final GraphicsWorkarounds workarounds) {
+        if (capabilities.GL_ARB_direct_state_access && GlDevice.USE_GL_ARB_direct_state_access && !workarounds.isGlOnDx12()) {
+            enabledExtensions.add("GL_ARB_direct_state_access");
             return new DirectStateAccess.Core();
         } else {
             return new DirectStateAccess.Emulated();
@@ -26,32 +26,34 @@ public abstract class DirectStateAccess {
 
     abstract int createBuffer();
 
-    abstract void bufferData(int i, long l, @GpuBuffer.Usage int j);
+    abstract void bufferData(int buffer, long size, @GpuBuffer.Usage int usage);
 
-    abstract void bufferData(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j);
+    abstract void bufferData(int buffer, ByteBuffer data, @GpuBuffer.Usage int usage);
 
-    abstract void bufferSubData(int i, int j, ByteBuffer byteBuffer, @GpuBuffer.Usage int k);
+    abstract void bufferSubData(int buffer, int offset, ByteBuffer data, @GpuBuffer.Usage int usage);
 
-    abstract void bufferStorage(int i, long l, @GpuBuffer.Usage int j);
+    abstract void bufferStorage(int buffer, long size, @GpuBuffer.Usage int usage);
 
-    abstract void bufferStorage(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j);
+    abstract void bufferStorage(int buffer, ByteBuffer data, @GpuBuffer.Usage int usage);
 
-    abstract @Nullable ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m);
+    abstract @Nullable ByteBuffer mapBufferRange(int buffer, int offset, int length, int access, @GpuBuffer.Usage int usage);
 
-    abstract void unmapBuffer(int i, @GpuBuffer.Usage int j);
+    abstract void unmapBuffer(int buffer, @GpuBuffer.Usage int usage);
 
     abstract int createFrameBufferObject();
 
-    abstract void bindFrameBufferTextures(int i, int j, int k, int l, int m);
+    abstract void bindFrameBufferTextures(int fbo, int color0, int depth, int mipLevel, int bindSlot);
 
-    abstract void blitFrameBuffers(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t);
+    abstract void blitFrameBuffers(
+        int source, int dest, int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1, int dstY1, int mask, int filter
+    );
 
-    abstract void flushMappedBufferRange(int i, int j, int k, @GpuBuffer.Usage int l);
+    abstract void flushMappedBufferRange(final int handle, final int offset, final int length, @GpuBuffer.Usage final int usage);
 
-    abstract void copyBufferSubData(int i, int j, int k, int l, int m);
+    abstract void copyBufferSubData(int source, int target, int sourceOffset, int targetOffset, int length);
 
     @Environment(EnvType.CLIENT)
-    static class Core extends DirectStateAccess {
+    private static class Core extends DirectStateAccess {
         @Override
         int createBuffer() {
             GlStateManager.incrementTrackedBuffers();
@@ -59,38 +61,38 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferData(int i, long l, @GpuBuffer.Usage int j) {
-            ARBDirectStateAccess.glNamedBufferData(i, l, GlConst.bufferUsageToGlEnum(j));
+        void bufferData(final int buffer, final long size, @GpuBuffer.Usage final int usage) {
+            ARBDirectStateAccess.glNamedBufferData(buffer, size, GlConst.bufferUsageToGlEnum(usage));
         }
 
         @Override
-        void bufferData(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j) {
-            ARBDirectStateAccess.glNamedBufferData(i, byteBuffer, GlConst.bufferUsageToGlEnum(j));
+        void bufferData(final int buffer, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+            ARBDirectStateAccess.glNamedBufferData(buffer, data, GlConst.bufferUsageToGlEnum(usage));
         }
 
         @Override
-        void bufferSubData(int i, int j, ByteBuffer byteBuffer, @GpuBuffer.Usage int k) {
-            ARBDirectStateAccess.glNamedBufferSubData(i, j, byteBuffer);
+        void bufferSubData(final int buffer, final int offset, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+            ARBDirectStateAccess.glNamedBufferSubData(buffer, offset, data);
         }
 
         @Override
-        void bufferStorage(int i, long l, @GpuBuffer.Usage int j) {
-            ARBDirectStateAccess.glNamedBufferStorage(i, l, GlConst.bufferUsageToGlFlag(j));
+        void bufferStorage(final int buffer, final long size, @GpuBuffer.Usage final int usage) {
+            ARBDirectStateAccess.glNamedBufferStorage(buffer, size, GlConst.bufferUsageToGlFlag(usage));
         }
 
         @Override
-        void bufferStorage(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j) {
-            ARBDirectStateAccess.glNamedBufferStorage(i, byteBuffer, GlConst.bufferUsageToGlFlag(j));
+        void bufferStorage(final int buffer, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+            ARBDirectStateAccess.glNamedBufferStorage(buffer, data, GlConst.bufferUsageToGlFlag(usage));
         }
 
         @Override
-        @Nullable ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
-            return ARBDirectStateAccess.glMapNamedBufferRange(i, j, k, l);
+        @Nullable ByteBuffer mapBufferRange(final int buffer, final int offset, final int length, final int flags, @GpuBuffer.Usage final int usage) {
+            return ARBDirectStateAccess.glMapNamedBufferRange(buffer, offset, length, flags);
         }
 
         @Override
-        void unmapBuffer(int i, int j) {
-            ARBDirectStateAccess.glUnmapNamedBuffer(i);
+        void unmapBuffer(final int buffer, final int usage) {
+            ARBDirectStateAccess.glUnmapNamedBuffer(buffer);
         }
 
         @Override
@@ -99,39 +101,52 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bindFrameBufferTextures(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
-            ARBDirectStateAccess.glNamedFramebufferTexture(i, 36064, j, l);
-            ARBDirectStateAccess.glNamedFramebufferTexture(i, 36096, k, l);
-            if (m != 0) {
-                GlStateManager._glBindFramebuffer(m, i);
+        public void bindFrameBufferTextures(final int fbo, final int color0, final int depth, final int mipLevel, @GpuBuffer.Usage final int bindSlot) {
+            ARBDirectStateAccess.glNamedFramebufferTexture(fbo, 36064, color0, mipLevel);
+            ARBDirectStateAccess.glNamedFramebufferTexture(fbo, 36096, depth, mipLevel);
+            if (bindSlot != 0) {
+                GlStateManager._glBindFramebuffer(bindSlot, fbo);
             }
         }
 
         @Override
-        public void blitFrameBuffers(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t) {
-            ARBDirectStateAccess.glBlitNamedFramebuffer(i, j, k, l, m, n, o, p, q, r, s, t);
+        public void blitFrameBuffers(
+            final int source,
+            final int dest,
+            final int srcX0,
+            final int srcY0,
+            final int srcX1,
+            final int srcY1,
+            final int dstX0,
+            final int dstY0,
+            final int dstX1,
+            final int dstY1,
+            final int mask,
+            final int filter
+        ) {
+            ARBDirectStateAccess.glBlitNamedFramebuffer(source, dest, srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
         }
 
         @Override
-        void flushMappedBufferRange(int i, int j, int k, @GpuBuffer.Usage int l) {
-            ARBDirectStateAccess.glFlushMappedNamedBufferRange(i, j, k);
+        void flushMappedBufferRange(final int handle, final int offset, final int length, @GpuBuffer.Usage final int usage) {
+            ARBDirectStateAccess.glFlushMappedNamedBufferRange(handle, offset, length);
         }
 
         @Override
-        void copyBufferSubData(int i, int j, int k, int l, int m) {
-            ARBDirectStateAccess.glCopyNamedBufferSubData(i, j, k, l, m);
+        void copyBufferSubData(final int source, final int target, final int sourceOffset, final int targetOffset, final int length) {
+            ARBDirectStateAccess.glCopyNamedBufferSubData(source, target, sourceOffset, targetOffset, length);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Emulated extends DirectStateAccess {
-        private int selectBufferBindTarget(@GpuBuffer.Usage int i) {
-            if ((i & 32) != 0) {
+    private static class Emulated extends DirectStateAccess {
+        private int selectBufferBindTarget(@GpuBuffer.Usage final int usage) {
+            if ((usage & 32) != 0) {
                 return 34962;
-            } else if ((i & 64) != 0) {
+            } else if ((usage & 64) != 0) {
                 return 34963;
             } else {
-                return (i & 128) != 0 ? 35345 : 36663;
+                return (usage & 128) != 0 ? 35345 : 36663;
             }
         }
 
@@ -141,75 +156,75 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferData(int i, long l, @GpuBuffer.Usage int j) {
-            int k = this.selectBufferBindTarget(j);
-            GlStateManager._glBindBuffer(k, i);
-            GlStateManager._glBufferData(k, l, GlConst.bufferUsageToGlEnum(j));
-            GlStateManager._glBindBuffer(k, 0);
+        void bufferData(final int buffer, final long size, @GpuBuffer.Usage final int usage) {
+            int target = this.selectBufferBindTarget(usage);
+            GlStateManager._glBindBuffer(target, buffer);
+            GlStateManager._glBufferData(target, size, GlConst.bufferUsageToGlEnum(usage));
+            GlStateManager._glBindBuffer(target, 0);
         }
 
         @Override
-        void bufferData(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j) {
-            int k = this.selectBufferBindTarget(j);
-            GlStateManager._glBindBuffer(k, i);
-            GlStateManager._glBufferData(k, byteBuffer, GlConst.bufferUsageToGlEnum(j));
-            GlStateManager._glBindBuffer(k, 0);
+        void bufferData(final int buffer, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+            int target = this.selectBufferBindTarget(usage);
+            GlStateManager._glBindBuffer(target, buffer);
+            GlStateManager._glBufferData(target, data, GlConst.bufferUsageToGlEnum(usage));
+            GlStateManager._glBindBuffer(target, 0);
         }
 
         @Override
-        void bufferSubData(int i, int j, ByteBuffer byteBuffer, @GpuBuffer.Usage int k) {
-            int l = this.selectBufferBindTarget(k);
-            GlStateManager._glBindBuffer(l, i);
-            GlStateManager._glBufferSubData(l, j, byteBuffer);
-            GlStateManager._glBindBuffer(l, 0);
+        void bufferSubData(final int buffer, final int offset, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+            int target = this.selectBufferBindTarget(usage);
+            GlStateManager._glBindBuffer(target, buffer);
+            GlStateManager._glBufferSubData(target, offset, data);
+            GlStateManager._glBindBuffer(target, 0);
         }
 
         @Override
-        void bufferStorage(int i, long l, @GpuBuffer.Usage int j) {
-            int k = this.selectBufferBindTarget(j);
-            GlStateManager._glBindBuffer(k, i);
-            ARBBufferStorage.glBufferStorage(k, l, GlConst.bufferUsageToGlFlag(j));
-            GlStateManager._glBindBuffer(k, 0);
+        void bufferStorage(final int buffer, final long size, @GpuBuffer.Usage final int usage) {
+            int target = this.selectBufferBindTarget(usage);
+            GlStateManager._glBindBuffer(target, buffer);
+            ARBBufferStorage.glBufferStorage(target, size, GlConst.bufferUsageToGlFlag(usage));
+            GlStateManager._glBindBuffer(target, 0);
         }
 
         @Override
-        void bufferStorage(int i, ByteBuffer byteBuffer, @GpuBuffer.Usage int j) {
-            int k = this.selectBufferBindTarget(j);
-            GlStateManager._glBindBuffer(k, i);
-            ARBBufferStorage.glBufferStorage(k, byteBuffer, GlConst.bufferUsageToGlFlag(j));
-            GlStateManager._glBindBuffer(k, 0);
+        void bufferStorage(final int buffer, final ByteBuffer data, @GpuBuffer.Usage final int usage) {
+            int target = this.selectBufferBindTarget(usage);
+            GlStateManager._glBindBuffer(target, buffer);
+            ARBBufferStorage.glBufferStorage(target, data, GlConst.bufferUsageToGlFlag(usage));
+            GlStateManager._glBindBuffer(target, 0);
         }
 
         @Override
-        @Nullable ByteBuffer mapBufferRange(int i, int j, int k, int l, @GpuBuffer.Usage int m) {
-            int n = this.selectBufferBindTarget(m);
-            GlStateManager._glBindBuffer(n, i);
-            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(n, j, k, l);
-            GlStateManager._glBindBuffer(n, 0);
+        @Nullable ByteBuffer mapBufferRange(final int buffer, final int offset, final int length, final int access, @GpuBuffer.Usage final int usage) {
+            int target = this.selectBufferBindTarget(usage);
+            GlStateManager._glBindBuffer(target, buffer);
+            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(target, offset, length, access);
+            GlStateManager._glBindBuffer(target, 0);
             return byteBuffer;
         }
 
         @Override
-        void unmapBuffer(int i, @GpuBuffer.Usage int j) {
-            int k = this.selectBufferBindTarget(j);
-            GlStateManager._glBindBuffer(k, i);
-            GlStateManager._glUnmapBuffer(k);
-            GlStateManager._glBindBuffer(k, 0);
+        void unmapBuffer(final int buffer, @GpuBuffer.Usage final int usage) {
+            int target = this.selectBufferBindTarget(usage);
+            GlStateManager._glBindBuffer(target, buffer);
+            GlStateManager._glUnmapBuffer(target);
+            GlStateManager._glBindBuffer(target, 0);
         }
 
         @Override
-        void flushMappedBufferRange(int i, int j, int k, @GpuBuffer.Usage int l) {
-            int m = this.selectBufferBindTarget(l);
-            GlStateManager._glBindBuffer(m, i);
-            GL30.glFlushMappedBufferRange(m, j, k);
-            GlStateManager._glBindBuffer(m, 0);
+        void flushMappedBufferRange(final int buffer, final int offset, final int length, @GpuBuffer.Usage final int usage) {
+            int target = this.selectBufferBindTarget(usage);
+            GlStateManager._glBindBuffer(target, buffer);
+            GL30.glFlushMappedBufferRange(target, offset, length);
+            GlStateManager._glBindBuffer(target, 0);
         }
 
         @Override
-        void copyBufferSubData(int i, int j, int k, int l, int m) {
-            GlStateManager._glBindBuffer(36662, i);
-            GlStateManager._glBindBuffer(36663, j);
-            GL31.glCopyBufferSubData(36662, 36663, k, l, m);
+        void copyBufferSubData(final int source, final int target, final int sourceOffset, final int targetOffset, final int length) {
+            GlStateManager._glBindBuffer(36662, source);
+            GlStateManager._glBindBuffer(36663, target);
+            GL31.glCopyBufferSubData(36662, 36663, sourceOffset, targetOffset, length);
             GlStateManager._glBindBuffer(36662, 0);
             GlStateManager._glBindBuffer(36663, 0);
         }
@@ -220,26 +235,39 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        public void bindFrameBufferTextures(int i, int j, int k, int l, int m) {
-            int n = m == 0 ? 36009 : m;
-            int o = GlStateManager.getFrameBuffer(n);
-            GlStateManager._glBindFramebuffer(n, i);
-            GlStateManager._glFramebufferTexture2D(n, 36064, 3553, j, l);
-            GlStateManager._glFramebufferTexture2D(n, 36096, 3553, k, l);
-            if (m == 0) {
-                GlStateManager._glBindFramebuffer(n, o);
+        public void bindFrameBufferTextures(final int fbo, final int color0, final int depth, final int mipLevel, final int bindSlot) {
+            int tempBindSlot = bindSlot == 0 ? 36009 : bindSlot;
+            int oldFbo = GlStateManager.getFrameBuffer(tempBindSlot);
+            GlStateManager._glBindFramebuffer(tempBindSlot, fbo);
+            GlStateManager._glFramebufferTexture2D(tempBindSlot, 36064, 3553, color0, mipLevel);
+            GlStateManager._glFramebufferTexture2D(tempBindSlot, 36096, 3553, depth, mipLevel);
+            if (bindSlot == 0) {
+                GlStateManager._glBindFramebuffer(tempBindSlot, oldFbo);
             }
         }
 
         @Override
-        public void blitFrameBuffers(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t) {
-            int u = GlStateManager.getFrameBuffer(36008);
-            int v = GlStateManager.getFrameBuffer(36009);
-            GlStateManager._glBindFramebuffer(36008, i);
-            GlStateManager._glBindFramebuffer(36009, j);
-            GlStateManager._glBlitFrameBuffer(k, l, m, n, o, p, q, r, s, t);
-            GlStateManager._glBindFramebuffer(36008, u);
-            GlStateManager._glBindFramebuffer(36009, v);
+        public void blitFrameBuffers(
+            final int source,
+            final int dest,
+            final int srcX0,
+            final int srcY0,
+            final int srcX1,
+            final int srcY1,
+            final int dstX0,
+            final int dstY0,
+            final int dstX1,
+            final int dstY1,
+            final int mask,
+            final int filter
+        ) {
+            int oldRead = GlStateManager.getFrameBuffer(36008);
+            int oldDraw = GlStateManager.getFrameBuffer(36009);
+            GlStateManager._glBindFramebuffer(36008, source);
+            GlStateManager._glBindFramebuffer(36009, dest);
+            GlStateManager._glBlitFrameBuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+            GlStateManager._glBindFramebuffer(36008, oldRead);
+            GlStateManager._glBindFramebuffer(36009, oldDraw);
         }
     }
 }

@@ -17,36 +17,36 @@ import org.jspecify.annotations.Nullable;
 public class SolidBucketItem extends BlockItem implements DispensibleContainerItem {
     private final SoundEvent placeSound;
 
-    public SolidBucketItem(Block block, SoundEvent soundEvent, Item.Properties properties) {
-        super(block, properties);
-        this.placeSound = soundEvent;
+    public SolidBucketItem(final Block content, final SoundEvent placeSound, final Item.Properties properties) {
+        super(content, properties);
+        this.placeSound = placeSound;
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        InteractionResult interactionResult = super.useOn(useOnContext);
-        Player player = useOnContext.getPlayer();
-        if (interactionResult.consumesAction() && player != null) {
-            player.setItemInHand(useOnContext.getHand(), BucketItem.getEmptySuccessItem(useOnContext.getItemInHand(), player));
+    public InteractionResult useOn(final UseOnContext context) {
+        InteractionResult placeResult = super.useOn(context);
+        Player player = context.getPlayer();
+        if (placeResult.consumesAction() && player != null) {
+            player.setItemInHand(context.getHand(), BucketItem.getEmptySuccessItem(context.getItemInHand(), player));
         }
 
-        return interactionResult;
+        return placeResult;
     }
 
     @Override
-    protected SoundEvent getPlaceSound(BlockState blockState) {
+    protected SoundEvent getPlaceSound(final BlockState blockState) {
         return this.placeSound;
     }
 
     @Override
-    public boolean emptyContents(@Nullable LivingEntity livingEntity, Level level, BlockPos blockPos, @Nullable BlockHitResult blockHitResult) {
-        if (level.isInWorldBounds(blockPos) && level.isEmptyBlock(blockPos)) {
+    public boolean emptyContents(final @Nullable LivingEntity user, final Level level, final BlockPos pos, final @Nullable BlockHitResult hitResult) {
+        if (level.isInWorldBounds(pos) && level.isEmptyBlock(pos)) {
             if (!level.isClientSide()) {
-                level.setBlock(blockPos, this.getBlock().defaultBlockState(), 3);
+                level.setBlock(pos, this.getBlock().defaultBlockState(), 3);
             }
 
-            level.gameEvent(livingEntity, GameEvent.FLUID_PLACE, blockPos);
-            level.playSound(livingEntity, blockPos, this.placeSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent(user, GameEvent.FLUID_PLACE, pos);
+            level.playSound(user, pos, this.placeSound, SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {
             return false;

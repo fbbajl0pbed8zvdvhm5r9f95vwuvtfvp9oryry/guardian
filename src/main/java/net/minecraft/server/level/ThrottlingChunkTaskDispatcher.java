@@ -14,15 +14,15 @@ public class ThrottlingChunkTaskDispatcher extends ChunkTaskDispatcher {
     private final int maxChunksInExecution;
     private final String executorSchedulerName;
 
-    public ThrottlingChunkTaskDispatcher(TaskScheduler<Runnable> taskScheduler, Executor executor, int i) {
-        super(taskScheduler, executor);
-        this.maxChunksInExecution = i;
-        this.executorSchedulerName = taskScheduler.name();
+    public ThrottlingChunkTaskDispatcher(final TaskScheduler<Runnable> executor, final Executor dispatcherExecutor, final int maxChunksInExecution) {
+        super(executor, dispatcherExecutor);
+        this.maxChunksInExecution = maxChunksInExecution;
+        this.executorSchedulerName = executor.name();
     }
 
     @Override
-    protected void onRelease(long l) {
-        this.chunkPositionsInExecution.remove(l);
+    protected void onRelease(final long key) {
+        this.chunkPositionsInExecution.remove(key);
     }
 
     @Override
@@ -31,7 +31,7 @@ public class ThrottlingChunkTaskDispatcher extends ChunkTaskDispatcher {
     }
 
     @Override
-    protected void scheduleForExecution(ChunkTaskPriorityQueue.TasksForChunk tasksForChunk) {
+    protected void scheduleForExecution(final ChunkTaskPriorityQueue.TasksForChunk tasksForChunk) {
         this.chunkPositionsInExecution.add(tasksForChunk.chunkPos());
         super.scheduleForExecution(tasksForChunk);
     }
@@ -40,7 +40,7 @@ public class ThrottlingChunkTaskDispatcher extends ChunkTaskDispatcher {
     public String getDebugStatus() {
         return this.executorSchedulerName
             + "=["
-            + this.chunkPositionsInExecution.longStream().mapToObj(l -> l + ":" + new ChunkPos(l)).collect(Collectors.joining(","))
+            + this.chunkPositionsInExecution.longStream().mapToObj(key -> key + ":" + new ChunkPos(key)).collect(Collectors.joining(","))
             + "], s="
             + this.sleeping;
     }

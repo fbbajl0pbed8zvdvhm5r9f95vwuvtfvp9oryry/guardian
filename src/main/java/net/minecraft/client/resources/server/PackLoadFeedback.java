@@ -6,9 +6,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface PackLoadFeedback {
-    void reportUpdate(UUID uUID, PackLoadFeedback.Update update);
+    void reportUpdate(UUID id, PackLoadFeedback.Update result);
 
-    void reportFinalResult(UUID uUID, PackLoadFeedback.FinalResult finalResult);
+    void reportFinalResult(UUID id, PackLoadFeedback.FinalResult result);
 
     @Environment(EnvType.CLIENT)
     enum FinalResult {

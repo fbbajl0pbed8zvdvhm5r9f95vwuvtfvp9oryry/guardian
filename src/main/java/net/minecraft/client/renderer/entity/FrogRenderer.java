@@ -5,31 +5,31 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.FrogModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.FrogRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.frog.Frog;
 
 @Environment(EnvType.CLIENT)
 public class FrogRenderer extends MobRenderer<Frog, FrogRenderState, FrogModel> {
-    public FrogRenderer(EntityRendererProvider.Context context) {
+    public FrogRenderer(final EntityRendererProvider.Context context) {
         super(context, new FrogModel(context.bakeLayer(ModelLayers.FROG)), 0.3F);
     }
 
-    public ResourceLocation getTextureLocation(FrogRenderState frogRenderState) {
-        return frogRenderState.texture;
+    public Identifier getTextureLocation(final FrogRenderState state) {
+        return state.texture;
     }
 
     public FrogRenderState createRenderState() {
         return new FrogRenderState();
     }
 
-    public void extractRenderState(Frog frog, FrogRenderState frogRenderState, float f) {
-        super.extractRenderState(frog, frogRenderState, f);
-        frogRenderState.isSwimming = frog.isInWater();
-        frogRenderState.jumpAnimationState.copyFrom(frog.jumpAnimationState);
-        frogRenderState.croakAnimationState.copyFrom(frog.croakAnimationState);
-        frogRenderState.tongueAnimationState.copyFrom(frog.tongueAnimationState);
-        frogRenderState.swimIdleAnimationState.copyFrom(frog.swimIdleAnimationState);
-        frogRenderState.texture = frog.getVariant().value().assetInfo().texturePath();
+    public void extractRenderState(final Frog entity, final FrogRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isSwimming = entity.isInWater();
+        state.jumpAnimationState.copyFrom(entity.jumpAnimationState);
+        state.croakAnimationState.copyFrom(entity.croakAnimationState);
+        state.tongueAnimationState.copyFrom(entity.tongueAnimationState);
+        state.swimIdleAnimationState.copyFrom(entity.swimIdleAnimationState);
+        state.texture = entity.getVariant().value().assetInfo().texturePath();
     }
 }
 

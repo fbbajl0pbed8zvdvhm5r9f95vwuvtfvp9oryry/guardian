@@ -16,26 +16,26 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
-public interface Container extends Clearable, SlotProvider, Iterable<ItemStack> {
+public interface Container extends Clearable, Iterable<ItemStack>, SlotProvider {
     float DEFAULT_DISTANCE_BUFFER = 4.0F;
 
     int getContainerSize();
 
     boolean isEmpty();
 
-    ItemStack getItem(int i);
+    ItemStack getItem(int slot);
 
-    ItemStack removeItem(int i, int j);
+    ItemStack removeItem(int slot, int count);
 
-    ItemStack removeItemNoUpdate(int i);
+    ItemStack removeItemNoUpdate(int slot);
 
-    void setItem(int i, ItemStack itemStack);
+    void setItem(int slot, ItemStack itemStack);
 
     default int getMaxStackSize() {
         return 99;
     }
 
-    default int getMaxStackSize(ItemStack itemStack) {
+    default int getMaxStackSize(final ItemStack itemStack) {
         return Math.min(this.getMaxStackSize(), itemStack.getMaxStackSize());
     }
 
@@ -43,43 +43,43 @@ public interface Container extends Clearable, SlotProvider, Iterable<ItemStack> 
 
     boolean stillValid(Player player);
 
-    default void startOpen(ContainerUser containerUser) {
+    default void startOpen(final ContainerUser containerUser) {
     }
 
-    default void stopOpen(ContainerUser containerUser) {
+    default void stopOpen(final ContainerUser containerUser) {
     }
 
     default List<ContainerUser> getEntitiesWithContainerOpen() {
         return List.of();
     }
 
-    default boolean canPlaceItem(int i, ItemStack itemStack) {
+    default boolean canPlaceItem(final int slot, final ItemStack itemStack) {
         return true;
     }
 
-    default boolean canTakeItem(Container container, int i, ItemStack itemStack) {
+    default boolean canTakeItem(final Container into, final int slot, final ItemStack itemStack) {
         return true;
     }
 
-    default int countItem(Item item) {
-        int i = 0;
+    default int countItem(final Item item) {
+        int count = 0;
 
-        for (ItemStack itemStack : this) {
-            if (itemStack.getItem().equals(item)) {
-                i += itemStack.getCount();
+        for (ItemStack slotItem : this) {
+            if (slotItem.getItem().equals(item)) {
+                count += slotItem.getCount();
             }
         }
 
-        return i;
+        return count;
     }
 
-    default boolean hasAnyOf(Set<Item> set) {
-        return this.hasAnyMatching(itemStack -> !itemStack.isEmpty() && set.contains(itemStack.getItem()));
+    default boolean hasAnyOf(final Set<Item> item) {
+        return this.hasAnyMatching(stack -> !stack.isEmpty() && item.contains(stack.getItem()));
     }
 
-    default boolean hasAnyMatching(Predicate<ItemStack> predicate) {
-        for (ItemStack itemStack : this) {
-            if (predicate.test(itemStack)) {
+    default boolean hasAnyMatching(final Predicate<ItemStack> predicate) {
+        for (ItemStack slotItem : this) {
+            if (predicate.test(slotItem)) {
                 return true;
             }
         }
@@ -87,31 +87,31 @@ public interface Container extends Clearable, SlotProvider, Iterable<ItemStack> 
         return false;
     }
 
-    static boolean stillValidBlockEntity(BlockEntity blockEntity, Player player) {
+    static boolean stillValidBlockEntity(final BlockEntity blockEntity, final Player player) {
         return stillValidBlockEntity(blockEntity, player, 4.0F);
     }
 
-    static boolean stillValidBlockEntity(BlockEntity blockEntity, Player player, float f) {
+    static boolean stillValidBlockEntity(final BlockEntity blockEntity, final Player player, final float distanceBuffer) {
         Level level = blockEntity.getLevel();
-        BlockPos blockPos = blockEntity.getBlockPos();
+        BlockPos worldPosition = blockEntity.getBlockPos();
         if (level == null) {
             return false;
         } else {
-            return level.getBlockEntity(blockPos) != blockEntity ? false : player.canInteractWithBlock(blockPos, f);
+            return level.getBlockEntity(worldPosition) != blockEntity ? false : player.canInteractWithBlock(worldPosition, distanceBuffer);
         }
     }
 
     @Override
-    default @Nullable SlotAccess getSlot(final int i) {
-        return i >= 0 && i < this.getContainerSize() ? new SlotAccess() {
+    default @Nullable SlotAccess getSlot(final int slot) {
+        return slot >= 0 && slot < this.getContainerSize() ? new SlotAccess() {
             @Override
             public ItemStack get() {
-                return Container.this.getItem(i);
+                return Container.this.getItem(slot);
             }
 
             @Override
-            public boolean set(ItemStack itemStack) {
-                Container.this.setItem(i, itemStack);
+            public boolean set(final ItemStack itemStack) {
+                Container.this.setItem(slot, itemStack);
                 return true;
             }
         } : null;
@@ -127,7 +127,7 @@ public interface Container extends Clearable, SlotProvider, Iterable<ItemStack> 
         private int index;
         private final int size;
 
-        public ContainerIterator(Container container) {
+        public ContainerIterator(final Container container) {
             this.container = container;
             this.size = container.getContainerSize();
         }

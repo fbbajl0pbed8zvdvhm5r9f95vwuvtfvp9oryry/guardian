@@ -16,8 +16,8 @@ public record ClientboundRecipeBookSettingsPacket(RecipeBookSettings bookSetting
         return GamePacketTypes.CLIENTBOUND_RECIPE_BOOK_SETTINGS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleRecipeBookSettings(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleRecipeBookSettings(this);
     }
 }
 

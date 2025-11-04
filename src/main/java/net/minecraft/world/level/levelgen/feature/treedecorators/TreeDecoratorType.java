@@ -17,12 +17,12 @@ public class TreeDecoratorType<P extends TreeDecorator> {
     public static final TreeDecoratorType<AttachedToLogsDecorator> ATTACHED_TO_LOGS = register("attached_to_logs", AttachedToLogsDecorator.CODEC);
     private final MapCodec<P> codec;
 
-    private static <P extends TreeDecorator> TreeDecoratorType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, string, new TreeDecoratorType<>(mapCodec));
+    private static <P extends TreeDecorator> TreeDecoratorType<P> register(final String name, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.TREE_DECORATOR_TYPE, name, new TreeDecoratorType<>(codec));
     }
 
-    private TreeDecoratorType(MapCodec<P> mapCodec) {
-        this.codec = mapCodec;
+    private TreeDecoratorType(final MapCodec<P> codec) {
+        this.codec = codec;
     }
 
     public MapCodec<P> codec() {

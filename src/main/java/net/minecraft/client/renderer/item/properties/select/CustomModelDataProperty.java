@@ -19,14 +19,18 @@ public record CustomModelDataProperty(int index) implements SelectItemModelPrope
     public static final PrimitiveCodec<String> VALUE_CODEC = Codec.STRING;
     public static final SelectItemModelProperty.Type<CustomModelDataProperty, String> TYPE = SelectItemModelProperty.Type.create(
         RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("index", 0).forGetter(CustomModelDataProperty::index))
-                .apply(instance, CustomModelDataProperty::new)
+            i -> i.group(ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("index", 0).forGetter(CustomModelDataProperty::index))
+                .apply(i, CustomModelDataProperty::new)
         ),
         VALUE_CODEC
     );
 
     public @Nullable String get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
         CustomModelData customModelData = itemStack.get(DataComponents.CUSTOM_MODEL_DATA);
         return customModelData != null ? customModelData.getString(this.index) : null;

@@ -15,17 +15,15 @@ public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
     private @Nullable Path currentPath;
     private @Nullable Vec3 targetLocation;
 
-    public DragonTakeoffPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonTakeoffPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
+    public void doServerTick(final ServerLevel level) {
         if (!this.firstTick && this.currentPath != null) {
-            BlockPos blockPos = serverLevel.getHeightmapPos(
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.dragon.getFightOrigin())
-            );
-            if (!blockPos.closerToCenterThan(this.dragon.position(), 10.0)) {
+            BlockPos egg = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.dragon.getFightOrigin()));
+            if (!egg.closerToCenterThan(this.dragon.position(), 10.0)) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
             }
         } else {
@@ -42,21 +40,21 @@ public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
     }
 
     private void findNewTarget() {
-        int i = this.dragon.findClosestNode();
-        Vec3 vec3 = this.dragon.getHeadLookVector(1.0F);
-        int j = this.dragon.findClosestNode(-vec3.x * 40.0, 105.0, -vec3.z * 40.0);
+        int currentNodeIndex = this.dragon.findClosestNode();
+        Vec3 lookVector = this.dragon.getHeadLookVector(1.0F);
+        int targetNodeIndex = this.dragon.findClosestNode(-lookVector.x * 40.0, 105.0, -lookVector.z * 40.0);
         if (this.dragon.getDragonFight() != null && this.dragon.getDragonFight().getCrystalsAlive() > 0) {
-            j %= 12;
-            if (j < 0) {
-                j += 12;
+            targetNodeIndex %= 12;
+            if (targetNodeIndex < 0) {
+                targetNodeIndex += 12;
             }
         } else {
-            j -= 12;
-            j &= 7;
-            j += 12;
+            targetNodeIndex -= 12;
+            targetNodeIndex &= 7;
+            targetNodeIndex += 12;
         }
 
-        this.currentPath = this.dragon.findPath(i, j, null);
+        this.currentPath = this.dragon.findPath(currentNodeIndex, targetNodeIndex, null);
         this.navigateToNextPathNode();
     }
 
@@ -64,15 +62,15 @@ public class DragonTakeoffPhase extends AbstractDragonPhaseInstance {
         if (this.currentPath != null) {
             this.currentPath.advance();
             if (!this.currentPath.isDone()) {
-                Vec3i vec3i = this.currentPath.getNextNodePos();
+                Vec3i current = this.currentPath.getNextNodePos();
                 this.currentPath.advance();
 
-                double d;
+                double yTarget;
                 do {
-                    d = vec3i.getY() + this.dragon.getRandom().nextFloat() * 20.0F;
-                } while (d < vec3i.getY());
+                    yTarget = current.getY() + this.dragon.getRandom().nextFloat() * 20.0F;
+                } while (yTarget < current.getY());
 
-                this.targetLocation = new Vec3(vec3i.getX(), d, vec3i.getZ());
+                this.targetLocation = new Vec3(current.getX(), yTarget, current.getZ());
             }
         }
     }

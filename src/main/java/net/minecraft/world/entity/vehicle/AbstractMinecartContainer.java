@@ -26,39 +26,39 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     private @Nullable ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
 
-    protected AbstractMinecartContainer(EntityType<?> entityType, Level level) {
-        super(entityType, level);
+    protected AbstractMinecartContainer(final EntityType<?> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    public void destroy(ServerLevel serverLevel, DamageSource damageSource) {
-        super.destroy(serverLevel, damageSource);
-        this.chestVehicleDestroyed(damageSource, serverLevel, this);
+    public void destroy(final ServerLevel level, final DamageSource source) {
+        super.destroy(level, source);
+        this.chestVehicleDestroyed(source, level, this);
     }
 
     @Override
-    public ItemStack getItem(int i) {
-        return this.getChestVehicleItem(i);
+    public ItemStack getItem(final int slot) {
+        return this.getChestVehicleItem(slot);
     }
 
     @Override
-    public ItemStack removeItem(int i, int j) {
-        return this.removeChestVehicleItem(i, j);
+    public ItemStack removeItem(final int slot, final int count) {
+        return this.removeChestVehicleItem(slot, count);
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int i) {
-        return this.removeChestVehicleItemNoUpdate(i);
+    public ItemStack removeItemNoUpdate(final int slot) {
+        return this.removeChestVehicleItemNoUpdate(slot);
     }
 
     @Override
-    public void setItem(int i, ItemStack itemStack) {
-        this.setChestVehicleItem(i, itemStack);
+    public void setItem(final int slot, final ItemStack itemStack) {
+        this.setChestVehicleItem(slot, itemStack);
     }
 
     @Override
-    public SlotAccess getSlot(int i) {
-        return this.getChestVehicleSlot(i);
+    public SlotAccess getSlot(final int slot) {
+        return this.getChestVehicleSlot(slot);
     }
 
     @Override
@@ -66,49 +66,49 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     @Override
-    public boolean stillValid(Player player) {
+    public boolean stillValid(final Player player) {
         return this.isChestVehicleStillValid(player);
     }
 
     @Override
-    public void remove(Entity.RemovalReason removalReason) {
-        if (!this.level().isClientSide() && removalReason.shouldDestroy()) {
+    public void remove(final Entity.RemovalReason reason) {
+        if (!this.level().isClientSide() && reason.shouldDestroy()) {
             Containers.dropContents(this.level(), this, this);
         }
 
-        super.remove(removalReason);
+        super.remove(reason);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.addChestVehicleSaveData(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.addChestVehicleSaveData(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.readChestVehicleSaveData(valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readChestVehicleSaveData(input);
     }
 
     @Override
-    public InteractionResult interact(Player player, InteractionHand interactionHand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand) {
         return this.interactWithContainerVehicle(player);
     }
 
     @Override
-    protected Vec3 applyNaturalSlowdown(Vec3 vec3) {
-        float f = 0.98F;
+    protected Vec3 applyNaturalSlowdown(final Vec3 deltaMovement) {
+        float keep = 0.98F;
         if (this.lootTable == null) {
-            int i = 15 - AbstractContainerMenu.getRedstoneSignalFromContainer(this);
-            f += i * 0.001F;
+            int emptiness = 15 - AbstractContainerMenu.getRedstoneSignalFromContainer(this);
+            keep += emptiness * 0.001F;
         }
 
         if (this.isInWater()) {
-            f *= 0.95F;
+            keep *= 0.95F;
         }
 
-        return vec3.multiply(f, 0.0, f);
+        return deltaMovement.multiply(keep, 0.0, keep);
     }
 
     @Override
@@ -116,22 +116,22 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         this.clearChestVehicleContent();
     }
 
-    public void setLootTable(ResourceKey<LootTable> resourceKey, long l) {
-        this.lootTable = resourceKey;
-        this.lootTableSeed = l;
+    public void setLootTable(final ResourceKey<LootTable> lootTable, final long seed) {
+        this.lootTable = lootTable;
+        this.lootTableSeed = seed;
     }
 
     @Override
-    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+    public @Nullable AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
         if (this.lootTable != null && player.isSpectator()) {
             return null;
         }
 
         this.unpackChestVehicleLootTable(inventory.player);
-        return this.createMenu(i, inventory);
+        return this.createMenu(containerId, inventory);
     }
 
-    protected abstract AbstractContainerMenu createMenu(int i, Inventory inventory);
+    protected abstract AbstractContainerMenu createMenu(final int containerId, final Inventory inventory);
 
     @Override
     public @Nullable ResourceKey<LootTable> getContainerLootTable() {
@@ -139,8 +139,8 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     @Override
-    public void setContainerLootTable(@Nullable ResourceKey<LootTable> resourceKey) {
-        this.lootTable = resourceKey;
+    public void setContainerLootTable(final @Nullable ResourceKey<LootTable> lootTable) {
+        this.lootTable = lootTable;
     }
 
     @Override
@@ -149,8 +149,8 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     @Override
-    public void setContainerLootTableSeed(long l) {
-        this.lootTableSeed = l;
+    public void setContainerLootTableSeed(final long lootTableSeed) {
+        this.lootTableSeed = lootTableSeed;
     }
 
     @Override

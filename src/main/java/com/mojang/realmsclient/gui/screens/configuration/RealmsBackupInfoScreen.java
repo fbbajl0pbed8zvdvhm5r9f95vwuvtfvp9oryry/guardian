@@ -21,13 +21,13 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     private static final Component TITLE = Component.translatable("mco.backup.info.title");
     private static final Component UNKNOWN = Component.translatable("mco.backup.unknown");
     private final Screen lastScreen;
-    final Backup backup;
-    final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    private final Backup backup;
+    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private RealmsBackupInfoScreen.BackupInfoList backupInfoList;
 
-    public RealmsBackupInfoScreen(Screen screen, Backup backup) {
+    public RealmsBackupInfoScreen(final Screen lastScreen, final Backup backup) {
         super(TITLE);
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.backup = backup;
     }
 
@@ -37,8 +37,8 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         this.backupInfoList = this.layout.addToContents(new RealmsBackupInfoScreen.BackupInfoList(this.minecraft));
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
         this.repositionElements();
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
     }
 
@@ -53,43 +53,43 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    Component checkForSpecificMetadata(String string, String string2) {
-        String string3 = string.toLowerCase(Locale.ROOT);
-        if (string3.contains("game") && string3.contains("mode")) {
-            return this.gameModeMetadata(string2);
-        } else if (string3.contains("game") && string3.contains("difficulty")) {
-            return this.gameDifficultyMetadata(string2);
+    private Component checkForSpecificMetadata(final String key, final String value) {
+        String k = key.toLowerCase(Locale.ROOT);
+        if (k.contains("game") && k.contains("mode")) {
+            return this.gameModeMetadata(value);
+        } else if (k.contains("game") && k.contains("difficulty")) {
+            return this.gameDifficultyMetadata(value);
         } else {
-            return string.equals("world_type") ? this.parseWorldType(string2) : Component.literal(string2);
+            return key.equals("world_type") ? this.parseWorldType(value) : Component.literal(value);
         }
     }
 
-    private Component gameDifficultyMetadata(String string) {
+    private Component gameDifficultyMetadata(final String value) {
         try {
-            return RealmsSlotOptionsScreen.DIFFICULTIES.get(Integer.parseInt(string)).getDisplayName();
-        } catch (Exception exception) {
+            return RealmsSlotOptionsScreen.DIFFICULTIES.get(Integer.parseInt(value)).getDisplayName();
+        } catch (Exception ignored) {
             return UNKNOWN;
         }
     }
 
-    private Component gameModeMetadata(String string) {
+    private Component gameModeMetadata(final String value) {
         try {
-            return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(string)).getShortDisplayName();
-        } catch (Exception exception) {
+            return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(value)).getShortDisplayName();
+        } catch (Exception ignored) {
             return UNKNOWN;
         }
     }
 
-    private Component parseWorldType(String string) {
+    private Component parseWorldType(final String value) {
         try {
-            return RealmsServer.WorldType.valueOf(string.toUpperCase(Locale.ROOT)).getDisplayName();
-        } catch (Exception exception) {
+            return RealmsServer.WorldType.valueOf(value.toUpperCase(Locale.ROOT)).getDisplayName();
+        } catch (Exception ignored) {
             return RealmsServer.WorldType.UNKNOWN.getDisplayName();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class BackupInfoList extends ObjectSelectionList<RealmsBackupInfoScreen.BackupInfoListEntry> {
+    private class BackupInfoList extends ObjectSelectionList<RealmsBackupInfoScreen.BackupInfoListEntry> {
         public BackupInfoList(final Minecraft minecraft) {
             super(
                 minecraft,
@@ -101,13 +101,13 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
             if (RealmsBackupInfoScreen.this.backup.changeList != null) {
                 RealmsBackupInfoScreen.this.backup
                     .changeList
-                    .forEach((string, string2) -> this.addEntry(RealmsBackupInfoScreen.this.new BackupInfoListEntry(string, string2)));
+                    .forEach((key, value) -> this.addEntry(RealmsBackupInfoScreen.this.new BackupInfoListEntry(key, value)));
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    class BackupInfoListEntry extends ObjectSelectionList.Entry<RealmsBackupInfoScreen.BackupInfoListEntry> {
+    private class BackupInfoListEntry extends ObjectSelectionList.Entry<RealmsBackupInfoScreen.BackupInfoListEntry> {
         private static final Component TEMPLATE_NAME = Component.translatable("mco.backup.entry.templateName");
         private static final Component GAME_DIFFICULTY = Component.translatable("mco.backup.entry.gameDifficulty");
         private static final Component NAME = Component.translatable("mco.backup.entry.name");
@@ -124,21 +124,21 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         private final Component keyComponent;
         private final Component valueComponent;
 
-        public BackupInfoListEntry(final String string, final String string2) {
-            this.key = string;
-            this.value = string2;
-            this.keyComponent = this.translateKey(string);
-            this.valueComponent = RealmsBackupInfoScreen.this.checkForSpecificMetadata(string, string2);
+        public BackupInfoListEntry(final String key, final String value) {
+            this.key = key;
+            this.value = value;
+            this.keyComponent = this.translateKey(key);
+            this.valueComponent = RealmsBackupInfoScreen.this.checkForSpecificMetadata(key, value);
         }
 
         @Override
-        public void renderContent(GuiGraphics guiGraphics, int i, int j, boolean bl, float f) {
-            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.keyComponent, this.getContentX(), this.getContentY(), -6250336);
-            guiGraphics.drawString(RealmsBackupInfoScreen.this.font, this.valueComponent, this.getContentX(), this.getContentY() + 12, -1);
+        public void renderContent(final GuiGraphics graphics, final int mouseX, final int mouseY, final boolean hovered, final float a) {
+            graphics.drawString(RealmsBackupInfoScreen.this.font, this.keyComponent, this.getContentX(), this.getContentY(), -6250336);
+            graphics.drawString(RealmsBackupInfoScreen.this.font, this.valueComponent, this.getContentX(), this.getContentY() + 12, -1);
         }
 
-        private Component translateKey(String string) {
-            return switch (string) {
+        private Component translateKey(final String key) {
+            return switch (key) {
                 case "template_name" -> TEMPLATE_NAME;
                 case "game_difficulty" -> GAME_DIFFICULTY;
                 case "name" -> NAME;

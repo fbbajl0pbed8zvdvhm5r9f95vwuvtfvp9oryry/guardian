@@ -23,31 +23,31 @@ public class IndexedAssetSource {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Splitter PATH_SPLITTER = Splitter.on('/');
 
-    public static Path createIndexFs(Path path, String string) {
-        Path path2 = path.resolve("objects");
+    public static Path createIndexFs(final Path assetsDirectory, final String index) {
+        Path objectsDirectory = assetsDirectory.resolve("objects");
         LinkFileSystem.Builder builder = LinkFileSystem.builder();
-        Path path3 = path.resolve("indexes/" + string + ".json");
+        Path indexFile = assetsDirectory.resolve("indexes/" + index + ".json");
 
-        try (BufferedReader bufferedReader = Files.newBufferedReader(path3, StandardCharsets.UTF_8)) {
-            JsonObject jsonObject = GsonHelper.parse(bufferedReader);
-            JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "objects", null);
-            if (jsonObject2 != null) {
-                for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
-                    JsonObject jsonObject3 = (JsonObject)entry.getValue();
-                    String string2 = entry.getKey();
-                    List<String> list = PATH_SPLITTER.splitToList(string2);
-                    String string3 = GsonHelper.getAsString(jsonObject3, "hash");
-                    Path path4 = path2.resolve(string3.substring(0, 2) + "/" + string3);
-                    builder.put(list, path4);
+        try (BufferedReader reader = Files.newBufferedReader(indexFile, StandardCharsets.UTF_8)) {
+            JsonObject root = GsonHelper.parse(reader);
+            JsonObject objects = GsonHelper.getAsJsonObject(root, "objects", null);
+            if (objects != null) {
+                for (Entry<String, JsonElement> entry : objects.entrySet()) {
+                    JsonObject object = (JsonObject)entry.getValue();
+                    String filename = entry.getKey();
+                    List<String> path = PATH_SPLITTER.splitToList(filename);
+                    String hash = GsonHelper.getAsString(object, "hash");
+                    Path file = objectsDirectory.resolve(hash.substring(0, 2) + "/" + hash);
+                    builder.put(path, file);
                 }
             }
-        } catch (JsonParseException jsonParseException) {
-            LOGGER.error("Unable to parse resource index file: {}", path3);
-        } catch (IOException iOException) {
-            LOGGER.error("Can't open the resource index file: {}", path3);
+        } catch (JsonParseException ignored) {
+            LOGGER.error("Unable to parse resource index file: {}", indexFile);
+        } catch (IOException ignored) {
+            LOGGER.error("Can't open the resource index file: {}", indexFile);
         }
 
-        return builder.build("index-" + string).getPath("/");
+        return builder.build("index-" + index).getPath("/");
     }
 }
 

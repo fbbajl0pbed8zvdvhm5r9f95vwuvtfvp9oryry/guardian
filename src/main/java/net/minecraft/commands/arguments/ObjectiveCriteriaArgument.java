@@ -23,7 +23,7 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 public class ObjectiveCriteriaArgument implements ArgumentType<ObjectiveCriteria> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar.baz", "minecraft:foo");
     public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.criteria.invalid", object)
+        value -> Component.translatableEscape("argument.criteria.invalid", value)
     );
 
     private ObjectiveCriteriaArgument() {
@@ -33,40 +33,40 @@ public class ObjectiveCriteriaArgument implements ArgumentType<ObjectiveCriteria
         return new ObjectiveCriteriaArgument();
     }
 
-    public static ObjectiveCriteria getCriteria(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, ObjectiveCriteria.class);
+    public static ObjectiveCriteria getCriteria(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, ObjectiveCriteria.class);
     }
 
-    public ObjectiveCriteria parse(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
+    public ObjectiveCriteria parse(final StringReader reader) throws CommandSyntaxException {
+        int start = reader.getCursor();
 
-        while (stringReader.canRead() && stringReader.peek() != ' ') {
-            stringReader.skip();
+        while (reader.canRead() && reader.peek() != ' ') {
+            reader.skip();
         }
 
-        String string = stringReader.getString().substring(i, stringReader.getCursor());
-        return ObjectiveCriteria.byName(string).orElseThrow(() -> {
-            stringReader.setCursor(i);
-            return ERROR_INVALID_VALUE.createWithContext(stringReader, string);
+        String id = reader.getString().substring(start, reader.getCursor());
+        return ObjectiveCriteria.byName(id).orElseThrow(() -> {
+            reader.setCursor(start);
+            return ERROR_INVALID_VALUE.createWithContext(reader, id);
         });
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        List<String> list = Lists.newArrayList(ObjectiveCriteria.getCustomCriteriaNames());
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        List<String> ids = Lists.newArrayList(ObjectiveCriteria.getCustomCriteriaNames());
 
-        for (StatType<?> statType : BuiltInRegistries.STAT_TYPE) {
-            for (Object object : statType.getRegistry()) {
-                String string = this.getName(statType, object);
-                list.add(string);
+        for (StatType<?> type : BuiltInRegistries.STAT_TYPE) {
+            for (Object value : type.getRegistry()) {
+                String name = this.getName(type, value);
+                ids.add(name);
             }
         }
 
-        return SharedSuggestionProvider.suggest(list, suggestionsBuilder);
+        return SharedSuggestionProvider.suggest(ids, builder);
     }
 
-    public <T> String getName(StatType<T> statType, Object object) {
-        return Stat.buildName(statType, (T)object);
+    public <T> String getName(final StatType<T> type, final Object value) {
+        return Stat.buildName(type, (T)value);
     }
 
     @Override

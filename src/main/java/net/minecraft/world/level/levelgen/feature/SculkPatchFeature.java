@@ -14,66 +14,62 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.SculkPatchConfiguration;
 
 public class SculkPatchFeature extends Feature<SculkPatchConfiguration> {
-    public SculkPatchFeature(Codec<SculkPatchConfiguration> codec) {
+    public SculkPatchFeature(final Codec<SculkPatchConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<SculkPatchConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        if (!this.canSpreadFrom(worldGenLevel, blockPos)) {
+    public boolean place(final FeaturePlaceContext<SculkPatchConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        if (!this.canSpreadFrom(level, origin)) {
             return false;
         }
 
-        SculkPatchConfiguration sculkPatchConfiguration = featurePlaceContext.config();
-        RandomSource randomSource = featurePlaceContext.random();
-        SculkSpreader sculkSpreader = SculkSpreader.createWorldGenSpreader();
-        int i = sculkPatchConfiguration.spreadRounds() + sculkPatchConfiguration.growthRounds();
+        SculkPatchConfiguration config = context.config();
+        RandomSource random = context.random();
+        SculkSpreader spreader = SculkSpreader.createWorldGenSpreader();
+        int totalRounds = config.spreadRounds() + config.growthRounds();
 
-        for (int j = 0; j < i; j++) {
-            for (int k = 0; k < sculkPatchConfiguration.chargeCount(); k++) {
-                sculkSpreader.addCursors(blockPos, sculkPatchConfiguration.amountPerCharge());
+        for (int round = 0; round < totalRounds; round++) {
+            for (int i = 0; i < config.chargeCount(); i++) {
+                spreader.addCursors(origin, config.amountPerCharge());
             }
 
-            boolean bl = j < sculkPatchConfiguration.spreadRounds();
+            boolean spreadVeins = round < config.spreadRounds();
 
-            for (int l = 0; l < sculkPatchConfiguration.spreadAttempts(); l++) {
-                sculkSpreader.updateCursors(worldGenLevel, blockPos, randomSource, bl);
+            for (int i = 0; i < config.spreadAttempts(); i++) {
+                spreader.updateCursors(level, origin, random, spreadVeins);
             }
 
-            sculkSpreader.clear();
+            spreader.clear();
         }
 
-        BlockPos blockPos2 = blockPos.below();
-        if (randomSource.nextFloat() <= sculkPatchConfiguration.catalystChance()
-            && worldGenLevel.getBlockState(blockPos2).isCollisionShapeFullBlock(worldGenLevel, blockPos2)) {
-            worldGenLevel.setBlock(blockPos, Blocks.SCULK_CATALYST.defaultBlockState(), 3);
+        BlockPos below = origin.below();
+        if (random.nextFloat() <= config.catalystChance() && level.getBlockState(below).isCollisionShapeFullBlock(level, below)) {
+            level.setBlock(origin, Blocks.SCULK_CATALYST.defaultBlockState(), 3);
         }
 
-        int m = sculkPatchConfiguration.extraRareGrowths().sample(randomSource);
+        int extraGrowths = config.extraRareGrowths().sample(random);
 
-        for (int n = 0; n < m; n++) {
-            BlockPos blockPos3 = blockPos.offset(randomSource.nextInt(5) - 2, 0, randomSource.nextInt(5) - 2);
-            if (worldGenLevel.getBlockState(blockPos3).isAir()
-                && worldGenLevel.getBlockState(blockPos3.below()).isFaceSturdy(worldGenLevel, blockPos3.below(), Direction.UP)) {
-                worldGenLevel.setBlock(blockPos3, Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, true), 3);
+        for (int i = 0; i < extraGrowths; i++) {
+            BlockPos candidate = origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2);
+            if (level.getBlockState(candidate).isAir() && level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), Direction.UP)) {
+                level.setBlock(candidate, Blocks.SCULK_SHRIEKER.defaultBlockState().setValue(SculkShriekerBlock.CAN_SUMMON, true), 3);
             }
         }
 
         return true;
     }
 
-    private boolean canSpreadFrom(LevelAccessor levelAccessor, BlockPos blockPos) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        if (blockState.getBlock() instanceof SculkBehaviour) {
+    private boolean canSpreadFrom(final LevelAccessor level, final BlockPos origin) {
+        BlockState start = level.getBlockState(origin);
+        if (start.getBlock() instanceof SculkBehaviour) {
             return true;
         } else {
-            return !blockState.isAir() && (!blockState.is(Blocks.WATER) || !blockState.getFluidState().isSource())
+            return !start.isAir() && (!start.is(Blocks.WATER) || !start.getFluidState().isSource())
                 ? false
-                : Direction.stream()
-                    .map(blockPos::relative)
-                    .anyMatch(blockPosx -> levelAccessor.getBlockState(blockPosx).isCollisionShapeFullBlock(levelAccessor, blockPosx));
+                : Direction.stream().map(origin::relative).anyMatch(pos -> level.getBlockState(pos).isCollisionShapeFullBlock(level, pos));
         }
     }
 }

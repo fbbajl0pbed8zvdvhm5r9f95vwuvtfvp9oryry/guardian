@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,6 +16,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jspecify.annotations.Nullable;
 
@@ -24,14 +24,14 @@ import org.jspecify.annotations.Nullable;
 public class ToastManager {
     private static final int SLOT_COUNT = 5;
     private static final int ALL_SLOTS_OCCUPIED = -1;
-    final Minecraft minecraft;
+    private final Minecraft minecraft;
     private final List<ToastManager.ToastInstance<?>> visibleToasts = new ArrayList<>();
     private final BitSet occupiedSlots = new BitSet(5);
     private final Deque<Toast> queued = Queues.newArrayDeque();
     private final Set<SoundEvent> playedToastSounds = new HashSet<>();
     private ToastManager.@Nullable ToastInstance<NowPlayingToast> nowPlayingToast;
 
-    public ToastManager(Minecraft minecraft, Options options) {
+    public ToastManager(final Minecraft minecraft, final Options options) {
         this.minecraft = minecraft;
         if (options.showNowPlayingToast().get()) {
             this.createNowPlayingToast();
@@ -39,17 +39,17 @@ public class ToastManager {
     }
 
     public void update() {
-        MutableBoolean mutableBoolean = new MutableBoolean(false);
-        this.visibleToasts.removeIf(toastInstance -> {
-            Toast.Visibility visibility = toastInstance.visibility;
-            toastInstance.update();
-            if (toastInstance.visibility != visibility && mutableBoolean.isFalse()) {
-                mutableBoolean.setTrue();
-                toastInstance.visibility.playSound(this.minecraft.getSoundManager());
+        MutableBoolean visibilityChangeSoundPlayed = new MutableBoolean(false);
+        this.visibleToasts.removeIf(toast -> {
+            Toast.Visibility previousVisibility = toast.visibility;
+            toast.update();
+            if (toast.visibility != previousVisibility && visibilityChangeSoundPlayed.isFalse()) {
+                visibilityChangeSoundPlayed.setTrue();
+                toast.visibility.playSound(this.minecraft.getSoundManager());
             }
 
-            if (toastInstance.hasFinishedRendering()) {
-                this.occupiedSlots.clear(toastInstance.firstSlotIndex, toastInstance.firstSlotIndex + toastInstance.occupiedSlotCount);
+            if (toast.hasFinishedRendering()) {
+                this.occupiedSlots.clear(toast.firstSlotIndex, toast.firstSlotIndex + toast.occupiedSlotCount);
                 return true;
             } else {
                 return false;
@@ -57,17 +57,17 @@ public class ToastManager {
         });
         if (!this.queued.isEmpty() && this.freeSlotCount() > 0) {
             this.queued.removeIf(toast -> {
-                int i = toast.occcupiedSlotCount();
-                int j = this.findFreeSlotsIndex(i);
-                if (j == -1) {
+                int occcupiedSlotCount = toast.occcupiedSlotCount();
+                int firstSlotIndex = this.findFreeSlotsIndex(occcupiedSlotCount);
+                if (firstSlotIndex == -1) {
                     return false;
                 }
 
-                this.visibleToasts.add(new ToastManager.ToastInstance<>(toast, j, i));
-                this.occupiedSlots.set(j, j + i);
-                SoundEvent soundEvent = toast.getSoundEvent();
-                if (soundEvent != null && this.playedToastSounds.add(soundEvent)) {
-                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(soundEvent, 1.0F, 1.0F));
+                this.visibleToasts.add(new ToastManager.ToastInstance<>(toast, firstSlotIndex, occcupiedSlotCount));
+                this.occupiedSlots.set(firstSlotIndex, firstSlotIndex + occcupiedSlotCount);
+                SoundEvent toastSound = toast.getSoundEvent();
+                if (toastSound != null && this.playedToastSounds.add(toastSound)) {
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(toastSound, 1.0F, 1.0F));
                 }
 
                 return true;
@@ -80,34 +80,34 @@ public class ToastManager {
         }
     }
 
-    public void render(GuiGraphics guiGraphics) {
+    public void render(final GuiGraphics graphics) {
         if (!this.minecraft.options.hideGui) {
-            int i = guiGraphics.guiWidth();
+            int screenWidth = graphics.guiWidth();
             if (!this.visibleToasts.isEmpty()) {
-                guiGraphics.nextStratum();
+                graphics.nextStratum();
             }
 
-            for (ToastManager.ToastInstance<?> toastInstance : this.visibleToasts) {
-                toastInstance.render(guiGraphics, i);
+            for (ToastManager.ToastInstance<?> toast : this.visibleToasts) {
+                toast.render(graphics, screenWidth);
             }
 
             if (this.minecraft.options.showNowPlayingToast().get()
                 && this.nowPlayingToast != null
                 && (this.minecraft.screen == null || !(this.minecraft.screen instanceof PauseScreen))) {
-                this.nowPlayingToast.render(guiGraphics, i);
+                this.nowPlayingToast.render(graphics, screenWidth);
             }
         }
     }
 
-    private int findFreeSlotsIndex(int i) {
-        if (this.freeSlotCount() >= i) {
-            int j = 0;
+    private int findFreeSlotsIndex(final int requiredCount) {
+        if (this.freeSlotCount() >= requiredCount) {
+            int consecutiveFreeSlotCount = 0;
 
-            for (int k = 0; k < 5; k++) {
-                if (this.occupiedSlots.get(k)) {
-                    j = 0;
-                } else if (++j == i) {
-                    return k + 1 - j;
+            for (int i = 0; i < 5; i++) {
+                if (this.occupiedSlots.get(i)) {
+                    consecutiveFreeSlotCount = 0;
+                } else if (++consecutiveFreeSlotCount == requiredCount) {
+                    return i + 1 - consecutiveFreeSlotCount;
                 }
             }
         }
@@ -119,15 +119,15 @@ public class ToastManager {
         return 5 - this.occupiedSlots.cardinality();
     }
 
-    public <T extends Toast> @Nullable T getToast(Class<? extends T> class_, Object object) {
-        for (ToastManager.ToastInstance<?> toastInstance : this.visibleToasts) {
-            if (class_.isAssignableFrom(toastInstance.getToast().getClass()) && toastInstance.getToast().getToken().equals(object)) {
-                return (T)toastInstance.getToast();
+    public <T extends Toast> @Nullable T getToast(final Class<? extends T> clazz, final Object token) {
+        for (ToastManager.ToastInstance<?> instance : this.visibleToasts) {
+            if (clazz.isAssignableFrom(instance.getToast().getClass()) && instance.getToast().getToken().equals(token)) {
+                return (T)instance.getToast();
             }
         }
 
         for (Toast toast : this.queued) {
-            if (class_.isAssignableFrom(toast.getClass()) && toast.getToken().equals(object)) {
+            if (clazz.isAssignableFrom(toast.getClass()) && toast.getToken().equals(token)) {
                 return (T)toast;
             }
         }
@@ -141,7 +141,7 @@ public class ToastManager {
         this.queued.clear();
     }
 
-    public void addToast(Toast toast) {
+    public void addToast(final Toast toast) {
         this.queued.add(toast);
     }
 
@@ -175,22 +175,22 @@ public class ToastManager {
     }
 
     @Environment(EnvType.CLIENT)
-    class ToastInstance<T extends Toast> {
+    private class ToastInstance<T extends Toast> {
         private static final long SLIDE_ANIMATION_DURATION_MS = 600L;
         private final T toast;
-        final int firstSlotIndex;
-        final int occupiedSlotCount;
+        private final int firstSlotIndex;
+        private final int occupiedSlotCount;
         private long animationStartTime;
         private long becameFullyVisibleAt;
-        Toast.Visibility visibility;
+        private Toast.Visibility visibility;
         private long fullyVisibleFor;
         private float visiblePortion;
         protected boolean hasFinishedRendering;
 
-        ToastInstance(final T toast, final int i, final int j) {
+        private ToastInstance(final T toast, final int firstSlotIndex, final int occupiedSlotCount) {
             this.toast = toast;
-            this.firstSlotIndex = i;
-            this.occupiedSlotCount = j;
+            this.firstSlotIndex = firstSlotIndex;
+            this.occupiedSlotCount = occupiedSlotCount;
             this.resetToast();
         }
 
@@ -211,49 +211,49 @@ public class ToastManager {
             return this.hasFinishedRendering;
         }
 
-        private void calculateVisiblePortion(long l) {
-            float f = Mth.clamp((float)(l - this.animationStartTime) / 600.0F, 0.0F, 1.0F);
-            f *= f;
+        private void calculateVisiblePortion(final long now) {
+            float animationProgress = Mth.clamp((float)(now - this.animationStartTime) / 600.0F, 0.0F, 1.0F);
+            animationProgress *= animationProgress;
             if (this.visibility == Toast.Visibility.HIDE) {
-                this.visiblePortion = 1.0F - f;
+                this.visiblePortion = 1.0F - animationProgress;
             } else {
-                this.visiblePortion = f;
+                this.visiblePortion = animationProgress;
             }
         }
 
         public void update() {
-            long l = Util.getMillis();
+            long now = Util.getMillis();
             if (this.animationStartTime == -1L) {
-                this.animationStartTime = l;
+                this.animationStartTime = now;
                 this.visibility = Toast.Visibility.SHOW;
             }
 
-            if (this.visibility == Toast.Visibility.SHOW && l - this.animationStartTime <= 600L) {
-                this.becameFullyVisibleAt = l;
+            if (this.visibility == Toast.Visibility.SHOW && now - this.animationStartTime <= 600L) {
+                this.becameFullyVisibleAt = now;
             }
 
-            this.fullyVisibleFor = l - this.becameFullyVisibleAt;
-            this.calculateVisiblePortion(l);
+            this.fullyVisibleFor = now - this.becameFullyVisibleAt;
+            this.calculateVisiblePortion(now);
             this.toast.update(ToastManager.this, this.fullyVisibleFor);
-            Toast.Visibility visibility = this.toast.getWantedVisibility();
-            if (visibility != this.visibility) {
-                this.animationStartTime = l - (int)((1.0F - this.visiblePortion) * 600.0F);
-                this.visibility = visibility;
+            Toast.Visibility wantedVisibility = this.toast.getWantedVisibility();
+            if (wantedVisibility != this.visibility) {
+                this.animationStartTime = now - (int)((1.0F - this.visiblePortion) * 600.0F);
+                this.visibility = wantedVisibility;
             }
 
-            boolean bl = this.hasFinishedRendering;
-            this.hasFinishedRendering = this.visibility == Toast.Visibility.HIDE && l - this.animationStartTime > 600L;
-            if (this.hasFinishedRendering && !bl) {
+            boolean wasAlreadyFinishedRendering = this.hasFinishedRendering;
+            this.hasFinishedRendering = this.visibility == Toast.Visibility.HIDE && now - this.animationStartTime > 600L;
+            if (this.hasFinishedRendering && !wasAlreadyFinishedRendering) {
                 this.toast.onFinishedRendering();
             }
         }
 
-        public void render(GuiGraphics guiGraphics, int i) {
+        public void render(final GuiGraphics graphics, final int screenWidth) {
             if (!this.hasFinishedRendering) {
-                guiGraphics.pose().pushMatrix();
-                guiGraphics.pose().translate(this.toast.xPos(i, this.visiblePortion), this.toast.yPos(this.firstSlotIndex));
-                this.toast.render(guiGraphics, ToastManager.this.minecraft.font, this.fullyVisibleFor);
-                guiGraphics.pose().popMatrix();
+                graphics.pose().pushMatrix();
+                graphics.pose().translate(this.toast.xPos(screenWidth, this.visiblePortion), this.toast.yPos(this.firstSlotIndex));
+                this.toast.render(graphics, ToastManager.this.minecraft.font, this.fullyVisibleFor);
+                graphics.pose().popMatrix();
             }
         }
     }

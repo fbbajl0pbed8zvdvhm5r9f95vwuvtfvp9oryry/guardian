@@ -13,16 +13,16 @@ public class WorldLoadTimesEvent {
     private final boolean newWorld;
     private final @Nullable Duration worldLoadDuration;
 
-    public WorldLoadTimesEvent(boolean bl, @Nullable Duration duration) {
-        this.worldLoadDuration = duration;
-        this.newWorld = bl;
+    public WorldLoadTimesEvent(final boolean newWorld, final @Nullable Duration worldLoadDuration) {
+        this.worldLoadDuration = worldLoadDuration;
+        this.newWorld = newWorld;
     }
 
-    public void send(TelemetryEventSender telemetryEventSender) {
+    public void send(final TelemetryEventSender eventSender) {
         if (this.worldLoadDuration != null) {
-            telemetryEventSender.send(TelemetryEventType.WORLD_LOAD_TIMES, builder -> {
-                builder.put(TelemetryProperty.WORLD_LOAD_TIME_MS, (int)this.worldLoadDuration.toMillis());
-                builder.put(TelemetryProperty.NEW_WORLD, this.newWorld);
+            eventSender.send(TelemetryEventType.WORLD_LOAD_TIMES, event -> {
+                event.put(TelemetryProperty.WORLD_LOAD_TIME_MS, (int)this.worldLoadDuration.toMillis());
+                event.put(TelemetryProperty.NEW_WORLD, this.newWorld);
             });
         }
     }

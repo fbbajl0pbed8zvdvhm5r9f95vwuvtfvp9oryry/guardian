@@ -19,39 +19,35 @@ import org.jspecify.annotations.Nullable;
 public class PublishCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.publish.failed"));
     private static final DynamicCommandExceptionType ERROR_ALREADY_PUBLISHED = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.publish.alreadyPublished", object)
+        port -> Component.translatableEscape("commands.publish.alreadyPublished", port)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("publish")
                 .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
-                .executes(commandContext -> publish(commandContext.getSource(), HttpUtil.getAvailablePort(), false, null))
+                .executes(c -> publish(c.getSource(), HttpUtil.getAvailablePort(), false, null))
                 .then(
                     Commands.argument("allowCommands", BoolArgumentType.bool())
-                        .executes(
-                            commandContext -> publish(
-                                commandContext.getSource(), HttpUtil.getAvailablePort(), BoolArgumentType.getBool(commandContext, "allowCommands"), null
-                            )
-                        )
+                        .executes(c -> publish(c.getSource(), HttpUtil.getAvailablePort(), BoolArgumentType.getBool(c, "allowCommands"), null))
                         .then(
                             Commands.argument("gamemode", GameModeArgument.gameMode())
                                 .executes(
-                                    commandContext -> publish(
-                                        commandContext.getSource(),
+                                    c -> publish(
+                                        c.getSource(),
                                         HttpUtil.getAvailablePort(),
-                                        BoolArgumentType.getBool(commandContext, "allowCommands"),
-                                        GameModeArgument.getGameMode(commandContext, "gamemode")
+                                        BoolArgumentType.getBool(c, "allowCommands"),
+                                        GameModeArgument.getGameMode(c, "gamemode")
                                     )
                                 )
                                 .then(
                                     Commands.argument("port", IntegerArgumentType.integer(0, 65535))
                                         .executes(
-                                            commandContext -> publish(
-                                                commandContext.getSource(),
-                                                IntegerArgumentType.getInteger(commandContext, "port"),
-                                                BoolArgumentType.getBool(commandContext, "allowCommands"),
-                                                GameModeArgument.getGameMode(commandContext, "gamemode")
+                                            c -> publish(
+                                                c.getSource(),
+                                                IntegerArgumentType.getInteger(c, "port"),
+                                                BoolArgumentType.getBool(c, "allowCommands"),
+                                                GameModeArgument.getGameMode(c, "gamemode")
                                             )
                                         )
                                 )
@@ -60,22 +56,22 @@ public class PublishCommand {
         );
     }
 
-    private static int publish(CommandSourceStack commandSourceStack, int i, boolean bl, @Nullable GameType gameType) throws CommandSyntaxException {
-        if (commandSourceStack.getServer().isPublished()) {
-            throw ERROR_ALREADY_PUBLISHED.create(commandSourceStack.getServer().getPort());
+    private static int publish(final CommandSourceStack source, final int port, final boolean allowCommands, final @Nullable GameType type) throws CommandSyntaxException {
+        if (source.getServer().isPublished()) {
+            throw ERROR_ALREADY_PUBLISHED.create(source.getServer().getPort());
         }
 
-        if (!commandSourceStack.getServer().publishServer(gameType, bl, i)) {
+        if (!source.getServer().publishServer(type, allowCommands, port)) {
             throw ERROR_FAILED.create();
         }
 
-        commandSourceStack.sendSuccess(() -> getSuccessMessage(i), true);
-        return i;
+        source.sendSuccess(() -> getSuccessMessage(port), true);
+        return port;
     }
 
-    public static MutableComponent getSuccessMessage(int i) {
-        Component component = ComponentUtils.copyOnClickText(String.valueOf(i));
-        return Component.translatable("commands.publish.started", component);
+    public static MutableComponent getSuccessMessage(final int port) {
+        Component portText = ComponentUtils.copyOnClickText(String.valueOf(port));
+        return Component.translatable("commands.publish.started", portText);
     }
 }
 

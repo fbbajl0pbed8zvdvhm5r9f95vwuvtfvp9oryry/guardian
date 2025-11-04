@@ -25,21 +25,21 @@ public class ChunkStatusFix2 extends DataFix {
         .put("fullchunk", "full")
         .build();
 
-    public ChunkStatusFix2(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkStatusFix2(final Schema schema, final boolean changesType) {
+        super(schema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        Type<?> type2 = type.findFieldType("Level");
-        OpticFinder<?> opticFinder = DSL.fieldFinder("Level", type2);
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        Type<?> levelType = chunkType.findFieldType("Level");
+        OpticFinder<?> levelF = DSL.fieldFinder("Level", levelType);
         return this.fixTypeEverywhereTyped(
-            "ChunkStatusFix2", type, this.getOutputSchema().getType(References.CHUNK), typed -> typed.updateTyped(opticFinder, typedx -> {
-                Dynamic<?> dynamic = typedx.get(DSL.remainderFinder());
-                String string = dynamic.get("Status").asString("empty");
-                String string2 = RENAMES_AND_DOWNGRADES.getOrDefault(string, "empty");
-                return Objects.equals(string, string2) ? typedx : typedx.set(DSL.remainderFinder(), dynamic.set("Status", dynamic.createString(string2)));
+            "ChunkStatusFix2", chunkType, this.getOutputSchema().getType(References.CHUNK), input -> input.updateTyped(levelF, level -> {
+                Dynamic<?> tag = level.get(DSL.remainderFinder());
+                String status = tag.get("Status").asString("empty");
+                String newStatus = RENAMES_AND_DOWNGRADES.getOrDefault(status, "empty");
+                return Objects.equals(status, newStatus) ? level : level.set(DSL.remainderFinder(), tag.set("Status", tag.createString(newStatus)));
             })
         );
     }

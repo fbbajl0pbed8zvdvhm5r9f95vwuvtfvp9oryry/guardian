@@ -9,40 +9,40 @@ import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.Vec3;
 
 public class GoalUtils {
-    public static boolean hasGroundPathNavigation(Mob mob) {
+    public static boolean hasGroundPathNavigation(final Mob mob) {
         return mob.getNavigation().canNavigateGround();
     }
 
-    public static boolean mobRestricted(PathfinderMob pathfinderMob, double d) {
-        return pathfinderMob.hasHome() && pathfinderMob.getHomePosition().closerToCenterThan(pathfinderMob.position(), pathfinderMob.getHomeRadius() + d + 1.0);
+    public static boolean mobRestricted(final PathfinderMob mob, final double horizontalDist) {
+        return mob.hasHome() && mob.getHomePosition().closerToCenterThan(mob.position(), mob.getHomeRadius() + horizontalDist + 1.0);
     }
 
-    public static boolean isOutsideLimits(BlockPos blockPos, PathfinderMob pathfinderMob) {
-        return pathfinderMob.level().isOutsideBuildHeight(blockPos.getY());
+    public static boolean isOutsideLimits(final BlockPos pos, final PathfinderMob mob) {
+        return mob.level().isOutsideBuildHeight(pos.getY());
     }
 
-    public static boolean isRestricted(boolean bl, PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return bl && !pathfinderMob.isWithinHome(blockPos);
+    public static boolean isRestricted(final boolean restrict, final PathfinderMob mob, final BlockPos pos) {
+        return restrict && !mob.isWithinHome(pos);
     }
 
-    public static boolean isRestricted(boolean bl, PathfinderMob pathfinderMob, Vec3 vec3) {
-        return bl && !pathfinderMob.isWithinHome(vec3);
+    public static boolean isRestricted(final boolean restrict, final PathfinderMob mob, final Vec3 pos) {
+        return restrict && !mob.isWithinHome(pos);
     }
 
-    public static boolean isNotStable(PathNavigation pathNavigation, BlockPos blockPos) {
-        return !pathNavigation.isStableDestination(blockPos);
+    public static boolean isNotStable(final PathNavigation navigation, final BlockPos pos) {
+        return !navigation.isStableDestination(pos);
     }
 
-    public static boolean isWater(PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return pathfinderMob.level().getFluidState(blockPos).is(FluidTags.WATER);
+    public static boolean isWater(final PathfinderMob mob, final BlockPos pos) {
+        return mob.level().getFluidState(pos).is(FluidTags.WATER);
     }
 
-    public static boolean hasMalus(PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return pathfinderMob.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(pathfinderMob, blockPos)) != 0.0F;
+    public static boolean hasMalus(final PathfinderMob mob, final BlockPos pos) {
+        return mob.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(mob, pos)) != 0.0F;
     }
 
-    public static boolean isSolid(PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return pathfinderMob.level().getBlockState(blockPos).isSolid();
+    public static boolean isSolid(final PathfinderMob mob, final BlockPos pos) {
+        return mob.level().getBlockState(pos).isSolid();
     }
 }
 

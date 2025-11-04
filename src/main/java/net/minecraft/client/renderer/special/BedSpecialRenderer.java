@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BedRenderer;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
@@ -20,29 +20,36 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
     private final BedRenderer bedRenderer;
     private final Material material;
 
-    public BedSpecialRenderer(BedRenderer bedRenderer, Material material) {
+    public BedSpecialRenderer(final BedRenderer bedRenderer, final Material material) {
         this.bedRenderer = bedRenderer;
         this.material = material;
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
-        this.bedRenderer.submitSpecial(poseStack, submitNodeCollector, i, j, this.material, k);
+    public void submit(
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
+    ) {
+        this.bedRenderer.submitSpecial(poseStack, submitNodeCollector, lightCoords, overlayCoords, this.material, outlineColor);
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.bedRenderer.getExtents(set);
+    public void getExtents(final Set<Vector3f> result) {
+        this.bedRenderer.getExtents(result);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(ResourceLocation texture) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(Identifier texture) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<BedSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ResourceLocation.CODEC.fieldOf("texture").forGetter(BedSpecialRenderer.Unbaked::texture))
-                .apply(instance, BedSpecialRenderer.Unbaked::new)
+            i -> i.group(Identifier.CODEC.fieldOf("texture").forGetter(BedSpecialRenderer.Unbaked::texture)).apply(i, BedSpecialRenderer.Unbaked::new)
         );
 
-        public Unbaked(DyeColor dyeColor) {
+        public Unbaked(final DyeColor dyeColor) {
             this(Sheets.colorToResourceMaterial(dyeColor));
         }
 
@@ -52,8 +59,8 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            return new BedSpecialRenderer(new BedRenderer(bakingContext), Sheets.BED_MAPPER.apply(this.texture));
+        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            return new BedSpecialRenderer(new BedRenderer(context), Sheets.BED_MAPPER.apply(this.texture));
         }
     }
 }

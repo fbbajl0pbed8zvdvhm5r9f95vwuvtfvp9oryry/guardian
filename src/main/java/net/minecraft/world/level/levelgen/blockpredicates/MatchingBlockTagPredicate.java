@@ -11,19 +11,17 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MatchingBlockTagPredicate extends StateTestingPredicate {
     final TagKey<Block> tag;
     public static final MapCodec<MatchingBlockTagPredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> stateTestingCodec(instance)
-            .and(TagKey.codec(Registries.BLOCK).fieldOf("tag").forGetter(matchingBlockTagPredicate -> matchingBlockTagPredicate.tag))
-            .apply(instance, MatchingBlockTagPredicate::new)
+        i -> stateTestingCodec(i).and(TagKey.codec(Registries.BLOCK).fieldOf("tag").forGetter(c -> c.tag)).apply(i, MatchingBlockTagPredicate::new)
     );
 
-    protected MatchingBlockTagPredicate(Vec3i vec3i, TagKey<Block> tagKey) {
-        super(vec3i);
-        this.tag = tagKey;
+    protected MatchingBlockTagPredicate(final Vec3i offset, final TagKey<Block> tag) {
+        super(offset);
+        this.tag = tag;
     }
 
     @Override
-    protected boolean test(BlockState blockState) {
-        return blockState.is(this.tag);
+    protected boolean test(final BlockState state) {
+        return state.is(this.tag);
     }
 
     @Override

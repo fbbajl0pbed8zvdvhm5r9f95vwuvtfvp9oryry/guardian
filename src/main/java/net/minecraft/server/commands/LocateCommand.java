@@ -9,7 +9,6 @@ import com.mojang.logging.LogUtils;
 import java.time.Duration;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,6 +26,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.biome.Biome;
@@ -36,16 +36,16 @@ import org.slf4j.Logger;
 public class LocateCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final DynamicCommandExceptionType ERROR_STRUCTURE_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.locate.structure.not_found", object)
+        value -> Component.translatableEscape("commands.locate.structure.not_found", value)
     );
     private static final DynamicCommandExceptionType ERROR_STRUCTURE_INVALID = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.locate.structure.invalid", object)
+        value -> Component.translatableEscape("commands.locate.structure.invalid", value)
     );
     private static final DynamicCommandExceptionType ERROR_BIOME_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.locate.biome.not_found", object)
+        value -> Component.translatableEscape("commands.locate.biome.not_found", value)
     );
     private static final DynamicCommandExceptionType ERROR_POI_NOT_FOUND = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.locate.poi.not_found", object)
+        value -> Component.translatableEscape("commands.locate.poi.not_found", value)
     );
     private static final int MAX_STRUCTURE_SEARCH_RADIUS = 100;
     private static final int MAX_BIOME_SEARCH_RADIUS = 6400;
@@ -53,8 +53,8 @@ public class LocateCommand {
     private static final int BIOME_SAMPLE_RESOLUTION_VERTICAL = 64;
     private static final int POI_SEARCH_RADIUS = 256;
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("locate")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .then(
@@ -62,9 +62,9 @@ public class LocateCommand {
                         .then(
                             Commands.argument("structure", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.STRUCTURE))
                                 .executes(
-                                    commandContext -> locateStructure(
-                                        commandContext.getSource(),
-                                        ResourceOrTagKeyArgument.getResourceOrTagKey(commandContext, "structure", Registries.STRUCTURE, ERROR_STRUCTURE_INVALID)
+                                    c -> locateStructure(
+                                        c.getSource(),
+                                        ResourceOrTagKeyArgument.getResourceOrTagKey(c, "structure", Registries.STRUCTURE, ERROR_STRUCTURE_INVALID)
                                     )
                                 )
                         )
@@ -72,135 +72,126 @@ public class LocateCommand {
                 .then(
                     Commands.literal("biome")
                         .then(
-                            Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.BIOME))
-                                .executes(
-                                    commandContext -> locateBiome(
-                                        commandContext.getSource(), ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registries.BIOME)
-                                    )
-                                )
+                            Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(context, Registries.BIOME))
+                                .executes(c -> locateBiome(c.getSource(), ResourceOrTagArgument.getResourceOrTag(c, "biome", Registries.BIOME)))
                         )
                 )
                 .then(
                     Commands.literal("poi")
                         .then(
-                            Commands.argument("poi", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.POINT_OF_INTEREST_TYPE))
-                                .executes(
-                                    commandContext -> locatePoi(
-                                        commandContext.getSource(),
-                                        ResourceOrTagArgument.getResourceOrTag(commandContext, "poi", Registries.POINT_OF_INTEREST_TYPE)
-                                    )
-                                )
+                            Commands.argument("poi", ResourceOrTagArgument.resourceOrTag(context, Registries.POINT_OF_INTEREST_TYPE))
+                                .executes(c -> locatePoi(c.getSource(), ResourceOrTagArgument.getResourceOrTag(c, "poi", Registries.POINT_OF_INTEREST_TYPE)))
                         )
                 )
         );
     }
 
     private static Optional<? extends HolderSet.ListBacked<Structure>> getHolders(
-        ResourceOrTagKeyArgument.Result<Structure> result, Registry<Structure> registry
+        final ResourceOrTagKeyArgument.Result<Structure> resourceOrTag, final Registry<Structure> registry
     ) {
-        return result.unwrap().map(resourceKey -> registry.get((ResourceKey<Structure>)resourceKey).map(holder -> HolderSet.direct(holder)), registry::get);
+        return resourceOrTag.unwrap().map(id -> registry.get((ResourceKey<Structure>)id).map(xva$0 -> HolderSet.direct(xva$0)), registry::get);
     }
 
-    private static int locateStructure(CommandSourceStack commandSourceStack, ResourceOrTagKeyArgument.Result<Structure> result) throws CommandSyntaxException {
-        Registry<Structure> registry = commandSourceStack.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE);
-        HolderSet<Structure> holderSet = (HolderSet<Structure>)getHolders(result, registry)
-            .orElseThrow(() -> ERROR_STRUCTURE_INVALID.create(result.asPrintable()));
-        BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
-        ServerLevel serverLevel = commandSourceStack.getLevel();
+    private static int locateStructure(final CommandSourceStack source, final ResourceOrTagKeyArgument.Result<Structure> resourceOrTag) throws CommandSyntaxException {
+        Registry<Structure> registry = source.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        HolderSet<Structure> target = (HolderSet<Structure>)getHolders(resourceOrTag, registry)
+            .orElseThrow(() -> ERROR_STRUCTURE_INVALID.create(resourceOrTag.asPrintable()));
+        BlockPos sourcePos = BlockPos.containing(source.getPosition());
+        ServerLevel serverLevel = source.getLevel();
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
-        Pair<BlockPos, Holder<Structure>> pair = serverLevel.getChunkSource()
+        Pair<BlockPos, Holder<Structure>> nearest = serverLevel.getChunkSource()
             .getGenerator()
-            .findNearestMapStructure(serverLevel, holderSet, blockPos, 100, false);
+            .findNearestMapStructure(serverLevel, target, sourcePos, 100, false);
         stopwatch.stop();
-        if (pair == null) {
-            throw ERROR_STRUCTURE_NOT_FOUND.create(result.asPrintable());
+        if (nearest == null) {
+            throw ERROR_STRUCTURE_NOT_FOUND.create(resourceOrTag.asPrintable());
         } else {
-            return showLocateResult(commandSourceStack, result, blockPos, pair, "commands.locate.structure.success", false, stopwatch.elapsed());
+            return showLocateResult(source, resourceOrTag, sourcePos, nearest, "commands.locate.structure.success", false, stopwatch.elapsed());
         }
     }
 
-    private static int locateBiome(CommandSourceStack commandSourceStack, ResourceOrTagArgument.Result<Biome> result) throws CommandSyntaxException {
-        BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
+    private static int locateBiome(final CommandSourceStack source, final ResourceOrTagArgument.Result<Biome> elementOrTag) throws CommandSyntaxException {
+        BlockPos sourcePos = BlockPos.containing(source.getPosition());
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
-        Pair<BlockPos, Holder<Biome>> pair = commandSourceStack.getLevel().findClosestBiome3d(result, blockPos, 6400, 32, 64);
+        Pair<BlockPos, Holder<Biome>> nearest = source.getLevel().findClosestBiome3d(elementOrTag, sourcePos, 6400, 32, 64);
         stopwatch.stop();
-        if (pair == null) {
-            throw ERROR_BIOME_NOT_FOUND.create(result.asPrintable());
+        if (nearest == null) {
+            throw ERROR_BIOME_NOT_FOUND.create(elementOrTag.asPrintable());
         } else {
-            return showLocateResult(commandSourceStack, result, blockPos, pair, "commands.locate.biome.success", true, stopwatch.elapsed());
+            return showLocateResult(source, elementOrTag, sourcePos, nearest, "commands.locate.biome.success", true, stopwatch.elapsed());
         }
     }
 
-    private static int locatePoi(CommandSourceStack commandSourceStack, ResourceOrTagArgument.Result<PoiType> result) throws CommandSyntaxException {
-        BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
-        ServerLevel serverLevel = commandSourceStack.getLevel();
+    private static int locatePoi(final CommandSourceStack source, final ResourceOrTagArgument.Result<PoiType> resourceOrTag) throws CommandSyntaxException {
+        BlockPos sourcePos = BlockPos.containing(source.getPosition());
+        ServerLevel serverLevel = source.getLevel();
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
-        Optional<Pair<Holder<PoiType>, BlockPos>> optional = serverLevel.getPoiManager().findClosestWithType(result, blockPos, 256, PoiManager.Occupancy.ANY);
+        Optional<Pair<Holder<PoiType>, BlockPos>> closestWithType = serverLevel.getPoiManager()
+            .findClosestWithType(resourceOrTag, sourcePos, 256, PoiManager.Occupancy.ANY);
         stopwatch.stop();
-        if (optional.isEmpty()) {
-            throw ERROR_POI_NOT_FOUND.create(result.asPrintable());
+        if (closestWithType.isEmpty()) {
+            throw ERROR_POI_NOT_FOUND.create(resourceOrTag.asPrintable());
         } else {
-            return showLocateResult(commandSourceStack, result, blockPos, optional.get().swap(), "commands.locate.poi.success", false, stopwatch.elapsed());
+            return showLocateResult(source, resourceOrTag, sourcePos, closestWithType.get().swap(), "commands.locate.poi.success", false, stopwatch.elapsed());
         }
     }
 
     public static int showLocateResult(
-        CommandSourceStack commandSourceStack,
-        ResourceOrTagArgument.Result<?> result,
-        BlockPos blockPos,
-        Pair<BlockPos, ? extends Holder<?>> pair,
-        String string,
-        boolean bl,
-        Duration duration
+        final CommandSourceStack source,
+        final ResourceOrTagArgument.Result<?> name,
+        final BlockPos sourcePos,
+        final Pair<BlockPos, ? extends Holder<?>> found,
+        final String successMessageKey,
+        final boolean includeY,
+        final Duration taskDuration
     ) {
-        String string2 = result.unwrap()
-            .map(reference -> result.asPrintable(), named -> result.asPrintable() + " (" + pair.getSecond().getRegisteredName() + ")");
-        return showLocateResult(commandSourceStack, blockPos, pair, string, bl, string2, duration);
+        String foundName = name.unwrap().map(element -> name.asPrintable(), tag -> name.asPrintable() + " (" + found.getSecond().getRegisteredName() + ")");
+        return showLocateResult(source, sourcePos, found, successMessageKey, includeY, foundName, taskDuration);
     }
 
     public static int showLocateResult(
-        CommandSourceStack commandSourceStack,
-        ResourceOrTagKeyArgument.Result<?> result,
-        BlockPos blockPos,
-        Pair<BlockPos, ? extends Holder<?>> pair,
-        String string,
-        boolean bl,
-        Duration duration
+        final CommandSourceStack source,
+        final ResourceOrTagKeyArgument.Result<?> name,
+        final BlockPos sourcePos,
+        final Pair<BlockPos, ? extends Holder<?>> found,
+        final String successMessageKey,
+        final boolean includeY,
+        final Duration taskDuration
     ) {
-        String string2 = result.unwrap()
-            .map(resourceKey -> resourceKey.location().toString(), tagKey -> "#" + tagKey.location() + " (" + pair.getSecond().getRegisteredName() + ")");
-        return showLocateResult(commandSourceStack, blockPos, pair, string, bl, string2, duration);
+        String foundName = name.unwrap()
+            .map(element -> element.identifier().toString(), tag -> "#" + tag.location() + " (" + found.getSecond().getRegisteredName() + ")");
+        return showLocateResult(source, sourcePos, found, successMessageKey, includeY, foundName, taskDuration);
     }
 
     private static int showLocateResult(
-        CommandSourceStack commandSourceStack,
-        BlockPos blockPos,
-        Pair<BlockPos, ? extends Holder<?>> pair,
-        String string,
-        boolean bl,
-        String string2,
-        Duration duration
+        final CommandSourceStack source,
+        final BlockPos sourcePos,
+        final Pair<BlockPos, ? extends Holder<?>> found,
+        final String successMessageKey,
+        final boolean includeY,
+        final String foundName,
+        final Duration taskDuration
     ) {
-        BlockPos blockPos2 = pair.getFirst();
-        int i = bl
-            ? Mth.floor(Mth.sqrt((float)blockPos.distSqr(blockPos2)))
-            : Mth.floor(dist(blockPos.getX(), blockPos.getZ(), blockPos2.getX(), blockPos2.getZ()));
-        String string3 = bl ? String.valueOf(blockPos2.getY()) : "~";
-        Component component = ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", blockPos2.getX(), string3, blockPos2.getZ()))
+        BlockPos foundPos = found.getFirst();
+        int distance = includeY
+            ? Mth.floor(Mth.sqrt((float)sourcePos.distSqr(foundPos)))
+            : Mth.floor(dist(sourcePos.getX(), sourcePos.getZ(), foundPos.getX(), foundPos.getZ()));
+        String displayedY = includeY ? String.valueOf(foundPos.getY()) : "~";
+        Component coordinates = ComponentUtils.wrapInSquareBrackets(Component.translatable("chat.coordinates", foundPos.getX(), displayedY, foundPos.getZ()))
             .withStyle(
-                style -> style.withColor(ChatFormatting.GREEN)
-                    .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + blockPos2.getX() + " " + string3 + " " + blockPos2.getZ()))
+                s -> s.withColor(ChatFormatting.GREEN)
+                    .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + foundPos.getX() + " " + displayedY + " " + foundPos.getZ()))
                     .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip")))
             );
-        commandSourceStack.sendSuccess(() -> Component.translatable(string, string2, component, i), false);
-        LOGGER.info("Locating element {} took {} ms", string2, duration.toMillis());
-        return i;
+        source.sendSuccess(() -> Component.translatable(successMessageKey, foundName, coordinates, distance), false);
+        LOGGER.info("Locating element {} took {} ms", foundName, taskDuration.toMillis());
+        return distance;
     }
 
-    private static float dist(int i, int j, int k, int l) {
-        int m = k - i;
-        int n = l - j;
-        return Mth.sqrt(m * m + n * n);
+    private static float dist(final int x1, final int z1, final int x2, final int z2) {
+        int dx = x2 - x1;
+        int dz = z2 - z1;
+        return Mth.sqrt(dx * dx + dz * dz);
     }
 }
 

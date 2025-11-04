@@ -10,14 +10,14 @@ import net.minecraft.util.RandomSource;
 
 public class AxisAlignedLinearPosTest extends PosRuleTest {
     public static final MapCodec<AxisAlignedLinearPosTest> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.FLOAT.fieldOf("min_chance").orElse(0.0F).forGetter(axisAlignedLinearPosTest -> axisAlignedLinearPosTest.minChance),
-                Codec.FLOAT.fieldOf("max_chance").orElse(0.0F).forGetter(axisAlignedLinearPosTest -> axisAlignedLinearPosTest.maxChance),
-                Codec.INT.fieldOf("min_dist").orElse(0).forGetter(axisAlignedLinearPosTest -> axisAlignedLinearPosTest.minDist),
-                Codec.INT.fieldOf("max_dist").orElse(0).forGetter(axisAlignedLinearPosTest -> axisAlignedLinearPosTest.maxDist),
-                Direction.Axis.CODEC.fieldOf("axis").orElse(Direction.Axis.Y).forGetter(axisAlignedLinearPosTest -> axisAlignedLinearPosTest.axis)
+        i -> i.group(
+                Codec.FLOAT.fieldOf("min_chance").orElse(0.0F).forGetter(p -> p.minChance),
+                Codec.FLOAT.fieldOf("max_chance").orElse(0.0F).forGetter(p -> p.maxChance),
+                Codec.INT.fieldOf("min_dist").orElse(0).forGetter(p -> p.minDist),
+                Codec.INT.fieldOf("max_dist").orElse(0).forGetter(p -> p.maxDist),
+                Direction.Axis.CODEC.fieldOf("axis").orElse(Direction.Axis.Y).forGetter(p -> p.axis)
             )
-            .apply(instance, AxisAlignedLinearPosTest::new)
+            .apply(i, AxisAlignedLinearPosTest::new)
     );
     private final float minChance;
     private final float maxChance;
@@ -25,27 +25,27 @@ public class AxisAlignedLinearPosTest extends PosRuleTest {
     private final int maxDist;
     private final Direction.Axis axis;
 
-    public AxisAlignedLinearPosTest(float f, float g, int i, int j, Direction.Axis axis) {
-        if (i >= j) {
-            throw new IllegalArgumentException("Invalid range: [" + i + "," + j + "]");
+    public AxisAlignedLinearPosTest(final float minChance, final float maxChance, final int minDist, final int maxDist, final Direction.Axis axis) {
+        if (minDist >= maxDist) {
+            throw new IllegalArgumentException("Invalid range: [" + minDist + "," + maxDist + "]");
         }
 
-        this.minChance = f;
-        this.maxChance = g;
-        this.minDist = i;
-        this.maxDist = j;
+        this.minChance = minChance;
+        this.maxChance = maxChance;
+        this.minDist = minDist;
+        this.maxDist = maxDist;
         this.axis = axis;
     }
 
     @Override
-    public boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, RandomSource randomSource) {
+    public boolean test(final BlockPos inTemplatePos, final BlockPos worldPos, final BlockPos worldReference, final RandomSource random) {
         Direction direction = Direction.get(Direction.AxisDirection.POSITIVE, this.axis);
-        float f = Math.abs((blockPos2.getX() - blockPos3.getX()) * direction.getStepX());
-        float g = Math.abs((blockPos2.getY() - blockPos3.getY()) * direction.getStepY());
-        float h = Math.abs((blockPos2.getZ() - blockPos3.getZ()) * direction.getStepZ());
-        int i = (int)(f + g + h);
-        float j = randomSource.nextFloat();
-        return j <= Mth.clampedLerp(this.minChance, this.maxChance, Mth.inverseLerp(i, this.minDist, this.maxDist));
+        float xd = Math.abs((worldPos.getX() - worldReference.getX()) * direction.getStepX());
+        float yd = Math.abs((worldPos.getY() - worldReference.getY()) * direction.getStepY());
+        float zd = Math.abs((worldPos.getZ() - worldReference.getZ()) * direction.getStepZ());
+        int dist = (int)(xd + yd + zd);
+        float rnd = random.nextFloat();
+        return rnd <= Mth.clampedLerp(Mth.inverseLerp(dist, this.minDist, this.maxDist), this.minChance, this.maxChance);
     }
 
     @Override

@@ -14,10 +14,10 @@ public class WeightedVariants implements BlockStateModel {
     private final WeightedList<BlockStateModel> list;
     private final TextureAtlasSprite particleIcon;
 
-    public WeightedVariants(WeightedList<BlockStateModel> weightedList) {
-        this.list = weightedList;
-        BlockStateModel blockStateModel = weightedList.unwrap().getFirst().value();
-        this.particleIcon = blockStateModel.particleIcon();
+    public WeightedVariants(final WeightedList<BlockStateModel> list) {
+        this.list = list;
+        BlockStateModel firstModel = list.unwrap().getFirst().value();
+        this.particleIcon = firstModel.particleIcon();
     }
 
     @Override
@@ -26,20 +26,20 @@ public class WeightedVariants implements BlockStateModel {
     }
 
     @Override
-    public void collectParts(RandomSource randomSource, List<BlockModelPart> list) {
-        this.list.getRandomOrThrow(randomSource).collectParts(randomSource, list);
+    public void collectParts(final RandomSource random, final List<BlockModelPart> output) {
+        this.list.getRandomOrThrow(random).collectParts(random, output);
     }
 
     @Environment(EnvType.CLIENT)
     public record Unbaked(WeightedList<BlockStateModel.Unbaked> entries) implements BlockStateModel.Unbaked {
         @Override
-        public BlockStateModel bake(ModelBaker modelBaker) {
-            return new WeightedVariants(this.entries.map(unbaked -> unbaked.bake(modelBaker)));
+        public BlockStateModel bake(final ModelBaker modelBakery) {
+            return new WeightedVariants(this.entries.map(m -> m.bake(modelBakery)));
         }
 
         @Override
-        public void resolveDependencies(ResolvableModel.Resolver resolver) {
-            this.entries.unwrap().forEach(weighted -> weighted.value().resolveDependencies(resolver));
+        public void resolveDependencies(final ResolvableModel.Resolver resolver) {
+            this.entries.unwrap().forEach(v -> v.value().resolveDependencies(resolver));
         }
     }
 }

@@ -23,16 +23,16 @@ public class ChatReportScreen extends AbstractReportScreen<ChatReport.Builder> {
     private Button selectMessagesButton;
     private Button selectReasonButton;
 
-    private ChatReportScreen(Screen screen, ReportingContext reportingContext, ChatReport.Builder builder) {
-        super(TITLE, screen, reportingContext, builder);
+    private ChatReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final ChatReport.Builder reportBuilder) {
+        super(TITLE, lastScreen, reportingContext, reportBuilder);
     }
 
-    public ChatReportScreen(Screen screen, ReportingContext reportingContext, UUID uUID) {
-        this(screen, reportingContext, new ChatReport.Builder(uUID, reportingContext.sender().reportLimits()));
+    public ChatReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final UUID playerId) {
+        this(lastScreen, reportingContext, new ChatReport.Builder(playerId, reportingContext.sender().reportLimits()));
     }
 
-    public ChatReportScreen(Screen screen, ReportingContext reportingContext, ChatReport chatReport) {
-        this(screen, reportingContext, new ChatReport.Builder(chatReport, reportingContext.sender().reportLimits()));
+    public ChatReportScreen(final Screen lastScreen, final ReportingContext reportingContext, final ChatReport draft) {
+        this(lastScreen, reportingContext, new ChatReport.Builder(draft, reportingContext.sender().reportLimits()));
     }
 
     @Override
@@ -41,8 +41,8 @@ public class ChatReportScreen extends AbstractReportScreen<ChatReport.Builder> {
             .addChild(
                 Button.builder(
                         SELECT_CHAT_MESSAGE,
-                        button -> this.minecraft.setScreen(new ChatSelectionScreen(this, this.reportingContext, this.reportBuilder, builder -> {
-                            this.reportBuilder = builder;
+                        b -> this.minecraft.setScreen(new ChatSelectionScreen(this, this.reportingContext, this.reportBuilder, updatedReport -> {
+                            this.reportBuilder = updatedReport;
                             this.onReportChanged();
                         }))
                     )
@@ -50,29 +50,28 @@ public class ChatReportScreen extends AbstractReportScreen<ChatReport.Builder> {
                     .build()
             );
         this.selectReasonButton = Button.builder(
-                SELECT_REASON,
-                button -> this.minecraft.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), ReportType.CHAT, reportReason -> {
-                    this.reportBuilder.setReason(reportReason);
+                SELECT_REASON, b -> this.minecraft.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), ReportType.CHAT, reason -> {
+                    this.reportBuilder.setReason(reason);
                     this.onReportChanged();
                 }))
             )
             .width(280)
             .build();
         this.layout.addChild(CommonLayouts.labeledElement(this.font, this.selectReasonButton, OBSERVED_WHAT_LABEL));
-        this.commentBox = this.createCommentBox(280, 9 * 8, string -> {
-            this.reportBuilder.setComments(string);
+        this.commentBox = this.createCommentBox(280, 9 * 8, comments -> {
+            this.reportBuilder.setComments(comments);
             this.onReportChanged();
         });
-        this.layout.addChild(CommonLayouts.labeledElement(this.font, this.commentBox, MORE_COMMENTS_LABEL, layoutSettings -> layoutSettings.paddingBottom(12)));
+        this.layout.addChild(CommonLayouts.labeledElement(this.font, this.commentBox, MORE_COMMENTS_LABEL, s -> s.paddingBottom(12)));
     }
 
     @Override
     protected void onReportChanged() {
-        IntSet intSet = this.reportBuilder.reportedMessages();
-        if (intSet.isEmpty()) {
+        IntSet reportedMessages = this.reportBuilder.reportedMessages();
+        if (reportedMessages.isEmpty()) {
             this.selectMessagesButton.setMessage(SELECT_CHAT_MESSAGE);
         } else {
-            this.selectMessagesButton.setMessage(Component.translatable("gui.chatReport.selected_chat", intSet.size()));
+            this.selectMessagesButton.setMessage(Component.translatable("gui.chatReport.selected_chat", reportedMessages.size()));
         }
 
         ReportReason reportReason = this.reportBuilder.reason();
@@ -86,8 +85,8 @@ public class ChatReportScreen extends AbstractReportScreen<ChatReport.Builder> {
     }
 
     @Override
-    public boolean mouseReleased(MouseButtonEvent mouseButtonEvent) {
-        return super.mouseReleased(mouseButtonEvent) ? true : this.commentBox.mouseReleased(mouseButtonEvent);
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        return super.mouseReleased(event) ? true : this.commentBox.mouseReleased(event);
     }
 }
 

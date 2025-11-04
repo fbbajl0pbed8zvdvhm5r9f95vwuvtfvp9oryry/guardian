@@ -5,9 +5,9 @@ import net.minecraft.network.chat.Component;
 public class GameTestTimeoutException extends GameTestException {
     protected final Component message;
 
-    public GameTestTimeoutException(Component component) {
-        super(component.getString());
-        this.message = component;
+    public GameTestTimeoutException(final Component message) {
+        super(message.getString());
+        this.message = message;
     }
 
     @Override

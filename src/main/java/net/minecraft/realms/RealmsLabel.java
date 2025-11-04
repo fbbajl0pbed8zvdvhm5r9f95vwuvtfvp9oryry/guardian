@@ -14,16 +14,16 @@ public class RealmsLabel implements Renderable {
     private final int y;
     private final int color;
 
-    public RealmsLabel(Component component, int i, int j, int k) {
-        this.text = component;
-        this.x = i;
-        this.y = j;
-        this.color = k;
+    public RealmsLabel(final Component text, final int x, final int y, final int color) {
+        this.text = text;
+        this.x = x;
+        this.y = y;
+        this.color = color;
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.drawCenteredString(Minecraft.getInstance().font, this.text, this.x, this.y, this.color);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        graphics.drawCenteredString(Minecraft.getInstance().font, this.text, this.x, this.y, this.color);
     }
 
     public Component getText() {

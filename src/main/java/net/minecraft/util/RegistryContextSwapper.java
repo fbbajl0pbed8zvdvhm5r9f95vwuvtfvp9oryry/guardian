@@ -5,6 +5,6 @@ import com.mojang.serialization.DataResult;
 import net.minecraft.core.HolderLookup;
 
 public interface RegistryContextSwapper {
-    <T> DataResult<T> swapTo(Codec<T> codec, T object, HolderLookup.Provider provider);
+    <T> DataResult<T> swapTo(Codec<T> codec, T value, HolderLookup.Provider newContext);
 }
 

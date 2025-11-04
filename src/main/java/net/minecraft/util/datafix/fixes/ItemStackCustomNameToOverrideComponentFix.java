@@ -12,7 +12,7 @@ import com.mojang.serialization.OptionalDynamic;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
@@ -31,46 +31,53 @@ public class ItemStackCustomNameToOverrideComponentFix extends DataFix {
         "filled_map.village_taiga"
     );
 
-    public ItemStackCustomNameToOverrideComponentFix(Schema schema) {
-        super(schema, false);
+    public ItemStackCustomNameToOverrideComponentFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     public final TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("components");
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> componentsFinder = itemStackType.findField("components");
         return this.fixTypeEverywhereTyped(
             "ItemStack custom_name to item_name component fix",
-            type,
-            typed -> {
-                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-                Optional<String> optional2 = optional.map(Pair::getSecond);
-                if (optional2.filter(string -> string.equals("minecraft:white_banner")).isPresent()) {
-                    return typed.updateTyped(opticFinder2, ItemStackCustomNameToOverrideComponentFix::fixBanner);
+            itemStackType,
+            input -> {
+                Optional<Pair<String, String>> id = input.getOptional(idFinder);
+                Optional<String> maybeId = id.map(Pair::getSecond);
+                if (maybeId.filter(s -> s.equals("minecraft:white_banner")).isPresent()) {
+                    return input.updateTyped(componentsFinder, ItemStackCustomNameToOverrideComponentFix::fixBanner);
                 } else {
-                    return optional2.filter(string -> string.equals("minecraft:filled_map")).isPresent()
-                        ? typed.updateTyped(opticFinder2, ItemStackCustomNameToOverrideComponentFix::fixMap)
-                        : typed;
+                    return maybeId.filter(s -> s.equals("minecraft:filled_map")).isPresent()
+                        ? input.updateTyped(componentsFinder, ItemStackCustomNameToOverrideComponentFix::fixMap)
+                        : input;
                 }
             }
         );
     }
 
-    private static <T> Typed<T> fixMap(Typed<T> typed) {
-        return fixCustomName(typed, MAP_NAMES::contains);
+    private static <T> Typed<T> fixMap(final Typed<T> value) {
+        return fixCustomName(value, MAP_NAMES::contains);
     }
 
-    private static <T> Typed<T> fixBanner(Typed<T> typed) {
-        return fixCustomName(typed, string -> string.equals("block.minecraft.ominous_banner"));
+    private static <T> Typed<T> fixBanner(final Typed<T> value) {
+        return fixCustomName(value, e -> e.equals("block.minecraft.ominous_banner"));
     }
 
-    private static <T> Typed<T> fixCustomName(Typed<T> typed, Predicate<String> predicate) {
-        return Util.writeAndReadTypedOrThrow(typed, typed.getType(), dynamic -> {
-            OptionalDynamic<?> optionalDynamic = dynamic.get("minecraft:custom_name");
-            Optional<String> optional = optionalDynamic.asString().result().flatMap(LegacyComponentDataFixUtils::extractTranslationString).filter(predicate);
-            return optional.isPresent() ? dynamic.renameField("minecraft:custom_name", "minecraft:item_name") : dynamic;
-        });
+    private static <T> Typed<T> fixCustomName(final Typed<T> typed, final Predicate<String> expectedTranslationKey) {
+        return Util.writeAndReadTypedOrThrow(
+            typed,
+            typed.getType(),
+            value -> {
+                OptionalDynamic<?> customNameTag = value.get("minecraft:custom_name");
+                Optional<String> hasCorrectTranslationKey = customNameTag.asString()
+                    .result()
+                    .flatMap(LegacyComponentDataFixUtils::extractTranslationString)
+                    .filter(expectedTranslationKey);
+                return hasCorrectTranslationKey.isPresent() ? value.renameField("minecraft:custom_name", "minecraft:item_name") : value;
+            }
+        );
     }
 }
 

@@ -21,8 +21,8 @@ public record ClientboundDebugEntityValuePacket(int entityId, DebugSubscription.
         return GamePacketTypes.CLIENTBOUND_DEBUG_ENTITY_VALUE;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleDebugEntityValue(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleDebugEntityValue(this);
     }
 }
 

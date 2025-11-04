@@ -11,9 +11,9 @@ public class MinecraftAllowListServiceImpl implements MinecraftAllowListService 
     private final DedicatedServer server;
     private final JsonRpcLogger jsonrpcLogger;
 
-    public MinecraftAllowListServiceImpl(DedicatedServer dedicatedServer, JsonRpcLogger jsonRpcLogger) {
-        this.server = dedicatedServer;
-        this.jsonrpcLogger = jsonRpcLogger;
+    public MinecraftAllowListServiceImpl(final DedicatedServer server, final JsonRpcLogger jsonrpcLogger) {
+        this.server = server;
+        this.jsonrpcLogger = jsonrpcLogger;
     }
 
     @Override
@@ -22,25 +22,25 @@ public class MinecraftAllowListServiceImpl implements MinecraftAllowListService 
     }
 
     @Override
-    public boolean add(UserWhiteListEntry userWhiteListEntry, ClientInfo clientInfo) {
-        this.jsonrpcLogger.log(clientInfo, "Add player '{}' to allowlist", userWhiteListEntry.getUser());
-        return this.server.getPlayerList().getWhiteList().add(userWhiteListEntry);
+    public boolean add(final UserWhiteListEntry infos, final ClientInfo clientInfo) {
+        this.jsonrpcLogger.log(clientInfo, "Add player '{}' to allowlist", infos.getUser());
+        return this.server.getPlayerList().getWhiteList().add(infos);
     }
 
     @Override
-    public void clear(ClientInfo clientInfo) {
+    public void clear(final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Clear allowlist");
         this.server.getPlayerList().getWhiteList().clear();
     }
 
     @Override
-    public void remove(NameAndId nameAndId, ClientInfo clientInfo) {
+    public void remove(final NameAndId nameAndId, final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Remove player '{}' from allowlist", nameAndId);
         this.server.getPlayerList().getWhiteList().remove(nameAndId);
     }
 
     @Override
-    public void kickUnlistedPlayers(ClientInfo clientInfo) {
+    public void kickUnlistedPlayers(final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Kick unlisted players");
         this.server.kickUnlistedPlayers();
     }

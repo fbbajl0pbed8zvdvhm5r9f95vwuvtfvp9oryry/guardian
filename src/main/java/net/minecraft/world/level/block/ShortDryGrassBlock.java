@@ -22,33 +22,33 @@ public class ShortDryGrassBlock extends DryVegetationBlock implements Bonemealab
         return CODEC;
     }
 
-    protected ShortDryGrassBlock(BlockBehaviour.Properties properties) {
+    protected ShortDryGrassBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        AmbientDesertBlockSoundsPlayer.playAmbientDryGrassSounds(level, blockPos, randomSource);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        AmbientDesertBlockSoundsPlayer.playAmbientDryGrassSounds(level, pos, random);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        serverLevel.setBlockAndUpdate(blockPos, Blocks.TALL_DRY_GRASS.defaultBlockState());
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        level.setBlockAndUpdate(pos, Blocks.TALL_DRY_GRASS.defaultBlockState());
     }
 }
 

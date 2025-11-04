@@ -8,54 +8,52 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.codec.StreamDecoder;
 import net.minecraft.network.codec.StreamMemberEncoder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public interface CustomPacketPayload {
     CustomPacketPayload.Type<? extends CustomPacketPayload> type();
 
-    static <B extends ByteBuf, T extends CustomPacketPayload> StreamCodec<B, T> codec(
-        StreamMemberEncoder<B, T> streamMemberEncoder, StreamDecoder<B, T> streamDecoder
-    ) {
-        return StreamCodec.ofMember(streamMemberEncoder, streamDecoder);
+    static <B extends ByteBuf, T extends CustomPacketPayload> StreamCodec<B, T> codec(final StreamMemberEncoder<B, T> writer, final StreamDecoder<B, T> reader) {
+        return StreamCodec.ofMember(writer, reader);
     }
 
-    static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> createType(String string) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.withDefaultNamespace(string));
+    static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> createType(final String id) {
+        return new CustomPacketPayload.Type<>(Identifier.withDefaultNamespace(id));
     }
 
     static <B extends FriendlyByteBuf> StreamCodec<B, CustomPacketPayload> codec(
-        final CustomPacketPayload.FallbackProvider<B> fallbackProvider, List<CustomPacketPayload.TypeAndCodec<? super B, ?>> list
+        final CustomPacketPayload.FallbackProvider<B> fallback, final List<CustomPacketPayload.TypeAndCodec<? super B, ?>> types
     ) {
-        final Map<ResourceLocation, StreamCodec<? super B, ? extends CustomPacketPayload>> map = list.stream()
-            .collect(Collectors.toUnmodifiableMap(typeAndCodec -> typeAndCodec.type().id(), CustomPacketPayload.TypeAndCodec::codec));
+        final Map<Identifier, StreamCodec<? super B, ? extends CustomPacketPayload>> idToType = types.stream()
+            .collect(Collectors.toUnmodifiableMap(t -> t.type().id(), CustomPacketPayload.TypeAndCodec::codec));
         return new StreamCodec<B, CustomPacketPayload>() {
-            private StreamCodec<? super B, ? extends CustomPacketPayload> findCodec(ResourceLocation resourceLocation) {
-                StreamCodec<? super B, ? extends CustomPacketPayload> streamCodec = map.get(resourceLocation);
-                return streamCodec != null ? streamCodec : fallbackProvider.create(resourceLocation);
+            private StreamCodec<? super B, ? extends CustomPacketPayload> findCodec(final Identifier typeId) {
+                StreamCodec<? super B, ? extends CustomPacketPayload> codec = idToType.get(typeId);
+                return codec != null ? codec : fallback.create(typeId);
             }
 
-            private <T extends CustomPacketPayload> void writeCap(B friendlyByteBuf, CustomPacketPayload.Type<T> type, CustomPacketPayload customPacketPayload) {
-                friendlyByteBuf.writeResourceLocation(type.id());
-                StreamCodec<B, T> streamCodec = this.findCodec(type.id);
-                streamCodec.encode(friendlyByteBuf, (T)customPacketPayload);
+            private <T extends CustomPacketPayload> void writeCap(final B output, final CustomPacketPayload.Type<T> type, final CustomPacketPayload payload) {
+                output.writeIdentifier(type.id());
+                StreamCodec<B, T> codec = this.findCodec(type.id);
+                codec.encode(output, (T)payload);
             }
 
-            public void encode(B friendlyByteBuf, CustomPacketPayload customPacketPayload) {
-                this.writeCap(friendlyByteBuf, customPacketPayload.type(), customPacketPayload);
+            public void encode(final B output, final CustomPacketPayload value) {
+                this.writeCap(output, value.type(), value);
             }
 
-            public CustomPacketPayload decode(B friendlyByteBuf) {
-                ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
-                return (CustomPacketPayload)this.findCodec(resourceLocation).decode(friendlyByteBuf);
+            public CustomPacketPayload decode(final B input) {
+                Identifier identifier = input.readIdentifier();
+                return (CustomPacketPayload)this.findCodec(identifier).decode(input);
             }
         };
     }
 
     interface FallbackProvider<B extends FriendlyByteBuf> {
-        StreamCodec<B, ? extends CustomPacketPayload> create(ResourceLocation resourceLocation);
+        StreamCodec<B, ? extends CustomPacketPayload> create(Identifier typeId);
     }
 
-    record Type<T extends CustomPacketPayload>(ResourceLocation id) {
+    record Type<T extends CustomPacketPayload>(Identifier id) {
     }
 
     record TypeAndCodec<B extends FriendlyByteBuf, T extends CustomPacketPayload>(CustomPacketPayload.Type<T> type, StreamCodec<B, T> codec) {

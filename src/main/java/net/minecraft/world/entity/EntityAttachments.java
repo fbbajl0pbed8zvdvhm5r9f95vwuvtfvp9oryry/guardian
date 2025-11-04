@@ -4,102 +4,102 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 public class EntityAttachments {
     private final Map<EntityAttachment, List<Vec3>> attachments;
 
-    EntityAttachments(Map<EntityAttachment, List<Vec3>> map) {
-        this.attachments = map;
+    private EntityAttachments(final Map<EntityAttachment, List<Vec3>> attachments) {
+        this.attachments = attachments;
     }
 
-    public static EntityAttachments createDefault(float f, float g) {
-        return builder().build(f, g);
+    public static EntityAttachments createDefault(final float width, final float height) {
+        return builder().build(width, height);
     }
 
     public static EntityAttachments.Builder builder() {
         return new EntityAttachments.Builder();
     }
 
-    public EntityAttachments scale(float f, float g, float h) {
-        return new EntityAttachments(Util.makeEnumMap(EntityAttachment.class, entityAttachment -> {
+    public EntityAttachments scale(final float x, final float y, final float z) {
+        return new EntityAttachments(Util.makeEnumMap(EntityAttachment.class, attachment -> {
             List<Vec3> list = new ArrayList<>();
 
-            for (Vec3 vec3 : this.attachments.get(entityAttachment)) {
-                list.add(vec3.multiply(f, g, h));
+            for (Vec3 vec3 : this.attachments.get(attachment)) {
+                list.add(vec3.multiply(x, y, z));
             }
 
             return list;
         }));
     }
 
-    public @Nullable Vec3 getNullable(EntityAttachment entityAttachment, int i, float f) {
-        List<Vec3> list = this.attachments.get(entityAttachment);
-        return i >= 0 && i < list.size() ? transformPoint(list.get(i), f) : null;
+    public @Nullable Vec3 getNullable(final EntityAttachment attachment, final int index, final float rotY) {
+        List<Vec3> points = this.attachments.get(attachment);
+        return index >= 0 && index < points.size() ? transformPoint(points.get(index), rotY) : null;
     }
 
-    public Vec3 get(EntityAttachment entityAttachment, int i, float f) {
-        Vec3 vec3 = this.getNullable(entityAttachment, i, f);
-        if (vec3 == null) {
-            throw new IllegalStateException("Had no attachment point of type: " + entityAttachment + " for index: " + i);
+    public Vec3 get(final EntityAttachment attachment, final int index, final float rotY) {
+        Vec3 point = this.getNullable(attachment, index, rotY);
+        if (point == null) {
+            throw new IllegalStateException("Had no attachment point of type: " + attachment + " for index: " + index);
         } else {
-            return vec3;
+            return point;
         }
     }
 
-    public Vec3 getAverage(EntityAttachment entityAttachment) {
-        List<Vec3> list = this.attachments.get(entityAttachment);
-        if (list != null && !list.isEmpty()) {
-            Vec3 vec3 = Vec3.ZERO;
+    public Vec3 getAverage(final EntityAttachment attachment) {
+        List<Vec3> points = this.attachments.get(attachment);
+        if (points != null && !points.isEmpty()) {
+            Vec3 sum = Vec3.ZERO;
 
-            for (Vec3 vec32 : list) {
-                vec3 = vec3.add(vec32);
+            for (Vec3 point : points) {
+                sum = sum.add(point);
             }
 
-            return vec3.scale(1.0F / list.size());
+            return sum.scale(1.0F / points.size());
         } else {
             throw new IllegalStateException("No attachment points of type: PASSENGER");
         }
     }
 
-    public Vec3 getClamped(EntityAttachment entityAttachment, int i, float f) {
-        List<Vec3> list = this.attachments.get(entityAttachment);
-        if (list.isEmpty()) {
-            throw new IllegalStateException("Had no attachment points of type: " + entityAttachment);
+    public Vec3 getClamped(final EntityAttachment attachment, final int index, final float rotY) {
+        List<Vec3> points = this.attachments.get(attachment);
+        if (points.isEmpty()) {
+            throw new IllegalStateException("Had no attachment points of type: " + attachment);
         }
 
-        Vec3 vec3 = list.get(Mth.clamp(i, 0, list.size() - 1));
-        return transformPoint(vec3, f);
+        Vec3 point = points.get(Mth.clamp(index, 0, points.size() - 1));
+        return transformPoint(point, rotY);
     }
 
-    private static Vec3 transformPoint(Vec3 vec3, float f) {
-        return vec3.yRot(-f * (float) (Math.PI / 180.0));
+    private static Vec3 transformPoint(final Vec3 point, final float rotY) {
+        return point.yRot(-rotY * (float) (Math.PI / 180.0));
     }
 
     public static class Builder {
         private final Map<EntityAttachment, List<Vec3>> attachments = new EnumMap<>(EntityAttachment.class);
 
-        Builder() {
+        private Builder() {
         }
 
-        public EntityAttachments.Builder attach(EntityAttachment entityAttachment, float f, float g, float h) {
-            return this.attach(entityAttachment, new Vec3(f, g, h));
+        public EntityAttachments.Builder attach(final EntityAttachment attachment, final float x, final float y, final float z) {
+            return this.attach(attachment, new Vec3(x, y, z));
         }
 
-        public EntityAttachments.Builder attach(EntityAttachment entityAttachment, Vec3 vec3) {
-            this.attachments.computeIfAbsent(entityAttachment, entityAttachmentx -> new ArrayList<>(1)).add(vec3);
+        public EntityAttachments.Builder attach(final EntityAttachment attachment, final Vec3 point) {
+            this.attachments.computeIfAbsent(attachment, a -> new ArrayList<>(1)).add(point);
             return this;
         }
 
-        public EntityAttachments build(float f, float g) {
-            Map<EntityAttachment, List<Vec3>> map = Util.makeEnumMap(EntityAttachment.class, entityAttachment -> {
-                List<Vec3> list = this.attachments.get(entityAttachment);
-                return list == null ? entityAttachment.createFallbackPoints(f, g) : List.copyOf(list);
+        public EntityAttachments build(final float width, final float height) {
+            Map<EntityAttachment, List<Vec3>> attachments = Util.makeEnumMap(EntityAttachment.class, attachment -> {
+                List<Vec3> points = this.attachments.get(attachment);
+                return points == null ? attachment.createFallbackPoints(width, height) : List.copyOf(points);
             });
-            return new EntityAttachments(map);
+            return new EntityAttachments(attachments);
         }
     }
 }

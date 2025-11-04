@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Optional;
 
 public class FurnaceRecipeFix extends DataFix {
-    public FurnaceRecipeFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public FurnaceRecipeFix(final Schema schema, final boolean changesType) {
+        super(schema, changesType);
     }
 
     @Override
@@ -25,54 +25,56 @@ public class FurnaceRecipeFix extends DataFix {
         return this.cap(this.getOutputSchema().getTypeRaw(References.RECIPE));
     }
 
-    private <R> TypeRewriteRule cap(Type<R> type) {
-        Type<Pair<Either<Pair<List<Pair<R, Integer>>, Dynamic<?>>, Unit>, Dynamic<?>>> type2 = DSL.and(
-            DSL.optional(DSL.field("RecipesUsed", DSL.and(DSL.compoundList(type, DSL.intType()), DSL.remainderType()))), DSL.remainderType()
+    private <R> TypeRewriteRule cap(final Type<R> recipeType) {
+        Type<Pair<Either<Pair<List<Pair<R, Integer>>, Dynamic<?>>, Unit>, Dynamic<?>>> replacedType = DSL.and(
+            DSL.optional(DSL.field("RecipesUsed", DSL.and(DSL.compoundList(recipeType, DSL.intType()), DSL.remainderType()))), DSL.remainderType()
         );
-        OpticFinder<?> opticFinder = DSL.namedChoice("minecraft:furnace", this.getInputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:furnace"));
-        OpticFinder<?> opticFinder2 = DSL.namedChoice(
+        OpticFinder<?> oldFurnaceFinder = DSL.namedChoice(
+            "minecraft:furnace", this.getInputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:furnace")
+        );
+        OpticFinder<?> oldBlastFurnaceFinder = DSL.namedChoice(
             "minecraft:blast_furnace", this.getInputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:blast_furnace")
         );
-        OpticFinder<?> opticFinder3 = DSL.namedChoice("minecraft:smoker", this.getInputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:smoker"));
-        Type<?> type3 = this.getOutputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:furnace");
-        Type<?> type4 = this.getOutputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:blast_furnace");
-        Type<?> type5 = this.getOutputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:smoker");
-        Type<?> type6 = this.getInputSchema().getType(References.BLOCK_ENTITY);
-        Type<?> type7 = this.getOutputSchema().getType(References.BLOCK_ENTITY);
+        OpticFinder<?> oldSmokerFinder = DSL.namedChoice("minecraft:smoker", this.getInputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:smoker"));
+        Type<?> newFurnaceType = this.getOutputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:furnace");
+        Type<?> newBlastFurnaceFinder = this.getOutputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:blast_furnace");
+        Type<?> newSmokerFinder = this.getOutputSchema().getChoiceType(References.BLOCK_ENTITY, "minecraft:smoker");
+        Type<?> oldEntityType = this.getInputSchema().getType(References.BLOCK_ENTITY);
+        Type<?> newEntityType = this.getOutputSchema().getType(References.BLOCK_ENTITY);
         return this.fixTypeEverywhereTyped(
             "FurnaceRecipesFix",
-            type6,
-            type7,
-            typed -> typed.updateTyped(opticFinder, type3, typedx -> this.updateFurnaceContents(type, type2, typedx))
-                .updateTyped(opticFinder2, type4, typedx -> this.updateFurnaceContents(type, type2, typedx))
-                .updateTyped(opticFinder3, type5, typedx -> this.updateFurnaceContents(type, type2, typedx))
+            oldEntityType,
+            newEntityType,
+            input -> input.updateTyped(oldFurnaceFinder, newFurnaceType, furnace -> this.updateFurnaceContents(recipeType, replacedType, furnace))
+                .updateTyped(oldBlastFurnaceFinder, newBlastFurnaceFinder, blastFurnace -> this.updateFurnaceContents(recipeType, replacedType, blastFurnace))
+                .updateTyped(oldSmokerFinder, newSmokerFinder, smoker -> this.updateFurnaceContents(recipeType, replacedType, smoker))
         );
     }
 
     private <R> Typed<?> updateFurnaceContents(
-        Type<R> type, Type<Pair<Either<Pair<List<Pair<R, Integer>>, Dynamic<?>>, Unit>, Dynamic<?>>> type2, Typed<?> typed
+        final Type<R> recipeType, final Type<Pair<Either<Pair<List<Pair<R, Integer>>, Dynamic<?>>, Unit>, Dynamic<?>>> replacedType, final Typed<?> input
     ) {
-        Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
-        int i = dynamic.get("RecipesUsedSize").asInt(0);
-        dynamic = dynamic.remove("RecipesUsedSize");
-        List<Pair<R, Integer>> list = Lists.newArrayList();
+        Dynamic<?> tag = input.getOrCreate(DSL.remainderFinder());
+        int recipesUsedSize = tag.get("RecipesUsedSize").asInt(0);
+        tag = tag.remove("RecipesUsedSize");
+        List<Pair<R, Integer>> results = Lists.newArrayList();
 
-        for (int j = 0; j < i; j++) {
-            String string = "RecipeLocation" + j;
-            String string2 = "RecipeAmount" + j;
-            Optional<? extends Dynamic<?>> optional = dynamic.get(string).result();
-            int k = dynamic.get(string2).asInt(0);
-            if (k > 0) {
-                optional.ifPresent(dynamicx -> {
-                    Optional<? extends Pair<R, ? extends Dynamic<?>>> optionalx = type.read(dynamicx).result();
-                    optionalx.ifPresent(pair -> list.add(Pair.of(pair.getFirst(), k)));
+        for (int i = 0; i < recipesUsedSize; i++) {
+            String locationKey = "RecipeLocation" + i;
+            String amountKey = "RecipeAmount" + i;
+            Optional<? extends Dynamic<?>> maybeLocation = tag.get(locationKey).result();
+            int amount = tag.get(amountKey).asInt(0);
+            if (amount > 0) {
+                maybeLocation.ifPresent(location -> {
+                    Optional<? extends Pair<R, ? extends Dynamic<?>>> parseResult = recipeType.read((Dynamic<?>)location).result();
+                    parseResult.ifPresent(r -> results.add(Pair.of(r.getFirst(), amount)));
                 });
             }
 
-            dynamic = dynamic.remove(string).remove(string2);
+            tag = tag.remove(locationKey).remove(amountKey);
         }
 
-        return typed.set(DSL.remainderFinder(), type2, Pair.of(Either.left(Pair.of(list, dynamic.emptyMap())), dynamic));
+        return input.set(DSL.remainderFinder(), replacedType, Pair.of(Either.left(Pair.of(results, tag.emptyMap())), tag));
     }
 }
 

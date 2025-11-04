@@ -7,22 +7,22 @@ import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 
-public record AttributeModifier(ResourceLocation id, double amount, AttributeModifier.Operation operation) {
+public record AttributeModifier(Identifier id, double amount, AttributeModifier.Operation operation) {
     public static final MapCodec<AttributeModifier> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ResourceLocation.CODEC.fieldOf("id").forGetter(AttributeModifier::id),
+        i -> i.group(
+                Identifier.CODEC.fieldOf("id").forGetter(AttributeModifier::id),
                 Codec.DOUBLE.fieldOf("amount").forGetter(AttributeModifier::amount),
                 AttributeModifier.Operation.CODEC.fieldOf("operation").forGetter(AttributeModifier::operation)
             )
-            .apply(instance, AttributeModifier::new)
+            .apply(i, AttributeModifier::new)
     );
     public static final Codec<AttributeModifier> CODEC = MAP_CODEC.codec();
     public static final StreamCodec<ByteBuf, AttributeModifier> STREAM_CODEC = StreamCodec.composite(
-        ResourceLocation.STREAM_CODEC,
+        Identifier.STREAM_CODEC,
         AttributeModifier::id,
         ByteBufCodecs.DOUBLE,
         AttributeModifier::amount,
@@ -31,8 +31,8 @@ public record AttributeModifier(ResourceLocation id, double amount, AttributeMod
         AttributeModifier::new
     );
 
-    public boolean is(ResourceLocation resourceLocation) {
-        return resourceLocation.equals(this.id);
+    public boolean is(final Identifier id) {
+        return id.equals(this.id);
     }
 
     public enum Operation implements StringRepresentable {
@@ -48,9 +48,9 @@ public record AttributeModifier(ResourceLocation id, double amount, AttributeMod
         private final String name;
         private final int id;
 
-        Operation(final String string, final int i) {
-            this.name = string;
-            this.id = i;
+        Operation(final String name, final int id) {
+            this.name = name;
+            this.id = id;
         }
 
         public int id() {

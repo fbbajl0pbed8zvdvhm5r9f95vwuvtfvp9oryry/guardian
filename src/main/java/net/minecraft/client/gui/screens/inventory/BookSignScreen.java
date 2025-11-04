@@ -32,32 +32,32 @@ public class BookSignScreen extends Screen {
     private EditBox titleBox;
     private String titleValue = "";
 
-    public BookSignScreen(BookEditScreen bookEditScreen, Player player, InteractionHand interactionHand, List<String> list) {
+    public BookSignScreen(final BookEditScreen bookEditScreen, final Player owner, final InteractionHand hand, final List<String> pages) {
         super(TITLE);
         this.bookEditScreen = bookEditScreen;
-        this.owner = player;
-        this.hand = interactionHand;
-        this.pages = list;
-        this.ownerText = Component.translatable("book.byAuthor", player.getName()).withStyle(ChatFormatting.DARK_GRAY);
+        this.owner = owner;
+        this.hand = hand;
+        this.pages = pages;
+        this.ownerText = Component.translatable("book.byAuthor", owner.getName()).withStyle(ChatFormatting.DARK_GRAY);
     }
 
     @Override
     protected void init() {
-        Button button = Button.builder(Component.translatable("book.finalizeButton"), buttonx -> {
+        Button finalizeButton = Button.builder(Component.translatable("book.finalizeButton"), button -> {
             this.saveChanges();
             this.minecraft.setScreen(null);
         }).bounds(this.width / 2 - 100, 196, 98, 20).build();
-        button.active = false;
+        finalizeButton.active = false;
         this.titleBox = this.addRenderableWidget(new EditBox(this.minecraft.font, (this.width - 114) / 2 - 3, 50, 114, 20, TITLE_EDIT_BOX));
         this.titleBox.setMaxLength(15);
         this.titleBox.setBordered(false);
         this.titleBox.setCentered(true);
         this.titleBox.setTextColor(-16777216);
         this.titleBox.setTextShadow(false);
-        this.titleBox.setResponder(string -> button.active = !StringUtil.isBlank(string));
+        this.titleBox.setResponder(value -> finalizeButton.active = !StringUtil.isBlank(value));
         this.titleBox.setValue(this.titleValue);
-        this.addRenderableWidget(button);
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, buttonx -> {
+        this.addRenderableWidget(finalizeButton);
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> {
             this.titleValue = this.titleBox.getValue();
             this.minecraft.setScreen(this.bookEditScreen);
         }).bounds(this.width / 2 + 2, 196, 98, 20).build());
@@ -69,8 +69,8 @@ public class BookSignScreen extends Screen {
     }
 
     private void saveChanges() {
-        int i = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().getSelectedSlot() : 40;
-        this.minecraft.getConnection().send(new ServerboundEditBookPacket(i, this.pages, Optional.of(this.titleBox.getValue().trim())));
+        int slot = this.hand == InteractionHand.MAIN_HAND ? this.owner.getInventory().getSelectedSlot() : 40;
+        this.minecraft.getConnection().send(new ServerboundEditBookPacket(slot, this.pages, Optional.of(this.titleBox.getValue().trim())));
     }
 
     @Override
@@ -79,32 +79,32 @@ public class BookSignScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (this.titleBox.isFocused() && !this.titleBox.getValue().isEmpty() && keyEvent.isConfirmation()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.titleBox.isFocused() && !this.titleBox.getValue().isEmpty() && event.isConfirmation()) {
             this.saveChanges();
             this.minecraft.setScreen(null);
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        int k = (this.width - 192) / 2;
-        int l = 2;
-        int m = this.font.width(EDIT_TITLE_LABEL);
-        guiGraphics.drawString(this.font, EDIT_TITLE_LABEL, k + 36 + (114 - m) / 2, 34, -16777216, false);
-        int n = this.font.width(this.ownerText);
-        guiGraphics.drawString(this.font, this.ownerText, k + 36 + (114 - n) / 2, 60, -16777216, false);
-        guiGraphics.drawWordWrap(this.font, FINALIZE_WARNING_LABEL, k + 36, 82, 114, -16777216, false);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        int xo = (this.width - 192) / 2;
+        int yo = 2;
+        int titleHeaderWidth = this.font.width(EDIT_TITLE_LABEL);
+        graphics.drawString(this.font, EDIT_TITLE_LABEL, xo + 36 + (114 - titleHeaderWidth) / 2, 34, -16777216, false);
+        int nameWidth = this.font.width(this.ownerText);
+        graphics.drawString(this.font, this.ownerText, xo + 36 + (114 - nameWidth) / 2, 60, -16777216, false);
+        graphics.drawWordWrap(this.font, FINALIZE_WARNING_LABEL, xo + 36, 82, 114, -16777216, false);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.renderBackground(guiGraphics, i, j, f);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.renderBackground(graphics, mouseX, mouseY, a);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, BookViewScreen.BOOK_LOCATION, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
     }
 }
 

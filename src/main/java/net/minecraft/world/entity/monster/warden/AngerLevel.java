@@ -1,9 +1,9 @@
 package net.minecraft.world.entity.monster.warden;
 
 import java.util.Arrays;
-import net.minecraft.Util;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Util;
 
 public enum AngerLevel {
     CALM(0, SoundEvents.WARDEN_AMBIENT, SoundEvents.WARDEN_LISTENING),
@@ -11,16 +11,16 @@ public enum AngerLevel {
     ANGRY(80, SoundEvents.WARDEN_ANGRY, SoundEvents.WARDEN_LISTENING_ANGRY);
 
     private static final AngerLevel[] SORTED_LEVELS = Util.make(
-        values(), angerLevels -> Arrays.sort(angerLevels, (angerLevel, angerLevel2) -> Integer.compare(angerLevel2.minimumAnger, angerLevel.minimumAnger))
+        values(), values -> Arrays.sort(values, (a, b) -> Integer.compare(b.minimumAnger, a.minimumAnger))
     );
     private final int minimumAnger;
     private final SoundEvent ambientSound;
     private final SoundEvent listeningSound;
 
-    AngerLevel(final int i, final SoundEvent soundEvent, final SoundEvent soundEvent2) {
-        this.minimumAnger = i;
-        this.ambientSound = soundEvent;
-        this.listeningSound = soundEvent2;
+    AngerLevel(final int minimumAnger, final SoundEvent ambientSound, final SoundEvent listeningSound) {
+        this.minimumAnger = minimumAnger;
+        this.ambientSound = ambientSound;
+        this.listeningSound = listeningSound;
     }
 
     public int getMinimumAnger() {
@@ -35,10 +35,10 @@ public enum AngerLevel {
         return this.listeningSound;
     }
 
-    public static AngerLevel byAnger(int i) {
-        for (AngerLevel angerLevel : SORTED_LEVELS) {
-            if (i >= angerLevel.minimumAnger) {
-                return angerLevel;
+    public static AngerLevel byAnger(final int anger) {
+        for (AngerLevel level : SORTED_LEVELS) {
+            if (anger >= level.minimumAnger) {
+                return level;
             }
         }
 

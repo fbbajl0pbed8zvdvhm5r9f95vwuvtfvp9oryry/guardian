@@ -22,7 +22,7 @@ public record NoiseRouter(
     DensityFunction veinGap
 ) {
     public static final Codec<NoiseRouter> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 field("barrier", NoiseRouter::barrierNoise),
                 field("fluid_level_floodedness", NoiseRouter::fluidLevelFloodednessNoise),
                 field("fluid_level_spread", NoiseRouter::fluidLevelSpreadNoise),
@@ -39,14 +39,14 @@ public record NoiseRouter(
                 field("vein_ridged", NoiseRouter::veinRidged),
                 field("vein_gap", NoiseRouter::veinGap)
             )
-            .apply(instance, NoiseRouter::new)
+            .apply(i, NoiseRouter::new)
     );
 
-    private static RecordCodecBuilder<NoiseRouter, DensityFunction> field(String string, Function<NoiseRouter, DensityFunction> function) {
-        return DensityFunction.HOLDER_HELPER_CODEC.fieldOf(string).forGetter(function);
+    private static RecordCodecBuilder<NoiseRouter, DensityFunction> field(final String name, final Function<NoiseRouter, DensityFunction> getter) {
+        return DensityFunction.HOLDER_HELPER_CODEC.fieldOf(name).forGetter(getter);
     }
 
-    public NoiseRouter mapAll(DensityFunction.Visitor visitor) {
+    public NoiseRouter mapAll(final DensityFunction.Visitor visitor) {
         return new NoiseRouter(
             this.barrierNoise.mapAll(visitor),
             this.fluidLevelFloodednessNoise.mapAll(visitor),

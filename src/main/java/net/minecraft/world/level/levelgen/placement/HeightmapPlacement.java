@@ -9,25 +9,24 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class HeightmapPlacement extends PlacementModifier {
     public static final MapCodec<HeightmapPlacement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Heightmap.Types.CODEC.fieldOf("heightmap").forGetter(heightmapPlacement -> heightmapPlacement.heightmap))
-            .apply(instance, HeightmapPlacement::new)
+        i -> i.group(Heightmap.Types.CODEC.fieldOf("heightmap").forGetter(c -> c.heightmap)).apply(i, HeightmapPlacement::new)
     );
     private final Heightmap.Types heightmap;
 
-    private HeightmapPlacement(Heightmap.Types types) {
-        this.heightmap = types;
+    private HeightmapPlacement(final Heightmap.Types heightmap) {
+        this.heightmap = heightmap;
     }
 
-    public static HeightmapPlacement onHeightmap(Heightmap.Types types) {
-        return new HeightmapPlacement(types);
+    public static HeightmapPlacement onHeightmap(final Heightmap.Types heightmap) {
+        return new HeightmapPlacement(heightmap);
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getZ();
-        int k = placementContext.getHeight(this.heightmap, i, j);
-        return k > placementContext.getMinY() ? Stream.of(new BlockPos(i, k, j)) : Stream.of();
+    public Stream<BlockPos> getPositions(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        int x = origin.getX();
+        int z = origin.getZ();
+        int height = context.getHeight(this.heightmap, x, z);
+        return height > context.getMinY() ? Stream.of(new BlockPos(x, height, z)) : Stream.of();
     }
 
     @Override

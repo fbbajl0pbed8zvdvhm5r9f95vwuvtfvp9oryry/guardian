@@ -29,19 +29,19 @@ public class ReloadableServerResources {
     private final List<Registry.PendingTags<?>> postponedTags;
 
     private ReloadableServerResources(
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-        HolderLookup.Provider provider,
-        FeatureFlagSet featureFlagSet,
-        Commands.CommandSelection commandSelection,
-        List<Registry.PendingTags<?>> list,
-        PermissionSet permissionSet
+        final LayeredRegistryAccess<RegistryLayer> fullLayers,
+        final HolderLookup.Provider loadingContext,
+        final FeatureFlagSet enabledFeatures,
+        final Commands.CommandSelection commandSelection,
+        final List<Registry.PendingTags<?>> postponedTags,
+        final PermissionSet functionCompilationPermissions
     ) {
-        this.fullRegistryHolder = new ReloadableServerRegistries.Holder(layeredRegistryAccess.compositeAccess());
-        this.postponedTags = list;
-        this.recipes = new RecipeManager(provider);
-        this.commands = new Commands(commandSelection, CommandBuildContext.simple(provider, featureFlagSet));
-        this.advancements = new ServerAdvancementManager(provider);
-        this.functionLibrary = new ServerFunctionLibrary(permissionSet, this.commands.getDispatcher());
+        this.fullRegistryHolder = new ReloadableServerRegistries.Holder(fullLayers.compositeAccess());
+        this.postponedTags = postponedTags;
+        this.recipes = new RecipeManager(loadingContext);
+        this.commands = new Commands(commandSelection, CommandBuildContext.simple(loadingContext, enabledFeatures));
+        this.advancements = new ServerAdvancementManager(loadingContext);
+        this.functionLibrary = new ServerFunctionLibrary(functionCompilationPermissions, this.commands.getDispatcher());
     }
 
     public ServerFunctionLibrary getFunctionLibrary() {
@@ -69,26 +69,31 @@ public class ReloadableServerResources {
     }
 
     public static CompletableFuture<ReloadableServerResources> loadResources(
-        ResourceManager resourceManager,
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-        List<Registry.PendingTags<?>> list,
-        FeatureFlagSet featureFlagSet,
-        Commands.CommandSelection commandSelection,
-        PermissionSet permissionSet,
-        Executor executor,
-        Executor executor2
+        final ResourceManager resourceManager,
+        final LayeredRegistryAccess<RegistryLayer> contextLayers,
+        final List<Registry.PendingTags<?>> updatedContextTags,
+        final FeatureFlagSet enabledFeatures,
+        final Commands.CommandSelection commandSelection,
+        final PermissionSet functionCompilationPermissions,
+        final Executor backgroundExecutor,
+        final Executor mainThreadExecutor
     ) {
-        return ReloadableServerRegistries.reload(layeredRegistryAccess, list, resourceManager, executor)
+        return ReloadableServerRegistries.reload(contextLayers, updatedContextTags, resourceManager, backgroundExecutor)
             .thenCompose(
-                loadResult -> {
-                    ReloadableServerResources reloadableServerResources = new ReloadableServerResources(
-                        loadResult.layers(), loadResult.lookupWithUpdatedTags(), featureFlagSet, commandSelection, list, permissionSet
+                fullRegistries -> {
+                    ReloadableServerResources result = new ReloadableServerResources(
+                        fullRegistries.layers(),
+                        fullRegistries.lookupWithUpdatedTags(),
+                        enabledFeatures,
+                        commandSelection,
+                        updatedContextTags,
+                        functionCompilationPermissions
                     );
                     return SimpleReloadInstance.create(
-                            resourceManager, reloadableServerResources.listeners(), executor, executor2, DATA_RELOAD_INITIAL_TASK, LOGGER.isDebugEnabled()
+                            resourceManager, result.listeners(), backgroundExecutor, mainThreadExecutor, DATA_RELOAD_INITIAL_TASK, LOGGER.isDebugEnabled()
                         )
                         .done()
-                        .thenApply(object -> reloadableServerResources);
+                        .thenApply(ignore -> result);
                 }
             );
     }

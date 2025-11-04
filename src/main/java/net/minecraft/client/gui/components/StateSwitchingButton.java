@@ -13,17 +13,17 @@ public class StateSwitchingButton extends AbstractWidget {
     protected @Nullable WidgetSprites sprites;
     protected boolean isStateTriggered;
 
-    public StateSwitchingButton(int i, int j, int k, int l, boolean bl) {
-        super(i, j, k, l, CommonComponents.EMPTY);
-        this.isStateTriggered = bl;
+    public StateSwitchingButton(final int x, final int y, final int width, final int height, final boolean isStateTriggered) {
+        super(x, y, width, height, CommonComponents.EMPTY);
+        this.isStateTriggered = isStateTriggered;
     }
 
-    public void initTextureValues(WidgetSprites widgetSprites) {
-        this.sprites = widgetSprites;
+    public void initTextureValues(final WidgetSprites sprites) {
+        this.sprites = sprites;
     }
 
-    public void setStateTriggered(boolean bl) {
-        this.isStateTriggered = bl;
+    public void setStateTriggered(final boolean isStateTriggered) {
+        this.isStateTriggered = isStateTriggered;
     }
 
     public boolean isStateTriggered() {
@@ -31,14 +31,14 @@ public class StateSwitchingButton extends AbstractWidget {
     }
 
     @Override
-    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        this.defaultButtonNarrationText(narrationElementOutput);
+    public void updateWidgetNarration(final NarrationElementOutput output) {
+        this.defaultButtonNarrationText(output);
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.sprites != null) {
-            guiGraphics.blitSprite(
+            graphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
                 this.sprites.get(this.isStateTriggered, this.isHoveredOrFocused()),
                 this.getX(),

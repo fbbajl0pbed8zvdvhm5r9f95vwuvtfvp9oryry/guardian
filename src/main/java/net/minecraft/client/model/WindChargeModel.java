@@ -19,18 +19,18 @@ public class WindChargeModel extends EntityModel<EntityRenderState> {
     private final ModelPart windCharge;
     private final ModelPart wind;
 
-    public WindChargeModel(ModelPart modelPart) {
-        super(modelPart, RenderTypes::entityTranslucent);
-        this.bone = modelPart.getChild("bone");
+    public WindChargeModel(final ModelPart root) {
+        super(root, RenderTypes::entityTranslucent);
+        this.bone = root.getChild("bone");
         this.wind = this.bone.getChild("wind");
         this.windCharge = this.bone.getChild("wind_charge");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-        partDefinition2.addOrReplaceChild(
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+        PartDefinition bone = partdefinition.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        bone.addOrReplaceChild(
             "wind",
             CubeListBuilder.create()
                 .texOffs(15, 20)
@@ -39,18 +39,18 @@ public class WindChargeModel extends EntityModel<EntityRenderState> {
                 .addBox(-3.0F, -2.0F, -3.0F, 6.0F, 4.0F, 6.0F, new CubeDeformation(0.0F)),
             PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, -0.7854F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        bone.addOrReplaceChild(
             "wind_charge",
             CubeListBuilder.create().texOffs(0, 0).addBox(-2.0F, -2.0F, -2.0F, 4.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)),
             PartPose.offset(0.0F, 0.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return LayerDefinition.create(meshdefinition, 64, 32);
     }
 
-    public void setupAnim(EntityRenderState entityRenderState) {
-        super.setupAnim(entityRenderState);
-        this.windCharge.yRot = -entityRenderState.ageInTicks * 16.0F * (float) (Math.PI / 180.0);
-        this.wind.yRot = entityRenderState.ageInTicks * 16.0F * (float) (Math.PI / 180.0);
+    public void setupAnim(final EntityRenderState state) {
+        super.setupAnim(state);
+        this.windCharge.yRot = -state.ageInTicks * 16.0F * (float) (Math.PI / 180.0);
+        this.wind.yRot = state.ageInTicks * 16.0F * (float) (Math.PI / 180.0);
     }
 }
 

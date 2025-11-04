@@ -12,19 +12,19 @@ public class ClientboundProjectilePowerPacket implements Packet<ClientGamePacket
     private final int id;
     private final double accelerationPower;
 
-    public ClientboundProjectilePowerPacket(int i, double d) {
-        this.id = i;
-        this.accelerationPower = d;
+    public ClientboundProjectilePowerPacket(final int id, final double accelerationPower) {
+        this.id = id;
+        this.accelerationPower = accelerationPower;
     }
 
-    private ClientboundProjectilePowerPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
-        this.accelerationPower = friendlyByteBuf.readDouble();
+    private ClientboundProjectilePowerPacket(final FriendlyByteBuf input) {
+        this.id = input.readVarInt();
+        this.accelerationPower = input.readDouble();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.id);
-        friendlyByteBuf.writeDouble(this.accelerationPower);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.id);
+        output.writeDouble(this.accelerationPower);
     }
 
     @Override
@@ -32,8 +32,8 @@ public class ClientboundProjectilePowerPacket implements Packet<ClientGamePacket
         return GamePacketTypes.CLIENTBOUND_PROJECTILE_POWER;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleProjectilePowerPacket(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleProjectilePowerPacket(this);
     }
 
     public int getId() {

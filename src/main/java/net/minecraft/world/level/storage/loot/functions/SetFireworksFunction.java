@@ -14,37 +14,39 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetFireworksFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetFireworksFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    ListOperation.StandAlone.codec(FireworkExplosion.CODEC, 256)
-                        .optionalFieldOf("explosions")
-                        .forGetter(setFireworksFunction -> setFireworksFunction.explosions),
-                    ExtraCodecs.UNSIGNED_BYTE.optionalFieldOf("flight_duration").forGetter(setFireworksFunction -> setFireworksFunction.flightDuration)
+                i.group(
+                    ListOperation.StandAlone.codec(FireworkExplosion.CODEC, 256).optionalFieldOf("explosions").forGetter(f -> f.explosions),
+                    ExtraCodecs.UNSIGNED_BYTE.optionalFieldOf("flight_duration").forGetter(f -> f.flightDuration)
                 )
             )
-            .apply(instance, SetFireworksFunction::new)
+            .apply(i, SetFireworksFunction::new)
     );
     public static final Fireworks DEFAULT_VALUE = new Fireworks(0, List.of());
     private final Optional<ListOperation.StandAlone<FireworkExplosion>> explosions;
     private final Optional<Integer> flightDuration;
 
-    protected SetFireworksFunction(List<LootItemCondition> list, Optional<ListOperation.StandAlone<FireworkExplosion>> optional, Optional<Integer> optional2) {
-        super(list);
-        this.explosions = optional;
-        this.flightDuration = optional2;
+    protected SetFireworksFunction(
+        final List<LootItemCondition> predicates,
+        final Optional<ListOperation.StandAlone<FireworkExplosion>> explosions,
+        final Optional<Integer> flightDuration
+    ) {
+        super(predicates);
+        this.explosions = explosions;
+        this.flightDuration = flightDuration;
     }
 
     @Override
-    protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    protected ItemStack run(final ItemStack itemStack, final LootContext context) {
         itemStack.update(DataComponents.FIREWORKS, DEFAULT_VALUE, this::apply);
         return itemStack;
     }
 
-    private Fireworks apply(Fireworks fireworks) {
+    private Fireworks apply(final Fireworks old) {
         return new Fireworks(
-            this.flightDuration.orElseGet(fireworks::flightDuration),
-            this.explosions.<List<FireworkExplosion>>map(standAlone -> standAlone.apply(fireworks.explosions())).orElse(fireworks.explosions())
+            this.flightDuration.orElseGet(old::flightDuration),
+            this.explosions.<List<FireworkExplosion>>map(operation -> operation.apply(old.explosions())).orElse(old.explosions())
         );
     }
 

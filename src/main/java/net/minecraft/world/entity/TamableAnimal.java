@@ -39,34 +39,34 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     );
     private boolean orderedToSit = false;
 
-    protected TamableAnimal(EntityType<? extends TamableAnimal> entityType, Level level) {
-        super(entityType, level);
+    protected TamableAnimal(final EntityType<? extends TamableAnimal> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_FLAGS_ID, (byte)0);
-        builder.define(DATA_OWNERUUID_ID, Optional.empty());
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_FLAGS_ID, (byte)0);
+        entityData.define(DATA_OWNERUUID_ID, Optional.empty());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        EntityReference<LivingEntity> entityReference = this.getOwnerReference();
-        EntityReference.store(entityReference, valueOutput, "Owner");
-        valueOutput.putBoolean("Sitting", this.orderedToSit);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        EntityReference<LivingEntity> owner = this.getOwnerReference();
+        EntityReference.store(owner, output, "Owner");
+        output.putBoolean("Sitting", this.orderedToSit);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        EntityReference<LivingEntity> entityReference = EntityReference.readWithOldOwnerConversion(valueInput, "Owner", this.level());
-        if (entityReference != null) {
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        EntityReference<LivingEntity> owner = EntityReference.readWithOldOwnerConversion(input, "Owner", this.level());
+        if (owner != null) {
             try {
-                this.entityData.set(DATA_OWNERUUID_ID, Optional.of(entityReference));
+                this.entityData.set(DATA_OWNERUUID_ID, Optional.of(owner));
                 this.setTame(true, false);
-            } catch (Throwable throwable) {
+            } catch (Throwable ignored) {
                 this.setTame(false, true);
             }
         } else {
@@ -74,7 +74,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             this.setTame(false, true);
         }
 
-        this.orderedToSit = valueInput.getBooleanOr("Sitting", false);
+        this.orderedToSit = input.getBooleanOr("Sitting", false);
         this.setInSittingPose(this.orderedToSit);
     }
 
@@ -83,28 +83,28 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return true;
     }
 
-    protected void spawnTamingParticles(boolean bl) {
-        ParticleOptions particleOptions = ParticleTypes.HEART;
-        if (!bl) {
-            particleOptions = ParticleTypes.SMOKE;
+    protected void spawnTamingParticles(final boolean success) {
+        ParticleOptions particle = ParticleTypes.HEART;
+        if (!success) {
+            particle = ParticleTypes.SMOKE;
         }
 
         for (int i = 0; i < 7; i++) {
-            double d = this.random.nextGaussian() * 0.02;
-            double e = this.random.nextGaussian() * 0.02;
-            double f = this.random.nextGaussian() * 0.02;
-            this.level().addParticle(particleOptions, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
+            double xa = this.random.nextGaussian() * 0.02;
+            double ya = this.random.nextGaussian() * 0.02;
+            double za = this.random.nextGaussian() * 0.02;
+            this.level().addParticle(particle, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), xa, ya, za);
         }
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 7) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 7) {
             this.spawnTamingParticles(true);
-        } else if (b == 6) {
+        } else if (id == 6) {
             this.spawnTamingParticles(false);
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
@@ -112,15 +112,15 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return (this.entityData.get(DATA_FLAGS_ID) & 4) != 0;
     }
 
-    public void setTame(boolean bl, boolean bl2) {
-        byte b = this.entityData.get(DATA_FLAGS_ID);
-        if (bl) {
-            this.entityData.set(DATA_FLAGS_ID, (byte)(b | 4));
+    public void setTame(final boolean isTame, final boolean includeSideEffects) {
+        byte current = this.entityData.get(DATA_FLAGS_ID);
+        if (isTame) {
+            this.entityData.set(DATA_FLAGS_ID, (byte)(current | 4));
         } else {
-            this.entityData.set(DATA_FLAGS_ID, (byte)(b & -5));
+            this.entityData.set(DATA_FLAGS_ID, (byte)(current & -5));
         }
 
-        if (bl2) {
+        if (includeSideEffects) {
             this.applyTamingSideEffects();
         }
     }
@@ -132,12 +132,12 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
     }
 
-    public void setInSittingPose(boolean bl) {
-        byte b = this.entityData.get(DATA_FLAGS_ID);
-        if (bl) {
-            this.entityData.set(DATA_FLAGS_ID, (byte)(b | 1));
+    public void setInSittingPose(final boolean value) {
+        byte current = this.entityData.get(DATA_FLAGS_ID);
+        if (value) {
+            this.entityData.set(DATA_FLAGS_ID, (byte)(current | 1));
         } else {
-            this.entityData.set(DATA_FLAGS_ID, (byte)(b & -2));
+            this.entityData.set(DATA_FLAGS_ID, (byte)(current & -2));
         }
     }
 
@@ -146,15 +146,15 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
     }
 
-    public void setOwner(@Nullable LivingEntity livingEntity) {
-        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(livingEntity).map(EntityReference::of));
+    public void setOwner(final @Nullable LivingEntity owner) {
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(owner).map(EntityReference::of));
     }
 
-    public void setOwnerReference(@Nullable EntityReference<LivingEntity> entityReference) {
-        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(entityReference));
+    public void setOwnerReference(final @Nullable EntityReference<LivingEntity> owner) {
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(owner));
     }
 
-    public void tame(Player player) {
+    public void tame(final Player player) {
         this.setTame(true, true);
         this.setOwner(player);
         if (player instanceof ServerPlayer serverPlayer) {
@@ -163,29 +163,29 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     }
 
     @Override
-    public boolean canAttack(LivingEntity livingEntity) {
-        return this.isOwnedBy(livingEntity) ? false : super.canAttack(livingEntity);
+    public boolean canAttack(final LivingEntity target) {
+        return this.isOwnedBy(target) ? false : super.canAttack(target);
     }
 
-    public boolean isOwnedBy(LivingEntity livingEntity) {
-        return livingEntity == this.getOwner();
+    public boolean isOwnedBy(final LivingEntity entity) {
+        return entity == this.getOwner();
     }
 
-    public boolean wantsToAttack(LivingEntity livingEntity, LivingEntity livingEntity2) {
+    public boolean wantsToAttack(final LivingEntity target, final LivingEntity owner) {
         return true;
     }
 
     @Override
     public @Nullable PlayerTeam getTeam() {
-        PlayerTeam playerTeam = super.getTeam();
-        if (playerTeam != null) {
-            return playerTeam;
+        PlayerTeam ownTeam = super.getTeam();
+        if (ownTeam != null) {
+            return ownTeam;
         }
 
         if (this.isTame()) {
-            LivingEntity livingEntity = this.getRootOwner();
-            if (livingEntity != null) {
-                return livingEntity.getTeam();
+            LivingEntity owner = this.getRootOwner();
+            if (owner != null) {
+                return owner.getTeam();
             }
         }
 
@@ -193,88 +193,88 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     }
 
     @Override
-    protected boolean considersEntityAsAlly(Entity entity) {
+    protected boolean considersEntityAsAlly(final Entity other) {
         if (this.isTame()) {
-            LivingEntity livingEntity = this.getRootOwner();
-            if (entity == livingEntity) {
+            LivingEntity owner = this.getRootOwner();
+            if (other == owner) {
                 return true;
             }
 
-            if (livingEntity != null) {
-                return livingEntity.considersEntityAsAlly(entity);
+            if (owner != null) {
+                return owner.considersEntityAsAlly(other);
             }
         }
 
-        return super.considersEntityAsAlly(entity);
+        return super.considersEntityAsAlly(other);
     }
 
     @Override
-    public void die(DamageSource damageSource) {
+    public void die(final DamageSource source) {
         if (this.level() instanceof ServerLevel serverLevel
             && serverLevel.getGameRules().get(GameRules.SHOW_DEATH_MESSAGES)
             && this.getOwner() instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(this.getCombatTracker().getDeathMessage());
         }
 
-        super.die(damageSource);
+        super.die(source);
     }
 
     public boolean isOrderedToSit() {
         return this.orderedToSit;
     }
 
-    public void setOrderedToSit(boolean bl) {
-        this.orderedToSit = bl;
+    public void setOrderedToSit(final boolean orderedToSit) {
+        this.orderedToSit = orderedToSit;
     }
 
     public void tryToTeleportToOwner() {
-        LivingEntity livingEntity = this.getOwner();
-        if (livingEntity != null) {
-            this.teleportToAroundBlockPos(livingEntity.blockPosition());
+        LivingEntity owner = this.getOwner();
+        if (owner != null) {
+            this.teleportToAroundBlockPos(owner.blockPosition());
         }
     }
 
     public boolean shouldTryTeleportToOwner() {
-        LivingEntity livingEntity = this.getOwner();
-        return livingEntity != null && this.distanceToSqr(this.getOwner()) >= 144.0;
+        LivingEntity owner = this.getOwner();
+        return owner != null && this.distanceToSqr(this.getOwner()) >= 144.0;
     }
 
-    private void teleportToAroundBlockPos(BlockPos blockPos) {
-        for (int i = 0; i < 10; i++) {
-            int j = this.random.nextIntBetweenInclusive(-3, 3);
-            int k = this.random.nextIntBetweenInclusive(-3, 3);
-            if (Math.abs(j) >= 2 || Math.abs(k) >= 2) {
-                int l = this.random.nextIntBetweenInclusive(-1, 1);
-                if (this.maybeTeleportTo(blockPos.getX() + j, blockPos.getY() + l, blockPos.getZ() + k)) {
+    private void teleportToAroundBlockPos(final BlockPos targetPos) {
+        for (int attempt = 0; attempt < 10; attempt++) {
+            int xd = this.random.nextIntBetweenInclusive(-3, 3);
+            int zd = this.random.nextIntBetweenInclusive(-3, 3);
+            if (Math.abs(xd) >= 2 || Math.abs(zd) >= 2) {
+                int yd = this.random.nextIntBetweenInclusive(-1, 1);
+                if (this.maybeTeleportTo(targetPos.getX() + xd, targetPos.getY() + yd, targetPos.getZ() + zd)) {
                     return;
                 }
             }
         }
     }
 
-    private boolean maybeTeleportTo(int i, int j, int k) {
-        if (!this.canTeleportTo(new BlockPos(i, j, k))) {
+    private boolean maybeTeleportTo(final int x, final int y, final int z) {
+        if (!this.canTeleportTo(new BlockPos(x, y, z))) {
             return false;
         }
 
-        this.snapTo(i + 0.5, j, k + 0.5, this.getYRot(), this.getXRot());
+        this.snapTo(x + 0.5, y, z + 0.5, this.getYRot(), this.getXRot());
         this.navigation.stop();
         return true;
     }
 
-    private boolean canTeleportTo(BlockPos blockPos) {
-        PathType pathType = WalkNodeEvaluator.getPathTypeStatic(this, blockPos);
+    private boolean canTeleportTo(final BlockPos pos) {
+        PathType pathType = WalkNodeEvaluator.getPathTypeStatic(this, pos);
         if (pathType != PathType.WALKABLE) {
             return false;
         }
 
-        BlockState blockState = this.level().getBlockState(blockPos.below());
-        if (!this.canFlyToOwner() && blockState.getBlock() instanceof LeavesBlock) {
+        BlockState blockStateBelow = this.level().getBlockState(pos.below());
+        if (!this.canFlyToOwner() && blockStateBelow.getBlock() instanceof LeavesBlock) {
             return false;
         }
 
-        BlockPos blockPos2 = blockPos.subtract(this.blockPosition());
-        return this.level().noCollision(this, this.getBoundingBox().move(blockPos2));
+        BlockPos delta = pos.subtract(this.blockPosition());
+        return this.level().noCollision(this, this.getBoundingBox().move(delta));
     }
 
     public final boolean unableToMoveToOwner() {
@@ -286,12 +286,12 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     }
 
     public class TamableAnimalPanicGoal extends PanicGoal {
-        public TamableAnimalPanicGoal(final double d, final TagKey<DamageType> tagKey) {
-            super(TamableAnimal.this, d, tagKey);
+        public TamableAnimalPanicGoal(final double speedModifier, final TagKey<DamageType> panicCausingDamageTypes) {
+            super(TamableAnimal.this, speedModifier, panicCausingDamageTypes);
         }
 
-        public TamableAnimalPanicGoal(final double d) {
-            super(TamableAnimal.this, d);
+        public TamableAnimalPanicGoal(final double speedModifier) {
+            super(TamableAnimal.this, speedModifier);
         }
 
         @Override

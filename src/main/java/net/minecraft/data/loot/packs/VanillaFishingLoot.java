@@ -1,9 +1,9 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.FishingHookPredicate;
-import net.minecraft.advancements.critereon.LocationPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.FishingHookPredicate;
+import net.minecraft.advancements.criterion.LocationPredicate;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
@@ -31,9 +31,9 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public record VanillaFishingLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        HolderLookup.RegistryLookup<Biome> registryLookup = this.registries.lookupOrThrow(Registries.BIOME);
-        biConsumer.accept(
+    public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        HolderLookup.RegistryLookup<Biome> biomes = this.registries.lookupOrThrow(Registries.BIOME);
+        output.accept(
             BuiltInLootTables.FISHING,
             LootTable.lootTable()
                 .withPool(
@@ -53,8 +53,8 @@ public record VanillaFishingLoot(HolderLookup.Provider registries) implements Lo
                         .add(NestedLootTable.lootTableReference(BuiltInLootTables.FISHING_FISH).setWeight(85).setQuality(-1))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.FISHING_FISH, fishingFishLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.FISHING_FISH, fishingFishLootTable());
+        output.accept(
             BuiltInLootTables.FISHING_JUNK,
             LootTable.lootTable()
                 .withPool(
@@ -84,9 +84,9 @@ public record VanillaFishingLoot(HolderLookup.Provider registries) implements Lo
                                         LocationPredicate.Builder.location()
                                             .setBiomes(
                                                 HolderSet.direct(
-                                                    registryLookup.getOrThrow(Biomes.JUNGLE),
-                                                    registryLookup.getOrThrow(Biomes.SPARSE_JUNGLE),
-                                                    registryLookup.getOrThrow(Biomes.BAMBOO_JUNGLE)
+                                                    biomes.getOrThrow(Biomes.JUNGLE),
+                                                    biomes.getOrThrow(Biomes.SPARSE_JUNGLE),
+                                                    biomes.getOrThrow(Biomes.BAMBOO_JUNGLE)
                                                 )
                                             )
                                     )
@@ -95,7 +95,7 @@ public record VanillaFishingLoot(HolderLookup.Provider registries) implements Lo
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.FISHING_TREASURE,
             LootTable.lootTable()
                 .withPool(

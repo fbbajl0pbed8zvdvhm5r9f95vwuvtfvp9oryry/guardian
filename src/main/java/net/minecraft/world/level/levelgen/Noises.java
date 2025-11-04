@@ -3,8 +3,8 @@ package net.minecraft.world.level.levelgen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public class Noises {
@@ -69,17 +69,15 @@ public class Noises {
     public static final ResourceKey<NormalNoise.NoiseParameters> NETHER_WART = createKey("nether_wart");
     public static final ResourceKey<NormalNoise.NoiseParameters> NETHER_STATE_SELECTOR = createKey("nether_state_selector");
 
-    private static ResourceKey<NormalNoise.NoiseParameters> createKey(String string) {
-        return ResourceKey.create(Registries.NOISE, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<NormalNoise.NoiseParameters> createKey(final String name) {
+        return ResourceKey.create(Registries.NOISE, Identifier.withDefaultNamespace(name));
     }
 
     public static NormalNoise instantiate(
-        HolderGetter<NormalNoise.NoiseParameters> holderGetter,
-        PositionalRandomFactory positionalRandomFactory,
-        ResourceKey<NormalNoise.NoiseParameters> resourceKey
+        final HolderGetter<NormalNoise.NoiseParameters> noises, final PositionalRandomFactory context, final ResourceKey<NormalNoise.NoiseParameters> name
     ) {
-        Holder<NormalNoise.NoiseParameters> holder = holderGetter.getOrThrow(resourceKey);
-        return NormalNoise.create(positionalRandomFactory.fromHashOf(holder.unwrapKey().orElseThrow().location()), holder.value());
+        Holder<NormalNoise.NoiseParameters> holder = noises.getOrThrow(name);
+        return NormalNoise.create(context.fromHashOf(holder.unwrapKey().orElseThrow().identifier()), holder.value());
     }
 }
 

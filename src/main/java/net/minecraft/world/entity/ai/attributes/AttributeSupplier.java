@@ -4,88 +4,88 @@ import com.google.common.collect.ImmutableMap;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class AttributeSupplier {
     private final Map<Holder<Attribute>, AttributeInstance> instances;
 
-    AttributeSupplier(Map<Holder<Attribute>, AttributeInstance> map) {
-        this.instances = map;
+    private AttributeSupplier(final Map<Holder<Attribute>, AttributeInstance> instances) {
+        this.instances = instances;
     }
 
-    private AttributeInstance getAttributeInstance(Holder<Attribute> holder) {
-        AttributeInstance attributeInstance = this.instances.get(holder);
-        if (attributeInstance == null) {
-            throw new IllegalArgumentException("Can't find attribute " + holder.getRegisteredName());
+    private AttributeInstance getAttributeInstance(final Holder<Attribute> attribute) {
+        AttributeInstance instance = this.instances.get(attribute);
+        if (instance == null) {
+            throw new IllegalArgumentException("Can't find attribute " + attribute.getRegisteredName());
         } else {
-            return attributeInstance;
+            return instance;
         }
     }
 
-    public double getValue(Holder<Attribute> holder) {
-        return this.getAttributeInstance(holder).getValue();
+    public double getValue(final Holder<Attribute> attribute) {
+        return this.getAttributeInstance(attribute).getValue();
     }
 
-    public double getBaseValue(Holder<Attribute> holder) {
-        return this.getAttributeInstance(holder).getBaseValue();
+    public double getBaseValue(final Holder<Attribute> attribute) {
+        return this.getAttributeInstance(attribute).getBaseValue();
     }
 
-    public double getModifierValue(Holder<Attribute> holder, ResourceLocation resourceLocation) {
-        AttributeModifier attributeModifier = this.getAttributeInstance(holder).getModifier(resourceLocation);
-        if (attributeModifier == null) {
-            throw new IllegalArgumentException("Can't find modifier " + resourceLocation + " on attribute " + holder.getRegisteredName());
+    public double getModifierValue(final Holder<Attribute> attribute, final Identifier id) {
+        AttributeModifier modifier = this.getAttributeInstance(attribute).getModifier(id);
+        if (modifier == null) {
+            throw new IllegalArgumentException("Can't find modifier " + id + " on attribute " + attribute.getRegisteredName());
         } else {
-            return attributeModifier.amount();
+            return modifier.amount();
         }
     }
 
-    public @Nullable AttributeInstance createInstance(Consumer<AttributeInstance> consumer, Holder<Attribute> holder) {
-        AttributeInstance attributeInstance = this.instances.get(holder);
-        if (attributeInstance == null) {
+    public @Nullable AttributeInstance createInstance(final Consumer<AttributeInstance> onDirty, final Holder<Attribute> attribute) {
+        AttributeInstance template = this.instances.get(attribute);
+        if (template == null) {
             return null;
         }
 
-        AttributeInstance attributeInstance2 = new AttributeInstance(holder, consumer);
-        attributeInstance2.replaceFrom(attributeInstance);
-        return attributeInstance2;
+        AttributeInstance result = new AttributeInstance(attribute, onDirty);
+        result.replaceFrom(template);
+        return result;
     }
 
     public static AttributeSupplier.Builder builder() {
         return new AttributeSupplier.Builder();
     }
 
-    public boolean hasAttribute(Holder<Attribute> holder) {
-        return this.instances.containsKey(holder);
+    public boolean hasAttribute(final Holder<Attribute> attribute) {
+        return this.instances.containsKey(attribute);
     }
 
-    public boolean hasModifier(Holder<Attribute> holder, ResourceLocation resourceLocation) {
-        AttributeInstance attributeInstance = this.instances.get(holder);
-        return attributeInstance != null && attributeInstance.getModifier(resourceLocation) != null;
+    public boolean hasModifier(final Holder<Attribute> attribute, final Identifier modifier) {
+        AttributeInstance attributeInstance = this.instances.get(attribute);
+        return attributeInstance != null && attributeInstance.getModifier(modifier) != null;
     }
 
     public static class Builder {
         private final ImmutableMap.Builder<Holder<Attribute>, AttributeInstance> builder = ImmutableMap.builder();
         private boolean instanceFrozen;
 
-        private AttributeInstance create(Holder<Attribute> holder) {
-            AttributeInstance attributeInstance = new AttributeInstance(holder, attributeInstancex -> {
+        private AttributeInstance create(final Holder<Attribute> attribute) {
+            AttributeInstance result = new AttributeInstance(attribute, attributeInstance -> {
                 if (this.instanceFrozen) {
-                    throw new UnsupportedOperationException("Tried to change value for default attribute instance: " + holder.getRegisteredName());
+                    throw new UnsupportedOperationException("Tried to change value for default attribute instance: " + attribute.getRegisteredName());
                 }
             });
-            this.builder.put(holder, attributeInstance);
-            return attributeInstance;
+            this.builder.put(attribute, result);
+            return result;
         }
 
-        public AttributeSupplier.Builder add(Holder<Attribute> holder) {
-            this.create(holder);
+        public AttributeSupplier.Builder add(final Holder<Attribute> attribute) {
+            this.create(attribute);
             return this;
         }
 
-        public AttributeSupplier.Builder add(Holder<Attribute> holder, double d) {
-            AttributeInstance attributeInstance = this.create(holder);
-            attributeInstance.setBaseValue(d);
+        public AttributeSupplier.Builder add(final Holder<Attribute> attribute, final double baseValue) {
+            AttributeInstance result = this.create(attribute);
+            result.setBaseValue(baseValue);
             return this;
         }
 

@@ -16,68 +16,68 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 public class LakeFeature extends Feature<LakeFeature.Configuration> {
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
 
-    public LakeFeature(Codec<LakeFeature.Configuration> codec) {
+    public LakeFeature(final Codec<LakeFeature.Configuration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<LakeFeature.Configuration> featurePlaceContext) {
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        LakeFeature.Configuration configuration = featurePlaceContext.config();
-        if (blockPos.getY() <= worldGenLevel.getMinY() + 4) {
+    public boolean place(final FeaturePlaceContext<LakeFeature.Configuration> context) {
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        LakeFeature.Configuration config = context.config();
+        if (origin.getY() <= level.getMinY() + 4) {
             return false;
         }
 
-        blockPos = blockPos.below(4);
-        boolean[] bls = new boolean[2048];
-        int i = randomSource.nextInt(4) + 4;
+        origin = origin.below(4);
+        boolean[] grid = new boolean[2048];
+        int spots = random.nextInt(4) + 4;
 
-        for (int j = 0; j < i; j++) {
-            double d = randomSource.nextDouble() * 6.0 + 3.0;
-            double e = randomSource.nextDouble() * 4.0 + 2.0;
-            double f = randomSource.nextDouble() * 6.0 + 3.0;
-            double g = randomSource.nextDouble() * (16.0 - d - 2.0) + 1.0 + d / 2.0;
-            double h = randomSource.nextDouble() * (8.0 - e - 4.0) + 2.0 + e / 2.0;
-            double k = randomSource.nextDouble() * (16.0 - f - 2.0) + 1.0 + f / 2.0;
+        for (int i = 0; i < spots; i++) {
+            double xr = random.nextDouble() * 6.0 + 3.0;
+            double yr = random.nextDouble() * 4.0 + 2.0;
+            double zr = random.nextDouble() * 6.0 + 3.0;
+            double xp = random.nextDouble() * (16.0 - xr - 2.0) + 1.0 + xr / 2.0;
+            double yp = random.nextDouble() * (8.0 - yr - 4.0) + 2.0 + yr / 2.0;
+            double zp = random.nextDouble() * (16.0 - zr - 2.0) + 1.0 + zr / 2.0;
 
-            for (int l = 1; l < 15; l++) {
-                for (int m = 1; m < 15; m++) {
-                    for (int n = 1; n < 7; n++) {
-                        double o = (l - g) / (d / 2.0);
-                        double p = (n - h) / (e / 2.0);
-                        double q = (m - k) / (f / 2.0);
-                        double r = o * o + p * p + q * q;
-                        if (r < 1.0) {
-                            bls[(l * 16 + m) * 8 + n] = true;
+            for (int xx = 1; xx < 15; xx++) {
+                for (int zz = 1; zz < 15; zz++) {
+                    for (int yy = 1; yy < 7; yy++) {
+                        double xd = (xx - xp) / (xr / 2.0);
+                        double yd = (yy - yp) / (yr / 2.0);
+                        double zd = (zz - zp) / (zr / 2.0);
+                        double d = xd * xd + yd * yd + zd * zd;
+                        if (d < 1.0) {
+                            grid[(xx * 16 + zz) * 8 + yy] = true;
                         }
                     }
                 }
             }
         }
 
-        BlockState blockState = configuration.fluid().getState(randomSource, blockPos);
+        BlockState fluid = config.fluid().getState(random, origin);
 
-        for (int s = 0; s < 16; s++) {
-            for (int t = 0; t < 16; t++) {
-                for (int u = 0; u < 8; u++) {
-                    boolean bl = !bls[(s * 16 + t) * 8 + u]
+        for (int xx = 0; xx < 16; xx++) {
+            for (int zz = 0; zz < 16; zz++) {
+                for (int yy = 0; yy < 8; yy++) {
+                    boolean check = !grid[(xx * 16 + zz) * 8 + yy]
                         && (
-                            s < 15 && bls[((s + 1) * 16 + t) * 8 + u]
-                                || s > 0 && bls[((s - 1) * 16 + t) * 8 + u]
-                                || t < 15 && bls[(s * 16 + t + 1) * 8 + u]
-                                || t > 0 && bls[(s * 16 + (t - 1)) * 8 + u]
-                                || u < 7 && bls[(s * 16 + t) * 8 + u + 1]
-                                || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
+                            xx < 15 && grid[((xx + 1) * 16 + zz) * 8 + yy]
+                                || xx > 0 && grid[((xx - 1) * 16 + zz) * 8 + yy]
+                                || zz < 15 && grid[(xx * 16 + zz + 1) * 8 + yy]
+                                || zz > 0 && grid[(xx * 16 + (zz - 1)) * 8 + yy]
+                                || yy < 7 && grid[(xx * 16 + zz) * 8 + yy + 1]
+                                || yy > 0 && grid[(xx * 16 + zz) * 8 + (yy - 1)]
                         );
-                    if (bl) {
-                        BlockState blockState2 = worldGenLevel.getBlockState(blockPos.offset(s, u, t));
-                        if (u >= 4 && blockState2.liquid()) {
+                    if (check) {
+                        BlockState blockState = level.getBlockState(origin.offset(xx, yy, zz));
+                        if (yy >= 4 && blockState.liquid()) {
                             return false;
                         }
 
-                        if (u < 4 && !blockState2.isSolid() && worldGenLevel.getBlockState(blockPos.offset(s, u, t)) != blockState) {
+                        if (yy < 4 && !blockState.isSolid() && level.getBlockState(origin.offset(xx, yy, zz)) != fluid) {
                             return false;
                         }
                     }
@@ -85,17 +85,17 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
             }
         }
 
-        for (int v = 0; v < 16; v++) {
-            for (int w = 0; w < 16; w++) {
-                for (int x = 0; x < 8; x++) {
-                    if (bls[(v * 16 + w) * 8 + x]) {
-                        BlockPos blockPos2 = blockPos.offset(v, x, w);
-                        if (this.canReplaceBlock(worldGenLevel.getBlockState(blockPos2))) {
-                            boolean bl2 = x >= 4;
-                            worldGenLevel.setBlock(blockPos2, bl2 ? AIR : blockState, 2);
-                            if (bl2) {
-                                worldGenLevel.scheduleTick(blockPos2, AIR.getBlock(), 0);
-                                this.markAboveForPostProcessing(worldGenLevel, blockPos2);
+        for (int xx = 0; xx < 16; xx++) {
+            for (int zz = 0; zz < 16; zz++) {
+                for (int yy = 0; yy < 8; yy++) {
+                    if (grid[(xx * 16 + zz) * 8 + yy]) {
+                        BlockPos placePos = origin.offset(xx, yy, zz);
+                        if (this.canReplaceBlock(level.getBlockState(placePos))) {
+                            boolean placeAir = yy >= 4;
+                            level.setBlock(placePos, placeAir ? AIR : fluid, 2);
+                            if (placeAir) {
+                                level.scheduleTick(placePos, AIR.getBlock(), 0);
+                                this.markAboveForPostProcessing(level, placePos);
                             }
                         }
                     }
@@ -103,26 +103,26 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
             }
         }
 
-        BlockState blockState3 = configuration.barrier().getState(randomSource, blockPos);
-        if (!blockState3.isAir()) {
-            for (int y = 0; y < 16; y++) {
-                for (int z = 0; z < 16; z++) {
-                    for (int ab = 0; ab < 8; ab++) {
-                        boolean bl3 = !bls[(y * 16 + z) * 8 + ab]
+        BlockState barrier = config.barrier().getState(random, origin);
+        if (!barrier.isAir()) {
+            for (int xx = 0; xx < 16; xx++) {
+                for (int zz = 0; zz < 16; zz++) {
+                    for (int yy = 0; yy < 8; yy++) {
+                        boolean check = !grid[(xx * 16 + zz) * 8 + yy]
                             && (
-                                y < 15 && bls[((y + 1) * 16 + z) * 8 + ab]
-                                    || y > 0 && bls[((y - 1) * 16 + z) * 8 + ab]
-                                    || z < 15 && bls[(y * 16 + z + 1) * 8 + ab]
-                                    || z > 0 && bls[(y * 16 + (z - 1)) * 8 + ab]
-                                    || ab < 7 && bls[(y * 16 + z) * 8 + ab + 1]
-                                    || ab > 0 && bls[(y * 16 + z) * 8 + (ab - 1)]
+                                xx < 15 && grid[((xx + 1) * 16 + zz) * 8 + yy]
+                                    || xx > 0 && grid[((xx - 1) * 16 + zz) * 8 + yy]
+                                    || zz < 15 && grid[(xx * 16 + zz + 1) * 8 + yy]
+                                    || zz > 0 && grid[(xx * 16 + (zz - 1)) * 8 + yy]
+                                    || yy < 7 && grid[(xx * 16 + zz) * 8 + yy + 1]
+                                    || yy > 0 && grid[(xx * 16 + zz) * 8 + (yy - 1)]
                             );
-                        if (bl3 && (ab < 4 || randomSource.nextInt(2) != 0)) {
-                            BlockState blockState4 = worldGenLevel.getBlockState(blockPos.offset(y, ab, z));
-                            if (blockState4.isSolid() && !blockState4.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
-                                BlockPos blockPos3 = blockPos.offset(y, ab, z);
-                                worldGenLevel.setBlock(blockPos3, blockState3, 2);
-                                this.markAboveForPostProcessing(worldGenLevel, blockPos3);
+                        if (check && (yy < 4 || random.nextInt(2) != 0)) {
+                            BlockState blockState = level.getBlockState(origin.offset(xx, yy, zz));
+                            if (blockState.isSolid() && !blockState.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
+                                BlockPos barrierPos = origin.offset(xx, yy, zz);
+                                level.setBlock(barrierPos, barrier, 2);
+                                this.markAboveForPostProcessing(level, barrierPos);
                             }
                         }
                     }
@@ -130,14 +130,13 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
             }
         }
 
-        if (blockState.getFluidState().is(FluidTags.WATER)) {
-            for (int bb = 0; bb < 16; bb++) {
-                for (int cb = 0; cb < 16; cb++) {
-                    int db = 4;
-                    BlockPos blockPos4 = blockPos.offset(bb, 4, cb);
-                    if (worldGenLevel.getBiome(blockPos4).value().shouldFreeze(worldGenLevel, blockPos4, false)
-                        && this.canReplaceBlock(worldGenLevel.getBlockState(blockPos4))) {
-                        worldGenLevel.setBlock(blockPos4, Blocks.ICE.defaultBlockState(), 2);
+        if (fluid.getFluidState().is(FluidTags.WATER)) {
+            for (int xx = 0; xx < 16; xx++) {
+                for (int zz = 0; zz < 16; zz++) {
+                    int yy = 4;
+                    BlockPos offset = origin.offset(xx, 4, zz);
+                    if (level.getBiome(offset).value().shouldFreeze(level, offset, false) && this.canReplaceBlock(level.getBlockState(offset))) {
+                        level.setBlock(offset, Blocks.ICE.defaultBlockState(), 2);
                     }
                 }
             }
@@ -146,17 +145,17 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
         return true;
     }
 
-    private boolean canReplaceBlock(BlockState blockState) {
-        return !blockState.is(BlockTags.FEATURES_CANNOT_REPLACE);
+    private boolean canReplaceBlock(final BlockState state) {
+        return !state.is(BlockTags.FEATURES_CANNOT_REPLACE);
     }
 
     public record Configuration(BlockStateProvider fluid, BlockStateProvider barrier) implements FeatureConfiguration {
         public static final Codec<LakeFeature.Configuration> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     BlockStateProvider.CODEC.fieldOf("fluid").forGetter(LakeFeature.Configuration::fluid),
                     BlockStateProvider.CODEC.fieldOf("barrier").forGetter(LakeFeature.Configuration::barrier)
                 )
-                .apply(instance, LakeFeature.Configuration::new)
+                .apply(i, LakeFeature.Configuration::new)
         );
     }
 }

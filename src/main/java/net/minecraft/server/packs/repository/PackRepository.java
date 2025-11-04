@@ -12,8 +12,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.server.packs.PackResources;
+import net.minecraft.util.Util;
 import net.minecraft.world.flag.FeatureFlagSet;
 import org.jspecify.annotations.Nullable;
 
@@ -22,79 +22,77 @@ public class PackRepository {
     private Map<String, Pack> available = ImmutableMap.of();
     private List<Pack> selected = ImmutableList.of();
 
-    public PackRepository(RepositorySource... repositorySources) {
-        this.sources = ImmutableSet.copyOf(repositorySources);
+    public PackRepository(final RepositorySource... sources) {
+        this.sources = ImmutableSet.copyOf(sources);
     }
 
-    public static String displayPackList(Collection<Pack> collection) {
-        return collection.stream()
-            .map(pack -> pack.getId() + (pack.getCompatibility().isCompatible() ? "" : " (incompatible)"))
-            .collect(Collectors.joining(", "));
+    public static String displayPackList(final Collection<Pack> packs) {
+        return packs.stream().map(pack -> pack.getId() + (pack.getCompatibility().isCompatible() ? "" : " (incompatible)")).collect(Collectors.joining(", "));
     }
 
     public void reload() {
-        List<String> list = this.selected.stream().map(Pack::getId).collect(ImmutableList.toImmutableList());
+        List<String> currentlySelectedNames = this.selected.stream().map(Pack::getId).collect(ImmutableList.toImmutableList());
         this.available = this.discoverAvailable();
-        this.selected = this.rebuildSelected(list);
+        this.selected = this.rebuildSelected(currentlySelectedNames);
     }
 
     private Map<String, Pack> discoverAvailable() {
-        Map<String, Pack> map = Maps.newTreeMap();
+        Map<String, Pack> discovered = Maps.newTreeMap();
 
-        for (RepositorySource repositorySource : this.sources) {
-            repositorySource.loadPacks(pack -> map.put(pack.getId(), pack));
+        for (RepositorySource source : this.sources) {
+            source.loadPacks(pack -> discovered.put(pack.getId(), pack));
         }
 
-        return ImmutableMap.copyOf(map);
+        return ImmutableMap.copyOf(discovered);
     }
 
     public boolean isAbleToClearAnyPack() {
-        List<Pack> list = this.rebuildSelected(List.of());
-        return !this.selected.equals(list);
+        List<Pack> newSelected = this.rebuildSelected(List.of());
+        return !this.selected.equals(newSelected);
     }
 
-    public void setSelected(Collection<String> collection) {
-        this.selected = this.rebuildSelected(collection);
+    public void setSelected(final Collection<String> packs) {
+        this.selected = this.rebuildSelected(packs);
     }
 
-    public boolean addPack(String string) {
-        Pack pack = this.available.get(string);
+    public boolean addPack(final String packId) {
+        Pack pack = this.available.get(packId);
         if (pack != null && !this.selected.contains(pack)) {
-            List<Pack> list = Lists.newArrayList(this.selected);
-            list.add(pack);
-            this.selected = list;
+            List<Pack> selectedCopy = Lists.newArrayList(this.selected);
+            selectedCopy.add(pack);
+            this.selected = selectedCopy;
             return true;
         } else {
             return false;
         }
     }
 
-    public boolean removePack(String string) {
-        Pack pack = this.available.get(string);
+    public boolean removePack(final String packId) {
+        Pack pack = this.available.get(packId);
         if (pack != null && this.selected.contains(pack)) {
-            List<Pack> list = Lists.newArrayList(this.selected);
-            list.remove(pack);
-            this.selected = list;
+            List<Pack> selectedCopy = Lists.newArrayList(this.selected);
+            selectedCopy.remove(pack);
+            this.selected = selectedCopy;
             return true;
         } else {
             return false;
         }
     }
 
-    private List<Pack> rebuildSelected(Collection<String> collection) {
-        List<Pack> list = this.getAvailablePacks(collection).collect(Util.toMutableList());
+    private List<Pack> rebuildSelected(final Collection<String> selectedNames) {
+        List<Pack> selectedAndPresent = this.getAvailablePacks(selectedNames).collect(Util.toMutableList());
 
         for (Pack pack : this.available.values()) {
-            if (pack.isRequired() && !list.contains(pack)) {
-                pack.getDefaultPosition().insert(list, pack, Pack::selectionConfig, false);
+            if (pack.isRequired() && !selectedAndPresent.contains(pack)) {
+                pack.getDefaultPosition().insert(selectedAndPresent, pack, Pack::selectionConfig, false);
             }
         }
 
-        return ImmutableList.copyOf(list);
+        return ImmutableList.copyOf(selectedAndPresent);
     }
 
-    private Stream<Pack> getAvailablePacks(Collection<String> collection) {
-        return collection.stream().map(this.available::get).filter(Objects::nonNull);
+    private Stream<Pack> getAvailablePacks(final Collection<String> ids) {
+        return ids.stream().map(this.available::get).filter(Objects::nonNull);
     }
 
     public Collection<String> getAvailableIds() {
@@ -117,12 +115,12 @@ public class PackRepository {
         return this.selected;
     }
 
-    public @Nullable Pack getPack(String string) {
-        return this.available.get(string);
+    public @Nullable Pack getPack(final String id) {
+        return this.available.get(id);
     }
 
-    public boolean isAvailable(String string) {
-        return this.available.containsKey(string);
+    public boolean isAvailable(final String id) {
+        return this.available.containsKey(id);
     }
 
     public List<PackResources> openAllSelected() {

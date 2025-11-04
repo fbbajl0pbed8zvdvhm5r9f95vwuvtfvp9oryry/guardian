@@ -1,17 +1,15 @@
 package net.minecraft.world.level.levelgen;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.PatrollingMonster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 
@@ -19,46 +17,40 @@ public class PatrolSpawner implements CustomSpawner {
     private int nextTick;
 
     @Override
-    public void tick(ServerLevel serverLevel, boolean bl) {
-        if (bl) {
-            if (serverLevel.getGameRules().get(GameRules.SPAWN_PATROLS)) {
-                RandomSource randomSource = serverLevel.random;
+    public void tick(final ServerLevel level, final boolean spawnEnemies) {
+        if (spawnEnemies) {
+            if (level.getGameRules().get(GameRules.SPAWN_PATROLS)) {
+                RandomSource random = level.random;
                 this.nextTick--;
                 if (this.nextTick <= 0) {
-                    this.nextTick = this.nextTick + 12000 + randomSource.nextInt(1200);
-                    long l = serverLevel.getDayCount();
-                    if (l >= 5L && serverLevel.isBrightOutside()) {
-                        if (randomSource.nextInt(5) == 0) {
-                            int i = serverLevel.players().size();
-                            if (i >= 1) {
-                                Player player = serverLevel.players().get(randomSource.nextInt(i));
+                    this.nextTick = this.nextTick + 12000 + random.nextInt(1200);
+                    if (level.isBrightOutside()) {
+                        if (random.nextInt(5) == 0) {
+                            int playerCount = level.players().size();
+                            if (playerCount >= 1) {
+                                Player player = level.players().get(random.nextInt(playerCount));
                                 if (!player.isSpectator()) {
-                                    if (!serverLevel.isCloseToVillage(player.blockPosition(), 2)) {
-                                        int j = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
-                                        int k = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
-                                        BlockPos.MutableBlockPos mutableBlockPos = player.blockPosition().mutable().move(j, 0, k);
-                                        int m = 10;
-                                        if (serverLevel.hasChunksAt(
-                                            mutableBlockPos.getX() - 10, mutableBlockPos.getZ() - 10, mutableBlockPos.getX() + 10, mutableBlockPos.getZ() + 10
-                                        )) {
-                                            Holder<Biome> holder = serverLevel.getBiome(mutableBlockPos);
-                                            if (!holder.is(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
-                                                int n = (int)Math.ceil(serverLevel.getCurrentDifficultyAt(mutableBlockPos).getEffectiveDifficulty()) + 1;
+                                    if (!level.isCloseToVillage(player.blockPosition(), 2)) {
+                                        int x = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+                                        int z = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+                                        BlockPos.MutableBlockPos spawnPos = player.blockPosition().mutable().move(x, 0, z);
+                                        int delta = 10;
+                                        if (level.hasChunksAt(spawnPos.getX() - 10, spawnPos.getZ() - 10, spawnPos.getX() + 10, spawnPos.getZ() + 10)) {
+                                            if (level.environmentAttributes().getValue(EnvironmentAttributes.CAN_PILLAGER_PATROL_SPAWN, spawnPos)) {
+                                                int groupSize = (int)Math.ceil(level.getCurrentDifficultyAt(spawnPos).getEffectiveDifficulty()) + 1;
 
-                                                for (int o = 0; o < n; o++) {
-                                                    mutableBlockPos.setY(
-                                                        serverLevel.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY()
-                                                    );
-                                                    if (o == 0) {
-                                                        if (!this.spawnPatrolMember(serverLevel, mutableBlockPos, randomSource, true)) {
+                                                for (int i = 0; i < groupSize; i++) {
+                                                    spawnPos.setY(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawnPos).getY());
+                                                    if (i == 0) {
+                                                        if (!this.spawnPatrolMember(level, spawnPos, random, true)) {
                                                             break;
                                                         }
                                                     } else {
-                                                        this.spawnPatrolMember(serverLevel, mutableBlockPos, randomSource, false);
+                                                        this.spawnPatrolMember(level, spawnPos, random, false);
                                                     }
 
-                                                    mutableBlockPos.setX(mutableBlockPos.getX() + randomSource.nextInt(5) - randomSource.nextInt(5));
-                                                    mutableBlockPos.setZ(mutableBlockPos.getZ() + randomSource.nextInt(5) - randomSource.nextInt(5));
+                                                    spawnPos.setX(spawnPos.getX() + random.nextInt(5) - random.nextInt(5));
+                                                    spawnPos.setZ(spawnPos.getZ() + random.nextInt(5) - random.nextInt(5));
                                                 }
                                             }
                                         }
@@ -72,26 +64,26 @@ public class PatrolSpawner implements CustomSpawner {
         }
     }
 
-    private boolean spawnPatrolMember(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource, boolean bl) {
-        BlockState blockState = serverLevel.getBlockState(blockPos);
-        if (!NaturalSpawner.isValidEmptySpawnBlock(serverLevel, blockPos, blockState, blockState.getFluidState(), EntityType.PILLAGER)) {
+    private boolean spawnPatrolMember(final ServerLevel level, final BlockPos pos, final RandomSource random, final boolean isLeader) {
+        BlockState state = level.getBlockState(pos);
+        if (!NaturalSpawner.isValidEmptySpawnBlock(level, pos, state, state.getFluidState(), EntityType.PILLAGER)) {
             return false;
         }
 
-        if (!PatrollingMonster.checkPatrollingMonsterSpawnRules(EntityType.PILLAGER, serverLevel, EntitySpawnReason.PATROL, blockPos, randomSource)) {
+        if (!PatrollingMonster.checkPatrollingMonsterSpawnRules(EntityType.PILLAGER, level, EntitySpawnReason.PATROL, pos, random)) {
             return false;
         }
 
-        PatrollingMonster patrollingMonster = EntityType.PILLAGER.create(serverLevel, EntitySpawnReason.PATROL);
-        if (patrollingMonster != null) {
-            if (bl) {
-                patrollingMonster.setPatrolLeader(true);
-                patrollingMonster.findPatrolTarget();
+        PatrollingMonster mob = EntityType.PILLAGER.create(level, EntitySpawnReason.PATROL);
+        if (mob != null) {
+            if (isLeader) {
+                mob.setPatrolLeader(true);
+                mob.findPatrolTarget();
             }
 
-            patrollingMonster.setPos(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            patrollingMonster.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(blockPos), EntitySpawnReason.PATROL, null);
-            serverLevel.addFreshEntityWithPassengers(patrollingMonster);
+            mob.setPos(pos.getX(), pos.getY(), pos.getZ());
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.PATROL, null);
+            level.addFreshEntityWithPassengers(mob);
             return true;
         } else {
             return false;

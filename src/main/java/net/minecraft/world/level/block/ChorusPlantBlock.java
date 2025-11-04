@@ -22,7 +22,7 @@ public class ChorusPlantBlock extends PipeBlock {
         return CODEC;
     }
 
-    protected ChorusPlantBlock(BlockBehaviour.Properties properties) {
+    protected ChorusPlantBlock(final BlockBehaviour.Properties properties) {
         super(10.0F, properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -37,83 +37,85 @@ public class ChorusPlantBlock extends PipeBlock {
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return getStateWithConnections(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), this.defaultBlockState());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return getStateWithConnections(context.getLevel(), context.getClickedPos(), this.defaultBlockState());
     }
 
-    public static BlockState getStateWithConnections(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
-        BlockState blockState2 = blockGetter.getBlockState(blockPos.below());
-        BlockState blockState3 = blockGetter.getBlockState(blockPos.above());
-        BlockState blockState4 = blockGetter.getBlockState(blockPos.north());
-        BlockState blockState5 = blockGetter.getBlockState(blockPos.east());
-        BlockState blockState6 = blockGetter.getBlockState(blockPos.south());
-        BlockState blockState7 = blockGetter.getBlockState(blockPos.west());
-        Block block = blockState.getBlock();
-        return blockState.trySetValue(DOWN, blockState2.is(block) || blockState2.is(Blocks.CHORUS_FLOWER) || blockState2.is(Blocks.END_STONE))
-            .trySetValue(UP, blockState3.is(block) || blockState3.is(Blocks.CHORUS_FLOWER))
-            .trySetValue(NORTH, blockState4.is(block) || blockState4.is(Blocks.CHORUS_FLOWER))
-            .trySetValue(EAST, blockState5.is(block) || blockState5.is(Blocks.CHORUS_FLOWER))
-            .trySetValue(SOUTH, blockState6.is(block) || blockState6.is(Blocks.CHORUS_FLOWER))
-            .trySetValue(WEST, blockState7.is(block) || blockState7.is(Blocks.CHORUS_FLOWER));
+    public static BlockState getStateWithConnections(final BlockGetter level, final BlockPos pos, final BlockState defaultState) {
+        BlockState down = level.getBlockState(pos.below());
+        BlockState up = level.getBlockState(pos.above());
+        BlockState north = level.getBlockState(pos.north());
+        BlockState east = level.getBlockState(pos.east());
+        BlockState south = level.getBlockState(pos.south());
+        BlockState west = level.getBlockState(pos.west());
+        Block block = defaultState.getBlock();
+        return defaultState.trySetValue(DOWN, down.is(block) || down.is(Blocks.CHORUS_FLOWER) || down.is(Blocks.END_STONE))
+            .trySetValue(UP, up.is(block) || up.is(Blocks.CHORUS_FLOWER))
+            .trySetValue(NORTH, north.is(block) || north.is(Blocks.CHORUS_FLOWER))
+            .trySetValue(EAST, east.is(block) || east.is(Blocks.CHORUS_FLOWER))
+            .trySetValue(SOUTH, south.is(block) || south.is(Blocks.CHORUS_FLOWER))
+            .trySetValue(WEST, west.is(block) || west.is(Blocks.CHORUS_FLOWER));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (!blockState.canSurvive(levelReader, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
-            return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        if (!state.canSurvive(level, pos)) {
+            ticks.scheduleTick(pos, this, 1);
+            return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
         } else {
-            boolean bl = blockState2.is(this) || blockState2.is(Blocks.CHORUS_FLOWER) || direction == Direction.DOWN && blockState2.is(Blocks.END_STONE);
-            return blockState.setValue(PROPERTY_BY_DIRECTION.get(direction), bl);
+            boolean connect = neighbourState.is(this)
+                || neighbourState.is(Blocks.CHORUS_FLOWER)
+                || directionToNeighbour == Direction.DOWN && neighbourState.is(Blocks.END_STONE);
+            return state.setValue(PROPERTY_BY_DIRECTION.get(directionToNeighbour), connect);
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!blockState.canSurvive(serverLevel, blockPos)) {
-            serverLevel.destroyBlock(blockPos, true);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!state.canSurvive(level, pos)) {
+            level.destroyBlock(pos, true);
         }
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        boolean bl = !levelReader.getBlockState(blockPos.above()).isAir() && !blockState2.isAir();
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockState belowState = level.getBlockState(pos.below());
+        boolean blockAboveOrBelow = !level.getBlockState(pos.above()).isAir() && !belowState.isAir();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            BlockState blockState3 = levelReader.getBlockState(blockPos2);
-            if (blockState3.is(this)) {
-                if (bl) {
+            BlockPos neighborPos = pos.relative(direction);
+            BlockState neighborState = level.getBlockState(neighborPos);
+            if (neighborState.is(this)) {
+                if (blockAboveOrBelow) {
                     return false;
                 }
 
-                BlockState blockState4 = levelReader.getBlockState(blockPos2.below());
-                if (blockState4.is(this) || blockState4.is(Blocks.END_STONE)) {
+                BlockState below = level.getBlockState(neighborPos.below());
+                if (below.is(this) || below.is(Blocks.END_STONE)) {
                     return true;
                 }
             }
         }
 
-        return blockState2.is(this) || blockState2.is(Blocks.END_STONE);
+        return belowState.is(this) || belowState.is(Blocks.END_STONE);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

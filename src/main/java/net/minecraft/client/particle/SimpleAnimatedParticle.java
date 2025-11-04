@@ -12,25 +12,25 @@ public abstract class SimpleAnimatedParticle extends SingleQuadParticle {
     private float fadeB;
     private boolean hasFade;
 
-    protected SimpleAnimatedParticle(ClientLevel clientLevel, double d, double e, double f, SpriteSet spriteSet, float g) {
-        super(clientLevel, d, e, f, spriteSet.first());
+    protected SimpleAnimatedParticle(final ClientLevel level, final double x, final double y, final double z, final SpriteSet sprites, final float gravity) {
+        super(level, x, y, z, sprites.first());
         this.friction = 0.91F;
-        this.gravity = g;
-        this.sprites = spriteSet;
+        this.gravity = gravity;
+        this.sprites = sprites;
     }
 
-    public void setColor(int i) {
-        float f = ((i & 0xFF0000) >> 16) / 255.0F;
-        float g = ((i & 0xFF00) >> 8) / 255.0F;
-        float h = ((i & 0xFF) >> 0) / 255.0F;
-        float j = 1.0F;
-        this.setColor(f * 1.0F, g * 1.0F, h * 1.0F);
+    public void setColor(final int rgb) {
+        float r = ((rgb & 0xFF0000) >> 16) / 255.0F;
+        float g = ((rgb & 0xFF00) >> 8) / 255.0F;
+        float b = ((rgb & 0xFF) >> 0) / 255.0F;
+        float scale = 1.0F;
+        this.setColor(r * 1.0F, g * 1.0F, b * 1.0F);
     }
 
-    public void setFadeColor(int i) {
-        this.fadeR = ((i & 0xFF0000) >> 16) / 255.0F;
-        this.fadeG = ((i & 0xFF00) >> 8) / 255.0F;
-        this.fadeB = ((i & 0xFF) >> 0) / 255.0F;
+    public void setFadeColor(final int rgb) {
+        this.fadeR = ((rgb & 0xFF0000) >> 16) / 255.0F;
+        this.fadeG = ((rgb & 0xFF00) >> 8) / 255.0F;
+        this.fadeB = ((rgb & 0xFF) >> 0) / 255.0F;
         this.hasFade = true;
     }
 
@@ -54,7 +54,7 @@ public abstract class SimpleAnimatedParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 15728880;
     }
 }

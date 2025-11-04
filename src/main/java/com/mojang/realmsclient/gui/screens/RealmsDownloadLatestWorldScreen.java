@@ -13,7 +13,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -21,6 +20,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -55,11 +55,11 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     private boolean checked;
     private final BooleanConsumer callback;
 
-    public RealmsDownloadLatestWorldScreen(Screen screen, WorldDownload worldDownload, String string, BooleanConsumer booleanConsumer) {
+    public RealmsDownloadLatestWorldScreen(final Screen lastScreen, final WorldDownload worldDownload, final String worldName, final BooleanConsumer callback) {
         super(GameNarrator.NO_TITLE);
-        this.callback = booleanConsumer;
-        this.lastScreen = screen;
-        this.worldName = string;
+        this.callback = callback;
+        this.lastScreen = lastScreen;
+        this.worldName = worldName;
         this.worldDownload = worldDownload;
         this.downloadStatus = new RealmsDownloadLatestWorldScreen.DownloadStatus();
         this.downloadTitle = Component.translatable("mco.download.title");
@@ -78,8 +78,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         if (!this.finished && !this.checked) {
             this.checked = true;
             if (this.getContentLength(this.worldDownload.downloadLink()) >= 5368709120L) {
-                Component component = Component.translatable("mco.download.confirmation.oversized", Unit.humanReadable(5368709120L));
-                this.minecraft.setScreen(RealmsPopups.warningAcknowledgePopupScreen(this, component, popupScreen -> {
+                Component popupMessage = Component.translatable("mco.download.confirmation.oversized", Unit.humanReadable(5368709120L));
+                this.minecraft.setScreen(RealmsPopups.warningAcknowledgePopupScreen(this, popupMessage, popupScreen -> {
                     this.minecraft.setScreen(this);
                     this.downloadSave();
                 }));
@@ -89,8 +89,8 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         }
     }
 
-    private long getContentLength(String string) {
-        return FileDownload.contentLength(string).orElse(0L);
+    private long getContentLength(final String downloadLink) {
+        return FileDownload.contentLength(downloadLink).orElse(0L);
     }
 
     @Override
@@ -98,25 +98,25 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         super.tick();
         this.animTick++;
         if (this.status != null && this.narrationRateLimiter.tryAcquire(1)) {
-            Component component = this.createProgressNarrationMessage();
-            this.minecraft.getNarrator().saySystemNow(component);
+            Component message = this.createProgressNarrationMessage();
+            this.minecraft.getNarrator().saySystemNow(message);
         }
     }
 
     private Component createProgressNarrationMessage() {
-        List<Component> list = Lists.newArrayList();
-        list.add(this.downloadTitle);
-        list.add(this.status);
+        List<Component> elements = Lists.newArrayList();
+        elements.add(this.downloadTitle);
+        elements.add(this.status);
         if (this.progress != null) {
-            list.add(Component.translatable("mco.download.percent", this.progress));
-            list.add(Component.translatable("mco.download.speed.narration", Unit.humanReadable(this.bytesPersSecond)));
+            elements.add(Component.translatable("mco.download.percent", this.progress));
+            elements.add(Component.translatable("mco.download.speed.narration", Unit.humanReadable(this.bytesPersSecond)));
         }
 
         if (this.errorMessage != null) {
-            list.add(this.errorMessage);
+            elements.add(this.errorMessage);
         }
 
-        return CommonComponents.joinLines(list);
+        return CommonComponents.joinLines(elements);
     }
 
     @Override
@@ -130,66 +130,68 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.downloadTitle, this.width / 2, 20, -1);
-        guiGraphics.drawCenteredString(this.font, this.status, this.width / 2, 50, -1);
+    public void render(final GuiGraphics graphics, final int xm, final int ym, final float a) {
+        super.render(graphics, xm, ym, a);
+        graphics.drawCenteredString(this.font, this.downloadTitle, this.width / 2, 20, -1);
+        graphics.drawCenteredString(this.font, this.status, this.width / 2, 50, -1);
         if (this.showDots) {
-            this.drawDots(guiGraphics);
+            this.drawDots(graphics);
         }
 
         if (this.downloadStatus.bytesWritten != 0L && !this.cancelled) {
-            this.drawProgressBar(guiGraphics);
-            this.drawDownloadSpeed(guiGraphics);
+            this.drawProgressBar(graphics);
+            this.drawDownloadSpeed(graphics);
         }
 
         if (this.errorMessage != null) {
-            guiGraphics.drawCenteredString(this.font, this.errorMessage, this.width / 2, 110, -65536);
+            graphics.drawCenteredString(this.font, this.errorMessage, this.width / 2, 110, -65536);
         }
     }
 
-    private void drawDots(GuiGraphics guiGraphics) {
-        int i = this.font.width(this.status);
+    private void drawDots(final GuiGraphics graphics) {
+        int statusWidth = this.font.width(this.status);
         if (this.animTick != 0 && this.animTick % 10 == 0) {
             this.dotIndex++;
         }
 
-        guiGraphics.drawString(this.font, DOTS[this.dotIndex % DOTS.length], this.width / 2 + i / 2 + 5, 50, -1);
+        graphics.drawString(this.font, DOTS[this.dotIndex % DOTS.length], this.width / 2 + statusWidth / 2 + 5, 50, -1);
     }
 
-    private void drawProgressBar(GuiGraphics guiGraphics) {
-        double d = Math.min((double)this.downloadStatus.bytesWritten / this.downloadStatus.totalBytes, 1.0);
-        this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
-        int i = (this.width - 200) / 2;
-        int j = i + (int)Math.round(200.0 * d);
-        guiGraphics.fill(i - 1, 79, j + 1, 96, -1);
-        guiGraphics.fill(i, 80, j, 95, -8355712);
-        guiGraphics.drawCenteredString(this.font, Component.translatable("mco.download.percent", this.progress), this.width / 2, 84, -1);
+    private void drawProgressBar(final GuiGraphics graphics) {
+        double percentage = Math.min((double)this.downloadStatus.bytesWritten / this.downloadStatus.totalBytes, 1.0);
+        this.progress = String.format(Locale.ROOT, "%.1f", percentage * 100.0);
+        int left = (this.width - 200) / 2;
+        int right = left + (int)Math.round(200.0 * percentage);
+        graphics.fill(left - 1, 79, right + 1, 96, -1);
+        graphics.fill(left, 80, right, 95, -8355712);
+        graphics.drawCenteredString(this.font, Component.translatable("mco.download.percent", this.progress), this.width / 2, 84, -1);
     }
 
-    private void drawDownloadSpeed(GuiGraphics guiGraphics) {
+    private void drawDownloadSpeed(final GuiGraphics graphics) {
         if (this.animTick % 20 == 0) {
             if (this.previousWrittenBytes != null) {
-                long l = Util.getMillis() - this.previousTimeSnapshot;
-                if (l == 0L) {
-                    l = 1L;
+                long timeElapsed = Util.getMillis() - this.previousTimeSnapshot;
+                if (timeElapsed == 0L) {
+                    timeElapsed = 1L;
                 }
 
-                this.bytesPersSecond = 1000L * (this.downloadStatus.bytesWritten - this.previousWrittenBytes) / l;
-                this.drawDownloadSpeed0(guiGraphics, this.bytesPersSecond);
+                this.bytesPersSecond = 1000L * (this.downloadStatus.bytesWritten - this.previousWrittenBytes) / timeElapsed;
+                this.drawDownloadSpeed0(graphics, this.bytesPersSecond);
             }
 
             this.previousWrittenBytes = this.downloadStatus.bytesWritten;
             this.previousTimeSnapshot = Util.getMillis();
         } else {
-            this.drawDownloadSpeed0(guiGraphics, this.bytesPersSecond);
+            this.drawDownloadSpeed0(graphics, this.bytesPersSecond);
         }
     }
 
-    private void drawDownloadSpeed0(GuiGraphics guiGraphics, long l) {
-        if (l > 0L) {
-            int i = this.font.width(this.progress);
-            guiGraphics.drawString(this.font, Component.translatable("mco.download.speed", Unit.humanReadable(l)), this.width / 2 + i / 2 + 15, 84, -1);
+    private void drawDownloadSpeed0(final GuiGraphics graphics, final long bytesPerSecond) {
+        if (bytesPerSecond > 0L) {
+            int progressLength = this.font.width(this.progress);
+            graphics.drawString(
+                this.font, Component.translatable("mco.download.speed", Unit.humanReadable(bytesPerSecond)), this.width / 2 + progressLength / 2 + 15, 84, -1
+            );
         }
     }
 
@@ -235,7 +237,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
 
                         try {
                             Thread.sleep(500L);
-                        } catch (InterruptedException interruptedException) {
+                        } catch (InterruptedException ignored) {
                             LOGGER.error("Failed to check Realms backup download status");
                         }
                     }
@@ -244,11 +246,11 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
                     this.status = Component.translatable("mco.download.done");
                     this.cancelButton.setMessage(CommonComponents.GUI_DONE);
                     return;
-                } catch (InterruptedException interruptedException2) {
+                } catch (InterruptedException ignored) {
                     LOGGER.error("Could not acquire upload lock");
-                } catch (Exception exception) {
+                } catch (Exception e) {
                     this.errorMessage = Component.translatable("mco.download.failed");
-                    LOGGER.info("Exception while downloading world", exception);
+                    LOGGER.info("Exception while downloading world", e);
                 }
             } finally {
                 if (!DOWNLOAD_LOCK.isHeldByCurrentThread()) {

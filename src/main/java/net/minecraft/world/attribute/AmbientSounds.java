@@ -14,12 +14,12 @@ public record AmbientSounds(Optional<Holder<SoundEvent>> loop, Optional<AmbientM
         Optional.empty(), Optional.of(AmbientMoodSettings.LEGACY_CAVE_SETTINGS), List.of()
     );
     public static final Codec<AmbientSounds> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 SoundEvent.CODEC.optionalFieldOf("loop").forGetter(AmbientSounds::loop),
                 AmbientMoodSettings.CODEC.optionalFieldOf("mood").forGetter(AmbientSounds::mood),
                 ExtraCodecs.compactListCodec(AmbientAdditionsSettings.CODEC).optionalFieldOf("additions", List.of()).forGetter(AmbientSounds::additions)
             )
-            .apply(instance, AmbientSounds::new)
+            .apply(i, AmbientSounds::new)
     );
 }
 

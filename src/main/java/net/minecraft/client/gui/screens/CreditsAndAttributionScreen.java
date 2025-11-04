@@ -20,19 +20,19 @@ public class CreditsAndAttributionScreen extends Screen {
     private final Screen lastScreen;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
-    public CreditsAndAttributionScreen(Screen screen) {
+    public CreditsAndAttributionScreen(final Screen lastScreen) {
         super(TITLE);
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
     }
 
     @Override
     protected void init() {
         this.layout.addTitleHeader(TITLE, this.font);
-        LinearLayout linearLayout = this.layout.addToContents(LinearLayout.vertical()).spacing(8);
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(Button.builder(CREDITS_BUTTON, button -> this.openCreditsScreen()).width(210).build());
-        linearLayout.addChild(Button.builder(ATTRIBUTION_BUTTON, ConfirmLinkScreen.confirmLink(this, CommonLinks.ATTRIBUTION)).width(210).build());
-        linearLayout.addChild(Button.builder(LICENSES_BUTTON, ConfirmLinkScreen.confirmLink(this, CommonLinks.LICENSES)).width(210).build());
+        LinearLayout content = this.layout.addToContents(LinearLayout.vertical()).spacing(8);
+        content.defaultCellSetting().alignHorizontallyCenter();
+        content.addChild(Button.builder(CREDITS_BUTTON, button -> this.openCreditsScreen()).width(210).build());
+        content.addChild(Button.builder(ATTRIBUTION_BUTTON, ConfirmLinkScreen.confirmLink(this, CommonLinks.ATTRIBUTION)).width(210).build());
+        content.addChild(Button.builder(LICENSES_BUTTON, ConfirmLinkScreen.confirmLink(this, CommonLinks.LICENSES)).width(210).build());
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).width(200).build());
         this.layout.arrangeElements();
         this.layout.visitWidgets(this::addRenderableWidget);

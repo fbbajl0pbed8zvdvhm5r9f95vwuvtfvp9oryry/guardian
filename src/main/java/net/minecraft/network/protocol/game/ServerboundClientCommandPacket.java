@@ -11,16 +11,16 @@ public class ServerboundClientCommandPacket implements Packet<ServerGamePacketLi
     );
     private final ServerboundClientCommandPacket.Action action;
 
-    public ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action action) {
+    public ServerboundClientCommandPacket(final ServerboundClientCommandPacket.Action action) {
         this.action = action;
     }
 
-    private ServerboundClientCommandPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.action = friendlyByteBuf.readEnum(ServerboundClientCommandPacket.Action.class);
+    private ServerboundClientCommandPacket(final FriendlyByteBuf input) {
+        this.action = input.readEnum(ServerboundClientCommandPacket.Action.class);
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.action);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.action);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ServerboundClientCommandPacket implements Packet<ServerGamePacketLi
         return GamePacketTypes.SERVERBOUND_CLIENT_COMMAND;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleClientCommand(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleClientCommand(this);
     }
 
     public ServerboundClientCommandPacket.Action getAction() {

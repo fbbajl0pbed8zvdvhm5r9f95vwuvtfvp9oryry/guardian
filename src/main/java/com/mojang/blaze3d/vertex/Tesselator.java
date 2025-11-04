@@ -26,16 +26,16 @@ public class Tesselator {
         }
     }
 
-    public Tesselator(int i) {
-        this.buffer = new ByteBufferBuilder(i);
+    public Tesselator(final int size) {
+        this.buffer = new ByteBufferBuilder(size);
     }
 
     public Tesselator() {
         this(786432);
     }
 
-    public BufferBuilder begin(VertexFormat.Mode mode, VertexFormat vertexFormat) {
-        return new BufferBuilder(this.buffer, mode, vertexFormat);
+    public BufferBuilder begin(final VertexFormat.Mode mode, final VertexFormat format) {
+        return new BufferBuilder(this.buffer, mode, format);
     }
 
     public void clear() {

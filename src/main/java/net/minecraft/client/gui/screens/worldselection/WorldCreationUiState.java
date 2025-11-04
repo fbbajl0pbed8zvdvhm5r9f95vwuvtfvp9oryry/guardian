@@ -9,7 +9,6 @@ import java.util.OptionalLong;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.FileUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -17,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.tags.WorldPresetTags;
+import net.minecraft.util.FileUtil;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -45,64 +45,62 @@ public class WorldCreationUiState {
     private final List<WorldCreationUiState.WorldTypeEntry> altPresetList = new ArrayList<>();
     private GameRules gameRules;
 
-    public WorldCreationUiState(Path path, WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional, OptionalLong optionalLong) {
-        this.savesFolder = path;
-        this.settings = worldCreationContext;
-        this.worldType = new WorldCreationUiState.WorldTypeEntry(findPreset(worldCreationContext, optional).orElse(null));
+    public WorldCreationUiState(
+        final Path savesFolder, final WorldCreationContext settings, final Optional<ResourceKey<WorldPreset>> preset, final OptionalLong seed
+    ) {
+        this.savesFolder = savesFolder;
+        this.settings = settings;
+        this.worldType = new WorldCreationUiState.WorldTypeEntry(findPreset(settings, preset).orElse(null));
         this.updatePresetLists();
-        this.seed = optionalLong.isPresent() ? Long.toString(optionalLong.getAsLong()) : "";
-        this.generateStructures = worldCreationContext.options().generateStructures();
-        this.bonusChest = worldCreationContext.options().generateBonusChest();
+        this.seed = seed.isPresent() ? Long.toString(seed.getAsLong()) : "";
+        this.generateStructures = settings.options().generateStructures();
+        this.bonusChest = settings.options().generateBonusChest();
         this.targetFolder = this.findResultFolder(this.name);
-        this.gameMode = worldCreationContext.initialWorldCreationOptions().selectedGameMode();
-        this.gameRules = new GameRules(worldCreationContext.dataConfiguration().enabledFeatures());
-        this.gameRules.setAll(worldCreationContext.initialWorldCreationOptions().gameRuleOverwrites(), null);
-        Optional.ofNullable(worldCreationContext.initialWorldCreationOptions().flatLevelPreset())
-            .flatMap(
-                resourceKey -> worldCreationContext.worldgenLoadContext()
-                    .lookup(Registries.FLAT_LEVEL_GENERATOR_PRESET)
-                    .flatMap(registry -> registry.get(resourceKey))
-            )
+        this.gameMode = settings.initialWorldCreationOptions().selectedGameMode();
+        this.gameRules = new GameRules(settings.dataConfiguration().enabledFeatures());
+        this.gameRules.setAll(settings.initialWorldCreationOptions().gameRuleOverwrites(), null);
+        Optional.ofNullable(settings.initialWorldCreationOptions().flatLevelPreset())
+            .flatMap(key -> settings.worldgenLoadContext().lookup(Registries.FLAT_LEVEL_GENERATOR_PRESET).flatMap(registry -> registry.get(key)))
             .map(reference -> reference.value().settings())
-            .ifPresent(flatLevelGeneratorSettings -> this.updateDimensions(PresetEditor.flatWorldConfigurator(flatLevelGeneratorSettings)));
+            .ifPresent(generatorSettings -> this.updateDimensions(PresetEditor.flatWorldConfigurator(generatorSettings)));
     }
 
-    public void addListener(Consumer<WorldCreationUiState> consumer) {
-        this.listeners.add(consumer);
+    public void addListener(final Consumer<WorldCreationUiState> action) {
+        this.listeners.add(action);
     }
 
     public void onChanged() {
-        boolean bl = this.isBonusChest();
-        if (bl != this.settings.options().generateBonusChest()) {
-            this.settings = this.settings.withOptions(worldOptions -> worldOptions.withBonusChest(bl));
+        boolean bonusChest = this.isBonusChest();
+        if (bonusChest != this.settings.options().generateBonusChest()) {
+            this.settings = this.settings.withOptions(options -> options.withBonusChest(bonusChest));
         }
 
-        boolean bl2 = this.isGenerateStructures();
-        if (bl2 != this.settings.options().generateStructures()) {
-            this.settings = this.settings.withOptions(worldOptions -> worldOptions.withStructures(bl2));
+        boolean generateStructures = this.isGenerateStructures();
+        if (generateStructures != this.settings.options().generateStructures()) {
+            this.settings = this.settings.withOptions(options -> options.withStructures(generateStructures));
         }
 
-        for (Consumer<WorldCreationUiState> consumer : this.listeners) {
-            consumer.accept(this);
+        for (Consumer<WorldCreationUiState> listener : this.listeners) {
+            listener.accept(this);
         }
     }
 
-    public void setName(String string) {
-        this.name = string;
-        this.targetFolder = this.findResultFolder(string);
+    public void setName(final String name) {
+        this.name = name;
+        this.targetFolder = this.findResultFolder(name);
         this.onChanged();
     }
 
-    private String findResultFolder(String string) {
-        String string2 = string.trim();
+    private String findResultFolder(final String name) {
+        String trimmedName = name.trim();
 
         try {
-            return FileUtil.findAvailableName(this.savesFolder, !string2.isEmpty() ? string2 : DEFAULT_WORLD_NAME.getString(), "");
+            return FileUtil.findAvailableName(this.savesFolder, !trimmedName.isEmpty() ? trimmedName : DEFAULT_WORLD_NAME.getString(), "");
         } catch (Exception var5) {
             try {
                 return FileUtil.findAvailableName(this.savesFolder, "World", "");
-            } catch (IOException iOException) {
-                throw new RuntimeException("Could not create save folder", iOException);
+            } catch (IOException e) {
+                throw new RuntimeException("Could not create save folder", e);
             }
         }
     }
@@ -115,8 +113,8 @@ public class WorldCreationUiState {
         return this.targetFolder;
     }
 
-    public void setGameMode(WorldCreationUiState.SelectedGameMode selectedGameMode) {
-        this.gameMode = selectedGameMode;
+    public void setGameMode(final WorldCreationUiState.SelectedGameMode gameMode) {
+        this.gameMode = gameMode;
         this.onChanged();
     }
 
@@ -124,7 +122,7 @@ public class WorldCreationUiState {
         return this.isDebug() ? WorldCreationUiState.SelectedGameMode.DEBUG : this.gameMode;
     }
 
-    public void setDifficulty(Difficulty difficulty) {
+    public void setDifficulty(final Difficulty difficulty) {
         this.difficulty = difficulty;
         this.onChanged();
     }
@@ -137,8 +135,8 @@ public class WorldCreationUiState {
         return this.getGameMode() == WorldCreationUiState.SelectedGameMode.HARDCORE;
     }
 
-    public void setAllowCommands(boolean bl) {
-        this.allowCommands = bl;
+    public void setAllowCommands(final boolean allowCommands) {
+        this.allowCommands = allowCommands;
         this.onChanged();
     }
 
@@ -152,9 +150,9 @@ public class WorldCreationUiState {
         }
     }
 
-    public void setSeed(String string) {
-        this.seed = string;
-        this.settings = this.settings.withOptions(worldOptions -> worldOptions.withSeed(WorldOptions.parseSeed(this.getSeed())));
+    public void setSeed(final String seed) {
+        this.seed = seed;
+        this.settings = this.settings.withOptions(options -> options.withSeed(WorldOptions.parseSeed(this.getSeed())));
         this.onChanged();
     }
 
@@ -162,8 +160,8 @@ public class WorldCreationUiState {
         return this.seed;
     }
 
-    public void setGenerateStructures(boolean bl) {
-        this.generateStructures = bl;
+    public void setGenerateStructures(final boolean generateStructures) {
+        this.generateStructures = generateStructures;
         this.onChanged();
     }
 
@@ -171,8 +169,8 @@ public class WorldCreationUiState {
         return this.isDebug() ? false : this.generateStructures;
     }
 
-    public void setBonusChest(boolean bl) {
-        this.bonusChest = bl;
+    public void setBonusChest(final boolean bonusChest) {
+        this.bonusChest = bonusChest;
         this.onChanged();
     }
 
@@ -180,8 +178,8 @@ public class WorldCreationUiState {
         return !this.isDebug() && !this.isHardcore() ? this.bonusChest : false;
     }
 
-    public void setSettings(WorldCreationContext worldCreationContext) {
-        this.settings = worldCreationContext;
+    public void setSettings(final WorldCreationContext settings) {
+        this.settings = settings;
         this.updatePresetLists();
         this.onChanged();
     }
@@ -190,22 +188,21 @@ public class WorldCreationUiState {
         return this.settings;
     }
 
-    public void updateDimensions(WorldCreationContext.DimensionsUpdater dimensionsUpdater) {
-        this.settings = this.settings.withDimensions(dimensionsUpdater);
+    public void updateDimensions(final WorldCreationContext.DimensionsUpdater modifier) {
+        this.settings = this.settings.withDimensions(modifier);
         this.onChanged();
     }
 
-    protected boolean tryUpdateDataConfiguration(WorldDataConfiguration worldDataConfiguration) {
-        WorldDataConfiguration worldDataConfiguration2 = this.settings.dataConfiguration();
-        if (worldDataConfiguration2.dataPacks().getEnabled().equals(worldDataConfiguration.dataPacks().getEnabled())
-            && worldDataConfiguration2.enabledFeatures().equals(worldDataConfiguration.enabledFeatures())) {
+    protected boolean tryUpdateDataConfiguration(final WorldDataConfiguration newConfig) {
+        WorldDataConfiguration oldConfig = this.settings.dataConfiguration();
+        if (oldConfig.dataPacks().getEnabled().equals(newConfig.dataPacks().getEnabled()) && oldConfig.enabledFeatures().equals(newConfig.enabledFeatures())) {
             this.settings = new WorldCreationContext(
                 this.settings.options(),
                 this.settings.datapackDimensions(),
                 this.settings.selectedDimensions(),
                 this.settings.worldgenRegistries(),
                 this.settings.dataPackResources(),
-                worldDataConfiguration,
+                newConfig,
                 this.settings.initialWorldCreationOptions()
             );
             return true;
@@ -218,11 +215,11 @@ public class WorldCreationUiState {
         return this.settings.selectedDimensions().isDebug();
     }
 
-    public void setWorldType(WorldCreationUiState.WorldTypeEntry worldTypeEntry) {
-        this.worldType = worldTypeEntry;
-        Holder<WorldPreset> holder = worldTypeEntry.preset();
-        if (holder != null) {
-            this.updateDimensions((frozen, worldDimensions) -> holder.value().createWorldDimensions());
+    public void setWorldType(final WorldCreationUiState.WorldTypeEntry worldType) {
+        this.worldType = worldType;
+        Holder<WorldPreset> preset = worldType.preset();
+        if (preset != null) {
+            this.updateDimensions((registryAccess, dimensions) -> preset.value().createWorldDimensions());
         }
     }
 
@@ -231,8 +228,8 @@ public class WorldCreationUiState {
     }
 
     public @Nullable PresetEditor getPresetEditor() {
-        Holder<WorldPreset> holder = this.getWorldType().preset();
-        return holder != null ? PresetEditor.EDITORS.get(holder.unwrapKey()) : null;
+        Holder<WorldPreset> preset = this.getWorldType().preset();
+        return preset != null ? PresetEditor.EDITORS.get(preset.unwrapKey()) : null;
     }
 
     public List<WorldCreationUiState.WorldTypeEntry> getNormalPresetList() {
@@ -244,40 +241,38 @@ public class WorldCreationUiState {
     }
 
     private void updatePresetLists() {
-        Registry<WorldPreset> registry = this.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET);
+        Registry<WorldPreset> presetRegistry = this.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET);
         this.normalPresetList.clear();
         this.normalPresetList
             .addAll(
-                getNonEmptyList(registry, WorldPresetTags.NORMAL)
-                    .orElseGet(() -> registry.listElements().map(WorldCreationUiState.WorldTypeEntry::new).toList())
+                getNonEmptyList(presetRegistry, WorldPresetTags.NORMAL)
+                    .orElseGet(() -> presetRegistry.listElements().map(WorldCreationUiState.WorldTypeEntry::new).toList())
             );
         this.altPresetList.clear();
-        this.altPresetList.addAll(getNonEmptyList(registry, WorldPresetTags.EXTENDED).orElse(this.normalPresetList));
-        Holder<WorldPreset> holder = this.worldType.preset();
-        if (holder != null) {
-            WorldCreationUiState.WorldTypeEntry worldTypeEntry = findPreset(this.getSettings(), holder.unwrapKey())
+        this.altPresetList.addAll(getNonEmptyList(presetRegistry, WorldPresetTags.EXTENDED).orElse(this.normalPresetList));
+        Holder<WorldPreset> preset = this.worldType.preset();
+        if (preset != null) {
+            WorldCreationUiState.WorldTypeEntry newPreset = findPreset(this.getSettings(), preset.unwrapKey())
                 .map(WorldCreationUiState.WorldTypeEntry::new)
                 .orElse(this.normalPresetList.getFirst());
-            boolean bl = PresetEditor.EDITORS.get(holder.unwrapKey()) != null;
-            if (bl) {
-                this.worldType = worldTypeEntry;
+            boolean isCustomizablePreset = PresetEditor.EDITORS.get(preset.unwrapKey()) != null;
+            if (isCustomizablePreset) {
+                this.worldType = newPreset;
             } else {
-                this.setWorldType(worldTypeEntry);
+                this.setWorldType(newPreset);
             }
         }
     }
 
-    private static Optional<Holder<WorldPreset>> findPreset(WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional) {
-        return optional.flatMap(
-            resourceKey -> worldCreationContext.worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET).get((ResourceKey<WorldPreset>)resourceKey)
-        );
+    private static Optional<Holder<WorldPreset>> findPreset(final WorldCreationContext settings, final Optional<ResourceKey<WorldPreset>> preset) {
+        return preset.flatMap(k -> settings.worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET).get((ResourceKey<WorldPreset>)k));
     }
 
-    private static Optional<List<WorldCreationUiState.WorldTypeEntry>> getNonEmptyList(Registry<WorldPreset> registry, TagKey<WorldPreset> tagKey) {
-        return registry.get(tagKey).map(named -> named.stream().map(WorldCreationUiState.WorldTypeEntry::new).toList()).filter(list -> !list.isEmpty());
+    private static Optional<List<WorldCreationUiState.WorldTypeEntry>> getNonEmptyList(final Registry<WorldPreset> presetRegistry, final TagKey<WorldPreset> id) {
+        return presetRegistry.get(id).map(tag -> tag.stream().map(WorldCreationUiState.WorldTypeEntry::new).toList()).filter(l -> !l.isEmpty());
     }
 
-    public void setGameRules(GameRules gameRules) {
+    public void setGameRules(final GameRules gameRules) {
         this.gameRules = gameRules;
         this.onChanged();
     }
@@ -297,10 +292,10 @@ public class WorldCreationUiState {
         public final Component displayName;
         private final Component info;
 
-        SelectedGameMode(final String string, final GameType gameType) {
+        SelectedGameMode(final String name, final GameType gameType) {
             this.gameType = gameType;
-            this.displayName = Component.translatable("selectWorld.gameMode." + string);
-            this.info = Component.translatable("selectWorld.gameMode." + string + ".info");
+            this.displayName = Component.translatable("selectWorld.gameMode." + name);
+            this.info = Component.translatable("selectWorld.gameMode." + name + ".info");
         }
 
         public Component getInfo() {
@@ -315,12 +310,12 @@ public class WorldCreationUiState {
         public Component describePreset() {
             return Optional.ofNullable(this.preset)
                 .flatMap(Holder::unwrapKey)
-                .map(resourceKey -> Component.translatable(resourceKey.location().toLanguageKey("generator")))
+                .map(key -> Component.translatable(key.identifier().toLanguageKey("generator")))
                 .orElse(CUSTOM_WORLD_DESCRIPTION);
         }
 
         public boolean isAmplified() {
-            return Optional.ofNullable(this.preset).flatMap(Holder::unwrapKey).filter(resourceKey -> resourceKey.equals(WorldPresets.AMPLIFIED)).isPresent();
+            return Optional.ofNullable(this.preset).flatMap(Holder::unwrapKey).filter(k -> k.equals(WorldPresets.AMPLIFIED)).isPresent();
         }
     }
 }

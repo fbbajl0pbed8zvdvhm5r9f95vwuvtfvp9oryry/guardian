@@ -48,7 +48,7 @@ public class AllayAi {
     private static final int DISTANCE_TO_WANTED_ITEM = 32;
     private static final int GIVE_ITEM_TIMEOUT_DURATION = 20;
 
-    protected static Brain<?> makeBrain(Brain<Allay> brain) {
+    protected static Brain<?> makeBrain(final Brain<Allay> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
@@ -57,7 +57,7 @@ public class AllayAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Allay> brain) {
+    private static void initCoreActivity(final Brain<Allay> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -72,11 +72,11 @@ public class AllayAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Allay> brain) {
+    private static void initIdleActivity(final Brain<Allay> brain) {
         brain.addActivityWithConditions(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of(0, GoToWantedItem.create(allay -> true, 1.75F, true, 32)),
+                Pair.of(0, GoToWantedItem.create(mob -> true, 1.75F, true, 32)),
                 Pair.of(1, new GoAndGiveItemsToTarget<>(AllayAi::getItemDepositPosition, 2.25F, 20)),
                 Pair.of(2, StayCloseToTarget.create(AllayAi::getItemDepositPosition, Predicate.not(AllayAi::hasWantedItem), 4, 16, 2.25F)),
                 Pair.of(3, SetEntityLookTargetSometimes.create(6.0F, UniformInt.of(30, 60))),
@@ -93,62 +93,62 @@ public class AllayAi {
         );
     }
 
-    public static void updateActivity(Allay allay) {
-        allay.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
+    public static void updateActivity(final Allay body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
     }
 
-    public static void hearNoteblock(LivingEntity livingEntity, BlockPos blockPos) {
-        Brain<?> brain = livingEntity.getBrain();
-        GlobalPos globalPos = GlobalPos.of(livingEntity.level().dimension(), blockPos);
-        Optional<GlobalPos> optional = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
-        if (optional.isEmpty()) {
+    public static void hearNoteblock(final LivingEntity allay, final BlockPos pos) {
+        Brain<?> brain = allay.getBrain();
+        GlobalPos globalPos = GlobalPos.of(allay.level().dimension(), pos);
+        Optional<GlobalPos> likedNoteblockPos = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
+        if (likedNoteblockPos.isEmpty()) {
             brain.setMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION, globalPos);
             brain.setMemory(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS, 600);
-        } else if (optional.get().equals(globalPos)) {
+        } else if (likedNoteblockPos.get().equals(globalPos)) {
             brain.setMemory(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS, 600);
         }
     }
 
-    private static Optional<PositionTracker> getItemDepositPosition(LivingEntity livingEntity) {
-        Brain<?> brain = livingEntity.getBrain();
-        Optional<GlobalPos> optional = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
-        if (optional.isPresent()) {
-            GlobalPos globalPos = optional.get();
-            if (shouldDepositItemsAtLikedNoteblock(livingEntity, brain, globalPos)) {
-                return Optional.of(new BlockPosTracker(globalPos.pos().above()));
+    private static Optional<PositionTracker> getItemDepositPosition(final LivingEntity allay) {
+        Brain<?> brain = allay.getBrain();
+        Optional<GlobalPos> likedNoteblockPos = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
+        if (likedNoteblockPos.isPresent()) {
+            GlobalPos position = likedNoteblockPos.get();
+            if (shouldDepositItemsAtLikedNoteblock(allay, brain, position)) {
+                return Optional.of(new BlockPosTracker(position.pos().above()));
             }
 
             brain.eraseMemory(MemoryModuleType.LIKED_NOTEBLOCK_POSITION);
         }
 
-        return getLikedPlayerPositionTracker(livingEntity);
+        return getLikedPlayerPositionTracker(allay);
     }
 
-    private static boolean hasWantedItem(LivingEntity livingEntity) {
-        Brain<?> brain = livingEntity.getBrain();
+    private static boolean hasWantedItem(final LivingEntity allay) {
+        Brain<?> brain = allay.getBrain();
         return brain.hasMemoryValue(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM);
     }
 
-    private static boolean shouldDepositItemsAtLikedNoteblock(LivingEntity livingEntity, Brain<?> brain, GlobalPos globalPos) {
-        Optional<Integer> optional = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS);
-        Level level = livingEntity.level();
-        return globalPos.isCloseEnough(level.dimension(), livingEntity.blockPosition(), 1024)
-            && level.getBlockState(globalPos.pos()).is(Blocks.NOTE_BLOCK)
-            && optional.isPresent();
+    private static boolean shouldDepositItemsAtLikedNoteblock(final LivingEntity allay, final Brain<?> brain, final GlobalPos likedNoteblockPos) {
+        Optional<Integer> likedNoteblockCooldown = brain.getMemory(MemoryModuleType.LIKED_NOTEBLOCK_COOLDOWN_TICKS);
+        Level level = allay.level();
+        return likedNoteblockPos.isCloseEnough(level.dimension(), allay.blockPosition(), 1024)
+            && level.getBlockState(likedNoteblockPos.pos()).is(Blocks.NOTE_BLOCK)
+            && likedNoteblockCooldown.isPresent();
     }
 
-    private static Optional<PositionTracker> getLikedPlayerPositionTracker(LivingEntity livingEntity) {
-        return getLikedPlayer(livingEntity).map(serverPlayer -> new EntityTracker(serverPlayer, true));
+    private static Optional<PositionTracker> getLikedPlayerPositionTracker(final LivingEntity allay) {
+        return getLikedPlayer(allay).map(serverPlayer -> new EntityTracker(serverPlayer, true));
     }
 
-    public static Optional<ServerPlayer> getLikedPlayer(LivingEntity livingEntity) {
-        Level level = livingEntity.level();
+    public static Optional<ServerPlayer> getLikedPlayer(final LivingEntity allay) {
+        Level level = allay.level();
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
-            Optional<UUID> optional = livingEntity.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER);
-            if (optional.isPresent()) {
-                if (serverLevel.getEntity(optional.get()) instanceof ServerPlayer serverPlayer
+            Optional<UUID> likedPlayer = allay.getBrain().getMemory(MemoryModuleType.LIKED_PLAYER);
+            if (likedPlayer.isPresent()) {
+                if (serverLevel.getEntity(likedPlayer.get()) instanceof ServerPlayer serverPlayer
                     && (serverPlayer.gameMode.isSurvival() || serverPlayer.gameMode.isCreative())
-                    && serverPlayer.closerThan(livingEntity, 64.0)) {
+                    && serverPlayer.closerThan(allay, 64.0)) {
                     return Optional.of(serverPlayer);
                 }
 

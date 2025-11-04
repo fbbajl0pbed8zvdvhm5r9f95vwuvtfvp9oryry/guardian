@@ -1,8 +1,8 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
-import net.minecraft.advancements.critereon.DataComponentMatchers;
-import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.criterion.DataComponentMatchers;
+import net.minecraft.advancements.criterion.EntityPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentExactPredicate;
@@ -30,9 +30,9 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        HolderGetter<ChickenVariant> holderGetter = this.registries.lookupOrThrow(Registries.CHICKEN_VARIANT);
-        biConsumer.accept(
+    public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        HolderGetter<ChickenVariant> chickenVariants = this.registries.lookupOrThrow(Registries.CHICKEN_VARIANT);
+        output.accept(
             BuiltInLootTables.CAT_MORNING_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -47,7 +47,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.PHANTOM_MEMBRANE).setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.ARMORER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -59,7 +59,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.CHAINMAIL_BOOTS))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.BUTCHER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -72,14 +72,14 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.COOKED_MUTTON))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.CARTOGRAPHER_GIFT,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.MAP)).add(LootItem.lootTableItem(Items.PAPER))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.CLERIC_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -89,7 +89,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.LAPIS_LAZULI))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.FARMER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -100,14 +100,14 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.COOKIE))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.FISHERMAN_GIFT,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.COD)).add(LootItem.lootTableItem(Items.SALMON))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.FLETCHER_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -181,19 +181,19 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.LEATHERWORKER_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.LEATHER)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.LIBRARIAN_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.BOOK)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.MASON_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.CLAY)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SHEPHERD_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -217,7 +217,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.BLACK_WOOL))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TOOLSMITH_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -229,7 +229,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.STONE_SHOVEL))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.WEAPONSMITH_GIFT,
             LootTable.lootTable()
                 .withPool(
@@ -240,15 +240,15 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.IRON_AXE))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.UNEMPLOYED_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.WHEAT_SEEDS)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.BABY_VILLAGER_GIFT,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.POPPY)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SNIFFER_DIGGING,
             LootTable.lootTable()
                 .withPool(
@@ -258,7 +258,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(LootItem.lootTableItem(Items.PITCHER_POD))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.PANDA_SNEEZE,
             LootTable.lootTable()
                 .withPool(
@@ -268,7 +268,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         .add(EmptyLootItem.emptyItem().setWeight(699))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.CHICKEN_LAY,
             LootTable.lootTable()
                 .withPool(
@@ -286,7 +286,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                                         .exact(
                                                             DataComponentExactPredicate.expect(
                                                                 DataComponents.CHICKEN_VARIANT,
-                                                                new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.TEMPERATE))
+                                                                new EitherHolder<>(chickenVariants.getOrThrow(ChickenVariants.TEMPERATE))
                                                             )
                                                         )
                                                         .build()
@@ -303,7 +303,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                                         .exact(
                                                             DataComponentExactPredicate.expect(
                                                                 DataComponents.CHICKEN_VARIANT,
-                                                                new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.WARM))
+                                                                new EitherHolder<>(chickenVariants.getOrThrow(ChickenVariants.WARM))
                                                             )
                                                         )
                                                         .build()
@@ -320,7 +320,7 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                                                         .exact(
                                                             DataComponentExactPredicate.expect(
                                                                 DataComponents.CHICKEN_VARIANT,
-                                                                new EitherHolder<>(holderGetter.getOrThrow(ChickenVariants.COLD))
+                                                                new EitherHolder<>(chickenVariants.getOrThrow(ChickenVariants.COLD))
                                                             )
                                                         )
                                                         .build()
@@ -331,11 +331,11 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.ARMADILLO_SHED,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.ARMADILLO_SCUTE)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TURTLE_GROW,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.TURTLE_SCUTE)))
         );

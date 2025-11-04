@@ -17,8 +17,8 @@ import org.jspecify.annotations.Nullable;
 public class Nautilus extends AbstractNautilus {
     private static final int NAUTILUS_TOTAL_AIR_SUPPLY = 300;
 
-    public Nautilus(EntityType<? extends Nautilus> entityType, Level level) {
-        super(entityType, level);
+    public Nautilus(final EntityType<? extends Nautilus> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -27,8 +27,8 @@ public class Nautilus extends AbstractNautilus {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return NautilusAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return NautilusAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
@@ -36,26 +36,26 @@ public class Nautilus extends AbstractNautilus {
         return (Brain<Nautilus>)super.getBrain();
     }
 
-    public @Nullable Nautilus getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Nautilus nautilus = EntityType.NAUTILUS.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (nautilus != null && this.isTame()) {
-            nautilus.setOwnerReference(this.getOwnerReference());
-            nautilus.setTame(true, true);
+    public @Nullable Nautilus getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Nautilus baby = EntityType.NAUTILUS.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null && this.isTame()) {
+            baby.setOwnerReference(this.getOwnerReference());
+            baby.setTame(true, true);
         }
 
-        return nautilus;
+        return baby;
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("nautilusBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
-        profilerFiller.push("nautilusActivityUpdate");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("nautilusBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
+        profiler.push("nautilusActivityUpdate");
         NautilusAi.updateActivity(this);
-        profilerFiller.pop();
-        super.customServerAiStep(serverLevel);
+        profiler.pop();
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -64,7 +64,7 @@ public class Nautilus extends AbstractNautilus {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isBaby() ? SoundEvents.BABY_NAUTILUS_HURT : SoundEvents.NAUTILUS_HURT;
     }
 
@@ -85,8 +85,8 @@ public class Nautilus extends AbstractNautilus {
 
     @Override
     protected void playEatingSound() {
-        SoundEvent soundEvent = this.isBaby() ? SoundEvents.BABY_NAUTILUS_EAT : SoundEvents.NAUTILUS_EAT;
-        this.makeSound(soundEvent);
+        SoundEvent nautilusEatSound = this.isBaby() ? SoundEvents.BABY_NAUTILUS_EAT : SoundEvents.NAUTILUS_EAT;
+        this.makeSound(nautilusEatSound);
     }
 
     @Override
@@ -99,12 +99,12 @@ public class Nautilus extends AbstractNautilus {
         return 300;
     }
 
-    protected void handleAirSupply(ServerLevel serverLevel, int i) {
+    protected void handleAirSupply(final ServerLevel level, final int preTickAirSupply) {
         if (this.isAlive() && !this.isInWater()) {
-            this.setAirSupply(i - 1);
+            this.setAirSupply(preTickAirSupply - 1);
             if (this.getAirSupply() <= -20) {
                 this.setAirSupply(0);
-                this.hurtServer(serverLevel, this.damageSources().dryOut(), 2.0F);
+                this.hurtServer(level, this.damageSources().dryOut(), 2.0F);
             }
         } else {
             this.setAirSupply(300);
@@ -113,10 +113,10 @@ public class Nautilus extends AbstractNautilus {
 
     @Override
     public void baseTick() {
-        int i = this.getAirSupply();
+        int airSupply = this.getAirSupply();
         super.baseTick();
         if (!this.isNoAi() && this.level() instanceof ServerLevel serverLevel) {
-            this.handleAirSupply(serverLevel, i);
+            this.handleAirSupply(serverLevel, airSupply);
         }
     }
 }

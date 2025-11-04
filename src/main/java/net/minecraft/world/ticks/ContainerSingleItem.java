@@ -8,11 +8,11 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public interface ContainerSingleItem extends Container {
     ItemStack getTheItem();
 
-    default ItemStack splitTheItem(int i) {
-        return this.getTheItem().split(i);
+    default ItemStack splitTheItem(final int count) {
+        return this.getTheItem().split(count);
     }
 
-    void setTheItem(ItemStack itemStack);
+    void setTheItem(final ItemStack itemStack);
 
     default ItemStack removeTheItem() {
         return this.splitTheItem(this.getMaxStackSize());
@@ -34,23 +34,23 @@ public interface ContainerSingleItem extends Container {
     }
 
     @Override
-    default ItemStack removeItemNoUpdate(int i) {
-        return this.removeItem(i, this.getMaxStackSize());
+    default ItemStack removeItemNoUpdate(final int slot) {
+        return this.removeItem(slot, this.getMaxStackSize());
     }
 
     @Override
-    default ItemStack getItem(int i) {
-        return i == 0 ? this.getTheItem() : ItemStack.EMPTY;
+    default ItemStack getItem(final int slot) {
+        return slot == 0 ? this.getTheItem() : ItemStack.EMPTY;
     }
 
     @Override
-    default ItemStack removeItem(int i, int j) {
-        return i != 0 ? ItemStack.EMPTY : this.splitTheItem(j);
+    default ItemStack removeItem(final int slot, final int count) {
+        return slot != 0 ? ItemStack.EMPTY : this.splitTheItem(count);
     }
 
     @Override
-    default void setItem(int i, ItemStack itemStack) {
-        if (i == 0) {
+    default void setItem(final int slot, final ItemStack itemStack) {
+        if (slot == 0) {
             this.setTheItem(itemStack);
         }
     }
@@ -59,7 +59,7 @@ public interface ContainerSingleItem extends Container {
         BlockEntity getContainerBlockEntity();
 
         @Override
-        default boolean stillValid(Player player) {
+        default boolean stillValid(final Player player) {
             return Container.stillValidBlockEntity(this.getContainerBlockEntity(), player);
         }
     }

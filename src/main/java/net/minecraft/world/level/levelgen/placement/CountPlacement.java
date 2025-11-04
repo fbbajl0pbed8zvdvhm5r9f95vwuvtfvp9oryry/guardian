@@ -7,26 +7,24 @@ import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 
 public class CountPlacement extends RepeatingPlacement {
-    public static final MapCodec<CountPlacement> CODEC = IntProvider.codec(0, 256)
-        .fieldOf("count")
-        .xmap(CountPlacement::new, countPlacement -> countPlacement.count);
+    public static final MapCodec<CountPlacement> CODEC = IntProvider.codec(0, 256).fieldOf("count").xmap(CountPlacement::new, c -> c.count);
     private final IntProvider count;
 
-    private CountPlacement(IntProvider intProvider) {
-        this.count = intProvider;
+    private CountPlacement(final IntProvider count) {
+        this.count = count;
     }
 
-    public static CountPlacement of(IntProvider intProvider) {
-        return new CountPlacement(intProvider);
+    public static CountPlacement of(final IntProvider count) {
+        return new CountPlacement(count);
     }
 
-    public static CountPlacement of(int i) {
-        return of(ConstantInt.of(i));
+    public static CountPlacement of(final int count) {
+        return of(ConstantInt.of(count));
     }
 
     @Override
-    protected int count(RandomSource randomSource, BlockPos blockPos) {
-        return this.count.sample(randomSource);
+    protected int count(final RandomSource random, final BlockPos origin) {
+        return this.count.sample(random);
     }
 
     @Override

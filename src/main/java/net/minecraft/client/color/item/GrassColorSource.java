@@ -14,11 +14,11 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record GrassColorSource(float temperature, float downfall) implements ItemTintSource {
     public static final MapCodec<GrassColorSource> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ExtraCodecs.floatRange(0.0F, 1.0F).fieldOf("temperature").forGetter(GrassColorSource::temperature),
                 ExtraCodecs.floatRange(0.0F, 1.0F).fieldOf("downfall").forGetter(GrassColorSource::downfall)
             )
-            .apply(instance, GrassColorSource::new)
+            .apply(i, GrassColorSource::new)
     );
 
     public GrassColorSource() {
@@ -26,7 +26,7 @@ public record GrassColorSource(float temperature, float downfall) implements Ite
     }
 
     @Override
-    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
+    public int calculate(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable LivingEntity owner) {
         return GrassColor.get(this.temperature, this.downfall);
     }
 

@@ -4,12 +4,12 @@ import io.netty.handler.codec.EncoderException;
 import net.minecraft.network.codec.IdDispatchCodec;
 
 public class SkipPacketEncoderException extends EncoderException implements IdDispatchCodec.DontDecorateException, SkipPacketException {
-    public SkipPacketEncoderException(String string) {
-        super(string);
+    public SkipPacketEncoderException(final String message) {
+        super(message);
     }
 
-    public SkipPacketEncoderException(Throwable throwable) {
-        super(throwable);
+    public SkipPacketEncoderException(final Throwable cause) {
+        super(cause);
     }
 }
 

@@ -15,19 +15,19 @@ import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacer;
 
 public class TreeConfiguration implements FeatureConfiguration {
     public static final Codec<TreeConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(treeConfiguration -> treeConfiguration.trunkProvider),
-                TrunkPlacer.CODEC.fieldOf("trunk_placer").forGetter(treeConfiguration -> treeConfiguration.trunkPlacer),
-                BlockStateProvider.CODEC.fieldOf("foliage_provider").forGetter(treeConfiguration -> treeConfiguration.foliageProvider),
-                FoliagePlacer.CODEC.fieldOf("foliage_placer").forGetter(treeConfiguration -> treeConfiguration.foliagePlacer),
-                RootPlacer.CODEC.optionalFieldOf("root_placer").forGetter(treeConfiguration -> treeConfiguration.rootPlacer),
-                BlockStateProvider.CODEC.fieldOf("dirt_provider").forGetter(treeConfiguration -> treeConfiguration.dirtProvider),
-                FeatureSize.CODEC.fieldOf("minimum_size").forGetter(treeConfiguration -> treeConfiguration.minimumSize),
-                TreeDecorator.CODEC.listOf().fieldOf("decorators").forGetter(treeConfiguration -> treeConfiguration.decorators),
-                Codec.BOOL.fieldOf("ignore_vines").orElse(false).forGetter(treeConfiguration -> treeConfiguration.ignoreVines),
-                Codec.BOOL.fieldOf("force_dirt").orElse(false).forGetter(treeConfiguration -> treeConfiguration.forceDirt)
+        i -> i.group(
+                BlockStateProvider.CODEC.fieldOf("trunk_provider").forGetter(c -> c.trunkProvider),
+                TrunkPlacer.CODEC.fieldOf("trunk_placer").forGetter(c -> c.trunkPlacer),
+                BlockStateProvider.CODEC.fieldOf("foliage_provider").forGetter(c -> c.foliageProvider),
+                FoliagePlacer.CODEC.fieldOf("foliage_placer").forGetter(c -> c.foliagePlacer),
+                RootPlacer.CODEC.optionalFieldOf("root_placer").forGetter(c -> c.rootPlacer),
+                BlockStateProvider.CODEC.fieldOf("dirt_provider").forGetter(c -> c.dirtProvider),
+                FeatureSize.CODEC.fieldOf("minimum_size").forGetter(c -> c.minimumSize),
+                TreeDecorator.CODEC.listOf().fieldOf("decorators").forGetter(c -> c.decorators),
+                Codec.BOOL.fieldOf("ignore_vines").orElse(false).forGetter(c -> c.ignoreVines),
+                Codec.BOOL.fieldOf("force_dirt").orElse(false).forGetter(c -> c.forceDirt)
             )
-            .apply(instance, TreeConfiguration::new)
+            .apply(i, TreeConfiguration::new)
     );
     public final BlockStateProvider trunkProvider;
     public final BlockStateProvider dirtProvider;
@@ -41,27 +41,27 @@ public class TreeConfiguration implements FeatureConfiguration {
     public final boolean forceDirt;
 
     protected TreeConfiguration(
-        BlockStateProvider blockStateProvider,
-        TrunkPlacer trunkPlacer,
-        BlockStateProvider blockStateProvider2,
-        FoliagePlacer foliagePlacer,
-        Optional<RootPlacer> optional,
-        BlockStateProvider blockStateProvider3,
-        FeatureSize featureSize,
-        List<TreeDecorator> list,
-        boolean bl,
-        boolean bl2
+        final BlockStateProvider trunkProvider,
+        final TrunkPlacer trunkPlacer,
+        final BlockStateProvider foliageProvider,
+        final FoliagePlacer foliagePlacer,
+        final Optional<RootPlacer> rootPlacer,
+        final BlockStateProvider dirtProvider,
+        final FeatureSize minimumSize,
+        final List<TreeDecorator> decorators,
+        final boolean ignoreVines,
+        final boolean forceDirt
     ) {
-        this.trunkProvider = blockStateProvider;
+        this.trunkProvider = trunkProvider;
         this.trunkPlacer = trunkPlacer;
-        this.foliageProvider = blockStateProvider2;
+        this.foliageProvider = foliageProvider;
         this.foliagePlacer = foliagePlacer;
-        this.rootPlacer = optional;
-        this.dirtProvider = blockStateProvider3;
-        this.minimumSize = featureSize;
-        this.decorators = list;
-        this.ignoreVines = bl;
-        this.forceDirt = bl2;
+        this.rootPlacer = rootPlacer;
+        this.dirtProvider = dirtProvider;
+        this.minimumSize = minimumSize;
+        this.decorators = decorators;
+        this.ignoreVines = ignoreVines;
+        this.forceDirt = forceDirt;
     }
 
     public static class TreeConfigurationBuilder {
@@ -77,39 +77,39 @@ public class TreeConfiguration implements FeatureConfiguration {
         private boolean forceDirt;
 
         public TreeConfigurationBuilder(
-            BlockStateProvider blockStateProvider,
-            TrunkPlacer trunkPlacer,
-            BlockStateProvider blockStateProvider2,
-            FoliagePlacer foliagePlacer,
-            Optional<RootPlacer> optional,
-            FeatureSize featureSize
+            final BlockStateProvider trunkProvider,
+            final TrunkPlacer trunkPlacer,
+            final BlockStateProvider foliageProvider,
+            final FoliagePlacer foliagePlacer,
+            final Optional<RootPlacer> rootPlacer,
+            final FeatureSize minimumSize
         ) {
-            this.trunkProvider = blockStateProvider;
+            this.trunkProvider = trunkProvider;
             this.trunkPlacer = trunkPlacer;
-            this.foliageProvider = blockStateProvider2;
+            this.foliageProvider = foliageProvider;
             this.dirtProvider = BlockStateProvider.simple(Blocks.DIRT);
             this.foliagePlacer = foliagePlacer;
-            this.rootPlacer = optional;
-            this.minimumSize = featureSize;
+            this.rootPlacer = rootPlacer;
+            this.minimumSize = minimumSize;
         }
 
         public TreeConfigurationBuilder(
-            BlockStateProvider blockStateProvider,
-            TrunkPlacer trunkPlacer,
-            BlockStateProvider blockStateProvider2,
-            FoliagePlacer foliagePlacer,
-            FeatureSize featureSize
+            final BlockStateProvider trunkProvider,
+            final TrunkPlacer trunkPlacer,
+            final BlockStateProvider foliageProvider,
+            final FoliagePlacer foliagePlacer,
+            final FeatureSize minimumSize
         ) {
-            this(blockStateProvider, trunkPlacer, blockStateProvider2, foliagePlacer, Optional.empty(), featureSize);
+            this(trunkProvider, trunkPlacer, foliageProvider, foliagePlacer, Optional.empty(), minimumSize);
         }
 
-        public TreeConfiguration.TreeConfigurationBuilder dirt(BlockStateProvider blockStateProvider) {
-            this.dirtProvider = blockStateProvider;
+        public TreeConfiguration.TreeConfigurationBuilder dirt(final BlockStateProvider dirtProvider) {
+            this.dirtProvider = dirtProvider;
             return this;
         }
 
-        public TreeConfiguration.TreeConfigurationBuilder decorators(List<TreeDecorator> list) {
-            this.decorators = list;
+        public TreeConfiguration.TreeConfigurationBuilder decorators(final List<TreeDecorator> decorators) {
+            this.decorators = decorators;
             return this;
         }
 

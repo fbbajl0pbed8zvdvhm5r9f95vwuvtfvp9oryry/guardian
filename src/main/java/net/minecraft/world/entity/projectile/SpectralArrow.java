@@ -17,16 +17,18 @@ public class SpectralArrow extends AbstractArrow {
     private static final int DEFAULT_DURATION = 200;
     private int duration = 200;
 
-    public SpectralArrow(EntityType<? extends SpectralArrow> entityType, Level level) {
-        super(entityType, level);
+    public SpectralArrow(final EntityType<? extends SpectralArrow> type, final Level level) {
+        super(type, level);
     }
 
-    public SpectralArrow(Level level, LivingEntity livingEntity, ItemStack itemStack, @Nullable ItemStack itemStack2) {
-        super(EntityType.SPECTRAL_ARROW, livingEntity, level, itemStack, itemStack2);
+    public SpectralArrow(final Level level, final LivingEntity owner, final ItemStack pickupItemStack, final @Nullable ItemStack firedFromWeapon) {
+        super(EntityType.SPECTRAL_ARROW, owner, level, pickupItemStack, firedFromWeapon);
     }
 
-    public SpectralArrow(Level level, double d, double e, double f, ItemStack itemStack, @Nullable ItemStack itemStack2) {
-        super(EntityType.SPECTRAL_ARROW, d, e, f, level, itemStack, itemStack2);
+    public SpectralArrow(
+        final Level level, final double x, final double y, final double z, final ItemStack pickupItemStack, final @Nullable ItemStack firedFromWeapon
+    ) {
+        super(EntityType.SPECTRAL_ARROW, x, y, z, level, pickupItemStack, firedFromWeapon);
     }
 
     @Override
@@ -38,22 +40,22 @@ public class SpectralArrow extends AbstractArrow {
     }
 
     @Override
-    protected void doPostHurtEffects(LivingEntity livingEntity) {
-        super.doPostHurtEffects(livingEntity);
-        MobEffectInstance mobEffectInstance = new MobEffectInstance(MobEffects.GLOWING, this.duration, 0);
-        livingEntity.addEffect(mobEffectInstance, this.getEffectSource());
+    protected void doPostHurtEffects(final LivingEntity mob) {
+        super.doPostHurtEffects(mob);
+        MobEffectInstance effect = new MobEffectInstance(MobEffects.GLOWING, this.duration, 0);
+        mob.addEffect(effect, this.getEffectSource());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.duration = valueInput.getIntOr("Duration", 200);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.duration = input.getIntOr("Duration", 200);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Duration", this.duration);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Duration", this.duration);
     }
 
     @Override

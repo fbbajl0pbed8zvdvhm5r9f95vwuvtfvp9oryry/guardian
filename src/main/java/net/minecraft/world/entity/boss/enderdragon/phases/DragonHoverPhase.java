@@ -8,12 +8,12 @@ import org.jspecify.annotations.Nullable;
 public class DragonHoverPhase extends AbstractDragonPhaseInstance {
     private @Nullable Vec3 targetLocation;
 
-    public DragonHoverPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonHoverPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
+    public void doServerTick(final ServerLevel level) {
         if (this.targetLocation == null) {
             this.targetLocation = this.dragon.position();
         }

@@ -23,122 +23,120 @@ public class FallenTreeFeature extends Feature<FallenTreeConfiguration> {
     private static final int FALLEN_LOG_MAX_GROUND_GAP = 2;
     private static final int FALLEN_LOG_MAX_SPACE_FROM_STUMP = 2;
 
-    public FallenTreeFeature(Codec<FallenTreeConfiguration> codec) {
+    public FallenTreeFeature(final Codec<FallenTreeConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<FallenTreeConfiguration> featurePlaceContext) {
-        this.placeFallenTree(featurePlaceContext.config(), featurePlaceContext.origin(), featurePlaceContext.level(), featurePlaceContext.random());
+    public boolean place(final FeaturePlaceContext<FallenTreeConfiguration> context) {
+        this.placeFallenTree(context.config(), context.origin(), context.level(), context.random());
         return true;
     }
 
-    private void placeFallenTree(FallenTreeConfiguration fallenTreeConfiguration, BlockPos blockPos, WorldGenLevel worldGenLevel, RandomSource randomSource) {
-        this.placeStump(fallenTreeConfiguration, worldGenLevel, randomSource, blockPos.mutable());
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-        int i = fallenTreeConfiguration.logLength.sample(randomSource) - 2;
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.relative(direction, 2 + randomSource.nextInt(2)).mutable();
-        this.setGroundHeightForFallenLogStartPos(worldGenLevel, mutableBlockPos);
-        if (this.canPlaceEntireFallenLog(worldGenLevel, i, mutableBlockPos, direction)) {
-            this.placeFallenLog(fallenTreeConfiguration, worldGenLevel, randomSource, i, mutableBlockPos, direction);
+    private void placeFallenTree(final FallenTreeConfiguration config, final BlockPos origin, final WorldGenLevel level, final RandomSource random) {
+        this.placeStump(config, level, random, origin.mutable());
+        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        int logLength = config.logLength.sample(random) - 2;
+        BlockPos.MutableBlockPos logStartPos = origin.relative(direction, 2 + random.nextInt(2)).mutable();
+        this.setGroundHeightForFallenLogStartPos(level, logStartPos);
+        if (this.canPlaceEntireFallenLog(level, logLength, logStartPos, direction)) {
+            this.placeFallenLog(config, level, random, logLength, logStartPos, direction);
         }
     }
 
-    private void setGroundHeightForFallenLogStartPos(WorldGenLevel worldGenLevel, BlockPos.MutableBlockPos mutableBlockPos) {
-        mutableBlockPos.move(Direction.UP, 1);
+    private void setGroundHeightForFallenLogStartPos(final WorldGenLevel level, final BlockPos.MutableBlockPos logStartPos) {
+        logStartPos.move(Direction.UP, 1);
 
         for (int i = 0; i < 6; i++) {
-            if (this.mayPlaceOn(worldGenLevel, mutableBlockPos)) {
+            if (this.mayPlaceOn(level, logStartPos)) {
                 return;
             }
 
-            mutableBlockPos.move(Direction.DOWN);
+            logStartPos.move(Direction.DOWN);
         }
     }
 
-    private void placeStump(
-        FallenTreeConfiguration fallenTreeConfiguration, WorldGenLevel worldGenLevel, RandomSource randomSource, BlockPos.MutableBlockPos mutableBlockPos
-    ) {
-        BlockPos blockPos = this.placeLogBlock(fallenTreeConfiguration, worldGenLevel, randomSource, mutableBlockPos, Function.identity());
-        this.decorateLogs(worldGenLevel, randomSource, Set.of(blockPos), fallenTreeConfiguration.stumpDecorators);
+    private void placeStump(final FallenTreeConfiguration config, final WorldGenLevel level, final RandomSource random, final BlockPos.MutableBlockPos stumpPos) {
+        BlockPos stump = this.placeLogBlock(config, level, random, stumpPos, Function.identity());
+        this.decorateLogs(level, random, Set.of(stump), config.stumpDecorators);
     }
 
-    private boolean canPlaceEntireFallenLog(WorldGenLevel worldGenLevel, int i, BlockPos.MutableBlockPos mutableBlockPos, Direction direction) {
-        int j = 0;
+    private boolean canPlaceEntireFallenLog(
+        final WorldGenLevel level, final int logLength, final BlockPos.MutableBlockPos logStartPos, final Direction direction
+    ) {
+        int gapInGround = 0;
 
-        for (int k = 0; k < i; k++) {
-            if (!TreeFeature.validTreePos(worldGenLevel, mutableBlockPos)) {
+        for (int i = 0; i < logLength; i++) {
+            if (!TreeFeature.validTreePos(level, logStartPos)) {
                 return false;
             }
 
-            if (!this.isOverSolidGround(worldGenLevel, mutableBlockPos)) {
-                if (++j > 2) {
+            if (!this.isOverSolidGround(level, logStartPos)) {
+                if (++gapInGround > 2) {
                     return false;
                 }
             } else {
-                j = 0;
+                gapInGround = 0;
             }
 
-            mutableBlockPos.move(direction);
+            logStartPos.move(direction);
         }
 
-        mutableBlockPos.move(direction.getOpposite(), i);
+        logStartPos.move(direction.getOpposite(), logLength);
         return true;
     }
 
     private void placeFallenLog(
-        FallenTreeConfiguration fallenTreeConfiguration,
-        WorldGenLevel worldGenLevel,
-        RandomSource randomSource,
-        int i,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        Direction direction
+        final FallenTreeConfiguration config,
+        final WorldGenLevel level,
+        final RandomSource random,
+        final int logLength,
+        final BlockPos.MutableBlockPos logStartPos,
+        final Direction direction
     ) {
-        Set<BlockPos> set = new HashSet<>();
+        Set<BlockPos> fallenLog = new HashSet<>();
 
-        for (int j = 0; j < i; j++) {
-            set.add(this.placeLogBlock(fallenTreeConfiguration, worldGenLevel, randomSource, mutableBlockPos, getSidewaysStateModifier(direction)));
-            mutableBlockPos.move(direction);
+        for (int i = 0; i < logLength; i++) {
+            fallenLog.add(this.placeLogBlock(config, level, random, logStartPos, getSidewaysStateModifier(direction)));
+            logStartPos.move(direction);
         }
 
-        this.decorateLogs(worldGenLevel, randomSource, set, fallenTreeConfiguration.logDecorators);
+        this.decorateLogs(level, random, fallenLog, config.logDecorators);
     }
 
-    private boolean mayPlaceOn(LevelAccessor levelAccessor, BlockPos blockPos) {
-        return TreeFeature.validTreePos(levelAccessor, blockPos) && this.isOverSolidGround(levelAccessor, blockPos);
+    private boolean mayPlaceOn(final LevelAccessor level, final BlockPos blockPos) {
+        return TreeFeature.validTreePos(level, blockPos) && this.isOverSolidGround(level, blockPos);
     }
 
-    private boolean isOverSolidGround(LevelAccessor levelAccessor, BlockPos blockPos) {
-        return levelAccessor.getBlockState(blockPos.below()).isFaceSturdy(levelAccessor, blockPos, Direction.UP);
+    private boolean isOverSolidGround(final LevelAccessor level, final BlockPos blockPos) {
+        return level.getBlockState(blockPos.below()).isFaceSturdy(level, blockPos, Direction.UP);
     }
 
     private BlockPos placeLogBlock(
-        FallenTreeConfiguration fallenTreeConfiguration,
-        WorldGenLevel worldGenLevel,
-        RandomSource randomSource,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        Function<BlockState, BlockState> function
+        final FallenTreeConfiguration config,
+        final WorldGenLevel level,
+        final RandomSource random,
+        final BlockPos.MutableBlockPos blockPos,
+        final Function<BlockState, BlockState> sidewaysStateModifier
     ) {
-        worldGenLevel.setBlock(mutableBlockPos, function.apply(fallenTreeConfiguration.trunkProvider.getState(randomSource, mutableBlockPos)), 3);
-        this.markAboveForPostProcessing(worldGenLevel, mutableBlockPos);
-        return mutableBlockPos.immutable();
+        level.setBlock(blockPos, sidewaysStateModifier.apply(config.trunkProvider.getState(random, blockPos)), 3);
+        this.markAboveForPostProcessing(level, blockPos);
+        return blockPos.immutable();
     }
 
-    private void decorateLogs(WorldGenLevel worldGenLevel, RandomSource randomSource, Set<BlockPos> set, List<TreeDecorator> list) {
-        if (!list.isEmpty()) {
-            TreeDecorator.Context context = new TreeDecorator.Context(
-                worldGenLevel, this.getDecorationSetter(worldGenLevel), randomSource, set, Set.of(), Set.of()
-            );
-            list.forEach(treeDecorator -> treeDecorator.place(context));
+    private void decorateLogs(final WorldGenLevel level, final RandomSource random, final Set<BlockPos> logs, final List<TreeDecorator> decorators) {
+        if (!decorators.isEmpty()) {
+            TreeDecorator.Context decoratorContext = new TreeDecorator.Context(level, this.getDecorationSetter(level), random, logs, Set.of(), Set.of());
+            decorators.forEach(decorator -> decorator.place(decoratorContext));
         }
     }
 
-    private BiConsumer<BlockPos, BlockState> getDecorationSetter(WorldGenLevel worldGenLevel) {
-        return (blockPos, blockState) -> worldGenLevel.setBlock(blockPos, blockState, 19);
+    private BiConsumer<BlockPos, BlockState> getDecorationSetter(final WorldGenLevel level) {
+        return (pos, state) -> level.setBlock(pos, state, 19);
     }
 
-    private static Function<BlockState, BlockState> getSidewaysStateModifier(Direction direction) {
-        return blockState -> blockState.trySetValue(RotatedPillarBlock.AXIS, direction.getAxis());
+    private static Function<BlockState, BlockState> getSidewaysStateModifier(final Direction direction) {
+        return state -> state.trySetValue(RotatedPillarBlock.AXIS, direction.getAxis());
     }
 }
 

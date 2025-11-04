@@ -13,30 +13,26 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
 
 public class TryLaySpawnOnWaterNearLand {
-    public static BehaviorControl<LivingEntity> create(Block block) {
+    public static BehaviorControl<LivingEntity> create(final Block spawnBlock) {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.absent(MemoryModuleType.ATTACK_TARGET),
-                    instance.present(MemoryModuleType.WALK_TARGET),
-                    instance.present(MemoryModuleType.IS_PREGNANT)
-                )
+            i -> i.group(i.absent(MemoryModuleType.ATTACK_TARGET), i.present(MemoryModuleType.WALK_TARGET), i.present(MemoryModuleType.IS_PREGNANT))
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, livingEntity, l) -> {
-                        if (!livingEntity.isInWater() && livingEntity.onGround()) {
-                            BlockPos blockPos = livingEntity.blockPosition().below();
+                    i,
+                    (attackTarget, walkTarget, pregnant) -> (level, body, timestamp) -> {
+                        if (!body.isInWater() && body.onGround()) {
+                            BlockPos belowPos = body.blockPosition().below();
 
                             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                                BlockPos blockPos2 = blockPos.relative(direction);
-                                if (serverLevel.getBlockState(blockPos2).getCollisionShape(serverLevel, blockPos2).getFaceShape(Direction.UP).isEmpty()
-                                    && serverLevel.getFluidState(blockPos2).is(Fluids.WATER)) {
-                                    BlockPos blockPos3 = blockPos2.above();
-                                    if (serverLevel.getBlockState(blockPos3).isAir()) {
-                                        BlockState blockState = block.defaultBlockState();
-                                        serverLevel.setBlock(blockPos3, blockState, 3);
-                                        serverLevel.gameEvent(GameEvent.BLOCK_PLACE, blockPos3, GameEvent.Context.of(livingEntity, blockState));
-                                        serverLevel.playSound(null, livingEntity, SoundEvents.FROG_LAY_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F);
-                                        memoryAccessor3.erase();
+                                BlockPos relativePos = belowPos.relative(direction);
+                                if (level.getBlockState(relativePos).getCollisionShape(level, relativePos).getFaceShape(Direction.UP).isEmpty()
+                                    && level.getFluidState(relativePos).is(Fluids.WATER)) {
+                                    BlockPos spawnPos = relativePos.above();
+                                    if (level.getBlockState(spawnPos).isAir()) {
+                                        BlockState newState = spawnBlock.defaultBlockState();
+                                        level.setBlock(spawnPos, newState, 3);
+                                        level.gameEvent(GameEvent.BLOCK_PLACE, spawnPos, GameEvent.Context.of(body, newState));
+                                        level.playSound(null, body, SoundEvents.FROG_LAY_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F);
+                                        pregnant.erase();
                                         return true;
                                     }
                                 }

@@ -18,13 +18,13 @@ public class BlockPattern {
     private final int height;
     private final int width;
 
-    public BlockPattern(Predicate<BlockInWorld>[][][] predicates) {
-        this.pattern = predicates;
-        this.depth = predicates.length;
+    public BlockPattern(final Predicate<BlockInWorld>[][][] pattern) {
+        this.pattern = pattern;
+        this.depth = pattern.length;
         if (this.depth > 0) {
-            this.height = predicates[0].length;
+            this.height = pattern[0].length;
             if (this.height > 0) {
-                this.width = predicates[0][0].length;
+                this.width = pattern[0][0].length;
             } else {
                 this.width = 0;
             }
@@ -52,38 +52,38 @@ public class BlockPattern {
     }
 
     @VisibleForTesting
-    public BlockPattern.@Nullable BlockPatternMatch matches(LevelReader levelReader, BlockPos blockPos, Direction direction, Direction direction2) {
-        LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(levelReader, false);
-        return this.matches(blockPos, direction, direction2, loadingCache);
+    public BlockPattern.@Nullable BlockPatternMatch matches(final LevelReader level, final BlockPos origin, final Direction forwards, final Direction up) {
+        LoadingCache<BlockPos, BlockInWorld> cache = createLevelCache(level, false);
+        return this.matches(origin, forwards, up, cache);
     }
 
     private BlockPattern.@Nullable BlockPatternMatch matches(
-        BlockPos blockPos, Direction direction, Direction direction2, LoadingCache<BlockPos, BlockInWorld> loadingCache
+        final BlockPos origin, final Direction forwards, final Direction up, final LoadingCache<BlockPos, BlockInWorld> cache
     ) {
-        for (int i = 0; i < this.width; i++) {
-            for (int j = 0; j < this.height; j++) {
-                for (int k = 0; k < this.depth; k++) {
-                    if (!this.pattern[k][j][i].test(loadingCache.getUnchecked(translateAndRotate(blockPos, direction, direction2, i, j, k)))) {
+        for (int x = 0; x < this.width; x++) {
+            for (int y = 0; y < this.height; y++) {
+                for (int z = 0; z < this.depth; z++) {
+                    if (!this.pattern[z][y][x].test(cache.getUnchecked(translateAndRotate(origin, forwards, up, x, y, z)))) {
                         return null;
                     }
                 }
             }
         }
 
-        return new BlockPattern.BlockPatternMatch(blockPos, direction, direction2, loadingCache, this.width, this.height, this.depth);
+        return new BlockPattern.BlockPatternMatch(origin, forwards, up, cache, this.width, this.height, this.depth);
     }
 
-    public BlockPattern.@Nullable BlockPatternMatch find(LevelReader levelReader, BlockPos blockPos) {
-        LoadingCache<BlockPos, BlockInWorld> loadingCache = createLevelCache(levelReader, false);
-        int i = Math.max(Math.max(this.width, this.height), this.depth);
+    public BlockPattern.@Nullable BlockPatternMatch find(final LevelReader level, final BlockPos origin) {
+        LoadingCache<BlockPos, BlockInWorld> cache = createLevelCache(level, false);
+        int dist = Math.max(Math.max(this.width, this.height), this.depth);
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos, blockPos.offset(i - 1, i - 1, i - 1))) {
-            for (Direction direction : Direction.values()) {
-                for (Direction direction2 : Direction.values()) {
-                    if (direction2 != direction && direction2 != direction.getOpposite()) {
-                        BlockPattern.BlockPatternMatch blockPatternMatch = this.matches(blockPos2, direction, direction2, loadingCache);
-                        if (blockPatternMatch != null) {
-                            return blockPatternMatch;
+        for (BlockPos testPos : BlockPos.betweenClosed(origin, origin.offset(dist - 1, dist - 1, dist - 1))) {
+            for (Direction forwards : Direction.values()) {
+                for (Direction up : Direction.values()) {
+                    if (up != forwards && up != forwards.getOpposite()) {
+                        BlockPattern.BlockPatternMatch match = this.matches(testPos, forwards, up, cache);
+                        if (match != null) {
+                            return match;
                         }
                     }
                 }
@@ -93,36 +93,38 @@ public class BlockPattern {
         return null;
     }
 
-    public static LoadingCache<BlockPos, BlockInWorld> createLevelCache(LevelReader levelReader, boolean bl) {
-        return CacheBuilder.newBuilder().build(new BlockPattern.BlockCacheLoader(levelReader, bl));
+    public static LoadingCache<BlockPos, BlockInWorld> createLevelCache(final LevelReader level, final boolean loadChunks) {
+        return CacheBuilder.newBuilder().build(new BlockPattern.BlockCacheLoader(level, loadChunks));
     }
 
-    protected static BlockPos translateAndRotate(BlockPos blockPos, Direction direction, Direction direction2, int i, int j, int k) {
-        if (direction != direction2 && direction != direction2.getOpposite()) {
-            Vec3i vec3i = new Vec3i(direction.getStepX(), direction.getStepY(), direction.getStepZ());
-            Vec3i vec3i2 = new Vec3i(direction2.getStepX(), direction2.getStepY(), direction2.getStepZ());
-            Vec3i vec3i3 = vec3i.cross(vec3i2);
-            return blockPos.offset(
-                vec3i2.getX() * -j + vec3i3.getX() * i + vec3i.getX() * k,
-                vec3i2.getY() * -j + vec3i3.getY() * i + vec3i.getY() * k,
-                vec3i2.getZ() * -j + vec3i3.getZ() * i + vec3i.getZ() * k
+    protected static BlockPos translateAndRotate(
+        final BlockPos origin, final Direction forwardsDirection, final Direction upDirection, final int right, final int down, final int forwards
+    ) {
+        if (forwardsDirection != upDirection && forwardsDirection != upDirection.getOpposite()) {
+            Vec3i forwardsVector = new Vec3i(forwardsDirection.getStepX(), forwardsDirection.getStepY(), forwardsDirection.getStepZ());
+            Vec3i upVector = new Vec3i(upDirection.getStepX(), upDirection.getStepY(), upDirection.getStepZ());
+            Vec3i rightVector = forwardsVector.cross(upVector);
+            return origin.offset(
+                upVector.getX() * -down + rightVector.getX() * right + forwardsVector.getX() * forwards,
+                upVector.getY() * -down + rightVector.getY() * right + forwardsVector.getY() * forwards,
+                upVector.getZ() * -down + rightVector.getZ() * right + forwardsVector.getZ() * forwards
             );
         } else {
             throw new IllegalArgumentException("Invalid forwards & up combination");
         }
     }
 
-    static class BlockCacheLoader extends CacheLoader<BlockPos, BlockInWorld> {
+    private static class BlockCacheLoader extends CacheLoader<BlockPos, BlockInWorld> {
         private final LevelReader level;
         private final boolean loadChunks;
 
-        public BlockCacheLoader(LevelReader levelReader, boolean bl) {
-            this.level = levelReader;
-            this.loadChunks = bl;
+        public BlockCacheLoader(final LevelReader level, final boolean loadChunks) {
+            this.level = level;
+            this.loadChunks = loadChunks;
         }
 
-        public BlockInWorld load(BlockPos blockPos) {
-            return new BlockInWorld(this.level, blockPos, this.loadChunks);
+        public BlockInWorld load(final BlockPos key) {
+            return new BlockInWorld(this.level, key, this.loadChunks);
         }
     }
 
@@ -136,15 +138,21 @@ public class BlockPattern {
         private final int depth;
 
         public BlockPatternMatch(
-            BlockPos blockPos, Direction direction, Direction direction2, LoadingCache<BlockPos, BlockInWorld> loadingCache, int i, int j, int k
+            final BlockPos frontTopLeft,
+            final Direction forwards,
+            final Direction up,
+            final LoadingCache<BlockPos, BlockInWorld> cache,
+            final int width,
+            final int height,
+            final int depth
         ) {
-            this.frontTopLeft = blockPos;
-            this.forwards = direction;
-            this.up = direction2;
-            this.cache = loadingCache;
-            this.width = i;
-            this.height = j;
-            this.depth = k;
+            this.frontTopLeft = frontTopLeft;
+            this.forwards = forwards;
+            this.up = up;
+            this.cache = cache;
+            this.width = width;
+            this.height = height;
+            this.depth = depth;
         }
 
         public BlockPos getFrontTopLeft() {
@@ -171,8 +179,8 @@ public class BlockPattern {
             return this.depth;
         }
 
-        public BlockInWorld getBlock(int i, int j, int k) {
-            return this.cache.getUnchecked(BlockPattern.translateAndRotate(this.frontTopLeft, this.getForwards(), this.getUp(), i, j, k));
+        public BlockInWorld getBlock(final int right, final int down, final int forwards) {
+            return this.cache.getUnchecked(BlockPattern.translateAndRotate(this.frontTopLeft, this.getForwards(), this.getUp(), right, down, forwards));
         }
 
         @Override

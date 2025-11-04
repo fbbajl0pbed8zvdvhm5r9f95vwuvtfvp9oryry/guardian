@@ -11,18 +11,18 @@ import java.util.concurrent.CompletableFuture;
 public abstract class ParserBasedArgument<T> implements ArgumentType<T> {
     private final CommandArgumentParser<T> parser;
 
-    public ParserBasedArgument(CommandArgumentParser<T> commandArgumentParser) {
-        this.parser = commandArgumentParser;
+    public ParserBasedArgument(final CommandArgumentParser<T> parser) {
+        this.parser = parser;
     }
 
     @Override
-    public T parse(StringReader stringReader) throws CommandSyntaxException {
-        return this.parser.parseForCommands(stringReader);
+    public T parse(final StringReader reader) throws CommandSyntaxException {
+        return this.parser.parseForCommands(reader);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return this.parser.parseForSuggestions(suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return this.parser.parseForSuggestions(builder);
     }
 }
 

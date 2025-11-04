@@ -14,145 +14,145 @@ import net.minecraft.world.scores.Scoreboard;
 public enum ConversionType {
     SINGLE(true) {
         @Override
-        void convert(Mob mob, Mob mob2, ConversionParams conversionParams) {
-            Entity entity = mob.getFirstPassenger();
-            mob2.copyPosition(mob);
-            mob2.setDeltaMovement(mob.getDeltaMovement());
-            if (entity != null) {
-                entity.stopRiding();
-                entity.boardingCooldown = 0;
+        void convert(final Mob from, final Mob to, final ConversionParams params) {
+            Entity rootPassenger = from.getFirstPassenger();
+            to.copyPosition(from);
+            to.setDeltaMovement(from.getDeltaMovement());
+            if (rootPassenger != null) {
+                rootPassenger.stopRiding();
+                rootPassenger.boardingCooldown = 0;
 
-                for (Entity entity2 : mob2.getPassengers()) {
-                    entity2.stopRiding();
-                    entity2.remove(Entity.RemovalReason.DISCARDED);
+                for (Entity passenger : to.getPassengers()) {
+                    passenger.stopRiding();
+                    passenger.remove(Entity.RemovalReason.DISCARDED);
                 }
 
-                entity.startRiding(mob2);
+                rootPassenger.startRiding(to);
             }
 
-            Entity entity3 = mob.getVehicle();
-            if (entity3 != null) {
-                mob.stopRiding();
-                mob2.startRiding(entity3, false, false);
+            Entity vehicle = from.getVehicle();
+            if (vehicle != null) {
+                from.stopRiding();
+                to.startRiding(vehicle, false, false);
             }
 
-            if (conversionParams.keepEquipment()) {
-                for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-                    ItemStack itemStack = mob.getItemBySlot(equipmentSlot);
+            if (params.keepEquipment()) {
+                for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+                    ItemStack itemStack = from.getItemBySlot(slot);
                     if (!itemStack.isEmpty()) {
-                        mob2.setItemSlot(equipmentSlot, itemStack.copyAndClear());
-                        mob2.setDropChance(equipmentSlot, mob.getDropChances().byEquipment(equipmentSlot));
+                        to.setItemSlot(slot, itemStack.copyAndClear());
+                        to.setDropChance(slot, from.getDropChances().byEquipment(slot));
                     }
                 }
             }
 
-            mob2.fallDistance = mob.fallDistance;
-            mob2.setSharedFlag(7, mob.isFallFlying());
-            mob2.lastHurtByPlayerMemoryTime = mob.lastHurtByPlayerMemoryTime;
-            mob2.hurtTime = mob.hurtTime;
-            mob2.yBodyRot = mob.yBodyRot;
-            mob2.setOnGround(mob.onGround());
-            mob.getSleepingPos().ifPresent(mob2::setSleepingPos);
-            Entity entity4 = mob.getLeashHolder();
-            if (entity4 != null) {
-                mob2.setLeashedTo(entity4, true);
+            to.fallDistance = from.fallDistance;
+            to.setSharedFlag(7, from.isFallFlying());
+            to.lastHurtByPlayerMemoryTime = from.lastHurtByPlayerMemoryTime;
+            to.hurtTime = from.hurtTime;
+            to.yBodyRot = from.yBodyRot;
+            to.setOnGround(from.onGround());
+            from.getSleepingPos().ifPresent(to::setSleepingPos);
+            Entity leashHolder = from.getLeashHolder();
+            if (leashHolder != null) {
+                to.setLeashedTo(leashHolder, true);
             }
 
-            this.convertCommon(mob, mob2, conversionParams);
+            this.convertCommon(from, to, params);
         }
     },
     SPLIT_ON_DEATH(false) {
         @Override
-        void convert(Mob mob, Mob mob2, ConversionParams conversionParams) {
-            Entity entity = mob.getFirstPassenger();
-            if (entity != null) {
-                entity.stopRiding();
+        void convert(final Mob from, final Mob to, final ConversionParams params) {
+            Entity rootPassenger = from.getFirstPassenger();
+            if (rootPassenger != null) {
+                rootPassenger.stopRiding();
             }
 
-            Entity entity2 = mob.getLeashHolder();
-            if (entity2 != null) {
-                mob.dropLeash();
+            Entity leashHolder = from.getLeashHolder();
+            if (leashHolder != null) {
+                from.dropLeash();
             }
 
-            this.convertCommon(mob, mob2, conversionParams);
+            this.convertCommon(from, to, params);
         }
     };
 
     private static final Set<DataComponentType<?>> COMPONENTS_TO_COPY = Set.of(DataComponents.CUSTOM_NAME, DataComponents.CUSTOM_DATA);
     private final boolean discardAfterConversion;
 
-    ConversionType(final boolean bl) {
-        this.discardAfterConversion = bl;
+    ConversionType(final boolean discardAfterConversion) {
+        this.discardAfterConversion = discardAfterConversion;
     }
 
     public boolean shouldDiscardAfterConversion() {
         return this.discardAfterConversion;
     }
 
-    abstract void convert(Mob mob, Mob mob2, ConversionParams conversionParams);
+    abstract void convert(final Mob from, final Mob to, final ConversionParams params);
 
-    void convertCommon(Mob mob, Mob mob2, ConversionParams conversionParams) {
-        mob2.setAbsorptionAmount(mob.getAbsorptionAmount());
+    void convertCommon(final Mob from, final Mob to, final ConversionParams params) {
+        to.setAbsorptionAmount(from.getAbsorptionAmount());
 
-        for (MobEffectInstance mobEffectInstance : mob.getActiveEffects()) {
-            mob2.addEffect(new MobEffectInstance(mobEffectInstance));
+        for (MobEffectInstance effect : from.getActiveEffects()) {
+            to.addEffect(new MobEffectInstance(effect));
         }
 
-        if (mob.isBaby()) {
-            mob2.setBaby(true);
+        if (from.isBaby()) {
+            to.setBaby(true);
         }
 
-        if (mob instanceof AgeableMob ageableMob && mob2 instanceof AgeableMob ageableMob2) {
-            ageableMob2.setAge(ageableMob.getAge());
-            ageableMob2.forcedAge = ageableMob.forcedAge;
-            ageableMob2.forcedAgeTimer = ageableMob.forcedAgeTimer;
+        if (from instanceof AgeableMob oldAgeable && to instanceof AgeableMob convertedAgeable) {
+            convertedAgeable.setAge(oldAgeable.getAge());
+            convertedAgeable.forcedAge = oldAgeable.forcedAge;
+            convertedAgeable.forcedAgeTimer = oldAgeable.forcedAgeTimer;
         }
 
-        Brain<?> brain = mob.getBrain();
-        Brain<?> brain2 = mob2.getBrain();
-        if (brain.checkMemory(MemoryModuleType.ANGRY_AT, MemoryStatus.REGISTERED) && brain.hasMemoryValue(MemoryModuleType.ANGRY_AT)) {
-            brain2.setMemory(MemoryModuleType.ANGRY_AT, brain.getMemory(MemoryModuleType.ANGRY_AT));
+        Brain<?> oldBrain = from.getBrain();
+        Brain<?> convertedBrain = to.getBrain();
+        if (oldBrain.checkMemory(MemoryModuleType.ANGRY_AT, MemoryStatus.REGISTERED) && oldBrain.hasMemoryValue(MemoryModuleType.ANGRY_AT)) {
+            convertedBrain.setMemory(MemoryModuleType.ANGRY_AT, oldBrain.getMemory(MemoryModuleType.ANGRY_AT));
         }
 
-        if (conversionParams.preserveCanPickUpLoot()) {
-            mob2.setCanPickUpLoot(mob.canPickUpLoot());
+        if (params.preserveCanPickUpLoot()) {
+            to.setCanPickUpLoot(from.canPickUpLoot());
         }
 
-        mob2.setLeftHanded(mob.isLeftHanded());
-        mob2.setNoAi(mob.isNoAi());
-        if (mob.isPersistenceRequired()) {
-            mob2.setPersistenceRequired();
+        to.setLeftHanded(from.isLeftHanded());
+        to.setNoAi(from.isNoAi());
+        if (from.isPersistenceRequired()) {
+            to.setPersistenceRequired();
         }
 
-        mob2.setCustomNameVisible(mob.isCustomNameVisible());
-        mob2.setSharedFlagOnFire(mob.isOnFire());
-        mob2.setInvulnerable(mob.isInvulnerable());
-        mob2.setNoGravity(mob.isNoGravity());
-        mob2.setPortalCooldown(mob.getPortalCooldown());
-        mob2.setSilent(mob.isSilent());
-        mob.getTags().forEach(mob2::addTag);
+        to.setCustomNameVisible(from.isCustomNameVisible());
+        to.setSharedFlagOnFire(from.isOnFire());
+        to.setInvulnerable(from.isInvulnerable());
+        to.setNoGravity(from.isNoGravity());
+        to.setPortalCooldown(from.getPortalCooldown());
+        to.setSilent(from.isSilent());
+        from.getTags().forEach(to::addTag);
 
-        for (DataComponentType<?> dataComponentType : COMPONENTS_TO_COPY) {
-            copyComponent(mob, mob2, dataComponentType);
+        for (DataComponentType<?> component : COMPONENTS_TO_COPY) {
+            copyComponent(from, to, component);
         }
 
-        if (conversionParams.team() != null) {
-            Scoreboard scoreboard = mob2.level().getScoreboard();
-            scoreboard.addPlayerToTeam(mob2.getStringUUID(), conversionParams.team());
-            if (mob.getTeam() != null && mob.getTeam() == conversionParams.team()) {
-                scoreboard.removePlayerFromTeam(mob.getStringUUID(), mob.getTeam());
+        if (params.team() != null) {
+            Scoreboard scoreboard = to.level().getScoreboard();
+            scoreboard.addPlayerToTeam(to.getStringUUID(), params.team());
+            if (from.getTeam() != null && from.getTeam() == params.team()) {
+                scoreboard.removePlayerFromTeam(from.getStringUUID(), from.getTeam());
             }
         }
 
-        if (mob instanceof Zombie zombie && zombie.canBreakDoors() && mob2 instanceof Zombie zombie2) {
-            zombie2.setCanBreakDoors(true);
+        if (from instanceof Zombie fromZombie && fromZombie.canBreakDoors() && to instanceof Zombie toZombie) {
+            toZombie.setCanBreakDoors(true);
         }
     }
 
-    private static <T> void copyComponent(Mob mob, Mob mob2, DataComponentType<T> dataComponentType) {
-        T object = mob.get(dataComponentType);
-        if (object != null) {
-            mob2.setComponent(dataComponentType, object);
+    private static <T> void copyComponent(final Mob from, final Mob to, final DataComponentType<T> componentType) {
+        T value = from.get(componentType);
+        if (value != null) {
+            to.setComponent(componentType, value);
         }
     }
 }

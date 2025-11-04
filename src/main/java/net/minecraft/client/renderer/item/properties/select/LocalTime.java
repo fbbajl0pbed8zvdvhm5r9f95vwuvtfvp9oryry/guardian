@@ -14,8 +14,8 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -26,57 +26,61 @@ public class LocalTime implements SelectItemModelProperty<String> {
     public static final String ROOT_LOCALE = "";
     private static final long UPDATE_INTERVAL_MS = TimeUnit.SECONDS.toMillis(1L);
     public static final Codec<String> VALUE_CODEC = Codec.STRING;
-    private static final Codec<TimeZone> TIME_ZONE_CODEC = VALUE_CODEC.comapFlatMap(string -> {
-        TimeZone timeZone = TimeZone.getTimeZone(string);
-        return timeZone.equals(TimeZone.UNKNOWN_ZONE) ? DataResult.error(() -> "Unknown timezone: " + string) : DataResult.success(timeZone);
+    private static final Codec<TimeZone> TIME_ZONE_CODEC = VALUE_CODEC.comapFlatMap(s -> {
+        TimeZone tz = TimeZone.getTimeZone(s);
+        return tz.equals(TimeZone.UNKNOWN_ZONE) ? DataResult.error(() -> "Unknown timezone: " + s) : DataResult.success(tz);
     }, TimeZone::getID);
     private static final MapCodec<LocalTime.Data> DATA_MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.STRING.fieldOf("pattern").forGetter(data -> data.format),
-                Codec.STRING.optionalFieldOf("locale", "").forGetter(data -> data.localeId),
-                TIME_ZONE_CODEC.optionalFieldOf("time_zone").forGetter(data -> data.timeZone)
+        i -> i.group(
+                Codec.STRING.fieldOf("pattern").forGetter(o -> o.format),
+                Codec.STRING.optionalFieldOf("locale", "").forGetter(o -> o.localeId),
+                TIME_ZONE_CODEC.optionalFieldOf("time_zone").forGetter(o -> o.timeZone)
             )
-            .apply(instance, LocalTime.Data::new)
+            .apply(i, LocalTime.Data::new)
     );
     public static final SelectItemModelProperty.Type<LocalTime, String> TYPE = SelectItemModelProperty.Type.create(
-        DATA_MAP_CODEC.flatXmap(LocalTime::create, localTime -> DataResult.success(localTime.data)), VALUE_CODEC
+        DATA_MAP_CODEC.flatXmap(LocalTime::create, d -> DataResult.success(d.data)), VALUE_CODEC
     );
     private final LocalTime.Data data;
     private final DateFormat parsedFormat;
     private long nextUpdateTimeMs;
     private String lastResult = "";
 
-    private LocalTime(LocalTime.Data data, DateFormat dateFormat) {
+    private LocalTime(final LocalTime.Data data, final DateFormat parsedFormat) {
         this.data = data;
-        this.parsedFormat = dateFormat;
+        this.parsedFormat = parsedFormat;
     }
 
-    public static LocalTime create(String string, String string2, Optional<TimeZone> optional) {
-        return create(new LocalTime.Data(string, string2, optional)).getOrThrow(stringx -> new IllegalStateException("Failed to validate format: " + stringx));
+    public static LocalTime create(final String format, final String localeId, final Optional<TimeZone> timeZone) {
+        return create(new LocalTime.Data(format, localeId, timeZone)).getOrThrow(msg -> new IllegalStateException("Failed to validate format: " + msg));
     }
 
-    private static DataResult<LocalTime> create(LocalTime.Data data) {
-        ULocale uLocale = new ULocale(data.localeId);
-        Calendar calendar = data.timeZone.<Calendar>map(timeZone -> Calendar.getInstance(timeZone, uLocale)).orElseGet(() -> Calendar.getInstance(uLocale));
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(data.format, uLocale);
-        simpleDateFormat.setCalendar(calendar);
+    private static DataResult<LocalTime> create(final LocalTime.Data data) {
+        ULocale locale = new ULocale(data.localeId);
+        Calendar calendar = data.timeZone.<Calendar>map(tz -> Calendar.getInstance(tz, locale)).orElseGet(() -> Calendar.getInstance(locale));
+        SimpleDateFormat parsedFormat = new SimpleDateFormat(data.format, locale);
+        parsedFormat.setCalendar(calendar);
 
         try {
-            simpleDateFormat.format(new Date());
-        } catch (Exception exception) {
-            return DataResult.error(() -> "Invalid time format '" + simpleDateFormat + "': " + exception.getMessage());
+            parsedFormat.format(new Date());
+        } catch (Exception e) {
+            return DataResult.error(() -> "Invalid time format '" + parsedFormat + "': " + e.getMessage());
         }
 
-        return DataResult.success(new LocalTime(data, simpleDateFormat));
+        return DataResult.success(new LocalTime(data, parsedFormat));
     }
 
     public @Nullable String get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        long l = Util.getMillis();
-        if (l > this.nextUpdateTimeMs) {
+        long currentTimeMs = Util.getMillis();
+        if (currentTimeMs > this.nextUpdateTimeMs) {
             this.lastResult = this.update();
-            this.nextUpdateTimeMs = l + UPDATE_INTERVAL_MS;
+            this.nextUpdateTimeMs = currentTimeMs + UPDATE_INTERVAL_MS;
         }
 
         return this.lastResult;
@@ -97,7 +101,7 @@ public class LocalTime implements SelectItemModelProperty<String> {
     }
 
     @Environment(EnvType.CLIENT)
-    record Data(String format, String localeId, Optional<TimeZone> timeZone) {
+    private record Data(String format, String localeId, Optional<TimeZone> timeZone) {
     }
 }
 

@@ -18,8 +18,8 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LanServerDetection {
-    static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
+    private static final Logger LOGGER = LogUtils.getLogger();
 
     @Environment(EnvType.CLIENT)
     public static class LanServerDetector extends Thread {
@@ -27,9 +27,9 @@ public class LanServerDetection {
         private final InetAddress pingGroup;
         private final MulticastSocket socket;
 
-        public LanServerDetector(LanServerDetection.LanServerList lanServerList) throws IOException {
+        public LanServerDetector(final LanServerDetection.LanServerList serverList) throws IOException {
             super("LanServerDetector #" + LanServerDetection.UNIQUE_THREAD_ID.incrementAndGet());
-            this.serverList = lanServerList;
+            this.serverList = serverList;
             this.setDaemon(true);
             this.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LanServerDetection.LOGGER));
             this.socket = new MulticastSocket(4445);
@@ -40,23 +40,23 @@ public class LanServerDetection {
 
         @Override
         public void run() {
-            byte[] bs = new byte[1024];
+            byte[] buf = new byte[1024];
 
             while (!this.isInterrupted()) {
-                DatagramPacket datagramPacket = new DatagramPacket(bs, bs.length);
+                DatagramPacket packet = new DatagramPacket(buf, buf.length);
 
                 try {
-                    this.socket.receive(datagramPacket);
-                } catch (SocketTimeoutException socketTimeoutException) {
+                    this.socket.receive(packet);
+                } catch (SocketTimeoutException ignored) {
                     continue;
-                } catch (IOException iOException) {
-                    LanServerDetection.LOGGER.error("Couldn't ping server", iOException);
+                } catch (IOException e) {
+                    LanServerDetection.LOGGER.error("Couldn't ping server", e);
                     break;
                 }
 
-                String string = new String(datagramPacket.getData(), datagramPacket.getOffset(), datagramPacket.getLength(), StandardCharsets.UTF_8);
-                LanServerDetection.LOGGER.debug("{}: {}", datagramPacket.getAddress(), string);
-                this.serverList.addServer(string, datagramPacket.getAddress());
+                String received = new String(packet.getData(), packet.getOffset(), packet.getLength(), StandardCharsets.UTF_8);
+                LanServerDetection.LOGGER.debug("{}: {}", packet.getAddress(), received);
+                this.serverList.addServer(received, packet.getAddress());
             }
 
             try {
@@ -75,31 +75,31 @@ public class LanServerDetection {
 
         public synchronized @Nullable List<LanServer> takeDirtyServers() {
             if (this.isDirty) {
-                List<LanServer> list = List.copyOf(this.servers);
+                List<LanServer> newServers = List.copyOf(this.servers);
                 this.isDirty = false;
-                return list;
+                return newServers;
             } else {
                 return null;
             }
         }
 
-        public synchronized void addServer(String string, InetAddress inetAddress) {
-            String string2 = LanServerPinger.parseMotd(string);
-            String string3 = LanServerPinger.parseAddress(string);
-            if (string3 != null) {
-                string3 = inetAddress.getHostAddress() + ":" + string3;
-                boolean bl = false;
+        public synchronized void addServer(final String pingData, final InetAddress socketAddress) {
+            String motd = LanServerPinger.parseMotd(pingData);
+            String address = LanServerPinger.parseAddress(pingData);
+            if (address != null) {
+                address = socketAddress.getHostAddress() + ":" + address;
+                boolean found = false;
 
-                for (LanServer lanServer : this.servers) {
-                    if (lanServer.getAddress().equals(string3)) {
-                        lanServer.updatePingTime();
-                        bl = true;
+                for (LanServer server : this.servers) {
+                    if (server.getAddress().equals(address)) {
+                        server.updatePingTime();
+                        found = true;
                         break;
                     }
                 }
 
-                if (!bl) {
-                    this.servers.add(new LanServer(string2, string3));
+                if (!found) {
+                    this.servers.add(new LanServer(motd, address));
                     this.isDirty = true;
                 }
             }

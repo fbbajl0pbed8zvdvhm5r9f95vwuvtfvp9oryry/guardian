@@ -11,31 +11,31 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.warden.Warden;
 
 public class Digging<E extends Warden> extends Behavior<E> {
-    public Digging(int i) {
-        super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), i);
+    public Digging(final int ticks) {
+        super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT), ticks);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, E warden, long l) {
-        return warden.getRemovalReason() == null;
+    protected boolean canStillUse(final ServerLevel level, final E body, final long timestamp) {
+        return body.getRemovalReason() == null;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, E warden) {
-        return warden.onGround() || warden.isInWater() || warden.isInLava();
+    protected boolean checkExtraStartConditions(final ServerLevel level, final E body) {
+        return body.onGround() || body.isInWater() || body.isInLava();
     }
 
-    protected void start(ServerLevel serverLevel, E warden, long l) {
-        if (warden.onGround()) {
-            warden.setPose(Pose.DIGGING);
-            warden.playSound(SoundEvents.WARDEN_DIG, 5.0F, 1.0F);
+    protected void start(final ServerLevel level, final E body, final long timestamp) {
+        if (body.onGround()) {
+            body.setPose(Pose.DIGGING);
+            body.playSound(SoundEvents.WARDEN_DIG, 5.0F, 1.0F);
         } else {
-            warden.playSound(SoundEvents.WARDEN_AGITATED, 5.0F, 1.0F);
-            this.stop(serverLevel, warden, l);
+            body.playSound(SoundEvents.WARDEN_AGITATED, 5.0F, 1.0F);
+            this.stop(level, body, timestamp);
         }
     }
 
-    protected void stop(ServerLevel serverLevel, E warden, long l) {
-        if (warden.getRemovalReason() == null) {
-            warden.remove(Entity.RemovalReason.DISCARDED);
+    protected void stop(final ServerLevel level, final E body, final long timestamp) {
+        if (body.getRemovalReason() == null) {
+            body.remove(Entity.RemovalReason.DISCARDED);
         }
     }
 }

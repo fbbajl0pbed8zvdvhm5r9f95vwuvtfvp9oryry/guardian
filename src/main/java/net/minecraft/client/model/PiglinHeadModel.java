@@ -12,24 +12,24 @@ public class PiglinHeadModel extends SkullModelBase {
     private final ModelPart leftEar;
     private final ModelPart rightEar;
 
-    public PiglinHeadModel(ModelPart modelPart) {
-        super(modelPart);
-        this.head = modelPart.getChild("head");
+    public PiglinHeadModel(final ModelPart root) {
+        super(root);
+        this.head = root.getChild("head");
         this.leftEar = this.head.getChild("left_ear");
         this.rightEar = this.head.getChild("right_ear");
     }
 
     public static MeshDefinition createHeadModel() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PiglinModel.addHead(CubeDeformation.NONE, meshDefinition);
-        return meshDefinition;
+        MeshDefinition mesh = new MeshDefinition();
+        PiglinModel.addHead(CubeDeformation.NONE, mesh);
+        return mesh;
     }
 
-    public void setupAnim(SkullModelBase.State state) {
+    public void setupAnim(final SkullModelBase.State state) {
         super.setupAnim(state);
         this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
         this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
-        float f = 1.2F;
+        float asymmetry = 1.2F;
         this.leftEar.zRot = (float)(-(Math.cos(state.animationPos * (float) Math.PI * 0.2F * 1.2F) + 2.5)) * 0.2F;
         this.rightEar.zRot = (float)(Math.cos(state.animationPos * (float) Math.PI * 0.2F) + 2.5) * 0.2F;
     }

@@ -22,85 +22,87 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
     private final Codec<List<Holder<E>>> homogenousListCodec;
     private final Codec<Either<TagKey<E>, List<Holder<E>>>> registryAwareCodec;
 
-    private static <E> Codec<List<Holder<E>>> homogenousList(Codec<Holder<E>> codec, boolean bl) {
-        Codec<List<Holder<E>>> codec2 = codec.listOf().validate(ExtraCodecs.ensureHomogenous(Holder::kind));
-        return bl ? codec2 : ExtraCodecs.compactListCodec(codec, codec2);
+    private static <E> Codec<List<Holder<E>>> homogenousList(final Codec<Holder<E>> elementCodec, final boolean alwaysUseList) {
+        Codec<List<Holder<E>>> listCodec = elementCodec.listOf().validate(ExtraCodecs.ensureHomogenous(Holder::kind));
+        return alwaysUseList ? listCodec : ExtraCodecs.compactListCodec(elementCodec, listCodec);
     }
 
-    public static <E> Codec<HolderSet<E>> create(ResourceKey<? extends Registry<E>> resourceKey, Codec<Holder<E>> codec, boolean bl) {
-        return new HolderSetCodec<>(resourceKey, codec, bl);
+    public static <E> Codec<HolderSet<E>> create(
+        final ResourceKey<? extends Registry<E>> registryKey, final Codec<Holder<E>> elementCodec, final boolean alwaysUseList
+    ) {
+        return new HolderSetCodec<>(registryKey, elementCodec, alwaysUseList);
     }
 
-    private HolderSetCodec(ResourceKey<? extends Registry<E>> resourceKey, Codec<Holder<E>> codec, boolean bl) {
-        this.registryKey = resourceKey;
-        this.elementCodec = codec;
-        this.homogenousListCodec = homogenousList(codec, bl);
-        this.registryAwareCodec = Codec.either(TagKey.hashedCodec(resourceKey), this.homogenousListCodec);
+    private HolderSetCodec(final ResourceKey<? extends Registry<E>> registryKey, final Codec<Holder<E>> elementCodec, final boolean alwaysUseList) {
+        this.registryKey = registryKey;
+        this.elementCodec = elementCodec;
+        this.homogenousListCodec = homogenousList(elementCodec, alwaysUseList);
+        this.registryAwareCodec = Codec.either(TagKey.hashedCodec(registryKey), this.homogenousListCodec);
     }
 
     @Override
-    public <T> DataResult<Pair<HolderSet<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<T> registryOps) {
-            Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
-            if (optional.isPresent()) {
-                HolderGetter<E> holderGetter = optional.get();
+    public <T> DataResult<Pair<HolderSet<E>, T>> decode(final DynamicOps<T> ops, final T input) {
+        if (ops instanceof RegistryOps<T> registryOps) {
+            Optional<HolderGetter<E>> registryOptional = registryOps.getter(this.registryKey);
+            if (registryOptional.isPresent()) {
+                HolderGetter<E> registry = registryOptional.get();
                 return this.registryAwareCodec
-                    .decode(dynamicOps, object)
+                    .decode(ops, input)
                     .flatMap(
-                        pair -> {
-                            DataResult<HolderSet<E>> dataResult = pair.getFirst()
+                        p -> {
+                            DataResult<HolderSet<E>> result = p.getFirst()
                                 .map(
-                                    tagKey -> lookupTag(holderGetter, (TagKey<E>)tagKey),
-                                    list -> DataResult.success(HolderSet.direct((List<? extends Holder<E>>)list))
+                                    tag -> lookupTag(registry, (TagKey<E>)tag),
+                                    values -> DataResult.success(HolderSet.direct((List<? extends Holder<E>>)values))
                                 );
-                            return dataResult.map(holderSet -> Pair.of((HolderSet<E>)holderSet, (T)pair.getSecond()));
+                            return result.map(holders -> Pair.of((HolderSet<E>)holders, (T)p.getSecond()));
                         }
                     );
             }
         }
 
-        return this.decodeWithoutRegistry(dynamicOps, object);
+        return this.decodeWithoutRegistry(ops, input);
     }
 
-    private static <E> DataResult<HolderSet<E>> lookupTag(HolderGetter<E> holderGetter, TagKey<E> tagKey) {
-        return holderGetter.get(tagKey)
+    private static <E> DataResult<HolderSet<E>> lookupTag(final HolderGetter<E> registry, final TagKey<E> key) {
+        return registry.get(key)
             .map(DataResult::success)
-            .orElseGet(() -> DataResult.error(() -> "Missing tag: '" + tagKey.location() + "' in '" + tagKey.registry().location() + "'"));
+            .orElseGet(() -> DataResult.error(() -> "Missing tag: '" + key.location() + "' in '" + key.registry().identifier() + "'"));
     }
 
-    public <T> DataResult<T> encode(HolderSet<E> holderSet, DynamicOps<T> dynamicOps, T object) {
-        if (dynamicOps instanceof RegistryOps<T> registryOps) {
-            Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
-            if (optional.isPresent()) {
-                if (!holderSet.canSerializeIn(optional.get())) {
-                    return DataResult.error(() -> "HolderSet " + holderSet + " is not valid in current registry set");
+    public <T> DataResult<T> encode(final HolderSet<E> input, final DynamicOps<T> ops, final T prefix) {
+        if (ops instanceof RegistryOps<T> registryOps) {
+            Optional<HolderOwner<E>> maybeOwner = registryOps.owner(this.registryKey);
+            if (maybeOwner.isPresent()) {
+                if (!input.canSerializeIn(maybeOwner.get())) {
+                    return DataResult.error(() -> "HolderSet " + input + " is not valid in current registry set");
                 }
 
-                return this.registryAwareCodec.encode(holderSet.unwrap().mapRight(List::copyOf), dynamicOps, object);
+                return this.registryAwareCodec.encode(input.unwrap().mapRight(List::copyOf), ops, prefix);
             }
         }
 
-        return this.encodeWithoutRegistry(holderSet, dynamicOps, object);
+        return this.encodeWithoutRegistry(input, ops, prefix);
     }
 
-    private <T> DataResult<Pair<HolderSet<E>, T>> decodeWithoutRegistry(DynamicOps<T> dynamicOps, T object) {
-        return this.elementCodec.listOf().decode(dynamicOps, object).flatMap(pair -> {
-            List<Holder.Direct<E>> list = new ArrayList<>();
+    private <T> DataResult<Pair<HolderSet<E>, T>> decodeWithoutRegistry(final DynamicOps<T> ops, final T input) {
+        return this.elementCodec.listOf().decode(ops, input).flatMap(p -> {
+            List<Holder.Direct<E>> directHolders = new ArrayList<>();
 
-            for (Holder<E> holder : pair.getFirst()) {
+            for (Holder<E> holder : p.getFirst()) {
                 if (!(holder instanceof Holder.Direct<E> direct)) {
                     return DataResult.error(() -> "Can't decode element " + holder + " without registry");
                 }
 
-                list.add(direct);
+                directHolders.add(direct);
             }
 
-            return DataResult.success(new Pair<>(HolderSet.direct(list), pair.getSecond()));
+            return DataResult.success(new Pair<>(HolderSet.direct(directHolders), p.getSecond()));
         });
     }
 
-    private <T> DataResult<T> encodeWithoutRegistry(HolderSet<E> holderSet, DynamicOps<T> dynamicOps, T object) {
-        return this.homogenousListCodec.encode(holderSet.stream().toList(), dynamicOps, object);
+    private <T> DataResult<T> encodeWithoutRegistry(final HolderSet<E> input, final DynamicOps<T> ops, final T prefix) {
+        return this.homogenousListCodec.encode(input.stream().toList(), ops, prefix);
     }
 }
 

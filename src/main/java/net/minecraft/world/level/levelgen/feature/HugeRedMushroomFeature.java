@@ -9,47 +9,47 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.HugeMushroomFeatureConfiguration;
 
 public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
-    public HugeRedMushroomFeature(Codec<HugeMushroomFeatureConfiguration> codec) {
+    public HugeRedMushroomFeature(final Codec<HugeMushroomFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
     protected void makeCap(
-        LevelAccessor levelAccessor,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        int i,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        HugeMushroomFeatureConfiguration hugeMushroomFeatureConfiguration
+        final LevelAccessor level,
+        final RandomSource random,
+        final BlockPos origin,
+        final int treeHeight,
+        final BlockPos.MutableBlockPos blockPos,
+        final HugeMushroomFeatureConfiguration config
     ) {
-        for (int j = i - 3; j <= i; j++) {
-            int k = j < i ? hugeMushroomFeatureConfiguration.foliageRadius : hugeMushroomFeatureConfiguration.foliageRadius - 1;
-            int l = hugeMushroomFeatureConfiguration.foliageRadius - 2;
+        for (int dy = treeHeight - 3; dy <= treeHeight; dy++) {
+            int radius = dy < treeHeight ? config.foliageRadius : config.foliageRadius - 1;
+            int center = config.foliageRadius - 2;
 
-            for (int m = -k; m <= k; m++) {
-                for (int n = -k; n <= k; n++) {
-                    boolean bl = m == -k;
-                    boolean bl2 = m == k;
-                    boolean bl3 = n == -k;
-                    boolean bl4 = n == k;
-                    boolean bl5 = bl || bl2;
-                    boolean bl6 = bl3 || bl4;
-                    if (j >= i || bl5 != bl6) {
-                        mutableBlockPos.setWithOffset(blockPos, m, j, n);
-                        BlockState blockState = hugeMushroomFeatureConfiguration.capProvider.getState(randomSource, blockPos);
-                        if (blockState.hasProperty(HugeMushroomBlock.WEST)
-                            && blockState.hasProperty(HugeMushroomBlock.EAST)
-                            && blockState.hasProperty(HugeMushroomBlock.NORTH)
-                            && blockState.hasProperty(HugeMushroomBlock.SOUTH)
-                            && blockState.hasProperty(HugeMushroomBlock.UP)) {
-                            blockState = blockState.setValue(HugeMushroomBlock.UP, j >= i - 1)
-                                .setValue(HugeMushroomBlock.WEST, m < -l)
-                                .setValue(HugeMushroomBlock.EAST, m > l)
-                                .setValue(HugeMushroomBlock.NORTH, n < -l)
-                                .setValue(HugeMushroomBlock.SOUTH, n > l);
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    boolean minX = dx == -radius;
+                    boolean maxX = dx == radius;
+                    boolean minZ = dz == -radius;
+                    boolean maxZ = dz == radius;
+                    boolean xEdge = minX || maxX;
+                    boolean zEdge = minZ || maxZ;
+                    if (dy >= treeHeight || xEdge != zEdge) {
+                        blockPos.setWithOffset(origin, dx, dy, dz);
+                        BlockState state = config.capProvider.getState(random, origin);
+                        if (state.hasProperty(HugeMushroomBlock.WEST)
+                            && state.hasProperty(HugeMushroomBlock.EAST)
+                            && state.hasProperty(HugeMushroomBlock.NORTH)
+                            && state.hasProperty(HugeMushroomBlock.SOUTH)
+                            && state.hasProperty(HugeMushroomBlock.UP)) {
+                            state = state.setValue(HugeMushroomBlock.UP, dy >= treeHeight - 1)
+                                .setValue(HugeMushroomBlock.WEST, dx < -center)
+                                .setValue(HugeMushroomBlock.EAST, dx > center)
+                                .setValue(HugeMushroomBlock.NORTH, dz < -center)
+                                .setValue(HugeMushroomBlock.SOUTH, dz > center);
                         }
 
-                        this.placeMushroomBlock(levelAccessor, mutableBlockPos, blockState);
+                        this.placeMushroomBlock(level, blockPos, state);
                     }
                 }
             }
@@ -57,15 +57,15 @@ public class HugeRedMushroomFeature extends AbstractHugeMushroomFeature {
     }
 
     @Override
-    protected int getTreeRadiusForHeight(int i, int j, int k, int l) {
-        int m = 0;
-        if (l < j && l >= j - 3) {
-            m = k;
-        } else if (l == j) {
-            m = k;
+    protected int getTreeRadiusForHeight(final int trunkHeight, final int treeHeight, final int leafRadius, final int yo) {
+        int radius = 0;
+        if (yo < treeHeight && yo >= treeHeight - 3) {
+            radius = leafRadius;
+        } else if (yo == treeHeight) {
+            radius = leafRadius;
         }
 
-        return m;
+        return radius;
     }
 }
 

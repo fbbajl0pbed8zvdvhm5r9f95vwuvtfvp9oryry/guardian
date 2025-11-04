@@ -31,32 +31,32 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
         return CODEC;
     }
 
-    public TallSeagrassBlock(BlockBehaviour.Properties properties) {
+    public TallSeagrassBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) && !blockState.is(Blocks.MAGMA_BLOCK);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return state.isFaceSturdy(level, pos, Direction.UP) && !state.is(Blocks.MAGMA_BLOCK);
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return new ItemStack(Blocks.SEAGRASS);
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = super.getStateForPlacement(blockPlaceContext);
-        if (blockState != null) {
-            FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos().above());
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        if (state != null) {
+            FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos().above());
             if (fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8) {
-                return blockState;
+                return state;
             }
         }
 
@@ -64,28 +64,28 @@ public class TallSeagrassBlock extends DoublePlantBlock implements LiquidBlockCo
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        if (blockState.getValue(HALF) == DoubleBlockHalf.UPPER) {
-            BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-            return blockState2.is(this) && blockState2.getValue(HALF) == DoubleBlockHalf.LOWER;
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        if (state.getValue(HALF) == DoubleBlockHalf.UPPER) {
+            BlockState belowState = level.getBlockState(pos.below());
+            return belowState.is(this) && belowState.getValue(HALF) == DoubleBlockHalf.LOWER;
         } else {
-            FluidState fluidState = levelReader.getFluidState(blockPos);
-            return super.canSurvive(blockState, levelReader, blockPos) && fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8;
+            FluidState fluidState = level.getFluidState(pos);
+            return super.canSurvive(state, level, pos) && fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8;
         }
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
+    protected FluidState getFluidState(final BlockState state) {
         return Fluids.WATER.getSource(false);
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable LivingEntity livingEntity, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(final @Nullable LivingEntity user, final BlockGetter level, final BlockPos pos, final BlockState state, final Fluid type) {
         return false;
     }
 
     @Override
-    public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluidState) {
         return false;
     }
 }

@@ -10,23 +10,30 @@ public class BlockPropertyRenameAndFix extends AbstractBlockPropertyFix {
     private final String newPropertyName;
     private final UnaryOperator<String> valueFixer;
 
-    public BlockPropertyRenameAndFix(Schema schema, String string, String string2, String string3, String string4, UnaryOperator<String> unaryOperator) {
-        super(schema, string);
-        this.blockId = string2;
-        this.oldPropertyName = string3;
-        this.newPropertyName = string4;
-        this.valueFixer = unaryOperator;
+    public BlockPropertyRenameAndFix(
+        final Schema outputSchema,
+        final String name,
+        final String blockId,
+        final String oldPropertyName,
+        final String newPropertyName,
+        final UnaryOperator<String> valueFixer
+    ) {
+        super(outputSchema, name);
+        this.blockId = blockId;
+        this.oldPropertyName = oldPropertyName;
+        this.newPropertyName = newPropertyName;
+        this.valueFixer = valueFixer;
     }
 
     @Override
-    protected boolean shouldFix(String string) {
-        return string.equals(this.blockId);
+    protected boolean shouldFix(final String blockId) {
+        return blockId.equals(this.blockId);
     }
 
     @Override
-    protected <T> Dynamic<T> fixProperties(String string, Dynamic<T> dynamic) {
-        return dynamic.renameAndFixField(
-            this.oldPropertyName, this.newPropertyName, dynamicx -> dynamicx.createString(this.valueFixer.apply(dynamicx.asString("")))
+    protected <T> Dynamic<T> fixProperties(final String blockId, final Dynamic<T> properties) {
+        return properties.renameAndFixField(
+            this.oldPropertyName, this.newPropertyName, dynamic -> dynamic.createString(this.valueFixer.apply(dynamic.asString("")))
         );
     }
 }

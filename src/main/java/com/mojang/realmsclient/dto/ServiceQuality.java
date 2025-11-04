@@ -7,7 +7,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -19,18 +19,18 @@ public enum ServiceQuality {
     POOR(4, "icon/ping_2"),
     UNKNOWN(5, "icon/ping_unknown");
 
-    final int value;
-    private final ResourceLocation icon;
+    private final int value;
+    private final Identifier icon;
 
-    ServiceQuality(final int i, final String string) {
-        this.value = i;
-        this.icon = ResourceLocation.withDefaultNamespace(string);
+    ServiceQuality(final int value, final String iconPath) {
+        this.value = value;
+        this.icon = Identifier.withDefaultNamespace(iconPath);
     }
 
-    public static @Nullable ServiceQuality byValue(int i) {
-        for (ServiceQuality serviceQuality : values()) {
-            if (serviceQuality.getValue() == i) {
-                return serviceQuality;
+    public static @Nullable ServiceQuality byValue(final int value) {
+        for (ServiceQuality quality : values()) {
+            if (quality.getValue() == value) {
+                return quality;
             }
         }
 
@@ -41,7 +41,7 @@ public enum ServiceQuality {
         return this.value;
     }
 
-    public ResourceLocation getIcon() {
+    public Identifier getIcon() {
         return this.icon;
     }
 
@@ -49,18 +49,18 @@ public enum ServiceQuality {
     public static class RealmsServiceQualityJsonAdapter extends TypeAdapter<ServiceQuality> {
         private static final Logger LOGGER = LogUtils.getLogger();
 
-        public void write(JsonWriter jsonWriter, ServiceQuality serviceQuality) throws IOException {
-            jsonWriter.value(serviceQuality.value);
+        public void write(final JsonWriter jsonWriter, final ServiceQuality quality) throws IOException {
+            jsonWriter.value(quality.value);
         }
 
-        public ServiceQuality read(JsonReader jsonReader) throws IOException {
-            int i = jsonReader.nextInt();
-            ServiceQuality serviceQuality = ServiceQuality.byValue(i);
-            if (serviceQuality == null) {
-                LOGGER.warn("Unsupported ServiceQuality {}", i);
+        public ServiceQuality read(final JsonReader jsonReader) throws IOException {
+            int value = jsonReader.nextInt();
+            ServiceQuality quality = ServiceQuality.byValue(value);
+            if (quality == null) {
+                LOGGER.warn("Unsupported ServiceQuality {}", value);
                 return ServiceQuality.UNKNOWN;
             } else {
-                return serviceQuality;
+                return quality;
             }
         }
     }

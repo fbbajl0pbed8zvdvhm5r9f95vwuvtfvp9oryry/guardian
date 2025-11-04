@@ -19,22 +19,22 @@ public class FollowOwnerGoal extends Goal {
     private final float startDistance;
     private float oldWaterCost;
 
-    public FollowOwnerGoal(TamableAnimal tamableAnimal, double d, float f, float g) {
-        this.tamable = tamableAnimal;
-        this.speedModifier = d;
-        this.navigation = tamableAnimal.getNavigation();
-        this.startDistance = f;
-        this.stopDistance = g;
+    public FollowOwnerGoal(final TamableAnimal tamable, final double speedModifier, final float startDistance, final float stopDistance) {
+        this.tamable = tamable;
+        this.speedModifier = speedModifier;
+        this.navigation = tamable.getNavigation();
+        this.startDistance = startDistance;
+        this.stopDistance = stopDistance;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        if (!(tamableAnimal.getNavigation() instanceof GroundPathNavigation) && !(tamableAnimal.getNavigation() instanceof FlyingPathNavigation)) {
+        if (!(tamable.getNavigation() instanceof GroundPathNavigation) && !(tamable.getNavigation() instanceof FlyingPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowOwnerGoal");
         }
     }
 
     @Override
     public boolean canUse() {
-        LivingEntity livingEntity = this.tamable.getOwner();
-        if (livingEntity == null) {
+        LivingEntity owner = this.tamable.getOwner();
+        if (owner == null) {
             return false;
         }
 
@@ -42,11 +42,11 @@ public class FollowOwnerGoal extends Goal {
             return false;
         }
 
-        if (this.tamable.distanceToSqr(livingEntity) < this.startDistance * this.startDistance) {
+        if (this.tamable.distanceToSqr(owner) < this.startDistance * this.startDistance) {
             return false;
         }
 
-        this.owner = livingEntity;
+        this.owner = owner;
         return true;
     }
 
@@ -75,14 +75,14 @@ public class FollowOwnerGoal extends Goal {
 
     @Override
     public void tick() {
-        boolean bl = this.tamable.shouldTryTeleportToOwner();
-        if (!bl) {
+        boolean isOwnerFarAway = this.tamable.shouldTryTeleportToOwner();
+        if (!isOwnerFarAway) {
             this.tamable.getLookControl().setLookAt(this.owner, 10.0F, this.tamable.getMaxHeadXRot());
         }
 
         if (--this.timeToRecalcPath <= 0) {
             this.timeToRecalcPath = this.adjustedTickDelay(10);
-            if (bl) {
+            if (isOwnerFarAway) {
                 this.tamable.tryToTeleportToOwner();
             } else {
                 this.navigation.moveTo(this.owner, this.speedModifier);

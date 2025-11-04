@@ -14,8 +14,7 @@ import org.slf4j.Logger;
 public record ConditionReference(ResourceKey<LootItemCondition> name) implements LootItemCondition {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<ConditionReference> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ResourceKey.codec(Registries.PREDICATE).fieldOf("name").forGetter(ConditionReference::name))
-            .apply(instance, ConditionReference::new)
+        i -> i.group(ResourceKey.codec(Registries.PREDICATE).fieldOf("name").forGetter(ConditionReference::name)).apply(i, ConditionReference::new)
     );
 
     @Override
@@ -24,36 +23,35 @@ public record ConditionReference(ResourceKey<LootItemCondition> name) implements
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        if (!validationContext.allowsReferences()) {
-            validationContext.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(this.name));
-        } else if (validationContext.hasVisitedElement(this.name)) {
-            validationContext.reportProblem(new ValidationContext.RecursiveReferenceProblem(this.name));
+    public void validate(final ValidationContext context) {
+        if (!context.allowsReferences()) {
+            context.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(this.name));
+        } else if (context.hasVisitedElement(this.name)) {
+            context.reportProblem(new ValidationContext.RecursiveReferenceProblem(this.name));
         } else {
-            LootItemCondition.super.validate(validationContext);
-            validationContext.resolver()
+            LootItemCondition.super.validate(context);
+            context.resolver()
                 .get(this.name)
                 .ifPresentOrElse(
-                    reference -> reference.value()
-                        .validate(validationContext.enterElement(new ProblemReporter.ElementReferencePathElement(this.name), this.name)),
-                    () -> validationContext.reportProblem(new ValidationContext.MissingReferenceProblem(this.name))
+                    condition -> condition.value().validate(context.enterElement(new ProblemReporter.ElementReferencePathElement(this.name), this.name)),
+                    () -> context.reportProblem(new ValidationContext.MissingReferenceProblem(this.name))
                 );
         }
     }
 
-    public boolean test(LootContext lootContext) {
-        LootItemCondition lootItemCondition = lootContext.getResolver().get(this.name).map(Holder.Reference::value).orElse(null);
-        if (lootItemCondition == null) {
-            LOGGER.warn("Tried using unknown condition table called {}", this.name.location());
+    public boolean test(final LootContext lootContext) {
+        LootItemCondition condition = lootContext.getResolver().get(this.name).map(Holder.Reference::value).orElse(null);
+        if (condition == null) {
+            LOGGER.warn("Tried using unknown condition table called {}", this.name.identifier());
             return false;
         }
 
-        LootContext.VisitedEntry<?> visitedEntry = LootContext.createVisitedEntry(lootItemCondition);
-        if (lootContext.pushVisitedElement(visitedEntry)) {
+        LootContext.VisitedEntry<?> breadcrumb = LootContext.createVisitedEntry(condition);
+        if (lootContext.pushVisitedElement(breadcrumb)) {
             try {
-                return lootItemCondition.test(lootContext);
+                return condition.test(lootContext);
             } finally {
-                lootContext.popVisitedElement(visitedEntry);
+                lootContext.popVisitedElement(breadcrumb);
             }
         } else {
             LOGGER.warn("Detected infinite loop in loot tables");
@@ -61,8 +59,8 @@ public record ConditionReference(ResourceKey<LootItemCondition> name) implements
         }
     }
 
-    public static LootItemCondition.Builder conditionReference(ResourceKey<LootItemCondition> resourceKey) {
-        return () -> new ConditionReference(resourceKey);
+    public static LootItemCondition.Builder conditionReference(final ResourceKey<LootItemCondition> name) {
+        return () -> new ConditionReference(name);
     }
 }
 

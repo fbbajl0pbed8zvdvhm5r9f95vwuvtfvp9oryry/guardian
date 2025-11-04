@@ -40,57 +40,57 @@ public class SonicBoom extends Behavior<Warden> {
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Warden warden) {
-        return warden.closerThan(warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get(), 15.0, 20.0);
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Warden body) {
+        return body.closerThan(body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get(), 15.0, 20.0);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Warden warden, long l) {
+    protected boolean canStillUse(final ServerLevel level, final Warden body, final long timestamp) {
         return true;
     }
 
-    protected void start(ServerLevel serverLevel, Warden warden, long l) {
-        warden.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, DURATION);
-        warden.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_DELAY, Unit.INSTANCE, TICKS_BEFORE_PLAYING_SOUND);
-        serverLevel.broadcastEntityEvent(warden, (byte)62);
-        warden.playSound(SoundEvents.WARDEN_SONIC_CHARGE, 3.0F, 1.0F);
+    protected void start(final ServerLevel level, final Warden body, final long timestamp) {
+        body.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, DURATION);
+        body.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_DELAY, Unit.INSTANCE, TICKS_BEFORE_PLAYING_SOUND);
+        level.broadcastEntityEvent(body, (byte)62);
+        body.playSound(SoundEvents.WARDEN_SONIC_CHARGE, 3.0F, 1.0F);
     }
 
-    protected void tick(ServerLevel serverLevel, Warden warden, long l) {
-        warden.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).ifPresent(livingEntity -> warden.getLookControl().setLookAt(livingEntity.position()));
-        if (!warden.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_DELAY)
-            && !warden.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN)) {
-            warden.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, Unit.INSTANCE, DURATION - TICKS_BEFORE_PLAYING_SOUND);
-            warden.getBrain()
+    protected void tick(final ServerLevel level, final Warden body, final long timestamp) {
+        body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).ifPresent(target -> body.getLookControl().setLookAt(target.position()));
+        if (!body.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_DELAY)
+            && !body.getBrain().hasMemoryValue(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN)) {
+            body.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN, Unit.INSTANCE, DURATION - TICKS_BEFORE_PLAYING_SOUND);
+            body.getBrain()
                 .getMemory(MemoryModuleType.ATTACK_TARGET)
-                .filter(warden::canTargetEntity)
-                .filter(livingEntity -> warden.closerThan(livingEntity, 15.0, 20.0))
-                .ifPresent(livingEntity -> {
-                    Vec3 vec3 = warden.position().add(warden.getAttachments().get(EntityAttachment.WARDEN_CHEST, 0, warden.getYRot()));
-                    Vec3 vec32 = livingEntity.getEyePosition().subtract(vec3);
-                    Vec3 vec33 = vec32.normalize();
-                    int i = Mth.floor(vec32.length()) + 7;
+                .filter(body::canTargetEntity)
+                .filter(target -> body.closerThan(target, 15.0, 20.0))
+                .ifPresent(target -> {
+                    Vec3 source = body.position().add(body.getAttachments().get(EntityAttachment.WARDEN_CHEST, 0, body.getYRot()));
+                    Vec3 delta = target.getEyePosition().subtract(source);
+                    Vec3 normalize = delta.normalize();
+                    int steps = Mth.floor(delta.length()) + 7;
 
-                    for (int j = 1; j < i; j++) {
-                        Vec3 vec34 = vec3.add(vec33.scale(j));
-                        serverLevel.sendParticles(ParticleTypes.SONIC_BOOM, vec34.x, vec34.y, vec34.z, 1, 0.0, 0.0, 0.0, 0.0);
+                    for (int i = 1; i < steps; i++) {
+                        Vec3 particlePos = source.add(normalize.scale(i));
+                        level.sendParticles(ParticleTypes.SONIC_BOOM, particlePos.x, particlePos.y, particlePos.z, 1, 0.0, 0.0, 0.0, 0.0);
                     }
 
-                    warden.playSound(SoundEvents.WARDEN_SONIC_BOOM, 3.0F, 1.0F);
-                    if (livingEntity.hurtServer(serverLevel, serverLevel.damageSources().sonicBoom(warden), 10.0F)) {
-                        double d = 0.5 * (1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                        double e = 2.5 * (1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-                        livingEntity.push(vec33.x() * e, vec33.y() * d, vec33.z() * e);
+                    body.playSound(SoundEvents.WARDEN_SONIC_BOOM, 3.0F, 1.0F);
+                    if (target.hurtServer(level, level.damageSources().sonicBoom(body), 10.0F)) {
+                        double knockbackVertical = 0.5 * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+                        double knockbackHorizontal = 2.5 * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+                        target.push(normalize.x() * knockbackHorizontal, normalize.y() * knockbackVertical, normalize.z() * knockbackHorizontal);
                     }
                 });
         }
     }
 
-    protected void stop(ServerLevel serverLevel, Warden warden, long l) {
-        setCooldown(warden, 40);
+    protected void stop(final ServerLevel level, final Warden body, final long timestamp) {
+        setCooldown(body, 40);
     }
 
-    public static void setCooldown(LivingEntity livingEntity, int i) {
-        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_COOLDOWN, Unit.INSTANCE, i);
+    public static void setCooldown(final LivingEntity body, final int cooldown) {
+        body.getBrain().setMemoryWithExpiry(MemoryModuleType.SONIC_BOOM_COOLDOWN, Unit.INSTANCE, cooldown);
     }
 }
 

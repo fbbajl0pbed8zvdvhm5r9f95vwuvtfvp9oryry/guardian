@@ -26,14 +26,14 @@ public class CapeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private final EquipmentAssetManager equipmentAssets;
 
     public CapeLayer(
-        RenderLayerParent<AvatarRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet, EquipmentAssetManager equipmentAssetManager
+        final RenderLayerParent<AvatarRenderState, PlayerModel> renderer, final EntityModelSet modelSet, final EquipmentAssetManager equipmentAssets
     ) {
-        super(renderLayerParent);
-        this.model = new PlayerCapeModel(entityModelSet.bakeLayer(ModelLayers.PLAYER_CAPE));
-        this.equipmentAssets = equipmentAssetManager;
+        super(renderer);
+        this.model = new PlayerCapeModel(modelSet.bakeLayer(ModelLayers.PLAYER_CAPE));
+        this.equipmentAssets = equipmentAssets;
     }
 
-    private boolean hasLayer(ItemStack itemStack, EquipmentClientInfo.LayerType layerType) {
+    private boolean hasLayer(final ItemStack itemStack, final EquipmentClientInfo.LayerType layerType) {
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
             EquipmentClientInfo equipmentClientInfo = this.equipmentAssets.get(equippable.assetId().get());
@@ -43,24 +43,31 @@ public class CapeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         }
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
-        if (!avatarRenderState.isInvisible && avatarRenderState.showCape) {
-            PlayerSkin playerSkin = avatarRenderState.skin;
-            if (playerSkin.cape() != null) {
-                if (!this.hasLayer(avatarRenderState.chestEquipment, EquipmentClientInfo.LayerType.WINGS)) {
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final AvatarRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        if (!state.isInvisible && state.showCape) {
+            PlayerSkin skin = state.skin;
+            if (skin.cape() != null) {
+                if (!this.hasLayer(state.chestEquipment, EquipmentClientInfo.LayerType.WINGS)) {
                     poseStack.pushPose();
-                    if (this.hasLayer(avatarRenderState.chestEquipment, EquipmentClientInfo.LayerType.HUMANOID)) {
+                    if (this.hasLayer(state.chestEquipment, EquipmentClientInfo.LayerType.HUMANOID)) {
                         poseStack.translate(0.0F, -0.053125F, 0.06875F);
                     }
 
                     submitNodeCollector.submitModel(
                         this.model,
-                        avatarRenderState,
+                        state,
                         poseStack,
-                        RenderTypes.entitySolid(playerSkin.cape().texturePath()),
-                        i,
+                        RenderTypes.entitySolid(skin.cape().texturePath()),
+                        lightCoords,
                         OverlayTexture.NO_OVERLAY,
-                        avatarRenderState.outlineColor,
+                        state.outlineColor,
                         null
                     );
                     poseStack.popPose();

@@ -25,50 +25,52 @@ public class DragonEggBlock extends FallingBlock {
         return CODEC;
     }
 
-    public DragonEggBlock(BlockBehaviour.Properties properties) {
+    public DragonEggBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        this.teleport(blockState, level, blockPos);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        this.teleport(state, level, pos);
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void attack(BlockState blockState, Level level, BlockPos blockPos, Player player) {
-        this.teleport(blockState, level, blockPos);
+    protected void attack(final BlockState state, final Level level, final BlockPos pos, final Player player) {
+        this.teleport(state, level, pos);
     }
 
-    private void teleport(BlockState blockState, Level level, BlockPos blockPos) {
+    private void teleport(final BlockState state, final Level level, final BlockPos pos) {
         WorldBorder worldBorder = level.getWorldBorder();
 
         for (int i = 0; i < 1000; i++) {
-            BlockPos blockPos2 = blockPos.offset(
+            BlockPos testPos = pos.offset(
                 level.random.nextInt(16) - level.random.nextInt(16),
                 level.random.nextInt(8) - level.random.nextInt(8),
                 level.random.nextInt(16) - level.random.nextInt(16)
             );
-            if (level.getBlockState(blockPos2).isAir() && worldBorder.isWithinBounds(blockPos2) && !level.isOutsideBuildHeight(blockPos2)) {
+            if (level.getBlockState(testPos).isAir() && worldBorder.isWithinBounds(testPos) && !level.isOutsideBuildHeight(testPos)) {
                 if (level.isClientSide()) {
                     for (int j = 0; j < 128; j++) {
                         double d = level.random.nextDouble();
-                        float f = (level.random.nextFloat() - 0.5F) * 0.2F;
-                        float g = (level.random.nextFloat() - 0.5F) * 0.2F;
-                        float h = (level.random.nextFloat() - 0.5F) * 0.2F;
-                        double e = Mth.lerp(d, blockPos2.getX(), blockPos.getX()) + (level.random.nextDouble() - 0.5) + 0.5;
-                        double k = Mth.lerp(d, blockPos2.getY(), blockPos.getY()) + level.random.nextDouble() - 0.5;
-                        double l = Mth.lerp(d, blockPos2.getZ(), blockPos.getZ()) + (level.random.nextDouble() - 0.5) + 0.5;
-                        level.addParticle(ParticleTypes.PORTAL, e, k, l, f, g, h);
+                        float xa = (level.random.nextFloat() - 0.5F) * 0.2F;
+                        float ya = (level.random.nextFloat() - 0.5F) * 0.2F;
+                        float za = (level.random.nextFloat() - 0.5F) * 0.2F;
+                        double x = Mth.lerp(d, testPos.getX(), pos.getX()) + (level.random.nextDouble() - 0.5) + 0.5;
+                        double y = Mth.lerp(d, testPos.getY(), pos.getY()) + level.random.nextDouble() - 0.5;
+                        double z = Mth.lerp(d, testPos.getZ(), pos.getZ()) + (level.random.nextDouble() - 0.5) + 0.5;
+                        level.addParticle(ParticleTypes.PORTAL, x, y, z, xa, ya, za);
                     }
                 } else {
-                    level.setBlock(blockPos2, blockState, 2);
-                    level.removeBlock(blockPos, false);
+                    level.setBlock(testPos, state, 2);
+                    level.removeBlock(pos, false);
                 }
 
                 return;
@@ -82,12 +84,12 @@ public class DragonEggBlock extends FallingBlock {
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    public int getDustColor(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    public int getDustColor(final BlockState blockState, final BlockGetter level, final BlockPos pos) {
         return -16777216;
     }
 }

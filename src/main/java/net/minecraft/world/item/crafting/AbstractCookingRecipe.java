@@ -18,11 +18,18 @@ public abstract class AbstractCookingRecipe extends SingleItemRecipe {
     private final float experience;
     private final int cookingTime;
 
-    public AbstractCookingRecipe(String string, CookingBookCategory cookingBookCategory, Ingredient ingredient, ItemStack itemStack, float f, int i) {
-        super(string, ingredient, itemStack);
-        this.category = cookingBookCategory;
-        this.experience = f;
-        this.cookingTime = i;
+    public AbstractCookingRecipe(
+        final String group,
+        final CookingBookCategory category,
+        final Ingredient ingredient,
+        final ItemStack result,
+        final float experience,
+        final int cookingTime
+    ) {
+        super(group, ingredient, result);
+        this.category = category;
+        this.experience = experience;
+        this.cookingTime = cookingTime;
     }
 
     @Override
@@ -61,24 +68,24 @@ public abstract class AbstractCookingRecipe extends SingleItemRecipe {
 
     @FunctionalInterface
     public interface Factory<T extends AbstractCookingRecipe> {
-        T create(String string, CookingBookCategory cookingBookCategory, Ingredient ingredient, ItemStack itemStack, float f, int i);
+        T create(String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime);
     }
 
     public static class Serializer<T extends AbstractCookingRecipe> implements RecipeSerializer<T> {
         private final MapCodec<T> codec;
         private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
 
-        public Serializer(AbstractCookingRecipe.Factory<T> factory, int i) {
+        public Serializer(final AbstractCookingRecipe.Factory<T> factory, final int defaultCookingTime) {
             this.codec = RecordCodecBuilder.mapCodec(
-                instance -> instance.group(
+                r -> r.group(
                         Codec.STRING.optionalFieldOf("group", "").forGetter(SingleItemRecipe::group),
                         CookingBookCategory.CODEC.fieldOf("category").orElse(CookingBookCategory.MISC).forGetter(AbstractCookingRecipe::category),
                         Ingredient.CODEC.fieldOf("ingredient").forGetter(SingleItemRecipe::input),
                         ItemStack.STRICT_SINGLE_ITEM_CODEC.fieldOf("result").forGetter(SingleItemRecipe::result),
                         Codec.FLOAT.fieldOf("experience").orElse(0.0F).forGetter(AbstractCookingRecipe::experience),
-                        Codec.INT.fieldOf("cookingtime").orElse(i).forGetter(AbstractCookingRecipe::cookingTime)
+                        Codec.INT.fieldOf("cookingtime").orElse(defaultCookingTime).forGetter(AbstractCookingRecipe::cookingTime)
                     )
-                    .apply(instance, factory::create)
+                    .apply(r, factory::create)
             );
             this.streamCodec = StreamCodec.composite(
                 ByteBufCodecs.STRING_UTF8,

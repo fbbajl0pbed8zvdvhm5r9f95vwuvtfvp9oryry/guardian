@@ -11,24 +11,24 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public interface SearchTree<T> {
     static <T> SearchTree<T> empty() {
-        return string -> List.of();
+        return text -> List.of();
     }
 
-    static <T> SearchTree<T> plainText(List<T> list, Function<T, Stream<String>> function) {
-        if (list.isEmpty()) {
+    static <T> SearchTree<T> plainText(final List<T> elements, final Function<T, Stream<String>> idGetter) {
+        if (elements.isEmpty()) {
             return empty();
         }
 
-        SuffixArray<T> suffixArray = new SuffixArray<>();
+        SuffixArray<T> tree = new SuffixArray<>();
 
-        for (T object : list) {
-            function.apply(object).forEach(string -> suffixArray.add(object, string.toLowerCase(Locale.ROOT)));
+        for (T element : elements) {
+            idGetter.apply(element).forEach(elementId -> tree.add(element, elementId.toLowerCase(Locale.ROOT)));
         }
 
-        suffixArray.generate();
-        return suffixArray::search;
+        tree.generate();
+        return tree::search;
     }
 
-    List<T> search(String string);
+    List<T> search(String text);
 }
 

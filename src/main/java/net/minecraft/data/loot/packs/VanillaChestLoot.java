@@ -39,9 +39,9 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public record VanillaChestLoot(HolderLookup.Provider registries) implements LootTableSubProvider {
     @Override
-    public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-        biConsumer.accept(
+    public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        output.accept(
             BuiltInLootTables.ABANDONED_MINESHAFT,
             LootTable.lootTable()
                 .withPool(
@@ -99,11 +99,11 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Blocks.TORCH).setWeight(15).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 16.0F))))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.BASTION_BRIDGE, this.bastionBridgeLootTable());
-        biConsumer.accept(BuiltInLootTables.BASTION_HOGLIN_STABLE, this.bastionHoglinStableLootTable());
-        biConsumer.accept(BuiltInLootTables.BASTION_OTHER, this.bastionOtherLootTable());
-        biConsumer.accept(BuiltInLootTables.BASTION_TREASURE, this.bastionTreasureLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.BASTION_BRIDGE, this.bastionBridgeLootTable());
+        output.accept(BuiltInLootTables.BASTION_HOGLIN_STABLE, this.bastionHoglinStableLootTable());
+        output.accept(BuiltInLootTables.BASTION_OTHER, this.bastionOtherLootTable());
+        output.accept(BuiltInLootTables.BASTION_TREASURE, this.bastionTreasureLootTable());
+        output.accept(
             BuiltInLootTables.BURIED_TREASURE,
             LootTable.lootTable()
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.HEART_OF_THE_SEA)))
@@ -158,8 +158,8 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.ANCIENT_CITY, this.ancientCityLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.ANCIENT_CITY, this.ancientCityLootTable());
+        output.accept(
             BuiltInLootTables.ANCIENT_CITY_ICE_BOX,
             LootTable.lootTable()
                 .withPool(
@@ -187,9 +187,9 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.SNOWBALL).setWeight(4).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 6.0F))))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.DESERT_PYRAMID, this.desertPyramidLootTable());
-        biConsumer.accept(BuiltInLootTables.END_CITY_TREASURE, this.endCityTreasureLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.DESERT_PYRAMID, this.desertPyramidLootTable());
+        output.accept(BuiltInLootTables.END_CITY_TREASURE, this.endCityTreasureLootTable());
+        output.accept(
             BuiltInLootTables.IGLOO_CHEST,
             LootTable.lootTable()
                 .withPool(
@@ -205,8 +205,8 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                 )
                 .withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.GOLDEN_APPLE)))
         );
-        biConsumer.accept(BuiltInLootTables.JUNGLE_TEMPLE, this.jungleTempleLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.JUNGLE_TEMPLE, this.jungleTempleLootTable());
+        output.accept(
             BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -215,12 +215,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.ARROW).setWeight(30).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 7.0F))))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.NETHER_BRIDGE, this.netherBridgeLootTable());
-        biConsumer.accept(BuiltInLootTables.PILLAGER_OUTPOST, this.pillagerOutpostLootTable());
-        biConsumer.accept(BuiltInLootTables.SHIPWRECK_MAP, this.shipwreckMapLootTable());
-        biConsumer.accept(BuiltInLootTables.SHIPWRECK_SUPPLY, this.shipwreckSupplyLootTable());
-        biConsumer.accept(BuiltInLootTables.SHIPWRECK_TREASURE, this.shipwreckTreasureLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.NETHER_BRIDGE, this.netherBridgeLootTable());
+        output.accept(BuiltInLootTables.PILLAGER_OUTPOST, this.pillagerOutpostLootTable());
+        output.accept(BuiltInLootTables.SHIPWRECK_MAP, this.shipwreckMapLootTable());
+        output.accept(BuiltInLootTables.SHIPWRECK_SUPPLY, this.shipwreckSupplyLootTable());
+        output.accept(BuiltInLootTables.SHIPWRECK_TREASURE, this.shipwreckTreasureLootTable());
+        output.accept(
             BuiltInLootTables.SIMPLE_DUNGEON,
             LootTable.lootTable()
                 .withPool(
@@ -272,7 +272,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.STRING).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 8.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SPAWN_BONUS_CHEST,
             LootTable.lootTable()
                 .withPool(
@@ -314,8 +314,8 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.STRONGHOLD_CORRIDOR, this.strongholdCorridorLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.STRONGHOLD_CORRIDOR, this.strongholdCorridorLootTable());
+        output.accept(
             BuiltInLootTables.STRONGHOLD_CROSSING,
             LootTable.lootTable()
                 .withPool(
@@ -334,8 +334,8 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(BuiltInLootTables.STRONGHOLD_LIBRARY, this.strongholdLibraryLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.STRONGHOLD_LIBRARY, this.strongholdLibraryLootTable());
+        output.accept(
             BuiltInLootTables.UNDERWATER_RUIN_BIG,
             LootTable.lootTable()
                 .withPool(
@@ -382,7 +382,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.UNDERWATER_RUIN_SMALL,
             LootTable.lootTable()
                 .withPool(
@@ -428,7 +428,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_WEAPONSMITH,
             LootTable.lootTable()
                 .withPool(
@@ -462,7 +462,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_TOOLSMITH,
             LootTable.lootTable()
                 .withPool(
@@ -478,7 +478,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.IRON_SHOVEL).setWeight(5))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_CARTOGRAPHER,
             LootTable.lootTable()
                 .withPool(
@@ -497,7 +497,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_MASON,
             LootTable.lootTable()
                 .withPool(
@@ -513,7 +513,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_ARMORER,
             LootTable.lootTable()
                 .withPool(
@@ -525,7 +525,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_SHEPHERD,
             LootTable.lootTable()
                 .withPool(
@@ -545,7 +545,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.WHEAT).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 6.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_BUTCHER,
             LootTable.lootTable()
                 .withPool(
@@ -559,7 +559,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_FLETCHER,
             LootTable.lootTable()
                 .withPool(
@@ -573,7 +573,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.STICK).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_FISHER,
             LootTable.lootTable()
                 .withPool(
@@ -588,7 +588,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_TANNERY,
             LootTable.lootTable()
                 .withPool(
@@ -610,7 +610,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_TEMPLE,
             LootTable.lootTable()
                 .withPool(
@@ -624,7 +624,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_PLAINS_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -648,7 +648,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_TAIGA_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -682,7 +682,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_SAVANNA_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -710,7 +710,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_SNOWY_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -738,7 +738,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.VILLAGE_DESERT_HOUSE,
             LootTable.lootTable()
                 .withPool(
@@ -760,8 +760,8 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
-        biConsumer.accept(BuiltInLootTables.WOODLAND_MANSION, this.woodlandMansionLootTable());
-        biConsumer.accept(
+        output.accept(BuiltInLootTables.WOODLAND_MANSION, this.woodlandMansionLootTable());
+        output.accept(
             BuiltInLootTables.RUINED_PORTAL,
             LootTable.lootTable()
                 .withPool(
@@ -840,7 +840,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.LODESTONE).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -849,7 +849,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.ARROW).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 8.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_WATER_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -858,7 +858,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.WATER_BUCKET).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CHAMBER_DISPENSER,
             LootTable.lootTable()
                 .withPool(
@@ -913,7 +913,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR_POT,
             LootTable.lootTable()
                 .withPool(
@@ -929,7 +929,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.DIAMOND_BLOCK).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_SUPPLY,
             LootTable.lootTable()
                 .withPool(
@@ -978,7 +978,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.MILK_BUCKET).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_ENTRANCE,
             LootTable.lootTable()
                 .withPool(
@@ -991,7 +991,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.ARROW).apply(SetItemCountFunction.setCount(UniformGenerator.between(5.0F, 10.0F))).setWeight(10))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_INTERSECTION,
             LootTable.lootTable()
                 .withPool(
@@ -1023,7 +1023,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.IRON_BLOCK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))).setWeight(20))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_INTERSECTION_BARREL,
             LootTable.lootTable()
                 .withPool(
@@ -1074,7 +1074,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_CORRIDOR,
             LootTable.lootTable()
                 .withPool(
@@ -1114,7 +1114,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.TUFF).apply(SetItemCountFunction.setCount(UniformGenerator.between(8.0F, 20.0F))).setWeight(3))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_REWARD_RARE,
             LootTable.lootTable()
                 .withPool(
@@ -1152,12 +1152,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                                     new EnchantRandomlyFunction.Builder()
                                         .withOneOf(
                                             HolderSet.direct(
-                                                registryLookup.getOrThrow(Enchantments.SHARPNESS),
-                                                registryLookup.getOrThrow(Enchantments.BANE_OF_ARTHROPODS),
-                                                registryLookup.getOrThrow(Enchantments.EFFICIENCY),
-                                                registryLookup.getOrThrow(Enchantments.FORTUNE),
-                                                registryLookup.getOrThrow(Enchantments.SILK_TOUCH),
-                                                registryLookup.getOrThrow(Enchantments.FEATHER_FALLING)
+                                                enchantments.getOrThrow(Enchantments.SHARPNESS),
+                                                enchantments.getOrThrow(Enchantments.BANE_OF_ARTHROPODS),
+                                                enchantments.getOrThrow(Enchantments.EFFICIENCY),
+                                                enchantments.getOrThrow(Enchantments.FORTUNE),
+                                                enchantments.getOrThrow(Enchantments.SILK_TOUCH),
+                                                enchantments.getOrThrow(Enchantments.FEATHER_FALLING)
                                             )
                                         )
                                 )
@@ -1169,11 +1169,11 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                                     new EnchantRandomlyFunction.Builder()
                                         .withOneOf(
                                             HolderSet.direct(
-                                                registryLookup.getOrThrow(Enchantments.RIPTIDE),
-                                                registryLookup.getOrThrow(Enchantments.LOYALTY),
-                                                registryLookup.getOrThrow(Enchantments.CHANNELING),
-                                                registryLookup.getOrThrow(Enchantments.IMPALING),
-                                                registryLookup.getOrThrow(Enchantments.MENDING)
+                                                enchantments.getOrThrow(Enchantments.RIPTIDE),
+                                                enchantments.getOrThrow(Enchantments.LOYALTY),
+                                                enchantments.getOrThrow(Enchantments.CHANNELING),
+                                                enchantments.getOrThrow(Enchantments.IMPALING),
+                                                enchantments.getOrThrow(Enchantments.MENDING)
                                             )
                                         )
                                 )
@@ -1190,7 +1190,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_REWARD_COMMON,
             LootTable.lootTable()
                 .withPool(
@@ -1217,7 +1217,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.DIAMOND).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_REWARD_UNIQUE,
             LootTable.lootTable()
                 .withPool(
@@ -1230,7 +1230,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.TRIDENT).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_REWARD,
             LootTable.lootTable()
                 .withPool(
@@ -1251,7 +1251,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_UNIQUE))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_RARE,
             LootTable.lootTable()
                 .withPool(
@@ -1282,11 +1282,11 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                                     new EnchantRandomlyFunction.Builder()
                                         .withOneOf(
                                             HolderSet.direct(
-                                                registryLookup.getOrThrow(Enchantments.KNOCKBACK),
-                                                registryLookup.getOrThrow(Enchantments.PUNCH),
-                                                registryLookup.getOrThrow(Enchantments.SMITE),
-                                                registryLookup.getOrThrow(Enchantments.LOOTING),
-                                                registryLookup.getOrThrow(Enchantments.MULTISHOT)
+                                                enchantments.getOrThrow(Enchantments.KNOCKBACK),
+                                                enchantments.getOrThrow(Enchantments.PUNCH),
+                                                enchantments.getOrThrow(Enchantments.SMITE),
+                                                enchantments.getOrThrow(Enchantments.LOOTING),
+                                                enchantments.getOrThrow(Enchantments.MULTISHOT)
                                             )
                                         )
                                 )
@@ -1297,7 +1297,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                                 .apply(
                                     new EnchantRandomlyFunction.Builder()
                                         .withOneOf(
-                                            HolderSet.direct(registryLookup.getOrThrow(Enchantments.BREACH), registryLookup.getOrThrow(Enchantments.DENSITY))
+                                            HolderSet.direct(enchantments.getOrThrow(Enchantments.BREACH), enchantments.getOrThrow(Enchantments.DENSITY))
                                         )
                                 )
                         )
@@ -1306,13 +1306,13 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                                 .setWeight(2)
                                 .apply(
                                     new SetEnchantmentsFunction.Builder()
-                                        .withEnchantment(registryLookup.getOrThrow(Enchantments.WIND_BURST), ConstantValue.exactly(1.0F))
+                                        .withEnchantment(enchantments.getOrThrow(Enchantments.WIND_BURST), ConstantValue.exactly(1.0F))
                                 )
                         )
                         .add(LootItem.lootTableItem(Items.DIAMOND_BLOCK).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_COMMON,
             LootTable.lootTable()
                 .withPool(
@@ -1335,7 +1335,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_UNIQUE,
             LootTable.lootTable()
                 .withPool(
@@ -1348,7 +1348,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.HEAVY_CORE).setWeight(1))
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS,
             LootTable.lootTable()
                 .withPool(
@@ -1369,16 +1369,16 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(NestedLootTable.lootTableReference(BuiltInLootTables.TRIAL_CHAMBERS_REWARD_OMINOUS_UNIQUE))
                 )
         );
-        this.spawnerLootTables(biConsumer);
+        this.spawnerLootTables(output);
     }
 
-    public void spawnerLootTables(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
-        biConsumer.accept(
+    public void spawnerLootTables(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> output) {
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        output.accept(
             BuiltInLootTables.SPAWNER_TRIAL_CHAMBER_KEY,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.TRIAL_KEY)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SPAWNER_TRIAL_CHAMBER_CONSUMABLES,
             LootTable.lootTable()
                 .withPool(
@@ -1399,11 +1399,11 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SPAWNER_OMINOUS_TRIAL_CHAMBER_KEY,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.OMINOUS_TRIAL_KEY)))
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SPAWNER_OMINOUS_TRIAL_CHAMBER_CONSUMABLES,
             LootTable.lootTable()
                 .withPool(
@@ -1426,7 +1426,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         )
                 )
         );
-        biConsumer.accept(
+        output.accept(
             BuiltInLootTables.SPAWNER_TRIAL_ITEMS_TO_DROP_WHEN_OMINOUS,
             LootTable.lootTable()
                 .withPool(
@@ -1936,7 +1936,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
     }
 
     public LootTable.Builder bastionOtherLootTable() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
@@ -1966,7 +1966,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                     .add(
                         LootItem.lootTableItem(Items.BOOK)
                             .setWeight(10)
-                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.SOUL_SPEED)))
+                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.SOUL_SPEED)))
                     )
             )
             .withPool(
@@ -1983,7 +1983,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                     .add(
                         LootItem.lootTableItem(Items.GOLDEN_BOOTS)
                             .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.SOUL_SPEED)))
+                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.SOUL_SPEED)))
                     )
                     .add(
                         LootItem.lootTableItem(Items.GOLDEN_AXE)
@@ -2136,7 +2136,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
     }
 
     public LootTable.Builder ancientCityLootTable() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
@@ -2170,7 +2170,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                     .add(
                         LootItem.lootTableItem(Items.BOOK)
                             .setWeight(3)
-                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(registryLookup.getOrThrow(Enchantments.SWIFT_SNEAK)))
+                            .apply(new EnchantRandomlyFunction.Builder().withEnchantment(enchantments.getOrThrow(Enchantments.SWIFT_SNEAK)))
                     )
                     .add(LootItem.lootTableItem(Items.SCULK).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(4.0F, 10.0F))))
                     .add(LootItem.lootTableItem(Items.SCULK_SENSOR).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))

@@ -10,26 +10,26 @@ import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguratio
 public class ScatteredOreFeature extends Feature<OreConfiguration> {
     private static final int MAX_DIST_FROM_ORIGIN = 7;
 
-    ScatteredOreFeature(Codec<OreConfiguration> codec) {
+    ScatteredOreFeature(final Codec<OreConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<OreConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        OreConfiguration oreConfiguration = featurePlaceContext.config();
-        BlockPos blockPos = featurePlaceContext.origin();
-        int i = randomSource.nextInt(oreConfiguration.size + 1);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public boolean place(final FeaturePlaceContext<OreConfiguration> context) {
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        OreConfiguration config = context.config();
+        BlockPos origin = context.origin();
+        int numberOfTries = random.nextInt(config.size + 1);
+        BlockPos.MutableBlockPos targetPos = new BlockPos.MutableBlockPos();
 
-        for (int j = 0; j < i; j++) {
-            this.offsetTargetPos(mutableBlockPos, randomSource, blockPos, Math.min(j, 7));
-            BlockState blockState = worldGenLevel.getBlockState(mutableBlockPos);
+        for (int i = 0; i < numberOfTries; i++) {
+            this.offsetTargetPos(targetPos, random, origin, Math.min(i, 7));
+            BlockState blockState = level.getBlockState(targetPos);
 
-            for (OreConfiguration.TargetBlockState targetBlockState : oreConfiguration.targetStates) {
-                if (OreFeature.canPlaceOre(blockState, worldGenLevel::getBlockState, randomSource, oreConfiguration, targetBlockState, mutableBlockPos)) {
-                    worldGenLevel.setBlock(mutableBlockPos, targetBlockState.state, 2);
+            for (OreConfiguration.TargetBlockState targetState : config.targetStates) {
+                if (OreFeature.canPlaceOre(blockState, level::getBlockState, random, config, targetState, targetPos)) {
+                    level.setBlock(targetPos, targetState.state, 2);
                     break;
                 }
             }
@@ -38,15 +38,17 @@ public class ScatteredOreFeature extends Feature<OreConfiguration> {
         return true;
     }
 
-    private void offsetTargetPos(BlockPos.MutableBlockPos mutableBlockPos, RandomSource randomSource, BlockPos blockPos, int i) {
-        int j = this.getRandomPlacementInOneAxisRelativeToOrigin(randomSource, i);
-        int k = this.getRandomPlacementInOneAxisRelativeToOrigin(randomSource, i);
-        int l = this.getRandomPlacementInOneAxisRelativeToOrigin(randomSource, i);
-        mutableBlockPos.setWithOffset(blockPos, j, k, l);
+    private void offsetTargetPos(
+        final BlockPos.MutableBlockPos targetPos, final RandomSource random, final BlockPos origin, final int maxDistFromOriginForThisTry
+    ) {
+        int xd = this.getRandomPlacementInOneAxisRelativeToOrigin(random, maxDistFromOriginForThisTry);
+        int yd = this.getRandomPlacementInOneAxisRelativeToOrigin(random, maxDistFromOriginForThisTry);
+        int zd = this.getRandomPlacementInOneAxisRelativeToOrigin(random, maxDistFromOriginForThisTry);
+        targetPos.setWithOffset(origin, xd, yd, zd);
     }
 
-    private int getRandomPlacementInOneAxisRelativeToOrigin(RandomSource randomSource, int i) {
-        return Math.round((randomSource.nextFloat() - randomSource.nextFloat()) * i);
+    private int getRandomPlacementInOneAxisRelativeToOrigin(final RandomSource random, final int maxDistanceFromOrigin) {
+        return Math.round((random.nextFloat() - random.nextFloat()) * maxDistanceFromOrigin);
     }
 }
 

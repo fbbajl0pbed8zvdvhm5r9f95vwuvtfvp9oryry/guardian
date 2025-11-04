@@ -22,8 +22,8 @@ import net.minecraft.world.phys.Vec3;
 public record TeleportRandomlyConsumeEffect(float diameter) implements ConsumeEffect {
     private static final float DEFAULT_DIAMETER = 16.0F;
     public static final MapCodec<TeleportRandomlyConsumeEffect> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("diameter", 16.0F).forGetter(TeleportRandomlyConsumeEffect::diameter))
-            .apply(instance, TeleportRandomlyConsumeEffect::new)
+        i -> i.group(ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("diameter", 16.0F).forGetter(TeleportRandomlyConsumeEffect::diameter))
+            .apply(i, TeleportRandomlyConsumeEffect::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, TeleportRandomlyConsumeEffect> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.FLOAT, TeleportRandomlyConsumeEffect::diameter, TeleportRandomlyConsumeEffect::new
@@ -39,27 +39,27 @@ public record TeleportRandomlyConsumeEffect(float diameter) implements ConsumeEf
     }
 
     @Override
-    public boolean apply(Level level, ItemStack itemStack, LivingEntity livingEntity) {
-        boolean bl = false;
+    public boolean apply(final Level level, final ItemStack stack, final LivingEntity user) {
+        boolean teleported = false;
 
-        for (int i = 0; i < 16; i++) {
-            double d = livingEntity.getX() + (livingEntity.getRandom().nextDouble() - 0.5) * this.diameter;
-            double e = Mth.clamp(
-                livingEntity.getY() + (livingEntity.getRandom().nextDouble() - 0.5) * this.diameter,
+        for (int attempt = 0; attempt < 16; attempt++) {
+            double xx = user.getX() + (user.getRandom().nextDouble() - 0.5) * this.diameter;
+            double yy = Mth.clamp(
+                user.getY() + (user.getRandom().nextDouble() - 0.5) * this.diameter,
                 level.getMinY(),
                 level.getMinY() + ((ServerLevel)level).getLogicalHeight() - 1
             );
-            double f = livingEntity.getZ() + (livingEntity.getRandom().nextDouble() - 0.5) * this.diameter;
-            if (livingEntity.isPassenger()) {
-                livingEntity.stopRiding();
+            double zz = user.getZ() + (user.getRandom().nextDouble() - 0.5) * this.diameter;
+            if (user.isPassenger()) {
+                user.stopRiding();
             }
 
-            Vec3 vec3 = livingEntity.position();
-            if (livingEntity.randomTeleport(d, e, f, true)) {
-                level.gameEvent(GameEvent.TELEPORT, vec3, GameEvent.Context.of(livingEntity));
+            Vec3 oldPos = user.position();
+            if (user.randomTeleport(xx, yy, zz, true)) {
+                level.gameEvent(GameEvent.TELEPORT, oldPos, GameEvent.Context.of(user));
                 SoundSource soundSource;
                 SoundEvent soundEvent;
-                if (livingEntity instanceof Fox) {
+                if (user instanceof Fox) {
                     soundEvent = SoundEvents.FOX_TELEPORT;
                     soundSource = SoundSource.NEUTRAL;
                 } else {
@@ -67,18 +67,18 @@ public record TeleportRandomlyConsumeEffect(float diameter) implements ConsumeEf
                     soundSource = SoundSource.PLAYERS;
                 }
 
-                level.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), soundEvent, soundSource);
-                livingEntity.resetFallDistance();
-                bl = true;
+                level.playSound(null, user.getX(), user.getY(), user.getZ(), soundEvent, soundSource);
+                user.resetFallDistance();
+                teleported = true;
                 break;
             }
         }
 
-        if (bl && livingEntity instanceof Player player) {
+        if (teleported && user instanceof Player player) {
             player.resetCurrentImpulseContext();
         }
 
-        return bl;
+        return teleported;
     }
 }
 

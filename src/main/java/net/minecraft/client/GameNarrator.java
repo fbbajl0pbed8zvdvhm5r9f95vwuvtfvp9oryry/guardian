@@ -21,74 +21,74 @@ public class GameNarrator {
     private final Minecraft minecraft;
     private final Narrator narrator = Narrator.getNarrator();
 
-    public GameNarrator(Minecraft minecraft) {
+    public GameNarrator(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
-    public void sayChatQueued(Component component) {
+    public void sayChatQueued(final Component message) {
         if (this.getStatus().shouldNarrateChat()) {
-            this.narrateNotInterruptingMessage(component);
+            this.narrateNotInterruptingMessage(message);
         }
     }
 
-    public void saySystemChatQueued(Component component) {
+    public void saySystemChatQueued(final Component message) {
         if (this.getStatus().shouldNarrateSystemOrChat()) {
-            this.narrateNotInterruptingMessage(component);
+            this.narrateNotInterruptingMessage(message);
         }
     }
 
-    public void saySystemQueued(Component component) {
+    public void saySystemQueued(final Component message) {
         if (this.getStatus().shouldNarrateSystem()) {
-            this.narrateNotInterruptingMessage(component);
+            this.narrateNotInterruptingMessage(message);
         }
     }
 
-    private void narrateNotInterruptingMessage(Component component) {
-        String string = component.getString();
-        if (!string.isEmpty()) {
-            this.logNarratedMessage(string);
-            this.narrateMessage(string, false);
+    private void narrateNotInterruptingMessage(final Component message) {
+        String messageString = message.getString();
+        if (!messageString.isEmpty()) {
+            this.logNarratedMessage(messageString);
+            this.narrateMessage(messageString, false);
         }
     }
 
-    public void saySystemNow(Component component) {
-        this.saySystemNow(component.getString());
+    public void saySystemNow(final Component message) {
+        this.saySystemNow(message.getString());
     }
 
-    public void saySystemNow(String string) {
-        if (this.getStatus().shouldNarrateSystem() && !string.isEmpty()) {
-            this.logNarratedMessage(string);
+    public void saySystemNow(final String message) {
+        if (this.getStatus().shouldNarrateSystem() && !message.isEmpty()) {
+            this.logNarratedMessage(message);
             if (this.narrator.active()) {
                 this.narrator.clear();
-                this.narrateMessage(string, true);
+                this.narrateMessage(message, true);
             }
         }
     }
 
-    private void narrateMessage(String string, boolean bl) {
-        this.narrator.say(string, bl, this.minecraft.options.getFinalSoundSourceVolume(SoundSource.VOICE));
+    private void narrateMessage(final String message, final boolean interrupt) {
+        this.narrator.say(message, interrupt, this.minecraft.options.getFinalSoundSourceVolume(SoundSource.VOICE));
     }
 
     private NarratorStatus getStatus() {
         return this.minecraft.options.narrator().get();
     }
 
-    private void logNarratedMessage(String string) {
+    private void logNarratedMessage(final String message) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            LOGGER.debug("Narrating: {}", string.replaceAll("\n", "\\\\n"));
+            LOGGER.debug("Narrating: {}", message.replaceAll("\n", "\\\\n"));
         }
     }
 
-    public void updateNarratorStatus(NarratorStatus narratorStatus) {
+    public void updateNarratorStatus(final NarratorStatus status) {
         this.clear();
-        this.narrateMessage(Component.translatable("options.narrator").append(" : ").append(narratorStatus.getName()).getString(), true);
+        this.narrateMessage(Component.translatable("options.narrator").append(" : ").append(status.getName()).getString(), true);
         ToastManager toastManager = Minecraft.getInstance().getToastManager();
         if (this.narrator.active()) {
-            if (narratorStatus == NarratorStatus.OFF) {
+            if (status == NarratorStatus.OFF) {
                 SystemToast.addOrUpdate(toastManager, SystemToast.SystemToastId.NARRATOR_TOGGLE, Component.translatable("narrator.toast.disabled"), null);
             } else {
                 SystemToast.addOrUpdate(
-                    toastManager, SystemToast.SystemToastId.NARRATOR_TOGGLE, Component.translatable("narrator.toast.enabled"), narratorStatus.getName()
+                    toastManager, SystemToast.SystemToastId.NARRATOR_TOGGLE, Component.translatable("narrator.toast.enabled"), status.getName()
                 );
             }
         } else {
@@ -115,8 +115,8 @@ public class GameNarrator {
         this.narrator.destroy();
     }
 
-    public void checkStatus(boolean bl) {
-        if (bl
+    public void checkStatus(final boolean requiredActive) {
+        if (requiredActive
             && !this.isActive()
             && !TinyFileDialogs.tinyfd_messageBox(
                 "Minecraft",
@@ -131,8 +131,8 @@ public class GameNarrator {
 
     @Environment(EnvType.CLIENT)
     public static class NarratorInitException extends SilentInitException {
-        public NarratorInitException(String string) {
-            super(string);
+        public NarratorInitException(final String message) {
+            super(message);
         }
     }
 }

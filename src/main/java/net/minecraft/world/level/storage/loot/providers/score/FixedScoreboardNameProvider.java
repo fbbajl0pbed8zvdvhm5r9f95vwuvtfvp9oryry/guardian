@@ -10,11 +10,11 @@ import net.minecraft.world.scores.ScoreHolder;
 
 public record FixedScoreboardNameProvider(String name) implements ScoreboardNameProvider {
     public static final MapCodec<FixedScoreboardNameProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.STRING.fieldOf("name").forGetter(FixedScoreboardNameProvider::name)).apply(instance, FixedScoreboardNameProvider::new)
+        i -> i.group(Codec.STRING.fieldOf("name").forGetter(FixedScoreboardNameProvider::name)).apply(i, FixedScoreboardNameProvider::new)
     );
 
-    public static ScoreboardNameProvider forName(String string) {
-        return new FixedScoreboardNameProvider(string);
+    public static ScoreboardNameProvider forName(final String name) {
+        return new FixedScoreboardNameProvider(name);
     }
 
     @Override
@@ -23,7 +23,7 @@ public record FixedScoreboardNameProvider(String name) implements ScoreboardName
     }
 
     @Override
-    public ScoreHolder getScoreHolder(LootContext lootContext) {
+    public ScoreHolder getScoreHolder(final LootContext context) {
         return ScoreHolder.forNameOnly(this.name);
     }
 

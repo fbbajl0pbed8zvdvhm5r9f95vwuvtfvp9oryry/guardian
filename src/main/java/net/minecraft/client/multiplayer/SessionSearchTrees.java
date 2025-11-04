@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.client.searchtree.FullTextSearchTree;
@@ -21,6 +20,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,50 +38,48 @@ public class SessionSearchTrees {
     private CompletableFuture<SearchTree<RecipeCollection>> recipeSearch = CompletableFuture.completedFuture(SearchTree.empty());
     private final Map<SessionSearchTrees.Key, Runnable> reloaders = new IdentityHashMap<>();
 
-    private void register(SessionSearchTrees.Key key, Runnable runnable) {
-        runnable.run();
-        this.reloaders.put(key, runnable);
+    private void register(final SessionSearchTrees.Key location, final Runnable updater) {
+        updater.run();
+        this.reloaders.put(location, updater);
     }
 
     public void rebuildAfterLanguageChange() {
-        for (Runnable runnable : this.reloaders.values()) {
-            runnable.run();
+        for (Runnable value : this.reloaders.values()) {
+            value.run();
         }
     }
 
-    private static Stream<String> getTooltipLines(Stream<ItemStack> stream, Item.TooltipContext tooltipContext, TooltipFlag tooltipFlag) {
-        return stream.<Component>flatMap(itemStack -> itemStack.getTooltipLines(tooltipContext, null, tooltipFlag).stream())
-            .map(component -> ChatFormatting.stripFormatting(component.getString()).trim())
-            .filter(string -> !string.isEmpty());
+    private static Stream<String> getTooltipLines(final Stream<ItemStack> items, final Item.TooltipContext context, final TooltipFlag flag) {
+        return items.<Component>flatMap(item -> item.getTooltipLines(context, null, flag).stream())
+            .map(l -> ChatFormatting.stripFormatting(l.getString()).trim())
+            .filter(s -> !s.isEmpty());
     }
 
-    public void updateRecipes(ClientRecipeBook clientRecipeBook, Level level) {
+    public void updateRecipes(final ClientRecipeBook recipeBook, final Level level) {
         this.register(
             RECIPE_COLLECTIONS,
             () -> {
-                List<RecipeCollection> list = clientRecipeBook.getCollections();
+                List<RecipeCollection> recipes = recipeBook.getCollections();
                 RegistryAccess registryAccess = level.registryAccess();
-                Registry<Item> registry = registryAccess.lookupOrThrow(Registries.ITEM);
+                Registry<Item> itemRegistries = registryAccess.lookupOrThrow(Registries.ITEM);
                 Item.TooltipContext tooltipContext = Item.TooltipContext.of(registryAccess);
-                ContextMap contextMap = SlotDisplayContext.fromLevel(level);
+                ContextMap recipeContext = SlotDisplayContext.fromLevel(level);
                 TooltipFlag tooltipFlag = TooltipFlag.Default.NORMAL;
-                CompletableFuture<?> completableFuture = this.recipeSearch;
+                CompletableFuture<?> previous = this.recipeSearch;
                 this.recipeSearch = CompletableFuture.supplyAsync(
                     () -> new FullTextSearchTree<>(
-                        recipeCollection -> getTooltipLines(
-                            recipeCollection.getRecipes().stream().flatMap(recipeDisplayEntry -> recipeDisplayEntry.resultItems(contextMap).stream()),
-                            tooltipContext,
-                            tooltipFlag
+                        collection -> getTooltipLines(
+                            collection.getRecipes().stream().flatMap(e -> e.resultItems(recipeContext).stream()), tooltipContext, tooltipFlag
                         ),
-                        recipeCollection -> recipeCollection.getRecipes()
+                        collection -> collection.getRecipes()
                             .stream()
-                            .flatMap(recipeDisplayEntry -> recipeDisplayEntry.resultItems(contextMap).stream())
-                            .map(itemStack -> registry.getKey(itemStack.getItem())),
-                        list
+                            .flatMap(e -> e.resultItems(recipeContext).stream())
+                            .map(stack -> itemRegistries.getKey(stack.getItem())),
+                        recipes
                     ),
                     Util.backgroundExecutor()
                 );
-                completableFuture.cancel(true);
+                previous.cancel(true);
             }
         );
     }
@@ -90,15 +88,15 @@ public class SessionSearchTrees {
         return this.recipeSearch.join();
     }
 
-    public void updateCreativeTags(List<ItemStack> list) {
+    public void updateCreativeTags(final List<ItemStack> items) {
         this.register(
             CREATIVE_TAGS,
             () -> {
-                CompletableFuture<?> completableFuture = this.creativeByTagSearch;
+                CompletableFuture<?> previous = this.creativeByTagSearch;
                 this.creativeByTagSearch = CompletableFuture.supplyAsync(
-                    () -> new IdSearchTree<>(itemStack -> itemStack.getTags().map(TagKey::location), list), Util.backgroundExecutor()
+                    () -> new IdSearchTree<>(itemStack -> itemStack.getTags().map(TagKey::location), items), Util.backgroundExecutor()
                 );
-                completableFuture.cancel(true);
+                previous.cancel(true);
             }
         );
     }
@@ -107,22 +105,22 @@ public class SessionSearchTrees {
         return this.creativeByTagSearch.join();
     }
 
-    public void updateCreativeTooltips(HolderLookup.Provider provider, List<ItemStack> list) {
+    public void updateCreativeTooltips(final HolderLookup.Provider registries, final List<ItemStack> itemStacks) {
         this.register(
             CREATIVE_NAMES,
             () -> {
-                Item.TooltipContext tooltipContext = Item.TooltipContext.of(provider);
+                Item.TooltipContext tooltipContext = Item.TooltipContext.of(registries);
                 TooltipFlag tooltipFlag = TooltipFlag.Default.NORMAL.asCreative();
-                CompletableFuture<?> completableFuture = this.creativeByNameSearch;
+                CompletableFuture<?> previous = this.creativeByNameSearch;
                 this.creativeByNameSearch = CompletableFuture.supplyAsync(
                     () -> new FullTextSearchTree<>(
                         itemStack -> getTooltipLines(Stream.of(itemStack), tooltipContext, tooltipFlag),
-                        itemStack -> itemStack.getItemHolder().unwrapKey().map(ResourceKey::location).stream(),
-                        list
+                        itemStack -> itemStack.getItemHolder().unwrapKey().map(ResourceKey::identifier).stream(),
+                        itemStacks
                     ),
                     Util.backgroundExecutor()
                 );
-                completableFuture.cancel(true);
+                previous.cancel(true);
             }
         );
     }
@@ -132,7 +130,7 @@ public class SessionSearchTrees {
     }
 
     @Environment(EnvType.CLIENT)
-    static class Key {
+    private static class Key {
     }
 }
 

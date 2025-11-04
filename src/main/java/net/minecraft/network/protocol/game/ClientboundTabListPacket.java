@@ -21,8 +21,8 @@ public record ClientboundTabListPacket(Component header, Component footer) imple
         return GamePacketTypes.CLIENTBOUND_TAB_LIST;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleTabListCustomisation(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleTabListCustomisation(this);
     }
 }
 

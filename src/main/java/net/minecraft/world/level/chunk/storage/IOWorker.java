@@ -13,20 +13,20 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.StreamTagVisitor;
 import net.minecraft.nbt.visitors.CollectFields;
 import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.util.Unit;
+import net.minecraft.util.Util;
 import net.minecraft.util.thread.PriorityConsecutiveExecutor;
 import net.minecraft.util.thread.StrictQueue;
 import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
-public class IOWorker implements ChunkScanAccess, AutoCloseable {
+public class IOWorker implements AutoCloseable, ChunkScanAccess {
     public static final Supplier<CompoundTag> STORE_EMPTY = () -> null;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final AtomicBoolean shutdownRequested = new AtomicBoolean();
@@ -36,29 +36,29 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
     private final Long2ObjectLinkedOpenHashMap<CompletableFuture<BitSet>> regionCacheForBlender = new Long2ObjectLinkedOpenHashMap<>();
     private static final int REGION_CACHE_SIZE = 1024;
 
-    protected IOWorker(RegionStorageInfo regionStorageInfo, Path path, boolean bl) {
-        this.storage = new RegionFileStorage(regionStorageInfo, path, bl);
-        this.consecutiveExecutor = new PriorityConsecutiveExecutor(IOWorker.Priority.values().length, Util.ioPool(), "IOWorker-" + regionStorageInfo.type());
+    protected IOWorker(final RegionStorageInfo info, final Path dir, final boolean sync) {
+        this.storage = new RegionFileStorage(info, dir, sync);
+        this.consecutiveExecutor = new PriorityConsecutiveExecutor(IOWorker.Priority.values().length, Util.ioPool(), "IOWorker-" + info.type());
     }
 
-    public boolean isOldChunkAround(ChunkPos chunkPos, int i) {
-        ChunkPos chunkPos2 = new ChunkPos(chunkPos.x - i, chunkPos.z - i);
-        ChunkPos chunkPos3 = new ChunkPos(chunkPos.x + i, chunkPos.z + i);
+    public boolean isOldChunkAround(final ChunkPos pos, final int range) {
+        ChunkPos from = new ChunkPos(pos.x - range, pos.z - range);
+        ChunkPos to = new ChunkPos(pos.x + range, pos.z + range);
 
-        for (int j = chunkPos2.getRegionX(); j <= chunkPos3.getRegionX(); j++) {
-            for (int k = chunkPos2.getRegionZ(); k <= chunkPos3.getRegionZ(); k++) {
-                BitSet bitSet = this.getOrCreateOldDataForRegion(j, k).join();
-                if (!bitSet.isEmpty()) {
-                    ChunkPos chunkPos4 = ChunkPos.minFromRegion(j, k);
-                    int l = Math.max(chunkPos2.x - chunkPos4.x, 0);
-                    int m = Math.max(chunkPos2.z - chunkPos4.z, 0);
-                    int n = Math.min(chunkPos3.x - chunkPos4.x, 31);
-                    int o = Math.min(chunkPos3.z - chunkPos4.z, 31);
+        for (int regionX = from.getRegionX(); regionX <= to.getRegionX(); regionX++) {
+            for (int regionZ = from.getRegionZ(); regionZ <= to.getRegionZ(); regionZ++) {
+                BitSet data = this.getOrCreateOldDataForRegion(regionX, regionZ).join();
+                if (!data.isEmpty()) {
+                    ChunkPos minChunkPos = ChunkPos.minFromRegion(regionX, regionZ);
+                    int startChunkX = Math.max(from.x - minChunkPos.x, 0);
+                    int startChunkZ = Math.max(from.z - minChunkPos.z, 0);
+                    int endChunkX = Math.min(to.x - minChunkPos.x, 31);
+                    int endChunkZ = Math.min(to.z - minChunkPos.z, 31);
 
-                    for (int p = l; p <= n; p++) {
-                        for (int q = m; q <= o; q++) {
-                            int r = q * 32 + p;
-                            if (bitSet.get(r)) {
+                    for (int x = startChunkX; x <= endChunkX; x++) {
+                        for (int z = startChunkZ; z <= endChunkZ; z++) {
+                            int chunkIndex = z * 32 + x;
+                            if (data.get(chunkIndex)) {
                                 return true;
                             }
                         }
@@ -70,132 +70,132 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         return false;
     }
 
-    private CompletableFuture<BitSet> getOrCreateOldDataForRegion(int i, int j) {
-        long l = ChunkPos.asLong(i, j);
+    private CompletableFuture<BitSet> getOrCreateOldDataForRegion(final int regionX, final int regionZ) {
+        long regionPos = ChunkPos.asLong(regionX, regionZ);
         synchronized (this.regionCacheForBlender) {
-            CompletableFuture<BitSet> completableFuture = this.regionCacheForBlender.getAndMoveToFirst(l);
-            if (completableFuture == null) {
-                completableFuture = this.createOldDataForRegion(i, j);
-                this.regionCacheForBlender.putAndMoveToFirst(l, completableFuture);
+            CompletableFuture<BitSet> result = this.regionCacheForBlender.getAndMoveToFirst(regionPos);
+            if (result == null) {
+                result = this.createOldDataForRegion(regionX, regionZ);
+                this.regionCacheForBlender.putAndMoveToFirst(regionPos, result);
                 if (this.regionCacheForBlender.size() > 1024) {
                     this.regionCacheForBlender.removeLast();
                 }
             }
 
-            return completableFuture;
+            return result;
         }
     }
 
-    private CompletableFuture<BitSet> createOldDataForRegion(int i, int j) {
+    private CompletableFuture<BitSet> createOldDataForRegion(final int regionX, final int regionZ) {
         return CompletableFuture.supplyAsync(
             () -> {
-                ChunkPos chunkPos = ChunkPos.minFromRegion(i, j);
-                ChunkPos chunkPos2 = ChunkPos.maxFromRegion(i, j);
-                BitSet bitSet = new BitSet();
-                ChunkPos.rangeClosed(chunkPos, chunkPos2)
+                ChunkPos from = ChunkPos.minFromRegion(regionX, regionZ);
+                ChunkPos to = ChunkPos.maxFromRegion(regionX, regionZ);
+                BitSet resultSet = new BitSet();
+                ChunkPos.rangeClosed(from, to)
                     .forEach(
-                        chunkPosx -> {
+                        pos -> {
                             CollectFields collectFields = new CollectFields(
                                 new FieldSelector(IntTag.TYPE, "DataVersion"), new FieldSelector(CompoundTag.TYPE, "blending_data")
                             );
 
                             try {
-                                this.scanChunk(chunkPosx, collectFields).join();
-                            } catch (Exception exception) {
-                                LOGGER.warn("Failed to scan chunk {}", chunkPosx, exception);
+                                this.scanChunk(pos, collectFields).join();
+                            } catch (Exception e) {
+                                LOGGER.warn("Failed to scan chunk {}", pos, e);
                                 return;
                             }
 
-                            if (collectFields.getResult() instanceof CompoundTag compoundTag && this.isOldChunk(compoundTag)) {
-                                int ixx = chunkPosx.getRegionLocalZ() * 32 + chunkPosx.getRegionLocalX();
-                                bitSet.set(ixx);
+                            if (collectFields.getResult() instanceof CompoundTag chunkTag && this.isOldChunk(chunkTag)) {
+                                int chunkIndex = pos.getRegionLocalZ() * 32 + pos.getRegionLocalX();
+                                resultSet.set(chunkIndex);
                             }
                         }
                     );
-                return bitSet;
+                return resultSet;
             },
             Util.backgroundExecutor()
         );
     }
 
-    private boolean isOldChunk(CompoundTag compoundTag) {
-        return compoundTag.getIntOr("DataVersion", 0) < 4295 ? true : compoundTag.getCompound("blending_data").isPresent();
+    private boolean isOldChunk(final CompoundTag tag) {
+        return tag.getIntOr("DataVersion", 0) < 4295 ? true : tag.getCompound("blending_data").isPresent();
     }
 
-    public CompletableFuture<Void> store(ChunkPos chunkPos, CompoundTag compoundTag) {
-        return this.store(chunkPos, () -> compoundTag);
+    public CompletableFuture<Void> store(final ChunkPos pos, final CompoundTag value) {
+        return this.store(pos, () -> value);
     }
 
-    public CompletableFuture<Void> store(ChunkPos chunkPos, Supplier<CompoundTag> supplier) {
+    public CompletableFuture<Void> store(final ChunkPos pos, final Supplier<CompoundTag> supplier) {
         return this.<CompletableFuture<Void>>submitTask(() -> {
-            CompoundTag compoundTag = supplier.get();
-            IOWorker.PendingStore pendingStore = this.pendingWrites.computeIfAbsent(chunkPos, chunkPosxx -> new IOWorker.PendingStore(compoundTag));
-            pendingStore.data = compoundTag;
+            CompoundTag data = supplier.get();
+            IOWorker.PendingStore pendingStore = this.pendingWrites.computeIfAbsent(pos, p -> new IOWorker.PendingStore(data));
+            pendingStore.data = data;
             return pendingStore.result;
         }).thenCompose(Function.identity());
     }
 
-    public CompletableFuture<Optional<CompoundTag>> loadAsync(ChunkPos chunkPos) {
+    public CompletableFuture<Optional<CompoundTag>> loadAsync(final ChunkPos pos) {
         return this.submitThrowingTask(() -> {
-            IOWorker.PendingStore pendingStore = this.pendingWrites.get(chunkPos);
+            IOWorker.PendingStore pendingStore = this.pendingWrites.get(pos);
             if (pendingStore != null) {
                 return Optional.ofNullable(pendingStore.copyData());
             }
 
             try {
-                CompoundTag compoundTag = this.storage.read(chunkPos);
-                return Optional.ofNullable(compoundTag);
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to read chunk {}", chunkPos, exception);
-                throw exception;
+                CompoundTag data = this.storage.read(pos);
+                return Optional.ofNullable(data);
+            } catch (Exception e) {
+                LOGGER.warn("Failed to read chunk {}", pos, e);
+                throw e;
             }
         });
     }
 
-    public CompletableFuture<Void> synchronize(boolean bl) {
-        CompletableFuture<Void> completableFuture = this.<CompletableFuture<Void>>submitTask(
-                () -> CompletableFuture.allOf(this.pendingWrites.values().stream().map(pendingStore -> pendingStore.result).toArray(CompletableFuture[]::new))
+    public CompletableFuture<Void> synchronize(final boolean flush) {
+        CompletableFuture<Void> currentWrites = this.<CompletableFuture<Void>>submitTask(
+                () -> CompletableFuture.allOf(this.pendingWrites.values().stream().map(store -> store.result).toArray(CompletableFuture[]::new))
             )
             .thenCompose(Function.identity());
-        return bl ? completableFuture.thenCompose(void_ -> this.submitThrowingTask(() -> {
+        return flush ? currentWrites.thenCompose(ignore -> this.submitThrowingTask(() -> {
             try {
                 this.storage.flush();
                 return null;
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to synchronize chunks", exception);
-                throw exception;
+            } catch (Exception e) {
+                LOGGER.warn("Failed to synchronize chunks", e);
+                throw e;
             }
-        })) : completableFuture.thenCompose(void_ -> this.submitTask(() -> null));
+        })) : currentWrites.thenCompose(ignore -> this.submitTask(() -> null));
     }
 
     @Override
-    public CompletableFuture<Void> scanChunk(ChunkPos chunkPos, StreamTagVisitor streamTagVisitor) {
+    public CompletableFuture<Void> scanChunk(final ChunkPos pos, final StreamTagVisitor visitor) {
         return this.submitThrowingTask(() -> {
             try {
-                IOWorker.PendingStore pendingStore = this.pendingWrites.get(chunkPos);
+                IOWorker.PendingStore pendingStore = this.pendingWrites.get(pos);
                 if (pendingStore != null) {
                     if (pendingStore.data != null) {
-                        pendingStore.data.acceptAsRoot(streamTagVisitor);
+                        pendingStore.data.acceptAsRoot(visitor);
                     }
                 } else {
-                    this.storage.scanChunk(chunkPos, streamTagVisitor);
+                    this.storage.scanChunk(pos, visitor);
                 }
 
                 return null;
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to bulk scan chunk {}", chunkPos, exception);
-                throw exception;
+            } catch (Exception e) {
+                LOGGER.warn("Failed to bulk scan chunk {}", pos, e);
+                throw e;
             }
         });
     }
 
-    private <T> CompletableFuture<T> submitThrowingTask(IOWorker.ThrowingSupplier<T> throwingSupplier) {
-        return this.consecutiveExecutor.scheduleWithResult(IOWorker.Priority.FOREGROUND.ordinal(), completableFuture -> {
+    private <T> CompletableFuture<T> submitThrowingTask(final IOWorker.ThrowingSupplier<T> task) {
+        return this.consecutiveExecutor.scheduleWithResult(IOWorker.Priority.FOREGROUND.ordinal(), future -> {
             if (!this.shutdownRequested.get()) {
                 try {
-                    completableFuture.complete(throwingSupplier.get());
-                } catch (Exception exception) {
-                    completableFuture.completeExceptionally(exception);
+                    future.complete(task.get());
+                } catch (Exception e) {
+                    future.completeExceptionally(e);
                 }
             }
 
@@ -203,10 +203,10 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         });
     }
 
-    private <T> CompletableFuture<T> submitTask(Supplier<T> supplier) {
-        return this.consecutiveExecutor.scheduleWithResult(IOWorker.Priority.FOREGROUND.ordinal(), completableFuture -> {
+    private <T> CompletableFuture<T> submitTask(final Supplier<T> task) {
+        return this.consecutiveExecutor.scheduleWithResult(IOWorker.Priority.FOREGROUND.ordinal(), future -> {
             if (!this.shutdownRequested.get()) {
-                completableFuture.complete(supplier.get());
+                future.complete(task.get());
             }
 
             this.tellStorePending();
@@ -225,13 +225,13 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
         this.consecutiveExecutor.schedule(new StrictQueue.RunnableWithPriority(IOWorker.Priority.BACKGROUND.ordinal(), this::storePendingChunk));
     }
 
-    private void runStore(ChunkPos chunkPos, IOWorker.PendingStore pendingStore) {
+    private void runStore(final ChunkPos pos, final IOWorker.PendingStore write) {
         try {
-            this.storage.write(chunkPos, pendingStore.data);
-            pendingStore.result.complete(null);
-        } catch (Exception exception) {
-            LOGGER.error("Failed to store chunk {}", chunkPos, exception);
-            pendingStore.result.completeExceptionally(exception);
+            this.storage.write(pos, write.data);
+            write.result.complete(null);
+        } catch (Exception e) {
+            LOGGER.error("Failed to store chunk {}", pos, e);
+            write.result.completeExceptionally(e);
         }
     }
 
@@ -243,44 +243,42 @@ public class IOWorker implements ChunkScanAccess, AutoCloseable {
 
             try {
                 this.storage.close();
-            } catch (Exception exception) {
-                LOGGER.error("Failed to close storage", exception);
+            } catch (Exception e) {
+                LOGGER.error("Failed to close storage", e);
             }
         }
     }
 
     private void waitForShutdown() {
-        this.consecutiveExecutor
-            .scheduleWithResult(IOWorker.Priority.SHUTDOWN.ordinal(), completableFuture -> completableFuture.complete(Unit.INSTANCE))
-            .join();
+        this.consecutiveExecutor.scheduleWithResult(IOWorker.Priority.SHUTDOWN.ordinal(), future -> future.complete(Unit.INSTANCE)).join();
     }
 
     public RegionStorageInfo storageInfo() {
         return this.storage.info();
     }
 
-    static class PendingStore {
-        @Nullable CompoundTag data;
-        final CompletableFuture<Void> result = new CompletableFuture<>();
+    private static class PendingStore {
+        private @Nullable CompoundTag data;
+        private final CompletableFuture<Void> result = new CompletableFuture<>();
 
-        public PendingStore(@Nullable CompoundTag compoundTag) {
-            this.data = compoundTag;
+        public PendingStore(final @Nullable CompoundTag data) {
+            this.data = data;
         }
 
-        @Nullable CompoundTag copyData() {
-            CompoundTag compoundTag = this.data;
-            return compoundTag == null ? null : compoundTag.copy();
+        private @Nullable CompoundTag copyData() {
+            CompoundTag data = this.data;
+            return data == null ? null : data.copy();
         }
     }
 
-    enum Priority {
+    private enum Priority {
         FOREGROUND,
         BACKGROUND,
         SHUTDOWN;
     }
 
     @FunctionalInterface
-    interface ThrowingSupplier<T> {
+    private interface ThrowingSupplier<T> {
         @Nullable T get() throws Exception;
     }
 }

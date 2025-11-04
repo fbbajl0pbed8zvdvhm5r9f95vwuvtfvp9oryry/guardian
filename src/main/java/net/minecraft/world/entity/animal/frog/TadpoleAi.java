@@ -27,7 +27,7 @@ public class TadpoleAi {
     private static final float SPEED_MULTIPLIER_WHEN_IDLING_IN_WATER = 0.5F;
     private static final float SPEED_MULTIPLIER_WHEN_TEMPTED = 1.25F;
 
-    protected static Brain<?> makeBrain(Brain<Tadpole> brain) {
+    protected static Brain<?> makeBrain(final Brain<Tadpole> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         brain.setCoreActivities(ImmutableSet.of(Activity.CORE));
@@ -36,7 +36,7 @@ public class TadpoleAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Tadpole> brain) {
+    private static void initCoreActivity(final Brain<Tadpole> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -49,12 +49,12 @@ public class TadpoleAi {
         );
     }
 
-    private static void initIdleActivity(Brain<Tadpole> brain) {
+    private static void initIdleActivity(final Brain<Tadpole> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
                 Pair.of(0, SetEntityLookTargetSometimes.create(EntityType.PLAYER, 6.0F, UniformInt.of(30, 60))),
-                Pair.of(1, new FollowTemptation(livingEntity -> 1.25F)),
+                Pair.of(1, new FollowTemptation(s -> 1.25F)),
                 Pair.of(
                     2,
                     new GateBehavior<>(
@@ -73,8 +73,8 @@ public class TadpoleAi {
         );
     }
 
-    public static void updateActivity(Tadpole tadpole) {
-        tadpole.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
+    public static void updateActivity(final Tadpole body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.IDLE));
     }
 }
 

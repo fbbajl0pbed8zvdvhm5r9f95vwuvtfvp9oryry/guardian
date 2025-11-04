@@ -5,25 +5,21 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 public class UnderwaterMagmaConfiguration implements FeatureConfiguration {
     public static final Codec<UnderwaterMagmaConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                Codec.intRange(0, 512).fieldOf("floor_search_range").forGetter(underwaterMagmaConfiguration -> underwaterMagmaConfiguration.floorSearchRange),
-                Codec.intRange(0, 64)
-                    .fieldOf("placement_radius_around_floor")
-                    .forGetter(underwaterMagmaConfiguration -> underwaterMagmaConfiguration.placementRadiusAroundFloor),
-                Codec.floatRange(0.0F, 1.0F)
-                    .fieldOf("placement_probability_per_valid_position")
-                    .forGetter(underwaterMagmaConfiguration -> underwaterMagmaConfiguration.placementProbabilityPerValidPosition)
+        i -> i.group(
+                Codec.intRange(0, 512).fieldOf("floor_search_range").forGetter(c -> c.floorSearchRange),
+                Codec.intRange(0, 64).fieldOf("placement_radius_around_floor").forGetter(c -> c.placementRadiusAroundFloor),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("placement_probability_per_valid_position").forGetter(c -> c.placementProbabilityPerValidPosition)
             )
-            .apply(instance, UnderwaterMagmaConfiguration::new)
+            .apply(i, UnderwaterMagmaConfiguration::new)
     );
     public final int floorSearchRange;
     public final int placementRadiusAroundFloor;
     public final float placementProbabilityPerValidPosition;
 
-    public UnderwaterMagmaConfiguration(int i, int j, float f) {
-        this.floorSearchRange = i;
-        this.placementRadiusAroundFloor = j;
-        this.placementProbabilityPerValidPosition = f;
+    public UnderwaterMagmaConfiguration(final int floorSearchRange, final int placementRadiusAroundFloor, final float placementProbabilityPerValidPosition) {
+        this.floorSearchRange = floorSearchRange;
+        this.placementRadiusAroundFloor = placementRadiusAroundFloor;
+        this.placementProbabilityPerValidPosition = placementProbabilityPerValidPosition;
     }
 }
 

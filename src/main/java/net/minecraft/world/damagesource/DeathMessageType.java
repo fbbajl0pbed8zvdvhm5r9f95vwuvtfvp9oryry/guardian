@@ -11,8 +11,8 @@ public enum DeathMessageType implements StringRepresentable {
     public static final Codec<DeathMessageType> CODEC = StringRepresentable.fromEnum(DeathMessageType::values);
     private final String id;
 
-    DeathMessageType(final String string) {
-        this.id = string;
+    DeathMessageType(final String id) {
+        this.id = id;
     }
 
     @Override

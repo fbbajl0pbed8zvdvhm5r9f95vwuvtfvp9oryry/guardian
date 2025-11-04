@@ -5,12 +5,12 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 interface IndexMerger {
     DoubleList getList();
 
-    boolean forMergedIndexes(IndexMerger.IndexConsumer indexConsumer);
+    boolean forMergedIndexes(IndexMerger.IndexConsumer consumer);
 
     int size();
 
     interface IndexConsumer {
-        boolean merge(int i, int j, int k);
+        boolean merge(int firstIndex, int secondIndex, int resultIndex);
     }
 }
 

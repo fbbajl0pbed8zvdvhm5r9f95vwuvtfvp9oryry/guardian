@@ -53,8 +53,8 @@ public abstract class EventLoopGroupHolder {
     private final Class<? extends ServerChannel> serverChannelCls;
     private volatile @Nullable EventLoopGroup group;
 
-    public static EventLoopGroupHolder remote(boolean bl) {
-        if (bl) {
+    public static EventLoopGroupHolder remote(final boolean allowNativeTransport) {
+        if (allowNativeTransport) {
             if (KQueue.isAvailable()) {
                 return KQUEUE;
             }
@@ -71,10 +71,10 @@ public abstract class EventLoopGroupHolder {
         return LOCAL;
     }
 
-    EventLoopGroupHolder(String string, Class<? extends Channel> class_, Class<? extends ServerChannel> class_2) {
-        this.type = string;
-        this.channelCls = class_;
-        this.serverChannelCls = class_2;
+    private EventLoopGroupHolder(final String type, final Class<? extends Channel> channelCls, final Class<? extends ServerChannel> serverChannelCls) {
+        this.type = type;
+        this.channelCls = channelCls;
+        this.serverChannelCls = serverChannelCls;
     }
 
     private ThreadFactory createThreadFactory() {
@@ -88,18 +88,18 @@ public abstract class EventLoopGroupHolder {
     }
 
     public EventLoopGroup eventLoopGroup() {
-        EventLoopGroup eventLoopGroup = this.group;
-        if (eventLoopGroup == null) {
+        EventLoopGroup result = this.group;
+        if (result == null) {
             synchronized (this) {
-                eventLoopGroup = this.group;
-                if (eventLoopGroup == null) {
-                    eventLoopGroup = this.createEventLoopGroup();
-                    this.group = eventLoopGroup;
+                result = this.group;
+                if (result == null) {
+                    result = this.createEventLoopGroup();
+                    this.group = result;
                 }
             }
         }
 
-        return eventLoopGroup;
+        return result;
     }
 
     public Class<? extends Channel> channelCls() {

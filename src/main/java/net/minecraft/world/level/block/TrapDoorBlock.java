@@ -39,8 +39,7 @@ import org.jspecify.annotations.Nullable;
 
 public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
     public static final MapCodec<TrapDoorBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(trapDoorBlock -> trapDoorBlock.type), propertiesCodec())
-            .apply(instance, TrapDoorBlock::new)
+        i -> i.group(BlockSetType.CODEC.fieldOf("block_set_type").forGetter(b -> b.type), propertiesCodec()).apply(i, TrapDoorBlock::new)
     );
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     public static final EnumProperty<Half> HALF = BlockStateProperties.HALF;
@@ -54,9 +53,9 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
         return CODEC;
     }
 
-    protected TrapDoorBlock(BlockSetType blockSetType, BlockBehaviour.Properties properties) {
-        super(properties.sound(blockSetType.soundType()));
-        this.type = blockSetType;
+    protected TrapDoorBlock(final BlockSetType type, final BlockBehaviour.Properties properties) {
+        super(properties.sound(type.soundType()));
+        this.type = type;
         this.registerDefaultState(
             this.stateDefinition
                 .any()
@@ -69,126 +68,129 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.get(blockState.getValue(OPEN) ? blockState.getValue(FACING) : (blockState.getValue(HALF) == Half.TOP ? Direction.DOWN : Direction.UP));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.get(state.getValue(OPEN) ? state.getValue(FACING) : (state.getValue(HALF) == Half.TOP ? Direction.DOWN : Direction.UP));
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
-        switch (pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
+        switch (type) {
             case LAND:
-                return blockState.getValue(OPEN);
+                return state.getValue(OPEN);
             case WATER:
-                return blockState.getValue(WATERLOGGED);
+                return state.getValue(WATERLOGGED);
             case AIR:
-                return blockState.getValue(OPEN);
+                return state.getValue(OPEN);
             default:
                 return false;
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (!this.type.canOpenByHand()) {
             return InteractionResult.PASS;
         }
 
-        this.toggle(blockState, level, blockPos, player);
+        this.toggle(state, level, pos, player);
         return InteractionResult.SUCCESS;
     }
 
     @Override
     protected void onExplosionHit(
-        BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Explosion explosion, BiConsumer<ItemStack, BlockPos> biConsumer
+        final BlockState state, final ServerLevel level, final BlockPos pos, final Explosion explosion, final BiConsumer<ItemStack, BlockPos> onHit
     ) {
-        if (explosion.canTriggerBlocks() && this.type.canOpenByWindCharge() && !blockState.getValue(POWERED)) {
-            this.toggle(blockState, serverLevel, blockPos, null);
+        if (explosion.canTriggerBlocks() && this.type.canOpenByWindCharge() && !state.getValue(POWERED)) {
+            this.toggle(state, level, pos, null);
         }
 
-        super.onExplosionHit(blockState, serverLevel, blockPos, explosion, biConsumer);
+        super.onExplosionHit(state, level, pos, explosion, onHit);
     }
 
-    private void toggle(BlockState blockState, Level level, BlockPos blockPos, @Nullable Player player) {
-        BlockState blockState2 = blockState.cycle(OPEN);
-        level.setBlock(blockPos, blockState2, 2);
-        if (blockState2.getValue(WATERLOGGED)) {
-            level.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+    private void toggle(final BlockState state, final Level level, final BlockPos pos, final @Nullable Player player) {
+        BlockState updated = state.cycle(OPEN);
+        level.setBlock(pos, updated, 2);
+        if (updated.getValue(WATERLOGGED)) {
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        this.playSound(player, level, blockPos, blockState2.getValue(OPEN));
+        this.playSound(player, level, pos, updated.getValue(OPEN));
     }
 
-    protected void playSound(@Nullable Player player, Level level, BlockPos blockPos, boolean bl) {
+    protected void playSound(final @Nullable Player player, final Level level, final BlockPos pos, final boolean opening) {
         level.playSound(
-            player, blockPos, bl ? this.type.trapdoorOpen() : this.type.trapdoorClose(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F
+            player, pos, opening ? this.type.trapdoorOpen() : this.type.trapdoorClose(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F
         );
-        level.gameEvent(player, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
+        level.gameEvent(player, opening ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
+    protected void neighborChanged(
+        BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
         if (!level.isClientSide()) {
-            boolean bl2 = level.hasNeighborSignal(blockPos);
-            if (bl2 != blockState.getValue(POWERED)) {
-                if (blockState.getValue(OPEN) != bl2) {
-                    blockState = blockState.setValue(OPEN, bl2);
-                    this.playSound(null, level, blockPos, bl2);
+            boolean signal = level.hasNeighborSignal(pos);
+            if (signal != state.getValue(POWERED)) {
+                if (state.getValue(OPEN) != signal) {
+                    state = state.setValue(OPEN, signal);
+                    this.playSound(null, level, pos, signal);
                 }
 
-                level.setBlock(blockPos, blockState.setValue(POWERED, bl2), 2);
-                if (blockState.getValue(WATERLOGGED)) {
-                    level.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+                level.setBlock(pos, state.setValue(POWERED, signal), 2);
+                if (state.getValue(WATERLOGGED)) {
+                    level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
                 }
             }
         }
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = this.defaultBlockState();
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        Direction direction = blockPlaceContext.getClickedFace();
-        if (!blockPlaceContext.replacingClickedOnBlock() && direction.getAxis().isHorizontal()) {
-            blockState = blockState.setValue(FACING, direction)
-                .setValue(HALF, blockPlaceContext.getClickLocation().y - blockPlaceContext.getClickedPos().getY() > 0.5 ? Half.TOP : Half.BOTTOM);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState state = this.defaultBlockState();
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        Direction clickedFace = context.getClickedFace();
+        if (!context.replacingClickedOnBlock() && clickedFace.getAxis().isHorizontal()) {
+            state = state.setValue(FACING, clickedFace)
+                .setValue(HALF, context.getClickLocation().y - context.getClickedPos().getY() > 0.5 ? Half.TOP : Half.BOTTOM);
         } else {
-            blockState = blockState.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite())
-                .setValue(HALF, direction == Direction.UP ? Half.BOTTOM : Half.TOP);
+            state = state.setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(HALF, clickedFace == Direction.UP ? Half.BOTTOM : Half.TOP);
         }
 
-        if (blockPlaceContext.getLevel().hasNeighborSignal(blockPlaceContext.getClickedPos())) {
-            blockState = blockState.setValue(OPEN, true).setValue(POWERED, true);
+        if (context.getLevel().hasNeighborSignal(context.getClickedPos())) {
+            state = state.setValue(OPEN, true).setValue(POWERED, true);
         }
 
-        return blockState.setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+        return state.setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, OPEN, HALF, POWERED, WATERLOGGED);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     protected BlockSetType getType() {

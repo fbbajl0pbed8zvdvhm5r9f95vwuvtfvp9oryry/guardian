@@ -14,24 +14,24 @@ import net.minecraft.world.item.ItemStack;
 public class VaultSharedData {
     static final String TAG_NAME = "shared_data";
     static Codec<VaultSharedData> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ItemStack.lenientOptionalFieldOf("display_item").forGetter(vaultSharedData -> vaultSharedData.displayItem),
-                UUIDUtil.CODEC_LINKED_SET.lenientOptionalFieldOf("connected_players", Set.of()).forGetter(vaultSharedData -> vaultSharedData.connectedPlayers),
+        i -> i.group(
+                ItemStack.lenientOptionalFieldOf("display_item").forGetter(vault -> vault.displayItem),
+                UUIDUtil.CODEC_LINKED_SET.lenientOptionalFieldOf("connected_players", Set.of()).forGetter(vault -> vault.connectedPlayers),
                 Codec.DOUBLE
                     .lenientOptionalFieldOf("connected_particles_range", VaultConfig.DEFAULT.deactivationRange())
-                    .forGetter(vaultSharedData -> vaultSharedData.connectedParticlesRange)
+                    .forGetter(vault -> vault.connectedParticlesRange)
             )
-            .apply(instance, VaultSharedData::new)
+            .apply(i, VaultSharedData::new)
     );
     private ItemStack displayItem = ItemStack.EMPTY;
     private Set<UUID> connectedPlayers = new ObjectLinkedOpenHashSet<>();
     private double connectedParticlesRange = VaultConfig.DEFAULT.deactivationRange();
     boolean isDirty;
 
-    VaultSharedData(ItemStack itemStack, Set<UUID> set, double d) {
-        this.displayItem = itemStack;
-        this.connectedPlayers.addAll(set);
-        this.connectedParticlesRange = d;
+    VaultSharedData(final ItemStack displayItem, final Set<UUID> connectedPlayers, final double connectedParticlesRange) {
+        this.displayItem = displayItem;
+        this.connectedPlayers.addAll(connectedPlayers);
+        this.connectedParticlesRange = connectedParticlesRange;
     }
 
     VaultSharedData() {
@@ -45,9 +45,9 @@ public class VaultSharedData {
         return !this.displayItem.isEmpty();
     }
 
-    public void setDisplayItem(ItemStack itemStack) {
-        if (!ItemStack.matches(this.displayItem, itemStack)) {
-            this.displayItem = itemStack.copy();
+    public void setDisplayItem(final ItemStack stack) {
+        if (!ItemStack.matches(this.displayItem, stack)) {
+            this.displayItem = stack.copy();
             this.markDirty();
         }
     }
@@ -64,14 +64,16 @@ public class VaultSharedData {
         return this.connectedParticlesRange;
     }
 
-    void updateConnectedPlayersWithinRange(ServerLevel serverLevel, BlockPos blockPos, VaultServerData vaultServerData, VaultConfig vaultConfig, double d) {
-        Set<UUID> set = vaultConfig.playerDetector()
-            .detect(serverLevel, vaultConfig.entitySelector(), blockPos, d, false)
+    void updateConnectedPlayersWithinRange(
+        final ServerLevel serverLevel, final BlockPos pos, final VaultServerData serverData, final VaultConfig config, final double limit
+    ) {
+        Set<UUID> currentConnectedPlayers = config.playerDetector()
+            .detect(serverLevel, config.entitySelector(), pos, limit, false)
             .stream()
-            .filter(uUID -> !vaultServerData.getRewardedPlayers().contains(uUID))
+            .filter(uuid -> !serverData.getRewardedPlayers().contains(uuid))
             .collect(Collectors.toSet());
-        if (!this.connectedPlayers.equals(set)) {
-            this.connectedPlayers = set;
+        if (!this.connectedPlayers.equals(currentConnectedPlayers)) {
+            this.connectedPlayers = currentConnectedPlayers;
             this.markDirty();
         }
     }
@@ -80,10 +82,10 @@ public class VaultSharedData {
         this.isDirty = true;
     }
 
-    void set(VaultSharedData vaultSharedData) {
-        this.displayItem = vaultSharedData.displayItem;
-        this.connectedPlayers = vaultSharedData.connectedPlayers;
-        this.connectedParticlesRange = vaultSharedData.connectedParticlesRange;
+    void set(final VaultSharedData from) {
+        this.displayItem = from.displayItem;
+        this.connectedPlayers = from.connectedPlayers;
+        this.connectedParticlesRange = from.connectedParticlesRange;
     }
 }
 

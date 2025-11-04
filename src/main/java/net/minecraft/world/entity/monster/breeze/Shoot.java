@@ -48,29 +48,29 @@ public class Shoot extends Behavior<Breeze> {
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Breeze breeze) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Breeze breeze) {
         return breeze.getPose() != Pose.STANDING
             ? false
-            : breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).map(livingEntity -> isTargetWithinRange(breeze, livingEntity)).map(boolean_ -> {
-                if (!boolean_) {
+            : breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).map(target -> isTargetWithinRange(breeze, target)).map(withinRange -> {
+                if (!withinRange) {
                     breeze.getBrain().eraseMemory(MemoryModuleType.BREEZE_SHOOT);
                 }
 
-                return (Boolean)boolean_;
+                return (Boolean)withinRange;
             }).orElse(false);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Breeze breeze, long l) {
-        return breeze.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET) && breeze.getBrain().hasMemoryValue(MemoryModuleType.BREEZE_SHOOT);
+    protected boolean canStillUse(final ServerLevel level, final Breeze body, final long timestamp) {
+        return body.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET) && body.getBrain().hasMemoryValue(MemoryModuleType.BREEZE_SHOOT);
     }
 
-    protected void start(ServerLevel serverLevel, Breeze breeze, long l) {
-        breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).ifPresent(livingEntity -> breeze.setPose(Pose.SHOOTING));
+    protected void start(final ServerLevel level, final Breeze breeze, final long timestamp) {
+        breeze.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).ifPresent(target -> breeze.setPose(Pose.SHOOTING));
         breeze.getBrain().setMemoryWithExpiry(MemoryModuleType.BREEZE_SHOOT_CHARGING, Unit.INSTANCE, SHOOT_INITIAL_DELAY_TICKS);
         breeze.playSound(SoundEvents.BREEZE_INHALE, 1.0F, 1.0F);
     }
 
-    protected void stop(ServerLevel serverLevel, Breeze breeze, long l) {
+    protected void stop(final ServerLevel level, final Breeze breeze, final long timestamp) {
         if (breeze.getPose() == Pose.SHOOTING) {
             breeze.setPose(Pose.STANDING);
         }
@@ -79,27 +79,27 @@ public class Shoot extends Behavior<Breeze> {
         breeze.getBrain().eraseMemory(MemoryModuleType.BREEZE_SHOOT);
     }
 
-    protected void tick(ServerLevel serverLevel, Breeze breeze, long l) {
+    protected void tick(final ServerLevel level, final Breeze breeze, final long timestamp) {
         Brain<Breeze> brain = breeze.getBrain();
-        LivingEntity livingEntity = brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
-        if (livingEntity != null) {
-            breeze.lookAt(EntityAnchorArgument.Anchor.EYES, livingEntity.position());
+        LivingEntity target = brain.getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null);
+        if (target != null) {
+            breeze.lookAt(EntityAnchorArgument.Anchor.EYES, target.position());
             if (!brain.getMemory(MemoryModuleType.BREEZE_SHOOT_CHARGING).isPresent() && !brain.getMemory(MemoryModuleType.BREEZE_SHOOT_RECOVERING).isPresent()) {
                 brain.setMemoryWithExpiry(MemoryModuleType.BREEZE_SHOOT_RECOVERING, Unit.INSTANCE, SHOOT_RECOVER_DELAY_TICKS);
-                double d = livingEntity.getX() - breeze.getX();
-                double e = livingEntity.getY(livingEntity.isPassenger() ? 0.8 : 0.3) - breeze.getFiringYPosition();
-                double f = livingEntity.getZ() - breeze.getZ();
+                double xd = target.getX() - breeze.getX();
+                double yd = target.getY(target.isPassenger() ? 0.8 : 0.3) - breeze.getFiringYPosition();
+                double zd = target.getZ() - breeze.getZ();
                 Projectile.spawnProjectileUsingShoot(
-                    new BreezeWindCharge(breeze, serverLevel), serverLevel, ItemStack.EMPTY, d, e, f, 0.7F, 5 - serverLevel.getDifficulty().getId() * 4
+                    new BreezeWindCharge(breeze, level), level, ItemStack.EMPTY, xd, yd, zd, 0.7F, 5 - level.getDifficulty().getId() * 4
                 );
                 breeze.playSound(SoundEvents.BREEZE_SHOOT, 1.5F, 1.0F);
             }
         }
     }
 
-    private static boolean isTargetWithinRange(Breeze breeze, LivingEntity livingEntity) {
-        double d = breeze.position().distanceToSqr(livingEntity.position());
-        return d < 256.0;
+    private static boolean isTargetWithinRange(final Breeze body, final LivingEntity target) {
+        double distanceSqrt = body.position().distanceToSqr(target.position());
+        return distanceSqrt < 256.0;
     }
 }
 

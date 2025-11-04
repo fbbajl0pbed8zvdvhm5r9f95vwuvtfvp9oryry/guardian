@@ -18,23 +18,25 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class ShapedRecipe implements CraftingRecipe {
-    final ShapedRecipePattern pattern;
-    final ItemStack result;
-    final String group;
-    final CraftingBookCategory category;
-    final boolean showNotification;
+    private final ShapedRecipePattern pattern;
+    private final ItemStack result;
+    private final String group;
+    private final CraftingBookCategory category;
+    private final boolean showNotification;
     private @Nullable PlacementInfo placementInfo;
 
-    public ShapedRecipe(String string, CraftingBookCategory craftingBookCategory, ShapedRecipePattern shapedRecipePattern, ItemStack itemStack, boolean bl) {
-        this.group = string;
-        this.category = craftingBookCategory;
-        this.pattern = shapedRecipePattern;
-        this.result = itemStack;
-        this.showNotification = bl;
+    public ShapedRecipe(
+        final String group, final CraftingBookCategory category, final ShapedRecipePattern pattern, final ItemStack result, final boolean showNotification
+    ) {
+        this.group = group;
+        this.category = category;
+        this.pattern = pattern;
+        this.result = result;
+        this.showNotification = showNotification;
     }
 
-    public ShapedRecipe(String string, CraftingBookCategory craftingBookCategory, ShapedRecipePattern shapedRecipePattern, ItemStack itemStack) {
-        this(string, craftingBookCategory, shapedRecipePattern, itemStack, true);
+    public ShapedRecipe(final String group, final CraftingBookCategory category, final ShapedRecipePattern pattern, final ItemStack result) {
+        this(group, category, pattern, result, true);
     }
 
     @Override
@@ -71,11 +73,11 @@ public class ShapedRecipe implements CraftingRecipe {
         return this.showNotification;
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        return this.pattern.matches(craftingInput);
+    public boolean matches(final CraftingInput input, final Level level) {
+        return this.pattern.matches(input);
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
         return this.result.copy();
     }
 
@@ -93,7 +95,7 @@ public class ShapedRecipe implements CraftingRecipe {
             new ShapedCraftingRecipeDisplay(
                 this.pattern.width(),
                 this.pattern.height(),
-                this.pattern.ingredients().stream().map(optional -> optional.map(Ingredient::display).orElse(SlotDisplay.Empty.INSTANCE)).toList(),
+                this.pattern.ingredients().stream().map(e -> e.map(Ingredient::display).orElse(SlotDisplay.Empty.INSTANCE)).toList(),
                 new SlotDisplay.ItemStackSlotDisplay(this.result),
                 new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
             )
@@ -102,14 +104,14 @@ public class ShapedRecipe implements CraftingRecipe {
 
     public static class Serializer implements RecipeSerializer<ShapedRecipe> {
         public static final MapCodec<ShapedRecipe> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Codec.STRING.optionalFieldOf("group", "").forGetter(shapedRecipe -> shapedRecipe.group),
-                    CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(shapedRecipe -> shapedRecipe.category),
-                    ShapedRecipePattern.MAP_CODEC.forGetter(shapedRecipe -> shapedRecipe.pattern),
-                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(shapedRecipe -> shapedRecipe.result),
-                    Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(shapedRecipe -> shapedRecipe.showNotification)
+            r -> r.group(
+                    Codec.STRING.optionalFieldOf("group", "").forGetter(o -> o.group),
+                    CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(o -> o.category),
+                    ShapedRecipePattern.MAP_CODEC.forGetter(o -> o.pattern),
+                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(o -> o.result),
+                    Codec.BOOL.optionalFieldOf("show_notification", true).forGetter(o -> o.showNotification)
                 )
-                .apply(instance, ShapedRecipe::new)
+                .apply(r, ShapedRecipe::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, ShapedRecipe> STREAM_CODEC = StreamCodec.of(
             ShapedRecipe.Serializer::toNetwork, ShapedRecipe.Serializer::fromNetwork
@@ -125,21 +127,21 @@ public class ShapedRecipe implements CraftingRecipe {
             return STREAM_CODEC;
         }
 
-        private static ShapedRecipe fromNetwork(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            String string = registryFriendlyByteBuf.readUtf();
-            CraftingBookCategory craftingBookCategory = registryFriendlyByteBuf.readEnum(CraftingBookCategory.class);
-            ShapedRecipePattern shapedRecipePattern = ShapedRecipePattern.STREAM_CODEC.decode(registryFriendlyByteBuf);
-            ItemStack itemStack = ItemStack.STREAM_CODEC.decode(registryFriendlyByteBuf);
-            boolean bl = registryFriendlyByteBuf.readBoolean();
-            return new ShapedRecipe(string, craftingBookCategory, shapedRecipePattern, itemStack, bl);
+        private static ShapedRecipe fromNetwork(final RegistryFriendlyByteBuf input) {
+            String group = input.readUtf();
+            CraftingBookCategory category = input.readEnum(CraftingBookCategory.class);
+            ShapedRecipePattern pattern = ShapedRecipePattern.STREAM_CODEC.decode(input);
+            ItemStack result = ItemStack.STREAM_CODEC.decode(input);
+            boolean showNotification = input.readBoolean();
+            return new ShapedRecipe(group, category, pattern, result, showNotification);
         }
 
-        private static void toNetwork(RegistryFriendlyByteBuf registryFriendlyByteBuf, ShapedRecipe shapedRecipe) {
-            registryFriendlyByteBuf.writeUtf(shapedRecipe.group);
-            registryFriendlyByteBuf.writeEnum(shapedRecipe.category);
-            ShapedRecipePattern.STREAM_CODEC.encode(registryFriendlyByteBuf, shapedRecipe.pattern);
-            ItemStack.STREAM_CODEC.encode(registryFriendlyByteBuf, shapedRecipe.result);
-            registryFriendlyByteBuf.writeBoolean(shapedRecipe.showNotification);
+        private static void toNetwork(final RegistryFriendlyByteBuf output, final ShapedRecipe recipe) {
+            output.writeUtf(recipe.group);
+            output.writeEnum(recipe.category);
+            ShapedRecipePattern.STREAM_CODEC.encode(output, recipe.pattern);
+            ItemStack.STREAM_CODEC.encode(output, recipe.result);
+            output.writeBoolean(recipe.showNotification);
         }
     }
 }

@@ -9,7 +9,7 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.world.flag.FeatureFlagSet;
 import org.jspecify.annotations.Nullable;
@@ -24,7 +24,7 @@ public record CommonListenerCookie(
     @Nullable String serverBrand,
     @Nullable ServerData serverData,
     @Nullable Screen postDisconnectScreen,
-    Map<ResourceLocation, byte[]> serverCookies,
+    Map<Identifier, byte[]> serverCookies,
     ChatComponent.@Nullable State chatState,
     Map<String, String> customReportDetails,
     ServerLinks serverLinks,

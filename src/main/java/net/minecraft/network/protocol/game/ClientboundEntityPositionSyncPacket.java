@@ -19,7 +19,7 @@ public record ClientboundEntityPositionSyncPacket(int id, PositionMoveRotation v
         ClientboundEntityPositionSyncPacket::new
     );
 
-    public static ClientboundEntityPositionSyncPacket of(Entity entity) {
+    public static ClientboundEntityPositionSyncPacket of(final Entity entity) {
         return new ClientboundEntityPositionSyncPacket(
             entity.getId(),
             new PositionMoveRotation(entity.trackingPosition(), entity.getDeltaMovement(), entity.getYRot(), entity.getXRot()),
@@ -32,8 +32,8 @@ public record ClientboundEntityPositionSyncPacket(int id, PositionMoveRotation v
         return GamePacketTypes.CLIENTBOUND_ENTITY_POSITION_SYNC;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleEntityPositionSync(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleEntityPositionSync(this);
     }
 }
 

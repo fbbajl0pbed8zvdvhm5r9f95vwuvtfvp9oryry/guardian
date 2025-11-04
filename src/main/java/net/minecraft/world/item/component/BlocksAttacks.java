@@ -36,7 +36,7 @@ public record BlocksAttacks(
     Optional<Holder<SoundEvent>> disableSound
 ) {
     public static final Codec<BlocksAttacks> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("block_delay_seconds", 0.0F).forGetter(BlocksAttacks::blockDelaySeconds),
                 ExtraCodecs.NON_NEGATIVE_FLOAT.optionalFieldOf("disable_cooldown_scale", 1.0F).forGetter(BlocksAttacks::disableCooldownScale),
                 BlocksAttacks.DamageReduction.CODEC
@@ -50,7 +50,7 @@ public record BlocksAttacks(
                 SoundEvent.CODEC.optionalFieldOf("block_sound").forGetter(BlocksAttacks::blockSound),
                 SoundEvent.CODEC.optionalFieldOf("disabled_sound").forGetter(BlocksAttacks::disableSound)
             )
-            .apply(instance, BlocksAttacks::new)
+            .apply(i, BlocksAttacks::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, BlocksAttacks> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.FLOAT,
@@ -70,81 +70,74 @@ public record BlocksAttacks(
         BlocksAttacks::new
     );
 
-    public void onBlocked(ServerLevel serverLevel, LivingEntity livingEntity) {
+    public void onBlocked(final ServerLevel level, final LivingEntity user) {
         this.blockSound
             .ifPresent(
-                holder -> serverLevel.playSound(
-                    null,
-                    livingEntity.getX(),
-                    livingEntity.getY(),
-                    livingEntity.getZ(),
-                    (Holder<SoundEvent>)holder,
-                    livingEntity.getSoundSource(),
-                    1.0F,
-                    0.8F + serverLevel.random.nextFloat() * 0.4F
+                sound -> level.playSound(
+                    null, user.getX(), user.getY(), user.getZ(), (Holder<SoundEvent>)sound, user.getSoundSource(), 1.0F, 0.8F + level.random.nextFloat() * 0.4F
                 )
             );
     }
 
-    public void disable(ServerLevel serverLevel, LivingEntity livingEntity, float f, ItemStack itemStack) {
-        int i = this.disableBlockingForTicks(f);
-        if (i > 0) {
-            if (livingEntity instanceof Player player) {
-                player.getCooldowns().addCooldown(itemStack, i);
+    public void disable(final ServerLevel level, final LivingEntity user, final float baseSeconds, final ItemStack blockingWith) {
+        int cooldownTicks = this.disableBlockingForTicks(baseSeconds);
+        if (cooldownTicks > 0) {
+            if (user instanceof Player player) {
+                player.getCooldowns().addCooldown(blockingWith, cooldownTicks);
             }
 
-            livingEntity.stopUsingItem();
+            user.stopUsingItem();
             this.disableSound
                 .ifPresent(
-                    holder -> serverLevel.playSound(
+                    sound -> level.playSound(
                         null,
-                        livingEntity.getX(),
-                        livingEntity.getY(),
-                        livingEntity.getZ(),
-                        (Holder<SoundEvent>)holder,
-                        livingEntity.getSoundSource(),
+                        user.getX(),
+                        user.getY(),
+                        user.getZ(),
+                        (Holder<SoundEvent>)sound,
+                        user.getSoundSource(),
                         0.8F,
-                        0.8F + serverLevel.random.nextFloat() * 0.4F
+                        0.8F + level.random.nextFloat() * 0.4F
                     )
                 );
         }
     }
 
-    public void hurtBlockingItem(Level level, ItemStack itemStack, LivingEntity livingEntity, InteractionHand interactionHand, float f) {
-        if (livingEntity instanceof Player player) {
+    public void hurtBlockingItem(final Level level, final ItemStack item, final LivingEntity user, final InteractionHand hand, final float damage) {
+        if (user instanceof Player player) {
             if (!level.isClientSide()) {
-                player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+                player.awardStat(Stats.ITEM_USED.get(item.getItem()));
             }
 
-            int i = this.itemDamage.apply(f);
-            if (i > 0) {
-                itemStack.hurtAndBreak(i, livingEntity, interactionHand.asEquipmentSlot());
+            int itemDamage = this.itemDamage.apply(damage);
+            if (itemDamage > 0) {
+                item.hurtAndBreak(itemDamage, user, hand.asEquipmentSlot());
             }
         }
     }
 
-    private int disableBlockingForTicks(float f) {
-        float g = f * this.disableCooldownScale;
-        return g > 0.0F ? Math.round(g * 20.0F) : 0;
+    private int disableBlockingForTicks(final float baseSeconds) {
+        float seconds = baseSeconds * this.disableCooldownScale;
+        return seconds > 0.0F ? Math.round(seconds * 20.0F) : 0;
     }
 
     public int blockDelayTicks() {
         return Math.round(this.blockDelaySeconds * 20.0F);
     }
 
-    public float resolveBlockedDamage(DamageSource damageSource, float f, double d) {
-        float g = 0.0F;
+    public float resolveBlockedDamage(final DamageSource source, final float dealtDamage, final double angle) {
+        float blockedDamage = 0.0F;
 
-        for (BlocksAttacks.DamageReduction damageReduction : this.damageReductions) {
-            g += damageReduction.resolve(damageSource, f, d);
+        for (BlocksAttacks.DamageReduction reduction : this.damageReductions) {
+            blockedDamage += reduction.resolve(source, dealtDamage, angle);
         }
 
-        return Mth.clamp(g, 0.0F, f);
+        return Mth.clamp(blockedDamage, 0.0F, dealtDamage);
     }
 
     public record DamageReduction(float horizontalBlockingAngle, Optional<HolderSet<DamageType>> type, float base, float factor) {
         public static final Codec<BlocksAttacks.DamageReduction> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     ExtraCodecs.POSITIVE_FLOAT
                         .optionalFieldOf("horizontal_blocking_angle", 90.0F)
                         .forGetter(BlocksAttacks.DamageReduction::horizontalBlockingAngle),
@@ -152,7 +145,7 @@ public record BlocksAttacks(
                     Codec.FLOAT.fieldOf("base").forGetter(BlocksAttacks.DamageReduction::base),
                     Codec.FLOAT.fieldOf("factor").forGetter(BlocksAttacks.DamageReduction::factor)
                 )
-                .apply(instance, BlocksAttacks.DamageReduction::new)
+                .apply(i, BlocksAttacks.DamageReduction::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, BlocksAttacks.DamageReduction> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.FLOAT,
@@ -166,23 +159,25 @@ public record BlocksAttacks(
             BlocksAttacks.DamageReduction::new
         );
 
-        public float resolve(DamageSource damageSource, float f, double d) {
-            if (d > (float) (Math.PI / 180.0) * this.horizontalBlockingAngle) {
+        public float resolve(final DamageSource source, final float dealtDamage, final double angle) {
+            if (angle > (float) (Math.PI / 180.0) * this.horizontalBlockingAngle) {
                 return 0.0F;
             } else {
-                return this.type.isPresent() && !this.type.get().contains(damageSource.typeHolder()) ? 0.0F : Mth.clamp(this.base + this.factor * f, 0.0F, f);
+                return this.type.isPresent() && !this.type.get().contains(source.typeHolder())
+                    ? 0.0F
+                    : Mth.clamp(this.base + this.factor * dealtDamage, 0.0F, dealtDamage);
             }
         }
     }
 
     public record ItemDamageFunction(float threshold, float base, float factor) {
         public static final Codec<BlocksAttacks.ItemDamageFunction> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     ExtraCodecs.NON_NEGATIVE_FLOAT.fieldOf("threshold").forGetter(BlocksAttacks.ItemDamageFunction::threshold),
                     Codec.FLOAT.fieldOf("base").forGetter(BlocksAttacks.ItemDamageFunction::base),
                     Codec.FLOAT.fieldOf("factor").forGetter(BlocksAttacks.ItemDamageFunction::factor)
                 )
-                .apply(instance, BlocksAttacks.ItemDamageFunction::new)
+                .apply(i, BlocksAttacks.ItemDamageFunction::new)
         );
         public static final StreamCodec<ByteBuf, BlocksAttacks.ItemDamageFunction> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.FLOAT,
@@ -195,8 +190,8 @@ public record BlocksAttacks(
         );
         public static final BlocksAttacks.ItemDamageFunction DEFAULT = new BlocksAttacks.ItemDamageFunction(1.0F, 0.0F, 1.0F);
 
-        public int apply(float f) {
-            return f < this.threshold ? 0 : Mth.floor(this.base + this.factor * f);
+        public int apply(final float dealtDamage) {
+            return dealtDamage < this.threshold ? 0 : Mth.floor(this.base + this.factor * dealtDamage);
         }
     }
 }

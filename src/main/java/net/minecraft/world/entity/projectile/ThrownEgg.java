@@ -19,22 +19,22 @@ import net.minecraft.world.phys.HitResult;
 public class ThrownEgg extends ThrowableItemProjectile {
     private static final EntityDimensions ZERO_SIZED_DIMENSIONS = EntityDimensions.fixed(0.0F, 0.0F);
 
-    public ThrownEgg(EntityType<? extends ThrownEgg> entityType, Level level) {
-        super(entityType, level);
+    public ThrownEgg(final EntityType<? extends ThrownEgg> type, final Level level) {
+        super(type, level);
     }
 
-    public ThrownEgg(Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        super(EntityType.EGG, livingEntity, level, itemStack);
+    public ThrownEgg(final Level level, final LivingEntity mob, final ItemStack itemStack) {
+        super(EntityType.EGG, mob, level, itemStack);
     }
 
-    public ThrownEgg(Level level, double d, double e, double f, ItemStack itemStack) {
-        super(EntityType.EGG, d, e, f, level, itemStack);
+    public ThrownEgg(final Level level, final double x, final double y, final double z, final ItemStack itemStack) {
+        super(EntityType.EGG, x, y, z, level, itemStack);
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 3) {
-            double d = 0.08;
+    public void handleEntityEvent(final byte id) {
+        if (id == 3) {
+            double v = 0.08;
 
             for (int i = 0; i < 8; i++) {
                 this.level()
@@ -52,28 +52,28 @@ public class ThrownEgg extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
-        entityHitResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0.0F);
+    protected void onHitEntity(final EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
+        hitResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0.0F);
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
         if (!this.level().isClientSide()) {
             if (this.random.nextInt(8) == 0) {
-                int i = 1;
+                int count = 1;
                 if (this.random.nextInt(32) == 0) {
-                    i = 4;
+                    count = 4;
                 }
 
-                for (int j = 0; j < i; j++) {
+                for (int i = 0; i < count; i++) {
                     Chicken chicken = EntityType.CHICKEN.create(this.level(), EntitySpawnReason.TRIGGERED);
                     if (chicken != null) {
                         chicken.setAge(-24000);
                         chicken.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                         Optional.ofNullable(this.getItem().get(DataComponents.CHICKEN_VARIANT))
-                            .flatMap(eitherHolder -> eitherHolder.unwrap(this.registryAccess()))
+                            .flatMap(v -> v.unwrap(this.registryAccess()))
                             .ifPresent(chicken::setVariant);
                         if (!chicken.fudgePositionAfterSizeChange(ZERO_SIZED_DIMENSIONS)) {
                             break;

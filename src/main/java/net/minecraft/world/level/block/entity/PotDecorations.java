@@ -30,29 +30,31 @@ public record PotDecorations(Optional<Item> back, Optional<Item> left, Optional<
         .apply(ByteBufCodecs.list(4))
         .map(PotDecorations::new, PotDecorations::ordered);
 
-    private PotDecorations(List<Item> list) {
-        this(getItem(list, 0), getItem(list, 1), getItem(list, 2), getItem(list, 3));
+    private PotDecorations(final List<Item> items) {
+        this(getItem(items, 0), getItem(items, 1), getItem(items, 2), getItem(items, 3));
     }
 
-    public PotDecorations(Item item, Item item2, Item item3, Item item4) {
-        this(List.of(item, item2, item3, item4));
+    public PotDecorations(final Item back, final Item left, final Item right, final Item front) {
+        this(List.of(back, left, right, front));
     }
 
-    private static Optional<Item> getItem(List<Item> list, int i) {
-        if (i >= list.size()) {
+    private static Optional<Item> getItem(final List<Item> sherds, final int i) {
+        if (i >= sherds.size()) {
             return Optional.empty();
         }
 
-        Item item = list.get(i);
+        Item item = sherds.get(i);
         return item == Items.BRICK ? Optional.empty() : Optional.of(item);
     }
 
     public List<Item> ordered() {
-        return Stream.of(this.back, this.left, this.right, this.front).map(optional -> optional.orElse(Items.BRICK)).toList();
+        return Stream.of(this.back, this.left, this.right, this.front).map(item -> item.orElse(Items.BRICK)).toList();
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
         if (!this.equals(EMPTY)) {
             consumer.accept(CommonComponents.EMPTY);
             addSideDetailsToTooltip(consumer, this.front);
@@ -62,8 +64,8 @@ public record PotDecorations(Optional<Item> back, Optional<Item> left, Optional<
         }
     }
 
-    private static void addSideDetailsToTooltip(Consumer<Component> consumer, Optional<Item> optional) {
-        consumer.accept(new ItemStack(optional.orElse(Items.BRICK), 1).getHoverName().plainCopy().withStyle(ChatFormatting.GRAY));
+    private static void addSideDetailsToTooltip(final Consumer<Component> consumer, final Optional<Item> side) {
+        consumer.accept(new ItemStack(side.orElse(Items.BRICK), 1).getHoverName().plainCopy().withStyle(ChatFormatting.GRAY));
     }
 }
 

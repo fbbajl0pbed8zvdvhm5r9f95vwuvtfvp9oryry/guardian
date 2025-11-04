@@ -27,13 +27,13 @@ public class KelpBlock extends GrowingPlantHeadBlock implements LiquidBlockConta
         return CODEC;
     }
 
-    protected KelpBlock(BlockBehaviour.Properties properties) {
+    protected KelpBlock(final BlockBehaviour.Properties properties) {
         super(properties, Direction.UP, SHAPE, true, 0.14);
     }
 
     @Override
-    protected boolean canGrowInto(BlockState blockState) {
-        return blockState.is(Blocks.WATER);
+    protected boolean canGrowInto(final BlockState state) {
+        return state.is(Blocks.WATER);
     }
 
     @Override
@@ -42,33 +42,33 @@ public class KelpBlock extends GrowingPlantHeadBlock implements LiquidBlockConta
     }
 
     @Override
-    protected boolean canAttachTo(BlockState blockState) {
-        return !blockState.is(Blocks.MAGMA_BLOCK);
+    protected boolean canAttachTo(final BlockState state) {
+        return !state.is(Blocks.MAGMA_BLOCK);
     }
 
     @Override
-    public boolean canPlaceLiquid(@Nullable LivingEntity livingEntity, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, Fluid fluid) {
+    public boolean canPlaceLiquid(final @Nullable LivingEntity user, final BlockGetter level, final BlockPos pos, final BlockState state, final Fluid type) {
         return false;
     }
 
     @Override
-    public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
+    public boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluidState) {
         return false;
     }
 
     @Override
-    protected int getBlocksToGrowWhenBonemealed(RandomSource randomSource) {
+    protected int getBlocksToGrowWhenBonemealed(final RandomSource random) {
         return 1;
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        return fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8 ? super.getStateForPlacement(blockPlaceContext) : null;
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
+        return fluidState.is(FluidTags.WATER) && fluidState.getAmount() == 8 ? super.getStateForPlacement(context) : null;
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
+    protected FluidState getFluidState(final BlockState state) {
         return Fluids.WATER.getSource(false);
     }
 }

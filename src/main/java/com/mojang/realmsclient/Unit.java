@@ -13,37 +13,37 @@ public enum Unit {
 
     private static final int BASE_UNIT = 1024;
 
-    public static Unit getLargest(long l) {
-        if (l < 1024L) {
+    public static Unit getLargest(final long bytes) {
+        if (bytes < 1024L) {
             return B;
         }
 
         try {
-            int i = (int)(Math.log(l) / Math.log(1024.0));
-            String string = String.valueOf("KMGTPE".charAt(i - 1));
-            return valueOf(string + "B");
-        } catch (Exception exception) {
+            int exp = (int)(Math.log(bytes) / Math.log(1024.0));
+            String pre = String.valueOf("KMGTPE".charAt(exp - 1));
+            return valueOf(pre + "B");
+        } catch (Exception ignored) {
             return GB;
         }
     }
 
-    public static double convertTo(long l, Unit unit) {
-        return unit == B ? l : l / Math.pow(1024.0, unit.ordinal());
+    public static double convertTo(final long bytes, final Unit unit) {
+        return unit == B ? bytes : bytes / Math.pow(1024.0, unit.ordinal());
     }
 
-    public static String humanReadable(long l) {
-        int i = 1024;
-        if (l < 1024L) {
-            return l + " B";
+    public static String humanReadable(final long bytes) {
+        int unit = 1024;
+        if (bytes < 1024L) {
+            return bytes + " B";
         }
 
-        int j = (int)(Math.log(l) / Math.log(1024.0));
-        String string = "KMGTPE".charAt(j - 1) + "";
-        return String.format(Locale.ROOT, "%.1f %sB", l / Math.pow(1024.0, j), string);
+        int exp = (int)(Math.log(bytes) / Math.log(1024.0));
+        String pre = "KMGTPE".charAt(exp - 1) + "";
+        return String.format(Locale.ROOT, "%.1f %sB", bytes / Math.pow(1024.0, exp), pre);
     }
 
-    public static String humanReadable(long l, Unit unit) {
-        return String.format(Locale.ROOT, "%." + (unit == GB ? "1" : "0") + "f %s", convertTo(l, unit), unit.name());
+    public static String humanReadable(final long bytes, final Unit unit) {
+        return String.format(Locale.ROOT, "%." + (unit == GB ? "1" : "0") + "f %s", convertTo(bytes, unit), unit.name());
     }
 }
 

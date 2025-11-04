@@ -4,21 +4,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 enum AdvancementTabType {
     ABOVE(
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_left_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_middle_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_right_selected")
+            Identifier.withDefaultNamespace("advancements/tab_above_left_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_above_middle_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_above_right_selected")
         ),
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_left"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_middle"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_above_right")
+            Identifier.withDefaultNamespace("advancements/tab_above_left"),
+            Identifier.withDefaultNamespace("advancements/tab_above_middle"),
+            Identifier.withDefaultNamespace("advancements/tab_above_right")
         ),
         28,
         32,
@@ -26,14 +26,14 @@ enum AdvancementTabType {
     ),
     BELOW(
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_left_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_middle_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_right_selected")
+            Identifier.withDefaultNamespace("advancements/tab_below_left_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_below_middle_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_below_right_selected")
         ),
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_left"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_middle"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_below_right")
+            Identifier.withDefaultNamespace("advancements/tab_below_left"),
+            Identifier.withDefaultNamespace("advancements/tab_below_middle"),
+            Identifier.withDefaultNamespace("advancements/tab_below_right")
         ),
         28,
         32,
@@ -41,14 +41,14 @@ enum AdvancementTabType {
     ),
     LEFT(
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_top_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_middle_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_bottom_selected")
+            Identifier.withDefaultNamespace("advancements/tab_left_top_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_left_middle_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_left_bottom_selected")
         ),
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_top"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_middle"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_left_bottom")
+            Identifier.withDefaultNamespace("advancements/tab_left_top"),
+            Identifier.withDefaultNamespace("advancements/tab_left_middle"),
+            Identifier.withDefaultNamespace("advancements/tab_left_bottom")
         ),
         32,
         28,
@@ -56,14 +56,14 @@ enum AdvancementTabType {
     ),
     RIGHT(
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_top_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_middle_selected"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_bottom_selected")
+            Identifier.withDefaultNamespace("advancements/tab_right_top_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_right_middle_selected"),
+            Identifier.withDefaultNamespace("advancements/tab_right_bottom_selected")
         ),
         new AdvancementTabType.Sprites(
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_top"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_middle"),
-            ResourceLocation.withDefaultNamespace("advancements/tab_right_bottom")
+            Identifier.withDefaultNamespace("advancements/tab_right_top"),
+            Identifier.withDefaultNamespace("advancements/tab_right_middle"),
+            Identifier.withDefaultNamespace("advancements/tab_right_bottom")
         ),
         32,
         28,
@@ -76,62 +76,64 @@ enum AdvancementTabType {
     private final int height;
     private final int max;
 
-    AdvancementTabType(final AdvancementTabType.Sprites sprites, final AdvancementTabType.Sprites sprites2, final int i, final int j, final int k) {
-        this.selectedSprites = sprites;
-        this.unselectedSprites = sprites2;
-        this.width = i;
-        this.height = j;
-        this.max = k;
+    AdvancementTabType(
+        final AdvancementTabType.Sprites selectedSprites, final AdvancementTabType.Sprites unselectedSprites, final int width, final int height, final int max
+    ) {
+        this.selectedSprites = selectedSprites;
+        this.unselectedSprites = unselectedSprites;
+        this.width = width;
+        this.height = height;
+        this.max = max;
     }
 
     public int getMax() {
         return this.max;
     }
 
-    public void draw(GuiGraphics guiGraphics, int i, int j, boolean bl, int k) {
-        AdvancementTabType.Sprites sprites = bl ? this.selectedSprites : this.unselectedSprites;
-        ResourceLocation resourceLocation;
-        if (k == 0) {
-            resourceLocation = sprites.first();
-        } else if (k == this.max - 1) {
-            resourceLocation = sprites.last();
+    public void draw(final GuiGraphics graphics, final int xo, final int yo, final boolean selected, final int index) {
+        AdvancementTabType.Sprites sprites = selected ? this.selectedSprites : this.unselectedSprites;
+        Identifier sprite;
+        if (index == 0) {
+            sprite = sprites.first();
+        } else if (index == this.max - 1) {
+            sprite = sprites.last();
         } else {
-            resourceLocation = sprites.middle();
+            sprite = sprites.middle();
         }
 
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + this.getX(k), j + this.getY(k), this.width, this.height);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xo + this.getX(index), yo + this.getY(index), this.width, this.height);
     }
 
-    public void drawIcon(GuiGraphics guiGraphics, int i, int j, int k, ItemStack itemStack) {
-        int l = i + this.getX(k);
-        int m = j + this.getY(k);
+    public void drawIcon(final GuiGraphics graphics, final int xo, final int yo, final int index, final ItemStack icon) {
+        int x = xo + this.getX(index);
+        int y = yo + this.getY(index);
         switch (this) {
             case ABOVE:
-                l += 6;
-                m += 9;
+                x += 6;
+                y += 9;
                 break;
             case BELOW:
-                l += 6;
-                m += 6;
+                x += 6;
+                y += 6;
                 break;
             case LEFT:
-                l += 10;
-                m += 5;
+                x += 10;
+                y += 5;
                 break;
             case RIGHT:
-                l += 6;
-                m += 5;
+                x += 6;
+                y += 5;
         }
 
-        guiGraphics.renderFakeItem(itemStack, l, m);
+        graphics.renderFakeItem(icon, x, y);
     }
 
-    public int getX(int i) {
+    public int getX(final int index) {
         switch (this) {
             case ABOVE:
-                return (this.width + 4) * i;
+                return (this.width + 4) * index;
             case BELOW:
-                return (this.width + 4) * i;
+                return (this.width + 4) * index;
             case LEFT:
                 return -this.width + 4;
             case RIGHT:
@@ -141,29 +143,29 @@ enum AdvancementTabType {
         }
     }
 
-    public int getY(int i) {
+    public int getY(final int index) {
         switch (this) {
             case ABOVE:
                 return -this.height + 4;
             case BELOW:
                 return 136;
             case LEFT:
-                return this.height * i;
+                return this.height * index;
             case RIGHT:
-                return this.height * i;
+                return this.height * index;
             default:
                 throw new UnsupportedOperationException("Don't know what this tab type is!" + this);
         }
     }
 
-    public boolean isMouseOver(int i, int j, int k, double d, double e) {
-        int l = i + this.getX(k);
-        int m = j + this.getY(k);
-        return d > l && d < l + this.width && e > m && e < m + this.height;
+    public boolean isMouseOver(final int xo, final int yo, final int index, final double mx, final double my) {
+        int x = xo + this.getX(index);
+        int y = yo + this.getY(index);
+        return mx > x && mx < x + this.width && my > y && my < y + this.height;
     }
 
     @Environment(EnvType.CLIENT)
-    record Sprites(ResourceLocation first, ResourceLocation middle, ResourceLocation last) {
+    private record Sprites(Identifier first, Identifier middle, Identifier last) {
     }
 }
 

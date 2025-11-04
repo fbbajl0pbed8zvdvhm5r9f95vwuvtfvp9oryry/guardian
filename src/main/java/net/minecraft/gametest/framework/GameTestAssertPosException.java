@@ -8,10 +8,10 @@ public class GameTestAssertPosException extends GameTestAssertException {
     private final BlockPos absolutePos;
     private final BlockPos relativePos;
 
-    public GameTestAssertPosException(Component component, BlockPos blockPos, BlockPos blockPos2, int i) {
-        super(component, i);
-        this.absolutePos = blockPos;
-        this.relativePos = blockPos2;
+    public GameTestAssertPosException(final Component baseMessage, final BlockPos absolutePos, final BlockPos relativePos, final int tick) {
+        super(baseMessage, tick);
+        this.absolutePos = absolutePos;
+        this.relativePos = relativePos;
     }
 
     @Override

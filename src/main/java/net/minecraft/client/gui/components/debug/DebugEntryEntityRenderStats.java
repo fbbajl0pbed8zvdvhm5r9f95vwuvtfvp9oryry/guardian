@@ -10,15 +10,20 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntryEntityRenderStats implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
-        String string = Minecraft.getInstance().levelRenderer.getEntityStatistics();
-        if (string != null) {
-            debugScreenDisplayer.addLine(string);
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
+        String stats = Minecraft.getInstance().levelRenderer.getEntityStatistics();
+        if (stats != null) {
+            displayer.addLine(stats);
         }
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

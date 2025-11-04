@@ -17,18 +17,18 @@ public class BlockStatePredictionHandler implements AutoCloseable {
     private int currentSequenceNr;
     private boolean isPredicting;
 
-    public void retainKnownServerState(BlockPos blockPos, BlockState blockState, LocalPlayer localPlayer) {
+    public void retainKnownServerState(final BlockPos pos, final BlockState state, final LocalPlayer player) {
         this.serverVerifiedStates
             .compute(
-                blockPos.asLong(),
-                (long_, serverVerifiedState) -> serverVerifiedState != null
+                pos.asLong(),
+                (key, serverVerifiedState) -> serverVerifiedState != null
                     ? serverVerifiedState.setSequence(this.currentSequenceNr)
-                    : new BlockStatePredictionHandler.ServerVerifiedState(this.currentSequenceNr, blockState, localPlayer.position())
+                    : new BlockStatePredictionHandler.ServerVerifiedState(this.currentSequenceNr, state, player.position())
             );
     }
 
-    public boolean updateKnownServerState(BlockPos blockPos, BlockState blockState) {
-        BlockStatePredictionHandler.ServerVerifiedState serverVerifiedState = this.serverVerifiedStates.get(blockPos.asLong());
+    public boolean updateKnownServerState(final BlockPos pos, final BlockState blockState) {
+        BlockStatePredictionHandler.ServerVerifiedState serverVerifiedState = this.serverVerifiedStates.get(pos.asLong());
         if (serverVerifiedState == null) {
             return false;
         }
@@ -37,16 +37,16 @@ public class BlockStatePredictionHandler implements AutoCloseable {
         return true;
     }
 
-    public void endPredictionsUpTo(int i, ClientLevel clientLevel) {
-        ObjectIterator<Entry<BlockStatePredictionHandler.ServerVerifiedState>> objectIterator = this.serverVerifiedStates.long2ObjectEntrySet().iterator();
+    public void endPredictionsUpTo(final int sequence, final ClientLevel clientLevel) {
+        ObjectIterator<Entry<BlockStatePredictionHandler.ServerVerifiedState>> stateIterator = this.serverVerifiedStates.long2ObjectEntrySet().iterator();
 
-        while (objectIterator.hasNext()) {
-            Entry<BlockStatePredictionHandler.ServerVerifiedState> entry = objectIterator.next();
-            BlockStatePredictionHandler.ServerVerifiedState serverVerifiedState = entry.getValue();
-            if (serverVerifiedState.sequence <= i) {
-                BlockPos blockPos = BlockPos.of(entry.getLongKey());
-                objectIterator.remove();
-                clientLevel.syncBlockState(blockPos, serverVerifiedState.blockState, serverVerifiedState.playerPos);
+        while (stateIterator.hasNext()) {
+            Entry<BlockStatePredictionHandler.ServerVerifiedState> next = stateIterator.next();
+            BlockStatePredictionHandler.ServerVerifiedState serverVerifiedState = next.getValue();
+            if (serverVerifiedState.sequence <= sequence) {
+                BlockPos pos = BlockPos.of(next.getLongKey());
+                stateIterator.remove();
+                clientLevel.syncBlockState(pos, serverVerifiedState.blockState, serverVerifiedState.playerPos);
             }
         }
     }
@@ -71,23 +71,23 @@ public class BlockStatePredictionHandler implements AutoCloseable {
     }
 
     @Environment(EnvType.CLIENT)
-    static class ServerVerifiedState {
-        final Vec3 playerPos;
-        int sequence;
-        BlockState blockState;
+    private static class ServerVerifiedState {
+        private final Vec3 playerPos;
+        private int sequence;
+        private BlockState blockState;
 
-        ServerVerifiedState(int i, BlockState blockState, Vec3 vec3) {
-            this.sequence = i;
+        private ServerVerifiedState(final int sequence, final BlockState blockState, final Vec3 playerPos) {
+            this.sequence = sequence;
             this.blockState = blockState;
-            this.playerPos = vec3;
+            this.playerPos = playerPos;
         }
 
-        BlockStatePredictionHandler.ServerVerifiedState setSequence(int i) {
-            this.sequence = i;
+        private BlockStatePredictionHandler.ServerVerifiedState setSequence(final int sequence) {
+            this.sequence = sequence;
             return this;
         }
 
-        void setBlockState(BlockState blockState) {
+        private void setBlockState(final BlockState blockState) {
             this.blockState = blockState;
         }
     }

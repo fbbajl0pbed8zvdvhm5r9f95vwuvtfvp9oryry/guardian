@@ -22,45 +22,45 @@ public class MagmaBlock extends Block {
         return CODEC;
     }
 
-    public MagmaBlock(BlockBehaviour.Properties properties) {
+    public MagmaBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void stepOn(final Level level, final BlockPos pos, final BlockState onState, final Entity entity) {
         if (!entity.isSteppingCarefully() && entity instanceof LivingEntity) {
             entity.hurt(level.damageSources().hotFloor(), 1.0F);
         }
 
-        super.stepOn(level, blockPos, blockState, entity);
+        super.stepOn(level, pos, onState, entity);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        BubbleColumnBlock.updateColumn(serverLevel, blockPos.above(), blockState);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        BubbleColumnBlock.updateColumn(level, pos.above(), state);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (direction == Direction.UP && blockState2.is(Blocks.WATER)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 20);
+        if (directionToNeighbour == Direction.UP && neighbourState.is(Blocks.WATER)) {
+            ticks.scheduleTick(pos, this, 20);
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        level.scheduleTick(blockPos, this, 20);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        level.scheduleTick(pos, this, 20);
     }
 }
 

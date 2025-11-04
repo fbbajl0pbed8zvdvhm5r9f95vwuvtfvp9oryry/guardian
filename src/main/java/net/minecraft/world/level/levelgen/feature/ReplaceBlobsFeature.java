@@ -12,52 +12,50 @@ import net.minecraft.world.level.levelgen.feature.configurations.ReplaceSphereCo
 import org.jspecify.annotations.Nullable;
 
 public class ReplaceBlobsFeature extends Feature<ReplaceSphereConfiguration> {
-    public ReplaceBlobsFeature(Codec<ReplaceSphereConfiguration> codec) {
+    public ReplaceBlobsFeature(final Codec<ReplaceSphereConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ReplaceSphereConfiguration> featurePlaceContext) {
-        ReplaceSphereConfiguration replaceSphereConfiguration = featurePlaceContext.config();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        Block block = replaceSphereConfiguration.targetState.getBlock();
-        BlockPos blockPos = findTarget(
-            worldGenLevel, featurePlaceContext.origin().mutable().clamp(Direction.Axis.Y, worldGenLevel.getMinY() + 1, worldGenLevel.getMaxY()), block
-        );
-        if (blockPos == null) {
+    public boolean place(final FeaturePlaceContext<ReplaceSphereConfiguration> context) {
+        ReplaceSphereConfiguration config = context.config();
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        Block targetBlock = config.targetState.getBlock();
+        BlockPos centerPos = findTarget(level, context.origin().mutable().clamp(Direction.Axis.Y, level.getMinY() + 1, level.getMaxY()), targetBlock);
+        if (centerPos == null) {
             return false;
         }
 
-        int i = replaceSphereConfiguration.radius().sample(randomSource);
-        int j = replaceSphereConfiguration.radius().sample(randomSource);
-        int k = replaceSphereConfiguration.radius().sample(randomSource);
-        int l = Math.max(i, Math.max(j, k));
-        boolean bl = false;
+        int radiusX = config.radius().sample(random);
+        int radiusY = config.radius().sample(random);
+        int radiusZ = config.radius().sample(random);
+        int maximumRadius = Math.max(radiusX, Math.max(radiusY, radiusZ));
+        boolean replacedAny = false;
 
-        for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, i, j, k)) {
-            if (blockPos2.distManhattan(blockPos) > l) {
+        for (BlockPos pos : BlockPos.withinManhattan(centerPos, radiusX, radiusY, radiusZ)) {
+            if (pos.distManhattan(centerPos) > maximumRadius) {
                 break;
             }
 
-            BlockState blockState = worldGenLevel.getBlockState(blockPos2);
-            if (blockState.is(block)) {
-                this.setBlock(worldGenLevel, blockPos2, replaceSphereConfiguration.replaceState);
-                bl = true;
+            BlockState blockState = level.getBlockState(pos);
+            if (blockState.is(targetBlock)) {
+                this.setBlock(level, pos, config.replaceState);
+                replacedAny = true;
             }
         }
 
-        return bl;
+        return replacedAny;
     }
 
-    private static @Nullable BlockPos findTarget(LevelAccessor levelAccessor, BlockPos.MutableBlockPos mutableBlockPos, Block block) {
-        while (mutableBlockPos.getY() > levelAccessor.getMinY() + 1) {
-            BlockState blockState = levelAccessor.getBlockState(mutableBlockPos);
-            if (blockState.is(block)) {
-                return mutableBlockPos;
+    private static @Nullable BlockPos findTarget(final LevelAccessor level, final BlockPos.MutableBlockPos cursor, final Block target) {
+        while (cursor.getY() > level.getMinY() + 1) {
+            BlockState blockState = level.getBlockState(cursor);
+            if (blockState.is(target)) {
+                return cursor;
             }
 
-            mutableBlockPos.move(Direction.DOWN);
+            cursor.move(Direction.DOWN);
         }
 
         return null;

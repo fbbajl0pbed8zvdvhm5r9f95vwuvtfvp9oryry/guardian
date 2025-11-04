@@ -30,42 +30,40 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 public interface PresetEditor {
     Map<Optional<ResourceKey<WorldPreset>>, PresetEditor> EDITORS = Map.of(
         Optional.of(WorldPresets.FLAT),
-        (createWorldScreen, worldCreationContext) -> {
-            ChunkGenerator chunkGenerator = worldCreationContext.selectedDimensions().overworld();
-            RegistryAccess registryAccess = worldCreationContext.worldgenLoadContext();
-            HolderGetter<Biome> holderGetter = registryAccess.lookupOrThrow(Registries.BIOME);
-            HolderGetter<StructureSet> holderGetter2 = registryAccess.lookupOrThrow(Registries.STRUCTURE_SET);
-            HolderGetter<PlacedFeature> holderGetter3 = registryAccess.lookupOrThrow(Registries.PLACED_FEATURE);
+        (parent, settings) -> {
+            ChunkGenerator overworld = settings.selectedDimensions().overworld();
+            RegistryAccess registryAccess = settings.worldgenLoadContext();
+            HolderGetter<Biome> biomes = registryAccess.lookupOrThrow(Registries.BIOME);
+            HolderGetter<StructureSet> structureSets = registryAccess.lookupOrThrow(Registries.STRUCTURE_SET);
+            HolderGetter<PlacedFeature> placedFeatures = registryAccess.lookupOrThrow(Registries.PLACED_FEATURE);
             return new CreateFlatWorldScreen(
-                createWorldScreen,
-                flatLevelGeneratorSettings -> createWorldScreen.getUiState().updateDimensions(flatWorldConfigurator(flatLevelGeneratorSettings)),
-                chunkGenerator instanceof FlatLevelSource
-                    ? ((FlatLevelSource)chunkGenerator).settings()
-                    : FlatLevelGeneratorSettings.getDefault(holderGetter, holderGetter2, holderGetter3)
+                parent,
+                flatWorldSettings -> parent.getUiState().updateDimensions(flatWorldConfigurator(flatWorldSettings)),
+                overworld instanceof FlatLevelSource
+                    ? ((FlatLevelSource)overworld).settings()
+                    : FlatLevelGeneratorSettings.getDefault(biomes, structureSets, placedFeatures)
             );
         },
         Optional.of(WorldPresets.SINGLE_BIOME_SURFACE),
-        (createWorldScreen, worldCreationContext) -> new CreateBuffetWorldScreen(
-            createWorldScreen, worldCreationContext, holder -> createWorldScreen.getUiState().updateDimensions(fixedBiomeConfigurator(holder))
-        )
+        (parent, settings) -> new CreateBuffetWorldScreen(parent, settings, biome -> parent.getUiState().updateDimensions(fixedBiomeConfigurator(biome)))
     );
 
-    Screen createEditScreen(CreateWorldScreen createWorldScreen, WorldCreationContext worldCreationContext);
+    Screen createEditScreen(final CreateWorldScreen parent, final WorldCreationContext settings);
 
-    static WorldCreationContext.DimensionsUpdater flatWorldConfigurator(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        return (frozen, worldDimensions) -> {
-            ChunkGenerator chunkGenerator = new FlatLevelSource(flatLevelGeneratorSettings);
-            return worldDimensions.replaceOverworldGenerator(frozen, chunkGenerator);
+    static WorldCreationContext.DimensionsUpdater flatWorldConfigurator(final FlatLevelGeneratorSettings generatorSettings) {
+        return (registryAccess, dimensions) -> {
+            ChunkGenerator generator = new FlatLevelSource(generatorSettings);
+            return dimensions.replaceOverworldGenerator(registryAccess, generator);
         };
     }
 
-    private static WorldCreationContext.DimensionsUpdater fixedBiomeConfigurator(Holder<Biome> holder) {
-        return (frozen, worldDimensions) -> {
-            Registry<NoiseGeneratorSettings> registry = frozen.lookupOrThrow(Registries.NOISE_SETTINGS);
-            Holder<NoiseGeneratorSettings> holder2 = registry.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
-            BiomeSource biomeSource = new FixedBiomeSource(holder);
-            ChunkGenerator chunkGenerator = new NoiseBasedChunkGenerator(biomeSource, holder2);
-            return worldDimensions.replaceOverworldGenerator(frozen, chunkGenerator);
+    private static WorldCreationContext.DimensionsUpdater fixedBiomeConfigurator(final Holder<Biome> biome) {
+        return (registryAccess, dimensions) -> {
+            Registry<NoiseGeneratorSettings> noiseGeneratorSettings = registryAccess.lookupOrThrow(Registries.NOISE_SETTINGS);
+            Holder<NoiseGeneratorSettings> noiseSettings = noiseGeneratorSettings.getOrThrow(NoiseGeneratorSettings.OVERWORLD);
+            BiomeSource biomeSource = new FixedBiomeSource(biome);
+            ChunkGenerator generator = new NoiseBasedChunkGenerator(biomeSource, noiseSettings);
+            return dimensions.replaceOverworldGenerator(registryAccess, generator);
         };
     }
 }

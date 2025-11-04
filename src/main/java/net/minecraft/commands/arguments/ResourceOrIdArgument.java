@@ -26,15 +26,15 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.SnbtGrammar;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.util.parsing.packrat.Atom;
 import net.minecraft.util.parsing.packrat.Dictionary;
 import net.minecraft.util.parsing.packrat.NamedRule;
 import net.minecraft.util.parsing.packrat.Term;
 import net.minecraft.util.parsing.packrat.commands.Grammar;
-import net.minecraft.util.parsing.packrat.commands.ResourceLocationParseRule;
+import net.minecraft.util.parsing.packrat.commands.IdentifierParseRule;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunctions;
@@ -44,10 +44,10 @@ import org.jspecify.annotations.Nullable;
 public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
     private static final Collection<String> EXAMPLES = List.of("foo", "foo:bar", "012", "{}", "true");
     public static final DynamicCommandExceptionType ERROR_FAILED_TO_PARSE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.resource_or_id.failed_to_parse", object)
+        error -> Component.translatableEscape("argument.resource_or_id.failed_to_parse", error)
     );
     public static final Dynamic2CommandExceptionType ERROR_NO_SUCH_ELEMENT = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("argument.resource_or_id.no_such_element", object, object2)
+        (id, registry) -> Component.translatableEscape("argument.resource_or_id.no_such_element", id, registry)
     );
     public static final DynamicOps<Tag> OPS = NbtOps.INSTANCE;
     private final HolderLookup.Provider registryLookup;
@@ -56,88 +56,86 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
     private final Grammar<ResourceOrIdArgument.Result<T, Tag>> grammar;
     private final ResourceKey<? extends Registry<T>> registryKey;
 
-    protected ResourceOrIdArgument(CommandBuildContext commandBuildContext, ResourceKey<? extends Registry<T>> resourceKey, Codec<T> codec) {
-        this.registryLookup = commandBuildContext;
-        this.elementLookup = commandBuildContext.lookup(resourceKey);
-        this.registryKey = resourceKey;
+    protected ResourceOrIdArgument(final CommandBuildContext context, final ResourceKey<? extends Registry<T>> registryKey, final Codec<T> codec) {
+        this.registryLookup = context;
+        this.elementLookup = context.lookup(registryKey);
+        this.registryKey = registryKey;
         this.codec = codec;
-        this.grammar = createGrammar(resourceKey, OPS);
+        this.grammar = createGrammar(registryKey, OPS);
     }
 
-    public static <T, O> Grammar<ResourceOrIdArgument.Result<T, O>> createGrammar(ResourceKey<? extends Registry<T>> resourceKey, DynamicOps<O> dynamicOps) {
-        Grammar<O> grammar = SnbtGrammar.createParser(dynamicOps);
-        Dictionary<StringReader> dictionary = new Dictionary<>();
-        Atom<ResourceOrIdArgument.Result<T, O>> atom = Atom.of("result");
-        Atom<ResourceLocation> atom2 = Atom.of("id");
-        Atom<O> atom3 = Atom.of("value");
-        dictionary.put(atom2, ResourceLocationParseRule.INSTANCE);
-        dictionary.put(atom3, grammar.top().value());
-        NamedRule<StringReader, ResourceOrIdArgument.Result<T, O>> namedRule = dictionary.put(
-            atom, Term.alternative(dictionary.named(atom2), dictionary.named(atom3)), scope -> {
-                ResourceLocation resourceLocation = scope.get(atom2);
-                if (resourceLocation != null) {
-                    return new ResourceOrIdArgument.ReferenceResult<>(ResourceKey.create(resourceKey, resourceLocation));
+    public static <T, O> Grammar<ResourceOrIdArgument.Result<T, O>> createGrammar(final ResourceKey<? extends Registry<T>> registryKey, final DynamicOps<O> ops) {
+        Grammar<O> inlineValueGrammar = SnbtGrammar.createParser(ops);
+        Dictionary<StringReader> rules = new Dictionary<>();
+        Atom<ResourceOrIdArgument.Result<T, O>> result = Atom.of("result");
+        Atom<Identifier> id = Atom.of("id");
+        Atom<O> value = Atom.of("value");
+        rules.put(id, IdentifierParseRule.INSTANCE);
+        rules.put(value, inlineValueGrammar.top().value());
+        NamedRule<StringReader, ResourceOrIdArgument.Result<T, O>> topRule = rules.put(
+            result, Term.alternative(rules.named(id), rules.named(value)), scope -> {
+                Identifier parsedId = scope.get(id);
+                if (parsedId != null) {
+                    return new ResourceOrIdArgument.ReferenceResult<>(ResourceKey.create(registryKey, parsedId));
                 }
 
-                O object = scope.getOrThrow(atom3);
-                return new ResourceOrIdArgument.InlineResult<>(object);
+                O parsedInline = scope.getOrThrow(value);
+                return new ResourceOrIdArgument.InlineResult<>(parsedInline);
             }
         );
-        return new Grammar<>(dictionary, namedRule);
+        return new Grammar<>(rules, topRule);
     }
 
-    public static ResourceOrIdArgument.LootTableArgument lootTable(CommandBuildContext commandBuildContext) {
-        return new ResourceOrIdArgument.LootTableArgument(commandBuildContext);
+    public static ResourceOrIdArgument.LootTableArgument lootTable(final CommandBuildContext context) {
+        return new ResourceOrIdArgument.LootTableArgument(context);
     }
 
-    public static Holder<LootTable> getLootTable(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getResource(commandContext, string);
+    public static Holder<LootTable> getLootTable(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return getResource(context, name);
     }
 
-    public static ResourceOrIdArgument.LootModifierArgument lootModifier(CommandBuildContext commandBuildContext) {
-        return new ResourceOrIdArgument.LootModifierArgument(commandBuildContext);
+    public static ResourceOrIdArgument.LootModifierArgument lootModifier(final CommandBuildContext context) {
+        return new ResourceOrIdArgument.LootModifierArgument(context);
     }
 
-    public static Holder<LootItemFunction> getLootModifier(CommandContext<CommandSourceStack> commandContext, String string) {
-        return getResource(commandContext, string);
+    public static Holder<LootItemFunction> getLootModifier(final CommandContext<CommandSourceStack> context, final String name) {
+        return getResource(context, name);
     }
 
-    public static ResourceOrIdArgument.LootPredicateArgument lootPredicate(CommandBuildContext commandBuildContext) {
-        return new ResourceOrIdArgument.LootPredicateArgument(commandBuildContext);
+    public static ResourceOrIdArgument.LootPredicateArgument lootPredicate(final CommandBuildContext context) {
+        return new ResourceOrIdArgument.LootPredicateArgument(context);
     }
 
-    public static Holder<LootItemCondition> getLootPredicate(CommandContext<CommandSourceStack> commandContext, String string) {
-        return getResource(commandContext, string);
+    public static Holder<LootItemCondition> getLootPredicate(final CommandContext<CommandSourceStack> context, final String name) {
+        return getResource(context, name);
     }
 
-    public static ResourceOrIdArgument.DialogArgument dialog(CommandBuildContext commandBuildContext) {
-        return new ResourceOrIdArgument.DialogArgument(commandBuildContext);
+    public static ResourceOrIdArgument.DialogArgument dialog(final CommandBuildContext context) {
+        return new ResourceOrIdArgument.DialogArgument(context);
     }
 
-    public static Holder<Dialog> getDialog(CommandContext<CommandSourceStack> commandContext, String string) {
-        return getResource(commandContext, string);
+    public static Holder<Dialog> getDialog(final CommandContext<CommandSourceStack> context, final String name) {
+        return getResource(context, name);
     }
 
-    private static <T> Holder<T> getResource(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Holder.class);
+    private static <T> Holder<T> getResource(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Holder.class);
     }
 
-    public @Nullable Holder<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        return this.parse(stringReader, this.grammar, OPS);
+    public @Nullable Holder<T> parse(final StringReader reader) throws CommandSyntaxException {
+        return this.parse(reader, this.grammar, OPS);
     }
 
-    private <O> @Nullable Holder<T> parse(StringReader stringReader, Grammar<ResourceOrIdArgument.Result<T, O>> grammar, DynamicOps<O> dynamicOps) throws CommandSyntaxException {
-        ResourceOrIdArgument.Result<T, O> result = grammar.parseForCommands(stringReader);
+    private <O> @Nullable Holder<T> parse(final StringReader reader, final Grammar<ResourceOrIdArgument.Result<T, O>> grammar, final DynamicOps<O> ops) throws CommandSyntaxException {
+        ResourceOrIdArgument.Result<T, O> contents = grammar.parseForCommands(reader);
         return this.elementLookup.isEmpty()
             ? null
-            : result.parse(stringReader, this.registryLookup, dynamicOps, this.codec, (HolderLookup.RegistryLookup<T>)this.elementLookup.get());
+            : contents.parse(reader, this.registryLookup, ops, this.codec, (HolderLookup.RegistryLookup<T>)this.elementLookup.get());
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.listSuggestions(
-            commandContext, suggestionsBuilder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS
-        );
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.listSuggestions(context, builder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS);
     }
 
     @Override
@@ -146,68 +144,62 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
     }
 
     public static class DialogArgument extends ResourceOrIdArgument<Dialog> {
-        protected DialogArgument(CommandBuildContext commandBuildContext) {
-            super(commandBuildContext, Registries.DIALOG, Dialog.DIRECT_CODEC);
+        protected DialogArgument(final CommandBuildContext context) {
+            super(context, Registries.DIALOG, Dialog.DIRECT_CODEC);
         }
     }
 
     public record InlineResult<T, O>(O value) implements ResourceOrIdArgument.Result<T, O> {
         @Override
         public Holder<T> parse(
-            ImmutableStringReader immutableStringReader,
-            HolderLookup.Provider provider,
-            DynamicOps<O> dynamicOps,
-            Codec<T> codec,
-            HolderLookup.RegistryLookup<T> registryLookup
+            final ImmutableStringReader reader,
+            final HolderLookup.Provider lookup,
+            final DynamicOps<O> ops,
+            final Codec<T> codec,
+            final HolderLookup.RegistryLookup<T> elementLookup
         ) throws CommandSyntaxException {
             return Holder.direct(
-                codec.parse(provider.createSerializationContext(dynamicOps), this.value)
-                    .getOrThrow(string -> ResourceOrIdArgument.ERROR_FAILED_TO_PARSE.createWithContext(immutableStringReader, string))
+                codec.parse(lookup.createSerializationContext(ops), this.value)
+                    .getOrThrow(msg -> ResourceOrIdArgument.ERROR_FAILED_TO_PARSE.createWithContext(reader, msg))
             );
         }
     }
 
     public static class LootModifierArgument extends ResourceOrIdArgument<LootItemFunction> {
-        protected LootModifierArgument(CommandBuildContext commandBuildContext) {
-            super(commandBuildContext, Registries.ITEM_MODIFIER, LootItemFunctions.ROOT_CODEC);
+        protected LootModifierArgument(final CommandBuildContext context) {
+            super(context, Registries.ITEM_MODIFIER, LootItemFunctions.ROOT_CODEC);
         }
     }
 
     public static class LootPredicateArgument extends ResourceOrIdArgument<LootItemCondition> {
-        protected LootPredicateArgument(CommandBuildContext commandBuildContext) {
-            super(commandBuildContext, Registries.PREDICATE, LootItemCondition.DIRECT_CODEC);
+        protected LootPredicateArgument(final CommandBuildContext context) {
+            super(context, Registries.PREDICATE, LootItemCondition.DIRECT_CODEC);
         }
     }
 
     public static class LootTableArgument extends ResourceOrIdArgument<LootTable> {
-        protected LootTableArgument(CommandBuildContext commandBuildContext) {
-            super(commandBuildContext, Registries.LOOT_TABLE, LootTable.DIRECT_CODEC);
+        protected LootTableArgument(final CommandBuildContext context) {
+            super(context, Registries.LOOT_TABLE, LootTable.DIRECT_CODEC);
         }
     }
 
     public record ReferenceResult<T, O>(ResourceKey<T> key) implements ResourceOrIdArgument.Result<T, O> {
         @Override
         public Holder<T> parse(
-            ImmutableStringReader immutableStringReader,
-            HolderLookup.Provider provider,
-            DynamicOps<O> dynamicOps,
-            Codec<T> codec,
-            HolderLookup.RegistryLookup<T> registryLookup
+            final ImmutableStringReader reader,
+            final HolderLookup.Provider lookup,
+            final DynamicOps<O> ops,
+            final Codec<T> codec,
+            final HolderLookup.RegistryLookup<T> elementLookup
         ) throws CommandSyntaxException {
-            return registryLookup.get(this.key)
-                .orElseThrow(
-                    () -> ResourceOrIdArgument.ERROR_NO_SUCH_ELEMENT.createWithContext(immutableStringReader, this.key.location(), this.key.registry())
-                );
+            return elementLookup.get(this.key)
+                .orElseThrow(() -> ResourceOrIdArgument.ERROR_NO_SUCH_ELEMENT.createWithContext(reader, this.key.identifier(), this.key.registry()));
         }
     }
 
     public sealed interface Result<T, O> permits ResourceOrIdArgument.InlineResult, ResourceOrIdArgument.ReferenceResult {
         Holder<T> parse(
-            ImmutableStringReader immutableStringReader,
-            HolderLookup.Provider provider,
-            DynamicOps<O> dynamicOps,
-            Codec<T> codec,
-            HolderLookup.RegistryLookup<T> registryLookup
+            ImmutableStringReader reader, HolderLookup.Provider lookup, DynamicOps<O> ops, Codec<T> codec, HolderLookup.RegistryLookup<T> elementLookup
         ) throws CommandSyntaxException;
     }
 }

@@ -39,28 +39,28 @@ public class EnderDragonModel extends EntityModel<EnderDragonRenderState> {
     private final ModelPart rightRearLegTip;
     private final ModelPart rightRearFoot;
 
-    private static String neckName(int i) {
-        return "neck" + i;
+    private static String neckName(final int index) {
+        return "neck" + index;
     }
 
-    private static String tailName(int i) {
-        return "tail" + i;
+    private static String tailName(final int index) {
+        return "tail" + index;
     }
 
-    public EnderDragonModel(ModelPart modelPart) {
-        super(modelPart);
-        this.head = modelPart.getChild("head");
+    public EnderDragonModel(final ModelPart root) {
+        super(root);
+        this.head = root.getChild("head");
         this.jaw = this.head.getChild("jaw");
 
         for (int i = 0; i < this.neckParts.length; i++) {
-            this.neckParts[i] = modelPart.getChild(neckName(i));
+            this.neckParts[i] = root.getChild(neckName(i));
         }
 
-        for (int j = 0; j < this.tailParts.length; j++) {
-            this.tailParts[j] = modelPart.getChild(tailName(j));
+        for (int i = 0; i < this.tailParts.length; i++) {
+            this.tailParts[i] = root.getChild(tailName(i));
         }
 
-        this.body = modelPart.getChild("body");
+        this.body = root.getChild("body");
         this.leftWing = this.body.getChild("left_wing");
         this.leftWingTip = this.leftWing.getChild("left_wing_tip");
         this.leftFrontLeg = this.body.getChild("left_front_leg");
@@ -80,10 +80,10 @@ public class EnderDragonModel extends EntityModel<EnderDragonRenderState> {
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        float f = -16.0F;
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        float zo = -16.0F;
+        PartDefinition head = root.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .addBox("upperlip", -6.0F, -1.0F, -24.0F, 12, 5, 16, 176, 44)
@@ -96,22 +96,20 @@ public class EnderDragonModel extends EntityModel<EnderDragonRenderState> {
                 .addBox("nostril", 3.0F, -3.0F, -22.0F, 2, 2, 4, 112, 0),
             PartPose.offset(0.0F, 20.0F, -62.0F)
         );
-        partDefinition2.addOrReplaceChild(
-            "jaw", CubeListBuilder.create().addBox("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16, 176, 65), PartPose.offset(0.0F, 4.0F, -8.0F)
-        );
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create()
+        head.addOrReplaceChild("jaw", CubeListBuilder.create().addBox("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16, 176, 65), PartPose.offset(0.0F, 4.0F, -8.0F));
+        CubeListBuilder spineCubes = CubeListBuilder.create()
             .addBox("box", -5.0F, -5.0F, -5.0F, 10, 10, 10, 192, 104)
             .addBox("scale", -1.0F, -9.0F, -3.0F, 2, 4, 6, 48, 0);
 
         for (int i = 0; i < 5; i++) {
-            partDefinition.addOrReplaceChild(neckName(i), cubeListBuilder, PartPose.offset(0.0F, 20.0F, -12.0F - i * 10.0F));
+            root.addOrReplaceChild(neckName(i), spineCubes, PartPose.offset(0.0F, 20.0F, -12.0F - i * 10.0F));
         }
 
-        for (int j = 0; j < 12; j++) {
-            partDefinition.addOrReplaceChild(tailName(j), cubeListBuilder, PartPose.offset(0.0F, 10.0F, 60.0F + j * 10.0F));
+        for (int i = 0; i < 12; i++) {
+            root.addOrReplaceChild(tailName(i), spineCubes, PartPose.offset(0.0F, 10.0F, 60.0F + i * 10.0F));
         }
 
-        PartDefinition partDefinition3 = partDefinition.addOrReplaceChild(
+        PartDefinition body = root.addOrReplaceChild(
             "body",
             CubeListBuilder.create()
                 .addBox("body", -12.0F, 1.0F, -16.0F, 24, 24, 64, 0, 0)
@@ -120,170 +118,176 @@ public class EnderDragonModel extends EntityModel<EnderDragonRenderState> {
                 .addBox("scale", -1.0F, -5.0F, 30.0F, 2, 6, 12, 220, 53),
             PartPose.offset(0.0F, 3.0F, 8.0F)
         );
-        PartDefinition partDefinition4 = partDefinition3.addOrReplaceChild(
+        PartDefinition leftWing = body.addOrReplaceChild(
             "left_wing",
             CubeListBuilder.create().mirror().addBox("bone", 0.0F, -4.0F, -4.0F, 56, 8, 8, 112, 88).addBox("skin", 0.0F, 0.0F, 2.0F, 56, 0, 56, -56, 88),
             PartPose.offset(12.0F, 2.0F, -6.0F)
         );
-        partDefinition4.addOrReplaceChild(
+        leftWing.addOrReplaceChild(
             "left_wing_tip",
             CubeListBuilder.create().mirror().addBox("bone", 0.0F, -2.0F, -2.0F, 56, 4, 4, 112, 136).addBox("skin", 0.0F, 0.0F, 2.0F, 56, 0, 56, -56, 144),
             PartPose.offset(56.0F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition5 = partDefinition3.addOrReplaceChild(
+        PartDefinition leftFrontLeg = body.addOrReplaceChild(
             "left_front_leg",
             CubeListBuilder.create().addBox("main", -4.0F, -4.0F, -4.0F, 8, 24, 8, 112, 104),
             PartPose.offsetAndRotation(12.0F, 17.0F, -6.0F, 1.3F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition6 = partDefinition5.addOrReplaceChild(
+        PartDefinition leftFrontLegTip = leftFrontLeg.addOrReplaceChild(
             "left_front_leg_tip",
             CubeListBuilder.create().addBox("main", -3.0F, -1.0F, -3.0F, 6, 24, 6, 226, 138),
             PartPose.offsetAndRotation(0.0F, 20.0F, -1.0F, -0.5F, 0.0F, 0.0F)
         );
-        partDefinition6.addOrReplaceChild(
+        leftFrontLegTip.addOrReplaceChild(
             "left_front_foot",
             CubeListBuilder.create().addBox("main", -4.0F, 0.0F, -12.0F, 8, 4, 16, 144, 104),
             PartPose.offsetAndRotation(0.0F, 23.0F, 0.0F, 0.75F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition7 = partDefinition3.addOrReplaceChild(
+        PartDefinition leftRearLeg = body.addOrReplaceChild(
             "left_hind_leg",
             CubeListBuilder.create().addBox("main", -8.0F, -4.0F, -8.0F, 16, 32, 16, 0, 0),
             PartPose.offsetAndRotation(16.0F, 13.0F, 34.0F, 1.0F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition8 = partDefinition7.addOrReplaceChild(
+        PartDefinition leftRearLegTip = leftRearLeg.addOrReplaceChild(
             "left_hind_leg_tip",
             CubeListBuilder.create().addBox("main", -6.0F, -2.0F, 0.0F, 12, 32, 12, 196, 0),
             PartPose.offsetAndRotation(0.0F, 32.0F, -4.0F, 0.5F, 0.0F, 0.0F)
         );
-        partDefinition8.addOrReplaceChild(
+        leftRearLegTip.addOrReplaceChild(
             "left_hind_foot",
             CubeListBuilder.create().addBox("main", -9.0F, 0.0F, -20.0F, 18, 6, 24, 112, 0),
             PartPose.offsetAndRotation(0.0F, 31.0F, 4.0F, 0.75F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition9 = partDefinition3.addOrReplaceChild(
+        PartDefinition rightWing = body.addOrReplaceChild(
             "right_wing",
             CubeListBuilder.create().addBox("bone", -56.0F, -4.0F, -4.0F, 56, 8, 8, 112, 88).addBox("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, -56, 88),
             PartPose.offset(-12.0F, 2.0F, -6.0F)
         );
-        partDefinition9.addOrReplaceChild(
+        rightWing.addOrReplaceChild(
             "right_wing_tip",
             CubeListBuilder.create().addBox("bone", -56.0F, -2.0F, -2.0F, 56, 4, 4, 112, 136).addBox("skin", -56.0F, 0.0F, 2.0F, 56, 0, 56, -56, 144),
             PartPose.offset(-56.0F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition10 = partDefinition3.addOrReplaceChild(
+        PartDefinition rightFrontLeg = body.addOrReplaceChild(
             "right_front_leg",
             CubeListBuilder.create().addBox("main", -4.0F, -4.0F, -4.0F, 8, 24, 8, 112, 104),
             PartPose.offsetAndRotation(-12.0F, 17.0F, -6.0F, 1.3F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition11 = partDefinition10.addOrReplaceChild(
+        PartDefinition rightFrontLegTip = rightFrontLeg.addOrReplaceChild(
             "right_front_leg_tip",
             CubeListBuilder.create().addBox("main", -3.0F, -1.0F, -3.0F, 6, 24, 6, 226, 138),
             PartPose.offsetAndRotation(0.0F, 20.0F, -1.0F, -0.5F, 0.0F, 0.0F)
         );
-        partDefinition11.addOrReplaceChild(
+        rightFrontLegTip.addOrReplaceChild(
             "right_front_foot",
             CubeListBuilder.create().addBox("main", -4.0F, 0.0F, -12.0F, 8, 4, 16, 144, 104),
             PartPose.offsetAndRotation(0.0F, 23.0F, 0.0F, 0.75F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition12 = partDefinition3.addOrReplaceChild(
+        PartDefinition rightRearLeg = body.addOrReplaceChild(
             "right_hind_leg",
             CubeListBuilder.create().addBox("main", -8.0F, -4.0F, -8.0F, 16, 32, 16, 0, 0),
             PartPose.offsetAndRotation(-16.0F, 13.0F, 34.0F, 1.0F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition13 = partDefinition12.addOrReplaceChild(
+        PartDefinition rightRearLegTip = rightRearLeg.addOrReplaceChild(
             "right_hind_leg_tip",
             CubeListBuilder.create().addBox("main", -6.0F, -2.0F, 0.0F, 12, 32, 12, 196, 0),
             PartPose.offsetAndRotation(0.0F, 32.0F, -4.0F, 0.5F, 0.0F, 0.0F)
         );
-        partDefinition13.addOrReplaceChild(
+        rightRearLegTip.addOrReplaceChild(
             "right_hind_foot",
             CubeListBuilder.create().addBox("main", -9.0F, 0.0F, -20.0F, 18, 6, 24, 112, 0),
             PartPose.offsetAndRotation(0.0F, 31.0F, 4.0F, 0.75F, 0.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 256, 256);
+        return LayerDefinition.create(mesh, 256, 256);
     }
 
-    public void setupAnim(EnderDragonRenderState enderDragonRenderState) {
-        super.setupAnim(enderDragonRenderState);
-        float f = enderDragonRenderState.flapTime * (float) (Math.PI * 2);
-        this.jaw.xRot = (Mth.sin(f) + 1.0F) * 0.2F;
-        float g = Mth.sin(f - 1.0F) + 1.0F;
-        g = (g * g + g * 2.0F) * 0.05F;
-        this.root.y = (g - 2.0F) * 16.0F;
+    public void setupAnim(final EnderDragonRenderState state) {
+        super.setupAnim(state);
+        float flapTime = state.flapTime * (float) (Math.PI * 2);
+        this.jaw.xRot = (Mth.sin(flapTime) + 1.0F) * 0.2F;
+        float bounce = Mth.sin(flapTime - 1.0F) + 1.0F;
+        bounce = (bounce * bounce + bounce * 2.0F) * 0.05F;
+        this.root.y = (bounce - 2.0F) * 16.0F;
         this.root.z = -48.0F;
-        this.root.xRot = g * 2.0F * (float) (Math.PI / 180.0);
-        float h = this.neckParts[0].x;
-        float i = this.neckParts[0].y;
-        float j = this.neckParts[0].z;
-        float k = 1.5F;
-        DragonFlightHistory.Sample sample = enderDragonRenderState.getHistoricalPos(6);
-        float l = Mth.wrapDegrees(enderDragonRenderState.getHistoricalPos(5).yRot() - enderDragonRenderState.getHistoricalPos(10).yRot());
-        float m = Mth.wrapDegrees(enderDragonRenderState.getHistoricalPos(5).yRot() + l / 2.0F);
+        this.root.xRot = bounce * 2.0F * (float) (Math.PI / 180.0);
+        float xx = this.neckParts[0].x;
+        float yy = this.neckParts[0].y;
+        float zz = this.neckParts[0].z;
+        float rotScale = 1.5F;
+        DragonFlightHistory.Sample start = state.getHistoricalPos(6);
+        float rot2 = Mth.wrapDegrees(state.getHistoricalPos(5).yRot() - state.getHistoricalPos(10).yRot());
+        float rot = Mth.wrapDegrees(state.getHistoricalPos(5).yRot() + rot2 / 2.0F);
 
-        for (int n = 0; n < 5; n++) {
-            ModelPart modelPart = this.neckParts[n];
-            DragonFlightHistory.Sample sample2 = enderDragonRenderState.getHistoricalPos(5 - n);
-            float o = Mth.cos(n * 0.45F + f) * 0.15F;
-            modelPart.yRot = Mth.wrapDegrees(sample2.yRot() - sample.yRot()) * (float) (Math.PI / 180.0) * 1.5F;
-            modelPart.xRot = o + enderDragonRenderState.getHeadPartYOffset(n, sample, sample2) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-            modelPart.zRot = -Mth.wrapDegrees(sample2.yRot() - m) * (float) (Math.PI / 180.0) * 1.5F;
-            modelPart.y = i;
-            modelPart.z = j;
-            modelPart.x = h;
-            h -= Mth.sin(modelPart.yRot) * Mth.cos(modelPart.xRot) * 10.0F;
-            i += Mth.sin(modelPart.xRot) * 10.0F;
-            j -= Mth.cos(modelPart.yRot) * Mth.cos(modelPart.xRot) * 10.0F;
+        for (int i = 0; i < 5; i++) {
+            ModelPart neck = this.neckParts[i];
+            DragonFlightHistory.Sample point = state.getHistoricalPos(5 - i);
+            float neckXRot = Mth.cos(i * 0.45F + flapTime) * 0.15F;
+            neck.yRot = Mth.wrapDegrees(point.yRot() - start.yRot()) * (float) (Math.PI / 180.0) * 1.5F;
+            neck.xRot = neckXRot + state.getHeadPartYOffset(i, start, point) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+            neck.zRot = -Mth.wrapDegrees(point.yRot() - rot) * (float) (Math.PI / 180.0) * 1.5F;
+            neck.y = yy;
+            neck.z = zz;
+            neck.x = xx;
+            xx -= Mth.sin(neck.yRot) * Mth.cos(neck.xRot) * 10.0F;
+            yy += Mth.sin(neck.xRot) * 10.0F;
+            zz -= Mth.cos(neck.yRot) * Mth.cos(neck.xRot) * 10.0F;
         }
 
-        this.head.y = i;
-        this.head.z = j;
-        this.head.x = h;
-        DragonFlightHistory.Sample sample3 = enderDragonRenderState.getHistoricalPos(0);
-        this.head.yRot = Mth.wrapDegrees(sample3.yRot() - sample.yRot()) * (float) (Math.PI / 180.0);
-        this.head.xRot = Mth.wrapDegrees(enderDragonRenderState.getHeadPartYOffset(6, sample, sample3)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-        this.head.zRot = -Mth.wrapDegrees(sample3.yRot() - m) * (float) (Math.PI / 180.0);
-        this.body.zRot = -l * 1.5F * (float) (Math.PI / 180.0);
-        this.leftWing.xRot = 0.125F - Mth.cos(f) * 0.2F;
+        this.head.y = yy;
+        this.head.z = zz;
+        this.head.x = xx;
+        DragonFlightHistory.Sample current = state.getHistoricalPos(0);
+        this.head.yRot = Mth.wrapDegrees(current.yRot() - start.yRot()) * (float) (Math.PI / 180.0);
+        this.head.xRot = Mth.wrapDegrees(state.getHeadPartYOffset(6, start, current)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+        this.head.zRot = -Mth.wrapDegrees(current.yRot() - rot) * (float) (Math.PI / 180.0);
+        this.body.zRot = -rot2 * 1.5F * (float) (Math.PI / 180.0);
+        this.leftWing.xRot = 0.125F - Mth.cos(flapTime) * 0.2F;
         this.leftWing.yRot = -0.25F;
-        this.leftWing.zRot = -(Mth.sin(f) + 0.125F) * 0.8F;
-        this.leftWingTip.zRot = (Mth.sin(f + 2.0F) + 0.5F) * 0.75F;
+        this.leftWing.zRot = -(Mth.sin(flapTime) + 0.125F) * 0.8F;
+        this.leftWingTip.zRot = (Mth.sin(flapTime + 2.0F) + 0.5F) * 0.75F;
         this.rightWing.xRot = this.leftWing.xRot;
         this.rightWing.yRot = -this.leftWing.yRot;
         this.rightWing.zRot = -this.leftWing.zRot;
         this.rightWingTip.zRot = -this.leftWingTip.zRot;
-        this.poseLimbs(g, this.leftFrontLeg, this.leftFrontLegTip, this.leftFrontFoot, this.leftRearLeg, this.leftRearLegTip, this.leftRearFoot);
-        this.poseLimbs(g, this.rightFrontLeg, this.rightFrontLegTip, this.rightFrontFoot, this.rightRearLeg, this.rightRearLegTip, this.rightRearFoot);
-        float p = 0.0F;
-        i = this.tailParts[0].y;
-        j = this.tailParts[0].z;
-        h = this.tailParts[0].x;
-        sample = enderDragonRenderState.getHistoricalPos(11);
+        this.poseLimbs(bounce, this.leftFrontLeg, this.leftFrontLegTip, this.leftFrontFoot, this.leftRearLeg, this.leftRearLegTip, this.leftRearFoot);
+        this.poseLimbs(bounce, this.rightFrontLeg, this.rightFrontLegTip, this.rightFrontFoot, this.rightRearLeg, this.rightRearLegTip, this.rightRearFoot);
+        float tailXRot = 0.0F;
+        yy = this.tailParts[0].y;
+        zz = this.tailParts[0].z;
+        xx = this.tailParts[0].x;
+        start = state.getHistoricalPos(11);
 
-        for (int q = 0; q < 12; q++) {
-            DragonFlightHistory.Sample sample4 = enderDragonRenderState.getHistoricalPos(12 + q);
-            p += Mth.sin(q * 0.45F + f) * 0.05F;
-            ModelPart modelPart2 = this.tailParts[q];
-            modelPart2.yRot = (Mth.wrapDegrees(sample4.yRot() - sample.yRot()) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
-            modelPart2.xRot = p + (float)(sample4.y() - sample.y()) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-            modelPart2.zRot = Mth.wrapDegrees(sample4.yRot() - m) * (float) (Math.PI / 180.0) * 1.5F;
-            modelPart2.y = i;
-            modelPart2.z = j;
-            modelPart2.x = h;
-            i += Mth.sin(modelPart2.xRot) * 10.0F;
-            j -= Mth.cos(modelPart2.yRot) * Mth.cos(modelPart2.xRot) * 10.0F;
-            h -= Mth.sin(modelPart2.yRot) * Mth.cos(modelPart2.xRot) * 10.0F;
+        for (int i = 0; i < 12; i++) {
+            DragonFlightHistory.Sample point = state.getHistoricalPos(12 + i);
+            tailXRot += Mth.sin(i * 0.45F + flapTime) * 0.05F;
+            ModelPart tail = this.tailParts[i];
+            tail.yRot = (Mth.wrapDegrees(point.yRot() - start.yRot()) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
+            tail.xRot = tailXRot + (float)(point.y() - start.y()) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+            tail.zRot = Mth.wrapDegrees(point.yRot() - rot) * (float) (Math.PI / 180.0) * 1.5F;
+            tail.y = yy;
+            tail.z = zz;
+            tail.x = xx;
+            yy += Mth.sin(tail.xRot) * 10.0F;
+            zz -= Mth.cos(tail.yRot) * Mth.cos(tail.xRot) * 10.0F;
+            xx -= Mth.sin(tail.yRot) * Mth.cos(tail.xRot) * 10.0F;
         }
     }
 
     private void poseLimbs(
-        float f, ModelPart modelPart, ModelPart modelPart2, ModelPart modelPart3, ModelPart modelPart4, ModelPart modelPart5, ModelPart modelPart6
+        final float bounce,
+        final ModelPart frontLeg,
+        final ModelPart frontLegTip,
+        final ModelPart frontFoot,
+        final ModelPart rearLeg,
+        final ModelPart rearLegTip,
+        final ModelPart rearFoot
     ) {
-        modelPart4.xRot = 1.0F + f * 0.1F;
-        modelPart5.xRot = 0.5F + f * 0.1F;
-        modelPart6.xRot = 0.75F + f * 0.1F;
-        modelPart.xRot = 1.3F + f * 0.1F;
-        modelPart2.xRot = -0.5F - f * 0.1F;
-        modelPart3.xRot = 0.75F + f * 0.1F;
+        rearLeg.xRot = 1.0F + bounce * 0.1F;
+        rearLegTip.xRot = 0.5F + bounce * 0.1F;
+        rearFoot.xRot = 0.75F + bounce * 0.1F;
+        frontLeg.xRot = 1.3F + bounce * 0.1F;
+        frontLegTip.xRot = -0.5F - bounce * 0.1F;
+        frontFoot.xRot = 0.75F + bounce * 0.1F;
     }
 }
 

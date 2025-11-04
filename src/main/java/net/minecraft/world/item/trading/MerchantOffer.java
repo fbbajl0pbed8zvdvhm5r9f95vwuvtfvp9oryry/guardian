@@ -10,19 +10,19 @@ import net.minecraft.world.item.ItemStack;
 
 public class MerchantOffer {
     public static final Codec<MerchantOffer> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                ItemCost.CODEC.fieldOf("buy").forGetter(merchantOffer -> merchantOffer.baseCostA),
-                ItemCost.CODEC.lenientOptionalFieldOf("buyB").forGetter(merchantOffer -> merchantOffer.costB),
-                ItemStack.CODEC.fieldOf("sell").forGetter(merchantOffer -> merchantOffer.result),
-                Codec.INT.lenientOptionalFieldOf("uses", 0).forGetter(merchantOffer -> merchantOffer.uses),
-                Codec.INT.lenientOptionalFieldOf("maxUses", 4).forGetter(merchantOffer -> merchantOffer.maxUses),
-                Codec.BOOL.lenientOptionalFieldOf("rewardExp", true).forGetter(merchantOffer -> merchantOffer.rewardExp),
-                Codec.INT.lenientOptionalFieldOf("specialPrice", 0).forGetter(merchantOffer -> merchantOffer.specialPriceDiff),
-                Codec.INT.lenientOptionalFieldOf("demand", 0).forGetter(merchantOffer -> merchantOffer.demand),
-                Codec.FLOAT.lenientOptionalFieldOf("priceMultiplier", 0.0F).forGetter(merchantOffer -> merchantOffer.priceMultiplier),
-                Codec.INT.lenientOptionalFieldOf("xp", 1).forGetter(merchantOffer -> merchantOffer.xp)
+        i -> i.group(
+                ItemCost.CODEC.fieldOf("buy").forGetter(o -> o.baseCostA),
+                ItemCost.CODEC.lenientOptionalFieldOf("buyB").forGetter(o -> o.costB),
+                ItemStack.CODEC.fieldOf("sell").forGetter(o -> o.result),
+                Codec.INT.lenientOptionalFieldOf("uses", 0).forGetter(o -> o.uses),
+                Codec.INT.lenientOptionalFieldOf("maxUses", 4).forGetter(o -> o.maxUses),
+                Codec.BOOL.lenientOptionalFieldOf("rewardExp", true).forGetter(o -> o.rewardExp),
+                Codec.INT.lenientOptionalFieldOf("specialPrice", 0).forGetter(o -> o.specialPriceDiff),
+                Codec.INT.lenientOptionalFieldOf("demand", 0).forGetter(o -> o.demand),
+                Codec.FLOAT.lenientOptionalFieldOf("priceMultiplier", 0.0F).forGetter(o -> o.priceMultiplier),
+                Codec.INT.lenientOptionalFieldOf("xp", 1).forGetter(o -> o.xp)
             )
-            .apply(instance, MerchantOffer::new)
+            .apply(i, MerchantOffer::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, MerchantOffer> STREAM_CODEC = StreamCodec.of(
         MerchantOffer::writeToStream, MerchantOffer::createFromStream
@@ -38,47 +38,77 @@ public class MerchantOffer {
     private final float priceMultiplier;
     private final int xp;
 
-    private MerchantOffer(ItemCost itemCost, Optional<ItemCost> optional, ItemStack itemStack, int i, int j, boolean bl, int k, int l, float f, int m) {
-        this.baseCostA = itemCost;
-        this.costB = optional;
-        this.result = itemStack;
-        this.uses = i;
-        this.maxUses = j;
-        this.rewardExp = bl;
-        this.specialPriceDiff = k;
-        this.demand = l;
-        this.priceMultiplier = f;
-        this.xp = m;
+    private MerchantOffer(
+        final ItemCost baseCostA,
+        final Optional<ItemCost> costB,
+        final ItemStack result,
+        final int uses,
+        final int maxUses,
+        final boolean rewardExp,
+        final int specialPriceDiff,
+        final int demand,
+        final float priceMultiplier,
+        final int xp
+    ) {
+        this.baseCostA = baseCostA;
+        this.costB = costB;
+        this.result = result;
+        this.uses = uses;
+        this.maxUses = maxUses;
+        this.rewardExp = rewardExp;
+        this.specialPriceDiff = specialPriceDiff;
+        this.demand = demand;
+        this.priceMultiplier = priceMultiplier;
+        this.xp = xp;
     }
 
-    public MerchantOffer(ItemCost itemCost, ItemStack itemStack, int i, int j, float f) {
-        this(itemCost, Optional.empty(), itemStack, i, j, f);
+    public MerchantOffer(final ItemCost buy, final ItemStack result, final int maxUses, final int xp, final float priceMultiplier) {
+        this(buy, Optional.empty(), result, maxUses, xp, priceMultiplier);
     }
 
-    public MerchantOffer(ItemCost itemCost, Optional<ItemCost> optional, ItemStack itemStack, int i, int j, float f) {
-        this(itemCost, optional, itemStack, 0, i, j, f);
+    public MerchantOffer(
+        final ItemCost baseCostA, final Optional<ItemCost> costB, final ItemStack result, final int maxUses, final int xp, final float priceMultiplier
+    ) {
+        this(baseCostA, costB, result, 0, maxUses, xp, priceMultiplier);
     }
 
-    public MerchantOffer(ItemCost itemCost, Optional<ItemCost> optional, ItemStack itemStack, int i, int j, int k, float f) {
-        this(itemCost, optional, itemStack, i, j, k, f, 0);
+    public MerchantOffer(
+        final ItemCost baseCostA,
+        final Optional<ItemCost> costB,
+        final ItemStack result,
+        final int uses,
+        final int maxUses,
+        final int xp,
+        final float priceMultiplier
+    ) {
+        this(baseCostA, costB, result, uses, maxUses, xp, priceMultiplier, 0);
     }
 
-    public MerchantOffer(ItemCost itemCost, Optional<ItemCost> optional, ItemStack itemStack, int i, int j, int k, float f, int l) {
-        this(itemCost, optional, itemStack, i, j, true, 0, l, f, k);
+    public MerchantOffer(
+        final ItemCost baseCostA,
+        final Optional<ItemCost> costB,
+        final ItemStack result,
+        final int uses,
+        final int maxUses,
+        final int xp,
+        final float priceMultiplier,
+        final int demand
+    ) {
+        this(baseCostA, costB, result, uses, maxUses, true, 0, demand, priceMultiplier, xp);
     }
 
-    private MerchantOffer(MerchantOffer merchantOffer) {
+    private MerchantOffer(final MerchantOffer offer) {
         this(
-            merchantOffer.baseCostA,
-            merchantOffer.costB,
-            merchantOffer.result.copy(),
-            merchantOffer.uses,
-            merchantOffer.maxUses,
-            merchantOffer.rewardExp,
-            merchantOffer.specialPriceDiff,
-            merchantOffer.demand,
-            merchantOffer.priceMultiplier,
-            merchantOffer.xp
+            offer.baseCostA,
+            offer.costB,
+            offer.result.copy(),
+            offer.uses,
+            offer.maxUses,
+            offer.rewardExp,
+            offer.specialPriceDiff,
+            offer.demand,
+            offer.priceMultiplier,
+            offer.xp
         );
     }
 
@@ -90,10 +120,10 @@ public class MerchantOffer {
         return this.baseCostA.itemStack().copyWithCount(this.getModifiedCostCount(this.baseCostA));
     }
 
-    private int getModifiedCostCount(ItemCost itemCost) {
-        int i = itemCost.count();
-        int j = Math.max(0, Mth.floor(i * this.demand * this.priceMultiplier));
-        return Mth.clamp(i + j + this.specialPriceDiff, 1, itemCost.itemStack().getMaxStackSize());
+    private int getModifiedCostCount(final ItemCost cost) {
+        int basePrice = cost.count();
+        int demandDiff = Math.max(0, Mth.floor(basePrice * this.demand * this.priceMultiplier));
+        return Mth.clamp(basePrice + demandDiff + this.specialPriceDiff, 1, cost.itemStack().getMaxStackSize());
     }
 
     public ItemStack getCostB() {
@@ -140,8 +170,8 @@ public class MerchantOffer {
         return this.demand;
     }
 
-    public void addToSpecialPriceDiff(int i) {
-        this.specialPriceDiff += i;
+    public void addToSpecialPriceDiff(final int add) {
+        this.specialPriceDiff += add;
     }
 
     public void resetSpecialPriceDiff() {
@@ -152,8 +182,8 @@ public class MerchantOffer {
         return this.specialPriceDiff;
     }
 
-    public void setSpecialPriceDiff(int i) {
-        this.specialPriceDiff = i;
+    public void setSpecialPriceDiff(final int value) {
+        this.specialPriceDiff = value;
     }
 
     public float getPriceMultiplier() {
@@ -180,22 +210,22 @@ public class MerchantOffer {
         return this.rewardExp;
     }
 
-    public boolean satisfiedBy(ItemStack itemStack, ItemStack itemStack2) {
-        if (!this.baseCostA.test(itemStack) || itemStack.getCount() < this.getModifiedCostCount(this.baseCostA)) {
+    public boolean satisfiedBy(final ItemStack buyA, final ItemStack buyB) {
+        if (!this.baseCostA.test(buyA) || buyA.getCount() < this.getModifiedCostCount(this.baseCostA)) {
             return false;
         } else {
-            return !this.costB.isPresent() ? itemStack2.isEmpty() : this.costB.get().test(itemStack2) && itemStack2.getCount() >= this.costB.get().count();
+            return !this.costB.isPresent() ? buyB.isEmpty() : this.costB.get().test(buyB) && buyB.getCount() >= this.costB.get().count();
         }
     }
 
-    public boolean take(ItemStack itemStack, ItemStack itemStack2) {
-        if (!this.satisfiedBy(itemStack, itemStack2)) {
+    public boolean take(final ItemStack buyA, final ItemStack buyB) {
+        if (!this.satisfiedBy(buyA, buyB)) {
             return false;
         }
 
-        itemStack.shrink(this.getCostA().getCount());
+        buyA.shrink(this.getCostA().getCount());
         if (!this.getCostB().isEmpty()) {
-            itemStack2.shrink(this.getCostB().getCount());
+            buyB.shrink(this.getCostB().getCount());
         }
 
         return true;
@@ -205,37 +235,37 @@ public class MerchantOffer {
         return new MerchantOffer(this);
     }
 
-    private static void writeToStream(RegistryFriendlyByteBuf registryFriendlyByteBuf, MerchantOffer merchantOffer) {
-        ItemCost.STREAM_CODEC.encode(registryFriendlyByteBuf, merchantOffer.getItemCostA());
-        ItemStack.STREAM_CODEC.encode(registryFriendlyByteBuf, merchantOffer.getResult());
-        ItemCost.OPTIONAL_STREAM_CODEC.encode(registryFriendlyByteBuf, merchantOffer.getItemCostB());
-        registryFriendlyByteBuf.writeBoolean(merchantOffer.isOutOfStock());
-        registryFriendlyByteBuf.writeInt(merchantOffer.getUses());
-        registryFriendlyByteBuf.writeInt(merchantOffer.getMaxUses());
-        registryFriendlyByteBuf.writeInt(merchantOffer.getXp());
-        registryFriendlyByteBuf.writeInt(merchantOffer.getSpecialPriceDiff());
-        registryFriendlyByteBuf.writeFloat(merchantOffer.getPriceMultiplier());
-        registryFriendlyByteBuf.writeInt(merchantOffer.getDemand());
+    private static void writeToStream(final RegistryFriendlyByteBuf output, final MerchantOffer offer) {
+        ItemCost.STREAM_CODEC.encode(output, offer.getItemCostA());
+        ItemStack.STREAM_CODEC.encode(output, offer.getResult());
+        ItemCost.OPTIONAL_STREAM_CODEC.encode(output, offer.getItemCostB());
+        output.writeBoolean(offer.isOutOfStock());
+        output.writeInt(offer.getUses());
+        output.writeInt(offer.getMaxUses());
+        output.writeInt(offer.getXp());
+        output.writeInt(offer.getSpecialPriceDiff());
+        output.writeFloat(offer.getPriceMultiplier());
+        output.writeInt(offer.getDemand());
     }
 
-    public static MerchantOffer createFromStream(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        ItemCost itemCost = ItemCost.STREAM_CODEC.decode(registryFriendlyByteBuf);
-        ItemStack itemStack = ItemStack.STREAM_CODEC.decode(registryFriendlyByteBuf);
-        Optional<ItemCost> optional = ItemCost.OPTIONAL_STREAM_CODEC.decode(registryFriendlyByteBuf);
-        boolean bl = registryFriendlyByteBuf.readBoolean();
-        int i = registryFriendlyByteBuf.readInt();
-        int j = registryFriendlyByteBuf.readInt();
-        int k = registryFriendlyByteBuf.readInt();
-        int l = registryFriendlyByteBuf.readInt();
-        float f = registryFriendlyByteBuf.readFloat();
-        int m = registryFriendlyByteBuf.readInt();
-        MerchantOffer merchantOffer = new MerchantOffer(itemCost, optional, itemStack, i, j, k, f, m);
-        if (bl) {
-            merchantOffer.setToOutOfStock();
+    public static MerchantOffer createFromStream(final RegistryFriendlyByteBuf input) {
+        ItemCost buy = ItemCost.STREAM_CODEC.decode(input);
+        ItemStack sell = ItemStack.STREAM_CODEC.decode(input);
+        Optional<ItemCost> buyB = ItemCost.OPTIONAL_STREAM_CODEC.decode(input);
+        boolean isExhausted = input.readBoolean();
+        int uses = input.readInt();
+        int maxUses = input.readInt();
+        int xp = input.readInt();
+        int specialPriceDiff = input.readInt();
+        float priceMultiplier = input.readFloat();
+        int demand = input.readInt();
+        MerchantOffer offer = new MerchantOffer(buy, buyB, sell, uses, maxUses, xp, priceMultiplier, demand);
+        if (isExhausted) {
+            offer.setToOutOfStock();
         }
 
-        merchantOffer.setSpecialPriceDiff(l);
-        return merchantOffer;
+        offer.setSpecialPriceDiff(specialPriceDiff);
+        return offer;
     }
 }
 

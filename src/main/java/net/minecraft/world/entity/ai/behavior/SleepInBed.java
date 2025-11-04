@@ -25,72 +25,70 @@ public class SleepInBed extends Behavior<LivingEntity> {
     }
 
     @Override
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
-        if (livingEntity.isPassenger()) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final LivingEntity body) {
+        if (body.isPassenger()) {
             return false;
         }
 
-        Brain<?> brain = livingEntity.getBrain();
-        GlobalPos globalPos = brain.getMemory(MemoryModuleType.HOME).get();
-        if (serverLevel.dimension() != globalPos.dimension()) {
+        Brain<?> brain = body.getBrain();
+        GlobalPos target = brain.getMemory(MemoryModuleType.HOME).get();
+        if (level.dimension() != target.dimension()) {
             return false;
         }
 
-        Optional<Long> optional = brain.getMemory(MemoryModuleType.LAST_WOKEN);
-        if (optional.isPresent()) {
-            long l = serverLevel.getGameTime() - optional.get();
-            if (l > 0L && l < 100L) {
+        Optional<Long> lastWokenMemory = brain.getMemory(MemoryModuleType.LAST_WOKEN);
+        if (lastWokenMemory.isPresent()) {
+            long timeSinceLastWoken = level.getGameTime() - lastWokenMemory.get();
+            if (timeSinceLastWoken > 0L && timeSinceLastWoken < 100L) {
                 return false;
             }
         }
 
-        BlockState blockState = serverLevel.getBlockState(globalPos.pos());
-        return globalPos.pos().closerToCenterThan(livingEntity.position(), 2.0) && blockState.is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
+        BlockState blockState = level.getBlockState(target.pos());
+        return target.pos().closerToCenterThan(body.position(), 2.0) && blockState.is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
     }
 
     @Override
-    protected boolean canStillUse(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
-        Optional<GlobalPos> optional = livingEntity.getBrain().getMemory(MemoryModuleType.HOME);
-        if (optional.isEmpty()) {
+    protected boolean canStillUse(final ServerLevel level, final LivingEntity body, final long timestamp) {
+        Optional<GlobalPos> memory = body.getBrain().getMemory(MemoryModuleType.HOME);
+        if (memory.isEmpty()) {
             return false;
         }
 
-        BlockPos blockPos = optional.get().pos();
-        return livingEntity.getBrain().isActive(Activity.REST)
-            && livingEntity.getY() > blockPos.getY() + 0.4
-            && blockPos.closerToCenterThan(livingEntity.position(), 1.14);
+        BlockPos bedPos = memory.get().pos();
+        return body.getBrain().isActive(Activity.REST) && body.getY() > bedPos.getY() + 0.4 && bedPos.closerToCenterThan(body.position(), 1.14);
     }
 
     @Override
-    protected void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
-        if (l > this.nextOkStartTime) {
-            Brain<?> brain = livingEntity.getBrain();
+    protected void start(final ServerLevel level, final LivingEntity body, final long timestamp) {
+        if (timestamp > this.nextOkStartTime) {
+            Brain<?> brain = body.getBrain();
             if (brain.hasMemoryValue(MemoryModuleType.DOORS_TO_CLOSE)) {
-                Set<GlobalPos> set = brain.getMemory(MemoryModuleType.DOORS_TO_CLOSE).get();
-                Optional<List<LivingEntity>> optional;
+                Set<GlobalPos> doors = brain.getMemory(MemoryModuleType.DOORS_TO_CLOSE).get();
+                Optional<List<LivingEntity>> nearestEntities;
                 if (brain.hasMemoryValue(MemoryModuleType.NEAREST_LIVING_ENTITIES)) {
-                    optional = brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
+                    nearestEntities = brain.getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
                 } else {
-                    optional = Optional.empty();
+                    nearestEntities = Optional.empty();
                 }
 
-                InteractWithDoor.closeDoorsThatIHaveOpenedOrPassedThrough(serverLevel, livingEntity, null, null, set, optional);
+                InteractWithDoor.closeDoorsThatIHaveOpenedOrPassedThrough(level, body, null, null, doors, nearestEntities);
             }
 
-            livingEntity.startSleeping(livingEntity.getBrain().getMemory(MemoryModuleType.HOME).get().pos());
+            body.startSleeping(body.getBrain().getMemory(MemoryModuleType.HOME).get().pos());
         }
     }
 
     @Override
-    protected boolean timedOut(long l) {
+    protected boolean timedOut(final long timestamp) {
         return false;
     }
 
     @Override
-    protected void stop(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
-        if (livingEntity.isSleeping()) {
-            livingEntity.stopSleeping();
-            this.nextOkStartTime = l + 40L;
+    protected void stop(final ServerLevel level, final LivingEntity body, final long timestamp) {
+        if (body.isSleeping()) {
+            body.stopSleeping();
+            this.nextOkStartTime = timestamp + 40L;
         }
     }
 }

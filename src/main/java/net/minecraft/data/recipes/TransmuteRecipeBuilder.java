@@ -7,7 +7,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
@@ -25,24 +25,24 @@ public class TransmuteRecipeBuilder implements RecipeBuilder {
     private final Map<String, Criterion<?>> criteria = new LinkedHashMap<>();
     private @Nullable String group;
 
-    private TransmuteRecipeBuilder(RecipeCategory recipeCategory, Holder<Item> holder, Ingredient ingredient, Ingredient ingredient2) {
-        this.category = recipeCategory;
-        this.result = holder;
-        this.input = ingredient;
-        this.material = ingredient2;
+    private TransmuteRecipeBuilder(final RecipeCategory category, final Holder<Item> result, final Ingredient input, final Ingredient material) {
+        this.category = category;
+        this.result = result;
+        this.input = input;
+        this.material = material;
     }
 
-    public static TransmuteRecipeBuilder transmute(RecipeCategory recipeCategory, Ingredient ingredient, Ingredient ingredient2, Item item) {
-        return new TransmuteRecipeBuilder(recipeCategory, item.builtInRegistryHolder(), ingredient, ingredient2);
+    public static TransmuteRecipeBuilder transmute(final RecipeCategory category, final Ingredient input, final Ingredient material, final Item result) {
+        return new TransmuteRecipeBuilder(category, result.builtInRegistryHolder(), input, material);
     }
 
-    public TransmuteRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
-        this.criteria.put(string, criterion);
+    public TransmuteRecipeBuilder unlockedBy(final String name, final Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
-    public TransmuteRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public TransmuteRecipeBuilder group(final @Nullable String group) {
+        this.group = group;
         return this;
     }
 
@@ -52,26 +52,26 @@ public class TransmuteRecipeBuilder implements RecipeBuilder {
     }
 
     @Override
-    public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> resourceKey) {
-        this.ensureValid(resourceKey);
-        Advancement.Builder builder = recipeOutput.advancement()
-            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(resourceKey))
-            .rewards(AdvancementRewards.Builder.recipe(resourceKey))
+    public void save(final RecipeOutput output, final ResourceKey<Recipe<?>> id) {
+        this.ensureValid(id);
+        Advancement.Builder advancement = output.advancement()
+            .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
+            .rewards(AdvancementRewards.Builder.recipe(id))
             .requirements(AdvancementRequirements.Strategy.OR);
-        this.criteria.forEach(builder::addCriterion);
-        TransmuteRecipe transmuteRecipe = new TransmuteRecipe(
+        this.criteria.forEach(advancement::addCriterion);
+        TransmuteRecipe recipe = new TransmuteRecipe(
             Objects.requireNonNullElse(this.group, ""),
             RecipeBuilder.determineBookCategory(this.category),
             this.input,
             this.material,
             new TransmuteResult(this.result.value())
         );
-        recipeOutput.accept(resourceKey, transmuteRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/")));
+        output.accept(id, recipe, advancement.build(id.identifier().withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
-    private void ensureValid(ResourceKey<Recipe<?>> resourceKey) {
+    private void ensureValid(final ResourceKey<Recipe<?>> id) {
         if (this.criteria.isEmpty()) {
-            throw new IllegalStateException("No way of obtaining recipe " + resourceKey.location());
+            throw new IllegalStateException("No way of obtaining recipe " + id.identifier());
         }
     }
 }

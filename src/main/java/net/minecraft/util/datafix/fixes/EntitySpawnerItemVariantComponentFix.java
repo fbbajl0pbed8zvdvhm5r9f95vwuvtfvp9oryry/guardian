@@ -11,49 +11,50 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.ExtraDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class EntitySpawnerItemVariantComponentFix extends DataFix {
-    public EntitySpawnerItemVariantComponentFix(Schema schema) {
-        super(schema, false);
+    public EntitySpawnerItemVariantComponentFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     public final TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("components");
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<?> componentsFinder = itemStackType.findField("components");
         return this.fixTypeEverywhereTyped(
             "ItemStack bucket_entity_data variants to separate components",
-            type,
-            typed -> {
-                String string = typed.getOptional(opticFinder).map(Pair::getSecond).orElse("");
+            itemStackType,
+            input -> {
+                String id = input.getOptional(idFinder).map(Pair::getSecond).orElse("");
 
-                return switch (string) {
-                    case "minecraft:salmon_bucket" -> typed.updateTyped(opticFinder2, EntitySpawnerItemVariantComponentFix::fixSalmonBucket);
-                    case "minecraft:axolotl_bucket" -> typed.updateTyped(opticFinder2, EntitySpawnerItemVariantComponentFix::fixAxolotlBucket);
-                    case "minecraft:tropical_fish_bucket" -> typed.updateTyped(opticFinder2, EntitySpawnerItemVariantComponentFix::fixTropicalFishBucket);
-                    case "minecraft:painting" -> typed.updateTyped(
-                        opticFinder2, typedx -> Util.writeAndReadTypedOrThrow(typedx, typedx.getType(), EntitySpawnerItemVariantComponentFix::fixPainting)
+                return switch (id) {
+                    case "minecraft:salmon_bucket" -> input.updateTyped(componentsFinder, EntitySpawnerItemVariantComponentFix::fixSalmonBucket);
+                    case "minecraft:axolotl_bucket" -> input.updateTyped(componentsFinder, EntitySpawnerItemVariantComponentFix::fixAxolotlBucket);
+                    case "minecraft:tropical_fish_bucket" -> input.updateTyped(componentsFinder, EntitySpawnerItemVariantComponentFix::fixTropicalFishBucket);
+                    case "minecraft:painting" -> input.updateTyped(
+                        componentsFinder,
+                        components -> Util.writeAndReadTypedOrThrow(components, components.getType(), EntitySpawnerItemVariantComponentFix::fixPainting)
                     );
-                    default -> typed;
+                    default -> input;
                 };
             }
         );
     }
 
-    private static String getBaseColor(int i) {
-        return ExtraDataFixUtils.dyeColorIdToName(i >> 16 & 0xFF);
+    private static String getBaseColor(final int packedVariant) {
+        return ExtraDataFixUtils.dyeColorIdToName(packedVariant >> 16 & 0xFF);
     }
 
-    private static String getPatternColor(int i) {
-        return ExtraDataFixUtils.dyeColorIdToName(i >> 24 & 0xFF);
+    private static String getPatternColor(final int packedVariant) {
+        return ExtraDataFixUtils.dyeColorIdToName(packedVariant >> 24 & 0xFF);
     }
 
-    private static String getPattern(int i) {
-        return switch (i & 65535) {
+    private static String getPattern(final int packedVariant) {
+        return switch (packedVariant & 65535) {
             case 1 -> "flopper";
             case 256 -> "sunstreak";
             case 257 -> "stripey";
@@ -69,82 +70,82 @@ public class EntitySpawnerItemVariantComponentFix extends DataFix {
         };
     }
 
-    private static <T> Dynamic<T> fixTropicalFishBucket(Dynamic<T> dynamic, Dynamic<T> dynamic2) {
-        Optional<Number> optional = dynamic2.get("BucketVariantTag").asNumber().result();
-        if (optional.isEmpty()) {
-            return dynamic;
+    private static <T> Dynamic<T> fixTropicalFishBucket(final Dynamic<T> remainder, final Dynamic<T> bucketData) {
+        Optional<Number> oldVariant = bucketData.get("BucketVariantTag").asNumber().result();
+        if (oldVariant.isEmpty()) {
+            return remainder;
         }
 
-        int i = optional.get().intValue();
-        String string = getPattern(i);
-        String string2 = getBaseColor(i);
-        String string3 = getPatternColor(i);
-        return dynamic.update("minecraft:bucket_entity_data", dynamicx -> dynamicx.remove("BucketVariantTag"))
-            .set("minecraft:tropical_fish/pattern", dynamic.createString(string))
-            .set("minecraft:tropical_fish/base_color", dynamic.createString(string2))
-            .set("minecraft:tropical_fish/pattern_color", dynamic.createString(string3));
+        int packedVariant = oldVariant.get().intValue();
+        String pattern = getPattern(packedVariant);
+        String baseColor = getBaseColor(packedVariant);
+        String patternColor = getPatternColor(packedVariant);
+        return remainder.update("minecraft:bucket_entity_data", b -> b.remove("BucketVariantTag"))
+            .set("minecraft:tropical_fish/pattern", remainder.createString(pattern))
+            .set("minecraft:tropical_fish/base_color", remainder.createString(baseColor))
+            .set("minecraft:tropical_fish/pattern_color", remainder.createString(patternColor));
     }
 
-    private static <T> Dynamic<T> fixAxolotlBucket(Dynamic<T> dynamic, Dynamic<T> dynamic2) {
-        Optional<Number> optional = dynamic2.get("Variant").asNumber().result();
-        if (optional.isEmpty()) {
-            return dynamic;
+    private static <T> Dynamic<T> fixAxolotlBucket(final Dynamic<T> remainder, final Dynamic<T> bucketData) {
+        Optional<Number> oldVariant = bucketData.get("Variant").asNumber().result();
+        if (oldVariant.isEmpty()) {
+            return remainder;
         }
 
-        String string = switch (optional.get().intValue()) {
+        String newVariant = switch (oldVariant.get().intValue()) {
             case 1 -> "wild";
             case 2 -> "gold";
             case 3 -> "cyan";
             case 4 -> "blue";
             default -> "lucy";
         };
-        return dynamic.update("minecraft:bucket_entity_data", dynamicx -> dynamicx.remove("Variant"))
-            .set("minecraft:axolotl/variant", dynamic.createString(string));
+        return remainder.update("minecraft:bucket_entity_data", b -> b.remove("Variant")).set("minecraft:axolotl/variant", remainder.createString(newVariant));
     }
 
-    private static <T> Dynamic<T> fixSalmonBucket(Dynamic<T> dynamic, Dynamic<T> dynamic2) {
-        Optional<Dynamic<T>> optional = dynamic2.get("type").result();
-        return optional.isEmpty()
-            ? dynamic
-            : dynamic.update("minecraft:bucket_entity_data", dynamicx -> dynamicx.remove("type")).set("minecraft:salmon/size", optional.get());
+    private static <T> Dynamic<T> fixSalmonBucket(final Dynamic<T> remainder, final Dynamic<T> bucketData) {
+        Optional<Dynamic<T>> type = bucketData.get("type").result();
+        return type.isEmpty() ? remainder : remainder.update("minecraft:bucket_entity_data", b -> b.remove("type")).set("minecraft:salmon/size", type.get());
     }
 
-    private static <T> Dynamic<T> fixPainting(Dynamic<T> dynamic) {
-        Optional<Dynamic<T>> optional = dynamic.get("minecraft:entity_data").result();
-        if (optional.isEmpty()) {
-            return dynamic;
+    private static <T> Dynamic<T> fixPainting(Dynamic<T> components) {
+        Optional<Dynamic<T>> entityData = components.get("minecraft:entity_data").result();
+        if (entityData.isEmpty()) {
+            return components;
         }
 
-        if (optional.get().get("id").asString().result().filter(string -> string.equals("minecraft:painting")).isEmpty()) {
-            return dynamic;
+        if (entityData.get().get("id").asString().result().filter(id -> id.equals("minecraft:painting")).isEmpty()) {
+            return components;
         }
 
-        Optional<Dynamic<T>> optional2 = optional.get().get("variant").result();
-        Dynamic<T> dynamic2 = optional.get().remove("variant");
-        if (dynamic2.remove("id").equals(dynamic2.emptyMap())) {
-            dynamic = dynamic.remove("minecraft:entity_data");
+        Optional<Dynamic<T>> result = entityData.get().get("variant").result();
+        Dynamic<T> entityDataRemainder = entityData.get().remove("variant");
+        if (entityDataRemainder.remove("id").equals(entityDataRemainder.emptyMap())) {
+            components = components.remove("minecraft:entity_data");
         } else {
-            dynamic = dynamic.set("minecraft:entity_data", dynamic2);
+            components = components.set("minecraft:entity_data", entityDataRemainder);
         }
 
-        if (optional2.isPresent()) {
-            dynamic = dynamic.set("minecraft:painting/variant", optional2.get());
+        if (result.isPresent()) {
+            components = components.set("minecraft:painting/variant", result.get());
         }
 
-        return dynamic;
+        return components;
     }
 
     @FunctionalInterface
-    interface Fixer extends Function<Typed<?>, Typed<?>> {
-        default Typed<?> apply(Typed<?> typed) {
-            return typed.update(DSL.remainderFinder(), this::fixRemainder);
+    private interface Fixer extends Function<Typed<?>, Typed<?>> {
+        default Typed<?> apply(final Typed<?> components) {
+            return components.update(DSL.remainderFinder(), this::fixRemainder);
         }
 
-        default <T> Dynamic<T> fixRemainder(Dynamic<T> dynamic) {
-            return dynamic.get("minecraft:bucket_entity_data").result().map(dynamic2 -> this.fixRemainder(dynamic, (Dynamic<T>)dynamic2)).orElse(dynamic);
+        default <T> Dynamic<T> fixRemainder(final Dynamic<T> remainder) {
+            return remainder.get("minecraft:bucket_entity_data")
+                .result()
+                .map(bucketData -> this.fixRemainder(remainder, (Dynamic<T>)bucketData))
+                .orElse(remainder);
         }
 
-        <T> Dynamic<T> fixRemainder(Dynamic<T> dynamic, Dynamic<T> dynamic2);
+        <T> Dynamic<T> fixRemainder(Dynamic<T> remainder, Dynamic<T> bucketData);
     }
 }
 

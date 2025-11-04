@@ -14,30 +14,26 @@ public class SpellParticleOption implements ParticleOptions {
     private final int color;
     private final float power;
 
-    public static MapCodec<SpellParticleOption> codec(ParticleType<SpellParticleOption> particleType) {
+    public static MapCodec<SpellParticleOption> codec(final ParticleType<SpellParticleOption> type) {
         return RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    ExtraCodecs.RGB_COLOR_CODEC.optionalFieldOf("color", -1).forGetter(spellParticleOption -> spellParticleOption.color),
-                    Codec.FLOAT.optionalFieldOf("power", 1.0F).forGetter(spellParticleOption -> spellParticleOption.power)
+            i -> i.group(
+                    ExtraCodecs.RGB_COLOR_CODEC.optionalFieldOf("color", -1).forGetter(o -> o.color),
+                    Codec.FLOAT.optionalFieldOf("power", 1.0F).forGetter(o -> o.power)
                 )
-                .apply(instance, (integer, float_) -> new SpellParticleOption(particleType, integer, float_))
+                .apply(i, (color, power) -> new SpellParticleOption(type, color, power))
         );
     }
 
-    public static StreamCodec<? super ByteBuf, SpellParticleOption> streamCodec(ParticleType<SpellParticleOption> particleType) {
+    public static StreamCodec<? super ByteBuf, SpellParticleOption> streamCodec(final ParticleType<SpellParticleOption> type) {
         return StreamCodec.composite(
-            ByteBufCodecs.INT,
-            spellParticleOption -> spellParticleOption.color,
-            ByteBufCodecs.FLOAT,
-            spellParticleOption -> spellParticleOption.power,
-            (integer, float_) -> new SpellParticleOption(particleType, integer, float_)
+            ByteBufCodecs.INT, o -> o.color, ByteBufCodecs.FLOAT, o -> o.power, (color, power) -> new SpellParticleOption(type, color, power)
         );
     }
 
-    private SpellParticleOption(ParticleType<SpellParticleOption> particleType, int i, float f) {
-        this.type = particleType;
-        this.color = i;
-        this.power = f;
+    private SpellParticleOption(final ParticleType<SpellParticleOption> type, final int color, final float power) {
+        this.type = type;
+        this.color = color;
+        this.power = power;
     }
 
     @Override
@@ -61,12 +57,14 @@ public class SpellParticleOption implements ParticleOptions {
         return this.power;
     }
 
-    public static SpellParticleOption create(ParticleType<SpellParticleOption> particleType, int i, float f) {
-        return new SpellParticleOption(particleType, i, f);
+    public static SpellParticleOption create(final ParticleType<SpellParticleOption> type, final int color, final float power) {
+        return new SpellParticleOption(type, color, power);
     }
 
-    public static SpellParticleOption create(ParticleType<SpellParticleOption> particleType, float f, float g, float h, float i) {
-        return create(particleType, ARGB.colorFromFloat(1.0F, f, g, h), i);
+    public static SpellParticleOption create(
+        final ParticleType<SpellParticleOption> type, final float red, final float green, final float blue, final float power
+    ) {
+        return create(type, ARGB.colorFromFloat(1.0F, red, green, blue), power);
     }
 }
 

@@ -14,49 +14,37 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 
 public class MsgCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        LiteralCommandNode<CommandSourceStack> msg = dispatcher.register(
             Commands.literal("msg")
-                .then(
-                    Commands.argument("targets", EntityArgument.players())
-                        .then(
-                            Commands.argument("message", MessageArgument.message())
-                                .executes(
-                                    commandContext -> {
-                                        Collection<ServerPlayer> collection = EntityArgument.getPlayers(commandContext, "targets");
-                                        if (!collection.isEmpty()) {
-                                            MessageArgument.resolveChatMessage(
-                                                commandContext,
-                                                "message",
-                                                playerChatMessage -> sendMessage(commandContext.getSource(), collection, playerChatMessage)
-                                            );
-                                        }
+                .then(Commands.argument("targets", EntityArgument.players()).then(Commands.argument("message", MessageArgument.message()).executes(c -> {
+                    Collection<ServerPlayer> players = EntityArgument.getPlayers(c, "targets");
+                    if (!players.isEmpty()) {
+                        MessageArgument.resolveChatMessage(c, "message", message -> sendMessage(c.getSource(), players, message));
+                    }
 
-                                        return collection.size();
-                                    }
-                                )
-                        )
-                )
+                    return players.size();
+                })))
         );
-        commandDispatcher.register(Commands.literal("tell").redirect(literalCommandNode));
-        commandDispatcher.register(Commands.literal("w").redirect(literalCommandNode));
+        dispatcher.register(Commands.literal("tell").redirect(msg));
+        dispatcher.register(Commands.literal("w").redirect(msg));
     }
 
-    private static void sendMessage(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, PlayerChatMessage playerChatMessage) {
-        ChatType.Bound bound = ChatType.bind(ChatType.MSG_COMMAND_INCOMING, commandSourceStack);
-        OutgoingChatMessage outgoingChatMessage = OutgoingChatMessage.create(playerChatMessage);
-        boolean bl = false;
+    private static void sendMessage(final CommandSourceStack source, final Collection<ServerPlayer> players, final PlayerChatMessage message) {
+        ChatType.Bound incomingChatType = ChatType.bind(ChatType.MSG_COMMAND_INCOMING, source);
+        OutgoingChatMessage tracked = OutgoingChatMessage.create(message);
+        boolean wasFullyFiltered = false;
 
-        for (ServerPlayer serverPlayer : collection) {
-            ChatType.Bound bound2 = ChatType.bind(ChatType.MSG_COMMAND_OUTGOING, commandSourceStack).withTargetName(serverPlayer.getDisplayName());
-            commandSourceStack.sendChatMessage(outgoingChatMessage, false, bound2);
-            boolean bl2 = commandSourceStack.shouldFilterMessageTo(serverPlayer);
-            serverPlayer.sendChatMessage(outgoingChatMessage, bl2, bound);
-            bl |= bl2 && playerChatMessage.isFullyFiltered();
+        for (ServerPlayer player : players) {
+            ChatType.Bound outgoingChatType = ChatType.bind(ChatType.MSG_COMMAND_OUTGOING, source).withTargetName(player.getDisplayName());
+            source.sendChatMessage(tracked, false, outgoingChatType);
+            boolean filtered = source.shouldFilterMessageTo(player);
+            player.sendChatMessage(tracked, filtered, incomingChatType);
+            wasFullyFiltered |= filtered && message.isFullyFiltered();
         }
 
-        if (bl) {
-            commandSourceStack.sendSystemMessage(PlayerList.CHAT_FILTERED_FULL);
+        if (wasFullyFiltered) {
+            source.sendSystemMessage(PlayerList.CHAT_FILTERED_FULL);
         }
     }
 }

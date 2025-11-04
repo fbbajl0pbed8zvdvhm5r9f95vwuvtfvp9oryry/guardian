@@ -14,7 +14,8 @@ import org.jspecify.annotations.Nullable;
 public abstract class AbstractTexture implements AutoCloseable {
     protected @Nullable GpuTexture texture;
     protected @Nullable GpuTextureView textureView;
-    protected GpuSampler sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR);
+    protected GpuSampler sampler = RenderSystem.getSamplerCache()
+        .getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR, false);
 
     @Override
     public void close() {

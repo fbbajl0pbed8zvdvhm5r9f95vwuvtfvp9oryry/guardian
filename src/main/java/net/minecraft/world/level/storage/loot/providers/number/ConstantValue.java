@@ -7,7 +7,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 
 public record ConstantValue(float value) implements NumberProvider {
     public static final MapCodec<ConstantValue> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.FLOAT.fieldOf("value").forGetter(ConstantValue::value)).apply(instance, ConstantValue::new)
+        i -> i.group(Codec.FLOAT.fieldOf("value").forGetter(ConstantValue::value)).apply(i, ConstantValue::new)
     );
     public static final Codec<ConstantValue> INLINE_CODEC = Codec.FLOAT.xmap(ConstantValue::new, ConstantValue::value);
 
@@ -17,20 +17,20 @@ public record ConstantValue(float value) implements NumberProvider {
     }
 
     @Override
-    public float getFloat(LootContext lootContext) {
+    public float getFloat(final LootContext random) {
         return this.value;
     }
 
-    public static ConstantValue exactly(float f) {
-        return new ConstantValue(f);
+    public static ConstantValue exactly(final float value) {
+        return new ConstantValue(value);
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return object != null && this.getClass() == object.getClass() ? Float.compare(((ConstantValue)object).value, this.value) == 0 : false;
+            return o != null && this.getClass() == o.getClass() ? Float.compare(((ConstantValue)o).value, this.value) == 0 : false;
         }
     }
 

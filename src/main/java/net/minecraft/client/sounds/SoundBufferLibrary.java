@@ -11,52 +11,52 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.resources.sounds.Sound;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class SoundBufferLibrary {
     private final ResourceProvider resourceManager;
-    private final Map<ResourceLocation, CompletableFuture<SoundBuffer>> cache = Maps.newHashMap();
+    private final Map<Identifier, CompletableFuture<SoundBuffer>> cache = Maps.newHashMap();
 
-    public SoundBufferLibrary(ResourceProvider resourceProvider) {
+    public SoundBufferLibrary(final ResourceProvider resourceProvider) {
         this.resourceManager = resourceProvider;
     }
 
-    public CompletableFuture<SoundBuffer> getCompleteBuffer(ResourceLocation resourceLocation) {
-        return this.cache.computeIfAbsent(resourceLocation, resourceLocationx -> CompletableFuture.supplyAsync(() -> {
+    public CompletableFuture<SoundBuffer> getCompleteBuffer(final Identifier location) {
+        return this.cache.computeIfAbsent(location, l -> CompletableFuture.supplyAsync(() -> {
             try (
-                InputStream inputStream = this.resourceManager.open(resourceLocationx);
-                FiniteAudioStream finiteAudioStream = new JOrbisAudioStream(inputStream);
+                InputStream is = this.resourceManager.open(l);
+                FiniteAudioStream as = new JOrbisAudioStream(is);
             ) {
-                ByteBuffer byteBuffer = finiteAudioStream.readAll();
-                return new SoundBuffer(byteBuffer, finiteAudioStream.getFormat());
-            } catch (IOException iOException) {
-                throw new CompletionException(iOException);
+                ByteBuffer data = as.readAll();
+                return new SoundBuffer(data, as.getFormat());
+            } catch (IOException e) {
+                throw new CompletionException(e);
             }
         }, Util.nonCriticalIoPool()));
     }
 
-    public CompletableFuture<AudioStream> getStream(ResourceLocation resourceLocation, boolean bl) {
+    public CompletableFuture<AudioStream> getStream(final Identifier location, final boolean looping) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                InputStream inputStream = this.resourceManager.open(resourceLocation);
-                return bl ? new LoopingAudioStream(JOrbisAudioStream::new, inputStream) : new JOrbisAudioStream(inputStream);
-            } catch (IOException iOException) {
-                throw new CompletionException(iOException);
+                InputStream is = this.resourceManager.open(location);
+                return looping ? new LoopingAudioStream(JOrbisAudioStream::new, is) : new JOrbisAudioStream(is);
+            } catch (IOException e) {
+                throw new CompletionException(e);
             }
         }, Util.nonCriticalIoPool());
     }
 
     public void clear() {
-        this.cache.values().forEach(completableFuture -> completableFuture.thenAccept(SoundBuffer::discardAlBuffer));
+        this.cache.values().forEach(future -> future.thenAccept(SoundBuffer::discardAlBuffer));
         this.cache.clear();
     }
 
-    public CompletableFuture<?> preload(Collection<Sound> collection) {
-        return CompletableFuture.allOf(collection.stream().map(sound -> this.getCompleteBuffer(sound.getPath())).toArray(CompletableFuture[]::new));
+    public CompletableFuture<?> preload(final Collection<Sound> sounds) {
+        return CompletableFuture.allOf(sounds.stream().map(sound -> this.getCompleteBuffer(sound.getPath())).toArray(CompletableFuture[]::new));
     }
 }
 

@@ -8,21 +8,21 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 
 public interface CommandBuildContext extends HolderLookup.Provider {
-    static CommandBuildContext simple(final HolderLookup.Provider provider, final FeatureFlagSet featureFlagSet) {
+    static CommandBuildContext simple(final HolderLookup.Provider access, final FeatureFlagSet enabledFeatures) {
         return new CommandBuildContext() {
             @Override
             public Stream<ResourceKey<? extends Registry<?>>> listRegistryKeys() {
-                return provider.listRegistryKeys();
+                return access.listRegistryKeys();
             }
 
             @Override
-            public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-                return provider.lookup(resourceKey).map(registryLookup -> registryLookup.filterFeatures(featureFlagSet));
+            public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(final ResourceKey<? extends Registry<? extends T>> key) {
+                return access.lookup(key).map(lookup -> lookup.filterFeatures(enabledFeatures));
             }
 
             @Override
             public FeatureFlagSet enabledFeatures() {
-                return featureFlagSet;
+                return enabledFeatures;
             }
         };
     }

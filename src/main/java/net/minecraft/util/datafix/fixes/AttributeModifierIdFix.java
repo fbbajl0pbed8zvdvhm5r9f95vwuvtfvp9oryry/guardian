@@ -73,64 +73,66 @@ public class AttributeModifierIdFix extends DataFix {
         "minecraft:reinforcement_caller_charge"
     );
 
-    public AttributeModifierIdFix(Schema schema) {
-        super(schema, false);
+    public AttributeModifierIdFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<?> opticFinder = type.findField("components");
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        OpticFinder<?> componentsFinder = itemStackType.findField("components");
         return TypeRewriteRule.seq(
             this.fixTypeEverywhereTyped(
                 "AttributeIdFix (ItemStack)",
-                type,
-                typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), AttributeModifierIdFix::fixItemStackComponents))
+                itemStackType,
+                itemStack -> itemStack.updateTyped(
+                    componentsFinder, components -> components.update(DSL.remainderFinder(), AttributeModifierIdFix::fixItemStackComponents)
+                )
             ),
             this.fixTypeEverywhereTyped("AttributeIdFix (Entity)", this.getInputSchema().getType(References.ENTITY), AttributeModifierIdFix::fixEntity),
             this.fixTypeEverywhereTyped("AttributeIdFix (Player)", this.getInputSchema().getType(References.PLAYER), AttributeModifierIdFix::fixEntity)
         );
     }
 
-    private static Stream<Dynamic<?>> fixModifiersTypeWrapper(Stream<?> stream) {
-        return fixModifiers((Stream<Dynamic<?>>)stream);
+    private static Stream<Dynamic<?>> fixModifiersTypeWrapper(final Stream<?> modifiers) {
+        return fixModifiers((Stream<Dynamic<?>>)modifiers);
     }
 
-    private static Stream<Dynamic<?>> fixModifiers(Stream<Dynamic<?>> stream) {
-        Map<String, Dynamic<?>> map = new Object2ObjectArrayMap<>();
-        stream.forEach(dynamic -> {
-            UUID uUID = uuidFromIntArray(dynamic.get("uuid").asIntStream().toArray());
-            String string = dynamic.get("name").asString("");
-            String string2 = uUID != null ? ID_MAP.get(uUID) : null;
-            String string3 = NAME_MAP.get(string);
-            if (string2 != null) {
-                dynamic = dynamic.set("id", dynamic.createString(string2));
-                map.put(string2, dynamic.remove("uuid").remove("name"));
-            } else if (string3 != null) {
-                Dynamic<?> dynamic2 = map.get(string3);
-                if (dynamic2 == null) {
-                    dynamic = dynamic.set("id", dynamic.createString(string3));
-                    map.put(string3, dynamic.remove("uuid").remove("name"));
+    private static Stream<Dynamic<?>> fixModifiers(final Stream<Dynamic<?>> modifiers) {
+        Map<String, Dynamic<?>> converted = new Object2ObjectArrayMap<>();
+        modifiers.forEach(modifier -> {
+            UUID uuid = uuidFromIntArray(modifier.get("uuid").asIntStream().toArray());
+            String name = modifier.get("name").asString("");
+            String idFromUUID = uuid != null ? ID_MAP.get(uuid) : null;
+            String idFromName = NAME_MAP.get(name);
+            if (idFromUUID != null) {
+                modifier = modifier.set("id", modifier.createString(idFromUUID));
+                converted.put(idFromUUID, modifier.remove("uuid").remove("name"));
+            } else if (idFromName != null) {
+                Dynamic<?> preExisting = converted.get(idFromName);
+                if (preExisting == null) {
+                    modifier = modifier.set("id", modifier.createString(idFromName));
+                    converted.put(idFromName, modifier.remove("uuid").remove("name"));
                 } else {
-                    double d = dynamic2.get("amount").asDouble(0.0);
-                    double e = dynamic.get("amount").asDouble(0.0);
-                    map.put(string3, dynamic2.set("amount", dynamic.createDouble(d + e)));
+                    double amount = preExisting.get("amount").asDouble(0.0);
+                    double added = modifier.get("amount").asDouble(0.0);
+                    converted.put(idFromName, preExisting.set("amount", modifier.createDouble(amount + added)));
                 }
             } else {
-                String string4 = "minecraft:" + (uUID != null ? uUID.toString().toLowerCase(Locale.ROOT) : "unknown");
-                dynamic = dynamic.set("id", dynamic.createString(string4));
-                map.put(string4, dynamic.remove("uuid").remove("name"));
+                String id = "minecraft:" + (uuid != null ? uuid.toString().toLowerCase(Locale.ROOT) : "unknown");
+                modifier = modifier.set("id", modifier.createString(id));
+                converted.put(id, modifier.remove("uuid").remove("name"));
             }
         });
-        return map.values().stream();
+        return converted.values().stream();
     }
 
-    private static Dynamic<?> convertModifierForEntity(Dynamic<?> dynamic) {
-        return dynamic.renameField("UUID", "uuid")
+    private static Dynamic<?> convertModifierForEntity(final Dynamic<?> modifier) {
+        return modifier.renameField("UUID", "uuid")
             .renameField("Name", "name")
             .renameField("Amount", "amount")
-            .renameAndFixField("Operation", "operation", dynamicx -> {
-                return dynamicx.createString(switch (dynamicx.asInt(0)) {
+            .renameAndFixField("Operation", "operation", operation -> {
+                return operation.createString(switch (operation.asInt(0)) {
                     case 0 -> "add_value";
                     case 1 -> "add_multiplied_base";
                     case 2 -> "add_multiplied_total";
@@ -139,50 +141,50 @@ public class AttributeModifierIdFix extends DataFix {
             });
     }
 
-    private static Dynamic<?> fixItemStackComponents(Dynamic<?> dynamic) {
-        return dynamic.update(
+    private static Dynamic<?> fixItemStackComponents(final Dynamic<?> components) {
+        return components.update(
             "minecraft:attribute_modifiers",
-            dynamicx -> dynamicx.update(
+            attributeModifiers -> attributeModifiers.update(
                 "modifiers",
-                dynamicxx -> DataFixUtils.orElse(
-                    dynamicxx.asStreamOpt().result().map(AttributeModifierIdFix::fixModifiersTypeWrapper).map(dynamicxx::createList), dynamicxx
+                modifiers -> DataFixUtils.orElse(
+                    modifiers.asStreamOpt().result().map(AttributeModifierIdFix::fixModifiersTypeWrapper).map(modifiers::createList), modifiers
                 )
             )
         );
     }
 
-    private static Dynamic<?> fixAttribute(Dynamic<?> dynamic) {
-        return dynamic.renameField("Name", "id")
+    private static Dynamic<?> fixAttribute(final Dynamic<?> attribute) {
+        return attribute.renameField("Name", "id")
             .renameField("Base", "base")
             .renameAndFixField(
                 "Modifiers",
                 "modifiers",
-                dynamic2 -> DataFixUtils.orElse(
-                    dynamic2.asStreamOpt()
+                modifiers -> DataFixUtils.orElse(
+                    modifiers.asStreamOpt()
                         .result()
-                        .map(stream -> stream.map(AttributeModifierIdFix::convertModifierForEntity))
+                        .map(s -> s.map(AttributeModifierIdFix::convertModifierForEntity))
                         .map(AttributeModifierIdFix::fixModifiersTypeWrapper)
-                        .map(dynamic::createList),
-                    dynamic2
+                        .map(attribute::createList),
+                    modifiers
                 )
             );
     }
 
-    private static Typed<?> fixEntity(Typed<?> typed) {
-        return typed.update(
+    private static Typed<?> fixEntity(final Typed<?> entity) {
+        return entity.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.renameAndFixField(
+            tag -> tag.renameAndFixField(
                 "Attributes",
                 "attributes",
-                dynamicx -> DataFixUtils.orElse(
-                    dynamicx.asStreamOpt().result().map(stream -> stream.map(AttributeModifierIdFix::fixAttribute)).map(dynamicx::createList), dynamicx
+                attributeList -> DataFixUtils.orElse(
+                    attributeList.asStreamOpt().result().map(s -> s.map(AttributeModifierIdFix::fixAttribute)).map(attributeList::createList), attributeList
                 )
             )
         );
     }
 
-    public static @Nullable UUID uuidFromIntArray(int[] is) {
-        return is.length != 4 ? null : new UUID((long)is[0] << 32 | is[1] & 4294967295L, (long)is[2] << 32 | is[3] & 4294967295L);
+    public static @Nullable UUID uuidFromIntArray(final int[] intArray) {
+        return intArray.length != 4 ? null : new UUID((long)intArray[0] << 32 | intArray[1] & 4294967295L, (long)intArray[2] << 32 | intArray[3] & 4294967295L);
     }
 }
 

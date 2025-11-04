@@ -27,7 +27,7 @@ public interface LevelData {
 
     boolean isRaining();
 
-    void setRaining(boolean bl);
+    void setRaining(boolean raining);
 
     boolean isHardcore();
 
@@ -35,20 +35,20 @@ public interface LevelData {
 
     boolean isDifficultyLocked();
 
-    default void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor) {
-        crashReportCategory.setDetail("Level spawn location", () -> CrashReportCategory.formatLocation(levelHeightAccessor, this.getRespawnData().pos()));
-        crashReportCategory.setDetail("Level time", () -> String.format(Locale.ROOT, "%d game time, %d day time", this.getGameTime(), this.getDayTime()));
+    default void fillCrashReportCategory(final CrashReportCategory category, final LevelHeightAccessor levelHeightAccessor) {
+        category.setDetail("Level spawn location", () -> CrashReportCategory.formatLocation(levelHeightAccessor, this.getRespawnData().pos()));
+        category.setDetail("Level time", () -> String.format(Locale.ROOT, "%d game time, %d day time", this.getGameTime(), this.getDayTime()));
     }
 
     record RespawnData(GlobalPos globalPos, float yaw, float pitch) {
         public static final LevelData.RespawnData DEFAULT = new LevelData.RespawnData(GlobalPos.of(Level.OVERWORLD, BlockPos.ZERO), 0.0F, 0.0F);
         public static final MapCodec<LevelData.RespawnData> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     GlobalPos.MAP_CODEC.forGetter(LevelData.RespawnData::globalPos),
                     Codec.floatRange(-180.0F, 180.0F).fieldOf("yaw").forGetter(LevelData.RespawnData::yaw),
                     Codec.floatRange(-90.0F, 90.0F).fieldOf("pitch").forGetter(LevelData.RespawnData::pitch)
                 )
-                .apply(instance, LevelData.RespawnData::new)
+                .apply(i, LevelData.RespawnData::new)
         );
         public static final Codec<LevelData.RespawnData> CODEC = MAP_CODEC.codec();
         public static final StreamCodec<ByteBuf, LevelData.RespawnData> STREAM_CODEC = StreamCodec.composite(
@@ -61,8 +61,8 @@ public interface LevelData {
             LevelData.RespawnData::new
         );
 
-        public static LevelData.RespawnData of(ResourceKey<Level> resourceKey, BlockPos blockPos, float f, float g) {
-            return new LevelData.RespawnData(GlobalPos.of(resourceKey, blockPos.immutable()), Mth.wrapDegrees(f), Mth.clamp(g, -90.0F, 90.0F));
+        public static LevelData.RespawnData of(final ResourceKey<Level> dimension, final BlockPos pos, final float yaw, final float pitch) {
+            return new LevelData.RespawnData(GlobalPos.of(dimension, pos.immutable()), Mth.wrapDegrees(yaw), Mth.clamp(pitch, -90.0F, 90.0F));
         }
 
         public ResourceKey<Level> dimension() {

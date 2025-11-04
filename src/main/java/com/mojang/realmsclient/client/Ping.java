@@ -9,46 +9,46 @@ import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
 public class Ping {
-    public static List<RegionPingResult> ping(Ping.Region... regions) {
+    public static List<RegionPingResult> ping(final Ping.Region... regions) {
         for (Ping.Region region : regions) {
             ping(region.endpoint);
         }
 
-        List<RegionPingResult> list = Lists.newArrayList();
+        List<RegionPingResult> results = Lists.newArrayList();
 
-        for (Ping.Region region2 : regions) {
-            list.add(new RegionPingResult(region2.name, ping(region2.endpoint)));
+        for (Ping.Region region : regions) {
+            results.add(new RegionPingResult(region.name, ping(region.endpoint)));
         }
 
-        list.sort(Comparator.comparingInt(RegionPingResult::ping));
-        return list;
+        results.sort(Comparator.comparingInt(RegionPingResult::ping));
+        return results;
     }
 
-    private static int ping(String string) {
-        int i = 700;
-        long l = 0L;
+    private static int ping(final String host) {
+        int timeout = 700;
+        long sum = 0L;
         Socket socket = null;
 
-        for (int j = 0; j < 5; j++) {
+        for (int i = 0; i < 5; i++) {
             try {
-                SocketAddress socketAddress = new InetSocketAddress(string, 80);
+                SocketAddress sockAddr = new InetSocketAddress(host, 80);
                 socket = new Socket();
-                long m = now();
-                socket.connect(socketAddress, 700);
-                l += now() - m;
-            } catch (Exception exception) {
-                l += 700L;
+                long t1 = now();
+                socket.connect(sockAddr, 700);
+                sum += now() - t1;
+            } catch (Exception ignored) {
+                sum += 700L;
             } finally {
                 IOUtils.closeQuietly(socket);
             }
         }
 
-        return (int)(l / 5.0);
+        return (int)(sum / 5.0);
     }
 
     private static long now() {
@@ -70,12 +70,12 @@ public class Ping {
         AP_NORTHEAST_1("ap-northeast-1", "ec2.ap-northeast-1.amazonaws.com"),
         SA_EAST_1("sa-east-1", "ec2.sa-east-1.amazonaws.com");
 
-        final String name;
-        final String endpoint;
+        private final String name;
+        private final String endpoint;
 
-        Region(final String string, final String string2) {
-            this.name = string;
-            this.endpoint = string2;
+        Region(final String name, final String endpoint) {
+            this.name = name;
+            this.endpoint = endpoint;
         }
     }
 }

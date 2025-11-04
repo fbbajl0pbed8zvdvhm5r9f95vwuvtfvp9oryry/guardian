@@ -12,48 +12,48 @@ import org.jspecify.annotations.Nullable;
 
 public record SavedTick<T>(T type, BlockPos pos, int delay, TickPriority priority) {
     public static final Strategy<SavedTick<?>> UNIQUE_TICK_HASH = new Strategy<SavedTick<?>>() {
-        public int hashCode(SavedTick<?> savedTick) {
-            return 31 * savedTick.pos().hashCode() + savedTick.type().hashCode();
+        public int hashCode(final SavedTick<?> o) {
+            return 31 * o.pos().hashCode() + o.type().hashCode();
         }
 
-        public boolean equals(@Nullable SavedTick<?> savedTick, @Nullable SavedTick<?> savedTick2) {
-            if (savedTick == savedTick2) {
+        public boolean equals(final @Nullable SavedTick<?> a, final @Nullable SavedTick<?> b) {
+            if (a == b) {
                 return true;
             } else {
-                return savedTick != null && savedTick2 != null ? savedTick.type() == savedTick2.type() && savedTick.pos().equals(savedTick2.pos()) : false;
+                return a != null && b != null ? a.type() == b.type() && a.pos().equals(b.pos()) : false;
             }
         }
     };
 
-    public static <T> Codec<SavedTick<T>> codec(Codec<T> codec) {
-        MapCodec<BlockPos> mapCodec = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+    public static <T> Codec<SavedTick<T>> codec(final Codec<T> typeCodec) {
+        MapCodec<BlockPos> posCodec = RecordCodecBuilder.mapCodec(
+            i -> i.group(
                     Codec.INT.fieldOf("x").forGetter(Vec3i::getX), Codec.INT.fieldOf("y").forGetter(Vec3i::getY), Codec.INT.fieldOf("z").forGetter(Vec3i::getZ)
                 )
-                .apply(instance, BlockPos::new)
+                .apply(i, BlockPos::new)
         );
         return RecordCodecBuilder.create(
-            instance -> instance.group(
-                    codec.fieldOf("i").forGetter(SavedTick::type),
-                    mapCodec.forGetter(SavedTick::pos),
+            i -> i.group(
+                    typeCodec.fieldOf("i").forGetter(SavedTick::type),
+                    posCodec.forGetter(SavedTick::pos),
                     Codec.INT.fieldOf("t").forGetter(SavedTick::delay),
                     TickPriority.CODEC.fieldOf("p").forGetter(SavedTick::priority)
                 )
-                .apply(instance, SavedTick::new)
+                .apply(i, SavedTick::new)
         );
     }
 
-    public static <T> List<SavedTick<T>> filterTickListForChunk(List<SavedTick<T>> list, ChunkPos chunkPos) {
-        long l = chunkPos.toLong();
-        return list.stream().filter(savedTick -> ChunkPos.asLong(savedTick.pos()) == l).toList();
+    public static <T> List<SavedTick<T>> filterTickListForChunk(final List<SavedTick<T>> savedTicks, final ChunkPos chunkPos) {
+        long posKey = chunkPos.toLong();
+        return savedTicks.stream().filter(tick -> ChunkPos.asLong(tick.pos()) == posKey).toList();
     }
 
-    public ScheduledTick<T> unpack(long l, long m) {
-        return new ScheduledTick<>(this.type, this.pos, l + this.delay, this.priority, m);
+    public ScheduledTick<T> unpack(final long currentTick, final long currentSubTick) {
+        return new ScheduledTick<>(this.type, this.pos, currentTick + this.delay, this.priority, currentSubTick);
     }
 
-    public static <T> SavedTick<T> probe(T object, BlockPos blockPos) {
-        return new SavedTick<>(object, blockPos, 0, TickPriority.NORMAL);
+    public static <T> SavedTick<T> probe(final T type, final BlockPos pos) {
+        return new SavedTick<>(type, pos, 0, TickPriority.NORMAL);
     }
 }
 

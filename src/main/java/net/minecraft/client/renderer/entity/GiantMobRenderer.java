@@ -8,15 +8,15 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.ZombieRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.monster.Giant;
 
 @Environment(EnvType.CLIENT)
 public class GiantMobRenderer extends MobRenderer<Giant, ZombieRenderState, HumanoidModel<ZombieRenderState>> {
-    private static final ResourceLocation ZOMBIE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/zombie/zombie.png");
+    private static final Identifier ZOMBIE_LOCATION = Identifier.withDefaultNamespace("textures/entity/zombie/zombie.png");
 
-    public GiantMobRenderer(EntityRendererProvider.Context context, float f) {
-        super(context, new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT)), 0.5F * f);
+    public GiantMobRenderer(final EntityRendererProvider.Context context, final float scale) {
+        super(context, new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT)), 0.5F * scale);
         this.addLayer(new ItemInHandLayer<>(this));
         this.addLayer(
             new HumanoidArmorLayer<>(
@@ -25,7 +25,7 @@ public class GiantMobRenderer extends MobRenderer<Giant, ZombieRenderState, Huma
         );
     }
 
-    public ResourceLocation getTextureLocation(ZombieRenderState zombieRenderState) {
+    public Identifier getTextureLocation(final ZombieRenderState state) {
         return ZOMBIE_LOCATION;
     }
 
@@ -33,9 +33,9 @@ public class GiantMobRenderer extends MobRenderer<Giant, ZombieRenderState, Huma
         return new ZombieRenderState();
     }
 
-    public void extractRenderState(Giant giant, ZombieRenderState zombieRenderState, float f) {
-        super.extractRenderState(giant, zombieRenderState, f);
-        HumanoidMobRenderer.extractHumanoidRenderState(giant, zombieRenderState, f, this.itemModelResolver);
+    public void extractRenderState(final Giant entity, final ZombieRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        HumanoidMobRenderer.extractHumanoidRenderState(entity, state, partialTicks, this.itemModelResolver);
     }
 }
 

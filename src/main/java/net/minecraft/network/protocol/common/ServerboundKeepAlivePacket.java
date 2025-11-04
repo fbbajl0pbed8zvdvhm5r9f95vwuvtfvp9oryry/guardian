@@ -11,16 +11,16 @@ public class ServerboundKeepAlivePacket implements Packet<ServerCommonPacketList
     );
     private final long id;
 
-    public ServerboundKeepAlivePacket(long l) {
-        this.id = l;
+    public ServerboundKeepAlivePacket(final long id) {
+        this.id = id;
     }
 
-    private ServerboundKeepAlivePacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readLong();
+    private ServerboundKeepAlivePacket(final FriendlyByteBuf input) {
+        this.id = input.readLong();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeLong(this.id);
+    private void write(final FriendlyByteBuf output) {
+        output.writeLong(this.id);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ServerboundKeepAlivePacket implements Packet<ServerCommonPacketList
         return CommonPacketTypes.SERVERBOUND_KEEP_ALIVE;
     }
 
-    public void handle(ServerCommonPacketListener serverCommonPacketListener) {
-        serverCommonPacketListener.handleKeepAlive(this);
+    public void handle(final ServerCommonPacketListener listener) {
+        listener.handleKeepAlive(this);
     }
 
     public long getId() {

@@ -49,81 +49,86 @@ public class PowderSnowBlock extends Block implements BucketPickup {
         return CODEC;
     }
 
-    public PowderSnowBlock(BlockBehaviour.Properties properties) {
+    public PowderSnowBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected boolean skipRendering(BlockState blockState, BlockState blockState2, Direction direction) {
-        return blockState2.is(this) ? true : super.skipRendering(blockState, blockState2, direction);
+    protected boolean skipRendering(final BlockState state, final BlockState neighborState, final Direction direction) {
+        return neighborState.is(this) ? true : super.skipRendering(state, neighborState, direction);
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (!(entity instanceof LivingEntity) || entity.getInBlockState().is(this)) {
-            entity.makeStuckInBlock(blockState, new Vec3(0.9F, 1.5, 0.9F));
+            entity.makeStuckInBlock(state, new Vec3(0.9F, 1.5, 0.9F));
             if (level.isClientSide()) {
-                RandomSource randomSource = level.getRandom();
-                boolean bl2 = entity.xOld != entity.getX() || entity.zOld != entity.getZ();
-                if (bl2 && randomSource.nextBoolean()) {
+                RandomSource random = level.getRandom();
+                boolean isMoving = entity.xOld != entity.getX() || entity.zOld != entity.getZ();
+                if (isMoving && random.nextBoolean()) {
                     level.addParticle(
                         ParticleTypes.SNOWFLAKE,
                         entity.getX(),
-                        blockPos.getY() + 1,
+                        pos.getY() + 1,
                         entity.getZ(),
-                        Mth.randomBetween(randomSource, -1.0F, 1.0F) * 0.083333336F,
+                        Mth.randomBetween(random, -1.0F, 1.0F) * 0.083333336F,
                         0.05F,
-                        Mth.randomBetween(randomSource, -1.0F, 1.0F) * 0.083333336F
+                        Mth.randomBetween(random, -1.0F, 1.0F) * 0.083333336F
                     );
                 }
             }
         }
 
-        BlockPos blockPos2 = blockPos.immutable();
-        insideBlockEffectApplier.runBefore(
+        BlockPos position = pos.immutable();
+        effectApplier.runBefore(
             InsideBlockEffectType.EXTINGUISH,
-            entityx -> {
+            e -> {
                 if (level instanceof ServerLevel serverLevel
-                    && entityx.isOnFire()
-                    && (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) || entityx instanceof Player)
-                    && entityx.mayInteract(serverLevel, blockPos2)) {
-                    level.destroyBlock(blockPos2, false);
+                    && e.isOnFire()
+                    && (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING) || e instanceof Player)
+                    && e.mayInteract(serverLevel, position)) {
+                    level.destroyBlock(position, false);
                 }
             }
         );
-        insideBlockEffectApplier.apply(InsideBlockEffectType.FREEZE);
-        insideBlockEffectApplier.apply(InsideBlockEffectType.EXTINGUISH);
+        effectApplier.apply(InsideBlockEffectType.FREEZE);
+        effectApplier.apply(InsideBlockEffectType.EXTINGUISH);
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
-        if (!(d < 4.0) && entity instanceof LivingEntity livingEntity) {
-            LivingEntity.Fallsounds fallsounds = livingEntity.getFallSounds();
-            SoundEvent soundEvent = d < 7.0 ? fallsounds.small() : fallsounds.big();
-            entity.playSound(soundEvent, 1.0F, 1.0F);
+    public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
+        if (!(fallDistance < 4.0) && entity instanceof LivingEntity livingEntity) {
+            LivingEntity.Fallsounds entityFallsounds = livingEntity.getFallSounds();
+            SoundEvent fallSound = fallDistance < 7.0 ? entityFallsounds.small() : entityFallsounds.big();
+            entity.playSound(fallSound, 1.0F, 1.0F);
         }
     }
 
     @Override
-    protected VoxelShape getEntityInsideCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Entity entity) {
-        VoxelShape voxelShape = this.getCollisionShape(blockState, blockGetter, blockPos, CollisionContext.of(entity));
-        return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
+    protected VoxelShape getEntityInsideCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final Entity entity) {
+        VoxelShape collisionShape = this.getCollisionShape(state, level, pos, CollisionContext.of(entity));
+        return collisionShape.isEmpty() ? Shapes.block() : collisionShape;
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        if (!collisionContext.isPlacement() && collisionContext instanceof EntityCollisionContext entityCollisionContext) {
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        if (!context.isPlacement() && context instanceof EntityCollisionContext entityCollisionContext) {
             Entity entity = entityCollisionContext.getEntity();
             if (entity != null) {
                 if (entity.fallDistance > 2.5) {
                     return FALLING_COLLISION_SHAPE;
                 }
 
-                boolean bl = entity instanceof FallingBlockEntity;
-                if (bl || canEntityWalkOnPowderSnow(entity) && collisionContext.isAbove(Shapes.block(), blockPos, false) && !collisionContext.isDescending()) {
-                    return super.getCollisionShape(blockState, blockGetter, blockPos, collisionContext);
+                boolean isFallingBlock = entity instanceof FallingBlockEntity;
+                if (isFallingBlock || canEntityWalkOnPowderSnow(entity) && context.isAbove(Shapes.block(), pos, false) && !context.isDescending()) {
+                    return super.getCollisionShape(state, level, pos, context);
                 }
             }
         }
@@ -132,11 +137,11 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    protected VoxelShape getVisualShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getVisualShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return Shapes.empty();
     }
 
-    public static boolean canEntityWalkOnPowderSnow(Entity entity) {
+    public static boolean canEntityWalkOnPowderSnow(final Entity entity) {
         if (entity.getType().is(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS)) {
             return true;
         } else {
@@ -145,10 +150,10 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public ItemStack pickupBlock(@Nullable LivingEntity livingEntity, LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState) {
-        levelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 11);
-        if (!levelAccessor.isClientSide()) {
-            levelAccessor.levelEvent(2001, blockPos, Block.getId(blockState));
+    public ItemStack pickupBlock(final @Nullable LivingEntity user, final LevelAccessor level, final BlockPos pos, final BlockState state) {
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
+        if (!level.isClientSide()) {
+            level.levelEvent(2001, pos, Block.getId(state));
         }
 
         return new ItemStack(Items.POWDER_SNOW_BUCKET);
@@ -160,7 +165,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return true;
     }
 }

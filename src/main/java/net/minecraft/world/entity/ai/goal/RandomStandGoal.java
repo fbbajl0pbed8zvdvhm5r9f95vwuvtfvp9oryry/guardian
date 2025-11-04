@@ -7,9 +7,9 @@ public class RandomStandGoal extends Goal {
     private final AbstractHorse horse;
     private int nextStand;
 
-    public RandomStandGoal(AbstractHorse abstractHorse) {
-        this.horse = abstractHorse;
-        this.resetStandInterval(abstractHorse);
+    public RandomStandGoal(final AbstractHorse horse) {
+        this.horse = horse;
+        this.resetStandInterval(horse);
     }
 
     @Override
@@ -19,9 +19,9 @@ public class RandomStandGoal extends Goal {
     }
 
     private void playStandSound() {
-        SoundEvent soundEvent = this.horse.getAmbientStandSound();
-        if (soundEvent != null) {
-            this.horse.playSound(soundEvent);
+        SoundEvent ambientStandSound = this.horse.getAmbientStandSound();
+        if (ambientStandSound != null) {
+            this.horse.playSound(ambientStandSound);
         }
     }
 
@@ -41,8 +41,8 @@ public class RandomStandGoal extends Goal {
         }
     }
 
-    private void resetStandInterval(AbstractHorse abstractHorse) {
-        this.nextStand = -abstractHorse.getAmbientStandInterval();
+    private void resetStandInterval(final AbstractHorse horse) {
+        this.nextStand = -horse.getAmbientStandInterval();
     }
 
     @Override

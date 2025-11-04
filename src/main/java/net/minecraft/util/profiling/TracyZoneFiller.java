@@ -35,33 +35,33 @@ public class TracyZoneFiller implements ProfilerFiller {
     }
 
     @Override
-    public void push(String string) {
-        String string2 = "";
-        String string3 = "";
-        int i = 0;
+    public void push(final String name) {
+        String function = "";
+        String file = "";
+        int line = 0;
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            Optional<StackFrame> optional = STACK_WALKER.walk(
-                stream -> stream.filter(
-                        stackFramex -> stackFramex.getDeclaringClass() != TracyZoneFiller.class
-                            && stackFramex.getDeclaringClass() != ProfilerFiller.CombinedProfileFiller.class
+            Optional<StackFrame> result = STACK_WALKER.walk(
+                s -> s.filter(
+                        framex -> framex.getDeclaringClass() != TracyZoneFiller.class
+                            && framex.getDeclaringClass() != ProfilerFiller.CombinedProfileFiller.class
                     )
                     .findFirst()
             );
-            if (optional.isPresent()) {
-                StackFrame stackFrame = optional.get();
-                string2 = stackFrame.getMethodName();
-                string3 = stackFrame.getFileName();
-                i = stackFrame.getLineNumber();
+            if (result.isPresent()) {
+                StackFrame frame = result.get();
+                function = frame.getMethodName();
+                file = frame.getFileName();
+                line = frame.getLineNumber();
             }
         }
 
-        com.mojang.jtracy.Zone zone = TracyClient.beginZone(string, string2, string3, i);
+        com.mojang.jtracy.Zone zone = TracyClient.beginZone(name, function, file, line);
         this.activeZones.add(zone);
     }
 
     @Override
-    public void push(Supplier<String> supplier) {
-        this.push(supplier.get());
+    public void push(final Supplier<String> name) {
+        this.push(name.get());
     }
 
     @Override
@@ -75,29 +75,29 @@ public class TracyZoneFiller implements ProfilerFiller {
     }
 
     @Override
-    public void popPush(String string) {
+    public void popPush(final String name) {
         this.pop();
-        this.push(string);
+        this.push(name);
     }
 
     @Override
-    public void popPush(Supplier<String> supplier) {
+    public void popPush(final Supplier<String> name) {
         this.pop();
-        this.push(supplier.get());
+        this.push(name.get());
     }
 
     @Override
-    public void markForCharting(MetricCategory metricCategory) {
+    public void markForCharting(final MetricCategory category) {
     }
 
     @Override
-    public void incrementCounter(String string, int i) {
-        this.plots.computeIfAbsent(string, string2 -> new TracyZoneFiller.PlotAndValue(this.name + " " + string)).add(i);
+    public void incrementCounter(final String name, final int amount) {
+        this.plots.computeIfAbsent(name, s -> new TracyZoneFiller.PlotAndValue(this.name + " " + name)).add(amount);
     }
 
     @Override
-    public void incrementCounter(Supplier<String> supplier, int i) {
-        this.incrementCounter(supplier.get(), i);
+    public void incrementCounter(final Supplier<String> name, final int amount) {
+        this.incrementCounter(name.get(), amount);
     }
 
     private com.mojang.jtracy.Zone activeZone() {
@@ -105,36 +105,36 @@ public class TracyZoneFiller implements ProfilerFiller {
     }
 
     @Override
-    public void addZoneText(String string) {
-        this.activeZone().addText(string);
+    public void addZoneText(final String text) {
+        this.activeZone().addText(text);
     }
 
     @Override
-    public void addZoneValue(long l) {
-        this.activeZone().addValue(l);
+    public void addZoneValue(final long value) {
+        this.activeZone().addValue(value);
     }
 
     @Override
-    public void setZoneColor(int i) {
-        this.activeZone().setColor(i);
+    public void setZoneColor(final int color) {
+        this.activeZone().setColor(color);
     }
 
-    static final class PlotAndValue {
+    private static final class PlotAndValue {
         private final Plot plot;
         private int value;
 
-        PlotAndValue(String string) {
-            this.plot = TracyClient.createPlot(string);
+        private PlotAndValue(final String name) {
+            this.plot = TracyClient.createPlot(name);
             this.value = 0;
         }
 
-        void set(int i) {
-            this.value = i;
-            this.plot.setValue(i);
+        void set(final int value) {
+            this.value = value;
+            this.plot.setValue(value);
         }
 
-        void add(int i) {
-            this.set(this.value + i);
+        void add(final int amount) {
+            this.set(this.value + amount);
         }
     }
 }

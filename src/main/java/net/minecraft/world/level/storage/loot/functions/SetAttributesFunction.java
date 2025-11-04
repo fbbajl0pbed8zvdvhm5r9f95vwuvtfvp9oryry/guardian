@@ -8,12 +8,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -27,22 +27,22 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public class SetAttributesFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetAttributesFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    SetAttributesFunction.Modifier.CODEC.listOf().fieldOf("modifiers").forGetter(setAttributesFunction -> setAttributesFunction.modifiers),
-                    Codec.BOOL.optionalFieldOf("replace", true).forGetter(setAttributesFunction -> setAttributesFunction.replace)
+                i.group(
+                    SetAttributesFunction.Modifier.CODEC.listOf().fieldOf("modifiers").forGetter(f -> f.modifiers),
+                    Codec.BOOL.optionalFieldOf("replace", true).forGetter(f -> f.replace)
                 )
             )
-            .apply(instance, SetAttributesFunction::new)
+            .apply(i, SetAttributesFunction::new)
     );
     private final List<SetAttributesFunction.Modifier> modifiers;
     private final boolean replace;
 
-    SetAttributesFunction(List<LootItemCondition> list, List<SetAttributesFunction.Modifier> list2, boolean bl) {
-        super(list);
-        this.modifiers = List.copyOf(list2);
-        this.replace = bl;
+    private SetAttributesFunction(final List<LootItemCondition> predicates, final List<SetAttributesFunction.Modifier> modifiers, final boolean replace) {
+        super(predicates);
+        this.modifiers = List.copyOf(modifiers);
+        this.replace = replace;
     }
 
     @Override
@@ -52,41 +52,37 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return this.modifiers.stream().flatMap(modifier -> modifier.amount.getReferencedContextParams().stream()).collect(ImmutableSet.toImmutableSet());
+        return this.modifiers.stream().flatMap(m -> m.amount.getReferencedContextParams().stream()).collect(ImmutableSet.toImmutableSet());
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         if (this.replace) {
-            itemStack.set(DataComponents.ATTRIBUTE_MODIFIERS, this.updateModifiers(lootContext, ItemAttributeModifiers.EMPTY));
+            itemStack.set(DataComponents.ATTRIBUTE_MODIFIERS, this.updateModifiers(context, ItemAttributeModifiers.EMPTY));
         } else {
-            itemStack.update(
-                DataComponents.ATTRIBUTE_MODIFIERS,
-                ItemAttributeModifiers.EMPTY,
-                itemAttributeModifiers -> this.updateModifiers(lootContext, itemAttributeModifiers)
-            );
+            itemStack.update(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY, itemModifiers -> this.updateModifiers(context, itemModifiers));
         }
 
         return itemStack;
     }
 
-    private ItemAttributeModifiers updateModifiers(LootContext lootContext, ItemAttributeModifiers itemAttributeModifiers) {
-        RandomSource randomSource = lootContext.getRandom();
+    private ItemAttributeModifiers updateModifiers(final LootContext context, ItemAttributeModifiers itemModifiers) {
+        RandomSource random = context.getRandom();
 
         for (SetAttributesFunction.Modifier modifier : this.modifiers) {
-            EquipmentSlotGroup equipmentSlotGroup = Util.getRandom(modifier.slots, randomSource);
-            itemAttributeModifiers = itemAttributeModifiers.withModifierAdded(
-                modifier.attribute, new AttributeModifier(modifier.id, modifier.amount.getFloat(lootContext), modifier.operation), equipmentSlotGroup
+            EquipmentSlotGroup slot = Util.getRandom(modifier.slots, random);
+            itemModifiers = itemModifiers.withModifierAdded(
+                modifier.attribute, new AttributeModifier(modifier.id, modifier.amount.getFloat(context), modifier.operation), slot
             );
         }
 
-        return itemAttributeModifiers;
+        return itemModifiers;
     }
 
     public static SetAttributesFunction.ModifierBuilder modifier(
-        ResourceLocation resourceLocation, Holder<Attribute> holder, AttributeModifier.Operation operation, NumberProvider numberProvider
+        final Identifier id, final Holder<Attribute> attribute, final AttributeModifier.Operation operation, final NumberProvider amount
     ) {
-        return new SetAttributesFunction.ModifierBuilder(resourceLocation, holder, operation, numberProvider);
+        return new SetAttributesFunction.ModifierBuilder(id, attribute, operation, amount);
     }
 
     public static SetAttributesFunction.Builder setAttributes() {
@@ -97,8 +93,8 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         private final boolean replace;
         private final List<SetAttributesFunction.Modifier> modifiers = Lists.newArrayList();
 
-        public Builder(boolean bl) {
-            this.replace = bl;
+        public Builder(final boolean replace) {
+            this.replace = replace;
         }
 
         public Builder() {
@@ -109,8 +105,8 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
             return this;
         }
 
-        public SetAttributesFunction.Builder withModifier(SetAttributesFunction.ModifierBuilder modifierBuilder) {
-            this.modifiers.add(modifierBuilder.build());
+        public SetAttributesFunction.Builder withModifier(final SetAttributesFunction.ModifierBuilder modifier) {
+            this.modifiers.add(modifier.build());
             return this;
         }
 
@@ -120,40 +116,38 @@ public class SetAttributesFunction extends LootItemConditionalFunction {
         }
     }
 
-    record Modifier(
-        ResourceLocation id, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount, List<EquipmentSlotGroup> slots
+    private record Modifier(
+        Identifier id, Holder<Attribute> attribute, AttributeModifier.Operation operation, NumberProvider amount, List<EquipmentSlotGroup> slots
     ) {
         private static final Codec<List<EquipmentSlotGroup>> SLOTS_CODEC = ExtraCodecs.nonEmptyList(ExtraCodecs.compactListCodec(EquipmentSlotGroup.CODEC));
         public static final Codec<SetAttributesFunction.Modifier> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("id").forGetter(SetAttributesFunction.Modifier::id),
+            i -> i.group(
+                    Identifier.CODEC.fieldOf("id").forGetter(SetAttributesFunction.Modifier::id),
                     Attribute.CODEC.fieldOf("attribute").forGetter(SetAttributesFunction.Modifier::attribute),
                     AttributeModifier.Operation.CODEC.fieldOf("operation").forGetter(SetAttributesFunction.Modifier::operation),
                     NumberProviders.CODEC.fieldOf("amount").forGetter(SetAttributesFunction.Modifier::amount),
                     SLOTS_CODEC.fieldOf("slot").forGetter(SetAttributesFunction.Modifier::slots)
                 )
-                .apply(instance, SetAttributesFunction.Modifier::new)
+                .apply(i, SetAttributesFunction.Modifier::new)
         );
     }
 
     public static class ModifierBuilder {
-        private final ResourceLocation id;
+        private final Identifier id;
         private final Holder<Attribute> attribute;
         private final AttributeModifier.Operation operation;
         private final NumberProvider amount;
         private final Set<EquipmentSlotGroup> slots = EnumSet.noneOf(EquipmentSlotGroup.class);
 
-        public ModifierBuilder(
-            ResourceLocation resourceLocation, Holder<Attribute> holder, AttributeModifier.Operation operation, NumberProvider numberProvider
-        ) {
-            this.id = resourceLocation;
-            this.attribute = holder;
+        public ModifierBuilder(final Identifier id, final Holder<Attribute> attribute, final AttributeModifier.Operation operation, final NumberProvider amount) {
+            this.id = id;
+            this.attribute = attribute;
             this.operation = operation;
-            this.amount = numberProvider;
+            this.amount = amount;
         }
 
-        public SetAttributesFunction.ModifierBuilder forSlot(EquipmentSlotGroup equipmentSlotGroup) {
-            this.slots.add(equipmentSlotGroup);
+        public SetAttributesFunction.ModifierBuilder forSlot(final EquipmentSlotGroup slot) {
+            this.slots.add(slot);
             return this;
         }
 

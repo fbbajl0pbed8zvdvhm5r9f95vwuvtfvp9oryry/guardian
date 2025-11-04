@@ -16,10 +16,10 @@ public class LevelLightEngine implements LightEventListener {
     private final @Nullable LightEngine<?, ?> blockEngine;
     private final @Nullable LightEngine<?, ?> skyEngine;
 
-    public LevelLightEngine(LightChunkGetter lightChunkGetter, boolean bl, boolean bl2) {
-        this.levelHeightAccessor = lightChunkGetter.getLevel();
-        this.blockEngine = bl ? new BlockLightEngine(lightChunkGetter) : null;
-        this.skyEngine = bl2 ? new SkyLightEngine(lightChunkGetter) : null;
+    public LevelLightEngine(final LightChunkGetter chunkSource, final boolean hasBlockLight, final boolean hasSkyLight) {
+        this.levelHeightAccessor = chunkSource.getLevel();
+        this.blockEngine = hasBlockLight ? new BlockLightEngine(chunkSource) : null;
+        this.skyEngine = hasSkyLight ? new SkyLightEngine(chunkSource) : null;
     }
 
     private LevelLightEngine() {
@@ -29,13 +29,13 @@ public class LevelLightEngine implements LightEventListener {
     }
 
     @Override
-    public void checkBlock(BlockPos blockPos) {
+    public void checkBlock(final BlockPos pos) {
         if (this.blockEngine != null) {
-            this.blockEngine.checkBlock(blockPos);
+            this.blockEngine.checkBlock(pos);
         }
 
         if (this.skyEngine != null) {
-            this.skyEngine.checkBlock(blockPos);
+            this.skyEngine.checkBlock(pos);
         }
     }
 
@@ -46,111 +46,112 @@ public class LevelLightEngine implements LightEventListener {
 
     @Override
     public int runLightUpdates() {
-        int i = 0;
+        int count = 0;
         if (this.blockEngine != null) {
-            i += this.blockEngine.runLightUpdates();
+            count += this.blockEngine.runLightUpdates();
         }
 
         if (this.skyEngine != null) {
-            i += this.skyEngine.runLightUpdates();
+            count += this.skyEngine.runLightUpdates();
         }
 
-        return i;
+        return count;
     }
 
     @Override
-    public void updateSectionStatus(SectionPos sectionPos, boolean bl) {
+    public void updateSectionStatus(final SectionPos pos, final boolean sectionEmpty) {
         if (this.blockEngine != null) {
-            this.blockEngine.updateSectionStatus(sectionPos, bl);
+            this.blockEngine.updateSectionStatus(pos, sectionEmpty);
         }
 
         if (this.skyEngine != null) {
-            this.skyEngine.updateSectionStatus(sectionPos, bl);
-        }
-    }
-
-    @Override
-    public void setLightEnabled(ChunkPos chunkPos, boolean bl) {
-        if (this.blockEngine != null) {
-            this.blockEngine.setLightEnabled(chunkPos, bl);
-        }
-
-        if (this.skyEngine != null) {
-            this.skyEngine.setLightEnabled(chunkPos, bl);
+            this.skyEngine.updateSectionStatus(pos, sectionEmpty);
         }
     }
 
     @Override
-    public void propagateLightSources(ChunkPos chunkPos) {
+    public void setLightEnabled(final ChunkPos pos, final boolean enable) {
         if (this.blockEngine != null) {
-            this.blockEngine.propagateLightSources(chunkPos);
+            this.blockEngine.setLightEnabled(pos, enable);
         }
 
         if (this.skyEngine != null) {
-            this.skyEngine.propagateLightSources(chunkPos);
+            this.skyEngine.setLightEnabled(pos, enable);
         }
     }
 
-    public LayerLightEventListener getLayerListener(LightLayer lightLayer) {
-        if (lightLayer == LightLayer.BLOCK) {
+    @Override
+    public void propagateLightSources(final ChunkPos pos) {
+        if (this.blockEngine != null) {
+            this.blockEngine.propagateLightSources(pos);
+        }
+
+        if (this.skyEngine != null) {
+            this.skyEngine.propagateLightSources(pos);
+        }
+    }
+
+    public LayerLightEventListener getLayerListener(final LightLayer layer) {
+        if (layer == LightLayer.BLOCK) {
             return this.blockEngine == null ? LayerLightEventListener.DummyLightLayerEventListener.INSTANCE : this.blockEngine;
         } else {
             return this.skyEngine == null ? LayerLightEventListener.DummyLightLayerEventListener.INSTANCE : this.skyEngine;
         }
     }
 
-    public String getDebugData(LightLayer lightLayer, SectionPos sectionPos) {
-        if (lightLayer == LightLayer.BLOCK) {
+    public String getDebugData(final LightLayer layer, final SectionPos pos) {
+        if (layer == LightLayer.BLOCK) {
             if (this.blockEngine != null) {
-                return this.blockEngine.getDebugData(sectionPos.asLong());
+                return this.blockEngine.getDebugData(pos.asLong());
             }
         } else if (this.skyEngine != null) {
-            return this.skyEngine.getDebugData(sectionPos.asLong());
+            return this.skyEngine.getDebugData(pos.asLong());
         }
 
         return "n/a";
     }
 
-    public LayerLightSectionStorage.SectionType getDebugSectionType(LightLayer lightLayer, SectionPos sectionPos) {
-        if (lightLayer == LightLayer.BLOCK) {
+    public LayerLightSectionStorage.SectionType getDebugSectionType(final LightLayer layer, final SectionPos pos) {
+        if (layer == LightLayer.BLOCK) {
             if (this.blockEngine != null) {
-                return this.blockEngine.getDebugSectionType(sectionPos.asLong());
+                return this.blockEngine.getDebugSectionType(pos.asLong());
             }
         } else if (this.skyEngine != null) {
-            return this.skyEngine.getDebugSectionType(sectionPos.asLong());
+            return this.skyEngine.getDebugSectionType(pos.asLong());
         }
 
         return LayerLightSectionStorage.SectionType.EMPTY;
     }
 
-    public void queueSectionData(LightLayer lightLayer, SectionPos sectionPos, @Nullable DataLayer dataLayer) {
-        if (lightLayer == LightLayer.BLOCK) {
+    public void queueSectionData(final LightLayer layer, final SectionPos pos, final @Nullable DataLayer data) {
+        if (layer == LightLayer.BLOCK) {
             if (this.blockEngine != null) {
-                this.blockEngine.queueSectionData(sectionPos.asLong(), dataLayer);
+                this.blockEngine.queueSectionData(pos.asLong(), data);
             }
         } else if (this.skyEngine != null) {
-            this.skyEngine.queueSectionData(sectionPos.asLong(), dataLayer);
+            this.skyEngine.queueSectionData(pos.asLong(), data);
         }
     }
 
-    public void retainData(ChunkPos chunkPos, boolean bl) {
+    public void retainData(final ChunkPos pos, final boolean retain) {
         if (this.blockEngine != null) {
-            this.blockEngine.retainData(chunkPos, bl);
+            this.blockEngine.retainData(pos, retain);
         }
 
         if (this.skyEngine != null) {
-            this.skyEngine.retainData(chunkPos, bl);
+            this.skyEngine.retainData(pos, retain);
         }
     }
 
-    public int getRawBrightness(BlockPos blockPos, int i) {
-        int j = this.skyEngine == null ? 0 : this.skyEngine.getLightValue(blockPos) - i;
-        int k = this.blockEngine == null ? 0 : this.blockEngine.getLightValue(blockPos);
-        return Math.max(k, j);
+    public int getRawBrightness(final BlockPos pos, final int skyDampen) {
+        int skyLight = this.skyEngine == null ? 0 : this.skyEngine.getLightValue(pos) - skyDampen;
+        int blockLight = this.blockEngine == null ? 0 : this.blockEngine.getLightValue(pos);
+        return Math.max(blockLight, skyLight);
     }
 
-    public boolean lightOnInColumn(long l) {
-        return this.blockEngine == null || this.blockEngine.storage.lightOnInColumn(l) && (this.skyEngine == null || this.skyEngine.storage.lightOnInColumn(l));
+    public boolean lightOnInColumn(final long sectionZeroNode) {
+        return this.blockEngine == null
+            || this.blockEngine.storage.lightOnInColumn(sectionZeroNode) && (this.skyEngine == null || this.skyEngine.storage.lightOnInColumn(sectionZeroNode));
     }
 
     public int getLightSectionCount() {

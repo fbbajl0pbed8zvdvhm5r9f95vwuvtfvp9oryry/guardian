@@ -11,13 +11,13 @@ public enum Quadrant {
     R180(2),
     R270(3);
 
-    public static final Codec<Quadrant> CODEC = Codec.INT.comapFlatMap(integer -> {
-        return switch (Mth.positiveModulo(integer, 360)) {
+    public static final Codec<Quadrant> CODEC = Codec.INT.comapFlatMap(degrees -> {
+        return switch (Mth.positiveModulo(degrees, 360)) {
             case 0 -> DataResult.success(R0);
             case 90 -> DataResult.success(R90);
             case 180 -> DataResult.success(R180);
             case 270 -> DataResult.success(R270);
-            default -> DataResult.error(() -> "Invalid rotation " + integer + " found, only 0/90/180/270 allowed");
+            default -> DataResult.error(() -> "Invalid rotation " + degrees + " found, only 0/90/180/270 allowed");
         };
     }, quadrant -> {
         return switch (quadrant) {
@@ -29,23 +29,23 @@ public enum Quadrant {
     });
     public final int shift;
 
-    Quadrant(final int i) {
-        this.shift = i;
+    Quadrant(final int shift) {
+        this.shift = shift;
     }
 
     @Deprecated
-    public static Quadrant parseJson(int i) {
-        return switch (Mth.positiveModulo(i, 360)) {
+    public static Quadrant parseJson(final int degrees) {
+        return switch (Mth.positiveModulo(degrees, 360)) {
             case 0 -> R0;
             case 90 -> R90;
             case 180 -> R180;
             case 270 -> R270;
-            default -> throw new JsonParseException("Invalid rotation " + i + " found, only 0/90/180/270 allowed");
+            default -> throw new JsonParseException("Invalid rotation " + degrees + " found, only 0/90/180/270 allowed");
         };
     }
 
-    public int rotateVertexIndex(int i) {
-        return (i + this.shift) % 4;
+    public int rotateVertexIndex(final int index) {
+        return (index + this.shift) % 4;
     }
 }
 

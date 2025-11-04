@@ -8,8 +8,6 @@ import java.nio.file.Path;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.FileUtil;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,8 +26,10 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -57,60 +57,66 @@ public class EditWorldScreen extends Screen {
     private final LevelStorageSource.LevelStorageAccess levelAccess;
     private final EditBox nameEdit;
 
-    public static EditWorldScreen create(Minecraft minecraft, LevelStorageSource.LevelStorageAccess levelStorageAccess, BooleanConsumer booleanConsumer) throws IOException {
-        LevelSummary levelSummary = levelStorageAccess.getSummary(levelStorageAccess.getDataTag());
-        return new EditWorldScreen(minecraft, levelStorageAccess, levelSummary.getLevelName(), booleanConsumer);
+    public static EditWorldScreen create(final Minecraft minecraft, final LevelStorageSource.LevelStorageAccess levelAccess, final BooleanConsumer callback) throws IOException {
+        LevelSummary summary = levelAccess.getSummary(levelAccess.getDataTag());
+        return new EditWorldScreen(minecraft, levelAccess, summary.getLevelName(), callback);
     }
 
-    private EditWorldScreen(Minecraft minecraft, LevelStorageSource.LevelStorageAccess levelStorageAccess, String string, BooleanConsumer booleanConsumer) {
+    private EditWorldScreen(
+        final Minecraft minecraft, final LevelStorageSource.LevelStorageAccess levelAccess, final String name, final BooleanConsumer callback
+    ) {
         super(Component.translatable("selectWorld.edit.title"));
-        this.callback = booleanConsumer;
-        this.levelAccess = levelStorageAccess;
+        this.callback = callback;
+        this.levelAccess = levelAccess;
         Font font = minecraft.font;
         this.layout.addChild(new SpacerElement(200, 20));
         this.layout.addChild(new StringWidget(NAME_LABEL, font));
         this.nameEdit = this.layout.addChild(new EditBox(font, 200, 20, NAME_LABEL));
-        this.nameEdit.setValue(string);
-        LinearLayout linearLayout = LinearLayout.horizontal().spacing(4);
-        Button button = linearLayout.addChild(Button.builder(SAVE_BUTTON, buttonx -> this.onRename(this.nameEdit.getValue())).width(98).build());
-        linearLayout.addChild(Button.builder(CommonComponents.GUI_CANCEL, buttonx -> this.onClose()).width(98).build());
-        this.nameEdit.setResponder(stringx -> button.active = !StringUtil.isBlank(stringx));
-        this.layout.addChild(Button.builder(RESET_ICON_BUTTON, buttonx -> {
-            levelStorageAccess.getIconFile().ifPresent(path -> FileUtils.deleteQuietly(path.toFile()));
-            buttonx.active = false;
-        }).width(200).build()).active = levelStorageAccess.getIconFile().filter(path -> Files.isRegularFile(path)).isPresent();
+        this.nameEdit.setValue(name);
+        LinearLayout bottomButtonRow = LinearLayout.horizontal().spacing(4);
+        Button renameButton = bottomButtonRow.addChild(Button.builder(SAVE_BUTTON, button -> this.onRename(this.nameEdit.getValue())).width(98).build());
+        bottomButtonRow.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).width(98).build());
+        this.nameEdit.setResponder(newName -> renameButton.active = !StringUtil.isBlank(newName));
+        this.layout.addChild(Button.builder(RESET_ICON_BUTTON, button -> {
+            levelAccess.getIconFile().ifPresent(p -> FileUtils.deleteQuietly(p.toFile()));
+            button.active = false;
+        }).width(200).build()).active = levelAccess.getIconFile().filter(x$0 -> Files.isRegularFile(x$0)).isPresent();
         this.layout
-            .addChild(
-                Button.builder(FOLDER_BUTTON, buttonx -> Util.getPlatform().openPath(levelStorageAccess.getLevelPath(LevelResource.ROOT))).width(200).build()
-            );
-        this.layout.addChild(Button.builder(BACKUP_BUTTON, buttonx -> {
-            boolean bl = makeBackupAndShowToast(levelStorageAccess);
-            this.callback.accept(!bl);
+            .addChild(Button.builder(FOLDER_BUTTON, button -> Util.getPlatform().openPath(levelAccess.getLevelPath(LevelResource.ROOT))).width(200).build());
+        this.layout.addChild(Button.builder(BACKUP_BUTTON, button -> {
+            boolean success = makeBackupAndShowToast(levelAccess);
+            this.callback.accept(!success);
         }).width(200).build());
-        this.layout.addChild(Button.builder(BACKUP_FOLDER_BUTTON, buttonx -> {
-            LevelStorageSource levelStorageSource = minecraft.getLevelSource();
-            Path path = levelStorageSource.getBackupPath();
+        this.layout.addChild(Button.builder(BACKUP_FOLDER_BUTTON, button -> {
+            LevelStorageSource levelSource = minecraft.getLevelSource();
+            Path path = levelSource.getBackupPath();
 
             try {
                 FileUtil.createDirectoriesSafe(path);
-            } catch (IOException iOException) {
-                throw new RuntimeException(iOException);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
 
             Util.getPlatform().openPath(path);
         }).width(200).build());
         this.layout
-            .addChild(Button.builder(OPTIMIZE_BUTTON, buttonx -> minecraft.setScreen(new BackupConfirmScreen(() -> minecraft.setScreen(this), (bl, bl2) -> {
-                if (bl) {
-                    makeBackupAndShowToast(levelStorageAccess);
-                }
+            .addChild(
+                Button.builder(
+                        OPTIMIZE_BUTTON, button -> minecraft.setScreen(new BackupConfirmScreen(() -> minecraft.setScreen(this), (backup, eraseCache) -> {
+                            if (backup) {
+                                makeBackupAndShowToast(levelAccess);
+                            }
 
-                minecraft.setScreen(OptimizeWorldScreen.create(minecraft, this.callback, minecraft.getFixerUpper(), levelStorageAccess, bl2));
-            }, OPTIMIZE_TITLE, OPTIMIIZE_DESCRIPTION, OPTIMIIZE_CONFIRMATION, true))).width(200).build());
+                            minecraft.setScreen(OptimizeWorldScreen.create(minecraft, this.callback, minecraft.getFixerUpper(), levelAccess, eraseCache));
+                        }, OPTIMIZE_TITLE, OPTIMIIZE_DESCRIPTION, OPTIMIIZE_CONFIRMATION, true))
+                    )
+                    .width(200)
+                    .build()
+            );
         this.layout.addChild(new SpacerElement(200, 20));
-        this.layout.addChild(linearLayout);
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.addChild(bottomButtonRow);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
     }
 
@@ -131,13 +137,13 @@ public class EditWorldScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (this.nameEdit.isFocused() && keyEvent.isConfirmation()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.nameEdit.isFocused() && event.isConfirmation()) {
             this.onRename(this.nameEdit.getValue());
             this.onClose();
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
@@ -146,44 +152,44 @@ public class EditWorldScreen extends Screen {
         this.callback.accept(false);
     }
 
-    private void onRename(String string) {
+    private void onRename(final String newName) {
         try {
-            this.levelAccess.renameLevel(string);
-        } catch (IOException | NbtException | ReportedNbtException exception) {
-            LOGGER.error("Failed to access world '{}'", this.levelAccess.getLevelId(), exception);
+            this.levelAccess.renameLevel(newName);
+        } catch (IOException | NbtException | ReportedNbtException e) {
+            LOGGER.error("Failed to access world '{}'", this.levelAccess.getLevelId(), e);
             SystemToast.onWorldAccessFailure(this.minecraft, this.levelAccess.getLevelId());
         }
 
         this.callback.accept(true);
     }
 
-    public static boolean makeBackupAndShowToast(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
-        long l = 0L;
-        IOException iOException = null;
+    public static boolean makeBackupAndShowToast(final LevelStorageSource.LevelStorageAccess access) {
+        long size = 0L;
+        IOException exception = null;
 
         try {
-            l = levelStorageAccess.makeWorldBackup();
-        } catch (IOException iOException2) {
-            iOException = iOException2;
+            size = access.makeWorldBackup();
+        } catch (IOException e) {
+            exception = e;
         }
 
-        if (iOException != null) {
-            Component component = Component.translatable("selectWorld.edit.backupFailed");
-            Component component2 = Component.literal(iOException.getMessage());
-            Minecraft.getInstance().getToastManager().addToast(new SystemToast(SystemToast.SystemToastId.WORLD_BACKUP, component, component2));
+        if (exception != null) {
+            Component title = Component.translatable("selectWorld.edit.backupFailed");
+            Component message = Component.literal(exception.getMessage());
+            Minecraft.getInstance().getToastManager().addToast(new SystemToast(SystemToast.SystemToastId.WORLD_BACKUP, title, message));
             return false;
         } else {
-            Component component3 = Component.translatable("selectWorld.edit.backupCreated", levelStorageAccess.getLevelId());
-            Component component4 = Component.translatable("selectWorld.edit.backupSize", Mth.ceil(l / 1048576.0));
-            Minecraft.getInstance().getToastManager().addToast(new SystemToast(SystemToast.SystemToastId.WORLD_BACKUP, component3, component4));
+            Component title = Component.translatable("selectWorld.edit.backupCreated", access.getLevelId());
+            Component message = Component.translatable("selectWorld.edit.backupSize", Mth.ceil(size / 1048576.0));
+            Minecraft.getInstance().getToastManager().addToast(new SystemToast(SystemToast.SystemToastId.WORLD_BACKUP, title, message));
             return true;
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 15, -1);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 15, -1);
     }
 }
 

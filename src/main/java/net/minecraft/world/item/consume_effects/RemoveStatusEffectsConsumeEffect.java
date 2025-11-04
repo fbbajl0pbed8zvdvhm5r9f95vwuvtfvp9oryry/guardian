@@ -16,17 +16,15 @@ import net.minecraft.world.level.Level;
 
 public record RemoveStatusEffectsConsumeEffect(HolderSet<MobEffect> effects) implements ConsumeEffect {
     public static final MapCodec<RemoveStatusEffectsConsumeEffect> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                RegistryCodecs.homogeneousList(Registries.MOB_EFFECT).fieldOf("effects").forGetter(RemoveStatusEffectsConsumeEffect::effects)
-            )
-            .apply(instance, RemoveStatusEffectsConsumeEffect::new)
+        i -> i.group(RegistryCodecs.homogeneousList(Registries.MOB_EFFECT).fieldOf("effects").forGetter(RemoveStatusEffectsConsumeEffect::effects))
+            .apply(i, RemoveStatusEffectsConsumeEffect::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, RemoveStatusEffectsConsumeEffect> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.holderSet(Registries.MOB_EFFECT), RemoveStatusEffectsConsumeEffect::effects, RemoveStatusEffectsConsumeEffect::new
     );
 
-    public RemoveStatusEffectsConsumeEffect(Holder<MobEffect> holder) {
-        this(HolderSet.direct(holder));
+    public RemoveStatusEffectsConsumeEffect(final Holder<MobEffect> only) {
+        this(HolderSet.direct(only));
     }
 
     @Override
@@ -35,16 +33,16 @@ public record RemoveStatusEffectsConsumeEffect(HolderSet<MobEffect> effects) imp
     }
 
     @Override
-    public boolean apply(Level level, ItemStack itemStack, LivingEntity livingEntity) {
-        boolean bl = false;
+    public boolean apply(final Level level, final ItemStack stack, final LivingEntity user) {
+        boolean hasRemovedAny = false;
 
-        for (Holder<MobEffect> holder : this.effects) {
-            if (livingEntity.removeEffect(holder)) {
-                bl = true;
+        for (Holder<MobEffect> effect : this.effects) {
+            if (user.removeEffect(effect)) {
+                hasRemovedAny = true;
             }
         }
 
-        return bl;
+        return hasRemovedAny;
     }
 }
 

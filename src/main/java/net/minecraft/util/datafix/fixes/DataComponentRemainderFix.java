@@ -14,31 +14,31 @@ public abstract class DataComponentRemainderFix extends DataFix {
     private final String componentId;
     private final String newComponentId;
 
-    public DataComponentRemainderFix(Schema schema, String string, String string2) {
-        this(schema, string, string2, string2);
+    public DataComponentRemainderFix(final Schema outputSchema, final String name, final String componentId) {
+        this(outputSchema, name, componentId, componentId);
     }
 
-    public DataComponentRemainderFix(Schema schema, String string, String string2, String string3) {
-        super(schema, false);
-        this.name = string;
-        this.componentId = string2;
-        this.newComponentId = string3;
+    public DataComponentRemainderFix(final Schema outputSchema, final String name, final String componentId, final String newComponentId) {
+        super(outputSchema, false);
+        this.name = name;
+        this.componentId = componentId;
+        this.newComponentId = newComponentId;
     }
 
     @Override
     public final TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.DATA_COMPONENTS);
-        return this.fixTypeEverywhereTyped(this.name, type, typed -> typed.update(DSL.remainderFinder(), dynamic -> {
-            Optional<? extends Dynamic<?>> optional = dynamic.get(this.componentId).result();
-            if (optional.isEmpty()) {
-                return dynamic;
+        Type<?> dataComponentsType = this.getInputSchema().getType(References.DATA_COMPONENTS);
+        return this.fixTypeEverywhereTyped(this.name, dataComponentsType, components -> components.update(DSL.remainderFinder(), remainder -> {
+            Optional<? extends Dynamic<?>> component = remainder.get(this.componentId).result();
+            if (component.isEmpty()) {
+                return remainder;
             }
 
-            Dynamic<?> dynamic2 = this.fixComponent((Dynamic<?>)optional.get());
-            return dynamic.remove(this.componentId).setFieldIfPresent(this.newComponentId, Optional.ofNullable(dynamic2));
+            Dynamic<?> newComponent = this.fixComponent((Dynamic<?>)component.get());
+            return remainder.remove(this.componentId).setFieldIfPresent(this.newComponentId, Optional.ofNullable(newComponent));
         }));
     }
 
-    protected abstract <T> @Nullable Dynamic<T> fixComponent(Dynamic<T> dynamic);
+    protected abstract <T> @Nullable Dynamic<T> fixComponent(Dynamic<T> input);
 }
 

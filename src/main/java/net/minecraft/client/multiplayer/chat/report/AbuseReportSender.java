@@ -12,17 +12,17 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ThrowingComponent;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public interface AbuseReportSender {
-    static AbuseReportSender create(ReportEnvironment reportEnvironment, UserApiService userApiService) {
-        return new AbuseReportSender.Services(reportEnvironment, userApiService);
+    static AbuseReportSender create(final ReportEnvironment environment, final UserApiService userApiService) {
+        return new AbuseReportSender.Services(environment, userApiService);
     }
 
-    CompletableFuture<Unit> send(UUID uUID, ReportType reportType, AbuseReport abuseReport);
+    CompletableFuture<Unit> send(UUID id, ReportType reportType, AbuseReport report);
 
     boolean isEnabled();
 
@@ -32,8 +32,8 @@ public interface AbuseReportSender {
 
     @Environment(EnvType.CLIENT)
     class SendException extends ThrowingComponent {
-        public SendException(Component component, Throwable throwable) {
-            super(component, throwable);
+        public SendException(final Component component, final Throwable cause) {
+            super(component, cause);
         }
     }
 
@@ -44,13 +44,13 @@ public interface AbuseReportSender {
         private static final Component JSON_ERROR_TEXT = Component.translatable("gui.abuseReport.send.json_error");
 
         @Override
-        public CompletableFuture<Unit> send(UUID uUID, ReportType reportType, AbuseReport abuseReport) {
+        public CompletableFuture<Unit> send(final UUID id, final ReportType reportType, final AbuseReport report) {
             return CompletableFuture.supplyAsync(
                 () -> {
-                    AbuseReportRequest abuseReportRequest = new AbuseReportRequest(
+                    AbuseReportRequest request = new AbuseReportRequest(
                         1,
-                        uUID,
-                        abuseReport,
+                        id,
+                        report,
                         this.environment.clientInfo(),
                         this.environment.thirdPartyServerInfo(),
                         this.environment.realmInfo(),
@@ -58,14 +58,14 @@ public interface AbuseReportSender {
                     );
 
                     try {
-                        this.userApiService.reportAbuse(abuseReportRequest);
+                        this.userApiService.reportAbuse(request);
                         return Unit.INSTANCE;
-                    } catch (MinecraftClientHttpException minecraftClientHttpException) {
-                        Component component = this.getHttpErrorDescription(minecraftClientHttpException);
-                        throw new CompletionException(new AbuseReportSender.SendException(component, minecraftClientHttpException));
-                    } catch (MinecraftClientException minecraftClientException) {
-                        Component component2 = this.getErrorDescription(minecraftClientException);
-                        throw new CompletionException(new AbuseReportSender.SendException(component2, minecraftClientException));
+                    } catch (MinecraftClientHttpException e) {
+                        Component description = this.getHttpErrorDescription(e);
+                        throw new CompletionException(new AbuseReportSender.SendException(description, e));
+                    } catch (MinecraftClientException e) {
+                        Component description = this.getErrorDescription(e);
+                        throw new CompletionException(new AbuseReportSender.SendException(description, e));
                     }
                 },
                 Util.ioPool()
@@ -77,12 +77,12 @@ public interface AbuseReportSender {
             return this.userApiService.canSendReports();
         }
 
-        private Component getHttpErrorDescription(MinecraftClientHttpException minecraftClientHttpException) {
-            return Component.translatable("gui.abuseReport.send.error_message", minecraftClientHttpException.getMessage());
+        private Component getHttpErrorDescription(final MinecraftClientHttpException e) {
+            return Component.translatable("gui.abuseReport.send.error_message", e.getMessage());
         }
 
-        private Component getErrorDescription(MinecraftClientException minecraftClientException) {
-            return switch (minecraftClientException.getType()) {
+        private Component getErrorDescription(final MinecraftClientException e) {
+            return switch (e.getType()) {
                 case SERVICE_UNAVAILABLE -> SERVICE_UNAVAILABLE_TEXT;
                 case HTTP_ERROR -> HTTP_ERROR_TEXT;
                 case JSON_ERROR -> JSON_ERROR_TEXT;

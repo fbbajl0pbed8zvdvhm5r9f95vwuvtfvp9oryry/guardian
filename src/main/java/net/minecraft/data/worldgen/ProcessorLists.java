@@ -5,8 +5,8 @@ import java.util.List;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.level.block.Block;
@@ -74,27 +74,27 @@ public class ProcessorLists {
     public static final ResourceKey<StructureProcessorList> TRAIL_RUINS_TOWER_TOP_ARCHAEOLOGY = createKey("trail_ruins_tower_top_archaeology");
     public static final ResourceKey<StructureProcessorList> TRIAL_CHAMBERS_COPPER_BULB_DEGRADATION = createKey("trial_chambers_copper_bulb_degradation");
 
-    private static ResourceKey<StructureProcessorList> createKey(String string) {
-        return ResourceKey.create(Registries.PROCESSOR_LIST, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<StructureProcessorList> createKey(final String name) {
+        return ResourceKey.create(Registries.PROCESSOR_LIST, Identifier.withDefaultNamespace(name));
     }
 
     private static void register(
-        BootstrapContext<StructureProcessorList> bootstrapContext, ResourceKey<StructureProcessorList> resourceKey, List<StructureProcessor> list
+        final BootstrapContext<StructureProcessorList> context, final ResourceKey<StructureProcessorList> id, final List<StructureProcessor> processors
     ) {
-        bootstrapContext.register(resourceKey, new StructureProcessorList(list));
+        context.register(id, new StructureProcessorList(processors));
     }
 
-    public static void bootstrap(BootstrapContext<StructureProcessorList> bootstrapContext) {
-        HolderGetter<Block> holderGetter = bootstrapContext.lookup(Registries.BLOCK);
-        ProcessorRule processorRule = new ProcessorRule(
+    public static void bootstrap(final BootstrapContext<StructureProcessorList> context) {
+        HolderGetter<Block> blocks = context.lookup(Registries.BLOCK);
+        ProcessorRule ADD_GILDED_BLACKSTONE = new ProcessorRule(
             new RandomBlockMatchTest(Blocks.BLACKSTONE, 0.01F), AlwaysTrueTest.INSTANCE, Blocks.GILDED_BLACKSTONE.defaultBlockState()
         );
-        ProcessorRule processorRule2 = new ProcessorRule(
+        ProcessorRule REMOVE_GILDED_BLACKSTONE = new ProcessorRule(
             new RandomBlockMatchTest(Blocks.GILDED_BLACKSTONE, 0.5F), AlwaysTrueTest.INSTANCE, Blocks.BLACKSTONE.defaultBlockState()
         );
-        register(bootstrapContext, EMPTY, ImmutableList.of());
+        register(context, EMPTY, ImmutableList.of());
         register(
-            bootstrapContext,
+            context,
             ZOMBIE_PLAINS,
             ImmutableList.of(
                 new RuleProcessor(
@@ -133,7 +133,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             ZOMBIE_SAVANNA,
             ImmutableList.of(
                 new RuleProcessor(
@@ -167,7 +167,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             ZOMBIE_SNOWY,
             ImmutableList.of(
                 new RuleProcessor(
@@ -204,7 +204,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             ZOMBIE_TAIGA,
             ImmutableList.of(
                 new RuleProcessor(
@@ -242,7 +242,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             ZOMBIE_DESERT,
             ImmutableList.of(
                 new RuleProcessor(
@@ -266,7 +266,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             MOSSIFY_10_PERCENT,
             ImmutableList.of(
                 new RuleProcessor(
@@ -279,7 +279,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             MOSSIFY_20_PERCENT,
             ImmutableList.of(
                 new RuleProcessor(
@@ -292,7 +292,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             MOSSIFY_70_PERCENT,
             ImmutableList.of(
                 new RuleProcessor(
@@ -305,7 +305,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             STREET_PLAINS,
             ImmutableList.of(
                 new RuleProcessor(
@@ -319,7 +319,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             STREET_SAVANNA,
             ImmutableList.of(
                 new RuleProcessor(
@@ -333,7 +333,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             STREET_SNOWY_OR_TAIGA,
             ImmutableList.of(
                 new RuleProcessor(
@@ -348,7 +348,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             FARM_PLAINS,
             ImmutableList.of(
                 new RuleProcessor(
@@ -361,7 +361,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             FARM_SAVANNA,
             ImmutableList.of(
                 new RuleProcessor(
@@ -372,7 +372,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             FARM_SNOWY,
             ImmutableList.of(
                 new RuleProcessor(
@@ -384,7 +384,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             FARM_TAIGA,
             ImmutableList.of(
                 new RuleProcessor(
@@ -396,7 +396,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             FARM_DESERT,
             ImmutableList.of(
                 new RuleProcessor(
@@ -407,9 +407,9 @@ public class ProcessorLists {
                 )
             )
         );
-        register(bootstrapContext, OUTPOST_ROT, ImmutableList.of(new BlockRotProcessor(0.05F)));
+        register(context, OUTPOST_ROT, ImmutableList.of(new BlockRotProcessor(0.05F)));
         register(
-            bootstrapContext,
+            context,
             BOTTOM_RAMPART,
             ImmutableList.of(
                 new RuleProcessor(
@@ -424,14 +424,14 @@ public class ProcessorLists {
                             AlwaysTrueTest.INSTANCE,
                             Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
                         ),
-                        processorRule2,
-                        processorRule
+                        REMOVE_GILDED_BLACKSTONE,
+                        ADD_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             TREASURE_ROOMS,
             ImmutableList.of(
                 new RuleProcessor(
@@ -446,14 +446,14 @@ public class ProcessorLists {
                             AlwaysTrueTest.INSTANCE,
                             Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
                         ),
-                        processorRule2,
-                        processorRule
+                        REMOVE_GILDED_BLACKSTONE,
+                        ADD_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             HOUSING,
             ImmutableList.of(
                 new RuleProcessor(
@@ -464,14 +464,14 @@ public class ProcessorLists {
                             Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
                         ),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.BLACKSTONE, 1.0E-4F), AlwaysTrueTest.INSTANCE, Blocks.AIR.defaultBlockState()),
-                        processorRule2,
-                        processorRule
+                        REMOVE_GILDED_BLACKSTONE,
+                        ADD_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             SIDE_WALL_DEGRADATION,
             ImmutableList.of(
                 new RuleProcessor(
@@ -484,14 +484,14 @@ public class ProcessorLists {
                             AlwaysTrueTest.INSTANCE,
                             Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
                         ),
-                        processorRule2,
-                        processorRule
+                        REMOVE_GILDED_BLACKSTONE,
+                        ADD_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             STABLE_DEGRADATION,
             ImmutableList.of(
                 new RuleProcessor(
@@ -502,14 +502,14 @@ public class ProcessorLists {
                             Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
                         ),
                         new ProcessorRule(new RandomBlockMatchTest(Blocks.BLACKSTONE, 1.0E-4F), AlwaysTrueTest.INSTANCE, Blocks.AIR.defaultBlockState()),
-                        processorRule2,
-                        processorRule
+                        REMOVE_GILDED_BLACKSTONE,
+                        ADD_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             BASTION_GENERIC_DEGRADATION,
             ImmutableList.of(
                 new RuleProcessor(
@@ -525,14 +525,14 @@ public class ProcessorLists {
                             AlwaysTrueTest.INSTANCE,
                             Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
                         ),
-                        processorRule2,
-                        processorRule
+                        REMOVE_GILDED_BLACKSTONE,
+                        ADD_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             RAMPART_DEGRADATION,
             ImmutableList.of(
                 new RuleProcessor(
@@ -556,14 +556,14 @@ public class ProcessorLists {
                             AlwaysTrueTest.INSTANCE,
                             Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
                         ),
-                        processorRule2,
-                        processorRule
+                        REMOVE_GILDED_BLACKSTONE,
+                        ADD_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             ENTRANCE_REPLACEMENT,
             ImmutableList.of(
                 new RuleProcessor(
@@ -576,14 +576,14 @@ public class ProcessorLists {
                             AlwaysTrueTest.INSTANCE,
                             Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS.defaultBlockState()
                         ),
-                        processorRule2,
-                        processorRule
+                        REMOVE_GILDED_BLACKSTONE,
+                        ADD_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             BRIDGE,
             ImmutableList.of(
                 new RuleProcessor(
@@ -599,7 +599,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             ROOF,
             ImmutableList.of(
                 new RuleProcessor(
@@ -620,7 +620,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             HIGH_WALL,
             ImmutableList.of(
                 new RuleProcessor(
@@ -636,13 +636,13 @@ public class ProcessorLists {
                         new ProcessorRule(
                             new RandomBlockMatchTest(Blocks.POLISHED_BLACKSTONE_BRICKS, 0.3F), AlwaysTrueTest.INSTANCE, Blocks.BLACKSTONE.defaultBlockState()
                         ),
-                        processorRule2
+                        REMOVE_GILDED_BLACKSTONE
                     )
                 )
             )
         );
         register(
-            bootstrapContext,
+            context,
             HIGH_RAMPART,
             ImmutableList.of(
                 new RuleProcessor(
@@ -658,15 +658,15 @@ public class ProcessorLists {
                             new AxisAlignedLinearPosTest(0.0F, 0.05F, 0, 100, Direction.Axis.Y),
                             Blocks.AIR.defaultBlockState()
                         ),
-                        processorRule2
+                        REMOVE_GILDED_BLACKSTONE
                     )
                 )
             )
         );
-        register(bootstrapContext, FOSSIL_ROT, ImmutableList.of(new BlockRotProcessor(0.9F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
-        register(bootstrapContext, FOSSIL_COAL, ImmutableList.of(new BlockRotProcessor(0.1F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
+        register(context, FOSSIL_ROT, ImmutableList.of(new BlockRotProcessor(0.9F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
+        register(context, FOSSIL_COAL, ImmutableList.of(new BlockRotProcessor(0.1F), new ProtectedBlockProcessor(BlockTags.FEATURES_CANNOT_REPLACE)));
         register(
-            bootstrapContext,
+            context,
             FOSSIL_DIAMONDS,
             ImmutableList.of(
                 new BlockRotProcessor(0.1F),
@@ -679,7 +679,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             ANCIENT_CITY_START_DEGRADATION,
             ImmutableList.of(
                 new RuleProcessor(
@@ -699,10 +699,10 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             ANCIENT_CITY_GENERIC_DEGRADATION,
             ImmutableList.of(
-                new BlockRotProcessor(holderGetter.getOrThrow(BlockTags.ANCIENT_CITY_REPLACEABLE), 0.95F),
+                new BlockRotProcessor(blocks.getOrThrow(BlockTags.ANCIENT_CITY_REPLACEABLE), 0.95F),
                 new RuleProcessor(
                     ImmutableList.of(
                         new ProcessorRule(
@@ -720,10 +720,10 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             ANCIENT_CITY_WALLS_DEGRADATION,
             ImmutableList.of(
-                new BlockRotProcessor(holderGetter.getOrThrow(BlockTags.ANCIENT_CITY_REPLACEABLE), 0.95F),
+                new BlockRotProcessor(blocks.getOrThrow(BlockTags.ANCIENT_CITY_REPLACEABLE), 0.95F),
                 new RuleProcessor(
                     ImmutableList.of(
                         new ProcessorRule(
@@ -742,7 +742,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             TRAIL_RUINS_HOUSES_ARCHAEOLOGY,
             List.of(
                 new RuleProcessor(
@@ -757,7 +757,7 @@ public class ProcessorLists {
             )
         );
         register(
-            bootstrapContext,
+            context,
             TRAIL_RUINS_ROADS_ARCHAEOLOGY,
             List.of(
                 new RuleProcessor(
@@ -770,9 +770,9 @@ public class ProcessorLists {
                 trailsArchyLootProcessor(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON, 2)
             )
         );
-        register(bootstrapContext, TRAIL_RUINS_TOWER_TOP_ARCHAEOLOGY, List.of(trailsArchyLootProcessor(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON, 2)));
+        register(context, TRAIL_RUINS_TOWER_TOP_ARCHAEOLOGY, List.of(trailsArchyLootProcessor(BuiltInLootTables.TRAIL_RUINS_ARCHAEOLOGY_COMMON, 2)));
         register(
-            bootstrapContext,
+            context,
             TRIAL_CHAMBERS_COPPER_BULB_DEGRADATION,
             List.of(
                 new RuleProcessor(
@@ -799,7 +799,7 @@ public class ProcessorLists {
         );
     }
 
-    private static CappedProcessor trailsArchyLootProcessor(ResourceKey<LootTable> resourceKey, int i) {
+    private static CappedProcessor trailsArchyLootProcessor(final ResourceKey<LootTable> lootTable, final int count) {
         return new CappedProcessor(
             new RuleProcessor(
                 List.of(
@@ -808,11 +808,11 @@ public class ProcessorLists {
                         AlwaysTrueTest.INSTANCE,
                         PosAlwaysTrueTest.INSTANCE,
                         Blocks.SUSPICIOUS_GRAVEL.defaultBlockState(),
-                        new AppendLoot(resourceKey)
+                        new AppendLoot(lootTable)
                     )
                 )
             ),
-            ConstantInt.of(i)
+            ConstantInt.of(count)
         );
     }
 }

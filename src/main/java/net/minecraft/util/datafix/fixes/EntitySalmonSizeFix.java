@@ -5,15 +5,15 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 
 public class EntitySalmonSizeFix extends NamedEntityFix {
-    public EntitySalmonSizeFix(Schema schema) {
-        super(schema, false, "EntitySalmonSizeFix", References.ENTITY, "minecraft:salmon");
+    public EntitySalmonSizeFix(final Schema outputSchema) {
+        super(outputSchema, false, "EntitySalmonSizeFix", References.ENTITY, "minecraft:salmon");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), dynamic -> {
-            String string = dynamic.get("type").asString("medium");
-            return string.equals("large") ? dynamic : dynamic.set("type", dynamic.createString("medium"));
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), tag -> {
+            String type = tag.get("type").asString("medium");
+            return type.equals("large") ? tag : tag.set("type", tag.createString("medium"));
         });
     }
 }

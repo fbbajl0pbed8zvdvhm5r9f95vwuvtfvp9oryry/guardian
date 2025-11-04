@@ -15,16 +15,16 @@ public record ColumnPos(int x, int z) {
         return asLong(this.x, this.z);
     }
 
-    public static long asLong(int i, int j) {
-        return i & 4294967295L | (j & 4294967295L) << 32;
+    public static long asLong(final int x, final int z) {
+        return x & 4294967295L | (z & 4294967295L) << 32;
     }
 
-    public static int getX(long l) {
-        return (int)(l & 4294967295L);
+    public static int getX(final long pos) {
+        return (int)(pos & 4294967295L);
     }
 
-    public static int getZ(long l) {
-        return (int)(l >>> 32 & 4294967295L);
+    public static int getZ(final long pos) {
+        return (int)(pos >>> 32 & 4294967295L);
     }
 
     @Override

@@ -8,61 +8,61 @@ import org.jspecify.annotations.Nullable;
 public interface RemoteSlot {
     RemoteSlot PLACEHOLDER = new RemoteSlot() {
         @Override
-        public void receive(HashedStack hashedStack) {
+        public void receive(final HashedStack incoming) {
         }
 
         @Override
-        public void force(ItemStack itemStack) {
+        public void force(final ItemStack outgoing) {
         }
 
         @Override
-        public boolean matches(ItemStack itemStack) {
+        public boolean matches(final ItemStack local) {
             return true;
         }
     };
 
-    void force(ItemStack itemStack);
+    void force(ItemStack outgoing);
 
-    void receive(HashedStack hashedStack);
+    void receive(HashedStack incoming);
 
-    boolean matches(ItemStack itemStack);
+    boolean matches(ItemStack local);
 
     class Synchronized implements RemoteSlot {
         private final HashedPatchMap.HashGenerator hasher;
         private @Nullable ItemStack remoteStack = null;
         private @Nullable HashedStack remoteHash = null;
 
-        public Synchronized(HashedPatchMap.HashGenerator hashGenerator) {
-            this.hasher = hashGenerator;
+        public Synchronized(final HashedPatchMap.HashGenerator hasher) {
+            this.hasher = hasher;
         }
 
         @Override
-        public void force(ItemStack itemStack) {
-            this.remoteStack = itemStack.copy();
+        public void force(final ItemStack outgoing) {
+            this.remoteStack = outgoing.copy();
             this.remoteHash = null;
         }
 
         @Override
-        public void receive(HashedStack hashedStack) {
+        public void receive(final HashedStack incoming) {
             this.remoteStack = null;
-            this.remoteHash = hashedStack;
+            this.remoteHash = incoming;
         }
 
         @Override
-        public boolean matches(ItemStack itemStack) {
+        public boolean matches(final ItemStack local) {
             if (this.remoteStack != null) {
-                return ItemStack.matches(this.remoteStack, itemStack);
-            } else if (this.remoteHash != null && this.remoteHash.matches(itemStack, this.hasher)) {
-                this.remoteStack = itemStack.copy();
+                return ItemStack.matches(this.remoteStack, local);
+            } else if (this.remoteHash != null && this.remoteHash.matches(local, this.hasher)) {
+                this.remoteStack = local.copy();
                 return true;
             } else {
                 return false;
             }
         }
 
-        public void copyFrom(RemoteSlot.Synchronized synchronized_) {
-            this.remoteStack = synchronized_.remoteStack;
-            this.remoteHash = synchronized_.remoteHash;
+        public void copyFrom(final RemoteSlot.Synchronized other) {
+            this.remoteStack = other.remoteStack;
+            this.remoteHash = other.remoteHash;
         }
     }
 }

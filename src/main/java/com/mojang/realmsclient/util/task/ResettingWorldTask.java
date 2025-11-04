@@ -16,17 +16,17 @@ public abstract class ResettingWorldTask extends LongRunningTask {
     private final Component title;
     private final Runnable callback;
 
-    public ResettingWorldTask(long l, Component component, Runnable runnable) {
-        this.serverId = l;
-        this.title = component;
-        this.callback = runnable;
+    public ResettingWorldTask(final long serverId, final Component title, final Runnable callback) {
+        this.serverId = serverId;
+        this.title = title;
+        this.callback = callback;
     }
 
-    protected abstract void sendResetRequest(RealmsClient realmsClient, long l) throws RealmsServiceException;
+    protected abstract void sendResetRequest(final RealmsClient client, final long serverId) throws RealmsServiceException;
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
         int i = 0;
 
         while (i < 25) {
@@ -35,27 +35,27 @@ public abstract class ResettingWorldTask extends LongRunningTask {
                     return;
                 }
 
-                this.sendResetRequest(realmsClient, this.serverId);
+                this.sendResetRequest(client, this.serverId);
                 if (this.aborted()) {
                     return;
                 }
 
                 this.callback.run();
                 return;
-            } catch (RetryCallException retryCallException) {
+            } catch (RetryCallException e) {
                 if (this.aborted()) {
                     return;
                 }
 
-                pause(retryCallException.delaySeconds);
+                pause(e.delaySeconds);
                 i++;
-            } catch (Exception exception) {
+            } catch (Exception e) {
                 if (this.aborted()) {
                     return;
                 }
 
                 LOGGER.error("Couldn't reset world");
-                this.error(exception);
+                this.error(e);
                 return;
             }
         }

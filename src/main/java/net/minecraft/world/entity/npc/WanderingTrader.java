@@ -51,8 +51,8 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     private @Nullable BlockPos wanderTarget;
     private int despawnDelay = 0;
 
-    public WanderingTrader(EntityType<? extends WanderingTrader> entityType, Level level) {
-        super(entityType, level);
+    public WanderingTrader(final EntityType<? extends WanderingTrader> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -65,17 +65,14 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
                     this,
                     PotionContents.createItemStack(Items.POTION, Potions.INVISIBILITY),
                     SoundEvents.WANDERING_TRADER_DISAPPEARED,
-                    wanderingTrader -> this.level().isDarkOutside() && !wanderingTrader.isInvisible()
+                    e -> this.level().isDarkOutside() && !e.isInvisible()
                 )
             );
         this.goalSelector
             .addGoal(
                 0,
                 new UseItemGoal<>(
-                    this,
-                    new ItemStack(Items.MILK_BUCKET),
-                    SoundEvents.WANDERING_TRADER_REAPPEARED,
-                    wanderingTrader -> this.level().isBrightOutside() && wanderingTrader.isInvisible()
+                    this, new ItemStack(Items.MILK_BUCKET), SoundEvents.WANDERING_TRADER_REAPPEARED, e -> this.level().isBrightOutside() && e.isInvisible()
                 )
             );
         this.goalSelector.addGoal(1, new TradeWithPlayerGoal(this));
@@ -96,7 +93,7 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
         return null;
     }
 
@@ -106,10 +103,10 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         if (!itemStack.is(Items.VILLAGER_SPAWN_EGG) && this.isAlive() && !this.isTrading() && !this.isBaby()) {
-            if (interactionHand == InteractionHand.MAIN_HAND) {
+            if (hand == InteractionHand.MAIN_HAND) {
                 player.awardStat(Stats.TALKED_TO_VILLAGER);
             }
 
@@ -124,45 +121,45 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
 
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
     @Override
-    protected void updateTrades(ServerLevel serverLevel) {
-        MerchantOffers merchantOffers = this.getOffers();
+    protected void updateTrades(final ServerLevel level) {
+        MerchantOffers offers = this.getOffers();
 
-        for (Pair<VillagerTrades.ItemListing[], Integer> pair : VillagerTrades.WANDERING_TRADER_TRADES) {
-            VillagerTrades.ItemListing[] itemListings = pair.getLeft();
-            this.addOffersFromItemListings(serverLevel, merchantOffers, itemListings, pair.getRight());
+        for (Pair<VillagerTrades.ItemListing[], Integer> tradesAndAmount : VillagerTrades.WANDERING_TRADER_TRADES) {
+            VillagerTrades.ItemListing[] itemListings = tradesAndAmount.getLeft();
+            this.addOffersFromItemListings(level, offers, itemListings, tradesAndAmount.getRight());
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("DespawnDelay", this.despawnDelay);
-        valueOutput.storeNullable("wander_target", BlockPos.CODEC, this.wanderTarget);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("DespawnDelay", this.despawnDelay);
+        output.storeNullable("wander_target", BlockPos.CODEC, this.wanderTarget);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.despawnDelay = valueInput.getIntOr("DespawnDelay", 0);
-        this.wanderTarget = valueInput.read("wander_target", BlockPos.CODEC).orElse(null);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.despawnDelay = input.getIntOr("DespawnDelay", 0);
+        this.wanderTarget = input.read("wander_target", BlockPos.CODEC).orElse(null);
         this.setAge(Math.max(0, this.getAge()));
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return false;
     }
 
     @Override
-    protected void rewardTradeXp(MerchantOffer merchantOffer) {
-        if (merchantOffer.shouldRewardExp()) {
-            int i = 3 + this.random.nextInt(4);
-            this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5, this.getZ(), i));
+    protected void rewardTradeXp(final MerchantOffer offer) {
+        if (offer.shouldRewardExp()) {
+            int popXp = 3 + this.random.nextInt(4);
+            this.level().addFreshEntity(new ExperienceOrb(this.level(), this.getX(), this.getY() + 0.5, this.getZ(), popXp));
         }
     }
 
@@ -172,7 +169,7 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.WANDERING_TRADER_HURT;
     }
 
@@ -182,13 +179,13 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     }
 
     @Override
-    public SoundEvent getConsumeSound(ItemStack itemStack) {
+    public SoundEvent getConsumeSound(final ItemStack itemStack) {
         return itemStack.is(Items.MILK_BUCKET) ? SoundEvents.WANDERING_TRADER_DRINK_MILK : SoundEvents.WANDERING_TRADER_DRINK_POTION;
     }
 
     @Override
-    protected SoundEvent getTradeUpdatedSound(boolean bl) {
-        return bl ? SoundEvents.WANDERING_TRADER_YES : SoundEvents.WANDERING_TRADER_NO;
+    protected SoundEvent getTradeUpdatedSound(final boolean validTrade) {
+        return validTrade ? SoundEvents.WANDERING_TRADER_YES : SoundEvents.WANDERING_TRADER_NO;
     }
 
     @Override
@@ -196,8 +193,8 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
         return SoundEvents.WANDERING_TRADER_YES;
     }
 
-    public void setDespawnDelay(int i) {
-        this.despawnDelay = i;
+    public void setDespawnDelay(final int despawnDelay) {
+        this.despawnDelay = despawnDelay;
     }
 
     public int getDespawnDelay() {
@@ -218,23 +215,23 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
         }
     }
 
-    public void setWanderTarget(@Nullable BlockPos blockPos) {
-        this.wanderTarget = blockPos;
+    public void setWanderTarget(final @Nullable BlockPos pos) {
+        this.wanderTarget = pos;
     }
 
-    @Nullable BlockPos getWanderTarget() {
+    private @Nullable BlockPos getWanderTarget() {
         return this.wanderTarget;
     }
 
-    class WanderToPositionGoal extends Goal {
+    private class WanderToPositionGoal extends Goal {
         final WanderingTrader trader;
         final double stopDistance;
         final double speedModifier;
 
-        WanderToPositionGoal(final WanderingTrader wanderingTrader, final double d, final double e) {
-            this.trader = wanderingTrader;
-            this.stopDistance = d;
-            this.speedModifier = e;
+        WanderToPositionGoal(final WanderingTrader trader, final double stopDistance, final double speedModifier) {
+            this.trader = trader;
+            this.stopDistance = stopDistance;
+            this.speedModifier = speedModifier;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -246,27 +243,29 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
 
         @Override
         public boolean canUse() {
-            BlockPos blockPos = this.trader.getWanderTarget();
-            return blockPos != null && this.isTooFarAway(blockPos, this.stopDistance);
+            BlockPos wanderPosition = this.trader.getWanderTarget();
+            return wanderPosition != null && this.isTooFarAway(wanderPosition, this.stopDistance);
         }
 
         @Override
         public void tick() {
-            BlockPos blockPos = this.trader.getWanderTarget();
-            if (blockPos != null && WanderingTrader.this.navigation.isDone()) {
-                if (this.isTooFarAway(blockPos, 10.0)) {
-                    Vec3 vec3 = new Vec3(blockPos.getX() - this.trader.getX(), blockPos.getY() - this.trader.getY(), blockPos.getZ() - this.trader.getZ())
+            BlockPos wanderPosition = this.trader.getWanderTarget();
+            if (wanderPosition != null && WanderingTrader.this.navigation.isDone()) {
+                if (this.isTooFarAway(wanderPosition, 10.0)) {
+                    Vec3 dir = new Vec3(
+                            wanderPosition.getX() - this.trader.getX(), wanderPosition.getY() - this.trader.getY(), wanderPosition.getZ() - this.trader.getZ()
+                        )
                         .normalize();
-                    Vec3 vec32 = vec3.scale(10.0).add(this.trader.getX(), this.trader.getY(), this.trader.getZ());
-                    WanderingTrader.this.navigation.moveTo(vec32.x, vec32.y, vec32.z, this.speedModifier);
+                    Vec3 targetPos = dir.scale(10.0).add(this.trader.getX(), this.trader.getY(), this.trader.getZ());
+                    WanderingTrader.this.navigation.moveTo(targetPos.x, targetPos.y, targetPos.z, this.speedModifier);
                 } else {
-                    WanderingTrader.this.navigation.moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), this.speedModifier);
+                    WanderingTrader.this.navigation.moveTo(wanderPosition.getX(), wanderPosition.getY(), wanderPosition.getZ(), this.speedModifier);
                 }
             }
         }
 
-        private boolean isTooFarAway(BlockPos blockPos, double d) {
-            return !blockPos.closerToCenterThan(this.trader.position(), d);
+        private boolean isTooFarAway(final BlockPos pos, final double distance) {
+            return !pos.closerToCenterThan(this.trader.position(), distance);
         }
     }
 }

@@ -3,8 +3,8 @@ package net.minecraft.world.level.block.entity;
 import java.util.Map;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
@@ -61,15 +61,15 @@ public class DecoratedPotPatterns {
         Map.entry(Items.SNORT_POTTERY_SHERD, SNORT)
     );
 
-    public static @Nullable ResourceKey<DecoratedPotPattern> getPatternFromItem(Item item) {
+    public static @Nullable ResourceKey<DecoratedPotPattern> getPatternFromItem(final Item item) {
         return ITEM_TO_POT_TEXTURE.get(item);
     }
 
-    private static ResourceKey<DecoratedPotPattern> create(String string) {
-        return ResourceKey.create(Registries.DECORATED_POT_PATTERN, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<DecoratedPotPattern> create(final String id) {
+        return ResourceKey.create(Registries.DECORATED_POT_PATTERN, Identifier.withDefaultNamespace(id));
     }
 
-    public static DecoratedPotPattern bootstrap(Registry<DecoratedPotPattern> registry) {
+    public static DecoratedPotPattern bootstrap(final Registry<DecoratedPotPattern> registry) {
         register(registry, ANGLER, "angler_pottery_pattern");
         register(registry, ARCHER, "archer_pottery_pattern");
         register(registry, ARMS_UP, "arms_up_pottery_pattern");
@@ -96,8 +96,8 @@ public class DecoratedPotPatterns {
         return register(registry, BLANK, "decorated_pot_side");
     }
 
-    private static DecoratedPotPattern register(Registry<DecoratedPotPattern> registry, ResourceKey<DecoratedPotPattern> resourceKey, String string) {
-        return Registry.register(registry, resourceKey, new DecoratedPotPattern(ResourceLocation.withDefaultNamespace(string)));
+    private static DecoratedPotPattern register(final Registry<DecoratedPotPattern> registry, final ResourceKey<DecoratedPotPattern> id, final String assetId) {
+        return Registry.register(registry, id, new DecoratedPotPattern(Identifier.withDefaultNamespace(assetId)));
     }
 }
 

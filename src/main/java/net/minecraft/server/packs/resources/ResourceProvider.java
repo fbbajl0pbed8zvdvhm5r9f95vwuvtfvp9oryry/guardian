@@ -6,28 +6,28 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @FunctionalInterface
 public interface ResourceProvider {
-    ResourceProvider EMPTY = resourceLocation -> Optional.empty();
+    ResourceProvider EMPTY = location -> Optional.empty();
 
-    Optional<Resource> getResource(ResourceLocation resourceLocation);
+    Optional<Resource> getResource(Identifier location);
 
-    default Resource getResourceOrThrow(ResourceLocation resourceLocation) throws FileNotFoundException {
-        return this.getResource(resourceLocation).orElseThrow(() -> new FileNotFoundException(resourceLocation.toString()));
+    default Resource getResourceOrThrow(final Identifier location) throws FileNotFoundException {
+        return this.getResource(location).orElseThrow(() -> new FileNotFoundException(location.toString()));
     }
 
-    default InputStream open(ResourceLocation resourceLocation) throws IOException {
-        return this.getResourceOrThrow(resourceLocation).open();
+    default InputStream open(final Identifier location) throws IOException {
+        return this.getResourceOrThrow(location).open();
     }
 
-    default BufferedReader openAsReader(ResourceLocation resourceLocation) throws IOException {
-        return this.getResourceOrThrow(resourceLocation).openAsReader();
+    default BufferedReader openAsReader(final Identifier location) throws IOException {
+        return this.getResourceOrThrow(location).openAsReader();
     }
 
-    static ResourceProvider fromMap(Map<ResourceLocation, Resource> map) {
-        return resourceLocation -> Optional.ofNullable(map.get(resourceLocation));
+    static ResourceProvider fromMap(final Map<Identifier, Resource> map) {
+        return location -> Optional.ofNullable(map.get(location));
     }
 }
 

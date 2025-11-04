@@ -22,8 +22,8 @@ import java.util.stream.Stream;
 public abstract class DelegatingOps<T> implements DynamicOps<T> {
     protected final DynamicOps<T> delegate;
 
-    protected DelegatingOps(DynamicOps<T> dynamicOps) {
-        this.delegate = dynamicOps;
+    protected DelegatingOps(final DynamicOps<T> delegate) {
+        this.delegate = delegate;
     }
 
     @Override
@@ -42,173 +42,173 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
     }
 
     @Override
-    public <U> U convertTo(DynamicOps<U> dynamicOps, T object) {
-        return (U)(Objects.equals(dynamicOps, this.delegate) ? object : this.delegate.convertTo(dynamicOps, object));
+    public <U> U convertTo(final DynamicOps<U> outOps, final T input) {
+        return (U)(Objects.equals(outOps, this.delegate) ? input : this.delegate.convertTo(outOps, input));
     }
 
     @Override
-    public DataResult<Number> getNumberValue(T object) {
-        return this.delegate.getNumberValue(object);
+    public DataResult<Number> getNumberValue(final T input) {
+        return this.delegate.getNumberValue(input);
     }
 
     @Override
-    public T createNumeric(Number number) {
-        return this.delegate.createNumeric(number);
+    public T createNumeric(final Number i) {
+        return this.delegate.createNumeric(i);
     }
 
     @Override
-    public T createByte(byte b) {
-        return this.delegate.createByte(b);
+    public T createByte(final byte value) {
+        return this.delegate.createByte(value);
     }
 
     @Override
-    public T createShort(short s) {
-        return this.delegate.createShort(s);
+    public T createShort(final short value) {
+        return this.delegate.createShort(value);
     }
 
     @Override
-    public T createInt(int i) {
-        return this.delegate.createInt(i);
+    public T createInt(final int value) {
+        return this.delegate.createInt(value);
     }
 
     @Override
-    public T createLong(long l) {
-        return this.delegate.createLong(l);
+    public T createLong(final long value) {
+        return this.delegate.createLong(value);
     }
 
     @Override
-    public T createFloat(float f) {
-        return this.delegate.createFloat(f);
+    public T createFloat(final float value) {
+        return this.delegate.createFloat(value);
     }
 
     @Override
-    public T createDouble(double d) {
-        return this.delegate.createDouble(d);
+    public T createDouble(final double value) {
+        return this.delegate.createDouble(value);
     }
 
     @Override
-    public DataResult<Boolean> getBooleanValue(T object) {
-        return this.delegate.getBooleanValue(object);
+    public DataResult<Boolean> getBooleanValue(final T input) {
+        return this.delegate.getBooleanValue(input);
     }
 
     @Override
-    public T createBoolean(boolean bl) {
-        return this.delegate.createBoolean(bl);
+    public T createBoolean(final boolean value) {
+        return this.delegate.createBoolean(value);
     }
 
     @Override
-    public DataResult<String> getStringValue(T object) {
-        return this.delegate.getStringValue(object);
+    public DataResult<String> getStringValue(final T input) {
+        return this.delegate.getStringValue(input);
     }
 
     @Override
-    public T createString(String string) {
-        return this.delegate.createString(string);
+    public T createString(final String value) {
+        return this.delegate.createString(value);
     }
 
     @Override
-    public DataResult<T> mergeToList(T object, T object2) {
-        return this.delegate.mergeToList(object, object2);
+    public DataResult<T> mergeToList(final T list, final T value) {
+        return this.delegate.mergeToList(list, value);
     }
 
     @Override
-    public DataResult<T> mergeToList(T object, List<T> list) {
-        return this.delegate.mergeToList(object, list);
+    public DataResult<T> mergeToList(final T list, final List<T> values) {
+        return this.delegate.mergeToList(list, values);
     }
 
     @Override
-    public DataResult<T> mergeToMap(T object, T object2, T object3) {
-        return this.delegate.mergeToMap(object, object2, object3);
+    public DataResult<T> mergeToMap(final T map, final T key, final T value) {
+        return this.delegate.mergeToMap(map, key, value);
     }
 
     @Override
-    public DataResult<T> mergeToMap(T object, MapLike<T> mapLike) {
-        return this.delegate.mergeToMap(object, mapLike);
+    public DataResult<T> mergeToMap(final T map, final MapLike<T> values) {
+        return this.delegate.mergeToMap(map, values);
     }
 
     @Override
-    public DataResult<T> mergeToMap(T object, Map<T, T> map) {
-        return this.delegate.mergeToMap(object, map);
+    public DataResult<T> mergeToMap(final T map, final Map<T, T> values) {
+        return this.delegate.mergeToMap(map, values);
     }
 
     @Override
-    public DataResult<T> mergeToPrimitive(T object, T object2) {
-        return this.delegate.mergeToPrimitive(object, object2);
+    public DataResult<T> mergeToPrimitive(final T prefix, final T value) {
+        return this.delegate.mergeToPrimitive(prefix, value);
     }
 
     @Override
-    public DataResult<Stream<Pair<T, T>>> getMapValues(T object) {
-        return this.delegate.getMapValues(object);
+    public DataResult<Stream<Pair<T, T>>> getMapValues(final T input) {
+        return this.delegate.getMapValues(input);
     }
 
     @Override
-    public DataResult<Consumer<BiConsumer<T, T>>> getMapEntries(T object) {
-        return this.delegate.getMapEntries(object);
+    public DataResult<Consumer<BiConsumer<T, T>>> getMapEntries(final T input) {
+        return this.delegate.getMapEntries(input);
     }
 
     @Override
-    public T createMap(Map<T, T> map) {
+    public T createMap(final Map<T, T> map) {
         return this.delegate.createMap(map);
     }
 
     @Override
-    public T createMap(Stream<Pair<T, T>> stream) {
-        return this.delegate.createMap(stream);
+    public T createMap(final Stream<Pair<T, T>> map) {
+        return this.delegate.createMap(map);
     }
 
     @Override
-    public DataResult<MapLike<T>> getMap(T object) {
-        return this.delegate.getMap(object);
+    public DataResult<MapLike<T>> getMap(final T input) {
+        return this.delegate.getMap(input);
     }
 
     @Override
-    public DataResult<Stream<T>> getStream(T object) {
-        return this.delegate.getStream(object);
+    public DataResult<Stream<T>> getStream(final T input) {
+        return this.delegate.getStream(input);
     }
 
     @Override
-    public DataResult<Consumer<Consumer<T>>> getList(T object) {
-        return this.delegate.getList(object);
+    public DataResult<Consumer<Consumer<T>>> getList(final T input) {
+        return this.delegate.getList(input);
     }
 
     @Override
-    public T createList(Stream<T> stream) {
-        return this.delegate.createList(stream);
+    public T createList(final Stream<T> input) {
+        return this.delegate.createList(input);
     }
 
     @Override
-    public DataResult<ByteBuffer> getByteBuffer(T object) {
-        return this.delegate.getByteBuffer(object);
+    public DataResult<ByteBuffer> getByteBuffer(final T input) {
+        return this.delegate.getByteBuffer(input);
     }
 
     @Override
-    public T createByteList(ByteBuffer byteBuffer) {
-        return this.delegate.createByteList(byteBuffer);
+    public T createByteList(final ByteBuffer input) {
+        return this.delegate.createByteList(input);
     }
 
     @Override
-    public DataResult<IntStream> getIntStream(T object) {
-        return this.delegate.getIntStream(object);
+    public DataResult<IntStream> getIntStream(final T input) {
+        return this.delegate.getIntStream(input);
     }
 
     @Override
-    public T createIntList(IntStream intStream) {
-        return this.delegate.createIntList(intStream);
+    public T createIntList(final IntStream input) {
+        return this.delegate.createIntList(input);
     }
 
     @Override
-    public DataResult<LongStream> getLongStream(T object) {
-        return this.delegate.getLongStream(object);
+    public DataResult<LongStream> getLongStream(final T input) {
+        return this.delegate.getLongStream(input);
     }
 
     @Override
-    public T createLongList(LongStream longStream) {
-        return this.delegate.createLongList(longStream);
+    public T createLongList(final LongStream input) {
+        return this.delegate.createLongList(input);
     }
 
     @Override
-    public T remove(T object, String string) {
-        return this.delegate.remove(object, string);
+    public T remove(final T input, final String key) {
+        return this.delegate.remove(input, key);
     }
 
     @Override
@@ -229,8 +229,8 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
     protected class DelegateListBuilder implements ListBuilder<T> {
         private final ListBuilder<T> original;
 
-        protected DelegateListBuilder(final ListBuilder<T> listBuilder) {
-            this.original = listBuilder;
+        protected DelegateListBuilder(final ListBuilder<T> original) {
+            this.original = original;
         }
 
         @Override
@@ -239,57 +239,57 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
         }
 
         @Override
-        public DataResult<T> build(T object) {
-            return this.original.build(object);
+        public DataResult<T> build(final T prefix) {
+            return this.original.build(prefix);
         }
 
         @Override
-        public ListBuilder<T> add(T object) {
-            this.original.add(object);
+        public ListBuilder<T> add(final T value) {
+            this.original.add(value);
             return this;
         }
 
         @Override
-        public ListBuilder<T> add(DataResult<T> dataResult) {
-            this.original.add(dataResult);
+        public ListBuilder<T> add(final DataResult<T> value) {
+            this.original.add(value);
             return this;
         }
 
         @Override
-        public <E> ListBuilder<T> add(E object, Encoder<E> encoder) {
-            this.original.add(encoder.encodeStart(this.ops(), object));
+        public <E> ListBuilder<T> add(final E value, final Encoder<E> encoder) {
+            this.original.add(encoder.encodeStart(this.ops(), value));
             return this;
         }
 
         @Override
-        public <E> ListBuilder<T> addAll(Iterable<E> iterable, Encoder<E> encoder) {
-            iterable.forEach(object -> this.original.add(encoder.encode((E)object, this.ops(), (T)this.ops().empty())));
+        public <E> ListBuilder<T> addAll(final Iterable<E> values, final Encoder<E> encoder) {
+            values.forEach(v -> this.original.add(encoder.encode((E)v, this.ops(), (T)this.ops().empty())));
             return this;
         }
 
         @Override
-        public ListBuilder<T> withErrorsFrom(DataResult<?> dataResult) {
-            this.original.withErrorsFrom(dataResult);
+        public ListBuilder<T> withErrorsFrom(final DataResult<?> result) {
+            this.original.withErrorsFrom(result);
             return this;
         }
 
         @Override
-        public ListBuilder<T> mapError(UnaryOperator<String> unaryOperator) {
-            this.original.mapError(unaryOperator);
+        public ListBuilder<T> mapError(final UnaryOperator<String> onError) {
+            this.original.mapError(onError);
             return this;
         }
 
         @Override
-        public DataResult<T> build(DataResult<T> dataResult) {
-            return this.original.build(dataResult);
+        public DataResult<T> build(final DataResult<T> prefix) {
+            return this.original.build(prefix);
         }
     }
 
     protected class DelegateRecordBuilder implements RecordBuilder<T> {
         private final RecordBuilder<T> original;
 
-        protected DelegateRecordBuilder(final RecordBuilder<T> recordBuilder) {
-            this.original = recordBuilder;
+        protected DelegateRecordBuilder(final RecordBuilder<T> original) {
+            this.original = original;
         }
 
         @Override
@@ -298,66 +298,66 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
         }
 
         @Override
-        public RecordBuilder<T> add(T object, T object2) {
-            this.original.add(object, object2);
+        public RecordBuilder<T> add(final T key, final T value) {
+            this.original.add(key, value);
             return this;
         }
 
         @Override
-        public RecordBuilder<T> add(T object, DataResult<T> dataResult) {
-            this.original.add(object, dataResult);
+        public RecordBuilder<T> add(final T key, final DataResult<T> value) {
+            this.original.add(key, value);
             return this;
         }
 
         @Override
-        public RecordBuilder<T> add(DataResult<T> dataResult, DataResult<T> dataResult2) {
-            this.original.add(dataResult, dataResult2);
+        public RecordBuilder<T> add(final DataResult<T> key, final DataResult<T> value) {
+            this.original.add(key, value);
             return this;
         }
 
         @Override
-        public RecordBuilder<T> add(String string, T object) {
-            this.original.add(string, object);
+        public RecordBuilder<T> add(final String key, final T value) {
+            this.original.add(key, value);
             return this;
         }
 
         @Override
-        public RecordBuilder<T> add(String string, DataResult<T> dataResult) {
-            this.original.add(string, dataResult);
+        public RecordBuilder<T> add(final String key, final DataResult<T> value) {
+            this.original.add(key, value);
             return this;
         }
 
         @Override
-        public <E> RecordBuilder<T> add(String string, E object, Encoder<E> encoder) {
-            return this.original.add(string, encoder.encodeStart(this.ops(), object));
+        public <E> RecordBuilder<T> add(final String key, final E value, final Encoder<E> encoder) {
+            return this.original.add(key, encoder.encodeStart(this.ops(), value));
         }
 
         @Override
-        public RecordBuilder<T> withErrorsFrom(DataResult<?> dataResult) {
-            this.original.withErrorsFrom(dataResult);
+        public RecordBuilder<T> withErrorsFrom(final DataResult<?> result) {
+            this.original.withErrorsFrom(result);
             return this;
         }
 
         @Override
-        public RecordBuilder<T> setLifecycle(Lifecycle lifecycle) {
+        public RecordBuilder<T> setLifecycle(final Lifecycle lifecycle) {
             this.original.setLifecycle(lifecycle);
             return this;
         }
 
         @Override
-        public RecordBuilder<T> mapError(UnaryOperator<String> unaryOperator) {
-            this.original.mapError(unaryOperator);
+        public RecordBuilder<T> mapError(final UnaryOperator<String> onError) {
+            this.original.mapError(onError);
             return this;
         }
 
         @Override
-        public DataResult<T> build(T object) {
-            return this.original.build(object);
+        public DataResult<T> build(final T prefix) {
+            return this.original.build(prefix);
         }
 
         @Override
-        public DataResult<T> build(DataResult<T> dataResult) {
-            return this.original.build(dataResult);
+        public DataResult<T> build(final DataResult<T> prefix) {
+            return this.original.build(prefix);
         }
     }
 }

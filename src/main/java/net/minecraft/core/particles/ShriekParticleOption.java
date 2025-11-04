@@ -9,16 +9,15 @@ import net.minecraft.network.codec.StreamCodec;
 
 public class ShriekParticleOption implements ParticleOptions {
     public static final MapCodec<ShriekParticleOption> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(Codec.INT.fieldOf("delay").forGetter(shriekParticleOption -> shriekParticleOption.delay))
-            .apply(instance, ShriekParticleOption::new)
+        i -> i.group(Codec.INT.fieldOf("delay").forGetter(o -> o.delay)).apply(i, ShriekParticleOption::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ShriekParticleOption> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.VAR_INT, shriekParticleOption -> shriekParticleOption.delay, ShriekParticleOption::new
+        ByteBufCodecs.VAR_INT, o -> o.delay, ShriekParticleOption::new
     );
     private final int delay;
 
-    public ShriekParticleOption(int i) {
-        this.delay = i;
+    public ShriekParticleOption(final int delay) {
+        this.delay = delay;
     }
 
     @Override

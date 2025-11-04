@@ -66,23 +66,23 @@ public class HappyGhast extends Animal {
     private static final EntityDataAccessor<Boolean> STAYS_STILL = SynchedEntityData.defineId(HappyGhast.class, EntityDataSerializers.BOOLEAN);
     private static final float MAX_SCALE = 1.0F;
 
-    public HappyGhast(EntityType<? extends HappyGhast> entityType, Level level) {
-        super(entityType, level);
+    public HappyGhast(final EntityType<? extends HappyGhast> type, final Level level) {
+        super(type, level);
         this.moveControl = new Ghast.GhastMoveControl(this, true, this::isOnStillTimeout);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
     }
 
-    private void setServerStillTimeout(int i) {
-        if (this.serverStillTimeout <= 0 && i > 0 && this.level() instanceof ServerLevel serverLevel) {
+    private void setServerStillTimeout(final int serverStillTimeout) {
+        if (this.serverStillTimeout <= 0 && serverStillTimeout > 0 && this.level() instanceof ServerLevel serverLevel) {
             this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
             serverLevel.getChunkSource().chunkMap.sendToTrackingPlayers(this, ClientboundEntityPositionSyncPacket.of(this));
         }
 
-        this.serverStillTimeout = i;
+        this.serverStillTimeout = serverStillTimeout;
         this.syncStayStillFlag();
     }
 
-    private PathNavigation createBabyNavigation(Level level) {
+    private PathNavigation createBabyNavigation(final Level level) {
         return new HappyGhast.BabyFlyingPathNavigation(this, level);
     }
 
@@ -147,12 +147,12 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    protected float sanitizeScale(float f) {
-        return Math.min(f, 1.0F);
+    protected float sanitizeScale(final float scale) {
+        return Math.min(scale, 1.0F);
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+    protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState, final BlockPos pos) {
     }
 
     @Override
@@ -161,17 +161,17 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    public void travel(Vec3 vec3) {
-        float f = (float)this.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
-        this.travelFlying(vec3, f, f, f);
+    public void travel(final Vec3 input) {
+        float speed = (float)this.getAttributeValue(Attributes.FLYING_SPEED) * 5.0F / 3.0F;
+        this.travelFlying(input, speed, speed, speed);
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        if (!levelReader.isEmptyBlock(blockPos)) {
+    public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
+        if (!level.isEmptyBlock(pos)) {
             return 0.0F;
         } else {
-            return levelReader.isEmptyBlock(blockPos.below()) && !levelReader.isEmptyBlock(blockPos.below(2)) ? 10.0F : 5.0F;
+            return level.isEmptyBlock(pos.below()) && !level.isEmptyBlock(pos.below(2)) ? 10.0F : 5.0F;
         }
     }
 
@@ -186,7 +186,7 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
     }
 
     @Override
@@ -201,8 +201,8 @@ public class HappyGhast extends Animal {
 
     @Override
     public int getAmbientSoundInterval() {
-        int i = super.getAmbientSoundInterval();
-        return this.isVehicle() ? i * 6 : i;
+        int interval = super.getAmbientSoundInterval();
+        return this.isVehicle() ? interval * 6 : interval;
     }
 
     @Override
@@ -211,7 +211,7 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isBaby() ? SoundEvents.GHASTLING_HURT : SoundEvents.HAPPY_GHAST_HURT;
     }
 
@@ -231,8 +231,8 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.HAPPY_GHAST.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.HAPPY_GHAST.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -246,29 +246,29 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.HAPPY_GHAST_FOOD);
     }
 
     @Override
-    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot != EquipmentSlot.BODY ? super.canUseSlot(equipmentSlot) : this.isAlive() && !this.isBaby();
+    public boolean canUseSlot(final EquipmentSlot slot) {
+        return slot != EquipmentSlot.BODY ? super.canUseSlot(slot) : this.isAlive() && !this.isBaby();
     }
 
     @Override
-    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.BODY;
+    protected boolean canDispenserEquipIntoSlot(final EquipmentSlot slot) {
+        return slot == EquipmentSlot.BODY;
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
         if (this.isBaby()) {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
 
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+        ItemStack itemStack = player.getItemInHand(hand);
         if (!itemStack.isEmpty()) {
-            InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, interactionHand);
+            InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, hand);
             if (interactionResult.consumesAction()) {
                 return interactionResult;
             }
@@ -278,23 +278,23 @@ public class HappyGhast extends Animal {
             this.doPlayerRide(player);
             return InteractionResult.SUCCESS;
         } else {
-            return super.mobInteract(player, interactionHand);
+            return super.mobInteract(player, hand);
         }
     }
 
-    private void doPlayerRide(Player player) {
+    private void doPlayerRide(final Player player) {
         if (!this.level().isClientSide()) {
             player.startRiding(this);
         }
     }
 
     @Override
-    protected void addPassenger(Entity entity) {
+    protected void addPassenger(final Entity passenger) {
         if (!this.isVehicle()) {
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.HARNESS_GOGGLES_DOWN, this.getSoundSource(), 1.0F, 1.0F);
         }
 
-        super.addPassenger(entity);
+        super.addPassenger(passenger);
         if (!this.level().isClientSide()) {
             if (!this.scanPlayerAboveGhast()) {
                 this.setServerStillTimeout(0);
@@ -305,8 +305,8 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    protected void removePassenger(Entity entity) {
-        super.removePassenger(entity);
+    protected void removePassenger(final Entity passenger) {
+        super.removePassenger(passenger);
         if (!this.level().isClientSide()) {
             this.setServerStillTimeout(10);
         }
@@ -318,7 +318,7 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    protected boolean canAddPassenger(Entity entity) {
+    protected boolean canAddPassenger(final Entity passenger) {
         return this.getPassengers().size() < 4;
     }
 
@@ -330,43 +330,43 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    protected Vec3 getRiddenInput(Player player, Vec3 vec3) {
-        float f = player.xxa;
-        float g = 0.0F;
-        float h = 0.0F;
-        if (player.zza != 0.0F) {
-            float i = Mth.cos(player.getXRot() * (float) (Math.PI / 180.0));
-            float j = -Mth.sin(player.getXRot() * (float) (Math.PI / 180.0));
-            if (player.zza < 0.0F) {
-                i *= -0.5F;
-                j *= -0.5F;
+    protected Vec3 getRiddenInput(final Player controller, final Vec3 selfInput) {
+        float strafe = controller.xxa;
+        float forward = 0.0F;
+        float up = 0.0F;
+        if (controller.zza != 0.0F) {
+            float forwardLook = Mth.cos(controller.getXRot() * (float) (Math.PI / 180.0));
+            float upLook = -Mth.sin(controller.getXRot() * (float) (Math.PI / 180.0));
+            if (controller.zza < 0.0F) {
+                forwardLook *= -0.5F;
+                upLook *= -0.5F;
             }
 
-            h = j;
-            g = i;
+            up = upLook;
+            forward = forwardLook;
         }
 
-        if (player.isJumping()) {
-            h += 0.5F;
+        if (controller.isJumping()) {
+            up += 0.5F;
         }
 
-        return new Vec3(f, h, g).scale(3.9F * this.getAttributeValue(Attributes.FLYING_SPEED));
+        return new Vec3(strafe, up, forward).scale(3.9F * this.getAttributeValue(Attributes.FLYING_SPEED));
     }
 
-    protected Vec2 getRiddenRotation(LivingEntity livingEntity) {
-        return new Vec2(livingEntity.getXRot() * 0.5F, livingEntity.getYRot());
+    protected Vec2 getRiddenRotation(final LivingEntity controller) {
+        return new Vec2(controller.getXRot() * 0.5F, controller.getYRot());
     }
 
     @Override
-    protected void tickRidden(Player player, Vec3 vec3) {
-        super.tickRidden(player, vec3);
-        Vec2 vec2 = this.getRiddenRotation(player);
-        float f = this.getYRot();
-        float g = Mth.wrapDegrees(vec2.y - f);
-        float h = 0.08F;
-        f += g * 0.08F;
-        this.setRot(f, vec2.x);
-        this.yRotO = this.yBodyRot = this.yHeadRot = f;
+    protected void tickRidden(final Player controller, final Vec3 riddenInput) {
+        super.tickRidden(controller, riddenInput);
+        Vec2 rotation = this.getRiddenRotation(controller);
+        float yRot = this.getYRot();
+        float diff = Mth.wrapDegrees(rotation.y - yRot);
+        float turnSpeed = 0.08F;
+        yRot += diff * 0.08F;
+        this.setRot(yRot, rotation.x);
+        this.yRotO = this.yBodyRot = this.yHeadRot = yRot;
     }
 
     @Override
@@ -375,24 +375,24 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return HappyGhastAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return HappyGhastAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
+    protected void customServerAiStep(final ServerLevel level) {
         if (this.isBaby()) {
-            ProfilerFiller profilerFiller = Profiler.get();
-            profilerFiller.push("happyGhastBrain");
-            ((Brain<HappyGhast>)this.brain).tick(serverLevel, this);
-            profilerFiller.pop();
-            profilerFiller.push("happyGhastActivityUpdate");
+            ProfilerFiller profiler = Profiler.get();
+            profiler.push("happyGhastBrain");
+            ((Brain<HappyGhast>)this.brain).tick(level, this);
+            profiler.pop();
+            profiler.push("happyGhastActivityUpdate");
             HappyGhastAi.updateActivity(this);
-            profilerFiller.pop();
+            profiler.pop();
         }
 
         this.checkRestriction();
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -434,31 +434,31 @@ public class HappyGhast extends Animal {
 
     private void checkRestriction() {
         if (!this.isLeashed() && !this.isVehicle()) {
-            int i = this.getHappyGhastRestrictionRadius();
-            if (!this.hasHome() || !this.getHomePosition().closerThan(this.blockPosition(), i + 16) || i != this.getHomeRadius()) {
-                this.setHomeTo(this.blockPosition(), i);
+            int radius = this.getHappyGhastRestrictionRadius();
+            if (!this.hasHome() || !this.getHomePosition().closerThan(this.blockPosition(), radius + 16) || radius != this.getHomeRadius()) {
+                this.setHomeTo(this.blockPosition(), radius);
             }
         }
     }
 
     private void continuousHeal() {
-        if (this.level() instanceof ServerLevel serverLevel && this.isAlive() && this.deathTime == 0 && this.getMaxHealth() != this.getHealth()) {
-            boolean bl = this.isInClouds() || serverLevel.precipitationAt(this.blockPosition()) != Biome.Precipitation.NONE;
-            if (this.tickCount % (bl ? 20 : 600) == 0) {
+        if (this.level() instanceof ServerLevel level && this.isAlive() && this.deathTime == 0 && this.getMaxHealth() != this.getHealth()) {
+            boolean isFastHealing = this.isInClouds() || level.precipitationAt(this.blockPosition()) != Biome.Precipitation.NONE;
+            if (this.tickCount % (isFastHealing ? 20 : 600) == 0) {
                 this.heal(1.0F);
             }
         }
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(IS_LEASH_HOLDER, false);
-        builder.define(STAYS_STILL, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(IS_LEASH_HOLDER, false);
+        entityData.define(STAYS_STILL, false);
     }
 
-    private void setLeashHolder(boolean bl) {
-        this.entityData.set(IS_LEASH_HOLDER, bl);
+    private void setLeashHolder(final boolean isLeashHolder) {
+        this.entityData.set(IS_LEASH_HOLDER, isLeashHolder);
     }
 
     public boolean isLeashHolder() {
@@ -505,22 +505,22 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    public void notifyLeashHolder(Leashable leashable) {
-        if (leashable.supportQuadLeash()) {
+    public void notifyLeashHolder(final Leashable entity) {
+        if (entity.supportQuadLeash()) {
             this.leashHolderTime = 5;
         }
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("still_timeout", this.serverStillTimeout);
+    public void addAdditionalSaveData(final ValueOutput tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("still_timeout", this.serverStillTimeout);
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setServerStillTimeout(valueInput.getIntOr("still_timeout", 0));
+    public void readAdditionalSaveData(final ValueInput tag) {
+        super.readAdditionalSaveData(tag);
+        this.setServerStillTimeout(tag.getIntOr("still_timeout", 0));
     }
 
     public boolean isOnStillTimeout() {
@@ -528,13 +528,20 @@ public class HappyGhast extends Animal {
     }
 
     private boolean scanPlayerAboveGhast() {
-        AABB aABB = this.getBoundingBox();
-        AABB aABB2 = new AABB(aABB.minX - 1.0, aABB.maxY - 1.0E-5F, aABB.minZ - 1.0, aABB.maxX + 1.0, aABB.maxY + aABB.getYsize() / 2.0, aABB.maxZ + 1.0);
+        AABB happyGhastBb = this.getBoundingBox();
+        AABB ghastDetectionBox = new AABB(
+            happyGhastBb.minX - 1.0,
+            happyGhastBb.maxY - 1.0E-5F,
+            happyGhastBb.minZ - 1.0,
+            happyGhastBb.maxX + 1.0,
+            happyGhastBb.maxY + happyGhastBb.getYsize() / 2.0,
+            happyGhastBb.maxZ + 1.0
+        );
 
         for (Player player : this.level().players()) {
             if (!player.isSpectator()) {
-                Entity entity = player.getRootVehicle();
-                if (!(entity instanceof HappyGhast) && aABB2.contains(entity.position())) {
+                Entity rootVehicle = player.getRootVehicle();
+                if (!(rootVehicle instanceof HappyGhast) && ghastDetectionBox.contains(rootVehicle.position())) {
                     return true;
                 }
             }
@@ -549,12 +556,12 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    public boolean canBeCollidedWith(@Nullable Entity entity) {
+    public boolean canBeCollidedWith(final @Nullable Entity other) {
         if (!this.isBaby() && this.isAlive()) {
-            if (this.level().isClientSide() && entity instanceof Player && entity.position().y >= this.getBoundingBox().maxY) {
+            if (this.level().isClientSide() && other instanceof Player && other.position().y >= this.getBoundingBox().maxY) {
                 return true;
             } else {
-                return this.isVehicle() && entity instanceof HappyGhast ? true : this.isOnStillTimeout();
+                return this.isVehicle() && other instanceof HappyGhast ? true : this.isOnStillTimeout();
             }
         } else {
             return false;
@@ -566,21 +573,21 @@ public class HappyGhast extends Animal {
         return !this.isBaby();
     }
 
-    static class BabyFlyingPathNavigation extends FlyingPathNavigation {
-        public BabyFlyingPathNavigation(HappyGhast happyGhast, Level level) {
-            super(happyGhast, level);
+    private static class BabyFlyingPathNavigation extends FlyingPathNavigation {
+        public BabyFlyingPathNavigation(final HappyGhast mob, final Level level) {
+            super(mob, level);
             this.setCanOpenDoors(false);
             this.setCanFloat(true);
             this.setRequiredPathLength(48.0F);
         }
 
         @Override
-        protected boolean canMoveDirectly(Vec3 vec3, Vec3 vec32) {
-            return isClearForMovementBetween(this.mob, vec3, vec32, false);
+        protected boolean canMoveDirectly(final Vec3 startPos, final Vec3 stopPos) {
+            return isClearForMovementBetween(this.mob, startPos, stopPos, false);
         }
     }
 
-    class HappyGhastBodyRotationControl extends BodyRotationControl {
+    private class HappyGhastBodyRotationControl extends BodyRotationControl {
         public HappyGhastBodyRotationControl() {
             super(HappyGhast.this);
         }
@@ -596,7 +603,7 @@ public class HappyGhast extends Animal {
         }
     }
 
-    class HappyGhastFloatGoal extends FloatGoal {
+    private class HappyGhastFloatGoal extends FloatGoal {
         public HappyGhastFloatGoal() {
             super(HappyGhast.this);
         }
@@ -607,22 +614,22 @@ public class HappyGhast extends Animal {
         }
     }
 
-    class HappyGhastLookControl extends LookControl {
-        HappyGhastLookControl() {
+    private class HappyGhastLookControl extends LookControl {
+        private HappyGhastLookControl() {
             super(HappyGhast.this);
         }
 
         @Override
         public void tick() {
             if (HappyGhast.this.isOnStillTimeout()) {
-                float f = wrapDegrees90(HappyGhast.this.getYRot());
-                HappyGhast.this.setYRot(HappyGhast.this.getYRot() - f);
+                float closeAngle = wrapDegrees90(HappyGhast.this.getYRot());
+                HappyGhast.this.setYRot(HappyGhast.this.getYRot() - closeAngle);
                 HappyGhast.this.setYHeadRot(HappyGhast.this.getYRot());
             } else if (this.lookAtCooldown > 0) {
                 this.lookAtCooldown--;
-                double d = this.wantedX - HappyGhast.this.getX();
-                double e = this.wantedZ - HappyGhast.this.getZ();
-                HappyGhast.this.setYRot(-((float)Mth.atan2(d, e)) * (180.0F / (float)Math.PI));
+                double xdd = this.wantedX - HappyGhast.this.getX();
+                double zdd = this.wantedZ - HappyGhast.this.getZ();
+                HappyGhast.this.setYRot(-((float)Mth.atan2(xdd, zdd)) * (180.0F / (float)Math.PI));
                 HappyGhast.this.yBodyRot = HappyGhast.this.getYRot();
                 HappyGhast.this.yHeadRot = HappyGhast.this.yBodyRot;
             } else {
@@ -630,17 +637,17 @@ public class HappyGhast extends Animal {
             }
         }
 
-        public static float wrapDegrees90(float f) {
-            float g = f % 90.0F;
-            if (g >= 45.0F) {
-                g -= 90.0F;
+        public static float wrapDegrees90(final float angle) {
+            float normalizedAngle = angle % 90.0F;
+            if (normalizedAngle >= 45.0F) {
+                normalizedAngle -= 90.0F;
             }
 
-            if (g < -45.0F) {
-                g += 90.0F;
+            if (normalizedAngle < -45.0F) {
+                normalizedAngle += 90.0F;
             }
 
-            return g;
+            return normalizedAngle;
         }
     }
 }

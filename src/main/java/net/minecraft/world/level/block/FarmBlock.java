@@ -39,99 +39,99 @@ public class FarmBlock extends Block {
         return CODEC;
     }
 
-    protected FarmBlock(BlockBehaviour.Properties properties) {
+    protected FarmBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(MOISTURE, 0));
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (direction == Direction.UP && !blockState.canSurvive(levelReader, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (directionToNeighbour == Direction.UP && !state.canSurvive(level, pos)) {
+            ticks.scheduleTick(pos, this, 1);
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.above());
-        return !blockState2.isSolid() || blockState2.getBlock() instanceof FenceGateBlock || blockState2.getBlock() instanceof MovingPistonBlock;
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockState aboveState = level.getBlockState(pos.above());
+        return !aboveState.isSolid() || aboveState.getBlock() instanceof FenceGateBlock || aboveState.getBlock() instanceof MovingPistonBlock;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return !this.defaultBlockState().canSurvive(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos())
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return !this.defaultBlockState().canSurvive(context.getLevel(), context.getClickedPos())
             ? Blocks.DIRT.defaultBlockState()
-            : super.getStateForPlacement(blockPlaceContext);
+            : super.getStateForPlacement(context);
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
         return true;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!blockState.canSurvive(serverLevel, blockPos)) {
-            turnToDirt(null, blockState, serverLevel, blockPos);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!state.canSurvive(level, pos)) {
+            turnToDirt(null, state, level, pos);
         }
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        int i = blockState.getValue(MOISTURE);
-        if (!isNearWater(serverLevel, blockPos) && !serverLevel.isRainingAt(blockPos.above())) {
-            if (i > 0) {
-                serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, i - 1), 2);
-            } else if (!shouldMaintainFarmland(serverLevel, blockPos)) {
-                turnToDirt(null, blockState, serverLevel, blockPos);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        int moisture = state.getValue(MOISTURE);
+        if (!isNearWater(level, pos) && !level.isRainingAt(pos.above())) {
+            if (moisture > 0) {
+                level.setBlock(pos, state.setValue(MOISTURE, moisture - 1), 2);
+            } else if (!shouldMaintainFarmland(level, pos)) {
+                turnToDirt(null, state, level, pos);
             }
-        } else if (i < 7) {
-            serverLevel.setBlock(blockPos, blockState.setValue(MOISTURE, 7), 2);
+        } else if (moisture < 7) {
+            level.setBlock(pos, state.setValue(MOISTURE, 7), 2);
         }
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
+    public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
         if (level instanceof ServerLevel serverLevel
-            && level.random.nextFloat() < d - 0.5
+            && level.random.nextFloat() < fallDistance - 0.5
             && entity instanceof LivingEntity
             && (entity instanceof Player || serverLevel.getGameRules().get(GameRules.MOB_GRIEFING))
             && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
-            turnToDirt(entity, blockState, level, blockPos);
+            turnToDirt(entity, state, level, pos);
         }
 
-        super.fallOn(level, blockState, blockPos, entity, d);
+        super.fallOn(level, state, pos, entity, fallDistance);
     }
 
-    public static void turnToDirt(@Nullable Entity entity, BlockState blockState, Level level, BlockPos blockPos) {
-        BlockState blockState2 = pushEntitiesUp(blockState, Blocks.DIRT.defaultBlockState(), level, blockPos);
-        level.setBlockAndUpdate(blockPos, blockState2);
-        level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, blockState2));
+    public static void turnToDirt(final @Nullable Entity sourceEntity, final BlockState state, final Level level, final BlockPos pos) {
+        BlockState newState = pushEntitiesUp(state, Blocks.DIRT.defaultBlockState(), level, pos);
+        level.setBlockAndUpdate(pos, newState);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
     }
 
-    private static boolean shouldMaintainFarmland(BlockGetter blockGetter, BlockPos blockPos) {
-        return blockGetter.getBlockState(blockPos.above()).is(BlockTags.MAINTAINS_FARMLAND);
+    private static boolean shouldMaintainFarmland(final BlockGetter level, final BlockPos pos) {
+        return level.getBlockState(pos.above()).is(BlockTags.MAINTAINS_FARMLAND);
     }
 
-    private static boolean isNearWater(LevelReader levelReader, BlockPos blockPos) {
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-4, 0, -4), blockPos.offset(4, 1, 4))) {
-            if (levelReader.getFluidState(blockPos2).is(FluidTags.WATER)) {
+    private static boolean isNearWater(final LevelReader level, final BlockPos pos) {
+        for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-4, 0, -4), pos.offset(4, 1, 4))) {
+            if (level.getFluidState(blockPos).is(FluidTags.WATER)) {
                 return true;
             }
         }
@@ -140,12 +140,12 @@ public class FarmBlock extends Block {
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(MOISTURE);
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 }

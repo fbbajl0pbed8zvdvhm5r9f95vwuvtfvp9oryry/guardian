@@ -44,14 +44,14 @@ public record WrittenBookContent(Filterable<String> title, String author, int ge
     public static final Codec<Component> CONTENT_CODEC = ComponentSerialization.flatRestrictedCodec(32767);
     public static final Codec<List<Filterable<Component>>> PAGES_CODEC = pagesCodec(CONTENT_CODEC);
     public static final Codec<WrittenBookContent> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Filterable.codec(Codec.string(0, 32)).fieldOf("title").forGetter(WrittenBookContent::title),
                 Codec.STRING.fieldOf("author").forGetter(WrittenBookContent::author),
                 ExtraCodecs.intRange(0, 3).optionalFieldOf("generation", 0).forGetter(WrittenBookContent::generation),
                 PAGES_CODEC.optionalFieldOf("pages", List.of()).forGetter(WrittenBookContent::pages),
                 Codec.BOOL.optionalFieldOf("resolved", false).forGetter(WrittenBookContent::resolved)
             )
-            .apply(instance, WrittenBookContent::new)
+            .apply(i, WrittenBookContent::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, WrittenBookContent> STREAM_CODEC = StreamCodec.composite(
         Filterable.streamCodec(ByteBufCodecs.stringUtf8(32)),
@@ -79,82 +79,84 @@ public record WrittenBookContent(Filterable<String> title, String author, int ge
         }
     }
 
-    private static Codec<Filterable<Component>> pageCodec(Codec<Component> codec) {
-        return Filterable.codec(codec);
+    private static Codec<Filterable<Component>> pageCodec(final Codec<Component> contentCodec) {
+        return Filterable.codec(contentCodec);
     }
 
-    public static Codec<List<Filterable<Component>>> pagesCodec(Codec<Component> codec) {
-        return pageCodec(codec).listOf();
+    public static Codec<List<Filterable<Component>>> pagesCodec(final Codec<Component> contentCodec) {
+        return pageCodec(contentCodec).listOf();
     }
 
     public @Nullable WrittenBookContent tryCraftCopy() {
         return this.generation >= 2 ? null : new WrittenBookContent(this.title, this.author, this.generation + 1, this.pages, this.resolved);
     }
 
-    public static boolean resolveForItem(ItemStack itemStack, CommandSourceStack commandSourceStack, @Nullable Player player) {
-        WrittenBookContent writtenBookContent = itemStack.get(DataComponents.WRITTEN_BOOK_CONTENT);
-        if (writtenBookContent != null && !writtenBookContent.resolved()) {
-            WrittenBookContent writtenBookContent2 = writtenBookContent.resolve(commandSourceStack, player);
-            if (writtenBookContent2 != null) {
-                itemStack.set(DataComponents.WRITTEN_BOOK_CONTENT, writtenBookContent2);
+    public static boolean resolveForItem(final ItemStack itemStack, final CommandSourceStack source, final @Nullable Player player) {
+        WrittenBookContent content = itemStack.get(DataComponents.WRITTEN_BOOK_CONTENT);
+        if (content != null && !content.resolved()) {
+            WrittenBookContent resolvedContent = content.resolve(source, player);
+            if (resolvedContent != null) {
+                itemStack.set(DataComponents.WRITTEN_BOOK_CONTENT, resolvedContent);
                 return true;
             }
 
-            itemStack.set(DataComponents.WRITTEN_BOOK_CONTENT, writtenBookContent.markResolved());
+            itemStack.set(DataComponents.WRITTEN_BOOK_CONTENT, content.markResolved());
         }
 
         return false;
     }
 
-    public @Nullable WrittenBookContent resolve(CommandSourceStack commandSourceStack, @Nullable Player player) {
+    public @Nullable WrittenBookContent resolve(final CommandSourceStack source, final @Nullable Player player) {
         if (this.resolved) {
             return null;
         }
 
-        Builder<Filterable<Component>> builder = ImmutableList.builderWithExpectedSize(this.pages.size());
+        Builder<Filterable<Component>> newPages = ImmutableList.builderWithExpectedSize(this.pages.size());
 
-        for (Filterable<Component> filterable : this.pages) {
-            Optional<Filterable<Component>> optional = resolvePage(commandSourceStack, player, filterable);
-            if (optional.isEmpty()) {
+        for (Filterable<Component> page : this.pages) {
+            Optional<Filterable<Component>> resolvedPage = resolvePage(source, player, page);
+            if (resolvedPage.isEmpty()) {
                 return null;
             }
 
-            builder.add(optional.get());
+            newPages.add(resolvedPage.get());
         }
 
-        return new WrittenBookContent(this.title, this.author, this.generation, builder.build(), true);
+        return new WrittenBookContent(this.title, this.author, this.generation, newPages.build(), true);
     }
 
     public WrittenBookContent markResolved() {
         return new WrittenBookContent(this.title, this.author, this.generation, this.pages, true);
     }
 
-    private static Optional<Filterable<Component>> resolvePage(CommandSourceStack commandSourceStack, @Nullable Player player, Filterable<Component> filterable) {
-        return filterable.resolve(component -> {
+    private static Optional<Filterable<Component>> resolvePage(final CommandSourceStack source, final @Nullable Player player, final Filterable<Component> page) {
+        return page.resolve(component -> {
             try {
-                Component component2 = ComponentUtils.updateForEntity(commandSourceStack, component, player, 0);
-                return isPageTooLarge(component2, commandSourceStack.registryAccess()) ? Optional.empty() : Optional.of(component2);
-            } catch (Exception exception) {
+                Component newComponent = ComponentUtils.updateForEntity(source, component, player, 0);
+                return isPageTooLarge(newComponent, source.registryAccess()) ? Optional.empty() : Optional.of(newComponent);
+            } catch (Exception ignored) {
                 return Optional.of(component);
             }
         });
     }
 
-    private static boolean isPageTooLarge(Component component, HolderLookup.Provider provider) {
-        DataResult<JsonElement> dataResult = ComponentSerialization.CODEC.encodeStart(provider.createSerializationContext(JsonOps.INSTANCE), component);
-        return dataResult.isSuccess() && GsonHelper.encodesLongerThan(dataResult.getOrThrow(), 32767);
+    private static boolean isPageTooLarge(final Component page, final HolderLookup.Provider registries) {
+        DataResult<JsonElement> json = ComponentSerialization.CODEC.encodeStart(registries.createSerializationContext(JsonOps.INSTANCE), page);
+        return json.isSuccess() && GsonHelper.encodesLongerThan(json.getOrThrow(), 32767);
     }
 
-    public List<Component> getPages(boolean bl) {
-        return Lists.transform(this.pages, filterable -> filterable.get(bl));
+    public List<Component> getPages(final boolean filterEnabled) {
+        return Lists.transform(this.pages, page -> page.get(filterEnabled));
     }
 
-    public WrittenBookContent withReplacedPages(List<Filterable<Component>> list) {
-        return new WrittenBookContent(this.title, this.author, this.generation, list, false);
+    public WrittenBookContent withReplacedPages(final List<Filterable<Component>> newPages) {
+        return new WrittenBookContent(this.title, this.author, this.generation, newPages, false);
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
         if (!StringUtil.isBlank(this.author)) {
             consumer.accept(Component.translatable("book.byAuthor", this.author).withStyle(ChatFormatting.GRAY));
         }

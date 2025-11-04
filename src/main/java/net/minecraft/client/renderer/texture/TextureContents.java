@@ -7,23 +7,23 @@ import java.io.InputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record TextureContents(NativeImage image, @Nullable TextureMetadataSection metadata) implements Closeable {
-    public static TextureContents load(ResourceManager resourceManager, ResourceLocation resourceLocation) throws IOException {
-        Resource resource = resourceManager.getResourceOrThrow(resourceLocation);
+    public static TextureContents load(final ResourceManager resourceManager, final Identifier location) throws IOException {
+        Resource resource = resourceManager.getResourceOrThrow(location);
 
-        NativeImage nativeImage;
-        try (InputStream inputStream = resource.open()) {
-            nativeImage = NativeImage.read(inputStream);
+        NativeImage image;
+        try (InputStream is = resource.open()) {
+            image = NativeImage.read(is);
         }
 
-        TextureMetadataSection textureMetadataSection = resource.metadata().getSection(TextureMetadataSection.TYPE).orElse(null);
-        return new TextureContents(nativeImage, textureMetadataSection);
+        TextureMetadataSection metadata = resource.metadata().getSection(TextureMetadataSection.TYPE).orElse(null);
+        return new TextureContents(image, metadata);
     }
 
     public static TextureContents createMissing() {

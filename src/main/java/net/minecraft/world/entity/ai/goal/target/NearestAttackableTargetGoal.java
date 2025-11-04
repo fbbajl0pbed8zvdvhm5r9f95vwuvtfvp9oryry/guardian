@@ -18,22 +18,29 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
     protected @Nullable LivingEntity target;
     protected TargetingConditions targetConditions;
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, boolean bl) {
-        this(mob, class_, 10, bl, false, null);
+    public NearestAttackableTargetGoal(final Mob mob, final Class<T> targetType, final boolean mustSee) {
+        this(mob, targetType, 10, mustSee, false, null);
     }
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, boolean bl, TargetingConditions.Selector selector) {
-        this(mob, class_, 10, bl, false, selector);
+    public NearestAttackableTargetGoal(final Mob mob, final Class<T> targetType, final boolean mustSee, final TargetingConditions.Selector selector) {
+        this(mob, targetType, 10, mustSee, false, selector);
     }
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, boolean bl, boolean bl2) {
-        this(mob, class_, 10, bl, bl2, null);
+    public NearestAttackableTargetGoal(final Mob mob, final Class<T> targetType, final boolean mustSee, final boolean mustReach) {
+        this(mob, targetType, 10, mustSee, mustReach, null);
     }
 
-    public NearestAttackableTargetGoal(Mob mob, Class<T> class_, int i, boolean bl, boolean bl2, TargetingConditions.@Nullable Selector selector) {
-        super(mob, bl, bl2);
-        this.targetType = class_;
-        this.randomInterval = reducedTickDelay(i);
+    public NearestAttackableTargetGoal(
+        final Mob mob,
+        final Class<T> targetType,
+        final int randomInterval,
+        final boolean mustSee,
+        final boolean mustReach,
+        final TargetingConditions.@Nullable Selector selector
+    ) {
+        super(mob, mustSee, mustReach);
+        this.targetType = targetType;
+        this.randomInterval = reducedTickDelay(randomInterval);
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
         this.targetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(selector);
     }
@@ -48,15 +55,15 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
         return this.target != null;
     }
 
-    protected AABB getTargetSearchArea(double d) {
-        return this.mob.getBoundingBox().inflate(d, d, d);
+    protected AABB getTargetSearchArea(final double followDistance) {
+        return this.mob.getBoundingBox().inflate(followDistance, followDistance, followDistance);
     }
 
     protected void findTarget() {
-        ServerLevel serverLevel = getServerLevel(this.mob);
+        ServerLevel level = getServerLevel(this.mob);
         if (this.targetType != Player.class && this.targetType != ServerPlayer.class) {
-            this.target = serverLevel.getNearestEntity(
-                this.mob.level().getEntitiesOfClass(this.targetType, this.getTargetSearchArea(this.getFollowDistance()), livingEntity -> true),
+            this.target = level.getNearestEntity(
+                this.mob.level().getEntitiesOfClass(this.targetType, this.getTargetSearchArea(this.getFollowDistance()), entity -> true),
                 this.getTargetConditions(),
                 this.mob,
                 this.mob.getX(),
@@ -64,7 +71,7 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
                 this.mob.getZ()
             );
         } else {
-            this.target = serverLevel.getNearestPlayer(this.getTargetConditions(), this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
+            this.target = level.getNearestPlayer(this.getTargetConditions(), this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
         }
     }
 
@@ -74,8 +81,8 @@ public class NearestAttackableTargetGoal<T extends LivingEntity> extends TargetG
         super.start();
     }
 
-    public void setTarget(@Nullable LivingEntity livingEntity) {
-        this.target = livingEntity;
+    public void setTarget(final @Nullable LivingEntity target) {
+        this.target = target;
     }
 
     private TargetingConditions getTargetConditions() {

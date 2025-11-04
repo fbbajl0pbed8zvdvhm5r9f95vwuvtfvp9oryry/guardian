@@ -24,25 +24,25 @@ public record ServerLinks(List<ServerLinks.Entry> entries) {
         return this.entries.isEmpty();
     }
 
-    public Optional<ServerLinks.Entry> findKnownType(ServerLinks.KnownLinkType knownLinkType) {
-        return this.entries.stream().filter(entry -> entry.type.map(knownLinkType2 -> knownLinkType2 == knownLinkType, component -> false)).findFirst();
+    public Optional<ServerLinks.Entry> findKnownType(final ServerLinks.KnownLinkType type) {
+        return this.entries.stream().filter(e -> e.type.map(l -> l == type, r -> false)).findFirst();
     }
 
     public List<ServerLinks.UntrustedEntry> untrust() {
-        return this.entries.stream().map(entry -> new ServerLinks.UntrustedEntry(entry.type, entry.link.toString())).toList();
+        return this.entries.stream().map(e -> new ServerLinks.UntrustedEntry(e.type, e.link.toString())).toList();
     }
 
     public record Entry(Either<ServerLinks.KnownLinkType, Component> type, URI link) {
-        public static ServerLinks.Entry knownType(ServerLinks.KnownLinkType knownLinkType, URI uRI) {
-            return new ServerLinks.Entry(Either.left(knownLinkType), uRI);
+        public static ServerLinks.Entry knownType(final ServerLinks.KnownLinkType type, final URI link) {
+            return new ServerLinks.Entry(Either.left(type), link);
         }
 
-        public static ServerLinks.Entry custom(Component component, URI uRI) {
-            return new ServerLinks.Entry(Either.right(component), uRI);
+        public static ServerLinks.Entry custom(final Component displayName, final URI link) {
+            return new ServerLinks.Entry(Either.right(displayName), link);
         }
 
         public Component displayName() {
-            return this.type.map(ServerLinks.KnownLinkType::displayName, component -> (Component)component);
+            return this.type.map(ServerLinks.KnownLinkType::displayName, r -> (Component)r);
         }
     }
 
@@ -58,24 +58,22 @@ public record ServerLinks(List<ServerLinks.Entry> entries) {
         NEWS(8, "news"),
         ANNOUNCEMENTS(9, "announcements");
 
-        private static final IntFunction<ServerLinks.KnownLinkType> BY_ID = ByIdMap.continuous(
-            knownLinkType -> knownLinkType.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
-        );
-        public static final StreamCodec<ByteBuf, ServerLinks.KnownLinkType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, knownLinkType -> knownLinkType.id);
+        private static final IntFunction<ServerLinks.KnownLinkType> BY_ID = ByIdMap.continuous(e -> e.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, ServerLinks.KnownLinkType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, e -> e.id);
         private final int id;
         private final String name;
 
-        KnownLinkType(final int i, final String string) {
-            this.id = i;
-            this.name = string;
+        KnownLinkType(final int id, final String name) {
+            this.id = id;
+            this.name = name;
         }
 
         private Component displayName() {
             return Component.translatable("known_server_link." + this.name);
         }
 
-        public ServerLinks.Entry create(URI uRI) {
-            return ServerLinks.Entry.knownType(this, uRI);
+        public ServerLinks.Entry create(final URI link) {
+            return ServerLinks.Entry.knownType(this, link);
         }
     }
 

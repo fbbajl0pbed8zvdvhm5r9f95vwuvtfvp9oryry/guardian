@@ -20,15 +20,15 @@ public class RailBlock extends BaseRailBlock {
         return CODEC;
     }
 
-    protected RailBlock(BlockBehaviour.Properties properties) {
+    protected RailBlock(final BlockBehaviour.Properties properties) {
         super(false, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(WATERLOGGED, false));
     }
 
     @Override
-    protected void updateState(BlockState blockState, Level level, BlockPos blockPos, Block block) {
-        if (block.defaultBlockState().isSignalSource() && new RailState(level, blockPos, blockState).countPotentialConnections() == 3) {
-            this.updateDir(level, blockPos, blockState, false);
+    protected void updateState(final BlockState state, final Level level, final BlockPos pos, final Block block) {
+        if (block.defaultBlockState().isSignalSource() && new RailState(level, pos, state).countPotentialConnections() == 3) {
+            this.updateDir(level, pos, state, false);
         }
     }
 
@@ -38,21 +38,21 @@ public class RailBlock extends BaseRailBlock {
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        RailShape railShape = blockState.getValue(SHAPE);
-        RailShape railShape2 = this.rotate(railShape, rotation);
-        return blockState.setValue(SHAPE, railShape2);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        RailShape currentShape = state.getValue(SHAPE);
+        RailShape newShape = this.rotate(currentShape, rotation);
+        return state.setValue(SHAPE, newShape);
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        RailShape railShape = blockState.getValue(SHAPE);
-        RailShape railShape2 = this.mirror(railShape, mirror);
-        return blockState.setValue(SHAPE, railShape2);
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        RailShape currentShape = state.getValue(SHAPE);
+        RailShape newShape = this.mirror(currentShape, mirror);
+        return state.setValue(SHAPE, newShape);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(SHAPE, WATERLOGGED);
     }
 }

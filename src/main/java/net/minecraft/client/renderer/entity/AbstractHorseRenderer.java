@@ -10,19 +10,19 @@ import net.minecraft.world.entity.animal.horse.AbstractHorse;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractHorseRenderer<T extends AbstractHorse, S extends EquineRenderState, M extends EntityModel<? super S>>
     extends AgeableMobRenderer<T, S, M> {
-    public AbstractHorseRenderer(EntityRendererProvider.Context context, M entityModel, M entityModel2) {
-        super(context, entityModel, entityModel2, 0.75F);
+    public AbstractHorseRenderer(final EntityRendererProvider.Context context, final M model, final M babyModel) {
+        super(context, model, babyModel, 0.75F);
     }
 
-    public void extractRenderState(T abstractHorse, S equineRenderState, float f) {
-        super.extractRenderState(abstractHorse, equineRenderState, f);
-        equineRenderState.saddle = abstractHorse.getItemBySlot(EquipmentSlot.SADDLE).copy();
-        equineRenderState.bodyArmorItem = abstractHorse.getBodyArmorItem().copy();
-        equineRenderState.isRidden = abstractHorse.isVehicle();
-        equineRenderState.eatAnimation = abstractHorse.getEatAnim(f);
-        equineRenderState.standAnimation = abstractHorse.getStandAnim(f);
-        equineRenderState.feedingAnimation = abstractHorse.getMouthAnim(f);
-        equineRenderState.animateTail = abstractHorse.tailCounter > 0;
+    public void extractRenderState(final T entity, final S state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.saddle = entity.getItemBySlot(EquipmentSlot.SADDLE).copy();
+        state.bodyArmorItem = entity.getBodyArmorItem().copy();
+        state.isRidden = entity.isVehicle();
+        state.eatAnimation = entity.getEatAnim(partialTicks);
+        state.standAnimation = entity.getStandAnim(partialTicks);
+        state.feedingAnimation = entity.getMouthAnim(partialTicks);
+        state.animateTail = entity.tailCounter > 0;
     }
 }
 

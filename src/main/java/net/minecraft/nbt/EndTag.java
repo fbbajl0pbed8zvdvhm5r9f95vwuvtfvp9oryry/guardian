@@ -7,23 +7,23 @@ import java.io.IOException;
 public final class EndTag implements Tag {
     private static final int SELF_SIZE_IN_BYTES = 8;
     public static final TagType<EndTag> TYPE = new TagType<EndTag>() {
-        public EndTag load(DataInput dataInput, NbtAccounter nbtAccounter) {
-            nbtAccounter.accountBytes(8L);
+        public EndTag load(final DataInput input, final NbtAccounter accounter) {
+            accounter.accountBytes(8L);
             return EndTag.INSTANCE;
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) {
-            nbtAccounter.accountBytes(8L);
-            return streamTagVisitor.visitEnd();
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) {
+            accounter.accountBytes(8L);
+            return output.visitEnd();
         }
 
         @Override
-        public void skip(DataInput dataInput, int i, NbtAccounter nbtAccounter) {
+        public void skip(final DataInput input, final int count, final NbtAccounter accounter) {
         }
 
         @Override
-        public void skip(DataInput dataInput, NbtAccounter nbtAccounter) {
+        public void skip(final DataInput input, final NbtAccounter accounter) {
         }
 
         @Override
@@ -42,7 +42,7 @@ public final class EndTag implements Tag {
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
+    public void write(final DataOutput output) throws IOException {
     }
 
     @Override
@@ -62,9 +62,9 @@ public final class EndTag implements Tag {
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitEnd(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitEnd(this);
+        return visitor.build();
     }
 
     public EndTag copy() {
@@ -72,13 +72,13 @@ public final class EndTag implements Tag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitEnd(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitEnd(this);
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visitEnd();
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visitEnd();
     }
 }
 

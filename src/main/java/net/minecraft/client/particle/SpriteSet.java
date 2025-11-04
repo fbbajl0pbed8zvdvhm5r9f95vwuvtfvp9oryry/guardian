@@ -7,9 +7,9 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public interface SpriteSet {
-    TextureAtlasSprite get(int i, int j);
+    TextureAtlasSprite get(final int index, final int max);
 
-    TextureAtlasSprite get(RandomSource randomSource);
+    TextureAtlasSprite get(RandomSource random);
 
     TextureAtlasSprite first();
 }

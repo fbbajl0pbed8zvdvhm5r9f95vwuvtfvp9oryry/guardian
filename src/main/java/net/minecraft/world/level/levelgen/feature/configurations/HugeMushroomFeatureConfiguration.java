@@ -6,21 +6,21 @@ import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvi
 
 public class HugeMushroomFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<HugeMushroomFeatureConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                BlockStateProvider.CODEC.fieldOf("cap_provider").forGetter(hugeMushroomFeatureConfiguration -> hugeMushroomFeatureConfiguration.capProvider),
-                BlockStateProvider.CODEC.fieldOf("stem_provider").forGetter(hugeMushroomFeatureConfiguration -> hugeMushroomFeatureConfiguration.stemProvider),
-                Codec.INT.fieldOf("foliage_radius").orElse(2).forGetter(hugeMushroomFeatureConfiguration -> hugeMushroomFeatureConfiguration.foliageRadius)
+        i -> i.group(
+                BlockStateProvider.CODEC.fieldOf("cap_provider").forGetter(c -> c.capProvider),
+                BlockStateProvider.CODEC.fieldOf("stem_provider").forGetter(c -> c.stemProvider),
+                Codec.INT.fieldOf("foliage_radius").orElse(2).forGetter(c -> c.foliageRadius)
             )
-            .apply(instance, HugeMushroomFeatureConfiguration::new)
+            .apply(i, HugeMushroomFeatureConfiguration::new)
     );
     public final BlockStateProvider capProvider;
     public final BlockStateProvider stemProvider;
     public final int foliageRadius;
 
-    public HugeMushroomFeatureConfiguration(BlockStateProvider blockStateProvider, BlockStateProvider blockStateProvider2, int i) {
-        this.capProvider = blockStateProvider;
-        this.stemProvider = blockStateProvider2;
-        this.foliageRadius = i;
+    public HugeMushroomFeatureConfiguration(final BlockStateProvider capProvider, final BlockStateProvider stemProvider, final int foliageRadius) {
+        this.capProvider = capProvider;
+        this.stemProvider = stemProvider;
+        this.foliageRadius = foliageRadius;
     }
 }
 

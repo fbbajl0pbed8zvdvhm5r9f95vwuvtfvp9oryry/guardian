@@ -32,19 +32,17 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientChunkCache extends ChunkSource {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final LevelChunk emptyChunk;
     private final LevelLightEngine lightEngine;
-    volatile ClientChunkCache.Storage storage;
-    final ClientLevel level;
+    private volatile ClientChunkCache.Storage storage;
+    private final ClientLevel level;
 
-    public ClientChunkCache(ClientLevel clientLevel, int i) {
-        this.level = clientLevel;
-        this.emptyChunk = new EmptyLevelChunk(
-            clientLevel, new ChunkPos(0, 0), clientLevel.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS)
-        );
-        this.lightEngine = new LevelLightEngine(this, true, clientLevel.dimensionType().hasSkyLight());
-        this.storage = new ClientChunkCache.Storage(calculateStorageRange(i));
+    public ClientChunkCache(final ClientLevel level, final int serverChunkRadius) {
+        this.level = level;
+        this.emptyChunk = new EmptyLevelChunk(level, new ChunkPos(0, 0), level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
+        this.lightEngine = new LevelLightEngine(this, true, level.dimensionType().hasSkyLight());
+        this.storage = new ClientChunkCache.Storage(calculateStorageRange(serverChunkRadius));
     }
 
     @Override
@@ -52,34 +50,34 @@ public class ClientChunkCache extends ChunkSource {
         return this.lightEngine;
     }
 
-    private static boolean isValidChunk(@Nullable LevelChunk levelChunk, int i, int j) {
-        if (levelChunk == null) {
+    private static boolean isValidChunk(final @Nullable LevelChunk chunk, final int x, final int z) {
+        if (chunk == null) {
             return false;
         }
 
-        ChunkPos chunkPos = levelChunk.getPos();
-        return chunkPos.x == i && chunkPos.z == j;
+        ChunkPos pos = chunk.getPos();
+        return pos.x == x && pos.z == z;
     }
 
-    public void drop(ChunkPos chunkPos) {
-        if (this.storage.inRange(chunkPos.x, chunkPos.z)) {
-            int i = this.storage.getIndex(chunkPos.x, chunkPos.z);
-            LevelChunk levelChunk = this.storage.getChunk(i);
-            if (isValidChunk(levelChunk, chunkPos.x, chunkPos.z)) {
-                this.storage.drop(i, levelChunk);
+    public void drop(final ChunkPos pos) {
+        if (this.storage.inRange(pos.x, pos.z)) {
+            int index = this.storage.getIndex(pos.x, pos.z);
+            LevelChunk currentChunk = this.storage.getChunk(index);
+            if (isValidChunk(currentChunk, pos.x, pos.z)) {
+                this.storage.drop(index, currentChunk);
             }
         }
     }
 
-    public @Nullable LevelChunk getChunk(int i, int j, ChunkStatus chunkStatus, boolean bl) {
-        if (this.storage.inRange(i, j)) {
-            LevelChunk levelChunk = this.storage.getChunk(this.storage.getIndex(i, j));
-            if (isValidChunk(levelChunk, i, j)) {
-                return levelChunk;
+    public @Nullable LevelChunk getChunk(final int x, final int z, final ChunkStatus targetStatus, final boolean loadOrGenerate) {
+        if (this.storage.inRange(x, z)) {
+            LevelChunk chunk = this.storage.getChunk(this.storage.getIndex(x, z));
+            if (isValidChunk(chunk, x, z)) {
+                return chunk;
             }
         }
 
-        return bl ? this.emptyChunk : null;
+        return loadOrGenerate ? this.emptyChunk : null;
     }
 
     @Override
@@ -87,81 +85,81 @@ public class ClientChunkCache extends ChunkSource {
         return this.level;
     }
 
-    public void replaceBiomes(int i, int j, FriendlyByteBuf friendlyByteBuf) {
-        if (!this.storage.inRange(i, j)) {
-            LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", i, j);
+    public void replaceBiomes(final int chunkX, final int chunkZ, final FriendlyByteBuf readBuffer) {
+        if (!this.storage.inRange(chunkX, chunkZ)) {
+            LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", chunkX, chunkZ);
         } else {
-            int k = this.storage.getIndex(i, j);
-            LevelChunk levelChunk = this.storage.chunks.get(k);
-            if (!isValidChunk(levelChunk, i, j)) {
-                LOGGER.warn("Ignoring chunk since it's not present: {}, {}", i, j);
+            int index = this.storage.getIndex(chunkX, chunkZ);
+            LevelChunk chunk = this.storage.chunks.get(index);
+            if (!isValidChunk(chunk, chunkX, chunkZ)) {
+                LOGGER.warn("Ignoring chunk since it's not present: {}, {}", chunkX, chunkZ);
             } else {
-                levelChunk.replaceBiomes(friendlyByteBuf);
+                chunk.replaceBiomes(readBuffer);
             }
         }
     }
 
     public @Nullable LevelChunk replaceWithPacketData(
-        int i,
-        int j,
-        FriendlyByteBuf friendlyByteBuf,
-        Map<Heightmap.Types, long[]> map,
-        Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer
+        final int chunkX,
+        final int chunkZ,
+        final FriendlyByteBuf readBuffer,
+        final Map<Heightmap.Types, long[]> heightmaps,
+        final Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> blockEntities
     ) {
-        if (!this.storage.inRange(i, j)) {
-            LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", i, j);
+        if (!this.storage.inRange(chunkX, chunkZ)) {
+            LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", chunkX, chunkZ);
             return null;
         }
 
-        int k = this.storage.getIndex(i, j);
-        LevelChunk levelChunk = this.storage.chunks.get(k);
-        ChunkPos chunkPos = new ChunkPos(i, j);
-        if (!isValidChunk(levelChunk, i, j)) {
-            levelChunk = new LevelChunk(this.level, chunkPos);
-            levelChunk.replaceWithPacketData(friendlyByteBuf, map, consumer);
-            this.storage.replace(k, levelChunk);
+        int index = this.storage.getIndex(chunkX, chunkZ);
+        LevelChunk chunk = this.storage.chunks.get(index);
+        ChunkPos pos = new ChunkPos(chunkX, chunkZ);
+        if (!isValidChunk(chunk, chunkX, chunkZ)) {
+            chunk = new LevelChunk(this.level, pos);
+            chunk.replaceWithPacketData(readBuffer, heightmaps, blockEntities);
+            this.storage.replace(index, chunk);
         } else {
-            levelChunk.replaceWithPacketData(friendlyByteBuf, map, consumer);
-            this.storage.refreshEmptySections(levelChunk);
+            chunk.replaceWithPacketData(readBuffer, heightmaps, blockEntities);
+            this.storage.refreshEmptySections(chunk);
         }
 
-        this.level.onChunkLoaded(chunkPos);
-        return levelChunk;
+        this.level.onChunkLoaded(pos);
+        return chunk;
     }
 
     @Override
-    public void tick(BooleanSupplier booleanSupplier, boolean bl) {
+    public void tick(final BooleanSupplier haveTime, final boolean tickChunks) {
     }
 
-    public void updateViewCenter(int i, int j) {
-        this.storage.viewCenterX = i;
-        this.storage.viewCenterZ = j;
+    public void updateViewCenter(final int x, final int z) {
+        this.storage.viewCenterX = x;
+        this.storage.viewCenterZ = z;
     }
 
-    public void updateViewRadius(int i) {
-        int j = this.storage.chunkRadius;
-        int k = calculateStorageRange(i);
-        if (j != k) {
-            ClientChunkCache.Storage storage = new ClientChunkCache.Storage(k);
-            storage.viewCenterX = this.storage.viewCenterX;
-            storage.viewCenterZ = this.storage.viewCenterZ;
+    public void updateViewRadius(final int viewRange) {
+        int chunkRadius = this.storage.chunkRadius;
+        int newChunkRadius = calculateStorageRange(viewRange);
+        if (chunkRadius != newChunkRadius) {
+            ClientChunkCache.Storage newStorage = new ClientChunkCache.Storage(newChunkRadius);
+            newStorage.viewCenterX = this.storage.viewCenterX;
+            newStorage.viewCenterZ = this.storage.viewCenterZ;
 
-            for (int l = 0; l < this.storage.chunks.length(); l++) {
-                LevelChunk levelChunk = this.storage.chunks.get(l);
-                if (levelChunk != null) {
-                    ChunkPos chunkPos = levelChunk.getPos();
-                    if (storage.inRange(chunkPos.x, chunkPos.z)) {
-                        storage.replace(storage.getIndex(chunkPos.x, chunkPos.z), levelChunk);
+            for (int i = 0; i < this.storage.chunks.length(); i++) {
+                LevelChunk chunk = this.storage.chunks.get(i);
+                if (chunk != null) {
+                    ChunkPos pos = chunk.getPos();
+                    if (newStorage.inRange(pos.x, pos.z)) {
+                        newStorage.replace(newStorage.getIndex(pos.x, pos.z), chunk);
                     }
                 }
             }
 
-            this.storage = storage;
+            this.storage = newStorage;
         }
     }
 
-    private static int calculateStorageRange(int i) {
-        return Math.max(2, i) + 3;
+    private static int calculateStorageRange(final int viewRange) {
+        return Math.max(2, viewRange) + 3;
     }
 
     @Override
@@ -175,8 +173,8 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     @Override
-    public void onLightUpdate(LightLayer lightLayer, SectionPos sectionPos) {
-        Minecraft.getInstance().levelRenderer.setSectionDirty(sectionPos.x(), sectionPos.y(), sectionPos.z());
+    public void onLightUpdate(final LightLayer layer, final SectionPos pos) {
+        Minecraft.getInstance().levelRenderer.setSectionDirty(pos.x(), pos.y(), pos.z());
     }
 
     public LongOpenHashSet getLoadedEmptySections() {
@@ -184,123 +182,123 @@ public class ClientChunkCache extends ChunkSource {
     }
 
     @Override
-    public void onSectionEmptinessChanged(int i, int j, int k, boolean bl) {
-        this.storage.onSectionEmptinessChanged(i, j, k, bl);
+    public void onSectionEmptinessChanged(final int sectionX, final int sectionY, final int sectionZ, final boolean empty) {
+        this.storage.onSectionEmptinessChanged(sectionX, sectionY, sectionZ, empty);
     }
 
     @Environment(EnvType.CLIENT)
-    final class Storage {
-        final AtomicReferenceArray<@Nullable LevelChunk> chunks;
-        final LongOpenHashSet loadedEmptySections = new LongOpenHashSet();
-        final int chunkRadius;
+    private final class Storage {
+        private final AtomicReferenceArray<@Nullable LevelChunk> chunks;
+        private final LongOpenHashSet loadedEmptySections = new LongOpenHashSet();
+        private final int chunkRadius;
         private final int viewRange;
-        volatile int viewCenterX;
-        volatile int viewCenterZ;
-        int chunkCount;
+        private volatile int viewCenterX;
+        private volatile int viewCenterZ;
+        private int chunkCount;
 
-        Storage(final int i) {
-            this.chunkRadius = i;
-            this.viewRange = i * 2 + 1;
+        private Storage(final int chunkRadius) {
+            this.chunkRadius = chunkRadius;
+            this.viewRange = chunkRadius * 2 + 1;
             this.chunks = new AtomicReferenceArray<>(this.viewRange * this.viewRange);
         }
 
-        int getIndex(int i, int j) {
-            return Math.floorMod(j, this.viewRange) * this.viewRange + Math.floorMod(i, this.viewRange);
+        private int getIndex(final int chunkX, final int chunkZ) {
+            return Math.floorMod(chunkZ, this.viewRange) * this.viewRange + Math.floorMod(chunkX, this.viewRange);
         }
 
-        void replace(int i, @Nullable LevelChunk levelChunk) {
-            LevelChunk levelChunk2 = this.chunks.getAndSet(i, levelChunk);
-            if (levelChunk2 != null) {
+        private void replace(final int index, final @Nullable LevelChunk newChunk) {
+            LevelChunk removedChunk = this.chunks.getAndSet(index, newChunk);
+            if (removedChunk != null) {
                 this.chunkCount--;
-                this.dropEmptySections(levelChunk2);
-                ClientChunkCache.this.level.unload(levelChunk2);
+                this.dropEmptySections(removedChunk);
+                ClientChunkCache.this.level.unload(removedChunk);
             }
 
-            if (levelChunk != null) {
+            if (newChunk != null) {
                 this.chunkCount++;
-                this.addEmptySections(levelChunk);
+                this.addEmptySections(newChunk);
             }
         }
 
-        void drop(int i, LevelChunk levelChunk) {
-            if (this.chunks.compareAndSet(i, levelChunk, null)) {
+        private void drop(final int index, final LevelChunk oldChunk) {
+            if (this.chunks.compareAndSet(index, oldChunk, null)) {
                 this.chunkCount--;
-                this.dropEmptySections(levelChunk);
+                this.dropEmptySections(oldChunk);
             }
 
-            ClientChunkCache.this.level.unload(levelChunk);
+            ClientChunkCache.this.level.unload(oldChunk);
         }
 
-        public void onSectionEmptinessChanged(int i, int j, int k, boolean bl) {
-            if (this.inRange(i, k)) {
-                long l = SectionPos.asLong(i, j, k);
-                if (bl) {
-                    this.loadedEmptySections.add(l);
-                } else if (this.loadedEmptySections.remove(l)) {
-                    ClientChunkCache.this.level.onSectionBecomingNonEmpty(l);
+        public void onSectionEmptinessChanged(final int sectionX, final int sectionY, final int sectionZ, final boolean empty) {
+            if (this.inRange(sectionX, sectionZ)) {
+                long sectionNode = SectionPos.asLong(sectionX, sectionY, sectionZ);
+                if (empty) {
+                    this.loadedEmptySections.add(sectionNode);
+                } else if (this.loadedEmptySections.remove(sectionNode)) {
+                    ClientChunkCache.this.level.onSectionBecomingNonEmpty(sectionNode);
                 }
             }
         }
 
-        private void dropEmptySections(LevelChunk levelChunk) {
-            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
+        private void dropEmptySections(final LevelChunk chunk) {
+            LevelChunkSection[] sections = chunk.getSections();
 
-            for (int i = 0; i < levelChunkSections.length; i++) {
-                ChunkPos chunkPos = levelChunk.getPos();
-                this.loadedEmptySections.remove(SectionPos.asLong(chunkPos.x, levelChunk.getSectionYFromSectionIndex(i), chunkPos.z));
+            for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
+                ChunkPos chunkPos = chunk.getPos();
+                this.loadedEmptySections.remove(SectionPos.asLong(chunkPos.x, chunk.getSectionYFromSectionIndex(sectionIndex), chunkPos.z));
             }
         }
 
-        private void addEmptySections(LevelChunk levelChunk) {
-            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
+        private void addEmptySections(final LevelChunk chunk) {
+            LevelChunkSection[] sections = chunk.getSections();
 
-            for (int i = 0; i < levelChunkSections.length; i++) {
-                LevelChunkSection levelChunkSection = levelChunkSections[i];
-                if (levelChunkSection.hasOnlyAir()) {
-                    ChunkPos chunkPos = levelChunk.getPos();
-                    this.loadedEmptySections.add(SectionPos.asLong(chunkPos.x, levelChunk.getSectionYFromSectionIndex(i), chunkPos.z));
+            for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
+                LevelChunkSection section = sections[sectionIndex];
+                if (section.hasOnlyAir()) {
+                    ChunkPos chunkPos = chunk.getPos();
+                    this.loadedEmptySections.add(SectionPos.asLong(chunkPos.x, chunk.getSectionYFromSectionIndex(sectionIndex), chunkPos.z));
                 }
             }
         }
 
-        void refreshEmptySections(LevelChunk levelChunk) {
-            ChunkPos chunkPos = levelChunk.getPos();
-            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
+        private void refreshEmptySections(final LevelChunk chunk) {
+            ChunkPos chunkPos = chunk.getPos();
+            LevelChunkSection[] sections = chunk.getSections();
 
-            for (int i = 0; i < levelChunkSections.length; i++) {
-                LevelChunkSection levelChunkSection = levelChunkSections[i];
-                long l = SectionPos.asLong(chunkPos.x, levelChunk.getSectionYFromSectionIndex(i), chunkPos.z);
-                if (levelChunkSection.hasOnlyAir()) {
-                    this.loadedEmptySections.add(l);
-                } else if (this.loadedEmptySections.remove(l)) {
-                    ClientChunkCache.this.level.onSectionBecomingNonEmpty(l);
+            for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
+                LevelChunkSection section = sections[sectionIndex];
+                long sectionNode = SectionPos.asLong(chunkPos.x, chunk.getSectionYFromSectionIndex(sectionIndex), chunkPos.z);
+                if (section.hasOnlyAir()) {
+                    this.loadedEmptySections.add(sectionNode);
+                } else if (this.loadedEmptySections.remove(sectionNode)) {
+                    ClientChunkCache.this.level.onSectionBecomingNonEmpty(sectionNode);
                 }
             }
         }
 
-        boolean inRange(int i, int j) {
-            return Math.abs(i - this.viewCenterX) <= this.chunkRadius && Math.abs(j - this.viewCenterZ) <= this.chunkRadius;
+        private boolean inRange(final int chunkX, final int chunkZ) {
+            return Math.abs(chunkX - this.viewCenterX) <= this.chunkRadius && Math.abs(chunkZ - this.viewCenterZ) <= this.chunkRadius;
         }
 
-        protected @Nullable LevelChunk getChunk(int i) {
-            return this.chunks.get(i);
+        protected @Nullable LevelChunk getChunk(final int index) {
+            return this.chunks.get(index);
         }
 
-        private void dumpChunks(String string) {
-            try (FileOutputStream fileOutputStream = new FileOutputStream(string)) {
-                int i = ClientChunkCache.this.storage.chunkRadius;
+        private void dumpChunks(final String file) {
+            try (FileOutputStream stream = new FileOutputStream(file)) {
+                int chunkRadius = ClientChunkCache.this.storage.chunkRadius;
 
-                for (int j = this.viewCenterZ - i; j <= this.viewCenterZ + i; j++) {
-                    for (int k = this.viewCenterX - i; k <= this.viewCenterX + i; k++) {
-                        LevelChunk levelChunk = ClientChunkCache.this.storage.chunks.get(ClientChunkCache.this.storage.getIndex(k, j));
-                        if (levelChunk != null) {
-                            ChunkPos chunkPos = levelChunk.getPos();
-                            fileOutputStream.write((chunkPos.x + "\t" + chunkPos.z + "\t" + levelChunk.isEmpty() + "\n").getBytes(StandardCharsets.UTF_8));
+                for (int z = this.viewCenterZ - chunkRadius; z <= this.viewCenterZ + chunkRadius; z++) {
+                    for (int x = this.viewCenterX - chunkRadius; x <= this.viewCenterX + chunkRadius; x++) {
+                        LevelChunk chunk = ClientChunkCache.this.storage.chunks.get(ClientChunkCache.this.storage.getIndex(x, z));
+                        if (chunk != null) {
+                            ChunkPos pos = chunk.getPos();
+                            stream.write((pos.x + "\t" + pos.z + "\t" + chunk.isEmpty() + "\n").getBytes(StandardCharsets.UTF_8));
                         }
                     }
                 }
-            } catch (IOException iOException) {
-                ClientChunkCache.LOGGER.error("Failed to dump chunks to file {}", string, iOException);
+            } catch (IOException e) {
+                ClientChunkCache.LOGGER.error("Failed to dump chunks to file {}", file, e);
             }
         }
     }

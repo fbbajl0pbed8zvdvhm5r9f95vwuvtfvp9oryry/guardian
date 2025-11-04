@@ -25,8 +25,8 @@ public interface PlacementModifierType<P extends PlacementModifier> {
 
     MapCodec<P> codec();
 
-    private static <P extends PlacementModifier> PlacementModifierType<P> register(String string, MapCodec<P> mapCodec) {
-        return Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, string, () -> mapCodec);
+    private static <P extends PlacementModifier> PlacementModifierType<P> register(final String id, final MapCodec<P> codec) {
+        return Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, id, () -> codec);
     }
 }
 

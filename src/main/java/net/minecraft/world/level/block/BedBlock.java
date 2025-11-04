@@ -7,12 +7,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.BedRule;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -51,14 +51,14 @@ import org.jspecify.annotations.Nullable;
 
 public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final MapCodec<BedBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(DyeColor.CODEC.fieldOf("color").forGetter(BedBlock::getColor), propertiesCodec()).apply(instance, BedBlock::new)
+        i -> i.group(DyeColor.CODEC.fieldOf("color").forGetter(BedBlock::getColor), propertiesCodec()).apply(i, BedBlock::new)
     );
     public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
     private static final Map<Direction, VoxelShape> SHAPES = Util.make(() -> {
-        VoxelShape voxelShape = Block.box(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
-        VoxelShape voxelShape2 = Shapes.rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90));
-        return Shapes.rotateHorizontal(Shapes.or(Block.column(16.0, 3.0, 9.0), voxelShape, voxelShape2));
+        VoxelShape northWestLeg = Block.box(0.0, 0.0, 0.0, 3.0, 3.0, 3.0);
+        VoxelShape northEastLeg = Shapes.rotate(northWestLeg, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90));
+        return Shapes.rotateHorizontal(Shapes.or(Block.column(16.0, 3.0, 9.0), northWestLeg, northEastLeg));
     });
     private final DyeColor color;
 
@@ -67,214 +67,216 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return CODEC;
     }
 
-    public BedBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
+    public BedBlock(final DyeColor color, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.color = dyeColor;
+        this.color = color;
         this.registerDefaultState(this.stateDefinition.any().setValue(PART, BedPart.FOOT).setValue(OCCUPIED, false));
     }
 
-    public static @Nullable Direction getBedOrientation(BlockGetter blockGetter, BlockPos blockPos) {
-        BlockState blockState = blockGetter.getBlockState(blockPos);
+    public static @Nullable Direction getBedOrientation(final BlockGetter level, final BlockPos pos) {
+        BlockState blockState = level.getBlockState(pos);
         return blockState.getBlock() instanceof BedBlock ? blockState.getValue(FACING) : null;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(BlockState state, final Level level, BlockPos pos, final Player player, final BlockHitResult hitResult) {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS_SERVER;
         }
 
-        if (blockState.getValue(PART) != BedPart.HEAD) {
-            blockPos = blockPos.relative(blockState.getValue(FACING));
-            blockState = level.getBlockState(blockPos);
-            if (!blockState.is(this)) {
+        if (state.getValue(PART) != BedPart.HEAD) {
+            pos = pos.relative(state.getValue(FACING));
+            state = level.getBlockState(pos);
+            if (!state.is(this)) {
                 return InteractionResult.CONSUME;
             }
         }
 
-        BedRule bedRule = level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, blockPos);
+        BedRule bedRule = level.environmentAttributes().getValue(EnvironmentAttributes.BED_RULE, pos);
         if (bedRule.explodes()) {
-            bedRule.errorMessage().ifPresent(component -> player.displayClientMessage(component, true));
-            level.removeBlock(blockPos, false);
-            BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING).getOpposite());
-            if (level.getBlockState(blockPos2).is(this)) {
-                level.removeBlock(blockPos2, false);
+            bedRule.errorMessage().ifPresent(message -> player.displayClientMessage(message, true));
+            level.removeBlock(pos, false);
+            BlockPos blockPos = pos.relative(state.getValue(FACING).getOpposite());
+            if (level.getBlockState(blockPos).is(this)) {
+                level.removeBlock(blockPos, false);
             }
 
-            Vec3 vec3 = blockPos.getCenter();
-            level.explode(null, level.damageSources().badRespawnPointExplosion(vec3), null, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK);
+            Vec3 boomPos = pos.getCenter();
+            level.explode(null, level.damageSources().badRespawnPointExplosion(boomPos), null, boomPos, 5.0F, true, Level.ExplosionInteraction.BLOCK);
             return InteractionResult.SUCCESS_SERVER;
-        } else if (blockState.getValue(OCCUPIED)) {
-            if (!this.kickVillagerOutOfBed(level, blockPos)) {
+        } else if (state.getValue(OCCUPIED)) {
+            if (!this.kickVillagerOutOfBed(level, pos)) {
                 player.displayClientMessage(Component.translatable("block.minecraft.bed.occupied"), true);
             }
 
             return InteractionResult.SUCCESS_SERVER;
         } else {
-            player.startSleepInBed(blockPos).ifLeft(bedSleepingProblem -> {
-                if (bedSleepingProblem.message() != null) {
-                    player.displayClientMessage(bedSleepingProblem.message(), true);
+            player.startSleepInBed(pos).ifLeft(problem -> {
+                if (problem.message() != null) {
+                    player.displayClientMessage(problem.message(), true);
                 }
             });
             return InteractionResult.SUCCESS_SERVER;
         }
     }
 
-    private boolean kickVillagerOutOfBed(Level level, BlockPos blockPos) {
-        List<Villager> list = level.getEntitiesOfClass(Villager.class, new AABB(blockPos), LivingEntity::isSleeping);
-        if (list.isEmpty()) {
+    private boolean kickVillagerOutOfBed(final Level level, final BlockPos pos) {
+        List<Villager> villagers = level.getEntitiesOfClass(Villager.class, new AABB(pos), LivingEntity::isSleeping);
+        if (villagers.isEmpty()) {
             return false;
         }
 
-        list.get(0).stopSleeping();
+        villagers.get(0).stopSleeping();
         return true;
     }
 
     @Override
-    public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
-        super.fallOn(level, blockState, blockPos, entity, d * 0.5);
+    public void fallOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance) {
+        super.fallOn(level, state, pos, entity, fallDistance * 0.5);
     }
 
     @Override
-    public void updateEntityMovementAfterFallOn(BlockGetter blockGetter, Entity entity) {
+    public void updateEntityMovementAfterFallOn(final BlockGetter level, final Entity entity) {
         if (entity.isSuppressingBounce()) {
-            super.updateEntityMovementAfterFallOn(blockGetter, entity);
+            super.updateEntityMovementAfterFallOn(level, entity);
         } else {
             this.bounceUp(entity);
         }
     }
 
-    private void bounceUp(Entity entity) {
-        Vec3 vec3 = entity.getDeltaMovement();
-        if (vec3.y < 0.0) {
-            double d = entity instanceof LivingEntity ? 1.0 : 0.8;
-            entity.setDeltaMovement(vec3.x, -vec3.y * 0.66F * d, vec3.z);
+    private void bounceUp(final Entity entity) {
+        Vec3 movement = entity.getDeltaMovement();
+        if (movement.y < 0.0) {
+            double factor = entity instanceof LivingEntity ? 1.0 : 0.8;
+            entity.setDeltaMovement(movement.x, -movement.y * 0.66F * factor, movement.z);
         }
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (direction == getNeighbourDirection(blockState.getValue(PART), blockState.getValue(FACING))) {
-            return blockState2.is(this) && blockState2.getValue(PART) != blockState.getValue(PART)
-                ? blockState.setValue(OCCUPIED, blockState2.getValue(OCCUPIED))
+        if (directionToNeighbour == getNeighbourDirection(state.getValue(PART), state.getValue(FACING))) {
+            return neighbourState.is(this) && neighbourState.getValue(PART) != state.getValue(PART)
+                ? state.setValue(OCCUPIED, neighbourState.getValue(OCCUPIED))
                 : Blocks.AIR.defaultBlockState();
         } else {
-            return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
         }
     }
 
-    private static Direction getNeighbourDirection(BedPart bedPart, Direction direction) {
-        return bedPart == BedPart.FOOT ? direction : direction.getOpposite();
+    private static Direction getNeighbourDirection(final BedPart part, final Direction facing) {
+        return part == BedPart.FOOT ? facing : facing.getOpposite();
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
+    public BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player) {
         if (!level.isClientSide() && player.preventsBlockDrops()) {
-            BedPart bedPart = blockState.getValue(PART);
-            if (bedPart == BedPart.FOOT) {
-                BlockPos blockPos2 = blockPos.relative(getNeighbourDirection(bedPart, blockState.getValue(FACING)));
-                BlockState blockState2 = level.getBlockState(blockPos2);
-                if (blockState2.is(this) && blockState2.getValue(PART) == BedPart.HEAD) {
-                    level.setBlock(blockPos2, Blocks.AIR.defaultBlockState(), 35);
-                    level.levelEvent(player, 2001, blockPos2, Block.getId(blockState2));
+            BedPart part = state.getValue(PART);
+            if (part == BedPart.FOOT) {
+                BlockPos headPos = pos.relative(getNeighbourDirection(part, state.getValue(FACING)));
+                BlockState headState = level.getBlockState(headPos);
+                if (headState.is(this) && headState.getValue(PART) == BedPart.HEAD) {
+                    level.setBlock(headPos, Blocks.AIR.defaultBlockState(), 35);
+                    level.levelEvent(player, 2001, headPos, Block.getId(headState));
                 }
             }
         }
 
-        return super.playerWillDestroy(level, blockPos, blockState, player);
+        return super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Direction direction = blockPlaceContext.getHorizontalDirection();
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        BlockPos blockPos2 = blockPos.relative(direction);
-        Level level = blockPlaceContext.getLevel();
-        return level.getBlockState(blockPos2).canBeReplaced(blockPlaceContext) && level.getWorldBorder().isWithinBounds(blockPos2)
-            ? this.defaultBlockState().setValue(FACING, direction)
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Direction facing = context.getHorizontalDirection();
+        BlockPos pos = context.getClickedPos();
+        BlockPos relative = pos.relative(facing);
+        Level level = context.getLevel();
+        return level.getBlockState(relative).canBeReplaced(context) && level.getWorldBorder().isWithinBounds(relative)
+            ? this.defaultBlockState().setValue(FACING, facing)
             : null;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.get(getConnectedDirection(blockState).getOpposite());
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.get(getConnectedDirection(state).getOpposite());
     }
 
-    public static Direction getConnectedDirection(BlockState blockState) {
-        Direction direction = blockState.getValue(FACING);
-        return blockState.getValue(PART) == BedPart.HEAD ? direction.getOpposite() : direction;
+    public static Direction getConnectedDirection(final BlockState state) {
+        Direction facing = state.getValue(FACING);
+        return state.getValue(PART) == BedPart.HEAD ? facing.getOpposite() : facing;
     }
 
-    public static DoubleBlockCombiner.BlockType getBlockType(BlockState blockState) {
-        BedPart bedPart = blockState.getValue(PART);
-        return bedPart == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
+    public static DoubleBlockCombiner.BlockType getBlockType(final BlockState state) {
+        BedPart part = state.getValue(PART);
+        return part == BedPart.HEAD ? DoubleBlockCombiner.BlockType.FIRST : DoubleBlockCombiner.BlockType.SECOND;
     }
 
-    private static boolean isBunkBed(BlockGetter blockGetter, BlockPos blockPos) {
-        return blockGetter.getBlockState(blockPos.below()).getBlock() instanceof BedBlock;
+    private static boolean isBunkBed(final BlockGetter level, final BlockPos pos) {
+        return level.getBlockState(pos.below()).getBlock() instanceof BedBlock;
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, Direction direction, float f) {
-        Direction direction2 = direction.getClockWise();
-        Direction direction3 = direction2.isFacingAngle(f) ? direction2.getOpposite() : direction2;
-        if (isBunkBed(collisionGetter, blockPos)) {
-            return findBunkBedStandUpPosition(entityType, collisionGetter, blockPos, direction, direction3);
+    public static Optional<Vec3> findStandUpPosition(
+        final EntityType<?> type, final CollisionGetter level, final BlockPos pos, final Direction forward, final float yaw
+    ) {
+        Direction right = forward.getClockWise();
+        Direction side = right.isFacingAngle(yaw) ? right.getOpposite() : right;
+        if (isBunkBed(level, pos)) {
+            return findBunkBedStandUpPosition(type, level, pos, forward, side);
         }
 
-        int[][] is = bedStandUpOffsets(direction, direction3);
-        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, true);
-        return optional.isPresent() ? optional : findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, false);
+        int[][] offsets = bedStandUpOffsets(forward, side);
+        Optional<Vec3> safePosition = findStandUpPositionAtOffset(type, level, pos, offsets, true);
+        return safePosition.isPresent() ? safePosition : findStandUpPositionAtOffset(type, level, pos, offsets, false);
     }
 
     private static Optional<Vec3> findBunkBedStandUpPosition(
-        EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, Direction direction, Direction direction2
+        final EntityType<?> type, final CollisionGetter level, final BlockPos pos, final Direction forward, final Direction side
     ) {
-        int[][] is = bedSurroundStandUpOffsets(direction, direction2);
-        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, true);
-        if (optional.isPresent()) {
-            return optional;
+        int[][] offsets = bedSurroundStandUpOffsets(forward, side);
+        Optional<Vec3> safePosition = findStandUpPositionAtOffset(type, level, pos, offsets, true);
+        if (safePosition.isPresent()) {
+            return safePosition;
         }
 
-        BlockPos blockPos2 = blockPos.below();
-        Optional<Vec3> optional2 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos2, is, true);
-        if (optional2.isPresent()) {
-            return optional2;
+        BlockPos below = pos.below();
+        Optional<Vec3> belowSafePosition = findStandUpPositionAtOffset(type, level, below, offsets, true);
+        if (belowSafePosition.isPresent()) {
+            return belowSafePosition;
         }
 
-        int[][] js = bedAboveStandUpOffsets(direction);
-        Optional<Vec3> optional3 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, js, true);
-        if (optional3.isPresent()) {
-            return optional3;
+        int[][] aboveOffsets = bedAboveStandUpOffsets(forward);
+        Optional<Vec3> aboveSafePosition = findStandUpPositionAtOffset(type, level, pos, aboveOffsets, true);
+        if (aboveSafePosition.isPresent()) {
+            return aboveSafePosition;
         }
 
-        Optional<Vec3> optional4 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, is, false);
-        if (optional4.isPresent()) {
-            return optional4;
+        Optional<Vec3> unsafePosition = findStandUpPositionAtOffset(type, level, pos, offsets, false);
+        if (unsafePosition.isPresent()) {
+            return unsafePosition;
         }
 
-        Optional<Vec3> optional5 = findStandUpPositionAtOffset(entityType, collisionGetter, blockPos2, is, false);
-        return optional5.isPresent() ? optional5 : findStandUpPositionAtOffset(entityType, collisionGetter, blockPos, js, false);
+        Optional<Vec3> belowUnsafePosition = findStandUpPositionAtOffset(type, level, below, offsets, false);
+        return belowUnsafePosition.isPresent() ? belowUnsafePosition : findStandUpPositionAtOffset(type, level, pos, aboveOffsets, false);
     }
 
     private static Optional<Vec3> findStandUpPositionAtOffset(
-        EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos blockPos, int[][] is, boolean bl
+        final EntityType<?> type, final CollisionGetter level, final BlockPos pos, final int[][] offsets, final boolean checkDangerous
     ) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 
-        for (int[] js : is) {
-            mutableBlockPos.set(blockPos.getX() + js[0], blockPos.getY(), blockPos.getZ() + js[1]);
-            Vec3 vec3 = DismountHelper.findSafeDismountLocation(entityType, collisionGetter, mutableBlockPos, bl);
-            if (vec3 != null) {
-                return Optional.of(vec3);
+        for (int[] offset : offsets) {
+            blockPos.set(pos.getX() + offset[0], pos.getY(), pos.getZ() + offset[1]);
+            Vec3 position = DismountHelper.findSafeDismountLocation(type, level, blockPos, checkDangerous);
+            if (position != null) {
+                return Optional.of(position);
             }
         }
 
@@ -282,23 +284,23 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, PART, OCCUPIED);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new BedBlockEntity(blockPos, blockState, this.color);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new BedBlockEntity(worldPosition, blockState, this.color);
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        super.setPlacedBy(level, blockPos, blockState, livingEntity, itemStack);
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        super.setPlacedBy(level, pos, state, by, itemStack);
         if (!level.isClientSide()) {
-            BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING));
-            level.setBlock(blockPos2, blockState.setValue(PART, BedPart.HEAD), 3);
-            level.updateNeighborsAt(blockPos, Blocks.AIR);
-            blockState.updateNeighbourShapes(level, blockPos, 3);
+            BlockPos otherPos = pos.relative(state.getValue(FACING));
+            level.setBlock(otherPos, state.setValue(PART, BedPart.HEAD), 3);
+            level.updateNeighborsAt(pos, Blocks.AIR);
+            state.updateNeighbourShapes(level, pos, 3);
         }
     }
 
@@ -307,37 +309,37 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    protected long getSeed(BlockState blockState, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.relative(blockState.getValue(FACING), blockState.getValue(PART) == BedPart.HEAD ? 0 : 1);
-        return Mth.getSeed(blockPos2.getX(), blockPos.getY(), blockPos2.getZ());
+    protected long getSeed(final BlockState state, final BlockPos pos) {
+        BlockPos sourcePos = pos.relative(state.getValue(FACING), state.getValue(PART) == BedPart.HEAD ? 0 : 1);
+        return Mth.getSeed(sourcePos.getX(), pos.getY(), sourcePos.getZ());
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
-    private static int[][] bedStandUpOffsets(Direction direction, Direction direction2) {
-        return ArrayUtils.addAll(bedSurroundStandUpOffsets(direction, direction2), bedAboveStandUpOffsets(direction));
+    private static int[][] bedStandUpOffsets(final Direction forward, final Direction side) {
+        return ArrayUtils.addAll(bedSurroundStandUpOffsets(forward, side), bedAboveStandUpOffsets(forward));
     }
 
-    private static int[][] bedSurroundStandUpOffsets(Direction direction, Direction direction2) {
+    private static int[][] bedSurroundStandUpOffsets(final Direction forward, final Direction side) {
         return new int[][]{
-            {direction2.getStepX(), direction2.getStepZ()},
-            {direction2.getStepX() - direction.getStepX(), direction2.getStepZ() - direction.getStepZ()},
-            {direction2.getStepX() - direction.getStepX() * 2, direction2.getStepZ() - direction.getStepZ() * 2},
-            {-direction.getStepX() * 2, -direction.getStepZ() * 2},
-            {-direction2.getStepX() - direction.getStepX() * 2, -direction2.getStepZ() - direction.getStepZ() * 2},
-            {-direction2.getStepX() - direction.getStepX(), -direction2.getStepZ() - direction.getStepZ()},
-            {-direction2.getStepX(), -direction2.getStepZ()},
-            {-direction2.getStepX() + direction.getStepX(), -direction2.getStepZ() + direction.getStepZ()},
-            {direction.getStepX(), direction.getStepZ()},
-            {direction2.getStepX() + direction.getStepX(), direction2.getStepZ() + direction.getStepZ()}
+            {side.getStepX(), side.getStepZ()},
+            {side.getStepX() - forward.getStepX(), side.getStepZ() - forward.getStepZ()},
+            {side.getStepX() - forward.getStepX() * 2, side.getStepZ() - forward.getStepZ() * 2},
+            {-forward.getStepX() * 2, -forward.getStepZ() * 2},
+            {-side.getStepX() - forward.getStepX() * 2, -side.getStepZ() - forward.getStepZ() * 2},
+            {-side.getStepX() - forward.getStepX(), -side.getStepZ() - forward.getStepZ()},
+            {-side.getStepX(), -side.getStepZ()},
+            {-side.getStepX() + forward.getStepX(), -side.getStepZ() + forward.getStepZ()},
+            {forward.getStepX(), forward.getStepZ()},
+            {side.getStepX() + forward.getStepX(), side.getStepZ() + forward.getStepZ()}
         };
     }
 
-    private static int[][] bedAboveStandUpOffsets(Direction direction) {
-        return new int[][]{{0, 0}, {-direction.getStepX(), -direction.getStepZ()}};
+    private static int[][] bedAboveStandUpOffsets(final Direction forward) {
+        return new int[][]{{0, 0}, {-forward.getStepX(), -forward.getStepZ()}};
     }
 }
 

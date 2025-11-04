@@ -4,13 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class TooltipRenderUtil {
-    private static final ResourceLocation BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("tooltip/background");
-    private static final ResourceLocation FRAME_SPRITE = ResourceLocation.withDefaultNamespace("tooltip/frame");
+    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("tooltip/background");
+    private static final Identifier FRAME_SPRITE = Identifier.withDefaultNamespace("tooltip/frame");
     public static final int MOUSE_OFFSET = 12;
     private static final int PADDING = 3;
     public static final int PADDING_LEFT = 3;
@@ -19,21 +19,21 @@ public class TooltipRenderUtil {
     public static final int PADDING_BOTTOM = 3;
     private static final int MARGIN = 9;
 
-    public static void renderTooltipBackground(GuiGraphics guiGraphics, int i, int j, int k, int l, @Nullable ResourceLocation resourceLocation) {
-        int m = i - 3 - 9;
-        int n = j - 3 - 9;
-        int o = k + 3 + 3 + 18;
-        int p = l + 3 + 3 + 18;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getBackgroundSprite(resourceLocation), m, n, o, p);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getFrameSprite(resourceLocation), m, n, o, p);
+    public static void renderTooltipBackground(final GuiGraphics graphics, final int x, final int y, final int w, final int h, final @Nullable Identifier style) {
+        int x0 = x - 3 - 9;
+        int y0 = y - 3 - 9;
+        int paddedWidth = w + 3 + 3 + 18;
+        int paddedHeight = h + 3 + 3 + 18;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getBackgroundSprite(style), x0, y0, paddedWidth, paddedHeight);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getFrameSprite(style), x0, y0, paddedWidth, paddedHeight);
     }
 
-    private static ResourceLocation getBackgroundSprite(@Nullable ResourceLocation resourceLocation) {
-        return resourceLocation == null ? BACKGROUND_SPRITE : resourceLocation.withPath(string -> "tooltip/" + string + "_background");
+    private static Identifier getBackgroundSprite(final @Nullable Identifier style) {
+        return style == null ? BACKGROUND_SPRITE : style.withPath(path -> "tooltip/" + path + "_background");
     }
 
-    private static ResourceLocation getFrameSprite(@Nullable ResourceLocation resourceLocation) {
-        return resourceLocation == null ? FRAME_SPRITE : resourceLocation.withPath(string -> "tooltip/" + string + "_frame");
+    private static Identifier getFrameSprite(final @Nullable Identifier style) {
+        return style == null ? FRAME_SPRITE : style.withPath(path -> "tooltip/" + path + "_frame");
     }
 }
 

@@ -8,7 +8,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -71,7 +71,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jspecify.annotations.Nullable;
 
 public class Strider extends Animal implements ItemSteerable {
-    private static final ResourceLocation SUFFOCATING_MODIFIER_ID = ResourceLocation.withDefaultNamespace("suffocating");
+    private static final Identifier SUFFOCATING_MODIFIER_ID = Identifier.withDefaultNamespace("suffocating");
     private static final AttributeModifier SUFFOCATING_MODIFIER = new AttributeModifier(
         SUFFOCATING_MODIFIER_ID, -0.34F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE
     );
@@ -82,8 +82,8 @@ public class Strider extends Animal implements ItemSteerable {
     private final ItemBasedSteering steering = new ItemBasedSteering(this.entityData, DATA_BOOST_TIME);
     private @Nullable TemptGoal temptGoal;
 
-    public Strider(EntityType<? extends Strider> entityType, Level level) {
-        super(entityType, level);
+    public Strider(final EntityType<? extends Strider> strider, final Level level) {
+        super(strider, level);
         this.blocksBuilding = true;
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.LAVA, 0.0F);
@@ -92,53 +92,57 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     public static boolean checkStriderSpawnRules(
-        EntityType<Strider> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Strider> ignoredType,
+        final LevelAccessor level,
+        final EntitySpawnReason ignoredSpawnType,
+        final BlockPos pos,
+        final RandomSource ignoredRandom
     ) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        BlockPos.MutableBlockPos checkPos = pos.mutable();
 
         do {
-            mutableBlockPos.move(Direction.UP);
-        } while (levelAccessor.getFluidState(mutableBlockPos).is(FluidTags.LAVA));
+            checkPos.move(Direction.UP);
+        } while (level.getFluidState(checkPos).is(FluidTags.LAVA));
 
-        return levelAccessor.getBlockState(mutableBlockPos).isAir();
+        return level.getBlockState(checkPos).isAir();
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (DATA_BOOST_TIME.equals(entityDataAccessor) && this.level().isClientSide()) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (DATA_BOOST_TIME.equals(accessor) && this.level().isClientSide()) {
             this.steering.onSynced();
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_BOOST_TIME, 0);
-        builder.define(DATA_SUFFOCATING, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_BOOST_TIME, 0);
+        entityData.define(DATA_SUFFOCATING, false);
     }
 
     @Override
-    public boolean canUseSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot != EquipmentSlot.SADDLE ? super.canUseSlot(equipmentSlot) : this.isAlive() && !this.isBaby();
+    public boolean canUseSlot(final EquipmentSlot slot) {
+        return slot != EquipmentSlot.SADDLE ? super.canUseSlot(slot) : this.isAlive() && !this.isBaby();
     }
 
     @Override
-    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
-        return equipmentSlot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(equipmentSlot);
+    protected boolean canDispenserEquipIntoSlot(final EquipmentSlot slot) {
+        return slot == EquipmentSlot.SADDLE || super.canDispenserEquipIntoSlot(slot);
     }
 
     @Override
-    protected Holder<SoundEvent> getEquipSound(EquipmentSlot equipmentSlot, ItemStack itemStack, Equippable equippable) {
-        return equipmentSlot == EquipmentSlot.SADDLE ? SoundEvents.STRIDER_SADDLE : super.getEquipSound(equipmentSlot, itemStack, equippable);
+    protected Holder<SoundEvent> getEquipSound(final EquipmentSlot slot, final ItemStack stack, final Equippable equippable) {
+        return slot == EquipmentSlot.SADDLE ? SoundEvents.STRIDER_SADDLE : super.getEquipSound(slot, stack, equippable);
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.65));
         this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
-        this.temptGoal = new TemptGoal(this, 1.4, itemStack -> itemStack.is(ItemTags.STRIDER_TEMPT_ITEMS), false);
+        this.temptGoal = new TemptGoal(this, 1.4, i -> i.is(ItemTags.STRIDER_TEMPT_ITEMS), false);
         this.goalSelector.addGoal(3, this.temptGoal);
         this.goalSelector.addGoal(4, new Strider.StriderGoToLavaGoal(this, 1.0));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.0));
@@ -148,14 +152,14 @@ public class Strider extends Animal implements ItemSteerable {
         this.goalSelector.addGoal(9, new LookAtPlayerGoal(this, Strider.class, 8.0F));
     }
 
-    public void setSuffocating(boolean bl) {
-        this.entityData.set(DATA_SUFFOCATING, bl);
-        AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (attributeInstance != null) {
-            if (bl) {
-                attributeInstance.addOrUpdateTransientModifier(SUFFOCATING_MODIFIER);
+    public void setSuffocating(final boolean flag) {
+        this.entityData.set(DATA_SUFFOCATING, flag);
+        AttributeInstance attribute = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (attribute != null) {
+            if (flag) {
+                attribute.addOrUpdateTransientModifier(SUFFOCATING_MODIFIER);
             } else {
-                attributeInstance.removeModifier(SUFFOCATING_MODIFIER_ID);
+                attribute.removeModifier(SUFFOCATING_MODIFIER_ID);
             }
         }
     }
@@ -165,25 +169,25 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Override
-    public boolean canStandOnFluid(FluidState fluidState) {
-        return fluidState.is(FluidTags.LAVA);
+    public boolean canStandOnFluid(final FluidState fluid) {
+        return fluid.is(FluidTags.LAVA);
     }
 
     @Override
-    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
+    protected Vec3 getPassengerAttachmentPoint(final Entity passenger, final EntityDimensions dimensions, final float scale) {
         if (!this.level().isClientSide()) {
-            return super.getPassengerAttachmentPoint(entity, entityDimensions, f);
+            return super.getPassengerAttachmentPoint(passenger, dimensions, scale);
         }
 
-        float g = Math.min(0.25F, this.walkAnimation.speed());
-        float h = this.walkAnimation.position();
-        float i = 0.12F * Mth.cos(h * 1.5F) * 2.0F * g;
-        return super.getPassengerAttachmentPoint(entity, entityDimensions, f).add(0.0, i * f, 0.0);
+        float animSpeed = Math.min(0.25F, this.walkAnimation.speed());
+        float animPos = this.walkAnimation.position();
+        float offset = 0.12F * Mth.cos(animPos * 1.5F) * 2.0F * animSpeed;
+        return super.getPassengerAttachmentPoint(passenger, dimensions, scale).add(0.0, offset * scale, 0.0);
     }
 
     @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        return levelReader.isUnobstructed(this);
+    public boolean checkSpawnObstruction(final LevelReader level) {
+        return level.isUnobstructed(this);
     }
 
     @Override
@@ -194,39 +198,39 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Override
-    public Vec3 getDismountLocationForPassenger(LivingEntity livingEntity) {
-        Vec3[] vec3s = new Vec3[]{
-            getCollisionHorizontalEscapeVector(this.getBbWidth(), livingEntity.getBbWidth(), livingEntity.getYRot()),
-            getCollisionHorizontalEscapeVector(this.getBbWidth(), livingEntity.getBbWidth(), livingEntity.getYRot() - 22.5F),
-            getCollisionHorizontalEscapeVector(this.getBbWidth(), livingEntity.getBbWidth(), livingEntity.getYRot() + 22.5F),
-            getCollisionHorizontalEscapeVector(this.getBbWidth(), livingEntity.getBbWidth(), livingEntity.getYRot() - 45.0F),
-            getCollisionHorizontalEscapeVector(this.getBbWidth(), livingEntity.getBbWidth(), livingEntity.getYRot() + 45.0F)
+    public Vec3 getDismountLocationForPassenger(final LivingEntity passenger) {
+        Vec3[] directions = new Vec3[]{
+            getCollisionHorizontalEscapeVector(this.getBbWidth(), passenger.getBbWidth(), passenger.getYRot()),
+            getCollisionHorizontalEscapeVector(this.getBbWidth(), passenger.getBbWidth(), passenger.getYRot() - 22.5F),
+            getCollisionHorizontalEscapeVector(this.getBbWidth(), passenger.getBbWidth(), passenger.getYRot() + 22.5F),
+            getCollisionHorizontalEscapeVector(this.getBbWidth(), passenger.getBbWidth(), passenger.getYRot() - 45.0F),
+            getCollisionHorizontalEscapeVector(this.getBbWidth(), passenger.getBbWidth(), passenger.getYRot() + 45.0F)
         };
-        Set<BlockPos> set = Sets.newLinkedHashSet();
-        double d = this.getBoundingBox().maxY;
-        double e = this.getBoundingBox().minY - 0.5;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Set<BlockPos> targetBlockPositions = Sets.newLinkedHashSet();
+        double colliderTop = this.getBoundingBox().maxY;
+        double colliderBottom = this.getBoundingBox().minY - 0.5;
+        BlockPos.MutableBlockPos blockPos = new BlockPos.MutableBlockPos();
 
-        for (Vec3 vec3 : vec3s) {
-            mutableBlockPos.set(this.getX() + vec3.x, d, this.getZ() + vec3.z);
+        for (Vec3 direction : directions) {
+            blockPos.set(this.getX() + direction.x, colliderTop, this.getZ() + direction.z);
 
-            for (double f = d; f > e; f--) {
-                set.add(mutableBlockPos.immutable());
-                mutableBlockPos.move(Direction.DOWN);
+            for (double y = colliderTop; y > colliderBottom; y--) {
+                targetBlockPositions.add(blockPos.immutable());
+                blockPos.move(Direction.DOWN);
             }
         }
 
-        for (BlockPos blockPos : set) {
-            if (!this.level().getFluidState(blockPos).is(FluidTags.LAVA)) {
-                double g = this.level().getBlockFloorHeight(blockPos);
-                if (DismountHelper.isBlockFloorValid(g)) {
-                    Vec3 vec32 = Vec3.upFromBottomCenterOf(blockPos, g);
+        for (BlockPos targetBlockPos : targetBlockPositions) {
+            if (!this.level().getFluidState(targetBlockPos).is(FluidTags.LAVA)) {
+                double blockFloorHeight = this.level().getBlockFloorHeight(targetBlockPos);
+                if (DismountHelper.isBlockFloorValid(blockFloorHeight)) {
+                    Vec3 location = Vec3.upFromBottomCenterOf(targetBlockPos, blockFloorHeight);
 
-                    for (Pose pose : livingEntity.getDismountPoses()) {
-                        AABB aABB = livingEntity.getLocalBoundsForPose(pose);
-                        if (DismountHelper.canDismountTo(this.level(), livingEntity, aABB.move(vec32))) {
-                            livingEntity.setPose(pose);
-                            return vec32;
+                    for (Pose dismountPose : passenger.getDismountPoses()) {
+                        AABB poseCollisionBox = passenger.getLocalBoundsForPose(dismountPose);
+                        if (DismountHelper.canDismountTo(this.level(), passenger, poseCollisionBox.move(location))) {
+                            passenger.setPose(dismountPose);
+                            return location;
                         }
                     }
                 }
@@ -237,20 +241,20 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected void tickRidden(Player player, Vec3 vec3) {
-        this.setRot(player.getYRot(), player.getXRot() * 0.5F);
+    protected void tickRidden(final Player controller, final Vec3 riddenInput) {
+        this.setRot(controller.getYRot(), controller.getXRot() * 0.5F);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
         this.steering.tickBoost();
-        super.tickRidden(player, vec3);
+        super.tickRidden(controller, riddenInput);
     }
 
     @Override
-    protected Vec3 getRiddenInput(Player player, Vec3 vec3) {
+    protected Vec3 getRiddenInput(final Player controller, final Vec3 selfInput) {
         return new Vec3(0.0, 0.0, 1.0);
     }
 
     @Override
-    protected float getRiddenSpeed(Player player) {
+    protected float getRiddenSpeed(final Player controller) {
         return (float)(this.getAttributeValue(Attributes.MOVEMENT_SPEED) * (this.isSuffocating() ? 0.35F : 0.55F) * this.steering.boostFactor());
     }
 
@@ -260,7 +264,7 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(this.isInLava() ? SoundEvents.STRIDER_STEP_LAVA : SoundEvents.STRIDER_STEP, 1.0F, 1.0F);
     }
 
@@ -270,11 +274,11 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+    protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState, final BlockPos pos) {
         if (this.isInLava()) {
             this.resetFallDistance();
         } else {
-            super.checkFallDamage(d, bl, blockState, blockPos);
+            super.checkFallDamage(ya, onGround, onState, pos);
         }
     }
 
@@ -287,13 +291,13 @@ public class Strider extends Animal implements ItemSteerable {
         }
 
         if (!this.isNoAi()) {
-            BlockState blockState = this.level().getBlockState(this.blockPosition());
-            BlockState blockState2 = this.getBlockStateOnLegacy();
-            boolean bl = blockState.is(BlockTags.STRIDER_WARM_BLOCKS)
-                || blockState2.is(BlockTags.STRIDER_WARM_BLOCKS)
+            BlockState stateInside = this.level().getBlockState(this.blockPosition());
+            BlockState stateOn = this.getBlockStateOnLegacy();
+            boolean inWarmBlocks = stateInside.is(BlockTags.STRIDER_WARM_BLOCKS)
+                || stateOn.is(BlockTags.STRIDER_WARM_BLOCKS)
                 || this.getFluidHeight(FluidTags.LAVA) > 0.0;
-            boolean bl2 = this.getVehicle() instanceof Strider strider && strider.isSuffocating();
-            this.setSuffocating(!bl || bl2);
+            boolean vehicleSuffocating = this.getVehicle() instanceof Strider strider && strider.isSuffocating();
+            this.setSuffocating(!inWarmBlocks || vehicleSuffocating);
         }
 
         super.tick();
@@ -311,8 +315,8 @@ public class Strider extends Animal implements ItemSteerable {
 
     private void floatStrider() {
         if (this.isInLava()) {
-            CollisionContext collisionContext = CollisionContext.of(this);
-            if (collisionContext.isAbove(LiquidBlock.SHAPE_STABLE, this.blockPosition(), true)
+            CollisionContext context = CollisionContext.of(this);
+            if (context.isAbove(LiquidBlock.SHAPE_STABLE, this.blockPosition(), true)
                 && !this.level().getFluidState(this.blockPosition().above()).is(FluidTags.LAVA)) {
                 this.setOnGround(true);
             } else {
@@ -331,7 +335,7 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.STRIDER_HURT;
     }
 
@@ -341,7 +345,7 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected boolean canAddPassenger(Entity entity) {
+    protected boolean canAddPassenger(final Entity passenger) {
         return !this.isVehicle() && !this.isEyeInFluid(FluidTags.LAVA);
     }
 
@@ -356,47 +360,45 @@ public class Strider extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected PathNavigation createNavigation(final Level level) {
         return new Strider.StriderPathNavigation(this, level);
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        if (levelReader.getBlockState(blockPos).getFluidState().is(FluidTags.LAVA)) {
+    public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
+        if (level.getBlockState(pos).getFluidState().is(FluidTags.LAVA)) {
             return 10.0F;
         } else {
             return this.isInLava() ? Float.NEGATIVE_INFINITY : 0.0F;
         }
     }
 
-    public @Nullable Strider getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.STRIDER.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable Strider getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.STRIDER.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.STRIDER_FOOD);
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        boolean bl = this.isFood(player.getItemInHand(interactionHand));
-        if (!bl && this.isSaddled() && !this.isVehicle() && !player.isSecondaryUseActive()) {
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        boolean hasFood = this.isFood(player.getItemInHand(hand));
+        if (!hasFood && this.isSaddled() && !this.isVehicle() && !player.isSecondaryUseActive()) {
             if (!this.level().isClientSide()) {
                 player.startRiding(this);
             }
 
             return InteractionResult.SUCCESS;
         } else {
-            InteractionResult interactionResult = super.mobInteract(player, interactionHand);
+            InteractionResult interactionResult = super.mobInteract(player, hand);
             if (!interactionResult.consumesAction()) {
-                ItemStack itemStack = player.getItemInHand(interactionHand);
-                return this.isEquippableInSlot(itemStack, EquipmentSlot.SADDLE)
-                    ? itemStack.interactLivingEntity(player, this, interactionHand)
-                    : InteractionResult.PASS;
+                ItemStack itemStack = player.getItemInHand(hand);
+                return this.isEquippableInSlot(itemStack, EquipmentSlot.SADDLE) ? itemStack.interactLivingEntity(player, this, hand) : InteractionResult.PASS;
             }
 
-            if (bl && !this.isSilent()) {
+            if (hasFood && !this.isSilent()) {
                 this.level()
                     .playSound(
                         null,
@@ -421,53 +423,48 @@ public class Strider extends Animal implements ItemSteerable {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
         if (this.isBaby()) {
-            return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+            return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
         }
 
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        if (randomSource.nextInt(30) == 0) {
-            Mob mob = EntityType.ZOMBIFIED_PIGLIN.create(serverLevelAccessor.getLevel(), EntitySpawnReason.JOCKEY);
-            if (mob != null) {
-                spawnGroupData = this.spawnJockey(
-                    serverLevelAccessor, difficultyInstance, mob, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(randomSource), false)
-                );
-                mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
+        RandomSource random = level.getRandom();
+        if (random.nextInt(30) == 0) {
+            Mob jockey = EntityType.ZOMBIFIED_PIGLIN.create(level.getLevel(), EntitySpawnReason.JOCKEY);
+            if (jockey != null) {
+                groupData = this.spawnJockey(level, difficulty, jockey, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(random), false));
+                jockey.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
                 this.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
                 this.setGuaranteedDrop(EquipmentSlot.SADDLE);
             }
-        } else if (randomSource.nextInt(10) == 0) {
-            AgeableMob ageableMob = EntityType.STRIDER.create(serverLevelAccessor.getLevel(), EntitySpawnReason.JOCKEY);
-            if (ageableMob != null) {
-                ageableMob.setAge(-24000);
-                spawnGroupData = this.spawnJockey(serverLevelAccessor, difficultyInstance, ageableMob, null);
+        } else if (random.nextInt(10) == 0) {
+            AgeableMob jockey = EntityType.STRIDER.create(level.getLevel(), EntitySpawnReason.JOCKEY);
+            if (jockey != null) {
+                jockey.setAge(-24000);
+                groupData = this.spawnJockey(level, difficulty, jockey, null);
             }
         } else {
-            spawnGroupData = new AgeableMob.AgeableMobGroupData(0.5F);
+            groupData = new AgeableMob.AgeableMobGroupData(0.5F);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     private SpawnGroupData spawnJockey(
-        ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, Mob mob, @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final Mob jockey, final @Nullable SpawnGroupData jockeyGroupData
     ) {
-        mob.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-        mob.finalizeSpawn(serverLevelAccessor, difficultyInstance, EntitySpawnReason.JOCKEY, spawnGroupData);
-        mob.startRiding(this, true, false);
+        jockey.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+        jockey.finalizeSpawn(level, difficulty, EntitySpawnReason.JOCKEY, jockeyGroupData);
+        jockey.startRiding(this, true, false);
         return new AgeableMob.AgeableMobGroupData(0.0F);
     }
 
-    static class StriderGoToLavaGoal extends MoveToBlockGoal {
+    private static class StriderGoToLavaGoal extends MoveToBlockGoal {
         private final Strider strider;
 
-        StriderGoToLavaGoal(Strider strider, double d) {
-            super(strider, d, 8, 2);
+        private StriderGoToLavaGoal(final Strider strider, final double speedModifier) {
+            super(strider, speedModifier, 8, 2);
             this.strider = strider;
         }
 
@@ -492,30 +489,30 @@ public class Strider extends Animal implements ItemSteerable {
         }
 
         @Override
-        protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-            return levelReader.getBlockState(blockPos).is(Blocks.LAVA) && levelReader.getBlockState(blockPos.above()).isPathfindable(PathComputationType.LAND);
+        protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
+            return level.getBlockState(pos).is(Blocks.LAVA) && level.getBlockState(pos.above()).isPathfindable(PathComputationType.LAND);
         }
     }
 
-    static class StriderPathNavigation extends GroundPathNavigation {
-        StriderPathNavigation(Strider strider, Level level) {
-            super(strider, level);
+    private static class StriderPathNavigation extends GroundPathNavigation {
+        StriderPathNavigation(final Strider mob, final Level level) {
+            super(mob, level);
         }
 
         @Override
-        protected PathFinder createPathFinder(int i) {
+        protected PathFinder createPathFinder(final int maxVisitedNodes) {
             this.nodeEvaluator = new WalkNodeEvaluator();
-            return new PathFinder(this.nodeEvaluator, i);
+            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
 
         @Override
-        protected boolean hasValidPathType(PathType pathType) {
+        protected boolean hasValidPathType(final PathType pathType) {
             return pathType != PathType.LAVA && pathType != PathType.DAMAGE_FIRE && pathType != PathType.DANGER_FIRE ? super.hasValidPathType(pathType) : true;
         }
 
         @Override
-        public boolean isStableDestination(BlockPos blockPos) {
-            return this.level.getBlockState(blockPos).is(Blocks.LAVA) || super.isStableDestination(blockPos);
+        public boolean isStableDestination(final BlockPos pos) {
+            return this.level.getBlockState(pos).is(Blocks.LAVA) || super.isStableDestination(pos);
         }
     }
 }

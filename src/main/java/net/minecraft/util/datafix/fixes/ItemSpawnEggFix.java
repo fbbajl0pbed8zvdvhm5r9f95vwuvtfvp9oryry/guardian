@@ -17,118 +17,118 @@ import net.minecraft.util.datafix.schemas.NamespacedSchema;
 import org.jspecify.annotations.Nullable;
 
 public class ItemSpawnEggFix extends DataFix {
-    private static final @Nullable String[] ID_TO_ENTITY = DataFixUtils.make(new String[256], strings -> {
-        strings[1] = "Item";
-        strings[2] = "XPOrb";
-        strings[7] = "ThrownEgg";
-        strings[8] = "LeashKnot";
-        strings[9] = "Painting";
-        strings[10] = "Arrow";
-        strings[11] = "Snowball";
-        strings[12] = "Fireball";
-        strings[13] = "SmallFireball";
-        strings[14] = "ThrownEnderpearl";
-        strings[15] = "EyeOfEnderSignal";
-        strings[16] = "ThrownPotion";
-        strings[17] = "ThrownExpBottle";
-        strings[18] = "ItemFrame";
-        strings[19] = "WitherSkull";
-        strings[20] = "PrimedTnt";
-        strings[21] = "FallingSand";
-        strings[22] = "FireworksRocketEntity";
-        strings[23] = "TippedArrow";
-        strings[24] = "SpectralArrow";
-        strings[25] = "ShulkerBullet";
-        strings[26] = "DragonFireball";
-        strings[30] = "ArmorStand";
-        strings[41] = "Boat";
-        strings[42] = "MinecartRideable";
-        strings[43] = "MinecartChest";
-        strings[44] = "MinecartFurnace";
-        strings[45] = "MinecartTNT";
-        strings[46] = "MinecartHopper";
-        strings[47] = "MinecartSpawner";
-        strings[40] = "MinecartCommandBlock";
-        strings[50] = "Creeper";
-        strings[51] = "Skeleton";
-        strings[52] = "Spider";
-        strings[53] = "Giant";
-        strings[54] = "Zombie";
-        strings[55] = "Slime";
-        strings[56] = "Ghast";
-        strings[57] = "PigZombie";
-        strings[58] = "Enderman";
-        strings[59] = "CaveSpider";
-        strings[60] = "Silverfish";
-        strings[61] = "Blaze";
-        strings[62] = "LavaSlime";
-        strings[63] = "EnderDragon";
-        strings[64] = "WitherBoss";
-        strings[65] = "Bat";
-        strings[66] = "Witch";
-        strings[67] = "Endermite";
-        strings[68] = "Guardian";
-        strings[69] = "Shulker";
-        strings[90] = "Pig";
-        strings[91] = "Sheep";
-        strings[92] = "Cow";
-        strings[93] = "Chicken";
-        strings[94] = "Squid";
-        strings[95] = "Wolf";
-        strings[96] = "MushroomCow";
-        strings[97] = "SnowMan";
-        strings[98] = "Ozelot";
-        strings[99] = "VillagerGolem";
-        strings[100] = "EntityHorse";
-        strings[101] = "Rabbit";
-        strings[120] = "Villager";
-        strings[200] = "EnderCrystal";
+    private static final @Nullable String[] ID_TO_ENTITY = DataFixUtils.make(new String[256], map -> {
+        map[1] = "Item";
+        map[2] = "XPOrb";
+        map[7] = "ThrownEgg";
+        map[8] = "LeashKnot";
+        map[9] = "Painting";
+        map[10] = "Arrow";
+        map[11] = "Snowball";
+        map[12] = "Fireball";
+        map[13] = "SmallFireball";
+        map[14] = "ThrownEnderpearl";
+        map[15] = "EyeOfEnderSignal";
+        map[16] = "ThrownPotion";
+        map[17] = "ThrownExpBottle";
+        map[18] = "ItemFrame";
+        map[19] = "WitherSkull";
+        map[20] = "PrimedTnt";
+        map[21] = "FallingSand";
+        map[22] = "FireworksRocketEntity";
+        map[23] = "TippedArrow";
+        map[24] = "SpectralArrow";
+        map[25] = "ShulkerBullet";
+        map[26] = "DragonFireball";
+        map[30] = "ArmorStand";
+        map[41] = "Boat";
+        map[42] = "MinecartRideable";
+        map[43] = "MinecartChest";
+        map[44] = "MinecartFurnace";
+        map[45] = "MinecartTNT";
+        map[46] = "MinecartHopper";
+        map[47] = "MinecartSpawner";
+        map[40] = "MinecartCommandBlock";
+        map[50] = "Creeper";
+        map[51] = "Skeleton";
+        map[52] = "Spider";
+        map[53] = "Giant";
+        map[54] = "Zombie";
+        map[55] = "Slime";
+        map[56] = "Ghast";
+        map[57] = "PigZombie";
+        map[58] = "Enderman";
+        map[59] = "CaveSpider";
+        map[60] = "Silverfish";
+        map[61] = "Blaze";
+        map[62] = "LavaSlime";
+        map[63] = "EnderDragon";
+        map[64] = "WitherBoss";
+        map[65] = "Bat";
+        map[66] = "Witch";
+        map[67] = "Endermite";
+        map[68] = "Guardian";
+        map[69] = "Shulker";
+        map[90] = "Pig";
+        map[91] = "Sheep";
+        map[92] = "Cow";
+        map[93] = "Chicken";
+        map[94] = "Squid";
+        map[95] = "Wolf";
+        map[96] = "MushroomCow";
+        map[97] = "SnowMan";
+        map[98] = "Ozelot";
+        map[99] = "VillagerGolem";
+        map[100] = "EntityHorse";
+        map[101] = "Rabbit";
+        map[120] = "Villager";
+        map[200] = "EnderCrystal";
     });
 
-    public ItemSpawnEggFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ItemSpawnEggFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Schema schema = this.getInputSchema();
-        Type<?> type = schema.getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<String> opticFinder2 = DSL.fieldFinder("id", DSL.string());
-        OpticFinder<?> opticFinder3 = type.findField("tag");
-        OpticFinder<?> opticFinder4 = opticFinder3.type().findField("EntityTag");
-        OpticFinder<?> opticFinder5 = DSL.typeFinder(schema.getTypeRaw(References.ENTITY));
+        Schema inputSchema = this.getInputSchema();
+        Type<?> itemStackType = inputSchema.getType(References.ITEM_STACK);
+        OpticFinder<Pair<String, String>> idFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
+        OpticFinder<String> entityIdFinder = DSL.fieldFinder("id", DSL.string());
+        OpticFinder<?> tagFinder = itemStackType.findField("tag");
+        OpticFinder<?> entityTagFinder = tagFinder.type().findField("EntityTag");
+        OpticFinder<?> entityFinder = DSL.typeFinder(inputSchema.getTypeRaw(References.ENTITY));
         return this.fixTypeEverywhereTyped(
             "ItemSpawnEggFix",
-            type,
-            typed -> {
-                Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-                if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:spawn_egg")) {
-                    Dynamic<?> dynamic = typed.get(DSL.remainderFinder());
-                    short s = dynamic.get("Damage").asShort((short)0);
-                    Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder3);
-                    Optional<? extends Typed<?>> optional3 = optional2.flatMap(typedx -> typedx.getOptionalTyped(opticFinder4));
-                    Optional<? extends Typed<?>> optional4 = optional3.flatMap(typedx -> typedx.getOptionalTyped(opticFinder5));
-                    Optional<String> optional5 = optional4.flatMap(typedx -> typedx.getOptional(opticFinder2));
-                    Typed<?> typed2 = typed;
-                    String string = ID_TO_ENTITY[s & 0xFF];
-                    if (string != null && (optional5.isEmpty() || !Objects.equals(optional5.get(), string))) {
-                        Typed<?> typed3 = typed.getOrCreateTyped(opticFinder3);
-                        Dynamic<?> dynamic2 = DataFixUtils.orElse(
-                            typed3.getOptionalTyped(opticFinder4).map(typedx -> typedx.write().getOrThrow()), dynamic.emptyMap()
+            itemStackType,
+            input -> {
+                Optional<Pair<String, String>> id = input.getOptional(idFinder);
+                if (id.isPresent() && Objects.equals(id.get().getSecond(), "minecraft:spawn_egg")) {
+                    Dynamic<?> rest = input.get(DSL.remainderFinder());
+                    short damage = rest.get("Damage").asShort((short)0);
+                    Optional<? extends Typed<?>> tagOptional = input.getOptionalTyped(tagFinder);
+                    Optional<? extends Typed<?>> entityTreeOptional = tagOptional.flatMap(value -> value.getOptionalTyped(entityTagFinder));
+                    Optional<? extends Typed<?>> entityOptional = entityTreeOptional.flatMap(value -> value.getOptionalTyped(entityFinder));
+                    Optional<String> oldId = entityOptional.flatMap(value -> value.getOptional(entityIdFinder));
+                    Typed<?> output = input;
+                    String entityName = ID_TO_ENTITY[damage & 0xFF];
+                    if (entityName != null && (oldId.isEmpty() || !Objects.equals(oldId.get(), entityName))) {
+                        Typed<?> tag = input.getOrCreateTyped(tagFinder);
+                        Dynamic<?> entityTag = DataFixUtils.orElse(
+                            tag.getOptionalTyped(entityTagFinder).map(entityTree -> entityTree.write().getOrThrow()), rest.emptyMap()
                         );
-                        dynamic2 = dynamic2.set("id", dynamic2.createString(string));
-                        typed2 = typed2.set(opticFinder3, ExtraDataFixUtils.readAndSet(typed3, opticFinder4, dynamic2));
+                        entityTag = entityTag.set("id", entityTag.createString(entityName));
+                        output = output.set(tagFinder, ExtraDataFixUtils.readAndSet(tag, entityTagFinder, entityTag));
                     }
 
-                    if (s != 0) {
-                        dynamic = dynamic.set("Damage", dynamic.createShort((short)0));
-                        typed2 = typed2.set(DSL.remainderFinder(), dynamic);
+                    if (damage != 0) {
+                        rest = rest.set("Damage", rest.createShort((short)0));
+                        output = output.set(DSL.remainderFinder(), rest);
                     }
 
-                    return typed2;
+                    return output;
                 } else {
-                    return typed;
+                    return input;
                 }
             }
         );

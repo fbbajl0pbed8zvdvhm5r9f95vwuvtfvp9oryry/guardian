@@ -10,25 +10,25 @@ import net.minecraft.world.entity.projectile.windcharge.AbstractWindCharge;
 import net.minecraft.world.level.Level;
 
 class WindChargedMobEffect extends MobEffect {
-    protected WindChargedMobEffect(MobEffectCategory mobEffectCategory, int i) {
-        super(mobEffectCategory, i, ParticleTypes.SMALL_GUST);
+    protected WindChargedMobEffect(final MobEffectCategory category, final int color) {
+        super(category, color, ParticleTypes.SMALL_GUST);
     }
 
     @Override
-    public void onMobRemoved(ServerLevel serverLevel, LivingEntity livingEntity, int i, Entity.RemovalReason removalReason) {
-        if (removalReason == Entity.RemovalReason.KILLED) {
-            double d = livingEntity.getX();
-            double e = livingEntity.getY() + livingEntity.getBbHeight() / 2.0F;
-            double f = livingEntity.getZ();
-            float g = 3.0F + livingEntity.getRandom().nextFloat() * 2.0F;
-            serverLevel.explode(
-                livingEntity,
+    public void onMobRemoved(final ServerLevel level, final LivingEntity mob, final int amplifier, final Entity.RemovalReason reason) {
+        if (reason == Entity.RemovalReason.KILLED) {
+            double x = mob.getX();
+            double y = mob.getY() + mob.getBbHeight() / 2.0F;
+            double z = mob.getZ();
+            float gustStrength = 3.0F + mob.getRandom().nextFloat() * 2.0F;
+            level.explode(
+                mob,
                 null,
                 AbstractWindCharge.EXPLOSION_DAMAGE_CALCULATOR,
-                d,
-                e,
-                f,
-                g,
+                x,
+                y,
+                z,
+                gustStrength,
                 false,
                 Level.ExplosionInteraction.TRIGGER,
                 ParticleTypes.GUST_EMITTER_SMALL,

@@ -7,11 +7,11 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.BeehiveBlock;
@@ -32,34 +32,34 @@ public record BlockItemStateProperties(Map<String, String> properties) implement
         BlockItemStateProperties::new, BlockItemStateProperties::properties
     );
 
-    public <T extends Comparable<T>> BlockItemStateProperties with(Property<T> property, T comparable) {
-        return new BlockItemStateProperties(Util.copyAndPut(this.properties, property.getName(), property.getName(comparable)));
+    public <T extends Comparable<T>> BlockItemStateProperties with(final Property<T> property, final T value) {
+        return new BlockItemStateProperties(Util.copyAndPut(this.properties, property.getName(), property.getName(value)));
     }
 
-    public <T extends Comparable<T>> BlockItemStateProperties with(Property<T> property, BlockState blockState) {
-        return this.with(property, blockState.getValue(property));
+    public <T extends Comparable<T>> BlockItemStateProperties with(final Property<T> property, final BlockState state) {
+        return this.with(property, state.getValue(property));
     }
 
-    public <T extends Comparable<T>> @Nullable T get(Property<T> property) {
-        String string = this.properties.get(property.getName());
-        return string == null ? null : property.getValue(string).orElse(null);
+    public <T extends Comparable<T>> @Nullable T get(final Property<T> property) {
+        String value = this.properties.get(property.getName());
+        return value == null ? null : property.getValue(value).orElse(null);
     }
 
-    public BlockState apply(BlockState blockState) {
-        StateDefinition<Block, BlockState> stateDefinition = blockState.getBlock().getStateDefinition();
+    public BlockState apply(BlockState state) {
+        StateDefinition<Block, BlockState> stateDefinition = state.getBlock().getStateDefinition();
 
         for (Entry<String, String> entry : this.properties.entrySet()) {
             Property<?> property = stateDefinition.getProperty(entry.getKey());
             if (property != null) {
-                blockState = updateState(blockState, property, entry.getValue());
+                state = updateState(state, property, entry.getValue());
             }
         }
 
-        return blockState;
+        return state;
     }
 
-    private static <T extends Comparable<T>> BlockState updateState(BlockState blockState, Property<T> property, String string) {
-        return property.getValue(string).map(comparable -> blockState.setValue(property, comparable)).orElse(blockState);
+    private static <T extends Comparable<T>> BlockState updateState(final BlockState state, final Property<T> property, final String value) {
+        return property.getValue(value).map(v -> state.setValue(property, v)).orElse(state);
     }
 
     public boolean isEmpty() {
@@ -67,10 +67,12 @@ public record BlockItemStateProperties(Map<String, String> properties) implement
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        Integer integer = this.get(BeehiveBlock.HONEY_LEVEL);
-        if (integer != null) {
-            consumer.accept(Component.translatable("container.beehive.honey", integer, 5).withStyle(ChatFormatting.GRAY));
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        Integer honeyLevel = this.get(BeehiveBlock.HONEY_LEVEL);
+        if (honeyLevel != null) {
+            consumer.accept(Component.translatable("container.beehive.honey", honeyLevel, 5).withStyle(ChatFormatting.GRAY));
         }
     }
 }

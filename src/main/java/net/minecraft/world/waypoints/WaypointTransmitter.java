@@ -15,29 +15,29 @@ public interface WaypointTransmitter extends Waypoint {
 
     boolean isTransmittingWaypoint();
 
-    Optional<WaypointTransmitter.Connection> makeWaypointConnectionWith(ServerPlayer serverPlayer);
+    Optional<WaypointTransmitter.Connection> makeWaypointConnectionWith(ServerPlayer player);
 
     Waypoint.Icon waypointIcon();
 
-    static boolean doesSourceIgnoreReceiver(LivingEntity livingEntity, ServerPlayer serverPlayer) {
-        if (serverPlayer.isSpectator()) {
+    static boolean doesSourceIgnoreReceiver(final LivingEntity source, final ServerPlayer receiver) {
+        if (receiver.isSpectator()) {
             return false;
-        } else if (!livingEntity.isSpectator() && !livingEntity.hasIndirectPassenger(serverPlayer)) {
-            double d = Math.min(
-                livingEntity.getAttributeValue(Attributes.WAYPOINT_TRANSMIT_RANGE), serverPlayer.getAttributeValue(Attributes.WAYPOINT_RECEIVE_RANGE)
+        } else if (!source.isSpectator() && !source.hasIndirectPassenger(receiver)) {
+            double broadcastRange = Math.min(
+                source.getAttributeValue(Attributes.WAYPOINT_TRANSMIT_RANGE), receiver.getAttributeValue(Attributes.WAYPOINT_RECEIVE_RANGE)
             );
-            return livingEntity.distanceTo(serverPlayer) >= d;
+            return source.distanceTo(receiver) >= broadcastRange;
         } else {
             return true;
         }
     }
 
-    static boolean isChunkVisible(ChunkPos chunkPos, ServerPlayer serverPlayer) {
-        return serverPlayer.getChunkTrackingView().isInViewDistance(chunkPos.x, chunkPos.z);
+    static boolean isChunkVisible(final ChunkPos chunkPos, final ServerPlayer receiver) {
+        return receiver.getChunkTrackingView().isInViewDistance(chunkPos.x, chunkPos.z);
     }
 
-    static boolean isReallyFar(LivingEntity livingEntity, ServerPlayer serverPlayer) {
-        return livingEntity.distanceTo(serverPlayer) > 332.0F;
+    static boolean isReallyFar(final LivingEntity source, final ServerPlayer receiver) {
+        return source.distanceTo(receiver) > 332.0F;
     }
 
     interface BlockConnection extends WaypointTransmitter.Connection {
@@ -74,12 +74,12 @@ public interface WaypointTransmitter extends Waypoint {
         private final ServerPlayer receiver;
         private float lastAngle;
 
-        public EntityAzimuthConnection(LivingEntity livingEntity, Waypoint.Icon icon, ServerPlayer serverPlayer) {
-            this.source = livingEntity;
+        public EntityAzimuthConnection(final LivingEntity source, final Waypoint.Icon icon, final ServerPlayer receiver) {
+            this.source = source;
             this.icon = icon;
-            this.receiver = serverPlayer;
-            Vec3 vec3 = serverPlayer.position().subtract(livingEntity.position()).rotateClockwise90();
-            this.lastAngle = (float)Mth.atan2(vec3.z(), vec3.x());
+            this.receiver = receiver;
+            Vec3 direction = receiver.position().subtract(source.position()).rotateClockwise90();
+            this.lastAngle = (float)Mth.atan2(direction.z(), direction.x());
         }
 
         @Override
@@ -101,11 +101,11 @@ public interface WaypointTransmitter extends Waypoint {
 
         @Override
         public void update() {
-            Vec3 vec3 = this.receiver.position().subtract(this.source.position()).rotateClockwise90();
-            float f = (float)Mth.atan2(vec3.z(), vec3.x());
-            if (Mth.abs(f - this.lastAngle) > 0.008726646F) {
-                this.receiver.connection.send(ClientboundTrackedWaypointPacket.updateWaypointAzimuth(this.source.getUUID(), this.icon, f));
-                this.lastAngle = f;
+            Vec3 direction = this.receiver.position().subtract(this.source.position()).rotateClockwise90();
+            float currentAngle = (float)Mth.atan2(direction.z(), direction.x());
+            if (Mth.abs(currentAngle - this.lastAngle) > 0.008726646F) {
+                this.receiver.connection.send(ClientboundTrackedWaypointPacket.updateWaypointAzimuth(this.source.getUUID(), this.icon, currentAngle));
+                this.lastAngle = currentAngle;
             }
         }
     }
@@ -116,11 +116,11 @@ public interface WaypointTransmitter extends Waypoint {
         private final ServerPlayer receiver;
         private BlockPos lastPosition;
 
-        public EntityBlockConnection(LivingEntity livingEntity, Waypoint.Icon icon, ServerPlayer serverPlayer) {
-            this.source = livingEntity;
-            this.receiver = serverPlayer;
+        public EntityBlockConnection(final LivingEntity source, final Waypoint.Icon icon, final ServerPlayer receiver) {
+            this.source = source;
+            this.receiver = receiver;
             this.icon = icon;
-            this.lastPosition = livingEntity.blockPosition();
+            this.lastPosition = source.blockPosition();
         }
 
         @Override
@@ -135,10 +135,10 @@ public interface WaypointTransmitter extends Waypoint {
 
         @Override
         public void update() {
-            BlockPos blockPos = this.source.blockPosition();
-            if (blockPos.distManhattan(this.lastPosition) > 0) {
-                this.receiver.connection.send(ClientboundTrackedWaypointPacket.updateWaypointPosition(this.source.getUUID(), this.icon, blockPos));
-                this.lastPosition = blockPos;
+            BlockPos currentPosition = this.source.blockPosition();
+            if (currentPosition.distManhattan(this.lastPosition) > 0) {
+                this.receiver.connection.send(ClientboundTrackedWaypointPacket.updateWaypointPosition(this.source.getUUID(), this.icon, currentPosition));
+                this.lastPosition = currentPosition;
             }
         }
 
@@ -159,11 +159,11 @@ public interface WaypointTransmitter extends Waypoint {
         private final ServerPlayer receiver;
         private ChunkPos lastPosition;
 
-        public EntityChunkConnection(LivingEntity livingEntity, Waypoint.Icon icon, ServerPlayer serverPlayer) {
-            this.source = livingEntity;
+        public EntityChunkConnection(final LivingEntity source, final Waypoint.Icon icon, final ServerPlayer receiver) {
+            this.source = source;
             this.icon = icon;
-            this.receiver = serverPlayer;
-            this.lastPosition = livingEntity.chunkPosition();
+            this.receiver = receiver;
+            this.lastPosition = source.chunkPosition();
         }
 
         @Override
@@ -183,10 +183,10 @@ public interface WaypointTransmitter extends Waypoint {
 
         @Override
         public void update() {
-            ChunkPos chunkPos = this.source.chunkPosition();
-            if (chunkPos.getChessboardDistance(this.lastPosition) > 0) {
-                this.receiver.connection.send(ClientboundTrackedWaypointPacket.updateWaypointChunk(this.source.getUUID(), this.icon, chunkPos));
-                this.lastPosition = chunkPos;
+            ChunkPos currentPosition = this.source.chunkPosition();
+            if (currentPosition.getChessboardDistance(this.lastPosition) > 0) {
+                this.receiver.connection.send(ClientboundTrackedWaypointPacket.updateWaypointChunk(this.source.getUUID(), this.icon, currentPosition));
+                this.lastPosition = currentPosition;
             }
         }
 

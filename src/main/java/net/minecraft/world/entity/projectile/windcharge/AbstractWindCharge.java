@@ -31,37 +31,41 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
     );
     public static final double JUMP_SCALE = 0.25;
 
-    public AbstractWindCharge(EntityType<? extends AbstractWindCharge> entityType, Level level) {
-        super(entityType, level);
+    public AbstractWindCharge(final EntityType<? extends AbstractWindCharge> type, final Level level) {
+        super(type, level);
         this.accelerationPower = 0.0;
     }
 
-    public AbstractWindCharge(EntityType<? extends AbstractWindCharge> entityType, Level level, Entity entity, double d, double e, double f) {
-        super(entityType, d, e, f, level);
-        this.setOwner(entity);
+    public AbstractWindCharge(
+        final EntityType<? extends AbstractWindCharge> type, final Level level, final Entity owner, final double x, final double y, final double z
+    ) {
+        super(type, x, y, z, level);
+        this.setOwner(owner);
         this.accelerationPower = 0.0;
     }
 
-    AbstractWindCharge(EntityType<? extends AbstractWindCharge> entityType, double d, double e, double f, Vec3 vec3, Level level) {
-        super(entityType, d, e, f, vec3, level);
+    AbstractWindCharge(
+        final EntityType<? extends AbstractWindCharge> type, final double x, final double y, final double z, final Vec3 direction, final Level level
+    ) {
+        super(type, x, y, z, direction, level);
         this.accelerationPower = 0.0;
     }
 
     @Override
-    protected AABB makeBoundingBox(Vec3 vec3) {
-        float f = this.getType().getDimensions().width() / 2.0F;
-        float g = this.getType().getDimensions().height();
-        float h = 0.15F;
-        return new AABB(vec3.x - f, vec3.y - 0.15F, vec3.z - f, vec3.x + f, vec3.y - 0.15F + g, vec3.z + f);
+    protected AABB makeBoundingBox(final Vec3 position) {
+        float width = this.getType().getDimensions().width() / 2.0F;
+        float height = this.getType().getDimensions().height();
+        float offset = 0.15F;
+        return new AABB(position.x - width, position.y - 0.15F, position.z - width, position.x + width, position.y - 0.15F + height, position.z + width);
     }
 
     @Override
-    public boolean canCollideWith(Entity entity) {
+    public boolean canCollideWith(final Entity entity) {
         return entity instanceof AbstractWindCharge ? false : super.canCollideWith(entity);
     }
 
     @Override
-    protected boolean canHitEntity(Entity entity) {
+    protected boolean canHitEntity(final Entity entity) {
         if (entity instanceof AbstractWindCharge) {
             return false;
         } else {
@@ -70,18 +74,18 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
+    protected void onHitEntity(final EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
         if (this.level() instanceof ServerLevel serverLevel) {
-            LivingEntity livingEntity2 = this.getOwner() instanceof LivingEntity livingEntity ? livingEntity : null;
-            Entity entity = entityHitResult.getEntity();
-            if (livingEntity2 != null) {
-                livingEntity2.setLastHurtMob(entity);
+            LivingEntity owner = this.getOwner() instanceof LivingEntity entity ? entity : null;
+            Entity entity = hitResult.getEntity();
+            if (owner != null) {
+                owner.setLastHurtMob(entity);
             }
 
-            DamageSource damageSource = this.damageSources().windCharge(this, livingEntity2);
-            if (entity.hurtServer(serverLevel, damageSource, 1.0F) && entity instanceof LivingEntity livingEntity3) {
-                EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity3, damageSource);
+            DamageSource source = this.damageSources().windCharge(this, owner);
+            if (entity.hurtServer(serverLevel, source, 1.0F) && entity instanceof LivingEntity mob) {
+                EnchantmentHelper.doPostAttackEffects(serverLevel, mob, source);
             }
 
             this.explode(this.position());
@@ -89,25 +93,25 @@ public abstract class AbstractWindCharge extends AbstractHurtingProjectile imple
     }
 
     @Override
-    public void push(double d, double e, double f) {
+    public void push(final double xa, final double ya, final double za) {
     }
 
-    protected abstract void explode(Vec3 vec3);
+    protected abstract void explode(final Vec3 position);
 
     @Override
-    protected void onHitBlock(BlockHitResult blockHitResult) {
-        super.onHitBlock(blockHitResult);
+    protected void onHitBlock(final BlockHitResult hitResult) {
+        super.onHitBlock(hitResult);
         if (!this.level().isClientSide()) {
-            Vec3i vec3i = blockHitResult.getDirection().getUnitVec3i();
-            Vec3 vec3 = Vec3.atLowerCornerOf(vec3i).multiply(0.25, 0.25, 0.25);
-            Vec3 vec32 = blockHitResult.getLocation().add(vec3);
-            this.explode(vec32);
+            Vec3i collisionNormal = hitResult.getDirection().getUnitVec3i();
+            Vec3 scaledNormal = Vec3.atLowerCornerOf(collisionNormal).multiply(0.25, 0.25, 0.25);
+            Vec3 explosionPos = hitResult.getLocation().add(scaledNormal);
+            this.explode(explosionPos);
             this.discard();
         }
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
         if (!this.level().isClientSide()) {
             this.discard();

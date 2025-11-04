@@ -20,8 +20,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class WeatheringCopperGolemStatueBlock extends CopperGolemStatueBlock implements WeatheringCopper {
     public static final MapCodec<WeatheringCopperGolemStatueBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(ChangeOverTimeBlock::getAge), propertiesCodec())
-            .apply(instance, WeatheringCopperGolemStatueBlock::new)
+        i -> i.group(WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(ChangeOverTimeBlock::getAge), propertiesCodec())
+            .apply(i, WeatheringCopperGolemStatueBlock::new)
     );
 
     @Override
@@ -29,18 +29,18 @@ public class WeatheringCopperGolemStatueBlock extends CopperGolemStatueBlock imp
         return CODEC;
     }
 
-    public WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState weatherState, BlockBehaviour.Properties properties) {
+    public WeatheringCopperGolemStatueBlock(final WeatheringCopper.WeatherState weatherState, final BlockBehaviour.Properties properties) {
         super(weatherState, properties);
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return WeatheringCopper.getNext(blockState.getBlock()).isPresent();
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return WeatheringCopper.getNext(state.getBlock()).isPresent();
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.changeOverTime(blockState, serverLevel, blockPos, randomSource);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        this.changeOverTime(state, level, pos, random);
     }
 
     public WeatheringCopper.WeatherState getAge() {
@@ -49,30 +49,30 @@ public class WeatheringCopperGolemStatueBlock extends CopperGolemStatueBlock imp
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        if (level.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
+        if (level.getBlockEntity(pos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
             if (!itemStack.is(ItemTags.AXES)) {
                 if (itemStack.is(Items.HONEYCOMB)) {
                     return InteractionResult.PASS;
                 }
 
-                this.updatePose(level, blockState, blockPos, player);
+                this.updatePose(level, state, pos, player);
                 return InteractionResult.SUCCESS;
             }
 
             if (this.getAge().equals(WeatheringCopper.WeatherState.UNAFFECTED)) {
-                CopperGolem copperGolem = copperGolemStatueBlockEntity.removeStatue(blockState);
-                itemStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
+                CopperGolem copperGolem = copperGolemStatueBlockEntity.removeStatue(state);
+                itemStack.hurtAndBreak(1, player, hand.asEquipmentSlot());
                 if (copperGolem != null) {
                     level.addFreshEntity(copperGolem);
-                    level.removeBlock(blockPos, false);
+                    level.removeBlock(pos, false);
                     return InteractionResult.SUCCESS;
                 }
             }

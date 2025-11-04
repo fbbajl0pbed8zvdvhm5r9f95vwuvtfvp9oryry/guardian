@@ -9,22 +9,22 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class WeightedStateProvider extends BlockStateProvider {
     public static final MapCodec<WeightedStateProvider> CODEC = WeightedList.nonEmptyCodec(BlockState.CODEC)
-        .comapFlatMap(WeightedStateProvider::create, weightedStateProvider -> weightedStateProvider.weightedList)
+        .comapFlatMap(WeightedStateProvider::create, p -> p.weightedList)
         .fieldOf("entries");
     private final WeightedList<BlockState> weightedList;
 
-    private static DataResult<WeightedStateProvider> create(WeightedList<BlockState> weightedList) {
+    private static DataResult<WeightedStateProvider> create(final WeightedList<BlockState> weightedList) {
         return weightedList.isEmpty()
             ? DataResult.error(() -> "WeightedStateProvider with no states")
             : DataResult.success(new WeightedStateProvider(weightedList));
     }
 
-    public WeightedStateProvider(WeightedList<BlockState> weightedList) {
+    public WeightedStateProvider(final WeightedList<BlockState> weightedList) {
         this.weightedList = weightedList;
     }
 
-    public WeightedStateProvider(WeightedList.Builder<BlockState> builder) {
-        this(builder.build());
+    public WeightedStateProvider(final WeightedList.Builder<BlockState> weightedList) {
+        this(weightedList.build());
     }
 
     @Override
@@ -33,8 +33,8 @@ public class WeightedStateProvider extends BlockStateProvider {
     }
 
     @Override
-    public BlockState getState(RandomSource randomSource, BlockPos blockPos) {
-        return this.weightedList.getRandomOrThrow(randomSource);
+    public BlockState getState(final RandomSource random, final BlockPos pos) {
+        return this.weightedList.getRandomOrThrow(random);
     }
 }
 

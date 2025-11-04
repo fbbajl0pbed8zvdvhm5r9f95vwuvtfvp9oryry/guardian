@@ -16,9 +16,13 @@ public record ExtendedView() implements ConditionalItemModelProperty {
 
     @Override
     public boolean get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        return itemDisplayContext == ItemDisplayContext.GUI && Minecraft.getInstance().hasShiftDown();
+        return displayContext == ItemDisplayContext.GUI && Minecraft.getInstance().hasShiftDown();
     }
 
     @Override

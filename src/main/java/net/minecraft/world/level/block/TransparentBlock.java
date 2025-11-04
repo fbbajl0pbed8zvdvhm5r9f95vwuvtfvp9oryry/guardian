@@ -12,7 +12,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class TransparentBlock extends HalfTransparentBlock {
     public static final MapCodec<TransparentBlock> CODEC = simpleCodec(TransparentBlock::new);
 
-    protected TransparentBlock(BlockBehaviour.Properties properties) {
+    protected TransparentBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -22,17 +22,17 @@ public class TransparentBlock extends HalfTransparentBlock {
     }
 
     @Override
-    protected VoxelShape getVisualShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getVisualShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return Shapes.empty();
     }
 
     @Override
-    protected float getShadeBrightness(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    protected float getShadeBrightness(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return 1.0F;
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
+    protected boolean propagatesSkylightDown(final BlockState state) {
         return true;
     }
 }

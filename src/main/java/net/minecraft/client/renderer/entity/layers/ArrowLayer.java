@@ -13,9 +13,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 @Environment(EnvType.CLIENT)
 public class ArrowLayer<M extends PlayerModel> extends StuckInBodyLayer<M, ArrowRenderState> {
-    public ArrowLayer(LivingEntityRenderer<?, AvatarRenderState, M> livingEntityRenderer, EntityRendererProvider.Context context) {
+    public ArrowLayer(final LivingEntityRenderer<?, AvatarRenderState, M> renderer, final EntityRendererProvider.Context context) {
         super(
-            livingEntityRenderer,
+            renderer,
             new ArrowModel(context.bakeLayer(ModelLayers.ARROW)),
             new ArrowRenderState(),
             TippableArrowRenderer.NORMAL_ARROW_LOCATION,
@@ -24,8 +24,8 @@ public class ArrowLayer<M extends PlayerModel> extends StuckInBodyLayer<M, Arrow
     }
 
     @Override
-    protected int numStuck(AvatarRenderState avatarRenderState) {
-        return avatarRenderState.arrowCount;
+    protected int numStuck(final AvatarRenderState state) {
+        return state.arrowCount;
     }
 }
 

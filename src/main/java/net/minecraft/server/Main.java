@@ -23,7 +23,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
 import net.minecraft.SuppressForbidden;
-import net.minecraft.Util;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -31,13 +30,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.Component;
-import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.server.dedicated.DedicatedServerSettings;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.profiling.jfr.Environment;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
@@ -62,56 +61,55 @@ import org.slf4j.Logger;
 public class Main {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    @SuppressForbidden(a = "System.out needed before bootstrap")
-    @DontObfuscate
-    public static void main(String[] strings) {
+    @SuppressForbidden(reason = "System.out needed before bootstrap")
+    public static void main(final String[] args) {
         SharedConstants.tryDetectVersion();
-        OptionParser optionParser = new OptionParser();
-        OptionSpec<Void> optionSpec = optionParser.accepts("nogui");
-        OptionSpec<Void> optionSpec2 = optionParser.accepts("initSettings", "Initializes 'server.properties' and 'eula.txt', then quits");
-        OptionSpec<Void> optionSpec3 = optionParser.accepts("demo");
-        OptionSpec<Void> optionSpec4 = optionParser.accepts("bonusChest");
-        OptionSpec<Void> optionSpec5 = optionParser.accepts("forceUpgrade");
-        OptionSpec<Void> optionSpec6 = optionParser.accepts("eraseCache");
-        OptionSpec<Void> optionSpec7 = optionParser.accepts("recreateRegionFiles");
-        OptionSpec<Void> optionSpec8 = optionParser.accepts("safeMode", "Loads level with vanilla datapack only");
-        OptionSpec<Void> optionSpec9 = optionParser.accepts("help").forHelp();
-        OptionSpec<String> optionSpec10 = optionParser.accepts("universe").withRequiredArg().defaultsTo(".");
-        OptionSpec<String> optionSpec11 = optionParser.accepts("world").withRequiredArg();
-        OptionSpec<Integer> optionSpec12 = optionParser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
-        OptionSpec<String> optionSpec13 = optionParser.accepts("serverId").withRequiredArg();
-        OptionSpec<Void> optionSpec14 = optionParser.accepts("jfrProfile");
-        OptionSpec<Path> optionSpec15 = optionParser.accepts("pidFile").withRequiredArg().withValuesConvertedBy(new PathConverter());
-        OptionSpec<String> optionSpec16 = optionParser.nonOptions();
+        OptionParser parser = new OptionParser();
+        OptionSpec<Void> nogui = parser.accepts("nogui");
+        OptionSpec<Void> initSettings = parser.accepts("initSettings", "Initializes 'server.properties' and 'eula.txt', then quits");
+        OptionSpec<Void> demo = parser.accepts("demo");
+        OptionSpec<Void> bonusChest = parser.accepts("bonusChest");
+        OptionSpec<Void> forceUpgrade = parser.accepts("forceUpgrade");
+        OptionSpec<Void> eraseCache = parser.accepts("eraseCache");
+        OptionSpec<Void> recreateRegionFiles = parser.accepts("recreateRegionFiles");
+        OptionSpec<Void> safeMode = parser.accepts("safeMode", "Loads level with vanilla datapack only");
+        OptionSpec<Void> help = parser.accepts("help").forHelp();
+        OptionSpec<String> universe = parser.accepts("universe").withRequiredArg().defaultsTo(".");
+        OptionSpec<String> worldName = parser.accepts("world").withRequiredArg();
+        OptionSpec<Integer> port = parser.accepts("port").withRequiredArg().ofType(Integer.class).defaultsTo(-1);
+        OptionSpec<String> serverId = parser.accepts("serverId").withRequiredArg();
+        OptionSpec<Void> jfrProfilingOption = parser.accepts("jfrProfile");
+        OptionSpec<Path> pidFile = parser.accepts("pidFile").withRequiredArg().withValuesConvertedBy(new PathConverter());
+        OptionSpec<String> nonOptions = parser.nonOptions();
 
         try {
-            OptionSet optionSet = optionParser.parse(strings);
-            if (optionSet.has(optionSpec9)) {
-                optionParser.printHelpOn(System.err);
+            OptionSet options = parser.parse(args);
+            if (options.has(help)) {
+                parser.printHelpOn(System.err);
                 return;
             }
 
-            Path path = optionSet.valueOf(optionSpec15);
-            if (path != null) {
-                writePidFile(path);
+            Path pidFilePath = options.valueOf(pidFile);
+            if (pidFilePath != null) {
+                writePidFile(pidFilePath);
             }
 
             CrashReport.preload();
-            if (optionSet.has(optionSpec14)) {
+            if (options.has(jfrProfilingOption)) {
                 JvmProfiler.INSTANCE.start(Environment.SERVER);
             }
 
             Bootstrap.bootStrap();
             Bootstrap.validate();
             Util.startTimerHackThread();
-            Path path2 = Paths.get("server.properties");
-            DedicatedServerSettings dedicatedServerSettings = new DedicatedServerSettings(path2);
-            dedicatedServerSettings.forceSave();
-            RegionFileVersion.configure(dedicatedServerSettings.getProperties().regionFileComression);
-            Path path3 = Paths.get("eula.txt");
-            Eula eula = new Eula(path3);
-            if (optionSet.has(optionSpec2)) {
-                LOGGER.info("Initialized '{}' and '{}'", path2.toAbsolutePath(), path3.toAbsolutePath());
+            Path settingsFile = Paths.get("server.properties");
+            DedicatedServerSettings settings = new DedicatedServerSettings(settingsFile);
+            settings.forceSave();
+            RegionFileVersion.configure(settings.getProperties().regionFileComression);
+            Path eulaFile = Paths.get("eula.txt");
+            Eula eula = new Eula(eulaFile);
+            if (options.has(initSettings)) {
+                LOGGER.info("Initialized '{}' and '{}'", settingsFile.toAbsolutePath(), eulaFile.toAbsolutePath());
                 return;
             }
 
@@ -120,27 +118,27 @@ public class Main {
                 return;
             }
 
-            File file = new File(optionSet.valueOf(optionSpec10));
-            Services services = Services.create(new YggdrasilAuthenticationService(Proxy.NO_PROXY), file);
-            String string = Optional.ofNullable(optionSet.valueOf(optionSpec11)).orElse(dedicatedServerSettings.getProperties().levelName);
-            LevelStorageSource levelStorageSource = LevelStorageSource.createDefault(file.toPath());
-            LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.validateAndCreateAccess(string);
-            Dynamic<?> dynamic;
-            if (levelStorageAccess.hasWorldData()) {
-                LevelSummary levelSummary;
+            File universePath = new File(options.valueOf(universe));
+            Services services = Services.create(new YggdrasilAuthenticationService(Proxy.NO_PROXY), universePath);
+            String levelName = Optional.ofNullable(options.valueOf(worldName)).orElse(settings.getProperties().levelName);
+            LevelStorageSource levelStorageSource = LevelStorageSource.createDefault(universePath.toPath());
+            LevelStorageSource.LevelStorageAccess access = levelStorageSource.validateAndCreateAccess(levelName);
+            Dynamic<?> loadedDataTag;
+            if (access.hasWorldData()) {
+                LevelSummary summary;
                 try {
-                    dynamic = levelStorageAccess.getDataTag();
-                    levelSummary = levelStorageAccess.getSummary(dynamic);
-                } catch (IOException | NbtException | ReportedNbtException exception) {
-                    LevelStorageSource.LevelDirectory levelDirectory = levelStorageAccess.getLevelDirectory();
-                    LOGGER.warn("Failed to load world data from {}", levelDirectory.dataFile(), exception);
+                    loadedDataTag = access.getDataTag();
+                    summary = access.getSummary(loadedDataTag);
+                } catch (IOException | NbtException | ReportedNbtException e) {
+                    LevelStorageSource.LevelDirectory levelDirectory = access.getLevelDirectory();
+                    LOGGER.warn("Failed to load world data from {}", levelDirectory.dataFile(), e);
                     LOGGER.info("Attempting to use fallback");
 
                     try {
-                        dynamic = levelStorageAccess.getDataTagFallback();
-                        levelSummary = levelStorageAccess.getSummary(dynamic);
-                    } catch (IOException | NbtException | ReportedNbtException exception2) {
-                        LOGGER.error("Failed to load world data from {}", levelDirectory.oldDataFile(), exception2);
+                        loadedDataTag = access.getDataTagFallback();
+                        summary = access.getSummary(loadedDataTag);
+                    } catch (IOException | NbtException | ReportedNbtException ex) {
+                        LOGGER.error("Failed to load world data from {}", levelDirectory.oldDataFile(), ex);
                         LOGGER.error(
                             "Failed to load world data from {} and {}. World files may be corrupted. Shutting down.",
                             levelDirectory.dataFile(),
@@ -149,50 +147,46 @@ public class Main {
                         return;
                     }
 
-                    levelStorageAccess.restoreLevelDataFromOld();
+                    access.restoreLevelDataFromOld();
                 }
 
-                if (levelSummary.requiresManualConversion()) {
+                if (summary.requiresManualConversion()) {
                     LOGGER.info("This world must be opened in an older version (like 1.6.4) to be safely converted");
                     return;
                 }
 
-                if (!levelSummary.isCompatible()) {
+                if (!summary.isCompatible()) {
                     LOGGER.info("This world was created by an incompatible version.");
                     return;
                 }
             } else {
-                dynamic = null;
+                loadedDataTag = null;
             }
 
-            Dynamic<?> dynamic5 = dynamic;
-            boolean bl = optionSet.has(optionSpec8);
-            if (bl) {
+            Dynamic<?> levelDataTag = loadedDataTag;
+            boolean safeModeEnabled = options.has(safeMode);
+            if (safeModeEnabled) {
                 LOGGER.warn("Safe mode active, only vanilla datapack will be loaded");
             }
 
-            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
+            PackRepository packRepository = ServerPacksSource.createPackRepository(access);
 
             WorldStem worldStem;
             try {
-                WorldLoader.InitConfig initConfig = loadOrCreateConfig(dedicatedServerSettings.getProperties(), dynamic5, bl, packRepository);
+                WorldLoader.InitConfig worldLoadConfig = loadOrCreateConfig(settings.getProperties(), levelDataTag, safeModeEnabled, packRepository);
                 worldStem = Util.<WorldStem>blockUntilDone(
                         executor -> WorldLoader.load(
-                            initConfig,
-                            dataLoadContext -> {
-                                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
-                                if (dynamic5 != null) {
-                                    LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
-                                        dynamic5, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
+                            worldLoadConfig,
+                            context -> {
+                                Registry<LevelStem> datapackDimensions = context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
+                                if (levelDataTag != null) {
+                                    LevelDataAndDimensions worldData = LevelStorageSource.getLevelDataAndDimensions(
+                                        levelDataTag, context.dataConfiguration(), datapackDimensions, context.datapackWorldgen()
                                     );
-                                    return new WorldLoader.DataLoadOutput<>(
-                                        levelDataAndDimensions.worldData(), levelDataAndDimensions.dimensions().dimensionsRegistryAccess()
-                                    );
+                                    return new WorldLoader.DataLoadOutput<>(worldData.worldData(), worldData.dimensions().dimensionsRegistryAccess());
                                 } else {
                                     LOGGER.info("No existing world data, creating new world");
-                                    return createNewWorldData(
-                                        dedicatedServerSettings, dataLoadContext, registry, optionSet.has(optionSpec3), optionSet.has(optionSpec4)
-                                    );
+                                    return createNewWorldData(settings, context, datapackDimensions, options.has(demo), options.has(bonusChest));
                                 }
                             },
                             WorldStem::new,
@@ -201,139 +195,139 @@ public class Main {
                         )
                     )
                     .get();
-            } catch (Exception exception3) {
+            } catch (Exception e) {
                 LOGGER.warn(
-                    "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
-                    exception3
+                    "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", e
                 );
                 return;
             }
 
-            RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
-            WorldData worldData = worldStem.worldData();
-            boolean bl2 = optionSet.has(optionSpec7);
-            if (optionSet.has(optionSpec5) || bl2) {
-                forceUpgrade(levelStorageAccess, worldData, DataFixers.getDataFixer(), optionSet.has(optionSpec6), () -> true, frozen, bl2);
+            RegistryAccess.Frozen registryHolder = worldStem.registries().compositeAccess();
+            WorldData data = worldStem.worldData();
+            boolean recreateRegionFilesValue = options.has(recreateRegionFiles);
+            if (options.has(forceUpgrade) || recreateRegionFilesValue) {
+                forceUpgrade(access, data, DataFixers.getDataFixer(), options.has(eraseCache), () -> true, registryHolder, recreateRegionFilesValue);
             }
 
-            levelStorageAccess.saveDataTag(frozen, worldData);
-            final DedicatedServer dedicatedServer = MinecraftServer.spin(
-                threadx -> {
-                    DedicatedServer dedicatedServerx = new DedicatedServer(
-                        threadx, levelStorageAccess, packRepository, worldStem, dedicatedServerSettings, DataFixers.getDataFixer(), services
-                    );
-                    dedicatedServerx.setPort(optionSet.valueOf(optionSpec12));
-                    dedicatedServerx.setDemo(optionSet.has(optionSpec3));
-                    dedicatedServerx.setId(optionSet.valueOf(optionSpec13));
-                    boolean blx = !optionSet.has(optionSpec) && !optionSet.valuesOf(optionSpec16).contains("nogui");
-                    if (blx && !GraphicsEnvironment.isHeadless()) {
-                        dedicatedServerx.showGui();
-                    }
-
-                    return dedicatedServerx;
+            access.saveDataTag(registryHolder, data);
+            final DedicatedServer dedicatedServer = MinecraftServer.spin(thread -> {
+                DedicatedServer server = new DedicatedServer(thread, access, packRepository, worldStem, settings, DataFixers.getDataFixer(), services);
+                server.setPort(options.valueOf(port));
+                server.setDemo(options.has(demo));
+                server.setId(options.valueOf(serverId));
+                boolean gui = !options.has(nogui) && !options.valuesOf(nonOptions).contains("nogui");
+                if (gui && !GraphicsEnvironment.isHeadless()) {
+                    server.showGui();
                 }
-            );
-            Thread thread = new Thread("Server Shutdown Thread") {
+
+                return server;
+            });
+            Thread shutdownThread = new Thread("Server Shutdown Thread") {
                 @Override
                 public void run() {
                     dedicatedServer.halt(true);
                 }
             };
-            thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
-            Runtime.getRuntime().addShutdownHook(thread);
-        } catch (Throwable throwable) {
-            LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", throwable);
+            shutdownThread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER));
+            Runtime.getRuntime().addShutdownHook(shutdownThread);
+        } catch (Throwable t) {
+            LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", t);
         }
     }
 
     private static WorldLoader.DataLoadOutput<WorldData> createNewWorldData(
-        DedicatedServerSettings dedicatedServerSettings, WorldLoader.DataLoadContext dataLoadContext, Registry<LevelStem> registry, boolean bl, boolean bl2
+        final DedicatedServerSettings settings,
+        final WorldLoader.DataLoadContext context,
+        final Registry<LevelStem> datapackDimensions,
+        final boolean demoMode,
+        final boolean bonusChest
     ) {
-        LevelSettings levelSettings;
+        LevelSettings createLevelSettings;
         WorldOptions worldOptions;
-        WorldDimensions worldDimensions;
-        if (bl) {
-            levelSettings = MinecraftServer.DEMO_SETTINGS;
+        WorldDimensions dimensions;
+        if (demoMode) {
+            createLevelSettings = MinecraftServer.DEMO_SETTINGS;
             worldOptions = WorldOptions.DEMO_OPTIONS;
-            worldDimensions = WorldPresets.createNormalWorldDimensions(dataLoadContext.datapackWorldgen());
+            dimensions = WorldPresets.createNormalWorldDimensions(context.datapackWorldgen());
         } else {
-            DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
-            levelSettings = new LevelSettings(
-                dedicatedServerProperties.levelName,
-                dedicatedServerProperties.gameMode.get(),
-                dedicatedServerProperties.hardcore,
-                dedicatedServerProperties.difficulty.get(),
+            DedicatedServerProperties properties = settings.getProperties();
+            createLevelSettings = new LevelSettings(
+                properties.levelName,
+                properties.gameMode.get(),
+                properties.hardcore,
+                properties.difficulty.get(),
                 false,
-                new GameRules(dataLoadContext.dataConfiguration().enabledFeatures()),
-                dataLoadContext.dataConfiguration()
+                new GameRules(context.dataConfiguration().enabledFeatures()),
+                context.dataConfiguration()
             );
-            worldOptions = bl2 ? dedicatedServerProperties.worldOptions.withBonusChest(true) : dedicatedServerProperties.worldOptions;
-            worldDimensions = dedicatedServerProperties.createDimensions(dataLoadContext.datapackWorldgen());
+            worldOptions = bonusChest ? properties.worldOptions.withBonusChest(true) : properties.worldOptions;
+            dimensions = properties.createDimensions(context.datapackWorldgen());
         }
 
-        WorldDimensions.Complete complete = worldDimensions.bake(registry);
-        Lifecycle lifecycle = complete.lifecycle().add(dataLoadContext.datapackWorldgen().allRegistriesLifecycle());
+        WorldDimensions.Complete finalDimensions = dimensions.bake(datapackDimensions);
+        Lifecycle lifecycle = finalDimensions.lifecycle().add(context.datapackWorldgen().allRegistriesLifecycle());
         return new WorldLoader.DataLoadOutput<>(
-            new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), lifecycle), complete.dimensionsRegistryAccess()
+            new PrimaryLevelData(createLevelSettings, worldOptions, finalDimensions.specialWorldProperty(), lifecycle),
+            finalDimensions.dimensionsRegistryAccess()
         );
     }
 
-    private static void writePidFile(Path path) {
+    private static void writePidFile(final Path path) {
         try {
-            long l = ProcessHandle.current().pid();
-            Files.writeString(path, Long.toString(l));
-        } catch (IOException iOException) {
-            throw new UncheckedIOException(iOException);
+            long pid = ProcessHandle.current().pid();
+            Files.writeString(path, Long.toString(pid));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
     private static WorldLoader.InitConfig loadOrCreateConfig(
-        DedicatedServerProperties dedicatedServerProperties, @Nullable Dynamic<?> dynamic, boolean bl, PackRepository packRepository
+        final DedicatedServerProperties properties, final @Nullable Dynamic<?> levelDataTag, final boolean safeModeEnabled, final PackRepository packRepository
     ) {
-        boolean bl2;
-        WorldDataConfiguration worldDataConfiguration2;
-        if (dynamic != null) {
-            WorldDataConfiguration worldDataConfiguration = LevelStorageSource.readDataConfig(dynamic);
-            bl2 = false;
-            worldDataConfiguration2 = worldDataConfiguration;
+        boolean initMode;
+        WorldDataConfiguration dataConfigToUse;
+        if (levelDataTag != null) {
+            WorldDataConfiguration storedConfiguration = LevelStorageSource.readDataConfig(levelDataTag);
+            initMode = false;
+            dataConfigToUse = storedConfiguration;
         } else {
-            bl2 = true;
-            worldDataConfiguration2 = new WorldDataConfiguration(dedicatedServerProperties.initialDataPackConfiguration, FeatureFlags.DEFAULT_FLAGS);
+            initMode = true;
+            dataConfigToUse = new WorldDataConfiguration(properties.initialDataPackConfiguration, FeatureFlags.DEFAULT_FLAGS);
         }
 
-        WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration2, bl, bl2);
-        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerProperties.functionPermissions);
+        WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, dataConfigToUse, safeModeEnabled, initMode);
+        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, properties.functionPermissions);
     }
 
     private static void forceUpgrade(
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        WorldData worldData,
-        DataFixer dataFixer,
-        boolean bl,
-        BooleanSupplier booleanSupplier,
-        RegistryAccess registryAccess,
-        boolean bl2
+        final LevelStorageSource.LevelStorageAccess storageSource,
+        final WorldData worldData,
+        final DataFixer fixerUpper,
+        final boolean eraseCache,
+        final BooleanSupplier isRunning,
+        final RegistryAccess registryAccess,
+        final boolean recreateRegionFiles
     ) {
         LOGGER.info("Forcing world upgrade!");
 
-        try (WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldData, registryAccess, bl, bl2)) {
-            Component component = null;
+        try (WorldUpgrader upgrader = new WorldUpgrader(storageSource, fixerUpper, worldData, registryAccess, eraseCache, recreateRegionFiles)) {
+            Component lastStatus = null;
 
-            while (!worldUpgrader.isFinished()) {
-                Component component2 = worldUpgrader.getStatus();
-                if (component != component2) {
-                    component = component2;
-                    LOGGER.info(worldUpgrader.getStatus().getString());
+            while (!upgrader.isFinished()) {
+                Component status = upgrader.getStatus();
+                if (lastStatus != status) {
+                    lastStatus = status;
+                    LOGGER.info(upgrader.getStatus().getString());
                 }
 
-                int i = worldUpgrader.getTotalChunks();
-                if (i > 0) {
-                    int j = worldUpgrader.getConverted() + worldUpgrader.getSkipped();
-                    LOGGER.info("{}% completed ({} / {} chunks)...", Mth.floor((float)j / i * 100.0F), j, i);
+                int totalChunks = upgrader.getTotalChunks();
+                if (totalChunks > 0) {
+                    int done = upgrader.getConverted() + upgrader.getSkipped();
+                    LOGGER.info("{}% completed ({} / {} chunks)...", Mth.floor((float)done / totalChunks * 100.0F), done, totalChunks);
                 }
 
-                if (!booleanSupplier.getAsBoolean()) {
-                    worldUpgrader.cancel();
+                if (!isRunning.getAsBoolean()) {
+                    upgrader.cancel();
                 } else {
                     try {
                         Thread.sleep(1000L);

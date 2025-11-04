@@ -14,9 +14,9 @@ public class MinecraftOperatorListServiceImpl implements MinecraftOperatorListSe
     private final MinecraftServer minecraftServer;
     private final JsonRpcLogger jsonrpcLogger;
 
-    public MinecraftOperatorListServiceImpl(MinecraftServer minecraftServer, JsonRpcLogger jsonRpcLogger) {
+    public MinecraftOperatorListServiceImpl(final MinecraftServer minecraftServer, final JsonRpcLogger jsonrpcLogger) {
         this.minecraftServer = minecraftServer;
-        this.jsonrpcLogger = jsonRpcLogger;
+        this.jsonrpcLogger = jsonrpcLogger;
     }
 
     @Override
@@ -25,25 +25,27 @@ public class MinecraftOperatorListServiceImpl implements MinecraftOperatorListSe
     }
 
     @Override
-    public void op(NameAndId nameAndId, Optional<PermissionLevel> optional, Optional<Boolean> optional2, ClientInfo clientInfo) {
+    public void op(
+        final NameAndId nameAndId, final Optional<PermissionLevel> permissionLevel, final Optional<Boolean> canBypassPlayerLimit, final ClientInfo clientInfo
+    ) {
         this.jsonrpcLogger.log(clientInfo, "Op '{}'", nameAndId);
-        this.minecraftServer.getPlayerList().op(nameAndId, optional.map(LevelBasedPermissionSet::forLevel), optional2);
+        this.minecraftServer.getPlayerList().op(nameAndId, permissionLevel.map(LevelBasedPermissionSet::forLevel), canBypassPlayerLimit);
     }
 
     @Override
-    public void op(NameAndId nameAndId, ClientInfo clientInfo) {
+    public void op(final NameAndId nameAndId, final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Op '{}'", nameAndId);
         this.minecraftServer.getPlayerList().op(nameAndId);
     }
 
     @Override
-    public void deop(NameAndId nameAndId, ClientInfo clientInfo) {
+    public void deop(final NameAndId nameAndId, final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Deop '{}'", nameAndId);
         this.minecraftServer.getPlayerList().deop(nameAndId);
     }
 
     @Override
-    public void clear(ClientInfo clientInfo) {
+    public void clear(final ClientInfo clientInfo) {
         this.jsonrpcLogger.log(clientInfo, "Clear operator list");
         this.minecraftServer.getPlayerList().getOps().clear();
     }

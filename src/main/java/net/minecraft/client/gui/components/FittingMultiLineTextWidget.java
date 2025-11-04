@@ -13,15 +13,15 @@ public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
     private final Font font;
     private final MultiLineTextWidget multilineWidget;
 
-    public FittingMultiLineTextWidget(int i, int j, int k, int l, Component component, Font font) {
-        super(i, j, k, l, component);
+    public FittingMultiLineTextWidget(final int x, final int y, final int width, final int height, final Component message, final Font font) {
+        super(x, y, width, height, message);
         this.font = font;
-        this.multilineWidget = new MultiLineTextWidget(component, font).setMaxWidth(this.getWidth() - this.totalInnerPadding());
+        this.multilineWidget = new MultiLineTextWidget(message, font).setMaxWidth(this.getWidth() - this.totalInnerPadding());
     }
 
     @Override
-    public void setWidth(int i) {
-        super.setWidth(i);
+    public void setWidth(final int width) {
+        super.setWidth(width);
         this.multilineWidget.setMaxWidth(this.getWidth() - this.totalInnerPadding());
     }
 
@@ -42,8 +42,8 @@ public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
     }
 
     @Override
-    protected void renderBackground(GuiGraphics guiGraphics) {
-        super.renderBackground(guiGraphics);
+    protected void renderBackground(final GuiGraphics graphics) {
+        super.renderBackground(graphics);
     }
 
     public boolean showingScrollBar() {
@@ -51,22 +51,22 @@ public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
     }
 
     @Override
-    protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(this.getInnerLeft(), this.getInnerTop());
-        this.multilineWidget.render(guiGraphics, i, j, f);
-        guiGraphics.pose().popMatrix();
+    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(this.getInnerLeft(), this.getInnerTop());
+        this.multilineWidget.render(graphics, mouseX, mouseY, a);
+        graphics.pose().popMatrix();
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.getMessage());
+    protected void updateWidgetNarration(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.getMessage());
     }
 
     @Override
-    public void setMessage(Component component) {
-        super.setMessage(component);
-        this.multilineWidget.setMessage(component);
+    public void setMessage(final Component message) {
+        super.setMessage(message);
+        this.multilineWidget.setMessage(message);
     }
 }
 

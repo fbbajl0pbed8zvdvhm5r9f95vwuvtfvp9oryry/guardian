@@ -7,23 +7,23 @@ import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
 public interface DebugValueAccess {
-    <T> void forEachChunk(DebugSubscription<T> debugSubscription, BiConsumer<ChunkPos, T> biConsumer);
+    <T> void forEachChunk(DebugSubscription<T> subscription, BiConsumer<ChunkPos, T> consumer);
 
-    <T> @Nullable T getChunkValue(DebugSubscription<T> debugSubscription, ChunkPos chunkPos);
+    <T> @Nullable T getChunkValue(DebugSubscription<T> subscription, ChunkPos chunkPos);
 
-    <T> void forEachBlock(DebugSubscription<T> debugSubscription, BiConsumer<BlockPos, T> biConsumer);
+    <T> void forEachBlock(DebugSubscription<T> subscription, BiConsumer<BlockPos, T> consumer);
 
-    <T> @Nullable T getBlockValue(DebugSubscription<T> debugSubscription, BlockPos blockPos);
+    <T> @Nullable T getBlockValue(DebugSubscription<T> subscription, BlockPos blockPos);
 
-    <T> void forEachEntity(DebugSubscription<T> debugSubscription, BiConsumer<Entity, T> biConsumer);
+    <T> void forEachEntity(DebugSubscription<T> subscription, BiConsumer<Entity, T> consumer);
 
-    <T> @Nullable T getEntityValue(DebugSubscription<T> debugSubscription, Entity entity);
+    <T> @Nullable T getEntityValue(DebugSubscription<T> subscription, Entity entity);
 
-    <T> void forEachEvent(DebugSubscription<T> debugSubscription, DebugValueAccess.EventVisitor<T> eventVisitor);
+    <T> void forEachEvent(DebugSubscription<T> subscription, DebugValueAccess.EventVisitor<T> visitor);
 
     @FunctionalInterface
     interface EventVisitor<T> {
-        void accept(T object, int i, int j);
+        void accept(T value, int remainingTicks, int totalLifetime);
     }
 }
 

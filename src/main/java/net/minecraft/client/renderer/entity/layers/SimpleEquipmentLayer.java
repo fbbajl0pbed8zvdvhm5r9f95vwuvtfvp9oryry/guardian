@@ -25,51 +25,53 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
     private final int order;
 
     public SimpleEquipmentLayer(
-        RenderLayerParent<S, RM> renderLayerParent,
-        EquipmentLayerRenderer equipmentLayerRenderer,
-        EquipmentClientInfo.LayerType layerType,
-        Function<S, ItemStack> function,
-        EM entityModel,
-        @Nullable EM entityModel2,
-        int i
+        final RenderLayerParent<S, RM> renderer,
+        final EquipmentLayerRenderer equipmentRenderer,
+        final EquipmentClientInfo.LayerType layer,
+        final Function<S, ItemStack> itemGetter,
+        final EM adultModel,
+        final @Nullable EM babyModel,
+        final int order
     ) {
-        super(renderLayerParent);
-        this.equipmentRenderer = equipmentLayerRenderer;
-        this.layer = layerType;
-        this.itemGetter = function;
-        this.adultModel = entityModel;
-        this.babyModel = entityModel2;
-        this.order = i;
+        super(renderer);
+        this.equipmentRenderer = equipmentRenderer;
+        this.layer = layer;
+        this.itemGetter = itemGetter;
+        this.adultModel = adultModel;
+        this.babyModel = babyModel;
+        this.order = order;
     }
 
     public SimpleEquipmentLayer(
-        RenderLayerParent<S, RM> renderLayerParent,
-        EquipmentLayerRenderer equipmentLayerRenderer,
-        EquipmentClientInfo.LayerType layerType,
-        Function<S, ItemStack> function,
-        EM entityModel,
-        @Nullable EM entityModel2
+        final RenderLayerParent<S, RM> renderer,
+        final EquipmentLayerRenderer equipmentRenderer,
+        final EquipmentClientInfo.LayerType layer,
+        final Function<S, ItemStack> itemGetter,
+        final EM adultModel,
+        final @Nullable EM babyModel
     ) {
-        this(renderLayerParent, equipmentLayerRenderer, layerType, function, entityModel, entityModel2, 0);
+        this(renderer, equipmentRenderer, layer, itemGetter, adultModel, babyModel, 0);
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
-        ItemStack itemStack = this.itemGetter.apply(livingEntityRenderState);
-        Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-        if (equippable != null && !equippable.assetId().isEmpty() && (!livingEntityRenderState.isBaby || this.babyModel != null)) {
-            EM entityModel = livingEntityRenderState.isBaby ? this.babyModel : this.adultModel;
+    public void submit(
+        final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final int lightCoords, final S state, final float yRot, final float xRot
+    ) {
+        ItemStack equipment = this.itemGetter.apply(state);
+        Equippable equippable = equipment.get(DataComponents.EQUIPPABLE);
+        if (equippable != null && !equippable.assetId().isEmpty() && (!state.isBaby || this.babyModel != null)) {
+            EM model = state.isBaby ? this.babyModel : this.adultModel;
             this.equipmentRenderer
                 .renderLayers(
                     this.layer,
                     equippable.assetId().get(),
-                    entityModel,
-                    livingEntityRenderState,
-                    itemStack,
+                    model,
+                    state,
+                    equipment,
                     poseStack,
                     submitNodeCollector,
-                    i,
+                    lightCoords,
                     null,
-                    livingEntityRenderState.outlineColor,
+                    state.outlineColor,
                     this.order
                 );
         }

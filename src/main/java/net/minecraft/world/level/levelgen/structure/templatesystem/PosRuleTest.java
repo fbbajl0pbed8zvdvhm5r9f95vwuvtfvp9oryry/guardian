@@ -10,7 +10,7 @@ public abstract class PosRuleTest {
         .byNameCodec()
         .dispatch("predicate_type", PosRuleTest::getType, PosRuleTestType::codec);
 
-    public abstract boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, RandomSource randomSource);
+    public abstract boolean test(final BlockPos inTemplatePos, BlockPos worldPos, BlockPos worldReference, RandomSource random);
 
     protected abstract PosRuleTestType<?> getType();
 }

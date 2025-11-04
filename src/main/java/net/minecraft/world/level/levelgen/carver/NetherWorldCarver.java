@@ -15,8 +15,8 @@ import net.minecraft.world.level.material.Fluids;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 public class NetherWorldCarver extends CaveWorldCarver {
-    public NetherWorldCarver(Codec<CaveCarverConfiguration> codec) {
-        super(codec);
+    public NetherWorldCarver(final Codec<CaveCarverConfiguration> configurationFactory) {
+        super(configurationFactory);
         this.liquids = ImmutableSet.of(Fluids.LAVA, Fluids.WATER);
     }
 
@@ -26,8 +26,8 @@ public class NetherWorldCarver extends CaveWorldCarver {
     }
 
     @Override
-    protected float getThickness(RandomSource randomSource) {
-        return (randomSource.nextFloat() * 2.0F + randomSource.nextFloat()) * 2.0F;
+    protected float getThickness(final RandomSource random) {
+        return (random.nextFloat() * 2.0F + random.nextFloat()) * 2.0F;
     }
 
     @Override
@@ -36,25 +36,25 @@ public class NetherWorldCarver extends CaveWorldCarver {
     }
 
     protected boolean carveBlock(
-        CarvingContext carvingContext,
-        CaveCarverConfiguration caveCarverConfiguration,
-        ChunkAccess chunkAccess,
-        Function<BlockPos, Holder<Biome>> function,
-        CarvingMask carvingMask,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        BlockPos.MutableBlockPos mutableBlockPos2,
-        Aquifer aquifer,
-        MutableBoolean mutableBoolean
+        final CarvingContext context,
+        final CaveCarverConfiguration configuration,
+        final ChunkAccess chunk,
+        final Function<BlockPos, Holder<Biome>> biomeGetter,
+        final CarvingMask mask,
+        final BlockPos.MutableBlockPos blockPos,
+        final BlockPos.MutableBlockPos helperPos,
+        final Aquifer aquifer,
+        final MutableBoolean hasGrass
     ) {
-        if (this.canReplaceBlock(caveCarverConfiguration, chunkAccess.getBlockState(mutableBlockPos))) {
-            BlockState blockState;
-            if (mutableBlockPos.getY() <= carvingContext.getMinGenY() + 31) {
-                blockState = LAVA.createLegacyBlock();
+        if (this.canReplaceBlock(configuration, chunk.getBlockState(blockPos))) {
+            BlockState state;
+            if (blockPos.getY() <= context.getMinGenY() + 31) {
+                state = LAVA.createLegacyBlock();
             } else {
-                blockState = CAVE_AIR;
+                state = CAVE_AIR;
             }
 
-            chunkAccess.setBlockState(mutableBlockPos, blockState);
+            chunk.setBlockState(blockPos, state);
             return true;
         } else {
             return false;

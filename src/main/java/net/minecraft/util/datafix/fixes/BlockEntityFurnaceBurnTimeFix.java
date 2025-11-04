@@ -6,20 +6,20 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityFurnaceBurnTimeFix extends NamedEntityFix {
-    public BlockEntityFurnaceBurnTimeFix(Schema schema, String string) {
-        super(schema, false, "BlockEntityFurnaceBurnTimeFix" + string, References.BLOCK_ENTITY, string);
+    public BlockEntityFurnaceBurnTimeFix(final Schema outputSchema, final String entityType) {
+        super(outputSchema, false, "BlockEntityFurnaceBurnTimeFix" + entityType, References.BLOCK_ENTITY, entityType);
     }
 
-    public Dynamic<?> fixBurnTime(Dynamic<?> dynamic) {
-        dynamic = dynamic.renameField("CookTime", "cooking_time_spent");
-        dynamic = dynamic.renameField("CookTimeTotal", "cooking_total_time");
-        dynamic = dynamic.renameField("BurnTime", "lit_time_remaining");
-        return dynamic.setFieldIfPresent("lit_total_time", dynamic.get("lit_time_remaining").result());
+    public Dynamic<?> fixBurnTime(Dynamic<?> data) {
+        data = data.renameField("CookTime", "cooking_time_spent");
+        data = data.renameField("CookTimeTotal", "cooking_total_time");
+        data = data.renameField("BurnTime", "lit_time_remaining");
+        return data.setFieldIfPresent("lit_total_time", data.get("lit_time_remaining").result());
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixBurnTime);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixBurnTime);
     }
 }
 

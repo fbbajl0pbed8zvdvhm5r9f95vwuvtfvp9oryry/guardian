@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntry;
@@ -28,14 +28,14 @@ import org.apache.commons.lang3.mutable.MutableInt;
 
 public class LootPool {
     public static final Codec<LootPool> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                LootPoolEntries.CODEC.listOf().fieldOf("entries").forGetter(lootPool -> lootPool.entries),
-                LootItemCondition.DIRECT_CODEC.listOf().optionalFieldOf("conditions", List.of()).forGetter(lootPool -> lootPool.conditions),
-                LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(lootPool -> lootPool.functions),
-                NumberProviders.CODEC.fieldOf("rolls").forGetter(lootPool -> lootPool.rolls),
-                NumberProviders.CODEC.fieldOf("bonus_rolls").orElse(ConstantValue.exactly(0.0F)).forGetter(lootPool -> lootPool.bonusRolls)
+        i -> i.group(
+                LootPoolEntries.CODEC.listOf().fieldOf("entries").forGetter(p -> p.entries),
+                LootItemCondition.DIRECT_CODEC.listOf().optionalFieldOf("conditions", List.of()).forGetter(p -> p.conditions),
+                LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(p -> p.functions),
+                NumberProviders.CODEC.fieldOf("rolls").forGetter(p -> p.rolls),
+                NumberProviders.CODEC.fieldOf("bonus_rolls").orElse(ConstantValue.exactly(0.0F)).forGetter(p -> p.bonusRolls)
             )
-            .apply(instance, LootPool::new)
+            .apply(i, LootPool::new)
     );
     private final List<LootPoolEntryContainer> entries;
     private final List<LootItemCondition> conditions;
@@ -45,48 +45,48 @@ public class LootPool {
     private final NumberProvider rolls;
     private final NumberProvider bonusRolls;
 
-    LootPool(
-        List<LootPoolEntryContainer> list,
-        List<LootItemCondition> list2,
-        List<LootItemFunction> list3,
-        NumberProvider numberProvider,
-        NumberProvider numberProvider2
+    private LootPool(
+        final List<LootPoolEntryContainer> entries,
+        final List<LootItemCondition> conditions,
+        final List<LootItemFunction> functions,
+        final NumberProvider rolls,
+        final NumberProvider bonusRolls
     ) {
-        this.entries = list;
-        this.conditions = list2;
-        this.compositeCondition = Util.allOf(list2);
-        this.functions = list3;
-        this.compositeFunction = LootItemFunctions.compose(list3);
-        this.rolls = numberProvider;
-        this.bonusRolls = numberProvider2;
+        this.entries = entries;
+        this.conditions = conditions;
+        this.compositeCondition = Util.allOf(conditions);
+        this.functions = functions;
+        this.compositeFunction = LootItemFunctions.compose(functions);
+        this.rolls = rolls;
+        this.bonusRolls = bonusRolls;
     }
 
-    private void addRandomItem(Consumer<ItemStack> consumer, LootContext lootContext) {
-        RandomSource randomSource = lootContext.getRandom();
-        List<LootPoolEntry> list = Lists.newArrayList();
-        MutableInt mutableInt = new MutableInt();
+    private void addRandomItem(final Consumer<ItemStack> result, final LootContext context) {
+        RandomSource random = context.getRandom();
+        List<LootPoolEntry> validEntries = Lists.newArrayList();
+        MutableInt totalWeight = new MutableInt();
 
-        for (LootPoolEntryContainer lootPoolEntryContainer : this.entries) {
-            lootPoolEntryContainer.expand(lootContext, lootPoolEntryx -> {
-                int i = lootPoolEntryx.getWeight(lootContext.getLuck());
-                if (i > 0) {
-                    list.add(lootPoolEntryx);
-                    mutableInt.add(i);
+        for (LootPoolEntryContainer entry : this.entries) {
+            entry.expand(context, e -> {
+                int weight = e.getWeight(context.getLuck());
+                if (weight > 0) {
+                    validEntries.add(e);
+                    totalWeight.add(weight);
                 }
             });
         }
 
-        int i = list.size();
-        if (mutableInt.intValue() != 0 && i != 0) {
-            if (i == 1) {
-                list.get(0).createItemStack(consumer, lootContext);
+        int entryCount = validEntries.size();
+        if (totalWeight.intValue() != 0 && entryCount != 0) {
+            if (entryCount == 1) {
+                validEntries.get(0).createItemStack(result, context);
             } else {
-                int j = randomSource.nextInt(mutableInt.intValue());
+                int index = random.nextInt(totalWeight.intValue());
 
-                for (LootPoolEntry lootPoolEntry : list) {
-                    j -= lootPoolEntry.getWeight(lootContext.getLuck());
-                    if (j < 0) {
-                        lootPoolEntry.createItemStack(consumer, lootContext);
+                for (LootPoolEntry entry : validEntries) {
+                    index -= entry.getWeight(context.getLuck());
+                    if (index < 0) {
+                        entry.createItemStack(result, context);
                         return;
                     }
                 }
@@ -94,32 +94,32 @@ public class LootPool {
         }
     }
 
-    public void addRandomItems(Consumer<ItemStack> consumer, LootContext lootContext) {
-        if (this.compositeCondition.test(lootContext)) {
-            Consumer<ItemStack> consumer2 = LootItemFunction.decorate(this.compositeFunction, consumer, lootContext);
-            int i = this.rolls.getInt(lootContext) + Mth.floor(this.bonusRolls.getFloat(lootContext) * lootContext.getLuck());
+    public void addRandomItems(final Consumer<ItemStack> result, final LootContext context) {
+        if (this.compositeCondition.test(context)) {
+            Consumer<ItemStack> decoratedConsumer = LootItemFunction.decorate(this.compositeFunction, result, context);
+            int count = this.rolls.getInt(context) + Mth.floor(this.bonusRolls.getFloat(context) * context.getLuck());
 
-            for (int j = 0; j < i; j++) {
-                this.addRandomItem(consumer2, lootContext);
+            for (int i = 0; i < count; i++) {
+                this.addRandomItem(decoratedConsumer, context);
             }
         }
     }
 
-    public void validate(ValidationContext validationContext) {
+    public void validate(final ValidationContext output) {
         for (int i = 0; i < this.conditions.size(); i++) {
-            this.conditions.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("conditions", i)));
+            this.conditions.get(i).validate(output.forChild(new ProblemReporter.IndexedFieldPathElement("conditions", i)));
         }
 
-        for (int j = 0; j < this.functions.size(); j++) {
-            this.functions.get(j).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("functions", j)));
+        for (int i = 0; i < this.functions.size(); i++) {
+            this.functions.get(i).validate(output.forChild(new ProblemReporter.IndexedFieldPathElement("functions", i)));
         }
 
-        for (int k = 0; k < this.entries.size(); k++) {
-            this.entries.get(k).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("entries", k)));
+        for (int i = 0; i < this.entries.size(); i++) {
+            this.entries.get(i).validate(output.forChild(new ProblemReporter.IndexedFieldPathElement("entries", i)));
         }
 
-        this.rolls.validate(validationContext.forChild(new ProblemReporter.FieldPathElement("rolls")));
-        this.bonusRolls.validate(validationContext.forChild(new ProblemReporter.FieldPathElement("bonus_rolls")));
+        this.rolls.validate(output.forChild(new ProblemReporter.FieldPathElement("rolls")));
+        this.bonusRolls.validate(output.forChild(new ProblemReporter.FieldPathElement("bonus_rolls")));
     }
 
     public static LootPool.Builder lootPool() {
@@ -133,8 +133,8 @@ public class LootPool {
         private NumberProvider rolls = ConstantValue.exactly(1.0F);
         private NumberProvider bonusRolls = ConstantValue.exactly(0.0F);
 
-        public LootPool.Builder setRolls(NumberProvider numberProvider) {
-            this.rolls = numberProvider;
+        public LootPool.Builder setRolls(final NumberProvider rolls) {
+            this.rolls = rolls;
             return this;
         }
 
@@ -142,23 +142,23 @@ public class LootPool {
             return this;
         }
 
-        public LootPool.Builder setBonusRolls(NumberProvider numberProvider) {
-            this.bonusRolls = numberProvider;
+        public LootPool.Builder setBonusRolls(final NumberProvider bonusRolls) {
+            this.bonusRolls = bonusRolls;
             return this;
         }
 
-        public LootPool.Builder add(LootPoolEntryContainer.Builder<?> builder) {
-            this.entries.add(builder.build());
+        public LootPool.Builder add(final LootPoolEntryContainer.Builder<?> entry) {
+            this.entries.add(entry.build());
             return this;
         }
 
-        public LootPool.Builder when(LootItemCondition.Builder builder) {
-            this.conditions.add(builder.build());
+        public LootPool.Builder when(final LootItemCondition.Builder condition) {
+            this.conditions.add(condition.build());
             return this;
         }
 
-        public LootPool.Builder apply(LootItemFunction.Builder builder) {
-            this.functions.add(builder.build());
+        public LootPool.Builder apply(final LootItemFunction.Builder function) {
+            this.functions.add(function.build());
             return this;
         }
 

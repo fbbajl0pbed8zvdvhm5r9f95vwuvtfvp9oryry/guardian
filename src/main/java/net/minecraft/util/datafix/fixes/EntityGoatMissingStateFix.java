@@ -5,15 +5,13 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 
 public class EntityGoatMissingStateFix extends NamedEntityFix {
-    public EntityGoatMissingStateFix(Schema schema) {
-        super(schema, false, "EntityGoatMissingStateFix", References.ENTITY, "minecraft:goat");
+    public EntityGoatMissingStateFix(final Schema outputSchema) {
+        super(outputSchema, false, "EntityGoatMissingStateFix", References.ENTITY, "minecraft:goat");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(
-            DSL.remainderFinder(), dynamic -> dynamic.set("HasLeftHorn", dynamic.createBoolean(true)).set("HasRightHorn", dynamic.createBoolean(true))
-        );
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), tag -> tag.set("HasLeftHorn", tag.createBoolean(true)).set("HasRightHorn", tag.createBoolean(true)));
     }
 }
 

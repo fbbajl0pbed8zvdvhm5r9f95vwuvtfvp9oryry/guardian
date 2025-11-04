@@ -3,7 +3,7 @@ package net.minecraft.network.protocol.common;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public class CommonPacketTypes {
     public static final PacketType<ClientboundClearDialogPacket> CLIENTBOUND_CLEAR_DIALOG = createClientbound("clear_dialog");
@@ -26,12 +26,12 @@ public class CommonPacketTypes {
     public static final PacketType<ServerboundResourcePackPacket> SERVERBOUND_RESOURCE_PACK = createServerbound("resource_pack");
     public static final PacketType<ServerboundCustomClickActionPacket> SERVERBOUND_CUSTOM_CLICK_ACTION = createServerbound("custom_click_action");
 
-    private static <T extends Packet<ClientCommonPacketListener>> PacketType<T> createClientbound(String string) {
-        return new PacketType<>(PacketFlow.CLIENTBOUND, ResourceLocation.withDefaultNamespace(string));
+    private static <T extends Packet<ClientCommonPacketListener>> PacketType<T> createClientbound(final String id) {
+        return new PacketType<>(PacketFlow.CLIENTBOUND, Identifier.withDefaultNamespace(id));
     }
 
-    private static <T extends Packet<ServerCommonPacketListener>> PacketType<T> createServerbound(String string) {
-        return new PacketType<>(PacketFlow.SERVERBOUND, ResourceLocation.withDefaultNamespace(string));
+    private static <T extends Packet<ServerCommonPacketListener>> PacketType<T> createServerbound(final String id) {
+        return new PacketType<>(PacketFlow.SERVERBOUND, Identifier.withDefaultNamespace(id));
     }
 }
 

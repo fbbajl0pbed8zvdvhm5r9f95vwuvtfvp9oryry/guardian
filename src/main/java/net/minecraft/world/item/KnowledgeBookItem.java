@@ -19,34 +19,34 @@ import org.slf4j.Logger;
 public class KnowledgeBookItem extends Item {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public KnowledgeBookItem(Item.Properties properties) {
+    public KnowledgeBookItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        List<ResourceKey<Recipe<?>>> list = itemStack.getOrDefault(DataComponents.RECIPES, List.of());
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        List<ResourceKey<Recipe<?>>> recipeIds = itemStack.getOrDefault(DataComponents.RECIPES, List.of());
         itemStack.consume(1, player);
-        if (list.isEmpty()) {
+        if (recipeIds.isEmpty()) {
             return InteractionResult.FAIL;
         }
 
         if (!level.isClientSide()) {
             RecipeManager recipeManager = level.getServer().getRecipeManager();
-            List<RecipeHolder<?>> list2 = new ArrayList<>(list.size());
+            List<RecipeHolder<?>> recipes = new ArrayList<>(recipeIds.size());
 
-            for (ResourceKey<Recipe<?>> resourceKey : list) {
-                Optional<RecipeHolder<?>> optional = recipeManager.byKey(resourceKey);
-                if (!optional.isPresent()) {
-                    LOGGER.error("Invalid recipe: {}", resourceKey);
+            for (ResourceKey<Recipe<?>> recipeId : recipeIds) {
+                Optional<RecipeHolder<?>> recipe = recipeManager.byKey(recipeId);
+                if (!recipe.isPresent()) {
+                    LOGGER.error("Invalid recipe: {}", recipeId);
                     return InteractionResult.FAIL;
                 }
 
-                list2.add(optional.get());
+                recipes.add(recipe.get());
             }
 
-            player.awardRecipes(list2);
+            player.awardRecipes(recipes);
             player.awardStat(Stats.ITEM_USED.get(this));
         }
 

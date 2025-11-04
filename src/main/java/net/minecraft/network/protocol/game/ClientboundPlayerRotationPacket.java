@@ -24,8 +24,8 @@ public record ClientboundPlayerRotationPacket(float yRot, boolean relativeY, flo
         return GamePacketTypes.CLIENTBOUND_PLAYER_ROTATION;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleRotatePlayer(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleRotatePlayer(this);
     }
 }
 

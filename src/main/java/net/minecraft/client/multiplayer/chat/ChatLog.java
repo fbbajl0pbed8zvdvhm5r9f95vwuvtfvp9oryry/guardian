@@ -13,48 +13,50 @@ public class ChatLog {
     private final LoggedChatEvent[] buffer;
     private int nextId;
 
-    public static Codec<ChatLog> codec(int i) {
+    public static Codec<ChatLog> codec(final int capacity) {
         return Codec.list(LoggedChatEvent.CODEC)
             .comapFlatMap(
-                list -> {
-                    int j = list.size();
-                    return j > i
-                        ? DataResult.error(() -> "Expected: a buffer of size less than or equal to " + i + " but: " + j + " is greater than " + i)
-                        : DataResult.success(new ChatLog(i, (List<LoggedChatEvent>)list));
+                loggedChatEvents -> {
+                    int parsedSize = loggedChatEvents.size();
+                    return parsedSize > capacity
+                        ? DataResult.error(
+                            () -> "Expected: a buffer of size less than or equal to " + capacity + " but: " + parsedSize + " is greater than " + capacity
+                        )
+                        : DataResult.success(new ChatLog(capacity, (List<LoggedChatEvent>)loggedChatEvents));
                 },
                 ChatLog::loggedChatEvents
             );
     }
 
-    public ChatLog(int i) {
-        this.buffer = new LoggedChatEvent[i];
+    public ChatLog(final int capacity) {
+        this.buffer = new LoggedChatEvent[capacity];
     }
 
-    private ChatLog(int i, List<LoggedChatEvent> list) {
-        this.buffer = list.toArray(LoggedChatEvent[]::new);
-        this.nextId = list.size();
+    private ChatLog(final int capacity, final List<LoggedChatEvent> buffer) {
+        this.buffer = buffer.toArray(LoggedChatEvent[]::new);
+        this.nextId = buffer.size();
     }
 
     private List<LoggedChatEvent> loggedChatEvents() {
-        List<LoggedChatEvent> list = new ArrayList<>(this.size());
+        List<LoggedChatEvent> loggedChatEvents = new ArrayList<>(this.size());
 
         for (int i = this.start(); i <= this.end(); i++) {
-            list.add(this.lookup(i));
+            loggedChatEvents.add(this.lookup(i));
         }
 
-        return list;
+        return loggedChatEvents;
     }
 
-    public void push(LoggedChatEvent loggedChatEvent) {
-        this.buffer[this.index(this.nextId++)] = loggedChatEvent;
+    public void push(final LoggedChatEvent event) {
+        this.buffer[this.index(this.nextId++)] = event;
     }
 
-    public @Nullable LoggedChatEvent lookup(int i) {
-        return i >= this.start() && i <= this.end() ? this.buffer[this.index(i)] : null;
+    public @Nullable LoggedChatEvent lookup(final int id) {
+        return id >= this.start() && id <= this.end() ? this.buffer[this.index(id)] : null;
     }
 
-    private int index(int i) {
-        return i % this.buffer.length;
+    private int index(final int id) {
+        return id % this.buffer.length;
     }
 
     public int start() {

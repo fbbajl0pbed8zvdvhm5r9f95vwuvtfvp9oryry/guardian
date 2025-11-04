@@ -20,30 +20,30 @@ public class SwizzleArgument implements ArgumentType<EnumSet<Direction.Axis>> {
         return new SwizzleArgument();
     }
 
-    public static EnumSet<Direction.Axis> getSwizzle(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, EnumSet.class);
+    public static EnumSet<Direction.Axis> getSwizzle(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, EnumSet.class);
     }
 
-    public EnumSet<Direction.Axis> parse(StringReader stringReader) throws CommandSyntaxException {
-        EnumSet<Direction.Axis> enumSet = EnumSet.noneOf(Direction.Axis.class);
+    public EnumSet<Direction.Axis> parse(final StringReader reader) throws CommandSyntaxException {
+        EnumSet<Direction.Axis> result = EnumSet.noneOf(Direction.Axis.class);
 
-        while (stringReader.canRead() && stringReader.peek() != ' ') {
-            char c = stringReader.read();
+        while (reader.canRead() && reader.peek() != ' ') {
+            char c = reader.read();
 
-            Direction.Axis axis4 = switch (c) {
+            Direction.Axis axis = switch (c) {
                 case 'x' -> Direction.Axis.X;
                 case 'y' -> Direction.Axis.Y;
                 case 'z' -> Direction.Axis.Z;
-                default -> throw ERROR_INVALID.createWithContext(stringReader);
+                default -> throw ERROR_INVALID.createWithContext(reader);
             };
-            if (enumSet.contains(axis4)) {
-                throw ERROR_INVALID.createWithContext(stringReader);
+            if (result.contains(axis)) {
+                throw ERROR_INVALID.createWithContext(reader);
             }
 
-            enumSet.add(axis4);
+            result.add(axis);
         }
 
-        return enumSet;
+        return result;
     }
 
     @Override

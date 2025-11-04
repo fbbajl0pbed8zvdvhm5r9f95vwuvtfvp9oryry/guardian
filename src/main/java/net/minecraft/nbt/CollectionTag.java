@@ -5,16 +5,16 @@ import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-public sealed interface CollectionTag extends Iterable<Tag>, Tag permits ListTag, ByteArrayTag, IntArrayTag, LongArrayTag {
+public sealed interface CollectionTag extends Tag, Iterable<Tag> permits ListTag, ByteArrayTag, IntArrayTag, LongArrayTag {
     void clear();
 
-    boolean setTag(int i, Tag tag);
+    boolean setTag(int index, Tag tag);
 
-    boolean addTag(int i, Tag tag);
+    boolean addTag(int index, Tag tag);
 
-    Tag remove(int i);
+    Tag remove(int index);
 
-    Tag get(int i);
+    Tag get(int index);
 
     int size();
 

@@ -16,17 +16,17 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public record TeamColor(int defaultColor) implements ItemTintSource {
     public static final MapCodec<TeamColor> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(TeamColor::defaultColor)).apply(instance, TeamColor::new)
+        i -> i.group(ExtraCodecs.RGB_COLOR_CODEC.fieldOf("default").forGetter(TeamColor::defaultColor)).apply(i, TeamColor::new)
     );
 
     @Override
-    public int calculate(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity) {
-        if (livingEntity != null) {
-            Team team = livingEntity.getTeam();
+    public int calculate(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable LivingEntity owner) {
+        if (owner != null) {
+            Team team = owner.getTeam();
             if (team != null) {
-                ChatFormatting chatFormatting = team.getColor();
-                if (chatFormatting.getColor() != null) {
-                    return ARGB.opaque(chatFormatting.getColor());
+                ChatFormatting color = team.getColor();
+                if (color.getColor() != null) {
+                    return ARGB.opaque(color.getColor());
                 }
             }
         }

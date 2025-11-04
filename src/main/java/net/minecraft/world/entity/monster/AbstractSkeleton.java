@@ -66,8 +66,8 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
         }
     };
 
-    protected AbstractSkeleton(EntityType<? extends AbstractSkeleton> entityType, Level level) {
-        super(entityType, level);
+    protected AbstractSkeleton(final EntityType<? extends AbstractSkeleton> type, final Level level) {
+        super(type, level);
         this.reassessWeaponGoal();
     }
 
@@ -90,7 +90,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(this.getStepSound(), 0.15F, 1.0F);
     }
 
@@ -99,50 +99,47 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     @Override
     public void rideTick() {
         super.rideTick();
-        if (this.getControlledVehicle() instanceof PathfinderMob pathfinderMob) {
-            this.yBodyRot = pathfinderMob.yBodyRot;
+        if (this.getControlledVehicle() instanceof PathfinderMob entity) {
+            this.yBodyRot = entity.yBodyRot;
         }
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
-        super.populateDefaultEquipmentSlots(randomSource, difficultyInstance);
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
+        super.populateDefaultEquipmentSlots(random, difficulty);
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        this.populateDefaultEquipmentSlots(randomSource, difficultyInstance);
-        this.populateDefaultEquipmentEnchantments(serverLevelAccessor, randomSource, difficultyInstance);
+        groupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
+        RandomSource random = level.getRandom();
+        this.populateDefaultEquipmentSlots(random, difficulty);
+        this.populateDefaultEquipmentEnchantments(level, random, difficulty);
         this.reassessWeaponGoal();
-        this.setCanPickUpLoot(randomSource.nextFloat() < 0.55F * difficultyInstance.getSpecialMultiplier());
-        if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && SpecialDates.isHalloween() && randomSource.nextFloat() < 0.25F) {
-            this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(randomSource.nextFloat() < 0.1F ? Blocks.JACK_O_LANTERN : Blocks.CARVED_PUMPKIN));
+        this.setCanPickUpLoot(random.nextFloat() < 0.55F * difficulty.getSpecialMultiplier());
+        if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty() && SpecialDates.isHalloween() && random.nextFloat() < 0.25F) {
+            this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(random.nextFloat() < 0.1F ? Blocks.JACK_O_LANTERN : Blocks.CARVED_PUMPKIN));
             this.setDropChance(EquipmentSlot.HEAD, 0.0F);
         }
 
-        return spawnGroupData;
+        return groupData;
     }
 
     public void reassessWeaponGoal() {
         if (this.level() != null && !this.level().isClientSide()) {
             this.goalSelector.removeGoal(this.meleeGoal);
             this.goalSelector.removeGoal(this.bowGoal);
-            ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
-            if (itemStack.is(Items.BOW)) {
-                int i = this.getHardAttackInterval();
+            ItemStack usedWeapon = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
+            if (usedWeapon.is(Items.BOW)) {
+                int minAttackInterval = this.getHardAttackInterval();
                 if (this.level().getDifficulty() != Difficulty.HARD) {
-                    i = this.getAttackInterval();
+                    minAttackInterval = this.getAttackInterval();
                 }
 
-                this.bowGoal.setMinAttackInterval(i);
+                this.bowGoal.setMinAttackInterval(minAttackInterval);
                 this.goalSelector.addGoal(4, this.bowGoal);
             } else {
                 this.goalSelector.addGoal(4, this.meleeGoal);
@@ -159,28 +156,30 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     }
 
     @Override
-    public void performRangedAttack(LivingEntity livingEntity, float f) {
-        ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
-        ItemStack itemStack2 = this.getProjectile(itemStack);
-        AbstractArrow abstractArrow = this.getArrow(itemStack2, f, itemStack);
-        double d = livingEntity.getX() - this.getX();
-        double e = livingEntity.getY(0.3333333333333333) - abstractArrow.getY();
-        double g = livingEntity.getZ() - this.getZ();
-        double h = Math.sqrt(d * d + g * g);
+    public void performRangedAttack(final LivingEntity target, final float power) {
+        ItemStack bowItem = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
+        ItemStack projectile = this.getProjectile(bowItem);
+        AbstractArrow arrow = this.getArrow(projectile, power, bowItem);
+        double xd = target.getX() - this.getX();
+        double yd = target.getY(0.3333333333333333) - arrow.getY();
+        double zd = target.getZ() - this.getZ();
+        double distanceToTarget = Math.sqrt(xd * xd + zd * zd);
         if (this.level() instanceof ServerLevel serverLevel) {
-            Projectile.spawnProjectileUsingShoot(abstractArrow, serverLevel, itemStack2, d, e + h * 0.2F, g, 1.6F, 14 - serverLevel.getDifficulty().getId() * 4);
+            Projectile.spawnProjectileUsingShoot(
+                arrow, serverLevel, projectile, xd, yd + distanceToTarget * 0.2F, zd, 1.6F, 14 - serverLevel.getDifficulty().getId() * 4
+            );
         }
 
         this.playSound(SoundEvents.SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
     }
 
-    protected AbstractArrow getArrow(ItemStack itemStack, float f, @Nullable ItemStack itemStack2) {
-        return ProjectileUtil.getMobArrow(this, itemStack, f, itemStack2);
+    protected AbstractArrow getArrow(final ItemStack projectile, final float power, final @Nullable ItemStack firingWeapon) {
+        return ProjectileUtil.getMobArrow(this, projectile, power, firingWeapon);
     }
 
     @Override
-    public boolean canFireProjectileWeapon(ProjectileWeaponItem projectileWeaponItem) {
-        return projectileWeaponItem == Items.BOW;
+    public boolean canFireProjectileWeapon(final ProjectileWeaponItem item) {
+        return item == Items.BOW;
     }
 
     @Override
@@ -189,14 +188,14 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
         this.reassessWeaponGoal();
     }
 
     @Override
-    public void onEquipItem(EquipmentSlot equipmentSlot, ItemStack itemStack, ItemStack itemStack2) {
-        super.onEquipItem(equipmentSlot, itemStack, itemStack2);
+    public void onEquipItem(final EquipmentSlot slot, final ItemStack oldStack, final ItemStack stack) {
+        super.onEquipItem(slot, oldStack, stack);
         if (!this.level().isClientSide()) {
             this.reassessWeaponGoal();
         }

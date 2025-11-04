@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Map;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -43,16 +43,16 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
-public class BigDripleafBlock extends HorizontalDirectionalBlock implements BonemealableBlock, SimpleWaterloggedBlock {
+public class BigDripleafBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock, BonemealableBlock {
     public static final MapCodec<BigDripleafBlock> CODEC = simpleCodec(BigDripleafBlock::new);
     private static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final EnumProperty<Tilt> TILT = BlockStateProperties.TILT;
     private static final int NO_TICK = -1;
-    private static final Object2IntMap<Tilt> DELAY_UNTIL_NEXT_TILT_STATE = Util.make(new Object2IntArrayMap<>(), object2IntArrayMap -> {
-        object2IntArrayMap.defaultReturnValue(-1);
-        object2IntArrayMap.put(Tilt.UNSTABLE, 10);
-        object2IntArrayMap.put(Tilt.PARTIAL, 10);
-        object2IntArrayMap.put(Tilt.FULL, 100);
+    private static final Object2IntMap<Tilt> DELAY_UNTIL_NEXT_TILT_STATE = Util.make(new Object2IntArrayMap<>(), map -> {
+        map.defaultReturnValue(-1);
+        map.put(Tilt.UNSTABLE, 10);
+        map.put(Tilt.PARTIAL, 10);
+        map.put(Tilt.FULL, 100);
     });
     private static final int MAX_GEN_HEIGHT = 5;
     private static final int ENTITY_DETECTION_MIN_Y = 11;
@@ -76,209 +76,213 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
         return CODEC;
     }
 
-    protected BigDripleafBlock(BlockBehaviour.Properties properties) {
+    protected BigDripleafBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false).setValue(FACING, Direction.NORTH).setValue(TILT, Tilt.NONE));
         this.shapes = this.makeShapes();
     }
 
     private Function<BlockState, VoxelShape> makeShapes() {
-        Map<Direction, VoxelShape> map = Shapes.rotateHorizontal(Block.column(6.0, 0.0, 13.0).move(0.0, 0.0, 0.25).optimize());
-        return this.getShapeForEachState(blockState -> Shapes.or(SHAPE_LEAF.get(blockState.getValue(TILT)), map.get(blockState.getValue(FACING))), WATERLOGGED);
+        Map<Direction, VoxelShape> stems = Shapes.rotateHorizontal(Block.column(6.0, 0.0, 13.0).move(0.0, 0.0, 0.25).optimize());
+        return this.getShapeForEachState(state -> Shapes.or(SHAPE_LEAF.get(state.getValue(TILT)), stems.get(state.getValue(FACING))), WATERLOGGED);
     }
 
-    public static void placeWithRandomHeight(LevelAccessor levelAccessor, RandomSource randomSource, BlockPos blockPos, Direction direction) {
-        int i = Mth.nextInt(randomSource, 2, 5);
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        int j = 0;
+    public static void placeWithRandomHeight(final LevelAccessor level, final RandomSource random, final BlockPos stemBottomPos, final Direction facing) {
+        int desiredHeight = Mth.nextInt(random, 2, 5);
+        BlockPos.MutableBlockPos pos = stemBottomPos.mutable();
+        int height = 0;
 
-        while (j < i && canPlaceAt(levelAccessor, mutableBlockPos, levelAccessor.getBlockState(mutableBlockPos))) {
-            j++;
-            mutableBlockPos.move(Direction.UP);
+        while (height < desiredHeight && canPlaceAt(level, pos, level.getBlockState(pos))) {
+            height++;
+            pos.move(Direction.UP);
         }
 
-        int k = blockPos.getY() + j - 1;
-        mutableBlockPos.setY(blockPos.getY());
+        int leafY = stemBottomPos.getY() + height - 1;
+        pos.setY(stemBottomPos.getY());
 
-        while (mutableBlockPos.getY() < k) {
-            BigDripleafStemBlock.place(levelAccessor, mutableBlockPos, levelAccessor.getFluidState(mutableBlockPos), direction);
-            mutableBlockPos.move(Direction.UP);
+        while (pos.getY() < leafY) {
+            BigDripleafStemBlock.place(level, pos, level.getFluidState(pos), facing);
+            pos.move(Direction.UP);
         }
 
-        place(levelAccessor, mutableBlockPos, levelAccessor.getFluidState(mutableBlockPos), direction);
+        place(level, pos, level.getFluidState(pos), facing);
     }
 
-    private static boolean canReplace(BlockState blockState) {
-        return blockState.isAir() || blockState.is(Blocks.WATER) || blockState.is(Blocks.SMALL_DRIPLEAF);
+    private static boolean canReplace(final BlockState oldState) {
+        return oldState.isAir() || oldState.is(Blocks.WATER) || oldState.is(Blocks.SMALL_DRIPLEAF);
     }
 
-    protected static boolean canPlaceAt(LevelHeightAccessor levelHeightAccessor, BlockPos blockPos, BlockState blockState) {
-        return !levelHeightAccessor.isOutsideBuildHeight(blockPos) && canReplace(blockState);
+    protected static boolean canPlaceAt(final LevelHeightAccessor level, final BlockPos pos, final BlockState oldState) {
+        return !level.isOutsideBuildHeight(pos) && canReplace(oldState);
     }
 
-    protected static boolean place(LevelAccessor levelAccessor, BlockPos blockPos, FluidState fluidState, Direction direction) {
-        BlockState blockState = Blocks.BIG_DRIPLEAF
-            .defaultBlockState()
-            .setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER))
-            .setValue(FACING, direction);
-        return levelAccessor.setBlock(blockPos, blockState, 3);
+    protected static boolean place(final LevelAccessor level, final BlockPos pos, final FluidState fluidState, final Direction facing) {
+        BlockState newState = Blocks.BIG_DRIPLEAF.defaultBlockState().setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER)).setValue(FACING, facing);
+        return level.setBlock(pos, newState, 3);
     }
 
     @Override
-    protected void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
-        this.setTiltAndScheduleTick(blockState, level, blockHitResult.getBlockPos(), Tilt.FULL, SoundEvents.BIG_DRIPLEAF_TILT_DOWN);
+    protected void onProjectileHit(final Level level, final BlockState state, final BlockHitResult blockHit, final Projectile projectile) {
+        this.setTiltAndScheduleTick(state, level, blockHit.getBlockPos(), Tilt.FULL, SoundEvents.BIG_DRIPLEAF_TILT_DOWN);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.below();
-        BlockState blockState2 = levelReader.getBlockState(blockPos2);
-        return blockState2.is(this) || blockState2.is(Blocks.BIG_DRIPLEAF_STEM) || blockState2.is(BlockTags.BIG_DRIPLEAF_PLACEABLE);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        BlockState belowState = level.getBlockState(belowPos);
+        return belowState.is(this) || belowState.is(Blocks.BIG_DRIPLEAF_STEM) || belowState.is(BlockTags.BIG_DRIPLEAF_PLACEABLE);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (direction == Direction.DOWN && !blockState.canSurvive(levelReader, blockPos)) {
+        if (directionToNeighbour == Direction.DOWN && !state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return direction == Direction.UP && blockState2.is(this)
-            ? Blocks.BIG_DRIPLEAF_STEM.withPropertiesOf(blockState)
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return directionToNeighbour == Direction.UP && neighbourState.is(this)
+            ? Blocks.BIG_DRIPLEAF_STEM.withPropertiesOf(state)
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.above());
-        return canReplace(blockState2);
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        BlockState aboveState = level.getBlockState(pos.above());
+        return canReplace(aboveState);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        BlockPos blockPos2 = blockPos.above();
-        BlockState blockState2 = serverLevel.getBlockState(blockPos2);
-        if (canPlaceAt(serverLevel, blockPos2, blockState2)) {
-            Direction direction = blockState.getValue(FACING);
-            BigDripleafStemBlock.place(serverLevel, blockPos, blockState.getFluidState(), direction);
-            place(serverLevel, blockPos2, blockState2.getFluidState(), direction);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        BlockPos abovePos = pos.above();
+        BlockState aboveState = level.getBlockState(abovePos);
+        if (canPlaceAt(level, abovePos, aboveState)) {
+            Direction facing = state.getValue(FACING);
+            BigDripleafStemBlock.place(level, pos, state.getFluidState(), facing);
+            place(level, abovePos, aboveState.getFluidState(), facing);
         }
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (!level.isClientSide()) {
-            if (blockState.getValue(TILT) == Tilt.NONE && canEntityTilt(blockPos, entity) && !level.hasNeighborSignal(blockPos)) {
-                this.setTiltAndScheduleTick(blockState, level, blockPos, Tilt.UNSTABLE, null);
+            if (state.getValue(TILT) == Tilt.NONE && canEntityTilt(pos, entity) && !level.hasNeighborSignal(pos)) {
+                this.setTiltAndScheduleTick(state, level, pos, Tilt.UNSTABLE, null);
             }
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.hasNeighborSignal(blockPos)) {
-            resetTilt(blockState, serverLevel, blockPos);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.hasNeighborSignal(pos)) {
+            resetTilt(state, level, pos);
         } else {
-            Tilt tilt = blockState.getValue(TILT);
+            Tilt tilt = state.getValue(TILT);
             if (tilt == Tilt.UNSTABLE) {
-                this.setTiltAndScheduleTick(blockState, serverLevel, blockPos, Tilt.PARTIAL, SoundEvents.BIG_DRIPLEAF_TILT_DOWN);
+                this.setTiltAndScheduleTick(state, level, pos, Tilt.PARTIAL, SoundEvents.BIG_DRIPLEAF_TILT_DOWN);
             } else if (tilt == Tilt.PARTIAL) {
-                this.setTiltAndScheduleTick(blockState, serverLevel, blockPos, Tilt.FULL, SoundEvents.BIG_DRIPLEAF_TILT_DOWN);
+                this.setTiltAndScheduleTick(state, level, pos, Tilt.FULL, SoundEvents.BIG_DRIPLEAF_TILT_DOWN);
             } else if (tilt == Tilt.FULL) {
-                resetTilt(blockState, serverLevel, blockPos);
+                resetTilt(state, level, pos);
             }
         }
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (level.hasNeighborSignal(blockPos)) {
-            resetTilt(blockState, level, blockPos);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        if (level.hasNeighborSignal(pos)) {
+            resetTilt(state, level, pos);
         }
     }
 
-    private static void playTiltSound(Level level, BlockPos blockPos, SoundEvent soundEvent) {
-        float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
-        level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, f);
+    private static void playTiltSound(final Level level, final BlockPos pos, final SoundEvent tiltSound) {
+        float pitch = Mth.randomBetween(level.random, 0.8F, 1.2F);
+        level.playSound(null, pos, tiltSound, SoundSource.BLOCKS, 1.0F, pitch);
     }
 
-    private static boolean canEntityTilt(BlockPos blockPos, Entity entity) {
-        return entity.onGround() && entity.position().y > blockPos.getY() + 0.6875F;
+    private static boolean canEntityTilt(final BlockPos pos, final Entity entity) {
+        return entity.onGround() && entity.position().y > pos.getY() + 0.6875F;
     }
 
-    private void setTiltAndScheduleTick(BlockState blockState, Level level, BlockPos blockPos, Tilt tilt, @Nullable SoundEvent soundEvent) {
-        setTilt(blockState, level, blockPos, tilt);
-        if (soundEvent != null) {
-            playTiltSound(level, blockPos, soundEvent);
+    private void setTiltAndScheduleTick(final BlockState state, final Level level, final BlockPos pos, final Tilt tilt, final @Nullable SoundEvent sound) {
+        setTilt(state, level, pos, tilt);
+        if (sound != null) {
+            playTiltSound(level, pos, sound);
         }
 
-        int i = DELAY_UNTIL_NEXT_TILT_STATE.getInt(tilt);
-        if (i != -1) {
-            level.scheduleTick(blockPos, this, i);
-        }
-    }
-
-    private static void resetTilt(BlockState blockState, Level level, BlockPos blockPos) {
-        setTilt(blockState, level, blockPos, Tilt.NONE);
-        if (blockState.getValue(TILT) != Tilt.NONE) {
-            playTiltSound(level, blockPos, SoundEvents.BIG_DRIPLEAF_TILT_UP);
+        int tickDelay = DELAY_UNTIL_NEXT_TILT_STATE.getInt(tilt);
+        if (tickDelay != -1) {
+            level.scheduleTick(pos, this, tickDelay);
         }
     }
 
-    private static void setTilt(BlockState blockState, Level level, BlockPos blockPos, Tilt tilt) {
-        Tilt tilt2 = blockState.getValue(TILT);
-        level.setBlock(blockPos, blockState.setValue(TILT, tilt), 2);
-        if (tilt.causesVibration() && tilt != tilt2) {
-            level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
+    private static void resetTilt(final BlockState state, final Level level, final BlockPos pos) {
+        setTilt(state, level, pos, Tilt.NONE);
+        if (state.getValue(TILT) != Tilt.NONE) {
+            playTiltSound(level, pos, SoundEvents.BIG_DRIPLEAF_TILT_UP);
+        }
+    }
+
+    private static void setTilt(final BlockState state, final Level level, final BlockPos pos, final Tilt tilt) {
+        Tilt previousTilt = state.getValue(TILT);
+        level.setBlock(pos, state.setValue(TILT, tilt), 2);
+        if (tilt.causesVibration() && tilt != previousTilt) {
+            level.gameEvent(null, GameEvent.BLOCK_CHANGE, pos);
         }
     }
 
     @Override
-    protected VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE_LEAF.get(blockState.getValue(TILT));
+    protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPE_LEAF.get(state.getValue(TILT));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos().below());
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        boolean bl = blockState.is(Blocks.BIG_DRIPLEAF) || blockState.is(Blocks.BIG_DRIPLEAF_STEM);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState belowState = context.getLevel().getBlockState(context.getClickedPos().below());
+        FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
+        boolean belowIsDripleafPart = belowState.is(Blocks.BIG_DRIPLEAF) || belowState.is(Blocks.BIG_DRIPLEAF_STEM);
         return this.defaultBlockState()
             .setValue(WATERLOGGED, fluidState.isSourceOfType(Fluids.WATER))
-            .setValue(FACING, bl ? blockState.getValue(FACING) : blockPlaceContext.getHorizontalDirection().getOpposite());
+            .setValue(FACING, belowIsDripleafPart ? belowState.getValue(FACING) : context.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(WATERLOGGED, FACING, TILT);
     }
 }

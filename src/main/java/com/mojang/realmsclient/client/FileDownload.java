@@ -31,10 +31,10 @@ import javax.annotation.CheckReturnValue;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.validation.ContentValidationException;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
@@ -85,20 +85,20 @@ public class FileDownload {
         "LPT9"
     };
 
-    private <T> @Nullable T joinCancellableRequest(CompletableFuture<T> completableFuture) throws Throwable {
-        this.pendingRequest = completableFuture;
+    private <T> @Nullable T joinCancellableRequest(final CompletableFuture<T> pendingRequest) throws Throwable {
+        this.pendingRequest = pendingRequest;
         if (this.cancelled) {
-            completableFuture.cancel(true);
+            pendingRequest.cancel(true);
             return null;
         }
 
         try {
             try {
-                return completableFuture.join();
-            } catch (CompletionException completionException) {
-                throw completionException.getCause();
+                return pendingRequest.join();
+            } catch (CompletionException e) {
+                throw e.getCause();
             }
-        } catch (CancellationException cancellationException) {
+        } catch (CancellationException e) {
             return null;
         }
     }
@@ -107,33 +107,36 @@ public class FileDownload {
         return HttpClient.newBuilder().executor(Util.nonCriticalIoPool()).connectTimeout(Duration.ofMinutes(2L)).build();
     }
 
-    private static Builder createRequest(String string) {
-        return HttpRequest.newBuilder(URI.create(string)).timeout(Duration.ofMinutes(2L));
+    private static Builder createRequest(final String downloadLink) {
+        return HttpRequest.newBuilder(URI.create(downloadLink)).timeout(Duration.ofMinutes(2L));
     }
 
     @CheckReturnValue
-    public static OptionalLong contentLength(String string) {
-        try (HttpClient httpClient = createClient()) {
-            HttpResponse<Void> httpResponse = httpClient.send(createRequest(string).HEAD().build(), BodyHandlers.discarding());
-            return httpResponse.headers().firstValueAsLong("Content-Length");
-        } catch (Exception exception) {
+    public static OptionalLong contentLength(final String downloadLink) {
+        try (HttpClient client = createClient()) {
+            HttpResponse<Void> response = client.send(createRequest(downloadLink).HEAD().build(), BodyHandlers.discarding());
+            return response.headers().firstValueAsLong("Content-Length");
+        } catch (Exception e) {
             LOGGER.error("Unable to get content length for download");
             return OptionalLong.empty();
         }
     }
 
     public void download(
-        WorldDownload worldDownload, String string, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, LevelStorageSource levelStorageSource
+        final WorldDownload worldDownload,
+        final String worldName,
+        final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus,
+        final LevelStorageSource levelStorageSource
     ) {
         if (this.currentThread == null) {
             this.currentThread = new Thread(() -> {
-                try (HttpClient httpClient = createClient()) {
+                try (HttpClient client = createClient()) {
                     try {
                         this.tempFile = File.createTempFile("backup", ".tar.gz");
-                        this.download(downloadStatus, httpClient, worldDownload.downloadLink(), this.tempFile);
-                        this.finishWorldDownload(string.trim(), this.tempFile, levelStorageSource, downloadStatus);
-                    } catch (Exception exception) {
-                        LOGGER.error("Caught exception while downloading world", exception);
+                        this.download(downloadStatus, client, worldDownload.downloadLink(), this.tempFile);
+                        this.finishWorldDownload(worldName.trim(), this.tempFile, levelStorageSource, downloadStatus);
+                    } catch (Exception e) {
+                        LOGGER.error("Caught exception while downloading world", e);
                         this.error = true;
                     } finally {
                         this.pendingRequest = null;
@@ -148,14 +151,14 @@ public class FileDownload {
                         return;
                     }
 
-                    String string2 = worldDownload.resourcePackUrl();
-                    if (!string2.isEmpty() && !worldDownload.resourcePackHash().isEmpty()) {
+                    String resourcePackLink = worldDownload.resourcePackUrl();
+                    if (!resourcePackLink.isEmpty() && !worldDownload.resourcePackHash().isEmpty()) {
                         try {
                             this.tempFile = File.createTempFile("resources", ".tar.gz");
-                            this.download(downloadStatus, httpClient, string2, this.tempFile);
+                            this.download(downloadStatus, client, resourcePackLink, this.tempFile);
                             this.finishResourcePackDownload(downloadStatus, this.tempFile, worldDownload);
-                        } catch (Exception exception2) {
-                            LOGGER.error("Caught exception while downloading resource pack", exception2);
+                        } catch (Exception e) {
+                            LOGGER.error("Caught exception while downloading resource pack", e);
                             this.error = true;
                         } finally {
                             this.pendingRequest = null;
@@ -175,31 +178,31 @@ public class FileDownload {
         }
     }
 
-    private void download(RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, HttpClient httpClient, String string, File file) throws IOException {
-        HttpRequest httpRequest = createRequest(string).GET().build();
+    private void download(final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, final HttpClient client, final String url, final File target) throws IOException {
+        HttpRequest request = createRequest(url).GET().build();
 
-        HttpResponse<InputStream> httpResponse;
+        HttpResponse<InputStream> response;
         try {
-            httpResponse = this.joinCancellableRequest(httpClient.sendAsync(httpRequest, BodyHandlers.ofInputStream()));
-        } catch (Error error) {
-            throw error;
-        } catch (Throwable throwable) {
-            LOGGER.error("Failed to download {}", string, throwable);
+            response = this.joinCancellableRequest(client.sendAsync(request, BodyHandlers.ofInputStream()));
+        } catch (Error e) {
+            throw e;
+        } catch (Throwable e) {
+            LOGGER.error("Failed to download {}", url, e);
             this.error = true;
             return;
         }
 
-        if (httpResponse != null && !this.cancelled) {
-            if (httpResponse.statusCode() != 200) {
+        if (response != null && !this.cancelled) {
+            if (response.statusCode() != 200) {
                 this.error = true;
             } else {
-                downloadStatus.totalBytes = httpResponse.headers().firstValueAsLong("Content-Length").orElse(0L);
+                downloadStatus.totalBytes = response.headers().firstValueAsLong("Content-Length").orElse(0L);
 
                 try (
-                    InputStream inputStream = httpResponse.body();
-                    OutputStream outputStream = new FileOutputStream(file);
+                    InputStream is = response.body();
+                    OutputStream os = new FileOutputStream(target);
                 ) {
-                    inputStream.transferTo(new FileDownload.DownloadCountingOutputStream(outputStream, downloadStatus));
+                    is.transferTo(new FileDownload.DownloadCountingOutputStream(os, downloadStatus));
                 }
             }
         }
@@ -212,9 +215,9 @@ public class FileDownload {
         }
 
         this.cancelled = true;
-        CompletableFuture<?> completableFuture = this.pendingRequest;
-        if (completableFuture != null) {
-            completableFuture.cancel(true);
+        CompletableFuture<?> pendingRequest = this.pendingRequest;
+        if (pendingRequest != null) {
+            pendingRequest.cancel(true);
         }
     }
 
@@ -230,161 +233,163 @@ public class FileDownload {
         return this.extracting;
     }
 
-    public static String findAvailableFolderName(String string) {
-        string = string.replaceAll("[\\./\"]", "_");
+    public static String findAvailableFolderName(String folder) {
+        folder = folder.replaceAll("[\\./\"]", "_");
 
-        for (String string2 : INVALID_FILE_NAMES) {
-            if (string.equalsIgnoreCase(string2)) {
-                string = "_" + string + "_";
+        for (String invalidName : INVALID_FILE_NAMES) {
+            if (folder.equalsIgnoreCase(invalidName)) {
+                folder = "_" + folder + "_";
             }
         }
 
-        return string;
+        return folder;
     }
 
-    private void untarGzipArchive(String string, @Nullable File file, LevelStorageSource levelStorageSource) throws IOException {
-        Pattern pattern = Pattern.compile(".*-([0-9]+)$");
-        int i = 1;
+    private void untarGzipArchive(String name, final @Nullable File file, final LevelStorageSource levelStorageSource) throws IOException {
+        Pattern namePattern = Pattern.compile(".*-([0-9]+)$");
+        int number = 1;
 
-        for (char c : SharedConstants.ILLEGAL_FILE_CHARACTERS) {
-            string = string.replace(c, '_');
+        for (char replacer : SharedConstants.ILLEGAL_FILE_CHARACTERS) {
+            name = name.replace(replacer, '_');
         }
 
-        if (StringUtils.isEmpty(string)) {
-            string = "Realm";
+        if (StringUtils.isEmpty(name)) {
+            name = "Realm";
         }
 
-        string = findAvailableFolderName(string);
+        name = findAvailableFolderName(name);
 
         try {
-            for (LevelStorageSource.LevelDirectory levelDirectory : levelStorageSource.findLevelCandidates()) {
-                String string2 = levelDirectory.directoryName();
-                if (string2.toLowerCase(Locale.ROOT).startsWith(string.toLowerCase(Locale.ROOT))) {
-                    Matcher matcher = pattern.matcher(string2);
+            for (LevelStorageSource.LevelDirectory level : levelStorageSource.findLevelCandidates()) {
+                String levelId = level.directoryName();
+                if (levelId.toLowerCase(Locale.ROOT).startsWith(name.toLowerCase(Locale.ROOT))) {
+                    Matcher matcher = namePattern.matcher(levelId);
                     if (matcher.matches()) {
-                        int j = Integer.parseInt(matcher.group(1));
-                        if (j > i) {
-                            i = j;
+                        int parsedNumber = Integer.parseInt(matcher.group(1));
+                        if (parsedNumber > number) {
+                            number = parsedNumber;
                         }
                     } else {
-                        i++;
+                        number++;
                     }
                 }
             }
-        } catch (Exception exception) {
-            LOGGER.error("Error getting level list", exception);
+        } catch (Exception e) {
+            LOGGER.error("Error getting level list", e);
             this.error = true;
             return;
         }
 
-        String string4;
-        if (levelStorageSource.isNewLevelIdAcceptable(string) && i <= 1) {
-            string4 = string;
+        String finalName;
+        if (levelStorageSource.isNewLevelIdAcceptable(name) && number <= 1) {
+            finalName = name;
         } else {
-            string4 = string + (i == 1 ? "" : "-" + i);
-            if (!levelStorageSource.isNewLevelIdAcceptable(string4)) {
-                boolean bl = false;
+            finalName = name + (number == 1 ? "" : "-" + number);
+            if (!levelStorageSource.isNewLevelIdAcceptable(finalName)) {
+                boolean foundName = false;
 
-                while (!bl) {
-                    string4 = string + (++i == 1 ? "" : "-" + i);
-                    if (levelStorageSource.isNewLevelIdAcceptable(string4)) {
-                        bl = true;
+                while (!foundName) {
+                    finalName = name + (++number == 1 ? "" : "-" + number);
+                    if (levelStorageSource.isNewLevelIdAcceptable(finalName)) {
+                        foundName = true;
                     }
                 }
             }
         }
 
-        TarArchiveInputStream tarArchiveInputStream = null;
-        File file2 = new File(Minecraft.getInstance().gameDirectory.getAbsolutePath(), "saves");
+        TarArchiveInputStream tarIn = null;
+        File saves = new File(Minecraft.getInstance().gameDirectory.getAbsolutePath(), "saves");
 
         try {
-            file2.mkdir();
-            tarArchiveInputStream = new TarArchiveInputStream(new GzipCompressorInputStream(new BufferedInputStream(new FileInputStream(file))));
+            saves.mkdir();
+            tarIn = new TarArchiveInputStream(new GzipCompressorInputStream(new BufferedInputStream(new FileInputStream(file))));
 
-            for (TarArchiveEntry tarArchiveEntry = tarArchiveInputStream.getNextTarEntry();
-                tarArchiveEntry != null;
-                tarArchiveEntry = tarArchiveInputStream.getNextTarEntry()
-            ) {
-                File file3 = new File(file2, tarArchiveEntry.getName().replace("world", string4));
-                if (tarArchiveEntry.isDirectory()) {
-                    file3.mkdirs();
+            for (TarArchiveEntry tarEntry = tarIn.getNextTarEntry(); tarEntry != null; tarEntry = tarIn.getNextTarEntry()) {
+                File destPath = new File(saves, tarEntry.getName().replace("world", finalName));
+                if (tarEntry.isDirectory()) {
+                    destPath.mkdirs();
                 } else {
-                    file3.createNewFile();
+                    destPath.createNewFile();
 
-                    try (FileOutputStream fileOutputStream = new FileOutputStream(file3)) {
-                        IOUtils.copy(tarArchiveInputStream, fileOutputStream);
+                    try (FileOutputStream output = new FileOutputStream(destPath)) {
+                        IOUtils.copy(tarIn, output);
                     }
                 }
             }
-        } catch (Exception exception3) {
-            LOGGER.error("Error extracting world", exception3);
+        } catch (Exception e) {
+            LOGGER.error("Error extracting world", e);
             this.error = true;
         } finally {
-            if (tarArchiveInputStream != null) {
-                tarArchiveInputStream.close();
+            if (tarIn != null) {
+                tarIn.close();
             }
 
             if (file != null) {
                 file.delete();
             }
 
-            try (LevelStorageSource.LevelStorageAccess levelStorageAccess3 = levelStorageSource.validateAndCreateAccess(string4)) {
-                levelStorageAccess3.renameAndDropPlayer(string4);
-            } catch (IOException | NbtException | ReportedNbtException exception5) {
-                LOGGER.error("Failed to modify unpacked realms level {}", string4, exception5);
-            } catch (ContentValidationException contentValidationException3) {
-                LOGGER.warn("Failed to download file", contentValidationException3);
+            try (LevelStorageSource.LevelStorageAccess access = levelStorageSource.validateAndCreateAccess(finalName)) {
+                access.renameAndDropPlayer(finalName);
+            } catch (IOException | NbtException | ReportedNbtException e) {
+                LOGGER.error("Failed to modify unpacked realms level {}", finalName, e);
+            } catch (ContentValidationException e) {
+                LOGGER.warn("Failed to download file", e);
             }
 
-            this.resourcePackPath = new File(file2, string4 + File.separator + "resources.zip");
+            this.resourcePackPath = new File(saves, finalName + File.separator + "resources.zip");
         }
     }
 
     private void finishWorldDownload(
-        String string, File file, LevelStorageSource levelStorageSource, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus
+        final String worldName,
+        final File tempFile,
+        final LevelStorageSource levelStorageSource,
+        final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus
     ) {
         if (downloadStatus.bytesWritten >= downloadStatus.totalBytes && !this.cancelled && !this.error) {
             try {
                 this.extracting = true;
-                this.untarGzipArchive(string, file, levelStorageSource);
-            } catch (IOException iOException) {
-                LOGGER.error("Error extracting archive", iOException);
+                this.untarGzipArchive(worldName, tempFile, levelStorageSource);
+            } catch (IOException e) {
+                LOGGER.error("Error extracting archive", e);
                 this.error = true;
             }
         }
     }
 
-    private void finishResourcePackDownload(RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, File file, WorldDownload worldDownload) {
+    private void finishResourcePackDownload(
+        final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus, final File tempFile, final WorldDownload worldDownload
+    ) {
         if (downloadStatus.bytesWritten >= downloadStatus.totalBytes && !this.cancelled) {
             try {
-                String string = Hashing.sha1().hashBytes(Files.toByteArray(file)).toString();
-                if (string.equals(worldDownload.resourcePackHash())) {
-                    FileUtils.copyFile(file, this.resourcePackPath);
+                String actualHash = Hashing.sha1().hashBytes(Files.toByteArray(tempFile)).toString();
+                if (actualHash.equals(worldDownload.resourcePackHash())) {
+                    FileUtils.copyFile(tempFile, this.resourcePackPath);
                     this.finished = true;
                 } else {
-                    LOGGER.error("Resourcepack had wrong hash (expected {}, found {}). Deleting it.", worldDownload.resourcePackHash(), string);
-                    FileUtils.deleteQuietly(file);
+                    LOGGER.error("Resourcepack had wrong hash (expected {}, found {}). Deleting it.", worldDownload.resourcePackHash(), actualHash);
+                    FileUtils.deleteQuietly(tempFile);
                     this.error = true;
                 }
-            } catch (IOException iOException) {
-                LOGGER.error("Error copying resourcepack file: {}", iOException.getMessage());
+            } catch (IOException e) {
+                LOGGER.error("Error copying resourcepack file: {}", e.getMessage());
                 this.error = true;
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class DownloadCountingOutputStream extends CountingOutputStream {
+    private static class DownloadCountingOutputStream extends CountingOutputStream {
         private final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus;
 
-        public DownloadCountingOutputStream(OutputStream outputStream, RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
-            super(outputStream);
+        public DownloadCountingOutputStream(final OutputStream out, final RealmsDownloadLatestWorldScreen.DownloadStatus downloadStatus) {
+            super(out);
             this.downloadStatus = downloadStatus;
         }
 
         @Override
-        protected void afterWrite(int i) throws IOException {
-            super.afterWrite(i);
+        protected void afterWrite(final int n) throws IOException {
+            super.afterWrite(n);
             this.downloadStatus.bytesWritten = this.getByteCount();
         }
     }

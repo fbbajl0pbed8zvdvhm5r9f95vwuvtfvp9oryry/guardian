@@ -20,32 +20,32 @@ public class GlowLichenBlock extends MultifaceSpreadeableBlock implements Boneme
         return CODEC;
     }
 
-    public GlowLichenBlock(BlockBehaviour.Properties properties) {
+    public GlowLichenBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
-    public static ToIntFunction<BlockState> emission(int i) {
-        return blockState -> MultifaceBlock.hasAnyFace(blockState) ? i : 0;
+    public static ToIntFunction<BlockState> emission(final int lightEmission) {
+        return state -> MultifaceBlock.hasAnyFace(state) ? lightEmission : 0;
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return Direction.stream().anyMatch(direction -> this.spreader.canSpreadInAnyDirection(blockState, levelReader, blockPos, direction.getOpposite()));
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return Direction.stream().anyMatch(face -> this.spreader.canSpreadInAnyDirection(state, level, pos, face.getOpposite()));
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        this.spreader.spreadFromRandomFaceTowardRandomDirection(blockState, serverLevel, blockPos, randomSource);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        this.spreader.spreadFromRandomFaceTowardRandomDirection(state, level, pos, random);
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
-        return blockState.getFluidState().isEmpty();
+    protected boolean propagatesSkylightDown(final BlockState state) {
+        return state.getFluidState().isEmpty();
     }
 
     @Override

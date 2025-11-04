@@ -10,8 +10,8 @@ public class TrackingItemStackRenderState extends ItemStackRenderState {
     private final List<Object> modelIdentityElements = new ArrayList<>();
 
     @Override
-    public void appendModelIdentityElement(Object object) {
-        this.modelIdentityElements.add(object);
+    public void appendModelIdentityElement(final Object element) {
+        this.modelIdentityElements.add(element);
     }
 
     public Object getModelIdentity() {

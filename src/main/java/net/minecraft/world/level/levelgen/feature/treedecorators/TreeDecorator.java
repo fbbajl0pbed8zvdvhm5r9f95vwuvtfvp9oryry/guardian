@@ -23,7 +23,7 @@ public abstract class TreeDecorator {
 
     protected abstract TreeDecoratorType<?> type();
 
-    public abstract void place(TreeDecorator.Context context);
+    public abstract void place(final TreeDecorator.Context context);
 
     public static final class Context {
         private final LevelSimulatedReader level;
@@ -34,38 +34,38 @@ public abstract class TreeDecorator {
         private final ObjectArrayList<BlockPos> roots;
 
         public Context(
-            LevelSimulatedReader levelSimulatedReader,
-            BiConsumer<BlockPos, BlockState> biConsumer,
-            RandomSource randomSource,
-            Set<BlockPos> set,
-            Set<BlockPos> set2,
-            Set<BlockPos> set3
+            final LevelSimulatedReader level,
+            final BiConsumer<BlockPos, BlockState> decorationSetter,
+            final RandomSource random,
+            final Set<BlockPos> trunkSet,
+            final Set<BlockPos> foliageSet,
+            final Set<BlockPos> rootSet
         ) {
-            this.level = levelSimulatedReader;
-            this.decorationSetter = biConsumer;
-            this.random = randomSource;
-            this.roots = new ObjectArrayList<>(set3);
-            this.logs = new ObjectArrayList<>(set);
-            this.leaves = new ObjectArrayList<>(set2);
+            this.level = level;
+            this.decorationSetter = decorationSetter;
+            this.random = random;
+            this.roots = new ObjectArrayList<>(rootSet);
+            this.logs = new ObjectArrayList<>(trunkSet);
+            this.leaves = new ObjectArrayList<>(foliageSet);
             this.logs.sort(Comparator.comparingInt(Vec3i::getY));
             this.leaves.sort(Comparator.comparingInt(Vec3i::getY));
             this.roots.sort(Comparator.comparingInt(Vec3i::getY));
         }
 
-        public void placeVine(BlockPos blockPos, BooleanProperty booleanProperty) {
-            this.setBlock(blockPos, Blocks.VINE.defaultBlockState().setValue(booleanProperty, true));
+        public void placeVine(final BlockPos pos, final BooleanProperty direction) {
+            this.setBlock(pos, Blocks.VINE.defaultBlockState().setValue(direction, true));
         }
 
-        public void setBlock(BlockPos blockPos, BlockState blockState) {
-            this.decorationSetter.accept(blockPos, blockState);
+        public void setBlock(final BlockPos pos, final BlockState state) {
+            this.decorationSetter.accept(pos, state);
         }
 
-        public boolean isAir(BlockPos blockPos) {
-            return this.level.isStateAtPosition(blockPos, BlockBehaviour.BlockStateBase::isAir);
+        public boolean isAir(final BlockPos pos) {
+            return this.level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::isAir);
         }
 
-        public boolean checkBlock(BlockPos blockPos, Predicate<BlockState> predicate) {
-            return this.level.isStateAtPosition(blockPos, predicate);
+        public boolean checkBlock(final BlockPos pos, final Predicate<BlockState> predicate) {
+            return this.level.isStateAtPosition(pos, predicate);
         }
 
         public LevelSimulatedReader level() {

@@ -9,13 +9,13 @@ import java.util.concurrent.CompletionStage;
 import java.util.concurrent.Executor;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundLightUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -52,22 +52,22 @@ public class ChunkHolder extends GenerationChunkHolder {
     private CompletableFuture<?> saveSync = CompletableFuture.completedFuture(null);
 
     public ChunkHolder(
-        ChunkPos chunkPos,
-        int i,
-        LevelHeightAccessor levelHeightAccessor,
-        LevelLightEngine levelLightEngine,
-        ChunkHolder.LevelChangeListener levelChangeListener,
-        ChunkHolder.PlayerProvider playerProvider
+        final ChunkPos pos,
+        final int ticketLevel,
+        final LevelHeightAccessor levelHeightAccessor,
+        final LevelLightEngine lightEngine,
+        final ChunkHolder.LevelChangeListener onLevelChange,
+        final ChunkHolder.PlayerProvider playerProvider
     ) {
-        super(chunkPos);
+        super(pos);
         this.levelHeightAccessor = levelHeightAccessor;
-        this.lightEngine = levelLightEngine;
-        this.onLevelChange = levelChangeListener;
+        this.lightEngine = lightEngine;
+        this.onLevelChange = onLevelChange;
         this.playerProvider = playerProvider;
         this.oldTicketLevel = ChunkLevel.MAX_LEVEL + 1;
         this.ticketLevel = this.oldTicketLevel;
         this.queueLevel = this.oldTicketLevel;
-        this.setTicketLevel(i);
+        this.setTicketLevel(ticketLevel);
         this.changedBlocksPerSection = new ShortSet[levelHeightAccessor.getSectionsCount()];
     }
 
@@ -95,11 +95,11 @@ public class ChunkHolder extends GenerationChunkHolder {
         return this.sendSync;
     }
 
-    public void addSendDependency(CompletableFuture<?> completableFuture) {
+    public void addSendDependency(final CompletableFuture<?> sync) {
         if (this.sendSync.isDone()) {
-            this.sendSync = completableFuture;
+            this.sendSync = sync;
         } else {
-            this.sendSync = this.sendSync.thenCombine((CompletionStage<? extends Object>)completableFuture, (object, object2) -> null);
+            this.sendSync = this.sendSync.thenCombine((CompletionStage<? extends Object>)sync, (a, b) -> null);
         }
     }
 
@@ -112,52 +112,52 @@ public class ChunkHolder extends GenerationChunkHolder {
     }
 
     @Override
-    protected void addSaveDependency(CompletableFuture<?> completableFuture) {
+    protected void addSaveDependency(final CompletableFuture<?> sync) {
         if (this.saveSync.isDone()) {
-            this.saveSync = completableFuture;
+            this.saveSync = sync;
         } else {
-            this.saveSync = this.saveSync.thenCombine((CompletionStage<? extends Object>)completableFuture, (object, object2) -> null);
+            this.saveSync = this.saveSync.thenCombine((CompletionStage<? extends Object>)sync, (a, b) -> null);
         }
     }
 
-    public boolean blockChanged(BlockPos blockPos) {
-        LevelChunk levelChunk = this.getTickingChunk();
-        if (levelChunk == null) {
+    public boolean blockChanged(final BlockPos pos) {
+        LevelChunk chunk = this.getTickingChunk();
+        if (chunk == null) {
             return false;
         }
 
-        boolean bl = this.hasChangedSections;
-        int i = this.levelHeightAccessor.getSectionIndex(blockPos.getY());
-        ShortSet shortSet = this.changedBlocksPerSection[i];
-        if (shortSet == null) {
+        boolean hadChangedSections = this.hasChangedSections;
+        int sectionIndex = this.levelHeightAccessor.getSectionIndex(pos.getY());
+        ShortSet changedBlocksInSection = this.changedBlocksPerSection[sectionIndex];
+        if (changedBlocksInSection == null) {
             this.hasChangedSections = true;
-            shortSet = new ShortOpenHashSet();
-            this.changedBlocksPerSection[i] = shortSet;
+            changedBlocksInSection = new ShortOpenHashSet();
+            this.changedBlocksPerSection[sectionIndex] = changedBlocksInSection;
         }
 
-        shortSet.add(SectionPos.sectionRelativePos(blockPos));
-        return !bl;
+        changedBlocksInSection.add(SectionPos.sectionRelativePos(pos));
+        return !hadChangedSections;
     }
 
-    public boolean sectionLightChanged(LightLayer lightLayer, int i) {
-        ChunkAccess chunkAccess = this.getChunkIfPresent(ChunkStatus.INITIALIZE_LIGHT);
-        if (chunkAccess == null) {
+    public boolean sectionLightChanged(final LightLayer layer, final int chunkY) {
+        ChunkAccess chunk = this.getChunkIfPresent(ChunkStatus.INITIALIZE_LIGHT);
+        if (chunk == null) {
             return false;
         }
 
-        chunkAccess.markUnsaved();
-        LevelChunk levelChunk = this.getTickingChunk();
-        if (levelChunk == null) {
+        chunk.markUnsaved();
+        LevelChunk tickingChunk = this.getTickingChunk();
+        if (tickingChunk == null) {
             return false;
         }
 
-        int j = this.lightEngine.getMinLightSection();
-        int k = this.lightEngine.getMaxLightSection();
-        if (i >= j && i <= k) {
-            BitSet bitSet = lightLayer == LightLayer.SKY ? this.skyChangedLightSectionFilter : this.blockChangedLightSectionFilter;
-            int l = i - j;
-            if (!bitSet.get(l)) {
-                bitSet.set(l);
+        int minLightSection = this.lightEngine.getMinLightSection();
+        int maxLightSection = this.lightEngine.getMaxLightSection();
+        if (chunkY >= minLightSection && chunkY <= maxLightSection) {
+            BitSet filter = layer == LightLayer.SKY ? this.skyChangedLightSectionFilter : this.blockChangedLightSectionFilter;
+            int index = chunkY - minLightSection;
+            if (!filter.get(index)) {
+                filter.set(index);
                 return true;
             } else {
                 return false;
@@ -171,16 +171,16 @@ public class ChunkHolder extends GenerationChunkHolder {
         return this.hasChangedSections || !this.skyChangedLightSectionFilter.isEmpty() || !this.blockChangedLightSectionFilter.isEmpty();
     }
 
-    public void broadcastChanges(LevelChunk levelChunk) {
+    public void broadcastChanges(final LevelChunk chunk) {
         if (this.hasChangesToBroadcast()) {
-            Level level = levelChunk.getLevel();
+            Level level = chunk.getLevel();
             if (!this.skyChangedLightSectionFilter.isEmpty() || !this.blockChangedLightSectionFilter.isEmpty()) {
-                List<ServerPlayer> list = this.playerProvider.getPlayers(this.pos, true);
-                if (!list.isEmpty()) {
-                    ClientboundLightUpdatePacket clientboundLightUpdatePacket = new ClientboundLightUpdatePacket(
-                        levelChunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter
+                List<ServerPlayer> borderPlayers = this.playerProvider.getPlayers(this.pos, true);
+                if (!borderPlayers.isEmpty()) {
+                    ClientboundLightUpdatePacket lightPacket = new ClientboundLightUpdatePacket(
+                        chunk.getPos(), this.lightEngine, this.skyChangedLightSectionFilter, this.blockChangedLightSectionFilter
                     );
-                    this.broadcast(list, clientboundLightUpdatePacket);
+                    this.broadcast(borderPlayers, lightPacket);
                 }
 
                 this.skyChangedLightSectionFilter.clear();
@@ -188,29 +188,25 @@ public class ChunkHolder extends GenerationChunkHolder {
             }
 
             if (this.hasChangedSections) {
-                List<ServerPlayer> list2 = this.playerProvider.getPlayers(this.pos, false);
+                List<ServerPlayer> players = this.playerProvider.getPlayers(this.pos, false);
 
-                for (int i = 0; i < this.changedBlocksPerSection.length; i++) {
-                    ShortSet shortSet = this.changedBlocksPerSection[i];
-                    if (shortSet != null) {
-                        this.changedBlocksPerSection[i] = null;
-                        if (!list2.isEmpty()) {
-                            int j = this.levelHeightAccessor.getSectionYFromSectionIndex(i);
-                            SectionPos sectionPos = SectionPos.of(levelChunk.getPos(), j);
-                            if (shortSet.size() == 1) {
-                                BlockPos blockPos = sectionPos.relativeToBlockPos(shortSet.iterator().nextShort());
-                                BlockState blockState = level.getBlockState(blockPos);
-                                this.broadcast(list2, new ClientboundBlockUpdatePacket(blockPos, blockState));
-                                this.broadcastBlockEntityIfNeeded(list2, level, blockPos, blockState);
+                for (int sectionIndex = 0; sectionIndex < this.changedBlocksPerSection.length; sectionIndex++) {
+                    ShortSet changedBlocks = this.changedBlocksPerSection[sectionIndex];
+                    if (changedBlocks != null) {
+                        this.changedBlocksPerSection[sectionIndex] = null;
+                        if (!players.isEmpty()) {
+                            int sectionY = this.levelHeightAccessor.getSectionYFromSectionIndex(sectionIndex);
+                            SectionPos sectionPos = SectionPos.of(chunk.getPos(), sectionY);
+                            if (changedBlocks.size() == 1) {
+                                BlockPos pos = sectionPos.relativeToBlockPos(changedBlocks.iterator().nextShort());
+                                BlockState state = level.getBlockState(pos);
+                                this.broadcast(players, new ClientboundBlockUpdatePacket(pos, state));
+                                this.broadcastBlockEntityIfNeeded(players, level, pos, state);
                             } else {
-                                LevelChunkSection levelChunkSection = levelChunk.getSection(i);
-                                ClientboundSectionBlocksUpdatePacket clientboundSectionBlocksUpdatePacket = new ClientboundSectionBlocksUpdatePacket(
-                                    sectionPos, shortSet, levelChunkSection
-                                );
-                                this.broadcast(list2, clientboundSectionBlocksUpdatePacket);
-                                clientboundSectionBlocksUpdatePacket.runUpdates(
-                                    (blockPos, blockState) -> this.broadcastBlockEntityIfNeeded(list2, level, blockPos, blockState)
-                                );
+                                LevelChunkSection section = chunk.getSection(sectionIndex);
+                                ClientboundSectionBlocksUpdatePacket packet = new ClientboundSectionBlocksUpdatePacket(sectionPos, changedBlocks, section);
+                                this.broadcast(players, packet);
+                                packet.runUpdates((pos, state) -> this.broadcastBlockEntityIfNeeded(players, level, pos, state));
                             }
                         }
                     }
@@ -221,24 +217,24 @@ public class ChunkHolder extends GenerationChunkHolder {
         }
     }
 
-    private void broadcastBlockEntityIfNeeded(List<ServerPlayer> list, Level level, BlockPos blockPos, BlockState blockState) {
-        if (blockState.hasBlockEntity()) {
-            this.broadcastBlockEntity(list, level, blockPos);
+    private void broadcastBlockEntityIfNeeded(final List<ServerPlayer> players, final Level level, final BlockPos pos, final BlockState state) {
+        if (state.hasBlockEntity()) {
+            this.broadcastBlockEntity(players, level, pos);
         }
     }
 
-    private void broadcastBlockEntity(List<ServerPlayer> list, Level level, BlockPos blockPos) {
+    private void broadcastBlockEntity(final List<ServerPlayer> players, final Level level, final BlockPos blockPos) {
         BlockEntity blockEntity = level.getBlockEntity(blockPos);
         if (blockEntity != null) {
             Packet<?> packet = blockEntity.getUpdatePacket();
             if (packet != null) {
-                this.broadcast(list, packet);
+                this.broadcast(players, packet);
             }
         }
     }
 
-    private void broadcast(List<ServerPlayer> list, Packet<?> packet) {
-        list.forEach(serverPlayer -> serverPlayer.connection.send(packet));
+    private void broadcast(final List<ServerPlayer> players, final Packet<?> packet) {
+        players.forEach(player -> player.connection.send(packet));
     }
 
     @Override
@@ -251,78 +247,78 @@ public class ChunkHolder extends GenerationChunkHolder {
         return this.queueLevel;
     }
 
-    private void setQueueLevel(int i) {
-        this.queueLevel = i;
+    private void setQueueLevel(final int queueLevel) {
+        this.queueLevel = queueLevel;
     }
 
-    public void setTicketLevel(int i) {
-        this.ticketLevel = i;
+    public void setTicketLevel(final int ticketLevel) {
+        this.ticketLevel = ticketLevel;
     }
 
     private void scheduleFullChunkPromotion(
-        ChunkMap chunkMap, CompletableFuture<ChunkResult<LevelChunk>> completableFuture, Executor executor, FullChunkStatus fullChunkStatus
+        final ChunkMap scheduler, final CompletableFuture<ChunkResult<LevelChunk>> task, final Executor mainThreadExecutor, final FullChunkStatus status
     ) {
         this.pendingFullStateConfirmation.cancel(false);
-        CompletableFuture<Void> completableFuture2 = new CompletableFuture<>();
-        completableFuture2.thenRunAsync(() -> chunkMap.onFullChunkStatusChange(this.pos, fullChunkStatus), executor);
-        this.pendingFullStateConfirmation = completableFuture2;
-        completableFuture.thenAccept(chunkResult -> chunkResult.ifSuccess(levelChunk -> completableFuture2.complete(null)));
+        CompletableFuture<Void> confirmation = new CompletableFuture<>();
+        confirmation.thenRunAsync(() -> scheduler.onFullChunkStatusChange(this.pos, status), mainThreadExecutor);
+        this.pendingFullStateConfirmation = confirmation;
+        task.thenAccept(r -> r.ifSuccess(l -> confirmation.complete(null)));
     }
 
-    private void demoteFullChunk(ChunkMap chunkMap, FullChunkStatus fullChunkStatus) {
+    private void demoteFullChunk(final ChunkMap scheduler, final FullChunkStatus status) {
         this.pendingFullStateConfirmation.cancel(false);
-        chunkMap.onFullChunkStatusChange(this.pos, fullChunkStatus);
+        scheduler.onFullChunkStatusChange(this.pos, status);
     }
 
-    protected void updateFutures(ChunkMap chunkMap, Executor executor) {
-        FullChunkStatus fullChunkStatus = ChunkLevel.fullStatus(this.oldTicketLevel);
-        FullChunkStatus fullChunkStatus2 = ChunkLevel.fullStatus(this.ticketLevel);
-        boolean bl = fullChunkStatus.isOrAfter(FullChunkStatus.FULL);
-        boolean bl2 = fullChunkStatus2.isOrAfter(FullChunkStatus.FULL);
-        this.wasAccessibleSinceLastSave |= bl2;
-        if (!bl && bl2) {
-            this.fullChunkFuture = chunkMap.prepareAccessibleChunk(this);
-            this.scheduleFullChunkPromotion(chunkMap, this.fullChunkFuture, executor, FullChunkStatus.FULL);
+    protected void updateFutures(final ChunkMap scheduler, final Executor mainThreadExecutor) {
+        FullChunkStatus oldFullStatus = ChunkLevel.fullStatus(this.oldTicketLevel);
+        FullChunkStatus newFullStatus = ChunkLevel.fullStatus(this.ticketLevel);
+        boolean wasAccessible = oldFullStatus.isOrAfter(FullChunkStatus.FULL);
+        boolean isAccessible = newFullStatus.isOrAfter(FullChunkStatus.FULL);
+        this.wasAccessibleSinceLastSave |= isAccessible;
+        if (!wasAccessible && isAccessible) {
+            this.fullChunkFuture = scheduler.prepareAccessibleChunk(this);
+            this.scheduleFullChunkPromotion(scheduler, this.fullChunkFuture, mainThreadExecutor, FullChunkStatus.FULL);
             this.addSaveDependency(this.fullChunkFuture);
         }
 
-        if (bl && !bl2) {
+        if (wasAccessible && !isAccessible) {
             this.fullChunkFuture.complete(UNLOADED_LEVEL_CHUNK);
             this.fullChunkFuture = UNLOADED_LEVEL_CHUNK_FUTURE;
         }
 
-        boolean bl3 = fullChunkStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING);
-        boolean bl4 = fullChunkStatus2.isOrAfter(FullChunkStatus.BLOCK_TICKING);
-        if (!bl3 && bl4) {
-            this.tickingChunkFuture = chunkMap.prepareTickingChunk(this);
-            this.scheduleFullChunkPromotion(chunkMap, this.tickingChunkFuture, executor, FullChunkStatus.BLOCK_TICKING);
+        boolean wasTicking = oldFullStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING);
+        boolean isTicking = newFullStatus.isOrAfter(FullChunkStatus.BLOCK_TICKING);
+        if (!wasTicking && isTicking) {
+            this.tickingChunkFuture = scheduler.prepareTickingChunk(this);
+            this.scheduleFullChunkPromotion(scheduler, this.tickingChunkFuture, mainThreadExecutor, FullChunkStatus.BLOCK_TICKING);
             this.addSaveDependency(this.tickingChunkFuture);
         }
 
-        if (bl3 && !bl4) {
+        if (wasTicking && !isTicking) {
             this.tickingChunkFuture.complete(UNLOADED_LEVEL_CHUNK);
             this.tickingChunkFuture = UNLOADED_LEVEL_CHUNK_FUTURE;
         }
 
-        boolean bl5 = fullChunkStatus.isOrAfter(FullChunkStatus.ENTITY_TICKING);
-        boolean bl6 = fullChunkStatus2.isOrAfter(FullChunkStatus.ENTITY_TICKING);
-        if (!bl5 && bl6) {
+        boolean wasEntityTicking = oldFullStatus.isOrAfter(FullChunkStatus.ENTITY_TICKING);
+        boolean isEntityTicking = newFullStatus.isOrAfter(FullChunkStatus.ENTITY_TICKING);
+        if (!wasEntityTicking && isEntityTicking) {
             if (this.entityTickingChunkFuture != UNLOADED_LEVEL_CHUNK_FUTURE) {
                 throw (IllegalStateException)Util.pauseInIde(new IllegalStateException());
             }
 
-            this.entityTickingChunkFuture = chunkMap.prepareEntityTickingChunk(this);
-            this.scheduleFullChunkPromotion(chunkMap, this.entityTickingChunkFuture, executor, FullChunkStatus.ENTITY_TICKING);
+            this.entityTickingChunkFuture = scheduler.prepareEntityTickingChunk(this);
+            this.scheduleFullChunkPromotion(scheduler, this.entityTickingChunkFuture, mainThreadExecutor, FullChunkStatus.ENTITY_TICKING);
             this.addSaveDependency(this.entityTickingChunkFuture);
         }
 
-        if (bl5 && !bl6) {
+        if (wasEntityTicking && !isEntityTicking) {
             this.entityTickingChunkFuture.complete(UNLOADED_LEVEL_CHUNK);
             this.entityTickingChunkFuture = UNLOADED_LEVEL_CHUNK_FUTURE;
         }
 
-        if (!fullChunkStatus2.isOrAfter(fullChunkStatus)) {
-            this.demoteFullChunk(chunkMap, fullChunkStatus2);
+        if (!newFullStatus.isOrAfter(oldFullStatus)) {
+            this.demoteFullChunk(scheduler, newFullStatus);
         }
 
         this.onLevelChange.onLevelChange(this.pos, this::getQueueLevel, this.ticketLevel, this::setQueueLevel);
@@ -339,11 +335,11 @@ public class ChunkHolder extends GenerationChunkHolder {
 
     @FunctionalInterface
     public interface LevelChangeListener {
-        void onLevelChange(ChunkPos chunkPos, IntSupplier intSupplier, int i, IntConsumer intConsumer);
+        void onLevelChange(ChunkPos pos, IntSupplier oldLevel, int newLevel, IntConsumer setQueueLevel);
     }
 
     public interface PlayerProvider {
-        List<ServerPlayer> getPlayers(ChunkPos chunkPos, boolean bl);
+        List<ServerPlayer> getPlayers(ChunkPos pos, boolean borderOnly);
     }
 }
 

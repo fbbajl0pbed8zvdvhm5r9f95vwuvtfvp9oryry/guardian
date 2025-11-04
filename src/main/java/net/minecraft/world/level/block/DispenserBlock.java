@@ -56,125 +56,130 @@ public class DispenserBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    public static void registerBehavior(ItemLike itemLike, DispenseItemBehavior dispenseItemBehavior) {
-        DISPENSER_REGISTRY.put(itemLike.asItem(), dispenseItemBehavior);
+    public static void registerBehavior(final ItemLike item, final DispenseItemBehavior behavior) {
+        DISPENSER_REGISTRY.put(item.asItem(), behavior);
     }
 
-    public static void registerProjectileBehavior(ItemLike itemLike) {
-        DISPENSER_REGISTRY.put(itemLike.asItem(), new ProjectileDispenseBehavior(itemLike.asItem()));
+    public static void registerProjectileBehavior(final ItemLike item) {
+        DISPENSER_REGISTRY.put(item.asItem(), new ProjectileDispenseBehavior(item.asItem()));
     }
 
-    protected DispenserBlock(BlockBehaviour.Properties properties) {
+    protected DispenserBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(TRIGGERED, false));
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!level.isClientSide() && level.getBlockEntity(blockPos) instanceof DispenserBlockEntity dispenserBlockEntity) {
-            player.openMenu(dispenserBlockEntity);
-            player.awardStat(dispenserBlockEntity instanceof DropperBlockEntity ? Stats.INSPECT_DROPPER : Stats.INSPECT_DISPENSER);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof DispenserBlockEntity dispenser) {
+            player.openMenu(dispenser);
+            player.awardStat(dispenser instanceof DropperBlockEntity ? Stats.INSPECT_DROPPER : Stats.INSPECT_DISPENSER);
         }
 
         return InteractionResult.SUCCESS;
     }
 
-    protected void dispenseFrom(ServerLevel serverLevel, BlockState blockState, BlockPos blockPos) {
-        DispenserBlockEntity dispenserBlockEntity = serverLevel.getBlockEntity(blockPos, BlockEntityType.DISPENSER).orElse(null);
-        if (dispenserBlockEntity == null) {
-            LOGGER.warn("Ignoring dispensing attempt for Dispenser without matching block entity at {}", blockPos);
+    protected void dispenseFrom(final ServerLevel level, final BlockState state, final BlockPos pos) {
+        DispenserBlockEntity blockEntity = level.getBlockEntity(pos, BlockEntityType.DISPENSER).orElse(null);
+        if (blockEntity == null) {
+            LOGGER.warn("Ignoring dispensing attempt for Dispenser without matching block entity at {}", pos);
         } else {
-            BlockSource blockSource = new BlockSource(serverLevel, blockPos, blockState, dispenserBlockEntity);
-            int i = dispenserBlockEntity.getRandomSlot(serverLevel.random);
-            if (i < 0) {
-                serverLevel.levelEvent(1001, blockPos, 0);
-                serverLevel.gameEvent(GameEvent.BLOCK_ACTIVATE, blockPos, GameEvent.Context.of(dispenserBlockEntity.getBlockState()));
+            BlockSource source = new BlockSource(level, pos, state, blockEntity);
+            int slot = blockEntity.getRandomSlot(level.random);
+            if (slot < 0) {
+                level.levelEvent(1001, pos, 0);
+                level.gameEvent(GameEvent.BLOCK_ACTIVATE, pos, GameEvent.Context.of(blockEntity.getBlockState()));
             } else {
-                ItemStack itemStack = dispenserBlockEntity.getItem(i);
-                DispenseItemBehavior dispenseItemBehavior = this.getDispenseMethod(serverLevel, itemStack);
-                if (dispenseItemBehavior != DispenseItemBehavior.NOOP) {
-                    dispenserBlockEntity.setItem(i, dispenseItemBehavior.dispense(blockSource, itemStack));
+                ItemStack itemStack = blockEntity.getItem(slot);
+                DispenseItemBehavior behavior = this.getDispenseMethod(level, itemStack);
+                if (behavior != DispenseItemBehavior.NOOP) {
+                    blockEntity.setItem(slot, behavior.dispense(source, itemStack));
                 }
             }
         }
     }
 
-    protected DispenseItemBehavior getDispenseMethod(Level level, ItemStack itemStack) {
+    protected DispenseItemBehavior getDispenseMethod(final Level level, final ItemStack itemStack) {
         if (!itemStack.isItemEnabled(level.enabledFeatures())) {
             return DEFAULT_BEHAVIOR;
         }
 
-        DispenseItemBehavior dispenseItemBehavior = DISPENSER_REGISTRY.get(itemStack.getItem());
-        return dispenseItemBehavior != null ? dispenseItemBehavior : getDefaultDispenseMethod(itemStack);
+        DispenseItemBehavior behavior = DISPENSER_REGISTRY.get(itemStack.getItem());
+        return behavior != null ? behavior : getDefaultDispenseMethod(itemStack);
     }
 
-    private static DispenseItemBehavior getDefaultDispenseMethod(ItemStack itemStack) {
+    private static DispenseItemBehavior getDefaultDispenseMethod(final ItemStack itemStack) {
         return itemStack.has(DataComponents.EQUIPPABLE) ? EquipmentDispenseItemBehavior.INSTANCE : DEFAULT_BEHAVIOR;
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        boolean bl2 = level.hasNeighborSignal(blockPos) || level.hasNeighborSignal(blockPos.above());
-        boolean bl3 = blockState.getValue(TRIGGERED);
-        if (bl2 && !bl3) {
-            level.scheduleTick(blockPos, this, 4);
-            level.setBlock(blockPos, blockState.setValue(TRIGGERED, true), 2);
-        } else if (!bl2 && bl3) {
-            level.setBlock(blockPos, blockState.setValue(TRIGGERED, false), 2);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        boolean shouldTrigger = level.hasNeighborSignal(pos) || level.hasNeighborSignal(pos.above());
+        boolean isTriggered = state.getValue(TRIGGERED);
+        if (shouldTrigger && !isTriggered) {
+            level.scheduleTick(pos, this, 4);
+            level.setBlock(pos, state.setValue(TRIGGERED, true), 2);
+        } else if (!shouldTrigger && isTriggered) {
+            level.setBlock(pos, state.setValue(TRIGGERED, false), 2);
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.dispenseFrom(serverLevel, blockState, blockPos);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        this.dispenseFrom(level, state, pos);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new DispenserBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new DispenserBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite());
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
-    public static Position getDispensePosition(BlockSource blockSource) {
-        return getDispensePosition(blockSource, 0.7, Vec3.ZERO);
+    public static Position getDispensePosition(final BlockSource source) {
+        return getDispensePosition(source, 0.7, Vec3.ZERO);
     }
 
-    public static Position getDispensePosition(BlockSource blockSource, double d, Vec3 vec3) {
-        Direction direction = blockSource.state().getValue(FACING);
-        return blockSource.center().add(d * direction.getStepX() + vec3.x(), d * direction.getStepY() + vec3.y(), d * direction.getStepZ() + vec3.z());
+    public static Position getDispensePosition(final BlockSource source, final double scale, final Vec3 offset) {
+        Direction direction = source.state().getValue(FACING);
+        return source.center()
+            .add(scale * direction.getStepX() + offset.x(), scale * direction.getStepY() + offset.y(), scale * direction.getStepZ() + offset.z());
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(blockPos));
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, TRIGGERED);
     }
 }

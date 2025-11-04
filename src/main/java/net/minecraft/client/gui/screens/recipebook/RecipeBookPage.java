@@ -15,7 +15,7 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.RecipeDisplayId;
@@ -26,10 +26,10 @@ import org.jspecify.annotations.Nullable;
 public class RecipeBookPage {
     public static final int ITEMS_PER_PAGE = 20;
     private static final WidgetSprites PAGE_FORWARD_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("recipe_book/page_forward"), ResourceLocation.withDefaultNamespace("recipe_book/page_forward_highlighted")
+        Identifier.withDefaultNamespace("recipe_book/page_forward"), Identifier.withDefaultNamespace("recipe_book/page_forward_highlighted")
     );
     private static final WidgetSprites PAGE_BACKWARD_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("recipe_book/page_backward"), ResourceLocation.withDefaultNamespace("recipe_book/page_backward_highlighted")
+        Identifier.withDefaultNamespace("recipe_book/page_backward"), Identifier.withDefaultNamespace("recipe_book/page_backward_highlighted")
     );
     private final List<RecipeButton> buttons = Lists.newArrayListWithCapacity(20);
     private @Nullable RecipeButton hoveredButton;
@@ -46,34 +46,34 @@ public class RecipeBookPage {
     private @Nullable RecipeCollection lastClickedRecipeCollection;
     private boolean isFiltering;
 
-    public RecipeBookPage(RecipeBookComponent<?> recipeBookComponent, SlotSelectTime slotSelectTime, boolean bl) {
-        this.parent = recipeBookComponent;
-        this.overlay = new OverlayRecipeComponent(slotSelectTime, bl);
+    public RecipeBookPage(final RecipeBookComponent<?> parent, final SlotSelectTime slotSelectTime, final boolean isFurnaceMenu) {
+        this.parent = parent;
+        this.overlay = new OverlayRecipeComponent(slotSelectTime, isFurnaceMenu);
 
         for (int i = 0; i < 20; i++) {
             this.buttons.add(new RecipeButton(slotSelectTime));
         }
     }
 
-    public void init(Minecraft minecraft, int i, int j) {
+    public void init(final Minecraft minecraft, final int xo, final int yo) {
         this.minecraft = minecraft;
         this.recipeBook = minecraft.player.getRecipeBook();
 
-        for (int k = 0; k < this.buttons.size(); k++) {
-            this.buttons.get(k).setPosition(i + 11 + 25 * (k % 5), j + 31 + 25 * (k / 5));
+        for (int i = 0; i < this.buttons.size(); i++) {
+            this.buttons.get(i).setPosition(xo + 11 + 25 * (i % 5), yo + 31 + 25 * (i / 5));
         }
 
-        this.forwardButton = new StateSwitchingButton(i + 93, j + 137, 12, 17, false);
+        this.forwardButton = new StateSwitchingButton(xo + 93, yo + 137, 12, 17, false);
         this.forwardButton.initTextureValues(PAGE_FORWARD_SPRITES);
-        this.backButton = new StateSwitchingButton(i + 38, j + 137, 12, 17, true);
+        this.backButton = new StateSwitchingButton(xo + 38, yo + 137, 12, 17, true);
         this.backButton.initTextureValues(PAGE_BACKWARD_SPRITES);
     }
 
-    public void updateCollections(List<RecipeCollection> list, boolean bl, boolean bl2) {
-        this.recipeCollections = list;
-        this.isFiltering = bl2;
-        this.totalPages = (int)Math.ceil(list.size() / 20.0);
-        if (this.totalPages <= this.currentPage || bl) {
+    public void updateCollections(final List<RecipeCollection> recipeCollections, final boolean resetPage, final boolean isFiltering) {
+        this.recipeCollections = recipeCollections;
+        this.isFiltering = isFiltering;
+        this.totalPages = (int)Math.ceil(recipeCollections.size() / 20.0);
+        if (this.totalPages <= this.currentPage || resetPage) {
             this.currentPage = 0;
         }
 
@@ -81,17 +81,17 @@ public class RecipeBookPage {
     }
 
     private void updateButtonsForPage() {
-        int i = 20 * this.currentPage;
-        ContextMap contextMap = SlotDisplayContext.fromLevel(this.minecraft.level);
+        int startOffset = 20 * this.currentPage;
+        ContextMap context = SlotDisplayContext.fromLevel(this.minecraft.level);
 
-        for (int j = 0; j < this.buttons.size(); j++) {
-            RecipeButton recipeButton = this.buttons.get(j);
-            if (i + j < this.recipeCollections.size()) {
-                RecipeCollection recipeCollection = this.recipeCollections.get(i + j);
-                recipeButton.init(recipeCollection, this.isFiltering, this, contextMap);
-                recipeButton.visible = true;
+        for (int i = 0; i < this.buttons.size(); i++) {
+            RecipeButton button = this.buttons.get(i);
+            if (startOffset + i < this.recipeCollections.size()) {
+                RecipeCollection recipeCollection = this.recipeCollections.get(startOffset + i);
+                button.init(recipeCollection, this.isFiltering, this, context);
+                button.visible = true;
             } else {
-                recipeButton.visible = false;
+                button.visible = false;
             }
         }
 
@@ -103,33 +103,33 @@ public class RecipeBookPage {
         this.backButton.visible = this.totalPages > 1 && this.currentPage > 0;
     }
 
-    public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, float f) {
+    public void render(final GuiGraphics graphics, final int xo, final int yo, final int mouseX, final int mouseY, final float a) {
         if (this.totalPages > 1) {
-            Component component = Component.translatable("gui.recipebook.page", this.currentPage + 1, this.totalPages);
-            int m = this.minecraft.font.width(component);
-            guiGraphics.drawString(this.minecraft.font, component, i - m / 2 + 73, j + 141, -1);
+            Component pageMsg = Component.translatable("gui.recipebook.page", this.currentPage + 1, this.totalPages);
+            int pWidth = this.minecraft.font.width(pageMsg);
+            graphics.drawString(this.minecraft.font, pageMsg, xo - pWidth / 2 + 73, yo + 141, -1);
         }
 
         this.hoveredButton = null;
 
-        for (RecipeButton recipeButton : this.buttons) {
-            recipeButton.render(guiGraphics, k, l, f);
-            if (recipeButton.visible && recipeButton.isHoveredOrFocused()) {
-                this.hoveredButton = recipeButton;
+        for (RecipeButton recipeBookButton : this.buttons) {
+            recipeBookButton.render(graphics, mouseX, mouseY, a);
+            if (recipeBookButton.visible && recipeBookButton.isHoveredOrFocused()) {
+                this.hoveredButton = recipeBookButton;
             }
         }
 
-        this.backButton.render(guiGraphics, k, l, f);
-        this.forwardButton.render(guiGraphics, k, l, f);
-        guiGraphics.nextStratum();
-        this.overlay.render(guiGraphics, k, l, f);
+        this.backButton.render(graphics, mouseX, mouseY, a);
+        this.forwardButton.render(graphics, mouseX, mouseY, a);
+        graphics.nextStratum();
+        this.overlay.render(graphics, mouseX, mouseY, a);
     }
 
-    public void renderTooltip(GuiGraphics guiGraphics, int i, int j) {
+    public void renderTooltip(final GuiGraphics graphics, final int mouseX, final int mouseY) {
         if (this.minecraft.screen != null && this.hoveredButton != null && !this.overlay.isVisible()) {
-            ItemStack itemStack = this.hoveredButton.getDisplayStack();
-            ResourceLocation resourceLocation = itemStack.get(DataComponents.TOOLTIP_STYLE);
-            guiGraphics.setComponentTooltipForNextFrame(this.minecraft.font, this.hoveredButton.getTooltipText(itemStack), i, j, resourceLocation);
+            ItemStack displayStack = this.hoveredButton.getDisplayStack();
+            Identifier tooltipStyle = displayStack.get(DataComponents.TOOLTIP_STYLE);
+            graphics.setComponentTooltipForNextFrame(this.minecraft.font, this.hoveredButton.getTooltipText(displayStack), mouseX, mouseY, tooltipStyle);
         }
     }
 
@@ -145,11 +145,13 @@ public class RecipeBookPage {
         this.overlay.setVisible(false);
     }
 
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, int i, int j, int k, int l, boolean bl) {
+    public boolean mouseClicked(
+        final MouseButtonEvent event, final int xo, final int yo, final int imageWidth, final int imageHeight, final boolean doubleClick
+    ) {
         this.lastClickedRecipe = null;
         this.lastClickedRecipeCollection = null;
         if (this.overlay.isVisible()) {
-            if (this.overlay.mouseClicked(mouseButtonEvent, bl)) {
+            if (this.overlay.mouseClicked(event, doubleClick)) {
                 this.lastClickedRecipe = this.overlay.getLastRecipeClicked();
                 this.lastClickedRecipeCollection = this.overlay.getRecipeCollection();
             } else {
@@ -158,36 +160,36 @@ public class RecipeBookPage {
 
             return true;
         } else {
-            if (this.forwardButton.mouseClicked(mouseButtonEvent, bl)) {
+            if (this.forwardButton.mouseClicked(event, doubleClick)) {
                 this.currentPage++;
                 this.updateButtonsForPage();
                 return true;
             }
 
-            if (this.backButton.mouseClicked(mouseButtonEvent, bl)) {
+            if (this.backButton.mouseClicked(event, doubleClick)) {
                 this.currentPage--;
                 this.updateButtonsForPage();
                 return true;
             }
 
-            ContextMap contextMap = SlotDisplayContext.fromLevel(this.minecraft.level);
+            ContextMap context = SlotDisplayContext.fromLevel(this.minecraft.level);
 
-            for (RecipeButton recipeButton : this.buttons) {
-                if (recipeButton.mouseClicked(mouseButtonEvent, bl)) {
-                    if (mouseButtonEvent.button() == 0) {
-                        this.lastClickedRecipe = recipeButton.getCurrentRecipe();
-                        this.lastClickedRecipeCollection = recipeButton.getCollection();
-                    } else if (mouseButtonEvent.button() == 1 && !this.overlay.isVisible() && !recipeButton.isOnlyOption()) {
+            for (RecipeButton button : this.buttons) {
+                if (button.mouseClicked(event, doubleClick)) {
+                    if (event.button() == 0) {
+                        this.lastClickedRecipe = button.getCurrentRecipe();
+                        this.lastClickedRecipeCollection = button.getCollection();
+                    } else if (event.button() == 1 && !this.overlay.isVisible() && !button.isOnlyOption()) {
                         this.overlay
                             .init(
-                                recipeButton.getCollection(),
-                                contextMap,
+                                button.getCollection(),
+                                context,
                                 this.isFiltering,
-                                recipeButton.getX(),
-                                recipeButton.getY(),
-                                i + k / 2,
-                                j + 13 + l / 2,
-                                recipeButton.getWidth()
+                                button.getX(),
+                                button.getY(),
+                                xo + imageWidth / 2,
+                                yo + 13 + imageHeight / 2,
+                                button.getWidth()
                             );
                     }
 
@@ -199,18 +201,18 @@ public class RecipeBookPage {
         }
     }
 
-    public void recipeShown(RecipeDisplayId recipeDisplayId) {
-        this.parent.recipeShown(recipeDisplayId);
+    public void recipeShown(final RecipeDisplayId recipe) {
+        this.parent.recipeShown(recipe);
     }
 
     public ClientRecipeBook getRecipeBook() {
         return this.recipeBook;
     }
 
-    protected void listButtons(Consumer<AbstractWidget> consumer) {
-        consumer.accept(this.forwardButton);
-        consumer.accept(this.backButton);
-        this.buttons.forEach(consumer);
+    protected void listButtons(final Consumer<AbstractWidget> buttonConsumer) {
+        buttonConsumer.accept(this.forwardButton);
+        buttonConsumer.accept(this.backButton);
+        this.buttons.forEach(buttonConsumer);
     }
 }
 

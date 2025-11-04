@@ -13,7 +13,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
@@ -23,8 +23,8 @@ import org.joml.Vector3f;
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRenderer {
     private final CopperGolemStatueModel model;
-    private final ResourceLocation texture;
-    static final Map<CopperGolemStatueBlock.Pose, ModelLayerLocation> MODELS = Map.of(
+    private final Identifier texture;
+    private static final Map<CopperGolemStatueBlock.Pose, ModelLayerLocation> MODELS = Map.of(
         CopperGolemStatueBlock.Pose.STANDING,
         ModelLayers.COPPER_GOLEM,
         CopperGolemStatueBlock.Pose.SITTING,
@@ -35,41 +35,51 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
         ModelLayers.COPPER_GOLEM_RUNNING
     );
 
-    public CopperGolemStatueSpecialRenderer(CopperGolemStatueModel copperGolemStatueModel, ResourceLocation resourceLocation) {
-        this.model = copperGolemStatueModel;
-        this.texture = resourceLocation;
+    public CopperGolemStatueSpecialRenderer(final CopperGolemStatueModel model, final Identifier texture) {
+        this.model = model;
+        this.texture = texture;
     }
 
     @Override
-    public void submit(ItemDisplayContext itemDisplayContext, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, int j, boolean bl, int k) {
+    public void submit(
+        final ItemDisplayContext type,
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final int overlayCoords,
+        final boolean hasFoil,
+        final int outlineColor
+    ) {
         this.positionModel(poseStack);
-        submitNodeCollector.submitModel(this.model, Direction.SOUTH, poseStack, RenderTypes.entityCutoutNoCull(this.texture), i, j, -1, null, k, null);
+        submitNodeCollector.submitModel(
+            this.model, Direction.SOUTH, poseStack, RenderTypes.entityCutoutNoCull(this.texture), lightCoords, overlayCoords, -1, null, outlineColor, null
+        );
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(final Set<Vector3f> result) {
         PoseStack poseStack = new PoseStack();
         this.positionModel(poseStack);
-        this.model.root().getExtentsForGui(poseStack, set);
+        this.model.root().getExtentsForGui(poseStack, result);
     }
 
-    private void positionModel(PoseStack poseStack) {
+    private void positionModel(final PoseStack poseStack) {
         poseStack.translate(0.5F, 1.5F, 0.5F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
-    public record Unbaked(ResourceLocation texture, CopperGolemStatueBlock.Pose pose) implements SpecialModelRenderer.Unbaked {
+    public record Unbaked(Identifier texture, CopperGolemStatueBlock.Pose pose) implements SpecialModelRenderer.Unbaked {
         public static final MapCodec<CopperGolemStatueSpecialRenderer.Unbaked> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    ResourceLocation.CODEC.fieldOf("texture").forGetter(CopperGolemStatueSpecialRenderer.Unbaked::texture),
+            i -> i.group(
+                    Identifier.CODEC.fieldOf("texture").forGetter(CopperGolemStatueSpecialRenderer.Unbaked::texture),
                     CopperGolemStatueBlock.Pose.CODEC.fieldOf("pose").forGetter(CopperGolemStatueSpecialRenderer.Unbaked::pose)
                 )
-                .apply(instance, CopperGolemStatueSpecialRenderer.Unbaked::new)
+                .apply(i, CopperGolemStatueSpecialRenderer.Unbaked::new)
         );
 
-        public Unbaked(WeatheringCopper.WeatherState weatherState, CopperGolemStatueBlock.Pose pose) {
-            this(CopperGolemOxidationLevels.getOxidationLevel(weatherState).texture(), pose);
+        public Unbaked(final WeatheringCopper.WeatherState state, final CopperGolemStatueBlock.Pose pose) {
+            this(CopperGolemOxidationLevels.getOxidationLevel(state).texture(), pose);
         }
 
         @Override
@@ -78,11 +88,11 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
-            CopperGolemStatueModel copperGolemStatueModel = new CopperGolemStatueModel(
-                bakingContext.entityModelSet().bakeLayer(CopperGolemStatueSpecialRenderer.MODELS.get(this.pose))
+        public SpecialModelRenderer<?> bake(final SpecialModelRenderer.BakingContext context) {
+            CopperGolemStatueModel model = new CopperGolemStatueModel(
+                context.entityModelSet().bakeLayer(CopperGolemStatueSpecialRenderer.MODELS.get(this.pose))
             );
-            return new CopperGolemStatueSpecialRenderer(copperGolemStatueModel, this.texture);
+            return new CopperGolemStatueSpecialRenderer(model, this.texture);
         }
     }
 }

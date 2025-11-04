@@ -9,16 +9,16 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.function.Consumer;
-import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.FileUtil;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.TimeUtil;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.EmptyProfileResults;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.metrics.storage.MetricsPersister;
@@ -32,76 +32,77 @@ public class PerfCommand {
         Component.translatable("commands.perf.alreadyRunning")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("perf")
                 .requires(Commands.hasPermission(Commands.LEVEL_OWNERS))
-                .then(Commands.literal("start").executes(commandContext -> startProfilingDedicatedServer(commandContext.getSource())))
-                .then(Commands.literal("stop").executes(commandContext -> stopProfilingDedicatedServer(commandContext.getSource())))
+                .then(Commands.literal("start").executes(c -> startProfilingDedicatedServer(c.getSource())))
+                .then(Commands.literal("stop").executes(c -> stopProfilingDedicatedServer(c.getSource())))
         );
     }
 
-    private static int startProfilingDedicatedServer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (minecraftServer.isRecordingMetrics()) {
+    private static int startProfilingDedicatedServer(final CommandSourceStack source) throws CommandSyntaxException {
+        MinecraftServer server = source.getServer();
+        if (server.isRecordingMetrics()) {
             throw ERROR_ALREADY_RUNNING.create();
         }
 
-        Consumer<ProfileResults> consumer = profileResults -> whenStopped(commandSourceStack, profileResults);
-        Consumer<Path> consumer2 = path -> saveResults(commandSourceStack, path, minecraftServer);
-        minecraftServer.startRecordingMetrics(consumer, consumer2);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.perf.started"), false);
+        Consumer<ProfileResults> onStopped = results -> whenStopped(source, results);
+        Consumer<Path> onReportFinished = profilingLogs -> saveResults(source, profilingLogs, server);
+        server.startRecordingMetrics(onStopped, onReportFinished);
+        source.sendSuccess(() -> Component.translatable("commands.perf.started"), false);
         return 0;
     }
 
-    private static int stopProfilingDedicatedServer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (!minecraftServer.isRecordingMetrics()) {
+    private static int stopProfilingDedicatedServer(final CommandSourceStack source) throws CommandSyntaxException {
+        MinecraftServer server = source.getServer();
+        if (!server.isRecordingMetrics()) {
             throw ERROR_NOT_RUNNING.create();
         }
 
-        minecraftServer.finishRecordingMetrics();
+        server.finishRecordingMetrics();
         return 0;
     }
 
-    private static void saveResults(CommandSourceStack commandSourceStack, Path path, MinecraftServer minecraftServer) {
-        String string = String.format(
-            Locale.ROOT,
-            "%s-%s-%s",
-            Util.getFilenameFormattedDateTime(),
-            minecraftServer.getWorldData().getLevelName(),
-            SharedConstants.getCurrentVersion().id()
+    private static void saveResults(final CommandSourceStack source, final Path report, final MinecraftServer server) {
+        String profilingName = String.format(
+            Locale.ROOT, "%s-%s-%s", Util.getFilenameFormattedDateTime(), server.getWorldData().getLevelName(), SharedConstants.getCurrentVersion().id()
         );
 
-        String string2;
+        String zipFile;
         try {
-            string2 = FileUtil.findAvailableName(MetricsPersister.PROFILING_RESULTS_DIR, string, ".zip");
-        } catch (IOException iOException) {
-            commandSourceStack.sendFailure(Component.translatable("commands.perf.reportFailed"));
-            LOGGER.error("Failed to create report name", iOException);
+            zipFile = FileUtil.findAvailableName(MetricsPersister.PROFILING_RESULTS_DIR, profilingName, ".zip");
+        } catch (IOException e) {
+            source.sendFailure(Component.translatable("commands.perf.reportFailed"));
+            LOGGER.error("Failed to create report name", e);
             return;
         }
 
-        try (FileZipper fileZipper = new FileZipper(MetricsPersister.PROFILING_RESULTS_DIR.resolve(string2))) {
-            fileZipper.add(Paths.get("system.txt"), minecraftServer.fillSystemReport(new SystemReport()).toLineSeparatedString());
-            fileZipper.add(path);
+        try (FileZipper fileZipper = new FileZipper(MetricsPersister.PROFILING_RESULTS_DIR.resolve(zipFile))) {
+            fileZipper.add(Paths.get("system.txt"), server.fillSystemReport(new SystemReport()).toLineSeparatedString());
+            fileZipper.add(report);
         }
 
         try {
-            FileUtils.forceDelete(path.toFile());
-        } catch (IOException iOException2) {
-            LOGGER.warn("Failed to delete temporary profiling file {}", path, iOException2);
+            FileUtils.forceDelete(report.toFile());
+        } catch (IOException e) {
+            LOGGER.warn("Failed to delete temporary profiling file {}", report, e);
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.perf.reportSaved", string2), false);
+        source.sendSuccess(() -> Component.translatable("commands.perf.reportSaved", zipFile), false);
     }
 
-    private static void whenStopped(CommandSourceStack commandSourceStack, ProfileResults profileResults) {
-        if (profileResults != EmptyProfileResults.EMPTY) {
-            int i = profileResults.getTickDuration();
-            double d = (double)profileResults.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.perf.stopped", String.format(Locale.ROOT, "%.2f", d), i, String.format(Locale.ROOT, "%.2f", i / d)),
+    private static void whenStopped(final CommandSourceStack source, final ProfileResults results) {
+        if (results != EmptyProfileResults.EMPTY) {
+            int ticks = results.getTickDuration();
+            double durationInSeconds = (double)results.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
+            source.sendSuccess(
+                () -> Component.translatable(
+                    "commands.perf.stopped",
+                    String.format(Locale.ROOT, "%.2f", durationInSeconds),
+                    ticks,
+                    String.format(Locale.ROOT, "%.2f", ticks / durationInSeconds)
+                ),
                 false
             );
         }

@@ -18,10 +18,10 @@ public class FreeTypeUtil {
     public static long getLibrary() {
         synchronized (LIBRARY_LOCK) {
             if (library == 0L) {
-                try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                    PointerBuffer pointerBuffer = memoryStack.mallocPointer(1);
-                    assertError(FreeType.FT_Init_FreeType(pointerBuffer), "Initializing FreeType library");
-                    library = pointerBuffer.get();
+                try (MemoryStack stack = MemoryStack.stackPush()) {
+                    PointerBuffer libraryBuffer = stack.mallocPointer(1);
+                    assertError(FreeType.FT_Init_FreeType(libraryBuffer), "Initializing FreeType library");
+                    library = libraryBuffer.get();
                 }
             }
 
@@ -29,34 +29,34 @@ public class FreeTypeUtil {
         }
     }
 
-    public static void assertError(int i, String string) {
-        if (i != 0) {
-            throw new IllegalStateException("FreeType error: " + describeError(i) + " (" + string + ")");
+    public static void assertError(final int errorCode, final String type) {
+        if (errorCode != 0) {
+            throw new IllegalStateException("FreeType error: " + describeError(errorCode) + " (" + type + ")");
         }
     }
 
-    public static boolean checkError(int i, String string) {
-        if (i != 0) {
-            LOGGER.error("FreeType error: {} ({})", describeError(i), string);
+    public static boolean checkError(final int errorCode, final String type) {
+        if (errorCode != 0) {
+            LOGGER.error("FreeType error: {} ({})", describeError(errorCode), type);
             return true;
         } else {
             return false;
         }
     }
 
-    private static String describeError(int i) {
-        String string = FreeType.FT_Error_String(i);
-        return string != null ? string : "Unrecognized error: 0x" + Integer.toHexString(i);
+    private static String describeError(final int code) {
+        String string = FreeType.FT_Error_String(code);
+        return string != null ? string : "Unrecognized error: 0x" + Integer.toHexString(code);
     }
 
-    public static FT_Vector setVector(FT_Vector fT_Vector, float f, float g) {
-        long l = Math.round(f * 64.0F);
-        long m = Math.round(g * 64.0F);
-        return fT_Vector.set(l, m);
+    public static FT_Vector setVector(final FT_Vector vector, final float x, final float y) {
+        long fixedPointX = Math.round(x * 64.0F);
+        long fixedPointY = Math.round(y * 64.0F);
+        return vector.set(fixedPointX, fixedPointY);
     }
 
-    public static float x(FT_Vector fT_Vector) {
-        return (float)fT_Vector.x() / 64.0F;
+    public static float x(final FT_Vector vector) {
+        return (float)vector.x() / 64.0F;
     }
 
     public static void destroy() {

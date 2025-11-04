@@ -14,7 +14,7 @@ public class Sniffing<E extends Warden> extends Behavior<E> {
     private static final double ANGER_FROM_SNIFFING_MAX_DISTANCE_XZ = 6.0;
     private static final double ANGER_FROM_SNIFFING_MAX_DISTANCE_Y = 20.0;
 
-    public Sniffing(int i) {
+    public Sniffing(final int ticks) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.IS_SNIFFING,
@@ -32,31 +32,31 @@ public class Sniffing<E extends Warden> extends Behavior<E> {
                 MemoryModuleType.SNIFF_COOLDOWN,
                 MemoryStatus.REGISTERED
             ),
-            i
+            ticks
         );
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, E warden, long l) {
+    protected boolean canStillUse(final ServerLevel level, final E body, final long timestamp) {
         return true;
     }
 
-    protected void start(ServerLevel serverLevel, E warden, long l) {
-        warden.playSound(SoundEvents.WARDEN_SNIFF, 5.0F, 1.0F);
+    protected void start(final ServerLevel level, final E body, final long timestamp) {
+        body.playSound(SoundEvents.WARDEN_SNIFF, 5.0F, 1.0F);
     }
 
-    protected void stop(ServerLevel serverLevel, E warden, long l) {
-        if (warden.hasPose(Pose.SNIFFING)) {
-            warden.setPose(Pose.STANDING);
+    protected void stop(final ServerLevel level, final E body, final long timestamp) {
+        if (body.hasPose(Pose.SNIFFING)) {
+            body.setPose(Pose.STANDING);
         }
 
-        warden.getBrain().eraseMemory(MemoryModuleType.IS_SNIFFING);
-        warden.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE).filter(warden::canTargetEntity).ifPresent(livingEntity -> {
-            if (warden.closerThan(livingEntity, 6.0, 20.0)) {
-                warden.increaseAngerAt(livingEntity);
+        body.getBrain().eraseMemory(MemoryModuleType.IS_SNIFFING);
+        body.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE).filter(body::canTargetEntity).ifPresent(entity -> {
+            if (body.closerThan(entity, 6.0, 20.0)) {
+                body.increaseAngerAt(entity);
             }
 
-            if (!warden.getBrain().hasMemoryValue(MemoryModuleType.DISTURBANCE_LOCATION)) {
-                WardenAi.setDisturbanceLocation(warden, livingEntity.blockPosition());
+            if (!body.getBrain().hasMemoryValue(MemoryModuleType.DISTURBANCE_LOCATION)) {
+                WardenAi.setDisturbanceLocation(body, entity.blockPosition());
             }
         });
     }

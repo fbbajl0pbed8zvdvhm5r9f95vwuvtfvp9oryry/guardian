@@ -6,8 +6,8 @@ public enum PacketFlow {
 
     private final String id;
 
-    PacketFlow(final String string) {
-        this.id = string;
+    PacketFlow(final String id) {
+        this.id = id;
     }
 
     public PacketFlow getOpposite() {

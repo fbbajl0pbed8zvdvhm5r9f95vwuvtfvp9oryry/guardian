@@ -10,13 +10,13 @@ public class EntityZombifiedPiglinRenameFix extends SimplestEntityRenameFix {
         .put("minecraft:zombie_pigman_spawn_egg", "minecraft:zombified_piglin_spawn_egg")
         .build();
 
-    public EntityZombifiedPiglinRenameFix(Schema schema) {
-        super("EntityZombifiedPiglinRenameFix", schema, true);
+    public EntityZombifiedPiglinRenameFix(final Schema outputSchema) {
+        super("EntityZombifiedPiglinRenameFix", outputSchema, true);
     }
 
     @Override
-    protected String rename(String string) {
-        return Objects.equals("minecraft:zombie_pigman", string) ? "minecraft:zombified_piglin" : string;
+    protected String rename(final String name) {
+        return Objects.equals("minecraft:zombie_pigman", name) ? "minecraft:zombified_piglin" : name;
     }
 }
 

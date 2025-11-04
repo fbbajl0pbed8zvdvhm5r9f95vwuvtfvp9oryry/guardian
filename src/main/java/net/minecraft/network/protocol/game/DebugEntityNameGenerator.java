@@ -1,9 +1,9 @@
 package net.minecraft.network.protocol.game;
 
 import java.util.UUID;
-import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
@@ -76,26 +76,26 @@ public class DebugEntityNameGenerator {
         "Fist"
     };
 
-    public static String getEntityName(Entity entity) {
+    public static String getEntityName(final Entity entity) {
         if (entity instanceof Player) {
             return entity.getPlainTextName();
         }
 
-        Component component = entity.getCustomName();
-        return component != null ? component.getString() : getEntityName(entity.getUUID());
+        Component customName = entity.getCustomName();
+        return customName != null ? customName.getString() : getEntityName(entity.getUUID());
     }
 
-    public static String getEntityName(UUID uUID) {
-        RandomSource randomSource = getRandom(uUID);
-        return getRandomString(randomSource, NAMES_FIRST_PART) + getRandomString(randomSource, NAMES_SECOND_PART);
+    public static String getEntityName(final UUID uuid) {
+        RandomSource random = getRandom(uuid);
+        return getRandomString(random, NAMES_FIRST_PART) + getRandomString(random, NAMES_SECOND_PART);
     }
 
-    private static String getRandomString(RandomSource randomSource, String[] strings) {
-        return Util.getRandom(strings, randomSource);
+    private static String getRandomString(final RandomSource random, final String[] names) {
+        return Util.getRandom(names, random);
     }
 
-    private static RandomSource getRandom(UUID uUID) {
-        return RandomSource.create(uUID.hashCode() >> 2);
+    private static RandomSource getRandom(final UUID uuid) {
+        return RandomSource.create(uuid.hashCode() >> 2);
     }
 }
 

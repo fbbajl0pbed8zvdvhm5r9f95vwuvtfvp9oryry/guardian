@@ -20,40 +20,40 @@ public class DragonSittingFlamingPhase extends AbstractDragonSittingPhase {
     private int flameCount;
     private @Nullable AreaEffectCloud flame;
 
-    public DragonSittingFlamingPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonSittingFlamingPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
     public void doClientTick() {
         this.flameTicks++;
         if (this.flameTicks % 2 == 0 && this.flameTicks < 10) {
-            Vec3 vec3 = this.dragon.getHeadLookVector(1.0F).normalize();
-            vec3.yRot((float) (-Math.PI / 4));
-            double d = this.dragon.head.getX();
-            double e = this.dragon.head.getY(0.5);
-            double f = this.dragon.head.getZ();
+            Vec3 look = this.dragon.getHeadLookVector(1.0F).normalize();
+            look.yRot((float) (-Math.PI / 4));
+            double particleX = this.dragon.head.getX();
+            double particleY = this.dragon.head.getY(0.5);
+            double particleZ = this.dragon.head.getZ();
 
             for (int i = 0; i < 8; i++) {
-                double g = d + this.dragon.getRandom().nextGaussian() / 2.0;
-                double h = e + this.dragon.getRandom().nextGaussian() / 2.0;
-                double j = f + this.dragon.getRandom().nextGaussian() / 2.0;
+                double px = particleX + this.dragon.getRandom().nextGaussian() / 2.0;
+                double py = particleY + this.dragon.getRandom().nextGaussian() / 2.0;
+                double pz = particleZ + this.dragon.getRandom().nextGaussian() / 2.0;
 
-                for (int k = 0; k < 6; k++) {
+                for (int j = 0; j < 6; j++) {
                     this.dragon
                         .level()
                         .addParticle(
-                            PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F), g, h, j, -vec3.x * 0.08F * k, -vec3.y * 0.6F, -vec3.z * 0.08F * k
+                            PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F), px, py, pz, -look.x * 0.08F * j, -look.y * 0.6F, -look.z * 0.08F * j
                         );
                 }
 
-                vec3.yRot((float) (Math.PI / 16));
+                look.yRot((float) (Math.PI / 16));
             }
         }
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
+    public void doServerTick(final ServerLevel level) {
         this.flameTicks++;
         if (this.flameTicks >= 200) {
             if (this.flameCount >= 4) {
@@ -62,32 +62,32 @@ public class DragonSittingFlamingPhase extends AbstractDragonSittingPhase {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_SCANNING);
             }
         } else if (this.flameTicks == 10) {
-            Vec3 vec3 = new Vec3(this.dragon.head.getX() - this.dragon.getX(), 0.0, this.dragon.head.getZ() - this.dragon.getZ()).normalize();
-            float f = 5.0F;
-            double d = this.dragon.head.getX() + vec3.x * 5.0 / 2.0;
-            double e = this.dragon.head.getZ() + vec3.z * 5.0 / 2.0;
-            double g = this.dragon.head.getY(0.5);
-            double h = g;
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(d, h, e);
+            Vec3 look = new Vec3(this.dragon.head.getX() - this.dragon.getX(), 0.0, this.dragon.head.getZ() - this.dragon.getZ()).normalize();
+            float radius = 5.0F;
+            double x = this.dragon.head.getX() + look.x * 5.0 / 2.0;
+            double z = this.dragon.head.getZ() + look.z * 5.0 / 2.0;
+            double initialY = this.dragon.head.getY(0.5);
+            double y = initialY;
+            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, y, z);
 
-            while (serverLevel.isEmptyBlock(mutableBlockPos)) {
-                if (--h < 0.0) {
-                    h = g;
+            while (level.isEmptyBlock(pos)) {
+                if (--y < 0.0) {
+                    y = initialY;
                     break;
                 }
 
-                mutableBlockPos.set(d, h, e);
+                pos.set(x, y, z);
             }
 
-            h = Mth.floor(h) + 1;
-            this.flame = new AreaEffectCloud(serverLevel, d, h, e);
+            y = Mth.floor(y) + 1;
+            this.flame = new AreaEffectCloud(level, x, y, z);
             this.flame.setOwner(this.dragon);
             this.flame.setRadius(5.0F);
             this.flame.setDuration(200);
             this.flame.setCustomParticle(PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F));
             this.flame.setPotionDurationScale(0.25F);
             this.flame.addEffect(new MobEffectInstance(MobEffects.INSTANT_DAMAGE));
-            serverLevel.addFreshEntity(this.flame);
+            level.addFreshEntity(this.flame);
         }
     }
 

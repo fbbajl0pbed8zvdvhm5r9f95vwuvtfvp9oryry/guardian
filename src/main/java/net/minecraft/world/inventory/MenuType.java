@@ -26,7 +26,7 @@ public class MenuType<T extends AbstractContainerMenu> implements FeatureElement
     public static final MenuType<FurnaceMenu> FURNACE = register("furnace", FurnaceMenu::new);
     public static final MenuType<GrindstoneMenu> GRINDSTONE = register("grindstone", GrindstoneMenu::new);
     public static final MenuType<HopperMenu> HOPPER = register("hopper", HopperMenu::new);
-    public static final MenuType<LecternMenu> LECTERN = register("lectern", (i, inventory) -> new LecternMenu(i));
+    public static final MenuType<LecternMenu> LECTERN = register("lectern", (containerId, inventory) -> new LecternMenu(containerId));
     public static final MenuType<LoomMenu> LOOM = register("loom", LoomMenu::new);
     public static final MenuType<MerchantMenu> MERCHANT = register("merchant", MerchantMenu::new);
     public static final MenuType<ShulkerBoxMenu> SHULKER_BOX = register("shulker_box", ShulkerBoxMenu::new);
@@ -37,21 +37,23 @@ public class MenuType<T extends AbstractContainerMenu> implements FeatureElement
     private final FeatureFlagSet requiredFeatures;
     private final MenuType.MenuSupplier<T> constructor;
 
-    private static <T extends AbstractContainerMenu> MenuType<T> register(String string, MenuType.MenuSupplier<T> menuSupplier) {
-        return Registry.register(BuiltInRegistries.MENU, string, new MenuType<>(menuSupplier, FeatureFlags.VANILLA_SET));
+    private static <T extends AbstractContainerMenu> MenuType<T> register(final String name, final MenuType.MenuSupplier<T> constructor) {
+        return Registry.register(BuiltInRegistries.MENU, name, new MenuType<>(constructor, FeatureFlags.VANILLA_SET));
     }
 
-    private static <T extends AbstractContainerMenu> MenuType<T> register(String string, MenuType.MenuSupplier<T> menuSupplier, FeatureFlag... featureFlags) {
-        return Registry.register(BuiltInRegistries.MENU, string, new MenuType<>(menuSupplier, FeatureFlags.REGISTRY.subset(featureFlags)));
+    private static <T extends AbstractContainerMenu> MenuType<T> register(
+        final String name, final MenuType.MenuSupplier<T> constructor, final FeatureFlag... flags
+    ) {
+        return Registry.register(BuiltInRegistries.MENU, name, new MenuType<>(constructor, FeatureFlags.REGISTRY.subset(flags)));
     }
 
-    private MenuType(MenuType.MenuSupplier<T> menuSupplier, FeatureFlagSet featureFlagSet) {
-        this.constructor = menuSupplier;
-        this.requiredFeatures = featureFlagSet;
+    private MenuType(final MenuType.MenuSupplier<T> constructor, final FeatureFlagSet requiredFeatures) {
+        this.constructor = constructor;
+        this.requiredFeatures = requiredFeatures;
     }
 
-    public T create(int i, Inventory inventory) {
-        return this.constructor.create(i, inventory);
+    public T create(final int containerId, final Inventory inventory) {
+        return this.constructor.create(containerId, inventory);
     }
 
     @Override
@@ -59,8 +61,8 @@ public class MenuType<T extends AbstractContainerMenu> implements FeatureElement
         return this.requiredFeatures;
     }
 
-    interface MenuSupplier<T extends AbstractContainerMenu> {
-        T create(int i, Inventory inventory);
+    private interface MenuSupplier<T extends AbstractContainerMenu> {
+        T create(int containerId, Inventory inventory);
     }
 }
 

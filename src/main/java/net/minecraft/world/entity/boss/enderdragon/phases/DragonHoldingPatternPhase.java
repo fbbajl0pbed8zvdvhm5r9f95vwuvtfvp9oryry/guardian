@@ -20,8 +20,8 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
     private @Nullable Vec3 targetLocation;
     private boolean clockwise;
 
-    public DragonHoldingPatternPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonHoldingPatternPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
@@ -30,10 +30,10 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
-        double d = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
-        if (d < 100.0 || d > 22500.0 || this.dragon.horizontalCollision || this.dragon.verticalCollision) {
-            this.findNewTarget(serverLevel);
+    public void doServerTick(final ServerLevel level) {
+        double distToTarget = this.targetLocation == null ? 0.0 : this.targetLocation.distanceToSqr(this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
+        if (distToTarget < 100.0 || distToTarget > 22500.0 || this.dragon.horizontalCollision || this.dragon.verticalCollision) {
+            this.findNewTarget(level);
         }
     }
 
@@ -48,57 +48,56 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
         return this.targetLocation;
     }
 
-    private void findNewTarget(ServerLevel serverLevel) {
+    private void findNewTarget(final ServerLevel level) {
         if (this.currentPath != null && this.currentPath.isDone()) {
-            BlockPos blockPos = serverLevel.getHeightmapPos(
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.dragon.getFightOrigin())
-            );
-            int i = this.dragon.getDragonFight() == null ? 0 : this.dragon.getDragonFight().getCrystalsAlive();
-            if (this.dragon.getRandom().nextInt(i + 3) == 0) {
+            BlockPos egg = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EndPodiumFeature.getLocation(this.dragon.getFightOrigin()));
+            int crystals = this.dragon.getDragonFight() == null ? 0 : this.dragon.getDragonFight().getCrystalsAlive();
+            if (this.dragon.getRandom().nextInt(crystals + 3) == 0) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.LANDING_APPROACH);
                 return;
             }
 
-            Player player = serverLevel.getNearestPlayer(NEW_TARGET_TARGETING, this.dragon, blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            double d;
-            if (player != null) {
-                d = blockPos.distToCenterSqr(player.position()) / 512.0;
+            Player playerNearestToEgg = level.getNearestPlayer(NEW_TARGET_TARGETING, this.dragon, egg.getX(), egg.getY(), egg.getZ());
+            double distSqr;
+            if (playerNearestToEgg != null) {
+                distSqr = egg.distToCenterSqr(playerNearestToEgg.position()) / 512.0;
             } else {
-                d = 64.0;
+                distSqr = 64.0;
             }
 
-            if (player != null && (this.dragon.getRandom().nextInt((int)(d + 2.0)) == 0 || this.dragon.getRandom().nextInt(i + 2) == 0)) {
-                this.strafePlayer(player);
+            if (playerNearestToEgg != null
+                && (this.dragon.getRandom().nextInt((int)(distSqr + 2.0)) == 0 || this.dragon.getRandom().nextInt(crystals + 2) == 0)) {
+                this.strafePlayer(playerNearestToEgg);
                 return;
             }
         }
 
         if (this.currentPath == null || this.currentPath.isDone()) {
-            int j = this.dragon.findClosestNode();
-            int k = j;
+            int currentNodeIndex = this.dragon.findClosestNode();
+            int targetNodeIndex = currentNodeIndex;
             if (this.dragon.getRandom().nextInt(8) == 0) {
                 this.clockwise = !this.clockwise;
-                k += 6;
+                targetNodeIndex += 6;
             }
 
             if (this.clockwise) {
-                k++;
+                targetNodeIndex++;
             } else {
-                k--;
+                targetNodeIndex--;
             }
 
             if (this.dragon.getDragonFight() != null && this.dragon.getDragonFight().getCrystalsAlive() >= 0) {
-                k %= 12;
-                if (k < 0) {
-                    k += 12;
+                targetNodeIndex %= 12;
+                if (targetNodeIndex < 0) {
+                    targetNodeIndex += 12;
                 }
             } else {
-                k -= 12;
-                k &= 7;
-                k += 12;
+                targetNodeIndex -= 12;
+                targetNodeIndex &= 7;
+                targetNodeIndex += 12;
             }
 
-            this.currentPath = this.dragon.findPath(j, k, null);
+            this.currentPath = this.dragon.findPath(currentNodeIndex, targetNodeIndex, null);
             if (this.currentPath != null) {
                 this.currentPath.advance();
             }
@@ -107,29 +106,29 @@ public class DragonHoldingPatternPhase extends AbstractDragonPhaseInstance {
         this.navigateToNextPathNode();
     }
 
-    private void strafePlayer(Player player) {
+    private void strafePlayer(final Player playerNearestToEgg) {
         this.dragon.getPhaseManager().setPhase(EnderDragonPhase.STRAFE_PLAYER);
-        this.dragon.getPhaseManager().getPhase(EnderDragonPhase.STRAFE_PLAYER).setTarget(player);
+        this.dragon.getPhaseManager().getPhase(EnderDragonPhase.STRAFE_PLAYER).setTarget(playerNearestToEgg);
     }
 
     private void navigateToNextPathNode() {
         if (this.currentPath != null && !this.currentPath.isDone()) {
-            Vec3i vec3i = this.currentPath.getNextNodePos();
+            Vec3i current = this.currentPath.getNextNodePos();
             this.currentPath.advance();
-            double d = vec3i.getX();
-            double e = vec3i.getZ();
+            double xTarget = current.getX();
+            double zTarget = current.getZ();
 
-            double f;
+            double yTarget;
             do {
-                f = vec3i.getY() + this.dragon.getRandom().nextFloat() * 20.0F;
-            } while (f < vec3i.getY());
+                yTarget = current.getY() + this.dragon.getRandom().nextFloat() * 20.0F;
+            } while (yTarget < current.getY());
 
-            this.targetLocation = new Vec3(d, f, e);
+            this.targetLocation = new Vec3(xTarget, yTarget, zTarget);
         }
     }
 
     @Override
-    public void onCrystalDestroyed(EndCrystal endCrystal, BlockPos blockPos, DamageSource damageSource, @Nullable Player player) {
+    public void onCrystalDestroyed(final EndCrystal crystal, final BlockPos pos, final DamageSource source, final @Nullable Player player) {
         if (player != null && this.dragon.canAttack(player)) {
             this.strafePlayer(player);
         }

@@ -14,141 +14,120 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.VegetationPatchConfiguration;
 
 public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration> {
-    public VegetationPatchFeature(Codec<VegetationPatchConfiguration> codec) {
+    public VegetationPatchFeature(final Codec<VegetationPatchConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<VegetationPatchConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        VegetationPatchConfiguration vegetationPatchConfiguration = featurePlaceContext.config();
-        RandomSource randomSource = featurePlaceContext.random();
-        BlockPos blockPos = featurePlaceContext.origin();
-        Predicate<BlockState> predicate = blockState -> blockState.is(vegetationPatchConfiguration.replaceable);
-        int i = vegetationPatchConfiguration.xzRadius.sample(randomSource) + 1;
-        int j = vegetationPatchConfiguration.xzRadius.sample(randomSource) + 1;
-        Set<BlockPos> set = this.placeGroundPatch(worldGenLevel, vegetationPatchConfiguration, randomSource, blockPos, predicate, i, j);
-        this.distributeVegetation(featurePlaceContext, worldGenLevel, vegetationPatchConfiguration, randomSource, set, i, j);
-        return !set.isEmpty();
+    public boolean place(final FeaturePlaceContext<VegetationPatchConfiguration> context) {
+        WorldGenLevel level = context.level();
+        VegetationPatchConfiguration config = context.config();
+        RandomSource random = context.random();
+        BlockPos origin = context.origin();
+        Predicate<BlockState> replaceable = s -> s.is(config.replaceable);
+        int xRadius = config.xzRadius.sample(random) + 1;
+        int zRadius = config.xzRadius.sample(random) + 1;
+        Set<BlockPos> surface = this.placeGroundPatch(level, config, random, origin, replaceable, xRadius, zRadius);
+        this.distributeVegetation(context, level, config, random, surface, xRadius, zRadius);
+        return !surface.isEmpty();
     }
 
     protected Set<BlockPos> placeGroundPatch(
-        WorldGenLevel worldGenLevel,
-        VegetationPatchConfiguration vegetationPatchConfiguration,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        Predicate<BlockState> predicate,
-        int i,
-        int j
+        final WorldGenLevel level,
+        final VegetationPatchConfiguration config,
+        final RandomSource random,
+        final BlockPos origin,
+        final Predicate<BlockState> replaceable,
+        final int xRadius,
+        final int zRadius
     ) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        BlockPos.MutableBlockPos mutableBlockPos2 = mutableBlockPos.mutable();
-        Direction direction = vegetationPatchConfiguration.surface.getDirection();
-        Direction direction2 = direction.getOpposite();
-        Set<BlockPos> set = new HashSet<>();
+        BlockPos.MutableBlockPos pos = origin.mutable();
+        BlockPos.MutableBlockPos belowPos = pos.mutable();
+        Direction inwards = config.surface.getDirection();
+        Direction outwards = inwards.getOpposite();
+        Set<BlockPos> surface = new HashSet<>();
 
-        for (int k = -i; k <= i; k++) {
-            boolean bl = k == -i || k == i;
+        for (int dx = -xRadius; dx <= xRadius; dx++) {
+            boolean isXEdge = dx == -xRadius || dx == xRadius;
 
-            for (int l = -j; l <= j; l++) {
-                boolean bl2 = l == -j || l == j;
-                boolean bl3 = bl || bl2;
-                boolean bl4 = bl && bl2;
-                boolean bl5 = bl3 && !bl4;
-                if (!bl4
-                    && (
-                        !bl5
-                            || vegetationPatchConfiguration.extraEdgeColumnChance != 0.0F
-                                && !(randomSource.nextFloat() > vegetationPatchConfiguration.extraEdgeColumnChance)
-                    )) {
-                    mutableBlockPos.setWithOffset(blockPos, k, 0, l);
+            for (int dz = -zRadius; dz <= zRadius; dz++) {
+                boolean isZEdge = dz == -zRadius || dz == zRadius;
+                boolean isEdge = isXEdge || isZEdge;
+                boolean isCorner = isXEdge && isZEdge;
+                boolean isEdgeButNotCorner = isEdge && !isCorner;
+                if (!isCorner && (!isEdgeButNotCorner || config.extraEdgeColumnChance != 0.0F && !(random.nextFloat() > config.extraEdgeColumnChance))) {
+                    pos.setWithOffset(origin, dx, 0, dz);
 
-                    for (int m = 0;
-                        worldGenLevel.isStateAtPosition(mutableBlockPos, BlockBehaviour.BlockStateBase::isAir)
-                            && m < vegetationPatchConfiguration.verticalRange;
-                        m++
-                    ) {
-                        mutableBlockPos.move(direction);
+                    for (int offset = 0; level.isStateAtPosition(pos, BlockBehaviour.BlockStateBase::isAir) && offset < config.verticalRange; offset++) {
+                        pos.move(inwards);
                     }
 
-                    for (int var25 = 0;
-                        worldGenLevel.isStateAtPosition(mutableBlockPos, blockStatex -> !blockStatex.isAir())
-                            && var25 < vegetationPatchConfiguration.verticalRange;
-                        var25++
-                    ) {
-                        mutableBlockPos.move(direction2);
+                    for (int var25 = 0; level.isStateAtPosition(pos, s -> !s.isAir()) && var25 < config.verticalRange; var25++) {
+                        pos.move(outwards);
                     }
 
-                    mutableBlockPos2.setWithOffset(mutableBlockPos, vegetationPatchConfiguration.surface.getDirection());
-                    BlockState blockState = worldGenLevel.getBlockState(mutableBlockPos2);
-                    if (worldGenLevel.isEmptyBlock(mutableBlockPos)
-                        && blockState.isFaceSturdy(worldGenLevel, mutableBlockPos2, vegetationPatchConfiguration.surface.getDirection().getOpposite())) {
-                        int n = vegetationPatchConfiguration.depth.sample(randomSource)
-                            + (
-                                vegetationPatchConfiguration.extraBottomBlockChance > 0.0F
-                                        && randomSource.nextFloat() < vegetationPatchConfiguration.extraBottomBlockChance
-                                    ? 1
-                                    : 0
-                            );
-                        BlockPos blockPos2 = mutableBlockPos2.immutable();
-                        boolean bl6 = this.placeGround(worldGenLevel, vegetationPatchConfiguration, predicate, randomSource, mutableBlockPos2, n);
-                        if (bl6) {
-                            set.add(blockPos2);
+                    belowPos.setWithOffset(pos, config.surface.getDirection());
+                    BlockState belowState = level.getBlockState(belowPos);
+                    if (level.isEmptyBlock(pos) && belowState.isFaceSturdy(level, belowPos, config.surface.getDirection().getOpposite())) {
+                        int depth = config.depth.sample(random)
+                            + (config.extraBottomBlockChance > 0.0F && random.nextFloat() < config.extraBottomBlockChance ? 1 : 0);
+                        BlockPos groundPos = belowPos.immutable();
+                        boolean groundPlaced = this.placeGround(level, config, replaceable, random, belowPos, depth);
+                        if (groundPlaced) {
+                            surface.add(groundPos);
                         }
                     }
                 }
             }
         }
 
-        return set;
+        return surface;
     }
 
     protected void distributeVegetation(
-        FeaturePlaceContext<VegetationPatchConfiguration> featurePlaceContext,
-        WorldGenLevel worldGenLevel,
-        VegetationPatchConfiguration vegetationPatchConfiguration,
-        RandomSource randomSource,
-        Set<BlockPos> set,
-        int i,
-        int j
+        final FeaturePlaceContext<VegetationPatchConfiguration> context,
+        final WorldGenLevel level,
+        final VegetationPatchConfiguration config,
+        final RandomSource random,
+        final Set<BlockPos> surface,
+        final int xRadius,
+        final int zRadius
     ) {
-        for (BlockPos blockPos : set) {
-            if (vegetationPatchConfiguration.vegetationChance > 0.0F && randomSource.nextFloat() < vegetationPatchConfiguration.vegetationChance) {
-                this.placeVegetation(worldGenLevel, vegetationPatchConfiguration, featurePlaceContext.chunkGenerator(), randomSource, blockPos);
+        for (BlockPos surfacePos : surface) {
+            if (config.vegetationChance > 0.0F && random.nextFloat() < config.vegetationChance) {
+                this.placeVegetation(level, config, context.chunkGenerator(), random, surfacePos);
             }
         }
     }
 
     protected boolean placeVegetation(
-        WorldGenLevel worldGenLevel,
-        VegetationPatchConfiguration vegetationPatchConfiguration,
-        ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
-        BlockPos blockPos
+        final WorldGenLevel level,
+        final VegetationPatchConfiguration config,
+        final ChunkGenerator generator,
+        final RandomSource random,
+        final BlockPos vegetationPos
     ) {
-        return vegetationPatchConfiguration.vegetationFeature
-            .value()
-            .place(worldGenLevel, chunkGenerator, randomSource, blockPos.relative(vegetationPatchConfiguration.surface.getDirection().getOpposite()));
+        return config.vegetationFeature.value().place(level, generator, random, vegetationPos.relative(config.surface.getDirection().getOpposite()));
     }
 
     protected boolean placeGround(
-        WorldGenLevel worldGenLevel,
-        VegetationPatchConfiguration vegetationPatchConfiguration,
-        Predicate<BlockState> predicate,
-        RandomSource randomSource,
-        BlockPos.MutableBlockPos mutableBlockPos,
-        int i
+        final WorldGenLevel level,
+        final VegetationPatchConfiguration config,
+        final Predicate<BlockState> replaceable,
+        final RandomSource random,
+        final BlockPos.MutableBlockPos belowPos,
+        final int depth
     ) {
-        for (int j = 0; j < i; j++) {
-            BlockState blockState = vegetationPatchConfiguration.groundState.getState(randomSource, mutableBlockPos);
-            BlockState blockState2 = worldGenLevel.getBlockState(mutableBlockPos);
-            if (!blockState.is(blockState2.getBlock())) {
-                if (!predicate.test(blockState2)) {
-                    return j != 0;
+        for (int i = 0; i < depth; i++) {
+            BlockState stateToPlace = config.groundState.getState(random, belowPos);
+            BlockState belowState = level.getBlockState(belowPos);
+            if (!stateToPlace.is(belowState.getBlock())) {
+                if (!replaceable.test(belowState)) {
+                    return i != 0;
                 }
 
-                worldGenLevel.setBlock(mutableBlockPos, blockState, 2);
-                mutableBlockPos.move(vegetationPatchConfiguration.surface.getDirection());
+                level.setBlock(belowPos, stateToPlace, 2);
+                belowPos.move(config.surface.getDirection());
             }
         }
 

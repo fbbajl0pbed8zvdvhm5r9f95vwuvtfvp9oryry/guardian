@@ -4,12 +4,12 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 public class ShulkerBoxSlot extends Slot {
-    public ShulkerBoxSlot(Container container, int i, int j, int k) {
-        super(container, i, j, k);
+    public ShulkerBoxSlot(final Container container, final int slot, final int x, final int y) {
+        super(container, slot, x, y);
     }
 
     @Override
-    public boolean mayPlace(ItemStack itemStack) {
+    public boolean mayPlace(final ItemStack itemStack) {
         return itemStack.getItem().canFitInsideContainerItems();
     }
 }

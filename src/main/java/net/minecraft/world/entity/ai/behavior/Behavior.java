@@ -15,18 +15,18 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
     private final int minDuration;
     private final int maxDuration;
 
-    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map) {
-        this(map, 60);
+    public Behavior(final Map<MemoryModuleType<?>, MemoryStatus> entryCondition) {
+        this(entryCondition, 60);
     }
 
-    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map, int i) {
-        this(map, i, i);
+    public Behavior(final Map<MemoryModuleType<?>, MemoryStatus> entryCondition, final int timeOutDuration) {
+        this(entryCondition, timeOutDuration, timeOutDuration);
     }
 
-    public Behavior(Map<MemoryModuleType<?>, MemoryStatus> map, int i, int j) {
-        this.minDuration = i;
-        this.maxDuration = j;
-        this.entryCondition = map;
+    public Behavior(final Map<MemoryModuleType<?>, MemoryStatus> entryCondition, final int minDuration, final int maxDuration) {
+        this.minDuration = minDuration;
+        this.maxDuration = maxDuration;
+        this.entryCondition = entryCondition;
     }
 
     @Override
@@ -35,51 +35,51 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
     }
 
     @Override
-    public final boolean tryStart(ServerLevel serverLevel, E livingEntity, long l) {
-        if (this.hasRequiredMemories(livingEntity) && this.checkExtraStartConditions(serverLevel, livingEntity)) {
+    public final boolean tryStart(final ServerLevel level, final E body, final long timestamp) {
+        if (this.hasRequiredMemories(body) && this.checkExtraStartConditions(level, body)) {
             this.status = Behavior.Status.RUNNING;
-            int i = this.minDuration + serverLevel.getRandom().nextInt(this.maxDuration + 1 - this.minDuration);
-            this.endTimestamp = l + i;
-            this.start(serverLevel, livingEntity, l);
+            int duration = this.minDuration + level.getRandom().nextInt(this.maxDuration + 1 - this.minDuration);
+            this.endTimestamp = timestamp + duration;
+            this.start(level, body, timestamp);
             return true;
         } else {
             return false;
         }
     }
 
-    protected void start(ServerLevel serverLevel, E livingEntity, long l) {
+    protected void start(final ServerLevel level, final E body, final long timestamp) {
     }
 
     @Override
-    public final void tickOrStop(ServerLevel serverLevel, E livingEntity, long l) {
-        if (!this.timedOut(l) && this.canStillUse(serverLevel, livingEntity, l)) {
-            this.tick(serverLevel, livingEntity, l);
+    public final void tickOrStop(final ServerLevel level, final E body, final long timestamp) {
+        if (!this.timedOut(timestamp) && this.canStillUse(level, body, timestamp)) {
+            this.tick(level, body, timestamp);
         } else {
-            this.doStop(serverLevel, livingEntity, l);
+            this.doStop(level, body, timestamp);
         }
     }
 
-    protected void tick(ServerLevel serverLevel, E livingEntity, long l) {
+    protected void tick(final ServerLevel level, final E body, final long timestamp) {
     }
 
     @Override
-    public final void doStop(ServerLevel serverLevel, E livingEntity, long l) {
+    public final void doStop(final ServerLevel level, final E body, final long timestamp) {
         this.status = Behavior.Status.STOPPED;
-        this.stop(serverLevel, livingEntity, l);
+        this.stop(level, body, timestamp);
     }
 
-    protected void stop(ServerLevel serverLevel, E livingEntity, long l) {
+    protected void stop(final ServerLevel level, final E body, final long timestamp) {
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, E livingEntity, long l) {
+    protected boolean canStillUse(final ServerLevel level, final E body, final long timestamp) {
         return false;
     }
 
-    protected boolean timedOut(long l) {
-        return l > this.endTimestamp;
+    protected boolean timedOut(final long timestamp) {
+        return timestamp > this.endTimestamp;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, E livingEntity) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final E body) {
         return true;
     }
 
@@ -88,11 +88,11 @@ public abstract class Behavior<E extends LivingEntity> implements BehaviorContro
         return this.getClass().getSimpleName();
     }
 
-    protected boolean hasRequiredMemories(E livingEntity) {
+    protected boolean hasRequiredMemories(final E body) {
         for (Entry<MemoryModuleType<?>, MemoryStatus> entry : this.entryCondition.entrySet()) {
-            MemoryModuleType<?> memoryModuleType = entry.getKey();
-            MemoryStatus memoryStatus = entry.getValue();
-            if (!livingEntity.getBrain().checkMemory(memoryModuleType, memoryStatus)) {
+            MemoryModuleType<?> memoryType = entry.getKey();
+            MemoryStatus requiredStatus = entry.getValue();
+            if (!body.getBrain().checkMemory(memoryType, requiredStatus)) {
                 return false;
             }
         }

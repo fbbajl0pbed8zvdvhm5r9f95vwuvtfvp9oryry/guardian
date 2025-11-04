@@ -11,7 +11,7 @@ import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -26,16 +26,14 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
-    private static final ResourceLocation ERROR_SPRITE = ResourceLocation.withDefaultNamespace("container/smithing/error");
-    private static final ResourceLocation EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM = ResourceLocation.withDefaultNamespace(
-        "container/slot/smithing_template_armor_trim"
-    );
-    private static final ResourceLocation EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE = ResourceLocation.withDefaultNamespace(
+    private static final Identifier ERROR_SPRITE = Identifier.withDefaultNamespace("container/smithing/error");
+    private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM = Identifier.withDefaultNamespace("container/slot/smithing_template_armor_trim");
+    private static final Identifier EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE = Identifier.withDefaultNamespace(
         "container/slot/smithing_template_netherite_upgrade"
     );
     private static final Component MISSING_TEMPLATE_TOOLTIP = Component.translatable("container.upgrade.missing_template_tooltip");
     private static final Component ERROR_TOOLTIP = Component.translatable("container.upgrade.error_tooltip");
-    private static final List<ResourceLocation> EMPTY_SLOT_SMITHING_TEMPLATES = List.of(
+    private static final List<Identifier> EMPTY_SLOT_SMITHING_TEMPLATES = List.of(
         EMPTY_SLOT_SMITHING_TEMPLATE_ARMOR_TRIM, EMPTY_SLOT_SMITHING_TEMPLATE_NETHERITE_UPGRADE
     );
     private static final int TITLE_LABEL_X = 44;
@@ -59,8 +57,8 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     private final CyclingSlotBackground additionalIcon = new CyclingSlotBackground(2);
     private final ArmorStandRenderState armorStandPreview = new ArmorStandRenderState();
 
-    public SmithingScreen(SmithingMenu smithingMenu, Inventory inventory, Component component) {
-        super(smithingMenu, inventory, component, ResourceLocation.withDefaultNamespace("textures/gui/container/smithing.png"));
+    public SmithingScreen(final SmithingMenu menu, final Inventory inventory, final Component title) {
+        super(menu, inventory, title, Identifier.withDefaultNamespace("textures/gui/container/smithing.png"));
         this.titleLabelX = 44;
         this.titleLabelY = 15;
         this.armorStandPreview.entityType = EntityType.ARMOR_STAND;
@@ -78,46 +76,46 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     @Override
     public void containerTick() {
         super.containerTick();
-        Optional<SmithingTemplateItem> optional = this.getTemplateItem();
+        Optional<SmithingTemplateItem> template = this.getTemplateItem();
         this.templateIcon.tick(EMPTY_SLOT_SMITHING_TEMPLATES);
-        this.baseIcon.tick(optional.map(SmithingTemplateItem::getBaseSlotEmptyIcons).orElse(List.of()));
-        this.additionalIcon.tick(optional.map(SmithingTemplateItem::getAdditionalSlotEmptyIcons).orElse(List.of()));
+        this.baseIcon.tick(template.map(SmithingTemplateItem::getBaseSlotEmptyIcons).orElse(List.of()));
+        this.additionalIcon.tick(template.map(SmithingTemplateItem::getAdditionalSlotEmptyIcons).orElse(List.of()));
     }
 
     private Optional<SmithingTemplateItem> getTemplateItem() {
-        ItemStack itemStack = this.menu.getSlot(0).getItem();
-        return !itemStack.isEmpty() && itemStack.getItem() instanceof SmithingTemplateItem smithingTemplateItem
-            ? Optional.of(smithingTemplateItem)
+        ItemStack templateSlotItem = this.menu.getSlot(0).getItem();
+        return !templateSlotItem.isEmpty() && templateSlotItem.getItem() instanceof SmithingTemplateItem templateItem
+            ? Optional.of(templateItem)
             : Optional.empty();
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        this.renderOnboardingTooltips(guiGraphics, i, j);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        this.renderOnboardingTooltips(graphics, mouseX, mouseY);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        super.renderBg(guiGraphics, f, i, j);
-        this.templateIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
-        this.baseIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
-        this.additionalIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
-        int k = this.leftPos + 121;
-        int l = this.topPos + 20;
-        int m = this.leftPos + 161;
-        int n = this.topPos + 80;
-        guiGraphics.submitEntityRenderState(this.armorStandPreview, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE, null, k, l, m, n);
+    protected void renderBg(final GuiGraphics graphics, final float a, final int xMouse, final int yMouse) {
+        super.renderBg(graphics, a, xMouse, yMouse);
+        this.templateIcon.render(this.menu, graphics, a, this.leftPos, this.topPos);
+        this.baseIcon.render(this.menu, graphics, a, this.leftPos, this.topPos);
+        this.additionalIcon.render(this.menu, graphics, a, this.leftPos, this.topPos);
+        int x0 = this.leftPos + 121;
+        int y0 = this.topPos + 20;
+        int x1 = this.leftPos + 161;
+        int y1 = this.topPos + 80;
+        graphics.submitEntityRenderState(this.armorStandPreview, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE, null, x0, y0, x1, y1);
     }
 
     @Override
-    public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
-        if (i == 3) {
+    public void slotChanged(final AbstractContainerMenu container, final int slotIndex, final ItemStack itemStack) {
+        if (slotIndex == 3) {
             this.updateArmorStandPreview(itemStack);
         }
     }
 
-    private void updateArmorStandPreview(ItemStack itemStack) {
+    private void updateArmorStandPreview(final ItemStack itemStack) {
         this.armorStandPreview.leftHandItemStack = ItemStack.EMPTY;
         this.armorStandPreview.leftHandItemState.clear();
         this.armorStandPreview.headEquipment = ItemStack.EMPTY;
@@ -127,9 +125,9 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         this.armorStandPreview.feetEquipment = ItemStack.EMPTY;
         if (!itemStack.isEmpty()) {
             Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
-            EquipmentSlot equipmentSlot = equippable != null ? equippable.slot() : null;
+            EquipmentSlot slot = equippable != null ? equippable.slot() : null;
             ItemModelResolver itemModelResolver = this.minecraft.getItemModelResolver();
-            switch (equipmentSlot) {
+            switch (slot) {
                 case HEAD:
                     if (HumanoidArmorLayer.shouldRender(itemStack, EquipmentSlot.HEAD)) {
                         this.armorStandPreview.headEquipment = itemStack.copy();
@@ -157,35 +155,35 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     }
 
     @Override
-    protected void renderErrorIcon(GuiGraphics guiGraphics, int i, int j) {
+    protected void renderErrorIcon(final GuiGraphics graphics, final int xo, final int yo) {
         if (this.hasRecipeError()) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, i + 65, j + 46, 28, 21);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, xo + 65, yo + 46, 28, 21);
         }
     }
 
-    private void renderOnboardingTooltips(GuiGraphics guiGraphics, int i, int j) {
-        Optional<Component> optional = Optional.empty();
-        if (this.hasRecipeError() && this.isHovering(65, 46, 28, 21, i, j)) {
-            optional = Optional.of(ERROR_TOOLTIP);
+    private void renderOnboardingTooltips(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        Optional<Component> tooltip = Optional.empty();
+        if (this.hasRecipeError() && this.isHovering(65, 46, 28, 21, mouseX, mouseY)) {
+            tooltip = Optional.of(ERROR_TOOLTIP);
         }
 
         if (this.hoveredSlot != null) {
-            ItemStack itemStack = this.menu.getSlot(0).getItem();
-            ItemStack itemStack2 = this.hoveredSlot.getItem();
-            if (itemStack.isEmpty()) {
+            ItemStack template = this.menu.getSlot(0).getItem();
+            ItemStack hoveredStack = this.hoveredSlot.getItem();
+            if (template.isEmpty()) {
                 if (this.hoveredSlot.index == 0) {
-                    optional = Optional.of(MISSING_TEMPLATE_TOOLTIP);
+                    tooltip = Optional.of(MISSING_TEMPLATE_TOOLTIP);
                 }
-            } else if (itemStack.getItem() instanceof SmithingTemplateItem smithingTemplateItem && itemStack2.isEmpty()) {
+            } else if (template.getItem() instanceof SmithingTemplateItem templateItem && hoveredStack.isEmpty()) {
                 if (this.hoveredSlot.index == 1) {
-                    optional = Optional.of(smithingTemplateItem.getBaseSlotDescription());
+                    tooltip = Optional.of(templateItem.getBaseSlotDescription());
                 } else if (this.hoveredSlot.index == 2) {
-                    optional = Optional.of(smithingTemplateItem.getAdditionSlotDescription());
+                    tooltip = Optional.of(templateItem.getAdditionSlotDescription());
                 }
             }
         }
 
-        optional.ifPresent(component -> guiGraphics.setTooltipForNextFrame(this.font, this.font.split(component, 115), i, j));
+        tooltip.ifPresent(component -> graphics.setTooltipForNextFrame(this.font, this.font.split(component, 115), mouseX, mouseY));
     }
 
     private boolean hasRecipeError() {

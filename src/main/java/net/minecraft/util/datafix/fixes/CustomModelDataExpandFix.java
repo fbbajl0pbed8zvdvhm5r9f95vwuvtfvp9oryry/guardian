@@ -9,19 +9,19 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 public class CustomModelDataExpandFix extends DataFix {
-    public CustomModelDataExpandFix(Schema schema) {
-        super(schema, false);
+    public CustomModelDataExpandFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.DATA_COMPONENTS);
+        Type<?> componentsType = this.getInputSchema().getType(References.DATA_COMPONENTS);
         return this.fixTypeEverywhereTyped(
             "Custom Model Data expansion",
-            type,
-            typed -> typed.update(DSL.remainderFinder(), dynamic -> dynamic.update("minecraft:custom_model_data", dynamicx -> {
-                float f = dynamicx.asNumber(0.0F).floatValue();
-                return dynamicx.createMap(Map.of(dynamicx.createString("floats"), dynamicx.createList(Stream.of(dynamicx.createFloat(f)))));
+            componentsType,
+            component -> component.update(DSL.remainderFinder(), tag -> tag.update("minecraft:custom_model_data", cmd -> {
+                float currentValue = cmd.asNumber(0.0F).floatValue();
+                return cmd.createMap(Map.of(cmd.createString("floats"), cmd.createList(Stream.of(cmd.createFloat(currentValue)))));
             }))
         );
     }

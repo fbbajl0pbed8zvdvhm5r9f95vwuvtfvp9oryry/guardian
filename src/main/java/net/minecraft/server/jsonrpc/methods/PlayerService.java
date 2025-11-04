@@ -14,26 +14,26 @@ import org.jspecify.annotations.Nullable;
 public class PlayerService {
     private static final Component DEFAULT_KICK_MESSAGE = Component.translatable("multiplayer.disconnect.kicked");
 
-    public static List<PlayerDto> get(MinecraftApi minecraftApi) {
+    public static List<PlayerDto> get(final MinecraftApi minecraftApi) {
         return minecraftApi.playerListService().getPlayers().stream().map(PlayerDto::from).toList();
     }
 
-    public static List<PlayerDto> kick(MinecraftApi minecraftApi, List<PlayerService.KickDto> list, ClientInfo clientInfo) {
-        List<PlayerDto> list2 = new ArrayList<>();
+    public static List<PlayerDto> kick(final MinecraftApi minecraftApi, final List<PlayerService.KickDto> kick, final ClientInfo clientInfo) {
+        List<PlayerDto> kicked = new ArrayList<>();
 
-        for (PlayerService.KickDto kickDto : list) {
+        for (PlayerService.KickDto kickDto : kick) {
             ServerPlayer serverPlayer = getServerPlayer(minecraftApi, kickDto.player());
             if (serverPlayer != null) {
                 minecraftApi.playerListService().remove(serverPlayer, clientInfo);
                 serverPlayer.connection.disconnect(kickDto.message.flatMap(Message::asComponent).orElse(DEFAULT_KICK_MESSAGE));
-                list2.add(kickDto.player());
+                kicked.add(kickDto.player());
             }
         }
 
-        return list2;
+        return kicked;
     }
 
-    private static @Nullable ServerPlayer getServerPlayer(MinecraftApi minecraftApi, PlayerDto playerDto) {
+    private static @Nullable ServerPlayer getServerPlayer(final MinecraftApi minecraftApi, final PlayerDto playerDto) {
         if (playerDto.id().isPresent()) {
             return minecraftApi.playerListService().getPlayer(playerDto.id().get());
         } else {
@@ -43,11 +43,11 @@ public class PlayerService {
 
     public record KickDto(PlayerDto player, Optional<Message> message) {
         public static final MapCodec<PlayerService.KickDto> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     PlayerDto.CODEC.codec().fieldOf("player").forGetter(PlayerService.KickDto::player),
                     Message.CODEC.optionalFieldOf("message").forGetter(PlayerService.KickDto::message)
                 )
-                .apply(instance, PlayerService.KickDto::new)
+                .apply(i, PlayerService.KickDto::new)
         );
     }
 }

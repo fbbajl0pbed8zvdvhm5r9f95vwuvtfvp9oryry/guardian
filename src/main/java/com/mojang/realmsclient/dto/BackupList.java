@@ -13,24 +13,24 @@ import org.slf4j.Logger;
 public record BackupList(List<Backup> backups) {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static BackupList parse(String string) {
-        List<Backup> list = new ArrayList<>();
+    public static BackupList parse(final String json) {
+        List<Backup> backups = new ArrayList<>();
 
         try {
-            JsonElement jsonElement = LenientJsonParser.parse(string).getAsJsonObject().get("backups");
-            if (jsonElement.isJsonArray()) {
-                for (JsonElement jsonElement2 : jsonElement.getAsJsonArray()) {
-                    Backup backup = Backup.parse(jsonElement2);
-                    if (backup != null) {
-                        list.add(backup);
+            JsonElement node = LenientJsonParser.parse(json).getAsJsonObject().get("backups");
+            if (node.isJsonArray()) {
+                for (JsonElement element : node.getAsJsonArray()) {
+                    Backup entry = Backup.parse(element);
+                    if (entry != null) {
+                        backups.add(entry);
                     }
                 }
             }
-        } catch (Exception exception) {
-            LOGGER.error("Could not parse BackupList", exception);
+        } catch (Exception e) {
+            LOGGER.error("Could not parse BackupList", e);
         }
 
-        return new BackupList(list);
+        return new BackupList(backups);
     }
 }
 

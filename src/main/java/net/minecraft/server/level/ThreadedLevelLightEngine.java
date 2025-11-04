@@ -9,9 +9,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntSupplier;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.Util;
 import net.minecraft.util.thread.ConsecutiveExecutor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
@@ -34,11 +34,15 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     private final AtomicBoolean scheduled = new AtomicBoolean();
 
     public ThreadedLevelLightEngine(
-        LightChunkGetter lightChunkGetter, ChunkMap chunkMap, boolean bl, ConsecutiveExecutor consecutiveExecutor, ChunkTaskDispatcher chunkTaskDispatcher
+        final LightChunkGetter lightChunkGetter,
+        final ChunkMap chunkMap,
+        final boolean hasSkyLight,
+        final ConsecutiveExecutor consecutiveExecutor,
+        final ChunkTaskDispatcher taskDispatcher
     ) {
-        super(lightChunkGetter, true, bl);
+        super(lightChunkGetter, true, hasSkyLight);
         this.chunkMap = chunkMap;
-        this.taskDispatcher = chunkTaskDispatcher;
+        this.taskDispatcher = taskDispatcher;
         this.consecutiveExecutor = consecutiveExecutor;
     }
 
@@ -52,134 +56,127 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     @Override
-    public void checkBlock(BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.immutable();
+    public void checkBlock(final BlockPos pos) {
+        BlockPos immutable = pos.immutable();
         this.addTask(
-            SectionPos.blockToSectionCoord(blockPos.getX()),
-            SectionPos.blockToSectionCoord(blockPos.getZ()),
+            SectionPos.blockToSectionCoord(pos.getX()),
+            SectionPos.blockToSectionCoord(pos.getZ()),
             ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.checkBlock(blockPos2), () -> "checkBlock " + blockPos2)
+            Util.name(() -> super.checkBlock(immutable), () -> "checkBlock " + immutable)
         );
     }
 
-    protected void updateChunkStatus(ChunkPos chunkPos) {
-        this.addTask(chunkPos.x, chunkPos.z, () -> 0, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
-            super.retainData(chunkPos, false);
-            super.setLightEnabled(chunkPos, false);
+    protected void updateChunkStatus(final ChunkPos pos) {
+        this.addTask(pos.x, pos.z, () -> 0, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            super.retainData(pos, false);
+            super.setLightEnabled(pos, false);
 
-            for (int i = this.getMinLightSection(); i < this.getMaxLightSection(); i++) {
-                super.queueSectionData(LightLayer.BLOCK, SectionPos.of(chunkPos, i), null);
-                super.queueSectionData(LightLayer.SKY, SectionPos.of(chunkPos, i), null);
+            for (int sectionY = this.getMinLightSection(); sectionY < this.getMaxLightSection(); sectionY++) {
+                super.queueSectionData(LightLayer.BLOCK, SectionPos.of(pos, sectionY), null);
+                super.queueSectionData(LightLayer.SKY, SectionPos.of(pos, sectionY), null);
             }
 
-            for (int j = this.levelHeightAccessor.getMinSectionY(); j <= this.levelHeightAccessor.getMaxSectionY(); j++) {
-                super.updateSectionStatus(SectionPos.of(chunkPos, j), true);
+            for (int sectionY = this.levelHeightAccessor.getMinSectionY(); sectionY <= this.levelHeightAccessor.getMaxSectionY(); sectionY++) {
+                super.updateSectionStatus(SectionPos.of(pos, sectionY), true);
             }
-        }, () -> "updateChunkStatus " + chunkPos + " true"));
+        }, () -> "updateChunkStatus " + pos + " true"));
     }
 
     @Override
-    public void updateSectionStatus(SectionPos sectionPos, boolean bl) {
+    public void updateSectionStatus(final SectionPos pos, final boolean sectionEmpty) {
         this.addTask(
-            sectionPos.x(),
-            sectionPos.z(),
+            pos.x(),
+            pos.z(),
             () -> 0,
             ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.updateSectionStatus(sectionPos, bl), () -> "updateSectionStatus " + sectionPos + " " + bl)
+            Util.name(() -> super.updateSectionStatus(pos, sectionEmpty), () -> "updateSectionStatus " + pos + " " + sectionEmpty)
         );
     }
 
     @Override
-    public void propagateLightSources(ChunkPos chunkPos) {
+    public void propagateLightSources(final ChunkPos pos) {
         this.addTask(
-            chunkPos.x,
-            chunkPos.z,
+            pos.x, pos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> super.propagateLightSources(pos), () -> "propagateLight " + pos)
+        );
+    }
+
+    @Override
+    public void setLightEnabled(final ChunkPos pos, final boolean enable) {
+        this.addTask(
+            pos.x,
+            pos.z,
             ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.propagateLightSources(chunkPos), () -> "propagateLight " + chunkPos)
+            Util.name(() -> super.setLightEnabled(pos, enable), () -> "enableLight " + pos + " " + enable)
         );
     }
 
     @Override
-    public void setLightEnabled(ChunkPos chunkPos, boolean bl) {
+    public void queueSectionData(final LightLayer layer, final SectionPos pos, final @Nullable DataLayer data) {
         this.addTask(
-            chunkPos.x,
-            chunkPos.z,
-            ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.setLightEnabled(chunkPos, bl), () -> "enableLight " + chunkPos + " " + bl)
-        );
-    }
-
-    @Override
-    public void queueSectionData(LightLayer lightLayer, SectionPos sectionPos, @Nullable DataLayer dataLayer) {
-        this.addTask(
-            sectionPos.x(),
-            sectionPos.z(),
+            pos.x(),
+            pos.z(),
             () -> 0,
             ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.queueSectionData(lightLayer, sectionPos, dataLayer), () -> "queueData " + sectionPos)
+            Util.name(() -> super.queueSectionData(layer, pos, data), () -> "queueData " + pos)
         );
     }
 
-    private void addTask(int i, int j, ThreadedLevelLightEngine.TaskType taskType, Runnable runnable) {
-        this.addTask(i, j, this.chunkMap.getChunkQueueLevel(ChunkPos.asLong(i, j)), taskType, runnable);
+    private void addTask(final int chunkX, final int chunkZ, final ThreadedLevelLightEngine.TaskType type, final Runnable runnable) {
+        this.addTask(chunkX, chunkZ, this.chunkMap.getChunkQueueLevel(ChunkPos.asLong(chunkX, chunkZ)), type, runnable);
     }
 
-    private void addTask(int i, int j, IntSupplier intSupplier, ThreadedLevelLightEngine.TaskType taskType, Runnable runnable) {
+    private void addTask(final int chunkX, final int chunkZ, final IntSupplier level, final ThreadedLevelLightEngine.TaskType type, final Runnable runnable) {
         this.taskDispatcher.submit(() -> {
-            this.lightTasks.add(Pair.of(taskType, runnable));
+            this.lightTasks.add(Pair.of(type, runnable));
             if (this.lightTasks.size() >= 1000) {
                 this.runUpdate();
             }
-        }, ChunkPos.asLong(i, j), intSupplier);
+        }, ChunkPos.asLong(chunkX, chunkZ), level);
     }
 
     @Override
-    public void retainData(ChunkPos chunkPos, boolean bl) {
+    public void retainData(final ChunkPos pos, final boolean retain) {
         this.addTask(
-            chunkPos.x,
-            chunkPos.z,
-            () -> 0,
-            ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.retainData(chunkPos, bl), () -> "retainData " + chunkPos)
+            pos.x, pos.z, () -> 0, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> super.retainData(pos, retain), () -> "retainData " + pos)
         );
     }
 
-    public CompletableFuture<ChunkAccess> initializeLight(ChunkAccess chunkAccess, boolean bl) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
-            LevelChunkSection[] levelChunkSections = chunkAccess.getSections();
+    public CompletableFuture<ChunkAccess> initializeLight(final ChunkAccess chunk, final boolean lighted) {
+        ChunkPos pos = chunk.getPos();
+        this.addTask(pos.x, pos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            LevelChunkSection[] sections = chunk.getSections();
 
-            for (int i = 0; i < chunkAccess.getSectionsCount(); i++) {
-                LevelChunkSection levelChunkSection = levelChunkSections[i];
-                if (!levelChunkSection.hasOnlyAir()) {
-                    int j = this.levelHeightAccessor.getSectionYFromSectionIndex(i);
-                    super.updateSectionStatus(SectionPos.of(chunkPos, j), false);
+            for (int sectionIndex = 0; sectionIndex < chunk.getSectionsCount(); sectionIndex++) {
+                LevelChunkSection section = sections[sectionIndex];
+                if (!section.hasOnlyAir()) {
+                    int sectionY = this.levelHeightAccessor.getSectionYFromSectionIndex(sectionIndex);
+                    super.updateSectionStatus(SectionPos.of(pos, sectionY), false);
                 }
             }
-        }, () -> "initializeLight: " + chunkPos));
+        }, () -> "initializeLight: " + pos));
         return CompletableFuture.supplyAsync(() -> {
-            super.setLightEnabled(chunkPos, bl);
-            super.retainData(chunkPos, false);
-            return chunkAccess;
-        }, runnable -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable));
+            super.setLightEnabled(pos, lighted);
+            super.retainData(pos, false);
+            return chunk;
+        }, r -> this.addTask(pos.x, pos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, r));
     }
 
-    public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunkAccess, boolean bl) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        chunkAccess.setLightCorrect(false);
-        this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
-            if (!bl) {
-                super.propagateLightSources(chunkPos);
+    public CompletableFuture<ChunkAccess> lightChunk(final ChunkAccess centerChunk, final boolean lighted) {
+        ChunkPos pos = centerChunk.getPos();
+        centerChunk.setLightCorrect(false);
+        this.addTask(pos.x, pos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
+            if (!lighted) {
+                super.propagateLightSources(pos);
             }
 
             if (SharedConstants.DEBUG_VERBOSE_SERVER_EVENTS) {
-                LOGGER.debug("LIT {}", chunkPos);
+                LOGGER.debug("LIT {}", pos);
             }
-        }, () -> "lightChunk " + chunkPos + " " + bl));
+        }, () -> "lightChunk " + pos + " " + lighted));
         return CompletableFuture.supplyAsync(() -> {
-            chunkAccess.setLightCorrect(true);
-            return chunkAccess;
-        }, runnable -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable));
+            centerChunk.setLightCorrect(true);
+            return centerChunk;
+        }, r -> this.addTask(pos.x, pos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, r));
     }
 
     public void tryScheduleUpdate() {
@@ -192,35 +189,35 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     private void runUpdate() {
-        int i = Math.min(this.lightTasks.size(), 1000);
-        ObjectListIterator<Pair<ThreadedLevelLightEngine.TaskType, Runnable>> objectListIterator = this.lightTasks.iterator();
+        int totalSize = Math.min(this.lightTasks.size(), 1000);
+        ObjectListIterator<Pair<ThreadedLevelLightEngine.TaskType, Runnable>> iterator = this.lightTasks.iterator();
 
-        int j;
-        for (j = 0; objectListIterator.hasNext() && j < i; j++) {
-            Pair<ThreadedLevelLightEngine.TaskType, Runnable> pair = objectListIterator.next();
-            if (pair.getFirst() == ThreadedLevelLightEngine.TaskType.PRE_UPDATE) {
-                pair.getSecond().run();
+        int count;
+        for (count = 0; iterator.hasNext() && count < totalSize; count++) {
+            Pair<ThreadedLevelLightEngine.TaskType, Runnable> task = iterator.next();
+            if (task.getFirst() == ThreadedLevelLightEngine.TaskType.PRE_UPDATE) {
+                task.getSecond().run();
             }
         }
 
-        objectListIterator.back(j);
+        iterator.back(count);
         super.runLightUpdates();
 
-        for (int var5 = 0; objectListIterator.hasNext() && var5 < i; var5++) {
-            Pair<ThreadedLevelLightEngine.TaskType, Runnable> pair2 = objectListIterator.next();
-            if (pair2.getFirst() == ThreadedLevelLightEngine.TaskType.POST_UPDATE) {
-                pair2.getSecond().run();
+        for (int var5 = 0; iterator.hasNext() && var5 < totalSize; var5++) {
+            Pair<ThreadedLevelLightEngine.TaskType, Runnable> task = iterator.next();
+            if (task.getFirst() == ThreadedLevelLightEngine.TaskType.POST_UPDATE) {
+                task.getSecond().run();
             }
 
-            objectListIterator.remove();
+            iterator.remove();
         }
     }
 
-    public CompletableFuture<?> waitForPendingTasks(int i, int j) {
-        return CompletableFuture.runAsync(() -> {}, runnable -> this.addTask(i, j, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable));
+    public CompletableFuture<?> waitForPendingTasks(final int chunkX, final int chunkZ) {
+        return CompletableFuture.runAsync(() -> {}, r -> this.addTask(chunkX, chunkZ, ThreadedLevelLightEngine.TaskType.POST_UPDATE, r));
     }
 
-    enum TaskType {
+    private enum TaskType {
         PRE_UPDATE,
         POST_UPDATE;
     }

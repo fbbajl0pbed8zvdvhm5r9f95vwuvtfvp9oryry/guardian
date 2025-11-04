@@ -60,7 +60,7 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
         return CODEC;
     }
 
-    public ShelfBlock(BlockBehaviour.Properties properties) {
+    public ShelfBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition
@@ -73,70 +73,72 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.get(blockState.getValue(FACING));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING));
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
         return true;
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
-        return pathComputationType == PathComputationType.WATER && blockState.getFluidState().is(FluidTags.WATER);
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
+        return type == PathComputationType.WATER && state.getFluidState().is(FluidTags.WATER);
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new ShelfBlockEntity(blockPos, blockState);
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new ShelfBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, POWERED, SIDE_CHAIN_PART, WATERLOGGED);
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
-        this.updateNeighborsAfterPoweringDown(serverLevel, blockPos, blockState);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
+        this.updateNeighborsAfterPoweringDown(level, pos, state);
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
         if (!level.isClientSide()) {
-            boolean bl2 = level.hasNeighborSignal(blockPos);
-            if (blockState.getValue(POWERED) != bl2) {
-                BlockState blockState2 = blockState.setValue(POWERED, bl2);
-                if (!bl2) {
-                    blockState2 = blockState2.setValue(SIDE_CHAIN_PART, SideChainPart.UNCONNECTED);
+            boolean signal = level.hasNeighborSignal(pos);
+            if (state.getValue(POWERED) != signal) {
+                BlockState newState = state.setValue(POWERED, signal);
+                if (!signal) {
+                    newState = newState.setValue(SIDE_CHAIN_PART, SideChainPart.UNCONNECTED);
                 }
 
-                level.setBlock(blockPos, blockState2, 3);
-                this.playSound(level, blockPos, bl2 ? SoundEvents.SHELF_ACTIVATE : SoundEvents.SHELF_DEACTIVATE);
-                level.gameEvent(bl2 ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, blockPos, GameEvent.Context.of(blockState2));
+                level.setBlock(pos, newState, 3);
+                this.playSound(level, pos, signal ? SoundEvents.SHELF_ACTIVATE : SoundEvents.SHELF_DEACTIVATE);
+                level.gameEvent(signal ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos, GameEvent.Context.of(newState));
             }
         }
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
-            .setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite())
-            .setValue(POWERED, blockPlaceContext.getLevel().hasNeighborSignal(blockPlaceContext.getClickedPos()))
-            .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+            .setValue(FACING, context.getHorizontalDirection().getOpposite())
+            .setValue(POWERED, context.getLevel().hasNeighborSignal(context.getClickedPos()))
+            .setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    public BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    public BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
@@ -151,17 +153,17 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
-        if (level.getBlockEntity(blockPos) instanceof ShelfBlockEntity shelfBlockEntity && !interactionHand.equals(InteractionHand.OFF_HAND)) {
-            OptionalInt optionalInt = this.getHitSlot(blockHitResult, blockState.getValue(FACING));
-            if (optionalInt.isEmpty()) {
+        if (level.getBlockEntity(pos) instanceof ShelfBlockEntity shelfBlockEntity && !hand.equals(InteractionHand.OFF_HAND)) {
+            OptionalInt hitSlot = this.getHitSlot(hitResult, state.getValue(FACING));
+            if (hitSlot.isEmpty()) {
                 return InteractionResult.PASS;
             }
 
@@ -170,28 +172,28 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
                 return inventory.getSelectedItem().isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
             }
 
-            if (!blockState.getValue(POWERED)) {
-                boolean bl = swapSingleItem(itemStack, player, shelfBlockEntity, optionalInt.getAsInt(), inventory);
-                if (bl) {
-                    this.playSound(level, blockPos, itemStack.isEmpty() ? SoundEvents.SHELF_TAKE_ITEM : SoundEvents.SHELF_SINGLE_SWAP);
+            if (!state.getValue(POWERED)) {
+                boolean itemRemoved = swapSingleItem(itemStack, player, shelfBlockEntity, hitSlot.getAsInt(), inventory);
+                if (itemRemoved) {
+                    this.playSound(level, pos, itemStack.isEmpty() ? SoundEvents.SHELF_TAKE_ITEM : SoundEvents.SHELF_SINGLE_SWAP);
                 } else {
                     if (itemStack.isEmpty()) {
                         return InteractionResult.PASS;
                     }
 
-                    this.playSound(level, blockPos, SoundEvents.SHELF_PLACE_ITEM);
+                    this.playSound(level, pos, SoundEvents.SHELF_PLACE_ITEM);
                 }
 
                 return InteractionResult.SUCCESS.heldItemTransformedTo(itemStack);
             } else {
-                ItemStack itemStack2 = inventory.getSelectedItem();
-                boolean bl2 = this.swapHotbar(level, blockPos, inventory);
-                if (!bl2) {
+                ItemStack previousItem = inventory.getSelectedItem();
+                boolean anySwapped = this.swapHotbar(level, pos, inventory);
+                if (!anySwapped) {
                     return InteractionResult.CONSUME;
                 }
 
-                this.playSound(level, blockPos, SoundEvents.SHELF_MULTI_SWAP);
-                return itemStack2 == inventory.getSelectedItem()
+                this.playSound(level, pos, SoundEvents.SHELF_MULTI_SWAP);
+                return previousItem == inventory.getSelectedItem()
                     ? InteractionResult.SUCCESS
                     : InteractionResult.SUCCESS.heldItemTransformedTo(inventory.getSelectedItem());
             }
@@ -200,64 +202,66 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
         }
     }
 
-    private static boolean swapSingleItem(ItemStack itemStack, Player player, ShelfBlockEntity shelfBlockEntity, int i, Inventory inventory) {
-        ItemStack itemStack2 = shelfBlockEntity.swapItemNoUpdate(i, itemStack);
-        ItemStack itemStack3 = player.hasInfiniteMaterials() && itemStack2.isEmpty() ? itemStack.copy() : itemStack2;
-        inventory.setItem(inventory.getSelectedSlot(), itemStack3);
+    private static boolean swapSingleItem(
+        final ItemStack itemStack, final Player player, final ShelfBlockEntity shelfBlockEntity, final int hitSlot, final Inventory inventory
+    ) {
+        ItemStack removedItem = shelfBlockEntity.swapItemNoUpdate(hitSlot, itemStack);
+        ItemStack newInventoryItem = player.hasInfiniteMaterials() && removedItem.isEmpty() ? itemStack.copy() : removedItem;
+        inventory.setItem(inventory.getSelectedSlot(), newInventoryItem);
         inventory.setChanged();
         shelfBlockEntity.setChanged(GameEvent.ITEM_INTERACT_FINISH);
-        return !itemStack2.isEmpty();
+        return !removedItem.isEmpty();
     }
 
-    private boolean swapHotbar(Level level, BlockPos blockPos, Inventory inventory) {
-        List<BlockPos> list = this.getAllBlocksConnectedTo(level, blockPos);
-        if (list.isEmpty()) {
+    private boolean swapHotbar(final Level level, final BlockPos pos, final Inventory inventory) {
+        List<BlockPos> connectedBlocks = this.getAllBlocksConnectedTo(level, pos);
+        if (connectedBlocks.isEmpty()) {
             return false;
         }
 
-        boolean bl = false;
+        boolean anySwapped = false;
 
-        for (int i = 0; i < list.size(); i++) {
-            ShelfBlockEntity shelfBlockEntity = (ShelfBlockEntity)level.getBlockEntity(list.get(i));
-            if (shelfBlockEntity != null) {
-                for (int j = 0; j < shelfBlockEntity.getContainerSize(); j++) {
-                    int k = 9 - (list.size() - i) * shelfBlockEntity.getContainerSize() + j;
-                    if (k >= 0 && k <= inventory.getContainerSize()) {
-                        ItemStack itemStack = inventory.removeItemNoUpdate(k);
-                        ItemStack itemStack2 = shelfBlockEntity.swapItemNoUpdate(j, itemStack);
-                        if (!itemStack.isEmpty() || !itemStack2.isEmpty()) {
-                            inventory.setItem(k, itemStack2);
-                            bl = true;
+        for (int shelfPartIndex = 0; shelfPartIndex < connectedBlocks.size(); shelfPartIndex++) {
+            ShelfBlockEntity shelfPart = (ShelfBlockEntity)level.getBlockEntity(connectedBlocks.get(shelfPartIndex));
+            if (shelfPart != null) {
+                for (int slot = 0; slot < shelfPart.getContainerSize(); slot++) {
+                    int inventorySlot = 9 - (connectedBlocks.size() - shelfPartIndex) * shelfPart.getContainerSize() + slot;
+                    if (inventorySlot >= 0 && inventorySlot <= inventory.getContainerSize()) {
+                        ItemStack placedInventoryItem = inventory.removeItemNoUpdate(inventorySlot);
+                        ItemStack removedShelfItem = shelfPart.swapItemNoUpdate(slot, placedInventoryItem);
+                        if (!placedInventoryItem.isEmpty() || !removedShelfItem.isEmpty()) {
+                            inventory.setItem(inventorySlot, removedShelfItem);
+                            anySwapped = true;
                         }
                     }
                 }
 
                 inventory.setChanged();
-                shelfBlockEntity.setChanged(GameEvent.ENTITY_INTERACT);
+                shelfPart.setChanged(GameEvent.ENTITY_INTERACT);
             }
         }
 
-        return bl;
+        return anySwapped;
     }
 
     @Override
-    public SideChainPart getSideChainPart(BlockState blockState) {
-        return blockState.getValue(SIDE_CHAIN_PART);
+    public SideChainPart getSideChainPart(final BlockState state) {
+        return state.getValue(SIDE_CHAIN_PART);
     }
 
     @Override
-    public BlockState setSideChainPart(BlockState blockState, SideChainPart sideChainPart) {
-        return blockState.setValue(SIDE_CHAIN_PART, sideChainPart);
+    public BlockState setSideChainPart(final BlockState state, final SideChainPart newPart) {
+        return state.setValue(SIDE_CHAIN_PART, newPart);
     }
 
     @Override
-    public Direction getFacing(BlockState blockState) {
-        return blockState.getValue(FACING);
+    public Direction getFacing(final BlockState state) {
+        return state.getValue(FACING);
     }
 
     @Override
-    public boolean isConnectable(BlockState blockState) {
-        return blockState.is(BlockTags.WOODEN_SHELVES) && blockState.hasProperty(POWERED) && blockState.getValue(POWERED);
+    public boolean isConnectable(final BlockState state) {
+        return state.is(BlockTags.WOODEN_SHELVES) && state.hasProperty(POWERED) && state.getValue(POWERED);
     }
 
     @Override
@@ -266,57 +270,57 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.getValue(POWERED)) {
-            this.updateSelfAndNeighborsOnPoweringUp(level, blockPos, blockState, blockState2);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (state.getValue(POWERED)) {
+            this.updateSelfAndNeighborsOnPoweringUp(level, pos, state, oldState);
         } else {
-            this.updateNeighborsAfterPoweringDown(level, blockPos, blockState);
+            this.updateNeighborsAfterPoweringDown(level, pos, state);
         }
     }
 
-    private void playSound(LevelAccessor levelAccessor, BlockPos blockPos, SoundEvent soundEvent) {
-        levelAccessor.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+    private void playSound(final LevelAccessor level, final BlockPos pos, final SoundEvent sound) {
+        level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
         if (level.isClientSide()) {
             return 0;
-        } else if (direction != blockState.getValue(FACING).getOpposite()) {
+        } else if (direction != state.getValue(FACING).getOpposite()) {
             return 0;
-        } else if (level.getBlockEntity(blockPos) instanceof ShelfBlockEntity shelfBlockEntity) {
-            int i = shelfBlockEntity.getItem(0).isEmpty() ? 0 : 1;
-            int j = shelfBlockEntity.getItem(1).isEmpty() ? 0 : 1;
-            int k = shelfBlockEntity.getItem(2).isEmpty() ? 0 : 1;
-            return i | j << 1 | k << 2;
+        } else if (level.getBlockEntity(pos) instanceof ShelfBlockEntity blockEntity) {
+            int item1Bit = blockEntity.getItem(0).isEmpty() ? 0 : 1;
+            int item2Bit = blockEntity.getItem(1).isEmpty() ? 0 : 1;
+            int item3Bit = blockEntity.getItem(2).isEmpty() ? 0 : 1;
+            return item1Bit | item2Bit << 1 | item3Bit << 2;
         } else {
             return 0;
         }

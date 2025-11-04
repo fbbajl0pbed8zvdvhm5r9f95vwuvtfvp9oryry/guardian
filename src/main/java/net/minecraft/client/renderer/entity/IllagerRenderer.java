@@ -11,23 +11,23 @@ import net.minecraft.world.item.CrossbowItem;
 
 @Environment(EnvType.CLIENT)
 public abstract class IllagerRenderer<T extends AbstractIllager, S extends IllagerRenderState> extends MobRenderer<T, S, IllagerModel<S>> {
-    protected IllagerRenderer(EntityRendererProvider.Context context, IllagerModel<S> illagerModel, float f) {
-        super(context, illagerModel, f);
+    protected IllagerRenderer(final EntityRendererProvider.Context context, final IllagerModel<S> model, final float shadow) {
+        super(context, model, shadow);
         this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getPlayerSkinRenderCache()));
     }
 
-    public void extractRenderState(T abstractIllager, S illagerRenderState, float f) {
-        super.extractRenderState(abstractIllager, illagerRenderState, f);
-        ArmedEntityRenderState.extractArmedEntityRenderState(abstractIllager, illagerRenderState, this.itemModelResolver, f);
-        illagerRenderState.isRiding = abstractIllager.isPassenger();
-        illagerRenderState.mainArm = abstractIllager.getMainArm();
-        illagerRenderState.armPose = abstractIllager.getArmPose();
-        illagerRenderState.maxCrossbowChargeDuration = illagerRenderState.armPose == AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE
-            ? CrossbowItem.getChargeDuration(abstractIllager.getUseItem(), abstractIllager)
+    public void extractRenderState(final T entity, final S state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        ArmedEntityRenderState.extractArmedEntityRenderState(entity, state, this.itemModelResolver, partialTicks);
+        state.isRiding = entity.isPassenger();
+        state.mainArm = entity.getMainArm();
+        state.armPose = entity.getArmPose();
+        state.maxCrossbowChargeDuration = state.armPose == AbstractIllager.IllagerArmPose.CROSSBOW_CHARGE
+            ? CrossbowItem.getChargeDuration(entity.getUseItem(), entity)
             : 0;
-        illagerRenderState.ticksUsingItem = abstractIllager.getTicksUsingItem(f);
-        illagerRenderState.attackAnim = abstractIllager.getAttackAnim(f);
-        illagerRenderState.isAggressive = abstractIllager.isAggressive();
+        state.ticksUsingItem = entity.getTicksUsingItem(partialTicks);
+        state.attackAnim = entity.getAttackAnim(partialTicks);
+        state.isAggressive = entity.isAggressive();
     }
 }
 

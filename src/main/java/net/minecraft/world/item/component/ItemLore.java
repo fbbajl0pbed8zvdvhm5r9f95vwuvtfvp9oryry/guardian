@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -14,6 +13,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -26,8 +26,8 @@ public record ItemLore(List<Component> lines, List<Component> styledLines) imple
         .apply(ByteBufCodecs.list(256))
         .map(ItemLore::new, ItemLore::lines);
 
-    public ItemLore(List<Component> list) {
-        this(list, Lists.transform(list, component -> ComponentUtils.mergeStyles(component, LORE_STYLE)));
+    public ItemLore(final List<Component> lines) {
+        this(lines, Lists.transform(lines, component -> ComponentUtils.mergeStyles(component, LORE_STYLE)));
     }
 
     public ItemLore {
@@ -36,12 +36,14 @@ public record ItemLore(List<Component> lines, List<Component> styledLines) imple
         }
     }
 
-    public ItemLore withLineAdded(Component component) {
+    public ItemLore withLineAdded(final Component component) {
         return new ItemLore(Util.copyAndAdd(this.lines, component));
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
         this.styledLines.forEach(consumer);
     }
 }

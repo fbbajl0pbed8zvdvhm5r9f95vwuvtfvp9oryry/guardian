@@ -32,85 +32,94 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
         return CODEC;
     }
 
-    protected EndGatewayBlock(BlockBehaviour.Properties properties) {
+    protected EndGatewayBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new TheEndGatewayBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new TheEndGatewayBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
         return createTickerHelper(
-            blockEntityType,
-            BlockEntityType.END_GATEWAY,
-            level.isClientSide() ? TheEndGatewayBlockEntity::beamAnimationTick : TheEndGatewayBlockEntity::portalTick
+            type, BlockEntityType.END_GATEWAY, level.isClientSide() ? TheEndGatewayBlockEntity::beamAnimationTick : TheEndGatewayBlockEntity::portalTick
         );
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof TheEndGatewayBlockEntity) {
-            int i = ((TheEndGatewayBlockEntity)blockEntity).getParticleAmount();
+            int particleCount = ((TheEndGatewayBlockEntity)blockEntity).getParticleAmount();
 
-            for (int j = 0; j < i; j++) {
-                double d = blockPos.getX() + randomSource.nextDouble();
-                double e = blockPos.getY() + randomSource.nextDouble();
-                double f = blockPos.getZ() + randomSource.nextDouble();
-                double g = (randomSource.nextDouble() - 0.5) * 0.5;
-                double h = (randomSource.nextDouble() - 0.5) * 0.5;
-                double k = (randomSource.nextDouble() - 0.5) * 0.5;
-                int l = randomSource.nextInt(2) * 2 - 1;
-                if (randomSource.nextBoolean()) {
-                    f = blockPos.getZ() + 0.5 + 0.25 * l;
-                    k = randomSource.nextFloat() * 2.0F * l;
+            for (int i = 0; i < particleCount; i++) {
+                double x = pos.getX() + random.nextDouble();
+                double y = pos.getY() + random.nextDouble();
+                double z = pos.getZ() + random.nextDouble();
+                double xa = (random.nextDouble() - 0.5) * 0.5;
+                double ya = (random.nextDouble() - 0.5) * 0.5;
+                double za = (random.nextDouble() - 0.5) * 0.5;
+                int flip = random.nextInt(2) * 2 - 1;
+                if (random.nextBoolean()) {
+                    z = pos.getZ() + 0.5 + 0.25 * flip;
+                    za = random.nextFloat() * 2.0F * flip;
                 } else {
-                    d = blockPos.getX() + 0.5 + 0.25 * l;
-                    g = randomSource.nextFloat() * 2.0F * l;
+                    x = pos.getX() + 0.5 + 0.25 * flip;
+                    xa = random.nextFloat() * 2.0F * flip;
                 }
 
-                level.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, k);
+                level.addParticle(ParticleTypes.PORTAL, x, y, z, xa, ya, za);
             }
         }
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, Fluid fluid) {
+    protected boolean canBeReplaced(final BlockState state, final Fluid fluid) {
         return false;
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (entity.canUsePortal(false)
             && !level.isClientSide()
-            && level.getBlockEntity(blockPos) instanceof TheEndGatewayBlockEntity theEndGatewayBlockEntity
-            && !theEndGatewayBlockEntity.isCoolingDown()) {
-            entity.setAsInsidePortal(this, blockPos);
-            TheEndGatewayBlockEntity.triggerCooldown(level, blockPos, blockState, theEndGatewayBlockEntity);
+            && level.getBlockEntity(pos) instanceof TheEndGatewayBlockEntity endGatewayBlockEntity
+            && !endGatewayBlockEntity.isCoolingDown()) {
+            entity.setAsInsidePortal(this, pos);
+            TheEndGatewayBlockEntity.triggerCooldown(level, pos, state, endGatewayBlockEntity);
         }
     }
 
     @Override
-    public @Nullable TeleportTransition getPortalDestination(ServerLevel serverLevel, Entity entity, BlockPos blockPos) {
-        if (serverLevel.getBlockEntity(blockPos) instanceof TheEndGatewayBlockEntity theEndGatewayBlockEntity) {
-            Vec3 vec3 = theEndGatewayBlockEntity.getPortalPosition(serverLevel, blockPos);
-            if (vec3 == null) {
+    public @Nullable TeleportTransition getPortalDestination(final ServerLevel currentLevel, final Entity entity, final BlockPos portalEntryPos) {
+        if (currentLevel.getBlockEntity(portalEntryPos) instanceof TheEndGatewayBlockEntity endGatewayBlockEntity) {
+            Vec3 teleportPosition = endGatewayBlockEntity.getPortalPosition(currentLevel, portalEntryPos);
+            if (teleportPosition == null) {
                 return null;
             } else {
                 return entity instanceof ThrownEnderpearl
-                    ? new TeleportTransition(serverLevel, vec3, Vec3.ZERO, 0.0F, 0.0F, Set.of(), TeleportTransition.PLACE_PORTAL_TICKET)
+                    ? new TeleportTransition(currentLevel, teleportPosition, Vec3.ZERO, 0.0F, 0.0F, Set.of(), TeleportTransition.PLACE_PORTAL_TICKET)
                     : new TeleportTransition(
-                        serverLevel, vec3, Vec3.ZERO, 0.0F, 0.0F, Relative.union(Relative.DELTA, Relative.ROTATION), TeleportTransition.PLACE_PORTAL_TICKET
+                        currentLevel,
+                        teleportPosition,
+                        Vec3.ZERO,
+                        0.0F,
+                        0.0F,
+                        Relative.union(Relative.DELTA, Relative.ROTATION),
+                        TeleportTransition.PLACE_PORTAL_TICKET
                     );
             }
         } else {
@@ -119,7 +128,7 @@ public class EndGatewayBlock extends BaseEntityBlock implements Portal {
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
+    protected RenderShape getRenderShape(final BlockState state) {
         return RenderShape.INVISIBLE;
     }
 }

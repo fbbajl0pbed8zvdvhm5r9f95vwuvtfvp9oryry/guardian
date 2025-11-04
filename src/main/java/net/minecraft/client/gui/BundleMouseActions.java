@@ -18,30 +18,30 @@ public class BundleMouseActions implements ItemSlotMouseAction {
     private final Minecraft minecraft;
     private final ScrollWheelHandler scrollWheelHandler;
 
-    public BundleMouseActions(Minecraft minecraft) {
+    public BundleMouseActions(final Minecraft minecraft) {
         this.minecraft = minecraft;
         this.scrollWheelHandler = new ScrollWheelHandler();
     }
 
     @Override
-    public boolean matches(Slot slot) {
+    public boolean matches(final Slot slot) {
         return slot.getItem().is(ItemTags.BUNDLES);
     }
 
     @Override
-    public boolean onMouseScrolled(double d, double e, int i, ItemStack itemStack) {
-        int j = BundleItem.getNumberOfItemsToShow(itemStack);
-        if (j == 0) {
+    public boolean onMouseScrolled(final double scrollX, final double scrollY, final int slotIndex, final ItemStack itemStack) {
+        int amountOfShownItems = BundleItem.getNumberOfItemsToShow(itemStack);
+        if (amountOfShownItems == 0) {
             return false;
         }
 
-        Vector2i vector2i = this.scrollWheelHandler.onMouseScroll(d, e);
-        int k = vector2i.y == 0 ? -vector2i.x : vector2i.y;
-        if (k != 0) {
-            int l = BundleItem.getSelectedItem(itemStack);
-            int m = ScrollWheelHandler.getNextScrollWheelSelection(k, l, j);
-            if (l != m) {
-                this.toggleSelectedBundleItem(itemStack, i, m);
+        Vector2i wheelXY = this.scrollWheelHandler.onMouseScroll(scrollX, scrollY);
+        int wheel = wheelXY.y == 0 ? -wheelXY.x : wheelXY.y;
+        if (wheel != 0) {
+            int selectedItem = BundleItem.getSelectedItem(itemStack);
+            int updatedSelectedItem = ScrollWheelHandler.getNextScrollWheelSelection(wheel, selectedItem, amountOfShownItems);
+            if (selectedItem != updatedSelectedItem) {
+                this.toggleSelectedBundleItem(itemStack, slotIndex, updatedSelectedItem);
             }
         }
 
@@ -49,27 +49,27 @@ public class BundleMouseActions implements ItemSlotMouseAction {
     }
 
     @Override
-    public void onStopHovering(Slot slot) {
-        this.unselectedBundleItem(slot.getItem(), slot.index);
+    public void onStopHovering(final Slot hoveredSlot) {
+        this.unselectedBundleItem(hoveredSlot.getItem(), hoveredSlot.index);
     }
 
     @Override
-    public void onSlotClicked(Slot slot, ClickType clickType) {
+    public void onSlotClicked(final Slot slot, final ClickType clickType) {
         if (clickType == ClickType.QUICK_MOVE || clickType == ClickType.SWAP) {
             this.unselectedBundleItem(slot.getItem(), slot.index);
         }
     }
 
-    private void toggleSelectedBundleItem(ItemStack itemStack, int i, int j) {
-        if (this.minecraft.getConnection() != null && j < BundleItem.getNumberOfItemsToShow(itemStack)) {
-            ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-            BundleItem.toggleSelectedItem(itemStack, j);
-            clientPacketListener.send(new ServerboundSelectBundleItemPacket(i, j));
+    private void toggleSelectedBundleItem(final ItemStack bundleItem, final int slotIndex, final int selectedItem) {
+        if (this.minecraft.getConnection() != null && selectedItem < BundleItem.getNumberOfItemsToShow(bundleItem)) {
+            ClientPacketListener connection = this.minecraft.getConnection();
+            BundleItem.toggleSelectedItem(bundleItem, selectedItem);
+            connection.send(new ServerboundSelectBundleItemPacket(slotIndex, selectedItem));
         }
     }
 
-    public void unselectedBundleItem(ItemStack itemStack, int i) {
-        this.toggleSelectedBundleItem(itemStack, i, -1);
+    public void unselectedBundleItem(final ItemStack bundleItem, final int slotIndex) {
+        this.toggleSelectedBundleItem(bundleItem, slotIndex, -1);
     }
 }
 

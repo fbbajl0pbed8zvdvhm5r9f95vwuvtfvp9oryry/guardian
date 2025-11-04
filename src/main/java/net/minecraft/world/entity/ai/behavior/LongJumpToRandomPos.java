@@ -45,17 +45,37 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     private final Function<E, SoundEvent> getJumpSound;
     private final BiPredicate<E, BlockPos> acceptableLandingSpot;
 
-    public LongJumpToRandomPos(UniformInt uniformInt, int i, int j, float f, Function<E, SoundEvent> function) {
-        this(uniformInt, i, j, f, function, LongJumpToRandomPos::defaultAcceptableLandingSpot);
+    public LongJumpToRandomPos(
+        final UniformInt timeBetweenLongJumps,
+        final int maxLongJumpHeight,
+        final int maxLongJumpWidth,
+        final float maxJumpVelocityMultiplier,
+        final Function<E, SoundEvent> getJumpSound
+    ) {
+        this(
+            timeBetweenLongJumps,
+            maxLongJumpHeight,
+            maxLongJumpWidth,
+            maxJumpVelocityMultiplier,
+            getJumpSound,
+            LongJumpToRandomPos::defaultAcceptableLandingSpot
+        );
     }
 
-    public static <E extends Mob> boolean defaultAcceptableLandingSpot(E mob, BlockPos blockPos) {
-        Level level = mob.level();
-        BlockPos blockPos2 = blockPos.below();
-        return level.getBlockState(blockPos2).isSolidRender() && mob.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(mob, blockPos)) == 0.0F;
+    public static <E extends Mob> boolean defaultAcceptableLandingSpot(final E body, final BlockPos targetPos) {
+        Level level = body.level();
+        BlockPos below = targetPos.below();
+        return level.getBlockState(below).isSolidRender() && body.getPathfindingMalus(WalkNodeEvaluator.getPathTypeStatic(body, targetPos)) == 0.0F;
     }
 
-    public LongJumpToRandomPos(UniformInt uniformInt, int i, int j, float f, Function<E, SoundEvent> function, BiPredicate<E, BlockPos> biPredicate) {
+    public LongJumpToRandomPos(
+        final UniformInt timeBetweenLongJumps,
+        final int maxLongJumpHeight,
+        final int maxLongJumpWidth,
+        final float maxJumpVelocityMultiplier,
+        final Function<E, SoundEvent> getJumpSound,
+        final BiPredicate<E, BlockPos> acceptableLandingSpot
+    ) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.LOOK_TARGET,
@@ -67,91 +87,91 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
             ),
             200
         );
-        this.timeBetweenLongJumps = uniformInt;
-        this.maxLongJumpHeight = i;
-        this.maxLongJumpWidth = j;
-        this.maxJumpVelocityMultiplier = f;
-        this.getJumpSound = function;
-        this.acceptableLandingSpot = biPredicate;
+        this.timeBetweenLongJumps = timeBetweenLongJumps;
+        this.maxLongJumpHeight = maxLongJumpHeight;
+        this.maxLongJumpWidth = maxLongJumpWidth;
+        this.maxJumpVelocityMultiplier = maxJumpVelocityMultiplier;
+        this.getJumpSound = getJumpSound;
+        this.acceptableLandingSpot = acceptableLandingSpot;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Mob mob) {
-        boolean bl = mob.onGround() && !mob.isInWater() && !mob.isInLava() && !serverLevel.getBlockState(mob.blockPosition()).is(Blocks.HONEY_BLOCK);
-        if (!bl) {
-            mob.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, this.timeBetweenLongJumps.sample(serverLevel.random) / 2);
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Mob body) {
+        boolean canStart = body.onGround() && !body.isInWater() && !body.isInLava() && !level.getBlockState(body.blockPosition()).is(Blocks.HONEY_BLOCK);
+        if (!canStart) {
+            body.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, this.timeBetweenLongJumps.sample(level.random) / 2);
         }
 
-        return bl;
+        return canStart;
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Mob mob, long l) {
-        boolean bl = this.initialPosition.isPresent()
-            && this.initialPosition.get().equals(mob.position())
+    protected boolean canStillUse(final ServerLevel level, final Mob body, final long timestamp) {
+        boolean isValid = this.initialPosition.isPresent()
+            && this.initialPosition.get().equals(body.position())
             && this.findJumpTries > 0
-            && !mob.isInWater()
+            && !body.isInWater()
             && (this.chosenJump != null || !this.jumpCandidates.isEmpty());
-        if (!bl && mob.getBrain().getMemory(MemoryModuleType.LONG_JUMP_MID_JUMP).isEmpty()) {
-            mob.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, this.timeBetweenLongJumps.sample(serverLevel.random) / 2);
-            mob.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+        if (!isValid && body.getBrain().getMemory(MemoryModuleType.LONG_JUMP_MID_JUMP).isEmpty()) {
+            body.getBrain().setMemory(MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, this.timeBetweenLongJumps.sample(level.random) / 2);
+            body.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
         }
 
-        return bl;
+        return isValid;
     }
 
-    protected void start(ServerLevel serverLevel, E mob, long l) {
+    protected void start(final ServerLevel level, final E body, final long timestamp) {
         this.chosenJump = null;
         this.findJumpTries = 20;
-        this.initialPosition = Optional.of(mob.position());
-        BlockPos blockPos = mob.blockPosition();
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
+        this.initialPosition = Optional.of(body.position());
+        BlockPos mobPos = body.blockPosition();
+        int mobX = mobPos.getX();
+        int mobY = mobPos.getY();
+        int mobZ = mobPos.getZ();
         this.jumpCandidates = BlockPos.betweenClosedStream(
-                i - this.maxLongJumpWidth,
-                j - this.maxLongJumpHeight,
-                k - this.maxLongJumpWidth,
-                i + this.maxLongJumpWidth,
-                j + this.maxLongJumpHeight,
-                k + this.maxLongJumpWidth
+                mobX - this.maxLongJumpWidth,
+                mobY - this.maxLongJumpHeight,
+                mobZ - this.maxLongJumpWidth,
+                mobX + this.maxLongJumpWidth,
+                mobY + this.maxLongJumpHeight,
+                mobZ + this.maxLongJumpWidth
             )
-            .filter(blockPos2 -> !blockPos2.equals(blockPos))
-            .map(blockPos2 -> new LongJumpToRandomPos.PossibleJump(blockPos2.immutable(), Mth.ceil(blockPos.distSqr(blockPos2))))
+            .filter(pos -> !pos.equals(mobPos))
+            .map(pos -> new LongJumpToRandomPos.PossibleJump(pos.immutable(), Mth.ceil(mobPos.distSqr(pos))))
             .collect(Collectors.toCollection(Lists::newArrayList));
     }
 
-    protected void tick(ServerLevel serverLevel, E mob, long l) {
+    protected void tick(final ServerLevel level, final E body, final long timestamp) {
         if (this.chosenJump != null) {
-            if (l - this.prepareJumpStart >= 40L) {
-                mob.setYRot(mob.yBodyRot);
-                mob.setDiscardFriction(true);
-                double d = this.chosenJump.length();
-                double e = d + mob.getJumpBoostPower();
-                mob.setDeltaMovement(this.chosenJump.scale(e / d));
-                mob.getBrain().setMemory(MemoryModuleType.LONG_JUMP_MID_JUMP, true);
-                serverLevel.playSound(null, mob, this.getJumpSound.apply(mob), SoundSource.NEUTRAL, 1.0F, 1.0F);
+            if (timestamp - this.prepareJumpStart >= 40L) {
+                body.setYRot(body.yBodyRot);
+                body.setDiscardFriction(true);
+                double orgLength = this.chosenJump.length();
+                double lengthWithJumpBoost = orgLength + body.getJumpBoostPower();
+                body.setDeltaMovement(this.chosenJump.scale(lengthWithJumpBoost / orgLength));
+                body.getBrain().setMemory(MemoryModuleType.LONG_JUMP_MID_JUMP, true);
+                level.playSound(null, body, this.getJumpSound.apply(body), SoundSource.NEUTRAL, 1.0F, 1.0F);
             }
         } else {
             this.findJumpTries--;
-            this.pickCandidate(serverLevel, mob, l);
+            this.pickCandidate(level, body, timestamp);
         }
     }
 
-    protected void pickCandidate(ServerLevel serverLevel, E mob, long l) {
+    protected void pickCandidate(final ServerLevel level, final E body, final long timestamp) {
         while (!this.jumpCandidates.isEmpty()) {
-            Optional<LongJumpToRandomPos.PossibleJump> optional = this.getJumpCandidate(serverLevel);
-            if (!optional.isEmpty()) {
-                LongJumpToRandomPos.PossibleJump possibleJump = optional.get();
-                BlockPos blockPos = possibleJump.targetPos();
-                if (this.isAcceptableLandingPosition(serverLevel, mob, blockPos)) {
-                    Vec3 vec3 = Vec3.atCenterOf(blockPos);
-                    Vec3 vec32 = this.calculateOptimalJumpVector(mob, vec3);
-                    if (vec32 != null) {
-                        mob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(blockPos));
-                        PathNavigation pathNavigation = mob.getNavigation();
-                        Path path = pathNavigation.createPath(blockPos, 0, 8);
+            Optional<LongJumpToRandomPos.PossibleJump> optionalPosition = this.getJumpCandidate(level);
+            if (!optionalPosition.isEmpty()) {
+                LongJumpToRandomPos.PossibleJump position = optionalPosition.get();
+                BlockPos targetPos = position.targetPos();
+                if (this.isAcceptableLandingPosition(level, body, targetPos)) {
+                    Vec3 targetPosition = Vec3.atCenterOf(targetPos);
+                    Vec3 jumpVector = this.calculateOptimalJumpVector(body, targetPosition);
+                    if (jumpVector != null) {
+                        body.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(targetPos));
+                        PathNavigation navigation = body.getNavigation();
+                        Path path = navigation.createPath(targetPos, 0, 8);
                         if (path == null || !path.canReach()) {
-                            this.chosenJump = vec32;
-                            this.prepareJumpStart = l;
+                            this.chosenJump = jumpVector;
+                            this.prepareJumpStart = timestamp;
                             return;
                         }
                     }
@@ -160,30 +180,30 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         }
     }
 
-    protected Optional<LongJumpToRandomPos.PossibleJump> getJumpCandidate(ServerLevel serverLevel) {
-        Optional<LongJumpToRandomPos.PossibleJump> optional = WeightedRandom.getRandomItem(
-            serverLevel.random, this.jumpCandidates, LongJumpToRandomPos.PossibleJump::weight
+    protected Optional<LongJumpToRandomPos.PossibleJump> getJumpCandidate(final ServerLevel level) {
+        Optional<LongJumpToRandomPos.PossibleJump> randomItem = WeightedRandom.getRandomItem(
+            level.random, this.jumpCandidates, LongJumpToRandomPos.PossibleJump::weight
         );
-        optional.ifPresent(this.jumpCandidates::remove);
-        return optional;
+        randomItem.ifPresent(this.jumpCandidates::remove);
+        return randomItem;
     }
 
-    private boolean isAcceptableLandingPosition(ServerLevel serverLevel, E mob, BlockPos blockPos) {
-        BlockPos blockPos2 = mob.blockPosition();
-        int i = blockPos2.getX();
-        int j = blockPos2.getZ();
-        return i == blockPos.getX() && j == blockPos.getZ() ? false : this.acceptableLandingSpot.test(mob, blockPos);
+    private boolean isAcceptableLandingPosition(final ServerLevel level, final E body, final BlockPos targetPos) {
+        BlockPos bodyPos = body.blockPosition();
+        int mobX = bodyPos.getX();
+        int mobZ = bodyPos.getZ();
+        return mobX == targetPos.getX() && mobZ == targetPos.getZ() ? false : this.acceptableLandingSpot.test(body, targetPos);
     }
 
-    protected @Nullable Vec3 calculateOptimalJumpVector(Mob mob, Vec3 vec3) {
-        List<Integer> list = Lists.newArrayList(ALLOWED_ANGLES);
-        Collections.shuffle(list);
-        float f = (float)(mob.getAttributeValue(Attributes.JUMP_STRENGTH) * this.maxJumpVelocityMultiplier);
+    protected @Nullable Vec3 calculateOptimalJumpVector(final Mob body, final Vec3 targetPos) {
+        List<Integer> allowedAngles = Lists.newArrayList(ALLOWED_ANGLES);
+        Collections.shuffle(allowedAngles);
+        float maxJumpVelocity = (float)(body.getAttributeValue(Attributes.JUMP_STRENGTH) * this.maxJumpVelocityMultiplier);
 
-        for (int i : list) {
-            Optional<Vec3> optional = LongJumpUtil.calculateJumpVectorForAngle(mob, vec3, f, i, true);
-            if (optional.isPresent()) {
-                return optional.get();
+        for (int angle : allowedAngles) {
+            Optional<Vec3> velocityVector = LongJumpUtil.calculateJumpVectorForAngle(body, targetPos, maxJumpVelocity, angle, true);
+            if (velocityVector.isPresent()) {
+                return velocityVector.get();
             }
         }
 

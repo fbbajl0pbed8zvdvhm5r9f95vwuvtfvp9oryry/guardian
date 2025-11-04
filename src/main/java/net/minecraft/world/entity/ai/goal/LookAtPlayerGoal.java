@@ -22,26 +22,28 @@ public class LookAtPlayerGoal extends Goal {
     protected final Class<? extends LivingEntity> lookAtType;
     protected final TargetingConditions lookAtContext;
 
-    public LookAtPlayerGoal(Mob mob, Class<? extends LivingEntity> class_, float f) {
-        this(mob, class_, f, 0.02F);
+    public LookAtPlayerGoal(final Mob mob, final Class<? extends LivingEntity> lookAtType, final float lookDistance) {
+        this(mob, lookAtType, lookDistance, 0.02F);
     }
 
-    public LookAtPlayerGoal(Mob mob, Class<? extends LivingEntity> class_, float f, float g) {
-        this(mob, class_, f, g, false);
+    public LookAtPlayerGoal(final Mob mob, final Class<? extends LivingEntity> lookAtType, final float lookDistance, final float probability) {
+        this(mob, lookAtType, lookDistance, probability, false);
     }
 
-    public LookAtPlayerGoal(Mob mob, Class<? extends LivingEntity> class_, float f, float g, boolean bl) {
+    public LookAtPlayerGoal(
+        final Mob mob, final Class<? extends LivingEntity> lookAtType, final float lookDistance, final float probability, final boolean onlyHorizontal
+    ) {
         this.mob = mob;
-        this.lookAtType = class_;
-        this.lookDistance = f;
-        this.probability = g;
-        this.onlyHorizontal = bl;
+        this.lookAtType = lookAtType;
+        this.lookDistance = lookDistance;
+        this.probability = probability;
+        this.onlyHorizontal = onlyHorizontal;
         this.setFlags(EnumSet.of(Goal.Flag.LOOK));
-        if (class_ == Player.class) {
-            Predicate<Entity> predicate = EntitySelector.notRiding(mob);
-            this.lookAtContext = TargetingConditions.forNonCombat().range(f).selector((livingEntity, serverLevel) -> predicate.test(livingEntity));
+        if (lookAtType == Player.class) {
+            Predicate<Entity> selector = EntitySelector.notRiding(mob);
+            this.lookAtContext = TargetingConditions.forNonCombat().range(lookDistance).selector((target, level) -> selector.test(target));
         } else {
-            this.lookAtContext = TargetingConditions.forNonCombat().range(f);
+            this.lookAtContext = TargetingConditions.forNonCombat().range(lookDistance);
         }
     }
 
@@ -55,14 +57,14 @@ public class LookAtPlayerGoal extends Goal {
             this.lookAt = this.mob.getTarget();
         }
 
-        ServerLevel serverLevel = getServerLevel(this.mob);
+        ServerLevel level = getServerLevel(this.mob);
         if (this.lookAtType == Player.class) {
-            this.lookAt = serverLevel.getNearestPlayer(this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
+            this.lookAt = level.getNearestPlayer(this.lookAtContext, this.mob, this.mob.getX(), this.mob.getEyeY(), this.mob.getZ());
         } else {
-            this.lookAt = serverLevel.getNearestEntity(
+            this.lookAt = level.getNearestEntity(
                 this.mob
                     .level()
-                    .getEntitiesOfClass(this.lookAtType, this.mob.getBoundingBox().inflate(this.lookDistance, 3.0, this.lookDistance), livingEntity -> true),
+                    .getEntitiesOfClass(this.lookAtType, this.mob.getBoundingBox().inflate(this.lookDistance, 3.0, this.lookDistance), entity -> true),
                 this.lookAtContext,
                 this.mob,
                 this.mob.getX(),
@@ -96,8 +98,8 @@ public class LookAtPlayerGoal extends Goal {
     @Override
     public void tick() {
         if (this.lookAt.isAlive()) {
-            double d = this.onlyHorizontal ? this.mob.getEyeY() : this.lookAt.getEyeY();
-            this.mob.getLookControl().setLookAt(this.lookAt.getX(), d, this.lookAt.getZ());
+            double targetY = this.onlyHorizontal ? this.mob.getEyeY() : this.lookAt.getEyeY();
+            this.mob.getLookControl().setLookAt(this.lookAt.getX(), targetY, this.lookAt.getZ());
             this.lookTime--;
         }
     }

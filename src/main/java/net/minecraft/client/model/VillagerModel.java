@@ -21,39 +21,39 @@ public class VillagerModel extends EntityModel<VillagerRenderState> implements H
     private final ModelPart leftLeg;
     private final ModelPart arms;
 
-    public VillagerModel(ModelPart modelPart) {
-        super(modelPart);
-        this.head = modelPart.getChild("head");
-        this.rightLeg = modelPart.getChild("right_leg");
-        this.leftLeg = modelPart.getChild("left_leg");
-        this.arms = modelPart.getChild("arms");
+    public VillagerModel(final ModelPart root) {
+        super(root);
+        this.head = root.getChild("head");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
+        this.arms = root.getChild("arms");
     }
 
     public static MeshDefinition createBodyModel() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        float f = 0.5F;
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        float offset = 0.5F;
+        PartDefinition head = root.addOrReplaceChild(
             "head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F), PartPose.ZERO
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        PartDefinition hat = head.addOrReplaceChild(
             "hat", CubeListBuilder.create().texOffs(32, 0).addBox(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F, new CubeDeformation(0.51F)), PartPose.ZERO
         );
-        partDefinition3.addOrReplaceChild(
+        hat.addOrReplaceChild(
             "hat_rim",
             CubeListBuilder.create().texOffs(30, 47).addBox(-8.0F, -8.0F, -6.0F, 16.0F, 16.0F, 1.0F),
             PartPose.rotation((float) (-Math.PI / 2), 0.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild(
             "nose", CubeListBuilder.create().texOffs(24, 0).addBox(-1.0F, -1.0F, -6.0F, 2.0F, 4.0F, 2.0F), PartPose.offset(0.0F, -2.0F, 0.0F)
         );
-        PartDefinition partDefinition4 = partDefinition.addOrReplaceChild(
+        PartDefinition body = root.addOrReplaceChild(
             "body", CubeListBuilder.create().texOffs(16, 20).addBox(-4.0F, 0.0F, -3.0F, 8.0F, 12.0F, 6.0F), PartPose.ZERO
         );
-        partDefinition4.addOrReplaceChild(
+        body.addOrReplaceChild(
             "jacket", CubeListBuilder.create().texOffs(0, 38).addBox(-4.0F, 0.0F, -3.0F, 8.0F, 20.0F, 6.0F, new CubeDeformation(0.5F)), PartPose.ZERO
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "arms",
             CubeListBuilder.create()
                 .texOffs(44, 22)
@@ -64,34 +64,34 @@ public class VillagerModel extends EntityModel<VillagerRenderState> implements H
                 .addBox(-4.0F, 2.0F, -2.0F, 8.0F, 4.0F, 4.0F),
             PartPose.offsetAndRotation(0.0F, 3.0F, -1.0F, -0.75F, 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_leg", CubeListBuilder.create().texOffs(0, 22).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), PartPose.offset(-2.0F, 12.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_leg", CubeListBuilder.create().texOffs(0, 22).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F), PartPose.offset(2.0F, 12.0F, 0.0F)
         );
-        return meshDefinition;
+        return mesh;
     }
 
     public static MeshDefinition createNoHatModel() {
-        MeshDefinition meshDefinition = createBodyModel();
-        meshDefinition.getRoot().clearChild("head").clearRecursively();
-        return meshDefinition;
+        MeshDefinition mesh = createBodyModel();
+        mesh.getRoot().clearChild("head").clearRecursively();
+        return mesh;
     }
 
-    public void setupAnim(VillagerRenderState villagerRenderState) {
-        super.setupAnim(villagerRenderState);
-        this.head.yRot = villagerRenderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = villagerRenderState.xRot * (float) (Math.PI / 180.0);
-        if (villagerRenderState.isUnhappy) {
-            this.head.zRot = 0.3F * Mth.sin(0.45F * villagerRenderState.ageInTicks);
+    public void setupAnim(final VillagerRenderState state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        if (state.isUnhappy) {
+            this.head.zRot = 0.3F * Mth.sin(0.45F * state.ageInTicks);
             this.head.xRot = 0.4F;
         } else {
             this.head.zRot = 0.0F;
         }
 
-        this.rightLeg.xRot = Mth.cos(villagerRenderState.walkAnimationPos * 0.6662F) * 1.4F * villagerRenderState.walkAnimationSpeed * 0.5F;
-        this.leftLeg.xRot = Mth.cos(villagerRenderState.walkAnimationPos * 0.6662F + (float) Math.PI) * 1.4F * villagerRenderState.walkAnimationSpeed * 0.5F;
+        this.rightLeg.xRot = Mth.cos(state.walkAnimationPos * 0.6662F) * 1.4F * state.walkAnimationSpeed * 0.5F;
+        this.leftLeg.xRot = Mth.cos(state.walkAnimationPos * 0.6662F + (float) Math.PI) * 1.4F * state.walkAnimationSpeed * 0.5F;
         this.rightLeg.yRot = 0.0F;
         this.leftLeg.yRot = 0.0F;
     }
@@ -101,9 +101,9 @@ public class VillagerModel extends EntityModel<VillagerRenderState> implements H
         return this.head;
     }
 
-    public void translateToArms(VillagerRenderState villagerRenderState, PoseStack poseStack) {
-        this.root.translateAndRotate(poseStack);
-        this.arms.translateAndRotate(poseStack);
+    public void translateToArms(final VillagerRenderState state, final PoseStack outputPoseStack) {
+        this.root.translateAndRotate(outputPoseStack);
+        this.arms.translateAndRotate(outputPoseStack);
     }
 }
 

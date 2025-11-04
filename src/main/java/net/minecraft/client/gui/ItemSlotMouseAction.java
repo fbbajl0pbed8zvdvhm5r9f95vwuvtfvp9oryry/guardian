@@ -8,12 +8,12 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public interface ItemSlotMouseAction {
-    boolean matches(Slot slot);
+    boolean matches(final Slot slot);
 
-    boolean onMouseScrolled(double d, double e, int i, ItemStack itemStack);
+    boolean onMouseScrolled(final double scrollX, final double scrollY, final int slotIndex, final ItemStack itemStack);
 
-    void onStopHovering(Slot slot);
+    void onStopHovering(final Slot hoveredSlot);
 
-    void onSlotClicked(Slot slot, ClickType clickType);
+    void onSlotClicked(final Slot slot, ClickType clickType);
 }
 

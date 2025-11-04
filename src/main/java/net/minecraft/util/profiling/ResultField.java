@@ -6,14 +6,14 @@ public final class ResultField implements Comparable<ResultField> {
     public final long count;
     public final String name;
 
-    public ResultField(String string, double d, double e, long l) {
-        this.name = string;
-        this.percentage = d;
-        this.globalPercentage = e;
-        this.count = l;
+    public ResultField(final String name, final double percentage, final double globalPercentage, final long count) {
+        this.name = name;
+        this.percentage = percentage;
+        this.globalPercentage = globalPercentage;
+        this.count = count;
     }
 
-    public int compareTo(ResultField resultField) {
+    public int compareTo(final ResultField resultField) {
         if (resultField.percentage < this.percentage) {
             return -1;
         } else {

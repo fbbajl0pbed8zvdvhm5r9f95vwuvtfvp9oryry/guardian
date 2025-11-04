@@ -12,12 +12,14 @@ public class OptionsGraphicsModeSplitFix extends DataFix {
     private final String valueIfFancy;
     private final String valueIfFabulous;
 
-    public OptionsGraphicsModeSplitFix(Schema schema, String string, String string2, String string3, String string4) {
-        super(schema, true);
-        this.newFieldName = string;
-        this.valueIfFast = string2;
-        this.valueIfFancy = string3;
-        this.valueIfFabulous = string4;
+    public OptionsGraphicsModeSplitFix(
+        final Schema outputSchema, final String newFieldName, final String valueIfFast, final String valueIfFancy, final String valueIfFabulous
+    ) {
+        super(outputSchema, true);
+        this.newFieldName = newFieldName;
+        this.valueIfFast = valueIfFast;
+        this.valueIfFancy = valueIfFancy;
+        this.valueIfFabulous = valueIfFabulous;
     }
 
     @Override
@@ -25,18 +27,18 @@ public class OptionsGraphicsModeSplitFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "graphicsMode split to " + this.newFieldName,
             this.getInputSchema().getType(References.OPTIONS),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> DataFixUtils.orElseGet(
-                    dynamic.get("graphicsMode").asString().map(string -> dynamic.set(this.newFieldName, dynamic.createString(this.getValue(string)))).result(),
-                    () -> dynamic.set(this.newFieldName, dynamic.createString(this.valueIfFancy))
+                tag -> DataFixUtils.orElseGet(
+                    tag.get("graphicsMode").asString().map(mode -> tag.set(this.newFieldName, tag.createString(this.getValue(mode)))).result(),
+                    () -> tag.set(this.newFieldName, tag.createString(this.valueIfFancy))
                 )
             )
         );
     }
 
-    private String getValue(String string) {
-        return switch (string) {
+    private String getValue(final String mode) {
+        return switch (mode) {
             case "2" -> this.valueIfFabulous;
             case "0" -> this.valueIfFast;
             default -> this.valueIfFancy;

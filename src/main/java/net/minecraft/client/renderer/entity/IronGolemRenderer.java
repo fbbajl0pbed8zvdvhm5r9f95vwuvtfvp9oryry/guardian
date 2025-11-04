@@ -9,20 +9,20 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.IronGolemCrackinessLayer;
 import net.minecraft.client.renderer.entity.layers.IronGolemFlowerLayer;
 import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.IronGolem;
 
 @Environment(EnvType.CLIENT)
 public class IronGolemRenderer extends MobRenderer<IronGolem, IronGolemRenderState, IronGolemModel> {
-    private static final ResourceLocation GOLEM_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/iron_golem/iron_golem.png");
+    private static final Identifier GOLEM_LOCATION = Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem.png");
 
-    public IronGolemRenderer(EntityRendererProvider.Context context) {
+    public IronGolemRenderer(final EntityRendererProvider.Context context) {
         super(context, new IronGolemModel(context.bakeLayer(ModelLayers.IRON_GOLEM)), 0.7F);
         this.addLayer(new IronGolemCrackinessLayer(this));
         this.addLayer(new IronGolemFlowerLayer(this, context.getBlockRenderDispatcher()));
     }
 
-    public ResourceLocation getTextureLocation(IronGolemRenderState ironGolemRenderState) {
+    public Identifier getTextureLocation(final IronGolemRenderState state) {
         return GOLEM_LOCATION;
     }
 
@@ -30,20 +30,20 @@ public class IronGolemRenderer extends MobRenderer<IronGolem, IronGolemRenderSta
         return new IronGolemRenderState();
     }
 
-    public void extractRenderState(IronGolem ironGolem, IronGolemRenderState ironGolemRenderState, float f) {
-        super.extractRenderState(ironGolem, ironGolemRenderState, f);
-        ironGolemRenderState.attackTicksRemaining = ironGolem.getAttackAnimationTick() > 0.0F ? ironGolem.getAttackAnimationTick() - f : 0.0F;
-        ironGolemRenderState.offerFlowerTick = ironGolem.getOfferFlowerTick();
-        ironGolemRenderState.crackiness = ironGolem.getCrackiness();
+    public void extractRenderState(final IronGolem entity, final IronGolemRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.attackTicksRemaining = entity.getAttackAnimationTick() > 0.0F ? entity.getAttackAnimationTick() - partialTicks : 0.0F;
+        state.offerFlowerTick = entity.getOfferFlowerTick();
+        state.crackiness = entity.getCrackiness();
     }
 
-    protected void setupRotations(IronGolemRenderState ironGolemRenderState, PoseStack poseStack, float f, float g) {
-        super.setupRotations(ironGolemRenderState, poseStack, f, g);
-        if (!(ironGolemRenderState.walkAnimationSpeed < 0.01)) {
-            float h = 13.0F;
-            float i = ironGolemRenderState.walkAnimationPos + 6.0F;
-            float j = (Math.abs(i % 13.0F - 6.5F) - 3.25F) / 3.25F;
-            poseStack.mulPose(Axis.ZP.rotationDegrees(6.5F * j));
+    protected void setupRotations(final IronGolemRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+        if (!(state.walkAnimationSpeed < 0.01)) {
+            float p = 13.0F;
+            float wp = state.walkAnimationPos + 6.0F;
+            float triangleWave = (Math.abs(wp % 13.0F - 6.5F) - 3.25F) / 3.25F;
+            poseStack.mulPose(Axis.ZP.rotationDegrees(6.5F * triangleWave));
         }
     }
 }

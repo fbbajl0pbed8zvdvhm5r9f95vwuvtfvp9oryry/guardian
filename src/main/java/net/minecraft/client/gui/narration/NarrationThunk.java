@@ -12,44 +12,42 @@ import net.minecraft.util.Unit;
 public class NarrationThunk<T> {
     private final T contents;
     private final BiConsumer<Consumer<String>, T> converter;
-    public static final NarrationThunk<?> EMPTY = new NarrationThunk<>(Unit.INSTANCE, (consumer, unit) -> {});
+    public static final NarrationThunk<?> EMPTY = new NarrationThunk<>(Unit.INSTANCE, (o, c) -> {});
 
-    private NarrationThunk(T object, BiConsumer<Consumer<String>, T> biConsumer) {
-        this.contents = object;
-        this.converter = biConsumer;
+    private NarrationThunk(final T contents, final BiConsumer<Consumer<String>, T> converter) {
+        this.contents = contents;
+        this.converter = converter;
     }
 
-    public static NarrationThunk<?> from(String string) {
-        return new NarrationThunk<>(string, Consumer::accept);
+    public static NarrationThunk<?> from(final String text) {
+        return new NarrationThunk<>(text, Consumer::accept);
     }
 
-    public static NarrationThunk<?> from(Component component) {
-        return new NarrationThunk<>(component, (consumer, componentx) -> consumer.accept(componentx.getString()));
+    public static NarrationThunk<?> from(final Component text) {
+        return new NarrationThunk<>(text, (o, c) -> o.accept(c.getString()));
     }
 
-    public static NarrationThunk<?> from(List<Component> list) {
-        return new NarrationThunk<>(list, (consumer, list2) -> list.stream().map(Component::getString).forEach(consumer));
+    public static NarrationThunk<?> from(final List<Component> lines) {
+        return new NarrationThunk<>(lines, (o, c) -> lines.stream().map(Component::getString).forEach(o));
     }
 
-    public void getText(Consumer<String> consumer) {
-        this.converter.accept(consumer, this.contents);
+    public void getText(final Consumer<String> output) {
+        this.converter.accept(output, this.contents);
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return !(object instanceof NarrationThunk<?> narrationThunk)
-                ? false
-                : narrationThunk.converter == this.converter && narrationThunk.contents.equals(this.contents);
+            return !(o instanceof NarrationThunk<?> thunk) ? false : thunk.converter == this.converter && thunk.contents.equals(this.contents);
         }
     }
 
     @Override
     public int hashCode() {
-        int i = this.contents.hashCode();
-        return 31 * i + this.converter.hashCode();
+        int result = this.contents.hashCode();
+        return 31 * result + this.converter.hashCode();
     }
 }
 

@@ -12,45 +12,45 @@ import net.minecraft.world.entity.item.PrimedTnt;
 
 @Environment(EnvType.CLIENT)
 public class TntRenderer extends EntityRenderer<PrimedTnt, TntRenderState> {
-    public TntRenderer(EntityRendererProvider.Context context) {
+    public TntRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.5F;
     }
 
-    public void submit(TntRenderState tntRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(final TntRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.5F, 0.0F);
-        float f = tntRenderState.fuseRemainingInTicks;
-        if (tntRenderState.fuseRemainingInTicks < 10.0F) {
-            float g = 1.0F - tntRenderState.fuseRemainingInTicks / 10.0F;
+        float fuse = state.fuseRemainingInTicks;
+        if (state.fuseRemainingInTicks < 10.0F) {
+            float g = 1.0F - state.fuseRemainingInTicks / 10.0F;
             g = Mth.clamp(g, 0.0F, 1.0F);
             g *= g;
             g *= g;
-            float h = 1.0F + g * 0.3F;
-            poseStack.scale(h, h, h);
+            float s = 1.0F + g * 0.3F;
+            poseStack.scale(s, s, s);
         }
 
         poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
         poseStack.translate(-0.5F, -0.5F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-        if (tntRenderState.blockState != null) {
+        if (state.blockState != null) {
             TntMinecartRenderer.submitWhiteSolidBlock(
-                tntRenderState.blockState, poseStack, submitNodeCollector, tntRenderState.lightCoords, (int)f / 5 % 2 == 0, tntRenderState.outlineColor
+                state.blockState, poseStack, submitNodeCollector, state.lightCoords, (int)fuse / 5 % 2 == 0, state.outlineColor
             );
         }
 
         poseStack.popPose();
-        super.submit(tntRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
     public TntRenderState createRenderState() {
         return new TntRenderState();
     }
 
-    public void extractRenderState(PrimedTnt primedTnt, TntRenderState tntRenderState, float f) {
-        super.extractRenderState(primedTnt, tntRenderState, f);
-        tntRenderState.fuseRemainingInTicks = primedTnt.getFuse() - f + 1.0F;
-        tntRenderState.blockState = primedTnt.getBlockState();
+    public void extractRenderState(final PrimedTnt entity, final TntRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.fuseRemainingInTicks = entity.getFuse() - partialTicks + 1.0F;
+        state.blockState = entity.getBlockState();
     }
 }
 

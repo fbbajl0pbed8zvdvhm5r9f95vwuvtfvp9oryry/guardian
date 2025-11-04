@@ -4,11 +4,11 @@ import java.util.function.Consumer;
 
 @FunctionalInterface
 public interface AbortableIterationConsumer<T> {
-    AbortableIterationConsumer.Continuation accept(T object);
+    AbortableIterationConsumer.Continuation accept(T entry);
 
-    static <T> AbortableIterationConsumer<T> forConsumer(Consumer<T> consumer) {
-        return object -> {
-            consumer.accept(object);
+    static <T> AbortableIterationConsumer<T> forConsumer(final Consumer<T> consumer) {
+        return e -> {
+            consumer.accept(e);
             return AbortableIterationConsumer.Continuation.CONTINUE;
         };
     }

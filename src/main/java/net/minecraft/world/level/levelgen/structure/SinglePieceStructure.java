@@ -11,30 +11,30 @@ public abstract class SinglePieceStructure extends Structure {
     private final int width;
     private final int depth;
 
-    protected SinglePieceStructure(SinglePieceStructure.PieceConstructor pieceConstructor, int i, int j, Structure.StructureSettings structureSettings) {
-        super(structureSettings);
-        this.constructor = pieceConstructor;
-        this.width = i;
-        this.depth = j;
+    protected SinglePieceStructure(
+        final SinglePieceStructure.PieceConstructor constructor, final int width, final int depth, final Structure.StructureSettings settings
+    ) {
+        super(settings);
+        this.constructor = constructor;
+        this.width = width;
+        this.depth = depth;
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        return getLowestY(generationContext, this.width, this.depth) < generationContext.chunkGenerator().getSeaLevel()
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        return getLowestY(context, this.width, this.depth) < context.chunkGenerator().getSeaLevel()
             ? Optional.empty()
-            : onTopOfChunkCenter(
-                generationContext, Heightmap.Types.WORLD_SURFACE_WG, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, generationContext)
-            );
+            : onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, builder -> this.generatePieces(builder, context));
     }
 
-    private void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        ChunkPos chunkPos = generationContext.chunkPos();
-        structurePiecesBuilder.addPiece(this.constructor.construct(generationContext.random(), chunkPos.getMinBlockX(), chunkPos.getMinBlockZ()));
+    private void generatePieces(final StructurePiecesBuilder builder, final Structure.GenerationContext context) {
+        ChunkPos chunkPos = context.chunkPos();
+        builder.addPiece(this.constructor.construct(context.random(), chunkPos.getMinBlockX(), chunkPos.getMinBlockZ()));
     }
 
     @FunctionalInterface
     protected interface PieceConstructor {
-        StructurePiece construct(WorldgenRandom worldgenRandom, int i, int j);
+        StructurePiece construct(WorldgenRandom random, int x, int z);
     }
 }
 

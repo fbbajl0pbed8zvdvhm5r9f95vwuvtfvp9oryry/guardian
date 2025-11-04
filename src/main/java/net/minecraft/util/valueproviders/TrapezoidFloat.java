@@ -8,21 +8,21 @@ import net.minecraft.util.RandomSource;
 
 public class TrapezoidFloat extends FloatProvider {
     public static final MapCodec<TrapezoidFloat> CODEC = RecordCodecBuilder.<TrapezoidFloat>mapCodec(
-            instance -> instance.group(
-                    Codec.FLOAT.fieldOf("min").forGetter(trapezoidFloat -> trapezoidFloat.min),
-                    Codec.FLOAT.fieldOf("max").forGetter(trapezoidFloat -> trapezoidFloat.max),
-                    Codec.FLOAT.fieldOf("plateau").forGetter(trapezoidFloat -> trapezoidFloat.plateau)
+            i -> i.group(
+                    Codec.FLOAT.fieldOf("min").forGetter(t -> t.min),
+                    Codec.FLOAT.fieldOf("max").forGetter(t -> t.max),
+                    Codec.FLOAT.fieldOf("plateau").forGetter(t -> t.plateau)
                 )
-                .apply(instance, TrapezoidFloat::new)
+                .apply(i, TrapezoidFloat::new)
         )
         .validate(
-            trapezoidFloat -> {
-                if (trapezoidFloat.max < trapezoidFloat.min) {
-                    return DataResult.error(() -> "Max must be larger than min: [" + trapezoidFloat.min + ", " + trapezoidFloat.max + "]");
+            c -> {
+                if (c.max < c.min) {
+                    return DataResult.error(() -> "Max must be larger than min: [" + c.min + ", " + c.max + "]");
                 } else {
-                    return trapezoidFloat.plateau > trapezoidFloat.max - trapezoidFloat.min
-                        ? DataResult.error(() -> "Plateau can at most be the full span: [" + trapezoidFloat.min + ", " + trapezoidFloat.max + "]")
-                        : DataResult.success(trapezoidFloat);
+                    return c.plateau > c.max - c.min
+                        ? DataResult.error(() -> "Plateau can at most be the full span: [" + c.min + ", " + c.max + "]")
+                        : DataResult.success(c);
                 }
             }
         );
@@ -30,22 +30,22 @@ public class TrapezoidFloat extends FloatProvider {
     private final float max;
     private final float plateau;
 
-    public static TrapezoidFloat of(float f, float g, float h) {
-        return new TrapezoidFloat(f, g, h);
+    public static TrapezoidFloat of(final float min, final float max, final float plateau) {
+        return new TrapezoidFloat(min, max, plateau);
     }
 
-    private TrapezoidFloat(float f, float g, float h) {
-        this.min = f;
-        this.max = g;
-        this.plateau = h;
+    private TrapezoidFloat(final float min, final float max, final float plateau) {
+        this.min = min;
+        this.max = max;
+        this.plateau = plateau;
     }
 
     @Override
-    public float sample(RandomSource randomSource) {
-        float f = this.max - this.min;
-        float g = (f - this.plateau) / 2.0F;
-        float h = f - g;
-        return this.min + randomSource.nextFloat() * h + randomSource.nextFloat() * g;
+    public float sample(final RandomSource random) {
+        float range = this.max - this.min;
+        float plateauStart = (range - this.plateau) / 2.0F;
+        float plateauEnd = range - plateauStart;
+        return this.min + random.nextFloat() * plateauEnd + random.nextFloat() * plateauStart;
     }
 
     @Override

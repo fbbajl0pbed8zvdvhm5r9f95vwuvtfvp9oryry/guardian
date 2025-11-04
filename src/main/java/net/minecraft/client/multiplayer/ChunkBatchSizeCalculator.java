@@ -2,8 +2,8 @@ package net.minecraft.client.multiplayer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class ChunkBatchSizeCalculator {
@@ -17,12 +17,12 @@ public class ChunkBatchSizeCalculator {
         this.chunkBatchStartTime = Util.getNanos();
     }
 
-    public void onBatchFinished(int i) {
-        if (i > 0) {
-            double d = Util.getNanos() - this.chunkBatchStartTime;
-            double e = d / i;
-            double f = Mth.clamp(e, this.aggregatedNanosPerChunk / 3.0, this.aggregatedNanosPerChunk * 3.0);
-            this.aggregatedNanosPerChunk = (this.aggregatedNanosPerChunk * this.oldSamplesWeight + f) / (this.oldSamplesWeight + 1);
+    public void onBatchFinished(final int batchSize) {
+        if (batchSize > 0) {
+            double batchDuration = Util.getNanos() - this.chunkBatchStartTime;
+            double nanosPerChunk = batchDuration / batchSize;
+            double clampedNanosPerChunk = Mth.clamp(nanosPerChunk, this.aggregatedNanosPerChunk / 3.0, this.aggregatedNanosPerChunk * 3.0);
+            this.aggregatedNanosPerChunk = (this.aggregatedNanosPerChunk * this.oldSamplesWeight + clampedNanosPerChunk) / (this.oldSamplesWeight + 1);
             this.oldSamplesWeight = Math.min(49, this.oldSamplesWeight + 1);
         }
     }

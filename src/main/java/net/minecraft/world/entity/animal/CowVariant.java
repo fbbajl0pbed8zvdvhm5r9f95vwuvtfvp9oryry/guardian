@@ -19,21 +19,21 @@ import net.minecraft.world.entity.variant.SpawnPrioritySelectors;
 public record CowVariant(ModelAndTexture<CowVariant.ModelType> modelAndTexture, SpawnPrioritySelectors spawnConditions)
     implements PriorityProvider<SpawnContext, SpawnCondition> {
     public static final Codec<CowVariant> DIRECT_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 ModelAndTexture.codec(CowVariant.ModelType.CODEC, CowVariant.ModelType.NORMAL).forGetter(CowVariant::modelAndTexture),
                 SpawnPrioritySelectors.CODEC.fieldOf("spawn_conditions").forGetter(CowVariant::spawnConditions)
             )
-            .apply(instance, CowVariant::new)
+            .apply(i, CowVariant::new)
     );
     public static final Codec<CowVariant> NETWORK_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(ModelAndTexture.codec(CowVariant.ModelType.CODEC, CowVariant.ModelType.NORMAL).forGetter(CowVariant::modelAndTexture))
-            .apply(instance, CowVariant::new)
+        i -> i.group(ModelAndTexture.codec(CowVariant.ModelType.CODEC, CowVariant.ModelType.NORMAL).forGetter(CowVariant::modelAndTexture))
+            .apply(i, CowVariant::new)
     );
     public static final Codec<Holder<CowVariant>> CODEC = RegistryFixedCodec.create(Registries.COW_VARIANT);
     public static final StreamCodec<RegistryFriendlyByteBuf, Holder<CowVariant>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.COW_VARIANT);
 
-    private CowVariant(ModelAndTexture<CowVariant.ModelType> modelAndTexture) {
-        this(modelAndTexture, SpawnPrioritySelectors.EMPTY);
+    private CowVariant(final ModelAndTexture<CowVariant.ModelType> assetInfo) {
+        this(assetInfo, SpawnPrioritySelectors.EMPTY);
     }
 
     @Override
@@ -49,8 +49,8 @@ public record CowVariant(ModelAndTexture<CowVariant.ModelType> modelAndTexture, 
         public static final Codec<CowVariant.ModelType> CODEC = StringRepresentable.fromEnum(CowVariant.ModelType::values);
         private final String name;
 
-        ModelType(final String string) {
-            this.name = string;
+        ModelType(final String name) {
+            this.name = name;
         }
 
         @Override

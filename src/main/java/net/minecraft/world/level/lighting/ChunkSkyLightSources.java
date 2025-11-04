@@ -23,50 +23,50 @@ public class ChunkSkyLightSources {
     private final BlockPos.MutableBlockPos mutablePos1 = new BlockPos.MutableBlockPos();
     private final BlockPos.MutableBlockPos mutablePos2 = new BlockPos.MutableBlockPos();
 
-    public ChunkSkyLightSources(LevelHeightAccessor levelHeightAccessor) {
-        this.minY = levelHeightAccessor.getMinY() - 1;
-        int i = levelHeightAccessor.getMaxY() + 1;
-        int j = Mth.ceillog2(i - this.minY + 1);
-        this.heightmap = new SimpleBitStorage(j, 256);
+    public ChunkSkyLightSources(final LevelHeightAccessor level) {
+        this.minY = level.getMinY() - 1;
+        int maxY = level.getMaxY() + 1;
+        int bits = Mth.ceillog2(maxY - this.minY + 1);
+        this.heightmap = new SimpleBitStorage(bits, 256);
     }
 
-    public void fillFrom(ChunkAccess chunkAccess) {
-        int i = chunkAccess.getHighestFilledSectionIndex();
-        if (i == -1) {
+    public void fillFrom(final ChunkAccess chunk) {
+        int maxSectionIndex = chunk.getHighestFilledSectionIndex();
+        if (maxSectionIndex == -1) {
             this.fill(this.minY);
         } else {
-            for (int j = 0; j < 16; j++) {
-                for (int k = 0; k < 16; k++) {
-                    int l = Math.max(this.findLowestSourceY(chunkAccess, i, k, j), this.minY);
-                    this.set(index(k, j), l);
+            for (int z = 0; z < 16; z++) {
+                for (int x = 0; x < 16; x++) {
+                    int initialEdgeY = Math.max(this.findLowestSourceY(chunk, maxSectionIndex, x, z), this.minY);
+                    this.set(index(x, z), initialEdgeY);
                 }
             }
         }
     }
 
-    private int findLowestSourceY(ChunkAccess chunkAccess, int i, int j, int k) {
-        int l = SectionPos.sectionToBlockCoord(chunkAccess.getSectionYFromSectionIndex(i) + 1);
-        BlockPos.MutableBlockPos mutableBlockPos = this.mutablePos1.set(j, l, k);
-        BlockPos.MutableBlockPos mutableBlockPos2 = this.mutablePos2.setWithOffset(mutableBlockPos, Direction.DOWN);
-        BlockState blockState = Blocks.AIR.defaultBlockState();
+    private int findLowestSourceY(final ChunkAccess chunk, final int topSectionIndex, final int x, final int z) {
+        int topY = SectionPos.sectionToBlockCoord(chunk.getSectionYFromSectionIndex(topSectionIndex) + 1);
+        BlockPos.MutableBlockPos topPos = this.mutablePos1.set(x, topY, z);
+        BlockPos.MutableBlockPos bottomPos = this.mutablePos2.setWithOffset(topPos, Direction.DOWN);
+        BlockState topState = Blocks.AIR.defaultBlockState();
 
-        for (int m = i; m >= 0; m--) {
-            LevelChunkSection levelChunkSection = chunkAccess.getSection(m);
-            if (levelChunkSection.hasOnlyAir()) {
-                blockState = Blocks.AIR.defaultBlockState();
-                int n = chunkAccess.getSectionYFromSectionIndex(m);
-                mutableBlockPos.setY(SectionPos.sectionToBlockCoord(n));
-                mutableBlockPos2.setY(mutableBlockPos.getY() - 1);
+        for (int sectionIndex = topSectionIndex; sectionIndex >= 0; sectionIndex--) {
+            LevelChunkSection section = chunk.getSection(sectionIndex);
+            if (section.hasOnlyAir()) {
+                topState = Blocks.AIR.defaultBlockState();
+                int sectionY = chunk.getSectionYFromSectionIndex(sectionIndex);
+                topPos.setY(SectionPos.sectionToBlockCoord(sectionY));
+                bottomPos.setY(topPos.getY() - 1);
             } else {
-                for (int o = 15; o >= 0; o--) {
-                    BlockState blockState2 = levelChunkSection.getBlockState(j, o, k);
-                    if (isEdgeOccluded(blockState, blockState2)) {
-                        return mutableBlockPos.getY();
+                for (int y = 15; y >= 0; y--) {
+                    BlockState bottomState = section.getBlockState(x, y, z);
+                    if (isEdgeOccluded(topState, bottomState)) {
+                        return topPos.getY();
                     }
 
-                    blockState = blockState2;
-                    mutableBlockPos.set(mutableBlockPos2);
-                    mutableBlockPos2.move(Direction.DOWN);
+                    topState = bottomState;
+                    topPos.set(bottomPos);
+                    bottomPos.move(Direction.DOWN);
                 }
             }
         }
@@ -74,111 +74,119 @@ public class ChunkSkyLightSources {
         return this.minY;
     }
 
-    public boolean update(BlockGetter blockGetter, int i, int j, int k) {
-        int l = j + 1;
-        int m = index(i, k);
-        int n = this.get(m);
-        if (l < n) {
+    public boolean update(final BlockGetter level, final int x, final int y, final int z) {
+        int upperEdgeY = y + 1;
+        int index = index(x, z);
+        int currentLowestSourceY = this.get(index);
+        if (upperEdgeY < currentLowestSourceY) {
             return false;
         }
 
-        BlockPos blockPos = this.mutablePos1.set(i, j + 1, k);
-        BlockState blockState = blockGetter.getBlockState(blockPos);
-        BlockPos blockPos2 = this.mutablePos2.set(i, j, k);
-        BlockState blockState2 = blockGetter.getBlockState(blockPos2);
-        if (this.updateEdge(blockGetter, m, n, blockPos, blockState, blockPos2, blockState2)) {
+        BlockPos topPos = this.mutablePos1.set(x, y + 1, z);
+        BlockState topState = level.getBlockState(topPos);
+        BlockPos middlePos = this.mutablePos2.set(x, y, z);
+        BlockState middleState = level.getBlockState(middlePos);
+        if (this.updateEdge(level, index, currentLowestSourceY, topPos, topState, middlePos, middleState)) {
             return true;
         }
 
-        BlockPos blockPos3 = this.mutablePos1.set(i, j - 1, k);
-        BlockState blockState3 = blockGetter.getBlockState(blockPos3);
-        return this.updateEdge(blockGetter, m, n, blockPos2, blockState2, blockPos3, blockState3);
+        BlockPos bottomPos = this.mutablePos1.set(x, y - 1, z);
+        BlockState bottomState = level.getBlockState(bottomPos);
+        return this.updateEdge(level, index, currentLowestSourceY, middlePos, middleState, bottomPos, bottomState);
     }
 
-    private boolean updateEdge(BlockGetter blockGetter, int i, int j, BlockPos blockPos, BlockState blockState, BlockPos blockPos2, BlockState blockState2) {
-        int k = blockPos.getY();
-        if (isEdgeOccluded(blockState, blockState2)) {
-            if (k > j) {
-                this.set(i, k);
+    private boolean updateEdge(
+        final BlockGetter level,
+        final int index,
+        final int oldTopEdgeY,
+        final BlockPos topPos,
+        final BlockState topState,
+        final BlockPos bottomPos,
+        final BlockState bottomState
+    ) {
+        int checkedEdgeY = topPos.getY();
+        if (isEdgeOccluded(topState, bottomState)) {
+            if (checkedEdgeY > oldTopEdgeY) {
+                this.set(index, checkedEdgeY);
                 return true;
             }
-        } else if (k == j) {
-            this.set(i, this.findLowestSourceBelow(blockGetter, blockPos2, blockState2));
+        } else if (checkedEdgeY == oldTopEdgeY) {
+            this.set(index, this.findLowestSourceBelow(level, bottomPos, bottomState));
             return true;
         }
 
         return false;
     }
 
-    private int findLowestSourceBelow(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
-        BlockPos.MutableBlockPos mutableBlockPos = this.mutablePos1.set(blockPos);
-        BlockPos.MutableBlockPos mutableBlockPos2 = this.mutablePos2.setWithOffset(blockPos, Direction.DOWN);
-        BlockState blockState2 = blockState;
+    private int findLowestSourceBelow(final BlockGetter level, final BlockPos startPos, final BlockState startState) {
+        BlockPos.MutableBlockPos topPos = this.mutablePos1.set(startPos);
+        BlockPos.MutableBlockPos bottomPos = this.mutablePos2.setWithOffset(startPos, Direction.DOWN);
+        BlockState topState = startState;
 
-        while (mutableBlockPos2.getY() >= this.minY) {
-            BlockState blockState3 = blockGetter.getBlockState(mutableBlockPos2);
-            if (isEdgeOccluded(blockState2, blockState3)) {
-                return mutableBlockPos.getY();
+        while (bottomPos.getY() >= this.minY) {
+            BlockState bottomState = level.getBlockState(bottomPos);
+            if (isEdgeOccluded(topState, bottomState)) {
+                return topPos.getY();
             }
 
-            blockState2 = blockState3;
-            mutableBlockPos.set(mutableBlockPos2);
-            mutableBlockPos2.move(Direction.DOWN);
+            topState = bottomState;
+            topPos.set(bottomPos);
+            bottomPos.move(Direction.DOWN);
         }
 
         return this.minY;
     }
 
-    private static boolean isEdgeOccluded(BlockState blockState, BlockState blockState2) {
-        if (blockState2.getLightBlock() != 0) {
+    private static boolean isEdgeOccluded(final BlockState topState, final BlockState bottomState) {
+        if (bottomState.getLightBlock() != 0) {
             return true;
         }
 
-        VoxelShape voxelShape = LightEngine.getOcclusionShape(blockState, Direction.DOWN);
-        VoxelShape voxelShape2 = LightEngine.getOcclusionShape(blockState2, Direction.UP);
-        return Shapes.faceShapeOccludes(voxelShape, voxelShape2);
+        VoxelShape topShape = LightEngine.getOcclusionShape(topState, Direction.DOWN);
+        VoxelShape bottomShape = LightEngine.getOcclusionShape(bottomState, Direction.UP);
+        return Shapes.faceShapeOccludes(topShape, bottomShape);
     }
 
-    public int getLowestSourceY(int i, int j) {
-        int k = this.get(index(i, j));
-        return this.extendSourcesBelowWorld(k);
+    public int getLowestSourceY(final int x, final int z) {
+        int value = this.get(index(x, z));
+        return this.extendSourcesBelowWorld(value);
     }
 
     public int getHighestLowestSourceY() {
-        int i = Integer.MIN_VALUE;
+        int maxValue = Integer.MIN_VALUE;
 
-        for (int j = 0; j < this.heightmap.getSize(); j++) {
-            int k = this.heightmap.get(j);
-            if (k > i) {
-                i = k;
+        for (int i = 0; i < this.heightmap.getSize(); i++) {
+            int value = this.heightmap.get(i);
+            if (value > maxValue) {
+                maxValue = value;
             }
         }
 
-        return this.extendSourcesBelowWorld(i + this.minY);
+        return this.extendSourcesBelowWorld(maxValue + this.minY);
     }
 
-    private void fill(int i) {
-        int j = i - this.minY;
+    private void fill(final int lowestSourceY) {
+        int value = lowestSourceY - this.minY;
 
-        for (int k = 0; k < this.heightmap.getSize(); k++) {
-            this.heightmap.set(k, j);
+        for (int i = 0; i < this.heightmap.getSize(); i++) {
+            this.heightmap.set(i, value);
         }
     }
 
-    private void set(int i, int j) {
-        this.heightmap.set(i, j - this.minY);
+    private void set(final int index, final int value) {
+        this.heightmap.set(index, value - this.minY);
     }
 
-    private int get(int i) {
-        return this.heightmap.get(i) + this.minY;
+    private int get(final int index) {
+        return this.heightmap.get(index) + this.minY;
     }
 
-    private int extendSourcesBelowWorld(int i) {
-        return i == this.minY ? Integer.MIN_VALUE : i;
+    private int extendSourcesBelowWorld(final int value) {
+        return value == this.minY ? Integer.MIN_VALUE : value;
     }
 
-    private static int index(int i, int j) {
-        return i + j * 16;
+    private static int index(final int x, final int z) {
+        return x + z * 16;
     }
 }
 

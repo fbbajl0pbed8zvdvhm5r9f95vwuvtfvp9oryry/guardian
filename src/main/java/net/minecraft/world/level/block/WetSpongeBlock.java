@@ -20,53 +20,53 @@ public class WetSpongeBlock extends Block {
         return CODEC;
     }
 
-    protected WetSpongeBlock(BlockBehaviour.Properties properties) {
+    protected WetSpongeBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, blockPos)) {
-            level.setBlock(blockPos, Blocks.SPONGE.defaultBlockState(), 3);
-            level.levelEvent(2009, blockPos, 0);
-            level.playSound(null, blockPos, SoundEvents.WET_SPONGE_DRIES, SoundSource.BLOCKS, 1.0F, (1.0F + level.getRandom().nextFloat() * 0.2F) * 0.7F);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)) {
+            level.setBlock(pos, Blocks.SPONGE.defaultBlockState(), 3);
+            level.levelEvent(2009, pos, 0);
+            level.playSound(null, pos, SoundEvents.WET_SPONGE_DRIES, SoundSource.BLOCKS, 1.0F, (1.0F + level.getRandom().nextFloat() * 0.2F) * 0.7F);
         }
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        Direction direction = Direction.getRandom(randomSource);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        Direction direction = Direction.getRandom(random);
         if (direction != Direction.UP) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            BlockState blockState2 = level.getBlockState(blockPos2);
-            if (!blockState.canOcclude() || !blockState2.isFaceSturdy(level, blockPos2, direction.getOpposite())) {
-                double d = blockPos.getX();
-                double e = blockPos.getY();
-                double f = blockPos.getZ();
+            BlockPos relativePos = pos.relative(direction);
+            BlockState blockState = level.getBlockState(relativePos);
+            if (!state.canOcclude() || !blockState.isFaceSturdy(level, relativePos, direction.getOpposite())) {
+                double xx = pos.getX();
+                double yy = pos.getY();
+                double zz = pos.getZ();
                 if (direction == Direction.DOWN) {
-                    e -= 0.05;
-                    d += randomSource.nextDouble();
-                    f += randomSource.nextDouble();
+                    yy -= 0.05;
+                    xx += random.nextDouble();
+                    zz += random.nextDouble();
                 } else {
-                    e += randomSource.nextDouble() * 0.8;
+                    yy += random.nextDouble() * 0.8;
                     if (direction.getAxis() == Direction.Axis.X) {
-                        f += randomSource.nextDouble();
+                        zz += random.nextDouble();
                         if (direction == Direction.EAST) {
-                            d += 1.1;
+                            xx += 1.1;
                         } else {
-                            d += 0.05;
+                            xx += 0.05;
                         }
                     } else {
-                        d += randomSource.nextDouble();
+                        xx += random.nextDouble();
                         if (direction == Direction.SOUTH) {
-                            f += 1.1;
+                            zz += 1.1;
                         } else {
-                            f += 0.05;
+                            zz += 0.05;
                         }
                     }
                 }
 
-                level.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
+                level.addParticle(ParticleTypes.DRIPPING_WATER, xx, yy, zz, 0.0, 0.0, 0.0);
             }
         }
     }

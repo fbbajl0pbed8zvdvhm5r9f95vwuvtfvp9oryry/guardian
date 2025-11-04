@@ -28,9 +28,9 @@ public record ClientboundCommandSuggestionsPacket(int id, int start, int length,
         ClientboundCommandSuggestionsPacket::new
     );
 
-    public ClientboundCommandSuggestionsPacket(int i, Suggestions suggestions) {
+    public ClientboundCommandSuggestionsPacket(final int id, final Suggestions suggestions) {
         this(
-            i,
+            id,
             suggestions.getRange().getStart(),
             suggestions.getRange().getLength(),
             suggestions.getList()
@@ -49,15 +49,13 @@ public record ClientboundCommandSuggestionsPacket(int id, int start, int length,
         return GamePacketTypes.CLIENTBOUND_COMMAND_SUGGESTIONS;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleCommandSuggestions(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleCommandSuggestions(this);
     }
 
     public Suggestions toSuggestions() {
-        StringRange stringRange = StringRange.between(this.start, this.start + this.length);
-        return new Suggestions(
-            stringRange, this.suggestions.stream().map(entry -> new Suggestion(stringRange, entry.text(), entry.tooltip().orElse(null))).toList()
-        );
+        StringRange range = StringRange.between(this.start, this.start + this.length);
+        return new Suggestions(range, this.suggestions.stream().map(entry -> new Suggestion(range, entry.text(), entry.tooltip().orElse(null))).toList());
     }
 
     public record Entry(String text, Optional<Component> tooltip) {

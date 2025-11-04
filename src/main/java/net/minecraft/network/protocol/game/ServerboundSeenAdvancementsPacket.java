@@ -5,7 +5,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacketListener> {
@@ -13,34 +13,34 @@ public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacke
         ServerboundSeenAdvancementsPacket::write, ServerboundSeenAdvancementsPacket::new
     );
     private final ServerboundSeenAdvancementsPacket.Action action;
-    private final @Nullable ResourceLocation tab;
+    private final @Nullable Identifier tab;
 
-    public ServerboundSeenAdvancementsPacket(ServerboundSeenAdvancementsPacket.Action action, @Nullable ResourceLocation resourceLocation) {
+    public ServerboundSeenAdvancementsPacket(final ServerboundSeenAdvancementsPacket.Action action, final @Nullable Identifier tab) {
         this.action = action;
-        this.tab = resourceLocation;
+        this.tab = tab;
     }
 
-    public static ServerboundSeenAdvancementsPacket openedTab(AdvancementHolder advancementHolder) {
-        return new ServerboundSeenAdvancementsPacket(ServerboundSeenAdvancementsPacket.Action.OPENED_TAB, advancementHolder.id());
+    public static ServerboundSeenAdvancementsPacket openedTab(final AdvancementHolder tab) {
+        return new ServerboundSeenAdvancementsPacket(ServerboundSeenAdvancementsPacket.Action.OPENED_TAB, tab.id());
     }
 
     public static ServerboundSeenAdvancementsPacket closedScreen() {
         return new ServerboundSeenAdvancementsPacket(ServerboundSeenAdvancementsPacket.Action.CLOSED_SCREEN, null);
     }
 
-    private ServerboundSeenAdvancementsPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.action = friendlyByteBuf.readEnum(ServerboundSeenAdvancementsPacket.Action.class);
+    private ServerboundSeenAdvancementsPacket(final FriendlyByteBuf input) {
+        this.action = input.readEnum(ServerboundSeenAdvancementsPacket.Action.class);
         if (this.action == ServerboundSeenAdvancementsPacket.Action.OPENED_TAB) {
-            this.tab = friendlyByteBuf.readResourceLocation();
+            this.tab = input.readIdentifier();
         } else {
             this.tab = null;
         }
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeEnum(this.action);
+    private void write(final FriendlyByteBuf output) {
+        output.writeEnum(this.action);
         if (this.action == ServerboundSeenAdvancementsPacket.Action.OPENED_TAB) {
-            friendlyByteBuf.writeResourceLocation(this.tab);
+            output.writeIdentifier(this.tab);
         }
     }
 
@@ -49,15 +49,15 @@ public class ServerboundSeenAdvancementsPacket implements Packet<ServerGamePacke
         return GamePacketTypes.SERVERBOUND_SEEN_ADVANCEMENTS;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSeenAdvancements(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSeenAdvancements(this);
     }
 
     public ServerboundSeenAdvancementsPacket.Action getAction() {
         return this.action;
     }
 
-    public @Nullable ResourceLocation getTab() {
+    public @Nullable Identifier getTab() {
         return this.tab;
     }
 

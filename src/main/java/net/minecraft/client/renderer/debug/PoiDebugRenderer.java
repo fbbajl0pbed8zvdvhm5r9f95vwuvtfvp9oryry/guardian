@@ -22,78 +22,80 @@ public class PoiDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final int ORANGE = -23296;
     private final BrainDebugRenderer brainRenderer;
 
-    public PoiDebugRenderer(BrainDebugRenderer brainDebugRenderer) {
-        this.brainRenderer = brainDebugRenderer;
+    public PoiDebugRenderer(final BrainDebugRenderer brainRenderer) {
+        this.brainRenderer = brainRenderer;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        BlockPos blockPos = BlockPos.containing(d, e, f);
-        debugValueAccess.forEachBlock(DebugSubscriptions.POIS, (blockPos2, debugPoiInfo) -> {
-            if (blockPos.closerThan(blockPos2, 30.0)) {
-                highlightPoi(blockPos2);
-                this.renderPoiInfo(debugPoiInfo, debugValueAccess);
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        BlockPos playerPos = BlockPos.containing(camX, camY, camZ);
+        debugValues.forEachBlock(DebugSubscriptions.POIS, (pos, poi) -> {
+            if (playerPos.closerThan(pos, 30.0)) {
+                highlightPoi(pos);
+                this.renderPoiInfo(poi, debugValues);
             }
         });
-        this.brainRenderer.getGhostPois(debugValueAccess).forEach((blockPos2, list) -> {
-            if (debugValueAccess.getBlockValue(DebugSubscriptions.POIS, blockPos2) == null) {
-                if (blockPos.closerThan(blockPos2, 30.0)) {
-                    this.renderGhostPoi(blockPos2, (List<String>)list);
+        this.brainRenderer.getGhostPois(debugValues).forEach((poiPos, value) -> {
+            if (debugValues.getBlockValue(DebugSubscriptions.POIS, poiPos) == null) {
+                if (playerPos.closerThan(poiPos, 30.0)) {
+                    this.renderGhostPoi(poiPos, (List<String>)value);
                 }
             }
         });
     }
 
-    private static void highlightPoi(BlockPos blockPos) {
-        float f = 0.05F;
-        Gizmos.cuboid(blockPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
+    private static void highlightPoi(final BlockPos poiPos) {
+        float padding = 0.05F;
+        Gizmos.cuboid(poiPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
     }
 
-    private void renderGhostPoi(BlockPos blockPos, List<String> list) {
-        float f = 0.05F;
-        Gizmos.cuboid(blockPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
-        Gizmos.billboardTextOverBlock(list.toString(), blockPos, 0, -256, 0.32F);
-        Gizmos.billboardTextOverBlock("Ghost POI", blockPos, 1, -65536, 0.32F);
+    private void renderGhostPoi(final BlockPos poiPos, final List<String> names) {
+        float padding = 0.05F;
+        Gizmos.cuboid(poiPos, 0.05F, GizmoStyle.fill(ARGB.colorFromFloat(0.3F, 0.2F, 0.2F, 1.0F)));
+        Gizmos.billboardTextOverBlock(names.toString(), poiPos, 0, -256, 0.32F);
+        Gizmos.billboardTextOverBlock("Ghost POI", poiPos, 1, -65536, 0.32F);
     }
 
-    private void renderPoiInfo(DebugPoiInfo debugPoiInfo, DebugValueAccess debugValueAccess) {
-        int i = 0;
+    private void renderPoiInfo(final DebugPoiInfo poi, final DebugValueAccess debugValues) {
+        int row = 0;
         if (SharedConstants.DEBUG_BRAIN) {
-            List<String> list = this.getTicketHolderNames(debugPoiInfo, false, debugValueAccess);
-            if (list.size() < 4) {
-                renderTextOverPoi("Owners: " + list, debugPoiInfo, i, -256);
+            List<String> ticketHolderNames = this.getTicketHolderNames(poi, false, debugValues);
+            if (ticketHolderNames.size() < 4) {
+                renderTextOverPoi("Owners: " + ticketHolderNames, poi, row, -256);
             } else {
-                renderTextOverPoi(list.size() + " ticket holders", debugPoiInfo, i, -256);
+                renderTextOverPoi(ticketHolderNames.size() + " ticket holders", poi, row, -256);
             }
 
-            i++;
-            List<String> list2 = this.getTicketHolderNames(debugPoiInfo, true, debugValueAccess);
-            if (list2.size() < 4) {
-                renderTextOverPoi("Candidates: " + list2, debugPoiInfo, i, -23296);
+            row++;
+            List<String> potentialTicketHolderNames = this.getTicketHolderNames(poi, true, debugValues);
+            if (potentialTicketHolderNames.size() < 4) {
+                renderTextOverPoi("Candidates: " + potentialTicketHolderNames, poi, row, -23296);
             } else {
-                renderTextOverPoi(list2.size() + " potential owners", debugPoiInfo, i, -23296);
+                renderTextOverPoi(potentialTicketHolderNames.size() + " potential owners", poi, row, -23296);
             }
 
-            i++;
+            row++;
         }
 
-        renderTextOverPoi("Free tickets: " + debugPoiInfo.freeTicketCount(), debugPoiInfo, i, -256);
-        renderTextOverPoi(debugPoiInfo.poiType().getRegisteredName(), debugPoiInfo, ++i, -1);
+        renderTextOverPoi("Free tickets: " + poi.freeTicketCount(), poi, row, -256);
+        renderTextOverPoi(poi.poiType().getRegisteredName(), poi, ++row, -1);
     }
 
-    private static void renderTextOverPoi(String string, DebugPoiInfo debugPoiInfo, int i, int j) {
-        Gizmos.billboardTextOverBlock(string, debugPoiInfo.pos(), i, j, 0.32F);
+    private static void renderTextOverPoi(final String text, final DebugPoiInfo poi, final int row, final int color) {
+        Gizmos.billboardTextOverBlock(text, poi.pos(), row, color, 0.32F);
     }
 
-    private List<String> getTicketHolderNames(DebugPoiInfo debugPoiInfo, boolean bl, DebugValueAccess debugValueAccess) {
-        List<String> list = new ArrayList<>();
-        debugValueAccess.forEachEntity(DebugSubscriptions.BRAINS, (entity, debugBrainDump) -> {
-            boolean bl2 = bl ? debugBrainDump.hasPotentialPoi(debugPoiInfo.pos()) : debugBrainDump.hasPoi(debugPoiInfo.pos());
-            if (bl2) {
-                list.add(DebugEntityNameGenerator.getEntityName(entity.getUUID()));
+    private List<String> getTicketHolderNames(final DebugPoiInfo poi, final boolean potential, final DebugValueAccess debugValues) {
+        List<String> names = new ArrayList<>();
+        debugValues.forEachEntity(DebugSubscriptions.BRAINS, (entity, brainDump) -> {
+            boolean include = potential ? brainDump.hasPotentialPoi(poi.pos()) : brainDump.hasPoi(poi.pos());
+            if (include) {
+                names.add(DebugEntityNameGenerator.getEntityName(entity.getUUID()));
             }
         });
-        return list;
+        return names;
     }
 }
 

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class WitherRoseBlock extends FlowerBlock {
     public static final MapCodec<WitherRoseBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(EFFECTS_FIELD.forGetter(FlowerBlock::getSuspiciousEffects), propertiesCodec()).apply(instance, WitherRoseBlock::new)
+        i -> i.group(EFFECTS_FIELD.forGetter(FlowerBlock::getSuspiciousEffects), propertiesCodec()).apply(i, WitherRoseBlock::new)
     );
 
     @Override
@@ -33,39 +33,30 @@ public class WitherRoseBlock extends FlowerBlock {
         return CODEC;
     }
 
-    public WitherRoseBlock(Holder<MobEffect> holder, float f, BlockBehaviour.Properties properties) {
-        this(makeEffectList(holder, f), properties);
+    public WitherRoseBlock(final Holder<MobEffect> mobEffect, final float effectSeconds, final BlockBehaviour.Properties properties) {
+        this(makeEffectList(mobEffect, effectSeconds), properties);
     }
 
-    public WitherRoseBlock(SuspiciousStewEffects suspiciousStewEffects, BlockBehaviour.Properties properties) {
+    public WitherRoseBlock(final SuspiciousStewEffects suspiciousStewEffects, final BlockBehaviour.Properties properties) {
         super(suspiciousStewEffects, properties);
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return super.mayPlaceOn(blockState, blockGetter, blockPos)
-            || blockState.is(Blocks.NETHERRACK)
-            || blockState.is(Blocks.SOUL_SAND)
-            || blockState.is(Blocks.SOUL_SOIL);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        return super.mayPlaceOn(state, level, pos) || state.is(Blocks.NETHERRACK) || state.is(Blocks.SOUL_SAND) || state.is(Blocks.SOUL_SOIL);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        VoxelShape voxelShape = this.getShape(blockState, level, blockPos, CollisionContext.empty());
-        Vec3 vec3 = voxelShape.bounds().getCenter();
-        double d = blockPos.getX() + vec3.x;
-        double e = blockPos.getZ() + vec3.z;
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        VoxelShape shape = this.getShape(state, level, pos, CollisionContext.empty());
+        Vec3 shapeCenter = shape.bounds().getCenter();
+        double x = pos.getX() + shapeCenter.x;
+        double z = pos.getZ() + shapeCenter.z;
 
         for (int i = 0; i < 3; i++) {
-            if (randomSource.nextBoolean()) {
+            if (random.nextBoolean()) {
                 level.addParticle(
-                    ParticleTypes.SMOKE,
-                    d + randomSource.nextDouble() / 5.0,
-                    blockPos.getY() + (0.5 - randomSource.nextDouble()),
-                    e + randomSource.nextDouble() / 5.0,
-                    0.0,
-                    0.0,
-                    0.0
+                    ParticleTypes.SMOKE, x + random.nextDouble() / 5.0, pos.getY() + (0.5 - random.nextDouble()), z + random.nextDouble() / 5.0, 0.0, 0.0, 0.0
                 );
             }
         }
@@ -73,7 +64,12 @@ public class WitherRoseBlock extends FlowerBlock {
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
         if (level instanceof ServerLevel serverLevel
             && level.getDifficulty() != Difficulty.PEACEFUL

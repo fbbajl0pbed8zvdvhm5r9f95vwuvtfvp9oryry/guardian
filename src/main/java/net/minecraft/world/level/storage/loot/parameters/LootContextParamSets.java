@@ -6,16 +6,16 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Optional;
 import java.util.function.Consumer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKeySet;
 
 public class LootContextParamSets {
-    private static final BiMap<ResourceLocation, ContextKeySet> REGISTRY = HashBiMap.create();
-    public static final Codec<ContextKeySet> CODEC = ResourceLocation.CODEC
+    private static final BiMap<Identifier, ContextKeySet> REGISTRY = HashBiMap.create();
+    public static final Codec<ContextKeySet> CODEC = Identifier.CODEC
         .comapFlatMap(
-            resourceLocation -> Optional.ofNullable(REGISTRY.get(resourceLocation))
+            location -> Optional.ofNullable(REGISTRY.get(location))
                 .map(DataResult::success)
-                .orElseGet(() -> DataResult.error(() -> "No parameter set exists with id: '" + resourceLocation + "'")),
+                .orElseGet(() -> DataResult.error(() -> "No parameter set exists with id: '" + location + "'")),
             REGISTRY.inverse()::get
         );
     public static final ContextKeySet EMPTY = register("empty", builder -> {});
@@ -132,16 +132,16 @@ public class LootContextParamSets {
             .required(LootContextParams.BLOCK_STATE)
     );
 
-    private static ContextKeySet register(String string, Consumer<ContextKeySet.Builder> consumer) {
+    private static ContextKeySet register(final String name, final Consumer<ContextKeySet.Builder> consumer) {
         ContextKeySet.Builder builder = new ContextKeySet.Builder();
         consumer.accept(builder);
-        ContextKeySet contextKeySet = builder.build();
-        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace(string);
-        ContextKeySet contextKeySet2 = REGISTRY.put(resourceLocation, contextKeySet);
-        if (contextKeySet2 != null) {
-            throw new IllegalStateException("Loot table parameter set " + resourceLocation + " is already registered");
+        ContextKeySet result = builder.build();
+        Identifier id = Identifier.withDefaultNamespace(name);
+        ContextKeySet prev = REGISTRY.put(id, result);
+        if (prev != null) {
+            throw new IllegalStateException("Loot table parameter set " + id + " is already registered");
         } else {
-            return contextKeySet;
+            return result;
         }
     }
 }

@@ -29,12 +29,12 @@ public class WitherSkull extends AbstractHurtingProjectile {
     private static final EntityDataAccessor<Boolean> DATA_DANGEROUS = SynchedEntityData.defineId(WitherSkull.class, EntityDataSerializers.BOOLEAN);
     private static final boolean DEFAULT_DANGEROUS = false;
 
-    public WitherSkull(EntityType<? extends WitherSkull> entityType, Level level) {
-        super(entityType, level);
+    public WitherSkull(final EntityType<? extends WitherSkull> type, final Level level) {
+        super(type, level);
     }
 
-    public WitherSkull(Level level, LivingEntity livingEntity, Vec3 vec3) {
-        super(EntityType.WITHER_SKULL, livingEntity, vec3, level);
+    public WitherSkull(final Level level, final LivingEntity mob, final Vec3 direction) {
+        super(EntityType.WITHER_SKULL, mob, direction, level);
     }
 
     @Override
@@ -49,48 +49,48 @@ public class WitherSkull extends AbstractHurtingProjectile {
 
     @Override
     public float getBlockExplosionResistance(
-        Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluidState, float f
+        final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState block, final FluidState fluid, final float resistance
     ) {
-        return this.isDangerous() && WitherBoss.canDestroy(blockState) ? Math.min(0.8F, f) : f;
+        return this.isDangerous() && WitherBoss.canDestroy(block) ? Math.min(0.8F, resistance) : resistance;
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
+    protected void onHitEntity(final EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
         if (this.level() instanceof ServerLevel serverLevel) {
-            Entity entity = entityHitResult.getEntity();
-            boolean bl;
-            if (this.getOwner() instanceof LivingEntity livingEntity) {
-                DamageSource damageSource = this.damageSources().witherSkull(this, livingEntity);
-                bl = entity.hurtServer(serverLevel, damageSource, 8.0F);
-                if (bl) {
+            Entity entity = hitResult.getEntity();
+            boolean wasHurt;
+            if (this.getOwner() instanceof LivingEntity livingOwner) {
+                DamageSource damageSource = this.damageSources().witherSkull(this, livingOwner);
+                wasHurt = entity.hurtServer(serverLevel, damageSource, 8.0F);
+                if (wasHurt) {
                     if (entity.isAlive()) {
                         EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
                     } else {
-                        livingEntity.heal(5.0F);
+                        livingOwner.heal(5.0F);
                     }
                 }
             } else {
-                bl = entity.hurtServer(serverLevel, this.damageSources().magic(), 5.0F);
+                wasHurt = entity.hurtServer(serverLevel, this.damageSources().magic(), 5.0F);
             }
 
-            if (bl && entity instanceof LivingEntity livingEntity2) {
-                int i = 0;
+            if (wasHurt && entity instanceof LivingEntity livingEntity) {
+                int witherSeconds = 0;
                 if (this.level().getDifficulty() == Difficulty.NORMAL) {
-                    i = 10;
+                    witherSeconds = 10;
                 } else if (this.level().getDifficulty() == Difficulty.HARD) {
-                    i = 40;
+                    witherSeconds = 40;
                 }
 
-                if (i > 0) {
-                    livingEntity2.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * i, 1), this.getEffectSource());
+                if (witherSeconds > 0) {
+                    livingEntity.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * witherSeconds, 1), this.getEffectSource());
                 }
             }
         }
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
         if (!this.level().isClientSide()) {
             this.level().explode(this, this.getX(), this.getY(), this.getZ(), 1.0F, false, Level.ExplosionInteraction.MOB);
@@ -99,16 +99,16 @@ public class WitherSkull extends AbstractHurtingProjectile {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_DANGEROUS, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_DANGEROUS, false);
     }
 
     public boolean isDangerous() {
         return this.entityData.get(DATA_DANGEROUS);
     }
 
-    public void setDangerous(boolean bl) {
-        this.entityData.set(DATA_DANGEROUS, bl);
+    public void setDangerous(final boolean value) {
+        this.entityData.set(DATA_DANGEROUS, value);
     }
 
     @Override
@@ -117,15 +117,15 @@ public class WitherSkull extends AbstractHurtingProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("dangerous", this.isDangerous());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("dangerous", this.isDangerous());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setDangerous(valueInput.getBooleanOr("dangerous", false));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setDangerous(input.getBooleanOr("dangerous", false));
     }
 }
 

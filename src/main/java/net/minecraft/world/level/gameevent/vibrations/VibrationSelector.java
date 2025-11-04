@@ -7,54 +7,55 @@ import org.apache.commons.lang3.tuple.Pair;
 
 public class VibrationSelector {
     public static final Codec<VibrationSelector> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                VibrationInfo.CODEC.lenientOptionalFieldOf("event").forGetter(vibrationSelector -> vibrationSelector.currentVibrationData.map(Pair::getLeft)),
-                Codec.LONG.fieldOf("tick").forGetter(vibrationSelector -> vibrationSelector.currentVibrationData.map(Pair::getRight).orElse(-1L))
+        i -> i.group(
+                VibrationInfo.CODEC.lenientOptionalFieldOf("event").forGetter(o -> o.currentVibrationData.map(Pair::getLeft)),
+                Codec.LONG.fieldOf("tick").forGetter(o -> o.currentVibrationData.map(Pair::getRight).orElse(-1L))
             )
-            .apply(instance, VibrationSelector::new)
+            .apply(i, VibrationSelector::new)
     );
     private Optional<Pair<VibrationInfo, Long>> currentVibrationData;
 
-    public VibrationSelector(Optional<VibrationInfo> optional, long l) {
-        this.currentVibrationData = optional.map(vibrationInfo -> Pair.of(vibrationInfo, l));
+    public VibrationSelector(final Optional<VibrationInfo> currentVibration, final long tick) {
+        this.currentVibrationData = currentVibration.map(vibrationInfo -> Pair.of(vibrationInfo, tick));
     }
 
     public VibrationSelector() {
         this.currentVibrationData = Optional.empty();
     }
 
-    public void addCandidate(VibrationInfo vibrationInfo, long l) {
-        if (this.shouldReplaceVibration(vibrationInfo, l)) {
-            this.currentVibrationData = Optional.of(Pair.of(vibrationInfo, l));
+    public void addCandidate(final VibrationInfo newVibration, final long tickTime) {
+        if (this.shouldReplaceVibration(newVibration, tickTime)) {
+            this.currentVibrationData = Optional.of(Pair.of(newVibration, tickTime));
         }
     }
 
-    private boolean shouldReplaceVibration(VibrationInfo vibrationInfo, long l) {
+    private boolean shouldReplaceVibration(final VibrationInfo newVibration, final long tickTime) {
         if (this.currentVibrationData.isEmpty()) {
             return true;
         } else {
-            Pair<VibrationInfo, Long> pair = this.currentVibrationData.get();
-            long m = pair.getRight();
-            if (l != m) {
+            Pair<VibrationInfo, Long> previousData = this.currentVibrationData.get();
+            long previousTick = previousData.getRight();
+            if (tickTime != previousTick) {
                 return false;
             } else {
-                VibrationInfo vibrationInfo2 = pair.getLeft();
-                if (vibrationInfo.distance() < vibrationInfo2.distance()) {
+                VibrationInfo previousVibration = previousData.getLeft();
+                if (newVibration.distance() < previousVibration.distance()) {
                     return true;
                 } else {
-                    return vibrationInfo.distance() > vibrationInfo2.distance()
+                    return newVibration.distance() > previousVibration.distance()
                         ? false
-                        : VibrationSystem.getGameEventFrequency(vibrationInfo.gameEvent()) > VibrationSystem.getGameEventFrequency(vibrationInfo2.gameEvent());
+                        : VibrationSystem.getGameEventFrequency(newVibration.gameEvent())
+                            > VibrationSystem.getGameEventFrequency(previousVibration.gameEvent());
                 }
             }
         }
     }
 
-    public Optional<VibrationInfo> chosenCandidate(long l) {
+    public Optional<VibrationInfo> chosenCandidate(final long time) {
         if (this.currentVibrationData.isEmpty()) {
             return Optional.empty();
         } else {
-            return this.currentVibrationData.get().getRight() < l ? Optional.of(this.currentVibrationData.get().getLeft()) : Optional.empty();
+            return this.currentVibrationData.get().getRight() < time ? Optional.of(this.currentVibrationData.get().getLeft()) : Optional.empty();
         }
     }
 

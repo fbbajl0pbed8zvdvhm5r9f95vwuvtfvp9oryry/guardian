@@ -55,7 +55,7 @@ public class BreezeAi {
     );
     private static final int TICKS_TO_REMEMBER_SEEN_TARGET = 100;
 
-    protected static Brain<?> makeBrain(Breeze breeze, Brain<Breeze> brain) {
+    protected static Brain<?> makeBrain(final Breeze breeze, final Brain<Breeze> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initFightActivity(breeze, brain);
@@ -65,27 +65,27 @@ public class BreezeAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<Breeze> brain) {
+    private static void initCoreActivity(final Brain<Breeze> brain) {
         brain.addActivity(Activity.CORE, 0, ImmutableList.of(new Swim<>(0.8F), new LookAtTargetSink(45, 90)));
     }
 
-    private static void initIdleActivity(Brain<Breeze> brain) {
+    private static void initIdleActivity(final Brain<Breeze> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of(0, StartAttacking.create((serverLevel, breeze) -> breeze.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))),
-                Pair.of(1, StartAttacking.create((serverLevel, breeze) -> breeze.getHurtBy())),
+                Pair.of(0, StartAttacking.create((level, breeze) -> breeze.getBrain().getMemory(MemoryModuleType.NEAREST_ATTACKABLE))),
+                Pair.of(1, StartAttacking.create((level, breeze) -> breeze.getHurtBy())),
                 Pair.of(2, new BreezeAi.SlideToTargetSink(20, 40)),
                 Pair.of(3, new RunOne<>(ImmutableList.of(Pair.of(new DoNothing(20, 100), 1), Pair.of(RandomStroll.stroll(0.6F), 2))))
             )
         );
     }
 
-    private static void initFightActivity(Breeze breeze, Brain<Breeze> brain) {
+    private static void initFightActivity(final Breeze body, final Brain<Breeze> brain) {
         brain.addActivityWithConditions(
             Activity.FIGHT,
             ImmutableList.of(
-                Pair.of(0, StopAttackingIfTargetInvalid.create(Sensor.wasEntityAttackableLastNTicks(breeze, 100).negate()::test)),
+                Pair.of(0, StopAttackingIfTargetInvalid.create(Sensor.wasEntityAttackableLastNTicks(body, 100).negate()::test)),
                 Pair.of(1, new Shoot()),
                 Pair.of(2, new LongJump()),
                 Pair.of(3, new ShootWhenStuck()),
@@ -97,29 +97,29 @@ public class BreezeAi {
         );
     }
 
-    static void updateActivity(Breeze breeze) {
-        breeze.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
+    static void updateActivity(final Breeze body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
     }
 
     public static class SlideToTargetSink extends MoveToTargetSink {
         @VisibleForTesting
-        public SlideToTargetSink(int i, int j) {
-            super(i, j);
+        public SlideToTargetSink(final int minTimeout, final int maxTimeout) {
+            super(minTimeout, maxTimeout);
         }
 
         @Override
-        protected void start(ServerLevel serverLevel, Mob mob, long l) {
-            super.start(serverLevel, mob, l);
-            mob.playSound(SoundEvents.BREEZE_SLIDE);
-            mob.setPose(Pose.SLIDING);
+        protected void start(final ServerLevel level, final Mob body, final long timestamp) {
+            super.start(level, body, timestamp);
+            body.playSound(SoundEvents.BREEZE_SLIDE);
+            body.setPose(Pose.SLIDING);
         }
 
         @Override
-        protected void stop(ServerLevel serverLevel, Mob mob, long l) {
-            super.stop(serverLevel, mob, l);
-            mob.setPose(Pose.STANDING);
-            if (mob.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
-                mob.getBrain().setMemoryWithExpiry(MemoryModuleType.BREEZE_SHOOT, Unit.INSTANCE, 60L);
+        protected void stop(final ServerLevel level, final Mob body, final long timestamp) {
+            super.stop(level, body, timestamp);
+            body.setPose(Pose.STANDING);
+            if (body.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
+                body.getBrain().setMemoryWithExpiry(MemoryModuleType.BREEZE_SHOOT, Unit.INSTANCE, 60L);
             }
         }
     }

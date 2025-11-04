@@ -7,13 +7,13 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
 public interface SpriteGetter {
-    TextureAtlasSprite get(Material material, ModelDebugName modelDebugName);
+    TextureAtlasSprite get(Material material, ModelDebugName name);
 
-    TextureAtlasSprite reportMissingReference(String string, ModelDebugName modelDebugName);
+    TextureAtlasSprite reportMissingReference(String reference, ModelDebugName name);
 
-    default TextureAtlasSprite resolveSlot(TextureSlots textureSlots, String string, ModelDebugName modelDebugName) {
-        Material material = textureSlots.getMaterial(string);
-        return material != null ? this.get(material, modelDebugName) : this.reportMissingReference(string, modelDebugName);
+    default TextureAtlasSprite resolveSlot(final TextureSlots slots, final String id, final ModelDebugName name) {
+        Material resolvedMaterial = slots.getMaterial(id);
+        return resolvedMaterial != null ? this.get(resolvedMaterial, name) : this.reportMissingReference(id, name);
     }
 }
 

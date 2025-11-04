@@ -20,16 +20,16 @@ public class AlertScreen extends Screen {
     private final Component okButton;
     private final boolean shouldCloseOnEsc;
 
-    public AlertScreen(Runnable runnable, Component component, Component component2) {
-        this(runnable, component, component2, CommonComponents.GUI_BACK, true);
+    public AlertScreen(final Runnable callback, final Component title, final Component messageText) {
+        this(callback, title, messageText, CommonComponents.GUI_BACK, true);
     }
 
-    public AlertScreen(Runnable runnable, Component component, Component component2, Component component3, boolean bl) {
-        super(component);
-        this.callback = runnable;
-        this.messageText = component2;
-        this.okButton = component3;
-        this.shouldCloseOnEsc = bl;
+    public AlertScreen(final Runnable callback, final Component title, final Component messageText, final Component okButton, final boolean shouldCloseOnEsc) {
+        super(title);
+        this.callback = callback;
+        this.messageText = messageText;
+        this.okButton = okButton;
+        this.shouldCloseOnEsc = shouldCloseOnEsc;
     }
 
     @Override
@@ -41,18 +41,18 @@ public class AlertScreen extends Screen {
     protected void init() {
         super.init();
         this.message = MultiLineLabel.create(this.font, this.messageText, this.width - 50);
-        int i = this.message.getLineCount() * 9;
-        int j = Mth.clamp(90 + i + 12, this.height / 6 + 96, this.height - 24);
-        int k = 150;
-        this.addRenderableWidget(Button.builder(this.okButton, button -> this.callback.run()).bounds((this.width - 150) / 2, j, 150, 20).build());
+        int textHeight = this.message.getLineCount() * 9;
+        int buttonY = Mth.clamp(90 + textHeight + 12, this.height / 6 + 96, this.height - 24);
+        int buttonWidth = 150;
+        this.addRenderableWidget(Button.builder(this.okButton, button -> this.callback.run()).bounds((this.width - 150) / 2, buttonY, 150, 20).build());
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        ActiveTextCollector activeTextCollector = guiGraphics.textRenderer();
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 70, -1);
-        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 90, 9, activeTextCollector);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        ActiveTextCollector textRenderer = graphics.textRenderer();
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 70, -1);
+        this.message.visitLines(TextAlignment.CENTER, this.width / 2, 90, 9, textRenderer);
     }
 
     @Override

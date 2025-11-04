@@ -16,8 +16,7 @@ public record WritableBookContent(List<Filterable<String>> pages) implements Boo
     private static final Codec<Filterable<String>> PAGE_CODEC = Filterable.codec(Codec.string(0, 1024));
     public static final Codec<List<Filterable<String>>> PAGES_CODEC = PAGE_CODEC.sizeLimitedListOf(100);
     public static final Codec<WritableBookContent> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(PAGES_CODEC.optionalFieldOf("pages", List.of()).forGetter(WritableBookContent::pages))
-            .apply(instance, WritableBookContent::new)
+        i -> i.group(PAGES_CODEC.optionalFieldOf("pages", List.of()).forGetter(WritableBookContent::pages)).apply(i, WritableBookContent::new)
     );
     public static final StreamCodec<ByteBuf, WritableBookContent> STREAM_CODEC = Filterable.streamCodec(ByteBufCodecs.stringUtf8(1024))
         .apply(ByteBufCodecs.list(100))
@@ -29,12 +28,12 @@ public record WritableBookContent(List<Filterable<String>> pages) implements Boo
         }
     }
 
-    public Stream<String> getPages(boolean bl) {
-        return this.pages.stream().map(filterable -> filterable.get(bl));
+    public Stream<String> getPages(final boolean filterEnabled) {
+        return this.pages.stream().map(page -> page.get(filterEnabled));
     }
 
-    public WritableBookContent withReplacedPages(List<Filterable<String>> list) {
-        return new WritableBookContent(list);
+    public WritableBookContent withReplacedPages(final List<Filterable<String>> newPages) {
+        return new WritableBookContent(newPages);
     }
 }
 

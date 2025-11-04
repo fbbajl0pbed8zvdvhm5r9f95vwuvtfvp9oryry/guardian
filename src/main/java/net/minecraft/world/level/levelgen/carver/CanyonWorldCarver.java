@@ -13,126 +13,145 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Aquifer;
 
 public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
-    public CanyonWorldCarver(Codec<CanyonCarverConfiguration> codec) {
-        super(codec);
+    public CanyonWorldCarver(final Codec<CanyonCarverConfiguration> configurationFactory) {
+        super(configurationFactory);
     }
 
-    public boolean isStartChunk(CanyonCarverConfiguration canyonCarverConfiguration, RandomSource randomSource) {
-        return randomSource.nextFloat() <= canyonCarverConfiguration.probability;
+    public boolean isStartChunk(final CanyonCarverConfiguration configuration, final RandomSource random) {
+        return random.nextFloat() <= configuration.probability;
     }
 
     public boolean carve(
-        CarvingContext carvingContext,
-        CanyonCarverConfiguration canyonCarverConfiguration,
-        ChunkAccess chunkAccess,
-        Function<BlockPos, Holder<Biome>> function,
-        RandomSource randomSource,
-        Aquifer aquifer,
-        ChunkPos chunkPos,
-        CarvingMask carvingMask
+        final CarvingContext context,
+        final CanyonCarverConfiguration configuration,
+        final ChunkAccess chunk,
+        final Function<BlockPos, Holder<Biome>> biomeGetter,
+        final RandomSource random,
+        final Aquifer aquifer,
+        final ChunkPos sourceChunkPos,
+        final CarvingMask mask
     ) {
-        int i = (this.getRange() * 2 - 1) * 16;
-        double d = chunkPos.getBlockX(randomSource.nextInt(16));
-        int j = canyonCarverConfiguration.y.sample(randomSource, carvingContext);
-        double e = chunkPos.getBlockZ(randomSource.nextInt(16));
-        float f = randomSource.nextFloat() * (float) (Math.PI * 2);
-        float g = canyonCarverConfiguration.verticalRotation.sample(randomSource);
-        double h = canyonCarverConfiguration.yScale.sample(randomSource);
-        float k = canyonCarverConfiguration.shape.thickness.sample(randomSource);
-        int l = (int)(i * canyonCarverConfiguration.shape.distanceFactor.sample(randomSource));
-        int m = 0;
-        this.doCarve(carvingContext, canyonCarverConfiguration, chunkAccess, function, randomSource.nextLong(), aquifer, d, j, e, k, f, g, 0, l, h, carvingMask);
+        int maxDistance = (this.getRange() * 2 - 1) * 16;
+        double x = sourceChunkPos.getBlockX(random.nextInt(16));
+        int y = configuration.y.sample(random, context);
+        double z = sourceChunkPos.getBlockZ(random.nextInt(16));
+        float horizontalRotation = random.nextFloat() * (float) (Math.PI * 2);
+        float verticalRotation = configuration.verticalRotation.sample(random);
+        double yScale = configuration.yScale.sample(random);
+        float thickness = configuration.shape.thickness.sample(random);
+        int distance = (int)(maxDistance * configuration.shape.distanceFactor.sample(random));
+        int initialStep = 0;
+        this.doCarve(
+            context,
+            configuration,
+            chunk,
+            biomeGetter,
+            random.nextLong(),
+            aquifer,
+            x,
+            y,
+            z,
+            thickness,
+            horizontalRotation,
+            verticalRotation,
+            0,
+            distance,
+            yScale,
+            mask
+        );
         return true;
     }
 
     private void doCarve(
-        CarvingContext carvingContext,
-        CanyonCarverConfiguration canyonCarverConfiguration,
-        ChunkAccess chunkAccess,
-        Function<BlockPos, Holder<Biome>> function,
-        long l,
-        Aquifer aquifer,
-        double d,
-        double e,
-        double f,
-        float g,
-        float h,
-        float i,
-        int j,
-        int k,
-        double m,
-        CarvingMask carvingMask
+        final CarvingContext context,
+        final CanyonCarverConfiguration configuration,
+        final ChunkAccess chunk,
+        final Function<BlockPos, Holder<Biome>> biomeGetter,
+        final long tunnelSeed,
+        final Aquifer aquifer,
+        double x,
+        double y,
+        double z,
+        final float thickness,
+        float horizontalRotation,
+        float verticalRotation,
+        final int step,
+        final int distance,
+        final double yScale,
+        final CarvingMask mask
     ) {
-        RandomSource randomSource = RandomSource.create(l);
-        float[] fs = this.initWidthFactors(carvingContext, canyonCarverConfiguration, randomSource);
-        float n = 0.0F;
-        float o = 0.0F;
+        RandomSource random = RandomSource.create(tunnelSeed);
+        float[] widthFactorPerHeight = this.initWidthFactors(context, configuration, random);
+        float yRota = 0.0F;
+        float xRota = 0.0F;
 
-        for (int p = j; p < k; p++) {
-            double q = 1.5 + Mth.sin(p * (float) Math.PI / k) * g;
-            double r = q * m;
-            q *= canyonCarverConfiguration.shape.horizontalRadiusFactor.sample(randomSource);
-            r = this.updateVerticalRadius(canyonCarverConfiguration, randomSource, r, k, p);
-            float s = Mth.cos(i);
-            float t = Mth.sin(i);
-            d += Mth.cos(h) * s;
-            e += t;
-            f += Mth.sin(h) * s;
-            i *= 0.7F;
-            i += o * 0.05F;
-            h += n * 0.05F;
-            o *= 0.8F;
-            n *= 0.5F;
-            o += (randomSource.nextFloat() - randomSource.nextFloat()) * randomSource.nextFloat() * 2.0F;
-            n += (randomSource.nextFloat() - randomSource.nextFloat()) * randomSource.nextFloat() * 4.0F;
-            if (randomSource.nextInt(4) != 0) {
-                if (!canReach(chunkAccess.getPos(), d, f, p, k, g)) {
+        for (int currentStep = step; currentStep < distance; currentStep++) {
+            double horizontalRadius = 1.5 + Mth.sin(currentStep * (float) Math.PI / distance) * thickness;
+            double verticalRadius = horizontalRadius * yScale;
+            horizontalRadius *= configuration.shape.horizontalRadiusFactor.sample(random);
+            verticalRadius = this.updateVerticalRadius(configuration, random, verticalRadius, distance, currentStep);
+            float xc = Mth.cos(verticalRotation);
+            float xs = Mth.sin(verticalRotation);
+            x += Mth.cos(horizontalRotation) * xc;
+            y += xs;
+            z += Mth.sin(horizontalRotation) * xc;
+            verticalRotation *= 0.7F;
+            verticalRotation += xRota * 0.05F;
+            horizontalRotation += yRota * 0.05F;
+            xRota *= 0.8F;
+            yRota *= 0.5F;
+            xRota += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
+            yRota += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+            if (random.nextInt(4) != 0) {
+                if (!canReach(chunk.getPos(), x, z, currentStep, distance, thickness)) {
                     return;
                 }
 
                 this.carveEllipsoid(
-                    carvingContext,
-                    canyonCarverConfiguration,
-                    chunkAccess,
-                    function,
+                    context,
+                    configuration,
+                    chunk,
+                    biomeGetter,
                     aquifer,
-                    d,
-                    e,
-                    f,
-                    q,
-                    r,
-                    carvingMask,
-                    (carvingContextx, dx, ex, fx, ix) -> this.shouldSkip(carvingContextx, fs, dx, ex, fx, ix)
+                    x,
+                    y,
+                    z,
+                    horizontalRadius,
+                    verticalRadius,
+                    mask,
+                    (context1, xd, yd, zd, y1) -> this.shouldSkip(context1, widthFactorPerHeight, xd, yd, zd, y1)
                 );
             }
         }
     }
 
-    private float[] initWidthFactors(CarvingContext carvingContext, CanyonCarverConfiguration canyonCarverConfiguration, RandomSource randomSource) {
-        int i = carvingContext.getGenDepth();
-        float[] fs = new float[i];
-        float f = 1.0F;
+    private float[] initWidthFactors(final CarvingContext context, final CanyonCarverConfiguration configuration, final RandomSource random) {
+        int depth = context.getGenDepth();
+        float[] widthFactorPerHeight = new float[depth];
+        float widthFactor = 1.0F;
 
-        for (int j = 0; j < i; j++) {
-            if (j == 0 || randomSource.nextInt(canyonCarverConfiguration.shape.widthSmoothness) == 0) {
-                f = 1.0F + randomSource.nextFloat() * randomSource.nextFloat();
+        for (int yIndex = 0; yIndex < depth; yIndex++) {
+            if (yIndex == 0 || random.nextInt(configuration.shape.widthSmoothness) == 0) {
+                widthFactor = 1.0F + random.nextFloat() * random.nextFloat();
             }
 
-            fs[j] = f * f;
+            widthFactorPerHeight[yIndex] = widthFactor * widthFactor;
         }
 
-        return fs;
+        return widthFactorPerHeight;
     }
 
-    private double updateVerticalRadius(CanyonCarverConfiguration canyonCarverConfiguration, RandomSource randomSource, double d, float f, float g) {
-        float h = 1.0F - Mth.abs(0.5F - g / f) * 2.0F;
-        float i = canyonCarverConfiguration.shape.verticalRadiusDefaultFactor + canyonCarverConfiguration.shape.verticalRadiusCenterFactor * h;
-        return i * d * Mth.randomBetween(randomSource, 0.75F, 1.0F);
+    private double updateVerticalRadius(
+        final CanyonCarverConfiguration configuration, final RandomSource random, final double verticalRadius, final float distance, final float currentStep
+    ) {
+        float verticalMultiplier = 1.0F - Mth.abs(0.5F - currentStep / distance) * 2.0F;
+        float factor = configuration.shape.verticalRadiusDefaultFactor + configuration.shape.verticalRadiusCenterFactor * verticalMultiplier;
+        return factor * verticalRadius * Mth.randomBetween(random, 0.75F, 1.0F);
     }
 
-    private boolean shouldSkip(CarvingContext carvingContext, float[] fs, double d, double e, double f, int i) {
-        int j = i - carvingContext.getMinGenY();
-        return (d * d + f * f) * fs[j - 1] + e * e / 6.0 >= 1.0;
+    private boolean shouldSkip(final CarvingContext context, final float[] widthFactorPerHeight, final double xd, final double yd, final double zd, final int y) {
+        int yIndex = y - context.getMinGenY();
+        return (xd * xd + zd * zd) * widthFactorPerHeight[yIndex - 1] + yd * yd / 6.0 >= 1.0;
     }
 }
 

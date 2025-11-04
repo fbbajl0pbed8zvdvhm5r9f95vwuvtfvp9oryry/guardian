@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map.Entry;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Contract;
@@ -37,539 +37,539 @@ import org.jspecify.annotations.Nullable;
 public class GsonHelper {
     private static final Gson GSON = new GsonBuilder().create();
 
-    public static boolean isStringValue(JsonObject jsonObject, String string) {
-        return !isValidPrimitive(jsonObject, string) ? false : jsonObject.getAsJsonPrimitive(string).isString();
+    public static boolean isStringValue(final JsonObject node, final String name) {
+        return !isValidPrimitive(node, name) ? false : node.getAsJsonPrimitive(name).isString();
     }
 
-    public static boolean isStringValue(JsonElement jsonElement) {
-        return !jsonElement.isJsonPrimitive() ? false : jsonElement.getAsJsonPrimitive().isString();
+    public static boolean isStringValue(final JsonElement node) {
+        return !node.isJsonPrimitive() ? false : node.getAsJsonPrimitive().isString();
     }
 
-    public static boolean isNumberValue(JsonObject jsonObject, String string) {
-        return !isValidPrimitive(jsonObject, string) ? false : jsonObject.getAsJsonPrimitive(string).isNumber();
+    public static boolean isNumberValue(final JsonObject node, final String name) {
+        return !isValidPrimitive(node, name) ? false : node.getAsJsonPrimitive(name).isNumber();
     }
 
-    public static boolean isNumberValue(JsonElement jsonElement) {
-        return !jsonElement.isJsonPrimitive() ? false : jsonElement.getAsJsonPrimitive().isNumber();
+    public static boolean isNumberValue(final JsonElement node) {
+        return !node.isJsonPrimitive() ? false : node.getAsJsonPrimitive().isNumber();
     }
 
-    public static boolean isBooleanValue(JsonObject jsonObject, String string) {
-        return !isValidPrimitive(jsonObject, string) ? false : jsonObject.getAsJsonPrimitive(string).isBoolean();
+    public static boolean isBooleanValue(final JsonObject node, final String name) {
+        return !isValidPrimitive(node, name) ? false : node.getAsJsonPrimitive(name).isBoolean();
     }
 
-    public static boolean isBooleanValue(JsonElement jsonElement) {
-        return !jsonElement.isJsonPrimitive() ? false : jsonElement.getAsJsonPrimitive().isBoolean();
+    public static boolean isBooleanValue(final JsonElement node) {
+        return !node.isJsonPrimitive() ? false : node.getAsJsonPrimitive().isBoolean();
     }
 
-    public static boolean isArrayNode(JsonObject jsonObject, String string) {
-        return !isValidNode(jsonObject, string) ? false : jsonObject.get(string).isJsonArray();
+    public static boolean isArrayNode(final JsonObject node, final String name) {
+        return !isValidNode(node, name) ? false : node.get(name).isJsonArray();
     }
 
-    public static boolean isObjectNode(JsonObject jsonObject, String string) {
-        return !isValidNode(jsonObject, string) ? false : jsonObject.get(string).isJsonObject();
+    public static boolean isObjectNode(final JsonObject node, final String name) {
+        return !isValidNode(node, name) ? false : node.get(name).isJsonObject();
     }
 
-    public static boolean isValidPrimitive(JsonObject jsonObject, String string) {
-        return !isValidNode(jsonObject, string) ? false : jsonObject.get(string).isJsonPrimitive();
+    public static boolean isValidPrimitive(final JsonObject node, final String name) {
+        return !isValidNode(node, name) ? false : node.get(name).isJsonPrimitive();
     }
 
-    public static boolean isValidNode(@Nullable JsonObject jsonObject, String string) {
-        return jsonObject == null ? false : jsonObject.get(string) != null;
+    public static boolean isValidNode(final @Nullable JsonObject node, final String name) {
+        return node == null ? false : node.get(name) != null;
     }
 
-    public static JsonElement getNonNull(JsonObject jsonObject, String string) {
-        JsonElement jsonElement = jsonObject.get(string);
-        if (jsonElement != null && !jsonElement.isJsonNull()) {
-            return jsonElement;
+    public static JsonElement getNonNull(final JsonObject object, final String name) {
+        JsonElement result = object.get(name);
+        if (result != null && !result.isJsonNull()) {
+            return result;
         } else {
-            throw new JsonSyntaxException("Missing field " + string);
+            throw new JsonSyntaxException("Missing field " + name);
         }
     }
 
-    public static String convertToString(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive()) {
-            return jsonElement.getAsString();
+    public static String convertToString(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive()) {
+            return element.getAsString();
         } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a string, was " + getType(jsonElement));
+            throw new JsonSyntaxException("Expected " + name + " to be a string, was " + getType(element));
         }
     }
 
-    public static String getAsString(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToString(jsonObject.get(string), string);
+    public static String getAsString(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToString(object.get(name), name);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a string");
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a string");
         }
     }
 
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static @Nullable String getAsString(JsonObject jsonObject, String string, @Nullable String string2) {
-        return jsonObject.has(string) ? convertToString(jsonObject.get(string), string) : string2;
+    public static @Nullable String getAsString(final JsonObject object, final String name, final @Nullable String def) {
+        return object.has(name) ? convertToString(object.get(name), name) : def;
     }
 
-    public static Holder<Item> convertToItem(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive()) {
-            String string2 = jsonElement.getAsString();
+    public static Holder<Item> convertToItem(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive()) {
+            String itemName = element.getAsString();
             return BuiltInRegistries.ITEM
-                .get(ResourceLocation.parse(string2))
-                .orElseThrow(() -> new JsonSyntaxException("Expected " + string + " to be an item, was unknown string '" + string2 + "'"));
+                .get(Identifier.parse(itemName))
+                .orElseThrow(() -> new JsonSyntaxException("Expected " + name + " to be an item, was unknown string '" + itemName + "'"));
         } else {
-            throw new JsonSyntaxException("Expected " + string + " to be an item, was " + getType(jsonElement));
+            throw new JsonSyntaxException("Expected " + name + " to be an item, was " + getType(element));
         }
     }
 
-    public static Holder<Item> getAsItem(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToItem(jsonObject.get(string), string);
+    public static Holder<Item> getAsItem(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToItem(object.get(name), name);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find an item");
-        }
-    }
-
-    @Contract("_,_,!null->!null;_,_,null->_")
-    public static @Nullable Holder<Item> getAsItem(JsonObject jsonObject, String string, @Nullable Holder<Item> holder) {
-        return jsonObject.has(string) ? convertToItem(jsonObject.get(string), string) : holder;
-    }
-
-    public static boolean convertToBoolean(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive()) {
-            return jsonElement.getAsBoolean();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Boolean, was " + getType(jsonElement));
-        }
-    }
-
-    public static boolean getAsBoolean(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToBoolean(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Boolean");
-        }
-    }
-
-    public static boolean getAsBoolean(JsonObject jsonObject, String string, boolean bl) {
-        return jsonObject.has(string) ? convertToBoolean(jsonObject.get(string), string) : bl;
-    }
-
-    public static double convertToDouble(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsDouble();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Double, was " + getType(jsonElement));
-        }
-    }
-
-    public static double getAsDouble(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToDouble(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Double");
-        }
-    }
-
-    public static double getAsDouble(JsonObject jsonObject, String string, double d) {
-        return jsonObject.has(string) ? convertToDouble(jsonObject.get(string), string) : d;
-    }
-
-    public static float convertToFloat(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsFloat();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Float, was " + getType(jsonElement));
-        }
-    }
-
-    public static float getAsFloat(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToFloat(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Float");
-        }
-    }
-
-    public static float getAsFloat(JsonObject jsonObject, String string, float f) {
-        return jsonObject.has(string) ? convertToFloat(jsonObject.get(string), string) : f;
-    }
-
-    public static long convertToLong(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsLong();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Long, was " + getType(jsonElement));
-        }
-    }
-
-    public static long getAsLong(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToLong(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Long");
-        }
-    }
-
-    public static long getAsLong(JsonObject jsonObject, String string, long l) {
-        return jsonObject.has(string) ? convertToLong(jsonObject.get(string), string) : l;
-    }
-
-    public static int convertToInt(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsInt();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Int, was " + getType(jsonElement));
-        }
-    }
-
-    public static int getAsInt(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToInt(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Int");
-        }
-    }
-
-    public static int getAsInt(JsonObject jsonObject, String string, int i) {
-        return jsonObject.has(string) ? convertToInt(jsonObject.get(string), string) : i;
-    }
-
-    public static byte convertToByte(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsByte();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Byte, was " + getType(jsonElement));
-        }
-    }
-
-    public static byte getAsByte(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToByte(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Byte");
-        }
-    }
-
-    public static byte getAsByte(JsonObject jsonObject, String string, byte b) {
-        return jsonObject.has(string) ? convertToByte(jsonObject.get(string), string) : b;
-    }
-
-    public static char convertToCharacter(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsCharacter();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Character, was " + getType(jsonElement));
-        }
-    }
-
-    public static char getAsCharacter(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToCharacter(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Character");
-        }
-    }
-
-    public static char getAsCharacter(JsonObject jsonObject, String string, char c) {
-        return jsonObject.has(string) ? convertToCharacter(jsonObject.get(string), string) : c;
-    }
-
-    public static BigDecimal convertToBigDecimal(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsBigDecimal();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a BigDecimal, was " + getType(jsonElement));
-        }
-    }
-
-    public static BigDecimal getAsBigDecimal(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToBigDecimal(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a BigDecimal");
-        }
-    }
-
-    public static BigDecimal getAsBigDecimal(JsonObject jsonObject, String string, BigDecimal bigDecimal) {
-        return jsonObject.has(string) ? convertToBigDecimal(jsonObject.get(string), string) : bigDecimal;
-    }
-
-    public static BigInteger convertToBigInteger(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsBigInteger();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a BigInteger, was " + getType(jsonElement));
-        }
-    }
-
-    public static BigInteger getAsBigInteger(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToBigInteger(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a BigInteger");
-        }
-    }
-
-    public static BigInteger getAsBigInteger(JsonObject jsonObject, String string, BigInteger bigInteger) {
-        return jsonObject.has(string) ? convertToBigInteger(jsonObject.get(string), string) : bigInteger;
-    }
-
-    public static short convertToShort(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonPrimitive() && jsonElement.getAsJsonPrimitive().isNumber()) {
-            return jsonElement.getAsShort();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a Short, was " + getType(jsonElement));
-        }
-    }
-
-    public static short getAsShort(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToShort(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a Short");
-        }
-    }
-
-    public static short getAsShort(JsonObject jsonObject, String string, short s) {
-        return jsonObject.has(string) ? convertToShort(jsonObject.get(string), string) : s;
-    }
-
-    public static JsonObject convertToJsonObject(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonObject()) {
-            return jsonElement.getAsJsonObject();
-        } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a JsonObject, was " + getType(jsonElement));
-        }
-    }
-
-    public static JsonObject getAsJsonObject(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToJsonObject(jsonObject.get(string), string);
-        } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a JsonObject");
+            throw new JsonSyntaxException("Missing " + name + ", expected to find an item");
         }
     }
 
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static @Nullable JsonObject getAsJsonObject(JsonObject jsonObject, String string, @Nullable JsonObject jsonObject2) {
-        return jsonObject.has(string) ? convertToJsonObject(jsonObject.get(string), string) : jsonObject2;
+    public static @Nullable Holder<Item> getAsItem(final JsonObject object, final String name, final @Nullable Holder<Item> def) {
+        return object.has(name) ? convertToItem(object.get(name), name) : def;
     }
 
-    public static JsonArray convertToJsonArray(JsonElement jsonElement, String string) {
-        if (jsonElement.isJsonArray()) {
-            return jsonElement.getAsJsonArray();
+    public static boolean convertToBoolean(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive()) {
+            return element.getAsBoolean();
         } else {
-            throw new JsonSyntaxException("Expected " + string + " to be a JsonArray, was " + getType(jsonElement));
+            throw new JsonSyntaxException("Expected " + name + " to be a Boolean, was " + getType(element));
         }
     }
 
-    public static JsonArray getAsJsonArray(JsonObject jsonObject, String string) {
-        if (jsonObject.has(string)) {
-            return convertToJsonArray(jsonObject.get(string), string);
+    public static boolean getAsBoolean(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToBoolean(object.get(name), name);
         } else {
-            throw new JsonSyntaxException("Missing " + string + ", expected to find a JsonArray");
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a Boolean");
+        }
+    }
+
+    public static boolean getAsBoolean(final JsonObject object, final String name, final boolean def) {
+        return object.has(name) ? convertToBoolean(object.get(name), name) : def;
+    }
+
+    public static double convertToDouble(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsDouble();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Double, was " + getType(element));
+        }
+    }
+
+    public static double getAsDouble(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToDouble(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a Double");
+        }
+    }
+
+    public static double getAsDouble(final JsonObject object, final String name, final double def) {
+        return object.has(name) ? convertToDouble(object.get(name), name) : def;
+    }
+
+    public static float convertToFloat(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsFloat();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Float, was " + getType(element));
+        }
+    }
+
+    public static float getAsFloat(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToFloat(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a Float");
+        }
+    }
+
+    public static float getAsFloat(final JsonObject object, final String name, final float def) {
+        return object.has(name) ? convertToFloat(object.get(name), name) : def;
+    }
+
+    public static long convertToLong(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsLong();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Long, was " + getType(element));
+        }
+    }
+
+    public static long getAsLong(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToLong(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a Long");
+        }
+    }
+
+    public static long getAsLong(final JsonObject object, final String name, final long def) {
+        return object.has(name) ? convertToLong(object.get(name), name) : def;
+    }
+
+    public static int convertToInt(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsInt();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Int, was " + getType(element));
+        }
+    }
+
+    public static int getAsInt(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToInt(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a Int");
+        }
+    }
+
+    public static int getAsInt(final JsonObject object, final String name, final int def) {
+        return object.has(name) ? convertToInt(object.get(name), name) : def;
+    }
+
+    public static byte convertToByte(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsByte();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Byte, was " + getType(element));
+        }
+    }
+
+    public static byte getAsByte(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToByte(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a Byte");
+        }
+    }
+
+    public static byte getAsByte(final JsonObject object, final String name, final byte def) {
+        return object.has(name) ? convertToByte(object.get(name), name) : def;
+    }
+
+    public static char convertToCharacter(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsCharacter();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Character, was " + getType(element));
+        }
+    }
+
+    public static char getAsCharacter(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToCharacter(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a Character");
+        }
+    }
+
+    public static char getAsCharacter(final JsonObject object, final String name, final char def) {
+        return object.has(name) ? convertToCharacter(object.get(name), name) : def;
+    }
+
+    public static BigDecimal convertToBigDecimal(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsBigDecimal();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a BigDecimal, was " + getType(element));
+        }
+    }
+
+    public static BigDecimal getAsBigDecimal(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToBigDecimal(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a BigDecimal");
+        }
+    }
+
+    public static BigDecimal getAsBigDecimal(final JsonObject object, final String name, final BigDecimal def) {
+        return object.has(name) ? convertToBigDecimal(object.get(name), name) : def;
+    }
+
+    public static BigInteger convertToBigInteger(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsBigInteger();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a BigInteger, was " + getType(element));
+        }
+    }
+
+    public static BigInteger getAsBigInteger(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToBigInteger(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a BigInteger");
+        }
+    }
+
+    public static BigInteger getAsBigInteger(final JsonObject object, final String name, final BigInteger def) {
+        return object.has(name) ? convertToBigInteger(object.get(name), name) : def;
+    }
+
+    public static short convertToShort(final JsonElement element, final String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsShort();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Short, was " + getType(element));
+        }
+    }
+
+    public static short getAsShort(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToShort(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a Short");
+        }
+    }
+
+    public static short getAsShort(final JsonObject object, final String name, final short def) {
+        return object.has(name) ? convertToShort(object.get(name), name) : def;
+    }
+
+    public static JsonObject convertToJsonObject(final JsonElement element, final String name) {
+        if (element.isJsonObject()) {
+            return element.getAsJsonObject();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a JsonObject, was " + getType(element));
+        }
+    }
+
+    public static JsonObject getAsJsonObject(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToJsonObject(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a JsonObject");
         }
     }
 
     @Contract("_,_,!null->!null;_,_,null->_")
-    public static @Nullable JsonArray getAsJsonArray(JsonObject jsonObject, String string, @Nullable JsonArray jsonArray) {
-        return jsonObject.has(string) ? convertToJsonArray(jsonObject.get(string), string) : jsonArray;
+    public static @Nullable JsonObject getAsJsonObject(final JsonObject object, final String name, final @Nullable JsonObject def) {
+        return object.has(name) ? convertToJsonObject(object.get(name), name) : def;
+    }
+
+    public static JsonArray convertToJsonArray(final JsonElement element, final String name) {
+        if (element.isJsonArray()) {
+            return element.getAsJsonArray();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a JsonArray, was " + getType(element));
+        }
+    }
+
+    public static JsonArray getAsJsonArray(final JsonObject object, final String name) {
+        if (object.has(name)) {
+            return convertToJsonArray(object.get(name), name);
+        } else {
+            throw new JsonSyntaxException("Missing " + name + ", expected to find a JsonArray");
+        }
+    }
+
+    @Contract("_,_,!null->!null;_,_,null->_")
+    public static @Nullable JsonArray getAsJsonArray(final JsonObject object, final String name, final @Nullable JsonArray def) {
+        return object.has(name) ? convertToJsonArray(object.get(name), name) : def;
     }
 
     public static <T> T convertToObject(
-        @Nullable JsonElement jsonElement, String string, JsonDeserializationContext jsonDeserializationContext, Class<? extends T> class_
+        final @Nullable JsonElement element, final String name, final JsonDeserializationContext context, final Class<? extends T> clazz
     ) {
-        if (jsonElement != null) {
-            return jsonDeserializationContext.deserialize(jsonElement, class_);
+        if (element != null) {
+            return context.deserialize(element, clazz);
         } else {
-            throw new JsonSyntaxException("Missing " + string);
+            throw new JsonSyntaxException("Missing " + name);
         }
     }
 
-    public static <T> T getAsObject(JsonObject jsonObject, String string, JsonDeserializationContext jsonDeserializationContext, Class<? extends T> class_) {
-        if (jsonObject.has(string)) {
-            return convertToObject(jsonObject.get(string), string, jsonDeserializationContext, class_);
+    public static <T> T getAsObject(final JsonObject object, final String name, final JsonDeserializationContext context, final Class<? extends T> clazz) {
+        if (object.has(name)) {
+            return convertToObject(object.get(name), name, context, clazz);
         } else {
-            throw new JsonSyntaxException("Missing " + string);
+            throw new JsonSyntaxException("Missing " + name);
         }
     }
 
     @Contract("_,_,!null,_,_->!null;_,_,null,_,_->_")
     public static <T> @Nullable T getAsObject(
-        JsonObject jsonObject, String string, @Nullable T object, JsonDeserializationContext jsonDeserializationContext, Class<? extends T> class_
+        final JsonObject object, final String name, final @Nullable T def, final JsonDeserializationContext context, final Class<? extends T> clazz
     ) {
-        return jsonObject.has(string) ? convertToObject(jsonObject.get(string), string, jsonDeserializationContext, class_) : object;
+        return object.has(name) ? convertToObject(object.get(name), name, context, clazz) : def;
     }
 
-    public static String getType(@Nullable JsonElement jsonElement) {
-        String string = StringUtils.abbreviateMiddle(String.valueOf(jsonElement), "...", 10);
-        if (jsonElement == null) {
+    public static String getType(final @Nullable JsonElement element) {
+        String value = StringUtils.abbreviateMiddle(String.valueOf(element), "...", 10);
+        if (element == null) {
             return "null (missing)";
         }
 
-        if (jsonElement.isJsonNull()) {
+        if (element.isJsonNull()) {
             return "null (json)";
         }
 
-        if (jsonElement.isJsonArray()) {
-            return "an array (" + string + ")";
+        if (element.isJsonArray()) {
+            return "an array (" + value + ")";
         }
 
-        if (jsonElement.isJsonObject()) {
-            return "an object (" + string + ")";
+        if (element.isJsonObject()) {
+            return "an object (" + value + ")";
         }
 
-        if (jsonElement.isJsonPrimitive()) {
-            JsonPrimitive jsonPrimitive = jsonElement.getAsJsonPrimitive();
-            if (jsonPrimitive.isNumber()) {
-                return "a number (" + string + ")";
+        if (element.isJsonPrimitive()) {
+            JsonPrimitive primitive = element.getAsJsonPrimitive();
+            if (primitive.isNumber()) {
+                return "a number (" + value + ")";
             }
 
-            if (jsonPrimitive.isBoolean()) {
-                return "a boolean (" + string + ")";
+            if (primitive.isBoolean()) {
+                return "a boolean (" + value + ")";
             }
         }
 
-        return string;
+        return value;
     }
 
-    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
+    public static <T> T fromJson(final Gson gson, final Reader reader, final Class<T> type) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setStrictness(Strictness.STRICT);
-            T object = gson.getAdapter(class_).read(jsonReader);
-            if (object == null) {
+            T result = gson.getAdapter(type).read(jsonReader);
+            if (result == null) {
                 throw new JsonParseException("JSON data was null or empty");
             } else {
-                return object;
+                return result;
             }
-        } catch (IOException iOException) {
-            throw new JsonParseException(iOException);
+        } catch (IOException e) {
+            throw new JsonParseException(e);
         }
     }
 
-    public static <T> @Nullable T fromNullableJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
+    public static <T> @Nullable T fromNullableJson(final Gson gson, final Reader reader, final TypeToken<T> type) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setStrictness(Strictness.STRICT);
-            return gson.getAdapter(typeToken).read(jsonReader);
-        } catch (IOException iOException) {
-            throw new JsonParseException(iOException);
+            return gson.getAdapter(type).read(jsonReader);
+        } catch (IOException e) {
+            throw new JsonParseException(e);
         }
     }
 
-    public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
-        T object = fromNullableJson(gson, reader, typeToken);
-        if (object == null) {
+    public static <T> T fromJson(final Gson gson, final Reader reader, final TypeToken<T> type) {
+        T result = fromNullableJson(gson, reader, type);
+        if (result == null) {
             throw new JsonParseException("JSON data was null or empty");
         } else {
-            return object;
+            return result;
         }
     }
 
-    public static <T> @Nullable T fromNullableJson(Gson gson, String string, TypeToken<T> typeToken) {
-        return fromNullableJson(gson, new StringReader(string), typeToken);
+    public static <T> @Nullable T fromNullableJson(final Gson gson, final String string, final TypeToken<T> type) {
+        return fromNullableJson(gson, new StringReader(string), type);
     }
 
-    public static <T> T fromJson(Gson gson, String string, Class<T> class_) {
-        return fromJson(gson, new StringReader(string), class_);
+    public static <T> T fromJson(final Gson gson, final String string, final Class<T> type) {
+        return fromJson(gson, new StringReader(string), type);
     }
 
-    public static JsonObject parse(String string) {
+    public static JsonObject parse(final String string) {
         return parse(new StringReader(string));
     }
 
-    public static JsonObject parse(Reader reader) {
+    public static JsonObject parse(final Reader reader) {
         return fromJson(GSON, reader, JsonObject.class);
     }
 
-    public static JsonArray parseArray(String string) {
+    public static JsonArray parseArray(final String string) {
         return parseArray(new StringReader(string));
     }
 
-    public static JsonArray parseArray(Reader reader) {
+    public static JsonArray parseArray(final Reader reader) {
         return fromJson(GSON, reader, JsonArray.class);
     }
 
-    public static String toStableString(JsonElement jsonElement) {
+    public static String toStableString(final JsonElement jsonElement) {
         StringWriter stringWriter = new StringWriter();
         JsonWriter jsonWriter = new JsonWriter(stringWriter);
 
         try {
             writeValue(jsonWriter, jsonElement, Comparator.naturalOrder());
-        } catch (IOException iOException) {
-            throw new AssertionError(iOException);
+        } catch (IOException e) {
+            throw new AssertionError(e);
         }
 
         return stringWriter.toString();
     }
 
-    public static void writeValue(JsonWriter jsonWriter, @Nullable JsonElement jsonElement, @Nullable Comparator<String> comparator) throws IOException {
-        if (jsonElement == null || jsonElement.isJsonNull()) {
-            jsonWriter.nullValue();
-        } else if (jsonElement.isJsonPrimitive()) {
-            JsonPrimitive jsonPrimitive = jsonElement.getAsJsonPrimitive();
-            if (jsonPrimitive.isNumber()) {
-                jsonWriter.value(jsonPrimitive.getAsNumber());
-            } else if (jsonPrimitive.isBoolean()) {
-                jsonWriter.value(jsonPrimitive.getAsBoolean());
+    public static void writeValue(final JsonWriter out, final @Nullable JsonElement value, final @Nullable Comparator<String> keyComparator) throws IOException {
+        if (value == null || value.isJsonNull()) {
+            out.nullValue();
+        } else if (value.isJsonPrimitive()) {
+            JsonPrimitive primitive = value.getAsJsonPrimitive();
+            if (primitive.isNumber()) {
+                out.value(primitive.getAsNumber());
+            } else if (primitive.isBoolean()) {
+                out.value(primitive.getAsBoolean());
             } else {
-                jsonWriter.value(jsonPrimitive.getAsString());
+                out.value(primitive.getAsString());
             }
-        } else if (jsonElement.isJsonArray()) {
-            jsonWriter.beginArray();
+        } else if (value.isJsonArray()) {
+            out.beginArray();
 
-            for (JsonElement jsonElement2 : jsonElement.getAsJsonArray()) {
-                writeValue(jsonWriter, jsonElement2, comparator);
+            for (JsonElement e : value.getAsJsonArray()) {
+                writeValue(out, e, keyComparator);
             }
 
-            jsonWriter.endArray();
+            out.endArray();
         } else {
-            if (!jsonElement.isJsonObject()) {
-                throw new IllegalArgumentException("Couldn't write " + jsonElement.getClass());
+            if (!value.isJsonObject()) {
+                throw new IllegalArgumentException("Couldn't write " + value.getClass());
             }
 
-            jsonWriter.beginObject();
+            out.beginObject();
 
-            for (Entry<String, JsonElement> entry : sortByKeyIfNeeded(jsonElement.getAsJsonObject().entrySet(), comparator)) {
-                jsonWriter.name(entry.getKey());
-                writeValue(jsonWriter, entry.getValue(), comparator);
+            for (Entry<String, JsonElement> e : sortByKeyIfNeeded(value.getAsJsonObject().entrySet(), keyComparator)) {
+                out.name(e.getKey());
+                writeValue(out, e.getValue(), keyComparator);
             }
 
-            jsonWriter.endObject();
+            out.endObject();
         }
     }
 
     private static Collection<Entry<String, JsonElement>> sortByKeyIfNeeded(
-        Collection<Entry<String, JsonElement>> collection, @Nullable Comparator<String> comparator
+        final Collection<Entry<String, JsonElement>> elements, final @Nullable Comparator<String> keyComparator
     ) {
-        if (comparator == null) {
-            return collection;
+        if (keyComparator == null) {
+            return elements;
         }
 
-        List<Entry<String, JsonElement>> list = new ArrayList<>(collection);
-        list.sort(Entry.comparingByKey(comparator));
-        return list;
+        List<Entry<String, JsonElement>> sorted = new ArrayList<>(elements);
+        sorted.sort(Entry.comparingByKey(keyComparator));
+        return sorted;
     }
 
-    public static boolean encodesLongerThan(JsonElement jsonElement, int i) {
+    public static boolean encodesLongerThan(final JsonElement element, final int limit) {
         try {
-            Streams.write(jsonElement, new JsonWriter(Streams.writerForAppendable(new GsonHelper.CountedAppendable(i))));
+            Streams.write(element, new JsonWriter(Streams.writerForAppendable(new GsonHelper.CountedAppendable(limit))));
             return false;
-        } catch (IllegalStateException illegalStateException) {
+        } catch (IllegalStateException e) {
             return true;
-        } catch (IOException iOException) {
-            throw new UncheckedIOException(iOException);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
-    static class CountedAppendable implements Appendable {
+    private static class CountedAppendable implements Appendable {
         private int totalCount;
         private final int limit;
 
-        public CountedAppendable(int i) {
-            this.limit = i;
+        public CountedAppendable(final int limit) {
+            this.limit = limit;
         }
 
-        private Appendable accountChars(int i) {
-            this.totalCount += i;
+        private Appendable accountChars(final int count) {
+            this.totalCount += count;
             if (this.totalCount > this.limit) {
                 throw new IllegalStateException("Character count over limit: " + this.totalCount + " > " + this.limit);
             } else {
@@ -578,17 +578,17 @@ public class GsonHelper {
         }
 
         @Override
-        public Appendable append(CharSequence charSequence) {
-            return this.accountChars(charSequence.length());
+        public Appendable append(final CharSequence csq) {
+            return this.accountChars(csq.length());
         }
 
         @Override
-        public Appendable append(CharSequence charSequence, int i, int j) {
-            return this.accountChars(j - i);
+        public Appendable append(final CharSequence csq, final int start, final int end) {
+            return this.accountChars(end - start);
         }
 
         @Override
-        public Appendable append(char c) {
+        public Appendable append(final char c) {
             return this.accountChars(1);
         }
     }

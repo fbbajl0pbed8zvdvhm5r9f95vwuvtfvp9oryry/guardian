@@ -17,43 +17,52 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
     private final boolean isGlowing;
     private final Particle.LifetimeAlpha lifetimeAlpha;
 
-    FlyTowardsPositionParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        this(clientLevel, d, e, f, g, h, i, false, Particle.LifetimeAlpha.ALWAYS_OPAQUE, textureAtlasSprite);
+    private FlyTowardsPositionParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd,
+        final TextureAtlasSprite sprite
+    ) {
+        this(level, x, y, z, xd, yd, zd, false, Particle.LifetimeAlpha.ALWAYS_OPAQUE, sprite);
     }
 
-    FlyTowardsPositionParticle(
-        ClientLevel clientLevel,
-        double d,
-        double e,
-        double f,
-        double g,
-        double h,
-        double i,
-        boolean bl,
-        Particle.LifetimeAlpha lifetimeAlpha,
-        TextureAtlasSprite textureAtlasSprite
+    private FlyTowardsPositionParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd,
+        final boolean isGlowing,
+        final Particle.LifetimeAlpha lifetimeAlpha,
+        final TextureAtlasSprite sprite
     ) {
-        super(clientLevel, d, e, f, textureAtlasSprite);
-        this.isGlowing = bl;
+        super(level, x, y, z, sprite);
+        this.isGlowing = isGlowing;
         this.lifetimeAlpha = lifetimeAlpha;
         this.setAlpha(lifetimeAlpha.startAlpha());
-        this.xd = g;
-        this.yd = h;
-        this.zd = i;
-        this.xStart = d;
-        this.yStart = e;
-        this.zStart = f;
-        this.xo = d + g;
-        this.yo = e + h;
-        this.zo = f + i;
+        this.xd = xd;
+        this.yd = yd;
+        this.zd = zd;
+        this.xStart = x;
+        this.yStart = y;
+        this.zStart = z;
+        this.xo = x + xd;
+        this.yo = y + yd;
+        this.zo = z + zd;
         this.x = this.xo;
         this.y = this.yo;
         this.z = this.zo;
         this.quadSize = 0.1F * (this.random.nextFloat() * 0.5F + 0.2F);
-        float j = this.random.nextFloat() * 0.6F + 0.4F;
-        this.rCol = 0.9F * j;
-        this.gCol = 0.9F * j;
-        this.bCol = j;
+        float br = this.random.nextFloat() * 0.6F + 0.4F;
+        this.rCol = 0.9F * br;
+        this.gCol = 0.9F * br;
+        this.bCol = br;
         this.hasPhysics = false;
         this.lifetime = (int)(Math.random() * 10.0) + 30;
     }
@@ -64,29 +73,29 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
     }
 
     @Override
-    public void move(double d, double e, double f) {
-        this.setBoundingBox(this.getBoundingBox().move(d, e, f));
+    public void move(final double xa, final double ya, final double za) {
+        this.setBoundingBox(this.getBoundingBox().move(xa, ya, za));
         this.setLocationFromBoundingbox();
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         if (this.isGlowing) {
             return 240;
         }
 
-        int i = super.getLightColor(f);
-        float g = (float)this.age / this.lifetime;
-        g *= g;
-        g *= g;
-        int j = i & 0xFF;
-        int k = i >> 16 & 0xFF;
-        k += (int)(g * 15.0F * 16.0F);
-        if (k > 240) {
-            k = 240;
+        int br = super.getLightColor(a);
+        float pos = (float)this.age / this.lifetime;
+        pos *= pos;
+        pos *= pos;
+        int br1 = br & 0xFF;
+        int br2 = br >> 16 & 0xFF;
+        br2 += (int)(pos * 15.0F * 16.0F);
+        if (br2 > 240) {
+            br2 = 240;
         }
 
-        return j | k << 16;
+        return br1 | br2 << 16;
     }
 
     @Override
@@ -97,43 +106,43 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         } else {
-            float f = (float)this.age / this.lifetime;
-            f = 1.0F - f;
-            float g = 1.0F - f;
-            g *= g;
-            g *= g;
-            this.x = this.xStart + this.xd * f;
-            this.y = this.yStart + this.yd * f - g * 1.2F;
-            this.z = this.zStart + this.zd * f;
+            float pos = (float)this.age / this.lifetime;
+            pos = 1.0F - pos;
+            float pp = 1.0F - pos;
+            pp *= pp;
+            pp *= pp;
+            this.x = this.xStart + this.xd * pos;
+            this.y = this.yStart + this.yd * pos - pp * 1.2F;
+            this.z = this.zStart + this.zd * pos;
         }
     }
 
     @Override
-    public void extract(QuadParticleRenderState quadParticleRenderState, Camera camera, float f) {
-        this.setAlpha(this.lifetimeAlpha.currentAlphaForAge(this.age, this.lifetime, f));
-        super.extract(quadParticleRenderState, camera, f);
+    public void extract(final QuadParticleRenderState particleTypeRenderState, final Camera camera, final float partialTickTime) {
+        this.setAlpha(this.lifetimeAlpha.currentAlphaForAge(this.age, this.lifetime, partialTickTime));
+        super.extract(particleTypeRenderState, camera, partialTickTime);
     }
 
     @Environment(EnvType.CLIENT)
     public static class EnchantProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public EnchantProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public EnchantProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
+            return new FlyTowardsPositionParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
         }
     }
 
@@ -141,22 +150,22 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
     public static class NautilusProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public NautilusProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public NautilusProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new FlyTowardsPositionParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
+            return new FlyTowardsPositionParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
         }
     }
 
@@ -164,26 +173,26 @@ public class FlyTowardsPositionParticle extends SingleQuadParticle {
     public static class VaultConnectionProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public VaultConnectionProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public VaultConnectionProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            FlyTowardsPositionParticle flyTowardsPositionParticle = new FlyTowardsPositionParticle(
-                clientLevel, d, e, f, g, h, i, true, new Particle.LifetimeAlpha(0.0F, 0.6F, 0.25F, 1.0F), this.sprite.get(randomSource)
+            FlyTowardsPositionParticle particle = new FlyTowardsPositionParticle(
+                level, x, y, z, xAux, yAux, zAux, true, new Particle.LifetimeAlpha(0.0F, 0.6F, 0.25F, 1.0F), this.sprite.get(random)
             );
-            flyTowardsPositionParticle.scale(1.5F);
-            return flyTowardsPositionParticle;
+            particle.scale(1.5F);
+            return particle;
         }
     }
 }

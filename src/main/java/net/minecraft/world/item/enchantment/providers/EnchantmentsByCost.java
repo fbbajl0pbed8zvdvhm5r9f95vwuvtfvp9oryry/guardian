@@ -16,19 +16,17 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public record EnchantmentsByCost(HolderSet<Enchantment> enchantments, IntProvider cost) implements EnchantmentProvider {
     public static final MapCodec<EnchantmentsByCost> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 RegistryCodecs.homogeneousList(Registries.ENCHANTMENT).fieldOf("enchantments").forGetter(EnchantmentsByCost::enchantments),
                 IntProvider.CODEC.fieldOf("cost").forGetter(EnchantmentsByCost::cost)
             )
-            .apply(instance, EnchantmentsByCost::new)
+            .apply(i, EnchantmentsByCost::new)
     );
 
     @Override
-    public void enchant(ItemStack itemStack, ItemEnchantments.Mutable mutable, RandomSource randomSource, DifficultyInstance difficultyInstance) {
-        for (EnchantmentInstance enchantmentInstance : EnchantmentHelper.selectEnchantment(
-            randomSource, itemStack, this.cost.sample(randomSource), this.enchantments.stream()
-        )) {
-            mutable.upgrade(enchantmentInstance.enchantment(), enchantmentInstance.level());
+    public void enchant(final ItemStack item, final ItemEnchantments.Mutable itemEnchantments, final RandomSource random, final DifficultyInstance difficulty) {
+        for (EnchantmentInstance instance : EnchantmentHelper.selectEnchantment(random, item, this.cost.sample(random), this.enchantments.stream())) {
+            itemEnchantments.upgrade(instance.enchantment(), instance.level());
         }
     }
 

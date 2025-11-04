@@ -17,17 +17,17 @@ public class AirBlock extends Block {
         return CODEC;
     }
 
-    public AirBlock(BlockBehaviour.Properties properties) {
+    public AirBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected RenderShape getRenderShape(BlockState blockState) {
+    protected RenderShape getRenderShape(final BlockState state) {
         return RenderShape.INVISIBLE;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return Shapes.empty();
     }
 }

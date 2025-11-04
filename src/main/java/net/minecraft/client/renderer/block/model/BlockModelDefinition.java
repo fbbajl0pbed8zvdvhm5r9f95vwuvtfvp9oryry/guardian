@@ -28,37 +28,37 @@ import org.slf4j.Logger;
 public record BlockModelDefinition(
     Optional<BlockModelDefinition.SimpleModelSelectors> simpleModels, Optional<BlockModelDefinition.MultiPartDefinition> multiPart
 ) {
-    static final Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<BlockModelDefinition> CODEC = RecordCodecBuilder.<BlockModelDefinition>create(
-            instance -> instance.group(
+            i -> i.group(
                     BlockModelDefinition.SimpleModelSelectors.CODEC.optionalFieldOf("variants").forGetter(BlockModelDefinition::simpleModels),
                     BlockModelDefinition.MultiPartDefinition.CODEC.optionalFieldOf("multipart").forGetter(BlockModelDefinition::multiPart)
                 )
-                .apply(instance, BlockModelDefinition::new)
+                .apply(i, BlockModelDefinition::new)
         )
         .validate(
-            blockModelDefinition -> blockModelDefinition.simpleModels().isEmpty() && blockModelDefinition.multiPart().isEmpty()
+            o -> o.simpleModels().isEmpty() && o.multiPart().isEmpty()
                 ? DataResult.error(() -> "Neither 'variants' nor 'multipart' found")
-                : DataResult.success(blockModelDefinition)
+                : DataResult.success(o)
         );
 
-    public Map<BlockState, BlockStateModel.UnbakedRoot> instantiate(StateDefinition<Block, BlockState> stateDefinition, Supplier<String> supplier) {
-        Map<BlockState, BlockStateModel.UnbakedRoot> map = new IdentityHashMap<>();
-        this.simpleModels.ifPresent(simpleModelSelectors -> simpleModelSelectors.instantiate(stateDefinition, supplier, (blockState, unbakedRoot) -> {
-            BlockStateModel.UnbakedRoot unbakedRoot2 = map.put(blockState, unbakedRoot);
-            if (unbakedRoot2 != null) {
-                throw new IllegalArgumentException("Overlapping definition on state: " + blockState);
+    public Map<BlockState, BlockStateModel.UnbakedRoot> instantiate(final StateDefinition<Block, BlockState> stateDefinition, final Supplier<String> source) {
+        Map<BlockState, BlockStateModel.UnbakedRoot> matchedStates = new IdentityHashMap<>();
+        this.simpleModels.ifPresent(s -> s.instantiate(stateDefinition, source, (state, model) -> {
+            BlockStateModel.UnbakedRoot previousValue = matchedStates.put(state, model);
+            if (previousValue != null) {
+                throw new IllegalArgumentException("Overlapping definition on state: " + state);
             }
         }));
-        this.multiPart.ifPresent(multiPartDefinition -> {
-            List<BlockState> list = stateDefinition.getPossibleStates();
-            BlockStateModel.UnbakedRoot unbakedRoot = multiPartDefinition.instantiate(stateDefinition);
+        this.multiPart.ifPresent(m -> {
+            List<BlockState> possibleStates = stateDefinition.getPossibleStates();
+            BlockStateModel.UnbakedRoot model = m.instantiate(stateDefinition);
 
-            for (BlockState blockState : list) {
-                map.putIfAbsent(blockState, unbakedRoot);
+            for (BlockState state : possibleStates) {
+                matchedStates.putIfAbsent(state, model);
             }
         });
-        return map;
+        return matchedStates;
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,14 +66,14 @@ public record BlockModelDefinition(
         public static final Codec<BlockModelDefinition.MultiPartDefinition> CODEC = ExtraCodecs.nonEmptyList(Selector.CODEC.listOf())
             .xmap(BlockModelDefinition.MultiPartDefinition::new, BlockModelDefinition.MultiPartDefinition::selectors);
 
-        public MultiPartModel.Unbaked instantiate(StateDefinition<Block, BlockState> stateDefinition) {
-            Builder<MultiPartModel.Selector<BlockStateModel.Unbaked>> builder = ImmutableList.builderWithExpectedSize(this.selectors.size());
+        public MultiPartModel.Unbaked instantiate(final StateDefinition<Block, BlockState> stateDefinition) {
+            Builder<MultiPartModel.Selector<BlockStateModel.Unbaked>> instantiatedSelectors = ImmutableList.builderWithExpectedSize(this.selectors.size());
 
             for (Selector selector : this.selectors) {
-                builder.add(new MultiPartModel.Selector<>(selector.instantiate(stateDefinition), selector.variant()));
+                instantiatedSelectors.add(new MultiPartModel.Selector<>(selector.instantiate(stateDefinition), selector.variant()));
             }
 
-            return new MultiPartModel.Unbaked(builder.build());
+            return new MultiPartModel.Unbaked(instantiatedSelectors.build());
         }
     }
 
@@ -85,23 +85,25 @@ public record BlockModelDefinition(
             .xmap(BlockModelDefinition.SimpleModelSelectors::new, BlockModelDefinition.SimpleModelSelectors::models);
 
         public void instantiate(
-            StateDefinition<Block, BlockState> stateDefinition, Supplier<String> supplier, BiConsumer<BlockState, BlockStateModel.UnbakedRoot> biConsumer
+            final StateDefinition<Block, BlockState> stateDefinition,
+            final Supplier<String> source,
+            final BiConsumer<BlockState, BlockStateModel.UnbakedRoot> output
         ) {
             this.models
                 .forEach(
-                    (string, unbaked) -> {
+                    (selectorString, model) -> {
                         try {
-                            Predicate<StateHolder<Block, BlockState>> predicate = VariantSelector.predicate(stateDefinition, string);
-                            BlockStateModel.UnbakedRoot unbakedRoot = unbaked.asRoot();
+                            Predicate<StateHolder<Block, BlockState>> selector = VariantSelector.predicate(stateDefinition, selectorString);
+                            BlockStateModel.UnbakedRoot wrapper = model.asRoot();
 
-                            for (BlockState blockState : stateDefinition.getPossibleStates()) {
-                                if (predicate.test(blockState)) {
-                                    biConsumer.accept(blockState, unbakedRoot);
+                            for (BlockState state : stateDefinition.getPossibleStates()) {
+                                if (selector.test(state)) {
+                                    output.accept(state, wrapper);
                                 }
                             }
-                        } catch (Exception exception) {
+                        } catch (Exception e) {
                             BlockModelDefinition.LOGGER
-                                .warn("Exception loading blockstate definition: '{}' for variant: '{}': {}", supplier.get(), string, exception.getMessage());
+                                .warn("Exception loading blockstate definition: '{}' for variant: '{}': {}", source.get(), selectorString, e.getMessage());
                         }
                     }
                 );

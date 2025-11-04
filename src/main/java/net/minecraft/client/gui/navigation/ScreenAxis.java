@@ -29,8 +29,8 @@ public enum ScreenAxis {
         };
     }
 
-    public ScreenDirection getDirection(boolean bl) {
-        return bl ? this.getPositive() : this.getNegative();
+    public ScreenDirection getDirection(final boolean positive) {
+        return positive ? this.getPositive() : this.getNegative();
     }
 }
 

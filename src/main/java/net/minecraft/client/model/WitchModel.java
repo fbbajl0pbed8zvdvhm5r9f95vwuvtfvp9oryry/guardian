@@ -21,58 +21,58 @@ public class WitchModel extends EntityModel<WitchRenderState> implements HeadedM
     private final ModelPart leftLeg;
     private final ModelPart arms;
 
-    public WitchModel(ModelPart modelPart) {
-        super(modelPart);
-        this.head = modelPart.getChild("head");
+    public WitchModel(final ModelPart root) {
+        super(root);
+        this.head = root.getChild("head");
         this.nose = this.head.getChild("nose");
-        this.rightLeg = modelPart.getChild("right_leg");
-        this.leftLeg = modelPart.getChild("left_leg");
-        this.arms = modelPart.getChild("arms");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
+        this.arms = root.getChild("arms");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = VillagerModel.createBodyModel();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = VillagerModel.createBodyModel();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.addOrReplaceChild(
             "head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -10.0F, -4.0F, 8.0F, 10.0F, 8.0F), PartPose.ZERO
         );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        PartDefinition hat = head.addOrReplaceChild(
             "hat", CubeListBuilder.create().texOffs(0, 64).addBox(0.0F, 0.0F, 0.0F, 10.0F, 2.0F, 10.0F), PartPose.offset(-5.0F, -10.03125F, -5.0F)
         );
-        PartDefinition partDefinition4 = partDefinition3.addOrReplaceChild(
+        PartDefinition hat2 = hat.addOrReplaceChild(
             "hat2",
             CubeListBuilder.create().texOffs(0, 76).addBox(0.0F, 0.0F, 0.0F, 7.0F, 4.0F, 7.0F),
             PartPose.offsetAndRotation(1.75F, -4.0F, 2.0F, -0.05235988F, 0.0F, 0.02617994F)
         );
-        PartDefinition partDefinition5 = partDefinition4.addOrReplaceChild(
+        PartDefinition hat3 = hat2.addOrReplaceChild(
             "hat3",
             CubeListBuilder.create().texOffs(0, 87).addBox(0.0F, 0.0F, 0.0F, 4.0F, 4.0F, 4.0F),
             PartPose.offsetAndRotation(1.75F, -4.0F, 2.0F, -0.10471976F, 0.0F, 0.05235988F)
         );
-        partDefinition5.addOrReplaceChild(
+        hat3.addOrReplaceChild(
             "hat4",
             CubeListBuilder.create().texOffs(0, 95).addBox(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.25F)),
             PartPose.offsetAndRotation(1.75F, -2.0F, 2.0F, (float) (-Math.PI / 15), 0.0F, 0.10471976F)
         );
-        PartDefinition partDefinition6 = partDefinition2.getChild("nose");
-        partDefinition6.addOrReplaceChild(
+        PartDefinition nose = head.getChild("nose");
+        nose.addOrReplaceChild(
             "mole",
             CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, 3.0F, -6.75F, 1.0F, 1.0F, 1.0F, new CubeDeformation(-0.25F)),
             PartPose.offset(0.0F, -2.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 128);
+        return LayerDefinition.create(mesh, 64, 128);
     }
 
-    public void setupAnim(WitchRenderState witchRenderState) {
-        super.setupAnim(witchRenderState);
-        this.head.yRot = witchRenderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = witchRenderState.xRot * (float) (Math.PI / 180.0);
-        this.rightLeg.xRot = Mth.cos(witchRenderState.walkAnimationPos * 0.6662F) * 1.4F * witchRenderState.walkAnimationSpeed * 0.5F;
-        this.leftLeg.xRot = Mth.cos(witchRenderState.walkAnimationPos * 0.6662F + (float) Math.PI) * 1.4F * witchRenderState.walkAnimationSpeed * 0.5F;
-        float f = 0.01F * (witchRenderState.entityId % 10);
-        this.nose.xRot = Mth.sin(witchRenderState.ageInTicks * f) * 4.5F * (float) (Math.PI / 180.0);
-        this.nose.zRot = Mth.cos(witchRenderState.ageInTicks * f) * 2.5F * (float) (Math.PI / 180.0);
-        if (witchRenderState.isHoldingItem) {
+    public void setupAnim(final WitchRenderState state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        this.rightLeg.xRot = Mth.cos(state.walkAnimationPos * 0.6662F) * 1.4F * state.walkAnimationSpeed * 0.5F;
+        this.leftLeg.xRot = Mth.cos(state.walkAnimationPos * 0.6662F + (float) Math.PI) * 1.4F * state.walkAnimationSpeed * 0.5F;
+        float speed = 0.01F * (state.entityId % 10);
+        this.nose.xRot = Mth.sin(state.ageInTicks * speed) * 4.5F * (float) (Math.PI / 180.0);
+        this.nose.zRot = Mth.cos(state.ageInTicks * speed) * 2.5F * (float) (Math.PI / 180.0);
+        if (state.isHoldingItem) {
             this.nose.setPos(0.0F, 1.0F, -1.5F);
             this.nose.xRot = -0.9F;
         }
@@ -87,9 +87,9 @@ public class WitchModel extends EntityModel<WitchRenderState> implements HeadedM
         return this.head;
     }
 
-    public void translateToArms(WitchRenderState witchRenderState, PoseStack poseStack) {
-        this.root.translateAndRotate(poseStack);
-        this.arms.translateAndRotate(poseStack);
+    public void translateToArms(final WitchRenderState state, final PoseStack outputPoseStack) {
+        this.root.translateAndRotate(outputPoseStack);
+        this.arms.translateAndRotate(outputPoseStack);
     }
 }
 

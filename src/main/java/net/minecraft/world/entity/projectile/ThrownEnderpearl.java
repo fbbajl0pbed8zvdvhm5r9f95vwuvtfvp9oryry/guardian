@@ -31,12 +31,12 @@ import org.jspecify.annotations.Nullable;
 public class ThrownEnderpearl extends ThrowableItemProjectile {
     private long ticketTimer = 0L;
 
-    public ThrownEnderpearl(EntityType<? extends ThrownEnderpearl> entityType, Level level) {
-        super(entityType, level);
+    public ThrownEnderpearl(final EntityType<? extends ThrownEnderpearl> type, final Level level) {
+        super(type, level);
     }
 
-    public ThrownEnderpearl(Level level, LivingEntity livingEntity, ItemStack itemStack) {
-        super(EntityType.ENDER_PEARL, livingEntity, level, itemStack);
+    public ThrownEnderpearl(final Level level, final LivingEntity mob, final ItemStack itemStack) {
+        super(EntityType.ENDER_PEARL, mob, level, itemStack);
     }
 
     @Override
@@ -45,9 +45,9 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void setOwner(@Nullable EntityReference<Entity> entityReference) {
+    protected void setOwner(final @Nullable EntityReference<Entity> owner) {
         this.deregisterFromCurrentOwner();
-        super.setOwner(entityReference);
+        super.setOwner(owner);
         this.registerToCurrentOwner();
     }
 
@@ -68,19 +68,19 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         return this.owner != null && this.level() instanceof ServerLevel serverLevel ? this.owner.getEntity(serverLevel, Entity.class) : super.getOwner();
     }
 
-    private static @Nullable Entity findOwnerIncludingDeadPlayer(ServerLevel serverLevel, UUID uUID) {
-        Entity entity = serverLevel.getEntityInAnyDimension(uUID);
-        return entity != null ? entity : serverLevel.getServer().getPlayerList().getPlayer(uUID);
+    private static @Nullable Entity findOwnerIncludingDeadPlayer(final ServerLevel serverLevel, final UUID uuid) {
+        Entity owner = serverLevel.getEntityInAnyDimension(uuid);
+        return owner != null ? owner : serverLevel.getServer().getPlayerList().getPlayer(uuid);
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
-        entityHitResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0.0F);
+    protected void onHitEntity(final EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
+        hitResult.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0.0F);
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
 
         for (int i = 0; i < 32; i++) {
@@ -96,46 +96,46 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                 );
         }
 
-        if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved()) {
-            Entity entity = this.getOwner();
-            if (entity != null && isAllowedToTeleportOwner(entity, serverLevel)) {
-                Vec3 vec3 = this.oldPosition();
-                if (entity instanceof ServerPlayer serverPlayer) {
-                    if (serverPlayer.connection.isAcceptingMessages()) {
-                        if (this.random.nextFloat() < 0.05F && serverLevel.isSpawningMonsters()) {
-                            Endermite endermite = EntityType.ENDERMITE.create(serverLevel, EntitySpawnReason.TRIGGERED);
+        if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
+            Entity owner = this.getOwner();
+            if (owner != null && isAllowedToTeleportOwner(owner, level)) {
+                Vec3 teleportPos = this.oldPosition();
+                if (owner instanceof ServerPlayer player) {
+                    if (player.connection.isAcceptingMessages()) {
+                        if (this.random.nextFloat() < 0.05F && level.isSpawningMonsters()) {
+                            Endermite endermite = EntityType.ENDERMITE.create(level, EntitySpawnReason.TRIGGERED);
                             if (endermite != null) {
-                                endermite.snapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
-                                serverLevel.addFreshEntity(endermite);
+                                endermite.snapTo(owner.getX(), owner.getY(), owner.getZ(), owner.getYRot(), owner.getXRot());
+                                level.addFreshEntity(endermite);
                             }
                         }
 
                         if (this.isOnPortalCooldown()) {
-                            entity.setPortalCooldown();
+                            owner.setPortalCooldown();
                         }
 
-                        ServerPlayer serverPlayer2 = serverPlayer.teleport(
+                        ServerPlayer newOwner = player.teleport(
                             new TeleportTransition(
-                                serverLevel, vec3, Vec3.ZERO, 0.0F, 0.0F, Relative.union(Relative.ROTATION, Relative.DELTA), TeleportTransition.DO_NOTHING
+                                level, teleportPos, Vec3.ZERO, 0.0F, 0.0F, Relative.union(Relative.ROTATION, Relative.DELTA), TeleportTransition.DO_NOTHING
                             )
                         );
-                        if (serverPlayer2 != null) {
-                            serverPlayer2.resetFallDistance();
-                            serverPlayer2.resetCurrentImpulseContext();
-                            serverPlayer2.hurtServer(serverPlayer.level(), this.damageSources().enderPearl(), 5.0F);
+                        if (newOwner != null) {
+                            newOwner.resetFallDistance();
+                            newOwner.resetCurrentImpulseContext();
+                            newOwner.hurtServer(player.level(), this.damageSources().enderPearl(), 5.0F);
                         }
 
-                        this.playSound(serverLevel, vec3);
+                        this.playSound(level, teleportPos);
                     }
                 } else {
-                    Entity entity2 = entity.teleport(
-                        new TeleportTransition(serverLevel, vec3, entity.getDeltaMovement(), entity.getYRot(), entity.getXRot(), TeleportTransition.DO_NOTHING)
+                    Entity newOwner = owner.teleport(
+                        new TeleportTransition(level, teleportPos, owner.getDeltaMovement(), owner.getYRot(), owner.getXRot(), TeleportTransition.DO_NOTHING)
                     );
-                    if (entity2 != null) {
-                        entity2.resetFallDistance();
+                    if (newOwner != null) {
+                        newOwner.resetFallDistance();
                     }
 
-                    this.playSound(serverLevel, vec3);
+                    this.playSound(level, teleportPos);
                 }
 
                 this.discard();
@@ -145,22 +145,22 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         }
     }
 
-    private static boolean isAllowedToTeleportOwner(Entity entity, Level level) {
-        if (entity.level().dimension() == level.dimension()) {
-            return !(entity instanceof LivingEntity livingEntity) ? entity.isAlive() : livingEntity.isAlive() && !livingEntity.isSleeping();
+    private static boolean isAllowedToTeleportOwner(final Entity owner, final Level newLevel) {
+        if (owner.level().dimension() == newLevel.dimension()) {
+            return !(owner instanceof LivingEntity livingOwner) ? owner.isAlive() : livingOwner.isAlive() && !livingOwner.isSleeping();
         } else {
-            return entity.canUsePortal(true);
+            return owner.canUsePortal(true);
         }
     }
 
     @Override
     public void tick() {
         if (this.level() instanceof ServerLevel serverLevel) {
-            int i = SectionPos.blockToSectionCoord(this.position().x());
-            int j = SectionPos.blockToSectionCoord(this.position().z());
-            Entity entity = this.owner != null ? findOwnerIncludingDeadPlayer(serverLevel, this.owner.getUUID()) : null;
-            if (entity instanceof ServerPlayer serverPlayer
-                && !entity.isAlive()
+            int previousChunkX = SectionPos.blockToSectionCoord(this.position().x());
+            int previousChunkZ = SectionPos.blockToSectionCoord(this.position().z());
+            Entity owner = this.owner != null ? findOwnerIncludingDeadPlayer(serverLevel, this.owner.getUUID()) : null;
+            if (owner instanceof ServerPlayer serverPlayer
+                && !owner.isAlive()
                 && !serverPlayer.wonGame
                 && serverPlayer.level().getGameRules().get(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
                 this.discard();
@@ -169,10 +169,14 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
             }
 
             if (this.isAlive()) {
-                BlockPos blockPos = BlockPos.containing(this.position());
-                if ((--this.ticketTimer <= 0L || i != SectionPos.blockToSectionCoord(blockPos.getX()) || j != SectionPos.blockToSectionCoord(blockPos.getZ()))
-                    && entity instanceof ServerPlayer serverPlayer2) {
-                    this.ticketTimer = serverPlayer2.registerAndUpdateEnderPearlTicket(this);
+                BlockPos currentPos = BlockPos.containing(this.position());
+                if ((
+                        --this.ticketTimer <= 0L
+                            || previousChunkX != SectionPos.blockToSectionCoord(currentPos.getX())
+                            || previousChunkZ != SectionPos.blockToSectionCoord(currentPos.getZ())
+                    )
+                    && owner instanceof ServerPlayer serverPlayer) {
+                    this.ticketTimer = serverPlayer.registerAndUpdateEnderPearlTicket(this);
                 }
             }
         } else {
@@ -180,52 +184,52 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         }
     }
 
-    private void playSound(Level level, Vec3 vec3) {
-        level.playSound(null, vec3.x, vec3.y, vec3.z, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS);
+    private void playSound(final Level level, final Vec3 position) {
+        level.playSound(null, position.x, position.y, position.z, SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS);
     }
 
     @Override
-    public @Nullable Entity teleport(TeleportTransition teleportTransition) {
-        Entity entity = super.teleport(teleportTransition);
-        if (entity != null) {
-            entity.placePortalTicket(BlockPos.containing(entity.position()));
+    public @Nullable Entity teleport(final TeleportTransition transition) {
+        Entity newEntity = super.teleport(transition);
+        if (newEntity != null) {
+            newEntity.placePortalTicket(BlockPos.containing(newEntity.position()));
         }
 
-        return entity;
+        return newEntity;
     }
 
     @Override
-    public boolean canTeleport(Level level, Level level2) {
-        return level.dimension() == Level.END && level2.dimension() == Level.OVERWORLD && this.getOwner() instanceof ServerPlayer serverPlayer
-            ? super.canTeleport(level, level2) && serverPlayer.seenCredits
-            : super.canTeleport(level, level2);
+    public boolean canTeleport(final Level from, final Level to) {
+        return from.dimension() == Level.END && to.dimension() == Level.OVERWORLD && this.getOwner() instanceof ServerPlayer player
+            ? super.canTeleport(from, to) && player.seenCredits
+            : super.canTeleport(from, to);
     }
 
     @Override
-    protected void onInsideBlock(BlockState blockState) {
-        super.onInsideBlock(blockState);
-        if (blockState.is(Blocks.END_GATEWAY) && this.getOwner() instanceof ServerPlayer serverPlayer) {
-            serverPlayer.onInsideBlock(blockState);
+    protected void onInsideBlock(final BlockState state) {
+        super.onInsideBlock(state);
+        if (state.is(Blocks.END_GATEWAY) && this.getOwner() instanceof ServerPlayer player) {
+            player.onInsideBlock(state);
         }
     }
 
     @Override
-    public void onRemoval(Entity.RemovalReason removalReason) {
-        if (removalReason != Entity.RemovalReason.UNLOADED_WITH_PLAYER) {
+    public void onRemoval(final Entity.RemovalReason reason) {
+        if (reason != Entity.RemovalReason.UNLOADED_WITH_PLAYER) {
             this.deregisterFromCurrentOwner();
         }
 
-        super.onRemoval(removalReason);
+        super.onRemoval(reason);
     }
 
     @Override
-    public void onAboveBubbleColumn(boolean bl, BlockPos blockPos) {
-        Entity.handleOnAboveBubbleColumn(this, bl, blockPos);
+    public void onAboveBubbleColumn(final boolean dragDown, final BlockPos pos) {
+        Entity.handleOnAboveBubbleColumn(this, dragDown, pos);
     }
 
     @Override
-    public void onInsideBubbleColumn(boolean bl) {
-        Entity.handleOnInsideBubbleColumn(this, bl);
+    public void onInsideBubbleColumn(final boolean dragDown) {
+        Entity.handleOnInsideBubbleColumn(this, dragDown);
     }
 }
 

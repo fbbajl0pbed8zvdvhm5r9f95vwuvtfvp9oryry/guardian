@@ -10,14 +10,14 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.EquineRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 
 @Environment(EnvType.CLIENT)
 public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, EquineRenderState, AbstractEquineModel<EquineRenderState>> {
-    private final ResourceLocation texture;
+    private final Identifier texture;
 
-    public UndeadHorseRenderer(EntityRendererProvider.Context context, UndeadHorseRenderer.Type type) {
+    public UndeadHorseRenderer(final EntityRendererProvider.Context context, final UndeadHorseRenderer.Type type) {
         super(context, new HorseModel(context.bakeLayer(type.model)), new HorseModel(context.bakeLayer(type.babyModel)));
         this.texture = type.texture;
         this.addLayer(
@@ -25,7 +25,7 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Eq
                 this,
                 context.getEquipmentRenderer(),
                 EquipmentClientInfo.LayerType.HORSE_BODY,
-                equineRenderState -> equineRenderState.bodyArmorItem,
+                state -> state.bodyArmorItem,
                 new HorseModel(context.bakeLayer(ModelLayers.UNDEAD_HORSE_ARMOR)),
                 new HorseModel(context.bakeLayer(ModelLayers.UNDEAD_HORSE_BABY_ARMOR))
             )
@@ -35,14 +35,14 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Eq
                 this,
                 context.getEquipmentRenderer(),
                 type.saddleLayer,
-                equineRenderState -> equineRenderState.saddle,
+                state -> state.saddle,
                 new EquineSaddleModel(context.bakeLayer(type.saddleModel)),
                 new EquineSaddleModel(context.bakeLayer(type.babySaddleModel))
             )
         );
     }
 
-    public ResourceLocation getTextureLocation(EquineRenderState equineRenderState) {
+    public Identifier getTextureLocation(final EquineRenderState state) {
         return this.texture;
     }
 
@@ -53,7 +53,7 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Eq
     @Environment(EnvType.CLIENT)
     public enum Type {
         SKELETON(
-            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_skeleton.png"),
+            Identifier.withDefaultNamespace("textures/entity/horse/horse_skeleton.png"),
             ModelLayers.SKELETON_HORSE,
             ModelLayers.SKELETON_HORSE_BABY,
             EquipmentClientInfo.LayerType.SKELETON_HORSE_SADDLE,
@@ -61,7 +61,7 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Eq
             ModelLayers.SKELETON_HORSE_BABY_SADDLE
         ),
         ZOMBIE(
-            ResourceLocation.withDefaultNamespace("textures/entity/horse/horse_zombie.png"),
+            Identifier.withDefaultNamespace("textures/entity/horse/horse_zombie.png"),
             ModelLayers.ZOMBIE_HORSE,
             ModelLayers.ZOMBIE_HORSE_BABY,
             EquipmentClientInfo.LayerType.ZOMBIE_HORSE_SADDLE,
@@ -69,27 +69,27 @@ public class UndeadHorseRenderer extends AbstractHorseRenderer<AbstractHorse, Eq
             ModelLayers.ZOMBIE_HORSE_BABY_SADDLE
         );
 
-        final ResourceLocation texture;
-        final ModelLayerLocation model;
-        final ModelLayerLocation babyModel;
-        final EquipmentClientInfo.LayerType saddleLayer;
-        final ModelLayerLocation saddleModel;
-        final ModelLayerLocation babySaddleModel;
+        private final Identifier texture;
+        private final ModelLayerLocation model;
+        private final ModelLayerLocation babyModel;
+        private final EquipmentClientInfo.LayerType saddleLayer;
+        private final ModelLayerLocation saddleModel;
+        private final ModelLayerLocation babySaddleModel;
 
         Type(
-            final ResourceLocation resourceLocation,
-            final ModelLayerLocation modelLayerLocation,
-            final ModelLayerLocation modelLayerLocation2,
-            final EquipmentClientInfo.LayerType layerType,
-            final ModelLayerLocation modelLayerLocation3,
-            final ModelLayerLocation modelLayerLocation4
+            final Identifier texture,
+            final ModelLayerLocation model,
+            final ModelLayerLocation babyModel,
+            final EquipmentClientInfo.LayerType saddleLayer,
+            final ModelLayerLocation saddleModel,
+            final ModelLayerLocation babySaddleModel
         ) {
-            this.texture = resourceLocation;
-            this.model = modelLayerLocation;
-            this.babyModel = modelLayerLocation2;
-            this.saddleLayer = layerType;
-            this.saddleModel = modelLayerLocation3;
-            this.babySaddleModel = modelLayerLocation4;
+            this.texture = texture;
+            this.model = model;
+            this.babyModel = babyModel;
+            this.saddleLayer = saddleLayer;
+            this.saddleModel = saddleModel;
+            this.babySaddleModel = babySaddleModel;
         }
     }
 }

@@ -13,19 +13,19 @@ public class ClientboundOpenSignEditorPacket implements Packet<ClientGamePacketL
     private final BlockPos pos;
     private final boolean isFrontText;
 
-    public ClientboundOpenSignEditorPacket(BlockPos blockPos, boolean bl) {
-        this.pos = blockPos;
-        this.isFrontText = bl;
+    public ClientboundOpenSignEditorPacket(final BlockPos pos, final boolean isFrontText) {
+        this.pos = pos;
+        this.isFrontText = isFrontText;
     }
 
-    private ClientboundOpenSignEditorPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.pos = friendlyByteBuf.readBlockPos();
-        this.isFrontText = friendlyByteBuf.readBoolean();
+    private ClientboundOpenSignEditorPacket(final FriendlyByteBuf input) {
+        this.pos = input.readBlockPos();
+        this.isFrontText = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBlockPos(this.pos);
-        friendlyByteBuf.writeBoolean(this.isFrontText);
+    private void write(final FriendlyByteBuf output) {
+        output.writeBlockPos(this.pos);
+        output.writeBoolean(this.isFrontText);
     }
 
     @Override
@@ -33,8 +33,8 @@ public class ClientboundOpenSignEditorPacket implements Packet<ClientGamePacketL
         return GamePacketTypes.CLIENTBOUND_OPEN_SIGN_EDITOR;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleOpenSignEditor(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleOpenSignEditor(this);
     }
 
     public BlockPos getPos() {

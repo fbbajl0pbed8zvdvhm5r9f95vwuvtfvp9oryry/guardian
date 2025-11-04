@@ -10,7 +10,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
@@ -22,6 +21,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Util;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -45,13 +45,13 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
     private static final Component NO_EFFECT = Component.translatable("effect.none").withStyle(ChatFormatting.GRAY);
     public static final int BASE_POTION_COLOR = -13083194;
     private static final Codec<PotionContents> FULL_CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
+        i -> i.group(
                 Potion.CODEC.optionalFieldOf("potion").forGetter(PotionContents::potion),
                 Codec.INT.optionalFieldOf("custom_color").forGetter(PotionContents::customColor),
                 MobEffectInstance.CODEC.listOf().optionalFieldOf("custom_effects", List.of()).forGetter(PotionContents::customEffects),
                 Codec.STRING.optionalFieldOf("custom_name").forGetter(PotionContents::customName)
             )
-            .apply(instance, PotionContents::new)
+            .apply(i, PotionContents::new)
     );
     public static final Codec<PotionContents> CODEC = Codec.withAlternative(FULL_CODEC, Potion.CODEC, PotionContents::new);
     public static final StreamCodec<RegistryFriendlyByteBuf, PotionContents> STREAM_CODEC = StreamCodec.composite(
@@ -66,18 +66,18 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
         PotionContents::new
     );
 
-    public PotionContents(Holder<Potion> holder) {
-        this(Optional.of(holder), Optional.empty(), List.of(), Optional.empty());
+    public PotionContents(final Holder<Potion> potion) {
+        this(Optional.of(potion), Optional.empty(), List.of(), Optional.empty());
     }
 
-    public static ItemStack createItemStack(Item item, Holder<Potion> holder) {
+    public static ItemStack createItemStack(final Item item, final Holder<Potion> potion) {
         ItemStack itemStack = new ItemStack(item);
-        itemStack.set(DataComponents.POTION_CONTENTS, new PotionContents(holder));
+        itemStack.set(DataComponents.POTION_CONTENTS, new PotionContents(potion));
         return itemStack;
     }
 
-    public boolean is(Holder<Potion> holder) {
-        return this.potion.isPresent() && this.potion.get().is(holder) && this.customEffects.isEmpty();
+    public boolean is(final Holder<Potion> potion) {
+        return this.potion.isPresent() && this.potion.get().is(potion) && this.customEffects.isEmpty();
     }
 
     public Iterable<MobEffectInstance> getAllEffects() {
@@ -90,57 +90,57 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
         }
     }
 
-    public void forEachEffect(Consumer<MobEffectInstance> consumer, float f) {
+    public void forEachEffect(final Consumer<MobEffectInstance> consumer, final float durationScale) {
         if (this.potion.isPresent()) {
-            for (MobEffectInstance mobEffectInstance : this.potion.get().value().getEffects()) {
-                consumer.accept(mobEffectInstance.withScaledDuration(f));
+            for (MobEffectInstance effect : this.potion.get().value().getEffects()) {
+                consumer.accept(effect.withScaledDuration(durationScale));
             }
         }
 
-        for (MobEffectInstance mobEffectInstance2 : this.customEffects) {
-            consumer.accept(mobEffectInstance2.withScaledDuration(f));
+        for (MobEffectInstance effect : this.customEffects) {
+            consumer.accept(effect.withScaledDuration(durationScale));
         }
     }
 
-    public PotionContents withPotion(Holder<Potion> holder) {
-        return new PotionContents(Optional.of(holder), this.customColor, this.customEffects, this.customName);
+    public PotionContents withPotion(final Holder<Potion> potion) {
+        return new PotionContents(Optional.of(potion), this.customColor, this.customEffects, this.customName);
     }
 
-    public PotionContents withEffectAdded(MobEffectInstance mobEffectInstance) {
-        return new PotionContents(this.potion, this.customColor, Util.copyAndAdd(this.customEffects, mobEffectInstance), this.customName);
+    public PotionContents withEffectAdded(final MobEffectInstance effect) {
+        return new PotionContents(this.potion, this.customColor, Util.copyAndAdd(this.customEffects, effect), this.customName);
     }
 
     public int getColor() {
         return this.getColorOr(-13083194);
     }
 
-    public int getColorOr(int i) {
-        return this.customColor.isPresent() ? this.customColor.get() : getColorOptional(this.getAllEffects()).orElse(i);
+    public int getColorOr(final int defaultColor) {
+        return this.customColor.isPresent() ? this.customColor.get() : getColorOptional(this.getAllEffects()).orElse(defaultColor);
     }
 
-    public Component getName(String string) {
-        String string2 = this.customName.or(() -> this.potion.map(holder -> holder.value().name())).orElse("empty");
-        return Component.translatable(string + string2);
+    public Component getName(final String prefix) {
+        String suffix = this.customName.or(() -> this.potion.map(p -> p.value().name())).orElse("empty");
+        return Component.translatable(prefix + suffix);
     }
 
-    public static OptionalInt getColorOptional(Iterable<MobEffectInstance> iterable) {
-        int i = 0;
-        int j = 0;
-        int k = 0;
-        int l = 0;
+    public static OptionalInt getColorOptional(final Iterable<MobEffectInstance> effects) {
+        int red = 0;
+        int green = 0;
+        int blue = 0;
+        int totalWeight = 0;
 
-        for (MobEffectInstance mobEffectInstance : iterable) {
-            if (mobEffectInstance.isVisible()) {
-                int m = mobEffectInstance.getEffect().value().getColor();
-                int n = mobEffectInstance.getAmplifier() + 1;
-                i += n * ARGB.red(m);
-                j += n * ARGB.green(m);
-                k += n * ARGB.blue(m);
-                l += n;
+        for (MobEffectInstance effect : effects) {
+            if (effect.isVisible()) {
+                int color = effect.getEffect().value().getColor();
+                int amplifier = effect.getAmplifier() + 1;
+                red += amplifier * ARGB.red(color);
+                green += amplifier * ARGB.green(color);
+                blue += amplifier * ARGB.blue(color);
+                totalWeight += amplifier;
             }
         }
 
-        return l == 0 ? OptionalInt.empty() : OptionalInt.of(ARGB.color(i / l, j / l, k / l));
+        return totalWeight == 0 ? OptionalInt.empty() : OptionalInt.of(ARGB.color(red / totalWeight, green / totalWeight, blue / totalWeight));
     }
 
     public boolean hasEffects() {
@@ -151,76 +151,73 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
         return Lists.transform(this.customEffects, MobEffectInstance::new);
     }
 
-    public void applyToLivingEntity(LivingEntity livingEntity, float f) {
-        if (livingEntity.level() instanceof ServerLevel serverLevel) {
-            Player player2 = livingEntity instanceof Player player ? player : null;
-            this.forEachEffect(
-                mobEffectInstance -> {
-                    if (mobEffectInstance.getEffect().value().isInstantenous()) {
-                        mobEffectInstance.getEffect()
-                            .value()
-                            .applyInstantenousEffect(serverLevel, player2, player2, livingEntity, mobEffectInstance.getAmplifier(), 1.0);
-                    } else {
-                        livingEntity.addEffect(mobEffectInstance);
-                    }
-                },
-                f
-            );
+    public void applyToLivingEntity(final LivingEntity entity, final float durationScale) {
+        if (entity.level() instanceof ServerLevel serverLevel) {
+            Player player = entity instanceof Player playerEntity ? playerEntity : null;
+            this.forEachEffect(effect -> {
+                if (effect.getEffect().value().isInstantenous()) {
+                    effect.getEffect().value().applyInstantenousEffect(serverLevel, player, player, entity, effect.getAmplifier(), 1.0);
+                } else {
+                    entity.addEffect(effect);
+                }
+            }, durationScale);
         }
     }
 
-    public static void addPotionTooltip(Iterable<MobEffectInstance> iterable, Consumer<Component> consumer, float f, float g) {
-        List<Pair<Holder<Attribute>, AttributeModifier>> list = Lists.newArrayList();
-        boolean bl = true;
+    public static void addPotionTooltip(
+        final Iterable<MobEffectInstance> effects, final Consumer<Component> lines, final float durationScale, final float tickrate
+    ) {
+        List<Pair<Holder<Attribute>, AttributeModifier>> modifiers = Lists.newArrayList();
+        boolean noEffects = true;
 
-        for (MobEffectInstance mobEffectInstance : iterable) {
-            bl = false;
-            Holder<MobEffect> holder = mobEffectInstance.getEffect();
-            int i = mobEffectInstance.getAmplifier();
-            holder.value().createModifiers(i, (holderx, attributeModifierx) -> list.add(new Pair<>(holderx, attributeModifierx)));
-            MutableComponent mutableComponent = getPotionDescription(holder, i);
-            if (!mobEffectInstance.endsWithin(20)) {
-                mutableComponent = Component.translatable("potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, f, g));
+        for (MobEffectInstance effect : effects) {
+            noEffects = false;
+            Holder<MobEffect> mobEffect = effect.getEffect();
+            int amplifier = effect.getAmplifier();
+            mobEffect.value().createModifiers(amplifier, (attribute, modifierx) -> modifiers.add(new Pair<>(attribute, modifierx)));
+            MutableComponent line = getPotionDescription(mobEffect, amplifier);
+            if (!effect.endsWithin(20)) {
+                line = Component.translatable("potion.withDuration", line, MobEffectUtil.formatDuration(effect, durationScale, tickrate));
             }
 
-            consumer.accept(mutableComponent.withStyle(holder.value().getCategory().getTooltipFormatting()));
+            lines.accept(line.withStyle(mobEffect.value().getCategory().getTooltipFormatting()));
         }
 
-        if (bl) {
-            consumer.accept(NO_EFFECT);
+        if (noEffects) {
+            lines.accept(NO_EFFECT);
         }
 
-        if (!list.isEmpty()) {
-            consumer.accept(CommonComponents.EMPTY);
-            consumer.accept(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
+        if (!modifiers.isEmpty()) {
+            lines.accept(CommonComponents.EMPTY);
+            lines.accept(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
 
-            for (Pair<Holder<Attribute>, AttributeModifier> pair : list) {
-                AttributeModifier attributeModifier = pair.getSecond();
-                double d = attributeModifier.amount();
-                double h;
-                if (attributeModifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_BASE
-                    && attributeModifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
-                    h = attributeModifier.amount();
+            for (Pair<Holder<Attribute>, AttributeModifier> entry : modifiers) {
+                AttributeModifier modifier = entry.getSecond();
+                double amount = modifier.amount();
+                double displayAmount;
+                if (modifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_BASE
+                    && modifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
+                    displayAmount = modifier.amount();
                 } else {
-                    h = attributeModifier.amount() * 100.0;
+                    displayAmount = modifier.amount() * 100.0;
                 }
 
-                if (d > 0.0) {
-                    consumer.accept(
+                if (amount > 0.0) {
+                    lines.accept(
                         Component.translatable(
-                                "attribute.modifier.plus." + attributeModifier.operation().id(),
-                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(h),
-                                Component.translatable(pair.getFirst().value().getDescriptionId())
+                                "attribute.modifier.plus." + modifier.operation().id(),
+                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(displayAmount),
+                                Component.translatable(entry.getFirst().value().getDescriptionId())
                             )
                             .withStyle(ChatFormatting.BLUE)
                     );
-                } else if (d < 0.0) {
-                    h *= -1.0;
-                    consumer.accept(
+                } else if (amount < 0.0) {
+                    displayAmount *= -1.0;
+                    lines.accept(
                         Component.translatable(
-                                "attribute.modifier.take." + attributeModifier.operation().id(),
-                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(h),
-                                Component.translatable(pair.getFirst().value().getDescriptionId())
+                                "attribute.modifier.take." + modifier.operation().id(),
+                                ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(displayAmount),
+                                Component.translatable(entry.getFirst().value().getDescriptionId())
                             )
                             .withStyle(ChatFormatting.RED)
                     );
@@ -229,21 +226,21 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
         }
     }
 
-    public static MutableComponent getPotionDescription(Holder<MobEffect> holder, int i) {
-        MutableComponent mutableComponent = Component.translatable(holder.value().getDescriptionId());
-        return i > 0 ? Component.translatable("potion.withAmplifier", mutableComponent, Component.translatable("potion.potency." + i)) : mutableComponent;
+    public static MutableComponent getPotionDescription(final Holder<MobEffect> mobEffect, final int amplifier) {
+        MutableComponent line = Component.translatable(mobEffect.value().getDescriptionId());
+        return amplifier > 0 ? Component.translatable("potion.withAmplifier", line, Component.translatable("potion.potency." + amplifier)) : line;
     }
 
     @Override
-    public void onConsume(Level level, LivingEntity livingEntity, ItemStack itemStack, Consumable consumable) {
-        this.applyToLivingEntity(livingEntity, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F));
+    public void onConsume(final Level level, final LivingEntity user, final ItemStack stack, final Consumable consumable) {
+        this.applyToLivingEntity(user, stack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F));
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        addPotionTooltip(
-            this.getAllEffects(), consumer, dataComponentGetter.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), tooltipContext.tickRate()
-        );
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        addPotionTooltip(this.getAllEffects(), consumer, components.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), context.tickRate());
     }
 }
 

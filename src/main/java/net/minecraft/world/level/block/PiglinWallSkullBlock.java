@@ -20,13 +20,13 @@ public class PiglinWallSkullBlock extends WallSkullBlock {
         return CODEC;
     }
 
-    public PiglinWallSkullBlock(BlockBehaviour.Properties properties) {
+    public PiglinWallSkullBlock(final BlockBehaviour.Properties properties) {
         super(SkullBlock.Types.PIGLIN, properties);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES.get(blockState.getValue(FACING));
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING));
     }
 }
 

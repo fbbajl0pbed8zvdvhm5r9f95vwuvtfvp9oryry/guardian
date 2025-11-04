@@ -31,9 +31,13 @@ public record ClientboundMapItemDataPacket(
     );
 
     public ClientboundMapItemDataPacket(
-        MapId mapId, byte b, boolean bl, @Nullable Collection<MapDecoration> collection, MapItemSavedData.@Nullable MapPatch mapPatch
+        final MapId mapId,
+        final byte scale,
+        final boolean locked,
+        final @Nullable Collection<MapDecoration> decorations,
+        final MapItemSavedData.@Nullable MapPatch colorPatch
     ) {
-        this(mapId, b, bl, collection != null ? Optional.of(List.copyOf(collection)) : Optional.empty(), Optional.ofNullable(mapPatch));
+        this(mapId, scale, locked, decorations != null ? Optional.of(List.copyOf(decorations)) : Optional.empty(), Optional.ofNullable(colorPatch));
     }
 
     @Override
@@ -41,13 +45,13 @@ public record ClientboundMapItemDataPacket(
         return GamePacketTypes.CLIENTBOUND_MAP_ITEM_DATA;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleMapItemData(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleMapItemData(this);
     }
 
-    public void applyToMap(MapItemSavedData mapItemSavedData) {
-        this.decorations.ifPresent(mapItemSavedData::addClientSideDecorations);
-        this.colorPatch.ifPresent(mapPatch -> mapPatch.applyToMap(mapItemSavedData));
+    public void applyToMap(final MapItemSavedData map) {
+        this.decorations.ifPresent(map::addClientSideDecorations);
+        this.colorPatch.ifPresent(patch -> patch.applyToMap(map));
     }
 }
 

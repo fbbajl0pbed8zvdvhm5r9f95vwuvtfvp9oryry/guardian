@@ -5,6 +5,6 @@ import net.minecraft.world.level.levelgen.NoiseChunk;
 import org.jspecify.annotations.Nullable;
 
 public interface WorldGenMaterialRule {
-    @Nullable BlockState apply(NoiseChunk noiseChunk, int i, int j, int k);
+    @Nullable BlockState apply(final NoiseChunk noiseChunk, final int posX, final int posY, final int posZ);
 }
 

@@ -25,75 +25,73 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 
 public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgument.Result<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012", "#skeletons", "#minecraft:skeletons");
     private static final Dynamic2CommandExceptionType ERROR_UNKNOWN_TAG = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("argument.resource_tag.not_found", object, object2)
+        (id, registry) -> Component.translatableEscape("argument.resource_tag.not_found", id, registry)
     );
     private static final Dynamic3CommandExceptionType ERROR_INVALID_TAG_TYPE = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> Component.translatableEscape("argument.resource_tag.invalid_type", object, object2, object3)
+        (id, actualRegistry, expectedRegistry) -> Component.translatableEscape("argument.resource_tag.invalid_type", id, actualRegistry, expectedRegistry)
     );
     private final HolderLookup<T> registryLookup;
-    final ResourceKey<? extends Registry<T>> registryKey;
+    private final ResourceKey<? extends Registry<T>> registryKey;
 
-    public ResourceOrTagArgument(CommandBuildContext commandBuildContext, ResourceKey<? extends Registry<T>> resourceKey) {
-        this.registryKey = resourceKey;
-        this.registryLookup = commandBuildContext.lookupOrThrow(resourceKey);
+    public ResourceOrTagArgument(final CommandBuildContext context, final ResourceKey<? extends Registry<T>> registryKey) {
+        this.registryKey = registryKey;
+        this.registryLookup = context.lookupOrThrow(registryKey);
     }
 
-    public static <T> ResourceOrTagArgument<T> resourceOrTag(CommandBuildContext commandBuildContext, ResourceKey<? extends Registry<T>> resourceKey) {
-        return new ResourceOrTagArgument<>(commandBuildContext, resourceKey);
+    public static <T> ResourceOrTagArgument<T> resourceOrTag(final CommandBuildContext context, final ResourceKey<? extends Registry<T>> key) {
+        return new ResourceOrTagArgument<>(context, key);
     }
 
     public static <T> ResourceOrTagArgument.Result<T> getResourceOrTag(
-        CommandContext<CommandSourceStack> commandContext, String string, ResourceKey<Registry<T>> resourceKey
+        final CommandContext<CommandSourceStack> context, final String name, final ResourceKey<Registry<T>> registryKey
     ) throws CommandSyntaxException {
-        ResourceOrTagArgument.Result<?> result = commandContext.getArgument(string, ResourceOrTagArgument.Result.class);
-        Optional<ResourceOrTagArgument.Result<T>> optional = result.cast(resourceKey);
-        return optional.orElseThrow(() -> result.unwrap().map(reference -> {
-            ResourceKey<?> resourceKey2 = reference.key();
-            return ResourceArgument.ERROR_INVALID_RESOURCE_TYPE.create(resourceKey2.location(), resourceKey2.registry(), resourceKey.location());
-        }, named -> {
-            TagKey<?> tagKey = named.key();
-            return ERROR_INVALID_TAG_TYPE.create(tagKey.location(), tagKey.registry(), resourceKey.location());
+        ResourceOrTagArgument.Result<?> argument = context.getArgument(name, ResourceOrTagArgument.Result.class);
+        Optional<ResourceOrTagArgument.Result<T>> value = argument.cast(registryKey);
+        return value.orElseThrow(() -> argument.unwrap().map(element -> {
+            ResourceKey<?> elementKey = element.key();
+            return ResourceArgument.ERROR_INVALID_RESOURCE_TYPE.create(elementKey.identifier(), elementKey.registry(), registryKey.identifier());
+        }, tag -> {
+            TagKey<?> tagKey = tag.key();
+            return ERROR_INVALID_TAG_TYPE.create(tagKey.location(), tagKey.registry(), registryKey.identifier());
         }));
     }
 
-    public ResourceOrTagArgument.Result<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        if (stringReader.canRead() && stringReader.peek() == '#') {
-            int i = stringReader.getCursor();
+    public ResourceOrTagArgument.Result<T> parse(final StringReader reader) throws CommandSyntaxException {
+        if (reader.canRead() && reader.peek() == '#') {
+            int cursor = reader.getCursor();
 
             try {
-                stringReader.skip();
-                ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
-                TagKey<T> tagKey = TagKey.create(this.registryKey, resourceLocation);
-                HolderSet.Named<T> named = this.registryLookup
+                reader.skip();
+                Identifier tagId = Identifier.read(reader);
+                TagKey<T> tagKey = TagKey.create(this.registryKey, tagId);
+                HolderSet.Named<T> holderSet = this.registryLookup
                     .get(tagKey)
-                    .orElseThrow(() -> ERROR_UNKNOWN_TAG.createWithContext(stringReader, resourceLocation, this.registryKey.location()));
-                return new ResourceOrTagArgument.TagResult<>(named);
-            } catch (CommandSyntaxException commandSyntaxException) {
-                stringReader.setCursor(i);
-                throw commandSyntaxException;
+                    .orElseThrow(() -> ERROR_UNKNOWN_TAG.createWithContext(reader, tagId, this.registryKey.identifier()));
+                return new ResourceOrTagArgument.TagResult<>(holderSet);
+            } catch (CommandSyntaxException e) {
+                reader.setCursor(cursor);
+                throw e;
             }
         } else {
-            ResourceLocation resourceLocation2 = ResourceLocation.read(stringReader);
-            ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, resourceLocation2);
-            Holder.Reference<T> reference = this.registryLookup
+            Identifier resourceId = Identifier.read(reader);
+            ResourceKey<T> resourceKey = ResourceKey.create(this.registryKey, resourceId);
+            Holder.Reference<T> holder = this.registryLookup
                 .get(resourceKey)
-                .orElseThrow(() -> ResourceArgument.ERROR_UNKNOWN_RESOURCE.createWithContext(stringReader, resourceLocation2, this.registryKey.location()));
-            return new ResourceOrTagArgument.ResourceResult<>(reference);
+                .orElseThrow(() -> ResourceArgument.ERROR_UNKNOWN_RESOURCE.createWithContext(reader, resourceId, this.registryKey.identifier()));
+            return new ResourceOrTagArgument.ResourceResult<>(holder);
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.listSuggestions(
-            commandContext, suggestionsBuilder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ALL
-        );
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.listSuggestions(context, builder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ALL);
     }
 
     @Override
@@ -102,31 +100,31 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceOrTagArgument<T>, ResourceOrTagArgument.Info<T>.Template> {
-        public void serializeToNetwork(ResourceOrTagArgument.Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeResourceKey(template.registryKey);
+        public void serializeToNetwork(final ResourceOrTagArgument.Info<T>.Template template, final FriendlyByteBuf out) {
+            out.writeResourceKey(template.registryKey);
         }
 
-        public ResourceOrTagArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            return new ResourceOrTagArgument.Info.Template(friendlyByteBuf.readRegistryKey());
+        public ResourceOrTagArgument.Info<T>.Template deserializeFromNetwork(final FriendlyByteBuf in) {
+            return new ResourceOrTagArgument.Info.Template(in.readRegistryKey());
         }
 
-        public void serializeToJson(ResourceOrTagArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+        public void serializeToJson(final ResourceOrTagArgument.Info<T>.Template template, final JsonObject out) {
+            out.addProperty("registry", template.registryKey.identifier().toString());
         }
 
-        public ResourceOrTagArgument.Info<T>.Template unpack(ResourceOrTagArgument<T> resourceOrTagArgument) {
-            return new ResourceOrTagArgument.Info.Template(resourceOrTagArgument.registryKey);
+        public ResourceOrTagArgument.Info<T>.Template unpack(final ResourceOrTagArgument<T> argument) {
+            return new ResourceOrTagArgument.Info.Template(argument.registryKey);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ResourceOrTagArgument<T>> {
-            final ResourceKey<? extends Registry<T>> registryKey;
+            private final ResourceKey<? extends Registry<T>> registryKey;
 
-            Template(final ResourceKey<? extends Registry<T>> resourceKey) {
-                this.registryKey = resourceKey;
+            private Template(final ResourceKey<? extends Registry<T>> registryKey) {
+                this.registryKey = registryKey;
             }
 
-            public ResourceOrTagArgument<T> instantiate(CommandBuildContext commandBuildContext) {
-                return new ResourceOrTagArgument<>(commandBuildContext, this.registryKey);
+            public ResourceOrTagArgument<T> instantiate(final CommandBuildContext context) {
+                return new ResourceOrTagArgument<>(context, this.registryKey);
             }
 
             @Override
@@ -136,47 +134,47 @@ public class ResourceOrTagArgument<T> implements ArgumentType<ResourceOrTagArgum
         }
     }
 
-    record ResourceResult<T>(Holder.Reference<T> value) implements ResourceOrTagArgument.Result<T> {
+    private record ResourceResult<T>(Holder.Reference<T> value) implements ResourceOrTagArgument.Result<T> {
         @Override
         public Either<Holder.Reference<T>, HolderSet.Named<T>> unwrap() {
             return Either.left(this.value);
         }
 
         @Override
-        public <E> Optional<ResourceOrTagArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> resourceKey) {
-            return this.value.key().isFor(resourceKey) ? Optional.of((ResourceOrTagArgument.Result<E>)this) : Optional.empty();
+        public <E> Optional<ResourceOrTagArgument.Result<E>> cast(final ResourceKey<? extends Registry<E>> registryKey) {
+            return this.value.key().isFor(registryKey) ? Optional.of((ResourceOrTagArgument.Result<E>)this) : Optional.empty();
         }
 
-        public boolean test(Holder<T> holder) {
+        public boolean test(final Holder<T> holder) {
             return holder.equals(this.value);
         }
 
         @Override
         public String asPrintable() {
-            return this.value.key().location().toString();
+            return this.value.key().identifier().toString();
         }
     }
 
     public interface Result<T> extends Predicate<Holder<T>> {
         Either<Holder.Reference<T>, HolderSet.Named<T>> unwrap();
 
-        <E> Optional<ResourceOrTagArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> resourceKey);
+        <E> Optional<ResourceOrTagArgument.Result<E>> cast(final ResourceKey<? extends Registry<E>> registryKey);
 
         String asPrintable();
     }
 
-    record TagResult<T>(HolderSet.Named<T> tag) implements ResourceOrTagArgument.Result<T> {
+    private record TagResult<T>(HolderSet.Named<T> tag) implements ResourceOrTagArgument.Result<T> {
         @Override
         public Either<Holder.Reference<T>, HolderSet.Named<T>> unwrap() {
             return Either.right(this.tag);
         }
 
         @Override
-        public <E> Optional<ResourceOrTagArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> resourceKey) {
-            return this.tag.key().isFor(resourceKey) ? Optional.of((ResourceOrTagArgument.Result<E>)this) : Optional.empty();
+        public <E> Optional<ResourceOrTagArgument.Result<E>> cast(final ResourceKey<? extends Registry<E>> registryKey) {
+            return this.tag.key().isFor(registryKey) ? Optional.of((ResourceOrTagArgument.Result<E>)this) : Optional.empty();
         }
 
-        public boolean test(Holder<T> holder) {
+        public boolean test(final Holder<T> holder) {
             return this.tag.contains(holder);
         }
 

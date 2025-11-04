@@ -7,9 +7,9 @@ import java.util.EnumSet;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class VisGraph {
@@ -26,16 +26,16 @@ public class VisGraph {
     private static final int INVALID_INDEX = -1;
     private static final Direction[] DIRECTIONS = Direction.values();
     private final BitSet bitSet = new BitSet(4096);
-    private static final int[] INDEX_OF_EDGES = Util.make(new int[1352], is -> {
-        int i = 0;
-        int j = 15;
-        int k = 0;
+    private static final int[] INDEX_OF_EDGES = Util.make(new int[1352], map -> {
+        int min = 0;
+        int max = 15;
+        int index = 0;
 
-        for (int l = 0; l < 16; l++) {
-            for (int m = 0; m < 16; m++) {
-                for (int n = 0; n < 16; n++) {
-                    if (l == 0 || l == 15 || m == 0 || m == 15 || n == 0 || n == 15) {
-                        is[k++] = getIndex(l, m, n);
+        for (int x = 0; x < 16; x++) {
+            for (int y = 0; y < 16; y++) {
+                for (int z = 0; z < 16; z++) {
+                    if (x == 0 || x == 15 || y == 0 || y == 15 || z == 0 || z == 15) {
+                        map[index++] = getIndex(x, y, z);
                     }
                 }
             }
@@ -43,17 +43,17 @@ public class VisGraph {
     });
     private int empty = 4096;
 
-    public void setOpaque(BlockPos blockPos) {
-        this.bitSet.set(getIndex(blockPos), true);
+    public void setOpaque(final BlockPos pos) {
+        this.bitSet.set(getIndex(pos), true);
         this.empty--;
     }
 
-    private static int getIndex(BlockPos blockPos) {
-        return getIndex(blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15);
+    private static int getIndex(final BlockPos pos) {
+        return getIndex(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
     }
 
-    private static int getIndex(int i, int j, int k) {
-        return i << 0 | j << 8 | k << 4;
+    private static int getIndex(final int x, final int y, final int z) {
+        return x << 0 | y << 8 | z << 4;
     }
 
     public VisibilitySet resolve() {
@@ -73,89 +73,89 @@ public class VisGraph {
         return visibilitySet;
     }
 
-    private Set<Direction> floodFill(int i) {
-        Set<Direction> set = EnumSet.noneOf(Direction.class);
-        IntPriorityQueue intPriorityQueue = new IntArrayFIFOQueue();
-        intPriorityQueue.enqueue(i);
-        this.bitSet.set(i, true);
+    private Set<Direction> floodFill(final int startIndex) {
+        Set<Direction> edges = EnumSet.noneOf(Direction.class);
+        IntPriorityQueue queue = new IntArrayFIFOQueue();
+        queue.enqueue(startIndex);
+        this.bitSet.set(startIndex, true);
 
-        while (!intPriorityQueue.isEmpty()) {
-            int j = intPriorityQueue.dequeueInt();
-            this.addEdges(j, set);
+        while (!queue.isEmpty()) {
+            int index = queue.dequeueInt();
+            this.addEdges(index, edges);
 
             for (Direction direction : DIRECTIONS) {
-                int k = this.getNeighborIndexAtFace(j, direction);
-                if (k >= 0 && !this.bitSet.get(k)) {
-                    this.bitSet.set(k, true);
-                    intPriorityQueue.enqueue(k);
+                int neighborIndex = this.getNeighborIndexAtFace(index, direction);
+                if (neighborIndex >= 0 && !this.bitSet.get(neighborIndex)) {
+                    this.bitSet.set(neighborIndex, true);
+                    queue.enqueue(neighborIndex);
                 }
             }
         }
 
-        return set;
+        return edges;
     }
 
-    private void addEdges(int i, Set<Direction> set) {
-        int j = i >> 0 & 15;
-        if (j == 0) {
-            set.add(Direction.WEST);
-        } else if (j == 15) {
-            set.add(Direction.EAST);
+    private void addEdges(final int index, final Set<Direction> edges) {
+        int x = index >> 0 & 15;
+        if (x == 0) {
+            edges.add(Direction.WEST);
+        } else if (x == 15) {
+            edges.add(Direction.EAST);
         }
 
-        int k = i >> 8 & 15;
-        if (k == 0) {
-            set.add(Direction.DOWN);
-        } else if (k == 15) {
-            set.add(Direction.UP);
+        int y = index >> 8 & 15;
+        if (y == 0) {
+            edges.add(Direction.DOWN);
+        } else if (y == 15) {
+            edges.add(Direction.UP);
         }
 
-        int l = i >> 4 & 15;
-        if (l == 0) {
-            set.add(Direction.NORTH);
-        } else if (l == 15) {
-            set.add(Direction.SOUTH);
+        int z = index >> 4 & 15;
+        if (z == 0) {
+            edges.add(Direction.NORTH);
+        } else if (z == 15) {
+            edges.add(Direction.SOUTH);
         }
     }
 
-    private int getNeighborIndexAtFace(int i, Direction direction) {
+    private int getNeighborIndexAtFace(final int index, final Direction direction) {
         switch (direction) {
             case DOWN:
-                if ((i >> 8 & 15) == 0) {
+                if ((index >> 8 & 15) == 0) {
                     return -1;
                 }
 
-                return i - DY;
+                return index - DY;
             case UP:
-                if ((i >> 8 & 15) == 15) {
+                if ((index >> 8 & 15) == 15) {
                     return -1;
                 }
 
-                return i + DY;
+                return index + DY;
             case NORTH:
-                if ((i >> 4 & 15) == 0) {
+                if ((index >> 4 & 15) == 0) {
                     return -1;
                 }
 
-                return i - DZ;
+                return index - DZ;
             case SOUTH:
-                if ((i >> 4 & 15) == 15) {
+                if ((index >> 4 & 15) == 15) {
                     return -1;
                 }
 
-                return i + DZ;
+                return index + DZ;
             case WEST:
-                if ((i >> 0 & 15) == 0) {
+                if ((index >> 0 & 15) == 0) {
                     return -1;
                 }
 
-                return i - DX;
+                return index - DX;
             case EAST:
-                if ((i >> 0 & 15) == 15) {
+                if ((index >> 0 & 15) == 15) {
                     return -1;
                 }
 
-                return i + DX;
+                return index + DX;
             default:
                 return -1;
         }

@@ -21,21 +21,19 @@ public class BlockEntityRenderState {
     public ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress;
 
     public static void extractBase(
-        BlockEntity blockEntity, BlockEntityRenderState blockEntityRenderState, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final BlockEntity blockEntity, final BlockEntityRenderState state, final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        blockEntityRenderState.blockPos = blockEntity.getBlockPos();
-        blockEntityRenderState.blockState = blockEntity.getBlockState();
-        blockEntityRenderState.blockEntityType = blockEntity.getType();
-        blockEntityRenderState.lightCoords = blockEntity.getLevel() != null
-            ? LevelRenderer.getLightColor(blockEntity.getLevel(), blockEntity.getBlockPos())
-            : 15728880;
-        blockEntityRenderState.breakProgress = crumblingOverlay;
+        state.blockPos = blockEntity.getBlockPos();
+        state.blockState = blockEntity.getBlockState();
+        state.blockEntityType = blockEntity.getType();
+        state.lightCoords = blockEntity.getLevel() != null ? LevelRenderer.getLightColor(blockEntity.getLevel(), blockEntity.getBlockPos()) : 15728880;
+        state.breakProgress = breakProgress;
     }
 
-    public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
-        crashReportCategory.setDetail("BlockEntityRenderState", this.getClass().getCanonicalName());
-        crashReportCategory.setDetail("Position", this.blockPos);
-        crashReportCategory.setDetail("Block state", this.blockState::toString);
+    public void fillCrashReportCategory(final CrashReportCategory category) {
+        category.setDetail("BlockEntityRenderState", this.getClass().getCanonicalName());
+        category.setDetail("Position", this.blockPos);
+        category.setDetail("Block state", this.blockState::toString);
     }
 }
 

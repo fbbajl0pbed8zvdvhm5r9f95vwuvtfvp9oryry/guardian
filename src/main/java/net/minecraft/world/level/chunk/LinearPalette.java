@@ -12,48 +12,50 @@ public class LinearPalette<T> implements Palette<T> {
     private final int bits;
     private int size;
 
-    private LinearPalette(int i, List<T> list) {
-        this.values = (T[])(new Object[1 << i]);
-        this.bits = i;
-        Validate.isTrue(list.size() <= this.values.length, "Can't initialize LinearPalette of size %d with %d entries", this.values.length, list.size());
+    private LinearPalette(final int bits, final List<T> paletteEntries) {
+        this.values = (T[])(new Object[1 << bits]);
+        this.bits = bits;
+        Validate.isTrue(
+            paletteEntries.size() <= this.values.length, "Can't initialize LinearPalette of size %d with %d entries", this.values.length, paletteEntries.size()
+        );
 
-        for (int j = 0; j < list.size(); j++) {
-            this.values[j] = list.get(j);
+        for (int i = 0; i < paletteEntries.size(); i++) {
+            this.values[i] = paletteEntries.get(i);
         }
 
-        this.size = list.size();
+        this.size = paletteEntries.size();
     }
 
-    private LinearPalette(T[] objects, int i, int j) {
-        this.values = objects;
-        this.bits = i;
-        this.size = j;
+    private LinearPalette(final T[] values, final int bits, final int size) {
+        this.values = values;
+        this.bits = bits;
+        this.size = size;
     }
 
-    public static <A> Palette<A> create(int i, List<A> list) {
-        return new LinearPalette<>(i, list);
+    public static <A> Palette<A> create(final int bits, final List<A> paletteEntries) {
+        return new LinearPalette<>(bits, paletteEntries);
     }
 
     @Override
-    public int idFor(T object, PaletteResize<T> paletteResize) {
+    public int idFor(final T value, final PaletteResize<T> resizeHandler) {
         for (int i = 0; i < this.size; i++) {
-            if (this.values[i] == object) {
+            if (this.values[i] == value) {
                 return i;
             }
         }
 
-        int j = this.size;
-        if (j < this.values.length) {
-            this.values[j] = object;
+        int index = this.size;
+        if (index < this.values.length) {
+            this.values[index] = value;
             this.size++;
-            return j;
+            return index;
         } else {
-            return paletteResize.onResize(this.bits + 1, object);
+            return resizeHandler.onResize(this.bits + 1, value);
         }
     }
 
     @Override
-    public boolean maybeHas(Predicate<T> predicate) {
+    public boolean maybeHas(final Predicate<T> predicate) {
         for (int i = 0; i < this.size; i++) {
             if (predicate.test(this.values[i])) {
                 return true;
@@ -64,41 +66,41 @@ public class LinearPalette<T> implements Palette<T> {
     }
 
     @Override
-    public T valueFor(int i) {
-        if (i >= 0 && i < this.size) {
-            return this.values[i];
+    public T valueFor(final int index) {
+        if (index >= 0 && index < this.size) {
+            return this.values[index];
         } else {
-            throw new MissingPaletteEntryException(i);
+            throw new MissingPaletteEntryException(index);
         }
     }
 
     @Override
-    public void read(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
-        this.size = friendlyByteBuf.readVarInt();
+    public void read(final FriendlyByteBuf buffer, final IdMap<T> globalMap) {
+        this.size = buffer.readVarInt();
 
         for (int i = 0; i < this.size; i++) {
-            this.values[i] = idMap.byIdOrThrow(friendlyByteBuf.readVarInt());
+            this.values[i] = globalMap.byIdOrThrow(buffer.readVarInt());
         }
     }
 
     @Override
-    public void write(FriendlyByteBuf friendlyByteBuf, IdMap<T> idMap) {
-        friendlyByteBuf.writeVarInt(this.size);
+    public void write(final FriendlyByteBuf buffer, final IdMap<T> globalMap) {
+        buffer.writeVarInt(this.size);
 
         for (int i = 0; i < this.size; i++) {
-            friendlyByteBuf.writeVarInt(idMap.getId(this.values[i]));
+            buffer.writeVarInt(globalMap.getId(this.values[i]));
         }
     }
 
     @Override
-    public int getSerializedSize(IdMap<T> idMap) {
-        int i = VarInt.getByteSize(this.getSize());
+    public int getSerializedSize(final IdMap<T> globalMap) {
+        int result = VarInt.getByteSize(this.getSize());
 
-        for (int j = 0; j < this.getSize(); j++) {
-            i += VarInt.getByteSize(idMap.getId(this.values[j]));
+        for (int i = 0; i < this.getSize(); i++) {
+            result += VarInt.getByteSize(globalMap.getId(this.values[i]));
         }
 
-        return i;
+        return result;
     }
 
     @Override

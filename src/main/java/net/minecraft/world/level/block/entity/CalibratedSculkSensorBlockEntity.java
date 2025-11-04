@@ -12,8 +12,8 @@ import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import org.jspecify.annotations.Nullable;
 
 public class CalibratedSculkSensorBlockEntity extends SculkSensorBlockEntity {
-    public CalibratedSculkSensorBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.CALIBRATED_SCULK_SENSOR, blockPos, blockState);
+    public CalibratedSculkSensorBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.CALIBRATED_SCULK_SENSOR, worldPosition, blockState);
     }
 
     @Override
@@ -32,14 +32,18 @@ public class CalibratedSculkSensorBlockEntity extends SculkSensorBlockEntity {
         }
 
         @Override
-        public boolean canReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, Holder<GameEvent> holder, GameEvent.@Nullable Context context) {
-            int i = this.getBackSignal(serverLevel, this.blockPos, CalibratedSculkSensorBlockEntity.this.getBlockState());
-            return i != 0 && VibrationSystem.getGameEventFrequency(holder) != i ? false : super.canReceiveVibration(serverLevel, blockPos, holder, context);
+        public boolean canReceiveVibration(
+            final ServerLevel level, final BlockPos pos, final Holder<GameEvent> event, final GameEvent.@Nullable Context context
+        ) {
+            int comparisonType = this.getBackSignal(level, this.blockPos, CalibratedSculkSensorBlockEntity.this.getBlockState());
+            return comparisonType != 0 && VibrationSystem.getGameEventFrequency(event) != comparisonType
+                ? false
+                : super.canReceiveVibration(level, pos, event, context);
         }
 
-        private int getBackSignal(Level level, BlockPos blockPos, BlockState blockState) {
-            Direction direction = blockState.getValue(CalibratedSculkSensorBlock.FACING).getOpposite();
-            return level.getSignal(blockPos.relative(direction), direction);
+        private int getBackSignal(final Level level, final BlockPos pos, final BlockState state) {
+            Direction direction = state.getValue(CalibratedSculkSensorBlock.FACING).getOpposite();
+            return level.getSignal(pos.relative(direction), direction);
         }
     }
 }

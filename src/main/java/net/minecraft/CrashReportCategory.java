@@ -14,126 +14,154 @@ public class CrashReportCategory {
     private final List<CrashReportCategory.Entry> entries = Lists.newArrayList();
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
 
-    public CrashReportCategory(String string) {
-        this.title = string;
+    public CrashReportCategory(final String title) {
+        this.title = title;
     }
 
-    public static String formatLocation(double d, double e, double f) {
-        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f", d, e, f);
+    public static String formatLocation(final double x, final double y, final double z) {
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f", x, y, z);
     }
 
-    public static String formatLocation(LevelHeightAccessor levelHeightAccessor, double d, double e, double f) {
-        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", d, e, f, formatLocation(levelHeightAccessor, BlockPos.containing(d, e, f)));
+    public static String formatLocation(final LevelHeightAccessor levelHeightAccessor, final double x, final double y, final double z) {
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", x, y, z, formatLocation(levelHeightAccessor, BlockPos.containing(x, y, z)));
     }
 
-    public static String formatLocation(LevelHeightAccessor levelHeightAccessor, BlockPos blockPos) {
-        return formatLocation(levelHeightAccessor, blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    public static String formatLocation(final LevelHeightAccessor levelHeightAccessor, final BlockPos pos) {
+        return formatLocation(levelHeightAccessor, pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public static String formatLocation(LevelHeightAccessor levelHeightAccessor, int i, int j, int k) {
-        StringBuilder stringBuilder = new StringBuilder();
+    public static String formatLocation(final LevelHeightAccessor levelHeightAccessor, final int x, final int y, final int z) {
+        StringBuilder result = new StringBuilder();
 
         try {
-            stringBuilder.append(String.format(Locale.ROOT, "World: (%d,%d,%d)", i, j, k));
-        } catch (Throwable throwable) {
-            stringBuilder.append("(Error finding world loc)");
+            result.append(String.format(Locale.ROOT, "World: (%d,%d,%d)", x, y, z));
+        } catch (Throwable ignored) {
+            result.append("(Error finding world loc)");
         }
 
-        stringBuilder.append(", ");
+        result.append(", ");
 
         try {
-            int l = SectionPos.blockToSectionCoord(i);
-            int m = SectionPos.blockToSectionCoord(j);
-            int n = SectionPos.blockToSectionCoord(k);
-            int o = i & 15;
-            int p = j & 15;
-            int q = k & 15;
-            int r = SectionPos.sectionToBlockCoord(l);
-            int s = levelHeightAccessor.getMinY();
-            int t = SectionPos.sectionToBlockCoord(n);
-            int u = SectionPos.sectionToBlockCoord(l + 1) - 1;
-            int v = levelHeightAccessor.getMaxY();
-            int w = SectionPos.sectionToBlockCoord(n + 1) - 1;
-            stringBuilder.append(
-                String.format(Locale.ROOT, "Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", o, p, q, l, m, n, r, s, t, u, v, w)
-            );
-        } catch (Throwable throwable2) {
-            stringBuilder.append("(Error finding chunk loc)");
-        }
-
-        stringBuilder.append(", ");
-
-        try {
-            int x = i >> 9;
-            int y = k >> 9;
-            int z = x << 5;
-            int ab = y << 5;
-            int bb = (x + 1 << 5) - 1;
-            int cb = (y + 1 << 5) - 1;
-            int db = x << 9;
-            int eb = levelHeightAccessor.getMinY();
-            int fb = y << 9;
-            int gb = (x + 1 << 9) - 1;
-            int hb = levelHeightAccessor.getMaxY();
-            int ib = (y + 1 << 9) - 1;
-            stringBuilder.append(
+            int sectionX = SectionPos.blockToSectionCoord(x);
+            int sectionY = SectionPos.blockToSectionCoord(y);
+            int sectionZ = SectionPos.blockToSectionCoord(z);
+            int relativeX = x & 15;
+            int relativeY = y & 15;
+            int relativeZ = z & 15;
+            int minBlockX = SectionPos.sectionToBlockCoord(sectionX);
+            int minBlockY = levelHeightAccessor.getMinY();
+            int minBlockZ = SectionPos.sectionToBlockCoord(sectionZ);
+            int maxBlockX = SectionPos.sectionToBlockCoord(sectionX + 1) - 1;
+            int maxBlockY = levelHeightAccessor.getMaxY();
+            int maxBlockZ = SectionPos.sectionToBlockCoord(sectionZ + 1) - 1;
+            result.append(
                 String.format(
-                    Locale.ROOT, "Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", x, y, z, ab, bb, cb, db, eb, fb, gb, hb, ib
+                    Locale.ROOT,
+                    "Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)",
+                    relativeX,
+                    relativeY,
+                    relativeZ,
+                    sectionX,
+                    sectionY,
+                    sectionZ,
+                    minBlockX,
+                    minBlockY,
+                    minBlockZ,
+                    maxBlockX,
+                    maxBlockY,
+                    maxBlockZ
                 )
             );
-        } catch (Throwable throwable3) {
-            stringBuilder.append("(Error finding world loc)");
+        } catch (Throwable ignored) {
+            result.append("(Error finding chunk loc)");
         }
 
-        return stringBuilder.toString();
-    }
+        result.append(", ");
 
-    public CrashReportCategory setDetail(String string, CrashReportDetail<String> crashReportDetail) {
         try {
-            this.setDetail(string, crashReportDetail.call());
-        } catch (Throwable throwable) {
-            this.setDetailError(string, throwable);
+            int regionX = x >> 9;
+            int regionZ = z >> 9;
+            int minChunkX = regionX << 5;
+            int minChunkZ = regionZ << 5;
+            int maxChunkX = (regionX + 1 << 5) - 1;
+            int maxChunkZ = (regionZ + 1 << 5) - 1;
+            int minBlockX = regionX << 9;
+            int minBlockY = levelHeightAccessor.getMinY();
+            int minBlockZ = regionZ << 9;
+            int maxBlockX = (regionX + 1 << 9) - 1;
+            int maxBlockY = levelHeightAccessor.getMaxY();
+            int maxBlockZ = (regionZ + 1 << 9) - 1;
+            result.append(
+                String.format(
+                    Locale.ROOT,
+                    "Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)",
+                    regionX,
+                    regionZ,
+                    minChunkX,
+                    minChunkZ,
+                    maxChunkX,
+                    maxChunkZ,
+                    minBlockX,
+                    minBlockY,
+                    minBlockZ,
+                    maxBlockX,
+                    maxBlockY,
+                    maxBlockZ
+                )
+            );
+        } catch (Throwable ignored) {
+            result.append("(Error finding world loc)");
+        }
+
+        return result.toString();
+    }
+
+    public CrashReportCategory setDetail(final String key, final CrashReportDetail<String> callback) {
+        try {
+            this.setDetail(key, callback.call());
+        } catch (Throwable t) {
+            this.setDetailError(key, t);
         }
 
         return this;
     }
 
-    public CrashReportCategory setDetail(String string, Object object) {
-        this.entries.add(new CrashReportCategory.Entry(string, object));
+    public CrashReportCategory setDetail(final String key, final Object value) {
+        this.entries.add(new CrashReportCategory.Entry(key, value));
         return this;
     }
 
-    public void setDetailError(String string, Throwable throwable) {
-        this.setDetail(string, throwable);
+    public void setDetailError(final String key, final Throwable t) {
+        this.setDetail(key, t);
     }
 
-    public int fillInStackTrace(int i) {
-        StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
-        if (stackTraceElements.length <= 0) {
+    public int fillInStackTrace(final int nestedOffset) {
+        StackTraceElement[] full = Thread.currentThread().getStackTrace();
+        if (full.length <= 0) {
             return 0;
         }
 
-        this.stackTrace = new StackTraceElement[stackTraceElements.length - 3 - i];
-        System.arraycopy(stackTraceElements, 3 + i, this.stackTrace, 0, this.stackTrace.length);
+        this.stackTrace = new StackTraceElement[full.length - 3 - nestedOffset];
+        System.arraycopy(full, 3 + nestedOffset, this.stackTrace, 0, this.stackTrace.length);
         return this.stackTrace.length;
     }
 
-    public boolean validateStackTrace(StackTraceElement stackTraceElement, StackTraceElement stackTraceElement2) {
-        if (this.stackTrace.length != 0 && stackTraceElement != null) {
-            StackTraceElement stackTraceElement3 = this.stackTrace[0];
-            if (stackTraceElement3.isNativeMethod() == stackTraceElement.isNativeMethod()
-                && stackTraceElement3.getClassName().equals(stackTraceElement.getClassName())
-                && stackTraceElement3.getFileName().equals(stackTraceElement.getFileName())
-                && stackTraceElement3.getMethodName().equals(stackTraceElement.getMethodName())) {
-                if (stackTraceElement2 != null != this.stackTrace.length > 1) {
+    public boolean validateStackTrace(final StackTraceElement source, final StackTraceElement next) {
+        if (this.stackTrace.length != 0 && source != null) {
+            StackTraceElement current = this.stackTrace[0];
+            if (current.isNativeMethod() == source.isNativeMethod()
+                && current.getClassName().equals(source.getClassName())
+                && current.getFileName().equals(source.getFileName())
+                && current.getMethodName().equals(source.getMethodName())) {
+                if (next != null != this.stackTrace.length > 1) {
                     return false;
                 }
 
-                if (stackTraceElement2 != null && !this.stackTrace[1].equals(stackTraceElement2)) {
+                if (next != null && !this.stackTrace[1].equals(next)) {
                     return false;
                 }
 
-                this.stackTrace[0] = stackTraceElement;
+                this.stackTrace[0] = source;
                 return true;
             } else {
                 return false;
@@ -143,29 +171,29 @@ public class CrashReportCategory {
         }
     }
 
-    public void trimStacktrace(int i) {
-        StackTraceElement[] stackTraceElements = new StackTraceElement[this.stackTrace.length - i];
-        System.arraycopy(this.stackTrace, 0, stackTraceElements, 0, stackTraceElements.length);
-        this.stackTrace = stackTraceElements;
+    public void trimStacktrace(final int length) {
+        StackTraceElement[] swap = new StackTraceElement[this.stackTrace.length - length];
+        System.arraycopy(this.stackTrace, 0, swap, 0, swap.length);
+        this.stackTrace = swap;
     }
 
-    public void getDetails(StringBuilder stringBuilder) {
-        stringBuilder.append("-- ").append(this.title).append(" --\n");
-        stringBuilder.append("Details:");
+    public void getDetails(final StringBuilder builder) {
+        builder.append("-- ").append(this.title).append(" --\n");
+        builder.append("Details:");
 
         for (CrashReportCategory.Entry entry : this.entries) {
-            stringBuilder.append("\n\t");
-            stringBuilder.append(entry.getKey());
-            stringBuilder.append(": ");
-            stringBuilder.append(entry.getValue());
+            builder.append("\n\t");
+            builder.append(entry.getKey());
+            builder.append(": ");
+            builder.append(entry.getValue());
         }
 
         if (this.stackTrace != null && this.stackTrace.length > 0) {
-            stringBuilder.append("\nStacktrace:");
+            builder.append("\nStacktrace:");
 
-            for (StackTraceElement stackTraceElement : this.stackTrace) {
-                stringBuilder.append("\n\tat ");
-                stringBuilder.append(stackTraceElement);
+            for (StackTraceElement element : this.stackTrace) {
+                builder.append("\n\tat ");
+                builder.append(element);
             }
         }
     }
@@ -175,30 +203,30 @@ public class CrashReportCategory {
     }
 
     public static void populateBlockDetails(
-        CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor, BlockPos blockPos, BlockState blockState
+        final CrashReportCategory category, final LevelHeightAccessor levelHeightAccessor, final BlockPos pos, final BlockState state
     ) {
-        crashReportCategory.setDetail("Block", blockState::toString);
-        populateBlockLocationDetails(crashReportCategory, levelHeightAccessor, blockPos);
+        category.setDetail("Block", state::toString);
+        populateBlockLocationDetails(category, levelHeightAccessor, pos);
     }
 
     public static CrashReportCategory populateBlockLocationDetails(
-        CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor, BlockPos blockPos
+        final CrashReportCategory category, final LevelHeightAccessor levelHeightAccessor, final BlockPos pos
     ) {
-        return crashReportCategory.setDetail("Block location", () -> formatLocation(levelHeightAccessor, blockPos));
+        return category.setDetail("Block location", () -> formatLocation(levelHeightAccessor, pos));
     }
 
-    static class Entry {
+    private static class Entry {
         private final String key;
         private final String value;
 
-        public Entry(String string, @Nullable Object object) {
-            this.key = string;
-            if (object == null) {
+        public Entry(final String key, final @Nullable Object value) {
+            this.key = key;
+            if (value == null) {
                 this.value = "~~NULL~~";
-            } else if (object instanceof Throwable throwable) {
-                this.value = "~~ERROR~~ " + throwable.getClass().getSimpleName() + ": " + throwable.getMessage();
+            } else if (value instanceof Throwable t) {
+                this.value = "~~ERROR~~ " + t.getClass().getSimpleName() + ": " + t.getMessage();
             } else {
-                this.value = object.toString();
+                this.value = value.toString();
             }
         }
 

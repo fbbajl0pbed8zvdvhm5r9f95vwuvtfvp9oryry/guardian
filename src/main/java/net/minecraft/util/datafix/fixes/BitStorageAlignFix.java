@@ -23,114 +23,115 @@ public class BitStorageAlignFix extends DataFix {
     private static final int HEIGHTMAP_BITS = 9;
     private static final int HEIGHTMAP_SIZE = 256;
 
-    public BitStorageAlignFix(Schema schema) {
+    public BitStorageAlignFix(final Schema schema) {
         super(schema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        Type<?> type2 = type.findFieldType("Level");
-        OpticFinder<?> opticFinder = DSL.fieldFinder("Level", type2);
-        OpticFinder<?> opticFinder2 = opticFinder.type().findField("Sections");
-        Type<?> type3 = ((ListType)opticFinder2.type()).getElement();
-        OpticFinder<?> opticFinder3 = DSL.typeFinder(type3);
-        Type<Pair<String, Dynamic<?>>> type4 = DSL.named(References.BLOCK_STATE.typeName(), DSL.remainderType());
-        OpticFinder<List<Pair<String, Dynamic<?>>>> opticFinder4 = DSL.fieldFinder("Palette", DSL.list(type4));
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        Type<?> levelType = chunkType.findFieldType("Level");
+        OpticFinder<?> levelFinder = DSL.fieldFinder("Level", levelType);
+        OpticFinder<?> sectionsFinder = levelFinder.type().findField("Sections");
+        Type<?> sectionType = ((ListType)sectionsFinder.type()).getElement();
+        OpticFinder<?> sectionFinder = DSL.typeFinder(sectionType);
+        Type<Pair<String, Dynamic<?>>> blockStateType = DSL.named(References.BLOCK_STATE.typeName(), DSL.remainderType());
+        OpticFinder<List<Pair<String, Dynamic<?>>>> paletteFinder = DSL.fieldFinder("Palette", DSL.list(blockStateType));
         return this.fixTypeEverywhereTyped(
             "BitStorageAlignFix",
-            type,
+            chunkType,
             this.getOutputSchema().getType(References.CHUNK),
-            typed -> typed.updateTyped(opticFinder, typedx -> this.updateHeightmaps(updateSections(opticFinder2, opticFinder3, opticFinder4, typedx)))
+            chunk -> chunk.updateTyped(levelFinder, level -> this.updateHeightmaps(updateSections(sectionsFinder, sectionFinder, paletteFinder, level)))
         );
     }
 
-    private Typed<?> updateHeightmaps(Typed<?> typed) {
-        return typed.update(
+    private Typed<?> updateHeightmaps(final Typed<?> level) {
+        return level.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.update(
-                "Heightmaps", dynamic2 -> dynamic2.updateMapValues(pair -> pair.mapSecond(dynamic2x -> updateBitStorage(dynamic, dynamic2x, 256, 9)))
+            tag -> tag.update(
+                "Heightmaps", heightmaps -> heightmaps.updateMapValues(e -> e.mapSecond(heightmap -> updateBitStorage(tag, (Dynamic<?>)heightmap, 256, 9)))
             )
         );
     }
 
     private static Typed<?> updateSections(
-        OpticFinder<?> opticFinder, OpticFinder<?> opticFinder2, OpticFinder<List<Pair<String, Dynamic<?>>>> opticFinder3, Typed<?> typed
+        final OpticFinder<?> sectionsFinder,
+        final OpticFinder<?> sectionFinder,
+        final OpticFinder<List<Pair<String, Dynamic<?>>>> paletteFinder,
+        final Typed<?> level
     ) {
-        return typed.updateTyped(
-            opticFinder,
-            typedx -> typedx.updateTyped(
-                opticFinder2,
-                typedxx -> {
-                    int i = typedxx.getOptional(opticFinder3).map(list -> Math.max(4, DataFixUtils.ceillog2(list.size()))).orElse(0);
-                    return i != 0 && !Mth.isPowerOfTwo(i)
-                        ? typedxx.update(
-                            DSL.remainderFinder(), dynamic -> dynamic.update("BlockStates", dynamic2 -> updateBitStorage(dynamic, dynamic2, 4096, i))
-                        )
-                        : typedxx;
+        return level.updateTyped(
+            sectionsFinder,
+            sections -> sections.updateTyped(
+                sectionFinder,
+                section -> {
+                    int bits = section.getOptional(paletteFinder).map(palette -> Math.max(4, DataFixUtils.ceillog2(palette.size()))).orElse(0);
+                    return bits != 0 && !Mth.isPowerOfTwo(bits)
+                        ? section.update(DSL.remainderFinder(), tag -> tag.update("BlockStates", states -> updateBitStorage(tag, states, 4096, bits)))
+                        : section;
                 }
             )
         );
     }
 
-    private static Dynamic<?> updateBitStorage(Dynamic<?> dynamic, Dynamic<?> dynamic2, int i, int j) {
-        long[] ls = dynamic2.asLongStream().toArray();
-        long[] ms = addPadding(i, j, ls);
-        return dynamic.createLongList(LongStream.of(ms));
+    private static Dynamic<?> updateBitStorage(final Dynamic<?> tag, final Dynamic<?> storage, final int size, final int bits) {
+        long[] input = storage.asLongStream().toArray();
+        long[] output = addPadding(size, bits, input);
+        return tag.createLongList(LongStream.of(output));
     }
 
-    public static long[] addPadding(int i, int j, long[] ls) {
-        int k = ls.length;
-        if (k == 0) {
-            return ls;
+    public static long[] addPadding(final int size, final int bits, final long[] data) {
+        int dataLength = data.length;
+        if (dataLength == 0) {
+            return data;
         }
 
-        long l = (1L << j) - 1L;
-        int m = 64 / j;
-        int n = (i + m - 1) / m;
-        long[] ms = new long[n];
-        int o = 0;
-        int p = 0;
-        long q = 0L;
-        int r = 0;
-        long s = ls[0];
-        long t = k > 1 ? ls[1] : 0L;
+        long mask = (1L << bits) - 1L;
+        int valuesPerLong = 64 / bits;
+        int requiredLength = (size + valuesPerLong - 1) / valuesPerLong;
+        long[] result = new long[requiredLength];
+        int outputDataIndex = 0;
+        int outputStart = 0;
+        long outputData = 0L;
+        int currentIndex = 0;
+        long current = data[0];
+        long next = dataLength > 1 ? data[1] : 0L;
 
-        for (int u = 0; u < i; u++) {
-            int v = u * j;
-            int w = v >> 6;
-            int x = (u + 1) * j - 1 >> 6;
-            int y = v ^ w << 6;
-            if (w != r) {
-                s = t;
-                t = w + 1 < k ? ls[w + 1] : 0L;
-                r = w;
+        for (int index = 0; index < size; index++) {
+            int position = index * bits;
+            int startData = position >> 6;
+            int endData = (index + 1) * bits - 1 >> 6;
+            int startBit = position ^ startData << 6;
+            if (startData != currentIndex) {
+                current = next;
+                next = startData + 1 < dataLength ? data[startData + 1] : 0L;
+                currentIndex = startData;
             }
 
-            long z;
-            if (w == x) {
-                z = s >>> y & l;
+            long valueToInsert;
+            if (startData == endData) {
+                valueToInsert = current >>> startBit & mask;
             } else {
-                int ab = 64 - y;
-                z = (s >>> y | t << ab) & l;
+                int shiftBits = 64 - startBit;
+                valueToInsert = (current >>> startBit | next << shiftBits) & mask;
             }
 
-            int cb = p + j;
-            if (cb >= 64) {
-                ms[o++] = q;
-                q = z;
-                p = j;
+            int outputEnd = outputStart + bits;
+            if (outputEnd >= 64) {
+                result[outputDataIndex++] = outputData;
+                outputData = valueToInsert;
+                outputStart = bits;
             } else {
-                q |= z << p;
-                p = cb;
+                outputData |= valueToInsert << outputStart;
+                outputStart = outputEnd;
             }
         }
 
-        if (q != 0L) {
-            ms[o] = q;
+        if (outputData != 0L) {
+            result[outputDataIndex] = outputData;
         }
 
-        return ms;
+        return result;
     }
 }
 

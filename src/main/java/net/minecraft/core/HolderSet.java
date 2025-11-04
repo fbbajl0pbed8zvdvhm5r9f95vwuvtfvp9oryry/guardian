@@ -10,9 +10,9 @@ import java.util.Set;
 import java.util.Spliterator;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
 public interface HolderSet<T> extends Iterable<Holder<T>> {
@@ -24,20 +24,20 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
     Either<TagKey<T>, List<Holder<T>>> unwrap();
 
-    Optional<Holder<T>> getRandomElement(RandomSource randomSource);
+    Optional<Holder<T>> getRandomElement(RandomSource random);
 
-    Holder<T> get(int i);
+    Holder<T> get(int index);
 
-    boolean contains(Holder<T> holder);
+    boolean contains(final Holder<T> value);
 
-    boolean canSerializeIn(HolderOwner<T> holderOwner);
+    boolean canSerializeIn(HolderOwner<T> owner);
 
     Optional<TagKey<T>> unwrapKey();
 
     @Deprecated
     @VisibleForTesting
-    static <T> HolderSet.Named<T> emptyNamed(HolderOwner<T> holderOwner, TagKey<T> tagKey) {
-        return new HolderSet.Named<T>(holderOwner, tagKey) {
+    static <T> HolderSet.Named<T> emptyNamed(final HolderOwner<T> owner, final TagKey<T> key) {
+        return new HolderSet.Named<T>(owner, key) {
             @Override
             protected List<Holder<T>> contents() {
                 throw new UnsupportedOperationException("Tag " + this.key() + " can't be dereferenced during construction");
@@ -50,30 +50,30 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
     }
 
     @SafeVarargs
-    static <T> HolderSet.Direct<T> direct(Holder<T>... holders) {
-        return new HolderSet.Direct<>(List.of(holders));
+    static <T> HolderSet.Direct<T> direct(final Holder<T>... values) {
+        return new HolderSet.Direct<>(List.of(values));
     }
 
-    static <T> HolderSet.Direct<T> direct(List<? extends Holder<T>> list) {
-        return new HolderSet.Direct<>(List.copyOf(list));
+    static <T> HolderSet.Direct<T> direct(final List<? extends Holder<T>> values) {
+        return new HolderSet.Direct<>(List.copyOf(values));
     }
 
     @SafeVarargs
-    static <E, T> HolderSet.Direct<T> direct(Function<E, Holder<T>> function, E... objects) {
-        return direct(Stream.of(objects).map(function).toList());
+    static <E, T> HolderSet.Direct<T> direct(final Function<E, Holder<T>> holderGetter, final E... elements) {
+        return direct(Stream.of(elements).map(holderGetter).toList());
     }
 
-    static <E, T> HolderSet.Direct<T> direct(Function<E, Holder<T>> function, Collection<E> collection) {
-        return direct(collection.stream().map(function).toList());
+    static <E, T> HolderSet.Direct<T> direct(final Function<E, Holder<T>> holderGetter, final Collection<E> elements) {
+        return direct(elements.stream().map(holderGetter).toList());
     }
 
     final class Direct<T> extends HolderSet.ListBacked<T> {
-        static final HolderSet.Direct<?> EMPTY = new HolderSet.Direct(List.of());
+        private static final HolderSet.Direct<?> EMPTY = new HolderSet.Direct(List.of());
         private final List<Holder<T>> contents;
         private @Nullable Set<Holder<T>> contentsSet;
 
-        Direct(List<Holder<T>> list) {
-            this.contents = list;
+        private Direct(final List<Holder<T>> contents) {
+            this.contents = contents;
         }
 
         @Override
@@ -97,12 +97,12 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
-        public boolean contains(Holder<T> holder) {
+        public boolean contains(final Holder<T> value) {
             if (this.contentsSet == null) {
                 this.contentsSet = Set.copyOf(this.contents);
             }
 
-            return this.contentsSet.contains(holder);
+            return this.contentsSet.contains(value);
         }
 
         @Override
@@ -111,8 +111,8 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
-        public boolean equals(Object object) {
-            return this == object ? true : object instanceof HolderSet.Direct<?> direct && this.contents.equals(direct.contents);
+        public boolean equals(final Object obj) {
+            return this == obj ? true : obj instanceof HolderSet.Direct<?> direct && this.contents.equals(direct.contents);
         }
 
         @Override
@@ -145,17 +145,17 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
-        public Optional<Holder<T>> getRandomElement(RandomSource randomSource) {
-            return Util.getRandomSafe(this.contents(), randomSource);
+        public Optional<Holder<T>> getRandomElement(final RandomSource random) {
+            return Util.getRandomSafe(this.contents(), random);
         }
 
         @Override
-        public Holder<T> get(int i) {
-            return this.contents().get(i);
+        public Holder<T> get(final int index) {
+            return this.contents().get(index);
         }
 
         @Override
-        public boolean canSerializeIn(HolderOwner<T> holderOwner) {
+        public boolean canSerializeIn(final HolderOwner<T> owner) {
             return true;
         }
     }
@@ -165,13 +165,13 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         private final TagKey<T> key;
         private @Nullable List<Holder<T>> contents;
 
-        Named(HolderOwner<T> holderOwner, TagKey<T> tagKey) {
-            this.owner = holderOwner;
-            this.key = tagKey;
+        Named(final HolderOwner<T> owner, final TagKey<T> key) {
+            this.owner = owner;
+            this.key = key;
         }
 
-        void bind(List<Holder<T>> list) {
-            this.contents = List.copyOf(list);
+        void bind(final List<Holder<T>> contents) {
+            this.contents = List.copyOf(contents);
         }
 
         public TagKey<T> key() {
@@ -203,8 +203,8 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
-        public boolean contains(Holder<T> holder) {
-            return holder.is(this.key);
+        public boolean contains(final Holder<T> value) {
+            return value.is(this.key);
         }
 
         @Override
@@ -213,8 +213,8 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
-        public boolean canSerializeIn(HolderOwner<T> holderOwner) {
-            return this.owner.canSerializeIn(holderOwner);
+        public boolean canSerializeIn(final HolderOwner<T> context) {
+            return this.owner.canSerializeIn(context);
         }
     }
 }

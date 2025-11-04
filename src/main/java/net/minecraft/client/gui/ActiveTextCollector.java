@@ -1,9 +1,9 @@
 package net.minecraft.client.gui;
 
+import java.util.Objects;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.font.ActiveArea;
 import net.minecraft.client.gui.font.EmptyArea;
 import net.minecraft.client.gui.font.TextRenderable;
@@ -14,6 +14,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.joml.Matrix3x2f;
 import org.joml.Matrix3x2fc;
 import org.joml.Vector2f;
@@ -27,81 +28,91 @@ public interface ActiveTextCollector {
 
     ActiveTextCollector.Parameters defaultParameters();
 
-    void defaultParameters(ActiveTextCollector.Parameters parameters);
+    void defaultParameters(ActiveTextCollector.Parameters newParameters);
 
-    default void accept(int i, int j, FormattedCharSequence formattedCharSequence) {
-        this.accept(TextAlignment.LEFT, i, j, this.defaultParameters(), formattedCharSequence);
+    default void accept(final int x, final int y, final FormattedCharSequence text) {
+        this.accept(TextAlignment.LEFT, x, y, this.defaultParameters(), text);
     }
 
-    default void accept(int i, int j, Component component) {
-        this.accept(TextAlignment.LEFT, i, j, this.defaultParameters(), component.getVisualOrderText());
+    default void accept(final int x, final int y, final Component text) {
+        this.accept(TextAlignment.LEFT, x, y, this.defaultParameters(), text.getVisualOrderText());
     }
 
-    default void accept(TextAlignment textAlignment, int i, int j, ActiveTextCollector.Parameters parameters, Component component) {
-        this.accept(textAlignment, i, j, parameters, component.getVisualOrderText());
+    default void accept(final TextAlignment alignment, final int anchorX, final int y, final ActiveTextCollector.Parameters parameters, final Component text) {
+        this.accept(alignment, anchorX, y, parameters, text.getVisualOrderText());
     }
 
-    void accept(TextAlignment textAlignment, int i, int j, ActiveTextCollector.Parameters parameters, FormattedCharSequence formattedCharSequence);
+    void accept(TextAlignment alignment, int anchorX, int y, ActiveTextCollector.Parameters parameters, FormattedCharSequence text);
 
-    default void accept(TextAlignment textAlignment, int i, int j, Component component) {
-        this.accept(textAlignment, i, j, component.getVisualOrderText());
+    default void accept(final TextAlignment alignment, final int anchorX, final int y, final Component text) {
+        this.accept(alignment, anchorX, y, text.getVisualOrderText());
     }
 
-    default void accept(TextAlignment textAlignment, int i, int j, FormattedCharSequence formattedCharSequence) {
-        this.accept(textAlignment, i, j, this.defaultParameters(), formattedCharSequence);
+    default void accept(final TextAlignment alignment, final int anchorX, final int y, final FormattedCharSequence text) {
+        this.accept(alignment, anchorX, y, this.defaultParameters(), text);
     }
 
-    void acceptScrolling(Component component, int i, int j, int k, int l, int m, ActiveTextCollector.Parameters parameters);
+    void acceptScrolling(Component message, int centerX, int left, int right, int top, int bottom, ActiveTextCollector.Parameters parameters);
 
-    default void acceptScrolling(Component component, int i, int j, int k, int l, int m) {
-        this.acceptScrolling(component, i, j, k, l, m, this.defaultParameters());
+    default void acceptScrolling(final Component message, final int centerX, final int left, final int right, final int top, final int bottom) {
+        this.acceptScrolling(message, centerX, left, right, top, bottom, this.defaultParameters());
     }
 
-    default void acceptScrollingWithDefaultCenter(Component component, int i, int j, int k, int l) {
-        this.acceptScrolling(component, (i + j) / 2, i, j, k, l);
+    default void acceptScrollingWithDefaultCenter(final Component message, final int left, final int right, final int top, final int bottom) {
+        this.acceptScrolling(message, (left + right) / 2, left, right, top, bottom);
     }
 
-    default void defaultScrollingHelper(Component component, int i, int j, int k, int l, int m, int n, int o, ActiveTextCollector.Parameters parameters) {
-        int p = (l + m - o) / 2 + 1;
-        int q = k - j;
-        if (n > q) {
-            int r = n - q;
-            double d = Util.getMillis() / 1000.0;
-            double e = Math.max(r * 0.5, 3.0);
-            double f = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * d / e)) / 2.0 + 0.5;
-            double g = Mth.lerp(f, 0.0, r);
-            ActiveTextCollector.Parameters parameters2 = parameters.withScissor(j, k, l, m);
-            this.accept(TextAlignment.LEFT, j - (int)g, p, parameters2, component.getVisualOrderText());
+    default void defaultScrollingHelper(
+        final Component message,
+        final int centerX,
+        final int left,
+        final int right,
+        final int top,
+        final int bottom,
+        final int lineWidth,
+        final int lineHeight,
+        final ActiveTextCollector.Parameters parameters
+    ) {
+        int textTop = (top + bottom - lineHeight) / 2 + 1;
+        int availableMessageWidth = right - left;
+        if (lineWidth > availableMessageWidth) {
+            int maxPosition = lineWidth - availableMessageWidth;
+            double time = Util.getMillis() / 1000.0;
+            double period = Math.max(maxPosition * 0.5, 3.0);
+            double alpha = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * time / period)) / 2.0 + 0.5;
+            double pos = Mth.lerp(alpha, 0.0, maxPosition);
+            ActiveTextCollector.Parameters localParameters = parameters.withScissor(left, right, top, bottom);
+            this.accept(TextAlignment.LEFT, left - (int)pos, textTop, localParameters, message.getVisualOrderText());
         } else {
-            int s = Mth.clamp(i, j + n / 2, k - n / 2);
-            this.accept(TextAlignment.CENTER, s, p, component);
+            int textX = Mth.clamp(centerX, left + lineWidth / 2, right - lineWidth / 2);
+            this.accept(TextAlignment.CENTER, textX, textTop, message);
         }
     }
 
-    static void findElementUnderCursor(GuiTextRenderState guiTextRenderState, float f, float g, final Consumer<Style> consumer) {
-        ScreenRectangle screenRectangle = guiTextRenderState.bounds();
-        if (screenRectangle != null && screenRectangle.containsPoint((int)f, (int)g)) {
-            Vector2fc vector2fc = guiTextRenderState.pose.invert(new Matrix3x2f()).transformPosition(new Vector2f(f, g));
-            final float h = vector2fc.x();
-            final float i = vector2fc.y();
-            guiTextRenderState.ensurePrepared()
+    static void findElementUnderCursor(final GuiTextRenderState text, final float testX, final float testY, final Consumer<Style> output) {
+        ScreenRectangle bounds = text.bounds();
+        if (bounds != null && bounds.containsPoint((int)testX, (int)testY)) {
+            Vector2fc localMousePos = text.pose.invert(new Matrix3x2f()).transformPosition(new Vector2f(testX, testY));
+            final float localMouseX = localMousePos.x();
+            final float localMouseY = localMousePos.y();
+            text.ensurePrepared()
                 .visit(
                     new Font.GlyphVisitor() {
                         @Override
-                        public void acceptGlyph(TextRenderable.Styled styled) {
-                            this.acceptActiveArea(styled);
+                        public void acceptGlyph(final TextRenderable.Styled glyph) {
+                            this.acceptActiveArea(glyph);
                         }
 
                         @Override
-                        public void acceptEmptyArea(EmptyArea emptyArea) {
-                            this.acceptActiveArea(emptyArea);
+                        public void acceptEmptyArea(final EmptyArea empty) {
+                            this.acceptActiveArea(empty);
                         }
 
-                        private void acceptActiveArea(ActiveArea activeArea) {
+                        private void acceptActiveArea(final ActiveArea glyph) {
                             if (ActiveTextCollector.isPointInRectangle(
-                                h, i, activeArea.activeLeft(), activeArea.activeTop(), activeArea.activeRight(), activeArea.activeBottom()
+                                localMouseX, localMouseY, glyph.activeLeft(), glyph.activeTop(), glyph.activeRight(), glyph.activeBottom()
                             )) {
-                                consumer.accept(activeArea.style());
+                                output.accept(glyph.style());
                             }
                         }
                     }
@@ -109,8 +120,8 @@ public interface ActiveTextCollector {
         }
     }
 
-    static boolean isPointInRectangle(float f, float g, float h, float i, float j, float k) {
-        return f >= h && f < j && g >= i && g < k;
+    static boolean isPointInRectangle(final float x, final float y, final float left, final float top, final float right, final float bottom) {
+        return x >= left && x < right && y >= top && y < bottom;
     }
 
     @Environment(EnvType.CLIENT)
@@ -127,10 +138,10 @@ public interface ActiveTextCollector {
             }
         };
 
-        public ClickableStyleFinder(Font font, int i, int j) {
+        public ClickableStyleFinder(final Font font, final int testX, final int testY) {
             this.font = font;
-            this.testX = i;
-            this.testY = j;
+            this.testX = testX;
+            this.testY = testY;
         }
 
         @Override
@@ -139,24 +150,34 @@ public interface ActiveTextCollector {
         }
 
         @Override
-        public void defaultParameters(ActiveTextCollector.Parameters parameters) {
-            this.defaultParameters = parameters;
+        public void defaultParameters(final ActiveTextCollector.Parameters newParameters) {
+            this.defaultParameters = newParameters;
         }
 
         @Override
-        public void accept(TextAlignment textAlignment, int i, int j, ActiveTextCollector.Parameters parameters, FormattedCharSequence formattedCharSequence) {
-            int k = textAlignment.calculateLeft(i, this.font, formattedCharSequence);
-            GuiTextRenderState guiTextRenderState = new GuiTextRenderState(
-                this.font, formattedCharSequence, parameters.pose(), k, j, ARGB.white(parameters.opacity()), 0, true, true, parameters.scissor()
+        public void accept(
+            final TextAlignment alignment, final int anchorX, final int y, final ActiveTextCollector.Parameters parameters, final FormattedCharSequence text
+        ) {
+            int leftX = alignment.calculateLeft(anchorX, this.font, text);
+            GuiTextRenderState renderState = new GuiTextRenderState(
+                this.font, text, parameters.pose(), leftX, y, ARGB.white(parameters.opacity()), 0, true, true, parameters.scissor()
             );
-            ActiveTextCollector.findElementUnderCursor(guiTextRenderState, this.testX, this.testY, this.styleScanner);
+            ActiveTextCollector.findElementUnderCursor(renderState, this.testX, this.testY, this.styleScanner);
         }
 
         @Override
-        public void acceptScrolling(Component component, int i, int j, int k, int l, int m, ActiveTextCollector.Parameters parameters) {
-            int n = this.font.width(component);
-            int o = 9;
-            this.defaultScrollingHelper(component, i, j, k, l, m, n, o, parameters);
+        public void acceptScrolling(
+            final Component message,
+            final int centerX,
+            final int left,
+            final int right,
+            final int top,
+            final int bottom,
+            final ActiveTextCollector.Parameters parameters
+        ) {
+            int lineWidth = this.font.width(message);
+            int lineHeight = 9;
+            this.defaultScrollingHelper(message, centerX, left, right, top, bottom, lineWidth, lineHeight, parameters);
         }
 
         public @Nullable Style result() {
@@ -166,28 +187,33 @@ public interface ActiveTextCollector {
 
     @Environment(EnvType.CLIENT)
     record Parameters(Matrix3x2fc pose, float opacity, @Nullable ScreenRectangle scissor) {
-        public Parameters(Matrix3x2fc matrix3x2fc) {
-            this(matrix3x2fc, 1.0F, null);
+        public Parameters(final Matrix3x2fc pose) {
+            this(pose, 1.0F, null);
         }
 
-        public ActiveTextCollector.Parameters withPose(Matrix3x2fc matrix3x2fc) {
-            return new ActiveTextCollector.Parameters(matrix3x2fc, this.opacity, this.scissor);
+        public ActiveTextCollector.Parameters withPose(final Matrix3x2fc pose) {
+            return new ActiveTextCollector.Parameters(pose, this.opacity, this.scissor);
         }
 
-        public ActiveTextCollector.Parameters withScale(float f) {
-            return this.withPose(this.pose.scale(f, f, new Matrix3x2f()));
+        public ActiveTextCollector.Parameters withScale(final float scale) {
+            return this.withPose(this.pose.scale(scale, scale, new Matrix3x2f()));
         }
 
-        public ActiveTextCollector.Parameters withOpacity(float f) {
-            return this.opacity == f ? this : new ActiveTextCollector.Parameters(this.pose, f, this.scissor);
+        public ActiveTextCollector.Parameters withOpacity(final float opacity) {
+            return this.opacity == opacity ? this : new ActiveTextCollector.Parameters(this.pose, opacity, this.scissor);
         }
 
-        public ActiveTextCollector.Parameters withScissor(ScreenRectangle screenRectangle) {
-            return new ActiveTextCollector.Parameters(this.pose, this.opacity, screenRectangle);
+        public ActiveTextCollector.Parameters withScissor(final ScreenRectangle scissor) {
+            return scissor.equals(this.scissor) ? this : new ActiveTextCollector.Parameters(this.pose, this.opacity, scissor);
         }
 
-        public ActiveTextCollector.Parameters withScissor(int i, int j, int k, int l) {
-            return this.withScissor(new ScreenRectangle(i, k, j - i, l - k).transformAxisAligned(this.pose));
+        public ActiveTextCollector.Parameters withScissor(final int left, final int right, final int top, final int bottom) {
+            ScreenRectangle newScissor = new ScreenRectangle(left, top, right - left, bottom - top).transformAxisAligned(this.pose);
+            if (this.scissor != null) {
+                newScissor = Objects.requireNonNullElse(this.scissor.intersection(newScissor), ScreenRectangle.empty());
+            }
+
+            return this.withScissor(newScissor);
         }
     }
 }

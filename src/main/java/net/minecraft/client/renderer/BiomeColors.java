@@ -10,28 +10,28 @@ import net.minecraft.world.level.biome.Biome;
 @Environment(EnvType.CLIENT)
 public class BiomeColors {
     public static final ColorResolver GRASS_COLOR_RESOLVER = Biome::getGrassColor;
-    public static final ColorResolver FOLIAGE_COLOR_RESOLVER = (biome, d, e) -> biome.getFoliageColor();
-    public static final ColorResolver DRY_FOLIAGE_COLOR_RESOLVER = (biome, d, e) -> biome.getDryFoliageColor();
-    public static final ColorResolver WATER_COLOR_RESOLVER = (biome, d, e) -> biome.getWaterColor();
+    public static final ColorResolver FOLIAGE_COLOR_RESOLVER = (biome, x, z) -> biome.getFoliageColor();
+    public static final ColorResolver DRY_FOLIAGE_COLOR_RESOLVER = (biome, x, z) -> biome.getDryFoliageColor();
+    public static final ColorResolver WATER_COLOR_RESOLVER = (biome, x, z) -> biome.getWaterColor();
 
-    private static int getAverageColor(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos, ColorResolver colorResolver) {
-        return blockAndTintGetter.getBlockTint(blockPos, colorResolver);
+    private static int getAverageColor(final BlockAndTintGetter level, final BlockPos pos, final ColorResolver colorResolver) {
+        return level.getBlockTint(pos, colorResolver);
     }
 
-    public static int getAverageGrassColor(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
-        return getAverageColor(blockAndTintGetter, blockPos, GRASS_COLOR_RESOLVER);
+    public static int getAverageGrassColor(final BlockAndTintGetter level, final BlockPos pos) {
+        return getAverageColor(level, pos, GRASS_COLOR_RESOLVER);
     }
 
-    public static int getAverageFoliageColor(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
-        return getAverageColor(blockAndTintGetter, blockPos, FOLIAGE_COLOR_RESOLVER);
+    public static int getAverageFoliageColor(final BlockAndTintGetter level, final BlockPos pos) {
+        return getAverageColor(level, pos, FOLIAGE_COLOR_RESOLVER);
     }
 
-    public static int getAverageDryFoliageColor(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
-        return getAverageColor(blockAndTintGetter, blockPos, DRY_FOLIAGE_COLOR_RESOLVER);
+    public static int getAverageDryFoliageColor(final BlockAndTintGetter level, final BlockPos pos) {
+        return getAverageColor(level, pos, DRY_FOLIAGE_COLOR_RESOLVER);
     }
 
-    public static int getAverageWaterColor(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
-        return getAverageColor(blockAndTintGetter, blockPos, WATER_COLOR_RESOLVER);
+    public static int getAverageWaterColor(final BlockAndTintGetter level, final BlockPos pos) {
+        return getAverageColor(level, pos, WATER_COLOR_RESOLVER);
     }
 }
 

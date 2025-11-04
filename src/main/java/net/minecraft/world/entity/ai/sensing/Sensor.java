@@ -30,67 +30,67 @@ public abstract class Sensor<E extends LivingEntity> {
     private final int scanRate;
     private long timeToTick;
 
-    public Sensor(int i) {
-        this.scanRate = i;
-        this.timeToTick = RANDOM.nextInt(i);
+    public Sensor(final int scanRate) {
+        this.scanRate = scanRate;
+        this.timeToTick = RANDOM.nextInt(scanRate);
     }
 
     public Sensor() {
         this(20);
     }
 
-    public final void tick(ServerLevel serverLevel, E livingEntity) {
+    public final void tick(final ServerLevel level, final E body) {
         if (--this.timeToTick <= 0L) {
             this.timeToTick = this.scanRate;
-            this.updateTargetingConditionRanges(livingEntity);
-            this.doTick(serverLevel, livingEntity);
+            this.updateTargetingConditionRanges(body);
+            this.doTick(level, body);
         }
     }
 
-    private void updateTargetingConditionRanges(E livingEntity) {
-        double d = livingEntity.getAttributeValue(Attributes.FOLLOW_RANGE);
-        TARGET_CONDITIONS.range(d);
-        TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.range(d);
-        ATTACK_TARGET_CONDITIONS.range(d);
-        ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.range(d);
-        ATTACK_TARGET_CONDITIONS_IGNORE_LINE_OF_SIGHT.range(d);
-        ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_AND_LINE_OF_SIGHT.range(d);
+    private void updateTargetingConditionRanges(final E body) {
+        double followRange = body.getAttributeValue(Attributes.FOLLOW_RANGE);
+        TARGET_CONDITIONS.range(followRange);
+        TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.range(followRange);
+        ATTACK_TARGET_CONDITIONS.range(followRange);
+        ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.range(followRange);
+        ATTACK_TARGET_CONDITIONS_IGNORE_LINE_OF_SIGHT.range(followRange);
+        ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_AND_LINE_OF_SIGHT.range(followRange);
     }
 
-    protected abstract void doTick(ServerLevel serverLevel, E livingEntity);
+    protected abstract void doTick(final ServerLevel level, final E body);
 
     public abstract Set<MemoryModuleType<?>> requires();
 
-    public static boolean isEntityTargetable(ServerLevel serverLevel, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, livingEntity2)
-            ? TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(serverLevel, livingEntity, livingEntity2)
-            : TARGET_CONDITIONS.test(serverLevel, livingEntity, livingEntity2);
+    public static boolean isEntityTargetable(final ServerLevel level, final LivingEntity body, final LivingEntity entity) {
+        return body.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, entity)
+            ? TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(level, body, entity)
+            : TARGET_CONDITIONS.test(level, body, entity);
     }
 
-    public static boolean isEntityAttackable(ServerLevel serverLevel, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, livingEntity2)
-            ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(serverLevel, livingEntity, livingEntity2)
-            : ATTACK_TARGET_CONDITIONS.test(serverLevel, livingEntity, livingEntity2);
+    public static boolean isEntityAttackable(final ServerLevel level, final LivingEntity body, final LivingEntity target) {
+        return body.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, target)
+            ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_TESTING.test(level, body, target)
+            : ATTACK_TARGET_CONDITIONS.test(level, body, target);
     }
 
-    public static BiPredicate<ServerLevel, LivingEntity> wasEntityAttackableLastNTicks(LivingEntity livingEntity, int i) {
-        return rememberPositives(i, (serverLevel, livingEntity2) -> isEntityAttackable(serverLevel, livingEntity, livingEntity2));
+    public static BiPredicate<ServerLevel, LivingEntity> wasEntityAttackableLastNTicks(final LivingEntity body, final int ticks) {
+        return rememberPositives(ticks, (level, target) -> isEntityAttackable(level, body, target));
     }
 
-    public static boolean isEntityAttackableIgnoringLineOfSight(ServerLevel serverLevel, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return livingEntity.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, livingEntity2)
-            ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_AND_LINE_OF_SIGHT.test(serverLevel, livingEntity, livingEntity2)
-            : ATTACK_TARGET_CONDITIONS_IGNORE_LINE_OF_SIGHT.test(serverLevel, livingEntity, livingEntity2);
+    public static boolean isEntityAttackableIgnoringLineOfSight(final ServerLevel level, final LivingEntity body, final LivingEntity target) {
+        return body.getBrain().isMemoryValue(MemoryModuleType.ATTACK_TARGET, target)
+            ? ATTACK_TARGET_CONDITIONS_IGNORE_INVISIBILITY_AND_LINE_OF_SIGHT.test(level, body, target)
+            : ATTACK_TARGET_CONDITIONS_IGNORE_LINE_OF_SIGHT.test(level, body, target);
     }
 
-    static <T, U> BiPredicate<T, U> rememberPositives(int i, BiPredicate<T, U> biPredicate) {
-        AtomicInteger atomicInteger = new AtomicInteger(0);
-        return (object, object2) -> {
-            if (biPredicate.test(object, object2)) {
-                atomicInteger.set(i);
+    static <T, U> BiPredicate<T, U> rememberPositives(final int invocations, final BiPredicate<T, U> predicate) {
+        AtomicInteger positivesLeft = new AtomicInteger(0);
+        return (t, u) -> {
+            if (predicate.test(t, u)) {
+                positivesLeft.set(invocations);
                 return true;
             } else {
-                return atomicInteger.decrementAndGet() >= 0;
+                return positivesLeft.decrementAndGet() >= 0;
             }
         };
     }

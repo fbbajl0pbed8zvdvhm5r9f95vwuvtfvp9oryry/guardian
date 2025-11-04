@@ -13,11 +13,11 @@ import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 import net.minecraft.SuppressForbidden;
-import net.minecraft.Util;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
@@ -48,73 +48,73 @@ public class GameTestMainUtil {
     private static final OptionSpec<String> packs = parser.accepts("packs", "A folder of datapacks to include in the world").withRequiredArg();
     private static final OptionSpec<Void> help = parser.accepts("help").forHelp();
 
-    @SuppressForbidden(a = "Using System.err due to no bootstrap")
-    public static void runGameTestServer(String[] strings, Consumer<String> consumer) throws Exception {
+    @SuppressForbidden(reason = "Using System.err due to no bootstrap")
+    public static void runGameTestServer(final String[] args, final Consumer<String> onUniverseCreated) throws Exception {
         parser.allowsUnrecognizedOptions();
-        OptionSet optionSet = parser.parse(strings);
-        if (optionSet.has(help)) {
+        OptionSet options = parser.parse(args);
+        if (options.has(help)) {
             parser.printHelpOn(System.err);
         } else {
-            if (optionSet.valueOf(verify) && !optionSet.has(tests)) {
+            if (options.valueOf(verify) && !options.has(tests)) {
                 LOGGER.error("Please specify a test selection to run the verify option. For example: --verify --tests example:test_something_*");
                 System.exit(-1);
             }
 
-            LOGGER.info("Running GameTestMain with cwd '{}', universe path '{}'", System.getProperty("user.dir"), optionSet.valueOf(universe));
-            if (optionSet.has(report)) {
-                GlobalTestReporter.replaceWith(new JUnitLikeTestReporter(report.value(optionSet)));
+            LOGGER.info("Running GameTestMain with cwd '{}', universe path '{}'", System.getProperty("user.dir"), options.valueOf(universe));
+            if (options.has(report)) {
+                GlobalTestReporter.replaceWith(new JUnitLikeTestReporter(report.value(options)));
             }
 
             Bootstrap.bootStrap();
             Util.startTimerHackThread();
-            String string = optionSet.valueOf(universe);
-            createOrResetDir(string);
-            consumer.accept(string);
-            if (optionSet.has(packs)) {
-                String string2 = optionSet.valueOf(packs);
-                copyPacks(string, string2);
+            String universePath = options.valueOf(universe);
+            createOrResetDir(universePath);
+            onUniverseCreated.accept(universePath);
+            if (options.has(packs)) {
+                String packFolder = options.valueOf(packs);
+                copyPacks(universePath, packFolder);
             }
 
-            LevelStorageSource.LevelStorageAccess levelStorageAccess = LevelStorageSource.createDefault(Paths.get(string)).createAccess("gametestworld");
-            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
+            LevelStorageSource.LevelStorageAccess levelStorageSource = LevelStorageSource.createDefault(Paths.get(universePath)).createAccess("gametestworld");
+            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageSource);
             MinecraftServer.spin(
-                thread -> GameTestServer.create(thread, levelStorageAccess, packRepository, optionalFromOption(optionSet, tests), optionSet.has(verify))
+                thread -> GameTestServer.create(thread, levelStorageSource, packRepository, optionalFromOption(options, tests), options.has(verify))
             );
         }
     }
 
-    private static Optional<String> optionalFromOption(OptionSet optionSet, OptionSpec<String> optionSpec) {
-        return optionSet.has(optionSpec) ? Optional.of(optionSet.valueOf(optionSpec)) : Optional.empty();
+    private static Optional<String> optionalFromOption(final OptionSet options, final OptionSpec<String> option) {
+        return options.has(option) ? Optional.of(options.valueOf(option)) : Optional.empty();
     }
 
-    private static void createOrResetDir(String string) throws IOException {
-        Path path = Paths.get(string);
-        if (Files.exists(path)) {
-            FileUtils.deleteDirectory(path.toFile());
+    private static void createOrResetDir(final String universePath) throws IOException {
+        Path universeDir = Paths.get(universePath);
+        if (Files.exists(universeDir)) {
+            FileUtils.deleteDirectory(universeDir.toFile());
         }
 
-        Files.createDirectories(path);
+        Files.createDirectories(universeDir);
     }
 
-    private static void copyPacks(String string, String string2) throws IOException {
-        Path path = Paths.get(string).resolve("gametestworld").resolve("datapacks");
-        if (!Files.exists(path)) {
-            Files.createDirectories(path);
+    private static void copyPacks(final String serverPath, final String packSourcePath) throws IOException {
+        Path worldPackFolder = Paths.get(serverPath).resolve("gametestworld").resolve("datapacks");
+        if (!Files.exists(worldPackFolder)) {
+            Files.createDirectories(worldPackFolder);
         }
 
-        Path path2 = Paths.get(string2);
-        if (Files.exists(path2)) {
-            try (Stream<Path> stream = Files.list(path2)) {
-                for (Path path3 : stream.toList()) {
-                    Path path4 = path.resolve(path3.getFileName());
-                    if (Files.isDirectory(path3)) {
-                        if (Files.isRegularFile(path3.resolve("pack.mcmeta"))) {
-                            FileUtils.copyDirectory(path3.toFile(), path4.toFile());
-                            LOGGER.info("Included folder pack {}", path3.getFileName());
+        Path sourceFolder = Paths.get(packSourcePath);
+        if (Files.exists(sourceFolder)) {
+            try (Stream<Path> list = Files.list(sourceFolder)) {
+                for (Path path : list.toList()) {
+                    Path destination = worldPackFolder.resolve(path.getFileName());
+                    if (Files.isDirectory(path)) {
+                        if (Files.isRegularFile(path.resolve("pack.mcmeta"))) {
+                            FileUtils.copyDirectory(path.toFile(), destination.toFile());
+                            LOGGER.info("Included folder pack {}", path.getFileName());
                         }
-                    } else if (path3.toString().endsWith(".zip")) {
-                        Files.copy(path3, path4);
-                        LOGGER.info("Included zip pack {}", path3.getFileName());
+                    } else if (path.toString().endsWith(".zip")) {
+                        Files.copy(path, destination);
+                        LOGGER.info("Included zip pack {}", path.getFileName());
                     }
                 }
             }

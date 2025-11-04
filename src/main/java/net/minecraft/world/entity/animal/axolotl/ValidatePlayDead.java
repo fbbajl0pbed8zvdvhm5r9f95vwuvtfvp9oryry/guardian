@@ -8,15 +8,15 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 public class ValidatePlayDead {
     public static BehaviorControl<LivingEntity> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(MemoryModuleType.PLAY_DEAD_TICKS), instance.registered(MemoryModuleType.HURT_BY_ENTITY))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                    int i = instance.get(memoryAccessor);
-                    if (i <= 0) {
-                        memoryAccessor.erase();
-                        memoryAccessor2.erase();
-                        livingEntity.getBrain().useDefaultActivity();
+            i -> i.group(i.present(MemoryModuleType.PLAY_DEAD_TICKS), i.registered(MemoryModuleType.HURT_BY_ENTITY))
+                .apply(i, (playDeadTicks, hurtBy) -> (level, body, timestamp) -> {
+                    int ticks = i.get(playDeadTicks);
+                    if (ticks <= 0) {
+                        playDeadTicks.erase();
+                        hurtBy.erase();
+                        body.getBrain().useDefaultActivity();
                     } else {
-                        memoryAccessor.set(i - 1);
+                        playDeadTicks.set(ticks - 1);
                     }
 
                     return true;

@@ -15,40 +15,42 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetBookCoverFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetBookCoverFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    Filterable.codec(Codec.string(0, 32)).optionalFieldOf("title").forGetter(setBookCoverFunction -> setBookCoverFunction.title),
-                    Codec.STRING.optionalFieldOf("author").forGetter(setBookCoverFunction -> setBookCoverFunction.author),
-                    ExtraCodecs.intRange(0, 3).optionalFieldOf("generation").forGetter(setBookCoverFunction -> setBookCoverFunction.generation)
+                i.group(
+                    Filterable.codec(Codec.string(0, 32)).optionalFieldOf("title").forGetter(f -> f.title),
+                    Codec.STRING.optionalFieldOf("author").forGetter(f -> f.author),
+                    ExtraCodecs.intRange(0, 3).optionalFieldOf("generation").forGetter(f -> f.generation)
                 )
             )
-            .apply(instance, SetBookCoverFunction::new)
+            .apply(i, SetBookCoverFunction::new)
     );
     private final Optional<String> author;
     private final Optional<Filterable<String>> title;
     private final Optional<Integer> generation;
 
-    public SetBookCoverFunction(List<LootItemCondition> list, Optional<Filterable<String>> optional, Optional<String> optional2, Optional<Integer> optional3) {
-        super(list);
-        this.author = optional2;
-        this.title = optional;
-        this.generation = optional3;
+    public SetBookCoverFunction(
+        final List<LootItemCondition> predicates, final Optional<Filterable<String>> title, final Optional<String> author, final Optional<Integer> generation
+    ) {
+        super(predicates);
+        this.author = author;
+        this.title = title;
+        this.generation = generation;
     }
 
     @Override
-    protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    protected ItemStack run(final ItemStack itemStack, final LootContext context) {
         itemStack.update(DataComponents.WRITTEN_BOOK_CONTENT, WrittenBookContent.EMPTY, this::apply);
         return itemStack;
     }
 
-    private WrittenBookContent apply(WrittenBookContent writtenBookContent) {
+    private WrittenBookContent apply(final WrittenBookContent original) {
         return new WrittenBookContent(
-            this.title.orElseGet(writtenBookContent::title),
-            this.author.orElseGet(writtenBookContent::author),
-            this.generation.orElseGet(writtenBookContent::generation),
-            writtenBookContent.pages(),
-            writtenBookContent.resolved()
+            this.title.orElseGet(original::title),
+            this.author.orElseGet(original::author),
+            this.generation.orElseGet(original::generation),
+            original.pages(),
+            original.resolved()
         );
     }
 

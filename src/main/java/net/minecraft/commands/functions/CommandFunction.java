@@ -13,102 +13,102 @@ import net.minecraft.commands.FunctionInstantiationException;
 import net.minecraft.commands.execution.UnboundEntryAction;
 import net.minecraft.commands.execution.tasks.BuildContexts;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 public interface CommandFunction<T> {
-    ResourceLocation id();
+    Identifier id();
 
-    InstantiatedFunction<T> instantiate(@Nullable CompoundTag compoundTag, CommandDispatcher<T> commandDispatcher) throws FunctionInstantiationException;
+    InstantiatedFunction<T> instantiate(@Nullable CompoundTag arguments, CommandDispatcher<T> dispatcher) throws FunctionInstantiationException;
 
-    private static boolean shouldConcatenateNextLine(CharSequence charSequence) {
-        int i = charSequence.length();
-        return i > 0 && charSequence.charAt(i - 1) == '\\';
+    private static boolean shouldConcatenateNextLine(final CharSequence line) {
+        int length = line.length();
+        return length > 0 && line.charAt(length - 1) == '\\';
     }
 
     static <T extends ExecutionCommandSource<T>> CommandFunction<T> fromLines(
-        ResourceLocation resourceLocation, CommandDispatcher<T> commandDispatcher, T executionCommandSource, List<String> list
+        final Identifier id, final CommandDispatcher<T> dispatcher, final T compilationContext, final List<String> lines
     ) {
         FunctionBuilder<T> functionBuilder = new FunctionBuilder<>();
 
-        for (int i = 0; i < list.size(); i++) {
-            int j = i + 1;
-            String string = list.get(i).trim();
-            String string3;
-            if (shouldConcatenateNextLine(string)) {
-                StringBuilder stringBuilder = new StringBuilder(string);
+        for (int i = 0; i < lines.size(); i++) {
+            int lineNumber = i + 1;
+            String inputLine = lines.get(i).trim();
+            String line;
+            if (shouldConcatenateNextLine(inputLine)) {
+                StringBuilder builder = new StringBuilder(inputLine);
 
                 do {
-                    if (++i == list.size()) {
+                    if (++i == lines.size()) {
                         throw new IllegalArgumentException("Line continuation at end of file");
                     }
 
-                    stringBuilder.deleteCharAt(stringBuilder.length() - 1);
-                    String string2 = list.get(i).trim();
-                    stringBuilder.append(string2);
-                    checkCommandLineLength(stringBuilder);
-                } while (shouldConcatenateNextLine(stringBuilder));
+                    builder.deleteCharAt(builder.length() - 1);
+                    String innerLine = lines.get(i).trim();
+                    builder.append(innerLine);
+                    checkCommandLineLength(builder);
+                } while (shouldConcatenateNextLine(builder));
 
-                string3 = stringBuilder.toString();
+                line = builder.toString();
             } else {
-                string3 = string;
+                line = inputLine;
             }
 
-            checkCommandLineLength(string3);
-            StringReader stringReader = new StringReader(string3);
-            if (stringReader.canRead() && stringReader.peek() != '#') {
-                if (stringReader.peek() == '/') {
-                    stringReader.skip();
-                    if (stringReader.peek() == '/') {
+            checkCommandLineLength(line);
+            StringReader input = new StringReader(line);
+            if (input.canRead() && input.peek() != '#') {
+                if (input.peek() == '/') {
+                    input.skip();
+                    if (input.peek() == '/') {
                         throw new IllegalArgumentException(
-                            "Unknown or invalid command '" + string3 + "' on line " + j + " (if you intended to make a comment, use '#' not '//')"
+                            "Unknown or invalid command '" + line + "' on line " + lineNumber + " (if you intended to make a comment, use '#' not '//')"
                         );
                     }
 
-                    String string5 = stringReader.readUnquotedString();
+                    String name = input.readUnquotedString();
                     throw new IllegalArgumentException(
                         "Unknown or invalid command '"
-                            + string3
+                            + line
                             + "' on line "
-                            + j
+                            + lineNumber
                             + " (did you mean '"
-                            + string5
+                            + name
                             + "'? Do not use a preceding forwards slash.)"
                     );
                 }
 
-                if (stringReader.peek() == '$') {
-                    functionBuilder.addMacro(string3.substring(1), j, executionCommandSource);
+                if (input.peek() == '$') {
+                    functionBuilder.addMacro(line.substring(1), lineNumber, compilationContext);
                 } else {
                     try {
-                        functionBuilder.addCommand(parseCommand(commandDispatcher, executionCommandSource, stringReader));
-                    } catch (CommandSyntaxException commandSyntaxException) {
-                        throw new IllegalArgumentException("Whilst parsing command on line " + j + ": " + commandSyntaxException.getMessage());
+                        functionBuilder.addCommand(parseCommand(dispatcher, compilationContext, input));
+                    } catch (CommandSyntaxException e) {
+                        throw new IllegalArgumentException("Whilst parsing command on line " + lineNumber + ": " + e.getMessage());
                     }
                 }
             }
         }
 
-        return functionBuilder.build(resourceLocation);
+        return functionBuilder.build(id);
     }
 
-    static void checkCommandLineLength(CharSequence charSequence) {
-        if (charSequence.length() > 2000000) {
-            CharSequence charSequence2 = charSequence.subSequence(0, Math.min(512, 2000000));
-            throw new IllegalStateException("Command too long: " + charSequence.length() + " characters, contents: " + charSequence2 + "...");
+    static void checkCommandLineLength(final CharSequence line) {
+        if (line.length() > 2000000) {
+            CharSequence truncated = line.subSequence(0, Math.min(512, 2000000));
+            throw new IllegalStateException("Command too long: " + line.length() + " characters, contents: " + truncated + "...");
         }
     }
 
     static <T extends ExecutionCommandSource<T>> UnboundEntryAction<T> parseCommand(
-        CommandDispatcher<T> commandDispatcher, T executionCommandSource, StringReader stringReader
+        final CommandDispatcher<T> dispatcher, final T compilationContext, final StringReader input
     ) throws CommandSyntaxException {
-        ParseResults<T> parseResults = commandDispatcher.parse(stringReader, executionCommandSource);
-        Commands.validateParseResults(parseResults);
-        Optional<ContextChain<T>> optional = ContextChain.tryFlatten(parseResults.getContext().build(stringReader.getString()));
-        if (optional.isEmpty()) {
-            throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parseResults.getReader());
+        ParseResults<T> parse = dispatcher.parse(input, compilationContext);
+        Commands.validateParseResults(parse);
+        Optional<ContextChain<T>> commandChain = ContextChain.tryFlatten(parse.getContext().build(input.getString()));
+        if (commandChain.isEmpty()) {
+            throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().createWithContext(parse.getReader());
         } else {
-            return new BuildContexts.Unbound<>(stringReader.getString(), optional.get());
+            return new BuildContexts.Unbound<>(input.getString(), commandChain.get());
         }
     }
 }

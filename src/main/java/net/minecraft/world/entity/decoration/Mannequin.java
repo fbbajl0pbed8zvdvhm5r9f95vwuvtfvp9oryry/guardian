@@ -32,15 +32,15 @@ public class Mannequin extends Avatar {
     private static final EntityDataAccessor<Optional<Component>> DATA_DESCRIPTION = SynchedEntityData.defineId(
         Mannequin.class, EntityDataSerializers.OPTIONAL_COMPONENT
     );
-    private static final byte ALL_LAYERS = (byte)Arrays.stream(PlayerModelPart.values()).mapToInt(PlayerModelPart::getMask).reduce(0, (i, j) -> i | j);
+    private static final byte ALL_LAYERS = (byte)Arrays.stream(PlayerModelPart.values()).mapToInt(PlayerModelPart::getMask).reduce(0, (a, b) -> a | b);
     private static final Set<Pose> VALID_POSES = Set.of(Pose.STANDING, Pose.CROUCHING, Pose.SWIMMING, Pose.FALL_FLYING, Pose.SLEEPING);
     public static final Codec<Pose> POSE_CODEC = Pose.CODEC
         .validate(pose -> VALID_POSES.contains(pose) ? DataResult.success(pose) : DataResult.error(() -> "Invalid pose: " + pose.getSerializedName()));
     private static final Codec<Byte> LAYERS_CODEC = PlayerModelPart.CODEC
         .listOf()
         .xmap(
-            list -> (byte)list.stream().mapToInt(PlayerModelPart::getMask).reduce(ALL_LAYERS, (i, j) -> i & ~j),
-            byte_ -> Arrays.stream(PlayerModelPart.values()).filter(playerModelPart -> (byte_ & playerModelPart.getMask()) == 0).toList()
+            list -> (byte)list.stream().mapToInt(PlayerModelPart::getMask).reduce(ALL_LAYERS, (a, b) -> a & ~b),
+            mask -> Arrays.stream(PlayerModelPart.values()).filter(part -> (mask & part.getMask()) == 0).toList()
         );
     public static final ResolvableProfile DEFAULT_PROFILE = ResolvableProfile.Static.EMPTY;
     private static final Component DEFAULT_DESCRIPTION = Component.translatable("entity.minecraft.mannequin.label");
@@ -55,54 +55,54 @@ public class Mannequin extends Avatar {
     private Component description = DEFAULT_DESCRIPTION;
     private boolean hideDescription = false;
 
-    public Mannequin(EntityType<Mannequin> entityType, Level level) {
-        super(entityType, level);
+    public Mannequin(final EntityType<Mannequin> type, final Level level) {
+        super(type, level);
         this.entityData.set(DATA_PLAYER_MODE_CUSTOMISATION, ALL_LAYERS);
     }
 
-    protected Mannequin(Level level) {
+    protected Mannequin(final Level level) {
         this(EntityType.MANNEQUIN, level);
     }
 
-    public static @Nullable Mannequin create(EntityType<Mannequin> entityType, Level level) {
-        return constructor.create(entityType, level);
+    public static @Nullable Mannequin create(final EntityType<Mannequin> type, final Level level) {
+        return constructor.create(type, level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_PROFILE, DEFAULT_PROFILE);
-        builder.define(DATA_IMMOVABLE, false);
-        builder.define(DATA_DESCRIPTION, Optional.of(DEFAULT_DESCRIPTION));
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_PROFILE, DEFAULT_PROFILE);
+        entityData.define(DATA_IMMOVABLE, false);
+        entityData.define(DATA_DESCRIPTION, Optional.of(DEFAULT_DESCRIPTION));
     }
 
     protected ResolvableProfile getProfile() {
         return this.entityData.get(DATA_PROFILE);
     }
 
-    private void setProfile(ResolvableProfile resolvableProfile) {
-        this.entityData.set(DATA_PROFILE, resolvableProfile);
+    private void setProfile(final ResolvableProfile profile) {
+        this.entityData.set(DATA_PROFILE, profile);
     }
 
     private boolean getImmovable() {
         return this.entityData.get(DATA_IMMOVABLE);
     }
 
-    private void setImmovable(boolean bl) {
-        this.entityData.set(DATA_IMMOVABLE, bl);
+    private void setImmovable(final boolean immovable) {
+        this.entityData.set(DATA_IMMOVABLE, immovable);
     }
 
     protected @Nullable Component getDescription() {
         return this.entityData.get(DATA_DESCRIPTION).orElse(null);
     }
 
-    private void setDescription(Component component) {
-        this.description = component;
+    private void setDescription(final Component description) {
+        this.description = description;
         this.updateDescription();
     }
 
-    private void setHideDescription(boolean bl) {
-        this.hideDescription = bl;
+    private void setHideDescription(final boolean hideDescription) {
+        this.hideDescription = hideDescription;
         this.updateDescription();
     }
 
@@ -121,55 +121,53 @@ public class Mannequin extends Avatar {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("profile", ResolvableProfile.CODEC, this.getProfile());
-        valueOutput.store("hidden_layers", LAYERS_CODEC, this.entityData.get(DATA_PLAYER_MODE_CUSTOMISATION));
-        valueOutput.store("main_hand", HumanoidArm.CODEC, this.getMainArm());
-        valueOutput.store("pose", POSE_CODEC, this.getPose());
-        valueOutput.putBoolean("immovable", this.getImmovable());
-        Component component = this.getDescription();
-        if (component != null) {
-            if (!component.equals(DEFAULT_DESCRIPTION)) {
-                valueOutput.store("description", ComponentSerialization.CODEC, component);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("profile", ResolvableProfile.CODEC, this.getProfile());
+        output.store("hidden_layers", LAYERS_CODEC, this.entityData.get(DATA_PLAYER_MODE_CUSTOMISATION));
+        output.store("main_hand", HumanoidArm.CODEC, this.getMainArm());
+        output.store("pose", POSE_CODEC, this.getPose());
+        output.putBoolean("immovable", this.getImmovable());
+        Component description = this.getDescription();
+        if (description != null) {
+            if (!description.equals(DEFAULT_DESCRIPTION)) {
+                output.store("description", ComponentSerialization.CODEC, description);
             }
         } else {
-            valueOutput.putBoolean("hide_description", true);
+            output.putBoolean("hide_description", true);
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        valueInput.read("profile", ResolvableProfile.CODEC).ifPresent(this::setProfile);
-        this.entityData.set(DATA_PLAYER_MODE_CUSTOMISATION, valueInput.read("hidden_layers", LAYERS_CODEC).orElse(ALL_LAYERS));
-        this.setMainArm(valueInput.read("main_hand", HumanoidArm.CODEC).orElse(DEFAULT_MAIN_HAND));
-        this.setPose(valueInput.read("pose", POSE_CODEC).orElse(Pose.STANDING));
-        this.setImmovable(valueInput.getBooleanOr("immovable", false));
-        this.setHideDescription(valueInput.getBooleanOr("hide_description", false));
-        this.setDescription(valueInput.read("description", ComponentSerialization.CODEC).orElse(DEFAULT_DESCRIPTION));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.read("profile", ResolvableProfile.CODEC).ifPresent(this::setProfile);
+        this.entityData.set(DATA_PLAYER_MODE_CUSTOMISATION, input.read("hidden_layers", LAYERS_CODEC).orElse(ALL_LAYERS));
+        this.setMainArm(input.read("main_hand", HumanoidArm.CODEC).orElse(DEFAULT_MAIN_HAND));
+        this.setPose(input.read("pose", POSE_CODEC).orElse(Pose.STANDING));
+        this.setImmovable(input.getBooleanOr("immovable", false));
+        this.setHideDescription(input.getBooleanOr("hide_description", false));
+        this.setDescription(input.read("description", ComponentSerialization.CODEC).orElse(DEFAULT_DESCRIPTION));
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.PROFILE
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getProfile())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.PROFILE ? castComponentValue((DataComponentType<T>)type, this.getProfile()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.PROFILE);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.PROFILE);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.PROFILE) {
-            this.setProfile(castComponentValue(DataComponents.PROFILE, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.PROFILE) {
+            this.setProfile(castComponentValue(DataComponents.PROFILE, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 }

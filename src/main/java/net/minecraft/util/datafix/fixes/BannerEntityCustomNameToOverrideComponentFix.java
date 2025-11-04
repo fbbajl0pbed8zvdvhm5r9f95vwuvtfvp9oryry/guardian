@@ -12,48 +12,50 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Dynamic;
 import java.util.Map;
 import java.util.Optional;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 
 public class BannerEntityCustomNameToOverrideComponentFix extends DataFix {
-    public BannerEntityCustomNameToOverrideComponentFix(Schema schema) {
-        super(schema, false);
+    public BannerEntityCustomNameToOverrideComponentFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.BLOCK_ENTITY);
-        TaggedChoiceType<?> taggedChoiceType = this.getInputSchema().findChoiceType(References.BLOCK_ENTITY);
-        OpticFinder<?> opticFinder = type.findField("CustomName");
-        OpticFinder<Pair<String, String>> opticFinder2 = DSL.typeFinder((Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT));
-        return this.fixTypeEverywhereTyped("Banner entity custom_name to item_name component fix", type, typed -> {
-            Object object = typed.get(taggedChoiceType.finder()).getFirst();
-            return object.equals("minecraft:banner") ? this.fix(typed, opticFinder2, opticFinder) : typed;
+        Type<?> blockEntityType = this.getInputSchema().getType(References.BLOCK_ENTITY);
+        TaggedChoiceType<?> blockEntityIdFinder = this.getInputSchema().findChoiceType(References.BLOCK_ENTITY);
+        OpticFinder<?> customNameFinder = blockEntityType.findField("CustomName");
+        OpticFinder<Pair<String, String>> textComponentFinder = DSL.typeFinder(
+            (Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT)
+        );
+        return this.fixTypeEverywhereTyped("Banner entity custom_name to item_name component fix", blockEntityType, input -> {
+            Object blockEntityId = input.get(blockEntityIdFinder.finder()).getFirst();
+            return blockEntityId.equals("minecraft:banner") ? this.fix(input, textComponentFinder, customNameFinder) : input;
         });
     }
 
-    private Typed<?> fix(Typed<?> typed, OpticFinder<Pair<String, String>> opticFinder, OpticFinder<?> opticFinder2) {
-        Optional<String> optional = typed.getOptionalTyped(opticFinder2).flatMap(typedx -> typedx.getOptional(opticFinder).map(Pair::getSecond));
-        boolean bl = optional.flatMap(LegacyComponentDataFixUtils::extractTranslationString)
-            .filter(string -> string.equals("block.minecraft.ominous_banner"))
+    private Typed<?> fix(final Typed<?> input, final OpticFinder<Pair<String, String>> textComponentFinder, final OpticFinder<?> customNameFinder) {
+        Optional<String> customName = input.getOptionalTyped(customNameFinder).flatMap(name -> name.getOptional(textComponentFinder).map(Pair::getSecond));
+        boolean isOminousBanner = customName.flatMap(LegacyComponentDataFixUtils::extractTranslationString)
+            .filter(e -> e.equals("block.minecraft.ominous_banner"))
             .isPresent();
-        return bl
+        return isOminousBanner
             ? Util.writeAndReadTypedOrThrow(
-                typed,
-                typed.getType(),
+                input,
+                input.getType(),
                 dynamic -> {
-                    Dynamic<?> dynamic2 = dynamic.createMap(
+                    Dynamic<?> components = dynamic.createMap(
                         Map.of(
                             dynamic.createString("minecraft:item_name"),
-                            dynamic.createString(optional.get()),
+                            dynamic.createString(customName.get()),
                             dynamic.createString("minecraft:hide_additional_tooltip"),
                             dynamic.emptyMap()
                         )
                     );
-                    return dynamic.set("components", dynamic2).remove("CustomName");
+                    return dynamic.set("components", components).remove("CustomName");
                 }
             )
-            : typed;
+            : input;
     }
 }
 

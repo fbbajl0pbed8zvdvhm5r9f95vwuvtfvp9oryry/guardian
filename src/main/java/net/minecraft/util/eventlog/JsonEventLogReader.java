@@ -14,7 +14,7 @@ import java.io.Reader;
 import org.jspecify.annotations.Nullable;
 
 public interface JsonEventLogReader<T> extends Closeable {
-    static <T> JsonEventLogReader<T> create(final Codec<T> codec, Reader reader) {
+    static <T> JsonEventLogReader<T> create(final Codec<T> codec, final Reader reader) {
         final JsonReader jsonReader = new JsonReader(reader);
         jsonReader.setStrictness(Strictness.LENIENT);
         return new JsonEventLogReader<T>() {
@@ -25,11 +25,11 @@ public interface JsonEventLogReader<T> extends Closeable {
                         return null;
                     }
 
-                    JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-                    return codec.parse(JsonOps.INSTANCE, jsonElement).getOrThrow(IOException::new);
-                } catch (JsonParseException jsonParseException) {
-                    throw new IOException(jsonParseException);
-                } catch (EOFException eOFException) {
+                    JsonElement json = JsonParser.parseReader(jsonReader);
+                    return codec.parse(JsonOps.INSTANCE, json).getOrThrow(IOException::new);
+                } catch (JsonParseException e) {
+                    throw new IOException(e);
+                } catch (EOFException e) {
                     return null;
                 }
             }

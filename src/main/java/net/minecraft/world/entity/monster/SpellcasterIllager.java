@@ -25,26 +25,26 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     protected int spellCastingTickCount = 0;
     private SpellcasterIllager.IllagerSpell currentSpell = SpellcasterIllager.IllagerSpell.NONE;
 
-    protected SpellcasterIllager(EntityType<? extends SpellcasterIllager> entityType, Level level) {
-        super(entityType, level);
+    protected SpellcasterIllager(final EntityType<? extends SpellcasterIllager> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_SPELL_CASTING_ID, (byte)0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_SPELL_CASTING_ID, (byte)0);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.spellCastingTickCount = valueInput.getIntOr("SpellTicks", 0);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.spellCastingTickCount = input.getIntOr("SpellTicks", 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("SpellTicks", this.spellCastingTickCount);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("SpellTicks", this.spellCastingTickCount);
     }
 
     @Override
@@ -60,9 +60,9 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         return this.level().isClientSide() ? this.entityData.get(DATA_SPELL_CASTING_ID) > 0 : this.spellCastingTickCount > 0;
     }
 
-    public void setIsCastingSpell(SpellcasterIllager.IllagerSpell illagerSpell) {
-        this.currentSpell = illagerSpell;
-        this.entityData.set(DATA_SPELL_CASTING_ID, (byte)illagerSpell.id);
+    public void setIsCastingSpell(final SpellcasterIllager.IllagerSpell spell) {
+        this.currentSpell = spell;
+        this.entityData.set(DATA_SPELL_CASTING_ID, (byte)spell.id);
     }
 
     protected SpellcasterIllager.IllagerSpell getCurrentSpell() {
@@ -70,8 +70,8 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        super.customServerAiStep(serverLevel);
+    protected void customServerAiStep(final ServerLevel level) {
+        super.customServerAiStep(level);
         if (this.spellCastingTickCount > 0) {
             this.spellCastingTickCount--;
         }
@@ -81,22 +81,34 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     public void tick() {
         super.tick();
         if (this.level().isClientSide() && this.isCastingSpell()) {
-            SpellcasterIllager.IllagerSpell illagerSpell = this.getCurrentSpell();
-            float f = (float)illagerSpell.spellColor[0];
-            float g = (float)illagerSpell.spellColor[1];
-            float h = (float)illagerSpell.spellColor[2];
-            float i = this.yBodyRot * (float) (Math.PI / 180.0) + Mth.cos(this.tickCount * 0.6662F) * 0.25F;
-            float j = Mth.cos(i);
-            float k = Mth.sin(i);
-            double d = 0.6 * this.getScale();
-            double e = 1.8 * this.getScale();
+            SpellcasterIllager.IllagerSpell spell = this.getCurrentSpell();
+            float red = (float)spell.spellColor[0];
+            float green = (float)spell.spellColor[1];
+            float blue = (float)spell.spellColor[2];
+            float bodyAngle = this.yBodyRot * (float) (Math.PI / 180.0) + Mth.cos(this.tickCount * 0.6662F) * 0.25F;
+            float cos = Mth.cos(bodyAngle);
+            float sin = Mth.sin(bodyAngle);
+            double handDistance = 0.6 * this.getScale();
+            double handHeight = 1.8 * this.getScale();
             this.level()
                 .addParticle(
-                    ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, f, g, h), this.getX() + j * d, this.getY() + e, this.getZ() + k * d, 0.0, 0.0, 0.0
+                    ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, red, green, blue),
+                    this.getX() + cos * handDistance,
+                    this.getY() + handHeight,
+                    this.getZ() + sin * handDistance,
+                    0.0,
+                    0.0,
+                    0.0
                 );
             this.level()
                 .addParticle(
-                    ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, f, g, h), this.getX() - j * d, this.getY() + e, this.getZ() - k * d, 0.0, 0.0, 0.0
+                    ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, red, green, blue),
+                    this.getX() - cos * handDistance,
+                    this.getY() + handHeight,
+                    this.getZ() - sin * handDistance,
+                    0.0,
+                    0.0,
+                    0.0
                 );
         }
     }
@@ -115,19 +127,17 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         DISAPPEAR(4, 0.3, 0.3, 0.8),
         BLINDNESS(5, 0.1, 0.1, 0.2);
 
-        private static final IntFunction<SpellcasterIllager.IllagerSpell> BY_ID = ByIdMap.continuous(
-            illagerSpell -> illagerSpell.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
-        );
-        final int id;
-        final double[] spellColor;
+        private static final IntFunction<SpellcasterIllager.IllagerSpell> BY_ID = ByIdMap.continuous(e -> e.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        private final int id;
+        private final double[] spellColor;
 
-        IllagerSpell(final int i, final double d, final double e, final double f) {
-            this.id = i;
-            this.spellColor = new double[]{d, e, f};
+        IllagerSpell(final int id, final double red, final double green, final double blue) {
+            this.id = id;
+            this.spellColor = new double[]{red, green, blue};
         }
 
-        public static SpellcasterIllager.IllagerSpell byId(int i) {
-            return BY_ID.apply(i);
+        public static SpellcasterIllager.IllagerSpell byId(final int id) {
+            return BY_ID.apply(id);
         }
     }
 
@@ -168,8 +178,8 @@ public abstract class SpellcasterIllager extends AbstractIllager {
 
         @Override
         public boolean canUse() {
-            LivingEntity livingEntity = SpellcasterIllager.this.getTarget();
-            if (livingEntity == null || !livingEntity.isAlive()) {
+            LivingEntity target = SpellcasterIllager.this.getTarget();
+            if (target == null || !target.isAlive()) {
                 return false;
             } else {
                 return SpellcasterIllager.this.isCastingSpell() ? false : SpellcasterIllager.this.tickCount >= this.nextAttackTickCount;
@@ -178,8 +188,8 @@ public abstract class SpellcasterIllager extends AbstractIllager {
 
         @Override
         public boolean canContinueToUse() {
-            LivingEntity livingEntity = SpellcasterIllager.this.getTarget();
-            return livingEntity != null && livingEntity.isAlive() && this.attackWarmupDelay > 0;
+            LivingEntity target = SpellcasterIllager.this.getTarget();
+            return target != null && target.isAlive() && this.attackWarmupDelay > 0;
         }
 
         @Override
@@ -187,9 +197,9 @@ public abstract class SpellcasterIllager extends AbstractIllager {
             this.attackWarmupDelay = this.adjustedTickDelay(this.getCastWarmupTime());
             SpellcasterIllager.this.spellCastingTickCount = this.getCastingTime();
             this.nextAttackTickCount = SpellcasterIllager.this.tickCount + this.getCastingInterval();
-            SoundEvent soundEvent = this.getSpellPrepareSound();
-            if (soundEvent != null) {
-                SpellcasterIllager.this.playSound(soundEvent, 1.0F, 1.0F);
+            SoundEvent spellPrepareSound = this.getSpellPrepareSound();
+            if (spellPrepareSound != null) {
+                SpellcasterIllager.this.playSound(spellPrepareSound, 1.0F, 1.0F);
             }
 
             SpellcasterIllager.this.setIsCastingSpell(this.getSpell());

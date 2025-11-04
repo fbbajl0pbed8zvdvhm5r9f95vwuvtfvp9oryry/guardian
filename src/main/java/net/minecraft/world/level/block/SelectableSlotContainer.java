@@ -14,39 +14,39 @@ public interface SelectableSlotContainer {
 
     int getColumns();
 
-    default OptionalInt getHitSlot(BlockHitResult blockHitResult, Direction direction) {
-        return getRelativeHitCoordinatesForBlockFace(blockHitResult, direction).map(vec2 -> {
-            int i = getSection(1.0F - vec2.y, this.getRows());
-            int j = getSection(vec2.x, this.getColumns());
-            return OptionalInt.of(j + i * this.getColumns());
+    default OptionalInt getHitSlot(final BlockHitResult hitResult, final Direction blockFacing) {
+        return getRelativeHitCoordinatesForBlockFace(hitResult, blockFacing).map(hitCoords -> {
+            int row = getSection(1.0F - hitCoords.y, this.getRows());
+            int column = getSection(hitCoords.x, this.getColumns());
+            return OptionalInt.of(column + row * this.getColumns());
         }).orElseGet(OptionalInt::empty);
     }
 
-    private static Optional<Vec2> getRelativeHitCoordinatesForBlockFace(BlockHitResult blockHitResult, Direction direction) {
-        Direction direction2 = blockHitResult.getDirection();
-        if (direction != direction2) {
+    private static Optional<Vec2> getRelativeHitCoordinatesForBlockFace(final BlockHitResult hitResult, final Direction blockFacing) {
+        Direction hitDirection = hitResult.getDirection();
+        if (blockFacing != hitDirection) {
             return Optional.empty();
         }
 
-        BlockPos blockPos = blockHitResult.getBlockPos().relative(direction2);
-        Vec3 vec3 = blockHitResult.getLocation().subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        double d = vec3.x();
-        double e = vec3.y();
-        double f = vec3.z();
+        BlockPos hitBlockPos = hitResult.getBlockPos().relative(hitDirection);
+        Vec3 relativeHit = hitResult.getLocation().subtract(hitBlockPos.getX(), hitBlockPos.getY(), hitBlockPos.getZ());
+        double relativeX = relativeHit.x();
+        double relativeY = relativeHit.y();
+        double relativeZ = relativeHit.z();
 
-        return switch (direction2) {
-            case NORTH -> Optional.of(new Vec2((float)(1.0 - d), (float)e));
-            case SOUTH -> Optional.of(new Vec2((float)d, (float)e));
-            case WEST -> Optional.of(new Vec2((float)f, (float)e));
-            case EAST -> Optional.of(new Vec2((float)(1.0 - f), (float)e));
+        return switch (hitDirection) {
+            case NORTH -> Optional.of(new Vec2((float)(1.0 - relativeX), (float)relativeY));
+            case SOUTH -> Optional.of(new Vec2((float)relativeX, (float)relativeY));
+            case WEST -> Optional.of(new Vec2((float)relativeZ, (float)relativeY));
+            case EAST -> Optional.of(new Vec2((float)(1.0 - relativeZ), (float)relativeY));
             case DOWN, UP -> Optional.empty();
         };
     }
 
-    private static int getSection(float f, int i) {
-        float g = f * 16.0F;
-        float h = 16.0F / i;
-        return Mth.clamp(Mth.floor(g / h), 0, i - 1);
+    private static int getSection(final float relativeCoordinate, final int maxSections) {
+        float targetedPixel = relativeCoordinate * 16.0F;
+        float sectionSize = 16.0F / maxSections;
+        return Mth.clamp(Mth.floor(targetedPixel / sectionSize), 0, maxSections - 1);
     }
 }
 

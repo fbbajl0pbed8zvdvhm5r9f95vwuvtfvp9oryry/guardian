@@ -34,19 +34,19 @@ public interface HolderLookup<T> extends HolderGetter<T> {
         }
 
         @Override
-        <T> Optional<? extends HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey);
+        <T> Optional<? extends HolderLookup.RegistryLookup<T>> lookup(final ResourceKey<? extends Registry<? extends T>> key);
 
-        default <T> HolderLookup.RegistryLookup<T> lookupOrThrow(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-            return this.lookup(resourceKey).orElseThrow(() -> new IllegalStateException("Registry " + resourceKey.location() + " not found"));
+        default <T> HolderLookup.RegistryLookup<T> lookupOrThrow(final ResourceKey<? extends Registry<? extends T>> key) {
+            return this.lookup(key).orElseThrow(() -> new IllegalStateException("Registry " + key.identifier() + " not found"));
         }
 
-        default <V> RegistryOps<V> createSerializationContext(DynamicOps<V> dynamicOps) {
-            return RegistryOps.create(dynamicOps, this);
+        default <V> RegistryOps<V> createSerializationContext(final DynamicOps<V> parent) {
+            return RegistryOps.create(parent, this);
         }
 
-        static HolderLookup.Provider create(Stream<HolderLookup.RegistryLookup<?>> stream) {
-            final Map<ResourceKey<? extends Registry<?>>, HolderLookup.RegistryLookup<?>> map = stream.collect(
-                Collectors.toUnmodifiableMap(HolderLookup.RegistryLookup::key, registryLookup -> registryLookup)
+        static HolderLookup.Provider create(final Stream<HolderLookup.RegistryLookup<?>> lookups) {
+            final Map<ResourceKey<? extends Registry<?>>, HolderLookup.RegistryLookup<?>> map = lookups.collect(
+                Collectors.toUnmodifiableMap(HolderLookup.RegistryLookup::key, e -> e)
             );
             return new HolderLookup.Provider() {
                 @Override
@@ -55,8 +55,8 @@ public interface HolderLookup<T> extends HolderGetter<T> {
                 }
 
                 @Override
-                public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
-                    return Optional.ofNullable((HolderLookup.RegistryLookup<T>)map.get(resourceKey));
+                public <T> Optional<HolderLookup.RegistryLookup<T>> lookup(final ResourceKey<? extends Registry<? extends T>> key) {
+                    return Optional.ofNullable((HolderLookup.RegistryLookup<T>)map.get(key));
                 }
             };
         }
@@ -71,13 +71,11 @@ public interface HolderLookup<T> extends HolderGetter<T> {
 
         Lifecycle registryLifecycle();
 
-        default HolderLookup.RegistryLookup<T> filterFeatures(FeatureFlagSet featureFlagSet) {
-            return FeatureElement.FILTERED_REGISTRIES.contains(this.key())
-                ? this.filterElements(object -> ((FeatureElement)object).isEnabled(featureFlagSet))
-                : this;
+        default HolderLookup.RegistryLookup<T> filterFeatures(final FeatureFlagSet enabledFeatures) {
+            return FeatureElement.FILTERED_REGISTRIES.contains(this.key()) ? this.filterElements(t -> ((FeatureElement)t).isEnabled(enabledFeatures)) : this;
         }
 
-        default HolderLookup.RegistryLookup<T> filterElements(final Predicate<T> predicate) {
+        default HolderLookup.RegistryLookup<T> filterElements(final Predicate<T> filter) {
             return new HolderLookup.RegistryLookup.Delegate<T>() {
                 @Override
                 public HolderLookup.RegistryLookup<T> parent() {
@@ -85,13 +83,13 @@ public interface HolderLookup<T> extends HolderGetter<T> {
                 }
 
                 @Override
-                public Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey) {
-                    return this.parent().get(resourceKey).filter(reference -> predicate.test(reference.value()));
+                public Optional<Holder.Reference<T>> get(final ResourceKey<T> id) {
+                    return this.parent().get(id).filter(holder -> filter.test(holder.value()));
                 }
 
                 @Override
                 public Stream<Holder.Reference<T>> listElements() {
-                    return this.parent().listElements().filter(reference -> predicate.test(reference.value()));
+                    return this.parent().listElements().filter(e -> filter.test(e.value()));
                 }
             };
         }
@@ -110,8 +108,8 @@ public interface HolderLookup<T> extends HolderGetter<T> {
             }
 
             @Override
-            default Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey) {
-                return this.parent().get(resourceKey);
+            default Optional<Holder.Reference<T>> get(final ResourceKey<T> id) {
+                return this.parent().get(id);
             }
 
             @Override
@@ -120,8 +118,8 @@ public interface HolderLookup<T> extends HolderGetter<T> {
             }
 
             @Override
-            default Optional<HolderSet.Named<T>> get(TagKey<T> tagKey) {
-                return this.parent().get(tagKey);
+            default Optional<HolderSet.Named<T>> get(final TagKey<T> id) {
+                return this.parent().get(id);
             }
 
             @Override

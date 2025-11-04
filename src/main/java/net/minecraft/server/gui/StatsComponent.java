@@ -20,41 +20,45 @@ public class StatsComponent extends JComponent {
     private final MinecraftServer server;
     private final Timer timer;
 
-    public StatsComponent(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public StatsComponent(final MinecraftServer server) {
+        this.server = server;
         this.setPreferredSize(new Dimension(456, 246));
         this.setMinimumSize(new Dimension(456, 246));
         this.setMaximumSize(new Dimension(456, 246));
-        this.timer = new Timer(500, actionEvent -> this.tick());
+        this.timer = new Timer(500, event -> this.tick());
         this.timer.start();
         this.setBackground(Color.BLACK);
     }
 
     private void tick() {
-        long l = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
-        this.msgs[0] = "Memory use: " + l / 1024L / 1024L + " mb (" + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory() + "% free)";
+        long usedRam = Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory();
+        this.msgs[0] = "Memory use: "
+            + usedRam / 1024L / 1024L
+            + " mb ("
+            + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory()
+            + "% free)";
         this.msgs[1] = "Avg tick: " + DECIMAL_FORMAT.format((double)this.server.getAverageTickTimeNanos() / TimeUtil.NANOSECONDS_PER_MILLISECOND) + " ms";
-        this.values[this.vp++ & 0xFF] = (int)(l * 100L / Runtime.getRuntime().maxMemory());
+        this.values[this.vp++ & 0xFF] = (int)(usedRam * 100L / Runtime.getRuntime().maxMemory());
         this.repaint();
     }
 
     @Override
-    public void paint(Graphics graphics) {
-        graphics.setColor(new Color(16777215));
-        graphics.fillRect(0, 0, 456, 246);
+    public void paint(final Graphics g) {
+        g.setColor(new Color(16777215));
+        g.fillRect(0, 0, 456, 246);
 
-        for (int i = 0; i < 256; i++) {
-            int j = this.values[i + this.vp & 0xFF];
-            graphics.setColor(new Color(j + 28 << 16));
-            graphics.fillRect(i, 100 - j, 1, j);
+        for (int x = 0; x < 256; x++) {
+            int v = this.values[x + this.vp & 0xFF];
+            g.setColor(new Color(v + 28 << 16));
+            g.fillRect(x, 100 - v, 1, v);
         }
 
-        graphics.setColor(Color.BLACK);
+        g.setColor(Color.BLACK);
 
-        for (int k = 0; k < this.msgs.length; k++) {
-            String string = this.msgs[k];
-            if (string != null) {
-                graphics.drawString(string, 32, 116 + k * 16);
+        for (int i = 0; i < this.msgs.length; i++) {
+            String msg = this.msgs[i];
+            if (msg != null) {
+                g.drawString(msg, 32, 116 + i * 16);
             }
         }
     }

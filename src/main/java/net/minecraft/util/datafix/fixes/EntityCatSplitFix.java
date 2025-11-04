@@ -6,28 +6,28 @@ import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 
 public class EntityCatSplitFix extends SimpleEntityRenameFix {
-    public EntityCatSplitFix(Schema schema, boolean bl) {
-        super("EntityCatSplitFix", schema, bl);
+    public EntityCatSplitFix(final Schema outputSchema, final boolean changesType) {
+        super("EntityCatSplitFix", outputSchema, changesType);
     }
 
     @Override
-    protected Pair<String, Dynamic<?>> getNewNameAndTag(String string, Dynamic<?> dynamic) {
-        if (Objects.equals("minecraft:ocelot", string)) {
-            int i = dynamic.get("CatType").asInt(0);
-            if (i == 0) {
-                String string2 = dynamic.get("Owner").asString("");
-                String string3 = dynamic.get("OwnerUUID").asString("");
-                if (string2.length() > 0 || string3.length() > 0) {
-                    dynamic.set("Trusting", dynamic.createBoolean(true));
+    protected Pair<String, Dynamic<?>> getNewNameAndTag(final String name, Dynamic<?> tag) {
+        if (Objects.equals("minecraft:ocelot", name)) {
+            int type = tag.get("CatType").asInt(0);
+            if (type == 0) {
+                String ownerName = tag.get("Owner").asString("");
+                String ownerUUID = tag.get("OwnerUUID").asString("");
+                if (ownerName.length() > 0 || ownerUUID.length() > 0) {
+                    tag.set("Trusting", tag.createBoolean(true));
                 }
-            } else if (i > 0 && i < 4) {
-                dynamic = dynamic.set("CatType", dynamic.createInt(i));
-                dynamic = dynamic.set("OwnerUUID", dynamic.createString(dynamic.get("OwnerUUID").asString("")));
-                return Pair.of("minecraft:cat", dynamic);
+            } else if (type > 0 && type < 4) {
+                tag = tag.set("CatType", tag.createInt(type));
+                tag = tag.set("OwnerUUID", tag.createString(tag.get("OwnerUUID").asString("")));
+                return Pair.of("minecraft:cat", tag);
             }
         }
 
-        return Pair.of(string, dynamic);
+        return Pair.of(name, tag);
     }
 }
 

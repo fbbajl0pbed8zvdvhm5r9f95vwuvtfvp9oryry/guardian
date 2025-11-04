@@ -19,38 +19,33 @@ public class TransferCommand {
         Component.translatable("commands.transfer.error.no_players")
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("transfer")
                 .requires(Commands.hasPermission(Commands.LEVEL_ADMINS))
                 .then(
                     Commands.argument("hostname", StringArgumentType.string())
                         .executes(
-                            commandContext -> transfer(
-                                commandContext.getSource(),
-                                StringArgumentType.getString(commandContext, "hostname"),
-                                25565,
-                                List.of(commandContext.getSource().getPlayerOrException())
-                            )
+                            c -> transfer(c.getSource(), StringArgumentType.getString(c, "hostname"), 25565, List.of(c.getSource().getPlayerOrException()))
                         )
                         .then(
                             Commands.argument("port", IntegerArgumentType.integer(1, 65535))
                                 .executes(
-                                    commandContext -> transfer(
-                                        commandContext.getSource(),
-                                        StringArgumentType.getString(commandContext, "hostname"),
-                                        IntegerArgumentType.getInteger(commandContext, "port"),
-                                        List.of(commandContext.getSource().getPlayerOrException())
+                                    c -> transfer(
+                                        c.getSource(),
+                                        StringArgumentType.getString(c, "hostname"),
+                                        IntegerArgumentType.getInteger(c, "port"),
+                                        List.of(c.getSource().getPlayerOrException())
                                     )
                                 )
                                 .then(
                                     Commands.argument("players", EntityArgument.players())
                                         .executes(
-                                            commandContext -> transfer(
-                                                commandContext.getSource(),
-                                                StringArgumentType.getString(commandContext, "hostname"),
-                                                IntegerArgumentType.getInteger(commandContext, "port"),
-                                                EntityArgument.getPlayers(commandContext, "players")
+                                            c -> transfer(
+                                                c.getSource(),
+                                                StringArgumentType.getString(c, "hostname"),
+                                                IntegerArgumentType.getInteger(c, "port"),
+                                                EntityArgument.getPlayers(c, "players")
                                             )
                                         )
                                 )
@@ -59,24 +54,24 @@ public class TransferCommand {
         );
     }
 
-    private static int transfer(CommandSourceStack commandSourceStack, String string, int i, Collection<ServerPlayer> collection) throws CommandSyntaxException {
-        if (collection.isEmpty()) {
+    private static int transfer(final CommandSourceStack source, final String hostname, final int port, final Collection<ServerPlayer> players) throws CommandSyntaxException {
+        if (players.isEmpty()) {
             throw ERROR_NO_PLAYERS.create();
         }
 
-        for (ServerPlayer serverPlayer : collection) {
-            serverPlayer.connection.send(new ClientboundTransferPacket(string, i));
+        for (ServerPlayer player : players) {
+            player.connection.send(new ClientboundTransferPacket(hostname, port));
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.transfer.success.single", collection.iterator().next().getDisplayName(), string, i), true
+        if (players.size() == 1) {
+            source.sendSuccess(
+                () -> Component.translatable("commands.transfer.success.single", players.iterator().next().getDisplayName(), hostname, port), true
             );
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.transfer.success.multiple", collection.size(), string, i), true);
+            source.sendSuccess(() -> Component.translatable("commands.transfer.success.multiple", players.size(), hostname, port), true);
         }
 
-        return collection.size();
+        return players.size();
     }
 }
 

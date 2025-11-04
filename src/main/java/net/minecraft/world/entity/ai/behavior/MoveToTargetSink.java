@@ -27,7 +27,7 @@ public class MoveToTargetSink extends Behavior<Mob> {
         this(150, 250);
     }
 
-    public MoveToTargetSink(int i, int j) {
+    public MoveToTargetSink(final int minTimeout, final int maxTimeout) {
         super(
             ImmutableMap.of(
                 MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
@@ -37,102 +37,101 @@ public class MoveToTargetSink extends Behavior<Mob> {
                 MemoryModuleType.WALK_TARGET,
                 MemoryStatus.VALUE_PRESENT
             ),
-            i,
-            j
+            minTimeout,
+            maxTimeout
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Mob mob) {
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Mob body) {
         if (this.remainingCooldown > 0) {
             this.remainingCooldown--;
             return false;
         }
 
-        Brain<?> brain = mob.getBrain();
+        Brain<?> brain = body.getBrain();
         WalkTarget walkTarget = brain.getMemory(MemoryModuleType.WALK_TARGET).get();
-        boolean bl = this.reachedTarget(mob, walkTarget);
-        if (!bl && this.tryComputePath(mob, walkTarget, serverLevel.getGameTime())) {
+        boolean reachedTarget = this.reachedTarget(body, walkTarget);
+        if (!reachedTarget && this.tryComputePath(body, walkTarget, level.getGameTime())) {
             this.lastTargetPos = walkTarget.getTarget().currentBlockPosition();
             return true;
         }
 
         brain.eraseMemory(MemoryModuleType.WALK_TARGET);
-        if (bl) {
+        if (reachedTarget) {
             brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         }
 
         return false;
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Mob mob, long l) {
+    protected boolean canStillUse(final ServerLevel level, final Mob body, final long timestamp) {
         if (this.path != null && this.lastTargetPos != null) {
-            Optional<WalkTarget> optional = mob.getBrain().getMemory(MemoryModuleType.WALK_TARGET);
-            boolean bl = optional.map(MoveToTargetSink::isWalkTargetSpectator).orElse(false);
-            PathNavigation pathNavigation = mob.getNavigation();
-            return !pathNavigation.isDone() && optional.isPresent() && !this.reachedTarget(mob, optional.get()) && !bl;
+            Optional<WalkTarget> walkTarget = body.getBrain().getMemory(MemoryModuleType.WALK_TARGET);
+            boolean isSpectator = walkTarget.map(MoveToTargetSink::isWalkTargetSpectator).orElse(false);
+            PathNavigation navigation = body.getNavigation();
+            return !navigation.isDone() && walkTarget.isPresent() && !this.reachedTarget(body, walkTarget.get()) && !isSpectator;
         } else {
             return false;
         }
     }
 
-    protected void stop(ServerLevel serverLevel, Mob mob, long l) {
-        if (mob.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)
-            && !this.reachedTarget(mob, mob.getBrain().getMemory(MemoryModuleType.WALK_TARGET).get())
-            && mob.getNavigation().isStuck()) {
-            this.remainingCooldown = serverLevel.getRandom().nextInt(40);
+    protected void stop(final ServerLevel level, final Mob body, final long timestamp) {
+        if (body.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)
+            && !this.reachedTarget(body, body.getBrain().getMemory(MemoryModuleType.WALK_TARGET).get())
+            && body.getNavigation().isStuck()) {
+            this.remainingCooldown = level.getRandom().nextInt(40);
         }
 
-        mob.getNavigation().stop();
-        mob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        mob.getBrain().eraseMemory(MemoryModuleType.PATH);
+        body.getNavigation().stop();
+        body.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        body.getBrain().eraseMemory(MemoryModuleType.PATH);
         this.path = null;
     }
 
-    protected void start(ServerLevel serverLevel, Mob mob, long l) {
-        mob.getBrain().setMemory(MemoryModuleType.PATH, this.path);
-        mob.getNavigation().moveTo(this.path, this.speedModifier);
+    protected void start(final ServerLevel level, final Mob body, final long timestamp) {
+        body.getBrain().setMemory(MemoryModuleType.PATH, this.path);
+        body.getNavigation().moveTo(this.path, this.speedModifier);
     }
 
-    protected void tick(ServerLevel serverLevel, Mob mob, long l) {
-        Path path = mob.getNavigation().getPath();
-        Brain<?> brain = mob.getBrain();
-        if (this.path != path) {
-            this.path = path;
-            brain.setMemory(MemoryModuleType.PATH, path);
+    protected void tick(final ServerLevel level, final Mob body, final long timestamp) {
+        Path newPath = body.getNavigation().getPath();
+        Brain<?> brain = body.getBrain();
+        if (this.path != newPath) {
+            this.path = newPath;
+            brain.setMemory(MemoryModuleType.PATH, newPath);
         }
 
-        if (path != null && this.lastTargetPos != null) {
+        if (newPath != null && this.lastTargetPos != null) {
             WalkTarget walkTarget = brain.getMemory(MemoryModuleType.WALK_TARGET).get();
-            if (walkTarget.getTarget().currentBlockPosition().distSqr(this.lastTargetPos) > 4.0
-                && this.tryComputePath(mob, walkTarget, serverLevel.getGameTime())) {
+            if (walkTarget.getTarget().currentBlockPosition().distSqr(this.lastTargetPos) > 4.0 && this.tryComputePath(body, walkTarget, level.getGameTime())) {
                 this.lastTargetPos = walkTarget.getTarget().currentBlockPosition();
-                this.start(serverLevel, mob, l);
+                this.start(level, body, timestamp);
             }
         }
     }
 
-    private boolean tryComputePath(Mob mob, WalkTarget walkTarget, long l) {
-        BlockPos blockPos = walkTarget.getTarget().currentBlockPosition();
-        this.path = mob.getNavigation().createPath(blockPos, 0);
+    private boolean tryComputePath(final Mob body, final WalkTarget walkTarget, final long timestamp) {
+        BlockPos targetPos = walkTarget.getTarget().currentBlockPosition();
+        this.path = body.getNavigation().createPath(targetPos, 0);
         this.speedModifier = walkTarget.getSpeedModifier();
-        Brain<?> brain = mob.getBrain();
-        if (this.reachedTarget(mob, walkTarget)) {
+        Brain<?> brain = body.getBrain();
+        if (this.reachedTarget(body, walkTarget)) {
             brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         } else {
-            boolean bl = this.path != null && this.path.canReach();
-            if (bl) {
+            boolean canReach = this.path != null && this.path.canReach();
+            if (canReach) {
                 brain.eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
             } else if (!brain.hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)) {
-                brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, l);
+                brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, timestamp);
             }
 
             if (this.path != null) {
                 return true;
             }
 
-            Vec3 vec3 = DefaultRandomPos.getPosTowards((PathfinderMob)mob, 10, 7, Vec3.atBottomCenterOf(blockPos), (float) (Math.PI / 2));
-            if (vec3 != null) {
-                this.path = mob.getNavigation().createPath(vec3.x, vec3.y, vec3.z, 0);
+            Vec3 partialStep = DefaultRandomPos.getPosTowards((PathfinderMob)body, 10, 7, Vec3.atBottomCenterOf(targetPos), (float) (Math.PI / 2));
+            if (partialStep != null) {
+                this.path = body.getNavigation().createPath(partialStep.x, partialStep.y, partialStep.z, 0);
                 return this.path != null;
             }
         }
@@ -140,11 +139,11 @@ public class MoveToTargetSink extends Behavior<Mob> {
         return false;
     }
 
-    private boolean reachedTarget(Mob mob, WalkTarget walkTarget) {
-        return walkTarget.getTarget().currentBlockPosition().distManhattan(mob.blockPosition()) <= walkTarget.getCloseEnoughDist();
+    private boolean reachedTarget(final Mob body, final WalkTarget walkTarget) {
+        return walkTarget.getTarget().currentBlockPosition().distManhattan(body.blockPosition()) <= walkTarget.getCloseEnoughDist();
     }
 
-    private static boolean isWalkTargetSpectator(WalkTarget walkTarget) {
+    private static boolean isWalkTargetSpectator(final WalkTarget walkTarget) {
         return walkTarget.getTarget() instanceof EntityTracker entityTracker ? entityTracker.getEntity().isSpectator() : false;
     }
 }

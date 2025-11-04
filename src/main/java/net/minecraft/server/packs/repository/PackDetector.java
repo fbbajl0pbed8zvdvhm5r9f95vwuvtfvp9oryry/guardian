@@ -14,44 +14,44 @@ import org.jspecify.annotations.Nullable;
 public abstract class PackDetector<T> {
     private final DirectoryValidator validator;
 
-    protected PackDetector(DirectoryValidator directoryValidator) {
-        this.validator = directoryValidator;
+    protected PackDetector(final DirectoryValidator validator) {
+        this.validator = validator;
     }
 
-    public @Nullable T detectPackResources(Path path, List<ForbiddenSymlinkInfo> list) throws IOException {
-        Path path2 = path;
+    public @Nullable T detectPackResources(final Path content, final List<ForbiddenSymlinkInfo> issues) throws IOException {
+        Path targetContext = content;
 
-        BasicFileAttributes basicFileAttributes;
+        BasicFileAttributes attributes;
         try {
-            basicFileAttributes = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
-        } catch (NoSuchFileException noSuchFileException) {
+            attributes = Files.readAttributes(content, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        } catch (NoSuchFileException e) {
             return null;
         }
 
-        if (basicFileAttributes.isSymbolicLink()) {
-            this.validator.validateSymlink(path, list);
-            if (!list.isEmpty()) {
+        if (attributes.isSymbolicLink()) {
+            this.validator.validateSymlink(content, issues);
+            if (!issues.isEmpty()) {
                 return null;
             }
 
-            path2 = Files.readSymbolicLink(path);
-            basicFileAttributes = Files.readAttributes(path2, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+            targetContext = Files.readSymbolicLink(content);
+            attributes = Files.readAttributes(targetContext, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         }
 
-        if (basicFileAttributes.isDirectory()) {
-            this.validator.validateKnownDirectory(path2, list);
-            if (!list.isEmpty()) {
+        if (attributes.isDirectory()) {
+            this.validator.validateKnownDirectory(targetContext, issues);
+            if (!issues.isEmpty()) {
                 return null;
             } else {
-                return !Files.isRegularFile(path2.resolve("pack.mcmeta")) ? null : this.createDirectoryPack(path2);
+                return !Files.isRegularFile(targetContext.resolve("pack.mcmeta")) ? null : this.createDirectoryPack(targetContext);
             }
         } else {
-            return basicFileAttributes.isRegularFile() && path2.getFileName().toString().endsWith(".zip") ? this.createZipPack(path2) : null;
+            return attributes.isRegularFile() && targetContext.getFileName().toString().endsWith(".zip") ? this.createZipPack(targetContext) : null;
         }
     }
 
-    protected abstract @Nullable T createZipPack(Path path) throws IOException;
+    protected abstract @Nullable T createZipPack(final Path content) throws IOException;
 
-    protected abstract @Nullable T createDirectoryPack(Path path) throws IOException;
+    protected abstract @Nullable T createDirectoryPack(final Path content) throws IOException;
 }
 

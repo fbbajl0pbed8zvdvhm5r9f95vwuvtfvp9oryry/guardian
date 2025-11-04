@@ -20,23 +20,23 @@ public interface CaveVines {
     VoxelShape SHAPE = Block.column(14.0, 0.0, 16.0);
     BooleanProperty BERRIES = BlockStateProperties.BERRIES;
 
-    static InteractionResult use(Entity entity, BlockState blockState, Level level, BlockPos blockPos) {
-        if (blockState.getValue(BERRIES)) {
+    static InteractionResult use(final Entity sourceEntity, final BlockState state, final Level level, final BlockPos pos) {
+        if (state.getValue(BERRIES)) {
             if (level instanceof ServerLevel serverLevel) {
                 Block.dropFromBlockInteractLootTable(
                     serverLevel,
                     BuiltInLootTables.HARVEST_CAVE_VINE,
-                    blockState,
-                    level.getBlockEntity(blockPos),
+                    state,
+                    level.getBlockEntity(pos),
                     null,
-                    entity,
-                    (serverLevelx, itemStack) -> Block.popResource(serverLevelx, blockPos, itemStack)
+                    sourceEntity,
+                    (serverlvl, itemStack) -> Block.popResource(serverlvl, pos, itemStack)
                 );
-                float f = Mth.randomBetween(serverLevel.random, 0.8F, 1.2F);
-                serverLevel.playSound(null, blockPos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
-                BlockState blockState2 = blockState.setValue(BERRIES, false);
-                serverLevel.setBlock(blockPos, blockState2, 2);
-                serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(entity, blockState2));
+                float pitch = Mth.randomBetween(serverLevel.random, 0.8F, 1.2F);
+                serverLevel.playSound(null, pos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, pitch);
+                BlockState newState = state.setValue(BERRIES, false);
+                serverLevel.setBlock(pos, newState, 2);
+                serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(sourceEntity, newState));
             }
 
             return InteractionResult.SUCCESS;
@@ -45,12 +45,12 @@ public interface CaveVines {
         }
     }
 
-    static boolean hasGlowBerries(BlockState blockState) {
-        return blockState.hasProperty(BERRIES) && blockState.getValue(BERRIES);
+    static boolean hasGlowBerries(final BlockState state) {
+        return state.hasProperty(BERRIES) && state.getValue(BERRIES);
     }
 
-    static ToIntFunction<BlockState> emission(int i) {
-        return blockState -> blockState.getValue(BlockStateProperties.BERRIES) ? i : 0;
+    static ToIntFunction<BlockState> emission(final int lightEmission) {
+        return state -> state.getValue(BlockStateProperties.BERRIES) ? lightEmission : 0;
     }
 }
 

@@ -13,28 +13,28 @@ import net.minecraft.util.datafix.schemas.NamespacedSchema;
 public abstract class ItemRenameFix extends DataFix {
     private final String name;
 
-    public ItemRenameFix(Schema schema, String string) {
-        super(schema, false);
-        this.name = string;
+    public ItemRenameFix(final Schema outputSchema, final String name) {
+        super(outputSchema, false);
+        this.name = name;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        Type<Pair<String, String>> type = DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString());
-        if (!Objects.equals(this.getInputSchema().getType(References.ITEM_NAME), type)) {
+        Type<Pair<String, String>> itemNameType = DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString());
+        if (!Objects.equals(this.getInputSchema().getType(References.ITEM_NAME), itemNameType)) {
             throw new IllegalStateException("item name type is not what was expected.");
         } else {
-            return this.fixTypeEverywhere(this.name, type, dynamicOps -> pair -> pair.mapSecond(this::fixItem));
+            return this.fixTypeEverywhere(this.name, itemNameType, ops -> input -> input.mapSecond(this::fixItem));
         }
     }
 
-    protected abstract String fixItem(String string);
+    protected abstract String fixItem(final String item);
 
-    public static DataFix create(Schema schema, String string, final Function<String, String> function) {
-        return new ItemRenameFix(schema, string) {
+    public static DataFix create(final Schema outputSchema, final String name, final Function<String, String> fixItem) {
+        return new ItemRenameFix(outputSchema, name) {
             @Override
-            protected String fixItem(String string) {
-                return function.apply(string);
+            protected String fixItem(final String item) {
+                return fixItem.apply(item);
             }
         };
     }

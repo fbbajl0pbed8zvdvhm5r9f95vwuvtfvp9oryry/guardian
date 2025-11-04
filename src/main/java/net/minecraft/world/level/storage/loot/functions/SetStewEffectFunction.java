@@ -9,9 +9,9 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.List;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
@@ -23,27 +23,25 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProvider;
 import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
 
 public class SetStewEffectFunction extends LootItemConditionalFunction {
-    private static final Codec<List<SetStewEffectFunction.EffectEntry>> EFFECTS_LIST = SetStewEffectFunction.EffectEntry.CODEC.listOf().validate(list -> {
-        Set<Holder<MobEffect>> set = new ObjectOpenHashSet<>();
+    private static final Codec<List<SetStewEffectFunction.EffectEntry>> EFFECTS_LIST = SetStewEffectFunction.EffectEntry.CODEC.listOf().validate(entries -> {
+        Set<Holder<MobEffect>> seenEffects = new ObjectOpenHashSet<>();
 
-        for (SetStewEffectFunction.EffectEntry effectEntry : list) {
-            if (!set.add(effectEntry.effect())) {
-                return DataResult.error(() -> "Encountered duplicate mob effect: '" + effectEntry.effect() + "'");
+        for (SetStewEffectFunction.EffectEntry entry : entries) {
+            if (!seenEffects.add(entry.effect())) {
+                return DataResult.error(() -> "Encountered duplicate mob effect: '" + entry.effect() + "'");
             }
         }
 
-        return DataResult.success(list);
+        return DataResult.success(entries);
     });
     public static final MapCodec<SetStewEffectFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(EFFECTS_LIST.optionalFieldOf("effects", List.of()).forGetter(setStewEffectFunction -> setStewEffectFunction.effects))
-            .apply(instance, SetStewEffectFunction::new)
+        i -> commonFields(i).and(EFFECTS_LIST.optionalFieldOf("effects", List.of()).forGetter(f -> f.effects)).apply(i, SetStewEffectFunction::new)
     );
     private final List<SetStewEffectFunction.EffectEntry> effects;
 
-    SetStewEffectFunction(List<LootItemCondition> list, List<SetStewEffectFunction.EffectEntry> list2) {
-        super(list);
-        this.effects = list2;
+    private SetStewEffectFunction(final List<LootItemCondition> predicates, final List<SetStewEffectFunction.EffectEntry> effects) {
+        super(predicates);
+        this.effects = effects;
     }
 
     @Override
@@ -53,24 +51,21 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return this.effects
-            .stream()
-            .flatMap(effectEntry -> effectEntry.duration().getReferencedContextParams().stream())
-            .collect(ImmutableSet.toImmutableSet());
+        return this.effects.stream().flatMap(p -> p.duration().getReferencedContextParams().stream()).collect(ImmutableSet.toImmutableSet());
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         if (itemStack.is(Items.SUSPICIOUS_STEW) && !this.effects.isEmpty()) {
-            SetStewEffectFunction.EffectEntry effectEntry = Util.getRandom(this.effects, lootContext.getRandom());
-            Holder<MobEffect> holder = effectEntry.effect();
-            int i = effectEntry.duration().getInt(lootContext);
-            if (!holder.value().isInstantenous()) {
-                i *= 20;
+            SetStewEffectFunction.EffectEntry entry = Util.getRandom(this.effects, context.getRandom());
+            Holder<MobEffect> effect = entry.effect();
+            int duration = entry.duration().getInt(context);
+            if (!effect.value().isInstantenous()) {
+                duration *= 20;
             }
 
-            SuspiciousStewEffects.Entry entry = new SuspiciousStewEffects.Entry(holder, i);
-            itemStack.update(DataComponents.SUSPICIOUS_STEW_EFFECTS, SuspiciousStewEffects.EMPTY, entry, SuspiciousStewEffects::withEffectAdded);
+            SuspiciousStewEffects.Entry newEntry = new SuspiciousStewEffects.Entry(effect, duration);
+            itemStack.update(DataComponents.SUSPICIOUS_STEW_EFFECTS, SuspiciousStewEffects.EMPTY, newEntry, SuspiciousStewEffects::withEffectAdded);
             return itemStack;
         } else {
             return itemStack;
@@ -88,8 +83,8 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
             return this;
         }
 
-        public SetStewEffectFunction.Builder withEffect(Holder<MobEffect> holder, NumberProvider numberProvider) {
-            this.effects.add(new SetStewEffectFunction.EffectEntry(holder, numberProvider));
+        public SetStewEffectFunction.Builder withEffect(final Holder<MobEffect> effect, final NumberProvider duration) {
+            this.effects.add(new SetStewEffectFunction.EffectEntry(effect, duration));
             return this;
         }
 
@@ -99,13 +94,13 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
         }
     }
 
-    record EffectEntry(Holder<MobEffect> effect, NumberProvider duration) {
+    private record EffectEntry(Holder<MobEffect> effect, NumberProvider duration) {
         public static final Codec<SetStewEffectFunction.EffectEntry> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     MobEffect.CODEC.fieldOf("type").forGetter(SetStewEffectFunction.EffectEntry::effect),
                     NumberProviders.CODEC.fieldOf("duration").forGetter(SetStewEffectFunction.EffectEntry::duration)
                 )
-                .apply(instance, SetStewEffectFunction.EffectEntry::new)
+                .apply(i, SetStewEffectFunction.EffectEntry::new)
         );
     }
 }

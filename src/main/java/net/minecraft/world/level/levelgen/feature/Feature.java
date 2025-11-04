@@ -160,59 +160,56 @@ public abstract class Feature<FC extends FeatureConfiguration> {
     public static final Feature<SculkPatchConfiguration> SCULK_PATCH = register("sculk_patch", new SculkPatchFeature(SculkPatchConfiguration.CODEC));
     private final MapCodec<ConfiguredFeature<FC, Feature<FC>>> configuredCodec;
 
-    private static <C extends FeatureConfiguration, F extends Feature<C>> F register(String string, F feature) {
-        return Registry.register(BuiltInRegistries.FEATURE, string, feature);
+    private static <C extends FeatureConfiguration, F extends Feature<C>> F register(final String name, final F feature) {
+        return Registry.register(BuiltInRegistries.FEATURE, name, feature);
     }
 
-    public Feature(Codec<FC> codec) {
-        this.configuredCodec = codec.fieldOf("config")
-            .xmap(featureConfiguration -> new ConfiguredFeature<>(this, (FC)featureConfiguration), ConfiguredFeature::config);
+    public Feature(final Codec<FC> codec) {
+        this.configuredCodec = codec.fieldOf("config").xmap(c -> new ConfiguredFeature<>(this, (FC)c), ConfiguredFeature::config);
     }
 
     public MapCodec<ConfiguredFeature<FC, Feature<FC>>> configuredCodec() {
         return this.configuredCodec;
     }
 
-    protected void setBlock(LevelWriter levelWriter, BlockPos blockPos, BlockState blockState) {
-        levelWriter.setBlock(blockPos, blockState, 3);
+    protected void setBlock(final LevelWriter level, final BlockPos pos, final BlockState blockState) {
+        level.setBlock(pos, blockState, 3);
     }
 
-    public static Predicate<BlockState> isReplaceable(TagKey<Block> tagKey) {
-        return blockState -> !blockState.is(tagKey);
+    public static Predicate<BlockState> isReplaceable(final TagKey<Block> cannotReplaceTag) {
+        return s -> !s.is(cannotReplaceTag);
     }
 
-    protected void safeSetBlock(WorldGenLevel worldGenLevel, BlockPos blockPos, BlockState blockState, Predicate<BlockState> predicate) {
-        if (predicate.test(worldGenLevel.getBlockState(blockPos))) {
-            worldGenLevel.setBlock(blockPos, blockState, 2);
+    protected void safeSetBlock(final WorldGenLevel level, final BlockPos pos, final BlockState state, final Predicate<BlockState> canReplace) {
+        if (canReplace.test(level.getBlockState(pos))) {
+            level.setBlock(pos, state, 2);
         }
     }
 
-    public abstract boolean place(FeaturePlaceContext<FC> featurePlaceContext);
+    public abstract boolean place(final FeaturePlaceContext<FC> context);
 
-    public boolean place(FC featureConfiguration, WorldGenLevel worldGenLevel, ChunkGenerator chunkGenerator, RandomSource randomSource, BlockPos blockPos) {
-        return worldGenLevel.ensureCanWrite(blockPos)
-            ? this.place(new FeaturePlaceContext<>(Optional.empty(), worldGenLevel, chunkGenerator, randomSource, blockPos, featureConfiguration))
-            : false;
+    public boolean place(final FC config, final WorldGenLevel level, final ChunkGenerator chunkGenerator, final RandomSource random, final BlockPos origin) {
+        return level.ensureCanWrite(origin) ? this.place(new FeaturePlaceContext<>(Optional.empty(), level, chunkGenerator, random, origin, config)) : false;
     }
 
-    protected static boolean isStone(BlockState blockState) {
-        return blockState.is(BlockTags.BASE_STONE_OVERWORLD);
+    protected static boolean isStone(final BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD);
     }
 
-    public static boolean isDirt(BlockState blockState) {
-        return blockState.is(BlockTags.DIRT);
+    public static boolean isDirt(final BlockState state) {
+        return state.is(BlockTags.DIRT);
     }
 
-    public static boolean isGrassOrDirt(LevelSimulatedReader levelSimulatedReader, BlockPos blockPos) {
-        return levelSimulatedReader.isStateAtPosition(blockPos, Feature::isDirt);
+    public static boolean isGrassOrDirt(final LevelSimulatedReader level, final BlockPos pos) {
+        return level.isStateAtPosition(pos, Feature::isDirt);
     }
 
-    public static boolean checkNeighbors(Function<BlockPos, BlockState> function, BlockPos blockPos, Predicate<BlockState> predicate) {
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public static boolean checkNeighbors(final Function<BlockPos, BlockState> blockGetter, final BlockPos pos, final Predicate<BlockState> predicate) {
+        BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
 
         for (Direction direction : Direction.values()) {
-            mutableBlockPos.setWithOffset(blockPos, direction);
-            if (predicate.test(function.apply(mutableBlockPos))) {
+            neighborPos.setWithOffset(pos, direction);
+            if (predicate.test(blockGetter.apply(neighborPos))) {
                 return true;
             }
         }
@@ -220,20 +217,20 @@ public abstract class Feature<FC extends FeatureConfiguration> {
         return false;
     }
 
-    public static boolean isAdjacentToAir(Function<BlockPos, BlockState> function, BlockPos blockPos) {
-        return checkNeighbors(function, blockPos, BlockBehaviour.BlockStateBase::isAir);
+    public static boolean isAdjacentToAir(final Function<BlockPos, BlockState> blockGetter, final BlockPos pos) {
+        return checkNeighbors(blockGetter, pos, BlockBehaviour.BlockStateBase::isAir);
     }
 
-    protected void markAboveForPostProcessing(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+    protected void markAboveForPostProcessing(final WorldGenLevel level, final BlockPos placePos) {
+        BlockPos.MutableBlockPos pos = placePos.mutable();
 
         for (int i = 0; i < 2; i++) {
-            mutableBlockPos.move(Direction.UP);
-            if (worldGenLevel.getBlockState(mutableBlockPos).isAir()) {
+            pos.move(Direction.UP);
+            if (level.getBlockState(pos).isAir()) {
                 return;
             }
 
-            worldGenLevel.getChunk(mutableBlockPos).markPosForPostprocessing(mutableBlockPos);
+            level.getChunk(pos).markPosForPostprocessing(pos);
         }
     }
 }

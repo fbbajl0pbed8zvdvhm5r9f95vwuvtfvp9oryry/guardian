@@ -21,9 +21,9 @@ public abstract class OptionsSubScreen extends Screen {
     protected @Nullable OptionsList list;
     public final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
-    public OptionsSubScreen(Screen screen, Options options, Component component) {
-        super(component);
-        this.lastScreen = screen;
+    public OptionsSubScreen(final Screen lastScreen, final Options options, final Component title) {
+        super(title);
+        this.lastScreen = lastScreen;
         this.options = options;
     }
 
@@ -32,8 +32,8 @@ public abstract class OptionsSubScreen extends Screen {
         this.addTitle();
         this.addContents();
         this.addFooter();
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }
@@ -79,9 +79,9 @@ public abstract class OptionsSubScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    public void resetOption(OptionInstance<?> optionInstance) {
+    public void resetOption(final OptionInstance<?> option) {
         if (this.list != null) {
-            this.list.resetOption(optionInstance);
+            this.list.resetOption(option);
         }
     }
 }

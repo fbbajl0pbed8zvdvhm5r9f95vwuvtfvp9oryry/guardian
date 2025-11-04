@@ -4,7 +4,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import org.jspecify.annotations.Nullable;
 
@@ -14,44 +14,44 @@ public class ClientboundStopSoundPacket implements Packet<ClientGamePacketListen
     );
     private static final int HAS_SOURCE = 1;
     private static final int HAS_SOUND = 2;
-    private final @Nullable ResourceLocation name;
+    private final @Nullable Identifier name;
     private final @Nullable SoundSource source;
 
-    public ClientboundStopSoundPacket(@Nullable ResourceLocation resourceLocation, @Nullable SoundSource soundSource) {
-        this.name = resourceLocation;
-        this.source = soundSource;
+    public ClientboundStopSoundPacket(final @Nullable Identifier name, final @Nullable SoundSource source) {
+        this.name = name;
+        this.source = source;
     }
 
-    private ClientboundStopSoundPacket(FriendlyByteBuf friendlyByteBuf) {
-        int i = friendlyByteBuf.readByte();
-        if ((i & 1) > 0) {
-            this.source = friendlyByteBuf.readEnum(SoundSource.class);
+    private ClientboundStopSoundPacket(final FriendlyByteBuf input) {
+        int flags = input.readByte();
+        if ((flags & 1) > 0) {
+            this.source = input.readEnum(SoundSource.class);
         } else {
             this.source = null;
         }
 
-        if ((i & 2) > 0) {
-            this.name = friendlyByteBuf.readResourceLocation();
+        if ((flags & 2) > 0) {
+            this.name = input.readIdentifier();
         } else {
             this.name = null;
         }
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
+    private void write(final FriendlyByteBuf output) {
         if (this.source != null) {
             if (this.name != null) {
-                friendlyByteBuf.writeByte(3);
-                friendlyByteBuf.writeEnum(this.source);
-                friendlyByteBuf.writeResourceLocation(this.name);
+                output.writeByte(3);
+                output.writeEnum(this.source);
+                output.writeIdentifier(this.name);
             } else {
-                friendlyByteBuf.writeByte(1);
-                friendlyByteBuf.writeEnum(this.source);
+                output.writeByte(1);
+                output.writeEnum(this.source);
             }
         } else if (this.name != null) {
-            friendlyByteBuf.writeByte(2);
-            friendlyByteBuf.writeResourceLocation(this.name);
+            output.writeByte(2);
+            output.writeIdentifier(this.name);
         } else {
-            friendlyByteBuf.writeByte(0);
+            output.writeByte(0);
         }
     }
 
@@ -60,11 +60,11 @@ public class ClientboundStopSoundPacket implements Packet<ClientGamePacketListen
         return GamePacketTypes.CLIENTBOUND_STOP_SOUND;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleStopSoundEvent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleStopSoundEvent(this);
     }
 
-    public @Nullable ResourceLocation getName() {
+    public @Nullable Identifier getName() {
         return this.name;
     }
 

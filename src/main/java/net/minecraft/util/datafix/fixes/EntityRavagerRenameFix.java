@@ -10,13 +10,13 @@ public class EntityRavagerRenameFix extends SimplestEntityRenameFix {
         .put("minecraft:illager_beast_spawn_egg", "minecraft:ravager_spawn_egg")
         .build();
 
-    public EntityRavagerRenameFix(Schema schema, boolean bl) {
-        super("EntityRavagerRenameFix", schema, bl);
+    public EntityRavagerRenameFix(final Schema outputSchema, final boolean changesType) {
+        super("EntityRavagerRenameFix", outputSchema, changesType);
     }
 
     @Override
-    protected String rename(String string) {
-        return Objects.equals("minecraft:illager_beast", string) ? "minecraft:ravager" : string;
+    protected String rename(final String name) {
+        return Objects.equals("minecraft:illager_beast", name) ? "minecraft:ravager" : name;
     }
 }
 

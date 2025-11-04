@@ -23,55 +23,55 @@ public class Vec2Argument implements ArgumentType<Coordinates> {
     public static final SimpleCommandExceptionType ERROR_NOT_COMPLETE = new SimpleCommandExceptionType(Component.translatable("argument.pos2d.incomplete"));
     private final boolean centerCorrect;
 
-    public Vec2Argument(boolean bl) {
-        this.centerCorrect = bl;
+    public Vec2Argument(final boolean centerCorrect) {
+        this.centerCorrect = centerCorrect;
     }
 
     public static Vec2Argument vec2() {
         return new Vec2Argument(true);
     }
 
-    public static Vec2Argument vec2(boolean bl) {
-        return new Vec2Argument(bl);
+    public static Vec2Argument vec2(final boolean centerCorrect) {
+        return new Vec2Argument(centerCorrect);
     }
 
-    public static Vec2 getVec2(CommandContext<CommandSourceStack> commandContext, String string) {
-        Vec3 vec3 = commandContext.getArgument(string, Coordinates.class).getPosition(commandContext.getSource());
+    public static Vec2 getVec2(final CommandContext<CommandSourceStack> context, final String name) {
+        Vec3 vec3 = context.getArgument(name, Coordinates.class).getPosition(context.getSource());
         return new Vec2((float)vec3.x, (float)vec3.z);
     }
 
-    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        if (!stringReader.canRead()) {
-            throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+    public Coordinates parse(final StringReader reader) throws CommandSyntaxException {
+        int start = reader.getCursor();
+        if (!reader.canRead()) {
+            throw ERROR_NOT_COMPLETE.createWithContext(reader);
         } else {
-            WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(stringReader, this.centerCorrect);
-            if (stringReader.canRead() && stringReader.peek() == ' ') {
-                stringReader.skip();
-                WorldCoordinate worldCoordinate2 = WorldCoordinate.parseDouble(stringReader, this.centerCorrect);
-                return new WorldCoordinates(worldCoordinate, new WorldCoordinate(true, 0.0), worldCoordinate2);
+            WorldCoordinate x = WorldCoordinate.parseDouble(reader, this.centerCorrect);
+            if (reader.canRead() && reader.peek() == ' ') {
+                reader.skip();
+                WorldCoordinate z = WorldCoordinate.parseDouble(reader, this.centerCorrect);
+                return new WorldCoordinates(x, new WorldCoordinate(true, 0.0), z);
             } else {
-                stringReader.setCursor(i);
-                throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+                reader.setCursor(start);
+                throw ERROR_NOT_COMPLETE.createWithContext(reader);
             }
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        if (!(commandContext.getSource() instanceof SharedSuggestionProvider)) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        if (!(context.getSource() instanceof SharedSuggestionProvider)) {
             return Suggestions.empty();
         }
 
-        String string = suggestionsBuilder.getRemaining();
-        Collection<SharedSuggestionProvider.TextCoordinates> collection;
-        if (!string.isEmpty() && string.charAt(0) == '^') {
-            collection = Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL);
+        String remainder = builder.getRemaining();
+        Collection<SharedSuggestionProvider.TextCoordinates> suggestedCoordinates;
+        if (!remainder.isEmpty() && remainder.charAt(0) == '^') {
+            suggestedCoordinates = Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL);
         } else {
-            collection = ((SharedSuggestionProvider)commandContext.getSource()).getAbsoluteCoordinates();
+            suggestedCoordinates = ((SharedSuggestionProvider)context.getSource()).getAbsoluteCoordinates();
         }
 
-        return SharedSuggestionProvider.suggest2DCoordinates(string, collection, suggestionsBuilder, Commands.createValidator(this::parse));
+        return SharedSuggestionProvider.suggest2DCoordinates(remainder, suggestedCoordinates, builder, Commands.createValidator(this::parse));
     }
 
     @Override

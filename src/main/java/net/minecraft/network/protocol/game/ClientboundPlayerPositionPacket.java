@@ -20,8 +20,8 @@ public record ClientboundPlayerPositionPacket(int id, PositionMoveRotation chang
         ClientboundPlayerPositionPacket::new
     );
 
-    public static ClientboundPlayerPositionPacket of(int i, PositionMoveRotation positionMoveRotation, Set<Relative> set) {
-        return new ClientboundPlayerPositionPacket(i, positionMoveRotation, set);
+    public static ClientboundPlayerPositionPacket of(final int id, final PositionMoveRotation values, final Set<Relative> relatives) {
+        return new ClientboundPlayerPositionPacket(id, values, relatives);
     }
 
     @Override
@@ -29,8 +29,8 @@ public record ClientboundPlayerPositionPacket(int id, PositionMoveRotation chang
         return GamePacketTypes.CLIENTBOUND_PLAYER_POSITION;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleMovePlayer(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleMovePlayer(this);
     }
 }
 

@@ -9,31 +9,31 @@ import net.minecraft.world.phys.Vec3;
 
 public class ExplosionDamageCalculator {
     public Optional<Float> getBlockExplosionResistance(
-        Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluidState
+        final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState block, final FluidState fluid
     ) {
-        return blockState.isAir() && fluidState.isEmpty()
+        return block.isAir() && fluid.isEmpty()
             ? Optional.empty()
-            : Optional.of(Math.max(blockState.getBlock().getExplosionResistance(), fluidState.getExplosionResistance()));
+            : Optional.of(Math.max(block.getBlock().getExplosionResistance(), fluid.getExplosionResistance()));
     }
 
-    public boolean shouldBlockExplode(Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, float f) {
+    public boolean shouldBlockExplode(final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState state, final float power) {
         return true;
     }
 
-    public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
+    public boolean shouldDamageEntity(final Explosion explosion, final Entity entity) {
         return true;
     }
 
-    public float getKnockbackMultiplier(Entity entity) {
+    public float getKnockbackMultiplier(final Entity entity) {
         return 1.0F;
     }
 
-    public float getEntityDamageAmount(Explosion explosion, Entity entity, float f) {
-        float g = explosion.radius() * 2.0F;
-        Vec3 vec3 = explosion.center();
-        double d = Math.sqrt(entity.distanceToSqr(vec3)) / g;
-        double e = (1.0 - d) * f;
-        return (float)((e * e + e) / 2.0 * 7.0 * g + 1.0);
+    public float getEntityDamageAmount(final Explosion explosion, final Entity entity, final float exposure) {
+        float doubleRadius = explosion.radius() * 2.0F;
+        Vec3 center = explosion.center();
+        double dist = Math.sqrt(entity.distanceToSqr(center)) / doubleRadius;
+        double pow = (1.0 - dist) * exposure;
+        return (float)((pow * pow + pow) / 2.0 * 7.0 * doubleRadius + 1.0);
     }
 }
 

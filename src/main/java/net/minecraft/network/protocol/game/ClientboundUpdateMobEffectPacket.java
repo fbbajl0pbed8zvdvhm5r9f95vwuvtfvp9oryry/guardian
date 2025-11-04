@@ -22,45 +22,45 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
     private final int effectDurationTicks;
     private final byte flags;
 
-    public ClientboundUpdateMobEffectPacket(int i, MobEffectInstance mobEffectInstance, boolean bl) {
-        this.entityId = i;
-        this.effect = mobEffectInstance.getEffect();
-        this.effectAmplifier = mobEffectInstance.getAmplifier();
-        this.effectDurationTicks = mobEffectInstance.getDuration();
-        byte b = 0;
-        if (mobEffectInstance.isAmbient()) {
-            b = (byte)(b | 1);
+    public ClientboundUpdateMobEffectPacket(final int entityId, final MobEffectInstance effect, final boolean blend) {
+        this.entityId = entityId;
+        this.effect = effect.getEffect();
+        this.effectAmplifier = effect.getAmplifier();
+        this.effectDurationTicks = effect.getDuration();
+        byte flags = 0;
+        if (effect.isAmbient()) {
+            flags = (byte)(flags | 1);
         }
 
-        if (mobEffectInstance.isVisible()) {
-            b = (byte)(b | 2);
+        if (effect.isVisible()) {
+            flags = (byte)(flags | 2);
         }
 
-        if (mobEffectInstance.showIcon()) {
-            b = (byte)(b | 4);
+        if (effect.showIcon()) {
+            flags = (byte)(flags | 4);
         }
 
-        if (bl) {
-            b = (byte)(b | 8);
+        if (blend) {
+            flags = (byte)(flags | 8);
         }
 
-        this.flags = b;
+        this.flags = flags;
     }
 
-    private ClientboundUpdateMobEffectPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.entityId = registryFriendlyByteBuf.readVarInt();
-        this.effect = MobEffect.STREAM_CODEC.decode(registryFriendlyByteBuf);
-        this.effectAmplifier = registryFriendlyByteBuf.readVarInt();
-        this.effectDurationTicks = registryFriendlyByteBuf.readVarInt();
-        this.flags = registryFriendlyByteBuf.readByte();
+    private ClientboundUpdateMobEffectPacket(final RegistryFriendlyByteBuf input) {
+        this.entityId = input.readVarInt();
+        this.effect = MobEffect.STREAM_CODEC.decode(input);
+        this.effectAmplifier = input.readVarInt();
+        this.effectDurationTicks = input.readVarInt();
+        this.flags = input.readByte();
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeVarInt(this.entityId);
-        MobEffect.STREAM_CODEC.encode(registryFriendlyByteBuf, this.effect);
-        registryFriendlyByteBuf.writeVarInt(this.effectAmplifier);
-        registryFriendlyByteBuf.writeVarInt(this.effectDurationTicks);
-        registryFriendlyByteBuf.writeByte(this.flags);
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeVarInt(this.entityId);
+        MobEffect.STREAM_CODEC.encode(output, this.effect);
+        output.writeVarInt(this.effectAmplifier);
+        output.writeVarInt(this.effectDurationTicks);
+        output.writeByte(this.flags);
     }
 
     @Override
@@ -68,8 +68,8 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         return GamePacketTypes.CLIENTBOUND_UPDATE_MOB_EFFECT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleUpdateMobEffect(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleUpdateMobEffect(this);
     }
 
     public int getEntityId() {

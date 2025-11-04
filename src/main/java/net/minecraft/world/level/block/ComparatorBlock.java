@@ -37,164 +37,164 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
         return CODEC;
     }
 
-    public ComparatorBlock(BlockBehaviour.Properties properties) {
+    public ComparatorBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(MODE, ComparatorMode.COMPARE));
     }
 
     @Override
-    protected int getDelay(BlockState blockState) {
+    protected int getDelay(final BlockState state) {
         return 2;
     }
 
     @Override
     public BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.DOWN && !this.canSurviveOn(levelReader, blockPos2, blockState2)
+        return directionToNeighbour == Direction.DOWN && !this.canSurviveOn(level, neighbourPos, neighbourState)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected int getOutputSignal(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState) {
-        BlockEntity blockEntity = blockGetter.getBlockEntity(blockPos);
+    protected int getOutputSignal(final BlockGetter level, final BlockPos pos, final BlockState state) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
     }
 
-    private int calculateOutputSignal(Level level, BlockPos blockPos, BlockState blockState) {
-        int i = this.getInputSignal(level, blockPos, blockState);
-        if (i == 0) {
+    private int calculateOutputSignal(final Level level, final BlockPos pos, final BlockState state) {
+        int inputSignal = this.getInputSignal(level, pos, state);
+        if (inputSignal == 0) {
             return 0;
         } else {
-            int j = this.getAlternateSignal(level, blockPos, blockState);
-            if (j > i) {
+            int alternateSignal = this.getAlternateSignal(level, pos, state);
+            if (alternateSignal > inputSignal) {
                 return 0;
             } else {
-                return blockState.getValue(MODE) == ComparatorMode.SUBTRACT ? i - j : i;
+                return state.getValue(MODE) == ComparatorMode.SUBTRACT ? inputSignal - alternateSignal : inputSignal;
             }
         }
     }
 
     @Override
-    protected boolean shouldTurnOn(Level level, BlockPos blockPos, BlockState blockState) {
-        int i = this.getInputSignal(level, blockPos, blockState);
-        if (i == 0) {
+    protected boolean shouldTurnOn(final Level level, final BlockPos pos, final BlockState state) {
+        int input = this.getInputSignal(level, pos, state);
+        if (input == 0) {
             return false;
         }
 
-        int j = this.getAlternateSignal(level, blockPos, blockState);
-        return i > j ? true : i == j && blockState.getValue(MODE) == ComparatorMode.COMPARE;
+        int sideInput = this.getAlternateSignal(level, pos, state);
+        return input > sideInput ? true : input == sideInput && state.getValue(MODE) == ComparatorMode.COMPARE;
     }
 
     @Override
-    protected int getInputSignal(Level level, BlockPos blockPos, BlockState blockState) {
-        int i = super.getInputSignal(level, blockPos, blockState);
-        Direction direction = blockState.getValue(FACING);
-        BlockPos blockPos2 = blockPos.relative(direction);
-        BlockState blockState2 = level.getBlockState(blockPos2);
-        if (blockState2.hasAnalogOutputSignal()) {
-            i = blockState2.getAnalogOutputSignal(level, blockPos2, direction.getOpposite());
-        } else if (i < 15 && blockState2.isRedstoneConductor(level, blockPos2)) {
-            blockPos2 = blockPos2.relative(direction);
-            blockState2 = level.getBlockState(blockPos2);
-            ItemFrame itemFrame = this.getItemFrame(level, direction, blockPos2);
-            int j = Math.max(
+    protected int getInputSignal(final Level level, final BlockPos pos, final BlockState state) {
+        int resultSignal = super.getInputSignal(level, pos, state);
+        Direction direction = state.getValue(FACING);
+        BlockPos targetPos = pos.relative(direction);
+        BlockState targetState = level.getBlockState(targetPos);
+        if (targetState.hasAnalogOutputSignal()) {
+            resultSignal = targetState.getAnalogOutputSignal(level, targetPos, direction.getOpposite());
+        } else if (resultSignal < 15 && targetState.isRedstoneConductor(level, targetPos)) {
+            targetPos = targetPos.relative(direction);
+            targetState = level.getBlockState(targetPos);
+            ItemFrame itemFrame = this.getItemFrame(level, direction, targetPos);
+            int itemFrameOrBlockSignal = Math.max(
                 itemFrame == null ? Integer.MIN_VALUE : itemFrame.getAnalogOutput(),
-                blockState2.hasAnalogOutputSignal() ? blockState2.getAnalogOutputSignal(level, blockPos2, direction.getOpposite()) : Integer.MIN_VALUE
+                targetState.hasAnalogOutputSignal() ? targetState.getAnalogOutputSignal(level, targetPos, direction.getOpposite()) : Integer.MIN_VALUE
             );
-            if (j != Integer.MIN_VALUE) {
-                i = j;
+            if (itemFrameOrBlockSignal != Integer.MIN_VALUE) {
+                resultSignal = itemFrameOrBlockSignal;
             }
         }
 
-        return i;
+        return resultSignal;
     }
 
-    private @Nullable ItemFrame getItemFrame(Level level, Direction direction, BlockPos blockPos) {
-        List<ItemFrame> list = level.getEntitiesOfClass(
+    private @Nullable ItemFrame getItemFrame(final Level level, final Direction direction, final BlockPos tPos) {
+        List<ItemFrame> itemFrames = level.getEntitiesOfClass(
             ItemFrame.class,
-            new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1),
-            itemFrame -> itemFrame.getDirection() == direction
+            new AABB(tPos.getX(), tPos.getY(), tPos.getZ(), tPos.getX() + 1, tPos.getY() + 1, tPos.getZ() + 1),
+            entity -> entity.getDirection() == direction
         );
-        return list.size() == 1 ? list.get(0) : null;
+        return itemFrames.size() == 1 ? itemFrames.get(0) : null;
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult) {
         if (!player.getAbilities().mayBuild) {
             return InteractionResult.PASS;
         }
 
-        blockState = blockState.cycle(MODE);
-        float f = blockState.getValue(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F;
-        level.playSound(player, blockPos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.3F, f);
-        level.setBlock(blockPos, blockState, 2);
-        this.refreshOutputState(level, blockPos, blockState);
+        state = state.cycle(MODE);
+        float pitch = state.getValue(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F;
+        level.playSound(player, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.3F, pitch);
+        level.setBlock(pos, state, 2);
+        this.refreshOutputState(level, pos, state);
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected void checkTickOnNeighbor(Level level, BlockPos blockPos, BlockState blockState) {
-        if (!level.getBlockTicks().willTickThisTick(blockPos, this)) {
-            int i = this.calculateOutputSignal(level, blockPos, blockState);
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            int j = blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
-            if (i != j || blockState.getValue(POWERED) != this.shouldTurnOn(level, blockPos, blockState)) {
-                TickPriority tickPriority = this.shouldPrioritize(level, blockPos, blockState) ? TickPriority.HIGH : TickPriority.NORMAL;
-                level.scheduleTick(blockPos, this, 2, tickPriority);
+    protected void checkTickOnNeighbor(final Level level, final BlockPos pos, final BlockState state) {
+        if (!level.getBlockTicks().willTickThisTick(pos, this)) {
+            int outputValue = this.calculateOutputSignal(level, pos, state);
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            int oldValue = blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
+            if (outputValue != oldValue || state.getValue(POWERED) != this.shouldTurnOn(level, pos, state)) {
+                TickPriority priority = this.shouldPrioritize(level, pos, state) ? TickPriority.HIGH : TickPriority.NORMAL;
+                level.scheduleTick(pos, this, 2, priority);
             }
         }
     }
 
-    private void refreshOutputState(Level level, BlockPos blockPos, BlockState blockState) {
-        int i = this.calculateOutputSignal(level, blockPos, blockState);
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        int j = 0;
+    private void refreshOutputState(final Level level, final BlockPos pos, final BlockState state) {
+        int outputValue = this.calculateOutputSignal(level, pos, state);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        int oldValue = 0;
         if (blockEntity instanceof ComparatorBlockEntity comparatorBlockEntity) {
-            j = comparatorBlockEntity.getOutputSignal();
-            comparatorBlockEntity.setOutputSignal(i);
+            oldValue = comparatorBlockEntity.getOutputSignal();
+            comparatorBlockEntity.setOutputSignal(outputValue);
         }
 
-        if (j != i || blockState.getValue(MODE) == ComparatorMode.COMPARE) {
-            boolean bl = this.shouldTurnOn(level, blockPos, blockState);
-            boolean bl2 = blockState.getValue(POWERED);
-            if (bl2 && !bl) {
-                level.setBlock(blockPos, blockState.setValue(POWERED, false), 2);
-            } else if (!bl2 && bl) {
-                level.setBlock(blockPos, blockState.setValue(POWERED, true), 2);
+        if (oldValue != outputValue || state.getValue(MODE) == ComparatorMode.COMPARE) {
+            boolean sourceOn = this.shouldTurnOn(level, pos, state);
+            boolean isOn = state.getValue(POWERED);
+            if (isOn && !sourceOn) {
+                level.setBlock(pos, state.setValue(POWERED, false), 2);
+            } else if (!isOn && sourceOn) {
+                level.setBlock(pos, state.setValue(POWERED, true), 2);
             }
 
-            this.updateNeighborsInFront(level, blockPos, blockState);
+            this.updateNeighborsInFront(level, pos, state);
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.refreshOutputState(serverLevel, blockPos, blockState);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        this.refreshOutputState(level, pos, state);
     }
 
     @Override
-    protected boolean triggerEvent(BlockState blockState, Level level, BlockPos blockPos, int i, int j) {
-        super.triggerEvent(blockState, level, blockPos, i, j);
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        return blockEntity != null && blockEntity.triggerEvent(i, j);
+    protected boolean triggerEvent(final BlockState state, final Level level, final BlockPos pos, final int b0, final int b1) {
+        super.triggerEvent(state, level, pos, b0, b1);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        return blockEntity != null && blockEntity.triggerEvent(b0, b1);
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new ComparatorBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new ComparatorBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, MODE, POWERED);
     }
 }

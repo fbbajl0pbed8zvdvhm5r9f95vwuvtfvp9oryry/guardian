@@ -6,7 +6,6 @@ import io.netty.channel.ChannelFutureListener;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
-import net.minecraft.Util;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.PacketSendListener;
@@ -25,6 +24,7 @@ import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.util.Util;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
 import org.jspecify.annotations.Nullable;
@@ -47,12 +47,12 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
     private int latency;
     private volatile boolean suspendFlushingOnServerThread = false;
 
-    public ServerCommonPacketListenerImpl(MinecraftServer minecraftServer, Connection connection, CommonListenerCookie commonListenerCookie) {
-        this.server = minecraftServer;
+    public ServerCommonPacketListenerImpl(final MinecraftServer server, final Connection connection, final CommonListenerCookie cookie) {
+        this.server = server;
         this.connection = connection;
         this.keepAliveTime = Util.getMillis();
-        this.latency = commonListenerCookie.latency();
-        this.transferred = commonListenerCookie.transferred();
+        this.latency = cookie.latency();
+        this.transferred = cookie.transferred();
     }
 
     private void close() {
@@ -63,7 +63,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
     }
 
     @Override
-    public void onDisconnect(DisconnectionDetails disconnectionDetails) {
+    public void onDisconnect(final DisconnectionDetails details) {
         if (this.isSingleplayerOwner()) {
             LOGGER.info("Stopping singleplayer server as player logged out");
             this.server.halt(false);
@@ -71,16 +71,16 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
     }
 
     @Override
-    public void onPacketError(Packet packet, Exception exception) throws ReportedException {
-        ServerCommonPacketListener.super.onPacketError(packet, exception);
-        this.server.reportPacketHandlingException(exception, packet.type());
+    public void onPacketError(final Packet packet, final Exception e) throws ReportedException {
+        ServerCommonPacketListener.super.onPacketError(packet, e);
+        this.server.reportPacketHandlingException(e, packet.type());
     }
 
     @Override
-    public void handleKeepAlive(ServerboundKeepAlivePacket serverboundKeepAlivePacket) {
-        if (this.keepAlivePending && serverboundKeepAlivePacket.getId() == this.keepAliveChallenge) {
-            int i = (int)(Util.getMillis() - this.keepAliveTime);
-            this.latency = (this.latency * 3 + i) / 4;
+    public void handleKeepAlive(final ServerboundKeepAlivePacket packet) {
+        if (this.keepAlivePending && packet.getId() == this.keepAliveChallenge) {
+            int time = (int)(Util.getMillis() - this.keepAliveTime);
+            this.latency = (this.latency * 3 + time) / 4;
             this.keepAlivePending = false;
         } else if (!this.isSingleplayerOwner()) {
             this.disconnect(TIMEOUT_DISCONNECTION_MESSAGE);
@@ -88,43 +88,43 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
     }
 
     @Override
-    public void handlePong(ServerboundPongPacket serverboundPongPacket) {
+    public void handlePong(final ServerboundPongPacket serverboundPongPacket) {
     }
 
     @Override
-    public void handleCustomPayload(ServerboundCustomPayloadPacket serverboundCustomPayloadPacket) {
+    public void handleCustomPayload(final ServerboundCustomPayloadPacket packet) {
     }
 
     @Override
-    public void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundCustomClickActionPacket, this, this.server.packetProcessor());
-        this.server.handleCustomClickAction(serverboundCustomClickActionPacket.id(), serverboundCustomClickActionPacket.payload());
+    public void handleCustomClickAction(final ServerboundCustomClickActionPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.server.packetProcessor());
+        this.server.handleCustomClickAction(packet.id(), packet.payload());
     }
 
     @Override
-    public void handleResourcePackResponse(ServerboundResourcePackPacket serverboundResourcePackPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundResourcePackPacket, this, this.server.packetProcessor());
-        if (serverboundResourcePackPacket.action() == ServerboundResourcePackPacket.Action.DECLINED && this.server.isResourcePackRequired()) {
-            LOGGER.info("Disconnecting {} due to resource pack {} rejection", this.playerProfile().name(), serverboundResourcePackPacket.id());
+    public void handleResourcePackResponse(final ServerboundResourcePackPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.server.packetProcessor());
+        if (packet.action() == ServerboundResourcePackPacket.Action.DECLINED && this.server.isResourcePackRequired()) {
+            LOGGER.info("Disconnecting {} due to resource pack {} rejection", this.playerProfile().name(), packet.id());
             this.disconnect(Component.translatable("multiplayer.requiredTexturePrompt.disconnect"));
         }
     }
 
     @Override
-    public void handleCookieResponse(ServerboundCookieResponsePacket serverboundCookieResponsePacket) {
+    public void handleCookieResponse(final ServerboundCookieResponsePacket packet) {
         this.disconnect(DISCONNECT_UNEXPECTED_QUERY);
     }
 
     protected void keepConnectionAlive() {
         Profiler.get().push("keepAlive");
-        long l = Util.getMillis();
-        if (!this.isSingleplayerOwner() && l - this.keepAliveTime >= 15000L) {
+        long now = Util.getMillis();
+        if (!this.isSingleplayerOwner() && now - this.keepAliveTime >= 15000L) {
             if (this.keepAlivePending) {
                 this.disconnect(TIMEOUT_DISCONNECTION_MESSAGE);
-            } else if (this.checkIfClosed(l)) {
+            } else if (this.checkIfClosed(now)) {
                 this.keepAlivePending = true;
-                this.keepAliveTime = l;
-                this.keepAliveChallenge = l;
+                this.keepAliveTime = now;
+                this.keepAliveChallenge = now;
                 this.send(new ClientboundKeepAlivePacket(this.keepAliveChallenge));
             }
         }
@@ -132,9 +132,9 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         Profiler.get().pop();
     }
 
-    private boolean checkIfClosed(long l) {
+    private boolean checkIfClosed(final long now) {
         if (this.closed) {
-            if (l - this.closedListenerTime >= 15000L) {
+            if (now - this.closedListenerTime >= 15000L) {
                 this.disconnect(TIMEOUT_DISCONNECTION_MESSAGE);
             }
 
@@ -153,37 +153,33 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         this.connection.flushChannel();
     }
 
-    public void send(Packet<?> packet) {
+    public void send(final Packet<?> packet) {
         this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener) {
+    public void send(final Packet<?> packet, final @Nullable ChannelFutureListener listener) {
         if (packet.isTerminal()) {
             this.close();
         }
 
-        boolean bl = !this.suspendFlushingOnServerThread || !this.server.isSameThread();
+        boolean flush = !this.suspendFlushingOnServerThread || !this.server.isSameThread();
 
         try {
-            this.connection.send(packet, channelFutureListener, bl);
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Sending packet");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Packet being sent");
-            crashReportCategory.setDetail("Packet class", () -> packet.getClass().getCanonicalName());
-            throw new ReportedException(crashReport);
+            this.connection.send(packet, listener, flush);
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Sending packet");
+            CrashReportCategory category = report.addCategory("Packet being sent");
+            category.setDetail("Packet class", () -> packet.getClass().getCanonicalName());
+            throw new ReportedException(report);
         }
     }
 
-    public void disconnect(Component component) {
-        this.disconnect(new DisconnectionDetails(component));
+    public void disconnect(final Component reason) {
+        this.disconnect(new DisconnectionDetails(reason));
     }
 
-    public void disconnect(DisconnectionDetails disconnectionDetails) {
-        this.connection
-            .send(
-                new ClientboundDisconnectPacket(disconnectionDetails.reason()),
-                PacketSendListener.thenRun(() -> this.connection.disconnect(disconnectionDetails))
-            );
+    public void disconnect(final DisconnectionDetails details) {
+        this.connection.send(new ClientboundDisconnectPacket(details.reason()), PacketSendListener.thenRun(() -> this.connection.disconnect(details)));
         this.connection.setReadOnly();
         this.server.executeBlocking(this.connection::handleDisconnection);
     }
@@ -203,7 +199,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         return this.latency;
     }
 
-    protected CommonListenerCookie createCookie(ClientInformation clientInformation) {
+    protected CommonListenerCookie createCookie(final ClientInformation clientInformation) {
         return new CommonListenerCookie(this.playerProfile(), this.latency, clientInformation, this.transferred);
     }
 }

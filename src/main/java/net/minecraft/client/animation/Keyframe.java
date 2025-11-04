@@ -6,8 +6,8 @@ import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public record Keyframe(float timestamp, Vector3fc preTarget, Vector3fc postTarget, AnimationChannel.Interpolation interpolation) {
-    public Keyframe(float f, Vector3fc vector3fc, AnimationChannel.Interpolation interpolation) {
-        this(f, vector3fc, vector3fc, interpolation);
+    public Keyframe(final float timestamp, final Vector3fc postTarget, final AnimationChannel.Interpolation interpolation) {
+        this(timestamp, postTarget, postTarget, interpolation);
     }
 }
 

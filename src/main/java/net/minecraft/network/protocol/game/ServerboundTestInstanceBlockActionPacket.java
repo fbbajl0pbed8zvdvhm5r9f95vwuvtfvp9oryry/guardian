@@ -29,14 +29,14 @@ public record ServerboundTestInstanceBlockActionPacket(BlockPos pos, Serverbound
     );
 
     public ServerboundTestInstanceBlockActionPacket(
-        BlockPos blockPos,
-        ServerboundTestInstanceBlockActionPacket.Action action,
-        Optional<ResourceKey<GameTestInstance>> optional,
-        Vec3i vec3i,
-        Rotation rotation,
-        boolean bl
+        final BlockPos pos,
+        final ServerboundTestInstanceBlockActionPacket.Action action,
+        final Optional<ResourceKey<GameTestInstance>> test,
+        final Vec3i size,
+        final Rotation rotation,
+        final boolean ignoreEntities
     ) {
-        this(blockPos, action, new TestInstanceBlockEntity.Data(optional, vec3i, rotation, bl, TestInstanceBlockEntity.Status.CLEARED, Optional.empty()));
+        this(pos, action, new TestInstanceBlockEntity.Data(test, size, rotation, ignoreEntities, TestInstanceBlockEntity.Status.CLEARED, Optional.empty()));
     }
 
     @Override
@@ -44,8 +44,8 @@ public record ServerboundTestInstanceBlockActionPacket(BlockPos pos, Serverbound
         return GamePacketTypes.SERVERBOUND_TEST_INSTANCE_BLOCK_ACTION;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleTestInstanceBlockAction(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleTestInstanceBlockAction(this);
     }
 
     public enum Action {
@@ -58,15 +58,13 @@ public record ServerboundTestInstanceBlockActionPacket(BlockPos pos, Serverbound
         RUN(6);
 
         private static final IntFunction<ServerboundTestInstanceBlockActionPacket.Action> BY_ID = ByIdMap.continuous(
-            action -> action.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
+            e -> e.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
         );
-        public static final StreamCodec<ByteBuf, ServerboundTestInstanceBlockActionPacket.Action> STREAM_CODEC = ByteBufCodecs.idMapper(
-            BY_ID, action -> action.id
-        );
+        public static final StreamCodec<ByteBuf, ServerboundTestInstanceBlockActionPacket.Action> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, e -> e.id);
         private final int id;
 
-        Action(final int i) {
-            this.id = i;
+        Action(final int id) {
+            this.id = id;
         }
     }
 }

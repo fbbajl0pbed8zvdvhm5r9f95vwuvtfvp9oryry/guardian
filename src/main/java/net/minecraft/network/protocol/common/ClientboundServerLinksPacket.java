@@ -17,8 +17,8 @@ public record ClientboundServerLinksPacket(List<ServerLinks.UntrustedEntry> link
         return CommonPacketTypes.CLIENTBOUND_SERVER_LINKS;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleServerLinks(this);
+    public void handle(final ClientCommonPacketListener listener) {
+        listener.handleServerLinks(this);
     }
 }
 

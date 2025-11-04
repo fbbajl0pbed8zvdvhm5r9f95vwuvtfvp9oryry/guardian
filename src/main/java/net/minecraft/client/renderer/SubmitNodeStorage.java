@@ -31,118 +31,140 @@ import org.jspecify.annotations.Nullable;
 public class SubmitNodeStorage implements SubmitNodeCollector {
     private final Int2ObjectAVLTreeMap<SubmitNodeCollection> submitsPerOrder = new Int2ObjectAVLTreeMap<>();
 
-    public SubmitNodeCollection order(int i) {
-        return this.submitsPerOrder.computeIfAbsent(i, ix -> new SubmitNodeCollection(this));
+    public SubmitNodeCollection order(final int order) {
+        return this.submitsPerOrder.computeIfAbsent(order, ignored -> new SubmitNodeCollection(this));
     }
 
     @Override
-    public void submitShadow(PoseStack poseStack, float f, List<EntityRenderState.ShadowPiece> list) {
-        this.order(0).submitShadow(poseStack, f, list);
+    public void submitShadow(final PoseStack poseStack, final float radius, final List<EntityRenderState.ShadowPiece> pieces) {
+        this.order(0).submitShadow(poseStack, radius, pieces);
     }
 
     @Override
     public void submitNameTag(
-        PoseStack poseStack, @Nullable Vec3 vec3, int i, Component component, boolean bl, int j, double d, CameraRenderState cameraRenderState
+        final PoseStack poseStack,
+        final @Nullable Vec3 nameTagAttachment,
+        final int offset,
+        final Component name,
+        final boolean seeThrough,
+        final int lightCoords,
+        final double distanceToCameraSq,
+        final CameraRenderState camera
     ) {
-        this.order(0).submitNameTag(poseStack, vec3, i, component, bl, j, d, cameraRenderState);
+        this.order(0).submitNameTag(poseStack, nameTagAttachment, offset, name, seeThrough, lightCoords, distanceToCameraSq, camera);
     }
 
     @Override
     public void submitText(
-        PoseStack poseStack,
-        float f,
-        float g,
-        FormattedCharSequence formattedCharSequence,
-        boolean bl,
-        Font.DisplayMode displayMode,
-        int i,
-        int j,
-        int k,
-        int l
+        final PoseStack poseStack,
+        final float x,
+        final float y,
+        final FormattedCharSequence string,
+        final boolean dropShadow,
+        final Font.DisplayMode displayMode,
+        final int lightCoords,
+        final int color,
+        final int backgroundColor,
+        final int outlineColor
     ) {
-        this.order(0).submitText(poseStack, f, g, formattedCharSequence, bl, displayMode, i, j, k, l);
+        this.order(0).submitText(poseStack, x, y, string, dropShadow, displayMode, lightCoords, color, backgroundColor, outlineColor);
     }
 
     @Override
-    public void submitFlame(PoseStack poseStack, EntityRenderState entityRenderState, Quaternionf quaternionf) {
-        this.order(0).submitFlame(poseStack, entityRenderState, quaternionf);
+    public void submitFlame(final PoseStack poseStack, final EntityRenderState renderState, final Quaternionf rotation) {
+        this.order(0).submitFlame(poseStack, renderState, rotation);
     }
 
     @Override
-    public void submitLeash(PoseStack poseStack, EntityRenderState.LeashState leashState) {
+    public void submitLeash(final PoseStack poseStack, final EntityRenderState.LeashState leashState) {
         this.order(0).submitLeash(poseStack, leashState);
     }
 
     @Override
     public <S> void submitModel(
-        Model<? super S> model,
-        S object,
-        PoseStack poseStack,
-        RenderType renderType,
-        int i,
-        int j,
-        int k,
-        @Nullable TextureAtlasSprite textureAtlasSprite,
-        int l,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final Model<? super S> model,
+        final S state,
+        final PoseStack poseStack,
+        final RenderType renderType,
+        final int lightCoords,
+        final int overlayCoords,
+        final int tintedColor,
+        final @Nullable TextureAtlasSprite sprite,
+        final int outlineColor,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
     ) {
-        this.order(0).submitModel(model, object, poseStack, renderType, i, j, k, textureAtlasSprite, l, crumblingOverlay);
+        this.order(0).submitModel(model, state, poseStack, renderType, lightCoords, overlayCoords, tintedColor, sprite, outlineColor, crumblingOverlay);
     }
 
     @Override
     public void submitModelPart(
-        ModelPart modelPart,
-        PoseStack poseStack,
-        RenderType renderType,
-        int i,
-        int j,
-        @Nullable TextureAtlasSprite textureAtlasSprite,
-        boolean bl,
-        boolean bl2,
-        int k,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
-        int l
+        final ModelPart modelPart,
+        final PoseStack poseStack,
+        final RenderType renderType,
+        final int lightCoords,
+        final int overlayCoords,
+        final @Nullable TextureAtlasSprite sprite,
+        final boolean sheeted,
+        final boolean hasFoil,
+        final int tintedColor,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay,
+        final int outlineColor
     ) {
-        this.order(0).submitModelPart(modelPart, poseStack, renderType, i, j, textureAtlasSprite, bl, bl2, k, crumblingOverlay, l);
+        this.order(0)
+            .submitModelPart(
+                modelPart, poseStack, renderType, lightCoords, overlayCoords, sprite, sheeted, hasFoil, tintedColor, crumblingOverlay, outlineColor
+            );
     }
 
     @Override
-    public void submitBlock(PoseStack poseStack, BlockState blockState, int i, int j, int k) {
-        this.order(0).submitBlock(poseStack, blockState, i, j, k);
+    public void submitBlock(final PoseStack poseStack, final BlockState state, final int lightCoords, final int overlayCoords, final int outlineColor) {
+        this.order(0).submitBlock(poseStack, state, lightCoords, overlayCoords, outlineColor);
     }
 
     @Override
-    public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockRenderState) {
+    public void submitMovingBlock(final PoseStack poseStack, final MovingBlockRenderState movingBlockRenderState) {
         this.order(0).submitMovingBlock(poseStack, movingBlockRenderState);
     }
 
     @Override
-    public void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel blockStateModel, float f, float g, float h, int i, int j, int k) {
-        this.order(0).submitBlockModel(poseStack, renderType, blockStateModel, f, g, h, i, j, k);
+    public void submitBlockModel(
+        final PoseStack poseStack,
+        final RenderType renderType,
+        final BlockStateModel model,
+        final float r,
+        final float g,
+        final float b,
+        final int lightCoords,
+        final int overlayCoords,
+        final int outlineColor
+    ) {
+        this.order(0).submitBlockModel(poseStack, renderType, model, r, g, b, lightCoords, overlayCoords, outlineColor);
     }
 
     @Override
     public void submitItem(
-        PoseStack poseStack,
-        ItemDisplayContext itemDisplayContext,
-        int i,
-        int j,
-        int k,
-        int[] is,
-        List<BakedQuad> list,
-        RenderType renderType,
-        ItemStackRenderState.FoilType foilType
+        final PoseStack poseStack,
+        final ItemDisplayContext displayContext,
+        final int lightCoords,
+        final int overlayCoords,
+        final int outlineColor,
+        final int[] tintLayers,
+        final List<BakedQuad> quads,
+        final RenderType renderType,
+        final ItemStackRenderState.FoilType foilType
     ) {
-        this.order(0).submitItem(poseStack, itemDisplayContext, i, j, k, is, list, renderType, foilType);
+        this.order(0).submitItem(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, renderType, foilType);
     }
 
     @Override
-    public void submitCustomGeometry(PoseStack poseStack, RenderType renderType, SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer) {
+    public void submitCustomGeometry(
+        final PoseStack poseStack, final RenderType renderType, final SubmitNodeCollector.CustomGeometryRenderer customGeometryRenderer
+    ) {
         this.order(0).submitCustomGeometry(poseStack, renderType, customGeometryRenderer);
     }
 
     @Override
-    public void submitParticleGroup(SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer) {
+    public void submitParticleGroup(final SubmitNodeCollector.ParticleGroupRenderer particleGroupRenderer) {
         this.order(0).submitParticleGroup(particleGroupRenderer);
     }
 
@@ -151,7 +173,7 @@ public class SubmitNodeStorage implements SubmitNodeCollector {
     }
 
     public void endFrame() {
-        this.submitsPerOrder.values().removeIf(submitNodeCollection -> !submitNodeCollection.wasUsed());
+        this.submitsPerOrder.values().removeIf(collection -> !collection.wasUsed());
         this.submitsPerOrder.values().forEach(SubmitNodeCollection::endFrame);
     }
 

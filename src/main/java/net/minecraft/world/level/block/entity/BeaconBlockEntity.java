@@ -65,18 +65,18 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     private static final Component DEFAULT_NAME = Component.translatable("container.beacon");
     private static final String TAG_PRIMARY = "primary_effect";
     private static final String TAG_SECONDARY = "secondary_effect";
-    List<BeaconBeamOwner.Section> beamSections = new ArrayList<>();
+    private List<BeaconBeamOwner.Section> beamSections = new ArrayList<>();
     private List<BeaconBeamOwner.Section> checkingBeamSections = new ArrayList<>();
-    int levels;
+    private int levels;
     private int lastCheckY;
-    @Nullable Holder<MobEffect> primaryPower;
-    @Nullable Holder<MobEffect> secondaryPower;
+    private @Nullable Holder<MobEffect> primaryPower;
+    private @Nullable Holder<MobEffect> secondaryPower;
     private @Nullable Component name;
     private LockCode lockKey = LockCode.NO_LOCK;
     private final ContainerData dataAccess = new ContainerData() {
         @Override
-        public int get(int i) {
-            return switch (i) {
+        public int get(final int dataId) {
+            return switch (dataId) {
                 case 0 -> BeaconBlockEntity.this.levels;
                 case 1 -> BeaconMenu.encodeEffect(BeaconBlockEntity.this.primaryPower);
                 case 2 -> BeaconMenu.encodeEffect(BeaconBlockEntity.this.secondaryPower);
@@ -85,20 +85,20 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         }
 
         @Override
-        public void set(int i, int j) {
-            switch (i) {
+        public void set(final int dataId, final int value) {
+            switch (dataId) {
                 case 0:
-                    BeaconBlockEntity.this.levels = j;
+                    BeaconBlockEntity.this.levels = value;
                     break;
                 case 1:
                     if (!BeaconBlockEntity.this.level.isClientSide() && !BeaconBlockEntity.this.beamSections.isEmpty()) {
                         BeaconBlockEntity.playSound(BeaconBlockEntity.this.level, BeaconBlockEntity.this.worldPosition, SoundEvents.BEACON_POWER_SELECT);
                     }
 
-                    BeaconBlockEntity.this.primaryPower = BeaconBlockEntity.filterEffect(BeaconMenu.decodeEffect(j));
+                    BeaconBlockEntity.this.primaryPower = BeaconBlockEntity.filterEffect(BeaconMenu.decodeEffect(value));
                     break;
                 case 2:
-                    BeaconBlockEntity.this.secondaryPower = BeaconBlockEntity.filterEffect(BeaconMenu.decodeEffect(j));
+                    BeaconBlockEntity.this.secondaryPower = BeaconBlockEntity.filterEffect(BeaconMenu.decodeEffect(value));
             }
         }
 
@@ -108,118 +108,118 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         }
     };
 
-    static @Nullable Holder<MobEffect> filterEffect(@Nullable Holder<MobEffect> holder) {
-        return VALID_EFFECTS.contains(holder) ? holder : null;
+    private static @Nullable Holder<MobEffect> filterEffect(final @Nullable Holder<MobEffect> effect) {
+        return VALID_EFFECTS.contains(effect) ? effect : null;
     }
 
-    public BeaconBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BEACON, blockPos, blockState);
+    public BeaconBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.BEACON, worldPosition, blockState);
     }
 
-    public static void tick(Level level, BlockPos blockPos, BlockState blockState, BeaconBlockEntity beaconBlockEntity) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        BlockPos blockPos2;
-        if (beaconBlockEntity.lastCheckY < j) {
-            blockPos2 = blockPos;
-            beaconBlockEntity.checkingBeamSections = Lists.newArrayList();
-            beaconBlockEntity.lastCheckY = blockPos2.getY() - 1;
+    public static void tick(final Level level, final BlockPos pos, final BlockState selfState, final BeaconBlockEntity entity) {
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        BlockPos checkPos;
+        if (entity.lastCheckY < y) {
+            checkPos = pos;
+            entity.checkingBeamSections = Lists.newArrayList();
+            entity.lastCheckY = checkPos.getY() - 1;
         } else {
-            blockPos2 = new BlockPos(i, beaconBlockEntity.lastCheckY + 1, k);
+            checkPos = new BlockPos(x, entity.lastCheckY + 1, z);
         }
 
-        BeaconBeamOwner.Section section = beaconBlockEntity.checkingBeamSections.isEmpty()
+        BeaconBeamOwner.Section lastBeamSection = entity.checkingBeamSections.isEmpty()
             ? null
-            : beaconBlockEntity.checkingBeamSections.get(beaconBlockEntity.checkingBeamSections.size() - 1);
-        int l = level.getHeight(Heightmap.Types.WORLD_SURFACE, i, k);
+            : entity.checkingBeamSections.get(entity.checkingBeamSections.size() - 1);
+        int lastSetBlock = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
 
-        for (int m = 0; m < 10 && blockPos2.getY() <= l; m++) {
-            BlockState blockState2 = level.getBlockState(blockPos2);
-            if (blockState2.getBlock() instanceof BeaconBeamBlock beaconBeamBlock) {
-                int n = beaconBeamBlock.getColor().getTextureDiffuseColor();
-                if (beaconBlockEntity.checkingBeamSections.size() <= 1) {
-                    section = new BeaconBeamOwner.Section(n);
-                    beaconBlockEntity.checkingBeamSections.add(section);
-                } else if (section != null) {
-                    if (n == section.getColor()) {
-                        section.increaseHeight();
+        for (int i = 0; i < 10 && checkPos.getY() <= lastSetBlock; i++) {
+            BlockState state = level.getBlockState(checkPos);
+            if (state.getBlock() instanceof BeaconBeamBlock beaconBeamBlock) {
+                int color = beaconBeamBlock.getColor().getTextureDiffuseColor();
+                if (entity.checkingBeamSections.size() <= 1) {
+                    lastBeamSection = new BeaconBeamOwner.Section(color);
+                    entity.checkingBeamSections.add(lastBeamSection);
+                } else if (lastBeamSection != null) {
+                    if (color == lastBeamSection.getColor()) {
+                        lastBeamSection.increaseHeight();
                     } else {
-                        section = new BeaconBeamOwner.Section(ARGB.average(section.getColor(), n));
-                        beaconBlockEntity.checkingBeamSections.add(section);
+                        lastBeamSection = new BeaconBeamOwner.Section(ARGB.average(lastBeamSection.getColor(), color));
+                        entity.checkingBeamSections.add(lastBeamSection);
                     }
                 }
             } else {
-                if (section == null || blockState2.getLightBlock() >= 15 && !blockState2.is(Blocks.BEDROCK)) {
-                    beaconBlockEntity.checkingBeamSections.clear();
-                    beaconBlockEntity.lastCheckY = l;
+                if (lastBeamSection == null || state.getLightBlock() >= 15 && !state.is(Blocks.BEDROCK)) {
+                    entity.checkingBeamSections.clear();
+                    entity.lastCheckY = lastSetBlock;
                     break;
                 }
 
-                section.increaseHeight();
+                lastBeamSection.increaseHeight();
             }
 
-            blockPos2 = blockPos2.above();
-            beaconBlockEntity.lastCheckY++;
+            checkPos = checkPos.above();
+            entity.lastCheckY++;
         }
 
-        int o = beaconBlockEntity.levels;
+        int previousLevels = entity.levels;
         if (level.getGameTime() % 80L == 0L) {
-            if (!beaconBlockEntity.beamSections.isEmpty()) {
-                beaconBlockEntity.levels = updateBase(level, i, j, k);
+            if (!entity.beamSections.isEmpty()) {
+                entity.levels = updateBase(level, x, y, z);
             }
 
-            if (beaconBlockEntity.levels > 0 && !beaconBlockEntity.beamSections.isEmpty()) {
-                applyEffects(level, blockPos, beaconBlockEntity.levels, beaconBlockEntity.primaryPower, beaconBlockEntity.secondaryPower);
-                playSound(level, blockPos, SoundEvents.BEACON_AMBIENT);
+            if (entity.levels > 0 && !entity.beamSections.isEmpty()) {
+                applyEffects(level, pos, entity.levels, entity.primaryPower, entity.secondaryPower);
+                playSound(level, pos, SoundEvents.BEACON_AMBIENT);
             }
         }
 
-        if (beaconBlockEntity.lastCheckY >= l) {
-            beaconBlockEntity.lastCheckY = level.getMinY() - 1;
-            boolean bl = o > 0;
-            beaconBlockEntity.beamSections = beaconBlockEntity.checkingBeamSections;
+        if (entity.lastCheckY >= lastSetBlock) {
+            entity.lastCheckY = level.getMinY() - 1;
+            boolean wasActive = previousLevels > 0;
+            entity.beamSections = entity.checkingBeamSections;
             if (!level.isClientSide()) {
-                boolean bl2 = beaconBlockEntity.levels > 0;
-                if (!bl && bl2) {
-                    playSound(level, blockPos, SoundEvents.BEACON_ACTIVATE);
+                boolean isActive = entity.levels > 0;
+                if (!wasActive && isActive) {
+                    playSound(level, pos, SoundEvents.BEACON_ACTIVATE);
 
-                    for (ServerPlayer serverPlayer : level.getEntitiesOfClass(ServerPlayer.class, new AABB(i, j, k, i, j - 4, k).inflate(10.0, 5.0, 10.0))) {
-                        CriteriaTriggers.CONSTRUCT_BEACON.trigger(serverPlayer, beaconBlockEntity.levels);
+                    for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, new AABB(x, y, z, x, y - 4, z).inflate(10.0, 5.0, 10.0))) {
+                        CriteriaTriggers.CONSTRUCT_BEACON.trigger(player, entity.levels);
                     }
-                } else if (bl && !bl2) {
-                    playSound(level, blockPos, SoundEvents.BEACON_DEACTIVATE);
+                } else if (wasActive && !isActive) {
+                    playSound(level, pos, SoundEvents.BEACON_DEACTIVATE);
                 }
             }
         }
     }
 
-    private static int updateBase(Level level, int i, int j, int k) {
-        int l = 0;
+    private static int updateBase(final Level level, final int x, final int y, final int z) {
+        int levels = 0;
 
-        for (int m = 1; m <= 4; l = m++) {
-            int n = j - m;
-            if (n < level.getMinY()) {
+        for (int step = 1; step <= 4; levels = step++) {
+            int ly = y - step;
+            if (ly < level.getMinY()) {
                 break;
             }
 
-            boolean bl = true;
+            boolean isOk = true;
 
-            for (int o = i - m; o <= i + m && bl; o++) {
-                for (int p = k - m; p <= k + m; p++) {
-                    if (!level.getBlockState(new BlockPos(o, n, p)).is(BlockTags.BEACON_BASE_BLOCKS)) {
-                        bl = false;
+            for (int lx = x - step; lx <= x + step && isOk; lx++) {
+                for (int lz = z - step; lz <= z + step; lz++) {
+                    if (!level.getBlockState(new BlockPos(lx, ly, lz)).is(BlockTags.BEACON_BASE_BLOCKS)) {
+                        isOk = false;
                         break;
                     }
                 }
             }
 
-            if (!bl) {
+            if (!isOk) {
                 break;
             }
         }
 
-        return l;
+        return levels;
     }
 
     @Override
@@ -228,32 +228,38 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         super.setRemoved();
     }
 
-    private static void applyEffects(Level level, BlockPos blockPos, int i, @Nullable Holder<MobEffect> holder, @Nullable Holder<MobEffect> holder2) {
-        if (!level.isClientSide() && holder != null) {
-            double d = i * 10 + 10;
-            int j = 0;
-            if (i >= 4 && Objects.equals(holder, holder2)) {
-                j = 1;
+    private static void applyEffects(
+        final Level level,
+        final BlockPos worldPosition,
+        final int levels,
+        final @Nullable Holder<MobEffect> primaryPower,
+        final @Nullable Holder<MobEffect> secondaryPower
+    ) {
+        if (!level.isClientSide() && primaryPower != null) {
+            double range = levels * 10 + 10;
+            int baseAmp = 0;
+            if (levels >= 4 && Objects.equals(primaryPower, secondaryPower)) {
+                baseAmp = 1;
             }
 
-            int k = (9 + i * 2) * 20;
-            AABB aABB = new AABB(blockPos).inflate(d).expandTowards(0.0, level.getHeight(), 0.0);
-            List<Player> list = level.getEntitiesOfClass(Player.class, aABB);
+            int durationTicks = (9 + levels * 2) * 20;
+            AABB bb = new AABB(worldPosition).inflate(range).expandTowards(0.0, level.getHeight(), 0.0);
+            List<Player> players = level.getEntitiesOfClass(Player.class, bb);
 
-            for (Player player : list) {
-                player.addEffect(new MobEffectInstance(holder, k, j, true, true));
+            for (Player player : players) {
+                player.addEffect(new MobEffectInstance(primaryPower, durationTicks, baseAmp, true, true));
             }
 
-            if (i >= 4 && !Objects.equals(holder, holder2) && holder2 != null) {
-                for (Player player2 : list) {
-                    player2.addEffect(new MobEffectInstance(holder2, k, 0, true, true));
+            if (levels >= 4 && !Objects.equals(primaryPower, secondaryPower) && secondaryPower != null) {
+                for (Player player : players) {
+                    player.addEffect(new MobEffectInstance(secondaryPower, durationTicks, 0, true, true));
                 }
             }
         }
     }
 
-    public static void playSound(Level level, BlockPos blockPos, SoundEvent soundEvent) {
-        level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+    public static void playSound(final Level level, final BlockPos worldPosition, final SoundEvent event) {
+        level.playSound(null, worldPosition, event, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     @Override
@@ -266,41 +272,41 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        return this.saveCustomOnly(provider);
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 
-    private static void storeEffect(ValueOutput valueOutput, String string, @Nullable Holder<MobEffect> holder) {
-        if (holder != null) {
-            holder.unwrapKey().ifPresent(resourceKey -> valueOutput.putString(string, resourceKey.location().toString()));
+    private static void storeEffect(final ValueOutput output, final String field, final @Nullable Holder<MobEffect> effect) {
+        if (effect != null) {
+            effect.unwrapKey().ifPresent(key -> output.putString(field, key.identifier().toString()));
         }
     }
 
-    private static @Nullable Holder<MobEffect> loadEffect(ValueInput valueInput, String string) {
-        return valueInput.read(string, BuiltInRegistries.MOB_EFFECT.holderByNameCodec()).filter(VALID_EFFECTS::contains).orElse(null);
+    private static @Nullable Holder<MobEffect> loadEffect(final ValueInput input, final String field) {
+        return input.read(field, BuiltInRegistries.MOB_EFFECT.holderByNameCodec()).filter(VALID_EFFECTS::contains).orElse(null);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.primaryPower = loadEffect(valueInput, "primary_effect");
-        this.secondaryPower = loadEffect(valueInput, "secondary_effect");
-        this.name = parseCustomNameSafe(valueInput, "CustomName");
-        this.lockKey = LockCode.fromTag(valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.primaryPower = loadEffect(input, "primary_effect");
+        this.secondaryPower = loadEffect(input, "secondary_effect");
+        this.name = parseCustomNameSafe(input, "CustomName");
+        this.lockKey = LockCode.fromTag(input);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        storeEffect(valueOutput, "primary_effect", this.primaryPower);
-        storeEffect(valueOutput, "secondary_effect", this.secondaryPower);
-        valueOutput.putInt("Levels", this.levels);
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
-        this.lockKey.addToTag(valueOutput);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        storeEffect(output, "primary_effect", this.primaryPower);
+        storeEffect(output, "secondary_effect", this.secondaryPower);
+        output.putInt("Levels", this.levels);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+        this.lockKey.addToTag(output);
     }
 
-    public void setCustomName(@Nullable Component component) {
-        this.name = component;
+    public void setCustomName(final @Nullable Component name) {
+        this.name = name;
     }
 
     @Override
@@ -309,9 +315,9 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     @Override
-    public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
+    public @Nullable AbstractContainerMenu createMenu(final int containerId, final Inventory inventory, final Player player) {
         return BaseContainerBlockEntity.canUnlock(player, this.lockKey, this.getDisplayName())
-            ? new BeaconMenu(i, inventory, this.dataAccess, ContainerLevelAccess.create(this.level, this.getBlockPos()))
+            ? new BeaconMenu(containerId, inventory, this.dataAccess, ContainerLevelAccess.create(this.level, this.getBlockPos()))
             : null;
     }
 
@@ -326,29 +332,29 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        super.applyImplicitComponents(dataComponentGetter);
-        this.name = dataComponentGetter.get(DataComponents.CUSTOM_NAME);
-        this.lockKey = dataComponentGetter.getOrDefault(DataComponents.LOCK, LockCode.NO_LOCK);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        this.name = components.get(DataComponents.CUSTOM_NAME);
+        this.lockKey = components.getOrDefault(DataComponents.LOCK, LockCode.NO_LOCK);
     }
 
     @Override
-    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
-        super.collectImplicitComponents(builder);
-        builder.set(DataComponents.CUSTOM_NAME, this.name);
+    protected void collectImplicitComponents(final DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        components.set(DataComponents.CUSTOM_NAME, this.name);
         if (!this.lockKey.equals(LockCode.NO_LOCK)) {
-            builder.set(DataComponents.LOCK, this.lockKey);
+            components.set(DataComponents.LOCK, this.lockKey);
         }
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("CustomName");
-        valueOutput.discard("lock");
+    public void removeComponentsFromTag(final ValueOutput output) {
+        output.discard("CustomName");
+        output.discard("lock");
     }
 
     @Override
-    public void setLevel(Level level) {
+    public void setLevel(final Level level) {
         super.setLevel(level);
         this.lastCheckY = level.getMinY() - 1;
     }

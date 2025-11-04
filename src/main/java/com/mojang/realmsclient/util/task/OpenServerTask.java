@@ -22,16 +22,16 @@ public class OpenServerTask extends LongRunningTask {
     private final boolean join;
     private final Minecraft minecraft;
 
-    public OpenServerTask(RealmsServer realmsServer, Screen screen, boolean bl, Minecraft minecraft) {
+    public OpenServerTask(final RealmsServer realmsServer, final Screen returnScreen, final boolean join, final Minecraft minecraft) {
         this.serverData = realmsServer;
-        this.returnScreen = screen;
-        this.join = bl;
+        this.returnScreen = returnScreen;
+        this.join = join;
         this.minecraft = minecraft;
     }
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.getOrCreate();
+        RealmsClient client = RealmsClient.getOrCreate();
 
         for (int i = 0; i < 25; i++) {
             if (this.aborted()) {
@@ -39,11 +39,11 @@ public class OpenServerTask extends LongRunningTask {
             }
 
             try {
-                boolean bl = realmsClient.open(this.serverData.id);
-                if (bl) {
+                boolean openResult = client.open(this.serverData.id);
+                if (openResult) {
                     this.minecraft.execute(() -> {
-                        if (this.returnScreen instanceof RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
-                            realmsConfigureWorldScreen.stateChanged();
+                        if (this.returnScreen instanceof RealmsConfigureWorldScreen screen) {
+                            screen.stateChanged();
                         }
 
                         this.serverData.state = RealmsServer.State.OPEN;
@@ -55,19 +55,19 @@ public class OpenServerTask extends LongRunningTask {
                     });
                     break;
                 }
-            } catch (RetryCallException retryCallException) {
+            } catch (RetryCallException e) {
                 if (this.aborted()) {
                     return;
                 }
 
-                pause(retryCallException.delaySeconds);
-            } catch (Exception exception) {
+                pause(e.delaySeconds);
+            } catch (Exception e) {
                 if (this.aborted()) {
                     return;
                 }
 
-                LOGGER.error("Failed to open server", exception);
-                this.error(exception);
+                LOGGER.error("Failed to open server", e);
+                this.error(e);
             }
         }
     }

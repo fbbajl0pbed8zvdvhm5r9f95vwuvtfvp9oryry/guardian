@@ -10,8 +10,8 @@ import org.jspecify.annotations.Nullable;
 class LinkFSFileStore extends FileStore {
     private final String name;
 
-    public LinkFSFileStore(String string) {
-        this.name = string;
+    public LinkFSFileStore(final String name) {
+        this.name = name;
     }
 
     @Override
@@ -45,22 +45,22 @@ class LinkFSFileStore extends FileStore {
     }
 
     @Override
-    public boolean supportsFileAttributeView(Class<? extends FileAttributeView> class_) {
-        return class_ == BasicFileAttributeView.class;
+    public boolean supportsFileAttributeView(final Class<? extends FileAttributeView> type) {
+        return type == BasicFileAttributeView.class;
     }
 
     @Override
-    public boolean supportsFileAttributeView(String string) {
-        return "basic".equals(string);
+    public boolean supportsFileAttributeView(final String name) {
+        return "basic".equals(name);
     }
 
     @Override
-    public <V extends FileStoreAttributeView> @Nullable V getFileStoreAttributeView(Class<V> class_) {
+    public <V extends FileStoreAttributeView> @Nullable V getFileStoreAttributeView(final Class<V> type) {
         return null;
     }
 
     @Override
-    public Object getAttribute(String string) throws IOException {
+    public Object getAttribute(final String attribute) throws IOException {
         throw new UnsupportedOperationException();
     }
 }

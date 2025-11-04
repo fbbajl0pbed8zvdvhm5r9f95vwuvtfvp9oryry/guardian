@@ -23,36 +23,36 @@ public class HurtByTargetGoal extends TargetGoal {
     private final Class<?>[] toIgnoreDamage;
     private Class<?> @Nullable [] toIgnoreAlert;
 
-    public HurtByTargetGoal(PathfinderMob pathfinderMob, Class<?>... classs) {
-        super(pathfinderMob, true);
-        this.toIgnoreDamage = classs;
+    public HurtByTargetGoal(final PathfinderMob mob, final Class<?>... ignoreDamageFromTheseTypes) {
+        super(mob, true);
+        this.toIgnoreDamage = ignoreDamageFromTheseTypes;
         this.setFlags(EnumSet.of(Goal.Flag.TARGET));
     }
 
     @Override
     public boolean canUse() {
-        int i = this.mob.getLastHurtByMobTimestamp();
-        LivingEntity livingEntity = this.mob.getLastHurtByMob();
-        if (i != this.timestamp && livingEntity != null) {
-            if (livingEntity.getType() == EntityType.PLAYER && getServerLevel(this.mob).getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
+        int timestamp = this.mob.getLastHurtByMobTimestamp();
+        LivingEntity lastHurtByMob = this.mob.getLastHurtByMob();
+        if (timestamp != this.timestamp && lastHurtByMob != null) {
+            if (lastHurtByMob.getType() == EntityType.PLAYER && getServerLevel(this.mob).getGameRules().get(GameRules.UNIVERSAL_ANGER)) {
                 return false;
             }
 
-            for (Class<?> class_ : this.toIgnoreDamage) {
-                if (class_.isAssignableFrom(livingEntity.getClass())) {
+            for (Class<?> ignoreClass : this.toIgnoreDamage) {
+                if (ignoreClass.isAssignableFrom(lastHurtByMob.getClass())) {
                     return false;
                 }
             }
 
-            return this.canAttack(livingEntity, HURT_BY_TARGETING);
+            return this.canAttack(lastHurtByMob, HURT_BY_TARGETING);
         } else {
             return false;
         }
     }
 
-    public HurtByTargetGoal setAlertOthers(Class<?>... classs) {
+    public HurtByTargetGoal setAlertOthers(final Class<?>... exceptTheseTypes) {
         this.alertSameType = true;
-        this.toIgnoreAlert = classs;
+        this.toIgnoreAlert = exceptTheseTypes;
         return this;
     }
 
@@ -70,48 +70,48 @@ public class HurtByTargetGoal extends TargetGoal {
     }
 
     protected void alertOthers() {
-        double d = this.getFollowDistance();
-        AABB aABB = AABB.unitCubeFromLowerCorner(this.mob.position()).inflate(d, 10.0, d);
-        List<? extends Mob> list = this.mob.level().getEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), aABB, EntitySelector.NO_SPECTATORS);
-        Iterator var5 = list.iterator();
+        double within = this.getFollowDistance();
+        AABB searchAabb = AABB.unitCubeFromLowerCorner(this.mob.position()).inflate(within, 10.0, within);
+        List<? extends Mob> nearby = this.mob.level().getEntitiesOfClass((Class<? extends Mob>)this.mob.getClass(), searchAabb, EntitySelector.NO_SPECTATORS);
+        Iterator var5 = nearby.iterator();
 
         while (true) {
-            Mob mob;
+            Mob other;
             while (true) {
                 if (!var5.hasNext()) {
                     return;
                 }
 
-                mob = (Mob)var5.next();
-                if (this.mob != mob
-                    && mob.getTarget() == null
-                    && (!(this.mob instanceof TamableAnimal) || ((TamableAnimal)this.mob).getOwner() == ((TamableAnimal)mob).getOwner())
-                    && !mob.isAlliedTo(this.mob.getLastHurtByMob())) {
+                other = (Mob)var5.next();
+                if (this.mob != other
+                    && other.getTarget() == null
+                    && (!(this.mob instanceof TamableAnimal) || ((TamableAnimal)this.mob).getOwner() == ((TamableAnimal)other).getOwner())
+                    && !other.isAlliedTo(this.mob.getLastHurtByMob())) {
                     if (this.toIgnoreAlert == null) {
                         break;
                     }
 
-                    boolean bl = false;
+                    boolean ignore = false;
 
-                    for (Class<?> class_ : this.toIgnoreAlert) {
-                        if (mob.getClass() == class_) {
-                            bl = true;
+                    for (Class<?> ignoreClass : this.toIgnoreAlert) {
+                        if (other.getClass() == ignoreClass) {
+                            ignore = true;
                             break;
                         }
                     }
 
-                    if (!bl) {
+                    if (!ignore) {
                         break;
                     }
                 }
             }
 
-            this.alertOther(mob, this.mob.getLastHurtByMob());
+            this.alertOther(other, this.mob.getLastHurtByMob());
         }
     }
 
-    protected void alertOther(Mob mob, LivingEntity livingEntity) {
-        mob.setTarget(livingEntity);
+    protected void alertOther(final Mob other, final LivingEntity hurtByMob) {
+        other.setTarget(hurtByMob);
     }
 }
 

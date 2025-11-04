@@ -15,34 +15,34 @@ public class TrunkVineDecorator extends TreeDecorator {
     }
 
     @Override
-    public void place(TreeDecorator.Context context) {
-        RandomSource randomSource = context.random();
-        context.logs().forEach(blockPos -> {
-            if (randomSource.nextInt(3) > 0) {
-                BlockPos blockPos2 = blockPos.west();
-                if (context.isAir(blockPos2)) {
-                    context.placeVine(blockPos2, VineBlock.EAST);
+    public void place(final TreeDecorator.Context context) {
+        RandomSource random = context.random();
+        context.logs().forEach(pos -> {
+            if (random.nextInt(3) > 0) {
+                BlockPos west = pos.west();
+                if (context.isAir(west)) {
+                    context.placeVine(west, VineBlock.EAST);
                 }
             }
 
-            if (randomSource.nextInt(3) > 0) {
-                BlockPos blockPos3 = blockPos.east();
-                if (context.isAir(blockPos3)) {
-                    context.placeVine(blockPos3, VineBlock.WEST);
+            if (random.nextInt(3) > 0) {
+                BlockPos east = pos.east();
+                if (context.isAir(east)) {
+                    context.placeVine(east, VineBlock.WEST);
                 }
             }
 
-            if (randomSource.nextInt(3) > 0) {
-                BlockPos blockPos4 = blockPos.north();
-                if (context.isAir(blockPos4)) {
-                    context.placeVine(blockPos4, VineBlock.SOUTH);
+            if (random.nextInt(3) > 0) {
+                BlockPos north = pos.north();
+                if (context.isAir(north)) {
+                    context.placeVine(north, VineBlock.SOUTH);
                 }
             }
 
-            if (randomSource.nextInt(3) > 0) {
-                BlockPos blockPos5 = blockPos.south();
-                if (context.isAir(blockPos5)) {
-                    context.placeVine(blockPos5, VineBlock.NORTH);
+            if (random.nextInt(3) > 0) {
+                BlockPos south = pos.south();
+                if (context.isAir(south)) {
+                    context.placeVine(south, VineBlock.NORTH);
                 }
             }
         });

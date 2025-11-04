@@ -10,17 +10,17 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class NoteParticle extends SingleQuadParticle {
-    NoteParticle(ClientLevel clientLevel, double d, double e, double f, double g, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, 0.0, 0.0, 0.0, textureAtlasSprite);
+    private NoteParticle(final ClientLevel level, final double x, final double y, final double z, final double color, final TextureAtlasSprite sprite) {
+        super(level, x, y, z, 0.0, 0.0, 0.0, sprite);
         this.friction = 0.66F;
         this.speedUpWhenYMotionIsBlocked = true;
         this.xd *= 0.01F;
         this.yd *= 0.01F;
         this.zd *= 0.01F;
         this.yd += 0.2;
-        this.rCol = Math.max(0.0F, Mth.sin(((float)g + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
-        this.gCol = Math.max(0.0F, Mth.sin(((float)g + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
-        this.bCol = Math.max(0.0F, Mth.sin(((float)g + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.rCol = Math.max(0.0F, Mth.sin(((float)color + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.gCol = Math.max(0.0F, Mth.sin(((float)color + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.bCol = Math.max(0.0F, Mth.sin(((float)color + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
         this.quadSize *= 1.5F;
         this.lifetime = 6;
     }
@@ -31,30 +31,30 @@ public class NoteParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new NoteParticle(clientLevel, d, e, f, g, this.sprite.get(randomSource));
+            return new NoteParticle(level, x, y, z, xAux, this.sprite.get(random));
         }
     }
 }

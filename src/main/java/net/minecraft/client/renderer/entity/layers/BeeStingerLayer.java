@@ -8,16 +8,16 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public class BeeStingerLayer<M extends PlayerModel> extends StuckInBodyLayer<M, Unit> {
-    private static final ResourceLocation BEE_STINGER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/bee/bee_stinger.png");
+    private static final Identifier BEE_STINGER_LOCATION = Identifier.withDefaultNamespace("textures/entity/bee/bee_stinger.png");
 
-    public BeeStingerLayer(LivingEntityRenderer<?, AvatarRenderState, M> livingEntityRenderer, EntityRendererProvider.Context context) {
+    public BeeStingerLayer(final LivingEntityRenderer<?, AvatarRenderState, M> renderer, final EntityRendererProvider.Context context) {
         super(
-            livingEntityRenderer,
+            renderer,
             new BeeStingerModel(context.bakeLayer(ModelLayers.BEE_STINGER)),
             Unit.INSTANCE,
             BEE_STINGER_LOCATION,
@@ -26,8 +26,8 @@ public class BeeStingerLayer<M extends PlayerModel> extends StuckInBodyLayer<M, 
     }
 
     @Override
-    protected int numStuck(AvatarRenderState avatarRenderState) {
-        return avatarRenderState.stingerCount;
+    protected int numStuck(final AvatarRenderState state) {
+        return state.stingerCount;
     }
 }
 

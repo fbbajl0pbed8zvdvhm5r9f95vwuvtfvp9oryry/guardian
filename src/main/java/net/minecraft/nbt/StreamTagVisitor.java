@@ -3,37 +3,37 @@ package net.minecraft.nbt;
 public interface StreamTagVisitor {
     StreamTagVisitor.ValueResult visitEnd();
 
-    StreamTagVisitor.ValueResult visit(String string);
+    StreamTagVisitor.ValueResult visit(final String value);
 
-    StreamTagVisitor.ValueResult visit(byte b);
+    StreamTagVisitor.ValueResult visit(final byte value);
 
-    StreamTagVisitor.ValueResult visit(short s);
+    StreamTagVisitor.ValueResult visit(final short value);
 
-    StreamTagVisitor.ValueResult visit(int i);
+    StreamTagVisitor.ValueResult visit(final int value);
 
-    StreamTagVisitor.ValueResult visit(long l);
+    StreamTagVisitor.ValueResult visit(final long value);
 
-    StreamTagVisitor.ValueResult visit(float f);
+    StreamTagVisitor.ValueResult visit(final float value);
 
-    StreamTagVisitor.ValueResult visit(double d);
+    StreamTagVisitor.ValueResult visit(final double value);
 
-    StreamTagVisitor.ValueResult visit(byte[] bs);
+    StreamTagVisitor.ValueResult visit(final byte[] value);
 
-    StreamTagVisitor.ValueResult visit(int[] is);
+    StreamTagVisitor.ValueResult visit(final int[] value);
 
-    StreamTagVisitor.ValueResult visit(long[] ls);
+    StreamTagVisitor.ValueResult visit(final long[] value);
 
-    StreamTagVisitor.ValueResult visitList(TagType<?> tagType, int i);
+    StreamTagVisitor.ValueResult visitList(final TagType<?> elementType, final int size);
 
-    StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType);
+    StreamTagVisitor.EntryResult visitEntry(final TagType<?> type);
 
-    StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType, String string);
+    StreamTagVisitor.EntryResult visitEntry(final TagType<?> type, final String id);
 
-    StreamTagVisitor.EntryResult visitElement(TagType<?> tagType, int i);
+    StreamTagVisitor.EntryResult visitElement(final TagType<?> type, final int index);
 
     StreamTagVisitor.ValueResult visitContainerEnd();
 
-    StreamTagVisitor.ValueResult visitRootEntry(TagType<?> tagType);
+    StreamTagVisitor.ValueResult visitRootEntry(final TagType<?> type);
 
     enum EntryResult {
         ENTER,

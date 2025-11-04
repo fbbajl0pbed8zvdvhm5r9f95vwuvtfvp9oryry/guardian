@@ -19,80 +19,80 @@ public class CodepointMap<T> {
     private final @Nullable T[][] blockMap;
     private final IntFunction<T[]> blockConstructor;
 
-    public CodepointMap(IntFunction<T[]> intFunction, IntFunction<T[][]> intFunction2) {
-        this.empty = (T[])((Object[])intFunction.apply(256));
-        this.blockMap = (T[][])((Object[][])intFunction2.apply(4352));
+    public CodepointMap(final IntFunction<T[]> blockConstructor, final IntFunction<T[][]> blockMapConstructor) {
+        this.empty = (T[])((Object[])blockConstructor.apply(256));
+        this.blockMap = (T[][])((Object[][])blockMapConstructor.apply(4352));
         Arrays.fill(this.blockMap, this.empty);
-        this.blockConstructor = intFunction;
+        this.blockConstructor = blockConstructor;
     }
 
     public void clear() {
         Arrays.fill(this.blockMap, this.empty);
     }
 
-    public @Nullable T get(int i) {
-        int j = i >> 8;
-        int k = i & 0xFF;
-        return this.blockMap[j][k];
+    public @Nullable T get(final int codepoint) {
+        int block = codepoint >> 8;
+        int offset = codepoint & 0xFF;
+        return this.blockMap[block][offset];
     }
 
-    public @Nullable T put(int i, T object) {
-        int j = i >> 8;
-        int k = i & 0xFF;
-        T[] objects = this.blockMap[j];
-        if (objects == this.empty) {
-            objects = (T[])((Object[])this.blockConstructor.apply(256));
-            this.blockMap[j] = objects;
-            objects[k] = object;
+    public @Nullable T put(final int codepoint, final T value) {
+        int block = codepoint >> 8;
+        int offset = codepoint & 0xFF;
+        T[] blockData = this.blockMap[block];
+        if (blockData == this.empty) {
+            blockData = (T[])((Object[])this.blockConstructor.apply(256));
+            this.blockMap[block] = blockData;
+            blockData[offset] = value;
             return null;
         } else {
-            T object2 = objects[k];
-            objects[k] = object;
-            return object2;
+            T previous = blockData[offset];
+            blockData[offset] = value;
+            return previous;
         }
     }
 
-    public T computeIfAbsent(int i, IntFunction<T> intFunction) {
-        int j = i >> 8;
-        int k = i & 0xFF;
-        T[] objects = this.blockMap[j];
-        T object = objects[k];
-        if (object != null) {
-            return object;
+    public T computeIfAbsent(final int codepoint, final IntFunction<T> mapper) {
+        int block = codepoint >> 8;
+        int offset = codepoint & 0xFF;
+        T[] blockData = this.blockMap[block];
+        T current = blockData[offset];
+        if (current != null) {
+            return current;
         }
 
-        if (objects == this.empty) {
-            objects = (T[])((Object[])this.blockConstructor.apply(256));
-            this.blockMap[j] = objects;
+        if (blockData == this.empty) {
+            blockData = (T[])((Object[])this.blockConstructor.apply(256));
+            this.blockMap[block] = blockData;
         }
 
-        T object2 = intFunction.apply(i);
-        objects[k] = object2;
-        return object2;
+        T result = mapper.apply(codepoint);
+        blockData[offset] = result;
+        return result;
     }
 
-    public @Nullable T remove(int i) {
-        int j = i >> 8;
-        int k = i & 0xFF;
-        T[] objects = this.blockMap[j];
-        if (objects == this.empty) {
+    public @Nullable T remove(final int codepoint) {
+        int block = codepoint >> 8;
+        int offset = codepoint & 0xFF;
+        T[] blockData = this.blockMap[block];
+        if (blockData == this.empty) {
             return null;
         }
 
-        T object = objects[k];
-        objects[k] = null;
-        return object;
+        T previous = blockData[offset];
+        blockData[offset] = null;
+        return previous;
     }
 
-    public void forEach(CodepointMap.Output<T> output) {
-        for (int i = 0; i < this.blockMap.length; i++) {
-            T[] objects = this.blockMap[i];
-            if (objects != this.empty) {
-                for (int j = 0; j < objects.length; j++) {
-                    T object = objects[j];
-                    if (object != null) {
-                        int k = i << 8 | j;
-                        output.accept(k, object);
+    public void forEach(final CodepointMap.Output<T> output) {
+        for (int block = 0; block < this.blockMap.length; block++) {
+            T[] blockData = this.blockMap[block];
+            if (blockData != this.empty) {
+                for (int offset = 0; offset < blockData.length; offset++) {
+                    T value = blockData[offset];
+                    if (value != null) {
+                        int codepoint = block << 8 | offset;
+                        output.accept(codepoint, value);
                     }
                 }
             }
@@ -100,15 +100,15 @@ public class CodepointMap<T> {
     }
 
     public IntSet keySet() {
-        IntOpenHashSet intOpenHashSet = new IntOpenHashSet();
-        this.forEach((i, object) -> intOpenHashSet.add(i));
-        return intOpenHashSet;
+        IntOpenHashSet result = new IntOpenHashSet();
+        this.forEach((codepoint, value) -> result.add(codepoint));
+        return result;
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Output<T> {
-        void accept(int i, T object);
+        void accept(int codepoint, T value);
     }
 }
 

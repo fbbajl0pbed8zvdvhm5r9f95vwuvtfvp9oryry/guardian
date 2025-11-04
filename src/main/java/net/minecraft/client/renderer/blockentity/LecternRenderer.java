@@ -24,7 +24,7 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
     private final BookModel bookModel;
     private final BookModel.State bookState = new BookModel.State(0.0F, 0.1F, 0.9F, 1.2F);
 
-    public LecternRenderer(BlockEntityRendererProvider.Context context) {
+    public LecternRenderer(final BlockEntityRendererProvider.Context context) {
         this.materials = context.materials();
         this.bookModel = new BookModel(context.bakeLayer(ModelLayers.BOOK));
     }
@@ -34,22 +34,22 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
     }
 
     public void extractRenderState(
-        LecternBlockEntity lecternBlockEntity,
-        LecternRenderState lecternRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final LecternBlockEntity blockEntity,
+        final LecternRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(lecternBlockEntity, lecternRenderState, f, vec3, crumblingOverlay);
-        lecternRenderState.hasBook = lecternBlockEntity.getBlockState().getValue(LecternBlock.HAS_BOOK);
-        lecternRenderState.yRot = lecternBlockEntity.getBlockState().getValue(LecternBlock.FACING).getClockWise().toYRot();
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.hasBook = blockEntity.getBlockState().getValue(LecternBlock.HAS_BOOK);
+        state.yRot = blockEntity.getBlockState().getValue(LecternBlock.FACING).getClockWise().toYRot();
     }
 
-    public void submit(LecternRenderState lecternRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        if (lecternRenderState.hasBook) {
+    public void submit(final LecternRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        if (state.hasBook) {
             poseStack.pushPose();
             poseStack.translate(0.5F, 1.0625F, 0.5F);
-            poseStack.mulPose(Axis.YP.rotationDegrees(-lecternRenderState.yRot));
+            poseStack.mulPose(Axis.YP.rotationDegrees(-state.yRot));
             poseStack.mulPose(Axis.ZP.rotationDegrees(67.5F));
             poseStack.translate(0.0F, -0.125F, 0.0F);
             submitNodeCollector.submitModel(
@@ -57,12 +57,12 @@ public class LecternRenderer implements BlockEntityRenderer<LecternBlockEntity, 
                 this.bookState,
                 poseStack,
                 EnchantTableRenderer.BOOK_LOCATION.renderType(RenderTypes::entitySolid),
-                lecternRenderState.lightCoords,
+                state.lightCoords,
                 OverlayTexture.NO_OVERLAY,
                 -1,
                 this.materials.get(EnchantTableRenderer.BOOK_LOCATION),
                 0,
-                lecternRenderState.breakProgress
+                state.breakProgress
             );
             poseStack.popPose();
         }

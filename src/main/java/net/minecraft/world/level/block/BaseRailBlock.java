@@ -30,17 +30,17 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
     private static final VoxelShape SHAPE_SLOPE = Block.column(16.0, 0.0, 8.0);
     private final boolean isStraight;
 
-    public static boolean isRail(Level level, BlockPos blockPos) {
-        return isRail(level.getBlockState(blockPos));
+    public static boolean isRail(final Level level, final BlockPos pos) {
+        return isRail(level.getBlockState(pos));
     }
 
-    public static boolean isRail(BlockState blockState) {
-        return blockState.is(BlockTags.RAILS) && blockState.getBlock() instanceof BaseRailBlock;
+    public static boolean isRail(final BlockState state) {
+        return state.is(BlockTags.RAILS) && state.getBlock() instanceof BaseRailBlock;
     }
 
-    protected BaseRailBlock(boolean bl, BlockBehaviour.Properties properties) {
+    protected BaseRailBlock(final boolean isStraight, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.isStraight = bl;
+        this.isStraight = isStraight;
     }
 
     @Override
@@ -51,105 +51,107 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return blockState.getValue(this.getShapeProperty()).isSlope() ? SHAPE_SLOPE : SHAPE_FLAT;
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return state.getValue(this.getShapeProperty()).isSlope() ? SHAPE_SLOPE : SHAPE_FLAT;
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return canSupportRigidBlock(levelReader, blockPos.below());
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return canSupportRigidBlock(level, pos.below());
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState2.is(blockState.getBlock())) {
-            this.updateState(blockState, level, blockPos, bl);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!oldState.is(state.getBlock())) {
+            this.updateState(state, level, pos, movedByPiston);
         }
     }
 
-    protected BlockState updateState(BlockState blockState, Level level, BlockPos blockPos, boolean bl) {
-        blockState = this.updateDir(level, blockPos, blockState, true);
+    protected BlockState updateState(BlockState state, final Level level, final BlockPos pos, final boolean movedByPiston) {
+        state = this.updateDir(level, pos, state, true);
         if (this.isStraight) {
-            level.neighborChanged(blockState, blockPos, this, null, bl);
+            level.neighborChanged(state, pos, this, null, movedByPiston);
         }
 
-        return blockState;
+        return state;
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (!level.isClientSide() && level.getBlockState(blockPos).is(this)) {
-            RailShape railShape = blockState.getValue(this.getShapeProperty());
-            if (shouldBeRemoved(blockPos, level, railShape)) {
-                dropResources(blockState, level, blockPos);
-                level.removeBlock(blockPos, bl);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        if (!level.isClientSide() && level.getBlockState(pos).is(this)) {
+            RailShape shape = state.getValue(this.getShapeProperty());
+            if (shouldBeRemoved(pos, level, shape)) {
+                dropResources(state, level, pos);
+                level.removeBlock(pos, movedByPiston);
             } else {
-                this.updateState(blockState, level, blockPos, block);
+                this.updateState(state, level, pos, block);
             }
         }
     }
 
-    private static boolean shouldBeRemoved(BlockPos blockPos, Level level, RailShape railShape) {
-        if (!canSupportRigidBlock(level, blockPos.below())) {
+    private static boolean shouldBeRemoved(final BlockPos pos, final Level level, final RailShape shape) {
+        if (!canSupportRigidBlock(level, pos.below())) {
             return true;
         }
 
-        switch (railShape) {
+        switch (shape) {
             case ASCENDING_EAST:
-                return !canSupportRigidBlock(level, blockPos.east());
+                return !canSupportRigidBlock(level, pos.east());
             case ASCENDING_WEST:
-                return !canSupportRigidBlock(level, blockPos.west());
+                return !canSupportRigidBlock(level, pos.west());
             case ASCENDING_NORTH:
-                return !canSupportRigidBlock(level, blockPos.north());
+                return !canSupportRigidBlock(level, pos.north());
             case ASCENDING_SOUTH:
-                return !canSupportRigidBlock(level, blockPos.south());
+                return !canSupportRigidBlock(level, pos.south());
             default:
                 return false;
         }
     }
 
-    protected void updateState(BlockState blockState, Level level, BlockPos blockPos, Block block) {
+    protected void updateState(final BlockState state, final Level level, final BlockPos pos, final Block block) {
     }
 
-    protected BlockState updateDir(Level level, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected BlockState updateDir(final Level level, final BlockPos pos, final BlockState state, final boolean first) {
         if (level.isClientSide()) {
-            return blockState;
+            return state;
         }
 
-        RailShape railShape = blockState.getValue(this.getShapeProperty());
-        return new RailState(level, blockPos, blockState).place(level.hasNeighborSignal(blockPos), bl, railShape).getState();
+        RailShape current = state.getValue(this.getShapeProperty());
+        return new RailState(level, pos, state).place(level.hasNeighborSignal(pos), first, current).getState();
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (!bl) {
-            if (blockState.getValue(this.getShapeProperty()).isSlope()) {
-                serverLevel.updateNeighborsAt(blockPos.above(), this);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (!movedByPiston) {
+            if (state.getValue(this.getShapeProperty()).isSlope()) {
+                level.updateNeighborsAt(pos.above(), this);
             }
 
             if (this.isStraight) {
-                serverLevel.updateNeighborsAt(blockPos, this);
-                serverLevel.updateNeighborsAt(blockPos.below(), this);
+                level.updateNeighborsAt(pos, this);
+                level.updateNeighborsAt(pos.below(), this);
             }
         }
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
-        boolean bl = fluidState.getType() == Fluids.WATER;
-        BlockState blockState = super.defaultBlockState();
-        Direction direction = blockPlaceContext.getHorizontalDirection();
-        boolean bl2 = direction == Direction.EAST || direction == Direction.WEST;
-        return blockState.setValue(this.getShapeProperty(), bl2 ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH).setValue(WATERLOGGED, bl);
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
+        boolean isWaterSource = replacedFluidState.getType() == Fluids.WATER;
+        BlockState state = super.defaultBlockState();
+        Direction direction = context.getHorizontalDirection();
+        boolean isEastWest = direction == Direction.EAST || direction == Direction.WEST;
+        return state.setValue(this.getShapeProperty(), isEastWest ? RailShape.EAST_WEST : RailShape.NORTH_SOUTH).setValue(WATERLOGGED, isWaterSource);
     }
 
     public abstract Property<RailShape> getShapeProperty();
 
-    protected RailShape rotate(RailShape railShape, Rotation rotation) {
+    protected RailShape rotate(final RailShape shape, final Rotation rotation) {
         return switch (rotation) {
             case CLOCKWISE_180 -> {
-                switch (railShape) {
+                switch (shape) {
                     case ASCENDING_EAST:
                         yield RailShape.ASCENDING_WEST;
                     case ASCENDING_WEST:
@@ -175,7 +177,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
                 }
             }
             case COUNTERCLOCKWISE_90 -> {
-                switch (railShape) {
+                switch (shape) {
                     case ASCENDING_EAST:
                         yield RailShape.ASCENDING_NORTH;
                     case ASCENDING_WEST:
@@ -201,7 +203,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
                 }
             }
             case CLOCKWISE_90 -> {
-                switch (railShape) {
+                switch (shape) {
                     case ASCENDING_EAST:
                         yield RailShape.ASCENDING_SOUTH;
                     case ASCENDING_WEST:
@@ -226,14 +228,14 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
                         throw new MatchException(null, null);
                 }
             }
-            default -> railShape;
+            default -> shape;
         };
     }
 
-    protected RailShape mirror(RailShape railShape, Mirror mirror) {
+    protected RailShape mirror(final RailShape shape, final Mirror mirror) {
         return switch (mirror) {
             case LEFT_RIGHT -> {
-                switch (railShape) {
+                switch (shape) {
                     case ASCENDING_NORTH:
                         yield RailShape.ASCENDING_SOUTH;
                     case ASCENDING_SOUTH:
@@ -241,7 +243,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
                     case NORTH_SOUTH:
                     case EAST_WEST:
                     default:
-                        yield railShape;
+                        yield shape;
                     case SOUTH_EAST:
                         yield RailShape.NORTH_EAST;
                     case SOUTH_WEST:
@@ -253,7 +255,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
                 }
             }
             case FRONT_BACK -> {
-                switch (railShape) {
+                switch (shape) {
                     case ASCENDING_EAST:
                         yield RailShape.ASCENDING_WEST;
                     case ASCENDING_WEST:
@@ -263,7 +265,7 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
                     case NORTH_SOUTH:
                     case EAST_WEST:
                     default:
-                        yield railShape;
+                        yield shape;
                     case SOUTH_EAST:
                         yield RailShape.SOUTH_WEST;
                     case SOUTH_WEST:
@@ -274,31 +276,31 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
                         yield RailShape.NORTH_WEST;
                 }
             }
-            default -> railShape;
+            default -> shape;
         };
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 }
 

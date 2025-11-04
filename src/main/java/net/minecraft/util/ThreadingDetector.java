@@ -22,30 +22,30 @@ public class ThreadingDetector {
     private volatile @Nullable Thread threadThatFailedToAcquire;
     private volatile @Nullable ReportedException fullException;
 
-    public ThreadingDetector(String string) {
-        this.name = string;
+    public ThreadingDetector(final String name) {
+        this.name = name;
     }
 
     public void checkAndLock() {
-        boolean bl = false;
+        boolean released = false;
 
         try {
             this.stackTraceLock.lock();
             if (!this.lock.tryAcquire()) {
                 this.threadThatFailedToAcquire = Thread.currentThread();
-                bl = true;
+                released = true;
                 this.stackTraceLock.unlock();
 
                 try {
                     this.lock.acquire();
-                } catch (InterruptedException interruptedException) {
+                } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
                 }
 
                 throw this.fullException;
             }
         } finally {
-            if (!bl) {
+            if (!released) {
                 this.stackTraceLock.unlock();
             }
         }
@@ -54,12 +54,12 @@ public class ThreadingDetector {
     public void checkAndUnlock() {
         try {
             this.stackTraceLock.lock();
-            Thread thread = this.threadThatFailedToAcquire;
-            if (thread != null) {
-                ReportedException reportedException = makeThreadingException(this.name, thread);
-                this.fullException = reportedException;
+            Thread threadThatFailedToAcquire = this.threadThatFailedToAcquire;
+            if (threadThatFailedToAcquire != null) {
+                ReportedException fullException = makeThreadingException(this.name, threadThatFailedToAcquire);
+                this.fullException = fullException;
                 this.lock.release();
-                throw reportedException;
+                throw fullException;
             }
 
             this.lock.release();
@@ -68,20 +68,20 @@ public class ThreadingDetector {
         }
     }
 
-    public static ReportedException makeThreadingException(String string, @Nullable Thread thread) {
-        String string2 = Stream.of(Thread.currentThread(), thread)
+    public static ReportedException makeThreadingException(final String name, final @Nullable Thread threadThatFailedToAcquire) {
+        String threads = Stream.of(Thread.currentThread(), threadThatFailedToAcquire)
             .filter(Objects::nonNull)
             .map(ThreadingDetector::stackTrace)
             .collect(Collectors.joining("\n"));
-        String string3 = "Accessing " + string + " from multiple threads";
-        CrashReport crashReport = new CrashReport(string3, new IllegalStateException(string3));
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Thread dumps");
-        crashReportCategory.setDetail("Thread dumps", string2);
-        LOGGER.error("Thread dumps: \n{}", string2);
-        return new ReportedException(crashReport);
+        String error = "Accessing " + name + " from multiple threads";
+        CrashReport report = new CrashReport(error, new IllegalStateException(error));
+        CrashReportCategory category = report.addCategory("Thread dumps");
+        category.setDetail("Thread dumps", threads);
+        LOGGER.error("Thread dumps: \n{}", threads);
+        return new ReportedException(report);
     }
 
-    private static String stackTrace(Thread thread) {
+    private static String stackTrace(final Thread thread) {
         return thread.getName() + ": \n\tat " + Arrays.stream(thread.getStackTrace()).map(Object::toString).collect(Collectors.joining("\n\tat "));
     }
 }

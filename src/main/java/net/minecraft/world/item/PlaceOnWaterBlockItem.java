@@ -10,20 +10,20 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class PlaceOnWaterBlockItem extends BlockItem {
-    public PlaceOnWaterBlockItem(Block block, Item.Properties properties) {
+    public PlaceOnWaterBlockItem(final Block block, final Item.Properties properties) {
         super(block, properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
+    public InteractionResult useOn(final UseOnContext context) {
         return InteractionResult.PASS;
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
-        BlockHitResult blockHitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-        BlockHitResult blockHitResult2 = blockHitResult.withPosition(blockHitResult.getBlockPos().above());
-        return super.useOn(new UseOnContext(player, interactionHand, blockHitResult2));
+    public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+        BlockHitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+        BlockHitResult blockAboveResult = hitResult.withPosition(hitResult.getBlockPos().above());
+        return super.useOn(new UseOnContext(player, hand, blockAboveResult));
     }
 }
 

@@ -16,7 +16,7 @@ import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.data.AtlasIds;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.Entity;
 
@@ -40,28 +40,28 @@ public interface EntityRendererProvider<T extends Entity> {
         private final PlayerSkinRenderCache playerSkinRenderCache;
 
         public Context(
-            EntityRenderDispatcher entityRenderDispatcher,
-            ItemModelResolver itemModelResolver,
-            MapRenderer mapRenderer,
-            BlockRenderDispatcher blockRenderDispatcher,
-            ResourceManager resourceManager,
-            EntityModelSet entityModelSet,
-            EquipmentAssetManager equipmentAssetManager,
-            AtlasManager atlasManager,
-            Font font,
-            PlayerSkinRenderCache playerSkinRenderCache
+            final EntityRenderDispatcher entityRenderDispatcher,
+            final ItemModelResolver itemModelResolver,
+            final MapRenderer mapRenderer,
+            final BlockRenderDispatcher blockRenderDispatcher,
+            final ResourceManager resourceManager,
+            final EntityModelSet modelSet,
+            final EquipmentAssetManager equipmentAssets,
+            final AtlasManager atlasManager,
+            final Font font,
+            final PlayerSkinRenderCache playerSkinRenderCache
         ) {
             this.entityRenderDispatcher = entityRenderDispatcher;
             this.itemModelResolver = itemModelResolver;
             this.mapRenderer = mapRenderer;
             this.blockRenderDispatcher = blockRenderDispatcher;
             this.resourceManager = resourceManager;
-            this.modelSet = entityModelSet;
-            this.equipmentAssets = equipmentAssetManager;
+            this.modelSet = modelSet;
+            this.equipmentAssets = equipmentAssets;
             this.font = font;
             this.atlasManager = atlasManager;
             this.playerSkinRenderCache = playerSkinRenderCache;
-            this.equipmentRenderer = new EquipmentLayerRenderer(equipmentAssetManager, atlasManager.getAtlasOrThrow(AtlasIds.ARMOR_TRIMS));
+            this.equipmentRenderer = new EquipmentLayerRenderer(equipmentAssets, atlasManager.getAtlasOrThrow(AtlasIds.ARMOR_TRIMS));
         }
 
         public EntityRenderDispatcher getEntityRenderDispatcher() {
@@ -100,12 +100,12 @@ public interface EntityRendererProvider<T extends Entity> {
             return this.atlasManager;
         }
 
-        public TextureAtlas getAtlas(ResourceLocation resourceLocation) {
-            return this.atlasManager.getAtlasOrThrow(resourceLocation);
+        public TextureAtlas getAtlas(final Identifier sheet) {
+            return this.atlasManager.getAtlasOrThrow(sheet);
         }
 
-        public ModelPart bakeLayer(ModelLayerLocation modelLayerLocation) {
-            return this.modelSet.bakeLayer(modelLayerLocation);
+        public ModelPart bakeLayer(final ModelLayerLocation id) {
+            return this.modelSet.bakeLayer(id);
         }
 
         public Font getFont() {

@@ -24,7 +24,7 @@ public class PunchTreeTutorialStepInstance implements TutorialStepInstance {
     private int timeWaiting;
     private int resetCount;
 
-    public PunchTreeTutorialStepInstance(Tutorial tutorial) {
+    public PunchTreeTutorialStepInstance(final Tutorial tutorial) {
         this.tutorial = tutorial;
     }
 
@@ -36,14 +36,14 @@ public class PunchTreeTutorialStepInstance implements TutorialStepInstance {
         } else {
             Minecraft minecraft = this.tutorial.getMinecraft();
             if (this.timeWaiting == 1) {
-                LocalPlayer localPlayer = minecraft.player;
-                if (localPlayer != null) {
-                    if (localPlayer.getInventory().contains(ItemTags.LOGS)) {
+                LocalPlayer player = minecraft.player;
+                if (player != null) {
+                    if (player.getInventory().contains(ItemTags.LOGS)) {
                         this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                         return;
                     }
 
-                    if (FindTreeTutorialStepInstance.hasPunchedTreesPreviously(localPlayer)) {
+                    if (FindTreeTutorialStepInstance.hasPunchedTreesPreviously(player)) {
                         this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
                         return;
                     }
@@ -66,25 +66,25 @@ public class PunchTreeTutorialStepInstance implements TutorialStepInstance {
     }
 
     @Override
-    public void onDestroyBlock(ClientLevel clientLevel, BlockPos blockPos, BlockState blockState, float f) {
-        boolean bl = blockState.is(BlockTags.LOGS);
-        if (bl && f > 0.0F) {
+    public void onDestroyBlock(final ClientLevel level, final BlockPos pos, final BlockState state, final float percent) {
+        boolean isLogBlock = state.is(BlockTags.LOGS);
+        if (isLogBlock && percent > 0.0F) {
             if (this.toast != null) {
-                this.toast.updateProgress(f);
+                this.toast.updateProgress(percent);
             }
 
-            if (f >= 1.0F) {
+            if (percent >= 1.0F) {
                 this.tutorial.setStep(TutorialSteps.OPEN_INVENTORY);
             }
         } else if (this.toast != null) {
             this.toast.updateProgress(0.0F);
-        } else if (bl) {
+        } else if (isLogBlock) {
             this.resetCount++;
         }
     }
 
     @Override
-    public void onGetItem(ItemStack itemStack) {
+    public void onGetItem(final ItemStack itemStack) {
         if (itemStack.is(ItemTags.LOGS)) {
             this.tutorial.setStep(TutorialSteps.CRAFT_PLANKS);
         }

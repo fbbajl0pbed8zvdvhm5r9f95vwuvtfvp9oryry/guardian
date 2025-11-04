@@ -11,12 +11,12 @@ import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
@@ -30,45 +30,45 @@ public class Hotbar {
     private static final Dynamic<?> EMPTY_STACK = new Dynamic<>(DEFAULT_OPS, ItemStack.OPTIONAL_CODEC.encodeStart(DEFAULT_OPS, ItemStack.EMPTY).getOrThrow());
     private List<Dynamic<?>> items;
 
-    private Hotbar(List<Dynamic<?>> list) {
-        this.items = list;
+    private Hotbar(final List<Dynamic<?>> items) {
+        this.items = items;
     }
 
     public Hotbar() {
         this(Collections.nCopies(SIZE, EMPTY_STACK));
     }
 
-    public List<ItemStack> load(HolderLookup.Provider provider) {
+    public List<ItemStack> load(final HolderLookup.Provider registries) {
         return this.items
             .stream()
             .map(
                 dynamic -> ItemStack.OPTIONAL_CODEC
-                    .parse(RegistryOps.injectRegistryContext((Dynamic<?>)dynamic, provider))
-                    .resultOrPartial(string -> LOGGER.warn("Could not parse hotbar item: {}", string))
+                    .parse(RegistryOps.injectRegistryContext((Dynamic<?>)dynamic, registries))
+                    .resultOrPartial(error -> LOGGER.warn("Could not parse hotbar item: {}", error))
                     .orElse(ItemStack.EMPTY)
             )
             .toList();
     }
 
-    public void storeFrom(Inventory inventory, RegistryAccess registryAccess) {
-        RegistryOps<Tag> registryOps = registryAccess.createSerializationContext(DEFAULT_OPS);
-        Builder<Dynamic<?>> builder = ImmutableList.builderWithExpectedSize(SIZE);
+    public void storeFrom(final Inventory inventory, final RegistryAccess lookupProvider) {
+        RegistryOps<Tag> registryOps = lookupProvider.createSerializationContext(DEFAULT_OPS);
+        Builder<Dynamic<?>> newItems = ImmutableList.builderWithExpectedSize(SIZE);
 
         for (int i = 0; i < SIZE; i++) {
-            ItemStack itemStack = inventory.getItem(i);
-            Optional<Dynamic<?>> optional = ItemStack.OPTIONAL_CODEC
-                .encodeStart(registryOps, itemStack)
-                .resultOrPartial(string -> LOGGER.warn("Could not encode hotbar item: {}", string))
+            ItemStack item = inventory.getItem(i);
+            Optional<Dynamic<?>> result = ItemStack.OPTIONAL_CODEC
+                .encodeStart(registryOps, item)
+                .resultOrPartial(error -> LOGGER.warn("Could not encode hotbar item: {}", error))
                 .map(tag -> new Dynamic<>(DEFAULT_OPS, tag));
-            builder.add(optional.orElse(EMPTY_STACK));
+            newItems.add(result.orElse(EMPTY_STACK));
         }
 
-        this.items = builder.build();
+        this.items = newItems.build();
     }
 
     public boolean isEmpty() {
-        for (Dynamic<?> dynamic : this.items) {
-            if (!isEmpty(dynamic)) {
+        for (Dynamic<?> item : this.items) {
+            if (!isEmpty(item)) {
                 return false;
             }
         }
@@ -76,8 +76,8 @@ public class Hotbar {
         return true;
     }
 
-    private static boolean isEmpty(Dynamic<?> dynamic) {
-        return EMPTY_STACK.equals(dynamic);
+    private static boolean isEmpty(final Dynamic<?> item) {
+        return EMPTY_STACK.equals(item);
     }
 }
 

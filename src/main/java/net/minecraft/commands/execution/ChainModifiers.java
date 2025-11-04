@@ -5,9 +5,9 @@ public record ChainModifiers(byte flags) {
     private static final byte FLAG_FORKED = 1;
     private static final byte FLAG_IS_RETURN = 2;
 
-    private ChainModifiers setFlag(byte b) {
-        int i = this.flags | b;
-        return i != this.flags ? new ChainModifiers((byte)i) : this;
+    private ChainModifiers setFlag(final byte flag) {
+        int newFlags = this.flags | flag;
+        return newFlags != this.flags ? new ChainModifiers((byte)newFlags) : this;
     }
 
     public boolean isForked() {

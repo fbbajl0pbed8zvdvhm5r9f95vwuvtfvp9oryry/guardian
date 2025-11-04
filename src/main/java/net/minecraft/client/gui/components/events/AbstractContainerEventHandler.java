@@ -15,8 +15,8 @@ public abstract class AbstractContainerEventHandler implements ContainerEventHan
     }
 
     @Override
-    public final void setDragging(boolean bl) {
-        this.isDragging = bl;
+    public final void setDragging(final boolean dragging) {
+        this.isDragging = dragging;
     }
 
     @Override
@@ -25,17 +25,17 @@ public abstract class AbstractContainerEventHandler implements ContainerEventHan
     }
 
     @Override
-    public void setFocused(@Nullable GuiEventListener guiEventListener) {
-        if (this.focused != guiEventListener) {
+    public void setFocused(final @Nullable GuiEventListener focused) {
+        if (this.focused != focused) {
             if (this.focused != null) {
                 this.focused.setFocused(false);
             }
 
-            if (guiEventListener != null) {
-                guiEventListener.setFocused(true);
+            if (focused != null) {
+                focused.setFocused(true);
             }
 
-            this.focused = guiEventListener;
+            this.focused = focused;
         }
     }
 }

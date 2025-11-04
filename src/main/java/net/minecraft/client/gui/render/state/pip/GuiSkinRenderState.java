@@ -4,13 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public record GuiSkinRenderState(
     PlayerModel playerModel,
-    ResourceLocation texture,
+    Identifier texture,
     float rotationX,
     float rotationY,
     float pivotY,
@@ -23,19 +23,32 @@ public record GuiSkinRenderState(
     @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
     public GuiSkinRenderState(
-        PlayerModel playerModel,
-        ResourceLocation resourceLocation,
-        float f,
-        float g,
-        float h,
-        int i,
-        int j,
-        int k,
-        int l,
-        float m,
-        @Nullable ScreenRectangle screenRectangle
+        final PlayerModel playerModel,
+        final Identifier texture,
+        final float rotationX,
+        final float rotationY,
+        final float pivotY,
+        final int x0,
+        final int y0,
+        final int x1,
+        final int y1,
+        final float scale,
+        final @Nullable ScreenRectangle scissorArea
     ) {
-        this(playerModel, resourceLocation, f, g, h, i, j, k, l, m, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+        this(
+            playerModel,
+            texture,
+            rotationX,
+            rotationY,
+            pivotY,
+            x0,
+            y0,
+            x1,
+            y1,
+            scale,
+            scissorArea,
+            PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea)
+        );
     }
 }
 

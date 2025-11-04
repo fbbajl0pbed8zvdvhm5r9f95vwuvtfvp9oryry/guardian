@@ -21,23 +21,23 @@ public class DarknessFogEnvironment extends MobEffectFogEnvironment {
     }
 
     @Override
-    public void setupFog(FogData fogData, Camera camera, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(final FogData fog, final Camera camera, final ClientLevel level, final float renderDistance, final DeltaTracker deltaTracker) {
         if (camera.entity() instanceof LivingEntity livingEntity) {
-            MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
-            if (mobEffectInstance != null) {
-                float g = Mth.lerp(mobEffectInstance.getBlendFactor(livingEntity, deltaTracker.getGameTimeDeltaPartialTick(false)), f, 15.0F);
-                fogData.environmentalStart = g * 0.75F;
-                fogData.environmentalEnd = g;
-                fogData.skyEnd = g;
-                fogData.cloudEnd = g;
+            MobEffectInstance effect = livingEntity.getEffect(this.getMobEffect());
+            if (effect != null) {
+                float distance = Mth.lerp(effect.getBlendFactor(livingEntity, deltaTracker.getGameTimeDeltaPartialTick(false)), renderDistance, 15.0F);
+                fog.environmentalStart = distance * 0.75F;
+                fog.environmentalEnd = distance;
+                fog.skyEnd = distance;
+                fog.cloudEnd = distance;
             }
         }
     }
 
     @Override
-    public float getModifiedDarkness(LivingEntity livingEntity, float f, float g) {
-        MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
-        return mobEffectInstance != null ? Math.max(mobEffectInstance.getBlendFactor(livingEntity, g), f) : f;
+    public float getModifiedDarkness(final LivingEntity entity, final float darkness, final float partialTickTime) {
+        MobEffectInstance instance = entity.getEffect(this.getMobEffect());
+        return instance != null ? Math.max(instance.getBlendFactor(entity, partialTickTime), darkness) : darkness;
     }
 }
 

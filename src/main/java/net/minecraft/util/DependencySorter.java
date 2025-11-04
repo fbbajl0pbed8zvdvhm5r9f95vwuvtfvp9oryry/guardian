@@ -13,44 +13,44 @@ import java.util.function.Consumer;
 public class DependencySorter<K, V extends DependencySorter.Entry<K>> {
     private final Map<K, V> contents = new HashMap<>();
 
-    public DependencySorter<K, V> addEntry(K object, V entry) {
-        this.contents.put(object, entry);
+    public DependencySorter<K, V> addEntry(final K id, final V value) {
+        this.contents.put(id, value);
         return this;
     }
 
-    private void visitDependenciesAndElement(Multimap<K, K> multimap, Set<K> set, K object, BiConsumer<K, V> biConsumer) {
-        if (set.add(object)) {
-            multimap.get(object).forEach(objectx -> this.visitDependenciesAndElement(multimap, set, (K)objectx, biConsumer));
-            V entry = this.contents.get(object);
-            if (entry != null) {
-                biConsumer.accept(object, entry);
+    private void visitDependenciesAndElement(final Multimap<K, K> dependencies, final Set<K> alreadyVisited, final K id, final BiConsumer<K, V> output) {
+        if (alreadyVisited.add(id)) {
+            dependencies.get(id).forEach(dependency -> this.visitDependenciesAndElement(dependencies, alreadyVisited, (K)dependency, output));
+            V current = this.contents.get(id);
+            if (current != null) {
+                output.accept(id, current);
             }
         }
     }
 
-    private static <K> boolean isCyclic(Multimap<K, K> multimap, K object, K object2) {
-        Collection<K> collection = multimap.get(object2);
-        return collection.contains(object) ? true : collection.stream().anyMatch(object2x -> isCyclic(multimap, object, (K)object2x));
+    private static <K> boolean isCyclic(final Multimap<K, K> directDependencies, final K from, final K to) {
+        Collection<K> dependencies = directDependencies.get(to);
+        return dependencies.contains(from) ? true : dependencies.stream().anyMatch(dep -> isCyclic(directDependencies, from, (K)dep));
     }
 
-    private static <K> void addDependencyIfNotCyclic(Multimap<K, K> multimap, K object, K object2) {
-        if (!isCyclic(multimap, object, object2)) {
-            multimap.put(object, object2);
+    private static <K> void addDependencyIfNotCyclic(final Multimap<K, K> directDependencies, final K from, final K to) {
+        if (!isCyclic(directDependencies, from, to)) {
+            directDependencies.put(from, to);
         }
     }
 
-    public void orderByDependencies(BiConsumer<K, V> biConsumer) {
-        Multimap<K, K> multimap = HashMultimap.create();
-        this.contents.forEach((object, entry) -> entry.visitRequiredDependencies(object2 -> addDependencyIfNotCyclic(multimap, (K)object, object2)));
-        this.contents.forEach((object, entry) -> entry.visitOptionalDependencies(object2 -> addDependencyIfNotCyclic(multimap, (K)object, object2)));
-        Set<K> set = new HashSet<>();
-        this.contents.keySet().forEach(object -> this.visitDependenciesAndElement(multimap, set, (K)object, biConsumer));
+    public void orderByDependencies(final BiConsumer<K, V> output) {
+        Multimap<K, K> directDependencies = HashMultimap.create();
+        this.contents.forEach((id, value) -> value.visitRequiredDependencies(dep -> addDependencyIfNotCyclic(directDependencies, (K)id, dep)));
+        this.contents.forEach((id, value) -> value.visitOptionalDependencies(dep -> addDependencyIfNotCyclic(directDependencies, (K)id, dep)));
+        Set<K> alreadyVisited = new HashSet<>();
+        this.contents.keySet().forEach(topId -> this.visitDependenciesAndElement(directDependencies, alreadyVisited, (K)topId, output));
     }
 
     public interface Entry<K> {
-        void visitRequiredDependencies(Consumer<K> consumer);
+        void visitRequiredDependencies(final Consumer<K> output);
 
-        void visitOptionalDependencies(Consumer<K> consumer);
+        void visitOptionalDependencies(final Consumer<K> output);
     }
 }
 

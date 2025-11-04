@@ -60,17 +60,17 @@ public class PolarBear extends Animal implements NeutralMob {
     private long persistentAngerEndTime;
     private @Nullable EntityReference<LivingEntity> persistentAngerTarget;
 
-    public PolarBear(EntityType<? extends PolarBear> entityType, Level level) {
-        super(entityType, level);
+    public PolarBear(final EntityType<? extends PolarBear> type, final Level level) {
+        super(type, level);
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.POLAR_BEAR.create(serverLevel, EntitySpawnReason.BREEDING);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        return EntityType.POLAR_BEAR.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return false;
     }
 
@@ -79,10 +79,7 @@ public class PolarBear extends Animal implements NeutralMob {
         super.registerGoals();
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new PolarBear.PolarBearMeleeAttackGoal());
-        this.goalSelector
-            .addGoal(
-                1, new PanicGoal(this, 2.0, pathfinderMob -> pathfinderMob.isBaby() ? DamageTypeTags.PANIC_CAUSES : DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)
-            );
+        this.goalSelector.addGoal(1, new PanicGoal(this, 2.0, bear -> bear.isBaby() ? DamageTypeTags.PANIC_CAUSES : DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.25));
         this.goalSelector.addGoal(5, new RandomStrollGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 6.0F));
@@ -103,24 +100,24 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     public static boolean checkPolarBearSpawnRules(
-        EntityType<PolarBear> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<PolarBear> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        Holder<Biome> holder = levelAccessor.getBiome(blockPos);
-        return !holder.is(BiomeTags.POLAR_BEARS_SPAWN_ON_ALTERNATE_BLOCKS)
-            ? checkAnimalSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource)
-            : isBrightEnoughToSpawn(levelAccessor, blockPos) && levelAccessor.getBlockState(blockPos.below()).is(BlockTags.POLAR_BEARS_SPAWNABLE_ON_ALTERNATE);
+        Holder<Biome> biome = level.getBiome(pos);
+        return !biome.is(BiomeTags.POLAR_BEARS_SPAWN_ON_ALTERNATE_BLOCKS)
+            ? checkAnimalSpawnRules(type, level, spawnReason, pos, random)
+            : isBrightEnoughToSpawn(level, pos) && level.getBlockState(pos.below()).is(BlockTags.POLAR_BEARS_SPAWNABLE_ON_ALTERNATE);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.readPersistentAngerSaveData(this.level(), valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readPersistentAngerSaveData(this.level(), input);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.addPersistentAngerSaveData(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.addPersistentAngerSaveData(output);
     }
 
     @Override
@@ -129,8 +126,8 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    public void setPersistentAngerEndTime(long l) {
-        this.persistentAngerEndTime = l;
+    public void setPersistentAngerEndTime(final long endTime) {
+        this.persistentAngerEndTime = endTime;
     }
 
     @Override
@@ -139,8 +136,8 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    public void setPersistentAngerTarget(@Nullable EntityReference<LivingEntity> entityReference) {
-        this.persistentAngerTarget = entityReference;
+    public void setPersistentAngerTarget(final @Nullable EntityReference<LivingEntity> persistentAngerTarget) {
+        this.persistentAngerTarget = persistentAngerTarget;
     }
 
     @Override
@@ -154,7 +151,7 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.POLAR_BEAR_HURT;
     }
 
@@ -164,7 +161,7 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.POLAR_BEAR_STEP, 0.15F, 1.0F);
     }
 
@@ -176,9 +173,9 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_STANDING_ID, false);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_STANDING_ID, false);
     }
 
     @Override
@@ -207,11 +204,11 @@ public class PolarBear extends Animal implements NeutralMob {
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         if (this.clientSideStandAnimation > 0.0F) {
-            float f = this.clientSideStandAnimation / 6.0F;
-            float g = 1.0F + f;
-            return super.getDefaultDimensions(pose).scale(1.0F, g);
+            float standFactor = this.clientSideStandAnimation / 6.0F;
+            float heightScaleFactor = 1.0F + standFactor;
+            return super.getDefaultDimensions(pose).scale(1.0F, heightScaleFactor);
         } else {
             return super.getDefaultDimensions(pose);
         }
@@ -221,12 +218,12 @@ public class PolarBear extends Animal implements NeutralMob {
         return this.entityData.get(DATA_STANDING_ID);
     }
 
-    public void setStanding(boolean bl) {
-        this.entityData.set(DATA_STANDING_ID, bl);
+    public void setStanding(final boolean value) {
+        this.entityData.set(DATA_STANDING_ID, value);
     }
 
-    public float getStandingAnimationScale(float f) {
-        return Mth.lerp(f, this.clientSideStandAnimationO, this.clientSideStandAnimation) / 6.0F;
+    public float getStandingAnimationScale(final float a) {
+        return Mth.lerp(a, this.clientSideStandAnimationO, this.clientSideStandAnimation) / 6.0F;
     }
 
     @Override
@@ -236,19 +233,16 @@ public class PolarBear extends Animal implements NeutralMob {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        if (spawnGroupData == null) {
-            spawnGroupData = new AgeableMob.AgeableMobGroupData(1.0F);
+        if (groupData == null) {
+            groupData = new AgeableMob.AgeableMobGroupData(1.0F);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
-    class PolarBearAttackPlayersGoal extends NearestAttackableTargetGoal<Player> {
+    private class PolarBearAttackPlayersGoal extends NearestAttackableTargetGoal<Player> {
         public PolarBearAttackPlayersGoal() {
             super(PolarBear.this, Player.class, 20, true, true, null);
         }
@@ -260,8 +254,8 @@ public class PolarBear extends Animal implements NeutralMob {
             }
 
             if (super.canUse()) {
-                for (PolarBear polarBear : PolarBear.this.level().getEntitiesOfClass(PolarBear.class, PolarBear.this.getBoundingBox().inflate(8.0, 4.0, 8.0))) {
-                    if (polarBear.isBaby()) {
+                for (PolarBear bear : PolarBear.this.level().getEntitiesOfClass(PolarBear.class, PolarBear.this.getBoundingBox().inflate(8.0, 4.0, 8.0))) {
+                    if (bear.isBaby()) {
                         return true;
                     }
                 }
@@ -276,7 +270,7 @@ public class PolarBear extends Animal implements NeutralMob {
         }
     }
 
-    class PolarBearHurtByTargetGoal extends HurtByTargetGoal {
+    private class PolarBearHurtByTargetGoal extends HurtByTargetGoal {
         public PolarBearHurtByTargetGoal() {
             super(PolarBear.this);
         }
@@ -291,25 +285,25 @@ public class PolarBear extends Animal implements NeutralMob {
         }
 
         @Override
-        protected void alertOther(Mob mob, LivingEntity livingEntity) {
-            if (mob instanceof PolarBear && !mob.isBaby()) {
-                super.alertOther(mob, livingEntity);
+        protected void alertOther(final Mob other, final LivingEntity hurtByMob) {
+            if (other instanceof PolarBear && !other.isBaby()) {
+                super.alertOther(other, hurtByMob);
             }
         }
     }
 
-    class PolarBearMeleeAttackGoal extends MeleeAttackGoal {
+    private class PolarBearMeleeAttackGoal extends MeleeAttackGoal {
         public PolarBearMeleeAttackGoal() {
             super(PolarBear.this, 1.25, true);
         }
 
         @Override
-        protected void checkAndPerformAttack(LivingEntity livingEntity) {
-            if (this.canPerformAttack(livingEntity)) {
+        protected void checkAndPerformAttack(final LivingEntity target) {
+            if (this.canPerformAttack(target)) {
                 this.resetAttackCooldown();
-                this.mob.doHurtTarget(getServerLevel(this.mob), livingEntity);
+                this.mob.doHurtTarget(getServerLevel(this.mob), target);
                 PolarBear.this.setStanding(false);
-            } else if (this.mob.distanceToSqr(livingEntity) < (livingEntity.getBbWidth() + 3.0F) * (livingEntity.getBbWidth() + 3.0F)) {
+            } else if (this.mob.distanceToSqr(target) < (target.getBbWidth() + 3.0F) * (target.getBbWidth() + 3.0F)) {
                 if (this.isTimeToAttack()) {
                     PolarBear.this.setStanding(false);
                     this.resetAttackCooldown();

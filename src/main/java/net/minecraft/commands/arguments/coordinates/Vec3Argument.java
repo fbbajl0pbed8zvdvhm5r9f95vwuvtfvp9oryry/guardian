@@ -23,47 +23,45 @@ public class Vec3Argument implements ArgumentType<Coordinates> {
     public static final SimpleCommandExceptionType ERROR_MIXED_TYPE = new SimpleCommandExceptionType(Component.translatable("argument.pos.mixed"));
     private final boolean centerCorrect;
 
-    public Vec3Argument(boolean bl) {
-        this.centerCorrect = bl;
+    public Vec3Argument(final boolean centerCorrect) {
+        this.centerCorrect = centerCorrect;
     }
 
     public static Vec3Argument vec3() {
         return new Vec3Argument(true);
     }
 
-    public static Vec3Argument vec3(boolean bl) {
-        return new Vec3Argument(bl);
+    public static Vec3Argument vec3(final boolean centerCorrect) {
+        return new Vec3Argument(centerCorrect);
     }
 
-    public static Vec3 getVec3(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Coordinates.class).getPosition(commandContext.getSource());
+    public static Vec3 getVec3(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Coordinates.class).getPosition(context.getSource());
     }
 
-    public static Coordinates getCoordinates(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Coordinates.class);
+    public static Coordinates getCoordinates(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Coordinates.class);
     }
 
-    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
-        return stringReader.canRead() && stringReader.peek() == '^'
-            ? LocalCoordinates.parse(stringReader)
-            : WorldCoordinates.parseDouble(stringReader, this.centerCorrect);
+    public Coordinates parse(final StringReader reader) throws CommandSyntaxException {
+        return reader.canRead() && reader.peek() == '^' ? LocalCoordinates.parse(reader) : WorldCoordinates.parseDouble(reader, this.centerCorrect);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        if (!(commandContext.getSource() instanceof SharedSuggestionProvider)) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        if (!(context.getSource() instanceof SharedSuggestionProvider)) {
             return Suggestions.empty();
         }
 
-        String string = suggestionsBuilder.getRemaining();
-        Collection<SharedSuggestionProvider.TextCoordinates> collection;
-        if (!string.isEmpty() && string.charAt(0) == '^') {
-            collection = Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL);
+        String remainder = builder.getRemaining();
+        Collection<SharedSuggestionProvider.TextCoordinates> suggestedCoordinates;
+        if (!remainder.isEmpty() && remainder.charAt(0) == '^') {
+            suggestedCoordinates = Collections.singleton(SharedSuggestionProvider.TextCoordinates.DEFAULT_LOCAL);
         } else {
-            collection = ((SharedSuggestionProvider)commandContext.getSource()).getAbsoluteCoordinates();
+            suggestedCoordinates = ((SharedSuggestionProvider)context.getSource()).getAbsoluteCoordinates();
         }
 
-        return SharedSuggestionProvider.suggestCoordinates(string, collection, suggestionsBuilder, Commands.createValidator(this::parse));
+        return SharedSuggestionProvider.suggestCoordinates(remainder, suggestedCoordinates, builder, Commands.createValidator(this::parse));
     }
 
     @Override

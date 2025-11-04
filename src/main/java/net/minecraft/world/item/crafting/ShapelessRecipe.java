@@ -17,17 +17,17 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class ShapelessRecipe implements CraftingRecipe {
-    final String group;
-    final CraftingBookCategory category;
-    final ItemStack result;
-    final List<Ingredient> ingredients;
+    private final String group;
+    private final CraftingBookCategory category;
+    private final ItemStack result;
+    private final List<Ingredient> ingredients;
     private @Nullable PlacementInfo placementInfo;
 
-    public ShapelessRecipe(String string, CraftingBookCategory craftingBookCategory, ItemStack itemStack, List<Ingredient> list) {
-        this.group = string;
-        this.category = craftingBookCategory;
-        this.result = itemStack;
-        this.ingredients = list;
+    public ShapelessRecipe(final String group, final CraftingBookCategory category, final ItemStack result, final List<Ingredient> ingredients) {
+        this.group = group;
+        this.category = category;
+        this.result = result;
+        this.ingredients = ingredients;
     }
 
     @Override
@@ -54,17 +54,17 @@ public class ShapelessRecipe implements CraftingRecipe {
         return this.placementInfo;
     }
 
-    public boolean matches(CraftingInput craftingInput, Level level) {
-        if (craftingInput.ingredientCount() != this.ingredients.size()) {
+    public boolean matches(final CraftingInput input, final Level level) {
+        if (input.ingredientCount() != this.ingredients.size()) {
             return false;
         } else {
-            return craftingInput.size() == 1 && this.ingredients.size() == 1
-                ? this.ingredients.getFirst().test(craftingInput.getItem(0))
-                : craftingInput.stackedContents().canCraft(this, null);
+            return input.size() == 1 && this.ingredients.size() == 1
+                ? this.ingredients.getFirst().test(input.getItem(0))
+                : input.stackedContents().canCraft(this, null);
         }
     }
 
-    public ItemStack assemble(CraftingInput craftingInput, HolderLookup.Provider provider) {
+    public ItemStack assemble(final CraftingInput input, final HolderLookup.Provider registries) {
         return this.result.copy();
     }
 
@@ -81,23 +81,23 @@ public class ShapelessRecipe implements CraftingRecipe {
 
     public static class Serializer implements RecipeSerializer<ShapelessRecipe> {
         private static final MapCodec<ShapelessRecipe> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Codec.STRING.optionalFieldOf("group", "").forGetter(shapelessRecipe -> shapelessRecipe.group),
-                    CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(shapelessRecipe -> shapelessRecipe.category),
-                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(shapelessRecipe -> shapelessRecipe.result),
-                    Ingredient.CODEC.listOf(1, 9).fieldOf("ingredients").forGetter(shapelessRecipe -> shapelessRecipe.ingredients)
+            r -> r.group(
+                    Codec.STRING.optionalFieldOf("group", "").forGetter(o -> o.group),
+                    CraftingBookCategory.CODEC.fieldOf("category").orElse(CraftingBookCategory.MISC).forGetter(o -> o.category),
+                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(o -> o.result),
+                    Ingredient.CODEC.listOf(1, 9).fieldOf("ingredients").forGetter(o -> o.ingredients)
                 )
-                .apply(instance, ShapelessRecipe::new)
+                .apply(r, ShapelessRecipe::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, ShapelessRecipe> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8,
-            shapelessRecipe -> shapelessRecipe.group,
+            r -> r.group,
             CraftingBookCategory.STREAM_CODEC,
-            shapelessRecipe -> shapelessRecipe.category,
+            r -> r.category,
             ItemStack.STREAM_CODEC,
-            shapelessRecipe -> shapelessRecipe.result,
+            r -> r.result,
             Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()),
-            shapelessRecipe -> shapelessRecipe.ingredients,
+            r -> r.ingredients,
             ShapelessRecipe::new
         );
 

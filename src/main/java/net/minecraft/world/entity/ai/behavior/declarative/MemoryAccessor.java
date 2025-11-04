@@ -11,26 +11,26 @@ public final class MemoryAccessor<F extends K1, Value> {
     private final MemoryModuleType<Value> memoryType;
     private final App<F, Value> value;
 
-    public MemoryAccessor(Brain<?> brain, MemoryModuleType<Value> memoryModuleType, App<F, Value> app) {
+    public MemoryAccessor(final Brain<?> brain, final MemoryModuleType<Value> memoryType, final App<F, Value> value) {
         this.brain = brain;
-        this.memoryType = memoryModuleType;
-        this.value = app;
+        this.memoryType = memoryType;
+        this.value = value;
     }
 
     public App<F, Value> value() {
         return this.value;
     }
 
-    public void set(Value object) {
-        this.brain.setMemory(this.memoryType, Optional.of(object));
+    public void set(final Value value) {
+        this.brain.setMemory(this.memoryType, Optional.of(value));
     }
 
-    public void setOrErase(Optional<Value> optional) {
-        this.brain.setMemory(this.memoryType, optional);
+    public void setOrErase(final Optional<Value> value) {
+        this.brain.setMemory(this.memoryType, value);
     }
 
-    public void setWithExpiry(Value object, long l) {
-        this.brain.setMemoryWithExpiry(this.memoryType, object, l);
+    public void setWithExpiry(final Value value, final long timeToLive) {
+        this.brain.setMemoryWithExpiry(this.memoryType, value, timeToLive);
     }
 
     public void erase() {

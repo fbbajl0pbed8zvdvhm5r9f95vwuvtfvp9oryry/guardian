@@ -7,29 +7,29 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.CreeperRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class CreeperPowerLayer extends EnergySwirlLayer<CreeperRenderState, CreeperModel> {
-    private static final ResourceLocation POWER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
+    private static final Identifier POWER_LOCATION = Identifier.withDefaultNamespace("textures/entity/creeper/creeper_armor.png");
     private final CreeperModel model;
 
-    public CreeperPowerLayer(RenderLayerParent<CreeperRenderState, CreeperModel> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
-        this.model = new CreeperModel(entityModelSet.bakeLayer(ModelLayers.CREEPER_ARMOR));
+    public CreeperPowerLayer(final RenderLayerParent<CreeperRenderState, CreeperModel> renderer, final EntityModelSet modelSet) {
+        super(renderer);
+        this.model = new CreeperModel(modelSet.bakeLayer(ModelLayers.CREEPER_ARMOR));
     }
 
-    protected boolean isPowered(CreeperRenderState creeperRenderState) {
-        return creeperRenderState.isPowered;
-    }
-
-    @Override
-    protected float xOffset(float f) {
-        return f * 0.01F;
+    protected boolean isPowered(final CreeperRenderState state) {
+        return state.isPowered;
     }
 
     @Override
-    protected ResourceLocation getTextureLocation() {
+    protected float xOffset(final float t) {
+        return t * 0.01F;
+    }
+
+    @Override
+    protected Identifier getTextureLocation() {
         return POWER_LOCATION;
     }
 

@@ -14,16 +14,16 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMessage {
-    private static final ResourceLocation SLIDER_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider");
-    private static final ResourceLocation HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_highlighted");
-    private static final ResourceLocation SLIDER_HANDLE_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_handle");
-    private static final ResourceLocation SLIDER_HANDLE_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/slider_handle_highlighted");
+    private static final Identifier SLIDER_SPRITE = Identifier.withDefaultNamespace("widget/slider");
+    private static final Identifier HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/slider_highlighted");
+    private static final Identifier SLIDER_HANDLE_SPRITE = Identifier.withDefaultNamespace("widget/slider_handle");
+    private static final Identifier SLIDER_HANDLE_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("widget/slider_handle_highlighted");
     protected static final int TEXT_MARGIN = 2;
     public static final int DEFAULT_HEIGHT = 20;
     protected static final int HANDLE_WIDTH = 8;
@@ -32,16 +32,16 @@ public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMe
     protected boolean canChangeValue;
     private boolean dragging;
 
-    public AbstractSliderButton(int i, int j, int k, int l, Component component, double d) {
-        super(i, j, k, l, component);
-        this.value = d;
+    public AbstractSliderButton(final int x, final int y, final int width, final int height, final Component message, final double initialValue) {
+        super(x, y, width, height, message);
+        this.value = initialValue;
     }
 
-    private ResourceLocation getSprite() {
+    private Identifier getSprite() {
         return this.isActive() && this.isFocused() && !this.canChangeValue ? HIGHLIGHTED_SPRITE : SLIDER_SPRITE;
     }
 
-    private ResourceLocation getHandleSprite() {
+    private Identifier getHandleSprite() {
         return !this.isActive() || !this.isHovered && !this.canChangeValue ? SLIDER_HANDLE_SPRITE : SLIDER_HANDLE_HIGHLIGHTED_SPRITE;
     }
 
@@ -51,27 +51,25 @@ public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMe
     }
 
     @Override
-    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
+    public void updateWidgetNarration(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
                 if (this.canChangeValue) {
-                    narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused"));
+                    output.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused"));
                 } else {
-                    narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused.keyboard_cannot_change_value"));
+                    output.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused.keyboard_cannot_change_value"));
                 }
             } else {
-                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.hovered"));
+                output.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.hovered"));
             }
         }
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.blitSprite(
-            RenderPipelines.GUI_TEXTURED, this.getSprite(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha)
-        );
-        guiGraphics.blitSprite(
+    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getSprite(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha));
+        graphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             this.getHandleSprite(),
             this.getX() + (int)(this.value * (this.width - 8)),
@@ -80,44 +78,44 @@ public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMe
             this.getHeight(),
             ARGB.white(this.alpha)
         );
-        this.renderScrollingStringOverContents(guiGraphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE), this.getMessage(), 2);
+        this.renderScrollingStringOverContents(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE), this.getMessage(), 2);
         if (this.isHovered()) {
-            guiGraphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
+            graphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
         }
     }
 
     @Override
-    public void onClick(MouseButtonEvent mouseButtonEvent, boolean bl) {
+    public void onClick(final MouseButtonEvent event, final boolean doubleClick) {
         this.dragging = this.active;
-        this.setValueFromMouse(mouseButtonEvent);
+        this.setValueFromMouse(event);
     }
 
     @Override
-    public void setFocused(boolean bl) {
-        super.setFocused(bl);
-        if (!bl) {
+    public void setFocused(final boolean focused) {
+        super.setFocused(focused);
+        if (!focused) {
             this.canChangeValue = false;
         } else {
-            InputType inputType = Minecraft.getInstance().getLastInputType();
-            if (inputType == InputType.MOUSE || inputType == InputType.KEYBOARD_TAB) {
+            InputType lastInputType = Minecraft.getInstance().getLastInputType();
+            if (lastInputType == InputType.MOUSE || lastInputType == InputType.KEYBOARD_TAB) {
                 this.canChangeValue = true;
             }
         }
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.isSelection()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.isSelection()) {
             this.canChangeValue = !this.canChangeValue;
             return true;
         }
 
         if (this.canChangeValue) {
-            boolean bl = keyEvent.isLeft();
-            boolean bl2 = keyEvent.isRight();
-            if (bl || bl2) {
-                float f = bl ? -1.0F : 1.0F;
-                this.setValue(this.value + f / (this.width - 8));
+            boolean left = event.isLeft();
+            boolean right = event.isRight();
+            if (left || right) {
+                float direction = left ? -1.0F : 1.0F;
+                this.setValue(this.value + direction / (this.width - 8));
                 return true;
             }
         }
@@ -125,14 +123,14 @@ public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMe
         return false;
     }
 
-    private void setValueFromMouse(MouseButtonEvent mouseButtonEvent) {
-        this.setValue((mouseButtonEvent.x() - (this.getX() + 4)) / (this.width - 8));
+    private void setValueFromMouse(final MouseButtonEvent event) {
+        this.setValue((event.x() - (this.getX() + 4)) / (this.width - 8));
     }
 
-    protected void setValue(double d) {
-        double e = this.value;
-        this.value = Mth.clamp(d, 0.0, 1.0);
-        if (e != this.value) {
+    protected void setValue(final double newValue) {
+        double oldValue = this.value;
+        this.value = Mth.clamp(newValue, 0.0, 1.0);
+        if (oldValue != this.value) {
             this.applyValue();
         }
 
@@ -140,17 +138,17 @@ public abstract class AbstractSliderButton extends AbstractWidget.WithInactiveMe
     }
 
     @Override
-    protected void onDrag(MouseButtonEvent mouseButtonEvent, double d, double e) {
-        this.setValueFromMouse(mouseButtonEvent);
-        super.onDrag(mouseButtonEvent, d, e);
+    protected void onDrag(final MouseButtonEvent event, final double dx, final double dy) {
+        this.setValueFromMouse(event);
+        super.onDrag(event, dx, dy);
     }
 
     @Override
-    public void playDownSound(SoundManager soundManager) {
+    public void playDownSound(final SoundManager soundManager) {
     }
 
     @Override
-    public void onRelease(MouseButtonEvent mouseButtonEvent) {
+    public void onRelease(final MouseButtonEvent event) {
         this.dragging = false;
         super.playDownSound(Minecraft.getInstance().getSoundManager());
     }

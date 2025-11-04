@@ -16,52 +16,52 @@ public class DragonSittingScanningPhase extends AbstractDragonSittingPhase {
     private final TargetingConditions scanTargeting;
     private int scanningTime;
 
-    public DragonSittingScanningPhase(EnderDragon enderDragon) {
-        super(enderDragon);
-        this.scanTargeting = TargetingConditions.forCombat()
-            .range(20.0)
-            .selector((livingEntity, serverLevel) -> Math.abs(livingEntity.getY() - enderDragon.getY()) <= 10.0);
+    public DragonSittingScanningPhase(final EnderDragon dragon) {
+        super(dragon);
+        this.scanTargeting = TargetingConditions.forCombat().range(20.0).selector((target, level) -> Math.abs(target.getY() - dragon.getY()) <= 10.0);
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
+    public void doServerTick(final ServerLevel level) {
         this.scanningTime++;
-        LivingEntity livingEntity = serverLevel.getNearestPlayer(this.scanTargeting, this.dragon, this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
-        if (livingEntity != null) {
+        LivingEntity attackTarget = level.getNearestPlayer(this.scanTargeting, this.dragon, this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
+        if (attackTarget != null) {
             if (this.scanningTime > 25) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_ATTACKING);
             } else {
-                Vec3 vec3 = new Vec3(livingEntity.getX() - this.dragon.getX(), 0.0, livingEntity.getZ() - this.dragon.getZ()).normalize();
-                Vec3 vec32 = new Vec3(
+                Vec3 aim = new Vec3(attackTarget.getX() - this.dragon.getX(), 0.0, attackTarget.getZ() - this.dragon.getZ()).normalize();
+                Vec3 dir = new Vec3(
                         Mth.sin(this.dragon.getYRot() * (float) (Math.PI / 180.0)), 0.0, -Mth.cos(this.dragon.getYRot() * (float) (Math.PI / 180.0))
                     )
                     .normalize();
-                float f = (float)vec32.dot(vec3);
-                float g = (float)(Math.acos(f) * 180.0F / (float)Math.PI) + 0.5F;
-                if (g < 0.0F || g > 10.0F) {
-                    double d = livingEntity.getX() - this.dragon.head.getX();
-                    double e = livingEntity.getZ() - this.dragon.head.getZ();
-                    double h = Mth.clamp(Mth.wrapDegrees(180.0 - Mth.atan2(d, e) * 180.0F / (float)Math.PI - this.dragon.getYRot()), -100.0, 100.0);
+                float dot = (float)dir.dot(aim);
+                float angle = (float)(Math.acos(dot) * 180.0F / (float)Math.PI) + 0.5F;
+                if (angle < 0.0F || angle > 10.0F) {
+                    double xAttackDist = attackTarget.getX() - this.dragon.head.getX();
+                    double zAttackDist = attackTarget.getZ() - this.dragon.head.getZ();
+                    double yRotDelta = Mth.clamp(
+                        Mth.wrapDegrees(180.0 - Mth.atan2(xAttackDist, zAttackDist) * 180.0F / (float)Math.PI - this.dragon.getYRot()), -100.0, 100.0
+                    );
                     this.dragon.yRotA *= 0.8F;
-                    float i = (float)Math.sqrt(d * d + e * e) + 1.0F;
-                    float j = i;
-                    if (i > 40.0F) {
-                        i = 40.0F;
+                    float dist = (float)Math.sqrt(xAttackDist * xAttackDist + zAttackDist * zAttackDist) + 1.0F;
+                    float rotSpeed = dist;
+                    if (dist > 40.0F) {
+                        dist = 40.0F;
                     }
 
-                    this.dragon.yRotA += (float)h * (0.7F / i / j);
+                    this.dragon.yRotA += (float)yRotDelta * (0.7F / dist / rotSpeed);
                     this.dragon.setYRot(this.dragon.getYRot() + this.dragon.yRotA);
                 }
             }
         } else if (this.scanningTime >= 100) {
-            livingEntity = serverLevel.getNearestPlayer(CHARGE_TARGETING, this.dragon, this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
+            attackTarget = level.getNearestPlayer(CHARGE_TARGETING, this.dragon, this.dragon.getX(), this.dragon.getY(), this.dragon.getZ());
             this.dragon.getPhaseManager().setPhase(EnderDragonPhase.TAKEOFF);
-            if (livingEntity != null) {
+            if (attackTarget != null) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.CHARGING_PLAYER);
                 this.dragon
                     .getPhaseManager()
                     .getPhase(EnderDragonPhase.CHARGING_PLAYER)
-                    .setTarget(new Vec3(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ()));
+                    .setTarget(new Vec3(attackTarget.getX(), attackTarget.getY(), attackTarget.getZ()));
             }
         }
     }

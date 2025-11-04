@@ -21,17 +21,17 @@ public class ScoreboardSaveData extends SavedData {
         this(ScoreboardSaveData.Packed.EMPTY);
     }
 
-    public ScoreboardSaveData(ScoreboardSaveData.Packed packed) {
-        this.data = packed;
+    public ScoreboardSaveData(final ScoreboardSaveData.Packed data) {
+        this.data = data;
     }
 
     public ScoreboardSaveData.Packed getData() {
         return this.data;
     }
 
-    public void setData(ScoreboardSaveData.Packed packed) {
-        if (!packed.equals(this.data)) {
-            this.data = packed;
+    public void setData(final ScoreboardSaveData.Packed data) {
+        if (!data.equals(this.data)) {
+            this.data = data;
             this.setDirty();
         }
     }
@@ -41,7 +41,7 @@ public class ScoreboardSaveData extends SavedData {
     ) {
         public static final ScoreboardSaveData.Packed EMPTY = new ScoreboardSaveData.Packed(List.of(), List.of(), Map.of(), List.of());
         public static final Codec<ScoreboardSaveData.Packed> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Objective.Packed.CODEC.listOf().optionalFieldOf("Objectives", List.of()).forGetter(ScoreboardSaveData.Packed::objectives),
                     Scoreboard.PackedScore.CODEC.listOf().optionalFieldOf("PlayerScores", List.of()).forGetter(ScoreboardSaveData.Packed::scores),
                     Codec.unboundedMap(DisplaySlot.CODEC, Codec.STRING)
@@ -49,7 +49,7 @@ public class ScoreboardSaveData extends SavedData {
                         .forGetter(ScoreboardSaveData.Packed::displaySlots),
                     PlayerTeam.Packed.CODEC.listOf().optionalFieldOf("Teams", List.of()).forGetter(ScoreboardSaveData.Packed::teams)
                 )
-                .apply(instance, ScoreboardSaveData.Packed::new)
+                .apply(i, ScoreboardSaveData.Packed::new)
         );
     }
 }

@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 public abstract class DirectionalBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.FACING;
 
-    protected DirectionalBlock(BlockBehaviour.Properties properties) {
+    protected DirectionalBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 

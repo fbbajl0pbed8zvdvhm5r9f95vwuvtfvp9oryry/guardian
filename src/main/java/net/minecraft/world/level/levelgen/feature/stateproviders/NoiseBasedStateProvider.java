@@ -16,23 +16,23 @@ public abstract class NoiseBasedStateProvider extends BlockStateProvider {
     protected final float scale;
     protected final NormalNoise noise;
 
-    protected static <P extends NoiseBasedStateProvider> P3<Mu<P>, Long, NormalNoise.NoiseParameters, Float> noiseCodec(Instance<P> instance) {
+    protected static <P extends NoiseBasedStateProvider> P3<Mu<P>, Long, NormalNoise.NoiseParameters, Float> noiseCodec(final Instance<P> instance) {
         return instance.group(
-            Codec.LONG.fieldOf("seed").forGetter(noiseBasedStateProvider -> noiseBasedStateProvider.seed),
-            NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("noise").forGetter(noiseBasedStateProvider -> noiseBasedStateProvider.parameters),
-            ExtraCodecs.POSITIVE_FLOAT.fieldOf("scale").forGetter(noiseBasedStateProvider -> noiseBasedStateProvider.scale)
+            Codec.LONG.fieldOf("seed").forGetter(p -> p.seed),
+            NormalNoise.NoiseParameters.DIRECT_CODEC.fieldOf("noise").forGetter(p -> p.parameters),
+            ExtraCodecs.POSITIVE_FLOAT.fieldOf("scale").forGetter(p -> p.scale)
         );
     }
 
-    protected NoiseBasedStateProvider(long l, NormalNoise.NoiseParameters noiseParameters, float f) {
-        this.seed = l;
-        this.parameters = noiseParameters;
-        this.scale = f;
-        this.noise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(l)), noiseParameters);
+    protected NoiseBasedStateProvider(final long seed, final NormalNoise.NoiseParameters parameters, final float scale) {
+        this.seed = seed;
+        this.parameters = parameters;
+        this.scale = scale;
+        this.noise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(seed)), parameters);
     }
 
-    protected double getNoiseValue(BlockPos blockPos, double d) {
-        return this.noise.getValue(blockPos.getX() * d, blockPos.getY() * d, blockPos.getZ() * d);
+    protected double getNoiseValue(final BlockPos pos, final double scale) {
+        return this.noise.getValue(pos.getX() * scale, pos.getY() * scale, pos.getZ() * scale);
     }
 }
 

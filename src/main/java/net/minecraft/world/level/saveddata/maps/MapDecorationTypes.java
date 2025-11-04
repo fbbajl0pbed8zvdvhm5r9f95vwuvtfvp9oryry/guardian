@@ -4,8 +4,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.MapColor;
 
 public class MapDecorationTypes {
@@ -52,18 +52,25 @@ public class MapDecorationTypes {
     public static final Holder<MapDecorationType> SWAMP_HUT = register("swamp_hut", "swamp_hut", true, MapColor.COLOR_LIGHT_GRAY.col, false, true);
     public static final Holder<MapDecorationType> TRIAL_CHAMBERS = register("trial_chambers", "trial_chambers", true, 12741452, false, true);
 
-    public static Holder<MapDecorationType> bootstrap(Registry<MapDecorationType> registry) {
+    public static Holder<MapDecorationType> bootstrap(final Registry<MapDecorationType> registry) {
         return PLAYER;
     }
 
-    private static Holder<MapDecorationType> register(String string, String string2, boolean bl, boolean bl2) {
-        return register(string, string2, bl, -1, bl2, false);
+    private static Holder<MapDecorationType> register(final String name, final String assetName, final boolean showOnItemFrame, final boolean trackCount) {
+        return register(name, assetName, showOnItemFrame, -1, trackCount, false);
     }
 
-    private static Holder<MapDecorationType> register(String string, String string2, boolean bl, int i, boolean bl2, boolean bl3) {
-        ResourceKey<MapDecorationType> resourceKey = ResourceKey.create(Registries.MAP_DECORATION_TYPE, ResourceLocation.withDefaultNamespace(string));
-        MapDecorationType mapDecorationType = new MapDecorationType(ResourceLocation.withDefaultNamespace(string2), bl, i, bl3, bl2);
-        return Registry.registerForHolder(BuiltInRegistries.MAP_DECORATION_TYPE, resourceKey, mapDecorationType);
+    private static Holder<MapDecorationType> register(
+        final String name,
+        final String assetName,
+        final boolean showOnItemFrame,
+        final int mapColor,
+        final boolean trackCount,
+        final boolean explorationMapElement
+    ) {
+        ResourceKey<MapDecorationType> key = ResourceKey.create(Registries.MAP_DECORATION_TYPE, Identifier.withDefaultNamespace(name));
+        MapDecorationType type = new MapDecorationType(Identifier.withDefaultNamespace(assetName), showOnItemFrame, mapColor, explorationMapElement, trackCount);
+        return Registry.registerForHolder(BuiltInRegistries.MAP_DECORATION_TYPE, key, type);
     }
 }
 

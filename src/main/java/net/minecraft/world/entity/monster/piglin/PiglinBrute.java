@@ -60,8 +60,8 @@ public class PiglinBrute extends AbstractPiglin {
         MemoryModuleType.HOME
     );
 
-    public PiglinBrute(EntityType<? extends PiglinBrute> entityType, Level level) {
-        super(entityType, level);
+    public PiglinBrute(final EntityType<? extends PiglinBrute> type, final Level level) {
+        super(type, level);
         this.xpReward = 20;
     }
 
@@ -75,18 +75,15 @@ public class PiglinBrute extends AbstractPiglin {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
         PiglinBruteAi.initMemories(this);
-        this.populateDefaultEquipmentSlots(serverLevelAccessor.getRandom(), difficultyInstance);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
+    protected void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_AXE));
     }
 
@@ -96,8 +93,8 @@ public class PiglinBrute extends AbstractPiglin {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return PiglinBruteAi.makeBrain(this, this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return PiglinBruteAi.makeBrain(this, this.brainProvider().makeBrain(input));
     }
 
     @Override
@@ -111,19 +108,19 @@ public class PiglinBrute extends AbstractPiglin {
     }
 
     @Override
-    public boolean wantsToPickUp(ServerLevel serverLevel, ItemStack itemStack) {
-        return itemStack.is(Items.GOLDEN_AXE) ? super.wantsToPickUp(serverLevel, itemStack) : false;
+    public boolean wantsToPickUp(final ServerLevel level, final ItemStack itemStack) {
+        return itemStack.is(Items.GOLDEN_AXE) ? super.wantsToPickUp(level, itemStack) : false;
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("piglinBruteBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("piglinBruteBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
         PiglinBruteAi.updateActivity(this);
         PiglinBruteAi.maybePlayActivitySound(this);
-        super.customServerAiStep(serverLevel);
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -132,13 +129,13 @@ public class PiglinBrute extends AbstractPiglin {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        boolean bl = super.hurtServer(serverLevel, damageSource, f);
-        if (bl && damageSource.getEntity() instanceof LivingEntity livingEntity) {
-            PiglinBruteAi.wasHurtBy(serverLevel, this, livingEntity);
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        boolean wasHurt = super.hurtServer(level, source, damage);
+        if (wasHurt && source.getEntity() instanceof LivingEntity sourceEntity) {
+            PiglinBruteAi.wasHurtBy(level, this, sourceEntity);
         }
 
-        return bl;
+        return wasHurt;
     }
 
     @Override
@@ -147,7 +144,7 @@ public class PiglinBrute extends AbstractPiglin {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PIGLIN_BRUTE_HURT;
     }
 
@@ -157,7 +154,7 @@ public class PiglinBrute extends AbstractPiglin {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.PIGLIN_BRUTE_STEP, 0.15F, 1.0F);
     }
 

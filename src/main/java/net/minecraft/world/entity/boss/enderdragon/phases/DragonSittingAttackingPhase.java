@@ -8,8 +8,8 @@ public class DragonSittingAttackingPhase extends AbstractDragonSittingPhase {
     private static final int ROAR_DURATION = 40;
     private int attackingTicks;
 
-    public DragonSittingAttackingPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonSittingAttackingPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
@@ -29,7 +29,7 @@ public class DragonSittingAttackingPhase extends AbstractDragonSittingPhase {
     }
 
     @Override
-    public void doServerTick(ServerLevel serverLevel) {
+    public void doServerTick(final ServerLevel level) {
         if (this.attackingTicks++ >= 40) {
             this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_FLAMING);
         }

@@ -15,17 +15,17 @@ public class PlainTextButton extends Button {
     private final Component message;
     private final Component underlinedMessage;
 
-    public PlainTextButton(int i, int j, int k, int l, Component component, Button.OnPress onPress, Font font) {
-        super(i, j, k, l, component, onPress, DEFAULT_NARRATION);
+    public PlainTextButton(final int x, final int y, final int width, final int height, final Component message, final Button.OnPress onPress, final Font font) {
+        super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
         this.font = font;
-        this.message = component;
-        this.underlinedMessage = ComponentUtils.mergeStyles(component, Style.EMPTY.withUnderlined(true));
+        this.message = message;
+        this.underlinedMessage = ComponentUtils.mergeStyles(message, Style.EMPTY.withUnderlined(true));
     }
 
     @Override
-    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-        Component component = this.isHoveredOrFocused() ? this.underlinedMessage : this.message;
-        guiGraphics.drawString(this.font, component, this.getX(), this.getY(), 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
+    public void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        Component messageToRender = this.isHoveredOrFocused() ? this.underlinedMessage : this.message;
+        graphics.drawString(this.font, messageToRender, this.getX(), this.getY(), 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 }
 

@@ -9,18 +9,18 @@ public class LastSeenMessagesValidator {
     private final ObjectList<LastSeenTrackedEntry> trackedMessages = new ObjectArrayList<>();
     private @Nullable MessageSignature lastPendingMessage;
 
-    public LastSeenMessagesValidator(int i) {
-        this.lastSeenCount = i;
+    public LastSeenMessagesValidator(final int lastSeenCount) {
+        this.lastSeenCount = lastSeenCount;
 
-        for (int j = 0; j < i; j++) {
+        for (int i = 0; i < lastSeenCount; i++) {
             this.trackedMessages.add(null);
         }
     }
 
-    public void addPending(MessageSignature messageSignature) {
-        if (!messageSignature.equals(this.lastPendingMessage)) {
-            this.trackedMessages.add(new LastSeenTrackedEntry(messageSignature, true));
-            this.lastPendingMessage = messageSignature;
+    public void addPending(final MessageSignature message) {
+        if (!message.equals(this.lastPendingMessage)) {
+            this.trackedMessages.add(new LastSeenTrackedEntry(message, true));
+            this.lastPendingMessage = message;
         }
     }
 
@@ -28,18 +28,18 @@ public class LastSeenMessagesValidator {
         return this.trackedMessages.size();
     }
 
-    public void applyOffset(int i) throws LastSeenMessagesValidator.ValidationException {
-        int j = this.trackedMessages.size() - this.lastSeenCount;
-        if (i >= 0 && i <= j) {
-            this.trackedMessages.removeElements(0, i);
+    public void applyOffset(final int offset) throws LastSeenMessagesValidator.ValidationException {
+        int maxOffset = this.trackedMessages.size() - this.lastSeenCount;
+        if (offset >= 0 && offset <= maxOffset) {
+            this.trackedMessages.removeElements(0, offset);
         } else {
-            throw new LastSeenMessagesValidator.ValidationException("Advanced last seen window by " + i + " messages, but expected at most " + j);
+            throw new LastSeenMessagesValidator.ValidationException("Advanced last seen window by " + offset + " messages, but expected at most " + maxOffset);
         }
     }
 
-    public LastSeenMessages applyUpdate(LastSeenMessages.Update update) throws LastSeenMessagesValidator.ValidationException {
+    public LastSeenMessages applyUpdate(final LastSeenMessages.Update update) throws LastSeenMessagesValidator.ValidationException {
         this.applyOffset(update.offset());
-        ObjectList<MessageSignature> objectList = new ObjectArrayList<>(update.acknowledged().cardinality());
+        ObjectList<MessageSignature> lastSeenEntries = new ObjectArrayList<>(update.acknowledged().cardinality());
         if (update.acknowledged().length() > this.lastSeenCount) {
             throw new LastSeenMessagesValidator.ValidationException(
                 "Last seen update contained " + update.acknowledged().length() + " messages, but maximum window size is " + this.lastSeenCount
@@ -47,19 +47,19 @@ public class LastSeenMessagesValidator {
         }
 
         for (int i = 0; i < this.lastSeenCount; i++) {
-            boolean bl = update.acknowledged().get(i);
-            LastSeenTrackedEntry lastSeenTrackedEntry = this.trackedMessages.get(i);
-            if (bl) {
-                if (lastSeenTrackedEntry == null) {
+            boolean acknowledged = update.acknowledged().get(i);
+            LastSeenTrackedEntry message = this.trackedMessages.get(i);
+            if (acknowledged) {
+                if (message == null) {
                     throw new LastSeenMessagesValidator.ValidationException("Last seen update acknowledged unknown or previously ignored message at index " + i);
                 }
 
-                this.trackedMessages.set(i, lastSeenTrackedEntry.acknowledge());
-                objectList.add(lastSeenTrackedEntry.signature());
+                this.trackedMessages.set(i, message.acknowledge());
+                lastSeenEntries.add(message.signature());
             } else {
-                if (lastSeenTrackedEntry != null && !lastSeenTrackedEntry.pending()) {
+                if (message != null && !message.pending()) {
                     throw new LastSeenMessagesValidator.ValidationException(
-                        "Last seen update ignored previously acknowledged message at index " + i + " and signature " + lastSeenTrackedEntry.signature()
+                        "Last seen update ignored previously acknowledged message at index " + i + " and signature " + message.signature()
                     );
                 }
 
@@ -67,17 +67,17 @@ public class LastSeenMessagesValidator {
             }
         }
 
-        LastSeenMessages lastSeenMessages = new LastSeenMessages(objectList);
-        if (!update.verifyChecksum(lastSeenMessages)) {
+        LastSeenMessages lastSeen = new LastSeenMessages(lastSeenEntries);
+        if (!update.verifyChecksum(lastSeen)) {
             throw new LastSeenMessagesValidator.ValidationException("Checksum mismatch on last seen update: the client and server must have desynced");
         } else {
-            return lastSeenMessages;
+            return lastSeen;
         }
     }
 
     public static class ValidationException extends Exception {
-        public ValidationException(String string) {
-            super(string);
+        public ValidationException(final String message) {
+            super(message);
         }
     }
 }

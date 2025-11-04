@@ -11,14 +11,14 @@ import org.jspecify.annotations.Nullable;
 
 public record ContextScoreboardNameProvider(LootContext.EntityTarget target) implements ScoreboardNameProvider {
     public static final MapCodec<ContextScoreboardNameProvider> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LootContext.EntityTarget.CODEC.fieldOf("target").forGetter(ContextScoreboardNameProvider::target))
-            .apply(instance, ContextScoreboardNameProvider::new)
+        i -> i.group(LootContext.EntityTarget.CODEC.fieldOf("target").forGetter(ContextScoreboardNameProvider::target))
+            .apply(i, ContextScoreboardNameProvider::new)
     );
     public static final Codec<ContextScoreboardNameProvider> INLINE_CODEC = LootContext.EntityTarget.CODEC
         .xmap(ContextScoreboardNameProvider::new, ContextScoreboardNameProvider::target);
 
-    public static ScoreboardNameProvider forTarget(LootContext.EntityTarget entityTarget) {
-        return new ContextScoreboardNameProvider(entityTarget);
+    public static ScoreboardNameProvider forTarget(final LootContext.EntityTarget target) {
+        return new ContextScoreboardNameProvider(target);
     }
 
     @Override
@@ -27,8 +27,8 @@ public record ContextScoreboardNameProvider(LootContext.EntityTarget target) imp
     }
 
     @Override
-    public @Nullable ScoreHolder getScoreHolder(LootContext lootContext) {
-        return lootContext.getOptionalParameter(this.target.contextParam());
+    public @Nullable ScoreHolder getScoreHolder(final LootContext context) {
+        return context.getOptionalParameter(this.target.contextParam());
     }
 
     @Override

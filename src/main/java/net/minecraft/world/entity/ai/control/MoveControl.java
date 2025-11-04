@@ -25,7 +25,7 @@ public class MoveControl implements Control {
     protected float strafeRight;
     protected MoveControl.Operation operation = MoveControl.Operation.WAIT;
 
-    public MoveControl(Mob mob) {
+    public MoveControl(final Mob mob) {
         this.mob = mob;
     }
 
@@ -37,70 +37,70 @@ public class MoveControl implements Control {
         return this.speedModifier;
     }
 
-    public void setWantedPosition(double d, double e, double f, double g) {
-        this.wantedX = d;
-        this.wantedY = e;
-        this.wantedZ = f;
-        this.speedModifier = g;
+    public void setWantedPosition(final double x, final double y, final double z, final double speedModifier) {
+        this.wantedX = x;
+        this.wantedY = y;
+        this.wantedZ = z;
+        this.speedModifier = speedModifier;
         if (this.operation != MoveControl.Operation.JUMPING) {
             this.operation = MoveControl.Operation.MOVE_TO;
         }
     }
 
-    public void strafe(float f, float g) {
+    public void strafe(final float forwards, final float right) {
         this.operation = MoveControl.Operation.STRAFE;
-        this.strafeForwards = f;
-        this.strafeRight = g;
+        this.strafeForwards = forwards;
+        this.strafeRight = right;
         this.speedModifier = 0.25;
     }
 
     public void tick() {
         if (this.operation == MoveControl.Operation.STRAFE) {
-            float f = (float)this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            float g = (float)this.speedModifier * f;
-            float h = this.strafeForwards;
-            float i = this.strafeRight;
-            float j = Mth.sqrt(h * h + i * i);
-            if (j < 1.0F) {
-                j = 1.0F;
+            float speed = (float)this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED);
+            float speedModified = (float)this.speedModifier * speed;
+            float xa = this.strafeForwards;
+            float za = this.strafeRight;
+            float dist = Mth.sqrt(xa * xa + za * za);
+            if (dist < 1.0F) {
+                dist = 1.0F;
             }
 
-            j = g / j;
-            h *= j;
-            i *= j;
-            float k = Mth.sin(this.mob.getYRot() * (float) (Math.PI / 180.0));
-            float l = Mth.cos(this.mob.getYRot() * (float) (Math.PI / 180.0));
-            float m = h * l - i * k;
-            float n = i * l + h * k;
-            if (!this.isWalkable(m, n)) {
+            dist = speedModified / dist;
+            xa *= dist;
+            za *= dist;
+            float sin = Mth.sin(this.mob.getYRot() * (float) (Math.PI / 180.0));
+            float cos = Mth.cos(this.mob.getYRot() * (float) (Math.PI / 180.0));
+            float dx = xa * cos - za * sin;
+            float dz = za * cos + xa * sin;
+            if (!this.isWalkable(dx, dz)) {
                 this.strafeForwards = 1.0F;
                 this.strafeRight = 0.0F;
             }
 
-            this.mob.setSpeed(g);
+            this.mob.setSpeed(speedModified);
             this.mob.setZza(this.strafeForwards);
             this.mob.setXxa(this.strafeRight);
             this.operation = MoveControl.Operation.WAIT;
         } else if (this.operation == MoveControl.Operation.MOVE_TO) {
             this.operation = MoveControl.Operation.WAIT;
-            double d = this.wantedX - this.mob.getX();
-            double e = this.wantedZ - this.mob.getZ();
-            double o = this.wantedY - this.mob.getY();
-            double p = d * d + o * o + e * e;
-            if (p < 2.5000003E-7F) {
+            double xd = this.wantedX - this.mob.getX();
+            double zd = this.wantedZ - this.mob.getZ();
+            double yd = this.wantedY - this.mob.getY();
+            double dd = xd * xd + yd * yd + zd * zd;
+            if (dd < 2.5000003E-7F) {
                 this.mob.setZza(0.0F);
                 return;
             }
 
-            float q = (float)(Mth.atan2(e, d) * 180.0F / (float)Math.PI) - 90.0F;
-            this.mob.setYRot(this.rotlerp(this.mob.getYRot(), q, 90.0F));
+            float yRotD = (float)(Mth.atan2(zd, xd) * 180.0F / (float)Math.PI) - 90.0F;
+            this.mob.setYRot(this.rotlerp(this.mob.getYRot(), yRotD, 90.0F));
             this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
-            BlockPos blockPos = this.mob.blockPosition();
-            BlockState blockState = this.mob.level().getBlockState(blockPos);
-            VoxelShape voxelShape = blockState.getCollisionShape(this.mob.level(), blockPos);
-            if (o > this.mob.maxUpStep() && d * d + e * e < Math.max(1.0F, this.mob.getBbWidth())
-                || !voxelShape.isEmpty()
-                    && this.mob.getY() < voxelShape.max(Direction.Axis.Y) + blockPos.getY()
+            BlockPos pos = this.mob.blockPosition();
+            BlockState blockState = this.mob.level().getBlockState(pos);
+            VoxelShape shape = blockState.getCollisionShape(this.mob.level(), pos);
+            if (yd > this.mob.maxUpStep() && xd * xd + zd * zd < Math.max(1.0F, this.mob.getBbWidth())
+                || !shape.isEmpty()
+                    && this.mob.getY() < shape.max(Direction.Axis.Y) + pos.getY()
                     && !blockState.is(BlockTags.DOORS)
                     && !blockState.is(BlockTags.FENCES)) {
                 this.mob.getJumpControl().jump();
@@ -116,12 +116,12 @@ public class MoveControl implements Control {
         }
     }
 
-    private boolean isWalkable(float f, float g) {
+    private boolean isWalkable(final float dx, final float dz) {
         PathNavigation pathNavigation = this.mob.getNavigation();
         if (pathNavigation != null) {
             NodeEvaluator nodeEvaluator = pathNavigation.getNodeEvaluator();
             if (nodeEvaluator != null
-                && nodeEvaluator.getPathType(this.mob, BlockPos.containing(this.mob.getX() + f, this.mob.getBlockY(), this.mob.getZ() + g))
+                && nodeEvaluator.getPathType(this.mob, BlockPos.containing(this.mob.getX() + dx, this.mob.getBlockY(), this.mob.getZ() + dz))
                     != PathType.WALKABLE) {
                 return false;
             }
@@ -130,24 +130,24 @@ public class MoveControl implements Control {
         return true;
     }
 
-    protected float rotlerp(float f, float g, float h) {
-        float i = Mth.wrapDegrees(g - f);
-        if (i > h) {
-            i = h;
+    protected float rotlerp(final float a, final float b, final float max) {
+        float diff = Mth.wrapDegrees(b - a);
+        if (diff > max) {
+            diff = max;
         }
 
-        if (i < -h) {
-            i = -h;
+        if (diff < -max) {
+            diff = -max;
         }
 
-        float j = f + i;
-        if (j < 0.0F) {
-            j += 360.0F;
-        } else if (j > 360.0F) {
-            j -= 360.0F;
+        float result = a + diff;
+        if (result < 0.0F) {
+            result += 360.0F;
+        } else if (result > 360.0F) {
+            result -= 360.0F;
         }
 
-        return j;
+        return result;
     }
 
     public double getWantedX() {

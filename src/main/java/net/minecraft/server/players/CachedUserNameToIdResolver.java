@@ -47,51 +47,51 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
     private final File file;
     private final AtomicLong operationCount = new AtomicLong();
 
-    public CachedUserNameToIdResolver(GameProfileRepository gameProfileRepository, File file) {
-        this.profileRepository = gameProfileRepository;
+    public CachedUserNameToIdResolver(final GameProfileRepository profileRepository, final File file) {
+        this.profileRepository = profileRepository;
         this.file = file;
         Lists.reverse(this.load()).forEach(this::safeAdd);
     }
 
-    private void safeAdd(CachedUserNameToIdResolver.GameProfileInfo gameProfileInfo) {
-        NameAndId nameAndId = gameProfileInfo.nameAndId();
-        gameProfileInfo.setLastAccess(this.getNextOperation());
-        this.profilesByName.put(nameAndId.name().toLowerCase(Locale.ROOT), gameProfileInfo);
-        this.profilesByUUID.put(nameAndId.id(), gameProfileInfo);
+    private void safeAdd(final CachedUserNameToIdResolver.GameProfileInfo profileInfo) {
+        NameAndId nameAndId = profileInfo.nameAndId();
+        profileInfo.setLastAccess(this.getNextOperation());
+        this.profilesByName.put(nameAndId.name().toLowerCase(Locale.ROOT), profileInfo);
+        this.profilesByUUID.put(nameAndId.id(), profileInfo);
     }
 
-    private Optional<NameAndId> lookupGameProfile(GameProfileRepository gameProfileRepository, String string) {
-        if (!StringUtil.isValidPlayerName(string)) {
-            return this.createUnknownProfile(string);
+    private Optional<NameAndId> lookupGameProfile(final GameProfileRepository profileRepository, final String name) {
+        if (!StringUtil.isValidPlayerName(name)) {
+            return this.createUnknownProfile(name);
         }
 
-        Optional<NameAndId> optional = gameProfileRepository.findProfileByName(string).map(NameAndId::new);
-        return optional.isEmpty() ? this.createUnknownProfile(string) : optional;
+        Optional<NameAndId> profile = profileRepository.findProfileByName(name).map(NameAndId::new);
+        return profile.isEmpty() ? this.createUnknownProfile(name) : profile;
     }
 
-    private Optional<NameAndId> createUnknownProfile(String string) {
-        return this.resolveOfflineUsers ? Optional.of(NameAndId.createOffline(string)) : Optional.empty();
-    }
-
-    @Override
-    public void resolveOfflineUsers(boolean bl) {
-        this.resolveOfflineUsers = bl;
+    private Optional<NameAndId> createUnknownProfile(final String name) {
+        return this.resolveOfflineUsers ? Optional.of(NameAndId.createOffline(name)) : Optional.empty();
     }
 
     @Override
-    public void add(NameAndId nameAndId) {
+    public void resolveOfflineUsers(final boolean value) {
+        this.resolveOfflineUsers = value;
+    }
+
+    @Override
+    public void add(final NameAndId nameAndId) {
         this.addInternal(nameAndId);
     }
 
-    private CachedUserNameToIdResolver.GameProfileInfo addInternal(NameAndId nameAndId) {
-        Calendar calendar = Calendar.getInstance(TimeZone.getDefault(), Locale.ROOT);
-        calendar.setTime(new Date());
-        calendar.add(2, 1);
-        Date date = calendar.getTime();
-        CachedUserNameToIdResolver.GameProfileInfo gameProfileInfo = new CachedUserNameToIdResolver.GameProfileInfo(nameAndId, date);
-        this.safeAdd(gameProfileInfo);
+    private CachedUserNameToIdResolver.GameProfileInfo addInternal(final NameAndId profile) {
+        Calendar c = Calendar.getInstance(TimeZone.getDefault(), Locale.ROOT);
+        c.setTime(new Date());
+        c.add(2, 1);
+        Date expirationDate = c.getTime();
+        CachedUserNameToIdResolver.GameProfileInfo profileInfo = new CachedUserNameToIdResolver.GameProfileInfo(profile, expirationDate);
+        this.safeAdd(profileInfo);
         this.save();
-        return gameProfileInfo;
+        return profileInfo;
     }
 
     private long getNextOperation() {
@@ -99,47 +99,47 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
     }
 
     @Override
-    public Optional<NameAndId> get(String string) {
-        String string2 = string.toLowerCase(Locale.ROOT);
-        CachedUserNameToIdResolver.GameProfileInfo gameProfileInfo = this.profilesByName.get(string2);
-        boolean bl = false;
-        if (gameProfileInfo != null && new Date().getTime() >= gameProfileInfo.expirationDate.getTime()) {
-            this.profilesByUUID.remove(gameProfileInfo.nameAndId().id());
-            this.profilesByName.remove(gameProfileInfo.nameAndId().name().toLowerCase(Locale.ROOT));
-            bl = true;
-            gameProfileInfo = null;
+    public Optional<NameAndId> get(final String name) {
+        String userName = name.toLowerCase(Locale.ROOT);
+        CachedUserNameToIdResolver.GameProfileInfo profileInfo = this.profilesByName.get(userName);
+        boolean needsSave = false;
+        if (profileInfo != null && new Date().getTime() >= profileInfo.expirationDate.getTime()) {
+            this.profilesByUUID.remove(profileInfo.nameAndId().id());
+            this.profilesByName.remove(profileInfo.nameAndId().name().toLowerCase(Locale.ROOT));
+            needsSave = true;
+            profileInfo = null;
         }
 
-        Optional<NameAndId> optional;
-        if (gameProfileInfo != null) {
-            gameProfileInfo.setLastAccess(this.getNextOperation());
-            optional = Optional.of(gameProfileInfo.nameAndId());
+        Optional<NameAndId> result;
+        if (profileInfo != null) {
+            profileInfo.setLastAccess(this.getNextOperation());
+            result = Optional.of(profileInfo.nameAndId());
         } else {
-            Optional<NameAndId> optional2 = this.lookupGameProfile(this.profileRepository, string2);
-            if (optional2.isPresent()) {
-                optional = Optional.of(this.addInternal(optional2.get()).nameAndId());
-                bl = false;
+            Optional<NameAndId> profile = this.lookupGameProfile(this.profileRepository, userName);
+            if (profile.isPresent()) {
+                result = Optional.of(this.addInternal(profile.get()).nameAndId());
+                needsSave = false;
             } else {
-                optional = Optional.empty();
+                result = Optional.empty();
             }
         }
 
-        if (bl) {
+        if (needsSave) {
             this.save();
         }
 
-        return optional;
+        return result;
     }
 
     @Override
-    public Optional<NameAndId> get(UUID uUID) {
-        CachedUserNameToIdResolver.GameProfileInfo gameProfileInfo = this.profilesByUUID.get(uUID);
-        if (gameProfileInfo == null) {
+    public Optional<NameAndId> get(final UUID id) {
+        CachedUserNameToIdResolver.GameProfileInfo profileInfo = this.profilesByUUID.get(id);
+        if (profileInfo == null) {
             return Optional.empty();
         }
 
-        gameProfileInfo.setLastAccess(this.getNextOperation());
-        return Optional.of(gameProfileInfo.nameAndId());
+        profileInfo.setLastAccess(this.getNextOperation());
+        return Optional.of(profileInfo.nameAndId());
     }
 
     private static DateFormat createDateFormat() {
@@ -147,65 +147,65 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
     }
 
     private List<CachedUserNameToIdResolver.GameProfileInfo> load() {
-        List<CachedUserNameToIdResolver.GameProfileInfo> list = Lists.newArrayList();
+        List<CachedUserNameToIdResolver.GameProfileInfo> result = Lists.newArrayList();
 
         try (Reader reader = Files.newReader(this.file, StandardCharsets.UTF_8)) {
-            JsonArray jsonArray = this.gson.fromJson(reader, JsonArray.class);
-            if (jsonArray == null) {
-                return list;
+            JsonArray entryList = this.gson.fromJson(reader, JsonArray.class);
+            if (entryList == null) {
+                return result;
             }
 
             DateFormat dateFormat = createDateFormat();
-            jsonArray.forEach(jsonElement -> readGameProfile(jsonElement, dateFormat).ifPresent(list::add));
+            entryList.forEach(element -> readGameProfile(element, dateFormat).ifPresent(result::add));
         } catch (FileNotFoundException var7) {
-        } catch (IOException | JsonParseException exception) {
-            LOGGER.warn("Failed to load profile cache {}", this.file, exception);
+        } catch (IOException | JsonParseException e) {
+            LOGGER.warn("Failed to load profile cache {}", this.file, e);
         }
 
-        return list;
+        return result;
     }
 
     @Override
     public void save() {
-        JsonArray jsonArray = new JsonArray();
+        JsonArray entryList = new JsonArray();
         DateFormat dateFormat = createDateFormat();
-        this.getTopMRUProfiles(1000).forEach(gameProfileInfo -> jsonArray.add(writeGameProfile(gameProfileInfo, dateFormat)));
-        String string = this.gson.toJson(jsonArray);
+        this.getTopMRUProfiles(1000).forEach(entry -> entryList.add(writeGameProfile(entry, dateFormat)));
+        String toSave = this.gson.toJson(entryList);
 
         try (Writer writer = Files.newWriter(this.file, StandardCharsets.UTF_8)) {
-            writer.write(string);
+            writer.write(toSave);
         } catch (IOException var9) {
         }
     }
 
-    private Stream<CachedUserNameToIdResolver.GameProfileInfo> getTopMRUProfiles(int i) {
+    private Stream<CachedUserNameToIdResolver.GameProfileInfo> getTopMRUProfiles(final int limit) {
         return ImmutableList.copyOf(this.profilesByUUID.values())
             .stream()
             .sorted(Comparator.comparing(CachedUserNameToIdResolver.GameProfileInfo::lastAccess).reversed())
-            .limit(i);
+            .limit(limit);
     }
 
-    private static JsonElement writeGameProfile(CachedUserNameToIdResolver.GameProfileInfo gameProfileInfo, DateFormat dateFormat) {
-        JsonObject jsonObject = new JsonObject();
-        gameProfileInfo.nameAndId().appendTo(jsonObject);
-        jsonObject.addProperty("expiresOn", dateFormat.format(gameProfileInfo.expirationDate()));
-        return jsonObject;
+    private static JsonElement writeGameProfile(final CachedUserNameToIdResolver.GameProfileInfo src, final DateFormat dateFormat) {
+        JsonObject object = new JsonObject();
+        src.nameAndId().appendTo(object);
+        object.addProperty("expiresOn", dateFormat.format(src.expirationDate()));
+        return object;
     }
 
-    private static Optional<CachedUserNameToIdResolver.GameProfileInfo> readGameProfile(JsonElement jsonElement, DateFormat dateFormat) {
-        if (jsonElement.isJsonObject()) {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            NameAndId nameAndId = NameAndId.fromJson(jsonObject);
+    private static Optional<CachedUserNameToIdResolver.GameProfileInfo> readGameProfile(final JsonElement json, final DateFormat dateFormat) {
+        if (json.isJsonObject()) {
+            JsonObject object = json.getAsJsonObject();
+            NameAndId nameAndId = NameAndId.fromJson(object);
             if (nameAndId != null) {
-                JsonElement jsonElement2 = jsonObject.get("expiresOn");
-                if (jsonElement2 != null) {
-                    String string = jsonElement2.getAsString();
+                JsonElement expirationElement = object.get("expiresOn");
+                if (expirationElement != null) {
+                    String dateAsString = expirationElement.getAsString();
 
                     try {
-                        Date date = dateFormat.parse(string);
-                        return Optional.of(new CachedUserNameToIdResolver.GameProfileInfo(nameAndId, date));
-                    } catch (ParseException parseException) {
-                        LOGGER.warn("Failed to parse date {}", string, parseException);
+                        Date expirationDate = dateFormat.parse(dateAsString);
+                        return Optional.of(new CachedUserNameToIdResolver.GameProfileInfo(nameAndId, expirationDate));
+                    } catch (ParseException e) {
+                        LOGGER.warn("Failed to parse date {}", dateAsString, e);
                     }
                 }
             }
@@ -214,14 +214,14 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
         return Optional.empty();
     }
 
-    static class GameProfileInfo {
+    private static class GameProfileInfo {
         private final NameAndId nameAndId;
-        final Date expirationDate;
+        private final Date expirationDate;
         private volatile long lastAccess;
 
-        GameProfileInfo(NameAndId nameAndId, Date date) {
+        private GameProfileInfo(final NameAndId nameAndId, final Date expirationDate) {
             this.nameAndId = nameAndId;
-            this.expirationDate = date;
+            this.expirationDate = expirationDate;
         }
 
         public NameAndId nameAndId() {
@@ -232,8 +232,8 @@ public class CachedUserNameToIdResolver implements UserNameToIdResolver {
             return this.expirationDate;
         }
 
-        public void setLastAccess(long l) {
-            this.lastAccess = l;
+        public void setLastAccess(final long currentOperation) {
+            this.lastAccess = currentOperation;
         }
 
         public long lastAccess() {

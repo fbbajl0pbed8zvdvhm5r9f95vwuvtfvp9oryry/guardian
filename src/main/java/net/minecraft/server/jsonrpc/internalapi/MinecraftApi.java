@@ -18,32 +18,32 @@ public class MinecraftApi {
     private final MinecraftExecutorService executorService;
 
     public MinecraftApi(
-        NotificationManager notificationManager,
-        MinecraftAllowListService minecraftAllowListService,
-        MinecraftBanListService minecraftBanListService,
-        MinecraftPlayerListService minecraftPlayerListService,
-        MinecraftGameRuleService minecraftGameRuleService,
-        MinecraftOperatorListService minecraftOperatorListService,
-        MinecraftServerSettingsService minecraftServerSettingsService,
-        MinecraftServerStateService minecraftServerStateService,
-        MinecraftExecutorService minecraftExecutorService
+        final NotificationManager notificationManager,
+        final MinecraftAllowListService allowListService,
+        final MinecraftBanListService banListService,
+        final MinecraftPlayerListService minecraftPlayerListService,
+        final MinecraftGameRuleService gameRuleService,
+        final MinecraftOperatorListService minecraftOperatorListService,
+        final MinecraftServerSettingsService minecraftServerSettingsService,
+        final MinecraftServerStateService minecraftServerStateService,
+        final MinecraftExecutorService executorService
     ) {
         this.notificationManager = notificationManager;
-        this.allowListService = minecraftAllowListService;
-        this.banListService = minecraftBanListService;
+        this.allowListService = allowListService;
+        this.banListService = banListService;
         this.minecraftPlayerListService = minecraftPlayerListService;
-        this.gameRuleService = minecraftGameRuleService;
+        this.gameRuleService = gameRuleService;
         this.minecraftOperatorListService = minecraftOperatorListService;
         this.minecraftServerSettingsService = minecraftServerSettingsService;
         this.minecraftServerStateService = minecraftServerStateService;
-        this.executorService = minecraftExecutorService;
+        this.executorService = executorService;
     }
 
-    public <V> CompletableFuture<V> submit(Supplier<V> supplier) {
+    public <V> CompletableFuture<V> submit(final Supplier<V> supplier) {
         return this.executorService.submit(supplier);
     }
 
-    public CompletableFuture<Void> submit(Runnable runnable) {
+    public CompletableFuture<Void> submit(final Runnable runnable) {
         return this.executorService.submit(runnable);
     }
 
@@ -79,26 +79,26 @@ public class MinecraftApi {
         return this.notificationManager;
     }
 
-    public static MinecraftApi of(DedicatedServer dedicatedServer) {
-        JsonRpcLogger jsonRpcLogger = new JsonRpcLogger();
-        MinecraftAllowListServiceImpl minecraftAllowListServiceImpl = new MinecraftAllowListServiceImpl(dedicatedServer, jsonRpcLogger);
-        MinecraftBanListServiceImpl minecraftBanListServiceImpl = new MinecraftBanListServiceImpl(dedicatedServer, jsonRpcLogger);
-        MinecraftPlayerListServiceImpl minecraftPlayerListServiceImpl = new MinecraftPlayerListServiceImpl(dedicatedServer, jsonRpcLogger);
-        MinecraftGameRuleServiceImpl minecraftGameRuleServiceImpl = new MinecraftGameRuleServiceImpl(dedicatedServer, jsonRpcLogger);
-        MinecraftOperatorListServiceImpl minecraftOperatorListServiceImpl = new MinecraftOperatorListServiceImpl(dedicatedServer, jsonRpcLogger);
-        MinecraftServerSettingsServiceImpl minecraftServerSettingsServiceImpl = new MinecraftServerSettingsServiceImpl(dedicatedServer, jsonRpcLogger);
-        MinecraftServerStateServiceImpl minecraftServerStateServiceImpl = new MinecraftServerStateServiceImpl(dedicatedServer, jsonRpcLogger);
-        MinecraftExecutorService minecraftExecutorService = new MinecraftExecutorServiceImpl(dedicatedServer);
+    public static MinecraftApi of(final DedicatedServer server) {
+        JsonRpcLogger jsonrpcLogger = new JsonRpcLogger();
+        MinecraftAllowListServiceImpl allowListService = new MinecraftAllowListServiceImpl(server, jsonrpcLogger);
+        MinecraftBanListServiceImpl banListService = new MinecraftBanListServiceImpl(server, jsonrpcLogger);
+        MinecraftPlayerListServiceImpl playerListService = new MinecraftPlayerListServiceImpl(server, jsonrpcLogger);
+        MinecraftGameRuleServiceImpl gameRuleService = new MinecraftGameRuleServiceImpl(server, jsonrpcLogger);
+        MinecraftOperatorListServiceImpl operatorListService = new MinecraftOperatorListServiceImpl(server, jsonrpcLogger);
+        MinecraftServerSettingsServiceImpl serverSettingsService = new MinecraftServerSettingsServiceImpl(server, jsonrpcLogger);
+        MinecraftServerStateServiceImpl serverStateService = new MinecraftServerStateServiceImpl(server, jsonrpcLogger);
+        MinecraftExecutorService executorService = new MinecraftExecutorServiceImpl(server);
         return new MinecraftApi(
-            dedicatedServer.notificationManager(),
-            minecraftAllowListServiceImpl,
-            minecraftBanListServiceImpl,
-            minecraftPlayerListServiceImpl,
-            minecraftGameRuleServiceImpl,
-            minecraftOperatorListServiceImpl,
-            minecraftServerSettingsServiceImpl,
-            minecraftServerStateServiceImpl,
-            minecraftExecutorService
+            server.notificationManager(),
+            allowListService,
+            banListService,
+            playerListService,
+            gameRuleService,
+            operatorListService,
+            serverSettingsService,
+            serverStateService,
+            executorService
         );
     }
 }

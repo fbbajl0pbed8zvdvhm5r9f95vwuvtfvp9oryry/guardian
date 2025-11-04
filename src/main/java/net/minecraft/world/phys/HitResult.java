@@ -5,15 +5,15 @@ import net.minecraft.world.entity.Entity;
 public abstract class HitResult {
     protected final Vec3 location;
 
-    protected HitResult(Vec3 vec3) {
-        this.location = vec3;
+    protected HitResult(final Vec3 location) {
+        this.location = location;
     }
 
-    public double distanceTo(Entity entity) {
-        double d = this.location.x - entity.getX();
-        double e = this.location.y - entity.getY();
-        double f = this.location.z - entity.getZ();
-        return d * d + e * e + f * f;
+    public double distanceTo(final Entity entity) {
+        double xd = this.location.x - entity.getX();
+        double yd = this.location.y - entity.getY();
+        double zd = this.location.z - entity.getZ();
+        return xd * xd + yd * yd + zd * zd;
     }
 
     public abstract HitResult.Type getType();

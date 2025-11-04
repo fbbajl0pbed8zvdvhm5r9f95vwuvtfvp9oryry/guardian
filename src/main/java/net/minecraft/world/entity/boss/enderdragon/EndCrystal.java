@@ -27,15 +27,15 @@ public class EndCrystal extends Entity {
     private static final boolean DEFAULT_SHOW_BOTTOM = true;
     public int time;
 
-    public EndCrystal(EntityType<? extends EndCrystal> entityType, Level level) {
-        super(entityType, level);
+    public EndCrystal(final EntityType<? extends EndCrystal> type, final Level level) {
+        super(type, level);
         this.blocksBuilding = true;
         this.time = this.random.nextInt(100000);
     }
 
-    public EndCrystal(Level level, double d, double e, double f) {
+    public EndCrystal(final Level level, final double x, final double y, final double z) {
         this(EntityType.END_CRYSTAL, level);
-        this.setPos(d, e, f);
+        this.setPos(x, y, z);
     }
 
     @Override
@@ -44,9 +44,9 @@ public class EndCrystal extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_BEAM_TARGET, Optional.empty());
-        builder.define(DATA_SHOW_BOTTOM, true);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        entityData.define(DATA_BEAM_TARGET, Optional.empty());
+        entityData.define(DATA_SHOW_BOTTOM, true);
     }
 
     @Override
@@ -55,23 +55,23 @@ public class EndCrystal extends Entity {
         this.applyEffectsFromBlocks();
         this.handlePortal();
         if (this.level() instanceof ServerLevel) {
-            BlockPos blockPos = this.blockPosition();
-            if (((ServerLevel)this.level()).getDragonFight() != null && this.level().getBlockState(blockPos).isAir()) {
-                this.level().setBlockAndUpdate(blockPos, BaseFireBlock.getState(this.level(), blockPos));
+            BlockPos pos = this.blockPosition();
+            if (((ServerLevel)this.level()).getDragonFight() != null && this.level().getBlockState(pos).isAir()) {
+                this.level().setBlockAndUpdate(pos, BaseFireBlock.getState(this.level(), pos));
             }
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.storeNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
-        valueOutput.putBoolean("ShowBottom", this.showsBottom());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.storeNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
+        output.putBoolean("ShowBottom", this.showsBottom());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setBeamTarget(valueInput.read("beam_target", BlockPos.CODEC).orElse(null));
-        this.setShowBottom(valueInput.getBooleanOr("ShowBottom", true));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.setBeamTarget(input.read("beam_target", BlockPos.CODEC).orElse(null));
+        this.setShowBottom(input.getBooleanOr("ShowBottom", true));
     }
 
     @Override
@@ -80,56 +80,56 @@ public class EndCrystal extends Entity {
     }
 
     @Override
-    public final boolean hurtClient(DamageSource damageSource) {
-        return this.isInvulnerableToBase(damageSource) ? false : !(damageSource.getEntity() instanceof EnderDragon);
+    public final boolean hurtClient(final DamageSource source) {
+        return this.isInvulnerableToBase(source) ? false : !(source.getEntity() instanceof EnderDragon);
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (this.isInvulnerableToBase(damageSource)) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (this.isInvulnerableToBase(source)) {
             return false;
         }
 
-        if (damageSource.getEntity() instanceof EnderDragon) {
+        if (source.getEntity() instanceof EnderDragon) {
             return false;
         }
 
         if (!this.isRemoved()) {
             this.remove(Entity.RemovalReason.KILLED);
-            if (!damageSource.is(DamageTypeTags.IS_EXPLOSION)) {
-                DamageSource damageSource2 = damageSource.getEntity() != null ? this.damageSources().explosion(this, damageSource.getEntity()) : null;
-                serverLevel.explode(this, damageSource2, null, this.getX(), this.getY(), this.getZ(), 6.0F, false, Level.ExplosionInteraction.BLOCK);
+            if (!source.is(DamageTypeTags.IS_EXPLOSION)) {
+                DamageSource damageSource = source.getEntity() != null ? this.damageSources().explosion(this, source.getEntity()) : null;
+                level.explode(this, damageSource, null, this.getX(), this.getY(), this.getZ(), 6.0F, false, Level.ExplosionInteraction.BLOCK);
             }
 
-            this.onDestroyedBy(serverLevel, damageSource);
+            this.onDestroyedBy(level, source);
         }
 
         return true;
     }
 
     @Override
-    public void kill(ServerLevel serverLevel) {
-        this.onDestroyedBy(serverLevel, this.damageSources().generic());
-        super.kill(serverLevel);
+    public void kill(final ServerLevel level) {
+        this.onDestroyedBy(level, this.damageSources().generic());
+        super.kill(level);
     }
 
-    private void onDestroyedBy(ServerLevel serverLevel, DamageSource damageSource) {
-        EndDragonFight endDragonFight = serverLevel.getDragonFight();
-        if (endDragonFight != null) {
-            endDragonFight.onCrystalDestroyed(this, damageSource);
+    private void onDestroyedBy(final ServerLevel level, final DamageSource source) {
+        EndDragonFight fight = level.getDragonFight();
+        if (fight != null) {
+            fight.onCrystalDestroyed(this, source);
         }
     }
 
-    public void setBeamTarget(@Nullable BlockPos blockPos) {
-        this.getEntityData().set(DATA_BEAM_TARGET, Optional.ofNullable(blockPos));
+    public void setBeamTarget(final @Nullable BlockPos target) {
+        this.getEntityData().set(DATA_BEAM_TARGET, Optional.ofNullable(target));
     }
 
     public @Nullable BlockPos getBeamTarget() {
         return this.getEntityData().get(DATA_BEAM_TARGET).orElse(null);
     }
 
-    public void setShowBottom(boolean bl) {
-        this.getEntityData().set(DATA_SHOW_BOTTOM, bl);
+    public void setShowBottom(final boolean showBottom) {
+        this.getEntityData().set(DATA_SHOW_BOTTOM, showBottom);
     }
 
     public boolean showsBottom() {
@@ -137,8 +137,8 @@ public class EndCrystal extends Entity {
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        return super.shouldRenderAtSqrDistance(d) || this.getBeamTarget() != null;
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        return super.shouldRenderAtSqrDistance(distance) || this.getBeamTarget() != null;
     }
 
     @Override

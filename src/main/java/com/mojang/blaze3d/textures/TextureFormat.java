@@ -1,11 +1,9 @@
 package com.mojang.blaze3d.textures;
 
-import com.mojang.blaze3d.DontObfuscate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public enum TextureFormat {
     RGBA8(4),
     RED8(1),
@@ -14,8 +12,8 @@ public enum TextureFormat {
 
     private final int pixelSize;
 
-    TextureFormat(final int i) {
-        this.pixelSize = i;
+    TextureFormat(final int pixelSize) {
+        this.pixelSize = pixelSize;
     }
 
     public int pixelSize() {

@@ -6,19 +6,19 @@ import com.mojang.datafixers.schemas.Schema;
 import java.util.Optional;
 
 public class ZombieVillagerRebuildXpFix extends NamedEntityFix {
-    public ZombieVillagerRebuildXpFix(Schema schema, boolean bl) {
-        super(schema, bl, "Zombie Villager XP rebuild", References.ENTITY, "minecraft:zombie_villager");
+    public ZombieVillagerRebuildXpFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "Zombie Villager XP rebuild", References.ENTITY, "minecraft:zombie_villager");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), dynamic -> {
-            Optional<Number> optional = dynamic.get("Xp").asNumber().result();
-            if (optional.isEmpty()) {
-                int i = dynamic.get("VillagerData").get("level").asInt(1);
-                return dynamic.set("Xp", dynamic.createInt(VillagerRebuildLevelAndXpFix.getMinXpPerLevel(i)));
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), remainder -> {
+            Optional<Number> xp = remainder.get("Xp").asNumber().result();
+            if (xp.isEmpty()) {
+                int level = remainder.get("VillagerData").get("level").asInt(1);
+                return remainder.set("Xp", remainder.createInt(VillagerRebuildLevelAndXpFix.getMinXpPerLevel(level)));
             } else {
-                return dynamic;
+                return remainder;
             }
         });
     }

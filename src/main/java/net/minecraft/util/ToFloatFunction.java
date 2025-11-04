@@ -2,6 +2,6 @@ package net.minecraft.util;
 
 @FunctionalInterface
 public interface ToFloatFunction<T> {
-    float applyAsFloat(T object);
+    float applyAsFloat(T value);
 }
 

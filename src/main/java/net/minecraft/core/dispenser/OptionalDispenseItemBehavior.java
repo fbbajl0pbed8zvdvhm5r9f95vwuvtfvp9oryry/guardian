@@ -7,13 +7,13 @@ public abstract class OptionalDispenseItemBehavior extends DefaultDispenseItemBe
         return this.success;
     }
 
-    public void setSuccess(boolean bl) {
-        this.success = bl;
+    public void setSuccess(final boolean success) {
+        this.success = success;
     }
 
     @Override
-    protected void playSound(BlockSource blockSource) {
-        blockSource.level().levelEvent(this.isSuccess() ? 1000 : 1001, blockSource.pos(), 0);
+    protected void playSound(final BlockSource source) {
+        source.level().levelEvent(this.isSuccess() ? 1000 : 1001, source.pos(), 0);
     }
 }
 

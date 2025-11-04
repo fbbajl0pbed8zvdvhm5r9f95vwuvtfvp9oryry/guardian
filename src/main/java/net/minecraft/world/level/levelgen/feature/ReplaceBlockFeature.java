@@ -7,19 +7,19 @@ import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguratio
 import net.minecraft.world.level.levelgen.feature.configurations.ReplaceBlockConfiguration;
 
 public class ReplaceBlockFeature extends Feature<ReplaceBlockConfiguration> {
-    public ReplaceBlockFeature(Codec<ReplaceBlockConfiguration> codec) {
+    public ReplaceBlockFeature(final Codec<ReplaceBlockConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ReplaceBlockConfiguration> featurePlaceContext) {
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        ReplaceBlockConfiguration replaceBlockConfiguration = featurePlaceContext.config();
+    public boolean place(final FeaturePlaceContext<ReplaceBlockConfiguration> context) {
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        ReplaceBlockConfiguration config = context.config();
 
-        for (OreConfiguration.TargetBlockState targetBlockState : replaceBlockConfiguration.targetStates) {
-            if (targetBlockState.target.test(worldGenLevel.getBlockState(blockPos), featurePlaceContext.random())) {
-                worldGenLevel.setBlock(blockPos, targetBlockState.state, 2);
+        for (OreConfiguration.TargetBlockState targetState : config.targetStates) {
+            if (targetState.target.test(level.getBlockState(origin), context.random())) {
+                level.setBlock(origin, targetState.state, 2);
                 break;
             }
         }

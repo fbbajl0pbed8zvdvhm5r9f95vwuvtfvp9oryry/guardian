@@ -7,32 +7,32 @@ import com.google.gson.JsonObject;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class ParticleDescription {
-    private final List<ResourceLocation> textures;
+    private final List<Identifier> textures;
 
-    private ParticleDescription(List<ResourceLocation> list) {
-        this.textures = list;
+    private ParticleDescription(final List<Identifier> textures) {
+        this.textures = textures;
     }
 
-    public List<ResourceLocation> getTextures() {
+    public List<Identifier> getTextures() {
         return this.textures;
     }
 
-    public static ParticleDescription fromJson(JsonObject jsonObject) {
-        JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "textures", null);
-        if (jsonArray == null) {
+    public static ParticleDescription fromJson(final JsonObject data) {
+        JsonArray texturesData = GsonHelper.getAsJsonArray(data, "textures", null);
+        if (texturesData == null) {
             return new ParticleDescription(List.of());
         }
 
-        List<ResourceLocation> list = Streams.stream(jsonArray)
-            .map(jsonElement -> GsonHelper.convertToString(jsonElement, "texture"))
-            .map(ResourceLocation::parse)
+        List<Identifier> textures = Streams.stream(texturesData)
+            .map(element -> GsonHelper.convertToString(element, "texture"))
+            .map(Identifier::parse)
             .collect(ImmutableList.toImmutableList());
-        return new ParticleDescription(list);
+        return new ParticleDescription(textures);
     }
 }
 

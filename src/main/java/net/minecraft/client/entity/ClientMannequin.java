@@ -26,15 +26,13 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
     private PlayerSkin skin = DEFAULT_SKIN;
     private final PlayerSkinRenderCache skinRenderCache;
 
-    public static void registerOverrides(PlayerSkinRenderCache playerSkinRenderCache) {
-        Mannequin.constructor = (entityType, level) -> level instanceof ClientLevel
-            ? new ClientMannequin(level, playerSkinRenderCache)
-            : new Mannequin(entityType, level);
+    public static void registerOverrides(final PlayerSkinRenderCache cache) {
+        Mannequin.constructor = (type, level) -> level instanceof ClientLevel ? new ClientMannequin(level, cache) : new Mannequin(type, level);
     }
 
-    public ClientMannequin(Level level, PlayerSkinRenderCache playerSkinRenderCache) {
+    public ClientMannequin(final Level level, final PlayerSkinRenderCache skinRenderCache) {
         super(level);
-        this.skinRenderCache = playerSkinRenderCache;
+        this.skinRenderCache = skinRenderCache;
     }
 
     @Override
@@ -45,28 +43,28 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
             try {
                 this.skinLookup.get().ifPresent(this::setSkin);
                 this.skinLookup = null;
-            } catch (Exception exception) {
-                LOGGER.error("Error when trying to look up skin", exception);
+            } catch (Exception e) {
+                LOGGER.error("Error when trying to look up skin", e);
             }
         }
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (entityDataAccessor.equals(DATA_PROFILE)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (accessor.equals(DATA_PROFILE)) {
             this.updateSkin();
         }
     }
 
     private void updateSkin() {
         if (this.skinLookup != null) {
-            CompletableFuture<Optional<PlayerSkin>> completableFuture = this.skinLookup;
+            CompletableFuture<Optional<PlayerSkin>> future = this.skinLookup;
             this.skinLookup = null;
-            completableFuture.cancel(false);
+            future.cancel(false);
         }
 
-        this.skinLookup = this.skinRenderCache.lookup(this.getProfile()).thenApply(optional -> optional.map(PlayerSkinRenderCache.RenderInfo::playerSkin));
+        this.skinLookup = this.skinRenderCache.lookup(this.getProfile()).thenApply(info -> info.map(PlayerSkinRenderCache.RenderInfo::playerSkin));
     }
 
     @Override
@@ -79,8 +77,8 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
         return this.skin;
     }
 
-    private void setSkin(PlayerSkin playerSkin) {
-        this.skin = playerSkin;
+    private void setSkin(final PlayerSkin skin) {
+        this.skin = skin;
     }
 
     @Override
@@ -89,7 +87,7 @@ public class ClientMannequin extends Mannequin implements ClientAvatarEntity {
     }
 
     @Override
-    public Parrot.@Nullable Variant getParrotVariantOnShoulder(boolean bl) {
+    public Parrot.@Nullable Variant getParrotVariantOnShoulder(final boolean left) {
         return null;
     }
 

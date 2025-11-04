@@ -9,35 +9,35 @@ public class NbtAccounter {
     private final int maxDepth;
     private int depth;
 
-    public NbtAccounter(long l, int i) {
-        this.quota = l;
-        this.maxDepth = i;
+    public NbtAccounter(final long quota, final int maxDepth) {
+        this.quota = quota;
+        this.maxDepth = maxDepth;
     }
 
-    public static NbtAccounter create(long l) {
-        return new NbtAccounter(l, 512);
+    public static NbtAccounter create(final long quota) {
+        return new NbtAccounter(quota, 512);
     }
 
     public static NbtAccounter unlimitedHeap() {
         return new NbtAccounter(Long.MAX_VALUE, 512);
     }
 
-    public void accountBytes(long l, long m) {
-        this.accountBytes(l * m);
+    public void accountBytes(final long bytesPerEntry, final long count) {
+        this.accountBytes(bytesPerEntry * count);
     }
 
-    public void accountBytes(long l) {
-        if (l < 0L) {
-            throw new IllegalArgumentException("Tried to account NBT tag with negative size: " + l);
+    public void accountBytes(final long size) {
+        if (size < 0L) {
+            throw new IllegalArgumentException("Tried to account NBT tag with negative size: " + size);
         }
 
-        if (this.usage + l > this.quota) {
+        if (this.usage + size > this.quota) {
             throw new NbtAccounterException(
-                "Tried to read NBT tag that was too big; tried to allocate: " + this.usage + " + " + l + " bytes where max allowed: " + this.quota
+                "Tried to read NBT tag that was too big; tried to allocate: " + this.usage + " + " + size + " bytes where max allowed: " + this.quota
             );
         }
 
-        this.usage += l;
+        this.usage += size;
     }
 
     public void pushDepth() {

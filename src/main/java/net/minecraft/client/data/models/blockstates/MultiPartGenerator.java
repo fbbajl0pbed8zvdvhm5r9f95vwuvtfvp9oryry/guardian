@@ -16,7 +16,7 @@ public class MultiPartGenerator implements BlockModelDefinitionGenerator {
     private final Block block;
     private final List<MultiPartGenerator.Entry> parts = new ArrayList<>();
 
-    private MultiPartGenerator(Block block) {
+    private MultiPartGenerator(final Block block) {
         this.block = block;
     }
 
@@ -25,27 +25,27 @@ public class MultiPartGenerator implements BlockModelDefinitionGenerator {
         return this.block;
     }
 
-    public static MultiPartGenerator multiPart(Block block) {
+    public static MultiPartGenerator multiPart(final Block block) {
         return new MultiPartGenerator(block);
     }
 
-    public MultiPartGenerator with(MultiVariant multiVariant) {
-        this.parts.add(new MultiPartGenerator.Entry(Optional.empty(), multiVariant));
+    public MultiPartGenerator with(final MultiVariant variants) {
+        this.parts.add(new MultiPartGenerator.Entry(Optional.empty(), variants));
         return this;
     }
 
-    private void validateCondition(Condition condition) {
+    private void validateCondition(final Condition condition) {
         condition.instantiate(this.block.getStateDefinition());
     }
 
-    public MultiPartGenerator with(Condition condition, MultiVariant multiVariant) {
+    public MultiPartGenerator with(final Condition condition, final MultiVariant variants) {
         this.validateCondition(condition);
-        this.parts.add(new MultiPartGenerator.Entry(Optional.of(condition), multiVariant));
+        this.parts.add(new MultiPartGenerator.Entry(Optional.of(condition), variants));
         return this;
     }
 
-    public MultiPartGenerator with(ConditionBuilder conditionBuilder, MultiVariant multiVariant) {
-        return this.with(conditionBuilder.build(), multiVariant);
+    public MultiPartGenerator with(final ConditionBuilder condition, final MultiVariant variants) {
+        return this.with(condition.build(), variants);
     }
 
     @Override
@@ -56,7 +56,7 @@ public class MultiPartGenerator implements BlockModelDefinitionGenerator {
     }
 
     @Environment(EnvType.CLIENT)
-    record Entry(Optional<Condition> condition, MultiVariant variants) {
+    private record Entry(Optional<Condition> condition, MultiVariant variants) {
         public Selector toUnbaked() {
             return new Selector(this.condition, this.variants.toUnbaked());
         }

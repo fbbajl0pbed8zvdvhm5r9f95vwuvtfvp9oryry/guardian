@@ -15,58 +15,46 @@ import org.jspecify.annotations.Nullable;
 public class SpectateCommand {
     private static final SimpleCommandExceptionType ERROR_SELF = new SimpleCommandExceptionType(Component.translatable("commands.spectate.self"));
     private static final DynamicCommandExceptionType ERROR_NOT_SPECTATOR = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.spectate.not_spectator", object)
+        s -> Component.translatableEscape("commands.spectate.not_spectator", s)
     );
     private static final DynamicCommandExceptionType ERROR_CANNOT_SPECTATE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.spectate.cannot_spectate", object)
+        s -> Component.translatableEscape("commands.spectate.cannot_spectate", s)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("spectate")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .executes(commandContext -> spectate(commandContext.getSource(), null, commandContext.getSource().getPlayerOrException()))
+                .executes(c -> spectate(c.getSource(), null, c.getSource().getPlayerOrException()))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
-                        .executes(
-                            commandContext -> spectate(
-                                commandContext.getSource(),
-                                EntityArgument.getEntity(commandContext, "target"),
-                                commandContext.getSource().getPlayerOrException()
-                            )
-                        )
+                        .executes(c -> spectate(c.getSource(), EntityArgument.getEntity(c, "target"), c.getSource().getPlayerOrException()))
                         .then(
                             Commands.argument("player", EntityArgument.player())
-                                .executes(
-                                    commandContext -> spectate(
-                                        commandContext.getSource(),
-                                        EntityArgument.getEntity(commandContext, "target"),
-                                        EntityArgument.getPlayer(commandContext, "player")
-                                    )
-                                )
+                                .executes(c -> spectate(c.getSource(), EntityArgument.getEntity(c, "target"), EntityArgument.getPlayer(c, "player")))
                         )
                 )
         );
     }
 
-    private static int spectate(CommandSourceStack commandSourceStack, @Nullable Entity entity, ServerPlayer serverPlayer) throws CommandSyntaxException {
-        if (serverPlayer == entity) {
+    private static int spectate(final CommandSourceStack source, final @Nullable Entity target, final ServerPlayer player) throws CommandSyntaxException {
+        if (player == target) {
             throw ERROR_SELF.create();
         }
 
-        if (!serverPlayer.isSpectator()) {
-            throw ERROR_NOT_SPECTATOR.create(serverPlayer.getDisplayName());
+        if (!player.isSpectator()) {
+            throw ERROR_NOT_SPECTATOR.create(player.getDisplayName());
         }
 
-        if (entity != null && entity.getType().clientTrackingRange() == 0) {
-            throw ERROR_CANNOT_SPECTATE.create(entity.getDisplayName());
+        if (target != null && target.getType().clientTrackingRange() == 0) {
+            throw ERROR_CANNOT_SPECTATE.create(target.getDisplayName());
         }
 
-        serverPlayer.setCamera(entity);
-        if (entity != null) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.spectate.success.started", entity.getDisplayName()), false);
+        player.setCamera(target);
+        if (target != null) {
+            source.sendSuccess(() -> Component.translatable("commands.spectate.success.started", target.getDisplayName()), false);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.spectate.success.stopped"), false);
+            source.sendSuccess(() -> Component.translatable("commands.spectate.success.stopped"), false);
         }
 
         return 1;

@@ -5,28 +5,28 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 
 public class EntityMinecartIdentifiersFix extends EntityRenameFix {
-    public EntityMinecartIdentifiersFix(Schema schema) {
-        super("EntityMinecartIdentifiersFix", schema, true);
+    public EntityMinecartIdentifiersFix(final Schema outputSchema) {
+        super("EntityMinecartIdentifiersFix", outputSchema, true);
     }
 
     @Override
-    protected Pair<String, Typed<?>> fix(String string, Typed<?> typed) {
-        if (!string.equals("Minecart")) {
-            return Pair.of(string, typed);
+    protected Pair<String, Typed<?>> fix(final String name, final Typed<?> entity) {
+        if (!name.equals("Minecart")) {
+            return Pair.of(name, entity);
         }
 
-        int i = typed.getOrCreate(DSL.remainderFinder()).get("Type").asInt(0);
+        int id = entity.getOrCreate(DSL.remainderFinder()).get("Type").asInt(0);
 
-        String string2 = switch (i) {
+        String newName = switch (id) {
             case 1 -> "MinecartChest";
             case 2 -> "MinecartFurnace";
             default -> "MinecartRideable";
         };
-        Type<?> type = this.getOutputSchema().findChoiceType(References.ENTITY).types().get(string2);
-        return Pair.of(string2, Util.writeAndReadTypedOrThrow(typed, type, dynamic -> dynamic.remove("Type")));
+        Type<?> newType = this.getOutputSchema().findChoiceType(References.ENTITY).types().get(newName);
+        return Pair.of(newName, Util.writeAndReadTypedOrThrow(entity, newType, dynamic -> dynamic.remove("Type")));
     }
 }
 

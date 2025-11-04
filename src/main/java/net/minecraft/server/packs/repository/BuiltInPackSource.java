@@ -10,7 +10,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -27,83 +27,79 @@ public abstract class BuiltInPackSource implements RepositorySource {
     public static final KnownPack CORE_PACK_INFO = KnownPack.vanilla("core");
     private final PackType packType;
     private final VanillaPackResources vanillaPack;
-    private final ResourceLocation packDir;
+    private final Identifier packDir;
     private final DirectoryValidator validator;
 
-    public BuiltInPackSource(
-        PackType packType, VanillaPackResources vanillaPackResources, ResourceLocation resourceLocation, DirectoryValidator directoryValidator
-    ) {
+    public BuiltInPackSource(final PackType packType, final VanillaPackResources vanillaPack, final Identifier packDir, final DirectoryValidator validator) {
         this.packType = packType;
-        this.vanillaPack = vanillaPackResources;
-        this.packDir = resourceLocation;
-        this.validator = directoryValidator;
+        this.vanillaPack = vanillaPack;
+        this.packDir = packDir;
+        this.validator = validator;
     }
 
     @Override
-    public void loadPacks(Consumer<Pack> consumer) {
-        Pack pack = this.createVanillaPack(this.vanillaPack);
-        if (pack != null) {
-            consumer.accept(pack);
+    public void loadPacks(final Consumer<Pack> result) {
+        Pack vanilla = this.createVanillaPack(this.vanillaPack);
+        if (vanilla != null) {
+            result.accept(vanilla);
         }
 
-        this.listBundledPacks(consumer);
+        this.listBundledPacks(result);
     }
 
-    protected abstract @Nullable Pack createVanillaPack(PackResources packResources);
+    protected abstract @Nullable Pack createVanillaPack(final PackResources resources);
 
-    protected abstract Component getPackTitle(String string);
+    protected abstract Component getPackTitle(final String id);
 
     public VanillaPackResources getVanillaPack() {
         return this.vanillaPack;
     }
 
-    private void listBundledPacks(Consumer<Pack> consumer) {
-        Map<String, Function<String, Pack>> map = new HashMap<>();
-        this.populatePackList(map::put);
-        map.forEach((string, function) -> {
-            Pack pack = function.apply(string);
+    private void listBundledPacks(final Consumer<Pack> packConsumer) {
+        Map<String, Function<String, Pack>> discoveredPacks = new HashMap<>();
+        this.populatePackList(discoveredPacks::put);
+        discoveredPacks.forEach((id, packSupplier) -> {
+            Pack pack = packSupplier.apply(id);
             if (pack != null) {
-                consumer.accept(pack);
+                packConsumer.accept(pack);
             }
         });
     }
 
-    protected void populatePackList(BiConsumer<String, Function<String, Pack>> biConsumer) {
-        this.vanillaPack.listRawPaths(this.packType, this.packDir, path -> this.discoverPacksInPath(path, biConsumer));
+    protected void populatePackList(final BiConsumer<String, Function<String, Pack>> discoveredPacks) {
+        this.vanillaPack.listRawPaths(this.packType, this.packDir, path -> this.discoverPacksInPath(path, discoveredPacks));
     }
 
-    protected void discoverPacksInPath(@Nullable Path path, BiConsumer<String, Function<String, @Nullable Pack>> biConsumer) {
-        if (path != null && Files.isDirectory(path)) {
+    protected void discoverPacksInPath(final @Nullable Path targetDir, final BiConsumer<String, Function<String, @Nullable Pack>> discoveredPacks) {
+        if (targetDir != null && Files.isDirectory(targetDir)) {
             try {
                 FolderRepositorySource.discoverPacks(
-                    path,
+                    targetDir,
                     this.validator,
-                    (pathx, resourcesSupplier) -> biConsumer.accept(
-                        pathToId(pathx), string -> this.createBuiltinPack(string, resourcesSupplier, this.getPackTitle(string))
-                    )
+                    (path, resources) -> discoveredPacks.accept(pathToId(path), id -> this.createBuiltinPack(id, resources, this.getPackTitle(id)))
                 );
-            } catch (IOException iOException) {
-                LOGGER.warn("Failed to discover packs in {}", path, iOException);
+            } catch (IOException e) {
+                LOGGER.warn("Failed to discover packs in {}", targetDir, e);
             }
         }
     }
 
-    private static String pathToId(Path path) {
+    private static String pathToId(final Path path) {
         return StringUtils.removeEnd(path.getFileName().toString(), ".zip");
     }
 
-    protected abstract @Nullable Pack createBuiltinPack(String string, Pack.ResourcesSupplier resourcesSupplier, Component component);
+    protected abstract @Nullable Pack createBuiltinPack(final String id, final Pack.ResourcesSupplier resources, final Component name);
 
-    protected static Pack.ResourcesSupplier fixedResources(final PackResources packResources) {
+    protected static Pack.ResourcesSupplier fixedResources(final PackResources instance) {
         return new Pack.ResourcesSupplier() {
             @Override
-            public PackResources openPrimary(PackLocationInfo packLocationInfo) {
-                return packResources;
+            public PackResources openPrimary(final PackLocationInfo location) {
+                return instance;
             }
 
             @Override
-            public PackResources openFull(PackLocationInfo packLocationInfo, Pack.Metadata metadata) {
-                return packResources;
+            public PackResources openFull(final PackLocationInfo location, final Pack.Metadata metadata) {
+                return instance;
             }
         };
     }

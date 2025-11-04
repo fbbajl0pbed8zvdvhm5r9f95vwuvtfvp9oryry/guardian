@@ -8,8 +8,8 @@ public enum GameRuleType implements StringRepresentable {
 
     private final String name;
 
-    GameRuleType(final String string) {
-        this.name = string;
+    GameRuleType(final String name) {
+        this.name = name;
     }
 
     @Override

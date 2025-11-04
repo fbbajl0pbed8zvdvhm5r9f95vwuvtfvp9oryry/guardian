@@ -14,18 +14,18 @@ public class TryToSniff {
 
     public static BehaviorControl<LivingEntity> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(
-                    instance.registered(MemoryModuleType.IS_SNIFFING),
-                    instance.registered(MemoryModuleType.WALK_TARGET),
-                    instance.absent(MemoryModuleType.SNIFF_COOLDOWN),
-                    instance.present(MemoryModuleType.NEAREST_ATTACKABLE),
-                    instance.absent(MemoryModuleType.DISTURBANCE_LOCATION)
+            i -> i.group(
+                    i.registered(MemoryModuleType.IS_SNIFFING),
+                    i.registered(MemoryModuleType.WALK_TARGET),
+                    i.absent(MemoryModuleType.SNIFF_COOLDOWN),
+                    i.present(MemoryModuleType.NEAREST_ATTACKABLE),
+                    i.absent(MemoryModuleType.DISTURBANCE_LOCATION)
                 )
-                .apply(instance, (memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4, memoryAccessor5) -> (serverLevel, livingEntity, l) -> {
-                    memoryAccessor.set(Unit.INSTANCE);
-                    memoryAccessor3.setWithExpiry(Unit.INSTANCE, SNIFF_COOLDOWN.sample(serverLevel.getRandom()));
-                    memoryAccessor2.erase();
-                    livingEntity.setPose(Pose.SNIFFING);
+                .apply(i, (sniffing, walkTarget, cooldown, attackable, disturbance) -> (level, body, timestamp) -> {
+                    sniffing.set(Unit.INSTANCE);
+                    cooldown.setWithExpiry(Unit.INSTANCE, SNIFF_COOLDOWN.sample(level.getRandom()));
+                    walkTarget.erase();
+                    body.setPose(Pose.SNIFFING);
                     return true;
                 })
         );

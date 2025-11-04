@@ -15,13 +15,13 @@ public class ParticlesRenderState {
         this.particles.clear();
     }
 
-    public void add(ParticleGroupRenderState particleGroupRenderState) {
-        this.particles.add(particleGroupRenderState);
+    public void add(final ParticleGroupRenderState state) {
+        this.particles.add(state);
     }
 
-    public void submit(SubmitNodeStorage submitNodeStorage, CameraRenderState cameraRenderState) {
-        for (ParticleGroupRenderState particleGroupRenderState : this.particles) {
-            particleGroupRenderState.submit(submitNodeStorage, cameraRenderState);
+    public void submit(final SubmitNodeStorage submitNodeStorage, final CameraRenderState camera) {
+        for (ParticleGroupRenderState particle : this.particles) {
+            particle.submit(submitNodeStorage, camera);
         }
     }
 }

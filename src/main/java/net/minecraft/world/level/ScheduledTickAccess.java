@@ -8,28 +8,28 @@ import net.minecraft.world.ticks.ScheduledTick;
 import net.minecraft.world.ticks.TickPriority;
 
 public interface ScheduledTickAccess {
-    <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i, TickPriority tickPriority);
+    <T> ScheduledTick<T> createTick(BlockPos pos, T type, int tickDelay, TickPriority priority);
 
-    <T> ScheduledTick<T> createTick(BlockPos blockPos, T object, int i);
+    <T> ScheduledTick<T> createTick(BlockPos pos, T type, int tickDelay);
 
     LevelTickAccess<Block> getBlockTicks();
 
-    default void scheduleTick(BlockPos blockPos, Block block, int i, TickPriority tickPriority) {
-        this.getBlockTicks().schedule(this.createTick(blockPos, block, i, tickPriority));
+    default void scheduleTick(final BlockPos pos, final Block type, final int tickDelay, final TickPriority priority) {
+        this.getBlockTicks().schedule(this.createTick(pos, type, tickDelay, priority));
     }
 
-    default void scheduleTick(BlockPos blockPos, Block block, int i) {
-        this.getBlockTicks().schedule(this.createTick(blockPos, block, i));
+    default void scheduleTick(final BlockPos pos, final Block type, final int tickDelay) {
+        this.getBlockTicks().schedule(this.createTick(pos, type, tickDelay));
     }
 
     LevelTickAccess<Fluid> getFluidTicks();
 
-    default void scheduleTick(BlockPos blockPos, Fluid fluid, int i, TickPriority tickPriority) {
-        this.getFluidTicks().schedule(this.createTick(blockPos, fluid, i, tickPriority));
+    default void scheduleTick(final BlockPos pos, final Fluid type, final int tickDelay, final TickPriority priority) {
+        this.getFluidTicks().schedule(this.createTick(pos, type, tickDelay, priority));
     }
 
-    default void scheduleTick(BlockPos blockPos, Fluid fluid, int i) {
-        this.getFluidTicks().schedule(this.createTick(blockPos, fluid, i));
+    default void scheduleTick(final BlockPos pos, final Fluid type, final int tickDelay) {
+        this.getFluidTicks().schedule(this.createTick(pos, type, tickDelay));
     }
 }
 

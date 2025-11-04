@@ -4,11 +4,11 @@ import com.mojang.serialization.MapCodec;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.function.Function;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelReader;
@@ -33,7 +33,7 @@ public class VineBlock extends Block {
     public static final Map<Direction, BooleanProperty> PROPERTY_BY_DIRECTION = PipeBlock.PROPERTY_BY_DIRECTION
         .entrySet()
         .stream()
-        .filter(entry -> entry.getKey() != Direction.DOWN)
+        .filter(e -> e.getKey() != Direction.DOWN)
         .collect(Util.toMap());
     private final Function<BlockState, VoxelShape> shapes;
 
@@ -42,7 +42,7 @@ public class VineBlock extends Block {
         return CODEC;
     }
 
-    public VineBlock(BlockBehaviour.Properties properties) {
+    public VineBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(
             this.stateDefinition.any().setValue(UP, false).setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false)
@@ -51,58 +51,58 @@ public class VineBlock extends Block {
     }
 
     private Function<BlockState, VoxelShape> makeShapes() {
-        Map<Direction, VoxelShape> map = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
-        return this.getShapeForEachState(blockState -> {
-            VoxelShape voxelShape = Shapes.empty();
+        Map<Direction, VoxelShape> shapes = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
+        return this.getShapeForEachState(state -> {
+            VoxelShape shape = Shapes.empty();
 
             for (Entry<Direction, BooleanProperty> entry : PROPERTY_BY_DIRECTION.entrySet()) {
-                if (blockState.getValue(entry.getValue())) {
-                    voxelShape = Shapes.or(voxelShape, map.get(entry.getKey()));
+                if (state.getValue(entry.getValue())) {
+                    shape = Shapes.or(shape, shapes.get(entry.getKey()));
                 }
             }
 
-            return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
+            return shape.isEmpty() ? Shapes.block() : shape;
         });
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
+    protected boolean propagatesSkylightDown(final BlockState state) {
         return true;
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return this.hasFaces(this.getUpdatedState(blockState, levelReader, blockPos));
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return this.hasFaces(this.getUpdatedState(state, level, pos));
     }
 
-    private boolean hasFaces(BlockState blockState) {
+    private boolean hasFaces(final BlockState blockState) {
         return this.countFaces(blockState) > 0;
     }
 
-    private int countFaces(BlockState blockState) {
-        int i = 0;
+    private int countFaces(final BlockState blockState) {
+        int count = 0;
 
-        for (BooleanProperty booleanProperty : PROPERTY_BY_DIRECTION.values()) {
-            if (blockState.getValue(booleanProperty)) {
-                i++;
+        for (BooleanProperty property : PROPERTY_BY_DIRECTION.values()) {
+            if (blockState.getValue(property)) {
+                count++;
             }
         }
 
-        return i;
+        return count;
     }
 
-    private boolean canSupportAtFace(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+    private boolean canSupportAtFace(final BlockGetter level, final BlockPos pos, final Direction direction) {
         if (direction == Direction.DOWN) {
             return false;
         }
 
-        BlockPos blockPos2 = blockPos.relative(direction);
-        if (isAcceptableNeighbour(blockGetter, blockPos2, direction)) {
+        BlockPos relative = pos.relative(direction);
+        if (isAcceptableNeighbour(level, relative, direction)) {
             return true;
         }
 
@@ -110,134 +110,134 @@ public class VineBlock extends Block {
             return false;
         }
 
-        BooleanProperty booleanProperty = PROPERTY_BY_DIRECTION.get(direction);
-        BlockState blockState = blockGetter.getBlockState(blockPos.above());
-        return blockState.is(this) && blockState.getValue(booleanProperty);
+        BooleanProperty property = PROPERTY_BY_DIRECTION.get(direction);
+        BlockState aboveState = level.getBlockState(pos.above());
+        return aboveState.is(this) && aboveState.getValue(property);
     }
 
-    public static boolean isAcceptableNeighbour(BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return MultifaceBlock.canAttachTo(blockGetter, direction, blockPos, blockGetter.getBlockState(blockPos));
+    public static boolean isAcceptableNeighbour(final BlockGetter level, final BlockPos neighbourPos, final Direction directionToNeighbour) {
+        return MultifaceBlock.canAttachTo(level, directionToNeighbour, neighbourPos, level.getBlockState(neighbourPos));
     }
 
-    private BlockState getUpdatedState(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.above();
-        if (blockState.getValue(UP)) {
-            blockState = blockState.setValue(UP, isAcceptableNeighbour(blockGetter, blockPos2, Direction.DOWN));
+    private BlockState getUpdatedState(BlockState state, final BlockGetter level, final BlockPos pos) {
+        BlockPos abovePos = pos.above();
+        if (state.getValue(UP)) {
+            state = state.setValue(UP, isAcceptableNeighbour(level, abovePos, Direction.DOWN));
         }
 
-        BlockState blockState2 = null;
+        BlockState aboveState = null;
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BooleanProperty booleanProperty = getPropertyForFace(direction);
-            if (blockState.getValue(booleanProperty)) {
-                boolean bl = this.canSupportAtFace(blockGetter, blockPos, direction);
-                if (!bl) {
-                    if (blockState2 == null) {
-                        blockState2 = blockGetter.getBlockState(blockPos2);
+            BooleanProperty property = getPropertyForFace(direction);
+            if (state.getValue(property)) {
+                boolean canSupport = this.canSupportAtFace(level, pos, direction);
+                if (!canSupport) {
+                    if (aboveState == null) {
+                        aboveState = level.getBlockState(abovePos);
                     }
 
-                    bl = blockState2.is(this) && blockState2.getValue(booleanProperty);
+                    canSupport = aboveState.is(this) && aboveState.getValue(property);
                 }
 
-                blockState = blockState.setValue(booleanProperty, bl);
+                state = state.setValue(property, canSupport);
             }
         }
 
-        return blockState;
+        return state;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (direction == Direction.DOWN) {
-            return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        if (directionToNeighbour == Direction.DOWN) {
+            return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
         }
 
-        BlockState blockState3 = this.getUpdatedState(blockState, levelReader, blockPos);
-        return !this.hasFaces(blockState3) ? Blocks.AIR.defaultBlockState() : blockState3;
+        BlockState blockState = this.getUpdatedState(state, level, pos);
+        return !this.hasFaces(blockState) ? Blocks.AIR.defaultBlockState() : blockState;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (serverLevel.getGameRules().get(GameRules.SPREAD_VINES)) {
-            if (randomSource.nextInt(4) == 0) {
-                Direction direction = Direction.getRandom(randomSource);
-                BlockPos blockPos2 = blockPos.above();
-                if (direction.getAxis().isHorizontal() && !blockState.getValue(getPropertyForFace(direction))) {
-                    if (this.canSpread(serverLevel, blockPos)) {
-                        BlockPos blockPos3 = blockPos.relative(direction);
-                        BlockState blockState2 = serverLevel.getBlockState(blockPos3);
-                        if (blockState2.isAir()) {
-                            Direction direction2 = direction.getClockWise();
-                            Direction direction3 = direction.getCounterClockWise();
-                            boolean bl = blockState.getValue(getPropertyForFace(direction2));
-                            boolean bl2 = blockState.getValue(getPropertyForFace(direction3));
-                            BlockPos blockPos4 = blockPos3.relative(direction2);
-                            BlockPos blockPos5 = blockPos3.relative(direction3);
-                            if (bl && isAcceptableNeighbour(serverLevel, blockPos4, direction2)) {
-                                serverLevel.setBlock(blockPos3, this.defaultBlockState().setValue(getPropertyForFace(direction2), true), 2);
-                            } else if (bl2 && isAcceptableNeighbour(serverLevel, blockPos5, direction3)) {
-                                serverLevel.setBlock(blockPos3, this.defaultBlockState().setValue(getPropertyForFace(direction3), true), 2);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (level.getGameRules().get(GameRules.SPREAD_VINES)) {
+            if (random.nextInt(4) == 0) {
+                Direction testDirection = Direction.getRandom(random);
+                BlockPos abovePos = pos.above();
+                if (testDirection.getAxis().isHorizontal() && !state.getValue(getPropertyForFace(testDirection))) {
+                    if (this.canSpread(level, pos)) {
+                        BlockPos testPos = pos.relative(testDirection);
+                        BlockState edgeState = level.getBlockState(testPos);
+                        if (edgeState.isAir()) {
+                            Direction cwDirection = testDirection.getClockWise();
+                            Direction ccwDirection = testDirection.getCounterClockWise();
+                            boolean cwHasConnectingFace = state.getValue(getPropertyForFace(cwDirection));
+                            boolean ccwHasConnectingFace = state.getValue(getPropertyForFace(ccwDirection));
+                            BlockPos cwTestPos = testPos.relative(cwDirection);
+                            BlockPos ccwTestPos = testPos.relative(ccwDirection);
+                            if (cwHasConnectingFace && isAcceptableNeighbour(level, cwTestPos, cwDirection)) {
+                                level.setBlock(testPos, this.defaultBlockState().setValue(getPropertyForFace(cwDirection), true), 2);
+                            } else if (ccwHasConnectingFace && isAcceptableNeighbour(level, ccwTestPos, ccwDirection)) {
+                                level.setBlock(testPos, this.defaultBlockState().setValue(getPropertyForFace(ccwDirection), true), 2);
                             } else {
-                                Direction direction4 = direction.getOpposite();
-                                if (bl && serverLevel.isEmptyBlock(blockPos4) && isAcceptableNeighbour(serverLevel, blockPos.relative(direction2), direction4)) {
-                                    serverLevel.setBlock(blockPos4, this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
-                                } else if (bl2
-                                    && serverLevel.isEmptyBlock(blockPos5)
-                                    && isAcceptableNeighbour(serverLevel, blockPos.relative(direction3), direction4)) {
-                                    serverLevel.setBlock(blockPos5, this.defaultBlockState().setValue(getPropertyForFace(direction4), true), 2);
-                                } else if (randomSource.nextFloat() < 0.05 && isAcceptableNeighbour(serverLevel, blockPos3.above(), Direction.UP)) {
-                                    serverLevel.setBlock(blockPos3, this.defaultBlockState().setValue(UP, true), 2);
+                                Direction opposite = testDirection.getOpposite();
+                                if (cwHasConnectingFace && level.isEmptyBlock(cwTestPos) && isAcceptableNeighbour(level, pos.relative(cwDirection), opposite)) {
+                                    level.setBlock(cwTestPos, this.defaultBlockState().setValue(getPropertyForFace(opposite), true), 2);
+                                } else if (ccwHasConnectingFace
+                                    && level.isEmptyBlock(ccwTestPos)
+                                    && isAcceptableNeighbour(level, pos.relative(ccwDirection), opposite)) {
+                                    level.setBlock(ccwTestPos, this.defaultBlockState().setValue(getPropertyForFace(opposite), true), 2);
+                                } else if (random.nextFloat() < 0.05 && isAcceptableNeighbour(level, testPos.above(), Direction.UP)) {
+                                    level.setBlock(testPos, this.defaultBlockState().setValue(UP, true), 2);
                                 }
                             }
-                        } else if (isAcceptableNeighbour(serverLevel, blockPos3, direction)) {
-                            serverLevel.setBlock(blockPos, blockState.setValue(getPropertyForFace(direction), true), 2);
+                        } else if (isAcceptableNeighbour(level, testPos, testDirection)) {
+                            level.setBlock(pos, state.setValue(getPropertyForFace(testDirection), true), 2);
                         }
                     }
                 } else {
-                    if (direction == Direction.UP && blockPos.getY() < serverLevel.getMaxY()) {
-                        if (this.canSupportAtFace(serverLevel, blockPos, direction)) {
-                            serverLevel.setBlock(blockPos, blockState.setValue(UP, true), 2);
+                    if (testDirection == Direction.UP && pos.getY() < level.getMaxY()) {
+                        if (this.canSupportAtFace(level, pos, testDirection)) {
+                            level.setBlock(pos, state.setValue(UP, true), 2);
                             return;
                         }
 
-                        if (serverLevel.isEmptyBlock(blockPos2)) {
-                            if (!this.canSpread(serverLevel, blockPos)) {
+                        if (level.isEmptyBlock(abovePos)) {
+                            if (!this.canSpread(level, pos)) {
                                 return;
                             }
 
-                            BlockState blockState3 = blockState;
+                            BlockState aboveState = state;
 
-                            for (Direction direction5 : Direction.Plane.HORIZONTAL) {
-                                if (randomSource.nextBoolean() || !isAcceptableNeighbour(serverLevel, blockPos2.relative(direction5), direction5)) {
-                                    blockState3 = blockState3.setValue(getPropertyForFace(direction5), false);
+                            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                                if (random.nextBoolean() || !isAcceptableNeighbour(level, abovePos.relative(direction), direction)) {
+                                    aboveState = aboveState.setValue(getPropertyForFace(direction), false);
                                 }
                             }
 
-                            if (this.hasHorizontalConnection(blockState3)) {
-                                serverLevel.setBlock(blockPos2, blockState3, 2);
+                            if (this.hasHorizontalConnection(aboveState)) {
+                                level.setBlock(abovePos, aboveState, 2);
                             }
 
                             return;
                         }
                     }
 
-                    if (blockPos.getY() > serverLevel.getMinY()) {
-                        BlockPos blockPos6 = blockPos.below();
-                        BlockState blockState4 = serverLevel.getBlockState(blockPos6);
-                        if (blockState4.isAir() || blockState4.is(this)) {
-                            BlockState blockState5 = blockState4.isAir() ? this.defaultBlockState() : blockState4;
-                            BlockState blockState6 = this.copyRandomFaces(blockState, blockState5, randomSource);
-                            if (blockState5 != blockState6 && this.hasHorizontalConnection(blockState6)) {
-                                serverLevel.setBlock(blockPos6, blockState6, 2);
+                    if (pos.getY() > level.getMinY()) {
+                        BlockPos belowPos = pos.below();
+                        BlockState belowState = level.getBlockState(belowPos);
+                        if (belowState.isAir() || belowState.is(this)) {
+                            BlockState before = belowState.isAir() ? this.defaultBlockState() : belowState;
+                            BlockState after = this.copyRandomFaces(state, before, random);
+                            if (before != after && this.hasHorizontalConnection(after)) {
+                                level.setBlock(belowPos, after, 2);
                             }
                         }
                     }
@@ -246,32 +246,30 @@ public class VineBlock extends Block {
         }
     }
 
-    private BlockState copyRandomFaces(BlockState blockState, BlockState blockState2, RandomSource randomSource) {
+    private BlockState copyRandomFaces(final BlockState from, BlockState to, final RandomSource random) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (randomSource.nextBoolean()) {
-                BooleanProperty booleanProperty = getPropertyForFace(direction);
-                if (blockState.getValue(booleanProperty)) {
-                    blockState2 = blockState2.setValue(booleanProperty, true);
+            if (random.nextBoolean()) {
+                BooleanProperty propertyForFace = getPropertyForFace(direction);
+                if (from.getValue(propertyForFace)) {
+                    to = to.setValue(propertyForFace, true);
                 }
             }
         }
 
-        return blockState2;
+        return to;
     }
 
-    private boolean hasHorizontalConnection(BlockState blockState) {
-        return blockState.getValue(NORTH) || blockState.getValue(EAST) || blockState.getValue(SOUTH) || blockState.getValue(WEST);
+    private boolean hasHorizontalConnection(final BlockState state) {
+        return state.getValue(NORTH) || state.getValue(EAST) || state.getValue(SOUTH) || state.getValue(WEST);
     }
 
-    private boolean canSpread(BlockGetter blockGetter, BlockPos blockPos) {
-        int i = 4;
-        Iterable<BlockPos> iterable = BlockPos.betweenClosed(
-            blockPos.getX() - 4, blockPos.getY() - 1, blockPos.getZ() - 4, blockPos.getX() + 4, blockPos.getY() + 1, blockPos.getZ() + 4
-        );
-        int j = 5;
+    private boolean canSpread(final BlockGetter level, final BlockPos pos) {
+        int radius = 4;
+        Iterable<BlockPos> iterable = BlockPos.betweenClosed(pos.getX() - 4, pos.getY() - 1, pos.getZ() - 4, pos.getX() + 4, pos.getY() + 1, pos.getZ() + 4);
+        int max = 5;
 
-        for (BlockPos blockPos2 : iterable) {
-            if (blockGetter.getBlockState(blockPos2).is(this) && --j <= 0) {
+        for (BlockPos blockPos : iterable) {
+            if (level.getBlockState(blockPos).is(this) && --max <= 0) {
                 return false;
             }
         }
@@ -280,71 +278,71 @@ public class VineBlock extends Block {
     }
 
     @Override
-    protected boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        BlockState blockState2 = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        return blockState2.is(this) ? this.countFaces(blockState2) < PROPERTY_BY_DIRECTION.size() : super.canBeReplaced(blockState, blockPlaceContext);
+    protected boolean canBeReplaced(final BlockState state, final BlockPlaceContext context) {
+        BlockState clickedState = context.getLevel().getBlockState(context.getClickedPos());
+        return clickedState.is(this) ? this.countFaces(clickedState) < PROPERTY_BY_DIRECTION.size() : super.canBeReplaced(state, context);
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockState blockState = blockPlaceContext.getLevel().getBlockState(blockPlaceContext.getClickedPos());
-        boolean bl = blockState.is(this);
-        BlockState blockState2 = bl ? blockState : this.defaultBlockState();
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockState clickedState = context.getLevel().getBlockState(context.getClickedPos());
+        boolean clickedVine = clickedState.is(this);
+        BlockState result = clickedVine ? clickedState : this.defaultBlockState();
 
-        for (Direction direction : blockPlaceContext.getNearestLookingDirections()) {
+        for (Direction direction : context.getNearestLookingDirections()) {
             if (direction != Direction.DOWN) {
-                BooleanProperty booleanProperty = getPropertyForFace(direction);
-                boolean bl2 = bl && blockState.getValue(booleanProperty);
-                if (!bl2 && this.canSupportAtFace(blockPlaceContext.getLevel(), blockPlaceContext.getClickedPos(), direction)) {
-                    return blockState2.setValue(booleanProperty, true);
+                BooleanProperty face = getPropertyForFace(direction);
+                boolean faceOccupied = clickedVine && clickedState.getValue(face);
+                if (!faceOccupied && this.canSupportAtFace(context.getLevel(), context.getClickedPos(), direction)) {
+                    return result.setValue(face, true);
                 }
             }
         }
 
-        return bl ? blockState2 : null;
+        return clickedVine ? result : null;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(UP, NORTH, EAST, SOUTH, WEST);
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
         switch (rotation) {
             case CLOCKWISE_180:
-                return blockState.setValue(NORTH, blockState.getValue(SOUTH))
-                    .setValue(EAST, blockState.getValue(WEST))
-                    .setValue(SOUTH, blockState.getValue(NORTH))
-                    .setValue(WEST, blockState.getValue(EAST));
+                return state.setValue(NORTH, state.getValue(SOUTH))
+                    .setValue(EAST, state.getValue(WEST))
+                    .setValue(SOUTH, state.getValue(NORTH))
+                    .setValue(WEST, state.getValue(EAST));
             case COUNTERCLOCKWISE_90:
-                return blockState.setValue(NORTH, blockState.getValue(EAST))
-                    .setValue(EAST, blockState.getValue(SOUTH))
-                    .setValue(SOUTH, blockState.getValue(WEST))
-                    .setValue(WEST, blockState.getValue(NORTH));
+                return state.setValue(NORTH, state.getValue(EAST))
+                    .setValue(EAST, state.getValue(SOUTH))
+                    .setValue(SOUTH, state.getValue(WEST))
+                    .setValue(WEST, state.getValue(NORTH));
             case CLOCKWISE_90:
-                return blockState.setValue(NORTH, blockState.getValue(WEST))
-                    .setValue(EAST, blockState.getValue(NORTH))
-                    .setValue(SOUTH, blockState.getValue(EAST))
-                    .setValue(WEST, blockState.getValue(SOUTH));
+                return state.setValue(NORTH, state.getValue(WEST))
+                    .setValue(EAST, state.getValue(NORTH))
+                    .setValue(SOUTH, state.getValue(EAST))
+                    .setValue(WEST, state.getValue(SOUTH));
             default:
-                return blockState;
+                return state;
         }
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
         switch (mirror) {
             case LEFT_RIGHT:
-                return blockState.setValue(NORTH, blockState.getValue(SOUTH)).setValue(SOUTH, blockState.getValue(NORTH));
+                return state.setValue(NORTH, state.getValue(SOUTH)).setValue(SOUTH, state.getValue(NORTH));
             case FRONT_BACK:
-                return blockState.setValue(EAST, blockState.getValue(WEST)).setValue(WEST, blockState.getValue(EAST));
+                return state.setValue(EAST, state.getValue(WEST)).setValue(WEST, state.getValue(EAST));
             default:
-                return super.mirror(blockState, mirror);
+                return super.mirror(state, mirror);
         }
     }
 
-    public static BooleanProperty getPropertyForFace(Direction direction) {
+    public static BooleanProperty getPropertyForFace(final Direction direction) {
         return PROPERTY_BY_DIRECTION.get(direction);
     }
 }

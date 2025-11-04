@@ -8,31 +8,31 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public abstract class Model<S> {
     protected final ModelPart root;
-    protected final Function<ResourceLocation, RenderType> renderType;
+    protected final Function<Identifier, RenderType> renderType;
     private final List<ModelPart> allParts;
 
-    public Model(ModelPart modelPart, Function<ResourceLocation, RenderType> function) {
-        this.root = modelPart;
-        this.renderType = function;
-        this.allParts = modelPart.getAllParts();
+    public Model(final ModelPart root, final Function<Identifier, RenderType> renderType) {
+        this.root = root;
+        this.renderType = renderType;
+        this.allParts = root.getAllParts();
     }
 
-    public final RenderType renderType(ResourceLocation resourceLocation) {
-        return this.renderType.apply(resourceLocation);
+    public final RenderType renderType(final Identifier texture) {
+        return this.renderType.apply(texture);
     }
 
-    public final void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j, int k) {
-        this.root().render(poseStack, vertexConsumer, i, j, k);
+    public final void renderToBuffer(final PoseStack poseStack, final VertexConsumer buffer, final int lightCoords, final int overlayCoords, final int color) {
+        this.root().render(poseStack, buffer, lightCoords, overlayCoords, color);
     }
 
-    public final void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int i, int j) {
-        this.renderToBuffer(poseStack, vertexConsumer, i, j, -1);
+    public final void renderToBuffer(final PoseStack poseStack, final VertexConsumer buffer, final int lightCoords, final int overlayCoords) {
+        this.renderToBuffer(poseStack, buffer, lightCoords, overlayCoords, -1);
     }
 
     public final ModelPart root() {
@@ -43,23 +43,23 @@ public abstract class Model<S> {
         return this.allParts;
     }
 
-    public void setupAnim(S object) {
+    public void setupAnim(final S state) {
         this.resetPose();
     }
 
     public final void resetPose() {
-        for (ModelPart modelPart : this.allParts) {
-            modelPart.resetPose();
+        for (ModelPart part : this.allParts) {
+            part.resetPose();
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Simple extends Model<Unit> {
-        public Simple(ModelPart modelPart, Function<ResourceLocation, RenderType> function) {
-            super(modelPart, function);
+        public Simple(final ModelPart root, final Function<Identifier, RenderType> renderType) {
+            super(root, renderType);
         }
 
-        public void setupAnim(Unit unit) {
+        public void setupAnim(final Unit state) {
         }
     }
 }

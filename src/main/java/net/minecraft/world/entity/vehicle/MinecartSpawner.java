@@ -16,14 +16,14 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class MinecartSpawner extends AbstractMinecart {
     private final BaseSpawner spawner = new BaseSpawner() {
         @Override
-        public void broadcastEvent(Level level, BlockPos blockPos, int i) {
-            level.broadcastEntityEvent(MinecartSpawner.this, (byte)i);
+        public void broadcastEvent(final Level level, final BlockPos pos, final int id) {
+            level.broadcastEntityEvent(MinecartSpawner.this, (byte)id);
         }
     };
     private final Runnable ticker;
 
-    public MinecartSpawner(EntityType<? extends MinecartSpawner> entityType, Level level) {
-        super(entityType, level);
+    public MinecartSpawner(final EntityType<? extends MinecartSpawner> type, final Level level) {
+        super(type, level);
         this.ticker = this.createTicker(level);
     }
 
@@ -37,7 +37,7 @@ public class MinecartSpawner extends AbstractMinecart {
         return new ItemStack(Items.MINECART);
     }
 
-    private Runnable createTicker(Level level) {
+    private Runnable createTicker(final Level level) {
         return level instanceof ServerLevel
             ? () -> this.spawner.serverTick((ServerLevel)level, this.blockPosition())
             : () -> this.spawner.clientTick(level, this.blockPosition());
@@ -49,20 +49,20 @@ public class MinecartSpawner extends AbstractMinecart {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.spawner.load(this.level(), this.blockPosition(), valueInput);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.spawner.load(this.level(), this.blockPosition(), input);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.spawner.save(valueOutput);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.spawner.save(output);
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        this.spawner.onEventTriggered(this.level(), b);
+    public void handleEntityEvent(final byte id) {
+        this.spawner.onEventTriggered(this.level(), id);
     }
 
     @Override

@@ -11,16 +11,16 @@ public class ServerboundPongPacket implements Packet<ServerCommonPacketListener>
     );
     private final int id;
 
-    public ServerboundPongPacket(int i) {
-        this.id = i;
+    public ServerboundPongPacket(final int id) {
+        this.id = id;
     }
 
-    private ServerboundPongPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readInt();
+    private ServerboundPongPacket(final FriendlyByteBuf input) {
+        this.id = input.readInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeInt(this.id);
+    private void write(final FriendlyByteBuf output) {
+        output.writeInt(this.id);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ServerboundPongPacket implements Packet<ServerCommonPacketListener>
         return CommonPacketTypes.SERVERBOUND_PONG;
     }
 
-    public void handle(ServerCommonPacketListener serverCommonPacketListener) {
-        serverCommonPacketListener.handlePong(this);
+    public void handle(final ServerCommonPacketListener listener) {
+        listener.handlePong(this);
     }
 
     public int getId() {

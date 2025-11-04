@@ -47,32 +47,32 @@ public class EntityHealthFix extends DataFix {
         "Zombie"
     );
 
-    public EntityHealthFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public EntityHealthFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        Optional<Number> optional = dynamic.get("HealF").asNumber().result();
-        Optional<Number> optional2 = dynamic.get("Health").asNumber().result();
-        float f;
-        if (optional.isPresent()) {
-            f = optional.get().floatValue();
-            dynamic = dynamic.remove("HealF");
+    public Dynamic<?> fixTag(Dynamic<?> input) {
+        Optional<Number> oldHealF = input.get("HealF").asNumber().result();
+        Optional<Number> oldHealth = input.get("Health").asNumber().result();
+        float health;
+        if (oldHealF.isPresent()) {
+            health = oldHealF.get().floatValue();
+            input = input.remove("HealF");
         } else {
-            if (!optional2.isPresent()) {
-                return dynamic;
+            if (!oldHealth.isPresent()) {
+                return input;
             }
 
-            f = optional2.get().floatValue();
+            health = oldHealth.get().floatValue();
         }
 
-        return dynamic.set("Health", dynamic.createFloat(f));
+        return input.set("Health", input.createFloat(health));
     }
 
     @Override
     public TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped(
-            "EntityHealthFix", this.getInputSchema().getType(References.ENTITY), typed -> typed.update(DSL.remainderFinder(), this::fixTag)
+            "EntityHealthFix", this.getInputSchema().getType(References.ENTITY), input -> input.update(DSL.remainderFinder(), this::fixTag)
         );
     }
 }

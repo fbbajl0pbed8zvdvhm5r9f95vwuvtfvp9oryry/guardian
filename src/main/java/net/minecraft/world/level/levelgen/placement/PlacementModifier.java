@@ -11,7 +11,7 @@ public abstract class PlacementModifier {
         .byNameCodec()
         .dispatch(PlacementModifier::type, PlacementModifierType::codec);
 
-    public abstract Stream<BlockPos> getPositions(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos);
+    public abstract Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos origin);
 
     public abstract PlacementModifierType<?> type();
 }

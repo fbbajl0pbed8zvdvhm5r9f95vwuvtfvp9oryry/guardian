@@ -17,19 +17,19 @@ public class MappableRingBuffer implements AutoCloseable {
     private final int size;
     private int current = 0;
 
-    public MappableRingBuffer(Supplier<String> supplier, @GpuBuffer.Usage int i, int j) {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        if ((i & 1) == 0 && (i & 2) == 0) {
+    public MappableRingBuffer(final Supplier<String> label, @GpuBuffer.Usage final int usage, final int size) {
+        GpuDevice device = RenderSystem.getDevice();
+        if ((usage & 1) == 0 && (usage & 2) == 0) {
             throw new IllegalArgumentException("MappableRingBuffer requires at least one of USAGE_MAP_READ or USAGE_MAP_WRITE");
         }
 
-        for (int k = 0; k < 3; k++) {
-            int l = k;
-            this.buffers[k] = gpuDevice.createBuffer(() -> supplier.get() + " #" + l, i, j);
-            this.fences[k] = null;
+        for (int i = 0; i < 3; i++) {
+            int finalI = i;
+            this.buffers[i] = device.createBuffer(() -> label.get() + " #" + finalI, usage, size);
+            this.fences[i] = null;
         }
 
-        this.size = j;
+        this.size = size;
     }
 
     public int size() {
@@ -37,10 +37,10 @@ public class MappableRingBuffer implements AutoCloseable {
     }
 
     public GpuBuffer currentBuffer() {
-        GpuFence gpuFence = this.fences[this.current];
-        if (gpuFence != null) {
-            gpuFence.awaitCompletion(Long.MAX_VALUE);
-            gpuFence.close();
+        GpuFence fence = this.fences[this.current];
+        if (fence != null) {
+            fence.awaitCompletion(Long.MAX_VALUE);
+            fence.close();
             this.fences[this.current] = null;
         }
 

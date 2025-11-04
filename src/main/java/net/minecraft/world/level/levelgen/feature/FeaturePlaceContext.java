@@ -16,19 +16,19 @@ public class FeaturePlaceContext<FC extends FeatureConfiguration> {
     private final FC config;
 
     public FeaturePlaceContext(
-        Optional<ConfiguredFeature<?, ?>> optional,
-        WorldGenLevel worldGenLevel,
-        ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
-        BlockPos blockPos,
-        FC featureConfiguration
+        final Optional<ConfiguredFeature<?, ?>> topFeature,
+        final WorldGenLevel level,
+        final ChunkGenerator chunkGenerator,
+        final RandomSource random,
+        final BlockPos origin,
+        final FC config
     ) {
-        this.topFeature = optional;
-        this.level = worldGenLevel;
+        this.topFeature = topFeature;
+        this.level = level;
         this.chunkGenerator = chunkGenerator;
-        this.random = randomSource;
-        this.origin = blockPos;
-        this.config = featureConfiguration;
+        this.random = random;
+        this.origin = origin;
+        this.config = config;
     }
 
     public Optional<ConfiguredFeature<?, ?>> topFeature() {

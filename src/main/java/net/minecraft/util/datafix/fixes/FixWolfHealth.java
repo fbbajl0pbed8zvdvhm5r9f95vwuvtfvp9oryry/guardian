@@ -10,36 +10,36 @@ public class FixWolfHealth extends NamedEntityFix {
     private static final String WOLF_ID = "minecraft:wolf";
     private static final String WOLF_HEALTH = "minecraft:generic.max_health";
 
-    public FixWolfHealth(Schema schema) {
-        super(schema, false, "FixWolfHealth", References.ENTITY, "minecraft:wolf");
+    public FixWolfHealth(final Schema outputSchema) {
+        super(outputSchema, false, "FixWolfHealth", References.ENTITY, "minecraft:wolf");
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(
             DSL.remainderFinder(),
             dynamic -> {
-                MutableBoolean mutableBoolean = new MutableBoolean(false);
+                MutableBoolean healthAdjusted = new MutableBoolean(false);
                 dynamic = dynamic.update(
                     "Attributes",
-                    dynamicx -> dynamicx.createList(
-                        dynamicx.asStream()
+                    attributes -> attributes.createList(
+                        attributes.asStream()
                             .map(
-                                dynamicxx -> "minecraft:generic.max_health".equals(NamespacedSchema.ensureNamespaced(dynamicxx.get("Name").asString("")))
-                                    ? dynamicxx.update("Base", dynamicxxx -> {
-                                        if (dynamicxxx.asDouble(0.0) == 20.0) {
-                                            mutableBoolean.setTrue();
-                                            return dynamicxxx.createDouble(40.0);
+                                attribute -> "minecraft:generic.max_health".equals(NamespacedSchema.ensureNamespaced(attribute.get("Name").asString("")))
+                                    ? attribute.update("Base", base -> {
+                                        if (base.asDouble(0.0) == 20.0) {
+                                            healthAdjusted.setTrue();
+                                            return base.createDouble(40.0);
                                         } else {
-                                            return dynamicxxx;
+                                            return base;
                                         }
                                     })
-                                    : dynamicxx
+                                    : attribute
                             )
                     )
                 );
-                if (mutableBoolean.isTrue()) {
-                    dynamic = dynamic.update("Health", dynamicx -> dynamicx.createFloat(dynamicx.asFloat(0.0F) * 2.0F));
+                if (healthAdjusted.isTrue()) {
+                    dynamic = dynamic.update("Health", health -> health.createFloat(health.asFloat(0.0F) * 2.0F));
                 }
 
                 return dynamic;

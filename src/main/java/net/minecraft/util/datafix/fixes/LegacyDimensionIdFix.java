@@ -10,39 +10,39 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class LegacyDimensionIdFix extends DataFix {
-    public LegacyDimensionIdFix(Schema schema) {
-        super(schema, false);
+    public LegacyDimensionIdFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
-        TypeRewriteRule typeRewriteRule = this.fixTypeEverywhereTyped(
-            "PlayerLegacyDimensionFix", this.getInputSchema().getType(References.PLAYER), typed -> typed.update(DSL.remainderFinder(), this::fixPlayer)
+        TypeRewriteRule playerRule = this.fixTypeEverywhereTyped(
+            "PlayerLegacyDimensionFix", this.getInputSchema().getType(References.PLAYER), input -> input.update(DSL.remainderFinder(), this::fixPlayer)
         );
-        Type<?> type = this.getInputSchema().getType(References.SAVED_DATA_MAP_DATA);
-        OpticFinder<?> opticFinder = type.findField("data");
-        TypeRewriteRule typeRewriteRule2 = this.fixTypeEverywhereTyped(
-            "MapLegacyDimensionFix", type, typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), this::fixMap))
+        Type<?> dataType = this.getInputSchema().getType(References.SAVED_DATA_MAP_DATA);
+        OpticFinder<?> mapDataF = dataType.findField("data");
+        TypeRewriteRule mapRule = this.fixTypeEverywhereTyped(
+            "MapLegacyDimensionFix", dataType, input -> input.updateTyped(mapDataF, data -> data.update(DSL.remainderFinder(), this::fixMap))
         );
-        return TypeRewriteRule.seq(typeRewriteRule, typeRewriteRule2);
+        return TypeRewriteRule.seq(playerRule, mapRule);
     }
 
-    private <T> Dynamic<T> fixMap(Dynamic<T> dynamic) {
-        return dynamic.update("dimension", this::fixDimensionId);
+    private <T> Dynamic<T> fixMap(final Dynamic<T> remainder) {
+        return remainder.update("dimension", this::fixDimensionId);
     }
 
-    private <T> Dynamic<T> fixPlayer(Dynamic<T> dynamic) {
-        return dynamic.update("Dimension", this::fixDimensionId);
+    private <T> Dynamic<T> fixPlayer(final Dynamic<T> remainder) {
+        return remainder.update("Dimension", this::fixDimensionId);
     }
 
-    private <T> Dynamic<T> fixDimensionId(Dynamic<T> dynamic) {
-        return DataFixUtils.orElse(dynamic.asNumber().result().map(number -> {
-            return switch (number.intValue()) {
-                case -1 -> dynamic.createString("minecraft:the_nether");
-                case 1 -> dynamic.createString("minecraft:the_end");
-                default -> dynamic.createString("minecraft:overworld");
+    private <T> Dynamic<T> fixDimensionId(final Dynamic<T> id) {
+        return DataFixUtils.orElse(id.asNumber().result().map(legacyId -> {
+            return switch (legacyId.intValue()) {
+                case -1 -> id.createString("minecraft:the_nether");
+                case 1 -> id.createString("minecraft:the_end");
+                default -> id.createString("minecraft:overworld");
             };
-        }), dynamic);
+        }), id);
     }
 }
 

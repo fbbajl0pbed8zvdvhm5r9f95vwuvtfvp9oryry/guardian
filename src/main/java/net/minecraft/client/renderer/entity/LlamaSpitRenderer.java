@@ -10,48 +10,41 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LlamaSpitRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.projectile.LlamaSpit;
 
 @Environment(EnvType.CLIENT)
 public class LlamaSpitRenderer extends EntityRenderer<LlamaSpit, LlamaSpitRenderState> {
-    private static final ResourceLocation LLAMA_SPIT_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/llama/spit.png");
+    private static final Identifier LLAMA_SPIT_LOCATION = Identifier.withDefaultNamespace("textures/entity/llama/spit.png");
     private final LlamaSpitModel model;
 
-    public LlamaSpitRenderer(EntityRendererProvider.Context context) {
+    public LlamaSpitRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.model = new LlamaSpitModel(context.bakeLayer(ModelLayers.LLAMA_SPIT));
     }
 
     public void submit(
-        LlamaSpitRenderState llamaSpitRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final LlamaSpitRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.15F, 0.0F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(llamaSpitRenderState.yRot - 90.0F));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(llamaSpitRenderState.xRot));
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot));
         submitNodeCollector.submitModel(
-            this.model,
-            llamaSpitRenderState,
-            poseStack,
-            this.model.renderType(LLAMA_SPIT_LOCATION),
-            llamaSpitRenderState.lightCoords,
-            OverlayTexture.NO_OVERLAY,
-            llamaSpitRenderState.outlineColor,
-            null
+            this.model, state, poseStack, this.model.renderType(LLAMA_SPIT_LOCATION), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
         );
         poseStack.popPose();
-        super.submit(llamaSpitRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
     public LlamaSpitRenderState createRenderState() {
         return new LlamaSpitRenderState();
     }
 
-    public void extractRenderState(LlamaSpit llamaSpit, LlamaSpitRenderState llamaSpitRenderState, float f) {
-        super.extractRenderState(llamaSpit, llamaSpitRenderState, f);
-        llamaSpitRenderState.xRot = llamaSpit.getXRot(f);
-        llamaSpitRenderState.yRot = llamaSpit.getYRot(f);
+    public void extractRenderState(final LlamaSpit entity, final LlamaSpitRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.xRot = entity.getXRot(partialTicks);
+        state.yRot = entity.getYRot(partialTicks);
     }
 }
 

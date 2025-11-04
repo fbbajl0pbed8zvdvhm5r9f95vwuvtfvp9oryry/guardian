@@ -11,16 +11,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
@@ -37,181 +37,184 @@ public class LootTable {
     public static final long RANDOMIZE_SEED = 0L;
     public static final Codec<LootTable> DIRECT_CODEC = Codec.lazyInitialized(
         () -> RecordCodecBuilder.create(
-            instance -> instance.group(
-                    LootContextParamSets.CODEC.lenientOptionalFieldOf("type", DEFAULT_PARAM_SET).forGetter(lootTable -> lootTable.paramSet),
-                    ResourceLocation.CODEC.optionalFieldOf("random_sequence").forGetter(lootTable -> lootTable.randomSequence),
-                    LootPool.CODEC.listOf().optionalFieldOf("pools", List.of()).forGetter(lootTable -> lootTable.pools),
-                    LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(lootTable -> lootTable.functions)
+            i -> i.group(
+                    LootContextParamSets.CODEC.lenientOptionalFieldOf("type", DEFAULT_PARAM_SET).forGetter(t -> t.paramSet),
+                    Identifier.CODEC.optionalFieldOf("random_sequence").forGetter(t -> t.randomSequence),
+                    LootPool.CODEC.listOf().optionalFieldOf("pools", List.of()).forGetter(t -> t.pools),
+                    LootItemFunctions.ROOT_CODEC.listOf().optionalFieldOf("functions", List.of()).forGetter(t -> t.functions)
                 )
-                .apply(instance, LootTable::new)
+                .apply(i, LootTable::new)
         )
     );
     public static final Codec<Holder<LootTable>> CODEC = RegistryFileCodec.create(Registries.LOOT_TABLE, DIRECT_CODEC);
     public static final LootTable EMPTY = new LootTable(LootContextParamSets.EMPTY, Optional.empty(), List.of(), List.of());
     private final ContextKeySet paramSet;
-    private final Optional<ResourceLocation> randomSequence;
+    private final Optional<Identifier> randomSequence;
     private final List<LootPool> pools;
     private final List<LootItemFunction> functions;
     private final BiFunction<ItemStack, LootContext, ItemStack> compositeFunction;
 
-    LootTable(ContextKeySet contextKeySet, Optional<ResourceLocation> optional, List<LootPool> list, List<LootItemFunction> list2) {
-        this.paramSet = contextKeySet;
-        this.randomSequence = optional;
-        this.pools = list;
-        this.functions = list2;
-        this.compositeFunction = LootItemFunctions.compose(list2);
+    private LootTable(
+        final ContextKeySet paramSet, final Optional<Identifier> randomSequence, final List<LootPool> pools, final List<LootItemFunction> functions
+    ) {
+        this.paramSet = paramSet;
+        this.randomSequence = randomSequence;
+        this.pools = pools;
+        this.functions = functions;
+        this.compositeFunction = LootItemFunctions.compose(functions);
     }
 
-    public static Consumer<ItemStack> createStackSplitter(ServerLevel serverLevel, Consumer<ItemStack> consumer) {
-        return itemStack -> {
-            if (itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
-                if (itemStack.getCount() < itemStack.getMaxStackSize()) {
-                    consumer.accept(itemStack);
+    public static Consumer<ItemStack> createStackSplitter(final ServerLevel level, final Consumer<ItemStack> output) {
+        return result -> {
+            if (result.isItemEnabled(level.enabledFeatures())) {
+                if (result.getCount() < result.getMaxStackSize()) {
+                    output.accept(result);
                 } else {
-                    int i = itemStack.getCount();
+                    int count = result.getCount();
 
-                    while (i > 0) {
-                        ItemStack itemStack2 = itemStack.copyWithCount(Math.min(itemStack.getMaxStackSize(), i));
-                        i -= itemStack2.getCount();
-                        consumer.accept(itemStack2);
+                    while (count > 0) {
+                        ItemStack copy = result.copyWithCount(Math.min(result.getMaxStackSize(), count));
+                        count -= copy.getCount();
+                        output.accept(copy);
                     }
                 }
             }
         };
     }
 
-    public void getRandomItemsRaw(LootParams lootParams, Consumer<ItemStack> consumer) {
-        this.getRandomItemsRaw(new LootContext.Builder(lootParams).create(this.randomSequence), consumer);
+    public void getRandomItemsRaw(final LootParams params, final Consumer<ItemStack> output) {
+        this.getRandomItemsRaw(new LootContext.Builder(params).create(this.randomSequence), output);
     }
 
-    public void getRandomItemsRaw(LootContext lootContext, Consumer<ItemStack> consumer) {
-        LootContext.VisitedEntry<?> visitedEntry = LootContext.createVisitedEntry(this);
-        if (lootContext.pushVisitedElement(visitedEntry)) {
-            Consumer<ItemStack> consumer2 = LootItemFunction.decorate(this.compositeFunction, consumer, lootContext);
+    public void getRandomItemsRaw(final LootContext context, final Consumer<ItemStack> output) {
+        LootContext.VisitedEntry<?> breadcrumb = LootContext.createVisitedEntry(this);
+        if (context.pushVisitedElement(breadcrumb)) {
+            Consumer<ItemStack> decoratedOutput = LootItemFunction.decorate(this.compositeFunction, output, context);
 
-            for (LootPool lootPool : this.pools) {
-                lootPool.addRandomItems(consumer2, lootContext);
+            for (LootPool pool : this.pools) {
+                pool.addRandomItems(decoratedOutput, context);
             }
 
-            lootContext.popVisitedElement(visitedEntry);
+            context.popVisitedElement(breadcrumb);
         } else {
             LOGGER.warn("Detected infinite loop in loot tables");
         }
     }
 
-    public void getRandomItems(LootParams lootParams, long l, Consumer<ItemStack> consumer) {
+    public void getRandomItems(final LootParams params, final long optionalLootTableSeed, final Consumer<ItemStack> output) {
         this.getRandomItemsRaw(
-            new LootContext.Builder(lootParams).withOptionalRandomSeed(l).create(this.randomSequence), createStackSplitter(lootParams.getLevel(), consumer)
+            new LootContext.Builder(params).withOptionalRandomSeed(optionalLootTableSeed).create(this.randomSequence),
+            createStackSplitter(params.getLevel(), output)
         );
     }
 
-    public void getRandomItems(LootParams lootParams, Consumer<ItemStack> consumer) {
-        this.getRandomItemsRaw(lootParams, createStackSplitter(lootParams.getLevel(), consumer));
+    public void getRandomItems(final LootParams params, final Consumer<ItemStack> output) {
+        this.getRandomItemsRaw(params, createStackSplitter(params.getLevel(), output));
     }
 
-    public void getRandomItems(LootContext lootContext, Consumer<ItemStack> consumer) {
-        this.getRandomItemsRaw(lootContext, createStackSplitter(lootContext.getLevel(), consumer));
+    public void getRandomItems(final LootContext context, final Consumer<ItemStack> output) {
+        this.getRandomItemsRaw(context, createStackSplitter(context.getLevel(), output));
     }
 
-    public ObjectArrayList<ItemStack> getRandomItems(LootParams lootParams, RandomSource randomSource) {
-        return this.getRandomItems(new LootContext.Builder(lootParams).withOptionalRandomSource(randomSource).create(this.randomSequence));
+    public ObjectArrayList<ItemStack> getRandomItems(final LootParams params, final RandomSource randomSource) {
+        return this.getRandomItems(new LootContext.Builder(params).withOptionalRandomSource(randomSource).create(this.randomSequence));
     }
 
-    public ObjectArrayList<ItemStack> getRandomItems(LootParams lootParams, long l) {
-        return this.getRandomItems(new LootContext.Builder(lootParams).withOptionalRandomSeed(l).create(this.randomSequence));
+    public ObjectArrayList<ItemStack> getRandomItems(final LootParams params, final long optionalLootTableSeed) {
+        return this.getRandomItems(new LootContext.Builder(params).withOptionalRandomSeed(optionalLootTableSeed).create(this.randomSequence));
     }
 
-    public ObjectArrayList<ItemStack> getRandomItems(LootParams lootParams) {
-        return this.getRandomItems(new LootContext.Builder(lootParams).create(this.randomSequence));
+    public ObjectArrayList<ItemStack> getRandomItems(final LootParams params) {
+        return this.getRandomItems(new LootContext.Builder(params).create(this.randomSequence));
     }
 
-    private ObjectArrayList<ItemStack> getRandomItems(LootContext lootContext) {
-        ObjectArrayList<ItemStack> objectArrayList = new ObjectArrayList<>();
-        this.getRandomItems(lootContext, objectArrayList::add);
-        return objectArrayList;
+    private ObjectArrayList<ItemStack> getRandomItems(final LootContext context) {
+        ObjectArrayList<ItemStack> result = new ObjectArrayList<>();
+        this.getRandomItems(context, result::add);
+        return result;
     }
 
     public ContextKeySet getParamSet() {
         return this.paramSet;
     }
 
-    public void validate(ValidationContext validationContext) {
+    public void validate(final ValidationContext context) {
         for (int i = 0; i < this.pools.size(); i++) {
-            this.pools.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("pools", i)));
+            this.pools.get(i).validate(context.forChild(new ProblemReporter.IndexedFieldPathElement("pools", i)));
         }
 
-        for (int j = 0; j < this.functions.size(); j++) {
-            this.functions.get(j).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("functions", j)));
+        for (int i = 0; i < this.functions.size(); i++) {
+            this.functions.get(i).validate(context.forChild(new ProblemReporter.IndexedFieldPathElement("functions", i)));
         }
     }
 
-    public void fill(Container container, LootParams lootParams, long l) {
-        LootContext lootContext = new LootContext.Builder(lootParams).withOptionalRandomSeed(l).create(this.randomSequence);
-        ObjectArrayList<ItemStack> objectArrayList = this.getRandomItems(lootContext);
-        RandomSource randomSource = lootContext.getRandom();
-        List<Integer> list = this.getAvailableSlots(container, randomSource);
-        this.shuffleAndSplitItems(objectArrayList, list.size(), randomSource);
+    public void fill(final Container container, final LootParams params, final long optionalRandomSeed) {
+        LootContext context = new LootContext.Builder(params).withOptionalRandomSeed(optionalRandomSeed).create(this.randomSequence);
+        ObjectArrayList<ItemStack> itemStacks = this.getRandomItems(context);
+        RandomSource random = context.getRandom();
+        List<Integer> availableSlots = this.getAvailableSlots(container, random);
+        this.shuffleAndSplitItems(itemStacks, availableSlots.size(), random);
 
-        for (ItemStack itemStack : objectArrayList) {
-            if (list.isEmpty()) {
+        for (ItemStack itemStack : itemStacks) {
+            if (availableSlots.isEmpty()) {
                 LOGGER.warn("Tried to over-fill a container");
                 return;
             }
 
             if (itemStack.isEmpty()) {
-                container.setItem(list.remove(list.size() - 1), ItemStack.EMPTY);
+                container.setItem(availableSlots.remove(availableSlots.size() - 1), ItemStack.EMPTY);
             } else {
-                container.setItem(list.remove(list.size() - 1), itemStack);
+                container.setItem(availableSlots.remove(availableSlots.size() - 1), itemStack);
             }
         }
     }
 
-    private void shuffleAndSplitItems(ObjectArrayList<ItemStack> objectArrayList, int i, RandomSource randomSource) {
-        List<ItemStack> list = Lists.newArrayList();
-        Iterator<ItemStack> iterator = objectArrayList.iterator();
+    private void shuffleAndSplitItems(final ObjectArrayList<ItemStack> result, final int availableSlots, final RandomSource random) {
+        List<ItemStack> splittableItems = Lists.newArrayList();
+        Iterator<ItemStack> iterator = result.iterator();
 
         while (iterator.hasNext()) {
             ItemStack itemStack = iterator.next();
             if (itemStack.isEmpty()) {
                 iterator.remove();
             } else if (itemStack.getCount() > 1) {
-                list.add(itemStack);
+                splittableItems.add(itemStack);
                 iterator.remove();
             }
         }
 
-        while (i - objectArrayList.size() - list.size() > 0 && !list.isEmpty()) {
-            ItemStack itemStack2 = list.remove(Mth.nextInt(randomSource, 0, list.size() - 1));
-            int j = Mth.nextInt(randomSource, 1, itemStack2.getCount() / 2);
-            ItemStack itemStack3 = itemStack2.split(j);
-            if (itemStack2.getCount() > 1 && randomSource.nextBoolean()) {
-                list.add(itemStack2);
+        while (availableSlots - result.size() - splittableItems.size() > 0 && !splittableItems.isEmpty()) {
+            ItemStack itemStack = splittableItems.remove(Mth.nextInt(random, 0, splittableItems.size() - 1));
+            int remove = Mth.nextInt(random, 1, itemStack.getCount() / 2);
+            ItemStack copy = itemStack.split(remove);
+            if (itemStack.getCount() > 1 && random.nextBoolean()) {
+                splittableItems.add(itemStack);
             } else {
-                objectArrayList.add(itemStack2);
+                result.add(itemStack);
             }
 
-            if (itemStack3.getCount() > 1 && randomSource.nextBoolean()) {
-                list.add(itemStack3);
+            if (copy.getCount() > 1 && random.nextBoolean()) {
+                splittableItems.add(copy);
             } else {
-                objectArrayList.add(itemStack3);
+                result.add(copy);
             }
         }
 
-        objectArrayList.addAll(list);
-        Util.shuffle(objectArrayList, randomSource);
+        result.addAll(splittableItems);
+        Util.shuffle(result, random);
     }
 
-    private List<Integer> getAvailableSlots(Container container, RandomSource randomSource) {
-        ObjectArrayList<Integer> objectArrayList = new ObjectArrayList<>();
+    private List<Integer> getAvailableSlots(final Container container, final RandomSource random) {
+        ObjectArrayList<Integer> slots = new ObjectArrayList<>();
 
         for (int i = 0; i < container.getContainerSize(); i++) {
             if (container.getItem(i).isEmpty()) {
-                objectArrayList.add(i);
+                slots.add(i);
             }
         }
 
-        Util.shuffle(objectArrayList, randomSource);
-        return objectArrayList;
+        Util.shuffle(slots, random);
+        return slots;
     }
 
     public static LootTable.Builder lootTable() {
@@ -222,25 +225,25 @@ public class LootTable {
         private final ImmutableList.Builder<LootPool> pools = ImmutableList.builder();
         private final ImmutableList.Builder<LootItemFunction> functions = ImmutableList.builder();
         private ContextKeySet paramSet = LootTable.DEFAULT_PARAM_SET;
-        private Optional<ResourceLocation> randomSequence = Optional.empty();
+        private Optional<Identifier> randomSequence = Optional.empty();
 
-        public LootTable.Builder withPool(LootPool.Builder builder) {
-            this.pools.add(builder.build());
+        public LootTable.Builder withPool(final LootPool.Builder pool) {
+            this.pools.add(pool.build());
             return this;
         }
 
-        public LootTable.Builder setParamSet(ContextKeySet contextKeySet) {
-            this.paramSet = contextKeySet;
+        public LootTable.Builder setParamSet(final ContextKeySet paramSet) {
+            this.paramSet = paramSet;
             return this;
         }
 
-        public LootTable.Builder setRandomSequence(ResourceLocation resourceLocation) {
-            this.randomSequence = Optional.of(resourceLocation);
+        public LootTable.Builder setRandomSequence(final Identifier key) {
+            this.randomSequence = Optional.of(key);
             return this;
         }
 
-        public LootTable.Builder apply(LootItemFunction.Builder builder) {
-            this.functions.add(builder.build());
+        public LootTable.Builder apply(final LootItemFunction.Builder function) {
+            this.functions.add(function.build());
             return this;
         }
 

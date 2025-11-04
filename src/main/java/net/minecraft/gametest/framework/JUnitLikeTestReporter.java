@@ -21,40 +21,40 @@ public class JUnitLikeTestReporter implements TestReporter {
     private final Stopwatch stopwatch;
     private final File destination;
 
-    public JUnitLikeTestReporter(File file) throws ParserConfigurationException {
-        this.destination = file;
+    public JUnitLikeTestReporter(final File destination) throws ParserConfigurationException {
+        this.destination = destination;
         this.document = DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
         this.testSuite = this.document.createElement("testsuite");
-        Element element = this.document.createElement("testsuite");
-        element.appendChild(this.testSuite);
-        this.document.appendChild(element);
+        Element testSuites = this.document.createElement("testsuite");
+        testSuites.appendChild(this.testSuite);
+        this.document.appendChild(testSuites);
         this.testSuite.setAttribute("timestamp", DateTimeFormatter.ISO_INSTANT.format(Instant.now()));
         this.stopwatch = Stopwatch.createStarted();
     }
 
-    private Element createTestCase(GameTestInfo gameTestInfo, String string) {
-        Element element = this.document.createElement("testcase");
-        element.setAttribute("name", string);
-        element.setAttribute("classname", gameTestInfo.getStructure().toString());
-        element.setAttribute("time", String.valueOf(gameTestInfo.getRunTime() / 1000.0));
-        this.testSuite.appendChild(element);
-        return element;
+    private Element createTestCase(final GameTestInfo testInfo, final String name) {
+        Element testCase = this.document.createElement("testcase");
+        testCase.setAttribute("name", name);
+        testCase.setAttribute("classname", testInfo.getStructure().toString());
+        testCase.setAttribute("time", String.valueOf(testInfo.getRunTime() / 1000.0));
+        this.testSuite.appendChild(testCase);
+        return testCase;
     }
 
     @Override
-    public void onTestFailed(GameTestInfo gameTestInfo) {
-        String string = gameTestInfo.id().toString();
-        String string2 = gameTestInfo.getError().getMessage();
-        Element element = this.document.createElement(gameTestInfo.isRequired() ? "failure" : "skipped");
-        element.setAttribute("message", "(" + gameTestInfo.getTestBlockPos().toShortString() + ") " + string2);
-        Element element2 = this.createTestCase(gameTestInfo, string);
-        element2.appendChild(element);
+    public void onTestFailed(final GameTestInfo testInfo) {
+        String name = testInfo.id().toString();
+        String message = testInfo.getError().getMessage();
+        Element result = this.document.createElement(testInfo.isRequired() ? "failure" : "skipped");
+        result.setAttribute("message", "(" + testInfo.getTestBlockPos().toShortString() + ") " + message);
+        Element testCase = this.createTestCase(testInfo, name);
+        testCase.appendChild(result);
     }
 
     @Override
-    public void onTestSuccess(GameTestInfo gameTestInfo) {
-        String string = gameTestInfo.id().toString();
-        this.createTestCase(gameTestInfo, string);
+    public void onTestSuccess(final GameTestInfo testInfo) {
+        String name = testInfo.id().toString();
+        this.createTestCase(testInfo, name);
     }
 
     @Override
@@ -64,17 +64,17 @@ public class JUnitLikeTestReporter implements TestReporter {
 
         try {
             this.save(this.destination);
-        } catch (TransformerException transformerException) {
-            throw new Error("Couldn't save test report", transformerException);
+        } catch (TransformerException exception) {
+            throw new Error("Couldn't save test report", exception);
         }
     }
 
-    public void save(File file) throws TransformerException {
+    public void save(final File file) throws TransformerException {
         TransformerFactory transformerFactory = TransformerFactory.newInstance();
         Transformer transformer = transformerFactory.newTransformer();
-        DOMSource dOMSource = new DOMSource(this.document);
-        StreamResult streamResult = new StreamResult(file);
-        transformer.transform(dOMSource, streamResult);
+        DOMSource source = new DOMSource(this.document);
+        StreamResult result = new StreamResult(file);
+        transformer.transform(source, result);
     }
 }
 

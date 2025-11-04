@@ -12,14 +12,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class CarrotBlock extends CropBlock {
     public static final MapCodec<CarrotBlock> CODEC = simpleCodec(CarrotBlock::new);
-    private static final VoxelShape[] SHAPES = Block.boxes(7, i -> Block.column(16.0, 0.0, 2 + i));
+    private static final VoxelShape[] SHAPES = Block.boxes(7, age -> Block.column(16.0, 0.0, 2 + age));
 
     @Override
     public MapCodec<CarrotBlock> codec() {
         return CODEC;
     }
 
-    public CarrotBlock(BlockBehaviour.Properties properties) {
+    public CarrotBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -29,8 +29,8 @@ public class CarrotBlock extends CropBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPES[this.getAge(blockState)];
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return SHAPES[this.getAge(state)];
     }
 }
 

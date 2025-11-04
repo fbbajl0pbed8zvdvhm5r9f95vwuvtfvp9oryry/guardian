@@ -12,15 +12,15 @@ public enum DialogAction implements StringRepresentable {
     NONE(1, "none"),
     WAIT_FOR_RESPONSE(2, "wait_for_response");
 
-    public static final IntFunction<DialogAction> BY_ID = ByIdMap.continuous(dialogAction -> dialogAction.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+    public static final IntFunction<DialogAction> BY_ID = ByIdMap.continuous(s -> s.id, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     public static final StringRepresentable.EnumCodec<DialogAction> CODEC = StringRepresentable.fromEnum(DialogAction::values);
-    public static final StreamCodec<ByteBuf, DialogAction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, dialogAction -> dialogAction.id);
+    public static final StreamCodec<ByteBuf, DialogAction> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, s -> s.id);
     private final int id;
     private final String name;
 
-    DialogAction(final int i, final String string) {
-        this.id = i;
-        this.name = string;
+    DialogAction(final int id, final String name) {
+        this.id = id;
+        this.name = name;
     }
 
     @Override

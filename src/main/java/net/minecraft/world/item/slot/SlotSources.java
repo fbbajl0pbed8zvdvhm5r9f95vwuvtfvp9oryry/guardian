@@ -11,10 +11,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 public interface SlotSources {
-    Codec<SlotSource> TYPED_CODEC = BuiltInRegistries.SLOT_SOURCE_TYPE.byNameCodec().dispatch(SlotSource::codec, mapCodec -> mapCodec);
+    Codec<SlotSource> TYPED_CODEC = BuiltInRegistries.SLOT_SOURCE_TYPE.byNameCodec().dispatch(SlotSource::codec, c -> c);
     Codec<SlotSource> CODEC = Codec.lazyInitialized(() -> Codec.withAlternative(TYPED_CODEC, GroupSlotSource.INLINE_CODEC));
 
-    static MapCodec<? extends SlotSource> bootstrap(Registry<MapCodec<? extends SlotSource>> registry) {
+    static MapCodec<? extends SlotSource> bootstrap(final Registry<MapCodec<? extends SlotSource>> registry) {
         Registry.register(registry, "group", GroupSlotSource.MAP_CODEC);
         Registry.register(registry, "filtered", FilteredSlotSource.MAP_CODEC);
         Registry.register(registry, "limit_slots", LimitSlotSource.MAP_CODEC);
@@ -23,25 +23,25 @@ public interface SlotSources {
         return Registry.register(registry, "empty", EmptySlotSource.MAP_CODEC);
     }
 
-    static Function<LootContext, SlotCollection> group(Collection<? extends SlotSource> collection) {
-        List<SlotSource> list = List.copyOf(collection);
+    static Function<LootContext, SlotCollection> group(final Collection<? extends SlotSource> list) {
+        List<SlotSource> terms = List.copyOf(list);
 
-        return switch (list.size()) {
-            case 0 -> lootContext -> SlotCollection.EMPTY;
-            case 1 -> list.getFirst()::provide;
+        return switch (terms.size()) {
+            case 0 -> context -> SlotCollection.EMPTY;
+            case 1 -> terms.getFirst()::provide;
             case 2 -> {
-                SlotSource slotSource = list.get(0);
-                SlotSource slotSource2 = list.get(1);
-                yield lootContext -> SlotCollection.concat(slotSource.provide(lootContext), slotSource2.provide(lootContext));
+                SlotSource first = terms.get(0);
+                SlotSource second = terms.get(1);
+                yield context -> SlotCollection.concat(first.provide(context), second.provide(context));
             }
-            default -> lootContext -> {
-                List<SlotCollection> list2 = new ArrayList<>();
+            default -> context -> {
+                List<SlotCollection> collections = new ArrayList<>();
 
-                for (SlotSource slotSourcex : list) {
-                    list2.add(slotSourcex.provide(lootContext));
+                for (SlotSource term : terms) {
+                    collections.add(term.provide(context));
                 }
 
-                return SlotCollection.concat(list2);
+                return SlotCollection.concat(collections);
             };
         };
     }

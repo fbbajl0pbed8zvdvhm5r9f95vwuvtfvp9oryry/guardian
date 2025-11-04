@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 public abstract class HorizontalDirectionalBlock extends Block {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    protected HorizontalDirectionalBlock(BlockBehaviour.Properties properties) {
+    protected HorizontalDirectionalBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -18,13 +18,13 @@ public abstract class HorizontalDirectionalBlock extends Block {
     protected abstract MapCodec<? extends HorizontalDirectionalBlock> codec();
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 }
 

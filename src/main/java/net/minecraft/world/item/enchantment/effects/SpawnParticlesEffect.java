@@ -25,7 +25,7 @@ public record SpawnParticlesEffect(
     FloatProvider speed
 ) implements EnchantmentEntityEffect {
     public static final MapCodec<SpawnParticlesEffect> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 ParticleTypes.CODEC.fieldOf("particle").forGetter(SpawnParticlesEffect::particle),
                 SpawnParticlesEffect.PositionSource.CODEC.fieldOf("horizontal_position").forGetter(SpawnParticlesEffect::horizontalPosition),
                 SpawnParticlesEffect.PositionSource.CODEC.fieldOf("vertical_position").forGetter(SpawnParticlesEffect::verticalPosition),
@@ -33,41 +33,41 @@ public record SpawnParticlesEffect(
                 SpawnParticlesEffect.VelocitySource.CODEC.fieldOf("vertical_velocity").forGetter(SpawnParticlesEffect::verticalVelocity),
                 FloatProvider.CODEC.optionalFieldOf("speed", ConstantFloat.ZERO).forGetter(SpawnParticlesEffect::speed)
             )
-            .apply(instance, SpawnParticlesEffect::new)
+            .apply(i, SpawnParticlesEffect::new)
     );
 
-    public static SpawnParticlesEffect.PositionSource offsetFromEntityPosition(float f) {
-        return new SpawnParticlesEffect.PositionSource(SpawnParticlesEffect.PositionSourceType.ENTITY_POSITION, f, 1.0F);
+    public static SpawnParticlesEffect.PositionSource offsetFromEntityPosition(final float offset) {
+        return new SpawnParticlesEffect.PositionSource(SpawnParticlesEffect.PositionSourceType.ENTITY_POSITION, offset, 1.0F);
     }
 
     public static SpawnParticlesEffect.PositionSource inBoundingBox() {
         return new SpawnParticlesEffect.PositionSource(SpawnParticlesEffect.PositionSourceType.BOUNDING_BOX, 0.0F, 1.0F);
     }
 
-    public static SpawnParticlesEffect.VelocitySource movementScaled(float f) {
-        return new SpawnParticlesEffect.VelocitySource(f, ConstantFloat.ZERO);
+    public static SpawnParticlesEffect.VelocitySource movementScaled(final float scale) {
+        return new SpawnParticlesEffect.VelocitySource(scale, ConstantFloat.ZERO);
     }
 
-    public static SpawnParticlesEffect.VelocitySource fixedVelocity(FloatProvider floatProvider) {
-        return new SpawnParticlesEffect.VelocitySource(0.0F, floatProvider);
+    public static SpawnParticlesEffect.VelocitySource fixedVelocity(final FloatProvider provider) {
+        return new SpawnParticlesEffect.VelocitySource(0.0F, provider);
     }
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        RandomSource randomSource = entity.getRandom();
-        Vec3 vec32 = entity.getKnownMovement();
-        float f = entity.getBbWidth();
-        float g = entity.getBbHeight();
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        RandomSource random = entity.getRandom();
+        Vec3 movement = entity.getKnownMovement();
+        float bbWidth = entity.getBbWidth();
+        float bbHeight = entity.getBbHeight();
         serverLevel.sendParticles(
             this.particle,
-            this.horizontalPosition.getCoordinate(vec3.x(), vec3.x(), f, randomSource),
-            this.verticalPosition.getCoordinate(vec3.y(), vec3.y() + g / 2.0F, g, randomSource),
-            this.horizontalPosition.getCoordinate(vec3.z(), vec3.z(), f, randomSource),
+            this.horizontalPosition.getCoordinate(position.x(), position.x(), bbWidth, random),
+            this.verticalPosition.getCoordinate(position.y(), position.y() + bbHeight / 2.0F, bbHeight, random),
+            this.horizontalPosition.getCoordinate(position.z(), position.z(), bbWidth, random),
             0,
-            this.horizontalVelocity.getVelocity(vec32.x(), randomSource),
-            this.verticalVelocity.getVelocity(vec32.y(), randomSource),
-            this.horizontalVelocity.getVelocity(vec32.z(), randomSource),
-            this.speed.sample(randomSource)
+            this.horizontalVelocity.getVelocity(movement.x(), random),
+            this.verticalVelocity.getVelocity(movement.y(), random),
+            this.horizontalVelocity.getVelocity(movement.z(), random),
+            this.speed.sample(random)
         );
     }
 
@@ -78,39 +78,39 @@ public record SpawnParticlesEffect(
 
     public record PositionSource(SpawnParticlesEffect.PositionSourceType type, float offset, float scale) {
         public static final MapCodec<SpawnParticlesEffect.PositionSource> CODEC = RecordCodecBuilder.<SpawnParticlesEffect.PositionSource>mapCodec(
-                instance -> instance.group(
+                i -> i.group(
                         SpawnParticlesEffect.PositionSourceType.CODEC.fieldOf("type").forGetter(SpawnParticlesEffect.PositionSource::type),
                         Codec.FLOAT.optionalFieldOf("offset", 0.0F).forGetter(SpawnParticlesEffect.PositionSource::offset),
                         ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("scale", 1.0F).forGetter(SpawnParticlesEffect.PositionSource::scale)
                     )
-                    .apply(instance, SpawnParticlesEffect.PositionSource::new)
+                    .apply(i, SpawnParticlesEffect.PositionSource::new)
             )
             .validate(
-                positionSource -> positionSource.type() == SpawnParticlesEffect.PositionSourceType.ENTITY_POSITION && positionSource.scale() != 1.0F
+                positioning -> positioning.type() == SpawnParticlesEffect.PositionSourceType.ENTITY_POSITION && positioning.scale() != 1.0F
                     ? DataResult.error(() -> "Cannot scale an entity position coordinate source")
-                    : DataResult.success(positionSource)
+                    : DataResult.success(positioning)
             );
 
-        public double getCoordinate(double d, double e, float f, RandomSource randomSource) {
-            return this.type.getCoordinate(d, e, f * this.scale, randomSource) + this.offset;
+        public double getCoordinate(final double position, final double center, final float boundingBoxSpan, final RandomSource random) {
+            return this.type.getCoordinate(position, center, boundingBoxSpan * this.scale, random) + this.offset;
         }
     }
 
     public enum PositionSourceType implements StringRepresentable {
-        ENTITY_POSITION("entity_position", (d, e, f, randomSource) -> d),
-        BOUNDING_BOX("in_bounding_box", (d, e, f, randomSource) -> e + (randomSource.nextDouble() - 0.5) * f);
+        ENTITY_POSITION("entity_position", (pos, center, bbSpan, random) -> pos),
+        BOUNDING_BOX("in_bounding_box", (pos, center, bbSpan, random) -> center + (random.nextDouble() - 0.5) * bbSpan);
 
         public static final Codec<SpawnParticlesEffect.PositionSourceType> CODEC = StringRepresentable.fromEnum(SpawnParticlesEffect.PositionSourceType::values);
         private final String id;
         private final SpawnParticlesEffect.PositionSourceType.CoordinateSource source;
 
-        PositionSourceType(final String string, final SpawnParticlesEffect.PositionSourceType.CoordinateSource coordinateSource) {
-            this.id = string;
-            this.source = coordinateSource;
+        PositionSourceType(final String id, final SpawnParticlesEffect.PositionSourceType.CoordinateSource source) {
+            this.id = id;
+            this.source = source;
         }
 
-        public double getCoordinate(double d, double e, float f, RandomSource randomSource) {
-            return this.source.getCoordinate(d, e, f, randomSource);
+        public double getCoordinate(final double position, final double center, final float boundingBoxSpan, final RandomSource random) {
+            return this.source.getCoordinate(position, center, boundingBoxSpan, random);
         }
 
         @Override
@@ -119,22 +119,22 @@ public record SpawnParticlesEffect(
         }
 
         @FunctionalInterface
-        interface CoordinateSource {
-            double getCoordinate(double d, double e, float f, RandomSource randomSource);
+        private interface CoordinateSource {
+            double getCoordinate(double pos, double center, float boundingBoxSpan, RandomSource random);
         }
     }
 
     public record VelocitySource(float movementScale, FloatProvider base) {
         public static final MapCodec<SpawnParticlesEffect.VelocitySource> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.FLOAT.optionalFieldOf("movement_scale", 0.0F).forGetter(SpawnParticlesEffect.VelocitySource::movementScale),
                     FloatProvider.CODEC.optionalFieldOf("base", ConstantFloat.ZERO).forGetter(SpawnParticlesEffect.VelocitySource::base)
                 )
-                .apply(instance, SpawnParticlesEffect.VelocitySource::new)
+                .apply(i, SpawnParticlesEffect.VelocitySource::new)
         );
 
-        public double getVelocity(double d, RandomSource randomSource) {
-            return d * this.movementScale + this.base.sample(randomSource);
+        public double getVelocity(final double movement, final RandomSource random) {
+            return movement * this.movementScale + this.base.sample(random);
         }
     }
 }

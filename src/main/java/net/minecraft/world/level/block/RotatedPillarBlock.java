@@ -18,41 +18,41 @@ public class RotatedPillarBlock extends Block {
         return CODEC;
     }
 
-    public RotatedPillarBlock(BlockBehaviour.Properties properties) {
+    public RotatedPillarBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(AXIS, Direction.Axis.Y));
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return rotatePillar(blockState, rotation);
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return rotatePillar(state, rotation);
     }
 
-    public static BlockState rotatePillar(BlockState blockState, Rotation rotation) {
+    public static BlockState rotatePillar(final BlockState state, final Rotation rotation) {
         switch (rotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
-                switch ((Direction.Axis)blockState.getValue(AXIS)) {
+                switch ((Direction.Axis)state.getValue(AXIS)) {
                     case X:
-                        return blockState.setValue(AXIS, Direction.Axis.Z);
+                        return state.setValue(AXIS, Direction.Axis.Z);
                     case Z:
-                        return blockState.setValue(AXIS, Direction.Axis.X);
+                        return state.setValue(AXIS, Direction.Axis.X);
                     default:
-                        return blockState;
+                        return state;
                 }
             default:
-                return blockState;
+                return state;
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AXIS);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(AXIS, blockPlaceContext.getClickedFace().getAxis());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(AXIS, context.getClickedFace().getAxis());
     }
 }
 

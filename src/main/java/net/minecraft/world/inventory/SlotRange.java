@@ -10,21 +10,21 @@ public interface SlotRange extends StringRepresentable {
         return this.slots().size();
     }
 
-    static SlotRange of(final String string, final IntList intList) {
+    static SlotRange of(final String name, final IntList slots) {
         return new SlotRange() {
             @Override
             public IntList slots() {
-                return intList;
+                return slots;
             }
 
             @Override
             public String getSerializedName() {
-                return string;
+                return name;
             }
 
             @Override
             public String toString() {
-                return string;
+                return name;
             }
         };
     }

@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.piston.PistonHeadBlock;
 public class BlockTypes {
     public static final MapCodec<Block> CODEC = BuiltInRegistries.BLOCK_TYPE.byNameCodec().dispatchMap(Block::codec, Function.identity());
 
-    public static MapCodec<? extends Block> bootstrap(Registry<MapCodec<? extends Block>> registry) {
+    public static MapCodec<? extends Block> bootstrap(final Registry<MapCodec<? extends Block>> registry) {
         Registry.register(registry, "block", Block.CODEC);
         Registry.register(registry, "air", AirBlock.CODEC);
         Registry.register(registry, "amethyst", AmethystBlock.CODEC);

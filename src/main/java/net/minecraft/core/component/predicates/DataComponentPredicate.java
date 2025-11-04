@@ -25,22 +25,22 @@ public interface DataComponentPredicate {
             ByteBufCodecs.list(64)
         )
         .map(
-            list -> list.stream().collect(Collectors.toMap(DataComponentPredicate.Single::type, DataComponentPredicate.Single::predicate)),
+            singles -> singles.stream().collect(Collectors.toMap(DataComponentPredicate.Single::type, DataComponentPredicate.Single::predicate)),
             map -> map.entrySet().stream().map(DataComponentPredicate.Single::fromEntry).toList()
         );
 
-    static MapCodec<DataComponentPredicate.Single<?>> singleCodec(String string) {
-        return DataComponentPredicate.Type.CODEC.dispatchMap(string, DataComponentPredicate.Single::type, DataComponentPredicate.Type::wrappedCodec);
+    static MapCodec<DataComponentPredicate.Single<?>> singleCodec(final String name) {
+        return DataComponentPredicate.Type.CODEC.dispatchMap(name, DataComponentPredicate.Single::type, DataComponentPredicate.Type::wrappedCodec);
     }
 
-    boolean matches(DataComponentGetter dataComponentGetter);
+    boolean matches(DataComponentGetter components);
 
     final class AnyValueType extends DataComponentPredicate.TypeBase<AnyValue> {
         private final AnyValue predicate;
 
-        public AnyValueType(AnyValue anyValue) {
-            super(Codec.unit(anyValue));
-            this.predicate = anyValue;
+        public AnyValueType(final AnyValue predicate) {
+            super(MapCodec.unitCodec(predicate));
+            this.predicate = predicate;
         }
 
         public AnyValue predicate() {
@@ -51,27 +51,29 @@ public interface DataComponentPredicate {
             return this.predicate.type();
         }
 
-        public static DataComponentPredicate.AnyValueType create(DataComponentType<?> dataComponentType) {
-            return new DataComponentPredicate.AnyValueType(new AnyValue(dataComponentType));
+        public static DataComponentPredicate.AnyValueType create(final DataComponentType<?> componentType) {
+            return new DataComponentPredicate.AnyValueType(new AnyValue(componentType));
         }
     }
 
     final class ConcreteType<T extends DataComponentPredicate> extends DataComponentPredicate.TypeBase<T> {
-        public ConcreteType(Codec<T> codec) {
+        public ConcreteType(final Codec<T> codec) {
             super(codec);
         }
     }
 
     record Single<T extends DataComponentPredicate>(DataComponentPredicate.Type<T> type, T predicate) {
-        static <T extends DataComponentPredicate> MapCodec<DataComponentPredicate.Single<T>> wrapCodec(DataComponentPredicate.Type<T> type, Codec<T> codec) {
+        private static <T extends DataComponentPredicate> MapCodec<DataComponentPredicate.Single<T>> wrapCodec(
+            final DataComponentPredicate.Type<T> type, final Codec<T> codec
+        ) {
             return RecordCodecBuilder.mapCodec(
-                instance -> instance.group(codec.fieldOf("value").forGetter(DataComponentPredicate.Single::predicate))
-                    .apply(instance, dataComponentPredicate -> new DataComponentPredicate.Single<>(type, dataComponentPredicate))
+                i -> i.group(codec.fieldOf("value").forGetter(DataComponentPredicate.Single::predicate))
+                    .apply(i, predicate -> new DataComponentPredicate.Single<>(type, predicate))
             );
         }
 
-        private static <T extends DataComponentPredicate> DataComponentPredicate.Single<T> fromEntry(Entry<DataComponentPredicate.Type<?>, T> entry) {
-            return new DataComponentPredicate.Single<>((DataComponentPredicate.Type<T>)entry.getKey(), entry.getValue());
+        private static <T extends DataComponentPredicate> DataComponentPredicate.Single<T> fromEntry(final Entry<DataComponentPredicate.Type<?>, T> e) {
+            return new DataComponentPredicate.Single<>((DataComponentPredicate.Type<T>)e.getKey(), e.getValue());
         }
     }
 
@@ -85,12 +87,14 @@ public interface DataComponentPredicate {
             )
             .map(DataComponentPredicate.Type::copyOrCreateType, DataComponentPredicate.Type::unpackType);
 
-        private static <T extends DataComponentPredicate.Type<?>> Either<T, DataComponentType<?>> unpackType(T type) {
-            return type instanceof DataComponentPredicate.AnyValueType anyValueType ? Either.right(anyValueType.componentType()) : Either.left(type);
+        private static <T extends DataComponentPredicate.Type<?>> Either<T, DataComponentType<?>> unpackType(final T type) {
+            return type instanceof DataComponentPredicate.AnyValueType anyCheck ? Either.right(anyCheck.componentType()) : Either.left(type);
         }
 
-        private static DataComponentPredicate.Type<?> copyOrCreateType(Either<DataComponentPredicate.Type<?>, DataComponentType<?>> either) {
-            return either.map(type -> type, DataComponentPredicate.AnyValueType::create);
+        private static DataComponentPredicate.Type<?> copyOrCreateType(
+            final Either<DataComponentPredicate.Type<?>, DataComponentType<?>> concreteTypeOrComponent
+        ) {
+            return concreteTypeOrComponent.map(concrete -> concrete, DataComponentPredicate.AnyValueType::create);
         }
 
         Codec<T> codec();
@@ -105,11 +109,11 @@ public interface DataComponentPredicate {
         private final MapCodec<DataComponentPredicate.Single<T>> wrappedCodec;
         private final StreamCodec<RegistryFriendlyByteBuf, DataComponentPredicate.Single<T>> singleStreamCodec;
 
-        public TypeBase(Codec<T> codec) {
+        public TypeBase(final Codec<T> codec) {
             this.codec = codec;
             this.wrappedCodec = DataComponentPredicate.Single.wrapCodec(this, codec);
             this.singleStreamCodec = ByteBufCodecs.fromCodecWithRegistries(codec)
-                .map(dataComponentPredicate -> new DataComponentPredicate.Single<>(this, (T)dataComponentPredicate), DataComponentPredicate.Single::predicate);
+                .map(v -> new DataComponentPredicate.Single<>(this, (T)v), DataComponentPredicate.Single::predicate);
         }
 
         @Override

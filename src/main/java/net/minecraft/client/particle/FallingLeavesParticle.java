@@ -23,33 +23,33 @@ public class FallingLeavesParticle extends SingleQuadParticle {
     private final double swirlPeriod;
 
     protected FallingLeavesParticle(
-        ClientLevel clientLevel,
-        double d,
-        double e,
-        double f,
-        TextureAtlasSprite textureAtlasSprite,
-        float g,
-        float h,
-        boolean bl,
-        boolean bl2,
-        float i,
-        float j
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final TextureAtlasSprite sprite,
+        final float fallAcceleration,
+        final float sideAcceleration,
+        final boolean swirl,
+        final boolean flowAway,
+        final float scale,
+        final float startVelocity
     ) {
-        super(clientLevel, d, e, f, textureAtlasSprite);
-        this.windBig = h;
-        this.swirl = bl;
-        this.flowAway = bl2;
+        super(level, x, y, z, sprite);
+        this.windBig = sideAcceleration;
+        this.swirl = swirl;
+        this.flowAway = flowAway;
         this.lifetime = 300;
-        this.gravity = g * 1.2F * 0.0025F;
-        float k = i * (this.random.nextBoolean() ? 0.05F : 0.075F);
-        this.quadSize = k;
-        this.setSize(k, k);
+        this.gravity = fallAcceleration * 1.2F * 0.0025F;
+        float size = scale * (this.random.nextBoolean() ? 0.05F : 0.075F);
+        this.quadSize = size;
+        this.setSize(size, size);
         this.friction = 1.0F;
-        this.yd = -j;
-        float l = this.random.nextFloat();
-        this.xaFlowScale = Math.cos(Math.toRadians(l * 60.0F)) * this.windBig;
-        this.zaFlowScale = Math.sin(Math.toRadians(l * 60.0F)) * this.windBig;
-        this.swirlPeriod = Math.toRadians(1000.0F + l * 3000.0F);
+        this.yd = -startVelocity;
+        float particleRandom = this.random.nextFloat();
+        this.xaFlowScale = Math.cos(Math.toRadians(particleRandom * 60.0F)) * this.windBig;
+        this.zaFlowScale = Math.sin(Math.toRadians(particleRandom * 60.0F)) * this.windBig;
+        this.swirlPeriod = Math.toRadians(1000.0F + particleRandom * 3000.0F);
     }
 
     @Override
@@ -67,22 +67,22 @@ public class FallingLeavesParticle extends SingleQuadParticle {
         }
 
         if (!this.removed) {
-            float f = 300 - this.lifetime;
-            float g = Math.min(f / 300.0F, 1.0F);
-            double d = 0.0;
-            double e = 0.0;
+            float aliveTicks = 300 - this.lifetime;
+            float relativeAge = Math.min(aliveTicks / 300.0F, 1.0F);
+            double xa = 0.0;
+            double za = 0.0;
             if (this.flowAway) {
-                d += this.xaFlowScale * Math.pow(g, 1.25);
-                e += this.zaFlowScale * Math.pow(g, 1.25);
+                xa += this.xaFlowScale * Math.pow(relativeAge, 1.25);
+                za += this.zaFlowScale * Math.pow(relativeAge, 1.25);
             }
 
             if (this.swirl) {
-                d += g * Math.cos(g * this.swirlPeriod) * this.windBig;
-                e += g * Math.sin(g * this.swirlPeriod) * this.windBig;
+                xa += relativeAge * Math.cos(relativeAge * this.swirlPeriod) * this.windBig;
+                za += relativeAge * Math.sin(relativeAge * this.swirlPeriod) * this.windBig;
             }
 
-            this.xd += d * 0.0025F;
-            this.zd += e * 0.0025F;
+            this.xd += xa * 0.0025F;
+            this.zd += za * 0.0025F;
             this.yd = this.yd - this.gravity;
             this.rotSpeed = this.rotSpeed + this.spinAcceleration / 20.0F;
             this.oRoll = this.roll;
@@ -104,22 +104,22 @@ public class FallingLeavesParticle extends SingleQuadParticle {
     public static class CherryProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public CherryProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public CherryProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new FallingLeavesParticle(clientLevel, d, e, f, this.sprites.get(randomSource), 0.25F, 2.0F, false, true, 1.0F, 0.0F);
+            return new FallingLeavesParticle(level, x, y, z, this.sprites.get(random), 0.25F, 2.0F, false, true, 1.0F, 0.0F);
         }
     }
 
@@ -127,22 +127,22 @@ public class FallingLeavesParticle extends SingleQuadParticle {
     public static class PaleOakProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
 
-        public PaleOakProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public PaleOakProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new FallingLeavesParticle(clientLevel, d, e, f, this.sprites.get(randomSource), 0.07F, 10.0F, true, false, 2.0F, 0.021F);
+            return new FallingLeavesParticle(level, x, y, z, this.sprites.get(random), 0.07F, 10.0F, true, false, 2.0F, 0.021F);
         }
     }
 
@@ -150,26 +150,24 @@ public class FallingLeavesParticle extends SingleQuadParticle {
     public static class TintedLeavesProvider implements ParticleProvider<ColorParticleOption> {
         private final SpriteSet sprites;
 
-        public TintedLeavesProvider(SpriteSet spriteSet) {
-            this.sprites = spriteSet;
+        public TintedLeavesProvider(final SpriteSet sprites) {
+            this.sprites = sprites;
         }
 
         public Particle createParticle(
-            ColorParticleOption colorParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final ColorParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            FallingLeavesParticle fallingLeavesParticle = new FallingLeavesParticle(
-                clientLevel, d, e, f, this.sprites.get(randomSource), 0.07F, 10.0F, true, false, 2.0F, 0.021F
-            );
-            fallingLeavesParticle.setColor(colorParticleOption.getRed(), colorParticleOption.getGreen(), colorParticleOption.getBlue());
-            return fallingLeavesParticle;
+            FallingLeavesParticle particle = new FallingLeavesParticle(level, x, y, z, this.sprites.get(random), 0.07F, 10.0F, true, false, 2.0F, 0.021F);
+            particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
+            return particle;
         }
     }
 }

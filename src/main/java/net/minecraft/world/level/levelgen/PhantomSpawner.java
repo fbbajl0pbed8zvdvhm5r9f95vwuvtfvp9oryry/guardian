@@ -22,42 +22,39 @@ public class PhantomSpawner implements CustomSpawner {
     private int nextTick;
 
     @Override
-    public void tick(ServerLevel serverLevel, boolean bl) {
-        if (bl) {
-            if (serverLevel.getGameRules().get(GameRules.SPAWN_PHANTOMS)) {
-                RandomSource randomSource = serverLevel.random;
+    public void tick(final ServerLevel level, final boolean spawnEnemies) {
+        if (spawnEnemies) {
+            if (level.getGameRules().get(GameRules.SPAWN_PHANTOMS)) {
+                RandomSource random = level.random;
                 this.nextTick--;
                 if (this.nextTick <= 0) {
-                    this.nextTick = this.nextTick + (60 + randomSource.nextInt(60)) * 20;
-                    if (serverLevel.getSkyDarken() >= 5 || !serverLevel.dimensionType().hasSkyLight()) {
-                        for (ServerPlayer serverPlayer : serverLevel.players()) {
-                            if (!serverPlayer.isSpectator()) {
-                                BlockPos blockPos = serverPlayer.blockPosition();
-                                if (!serverLevel.dimensionType().hasSkyLight()
-                                    || blockPos.getY() >= serverLevel.getSeaLevel() && serverLevel.canSeeSky(blockPos)) {
-                                    DifficultyInstance difficultyInstance = serverLevel.getCurrentDifficultyAt(blockPos);
-                                    if (difficultyInstance.isHarderThan(randomSource.nextFloat() * 3.0F)) {
-                                        ServerStatsCounter serverStatsCounter = serverPlayer.getStats();
-                                        int i = Mth.clamp(serverStatsCounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
-                                        int j = 24000;
-                                        if (randomSource.nextInt(i) >= 72000) {
-                                            BlockPos blockPos2 = blockPos.above(20 + randomSource.nextInt(15))
-                                                .east(-10 + randomSource.nextInt(21))
-                                                .south(-10 + randomSource.nextInt(21));
-                                            BlockState blockState = serverLevel.getBlockState(blockPos2);
-                                            FluidState fluidState = serverLevel.getFluidState(blockPos2);
-                                            if (NaturalSpawner.isValidEmptySpawnBlock(serverLevel, blockPos2, blockState, fluidState, EntityType.PHANTOM)) {
-                                                SpawnGroupData spawnGroupData = null;
-                                                int k = 1 + randomSource.nextInt(difficultyInstance.getDifficulty().getId() + 1);
+                    this.nextTick = this.nextTick + (60 + random.nextInt(60)) * 20;
+                    if (level.getSkyDarken() >= 5 || !level.dimensionType().hasSkyLight()) {
+                        for (ServerPlayer player : level.players()) {
+                            if (!player.isSpectator()) {
+                                BlockPos playerPos = player.blockPosition();
+                                if (!level.dimensionType().hasSkyLight() || playerPos.getY() >= level.getSeaLevel() && level.canSeeSky(playerPos)) {
+                                    DifficultyInstance difficulty = level.getCurrentDifficultyAt(playerPos);
+                                    if (difficulty.isHarderThan(random.nextFloat() * 3.0F)) {
+                                        ServerStatsCounter stats = player.getStats();
+                                        int value = Mth.clamp(stats.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
+                                        int dayLength = 24000;
+                                        if (random.nextInt(value) >= 72000) {
+                                            BlockPos spawnPos = playerPos.above(20 + random.nextInt(15))
+                                                .east(-10 + random.nextInt(21))
+                                                .south(-10 + random.nextInt(21));
+                                            BlockState blockState = level.getBlockState(spawnPos);
+                                            FluidState fluidState = level.getFluidState(spawnPos);
+                                            if (NaturalSpawner.isValidEmptySpawnBlock(level, spawnPos, blockState, fluidState, EntityType.PHANTOM)) {
+                                                SpawnGroupData groupData = null;
+                                                int groupSize = 1 + random.nextInt(difficulty.getDifficulty().getId() + 1);
 
-                                                for (int l = 0; l < k; l++) {
-                                                    Phantom phantom = EntityType.PHANTOM.create(serverLevel, EntitySpawnReason.NATURAL);
+                                                for (int i = 0; i < groupSize; i++) {
+                                                    Phantom phantom = EntityType.PHANTOM.create(level, EntitySpawnReason.NATURAL);
                                                     if (phantom != null) {
-                                                        phantom.snapTo(blockPos2, 0.0F, 0.0F);
-                                                        spawnGroupData = phantom.finalizeSpawn(
-                                                            serverLevel, difficultyInstance, EntitySpawnReason.NATURAL, spawnGroupData
-                                                        );
-                                                        serverLevel.addFreshEntityWithPassengers(phantom);
+                                                        phantom.snapTo(spawnPos, 0.0F, 0.0F);
+                                                        groupData = phantom.finalizeSpawn(level, difficulty, EntitySpawnReason.NATURAL, groupData);
+                                                        level.addFreshEntityWithPassengers(phantom);
                                                     }
                                                 }
                                             }

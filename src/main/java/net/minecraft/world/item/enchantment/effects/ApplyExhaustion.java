@@ -11,13 +11,13 @@ import net.minecraft.world.phys.Vec3;
 
 public record ApplyExhaustion(LevelBasedValue amount) implements EnchantmentEntityEffect {
     public static final MapCodec<ApplyExhaustion> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(LevelBasedValue.CODEC.fieldOf("amount").forGetter(ApplyExhaustion::amount)).apply(instance, ApplyExhaustion::new)
+        i -> i.group(LevelBasedValue.CODEC.fieldOf("amount").forGetter(ApplyExhaustion::amount)).apply(i, ApplyExhaustion::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        if (entity instanceof Player player) {
-            player.causeFoodExhaustion(this.amount.calculate(i));
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        if (entity instanceof Player livingEntity) {
+            livingEntity.causeFoodExhaustion(this.amount.calculate(enchantmentLevel));
         }
     }
 

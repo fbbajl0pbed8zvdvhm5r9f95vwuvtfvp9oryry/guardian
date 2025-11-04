@@ -22,32 +22,32 @@ public class SynchronizeRegistriesTask implements ConfigurationTask {
     private final List<KnownPack> requestedPacks;
     private final LayeredRegistryAccess<RegistryLayer> registries;
 
-    public SynchronizeRegistriesTask(List<KnownPack> list, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess) {
-        this.requestedPacks = list;
-        this.registries = layeredRegistryAccess;
+    public SynchronizeRegistriesTask(final List<KnownPack> knownPacks, final LayeredRegistryAccess<RegistryLayer> registries) {
+        this.requestedPacks = knownPacks;
+        this.registries = registries;
     }
 
     @Override
-    public void start(Consumer<Packet<?>> consumer) {
-        consumer.accept(new ClientboundSelectKnownPacks(this.requestedPacks));
+    public void start(final Consumer<Packet<?>> connection) {
+        connection.accept(new ClientboundSelectKnownPacks(this.requestedPacks));
     }
 
-    private void sendRegistries(Consumer<Packet<?>> consumer, Set<KnownPack> set) {
-        DynamicOps<Tag> dynamicOps = this.registries.compositeAccess().createSerializationContext(NbtOps.INSTANCE);
+    private void sendRegistries(final Consumer<Packet<?>> connection, final Set<KnownPack> negotiatedPacks) {
+        DynamicOps<Tag> ops = this.registries.compositeAccess().createSerializationContext(NbtOps.INSTANCE);
         RegistrySynchronization.packRegistries(
-            dynamicOps,
+            ops,
             this.registries.getAccessFrom(RegistryLayer.WORLDGEN),
-            set,
-            (resourceKey, list) -> consumer.accept(new ClientboundRegistryDataPacket(resourceKey, list))
+            negotiatedPacks,
+            (registryKey, entries) -> connection.accept(new ClientboundRegistryDataPacket(registryKey, entries))
         );
-        consumer.accept(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(this.registries)));
+        connection.accept(new ClientboundUpdateTagsPacket(TagNetworkSerialization.serializeTagsToNetwork(this.registries)));
     }
 
-    public void handleResponse(List<KnownPack> list, Consumer<Packet<?>> consumer) {
-        if (list.equals(this.requestedPacks)) {
-            this.sendRegistries(consumer, Set.copyOf(this.requestedPacks));
+    public void handleResponse(final List<KnownPack> acceptedPacks, final Consumer<Packet<?>> connection) {
+        if (acceptedPacks.equals(this.requestedPacks)) {
+            this.sendRegistries(connection, Set.copyOf(this.requestedPacks));
         } else {
-            this.sendRegistries(consumer, Set.of());
+            this.sendRegistries(connection, Set.of());
         }
     }
 

@@ -18,17 +18,19 @@ public class FallingDustParticle extends SingleQuadParticle {
     private final float rotSpeed;
     private final SpriteSet sprites;
 
-    FallingDustParticle(ClientLevel clientLevel, double d, double e, double f, float g, float h, float i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, spriteSet.first());
-        this.sprites = spriteSet;
-        this.rCol = g;
-        this.gCol = h;
-        this.bCol = i;
-        float j = 0.9F;
+    private FallingDustParticle(
+        final ClientLevel level, final double x, final double y, final double z, final float r, final float g, final float b, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, sprites.first());
+        this.sprites = sprites;
+        this.rCol = r;
+        this.gCol = g;
+        this.bCol = b;
+        float scale = 0.9F;
         this.quadSize *= 0.67499995F;
-        int k = (int)(32.0 / (Math.random() * 0.8 + 0.2));
-        this.lifetime = (int)Math.max(k * 0.9F, 1.0F);
-        this.setSpriteFromAge(spriteSet);
+        int baseLifetime = (int)(32.0 / (Math.random() * 0.8 + 0.2));
+        this.lifetime = (int)Math.max(baseLifetime * 0.9F, 1.0F);
+        this.setSpriteFromAge(sprites);
         this.rotSpeed = ((float)Math.random() - 0.5F) * 0.1F;
         this.roll = (float)Math.random() * (float) (Math.PI * 2);
     }
@@ -39,8 +41,8 @@ public class FallingDustParticle extends SingleQuadParticle {
     }
 
     @Override
-    public float getQuadSize(float f) {
-        return this.quadSize * Mth.clamp((this.age + f) / this.lifetime * 32.0F, 0.0F, 1.0F);
+    public float getQuadSize(final float a) {
+        return this.quadSize * Mth.clamp((this.age + a) / this.lifetime * 32.0F, 0.0F, 1.0F);
     }
 
     @Override
@@ -68,36 +70,36 @@ public class FallingDustParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<BlockParticleOption> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public @Nullable Particle createParticle(
-            BlockParticleOption blockParticleOption,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final BlockParticleOption options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            BlockState blockState = blockParticleOption.getState();
+            BlockState blockState = options.getState();
             if (!blockState.isAir() && blockState.getRenderShape() == RenderShape.INVISIBLE) {
                 return null;
             }
 
-            BlockPos blockPos = BlockPos.containing(d, e, f);
-            int j = Minecraft.getInstance().getBlockColors().getColor(blockState, clientLevel, blockPos);
+            BlockPos pos = BlockPos.containing(x, y, z);
+            int col = Minecraft.getInstance().getBlockColors().getColor(blockState, level, pos);
             if (blockState.getBlock() instanceof FallingBlock) {
-                j = ((FallingBlock)blockState.getBlock()).getDustColor(blockState, clientLevel, blockPos);
+                col = ((FallingBlock)blockState.getBlock()).getDustColor(blockState, level, pos);
             }
 
-            float k = (j >> 16 & 0xFF) / 255.0F;
-            float l = (j >> 8 & 0xFF) / 255.0F;
-            float m = (j & 0xFF) / 255.0F;
-            return new FallingDustParticle(clientLevel, d, e, f, k, l, m, this.sprite);
+            float r = (col >> 16 & 0xFF) / 255.0F;
+            float g = (col >> 8 & 0xFF) / 255.0F;
+            float b = (col & 0xFF) / 255.0F;
+            return new FallingDustParticle(level, x, y, z, r, g, b, this.sprite);
         }
     }
 }

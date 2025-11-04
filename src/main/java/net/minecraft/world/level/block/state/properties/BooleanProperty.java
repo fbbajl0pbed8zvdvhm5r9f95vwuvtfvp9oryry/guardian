@@ -8,8 +8,8 @@ public final class BooleanProperty extends Property<Boolean> {
     private static final int TRUE_INDEX = 0;
     private static final int FALSE_INDEX = 1;
 
-    private BooleanProperty(String string) {
-        super(string, Boolean.class);
+    private BooleanProperty(final String name) {
+        super(name, Boolean.class);
     }
 
     @Override
@@ -17,25 +17,25 @@ public final class BooleanProperty extends Property<Boolean> {
         return VALUES;
     }
 
-    public static BooleanProperty create(String string) {
-        return new BooleanProperty(string);
+    public static BooleanProperty create(final String name) {
+        return new BooleanProperty(name);
     }
 
     @Override
-    public Optional<Boolean> getValue(String string) {
-        return switch (string) {
+    public Optional<Boolean> getValue(final String name) {
+        return switch (name) {
             case "true" -> Optional.of(true);
             case "false" -> Optional.of(false);
             default -> Optional.empty();
         };
     }
 
-    public String getName(Boolean boolean_) {
-        return boolean_.toString();
+    public String getName(final Boolean value) {
+        return value.toString();
     }
 
-    public int getInternalIndex(Boolean boolean_) {
-        return boolean_ ? 0 : 1;
+    public int getInternalIndex(final Boolean value) {
+        return value ? 0 : 1;
     }
 }
 

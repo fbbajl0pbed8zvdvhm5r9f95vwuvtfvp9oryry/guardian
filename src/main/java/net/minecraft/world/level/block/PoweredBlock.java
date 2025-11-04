@@ -15,17 +15,17 @@ public class PoweredBlock extends Block {
         return CODEC;
     }
 
-    public PoweredBlock(BlockBehaviour.Properties properties) {
+    public PoweredBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
         return 15;
     }
 }

@@ -32,21 +32,21 @@ public abstract class Language {
     private static volatile Language instance = loadDefault();
 
     private static Language loadDefault() {
-        DeprecatedTranslationsInfo deprecatedTranslationsInfo = DeprecatedTranslationsInfo.loadFromDefaultResource();
-        Map<String, String> map = new HashMap<>();
-        BiConsumer<String, String> biConsumer = map::put;
-        parseTranslations(biConsumer, "/assets/minecraft/lang/en_us.json");
-        deprecatedTranslationsInfo.applyToMap(map);
-        final Map<String, String> map2 = Map.copyOf(map);
+        DeprecatedTranslationsInfo deprecatedInfo = DeprecatedTranslationsInfo.loadFromDefaultResource();
+        Map<String, String> loadedData = new HashMap<>();
+        BiConsumer<String, String> output = loadedData::put;
+        parseTranslations(output, "/assets/minecraft/lang/en_us.json");
+        deprecatedInfo.applyToMap(loadedData);
+        final Map<String, String> storage = Map.copyOf(loadedData);
         return new Language() {
             @Override
-            public String getOrDefault(String string, String string2) {
-                return map2.getOrDefault(string, string2);
+            public String getOrDefault(final String elementId, final String defaultValue) {
+                return storage.getOrDefault(elementId, defaultValue);
             }
 
             @Override
-            public boolean has(String string) {
-                return map2.containsKey(string);
+            public boolean has(final String elementId) {
+                return storage.containsKey(elementId);
             }
 
             @Override
@@ -55,11 +55,9 @@ public abstract class Language {
             }
 
             @Override
-            public FormattedCharSequence getVisualOrder(FormattedText formattedText) {
-                return formattedCharSink -> formattedText.visit(
-                        (style, string) -> StringDecomposer.iterateFormatted(string, style, formattedCharSink)
-                            ? Optional.empty()
-                            : FormattedText.STOP_ITERATION,
+            public FormattedCharSequence getVisualOrder(final FormattedText logicalOrderText) {
+                return outputx -> logicalOrderText.visit(
+                        (style, contents) -> StringDecomposer.iterateFormatted(contents, style, output) ? Optional.empty() : FormattedText.STOP_ITERATION,
                         Style.EMPTY
                     )
                     .isPresent();
@@ -67,20 +65,20 @@ public abstract class Language {
         };
     }
 
-    private static void parseTranslations(BiConsumer<String, String> biConsumer, String string) {
-        try (InputStream inputStream = Language.class.getResourceAsStream(string)) {
-            loadFromJson(inputStream, biConsumer);
-        } catch (IOException | JsonParseException exception) {
-            LOGGER.error("Couldn't read strings from {}", string, exception);
+    private static void parseTranslations(final BiConsumer<String, String> output, final String path) {
+        try (InputStream stream = Language.class.getResourceAsStream(path)) {
+            loadFromJson(stream, output);
+        } catch (IOException | JsonParseException e) {
+            LOGGER.error("Couldn't read strings from {}", path, e);
         }
     }
 
-    public static void loadFromJson(InputStream inputStream, BiConsumer<String, String> biConsumer) {
-        JsonObject jsonObject = GSON.fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonObject.class);
+    public static void loadFromJson(final InputStream stream, final BiConsumer<String, String> output) {
+        JsonObject entries = GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), JsonObject.class);
 
-        for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
-            String string = UNSUPPORTED_FORMAT_PATTERN.matcher(GsonHelper.convertToString(entry.getValue(), entry.getKey())).replaceAll("%$1s");
-            biConsumer.accept(entry.getKey(), string);
+        for (Entry<String, JsonElement> entry : entries.entrySet()) {
+            String text = UNSUPPORTED_FORMAT_PATTERN.matcher(GsonHelper.convertToString(entry.getValue(), entry.getKey())).replaceAll("%$1s");
+            output.accept(entry.getKey(), text);
         }
     }
 
@@ -88,24 +86,24 @@ public abstract class Language {
         return instance;
     }
 
-    public static void inject(Language language) {
+    public static void inject(final Language language) {
         instance = language;
     }
 
-    public String getOrDefault(String string) {
-        return this.getOrDefault(string, string);
+    public String getOrDefault(final String elementId) {
+        return this.getOrDefault(elementId, elementId);
     }
 
-    public abstract String getOrDefault(String string, String string2);
+    public abstract String getOrDefault(final String elementId, final String defaultValue);
 
-    public abstract boolean has(String string);
+    public abstract boolean has(final String elementId);
 
     public abstract boolean isDefaultRightToLeft();
 
-    public abstract FormattedCharSequence getVisualOrder(FormattedText formattedText);
+    public abstract FormattedCharSequence getVisualOrder(final FormattedText logicalOrderText);
 
-    public List<FormattedCharSequence> getVisualOrder(List<FormattedText> list) {
-        return list.stream().map(this::getVisualOrder).collect(ImmutableList.toImmutableList());
+    public List<FormattedCharSequence> getVisualOrder(final List<FormattedText> lines) {
+        return lines.stream().map(this::getVisualOrder).collect(ImmutableList.toImmutableList());
     }
 }
 

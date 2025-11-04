@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 
 @Environment(EnvType.CLIENT)
 public interface ParticleGroupRenderState {
-    void submit(SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState);
+    void submit(SubmitNodeCollector submitNodeCollector, final CameraRenderState camera);
 
     default void clear() {
     }

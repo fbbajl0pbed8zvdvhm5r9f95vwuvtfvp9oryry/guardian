@@ -17,13 +17,13 @@ public class GolemSensor extends Sensor<LivingEntity> {
         this(200);
     }
 
-    public GolemSensor(int i) {
-        super(i);
+    public GolemSensor(final int scanRate) {
+        super(scanRate);
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        checkForNearbyGolem(livingEntity);
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        checkForNearbyGolem(body);
     }
 
     @Override
@@ -31,18 +31,18 @@ public class GolemSensor extends Sensor<LivingEntity> {
         return ImmutableSet.of(MemoryModuleType.NEAREST_LIVING_ENTITIES);
     }
 
-    public static void checkForNearbyGolem(LivingEntity livingEntity) {
-        Optional<List<LivingEntity>> optional = livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
-        if (!optional.isEmpty()) {
-            boolean bl = optional.get().stream().anyMatch(livingEntityx -> livingEntityx.getType().equals(EntityType.IRON_GOLEM));
-            if (bl) {
-                golemDetected(livingEntity);
+    public static void checkForNearbyGolem(final LivingEntity body) {
+        Optional<List<LivingEntity>> livingEntitiesMemory = body.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES);
+        if (!livingEntitiesMemory.isEmpty()) {
+            boolean golemPresent = livingEntitiesMemory.get().stream().anyMatch(entity -> entity.getType().equals(EntityType.IRON_GOLEM));
+            if (golemPresent) {
+                golemDetected(body);
             }
         }
     }
 
-    public static void golemDetected(LivingEntity livingEntity) {
-        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.GOLEM_DETECTED_RECENTLY, true, 599L);
+    public static void golemDetected(final LivingEntity body) {
+        body.getBrain().setMemoryWithExpiry(MemoryModuleType.GOLEM_DETECTED_RECENTLY, true, 599L);
     }
 }
 

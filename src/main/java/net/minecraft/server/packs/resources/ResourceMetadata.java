@@ -18,22 +18,22 @@ import net.minecraft.util.GsonHelper;
 public interface ResourceMetadata {
     ResourceMetadata EMPTY = new ResourceMetadata() {
         @Override
-        public <T> Optional<T> getSection(MetadataSectionType<T> metadataSectionType) {
+        public <T> Optional<T> getSection(final MetadataSectionType<T> serializer) {
             return Optional.empty();
         }
     };
     IoSupplier<ResourceMetadata> EMPTY_SUPPLIER = () -> EMPTY;
 
-    static ResourceMetadata fromJsonStream(InputStream inputStream) throws IOException {
-        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-            final JsonObject jsonObject = GsonHelper.parse(bufferedReader);
+    static ResourceMetadata fromJsonStream(final InputStream inputStream) throws IOException {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
+            final JsonObject metadata = GsonHelper.parse(reader);
             return new ResourceMetadata() {
                 @Override
-                public <T> Optional<T> getSection(MetadataSectionType<T> metadataSectionType) {
-                    String string = metadataSectionType.name();
-                    if (jsonObject.has(string)) {
-                        T object = metadataSectionType.codec().parse(JsonOps.INSTANCE, jsonObject.get(string)).getOrThrow(JsonParseException::new);
-                        return Optional.of(object);
+                public <T> Optional<T> getSection(final MetadataSectionType<T> serializer) {
+                    String name = serializer.name();
+                    if (metadata.has(name)) {
+                        T section = serializer.codec().parse(JsonOps.INSTANCE, metadata.get(name)).getOrThrow(JsonParseException::new);
+                        return Optional.of(section);
                     } else {
                         return Optional.empty();
                     }
@@ -42,14 +42,14 @@ public interface ResourceMetadata {
         }
     }
 
-    <T> Optional<T> getSection(MetadataSectionType<T> metadataSectionType);
+    <T> Optional<T> getSection(MetadataSectionType<T> serializer);
 
-    default <T> Optional<MetadataSectionType.WithValue<T>> getTypedSection(MetadataSectionType<T> metadataSectionType) {
-        return this.getSection(metadataSectionType).map(metadataSectionType::withValue);
+    default <T> Optional<MetadataSectionType.WithValue<T>> getTypedSection(final MetadataSectionType<T> type) {
+        return this.getSection(type).map(type::withValue);
     }
 
-    default List<MetadataSectionType.WithValue<?>> getTypedSections(Collection<MetadataSectionType<?>> collection) {
-        return collection.stream().map(this::getTypedSection).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
+    default List<MetadataSectionType.WithValue<?>> getTypedSections(final Collection<MetadataSectionType<?>> types) {
+        return types.stream().map(this::getTypedSection).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
     }
 }
 

@@ -15,40 +15,40 @@ public class ClientActivePlayersTooltip implements ClientTooltipComponent {
     private static final int PADDING = 2;
     private final List<PlayerSkinRenderCache.RenderInfo> activePlayers;
 
-    public ClientActivePlayersTooltip(ClientActivePlayersTooltip.ActivePlayersTooltip activePlayersTooltip) {
+    public ClientActivePlayersTooltip(final ClientActivePlayersTooltip.ActivePlayersTooltip activePlayersTooltip) {
         this.activePlayers = activePlayersTooltip.profiles();
     }
 
     @Override
-    public int getHeight(Font font) {
+    public int getHeight(final Font font) {
         return this.activePlayers.size() * 12 + 2;
     }
 
-    private static String getName(PlayerSkinRenderCache.RenderInfo renderInfo) {
-        return renderInfo.gameProfile().name();
+    private static String getName(final PlayerSkinRenderCache.RenderInfo activePlayer) {
+        return activePlayer.gameProfile().name();
     }
 
     @Override
-    public int getWidth(Font font) {
-        int i = 0;
+    public int getWidth(final Font font) {
+        int widest = 0;
 
-        for (PlayerSkinRenderCache.RenderInfo renderInfo : this.activePlayers) {
-            int j = font.width(getName(renderInfo));
-            if (j > i) {
-                i = j;
+        for (PlayerSkinRenderCache.RenderInfo activePlayer : this.activePlayers) {
+            int width = font.width(getName(activePlayer));
+            if (width > widest) {
+                widest = width;
             }
         }
 
-        return i + 10 + 6;
+        return widest + 10 + 6;
     }
 
     @Override
-    public void renderImage(Font font, int i, int j, int k, int l, GuiGraphics guiGraphics) {
-        for (int m = 0; m < this.activePlayers.size(); m++) {
-            PlayerSkinRenderCache.RenderInfo renderInfo = this.activePlayers.get(m);
-            int n = j + 2 + m * 12;
-            PlayerFaceRenderer.draw(guiGraphics, renderInfo.playerSkin(), i + 2, n, 10);
-            guiGraphics.drawString(font, getName(renderInfo), i + 10 + 4, n + 2, -1);
+    public void renderImage(final Font font, final int x, final int y, final int w, final int h, final GuiGraphics graphics) {
+        for (int i = 0; i < this.activePlayers.size(); i++) {
+            PlayerSkinRenderCache.RenderInfo activePlayer = this.activePlayers.get(i);
+            int y1 = y + 2 + i * 12;
+            PlayerFaceRenderer.draw(graphics, activePlayer.playerSkin(), x + 2, y1, 10);
+            graphics.drawString(font, getName(activePlayer), x + 10 + 4, y1 + 2, -1);
         }
     }
 

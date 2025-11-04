@@ -3,7 +3,7 @@ package net.minecraft.gametest.framework;
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
@@ -17,8 +17,8 @@ public class GameTestTicker {
     private GameTestTicker() {
     }
 
-    public void add(GameTestInfo gameTestInfo) {
-        this.testInfos.add(gameTestInfo);
+    public void add(final GameTestInfo testInfo) {
+        this.testInfos.add(testInfo);
     }
 
     public void clear() {
@@ -33,28 +33,28 @@ public class GameTestTicker {
         }
     }
 
-    public void setRunner(GameTestRunner gameTestRunner) {
+    public void setRunner(final GameTestRunner runner) {
         if (this.runner != null) {
             Util.logAndPauseIfInIde("The runner was already set in GameTestTicker");
         }
 
-        this.runner = gameTestRunner;
+        this.runner = runner;
     }
 
     public void tick() {
         if (this.runner != null) {
             this.state = GameTestTicker.State.RUNNING;
-            this.testInfos.forEach(gameTestInfo -> gameTestInfo.tick(this.runner));
+            this.testInfos.forEach(i -> i.tick(this.runner));
             this.testInfos.removeIf(GameTestInfo::isDone);
-            GameTestTicker.State state = this.state;
+            GameTestTicker.State finishingState = this.state;
             this.state = GameTestTicker.State.IDLE;
-            if (state == GameTestTicker.State.HALTING) {
+            if (finishingState == GameTestTicker.State.HALTING) {
                 this.clear();
             }
         }
     }
 
-    enum State {
+    private enum State {
         IDLE,
         RUNNING,
         HALTING;

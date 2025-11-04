@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 public class MouseSettingsScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("options.mouse_settings.title");
 
-    private static OptionInstance<?>[] options(Options options) {
+    private static OptionInstance<?>[] options(final Options options) {
         return new OptionInstance[]{
             options.sensitivity(),
             options.touchscreen(),
@@ -26,8 +26,8 @@ public class MouseSettingsScreen extends OptionsSubScreen {
         };
     }
 
-    public MouseSettingsScreen(Screen screen, Options options) {
-        super(screen, options, TITLE);
+    public MouseSettingsScreen(final Screen lastScreen, final Options options) {
+        super(lastScreen, options, TITLE);
     }
 
     @Override

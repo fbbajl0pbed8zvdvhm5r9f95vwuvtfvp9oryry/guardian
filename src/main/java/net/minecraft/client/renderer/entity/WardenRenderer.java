@@ -7,36 +7,30 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.LivingEntityEmissiveLayer;
 import net.minecraft.client.renderer.entity.state.WardenRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.monster.warden.Warden;
 
 @Environment(EnvType.CLIENT)
 public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, WardenModel> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/warden/warden.png");
-    private static final ResourceLocation BIOLUMINESCENT_LAYER_TEXTURE = ResourceLocation.withDefaultNamespace(
-        "textures/entity/warden/warden_bioluminescent_layer.png"
-    );
-    private static final ResourceLocation HEART_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/warden/warden_heart.png");
-    private static final ResourceLocation PULSATING_SPOTS_TEXTURE_1 = ResourceLocation.withDefaultNamespace(
-        "textures/entity/warden/warden_pulsating_spots_1.png"
-    );
-    private static final ResourceLocation PULSATING_SPOTS_TEXTURE_2 = ResourceLocation.withDefaultNamespace(
-        "textures/entity/warden/warden_pulsating_spots_2.png"
-    );
+    private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/warden/warden.png");
+    private static final Identifier BIOLUMINESCENT_LAYER_TEXTURE = Identifier.withDefaultNamespace("textures/entity/warden/warden_bioluminescent_layer.png");
+    private static final Identifier HEART_TEXTURE = Identifier.withDefaultNamespace("textures/entity/warden/warden_heart.png");
+    private static final Identifier PULSATING_SPOTS_TEXTURE_1 = Identifier.withDefaultNamespace("textures/entity/warden/warden_pulsating_spots_1.png");
+    private static final Identifier PULSATING_SPOTS_TEXTURE_2 = Identifier.withDefaultNamespace("textures/entity/warden/warden_pulsating_spots_2.png");
 
-    public WardenRenderer(EntityRendererProvider.Context context) {
+    public WardenRenderer(final EntityRendererProvider.Context context) {
         super(context, new WardenModel(context.bakeLayer(ModelLayers.WARDEN)), 0.9F);
-        WardenModel wardenModel = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_BIOLUMINESCENT));
-        WardenModel wardenModel2 = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_PULSATING_SPOTS));
-        WardenModel wardenModel3 = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_TENDRILS));
-        WardenModel wardenModel4 = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_HEART));
+        WardenModel bioluminescentModel = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_BIOLUMINESCENT));
+        WardenModel pulsatingSpotsModel = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_PULSATING_SPOTS));
+        WardenModel tendrilsModel = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_TENDRILS));
+        WardenModel heartModel = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_HEART));
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this,
-                wardenRenderState -> BIOLUMINESCENT_LAYER_TEXTURE,
-                (wardenRenderState, f) -> 1.0F,
-                wardenModel,
+                renderState -> BIOLUMINESCENT_LAYER_TEXTURE,
+                (warden, ageInTicks) -> 1.0F,
+                bioluminescentModel,
                 RenderTypes::entityTranslucentEmissive,
                 false
             )
@@ -44,9 +38,9 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this,
-                wardenRenderState -> PULSATING_SPOTS_TEXTURE_1,
-                (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F) * 0.25F),
-                wardenModel2,
+                renderState -> PULSATING_SPOTS_TEXTURE_1,
+                (warden, ageInTicks) -> Math.max(0.0F, Mth.cos(ageInTicks * 0.045F) * 0.25F),
+                pulsatingSpotsModel,
                 RenderTypes::entityTranslucentEmissive,
                 false
             )
@@ -54,36 +48,26 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this,
-                wardenRenderState -> PULSATING_SPOTS_TEXTURE_2,
-                (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F + (float) Math.PI) * 0.25F),
-                wardenModel2,
+                renderState -> PULSATING_SPOTS_TEXTURE_2,
+                (warden, ageInTicks) -> Math.max(0.0F, Mth.cos(ageInTicks * 0.045F + (float) Math.PI) * 0.25F),
+                pulsatingSpotsModel,
                 RenderTypes::entityTranslucentEmissive,
                 false
             )
         );
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
-                this,
-                wardenRenderState -> TEXTURE,
-                (wardenRenderState, f) -> wardenRenderState.tendrilAnimation,
-                wardenModel3,
-                RenderTypes::entityTranslucentEmissive,
-                false
+                this, renderState -> TEXTURE, (warden, ageInTicks) -> warden.tendrilAnimation, tendrilsModel, RenderTypes::entityTranslucentEmissive, false
             )
         );
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
-                this,
-                wardenRenderState -> HEART_TEXTURE,
-                (wardenRenderState, f) -> wardenRenderState.heartAnimation,
-                wardenModel4,
-                RenderTypes::entityTranslucentEmissive,
-                false
+                this, renderState -> HEART_TEXTURE, (warden, ageInTicks) -> warden.heartAnimation, heartModel, RenderTypes::entityTranslucentEmissive, false
             )
         );
     }
 
-    public ResourceLocation getTextureLocation(WardenRenderState wardenRenderState) {
+    public Identifier getTextureLocation(final WardenRenderState state) {
         return TEXTURE;
     }
 
@@ -91,16 +75,16 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
         return new WardenRenderState();
     }
 
-    public void extractRenderState(Warden warden, WardenRenderState wardenRenderState, float f) {
-        super.extractRenderState(warden, wardenRenderState, f);
-        wardenRenderState.tendrilAnimation = warden.getTendrilAnimation(f);
-        wardenRenderState.heartAnimation = warden.getHeartAnimation(f);
-        wardenRenderState.roarAnimationState.copyFrom(warden.roarAnimationState);
-        wardenRenderState.sniffAnimationState.copyFrom(warden.sniffAnimationState);
-        wardenRenderState.emergeAnimationState.copyFrom(warden.emergeAnimationState);
-        wardenRenderState.diggingAnimationState.copyFrom(warden.diggingAnimationState);
-        wardenRenderState.attackAnimationState.copyFrom(warden.attackAnimationState);
-        wardenRenderState.sonicBoomAnimationState.copyFrom(warden.sonicBoomAnimationState);
+    public void extractRenderState(final Warden entity, final WardenRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.tendrilAnimation = entity.getTendrilAnimation(partialTicks);
+        state.heartAnimation = entity.getHeartAnimation(partialTicks);
+        state.roarAnimationState.copyFrom(entity.roarAnimationState);
+        state.sniffAnimationState.copyFrom(entity.sniffAnimationState);
+        state.emergeAnimationState.copyFrom(entity.emergeAnimationState);
+        state.diggingAnimationState.copyFrom(entity.diggingAnimationState);
+        state.attackAnimationState.copyFrom(entity.attackAnimationState);
+        state.sonicBoomAnimationState.copyFrom(entity.sonicBoomAnimationState);
     }
 }
 

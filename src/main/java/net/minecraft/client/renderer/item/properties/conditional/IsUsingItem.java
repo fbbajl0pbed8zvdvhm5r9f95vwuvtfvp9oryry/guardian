@@ -15,9 +15,13 @@ public record IsUsingItem() implements ConditionalItemModelProperty {
 
     @Override
     public boolean get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        return livingEntity == null ? false : livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack;
+        return owner == null ? false : owner.isUsingItem() && owner.getUseItem() == itemStack;
     }
 
     @Override

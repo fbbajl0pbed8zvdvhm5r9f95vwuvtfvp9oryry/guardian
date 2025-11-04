@@ -15,16 +15,16 @@ public class ClientboundUpdateTagsPacket implements Packet<ClientCommonPacketLis
     );
     private final Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> tags;
 
-    public ClientboundUpdateTagsPacket(Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> map) {
-        this.tags = map;
+    public ClientboundUpdateTagsPacket(final Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> tags) {
+        this.tags = tags;
     }
 
-    private ClientboundUpdateTagsPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.tags = friendlyByteBuf.readMap(FriendlyByteBuf::readRegistryKey, TagNetworkSerialization.NetworkPayload::read);
+    private ClientboundUpdateTagsPacket(final FriendlyByteBuf input) {
+        this.tags = input.readMap(FriendlyByteBuf::readRegistryKey, TagNetworkSerialization.NetworkPayload::read);
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeMap(this.tags, FriendlyByteBuf::writeResourceKey, (friendlyByteBufx, networkPayload) -> networkPayload.write(friendlyByteBufx));
+    private void write(final FriendlyByteBuf output) {
+        output.writeMap(this.tags, FriendlyByteBuf::writeResourceKey, (buffer, value) -> value.write(buffer));
     }
 
     @Override
@@ -32,8 +32,8 @@ public class ClientboundUpdateTagsPacket implements Packet<ClientCommonPacketLis
         return CommonPacketTypes.CLIENTBOUND_UPDATE_TAGS;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleUpdateTags(this);
+    public void handle(final ClientCommonPacketListener listener) {
+        listener.handleUpdateTags(this);
     }
 
     public Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> getTags() {

@@ -11,11 +11,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -27,35 +27,29 @@ public class BiomeGenerationSettings {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final BiomeGenerationSettings EMPTY = new BiomeGenerationSettings(HolderSet.direct(), List.of());
     public static final MapCodec<BiomeGenerationSettings> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                ConfiguredWorldCarver.LIST_CODEC
-                    .promotePartial(Util.prefix("Carver: ", LOGGER::error))
-                    .fieldOf("carvers")
-                    .forGetter(biomeGenerationSettings -> biomeGenerationSettings.carvers),
-                PlacedFeature.LIST_OF_LISTS_CODEC
-                    .promotePartial(Util.prefix("Features: ", LOGGER::error))
-                    .fieldOf("features")
-                    .forGetter(biomeGenerationSettings -> biomeGenerationSettings.features)
+        i -> i.group(
+                ConfiguredWorldCarver.LIST_CODEC.promotePartial(Util.prefix("Carver: ", LOGGER::error)).fieldOf("carvers").forGetter(b -> b.carvers),
+                PlacedFeature.LIST_OF_LISTS_CODEC.promotePartial(Util.prefix("Features: ", LOGGER::error)).fieldOf("features").forGetter(b -> b.features)
             )
-            .apply(instance, BiomeGenerationSettings::new)
+            .apply(i, BiomeGenerationSettings::new)
     );
     private final HolderSet<ConfiguredWorldCarver<?>> carvers;
     private final List<HolderSet<PlacedFeature>> features;
     private final Supplier<List<ConfiguredFeature<?, ?>>> flowerFeatures;
     private final Supplier<Set<PlacedFeature>> featureSet;
 
-    BiomeGenerationSettings(HolderSet<ConfiguredWorldCarver<?>> holderSet, List<HolderSet<PlacedFeature>> list) {
-        this.carvers = holderSet;
-        this.features = list;
+    private BiomeGenerationSettings(final HolderSet<ConfiguredWorldCarver<?>> carvers, final List<HolderSet<PlacedFeature>> features) {
+        this.carvers = carvers;
+        this.features = features;
         this.flowerFeatures = Suppliers.memoize(
-            () -> list.stream()
+            () -> features.stream()
                 .flatMap(HolderSet::stream)
                 .map(Holder::value)
                 .flatMap(PlacedFeature::getFeatures)
-                .filter(configuredFeature -> configuredFeature.feature() == Feature.FLOWER)
+                .filter(f -> f.feature() == Feature.FLOWER)
                 .collect(ImmutableList.toImmutableList())
         );
-        this.featureSet = Suppliers.memoize(() -> list.stream().flatMap(HolderSet::stream).map(Holder::value).collect(Collectors.toSet()));
+        this.featureSet = Suppliers.memoize(() -> features.stream().flatMap(HolderSet::stream).map(Holder::value).collect(Collectors.toSet()));
     }
 
     public Iterable<Holder<ConfiguredWorldCarver<?>>> getCarvers() {
@@ -70,26 +64,26 @@ public class BiomeGenerationSettings {
         return this.features;
     }
 
-    public boolean hasFeature(PlacedFeature placedFeature) {
-        return this.featureSet.get().contains(placedFeature);
+    public boolean hasFeature(final PlacedFeature feature) {
+        return this.featureSet.get().contains(feature);
     }
 
     public static class Builder extends BiomeGenerationSettings.PlainBuilder {
         private final HolderGetter<PlacedFeature> placedFeatures;
         private final HolderGetter<ConfiguredWorldCarver<?>> worldCarvers;
 
-        public Builder(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
-            this.placedFeatures = holderGetter;
-            this.worldCarvers = holderGetter2;
+        public Builder(final HolderGetter<PlacedFeature> placedFeatures, final HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
+            this.placedFeatures = placedFeatures;
+            this.worldCarvers = worldCarvers;
         }
 
-        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration decoration, ResourceKey<PlacedFeature> resourceKey) {
-            this.addFeature(decoration.ordinal(), this.placedFeatures.getOrThrow(resourceKey));
+        public BiomeGenerationSettings.Builder addFeature(final GenerationStep.Decoration step, final ResourceKey<PlacedFeature> feature) {
+            this.addFeature(step.ordinal(), this.placedFeatures.getOrThrow(feature));
             return this;
         }
 
-        public BiomeGenerationSettings.Builder addCarver(ResourceKey<ConfiguredWorldCarver<?>> resourceKey) {
-            this.addCarver(this.worldCarvers.getOrThrow(resourceKey));
+        public BiomeGenerationSettings.Builder addCarver(final ResourceKey<ConfiguredWorldCarver<?>> carver) {
+            this.addCarver(this.worldCarvers.getOrThrow(carver));
             return this;
         }
     }
@@ -98,23 +92,23 @@ public class BiomeGenerationSettings {
         private final List<Holder<ConfiguredWorldCarver<?>>> carvers = new ArrayList<>();
         private final List<List<Holder<PlacedFeature>>> features = new ArrayList<>();
 
-        public BiomeGenerationSettings.PlainBuilder addFeature(GenerationStep.Decoration decoration, Holder<PlacedFeature> holder) {
-            return this.addFeature(decoration.ordinal(), holder);
+        public BiomeGenerationSettings.PlainBuilder addFeature(final GenerationStep.Decoration step, final Holder<PlacedFeature> feature) {
+            return this.addFeature(step.ordinal(), feature);
         }
 
-        public BiomeGenerationSettings.PlainBuilder addFeature(int i, Holder<PlacedFeature> holder) {
-            this.addFeatureStepsUpTo(i);
-            this.features.get(i).add(holder);
+        public BiomeGenerationSettings.PlainBuilder addFeature(final int index, final Holder<PlacedFeature> feature) {
+            this.addFeatureStepsUpTo(index);
+            this.features.get(index).add(feature);
             return this;
         }
 
-        public BiomeGenerationSettings.PlainBuilder addCarver(Holder<ConfiguredWorldCarver<?>> holder) {
-            this.carvers.add(holder);
+        public BiomeGenerationSettings.PlainBuilder addCarver(final Holder<ConfiguredWorldCarver<?>> carver) {
+            this.carvers.add(carver);
             return this;
         }
 
-        private void addFeatureStepsUpTo(int i) {
-            while (this.features.size() <= i) {
+        private void addFeatureStepsUpTo(final int index) {
+            while (this.features.size() <= index) {
                 this.features.add(Lists.newArrayList());
             }
         }

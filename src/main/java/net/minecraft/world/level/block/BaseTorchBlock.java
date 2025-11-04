@@ -15,7 +15,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public abstract class BaseTorchBlock extends Block {
     private static final VoxelShape SHAPE = Block.column(4.0, 0.0, 10.0);
 
-    protected BaseTorchBlock(BlockBehaviour.Properties properties) {
+    protected BaseTorchBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
@@ -23,29 +23,29 @@ public abstract class BaseTorchBlock extends Block {
     protected abstract MapCodec<? extends BaseTorchBlock> codec();
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        return direction == Direction.DOWN && !this.canSurvive(blockState, levelReader, blockPos)
+        return directionToNeighbour == Direction.DOWN && !this.canSurvive(state, level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+            : super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return canSupportCenter(levelReader, blockPos.below(), Direction.UP);
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        return canSupportCenter(level, pos.below(), Direction.UP);
     }
 }
 

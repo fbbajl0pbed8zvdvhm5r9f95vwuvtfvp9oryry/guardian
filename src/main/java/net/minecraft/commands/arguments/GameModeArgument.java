@@ -21,23 +21,23 @@ public class GameModeArgument implements ArgumentType<GameType> {
     private static final Collection<String> EXAMPLES = Stream.of(GameType.SURVIVAL, GameType.CREATIVE).map(GameType::getName).collect(Collectors.toList());
     private static final GameType[] VALUES = GameType.values();
     private static final DynamicCommandExceptionType ERROR_INVALID = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.gamemode.invalid", object)
+        value -> Component.translatableEscape("argument.gamemode.invalid", value)
     );
 
-    public GameType parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
-        GameType gameType = GameType.byName(string, null);
+    public GameType parse(final StringReader reader) throws CommandSyntaxException {
+        String gameTypeString = reader.readUnquotedString();
+        GameType gameType = GameType.byName(gameTypeString, null);
         if (gameType == null) {
-            throw ERROR_INVALID.createWithContext(stringReader, string);
+            throw ERROR_INVALID.createWithContext(reader, gameTypeString);
         } else {
             return gameType;
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SharedSuggestionProvider
-            ? SharedSuggestionProvider.suggest(Arrays.stream(VALUES).map(GameType::getName), suggestionsBuilder)
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return context.getSource() instanceof SharedSuggestionProvider
+            ? SharedSuggestionProvider.suggest(Arrays.stream(VALUES).map(GameType::getName), builder)
             : Suggestions.empty();
     }
 
@@ -50,8 +50,8 @@ public class GameModeArgument implements ArgumentType<GameType> {
         return new GameModeArgument();
     }
 
-    public static GameType getGameMode(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return commandContext.getArgument(string, GameType.class);
+    public static GameType getGameMode(final CommandContext<CommandSourceStack> context, final String name) throws CommandSyntaxException {
+        return context.getArgument(name, GameType.class);
     }
 }
 

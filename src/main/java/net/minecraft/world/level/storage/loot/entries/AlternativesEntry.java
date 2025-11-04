@@ -18,8 +18,8 @@ public class AlternativesEntry extends CompositeEntryBase {
         }
     };
 
-    AlternativesEntry(List<LootPoolEntryContainer> list, List<LootItemCondition> list2) {
-        super(list, list2);
+    AlternativesEntry(final List<LootPoolEntryContainer> children, final List<LootItemCondition> conditions) {
+        super(children, conditions);
     }
 
     @Override
@@ -28,14 +28,14 @@ public class AlternativesEntry extends CompositeEntryBase {
     }
 
     @Override
-    protected ComposableEntryContainer compose(List<? extends ComposableEntryContainer> list) {
-        return switch (list.size()) {
+    protected ComposableEntryContainer compose(final List<? extends ComposableEntryContainer> entries) {
+        return switch (entries.size()) {
             case 0 -> ALWAYS_FALSE;
-            case 1 -> (ComposableEntryContainer)list.get(0);
-            case 2 -> list.get(0).or(list.get(1));
-            default -> (lootContext, consumer) -> {
-                for (ComposableEntryContainer composableEntryContainer : list) {
-                    if (composableEntryContainer.expand(lootContext, consumer)) {
+            case 1 -> (ComposableEntryContainer)entries.get(0);
+            case 2 -> entries.get(0).or(entries.get(1));
+            default -> (context, output) -> {
+                for (ComposableEntryContainer entry : entries) {
+                    if (entry.expand(context, output)) {
                         return true;
                     }
                 }
@@ -46,30 +46,30 @@ public class AlternativesEntry extends CompositeEntryBase {
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        super.validate(validationContext);
+    public void validate(final ValidationContext context) {
+        super.validate(context);
 
         for (int i = 0; i < this.children.size() - 1; i++) {
             if (this.children.get(i).conditions.isEmpty()) {
-                validationContext.reportProblem(UNREACHABLE_PROBLEM);
+                context.reportProblem(UNREACHABLE_PROBLEM);
             }
         }
     }
 
-    public static AlternativesEntry.Builder alternatives(LootPoolEntryContainer.Builder<?>... builders) {
-        return new AlternativesEntry.Builder(builders);
+    public static AlternativesEntry.Builder alternatives(final LootPoolEntryContainer.Builder<?>... entries) {
+        return new AlternativesEntry.Builder(entries);
     }
 
-    public static <E> AlternativesEntry.Builder alternatives(Collection<E> collection, Function<E, LootPoolEntryContainer.Builder<?>> function) {
-        return new AlternativesEntry.Builder(collection.stream().map(function::apply).toArray(LootPoolEntryContainer.Builder[]::new));
+    public static <E> AlternativesEntry.Builder alternatives(final Collection<E> items, final Function<E, LootPoolEntryContainer.Builder<?>> provider) {
+        return new AlternativesEntry.Builder(items.stream().map(provider::apply).toArray(LootPoolEntryContainer.Builder[]::new));
     }
 
     public static class Builder extends LootPoolEntryContainer.Builder<AlternativesEntry.Builder> {
         private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
 
-        public Builder(LootPoolEntryContainer.Builder<?>... builders) {
-            for (LootPoolEntryContainer.Builder<?> builder : builders) {
-                this.entries.add(builder.build());
+        public Builder(final LootPoolEntryContainer.Builder<?>... entries) {
+            for (LootPoolEntryContainer.Builder<?> entry : entries) {
+                this.entries.add(entry.build());
             }
         }
 
@@ -78,8 +78,8 @@ public class AlternativesEntry extends CompositeEntryBase {
         }
 
         @Override
-        public AlternativesEntry.Builder otherwise(LootPoolEntryContainer.Builder<?> builder) {
-            this.entries.add(builder.build());
+        public AlternativesEntry.Builder otherwise(final LootPoolEntryContainer.Builder<?> other) {
+            this.entries.add(other.build());
             return this;
         }
 

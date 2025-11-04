@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -36,85 +37,87 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
         return CODEC;
     }
 
-    public DaylightDetectorBlock(BlockBehaviour.Properties properties) {
+    public DaylightDetectorBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(POWER, 0).setValue(INVERTED, false));
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWER);
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWER);
     }
 
-    private static void updateSignalStrength(BlockState blockState, Level level, BlockPos blockPos) {
-        int i = level.getBrightness(LightLayer.SKY, blockPos) - level.getSkyDarken();
-        float f = level.getSunAngle(1.0F);
-        boolean bl = blockState.getValue(INVERTED);
-        if (bl) {
-            i = 15 - i;
-        } else if (i > 0) {
-            float g = f < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
-            f += (g - f) * 0.2F;
-            i = Math.round(i * Mth.cos(f));
+    private static void updateSignalStrength(final BlockState state, final Level level, final BlockPos pos) {
+        int target = level.getBrightness(LightLayer.SKY, pos) - level.getSkyDarken();
+        float sunAngle = level.environmentAttributes().getValue(EnvironmentAttributes.SUN_ANGLE, pos) * (float) (Math.PI / 180.0);
+        boolean isInverted = state.getValue(INVERTED);
+        if (isInverted) {
+            target = 15 - target;
+        } else if (target > 0) {
+            float offset = sunAngle < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
+            sunAngle += (offset - sunAngle) * 0.2F;
+            target = Math.round(target * Mth.cos(sunAngle));
         }
 
-        i = Mth.clamp(i, 0, 15);
-        if (blockState.getValue(POWER) != i) {
-            level.setBlock(blockPos, blockState.setValue(POWER, i), 3);
+        target = Mth.clamp(target, 0, 15);
+        if (state.getValue(POWER) != target) {
+            level.setBlock(pos, state.setValue(POWER, target), 3);
         }
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
         if (!player.mayBuild()) {
-            return super.useWithoutItem(blockState, level, blockPos, player, blockHitResult);
+            return super.useWithoutItem(state, level, pos, player, hitResult);
         }
 
         if (!level.isClientSide()) {
-            BlockState blockState2 = blockState.cycle(INVERTED);
-            level.setBlock(blockPos, blockState2, 2);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState2));
-            updateSignalStrength(blockState2, level, blockPos);
+            BlockState newState = state.cycle(INVERTED);
+            level.setBlock(pos, newState, 2);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, newState));
+            updateSignalStrength(newState, level, pos);
         }
 
         return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new DaylightDetectorBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new DaylightDetectorBlockEntity(worldPosition, blockState);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
         return !level.isClientSide() && level.dimensionType().hasSkyLight()
-            ? createTickerHelper(blockEntityType, BlockEntityType.DAYLIGHT_DETECTOR, DaylightDetectorBlock::tickEntity)
+            ? createTickerHelper(type, BlockEntityType.DAYLIGHT_DETECTOR, DaylightDetectorBlock::tickEntity)
             : null;
     }
 
-    private static void tickEntity(Level level, BlockPos blockPos, BlockState blockState, DaylightDetectorBlockEntity daylightDetectorBlockEntity) {
+    private static void tickEntity(final Level level, final BlockPos blockPos, final BlockState blockState, final DaylightDetectorBlockEntity blockEntity) {
         if (level.getGameTime() % 20L == 0L) {
             updateSignalStrength(blockState, level, blockPos);
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(POWER, INVERTED);
     }
 }

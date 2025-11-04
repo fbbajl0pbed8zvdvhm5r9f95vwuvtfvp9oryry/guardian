@@ -9,17 +9,17 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 
 public class NameTagItem extends Item {
-    public NameTagItem(Item.Properties properties) {
+    public NameTagItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult interactLivingEntity(ItemStack itemStack, Player player, LivingEntity livingEntity, InteractionHand interactionHand) {
-        Component component = itemStack.get(DataComponents.CUSTOM_NAME);
-        if (component != null && livingEntity.getType().canSerialize()) {
-            if (!player.level().isClientSide() && livingEntity.isAlive()) {
-                livingEntity.setCustomName(component);
-                if (livingEntity instanceof Mob mob) {
+    public InteractionResult interactLivingEntity(final ItemStack itemStack, final Player player, final LivingEntity target, final InteractionHand type) {
+        Component customName = itemStack.get(DataComponents.CUSTOM_NAME);
+        if (customName != null && target.getType().canSerialize()) {
+            if (!player.level().isClientSide() && target.isAlive()) {
+                target.setCustomName(customName);
+                if (target instanceof Mob mob) {
                     mob.setPersistenceRequired();
                 }
 

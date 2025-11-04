@@ -4,20 +4,20 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 
-public record FunctionTagCallback(ResourceLocation tagId) implements TimerCallback<MinecraftServer> {
+public record FunctionTagCallback(Identifier tagId) implements TimerCallback<MinecraftServer> {
     public static final MapCodec<FunctionTagCallback> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(ResourceLocation.CODEC.fieldOf("Name").forGetter(FunctionTagCallback::tagId)).apply(instance, FunctionTagCallback::new)
+        i -> i.group(Identifier.CODEC.fieldOf("Name").forGetter(FunctionTagCallback::tagId)).apply(i, FunctionTagCallback::new)
     );
 
-    public void handle(MinecraftServer minecraftServer, TimerQueue<MinecraftServer> timerQueue, long l) {
-        ServerFunctionManager serverFunctionManager = minecraftServer.getFunctions();
+    public void handle(final MinecraftServer server, final TimerQueue<MinecraftServer> queue, final long time) {
+        ServerFunctionManager functionManager = server.getFunctions();
 
-        for (CommandFunction<CommandSourceStack> commandFunction : serverFunctionManager.getTag(this.tagId)) {
-            serverFunctionManager.execute(commandFunction, serverFunctionManager.getGameLoopSender());
+        for (CommandFunction<CommandSourceStack> function : functionManager.getTag(this.tagId)) {
+            functionManager.execute(function, functionManager.getGameLoopSender());
         }
     }
 

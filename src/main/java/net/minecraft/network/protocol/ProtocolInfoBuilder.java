@@ -15,83 +15,85 @@ import net.minecraft.util.Unit;
 import org.jspecify.annotations.Nullable;
 
 public class ProtocolInfoBuilder<T extends PacketListener, B extends ByteBuf, C> {
-    final ConnectionProtocol protocol;
-    final PacketFlow flow;
+    private final ConnectionProtocol protocol;
+    private final PacketFlow flow;
     private final List<ProtocolInfoBuilder.CodecEntry<T, ?, B, C>> codecs = new ArrayList<>();
     private @Nullable BundlerInfo bundlerInfo;
 
-    public ProtocolInfoBuilder(ConnectionProtocol connectionProtocol, PacketFlow packetFlow) {
-        this.protocol = connectionProtocol;
-        this.flow = packetFlow;
+    public ProtocolInfoBuilder(final ConnectionProtocol protocol, final PacketFlow flow) {
+        this.protocol = protocol;
+        this.flow = flow;
     }
 
-    public <P extends Packet<? super T>> ProtocolInfoBuilder<T, B, C> addPacket(PacketType<P> packetType, StreamCodec<? super B, P> streamCodec) {
-        this.codecs.add(new ProtocolInfoBuilder.CodecEntry<>(packetType, streamCodec, null));
+    public <P extends Packet<? super T>> ProtocolInfoBuilder<T, B, C> addPacket(final PacketType<P> type, final StreamCodec<? super B, P> serializer) {
+        this.codecs.add(new ProtocolInfoBuilder.CodecEntry<>(type, serializer, null));
         return this;
     }
 
     public <P extends Packet<? super T>> ProtocolInfoBuilder<T, B, C> addPacket(
-        PacketType<P> packetType, StreamCodec<? super B, P> streamCodec, CodecModifier<B, P, C> codecModifier
+        final PacketType<P> type, final StreamCodec<? super B, P> serializer, final CodecModifier<B, P, C> modifier
     ) {
-        this.codecs.add(new ProtocolInfoBuilder.CodecEntry<>(packetType, streamCodec, codecModifier));
+        this.codecs.add(new ProtocolInfoBuilder.CodecEntry<>(type, serializer, modifier));
         return this;
     }
 
     public <P extends BundlePacket<? super T>, D extends BundleDelimiterPacket<? super T>> ProtocolInfoBuilder<T, B, C> withBundlePacket(
-        PacketType<P> packetType, Function<Iterable<Packet<? super T>>, P> function, D bundleDelimiterPacket
+        final PacketType<P> bundlerPacket, final Function<Iterable<Packet<? super T>>, P> constructor, final D delimiterPacket
     ) {
-        StreamCodec<ByteBuf, D> streamCodec = StreamCodec.unit(bundleDelimiterPacket);
-        PacketType<D> packetType2 = (PacketType<D>)bundleDelimiterPacket.type();
-        this.codecs.add(new ProtocolInfoBuilder.CodecEntry<>(packetType2, streamCodec, null));
-        this.bundlerInfo = BundlerInfo.createForPacket(packetType, function, bundleDelimiterPacket);
+        StreamCodec<ByteBuf, D> delimitedCodec = StreamCodec.unit(delimiterPacket);
+        PacketType<D> delimiterType = (PacketType<D>)delimiterPacket.type();
+        this.codecs.add(new ProtocolInfoBuilder.CodecEntry<>(delimiterType, delimitedCodec, null));
+        this.bundlerInfo = BundlerInfo.createForPacket(bundlerPacket, constructor, delimiterPacket);
         return this;
     }
 
-    StreamCodec<ByteBuf, Packet<? super T>> buildPacketCodec(Function<ByteBuf, B> function, List<ProtocolInfoBuilder.CodecEntry<T, ?, B, C>> list, C object) {
-        ProtocolCodecBuilder<ByteBuf, T> protocolCodecBuilder = new ProtocolCodecBuilder<>(this.flow);
+    private StreamCodec<ByteBuf, Packet<? super T>> buildPacketCodec(
+        final Function<ByteBuf, B> contextWrapper, final List<ProtocolInfoBuilder.CodecEntry<T, ?, B, C>> codecs, final C context
+    ) {
+        ProtocolCodecBuilder<ByteBuf, T> codecBuilder = new ProtocolCodecBuilder<>(this.flow);
 
-        for (ProtocolInfoBuilder.CodecEntry<T, ?, B, C> codecEntry : list) {
-            codecEntry.addToBuilder(protocolCodecBuilder, function, object);
+        for (ProtocolInfoBuilder.CodecEntry<T, ?, B, C> codec : codecs) {
+            codec.addToBuilder(codecBuilder, contextWrapper, context);
         }
 
-        return protocolCodecBuilder.build();
+        return codecBuilder.build();
     }
 
     private static ProtocolInfo.Details buildDetails(
-        final ConnectionProtocol connectionProtocol, final PacketFlow packetFlow, final List<? extends ProtocolInfoBuilder.CodecEntry<?, ?, ?, ?>> list
+        final ConnectionProtocol protocol, final PacketFlow flow, final List<? extends ProtocolInfoBuilder.CodecEntry<?, ?, ?, ?>> codecs
     ) {
         return new ProtocolInfo.Details() {
             @Override
             public ConnectionProtocol id() {
-                return connectionProtocol;
+                return protocol;
             }
 
             @Override
             public PacketFlow flow() {
-                return packetFlow;
+                return flow;
             }
 
             @Override
-            public void listPackets(ProtocolInfo.Details.PacketVisitor packetVisitor) {
-                for (int i = 0; i < list.size(); i++) {
-                    ProtocolInfoBuilder.CodecEntry<?, ?, ?, ?> codecEntry = (ProtocolInfoBuilder.CodecEntry<?, ?, ?, ?>)list.get(i);
-                    packetVisitor.accept(codecEntry.type, i);
+            public void listPackets(final ProtocolInfo.Details.PacketVisitor output) {
+                for (int i = 0; i < codecs.size(); i++) {
+                    ProtocolInfoBuilder.CodecEntry<?, ?, ?, ?> entry = (ProtocolInfoBuilder.CodecEntry<?, ?, ?, ?>)codecs.get(i);
+                    output.accept(entry.type, i);
                 }
             }
         };
     }
 
-    public SimpleUnboundProtocol<T, B> buildUnbound(final C object) {
-        final List<ProtocolInfoBuilder.CodecEntry<T, ?, B, C>> list = List.copyOf(this.codecs);
+    public SimpleUnboundProtocol<T, B> buildUnbound(final C context) {
+        final List<ProtocolInfoBuilder.CodecEntry<T, ?, B, C>> codecs = List.copyOf(this.codecs);
         final BundlerInfo bundlerInfo = this.bundlerInfo;
-        final ProtocolInfo.Details details = buildDetails(this.protocol, this.flow, list);
+        final ProtocolInfo.Details details = buildDetails(this.protocol, this.flow, codecs);
         return new SimpleUnboundProtocol<T, B>() {
             @Override
-            public ProtocolInfo<T> bind(Function<ByteBuf, B> function) {
+            public ProtocolInfo<T> bind(final Function<ByteBuf, B> contextWrapper) {
                 return new ProtocolInfoBuilder.Implementation<>(
                     ProtocolInfoBuilder.this.protocol,
                     ProtocolInfoBuilder.this.flow,
-                    ProtocolInfoBuilder.this.buildPacketCodec(function, list, object),
+                    ProtocolInfoBuilder.this.buildPacketCodec(contextWrapper, codecs, context),
                     bundlerInfo
                 );
             }
@@ -104,16 +106,16 @@ public class ProtocolInfoBuilder<T extends PacketListener, B extends ByteBuf, C>
     }
 
     public UnboundProtocol<T, B, C> buildUnbound() {
-        final List<ProtocolInfoBuilder.CodecEntry<T, ?, B, C>> list = List.copyOf(this.codecs);
+        final List<ProtocolInfoBuilder.CodecEntry<T, ?, B, C>> codecs = List.copyOf(this.codecs);
         final BundlerInfo bundlerInfo = this.bundlerInfo;
-        final ProtocolInfo.Details details = buildDetails(this.protocol, this.flow, list);
+        final ProtocolInfo.Details details = buildDetails(this.protocol, this.flow, codecs);
         return new UnboundProtocol<T, B, C>() {
             @Override
-            public ProtocolInfo<T> bind(Function<ByteBuf, B> function, C object) {
+            public ProtocolInfo<T> bind(final Function<ByteBuf, B> contextWrapper, final C context) {
                 return new ProtocolInfoBuilder.Implementation<>(
                     ProtocolInfoBuilder.this.protocol,
                     ProtocolInfoBuilder.this.flow,
-                    ProtocolInfoBuilder.this.buildPacketCodec(function, list, object),
+                    ProtocolInfoBuilder.this.buildPacketCodec(contextWrapper, codecs, context),
                     bundlerInfo
                 );
             }
@@ -126,62 +128,62 @@ public class ProtocolInfoBuilder<T extends PacketListener, B extends ByteBuf, C>
     }
 
     private static <L extends PacketListener, B extends ByteBuf> SimpleUnboundProtocol<L, B> protocol(
-        ConnectionProtocol connectionProtocol, PacketFlow packetFlow, Consumer<ProtocolInfoBuilder<L, B, Unit>> consumer
+        final ConnectionProtocol id, final PacketFlow flow, final Consumer<ProtocolInfoBuilder<L, B, Unit>> config
     ) {
-        ProtocolInfoBuilder<L, B, Unit> protocolInfoBuilder = new ProtocolInfoBuilder<>(connectionProtocol, packetFlow);
-        consumer.accept(protocolInfoBuilder);
-        return protocolInfoBuilder.buildUnbound(Unit.INSTANCE);
+        ProtocolInfoBuilder<L, B, Unit> builder = new ProtocolInfoBuilder<>(id, flow);
+        config.accept(builder);
+        return builder.buildUnbound(Unit.INSTANCE);
     }
 
     public static <T extends ServerboundPacketListener, B extends ByteBuf> SimpleUnboundProtocol<T, B> serverboundProtocol(
-        ConnectionProtocol connectionProtocol, Consumer<ProtocolInfoBuilder<T, B, Unit>> consumer
+        final ConnectionProtocol id, final Consumer<ProtocolInfoBuilder<T, B, Unit>> config
     ) {
-        return protocol(connectionProtocol, PacketFlow.SERVERBOUND, consumer);
+        return protocol(id, PacketFlow.SERVERBOUND, config);
     }
 
     public static <T extends ClientboundPacketListener, B extends ByteBuf> SimpleUnboundProtocol<T, B> clientboundProtocol(
-        ConnectionProtocol connectionProtocol, Consumer<ProtocolInfoBuilder<T, B, Unit>> consumer
+        final ConnectionProtocol id, final Consumer<ProtocolInfoBuilder<T, B, Unit>> config
     ) {
-        return protocol(connectionProtocol, PacketFlow.CLIENTBOUND, consumer);
+        return protocol(id, PacketFlow.CLIENTBOUND, config);
     }
 
     private static <L extends PacketListener, B extends ByteBuf, C> UnboundProtocol<L, B, C> contextProtocol(
-        ConnectionProtocol connectionProtocol, PacketFlow packetFlow, Consumer<ProtocolInfoBuilder<L, B, C>> consumer
+        final ConnectionProtocol id, final PacketFlow flow, final Consumer<ProtocolInfoBuilder<L, B, C>> config
     ) {
-        ProtocolInfoBuilder<L, B, C> protocolInfoBuilder = new ProtocolInfoBuilder<>(connectionProtocol, packetFlow);
-        consumer.accept(protocolInfoBuilder);
-        return protocolInfoBuilder.buildUnbound();
+        ProtocolInfoBuilder<L, B, C> builder = new ProtocolInfoBuilder<>(id, flow);
+        config.accept(builder);
+        return builder.buildUnbound();
     }
 
     public static <T extends ServerboundPacketListener, B extends ByteBuf, C> UnboundProtocol<T, B, C> contextServerboundProtocol(
-        ConnectionProtocol connectionProtocol, Consumer<ProtocolInfoBuilder<T, B, C>> consumer
+        final ConnectionProtocol id, final Consumer<ProtocolInfoBuilder<T, B, C>> config
     ) {
-        return contextProtocol(connectionProtocol, PacketFlow.SERVERBOUND, consumer);
+        return contextProtocol(id, PacketFlow.SERVERBOUND, config);
     }
 
     public static <T extends ClientboundPacketListener, B extends ByteBuf, C> UnboundProtocol<T, B, C> contextClientboundProtocol(
-        ConnectionProtocol connectionProtocol, Consumer<ProtocolInfoBuilder<T, B, C>> consumer
+        final ConnectionProtocol id, final Consumer<ProtocolInfoBuilder<T, B, C>> config
     ) {
-        return contextProtocol(connectionProtocol, PacketFlow.CLIENTBOUND, consumer);
+        return contextProtocol(id, PacketFlow.CLIENTBOUND, config);
     }
 
-    record CodecEntry<T extends PacketListener, P extends Packet<? super T>, B extends ByteBuf, C>(
+    private record CodecEntry<T extends PacketListener, P extends Packet<? super T>, B extends ByteBuf, C>(
         PacketType<P> type, StreamCodec<? super B, P> serializer, @Nullable CodecModifier<B, P, C> modifier
     ) {
-        public void addToBuilder(ProtocolCodecBuilder<ByteBuf, T> protocolCodecBuilder, Function<ByteBuf, B> function, C object) {
-            StreamCodec<? super B, P> streamCodec;
+        public void addToBuilder(final ProtocolCodecBuilder<ByteBuf, T> codecBuilder, final Function<ByteBuf, B> contextWrapper, final C context) {
+            StreamCodec<? super B, P> finalSerializer;
             if (this.modifier != null) {
-                streamCodec = this.modifier.apply(this.serializer, object);
+                finalSerializer = this.modifier.apply(this.serializer, context);
             } else {
-                streamCodec = this.serializer;
+                finalSerializer = this.serializer;
             }
 
-            StreamCodec<ByteBuf, P> streamCodec3 = streamCodec.mapStream(function);
-            protocolCodecBuilder.add(this.type, streamCodec3);
+            StreamCodec<ByteBuf, P> baseCodec = finalSerializer.mapStream(contextWrapper);
+            codecBuilder.add(this.type, baseCodec);
         }
     }
 
-    record Implementation<L extends PacketListener>(
+    private record Implementation<L extends PacketListener>(
         ConnectionProtocol id, PacketFlow flow, StreamCodec<ByteBuf, Packet<? super L>> codec, @Nullable BundlerInfo bundlerInfo
     ) implements ProtocolInfo<L> {
     }

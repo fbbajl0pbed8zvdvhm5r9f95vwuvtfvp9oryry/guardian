@@ -15,36 +15,36 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 
 public class OceanRuinStructure extends Structure {
     public static final MapCodec<OceanRuinStructure> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                settingsCodec(instance),
-                OceanRuinStructure.Type.CODEC.fieldOf("biome_temp").forGetter(oceanRuinStructure -> oceanRuinStructure.biomeTemp),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("large_probability").forGetter(oceanRuinStructure -> oceanRuinStructure.largeProbability),
-                Codec.floatRange(0.0F, 1.0F).fieldOf("cluster_probability").forGetter(oceanRuinStructure -> oceanRuinStructure.clusterProbability)
+        i -> i.group(
+                settingsCodec(i),
+                OceanRuinStructure.Type.CODEC.fieldOf("biome_temp").forGetter(c -> c.biomeTemp),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("large_probability").forGetter(c -> c.largeProbability),
+                Codec.floatRange(0.0F, 1.0F).fieldOf("cluster_probability").forGetter(c -> c.clusterProbability)
             )
-            .apply(instance, OceanRuinStructure::new)
+            .apply(i, OceanRuinStructure::new)
     );
     public final OceanRuinStructure.Type biomeTemp;
     public final float largeProbability;
     public final float clusterProbability;
 
-    public OceanRuinStructure(Structure.StructureSettings structureSettings, OceanRuinStructure.Type type, float f, float g) {
-        super(structureSettings);
-        this.biomeTemp = type;
-        this.largeProbability = f;
-        this.clusterProbability = g;
+    public OceanRuinStructure(
+        final Structure.StructureSettings settings, final OceanRuinStructure.Type biomeTemp, final float largeProbability, final float clusterProbability
+    ) {
+        super(settings);
+        this.biomeTemp = biomeTemp;
+        this.largeProbability = largeProbability;
+        this.clusterProbability = clusterProbability;
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        return onTopOfChunkCenter(
-            generationContext, Heightmap.Types.OCEAN_FLOOR_WG, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, generationContext)
-        );
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        return onTopOfChunkCenter(context, Heightmap.Types.OCEAN_FLOOR_WG, builder -> this.generatePieces(builder, context));
     }
 
-    private void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        BlockPos blockPos = new BlockPos(generationContext.chunkPos().getMinBlockX(), 90, generationContext.chunkPos().getMinBlockZ());
-        Rotation rotation = Rotation.getRandom(generationContext.random());
-        OceanRuinPieces.addPieces(generationContext.structureTemplateManager(), blockPos, rotation, structurePiecesBuilder, generationContext.random(), this);
+    private void generatePieces(final StructurePiecesBuilder builder, final Structure.GenerationContext context) {
+        BlockPos offset = new BlockPos(context.chunkPos().getMinBlockX(), 90, context.chunkPos().getMinBlockZ());
+        Rotation rotation = Rotation.getRandom(context.random());
+        OceanRuinPieces.addPieces(context.structureTemplateManager(), offset, rotation, builder, context.random(), this);
     }
 
     @Override
@@ -61,8 +61,8 @@ public class OceanRuinStructure extends Structure {
         public static final Codec<OceanRuinStructure.Type> LEGACY_CODEC = ExtraCodecs.legacyEnum(OceanRuinStructure.Type::valueOf);
         private final String name;
 
-        Type(final String string) {
-            this.name = string;
+        Type(final String name) {
+            this.name = name;
         }
 
         public String getName() {

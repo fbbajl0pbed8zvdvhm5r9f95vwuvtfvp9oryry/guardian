@@ -17,22 +17,22 @@ public class CryingObsidianBlock extends Block {
         return CODEC;
     }
 
-    public CryingObsidianBlock(BlockBehaviour.Properties properties) {
+    public CryingObsidianBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(5) == 0) {
-            Direction direction = Direction.getRandom(randomSource);
-            if (direction != Direction.UP) {
-                BlockPos blockPos2 = blockPos.relative(direction);
-                BlockState blockState2 = level.getBlockState(blockPos2);
-                if (!blockState.canOcclude() || !blockState2.isFaceSturdy(level, blockPos2, direction.getOpposite())) {
-                    double d = direction.getStepX() == 0 ? randomSource.nextDouble() : 0.5 + direction.getStepX() * 0.6;
-                    double e = direction.getStepY() == 0 ? randomSource.nextDouble() : 0.5 + direction.getStepY() * 0.6;
-                    double f = direction.getStepZ() == 0 ? randomSource.nextDouble() : 0.5 + direction.getStepZ() * 0.6;
-                    level.addParticle(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, blockPos.getX() + d, blockPos.getY() + e, blockPos.getZ() + f, 0.0, 0.0, 0.0);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (random.nextInt(5) == 0) {
+            Direction dir = Direction.getRandom(random);
+            if (dir != Direction.UP) {
+                BlockPos relativePos = pos.relative(dir);
+                BlockState blockState = level.getBlockState(relativePos);
+                if (!state.canOcclude() || !blockState.isFaceSturdy(level, relativePos, dir.getOpposite())) {
+                    double xOffset = dir.getStepX() == 0 ? random.nextDouble() : 0.5 + dir.getStepX() * 0.6;
+                    double yOffset = dir.getStepY() == 0 ? random.nextDouble() : 0.5 + dir.getStepY() * 0.6;
+                    double zOffset = dir.getStepZ() == 0 ? random.nextDouble() : 0.5 + dir.getStepZ() * 0.6;
+                    level.addParticle(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, pos.getX() + xOffset, pos.getY() + yOffset, pos.getZ() + zOffset, 0.0, 0.0, 0.0);
                 }
             }
         }

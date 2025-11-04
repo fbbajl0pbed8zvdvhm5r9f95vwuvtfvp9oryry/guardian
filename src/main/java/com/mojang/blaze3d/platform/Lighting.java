@@ -9,6 +9,7 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.dimension.DimensionType;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.system.MemoryStack;
@@ -26,49 +27,51 @@ public class Lighting implements AutoCloseable {
     private final int paddedSize;
 
     public Lighting() {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.paddedSize = Mth.roundToward(UBO_SIZE, gpuDevice.getUniformOffsetAlignment());
-        this.buffer = gpuDevice.createBuffer(() -> "Lighting UBO", 136, this.paddedSize * Lighting.Entry.values().length);
-        Matrix4f matrix4f = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
+        GpuDevice device = RenderSystem.getDevice();
+        this.paddedSize = Mth.roundToward(UBO_SIZE, device.getUniformOffsetAlignment());
+        this.buffer = device.createBuffer(() -> "Lighting UBO", 136, this.paddedSize * Lighting.Entry.values().length);
+        Matrix4f flatPose = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
         this.updateBuffer(
             Lighting.Entry.ITEMS_FLAT,
-            matrix4f.transformDirection(DIFFUSE_LIGHT_0, new Vector3f()),
-            matrix4f.transformDirection(DIFFUSE_LIGHT_1, new Vector3f())
+            flatPose.transformDirection(DIFFUSE_LIGHT_0, new Vector3f()),
+            flatPose.transformDirection(DIFFUSE_LIGHT_1, new Vector3f())
         );
-        Matrix4f matrix4f2 = new Matrix4f()
+        Matrix4f item3DPose = new Matrix4f()
             .scaling(1.0F, -1.0F, 1.0F)
             .rotateYXZ(1.0821041F, 3.2375858F, 0.0F)
             .rotateYXZ((float) (-Math.PI / 8), (float) (Math.PI * 3.0 / 4.0), 0.0F);
         this.updateBuffer(
             Lighting.Entry.ITEMS_3D,
-            matrix4f2.transformDirection(DIFFUSE_LIGHT_0, new Vector3f()),
-            matrix4f2.transformDirection(DIFFUSE_LIGHT_1, new Vector3f())
+            item3DPose.transformDirection(DIFFUSE_LIGHT_0, new Vector3f()),
+            item3DPose.transformDirection(DIFFUSE_LIGHT_1, new Vector3f())
         );
         this.updateBuffer(Lighting.Entry.ENTITY_IN_UI, INVENTORY_DIFFUSE_LIGHT_0, INVENTORY_DIFFUSE_LIGHT_1);
-        Matrix4f matrix4f3 = new Matrix4f();
+        Matrix4f playerSkinPose = new Matrix4f();
         this.updateBuffer(
             Lighting.Entry.PLAYER_SKIN,
-            matrix4f3.transformDirection(INVENTORY_DIFFUSE_LIGHT_0, new Vector3f()),
-            matrix4f3.transformDirection(INVENTORY_DIFFUSE_LIGHT_1, new Vector3f())
+            playerSkinPose.transformDirection(INVENTORY_DIFFUSE_LIGHT_0, new Vector3f()),
+            playerSkinPose.transformDirection(INVENTORY_DIFFUSE_LIGHT_1, new Vector3f())
         );
     }
 
-    public void updateLevel(boolean bl) {
-        if (bl) {
-            this.updateBuffer(Lighting.Entry.LEVEL, NETHER_DIFFUSE_LIGHT_0, NETHER_DIFFUSE_LIGHT_1);
-        } else {
-            this.updateBuffer(Lighting.Entry.LEVEL, DIFFUSE_LIGHT_0, DIFFUSE_LIGHT_1);
+    public void updateLevel(final DimensionType.CardinalLightType type) {
+        switch (type) {
+            case DEFAULT:
+                this.updateBuffer(Lighting.Entry.LEVEL, DIFFUSE_LIGHT_0, DIFFUSE_LIGHT_1);
+                break;
+            case NETHER:
+                this.updateBuffer(Lighting.Entry.LEVEL, NETHER_DIFFUSE_LIGHT_0, NETHER_DIFFUSE_LIGHT_1);
         }
     }
 
-    private void updateBuffer(Lighting.Entry entry, Vector3f vector3f, Vector3f vector3f2) {
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, UBO_SIZE).putVec3(vector3f).putVec3(vector3f2).get();
+    private void updateBuffer(final Lighting.Entry entry, final Vector3f light0, final Vector3f light1) {
+        try (MemoryStack stack = MemoryStack.stackPush()) {
+            ByteBuffer byteBuffer = Std140Builder.onStack(stack, UBO_SIZE).putVec3(light0).putVec3(light1).get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(entry.ordinal() * this.paddedSize, this.paddedSize), byteBuffer);
         }
     }
 
-    public void setupFor(Lighting.Entry entry) {
+    public void setupFor(final Lighting.Entry entry) {
         RenderSystem.setShaderLights(this.buffer.slice(entry.ordinal() * this.paddedSize, UBO_SIZE));
     }
 

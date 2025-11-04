@@ -20,42 +20,42 @@ import org.jspecify.annotations.Nullable;
 public class SpawnerBlockEntity extends BlockEntity implements Spawner {
     private final BaseSpawner spawner = new BaseSpawner() {
         @Override
-        public void broadcastEvent(Level level, BlockPos blockPos, int i) {
-            level.blockEvent(blockPos, Blocks.SPAWNER, i, 0);
+        public void broadcastEvent(final Level level, final BlockPos pos, final int id) {
+            level.blockEvent(pos, Blocks.SPAWNER, id, 0);
         }
 
         @Override
-        public void setNextSpawnData(@Nullable Level level, BlockPos blockPos, SpawnData spawnData) {
-            super.setNextSpawnData(level, blockPos, spawnData);
+        public void setNextSpawnData(final @Nullable Level level, final BlockPos pos, final SpawnData nextSpawnData) {
+            super.setNextSpawnData(level, pos, nextSpawnData);
             if (level != null) {
-                BlockState blockState = level.getBlockState(blockPos);
-                level.sendBlockUpdated(blockPos, blockState, blockState, 260);
+                BlockState state = level.getBlockState(pos);
+                level.sendBlockUpdated(pos, state, state, 260);
             }
         }
     };
 
-    public SpawnerBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.MOB_SPAWNER, blockPos, blockState);
+    public SpawnerBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.MOB_SPAWNER, worldPosition, blockState);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.spawner.load(this.level, this.worldPosition, valueInput);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.spawner.load(this.level, this.worldPosition, input);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        this.spawner.save(valueOutput);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        this.spawner.save(output);
     }
 
-    public static void clientTick(Level level, BlockPos blockPos, BlockState blockState, SpawnerBlockEntity spawnerBlockEntity) {
-        spawnerBlockEntity.spawner.clientTick(level, blockPos);
+    public static void clientTick(final Level level, final BlockPos pos, final BlockState state, final SpawnerBlockEntity entity) {
+        entity.spawner.clientTick(level, pos);
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, SpawnerBlockEntity spawnerBlockEntity) {
-        spawnerBlockEntity.spawner.serverTick((ServerLevel)level, blockPos);
+    public static void serverTick(final Level level, final BlockPos pos, final BlockState state, final SpawnerBlockEntity entity) {
+        entity.spawner.serverTick((ServerLevel)level, pos);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -63,20 +63,20 @@ public class SpawnerBlockEntity extends BlockEntity implements Spawner {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag compoundTag = this.saveCustomOnly(provider);
-        compoundTag.remove("SpawnPotentials");
-        return compoundTag;
+    public CompoundTag getUpdateTag(final HolderLookup.Provider registries) {
+        CompoundTag tag = this.saveCustomOnly(registries);
+        tag.remove("SpawnPotentials");
+        return tag;
     }
 
     @Override
-    public boolean triggerEvent(int i, int j) {
-        return this.spawner.onEventTriggered(this.level, i) ? true : super.triggerEvent(i, j);
+    public boolean triggerEvent(final int b0, final int b1) {
+        return this.spawner.onEventTriggered(this.level, b0) ? true : super.triggerEvent(b0, b1);
     }
 
     @Override
-    public void setEntityId(EntityType<?> entityType, RandomSource randomSource) {
-        this.spawner.setEntityId(entityType, this.level, randomSource, this.worldPosition);
+    public void setEntityId(final EntityType<?> type, final RandomSource random) {
+        this.spawner.setEntityId(type, this.level, random, this.worldPosition);
         this.setChanged();
     }
 

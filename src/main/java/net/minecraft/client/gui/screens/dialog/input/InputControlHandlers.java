@@ -36,20 +36,20 @@ public class InputControlHandlers {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<MapCodec<? extends InputControl>, InputControlHandler<?>> HANDLERS = new HashMap<>();
 
-    private static <T extends InputControl> void register(MapCodec<T> mapCodec, InputControlHandler<? super T> inputControlHandler) {
-        HANDLERS.put(mapCodec, inputControlHandler);
+    private static <T extends InputControl> void register(final MapCodec<T> type, final InputControlHandler<? super T> handler) {
+        HANDLERS.put(type, handler);
     }
 
-    private static <T extends InputControl> @Nullable InputControlHandler<T> get(T inputControl) {
+    private static <T extends InputControl> @Nullable InputControlHandler<T> get(final T inputControl) {
         return (InputControlHandler<T>)HANDLERS.get(inputControl.mapCodec());
     }
 
-    public static <T extends InputControl> void createHandler(T inputControl, Screen screen, InputControlHandler.Output output) {
-        InputControlHandler<T> inputControlHandler = get(inputControl);
-        if (inputControlHandler == null) {
+    public static <T extends InputControl> void createHandler(final T inputControl, final Screen screen, final InputControlHandler.Output outputConsumer) {
+        InputControlHandler<T> handler = get(inputControl);
+        if (handler == null) {
             LOGGER.warn("Unrecognized input control {}", inputControl);
         } else {
-            inputControlHandler.addControl(inputControl, screen, output);
+            handler.addControl(inputControl, screen, outputConsumer);
         }
     }
 
@@ -61,49 +61,49 @@ public class InputControlHandlers {
     }
 
     @Environment(EnvType.CLIENT)
-    static class BooleanHandler implements InputControlHandler<BooleanInput> {
-        public void addControl(final BooleanInput booleanInput, Screen screen, InputControlHandler.Output output) {
+    private static class BooleanHandler implements InputControlHandler<BooleanInput> {
+        public void addControl(final BooleanInput input, final Screen screen, final InputControlHandler.Output output) {
             Font font = screen.getFont();
-            final Checkbox checkbox = Checkbox.builder(booleanInput.label(), font).selected(booleanInput.initial()).build();
-            output.accept(checkbox, new Action.ValueGetter() {
+            final Checkbox control = Checkbox.builder(input.label(), font).selected(input.initial()).build();
+            output.accept(control, new Action.ValueGetter() {
                 @Override
                 public String asTemplateSubstitution() {
-                    return checkbox.selected() ? booleanInput.onTrue() : booleanInput.onFalse();
+                    return control.selected() ? input.onTrue() : input.onFalse();
                 }
 
                 @Override
                 public Tag asTag() {
-                    return ByteTag.valueOf(checkbox.selected());
+                    return ByteTag.valueOf(control.selected());
                 }
             });
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class NumberRangeHandler implements InputControlHandler<NumberRangeInput> {
-        public void addControl(NumberRangeInput numberRangeInput, Screen screen, InputControlHandler.Output output) {
-            float f = numberRangeInput.rangeInfo().initialSliderValue();
-            final InputControlHandlers.NumberRangeHandler.SliderImpl sliderImpl = new InputControlHandlers.NumberRangeHandler.SliderImpl(numberRangeInput, f);
-            output.accept(sliderImpl, new Action.ValueGetter() {
+    private static class NumberRangeHandler implements InputControlHandler<NumberRangeInput> {
+        public void addControl(final NumberRangeInput input, final Screen screen, final InputControlHandler.Output output) {
+            float initialValue = input.rangeInfo().initialSliderValue();
+            final InputControlHandlers.NumberRangeHandler.SliderImpl control = new InputControlHandlers.NumberRangeHandler.SliderImpl(input, initialValue);
+            output.accept(control, new Action.ValueGetter() {
                 @Override
                 public String asTemplateSubstitution() {
-                    return sliderImpl.stringValueToSend();
+                    return control.stringValueToSend();
                 }
 
                 @Override
                 public Tag asTag() {
-                    return FloatTag.valueOf(sliderImpl.floatValueToSend());
+                    return FloatTag.valueOf(control.floatValueToSend());
                 }
             });
         }
 
         @Environment(EnvType.CLIENT)
-        static class SliderImpl extends AbstractSliderButton {
+        private static class SliderImpl extends AbstractSliderButton {
             private final NumberRangeInput input;
 
-            SliderImpl(NumberRangeInput numberRangeInput, double d) {
-                super(0, 0, numberRangeInput.width(), 20, computeMessage(numberRangeInput, d), d);
-                this.input = numberRangeInput;
+            private SliderImpl(final NumberRangeInput input, final double initialSliderValue) {
+                super(0, 0, input.width(), 20, computeMessage(input, initialSliderValue), initialSliderValue);
+                this.input = input;
             }
 
             @Override
@@ -123,73 +123,73 @@ public class InputControlHandlers {
                 return scaledValue(this.input, this.value);
             }
 
-            private static float scaledValue(NumberRangeInput numberRangeInput, double d) {
-                return numberRangeInput.rangeInfo().computeScaledValue((float)d);
+            private static float scaledValue(final NumberRangeInput input, final double sliderValue) {
+                return input.rangeInfo().computeScaledValue((float)sliderValue);
             }
 
-            private static String sliderValueToString(NumberRangeInput numberRangeInput, double d) {
-                return valueToString(scaledValue(numberRangeInput, d));
+            private static String sliderValueToString(final NumberRangeInput input, final double sliderValue) {
+                return valueToString(scaledValue(input, sliderValue));
             }
 
-            private static Component computeMessage(NumberRangeInput numberRangeInput, double d) {
-                return numberRangeInput.computeLabel(sliderValueToString(numberRangeInput, d));
+            private static Component computeMessage(final NumberRangeInput input, final double sliderValue) {
+                return input.computeLabel(sliderValueToString(input, sliderValue));
             }
 
-            private static String valueToString(float f) {
-                int i = (int)f;
-                return i == f ? Integer.toString(i) : Float.toString(f);
+            private static String valueToString(final float v) {
+                int intV = (int)v;
+                return intV == v ? Integer.toString(intV) : Float.toString(v);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class SingleOptionHandler implements InputControlHandler<SingleOptionInput> {
-        public void addControl(SingleOptionInput singleOptionInput, Screen screen, InputControlHandler.Output output) {
-            SingleOptionInput.Entry entry = singleOptionInput.initial().orElse(singleOptionInput.entries().getFirst());
-            CycleButton.Builder<SingleOptionInput.Entry> builder = CycleButton.builder(SingleOptionInput.Entry::displayOrDefault, entry)
-                .withValues(singleOptionInput.entries())
-                .displayOnlyValue(!singleOptionInput.labelVisible());
-            CycleButton<SingleOptionInput.Entry> cycleButton = builder.create(0, 0, singleOptionInput.width(), 20, singleOptionInput.label());
-            output.accept(cycleButton, Action.ValueGetter.of(() -> cycleButton.getValue().id()));
+    private static class SingleOptionHandler implements InputControlHandler<SingleOptionInput> {
+        public void addControl(final SingleOptionInput input, final Screen screen, final InputControlHandler.Output output) {
+            SingleOptionInput.Entry initial = input.initial().orElse(input.entries().getFirst());
+            CycleButton.Builder<SingleOptionInput.Entry> controlBuilder = CycleButton.builder(SingleOptionInput.Entry::displayOrDefault, initial)
+                .withValues(input.entries())
+                .displayOnlyValue(!input.labelVisible());
+            CycleButton<SingleOptionInput.Entry> control = controlBuilder.create(0, 0, input.width(), 20, input.label());
+            output.accept(control, Action.ValueGetter.of(() -> control.getValue().id()));
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class TextInputHandler implements InputControlHandler<TextInput> {
-        public void addControl(TextInput textInput, Screen screen, InputControlHandler.Output output) {
+    private static class TextInputHandler implements InputControlHandler<TextInput> {
+        public void addControl(final TextInput input, final Screen screen, final InputControlHandler.Output output) {
             Font font = screen.getFont();
-            LayoutElement layoutElement;
-            final Supplier<String> supplier;
-            if (textInput.multiline().isPresent()) {
-                TextInput.MultilineOptions multilineOptions = textInput.multiline().get();
-                int i = multilineOptions.height().orElseGet(() -> {
-                    int ix = multilineOptions.maxLines().orElse(4);
-                    return Math.min(9 * ix + 8, 512);
+            LayoutElement control;
+            final Supplier<String> getter;
+            if (input.multiline().isPresent()) {
+                TextInput.MultilineOptions multiline = input.multiline().get();
+                int computedHeight = multiline.height().orElseGet(() -> {
+                    int lineCountToFit = multiline.maxLines().orElse(4);
+                    return Math.min(9 * lineCountToFit + 8, 512);
                 });
-                MultiLineEditBox multiLineEditBox = MultiLineEditBox.builder().build(font, textInput.width(), i, CommonComponents.EMPTY);
-                multiLineEditBox.setCharacterLimit(textInput.maxLength());
-                multilineOptions.maxLines().ifPresent(multiLineEditBox::setLineLimit);
-                multiLineEditBox.setValue(textInput.initial());
-                layoutElement = multiLineEditBox;
-                supplier = multiLineEditBox::getValue;
+                MultiLineEditBox editBox = MultiLineEditBox.builder().build(font, input.width(), computedHeight, CommonComponents.EMPTY);
+                editBox.setCharacterLimit(input.maxLength());
+                multiline.maxLines().ifPresent(editBox::setLineLimit);
+                editBox.setValue(input.initial());
+                control = editBox;
+                getter = editBox::getValue;
             } else {
-                EditBox editBox = new EditBox(font, textInput.width(), 20, textInput.label());
-                editBox.setMaxLength(textInput.maxLength());
-                editBox.setValue(textInput.initial());
-                layoutElement = editBox;
-                supplier = editBox::getValue;
+                EditBox editBox = new EditBox(font, input.width(), 20, input.label());
+                editBox.setMaxLength(input.maxLength());
+                editBox.setValue(input.initial());
+                control = editBox;
+                getter = editBox::getValue;
             }
 
-            LayoutElement layoutElement3 = textInput.labelVisible() ? CommonLayouts.labeledElement(font, layoutElement, textInput.label()) : layoutElement;
-            output.accept(layoutElement3, new Action.ValueGetter() {
+            LayoutElement wrappedControl = input.labelVisible() ? CommonLayouts.labeledElement(font, control, input.label()) : control;
+            output.accept(wrappedControl, new Action.ValueGetter() {
                 @Override
                 public String asTemplateSubstitution() {
-                    return StringTag.escapeWithoutQuotes(supplier.get());
+                    return StringTag.escapeWithoutQuotes(getter.get());
                 }
 
                 @Override
                 public Tag asTag() {
-                    return StringTag.valueOf(supplier.get());
+                    return StringTag.valueOf(getter.get());
                 }
             });
         }

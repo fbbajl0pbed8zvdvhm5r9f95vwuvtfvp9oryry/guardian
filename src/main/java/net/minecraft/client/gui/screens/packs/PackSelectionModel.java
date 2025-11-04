@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -21,37 +21,37 @@ import net.minecraft.server.packs.repository.PackSource;
 @Environment(EnvType.CLIENT)
 public class PackSelectionModel {
     private final PackRepository repository;
-    final List<Pack> selected;
-    final List<Pack> unselected;
-    final Function<Pack, ResourceLocation> iconGetter;
-    final Consumer<PackSelectionModel.EntryBase> onListChanged;
+    private final List<Pack> selected;
+    private final List<Pack> unselected;
+    private final Function<Pack, Identifier> iconGetter;
+    private final Consumer<PackSelectionModel.EntryBase> onListChanged;
     private final Consumer<PackRepository> output;
 
     public PackSelectionModel(
-        Consumer<PackSelectionModel.EntryBase> consumer,
-        Function<Pack, ResourceLocation> function,
-        PackRepository packRepository,
-        Consumer<PackRepository> consumer2
+        final Consumer<PackSelectionModel.EntryBase> onListChanged,
+        final Function<Pack, Identifier> iconGetter,
+        final PackRepository repository,
+        final Consumer<PackRepository> output
     ) {
-        this.onListChanged = consumer;
-        this.iconGetter = function;
-        this.repository = packRepository;
-        this.selected = Lists.newArrayList(packRepository.getSelectedPacks());
+        this.onListChanged = onListChanged;
+        this.iconGetter = iconGetter;
+        this.repository = repository;
+        this.selected = Lists.newArrayList(repository.getSelectedPacks());
         Collections.reverse(this.selected);
-        this.unselected = Lists.newArrayList(packRepository.getAvailablePacks());
+        this.unselected = Lists.newArrayList(repository.getAvailablePacks());
         this.unselected.removeAll(this.selected);
-        this.output = consumer2;
+        this.output = output;
     }
 
     public Stream<PackSelectionModel.Entry> getUnselected() {
-        return this.unselected.stream().map(pack -> new PackSelectionModel.UnselectedPackEntry(pack));
+        return this.unselected.stream().map(x$0 -> new PackSelectionModel.UnselectedPackEntry(x$0));
     }
 
     public Stream<PackSelectionModel.Entry> getSelected() {
-        return this.selected.stream().map(pack -> new PackSelectionModel.SelectedPackEntry(pack));
+        return this.selected.stream().map(x$0 -> new PackSelectionModel.SelectedPackEntry(x$0));
     }
 
-    void updateRepoSelectedList() {
+    private void updateRepoSelectedList() {
         this.repository.setSelected(Lists.reverse(this.selected).stream().map(Pack::getId).collect(ImmutableList.toImmutableList()));
     }
 
@@ -70,7 +70,7 @@ public class PackSelectionModel {
 
     @Environment(EnvType.CLIENT)
     public interface Entry {
-        ResourceLocation getIconTexture();
+        Identifier getIconTexture();
 
         PackCompatibility getCompatibility();
 
@@ -126,7 +126,7 @@ public class PackSelectionModel {
         protected abstract List<Pack> getOtherList();
 
         @Override
-        public ResourceLocation getIconTexture() {
+        public Identifier getIconTexture() {
             return PackSelectionModel.this.iconGetter.apply(this.pack);
         }
 
@@ -175,24 +175,24 @@ public class PackSelectionModel {
 
         private void updateHighContrastOptionInstance() {
             if (this.pack.getId().equals("high_contrast")) {
-                OptionInstance<Boolean> optionInstance = Minecraft.getInstance().options.highContrast();
-                optionInstance.set(!optionInstance.get());
+                OptionInstance<Boolean> highContrastMode = Minecraft.getInstance().options.highContrast();
+                highContrastMode.set(!highContrastMode.get());
             }
         }
 
-        protected void move(int i) {
+        protected void move(final int direction) {
             List<Pack> list = this.getSelfList();
-            int j = list.indexOf(this.pack);
-            list.remove(j);
-            list.add(j + i, this.pack);
+            int currentPos = list.indexOf(this.pack);
+            list.remove(currentPos);
+            list.add(currentPos + direction, this.pack);
             PackSelectionModel.this.onListChanged.accept(this);
         }
 
         @Override
         public boolean canMoveUp() {
             List<Pack> list = this.getSelfList();
-            int i = list.indexOf(this.pack);
-            return i > 0 && !list.get(i - 1).isFixedPosition();
+            int index = list.indexOf(this.pack);
+            return index > 0 && !list.get(index - 1).isFixedPosition();
         }
 
         @Override
@@ -203,8 +203,8 @@ public class PackSelectionModel {
         @Override
         public boolean canMoveDown() {
             List<Pack> list = this.getSelfList();
-            int i = list.indexOf(this.pack);
-            return i >= 0 && i < list.size() - 1 && !list.get(i + 1).isFixedPosition();
+            int index = list.indexOf(this.pack);
+            return index >= 0 && index < list.size() - 1 && !list.get(index + 1).isFixedPosition();
         }
 
         @Override
@@ -214,7 +214,7 @@ public class PackSelectionModel {
     }
 
     @Environment(EnvType.CLIENT)
-    class SelectedPackEntry extends PackSelectionModel.EntryBase {
+    private class SelectedPackEntry extends PackSelectionModel.EntryBase {
         public SelectedPackEntry(final Pack pack) {
             super(pack);
         }
@@ -245,7 +245,7 @@ public class PackSelectionModel {
     }
 
     @Environment(EnvType.CLIENT)
-    class UnselectedPackEntry extends PackSelectionModel.EntryBase {
+    private class UnselectedPackEntry extends PackSelectionModel.EntryBase {
         public UnselectedPackEntry(final Pack pack) {
             super(pack);
         }

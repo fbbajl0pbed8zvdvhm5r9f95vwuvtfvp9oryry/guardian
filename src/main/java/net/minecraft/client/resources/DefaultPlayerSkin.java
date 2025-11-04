@@ -5,7 +5,7 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
@@ -32,7 +32,7 @@ public class DefaultPlayerSkin {
         create("entity/player/wide/zuri", PlayerModelType.WIDE)
     };
 
-    public static ResourceLocation getDefaultTexture() {
+    public static Identifier getDefaultTexture() {
         return getDefaultSkin().body().texturePath();
     }
 
@@ -40,16 +40,16 @@ public class DefaultPlayerSkin {
         return DEFAULT_SKINS[6];
     }
 
-    public static PlayerSkin get(UUID uUID) {
-        return DEFAULT_SKINS[Math.floorMod(uUID.hashCode(), DEFAULT_SKINS.length)];
+    public static PlayerSkin get(final UUID profileId) {
+        return DEFAULT_SKINS[Math.floorMod(profileId.hashCode(), DEFAULT_SKINS.length)];
     }
 
-    public static PlayerSkin get(GameProfile gameProfile) {
-        return get(gameProfile.id());
+    public static PlayerSkin get(final GameProfile profile) {
+        return get(profile.id());
     }
 
-    private static PlayerSkin create(String string, PlayerModelType playerModelType) {
-        return new PlayerSkin(new ClientAsset.ResourceTexture(ResourceLocation.withDefaultNamespace(string)), null, null, playerModelType, true);
+    private static PlayerSkin create(final String body, final PlayerModelType model) {
+        return new PlayerSkin(new ClientAsset.ResourceTexture(Identifier.withDefaultNamespace(body)), null, null, model, true);
     }
 }
 

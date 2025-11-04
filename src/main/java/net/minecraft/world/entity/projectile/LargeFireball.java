@@ -18,47 +18,47 @@ public class LargeFireball extends Fireball {
     private static final byte DEFAULT_EXPLOSION_POWER = 1;
     private int explosionPower = 1;
 
-    public LargeFireball(EntityType<? extends LargeFireball> entityType, Level level) {
-        super(entityType, level);
+    public LargeFireball(final EntityType<? extends LargeFireball> type, final Level level) {
+        super(type, level);
     }
 
-    public LargeFireball(Level level, LivingEntity livingEntity, Vec3 vec3, int i) {
-        super(EntityType.FIREBALL, livingEntity, vec3, level);
-        this.explosionPower = i;
+    public LargeFireball(final Level level, final LivingEntity mob, final Vec3 direction, final int explosionPower) {
+        super(EntityType.FIREBALL, mob, direction, level);
+        this.explosionPower = explosionPower;
     }
 
     @Override
-    protected void onHit(HitResult hitResult) {
+    protected void onHit(final HitResult hitResult) {
         super.onHit(hitResult);
         if (this.level() instanceof ServerLevel serverLevel) {
-            boolean bl = serverLevel.getGameRules().get(GameRules.MOB_GRIEFING);
-            this.level().explode(this, this.getX(), this.getY(), this.getZ(), this.explosionPower, bl, Level.ExplosionInteraction.MOB);
+            boolean grief = serverLevel.getGameRules().get(GameRules.MOB_GRIEFING);
+            this.level().explode(this, this.getX(), this.getY(), this.getZ(), this.explosionPower, grief, Level.ExplosionInteraction.MOB);
             this.discard();
         }
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
+    protected void onHitEntity(final EntityHitResult hitResult) {
+        super.onHitEntity(hitResult);
         if (this.level() instanceof ServerLevel serverLevel) {
-            Entity entity = entityHitResult.getEntity();
-            Entity entity2 = this.getOwner();
-            DamageSource damageSource = this.damageSources().fireball(this, entity2);
+            Entity entity = hitResult.getEntity();
+            Entity owner = this.getOwner();
+            DamageSource damageSource = this.damageSources().fireball(this, owner);
             entity.hurtServer(serverLevel, damageSource, 6.0F);
             EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
         }
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putByte("ExplosionPower", (byte)this.explosionPower);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putByte("ExplosionPower", (byte)this.explosionPower);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.explosionPower = valueInput.getByteOr("ExplosionPower", (byte)1);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.explosionPower = input.getByteOr("ExplosionPower", (byte)1);
     }
 }
 

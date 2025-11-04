@@ -25,42 +25,44 @@ public class Pack {
     private final PackSelectionConfig selectionConfig;
 
     public static @Nullable Pack readMetaAndCreate(
-        PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, PackType packType, PackSelectionConfig packSelectionConfig
+        final PackLocationInfo location, final Pack.ResourcesSupplier resources, final PackType packType, final PackSelectionConfig selectionConfig
     ) {
-        PackFormat packFormat = SharedConstants.getCurrentVersion().packVersion(packType);
-        Pack.Metadata metadata = readPackMetadata(packLocationInfo, resourcesSupplier, packFormat, packType);
-        return metadata != null ? new Pack(packLocationInfo, resourcesSupplier, metadata, packSelectionConfig) : null;
+        PackFormat currentPackVersion = SharedConstants.getCurrentVersion().packVersion(packType);
+        Pack.Metadata meta = readPackMetadata(location, resources, currentPackVersion, packType);
+        return meta != null ? new Pack(location, resources, meta, selectionConfig) : null;
     }
 
-    public Pack(PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, Pack.Metadata metadata, PackSelectionConfig packSelectionConfig) {
-        this.location = packLocationInfo;
-        this.resources = resourcesSupplier;
+    public Pack(
+        final PackLocationInfo location, final Pack.ResourcesSupplier resources, final Pack.Metadata metadata, final PackSelectionConfig selectionConfig
+    ) {
+        this.location = location;
+        this.resources = resources;
         this.metadata = metadata;
-        this.selectionConfig = packSelectionConfig;
+        this.selectionConfig = selectionConfig;
     }
 
     public static Pack.@Nullable Metadata readPackMetadata(
-        PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, PackFormat packFormat, PackType packType
+        final PackLocationInfo location, final Pack.ResourcesSupplier resources, final PackFormat currentPackVersion, final PackType type
     ) {
-        try (PackResources packResources = resourcesSupplier.openPrimary(packLocationInfo)) {
-            PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.forPackType(packType));
-            if (packMetadataSection == null) {
-                packMetadataSection = packResources.getMetadataSection(PackMetadataSection.FALLBACK_TYPE);
+        try (PackResources pack = resources.openPrimary(location)) {
+            PackMetadataSection meta = pack.getMetadataSection(PackMetadataSection.forPackType(type));
+            if (meta == null) {
+                meta = pack.getMetadataSection(PackMetadataSection.FALLBACK_TYPE);
             }
 
-            if (packMetadataSection == null) {
-                LOGGER.warn("Missing metadata in pack {}", packLocationInfo.id());
+            if (meta == null) {
+                LOGGER.warn("Missing metadata in pack {}", location.id());
                 return null;
             } else {
-                FeatureFlagsMetadataSection featureFlagsMetadataSection = packResources.getMetadataSection(FeatureFlagsMetadataSection.TYPE);
-                FeatureFlagSet featureFlagSet = featureFlagsMetadataSection != null ? featureFlagsMetadataSection.flags() : FeatureFlagSet.of();
-                PackCompatibility packCompatibility = PackCompatibility.forVersion(packMetadataSection.supportedFormats(), packFormat);
-                OverlayMetadataSection overlayMetadataSection = packResources.getMetadataSection(OverlayMetadataSection.forPackType(packType));
-                List<String> list = overlayMetadataSection != null ? overlayMetadataSection.overlaysForVersion(packFormat) : List.of();
-                return new Pack.Metadata(packMetadataSection.description(), packCompatibility, featureFlagSet, list);
+                FeatureFlagsMetadataSection featureFlagMeta = pack.getMetadataSection(FeatureFlagsMetadataSection.TYPE);
+                FeatureFlagSet requiredFlags = featureFlagMeta != null ? featureFlagMeta.flags() : FeatureFlagSet.of();
+                PackCompatibility packCompatibility = PackCompatibility.forVersion(meta.supportedFormats(), currentPackVersion);
+                OverlayMetadataSection overlays = pack.getMetadataSection(OverlayMetadataSection.forPackType(type));
+                List<String> overlaySet = overlays != null ? overlays.overlaysForVersion(currentPackVersion) : List.of();
+                return new Pack.Metadata(meta.description(), packCompatibility, requiredFlags, overlaySet);
             }
-        } catch (Exception exception) {
-            LOGGER.warn("Failed to read pack {} metadata", packLocationInfo.id(), exception);
+        } catch (Exception e) {
+            LOGGER.warn("Failed to read pack {} metadata", location.id(), e);
             return null;
         }
     }
@@ -77,8 +79,8 @@ public class Pack {
         return this.metadata.description();
     }
 
-    public Component getChatLink(boolean bl) {
-        return this.location.createChatLink(bl, this.metadata.description);
+    public Component getChatLink(final boolean enabled) {
+        return this.location.createChatLink(enabled, this.metadata.description);
     }
 
     public PackCompatibility getCompatibility() {
@@ -118,11 +120,11 @@ public class Pack {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
         } else {
-            return !(object instanceof Pack pack) ? false : this.location.equals(pack.location);
+            return !(o instanceof Pack that) ? false : this.location.equals(that.location);
         }
     }
 
@@ -138,30 +140,30 @@ public class Pack {
         TOP,
         BOTTOM;
 
-        public <T> int insert(List<T> list, T object, Function<T, PackSelectionConfig> function, boolean bl) {
-            Pack.Position position = bl ? this.opposite() : this;
-            if (position == BOTTOM) {
-                int i;
-                for (i = 0; i < list.size(); i++) {
-                    PackSelectionConfig packSelectionConfig = function.apply(list.get(i));
-                    if (!packSelectionConfig.fixedPosition() || packSelectionConfig.defaultPosition() != this) {
+        public <T> int insert(final List<T> list, final T value, final Function<T, PackSelectionConfig> converter, final boolean reverse) {
+            Pack.Position self = reverse ? this.opposite() : this;
+            if (self == BOTTOM) {
+                int index;
+                for (index = 0; index < list.size(); index++) {
+                    PackSelectionConfig pack = converter.apply(list.get(index));
+                    if (!pack.fixedPosition() || pack.defaultPosition() != this) {
                         break;
                     }
                 }
 
-                list.add(i, object);
-                return i;
+                list.add(index, value);
+                return index;
             } else {
-                int j;
-                for (j = list.size() - 1; j >= 0; j--) {
-                    PackSelectionConfig packSelectionConfig2 = function.apply(list.get(j));
-                    if (!packSelectionConfig2.fixedPosition() || packSelectionConfig2.defaultPosition() != this) {
+                int index;
+                for (index = list.size() - 1; index >= 0; index--) {
+                    PackSelectionConfig pack = converter.apply(list.get(index));
+                    if (!pack.fixedPosition() || pack.defaultPosition() != this) {
                         break;
                     }
                 }
 
-                list.add(j + 1, object);
-                return j + 1;
+                list.add(index + 1, value);
+                return index + 1;
             }
         }
 
@@ -171,9 +173,9 @@ public class Pack {
     }
 
     public interface ResourcesSupplier {
-        PackResources openPrimary(PackLocationInfo packLocationInfo);
+        PackResources openPrimary(PackLocationInfo location);
 
-        PackResources openFull(PackLocationInfo packLocationInfo, Pack.Metadata metadata);
+        PackResources openFull(PackLocationInfo location, Pack.Metadata metadata);
     }
 }
 

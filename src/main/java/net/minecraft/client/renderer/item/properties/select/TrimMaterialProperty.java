@@ -23,10 +23,14 @@ public record TrimMaterialProperty() implements SelectItemModelProperty<Resource
     );
 
     public @Nullable ResourceKey<TrimMaterial> get(
-        ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i, ItemDisplayContext itemDisplayContext
+        final ItemStack itemStack,
+        final @Nullable ClientLevel level,
+        final @Nullable LivingEntity owner,
+        final int seed,
+        final ItemDisplayContext displayContext
     ) {
-        ArmorTrim armorTrim = itemStack.get(DataComponents.TRIM);
-        return armorTrim == null ? null : armorTrim.material().unwrapKey().orElse(null);
+        ArmorTrim trim = itemStack.get(DataComponents.TRIM);
+        return trim == null ? null : trim.material().unwrapKey().orElse(null);
     }
 
     @Override

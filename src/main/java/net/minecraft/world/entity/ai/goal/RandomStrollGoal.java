@@ -17,19 +17,19 @@ public class RandomStrollGoal extends Goal {
     protected boolean forceTrigger;
     private final boolean checkNoActionTime;
 
-    public RandomStrollGoal(PathfinderMob pathfinderMob, double d) {
-        this(pathfinderMob, d, 120);
+    public RandomStrollGoal(final PathfinderMob mob, final double speedModifier) {
+        this(mob, speedModifier, 120);
     }
 
-    public RandomStrollGoal(PathfinderMob pathfinderMob, double d, int i) {
-        this(pathfinderMob, d, i, true);
+    public RandomStrollGoal(final PathfinderMob mob, final double speedModifier, final int interval) {
+        this(mob, speedModifier, interval, true);
     }
 
-    public RandomStrollGoal(PathfinderMob pathfinderMob, double d, int i, boolean bl) {
-        this.mob = pathfinderMob;
-        this.speedModifier = d;
-        this.interval = i;
-        this.checkNoActionTime = bl;
+    public RandomStrollGoal(final PathfinderMob mob, final double speedModifier, final int interval, final boolean checkNoActionTime) {
+        this.mob = mob;
+        this.speedModifier = speedModifier;
+        this.interval = interval;
+        this.checkNoActionTime = checkNoActionTime;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE));
     }
 
@@ -49,14 +49,14 @@ public class RandomStrollGoal extends Goal {
             }
         }
 
-        Vec3 vec3 = this.getPosition();
-        if (vec3 == null) {
+        Vec3 pos = this.getPosition();
+        if (pos == null) {
             return false;
         }
 
-        this.wantedX = vec3.x;
-        this.wantedY = vec3.y;
-        this.wantedZ = vec3.z;
+        this.wantedX = pos.x;
+        this.wantedY = pos.y;
+        this.wantedZ = pos.z;
         this.forceTrigger = false;
         return true;
     }
@@ -85,8 +85,8 @@ public class RandomStrollGoal extends Goal {
         this.forceTrigger = true;
     }
 
-    public void setInterval(int i) {
-        this.interval = i;
+    public void setInterval(final int interval) {
+        this.interval = interval;
     }
 }
 

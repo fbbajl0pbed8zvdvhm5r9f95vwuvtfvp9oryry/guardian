@@ -14,21 +14,18 @@ public enum PlayerModelType implements StringRepresentable {
     WIDE("wide", "default");
 
     public static final Codec<PlayerModelType> CODEC = StringRepresentable.fromEnum(PlayerModelType::values);
-    private static final Function<String, PlayerModelType> NAME_LOOKUP = StringRepresentable.createNameLookup(
-        values(), playerModelType -> playerModelType.legacyServicesId
-    );
-    public static final StreamCodec<ByteBuf, PlayerModelType> STREAM_CODEC = ByteBufCodecs.BOOL
-        .map(boolean_ -> boolean_ ? SLIM : WIDE, playerModelType -> playerModelType == SLIM);
+    private static final Function<String, PlayerModelType> NAME_LOOKUP = StringRepresentable.createNameLookup(values(), e -> e.legacyServicesId);
+    public static final StreamCodec<ByteBuf, PlayerModelType> STREAM_CODEC = ByteBufCodecs.BOOL.map(slim -> slim ? SLIM : WIDE, type -> type == SLIM);
     private final String id;
     private final String legacyServicesId;
 
-    PlayerModelType(final String string, final String string2) {
-        this.id = string;
-        this.legacyServicesId = string2;
+    PlayerModelType(final String id, final String legacyServicesId) {
+        this.id = id;
+        this.legacyServicesId = legacyServicesId;
     }
 
-    public static PlayerModelType byLegacyServicesName(@Nullable String string) {
-        return Objects.requireNonNullElse(NAME_LOOKUP.apply(string), WIDE);
+    public static PlayerModelType byLegacyServicesName(final @Nullable String name) {
+        return Objects.requireNonNullElse(NAME_LOOKUP.apply(name), WIDE);
     }
 
     @Override

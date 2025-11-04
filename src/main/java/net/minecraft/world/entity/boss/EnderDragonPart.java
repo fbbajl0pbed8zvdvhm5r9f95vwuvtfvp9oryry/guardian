@@ -20,24 +20,24 @@ public class EnderDragonPart extends Entity {
     public final String name;
     private final EntityDimensions size;
 
-    public EnderDragonPart(EnderDragon enderDragon, String string, float f, float g) {
-        super(enderDragon.getType(), enderDragon.level());
-        this.size = EntityDimensions.scalable(f, g);
+    public EnderDragonPart(final EnderDragon parentMob, final String name, final float w, final float h) {
+        super(parentMob.getType(), parentMob.level());
+        this.size = EntityDimensions.scalable(w, h);
         this.refreshDimensions();
-        this.parentMob = enderDragon;
-        this.name = string;
+        this.parentMob = parentMob;
+        this.name = name;
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
+    protected void readAdditionalSaveData(final ValueInput input) {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(final ValueOutput output) {
     }
 
     @Override
@@ -51,22 +51,22 @@ public class EnderDragonPart extends Entity {
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        return this.isInvulnerableToBase(damageSource) ? false : this.parentMob.hurt(serverLevel, this, damageSource, f);
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        return this.isInvulnerableToBase(source) ? false : this.parentMob.hurt(level, this, source, damage);
     }
 
     @Override
-    public boolean is(Entity entity) {
-        return this == entity || this.parentMob == entity;
+    public boolean is(final Entity other) {
+        return this == other || this.parentMob == other;
     }
 
     @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
+    public Packet<ClientGamePacketListener> getAddEntityPacket(final ServerEntity serverEntity) {
         throw new UnsupportedOperationException();
     }
 
     @Override
-    public EntityDimensions getDimensions(Pose pose) {
+    public EntityDimensions getDimensions(final Pose pose) {
         return this.size;
     }
 

@@ -13,24 +13,22 @@ public enum PermissionLevel implements StringRepresentable {
     OWNERS("owners", 4);
 
     public static final Codec<PermissionLevel> CODEC = StringRepresentable.fromEnum(PermissionLevel::values);
-    private static final IntFunction<PermissionLevel> BY_ID = ByIdMap.continuous(
-        permissionLevel -> permissionLevel.id, values(), ByIdMap.OutOfBoundsStrategy.CLAMP
-    );
-    public static final Codec<PermissionLevel> INT_CODEC = Codec.INT.xmap(BY_ID::apply, permissionLevel -> permissionLevel.id);
+    private static final IntFunction<PermissionLevel> BY_ID = ByIdMap.continuous(level -> level.id, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
+    public static final Codec<PermissionLevel> INT_CODEC = Codec.INT.xmap(BY_ID::apply, level -> level.id);
     private final String name;
     private final int id;
 
-    PermissionLevel(final String string, final int i) {
-        this.name = string;
-        this.id = i;
+    PermissionLevel(final String name, final int id) {
+        this.name = name;
+        this.id = id;
     }
 
-    public boolean isEqualOrHigherThan(PermissionLevel permissionLevel) {
-        return this.id >= permissionLevel.id;
+    public boolean isEqualOrHigherThan(final PermissionLevel other) {
+        return this.id >= other.id;
     }
 
-    public static PermissionLevel byId(int i) {
-        return BY_ID.apply(i);
+    public static PermissionLevel byId(final int level) {
+        return BY_ID.apply(level);
     }
 
     public int id() {

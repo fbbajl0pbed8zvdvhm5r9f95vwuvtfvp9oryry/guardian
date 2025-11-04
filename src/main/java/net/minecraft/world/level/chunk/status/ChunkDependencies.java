@@ -8,17 +8,17 @@ public final class ChunkDependencies {
     private final ImmutableList<ChunkStatus> dependencyByRadius;
     private final int[] radiusByDependency;
 
-    public ChunkDependencies(ImmutableList<ChunkStatus> immutableList) {
-        this.dependencyByRadius = immutableList;
-        int i = immutableList.isEmpty() ? 0 : immutableList.getFirst().getIndex() + 1;
-        this.radiusByDependency = new int[i];
+    public ChunkDependencies(final ImmutableList<ChunkStatus> dependencyByRadius) {
+        this.dependencyByRadius = dependencyByRadius;
+        int size = dependencyByRadius.isEmpty() ? 0 : dependencyByRadius.getFirst().getIndex() + 1;
+        this.radiusByDependency = new int[size];
 
-        for (int j = 0; j < immutableList.size(); j++) {
-            ChunkStatus chunkStatus = immutableList.get(j);
-            int k = chunkStatus.getIndex();
+        for (int radius = 0; radius < dependencyByRadius.size(); radius++) {
+            ChunkStatus dependency = dependencyByRadius.get(radius);
+            int index = dependency.getIndex();
 
-            for (int l = 0; l <= k; l++) {
-                this.radiusByDependency[l] = j;
+            for (int statusIndex = 0; statusIndex <= index; statusIndex++) {
+                this.radiusByDependency[statusIndex] = radius;
             }
         }
     }
@@ -32,14 +32,14 @@ public final class ChunkDependencies {
         return this.dependencyByRadius.size();
     }
 
-    public int getRadiusOf(ChunkStatus chunkStatus) {
-        int i = chunkStatus.getIndex();
-        if (i >= this.radiusByDependency.length) {
+    public int getRadiusOf(final ChunkStatus status) {
+        int index = status.getIndex();
+        if (index >= this.radiusByDependency.length) {
             throw new IllegalArgumentException(
-                String.format(Locale.ROOT, "Requesting a ChunkStatus(%s) outside of dependency range(%s)", chunkStatus, this.dependencyByRadius)
+                String.format(Locale.ROOT, "Requesting a ChunkStatus(%s) outside of dependency range(%s)", status, this.dependencyByRadius)
             );
         } else {
-            return this.radiusByDependency[i];
+            return this.radiusByDependency[index];
         }
     }
 
@@ -47,8 +47,8 @@ public final class ChunkDependencies {
         return Math.max(0, this.dependencyByRadius.size() - 1);
     }
 
-    public ChunkStatus get(int i) {
-        return this.dependencyByRadius.get(i);
+    public ChunkStatus get(final int distance) {
+        return this.dependencyByRadius.get(distance);
     }
 
     @Override

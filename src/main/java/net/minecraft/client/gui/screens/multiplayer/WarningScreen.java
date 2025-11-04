@@ -23,15 +23,15 @@ public abstract class WarningScreen extends Screen {
     private @Nullable FittingMultiLineTextWidget messageWidget;
     private final FrameLayout layout;
 
-    protected WarningScreen(Component component, Component component2, Component component3) {
-        this(component, component2, null, component3);
+    protected WarningScreen(final Component title, final Component message, final Component narration) {
+        this(title, message, null, narration);
     }
 
-    protected WarningScreen(Component component, Component component2, @Nullable Component component3, Component component4) {
-        super(component);
-        this.message = component2;
-        this.check = component3;
-        this.narration = component4;
+    protected WarningScreen(final Component title, final Component message, final @Nullable Component check, final Component narration) {
+        super(title);
+        this.message = message;
+        this.check = check;
+        this.narration = narration;
         this.layout = new FrameLayout(0, 0, this.width, this.height);
     }
 
@@ -39,21 +39,21 @@ public abstract class WarningScreen extends Screen {
 
     @Override
     protected void init() {
-        LinearLayout linearLayout = this.layout.addChild(LinearLayout.vertical().spacing(8));
-        linearLayout.defaultCellSetting().alignHorizontallyCenter();
-        linearLayout.addChild(new StringWidget(this.getTitle(), this.font));
-        this.messageWidget = linearLayout.addChild(
-            new FittingMultiLineTextWidget(0, 0, this.width - 100, this.height - 100, this.message, this.font), layoutSettings -> layoutSettings.padding(12)
+        LinearLayout content = this.layout.addChild(LinearLayout.vertical().spacing(8));
+        content.defaultCellSetting().alignHorizontallyCenter();
+        content.addChild(new StringWidget(this.getTitle(), this.font));
+        this.messageWidget = content.addChild(
+            new FittingMultiLineTextWidget(0, 0, this.width - 100, this.height - 100, this.message, this.font), s -> s.padding(12)
         );
-        LinearLayout linearLayout2 = linearLayout.addChild(LinearLayout.vertical().spacing(8));
-        linearLayout2.defaultCellSetting().alignHorizontallyCenter();
+        LinearLayout footer = content.addChild(LinearLayout.vertical().spacing(8));
+        footer.defaultCellSetting().alignHorizontallyCenter();
         if (this.check != null) {
-            this.stopShowing = linearLayout2.addChild(Checkbox.builder(this.check, this.font).build());
+            this.stopShowing = footer.addChild(Checkbox.builder(this.check, this.font).build());
         }
 
-        linearLayout2.addChild(this.addFooterButtons());
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        footer.addChild(this.addFooterButtons());
+        this.layout.visitWidgets(x$0 -> {
+            AbstractWidget var10000 = this.addRenderableWidget(x$0);
         });
         this.repositionElements();
     }

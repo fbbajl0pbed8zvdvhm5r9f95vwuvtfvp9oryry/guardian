@@ -12,16 +12,16 @@ public class ClientboundSetBorderWarningDelayPacket implements Packet<ClientGame
     );
     private final int warningDelay;
 
-    public ClientboundSetBorderWarningDelayPacket(WorldBorder worldBorder) {
-        this.warningDelay = worldBorder.getWarningTime();
+    public ClientboundSetBorderWarningDelayPacket(final WorldBorder border) {
+        this.warningDelay = border.getWarningTime();
     }
 
-    private ClientboundSetBorderWarningDelayPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.warningDelay = friendlyByteBuf.readVarInt();
+    private ClientboundSetBorderWarningDelayPacket(final FriendlyByteBuf input) {
+        this.warningDelay = input.readVarInt();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.warningDelay);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.warningDelay);
     }
 
     @Override
@@ -29,8 +29,8 @@ public class ClientboundSetBorderWarningDelayPacket implements Packet<ClientGame
         return GamePacketTypes.CLIENTBOUND_SET_BORDER_WARNING_DELAY;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetBorderWarningDelay(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetBorderWarningDelay(this);
     }
 
     public int getWarningDelay() {

@@ -31,9 +31,9 @@ public class GuardianModel extends EntityModel<GuardianRenderState> {
     private final ModelPart[] spikeParts = new ModelPart[12];
     private final ModelPart[] tailParts;
 
-    public GuardianModel(ModelPart modelPart) {
-        super(modelPart);
-        this.head = modelPart.getChild("head");
+    public GuardianModel(final ModelPart root) {
+        super(root);
+        this.head = root.getChild("head");
 
         for (int i = 0; i < this.spikeParts.length; i++) {
             this.spikeParts[i] = this.head.getChild(createSpikeName(i));
@@ -46,14 +46,14 @@ public class GuardianModel extends EntityModel<GuardianRenderState> {
         this.tailParts[2] = this.tailParts[1].getChild("tail2");
     }
 
-    private static String createSpikeName(int i) {
+    private static String createSpikeName(final int i) {
         return "spike" + i;
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition head = root.addOrReplaceChild(
             "head",
             CubeListBuilder.create()
                 .texOffs(0, 0)
@@ -68,95 +68,89 @@ public class GuardianModel extends EntityModel<GuardianRenderState> {
                 .addBox(-6.0F, 22.0F, -6.0F, 12.0F, 2.0F, 12.0F),
             PartPose.ZERO
         );
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -4.5F, -1.0F, 2.0F, 9.0F, 2.0F);
+        CubeListBuilder spike = CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -4.5F, -1.0F, 2.0F, 9.0F, 2.0F);
 
         for (int i = 0; i < 12; i++) {
-            float f = getSpikeX(i, 0.0F, 0.0F);
-            float g = getSpikeY(i, 0.0F, 0.0F);
-            float h = getSpikeZ(i, 0.0F, 0.0F);
-            float j = (float) Math.PI * SPIKE_X_ROT[i];
-            float k = (float) Math.PI * SPIKE_Y_ROT[i];
-            float l = (float) Math.PI * SPIKE_Z_ROT[i];
-            partDefinition2.addOrReplaceChild(createSpikeName(i), cubeListBuilder, PartPose.offsetAndRotation(f, g, h, j, k, l));
+            float x = getSpikeX(i, 0.0F, 0.0F);
+            float y = getSpikeY(i, 0.0F, 0.0F);
+            float z = getSpikeZ(i, 0.0F, 0.0F);
+            float xRot = (float) Math.PI * SPIKE_X_ROT[i];
+            float yRot = (float) Math.PI * SPIKE_Y_ROT[i];
+            float zRot = (float) Math.PI * SPIKE_Z_ROT[i];
+            head.addOrReplaceChild(createSpikeName(i), spike, PartPose.offsetAndRotation(x, y, z, xRot, yRot, zRot));
         }
 
-        partDefinition2.addOrReplaceChild(
-            "eye", CubeListBuilder.create().texOffs(8, 0).addBox(-1.0F, 15.0F, 0.0F, 2.0F, 2.0F, 1.0F), PartPose.offset(0.0F, 0.0F, -8.25F)
-        );
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        head.addOrReplaceChild("eye", CubeListBuilder.create().texOffs(8, 0).addBox(-1.0F, 15.0F, 0.0F, 2.0F, 2.0F, 1.0F), PartPose.offset(0.0F, 0.0F, -8.25F));
+        PartDefinition tailPart0 = head.addOrReplaceChild(
             "tail0", CubeListBuilder.create().texOffs(40, 0).addBox(-2.0F, 14.0F, 7.0F, 4.0F, 4.0F, 8.0F), PartPose.ZERO
         );
-        PartDefinition partDefinition4 = partDefinition3.addOrReplaceChild(
+        PartDefinition tailPart1 = tailPart0.addOrReplaceChild(
             "tail1", CubeListBuilder.create().texOffs(0, 54).addBox(0.0F, 14.0F, 0.0F, 3.0F, 3.0F, 7.0F), PartPose.offset(-1.5F, 0.5F, 14.0F)
         );
-        partDefinition4.addOrReplaceChild(
+        tailPart1.addOrReplaceChild(
             "tail2",
             CubeListBuilder.create().texOffs(41, 32).addBox(0.0F, 14.0F, 0.0F, 2.0F, 2.0F, 6.0F).texOffs(25, 19).addBox(1.0F, 10.5F, 3.0F, 1.0F, 9.0F, 9.0F),
             PartPose.offset(0.5F, 0.5F, 6.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 64);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public static LayerDefinition createElderGuardianLayer() {
         return createBodyLayer().apply(ELDER_GUARDIAN_SCALE);
     }
 
-    public void setupAnim(GuardianRenderState guardianRenderState) {
-        super.setupAnim(guardianRenderState);
-        this.head.yRot = guardianRenderState.yRot * (float) (Math.PI / 180.0);
-        this.head.xRot = guardianRenderState.xRot * (float) (Math.PI / 180.0);
-        float f = (1.0F - guardianRenderState.spikesAnimation) * 0.55F;
-        this.setupSpikes(guardianRenderState.ageInTicks, f);
-        if (guardianRenderState.lookAtPosition != null && guardianRenderState.lookDirection != null) {
-            double d = guardianRenderState.lookAtPosition.y - guardianRenderState.eyePosition.y;
-            if (d > 0.0) {
+    public void setupAnim(final GuardianRenderState state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        float withdrawal = (1.0F - state.spikesAnimation) * 0.55F;
+        this.setupSpikes(state.ageInTicks, withdrawal);
+        if (state.lookAtPosition != null && state.lookDirection != null) {
+            double dy = state.lookAtPosition.y - state.eyePosition.y;
+            if (dy > 0.0) {
                 this.eye.y = 0.0F;
             } else {
                 this.eye.y = 1.0F;
             }
 
-            Vec3 vec3 = guardianRenderState.lookDirection;
-            vec3 = new Vec3(vec3.x, 0.0, vec3.z);
-            Vec3 vec32 = new Vec3(
-                    guardianRenderState.eyePosition.x - guardianRenderState.lookAtPosition.x,
-                    0.0,
-                    guardianRenderState.eyePosition.z - guardianRenderState.lookAtPosition.z
-                )
+            Vec3 viewVector = state.lookDirection;
+            viewVector = new Vec3(viewVector.x, 0.0, viewVector.z);
+            Vec3 delta = new Vec3(state.eyePosition.x - state.lookAtPosition.x, 0.0, state.eyePosition.z - state.lookAtPosition.z)
                 .normalize()
                 .yRot((float) (Math.PI / 2));
-            double e = vec3.dot(vec32);
-            this.eye.x = Mth.sqrt((float)Math.abs(e)) * 2.0F * (float)Math.signum(e);
+            double dot = viewVector.dot(delta);
+            this.eye.x = Mth.sqrt((float)Math.abs(dot)) * 2.0F * (float)Math.signum(dot);
         }
 
         this.eye.visible = true;
-        float g = guardianRenderState.tailAnimation;
-        this.tailParts[0].yRot = Mth.sin(g) * (float) Math.PI * 0.05F;
-        this.tailParts[1].yRot = Mth.sin(g) * (float) Math.PI * 0.1F;
-        this.tailParts[2].yRot = Mth.sin(g) * (float) Math.PI * 0.15F;
+        float swim = state.tailAnimation;
+        this.tailParts[0].yRot = Mth.sin(swim) * (float) Math.PI * 0.05F;
+        this.tailParts[1].yRot = Mth.sin(swim) * (float) Math.PI * 0.1F;
+        this.tailParts[2].yRot = Mth.sin(swim) * (float) Math.PI * 0.15F;
     }
 
-    private void setupSpikes(float f, float g) {
+    private void setupSpikes(final float ageInTicks, final float withdrawal) {
         for (int i = 0; i < 12; i++) {
-            this.spikeParts[i].x = getSpikeX(i, f, g);
-            this.spikeParts[i].y = getSpikeY(i, f, g);
-            this.spikeParts[i].z = getSpikeZ(i, f, g);
+            this.spikeParts[i].x = getSpikeX(i, ageInTicks, withdrawal);
+            this.spikeParts[i].y = getSpikeY(i, ageInTicks, withdrawal);
+            this.spikeParts[i].z = getSpikeZ(i, ageInTicks, withdrawal);
         }
     }
 
-    private static float getSpikeOffset(int i, float f, float g) {
-        return 1.0F + Mth.cos(f * 1.5F + i) * 0.01F - g;
+    private static float getSpikeOffset(final int spike, final float ageInTicks, final float withdrawal) {
+        return 1.0F + Mth.cos(ageInTicks * 1.5F + spike) * 0.01F - withdrawal;
     }
 
-    private static float getSpikeX(int i, float f, float g) {
-        return SPIKE_X[i] * getSpikeOffset(i, f, g);
+    private static float getSpikeX(final int spike, final float ageInTicks, final float withdrawal) {
+        return SPIKE_X[spike] * getSpikeOffset(spike, ageInTicks, withdrawal);
     }
 
-    private static float getSpikeY(int i, float f, float g) {
-        return 16.0F + SPIKE_Y[i] * getSpikeOffset(i, f, g);
+    private static float getSpikeY(final int spike, final float ageInTicks, final float withdrawal) {
+        return 16.0F + SPIKE_Y[spike] * getSpikeOffset(spike, ageInTicks, withdrawal);
     }
 
-    private static float getSpikeZ(int i, float f, float g) {
-        return SPIKE_Z[i] * getSpikeOffset(i, f, g);
+    private static float getSpikeZ(final int spike, final float ageInTicks, final float withdrawal) {
+        return SPIKE_Z[spike] * getSpikeOffset(spike, ageInTicks, withdrawal);
     }
 }
 

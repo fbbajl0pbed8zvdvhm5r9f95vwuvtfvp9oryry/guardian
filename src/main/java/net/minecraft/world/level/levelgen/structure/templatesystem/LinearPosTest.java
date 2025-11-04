@@ -9,35 +9,35 @@ import net.minecraft.util.RandomSource;
 
 public class LinearPosTest extends PosRuleTest {
     public static final MapCodec<LinearPosTest> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.FLOAT.fieldOf("min_chance").orElse(0.0F).forGetter(linearPosTest -> linearPosTest.minChance),
-                Codec.FLOAT.fieldOf("max_chance").orElse(0.0F).forGetter(linearPosTest -> linearPosTest.maxChance),
-                Codec.INT.fieldOf("min_dist").orElse(0).forGetter(linearPosTest -> linearPosTest.minDist),
-                Codec.INT.fieldOf("max_dist").orElse(0).forGetter(linearPosTest -> linearPosTest.maxDist)
+        i -> i.group(
+                Codec.FLOAT.fieldOf("min_chance").orElse(0.0F).forGetter(p -> p.minChance),
+                Codec.FLOAT.fieldOf("max_chance").orElse(0.0F).forGetter(p -> p.maxChance),
+                Codec.INT.fieldOf("min_dist").orElse(0).forGetter(p -> p.minDist),
+                Codec.INT.fieldOf("max_dist").orElse(0).forGetter(p -> p.maxDist)
             )
-            .apply(instance, LinearPosTest::new)
+            .apply(i, LinearPosTest::new)
     );
     private final float minChance;
     private final float maxChance;
     private final int minDist;
     private final int maxDist;
 
-    public LinearPosTest(float f, float g, int i, int j) {
-        if (i >= j) {
-            throw new IllegalArgumentException("Invalid range: [" + i + "," + j + "]");
+    public LinearPosTest(final float minChance, final float maxChance, final int minDist, final int maxDist) {
+        if (minDist >= maxDist) {
+            throw new IllegalArgumentException("Invalid range: [" + minDist + "," + maxDist + "]");
         }
 
-        this.minChance = f;
-        this.maxChance = g;
-        this.minDist = i;
-        this.maxDist = j;
+        this.minChance = minChance;
+        this.maxChance = maxChance;
+        this.minDist = minDist;
+        this.maxDist = maxDist;
     }
 
     @Override
-    public boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, RandomSource randomSource) {
-        int i = blockPos2.distManhattan(blockPos3);
-        float f = randomSource.nextFloat();
-        return f <= Mth.clampedLerp(this.minChance, this.maxChance, Mth.inverseLerp(i, this.minDist, this.maxDist));
+    public boolean test(final BlockPos inTemplatePos, final BlockPos worldPos, final BlockPos worldReference, final RandomSource random) {
+        int dist = worldPos.distManhattan(worldReference);
+        float rnd = random.nextFloat();
+        return rnd <= Mth.clampedLerp(Mth.inverseLerp(dist, this.minDist, this.maxDist), this.minChance, this.maxChance);
     }
 
     @Override

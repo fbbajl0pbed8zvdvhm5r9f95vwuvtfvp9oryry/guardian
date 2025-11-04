@@ -18,7 +18,6 @@ import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.AtlasManager;
@@ -28,12 +27,13 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.FileToIdConverter;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jspecify.annotations.Nullable;
@@ -43,7 +43,7 @@ import org.slf4j.Logger;
 public class ParticleResources implements PreparableReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FileToIdConverter PARTICLE_LISTER = FileToIdConverter.json("particles");
-    private final Map<ResourceLocation, ParticleResources.MutableSpriteSet> spriteSets = Maps.newHashMap();
+    private final Map<Identifier, ParticleResources.MutableSpriteSet> spriteSets = Maps.newHashMap();
     private final Int2ObjectMap<ParticleProvider<?>> providers = new Int2ObjectOpenHashMap<>();
     private @Nullable Runnable onReload;
 
@@ -51,8 +51,8 @@ public class ParticleResources implements PreparableReloadListener {
         this.registerProviders();
     }
 
-    public void onReload(Runnable runnable) {
-        this.onReload = runnable;
+    public void onReload(final Runnable onReload) {
+        this.onReload = onReload;
     }
 
     private void registerProviders() {
@@ -173,98 +173,101 @@ public class ParticleResources implements PreparableReloadListener {
         this.register(ParticleTypes.FIREFLY, FireflyParticle.FireflyProvider::new);
     }
 
-    private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {
-        this.providers.put(BuiltInRegistries.PARTICLE_TYPE.getId(particleType), particleProvider);
+    private <T extends ParticleOptions> void register(final ParticleType<T> type, final ParticleProvider<T> provider) {
+        this.providers.put(BuiltInRegistries.PARTICLE_TYPE.getId(type), provider);
     }
 
-    private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleResources.SpriteParticleRegistration<T> spriteParticleRegistration) {
-        ParticleResources.MutableSpriteSet mutableSpriteSet = new ParticleResources.MutableSpriteSet();
-        this.spriteSets.put(BuiltInRegistries.PARTICLE_TYPE.getKey(particleType), mutableSpriteSet);
-        this.providers.put(BuiltInRegistries.PARTICLE_TYPE.getId(particleType), spriteParticleRegistration.create(mutableSpriteSet));
+    private <T extends ParticleOptions> void register(final ParticleType<T> type, final ParticleResources.SpriteParticleRegistration<T> provider) {
+        ParticleResources.MutableSpriteSet spriteSet = new ParticleResources.MutableSpriteSet();
+        this.spriteSets.put(BuiltInRegistries.PARTICLE_TYPE.getKey(type), spriteSet);
+        this.providers.put(BuiltInRegistries.PARTICLE_TYPE.getId(type), provider.create(spriteSet));
     }
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
+        final PreparableReloadListener.SharedState currentReload,
+        final Executor taskExecutor,
+        final PreparableReloadListener.PreparationBarrier preparationBarrier,
+        final Executor reloadExecutor
     ) {
-        ResourceManager resourceManager = sharedState.resourceManager();
+        ResourceManager manager = currentReload.resourceManager();
 
         @Environment(EnvType.CLIENT)
-        record ParticleDefinition(ResourceLocation id, Optional<List<ResourceLocation>> sprites) {
+        record ParticleDefinition(Identifier id, Optional<List<Identifier>> sprites) {
         }
 
-        CompletableFuture<List<ParticleDefinition>> completableFuture = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
-                () -> PARTICLE_LISTER.listMatchingResources(resourceManager), executor
+        CompletableFuture<List<ParticleDefinition>> spriteSetsToLoad = CompletableFuture.<Map<Identifier, Resource>>supplyAsync(
+                () -> PARTICLE_LISTER.listMatchingResources(manager), taskExecutor
             )
             .thenCompose(
-                map -> {
-                    List<CompletableFuture<ParticleDefinition>> list = new ArrayList<>(map.size());
-                    map.forEach(
-                        (resourceLocation, resource) -> {
-                            ResourceLocation resourceLocation2 = PARTICLE_LISTER.fileToId(resourceLocation);
-                            list.add(
+                definitionsToScan -> {
+                    List<CompletableFuture<ParticleDefinition>> loadTasks = new ArrayList<>(definitionsToScan.size());
+                    definitionsToScan.forEach(
+                        (resourceId, resource) -> {
+                            Identifier particleId = PARTICLE_LISTER.fileToId(resourceId);
+                            loadTasks.add(
                                 CompletableFuture.supplyAsync(
-                                    () -> new ParticleDefinition(resourceLocation2, this.loadParticleDescription(resourceLocation2, resource)), executor
+                                    () -> new ParticleDefinition(particleId, this.loadParticleDescription(particleId, resource)), taskExecutor
                                 )
                             );
                         }
                     );
-                    return Util.sequence(list);
+                    return Util.sequence(loadTasks);
                 }
             );
-        CompletableFuture<SpriteLoader.Preparations> completableFuture2 = sharedState.get(AtlasManager.PENDING_STITCH).get(AtlasIds.PARTICLES);
-        return CompletableFuture.allOf(completableFuture, completableFuture2).thenCompose(preparationBarrier::wait).thenAcceptAsync(void_ -> {
+        CompletableFuture<SpriteLoader.Preparations> pendingSprites = currentReload.get(AtlasManager.PENDING_STITCH).get(AtlasIds.PARTICLES);
+        return CompletableFuture.allOf(spriteSetsToLoad, pendingSprites).thenCompose(preparationBarrier::wait).thenAcceptAsync(unused -> {
             if (this.onReload != null) {
                 this.onReload.run();
             }
 
-            ProfilerFiller profilerFiller = Profiler.get();
-            profilerFiller.push("upload");
-            SpriteLoader.Preparations preparations = completableFuture2.join();
-            profilerFiller.popPush("bindSpriteSets");
-            Set<ResourceLocation> set = new HashSet<>();
-            TextureAtlasSprite textureAtlasSprite = preparations.missing();
-            completableFuture.join().forEach(particleDefinition -> {
-                Optional<List<ResourceLocation>> optional = particleDefinition.sprites();
-                if (!optional.isEmpty()) {
-                    List<TextureAtlasSprite> list = new ArrayList<>();
+            ProfilerFiller reloadProfiler = Profiler.get();
+            reloadProfiler.push("upload");
+            SpriteLoader.Preparations sprites = pendingSprites.join();
+            reloadProfiler.popPush("bindSpriteSets");
+            Set<Identifier> missingSprites = new HashSet<>();
+            TextureAtlasSprite missingSprite = sprites.missing();
+            spriteSetsToLoad.join().forEach(p -> {
+                Optional<List<Identifier>> spriteIds = p.sprites();
+                if (!spriteIds.isEmpty()) {
+                    List<TextureAtlasSprite> contents = new ArrayList<>();
 
-                    for (ResourceLocation resourceLocation : optional.get()) {
-                        TextureAtlasSprite textureAtlasSprite2 = preparations.getSprite(resourceLocation);
-                        if (textureAtlasSprite2 == null) {
-                            set.add(resourceLocation);
-                            list.add(textureAtlasSprite);
+                    for (Identifier spriteId : spriteIds.get()) {
+                        TextureAtlasSprite sprite = sprites.getSprite(spriteId);
+                        if (sprite == null) {
+                            missingSprites.add(spriteId);
+                            contents.add(missingSprite);
                         } else {
-                            list.add(textureAtlasSprite2);
+                            contents.add(sprite);
                         }
                     }
 
-                    if (list.isEmpty()) {
-                        list.add(textureAtlasSprite);
+                    if (contents.isEmpty()) {
+                        contents.add(missingSprite);
                     }
 
-                    this.spriteSets.get(particleDefinition.id()).rebind(list);
+                    this.spriteSets.get(p.id()).rebind(contents);
                 }
             });
-            if (!set.isEmpty()) {
-                LOGGER.warn("Missing particle sprites: {}", set.stream().sorted().map(ResourceLocation::toString).collect(Collectors.joining(",")));
+            if (!missingSprites.isEmpty()) {
+                LOGGER.warn("Missing particle sprites: {}", missingSprites.stream().sorted().map(Identifier::toString).collect(Collectors.joining(",")));
             }
 
-            profilerFiller.pop();
-        }, executor2);
+            reloadProfiler.pop();
+        }, reloadExecutor);
     }
 
-    private Optional<List<ResourceLocation>> loadParticleDescription(ResourceLocation resourceLocation, Resource resource) {
-        if (!this.spriteSets.containsKey(resourceLocation)) {
-            LOGGER.debug("Redundant texture list for particle: {}", resourceLocation);
+    private Optional<List<Identifier>> loadParticleDescription(final Identifier id, final Resource resource) {
+        if (!this.spriteSets.containsKey(id)) {
+            LOGGER.debug("Redundant texture list for particle: {}", id);
             return Optional.empty();
         }
 
         try (Reader reader = resource.openAsReader()) {
-            ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse(reader));
-            return Optional.of(particleDescription.getTextures());
-        } catch (IOException iOException) {
-            throw new IllegalStateException("Failed to load description for particle " + resourceLocation, iOException);
+            ParticleDescription description = ParticleDescription.fromJson(GsonHelper.parse(reader));
+            return Optional.of(description.getTextures());
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load description for particle " + id, e);
         }
     }
 
@@ -273,17 +276,17 @@ public class ParticleResources implements PreparableReloadListener {
     }
 
     @Environment(EnvType.CLIENT)
-    static class MutableSpriteSet implements SpriteSet {
+    private static class MutableSpriteSet implements SpriteSet {
         private List<TextureAtlasSprite> sprites;
 
         @Override
-        public TextureAtlasSprite get(int i, int j) {
-            return this.sprites.get(i * (this.sprites.size() - 1) / j);
+        public TextureAtlasSprite get(final int index, final int max) {
+            return this.sprites.get(index * (this.sprites.size() - 1) / max);
         }
 
         @Override
-        public TextureAtlasSprite get(RandomSource randomSource) {
-            return this.sprites.get(randomSource.nextInt(this.sprites.size()));
+        public TextureAtlasSprite get(final RandomSource random) {
+            return this.sprites.get(random.nextInt(this.sprites.size()));
         }
 
         @Override
@@ -291,14 +294,14 @@ public class ParticleResources implements PreparableReloadListener {
             return this.sprites.getFirst();
         }
 
-        public void rebind(List<TextureAtlasSprite> list) {
-            this.sprites = ImmutableList.copyOf(list);
+        public void rebind(final List<TextureAtlasSprite> ids) {
+            this.sprites = ImmutableList.copyOf(ids);
         }
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    interface SpriteParticleRegistration<T extends ParticleOptions> {
+    private interface SpriteParticleRegistration<T extends ParticleOptions> {
         ParticleProvider<T> create(SpriteSet spriteSet);
     }
 }

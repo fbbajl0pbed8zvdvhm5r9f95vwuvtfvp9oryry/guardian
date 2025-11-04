@@ -12,24 +12,24 @@ public class MinecartCollisionContext extends EntityCollisionContext {
     private @Nullable BlockPos ingoreBelow;
     private @Nullable BlockPos slopeIgnore;
 
-    protected MinecartCollisionContext(AbstractMinecart abstractMinecart, boolean bl) {
-        super(abstractMinecart, bl, false);
-        this.setupContext(abstractMinecart);
+    protected MinecartCollisionContext(final AbstractMinecart entity, final boolean alwaysStandOnFluid) {
+        super(entity, alwaysStandOnFluid, false);
+        this.setupContext(entity);
     }
 
-    private void setupContext(AbstractMinecart abstractMinecart) {
-        BlockPos blockPos = abstractMinecart.getCurrentBlockPosOrRailBelow();
-        BlockState blockState = abstractMinecart.level().getBlockState(blockPos);
-        boolean bl = BaseRailBlock.isRail(blockState);
-        if (bl) {
-            this.ingoreBelow = blockPos.below();
-            RailShape railShape = blockState.getValue(((BaseRailBlock)blockState.getBlock()).getShapeProperty());
-            if (railShape.isSlope()) {
-                this.slopeIgnore = switch (railShape) {
-                    case ASCENDING_EAST -> blockPos.east();
-                    case ASCENDING_WEST -> blockPos.west();
-                    case ASCENDING_NORTH -> blockPos.north();
-                    case ASCENDING_SOUTH -> blockPos.south();
+    private void setupContext(final AbstractMinecart entity) {
+        BlockPos currentRailPos = entity.getCurrentBlockPosOrRailBelow();
+        BlockState currentState = entity.level().getBlockState(currentRailPos);
+        boolean onRails = BaseRailBlock.isRail(currentState);
+        if (onRails) {
+            this.ingoreBelow = currentRailPos.below();
+            RailShape shape = currentState.getValue(((BaseRailBlock)currentState.getBlock()).getShapeProperty());
+            if (shape.isSlope()) {
+                this.slopeIgnore = switch (shape) {
+                    case ASCENDING_EAST -> currentRailPos.east();
+                    case ASCENDING_WEST -> currentRailPos.west();
+                    case ASCENDING_NORTH -> currentRailPos.north();
+                    case ASCENDING_SOUTH -> currentRailPos.south();
                     default -> null;
                 };
             }
@@ -37,10 +37,8 @@ public class MinecartCollisionContext extends EntityCollisionContext {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, CollisionGetter collisionGetter, BlockPos blockPos) {
-        return !blockPos.equals(this.ingoreBelow) && !blockPos.equals(this.slopeIgnore)
-            ? super.getCollisionShape(blockState, collisionGetter, blockPos)
-            : Shapes.empty();
+    public VoxelShape getCollisionShape(final BlockState state, final CollisionGetter collisionGetter, final BlockPos pos) {
+        return !pos.equals(this.ingoreBelow) && !pos.equals(this.slopeIgnore) ? super.getCollisionShape(state, collisionGetter, pos) : Shapes.empty();
     }
 }
 

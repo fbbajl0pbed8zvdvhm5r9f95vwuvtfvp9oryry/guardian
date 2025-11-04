@@ -17,15 +17,13 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetInstrumentFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetInstrumentFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
-            .and(TagKey.hashedCodec(Registries.INSTRUMENT).fieldOf("options").forGetter(setInstrumentFunction -> setInstrumentFunction.options))
-            .apply(instance, SetInstrumentFunction::new)
+        i -> commonFields(i).and(TagKey.hashedCodec(Registries.INSTRUMENT).fieldOf("options").forGetter(f -> f.options)).apply(i, SetInstrumentFunction::new)
     );
     private final TagKey<Instrument> options;
 
-    private SetInstrumentFunction(List<LootItemCondition> list, TagKey<Instrument> tagKey) {
-        super(list);
-        this.options = tagKey;
+    private SetInstrumentFunction(final List<LootItemCondition> predicates, final TagKey<Instrument> options) {
+        super(predicates);
+        this.options = options;
     }
 
     @Override
@@ -34,18 +32,18 @@ public class SetInstrumentFunction extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        Registry<Instrument> registry = lootContext.getLevel().registryAccess().lookupOrThrow(Registries.INSTRUMENT);
-        Optional<Holder<Instrument>> optional = registry.getRandomElementOf(this.options, lootContext.getRandom());
-        if (optional.isPresent()) {
-            itemStack.set(DataComponents.INSTRUMENT, new InstrumentComponent(optional.get()));
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        Registry<Instrument> instruments = context.getLevel().registryAccess().lookupOrThrow(Registries.INSTRUMENT);
+        Optional<Holder<Instrument>> instrument = instruments.getRandomElementOf(this.options, context.getRandom());
+        if (instrument.isPresent()) {
+            itemStack.set(DataComponents.INSTRUMENT, new InstrumentComponent(instrument.get()));
         }
 
         return itemStack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> setInstrumentOptions(TagKey<Instrument> tagKey) {
-        return simpleBuilder(list -> new SetInstrumentFunction(list, tagKey));
+    public static LootItemConditionalFunction.Builder<?> setInstrumentOptions(final TagKey<Instrument> options) {
+        return simpleBuilder(conditions -> new SetInstrumentFunction(conditions, options));
     }
 }
 

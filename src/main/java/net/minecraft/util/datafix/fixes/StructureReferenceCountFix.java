@@ -8,21 +8,21 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class StructureReferenceCountFix extends DataFix {
-    public StructureReferenceCountFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public StructureReferenceCountFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.STRUCTURE_FEATURE);
+        Type<?> structureInfo = this.getInputSchema().getType(References.STRUCTURE_FEATURE);
         return this.fixTypeEverywhereTyped(
-            "Structure Reference Fix", type, typed -> typed.update(DSL.remainderFinder(), StructureReferenceCountFix::setCountToAtLeastOne)
+            "Structure Reference Fix", structureInfo, input -> input.update(DSL.remainderFinder(), StructureReferenceCountFix::setCountToAtLeastOne)
         );
     }
 
-    private static <T> Dynamic<T> setCountToAtLeastOne(Dynamic<T> dynamic) {
-        return dynamic.update(
-            "references", dynamicx -> dynamicx.createInt(dynamicx.asNumber().map(Number::intValue).result().filter(integer -> integer > 0).orElse(1))
+    private static <T> Dynamic<T> setCountToAtLeastOne(final Dynamic<T> structureTag) {
+        return structureTag.update(
+            "references", references -> references.createInt(references.asNumber().map(Number::intValue).result().filter(number -> number > 0).orElse(1))
         );
     }
 }

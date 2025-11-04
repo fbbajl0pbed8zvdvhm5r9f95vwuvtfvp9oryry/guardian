@@ -13,24 +13,24 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 public class AncientCityStructurePieces {
     public static final ResourceKey<StructureTemplatePool> START = Pools.createKey("ancient_city/city_center");
 
-    public static void bootstrap(BootstrapContext<StructureTemplatePool> bootstrapContext) {
-        HolderGetter<StructureProcessorList> holderGetter = bootstrapContext.lookup(Registries.PROCESSOR_LIST);
-        Holder<StructureProcessorList> holder = holderGetter.getOrThrow(ProcessorLists.ANCIENT_CITY_START_DEGRADATION);
-        HolderGetter<StructureTemplatePool> holderGetter2 = bootstrapContext.lookup(Registries.TEMPLATE_POOL);
-        Holder<StructureTemplatePool> holder2 = holderGetter2.getOrThrow(Pools.EMPTY);
-        bootstrapContext.register(
+    public static void bootstrap(final BootstrapContext<StructureTemplatePool> context) {
+        HolderGetter<StructureProcessorList> processorLists = context.lookup(Registries.PROCESSOR_LIST);
+        Holder<StructureProcessorList> ancientCityStartDegradation = processorLists.getOrThrow(ProcessorLists.ANCIENT_CITY_START_DEGRADATION);
+        HolderGetter<StructureTemplatePool> pools = context.lookup(Registries.TEMPLATE_POOL);
+        Holder<StructureTemplatePool> empty = pools.getOrThrow(Pools.EMPTY);
+        context.register(
             START,
             new StructureTemplatePool(
-                holder2,
+                empty,
                 ImmutableList.of(
-                    Pair.of(StructurePoolElement.single("ancient_city/city_center/city_center_1", holder), 1),
-                    Pair.of(StructurePoolElement.single("ancient_city/city_center/city_center_2", holder), 1),
-                    Pair.of(StructurePoolElement.single("ancient_city/city_center/city_center_3", holder), 1)
+                    Pair.of(StructurePoolElement.single("ancient_city/city_center/city_center_1", ancientCityStartDegradation), 1),
+                    Pair.of(StructurePoolElement.single("ancient_city/city_center/city_center_2", ancientCityStartDegradation), 1),
+                    Pair.of(StructurePoolElement.single("ancient_city/city_center/city_center_3", ancientCityStartDegradation), 1)
                 ),
                 StructureTemplatePool.Projection.RIGID
             )
         );
-        AncientCityStructurePools.bootstrap(bootstrapContext);
+        AncientCityStructurePools.bootstrap(context);
     }
 }
 

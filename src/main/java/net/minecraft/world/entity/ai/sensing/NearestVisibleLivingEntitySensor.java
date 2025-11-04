@@ -9,7 +9,7 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
 public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEntity> {
-    protected abstract boolean isMatchingEntity(ServerLevel serverLevel, LivingEntity livingEntity, LivingEntity livingEntity2);
+    protected abstract boolean isMatchingEntity(final ServerLevel level, LivingEntity body, LivingEntity mob);
 
     protected abstract MemoryModuleType<LivingEntity> getMemory();
 
@@ -19,21 +19,16 @@ public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEnti
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        livingEntity.getBrain().setMemory(this.getMemory(), this.getNearestEntity(serverLevel, livingEntity));
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        body.getBrain().setMemory(this.getMemory(), this.getNearestEntity(level, body));
     }
 
-    private Optional<LivingEntity> getNearestEntity(ServerLevel serverLevel, LivingEntity livingEntity) {
-        return this.getVisibleEntities(livingEntity)
-            .flatMap(
-                nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(
-                    livingEntity2 -> this.isMatchingEntity(serverLevel, livingEntity, livingEntity2)
-                )
-            );
+    private Optional<LivingEntity> getNearestEntity(final ServerLevel level, final LivingEntity body) {
+        return this.getVisibleEntities(body).flatMap(livingEntities -> livingEntities.findClosest(mob -> this.isMatchingEntity(level, body, mob)));
     }
 
-    protected Optional<NearestVisibleLivingEntities> getVisibleEntities(LivingEntity livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+    protected Optional<NearestVisibleLivingEntities> getVisibleEntities(final LivingEntity body) {
+        return body.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
     }
 }
 

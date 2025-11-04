@@ -19,19 +19,19 @@ public record RealmsSlotUpdateDto(
     @SerializedName("worldTemplateImage") @Nullable String templateImage,
     @SerializedName("hardcore") boolean hardcore
 ) implements ReflectionBasedSerialization {
-    public RealmsSlotUpdateDto(int i, RealmsWorldOptions realmsWorldOptions, boolean bl) {
+    public RealmsSlotUpdateDto(final int slotId, final RealmsWorldOptions options, final boolean hardcore) {
         this(
-            i,
-            realmsWorldOptions.spawnProtection,
-            realmsWorldOptions.forceGameMode,
-            realmsWorldOptions.difficulty,
-            realmsWorldOptions.gameMode,
-            realmsWorldOptions.getSlotName(i),
-            realmsWorldOptions.version,
-            realmsWorldOptions.compatibility,
-            realmsWorldOptions.templateId,
-            realmsWorldOptions.templateImage,
-            bl
+            slotId,
+            options.spawnProtection,
+            options.forceGameMode,
+            options.difficulty,
+            options.gameMode,
+            options.getSlotName(slotId),
+            options.version,
+            options.compatibility,
+            options.templateId,
+            options.templateImage,
+            hardcore
         );
     }
 }

@@ -10,12 +10,12 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class GlowItemFrame extends ItemFrame {
-    public GlowItemFrame(EntityType<? extends ItemFrame> entityType, Level level) {
-        super(entityType, level);
+    public GlowItemFrame(final EntityType<? extends ItemFrame> type, final Level level) {
+        super(type, level);
     }
 
-    public GlowItemFrame(Level level, BlockPos blockPos, Direction direction) {
-        super(EntityType.GLOW_ITEM_FRAME, level, blockPos, direction);
+    public GlowItemFrame(final Level level, final BlockPos pos, final Direction direction) {
+        super(EntityType.GLOW_ITEM_FRAME, level, pos, direction);
     }
 
     @Override

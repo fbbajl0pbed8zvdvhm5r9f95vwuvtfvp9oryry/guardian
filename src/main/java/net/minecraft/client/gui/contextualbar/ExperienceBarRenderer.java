@@ -7,35 +7,35 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ExperienceBarRenderer implements ContextualBarRenderer {
-    private static final ResourceLocation EXPERIENCE_BAR_BACKGROUND_SPRITE = ResourceLocation.withDefaultNamespace("hud/experience_bar_background");
-    private static final ResourceLocation EXPERIENCE_BAR_PROGRESS_SPRITE = ResourceLocation.withDefaultNamespace("hud/experience_bar_progress");
+    private static final Identifier EXPERIENCE_BAR_BACKGROUND_SPRITE = Identifier.withDefaultNamespace("hud/experience_bar_background");
+    private static final Identifier EXPERIENCE_BAR_PROGRESS_SPRITE = Identifier.withDefaultNamespace("hud/experience_bar_progress");
     private final Minecraft minecraft;
 
-    public ExperienceBarRenderer(Minecraft minecraft) {
+    public ExperienceBarRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        LocalPlayer localPlayer = this.minecraft.player;
-        int i = this.left(this.minecraft.getWindow());
-        int j = this.top(this.minecraft.getWindow());
-        int k = localPlayer.getXpNeededForNextLevel();
-        if (k > 0) {
-            int l = (int)(localPlayer.experienceProgress * 183.0F);
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_BACKGROUND_SPRITE, i, j, 182, 5);
-            if (l > 0) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, i, j, l, 5);
+    public void renderBackground(final GuiGraphics graphics, final DeltaTracker deltaTracker) {
+        LocalPlayer player = this.minecraft.player;
+        int left = this.left(this.minecraft.getWindow());
+        int top = this.top(this.minecraft.getWindow());
+        int xpNeededForNextLevel = player.getXpNeededForNextLevel();
+        if (xpNeededForNextLevel > 0) {
+            int progress = (int)(player.experienceProgress * 183.0F);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_BACKGROUND_SPRITE, left, top, 182, 5);
+            if (progress > 0) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, left, top, progress, 5);
             }
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+    public void render(final GuiGraphics graphics, final DeltaTracker deltaTracker) {
     }
 }
 

@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,6 +14,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Item;
@@ -28,20 +28,20 @@ public interface SlotDisplay {
     StreamCodec<RegistryFriendlyByteBuf, SlotDisplay> STREAM_CODEC = ByteBufCodecs.registry(Registries.SLOT_DISPLAY)
         .dispatch(SlotDisplay::type, SlotDisplay.Type::streamCodec);
 
-    <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory);
+    <T> Stream<T> resolve(ContextMap context, DisplayContentsFactory<T> builder);
 
     SlotDisplay.Type<? extends SlotDisplay> type();
 
-    default boolean isEnabled(FeatureFlagSet featureFlagSet) {
+    default boolean isEnabled(final FeatureFlagSet enabledFeatures) {
         return true;
     }
 
-    default List<ItemStack> resolveForStacks(ContextMap contextMap) {
-        return this.resolve(contextMap, SlotDisplay.ItemStackContentsFactory.INSTANCE).toList();
+    default List<ItemStack> resolveForStacks(final ContextMap context) {
+        return this.resolve(context, SlotDisplay.ItemStackContentsFactory.INSTANCE).toList();
     }
 
-    default ItemStack resolveForFirstStack(ContextMap contextMap) {
-        return this.resolve(contextMap, SlotDisplay.ItemStackContentsFactory.INSTANCE).findFirst().orElse(ItemStack.EMPTY);
+    default ItemStack resolveForFirstStack(final ContextMap context) {
+        return this.resolve(context, SlotDisplay.ItemStackContentsFactory.INSTANCE).findFirst().orElse(ItemStack.EMPTY);
     }
 
     class AnyFuel implements SlotDisplay {
@@ -64,11 +64,11 @@ public interface SlotDisplay {
         }
 
         @Override
-        public <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory) {
-            if (displayContentsFactory instanceof DisplayContentsFactory.ForStacks<T> forStacks) {
-                FuelValues fuelValues = contextMap.getOptional(SlotDisplayContext.FUEL_VALUES);
+        public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
+            if (factory instanceof DisplayContentsFactory.ForStacks<T> stacks) {
+                FuelValues fuelValues = context.getOptional(SlotDisplayContext.FUEL_VALUES);
                 if (fuelValues != null) {
-                    return fuelValues.fuelItems().stream().map(forStacks::forStack);
+                    return fuelValues.fuelItems().stream().map(stacks::forStack);
                 }
             }
 
@@ -78,8 +78,7 @@ public interface SlotDisplay {
 
     record Composite(List<SlotDisplay> contents) implements SlotDisplay {
         public static final MapCodec<SlotDisplay.Composite> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(SlotDisplay.CODEC.listOf().fieldOf("contents").forGetter(SlotDisplay.Composite::contents))
-                .apply(instance, SlotDisplay.Composite::new)
+            i -> i.group(SlotDisplay.CODEC.listOf().fieldOf("contents").forGetter(SlotDisplay.Composite::contents)).apply(i, SlotDisplay.Composite::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SlotDisplay.Composite> STREAM_CODEC = StreamCodec.composite(
             SlotDisplay.STREAM_CODEC.apply(ByteBufCodecs.list()), SlotDisplay.Composite::contents, SlotDisplay.Composite::new
@@ -92,13 +91,13 @@ public interface SlotDisplay {
         }
 
         @Override
-        public <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory) {
-            return this.contents.stream().flatMap(slotDisplay -> slotDisplay.resolve(contextMap, displayContentsFactory));
+        public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
+            return this.contents.stream().flatMap(d -> d.resolve(context, factory));
         }
 
         @Override
-        public boolean isEnabled(FeatureFlagSet featureFlagSet) {
-            return this.contents.stream().allMatch(slotDisplay -> slotDisplay.isEnabled(featureFlagSet));
+        public boolean isEnabled(final FeatureFlagSet enabledFeatures) {
+            return this.contents.stream().allMatch(c -> c.isEnabled(enabledFeatures));
         }
     }
 
@@ -122,22 +121,21 @@ public interface SlotDisplay {
         }
 
         @Override
-        public <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory) {
+        public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
             return Stream.empty();
         }
     }
 
     record ItemSlotDisplay(Holder<Item> item) implements SlotDisplay {
         public static final MapCodec<SlotDisplay.ItemSlotDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Item.CODEC.fieldOf("item").forGetter(SlotDisplay.ItemSlotDisplay::item))
-                .apply(instance, SlotDisplay.ItemSlotDisplay::new)
+            i -> i.group(Item.CODEC.fieldOf("item").forGetter(SlotDisplay.ItemSlotDisplay::item)).apply(i, SlotDisplay.ItemSlotDisplay::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SlotDisplay.ItemSlotDisplay> STREAM_CODEC = StreamCodec.composite(
             Item.STREAM_CODEC, SlotDisplay.ItemSlotDisplay::item, SlotDisplay.ItemSlotDisplay::new
         );
         public static final SlotDisplay.Type<SlotDisplay.ItemSlotDisplay> TYPE = new SlotDisplay.Type<>(MAP_CODEC, STREAM_CODEC);
 
-        public ItemSlotDisplay(Item item) {
+        public ItemSlotDisplay(final Item item) {
             this(item.builtInRegistryHolder());
         }
 
@@ -147,28 +145,28 @@ public interface SlotDisplay {
         }
 
         @Override
-        public <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory) {
-            return displayContentsFactory instanceof DisplayContentsFactory.ForStacks<T> forStacks ? Stream.of(forStacks.forStack(this.item)) : Stream.empty();
+        public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
+            return factory instanceof DisplayContentsFactory.ForStacks<T> stacks ? Stream.of(stacks.forStack(this.item)) : Stream.empty();
         }
 
         @Override
-        public boolean isEnabled(FeatureFlagSet featureFlagSet) {
-            return this.item.value().isEnabled(featureFlagSet);
+        public boolean isEnabled(final FeatureFlagSet enabledFeatures) {
+            return this.item.value().isEnabled(enabledFeatures);
         }
     }
 
     class ItemStackContentsFactory implements DisplayContentsFactory.ForStacks<ItemStack> {
         public static final SlotDisplay.ItemStackContentsFactory INSTANCE = new SlotDisplay.ItemStackContentsFactory();
 
-        public ItemStack forStack(ItemStack itemStack) {
-            return itemStack;
+        public ItemStack forStack(final ItemStack stack) {
+            return stack;
         }
     }
 
     record ItemStackSlotDisplay(ItemStack stack) implements SlotDisplay {
         public static final MapCodec<SlotDisplay.ItemStackSlotDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(ItemStack.STRICT_CODEC.fieldOf("item").forGetter(SlotDisplay.ItemStackSlotDisplay::stack))
-                .apply(instance, SlotDisplay.ItemStackSlotDisplay::new)
+            i -> i.group(ItemStack.STRICT_CODEC.fieldOf("item").forGetter(SlotDisplay.ItemStackSlotDisplay::stack))
+                .apply(i, SlotDisplay.ItemStackSlotDisplay::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SlotDisplay.ItemStackSlotDisplay> STREAM_CODEC = StreamCodec.composite(
             ItemStack.STREAM_CODEC, SlotDisplay.ItemStackSlotDisplay::stack, SlotDisplay.ItemStackSlotDisplay::new
@@ -181,30 +179,29 @@ public interface SlotDisplay {
         }
 
         @Override
-        public <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory) {
-            return displayContentsFactory instanceof DisplayContentsFactory.ForStacks<T> forStacks ? Stream.of(forStacks.forStack(this.stack)) : Stream.empty();
+        public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
+            return factory instanceof DisplayContentsFactory.ForStacks<T> stacks ? Stream.of(stacks.forStack(this.stack)) : Stream.empty();
         }
 
         @Override
-        public boolean equals(Object object) {
-            return this == object
-                || object instanceof SlotDisplay.ItemStackSlotDisplay itemStackSlotDisplay && ItemStack.matches(this.stack, itemStackSlotDisplay.stack);
+        public boolean equals(final Object o) {
+            return this == o || o instanceof SlotDisplay.ItemStackSlotDisplay that && ItemStack.matches(this.stack, that.stack);
         }
 
         @Override
-        public boolean isEnabled(FeatureFlagSet featureFlagSet) {
-            return this.stack.getItem().isEnabled(featureFlagSet);
+        public boolean isEnabled(final FeatureFlagSet enabledFeatures) {
+            return this.stack.getItem().isEnabled(enabledFeatures);
         }
     }
 
     record SmithingTrimDemoSlotDisplay(SlotDisplay base, SlotDisplay material, Holder<TrimPattern> pattern) implements SlotDisplay {
         public static final MapCodec<SlotDisplay.SmithingTrimDemoSlotDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     SlotDisplay.CODEC.fieldOf("base").forGetter(SlotDisplay.SmithingTrimDemoSlotDisplay::base),
                     SlotDisplay.CODEC.fieldOf("material").forGetter(SlotDisplay.SmithingTrimDemoSlotDisplay::material),
                     TrimPattern.CODEC.fieldOf("pattern").forGetter(SlotDisplay.SmithingTrimDemoSlotDisplay::pattern)
                 )
-                .apply(instance, SlotDisplay.SmithingTrimDemoSlotDisplay::new)
+                .apply(i, SlotDisplay.SmithingTrimDemoSlotDisplay::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SlotDisplay.SmithingTrimDemoSlotDisplay> STREAM_CODEC = StreamCodec.composite(
             SlotDisplay.STREAM_CODEC,
@@ -223,26 +220,26 @@ public interface SlotDisplay {
         }
 
         @Override
-        public <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory) {
-            if (displayContentsFactory instanceof DisplayContentsFactory.ForStacks<T> forStacks) {
-                HolderLookup.Provider provider = contextMap.getOptional(SlotDisplayContext.REGISTRIES);
-                if (provider != null) {
+        public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
+            if (factory instanceof DisplayContentsFactory.ForStacks<T> stacks) {
+                HolderLookup.Provider registries = context.getOptional(SlotDisplayContext.REGISTRIES);
+                if (registries != null) {
                     RandomSource randomSource = RandomSource.create(System.identityHashCode(this));
-                    List<ItemStack> list = this.base.resolveForStacks(contextMap);
-                    if (list.isEmpty()) {
+                    List<ItemStack> bases = this.base.resolveForStacks(context);
+                    if (bases.isEmpty()) {
                         return Stream.empty();
                     }
 
-                    List<ItemStack> list2 = this.material.resolveForStacks(contextMap);
-                    if (list2.isEmpty()) {
+                    List<ItemStack> materials = this.material.resolveForStacks(context);
+                    if (materials.isEmpty()) {
                         return Stream.empty();
                     }
 
                     return Stream.<ItemStack>generate(() -> {
-                        ItemStack itemStack = Util.getRandom(list, randomSource);
-                        ItemStack itemStack2 = Util.getRandom(list2, randomSource);
-                        return SmithingTrimRecipe.applyTrim(provider, itemStack, itemStack2, this.pattern);
-                    }).limit(256L).filter(itemStack -> !itemStack.isEmpty()).limit(16L).map(forStacks::forStack);
+                        ItemStack base = Util.getRandom(bases, randomSource);
+                        ItemStack material = Util.getRandom(materials, randomSource);
+                        return SmithingTrimRecipe.applyTrim(registries, base, material, this.pattern);
+                    }).limit(256L).filter(s -> !s.isEmpty()).limit(16L).map(stacks::forStack);
                 }
             }
 
@@ -252,8 +249,7 @@ public interface SlotDisplay {
 
     record TagSlotDisplay(TagKey<Item> tag) implements SlotDisplay {
         public static final MapCodec<SlotDisplay.TagSlotDisplay> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(TagKey.codec(Registries.ITEM).fieldOf("tag").forGetter(SlotDisplay.TagSlotDisplay::tag))
-                .apply(instance, SlotDisplay.TagSlotDisplay::new)
+            i -> i.group(TagKey.codec(Registries.ITEM).fieldOf("tag").forGetter(SlotDisplay.TagSlotDisplay::tag)).apply(i, SlotDisplay.TagSlotDisplay::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SlotDisplay.TagSlotDisplay> STREAM_CODEC = StreamCodec.composite(
             TagKey.streamCodec(Registries.ITEM), SlotDisplay.TagSlotDisplay::tag, SlotDisplay.TagSlotDisplay::new
@@ -266,15 +262,11 @@ public interface SlotDisplay {
         }
 
         @Override
-        public <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory) {
-            if (displayContentsFactory instanceof DisplayContentsFactory.ForStacks<T> forStacks) {
-                HolderLookup.Provider provider = contextMap.getOptional(SlotDisplayContext.REGISTRIES);
-                if (provider != null) {
-                    return provider.lookupOrThrow(Registries.ITEM)
-                        .get(this.tag)
-                        .map(named -> named.stream().map(forStacks::forStack))
-                        .stream()
-                        .flatMap(stream -> stream);
+        public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
+            if (factory instanceof DisplayContentsFactory.ForStacks<T> stacks) {
+                HolderLookup.Provider registries = context.getOptional(SlotDisplayContext.REGISTRIES);
+                if (registries != null) {
+                    return registries.lookupOrThrow(Registries.ITEM).get(this.tag).map(t -> t.stream().map(stacks::forStack)).stream().flatMap(s -> s);
                 }
             }
 
@@ -287,11 +279,11 @@ public interface SlotDisplay {
 
     record WithRemainder(SlotDisplay input, SlotDisplay remainder) implements SlotDisplay {
         public static final MapCodec<SlotDisplay.WithRemainder> MAP_CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     SlotDisplay.CODEC.fieldOf("input").forGetter(SlotDisplay.WithRemainder::input),
                     SlotDisplay.CODEC.fieldOf("remainder").forGetter(SlotDisplay.WithRemainder::remainder)
                 )
-                .apply(instance, SlotDisplay.WithRemainder::new)
+                .apply(i, SlotDisplay.WithRemainder::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SlotDisplay.WithRemainder> STREAM_CODEC = StreamCodec.composite(
             SlotDisplay.STREAM_CODEC,
@@ -308,18 +300,18 @@ public interface SlotDisplay {
         }
 
         @Override
-        public <T> Stream<T> resolve(ContextMap contextMap, DisplayContentsFactory<T> displayContentsFactory) {
-            if (displayContentsFactory instanceof DisplayContentsFactory.ForRemainders<T> forRemainders) {
-                List<T> list = this.remainder.resolve(contextMap, displayContentsFactory).toList();
-                return this.input.resolve(contextMap, displayContentsFactory).map(object -> forRemainders.addRemainder((T)object, list));
+        public <T> Stream<T> resolve(final ContextMap context, final DisplayContentsFactory<T> factory) {
+            if (factory instanceof DisplayContentsFactory.ForRemainders<T> remainders) {
+                List<T> resolvedRemainders = this.remainder.resolve(context, factory).toList();
+                return this.input.resolve(context, factory).map(input -> remainders.addRemainder((T)input, resolvedRemainders));
             } else {
-                return this.input.resolve(contextMap, displayContentsFactory);
+                return this.input.resolve(context, factory);
             }
         }
 
         @Override
-        public boolean isEnabled(FeatureFlagSet featureFlagSet) {
-            return this.input.isEnabled(featureFlagSet) && this.remainder.isEnabled(featureFlagSet);
+        public boolean isEnabled(final FeatureFlagSet enabledFeatures) {
+            return this.input.isEnabled(enabledFeatures) && this.remainder.isEnabled(enabledFeatures);
         }
     }
 }

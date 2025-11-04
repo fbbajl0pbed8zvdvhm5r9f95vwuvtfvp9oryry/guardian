@@ -7,9 +7,9 @@ public class DedicatedServerSettings {
     private final Path source;
     private DedicatedServerProperties properties;
 
-    public DedicatedServerSettings(Path path) {
-        this.source = path;
-        this.properties = DedicatedServerProperties.fromFile(path);
+    public DedicatedServerSettings(final Path source) {
+        this.source = source;
+        this.properties = DedicatedServerProperties.fromFile(source);
     }
 
     public DedicatedServerProperties getProperties() {
@@ -20,8 +20,8 @@ public class DedicatedServerSettings {
         this.properties.store(this.source);
     }
 
-    public DedicatedServerSettings update(UnaryOperator<DedicatedServerProperties> unaryOperator) {
-        (this.properties = unaryOperator.apply(this.properties)).store(this.source);
+    public DedicatedServerSettings update(final UnaryOperator<DedicatedServerProperties> mutator) {
+        (this.properties = mutator.apply(this.properties)).store(this.source);
         return this;
     }
 }

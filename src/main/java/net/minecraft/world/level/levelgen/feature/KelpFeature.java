@@ -11,47 +11,45 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class KelpFeature extends Feature<NoneFeatureConfiguration> {
-    public KelpFeature(Codec<NoneFeatureConfiguration> codec) {
+    public KelpFeature(final Codec<NoneFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> featurePlaceContext) {
-        int i = 0;
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        BlockPos blockPos = featurePlaceContext.origin();
-        RandomSource randomSource = featurePlaceContext.random();
-        int j = worldGenLevel.getHeight(Heightmap.Types.OCEAN_FLOOR, blockPos.getX(), blockPos.getZ());
-        BlockPos blockPos2 = new BlockPos(blockPos.getX(), j, blockPos.getZ());
-        if (worldGenLevel.getBlockState(blockPos2).is(Blocks.WATER)) {
-            BlockState blockState = Blocks.KELP.defaultBlockState();
-            BlockState blockState2 = Blocks.KELP_PLANT.defaultBlockState();
-            int k = 1 + randomSource.nextInt(10);
+    public boolean place(final FeaturePlaceContext<NoneFeatureConfiguration> context) {
+        int placed = 0;
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        RandomSource random = context.random();
+        int y = level.getHeight(Heightmap.Types.OCEAN_FLOOR, origin.getX(), origin.getZ());
+        BlockPos kelpPos = new BlockPos(origin.getX(), y, origin.getZ());
+        if (level.getBlockState(kelpPos).is(Blocks.WATER)) {
+            BlockState stateTop = Blocks.KELP.defaultBlockState();
+            BlockState state = Blocks.KELP_PLANT.defaultBlockState();
+            int height = 1 + random.nextInt(10);
 
-            for (int l = 0; l <= k; l++) {
-                if (worldGenLevel.getBlockState(blockPos2).is(Blocks.WATER)
-                    && worldGenLevel.getBlockState(blockPos2.above()).is(Blocks.WATER)
-                    && blockState2.canSurvive(worldGenLevel, blockPos2)) {
-                    if (l == k) {
-                        worldGenLevel.setBlock(blockPos2, blockState.setValue(KelpBlock.AGE, randomSource.nextInt(4) + 20), 2);
-                        i++;
+            for (int h = 0; h <= height; h++) {
+                if (level.getBlockState(kelpPos).is(Blocks.WATER) && level.getBlockState(kelpPos.above()).is(Blocks.WATER) && state.canSurvive(level, kelpPos)) {
+                    if (h == height) {
+                        level.setBlock(kelpPos, stateTop.setValue(KelpBlock.AGE, random.nextInt(4) + 20), 2);
+                        placed++;
                     } else {
-                        worldGenLevel.setBlock(blockPos2, blockState2, 2);
+                        level.setBlock(kelpPos, state, 2);
                     }
-                } else if (l > 0) {
-                    BlockPos blockPos3 = blockPos2.below();
-                    if (blockState.canSurvive(worldGenLevel, blockPos3) && !worldGenLevel.getBlockState(blockPos3.below()).is(Blocks.KELP)) {
-                        worldGenLevel.setBlock(blockPos3, blockState.setValue(KelpBlock.AGE, randomSource.nextInt(4) + 20), 2);
-                        i++;
+                } else if (h > 0) {
+                    BlockPos below = kelpPos.below();
+                    if (stateTop.canSurvive(level, below) && !level.getBlockState(below.below()).is(Blocks.KELP)) {
+                        level.setBlock(below, stateTop.setValue(KelpBlock.AGE, random.nextInt(4) + 20), 2);
+                        placed++;
                     }
                     break;
                 }
 
-                blockPos2 = blockPos2.above();
+                kelpPos = kelpPos.above();
             }
         }
 
-        return i > 0;
+        return placed > 0;
     }
 }
 

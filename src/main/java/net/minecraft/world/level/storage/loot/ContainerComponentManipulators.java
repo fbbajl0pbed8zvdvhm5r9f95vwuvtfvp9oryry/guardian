@@ -20,16 +20,16 @@ public interface ContainerComponentManipulators {
             return DataComponents.CONTAINER;
         }
 
-        public Stream<ItemStack> getContents(ItemContainerContents itemContainerContents) {
-            return itemContainerContents.stream();
+        public Stream<ItemStack> getContents(final ItemContainerContents component) {
+            return component.stream();
         }
 
         public ItemContainerContents empty() {
             return ItemContainerContents.EMPTY;
         }
 
-        public ItemContainerContents setContents(ItemContainerContents itemContainerContents, Stream<ItemStack> stream) {
-            return ItemContainerContents.fromItems(stream.toList());
+        public ItemContainerContents setContents(final ItemContainerContents component, final Stream<ItemStack> newContents) {
+            return ItemContainerContents.fromItems(newContents.toList());
         }
     };
     ContainerComponentManipulator<BundleContents> BUNDLE_CONTENTS = new ContainerComponentManipulator<BundleContents>() {
@@ -42,14 +42,14 @@ public interface ContainerComponentManipulators {
             return BundleContents.EMPTY;
         }
 
-        public Stream<ItemStack> getContents(BundleContents bundleContents) {
-            return bundleContents.itemCopyStream();
+        public Stream<ItemStack> getContents(final BundleContents component) {
+            return component.itemCopyStream();
         }
 
-        public BundleContents setContents(BundleContents bundleContents, Stream<ItemStack> stream) {
-            BundleContents.Mutable mutable = new BundleContents.Mutable(bundleContents).clearItems();
-            stream.forEach(mutable::tryInsert);
-            return mutable.toImmutable();
+        public BundleContents setContents(final BundleContents component, final Stream<ItemStack> newContents) {
+            BundleContents.Mutable builder = new BundleContents.Mutable(component).clearItems();
+            newContents.forEach(builder::tryInsert);
+            return builder.toImmutable();
         }
     };
     ContainerComponentManipulator<ChargedProjectiles> CHARGED_PROJECTILES = new ContainerComponentManipulator<ChargedProjectiles>() {
@@ -62,23 +62,19 @@ public interface ContainerComponentManipulators {
             return ChargedProjectiles.EMPTY;
         }
 
-        public Stream<ItemStack> getContents(ChargedProjectiles chargedProjectiles) {
-            return chargedProjectiles.getItems().stream();
+        public Stream<ItemStack> getContents(final ChargedProjectiles component) {
+            return component.getItems().stream();
         }
 
-        public ChargedProjectiles setContents(ChargedProjectiles chargedProjectiles, Stream<ItemStack> stream) {
-            return ChargedProjectiles.of(stream.toList());
+        public ChargedProjectiles setContents(final ChargedProjectiles component, final Stream<ItemStack> newContents) {
+            return ChargedProjectiles.of(newContents.toList());
         }
     };
     Map<DataComponentType<?>, ContainerComponentManipulator<?>> ALL_MANIPULATORS = Stream.of(CONTAINER, BUNDLE_CONTENTS, CHARGED_PROJECTILES)
-        .collect(
-            Collectors.toMap(
-                ContainerComponentManipulator::type, containerComponentManipulator -> (ContainerComponentManipulator<?>)containerComponentManipulator
-            )
-        );
-    Codec<ContainerComponentManipulator<?>> CODEC = BuiltInRegistries.DATA_COMPONENT_TYPE.byNameCodec().comapFlatMap(dataComponentType -> {
-        ContainerComponentManipulator<?> containerComponentManipulator = ALL_MANIPULATORS.get(dataComponentType);
-        return containerComponentManipulator != null ? DataResult.success(containerComponentManipulator) : DataResult.error(() -> "No items in component");
+        .collect(Collectors.toMap(ContainerComponentManipulator::type, e -> (ContainerComponentManipulator<?>)e));
+    Codec<ContainerComponentManipulator<?>> CODEC = BuiltInRegistries.DATA_COMPONENT_TYPE.byNameCodec().comapFlatMap(type -> {
+        ContainerComponentManipulator<?> manipulator = ALL_MANIPULATORS.get(type);
+        return manipulator != null ? DataResult.success(manipulator) : DataResult.error(() -> "No items in component");
     }, ContainerComponentManipulator::type);
 }
 

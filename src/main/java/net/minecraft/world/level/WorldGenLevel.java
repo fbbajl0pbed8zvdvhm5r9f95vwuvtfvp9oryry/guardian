@@ -7,11 +7,11 @@ import org.jspecify.annotations.Nullable;
 public interface WorldGenLevel extends ServerLevelAccessor {
     long getSeed();
 
-    default boolean ensureCanWrite(BlockPos blockPos) {
+    default boolean ensureCanWrite(final BlockPos pos) {
         return true;
     }
 
-    default void setCurrentlyGenerating(@Nullable Supplier<String> supplier) {
+    default void setCurrentlyGenerating(final @Nullable Supplier<String> currentlyGenerating) {
     }
 }
 

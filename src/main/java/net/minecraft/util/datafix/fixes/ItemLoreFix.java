@@ -10,27 +10,28 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.datafix.LegacyComponentDataFixUtils;
 
 public class ItemLoreFix extends DataFix {
-    public ItemLoreFix(Schema schema) {
-        super(schema, false);
+    public ItemLoreFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        Type<Pair<String, String>> type2 = (Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT);
-        OpticFinder<?> opticFinder = type.findField("tag");
-        OpticFinder<?> opticFinder2 = opticFinder.type().findField("display");
-        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("Lore");
-        OpticFinder<Pair<String, String>> opticFinder4 = DSL.typeFinder(type2);
+        Type<?> itemStackType = this.getInputSchema().getType(References.ITEM_STACK);
+        Type<Pair<String, String>> textComponentType = (Type<Pair<String, String>>)this.getInputSchema().getType(References.TEXT_COMPONENT);
+        OpticFinder<?> tagFinder = itemStackType.findField("tag");
+        OpticFinder<?> displayFinder = tagFinder.type().findField("display");
+        OpticFinder<?> loreFinder = displayFinder.type().findField("Lore");
+        OpticFinder<Pair<String, String>> textComponentFinder = DSL.typeFinder(textComponentType);
         return this.fixTypeEverywhereTyped(
             "Item Lore componentize",
-            type,
-            typed -> typed.updateTyped(
-                opticFinder,
-                typedx -> typedx.updateTyped(
-                    opticFinder2,
-                    typedxx -> typedxx.updateTyped(
-                        opticFinder3, typedxxx -> typedxxx.update(opticFinder4, pair -> pair.mapSecond(LegacyComponentDataFixUtils::createTextComponentJson))
+            itemStackType,
+            itemStack -> itemStack.updateTyped(
+                tagFinder,
+                tag -> tag.updateTyped(
+                    displayFinder,
+                    display -> display.updateTyped(
+                        loreFinder,
+                        lore -> lore.update(textComponentFinder, textComponent -> textComponent.mapSecond(LegacyComponentDataFixUtils::createTextComponentJson))
                     )
                 )
             )

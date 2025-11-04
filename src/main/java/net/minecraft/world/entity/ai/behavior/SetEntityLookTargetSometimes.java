@@ -12,33 +12,33 @@ import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
 @Deprecated
 public class SetEntityLookTargetSometimes {
-    public static BehaviorControl<LivingEntity> create(float f, UniformInt uniformInt) {
-        return create(f, uniformInt, livingEntity -> true);
+    public static BehaviorControl<LivingEntity> create(final float maxDist, final UniformInt interval) {
+        return create(maxDist, interval, mob -> true);
     }
 
-    public static BehaviorControl<LivingEntity> create(EntityType<?> entityType, float f, UniformInt uniformInt) {
-        return create(f, uniformInt, livingEntity -> entityType.equals(livingEntity.getType()));
+    public static BehaviorControl<LivingEntity> create(final EntityType<?> type, final float maxDist, final UniformInt interval) {
+        return create(maxDist, interval, mob -> type.equals(mob.getType()));
     }
 
-    private static BehaviorControl<LivingEntity> create(float f, UniformInt uniformInt, Predicate<LivingEntity> predicate) {
-        float g = f * f;
-        SetEntityLookTargetSometimes.Ticker ticker = new SetEntityLookTargetSometimes.Ticker(uniformInt);
+    private static BehaviorControl<LivingEntity> create(final float maxDist, final UniformInt interval, final Predicate<LivingEntity> predicate) {
+        float maxDistSqr = maxDist * maxDist;
+        SetEntityLookTargetSometimes.Ticker ticker = new SetEntityLookTargetSometimes.Ticker(interval);
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.LOOK_TARGET), instance.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES))
+            i -> i.group(i.absent(MemoryModuleType.LOOK_TARGET), i.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES))
                 .apply(
-                    instance,
-                    (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                        Optional<LivingEntity> optional = instance.<NearestVisibleLivingEntities>get(memoryAccessor2)
-                            .findClosest(predicate.and(livingEntity2 -> livingEntity2.distanceToSqr(livingEntity) <= g));
-                        if (optional.isEmpty()) {
+                    i,
+                    (lookTarget, nearestEntities) -> (level, body, timestamp) -> {
+                        Optional<LivingEntity> target = i.<NearestVisibleLivingEntities>get(nearestEntities)
+                            .findClosest(predicate.and(mob -> mob.distanceToSqr(body) <= maxDistSqr));
+                        if (target.isEmpty()) {
                             return false;
                         }
 
-                        if (!ticker.tickDownAndCheck(serverLevel.random)) {
+                        if (!ticker.tickDownAndCheck(level.random)) {
                             return false;
                         }
 
-                        memoryAccessor.set(new EntityTracker(optional.get(), true));
+                        lookTarget.set(new EntityTracker(target.get(), true));
                         return true;
                     }
                 )
@@ -49,17 +49,17 @@ public class SetEntityLookTargetSometimes {
         private final UniformInt interval;
         private int ticksUntilNextStart;
 
-        public Ticker(UniformInt uniformInt) {
-            if (uniformInt.getMinValue() <= 1) {
+        public Ticker(final UniformInt interval) {
+            if (interval.getMinValue() <= 1) {
                 throw new IllegalArgumentException();
             }
 
-            this.interval = uniformInt;
+            this.interval = interval;
         }
 
-        public boolean tickDownAndCheck(RandomSource randomSource) {
+        public boolean tickDownAndCheck(final RandomSource random) {
             if (this.ticksUntilNextStart == 0) {
-                this.ticksUntilNextStart = this.interval.sample(randomSource) - 1;
+                this.ticksUntilNextStart = this.interval.sample(random) - 1;
                 return false;
             } else {
                 return --this.ticksUntilNextStart == 0;

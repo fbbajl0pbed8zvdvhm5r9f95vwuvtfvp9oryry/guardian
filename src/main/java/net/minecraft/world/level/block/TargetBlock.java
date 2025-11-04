@@ -34,80 +34,80 @@ public class TargetBlock extends Block {
         return CODEC;
     }
 
-    public TargetBlock(BlockBehaviour.Properties properties) {
+    public TargetBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(OUTPUT_POWER, 0));
     }
 
     @Override
-    protected void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
-        int i = updateRedstoneOutput(level, blockState, blockHitResult, projectile);
-        if (projectile.getOwner() instanceof ServerPlayer serverPlayer) {
-            serverPlayer.awardStat(Stats.TARGET_HIT);
-            CriteriaTriggers.TARGET_BLOCK_HIT.trigger(serverPlayer, projectile, blockHitResult.getLocation(), i);
+    protected void onProjectileHit(final Level level, final BlockState state, final BlockHitResult hitResult, final Projectile projectile) {
+        int outputStrength = updateRedstoneOutput(level, state, hitResult, projectile);
+        if (projectile.getOwner() instanceof ServerPlayer playerOwner) {
+            playerOwner.awardStat(Stats.TARGET_HIT);
+            CriteriaTriggers.TARGET_BLOCK_HIT.trigger(playerOwner, projectile, hitResult.getLocation(), outputStrength);
         }
     }
 
-    private static int updateRedstoneOutput(LevelAccessor levelAccessor, BlockState blockState, BlockHitResult blockHitResult, Entity entity) {
-        int i = getRedstoneStrength(blockHitResult, blockHitResult.getLocation());
-        int j = entity instanceof AbstractArrow ? 20 : 8;
-        if (!levelAccessor.getBlockTicks().hasScheduledTick(blockHitResult.getBlockPos(), blockState.getBlock())) {
-            setOutputPower(levelAccessor, blockState, i, blockHitResult.getBlockPos(), j);
+    private static int updateRedstoneOutput(final LevelAccessor level, final BlockState state, final BlockHitResult hitResult, final Entity entity) {
+        int redstoneStrength = getRedstoneStrength(hitResult, hitResult.getLocation());
+        int duration = entity instanceof AbstractArrow ? 20 : 8;
+        if (!level.getBlockTicks().hasScheduledTick(hitResult.getBlockPos(), state.getBlock())) {
+            setOutputPower(level, state, redstoneStrength, hitResult.getBlockPos(), duration);
         }
 
-        return i;
+        return redstoneStrength;
     }
 
-    private static int getRedstoneStrength(BlockHitResult blockHitResult, Vec3 vec3) {
-        Direction direction = blockHitResult.getDirection();
-        double d = Math.abs(Mth.frac(vec3.x) - 0.5);
-        double e = Math.abs(Mth.frac(vec3.y) - 0.5);
-        double f = Math.abs(Mth.frac(vec3.z) - 0.5);
-        Direction.Axis axis = direction.getAxis();
-        double g;
+    private static int getRedstoneStrength(final BlockHitResult hitResult, final Vec3 hitLocation) {
+        Direction hitDirection = hitResult.getDirection();
+        double distX = Math.abs(Mth.frac(hitLocation.x) - 0.5);
+        double distY = Math.abs(Mth.frac(hitLocation.y) - 0.5);
+        double distZ = Math.abs(Mth.frac(hitLocation.z) - 0.5);
+        Direction.Axis axis = hitDirection.getAxis();
+        double distance;
         if (axis == Direction.Axis.Y) {
-            g = Math.max(d, f);
+            distance = Math.max(distX, distZ);
         } else if (axis == Direction.Axis.Z) {
-            g = Math.max(d, e);
+            distance = Math.max(distX, distY);
         } else {
-            g = Math.max(e, f);
+            distance = Math.max(distY, distZ);
         }
 
-        return Math.max(1, Mth.ceil(15.0 * Mth.clamp((0.5 - g) / 0.5, 0.0, 1.0)));
+        return Math.max(1, Mth.ceil(15.0 * Mth.clamp((0.5 - distance) / 0.5, 0.0, 1.0)));
     }
 
-    private static void setOutputPower(LevelAccessor levelAccessor, BlockState blockState, int i, BlockPos blockPos, int j) {
-        levelAccessor.setBlock(blockPos, blockState.setValue(OUTPUT_POWER, i), 3);
-        levelAccessor.scheduleTick(blockPos, blockState.getBlock(), j);
+    private static void setOutputPower(final LevelAccessor level, final BlockState state, final int outputStrength, final BlockPos pos, final int duration) {
+        level.setBlock(pos, state.setValue(OUTPUT_POWER, outputStrength), 3);
+        level.scheduleTick(pos, state.getBlock(), duration);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(OUTPUT_POWER) != 0) {
-            serverLevel.setBlock(blockPos, blockState.setValue(OUTPUT_POWER, 0), 3);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(OUTPUT_POWER) != 0) {
+            level.setBlock(pos, state.setValue(OUTPUT_POWER, 0), 3);
         }
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(OUTPUT_POWER);
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(OUTPUT_POWER);
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(OUTPUT_POWER);
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!level.isClientSide() && !blockState.is(blockState2.getBlock())) {
-            if (blockState.getValue(OUTPUT_POWER) > 0 && !level.getBlockTicks().hasScheduledTick(blockPos, this)) {
-                level.setBlock(blockPos, blockState.setValue(OUTPUT_POWER, 0), 18);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!level.isClientSide() && !state.is(oldState.getBlock())) {
+            if (state.getValue(OUTPUT_POWER) > 0 && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+                level.setBlock(pos, state.setValue(OUTPUT_POWER, 0), 18);
             }
         }
     }

@@ -14,34 +14,34 @@ public class MergingUniqueIterator<T> extends AbstractIterator<T> {
     private final PeekingIterator<T> secondIterator;
     private final Comparator<T> comparator;
 
-    public MergingUniqueIterator(Iterator<T> iterator, Iterator<T> iterator2, Comparator<T> comparator) {
-        this.firstIterator = Iterators.peekingIterator(iterator);
-        this.secondIterator = Iterators.peekingIterator(iterator2);
+    public MergingUniqueIterator(final Iterator<T> firstIterator, final Iterator<T> secondIterator, final Comparator<T> comparator) {
+        this.firstIterator = Iterators.peekingIterator(firstIterator);
+        this.secondIterator = Iterators.peekingIterator(secondIterator);
         this.comparator = comparator;
     }
 
     @Override
     protected T computeNext() {
-        boolean bl = !this.firstIterator.hasNext();
-        boolean bl2 = !this.secondIterator.hasNext();
-        if (bl && bl2) {
+        boolean firstEmpty = !this.firstIterator.hasNext();
+        boolean secondEmpty = !this.secondIterator.hasNext();
+        if (firstEmpty && secondEmpty) {
             return this.endOfData();
         }
 
-        if (bl) {
+        if (firstEmpty) {
             return this.secondIterator.next();
         }
 
-        if (bl2) {
+        if (secondEmpty) {
             return this.firstIterator.next();
         }
 
-        int i = this.comparator.compare(this.firstIterator.peek(), this.secondIterator.peek());
-        if (i == 0) {
+        int compare = this.comparator.compare(this.firstIterator.peek(), this.secondIterator.peek());
+        if (compare == 0) {
             this.secondIterator.next();
         }
 
-        return i <= 0 ? this.firstIterator.next() : this.secondIterator.next();
+        return compare <= 0 ? this.firstIterator.next() : this.secondIterator.next();
     }
 }
 

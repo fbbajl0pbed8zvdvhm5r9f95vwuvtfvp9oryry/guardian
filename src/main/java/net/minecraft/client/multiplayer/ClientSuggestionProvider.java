@@ -21,8 +21,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
@@ -41,21 +41,21 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
     private final Set<String> customCompletionSuggestions = new HashSet<>();
     private final PermissionSet permissions;
 
-    public ClientSuggestionProvider(ClientPacketListener clientPacketListener, Minecraft minecraft, PermissionSet permissionSet) {
-        this.connection = clientPacketListener;
+    public ClientSuggestionProvider(final ClientPacketListener connection, final Minecraft minecraft, final PermissionSet permissions) {
+        this.connection = connection;
         this.minecraft = minecraft;
-        this.permissions = permissionSet;
+        this.permissions = permissions;
     }
 
     @Override
     public Collection<String> getOnlinePlayerNames() {
-        List<String> list = Lists.newArrayList();
+        List<String> result = Lists.newArrayList();
 
-        for (PlayerInfo playerInfo : this.connection.getOnlinePlayers()) {
-            list.add(playerInfo.getProfile().name());
+        for (PlayerInfo info : this.connection.getOnlinePlayers()) {
+            result.add(info.getProfile().name());
         }
 
-        return list;
+        return result;
     }
 
     @Override
@@ -64,9 +64,9 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
             return this.getOnlinePlayerNames();
         }
 
-        Set<String> set = new HashSet<>(this.getOnlinePlayerNames());
-        set.addAll(this.customCompletionSuggestions);
-        return set;
+        Set<String> result = new HashSet<>(this.getOnlinePlayerNames());
+        result.addAll(this.customCompletionSuggestions);
+        return result;
     }
 
     @Override
@@ -82,7 +82,7 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
     }
 
     @Override
-    public Stream<ResourceLocation> getAvailableSounds() {
+    public Stream<Identifier> getAvailableSounds() {
         return this.minecraft.getSoundManager().getAvailableSounds().stream();
     }
 
@@ -93,44 +93,44 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
 
     @Override
     public CompletableFuture<Suggestions> suggestRegistryElements(
-        ResourceKey<? extends Registry<?>> resourceKey,
-        SharedSuggestionProvider.ElementSuggestionType elementSuggestionType,
-        SuggestionsBuilder suggestionsBuilder,
-        CommandContext<?> commandContext
+        final ResourceKey<? extends Registry<?>> key,
+        final SharedSuggestionProvider.ElementSuggestionType elements,
+        final SuggestionsBuilder builder,
+        final CommandContext<?> context
     ) {
-        return this.registryAccess().lookup(resourceKey).map(registry -> {
-            this.suggestRegistryElements(registry, elementSuggestionType, suggestionsBuilder);
-            return suggestionsBuilder.buildFuture();
-        }).orElseGet(() -> this.customSuggestion(commandContext));
+        return this.registryAccess().lookup(key).map(registry -> {
+            this.suggestRegistryElements(registry, elements, builder);
+            return builder.buildFuture();
+        }).orElseGet(() -> this.customSuggestion(context));
     }
 
     @Override
-    public CompletableFuture<Suggestions> customSuggestion(CommandContext<?> commandContext) {
+    public CompletableFuture<Suggestions> customSuggestion(final CommandContext<?> context) {
         if (this.pendingSuggestionsFuture != null) {
             this.pendingSuggestionsFuture.cancel(false);
         }
 
         this.pendingSuggestionsFuture = new CompletableFuture<>();
-        int i = ++this.pendingSuggestionsId;
-        this.connection.send(new ServerboundCommandSuggestionPacket(i, commandContext.getInput()));
+        int id = ++this.pendingSuggestionsId;
+        this.connection.send(new ServerboundCommandSuggestionPacket(id, context.getInput()));
         return this.pendingSuggestionsFuture;
     }
 
-    private static String prettyPrint(double d) {
-        return String.format(Locale.ROOT, "%.2f", d);
+    private static String prettyPrint(final double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
     }
 
-    private static String prettyPrint(int i) {
-        return Integer.toString(i);
+    private static String prettyPrint(final int value) {
+        return Integer.toString(value);
     }
 
     @Override
     public Collection<SharedSuggestionProvider.TextCoordinates> getRelevantCoordinates() {
         HitResult hitResult = this.minecraft.hitResult;
         if (hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
-            BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
+            BlockPos pos = ((BlockHitResult)hitResult).getBlockPos();
             return Collections.singleton(
-                new SharedSuggestionProvider.TextCoordinates(prettyPrint(blockPos.getX()), prettyPrint(blockPos.getY()), prettyPrint(blockPos.getZ()))
+                new SharedSuggestionProvider.TextCoordinates(prettyPrint(pos.getX()), prettyPrint(pos.getY()), prettyPrint(pos.getZ()))
             );
         } else {
             return SharedSuggestionProvider.super.getRelevantCoordinates();
@@ -141,8 +141,8 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
     public Collection<SharedSuggestionProvider.TextCoordinates> getAbsoluteCoordinates() {
         HitResult hitResult = this.minecraft.hitResult;
         if (hitResult != null && hitResult.getType() == HitResult.Type.BLOCK) {
-            Vec3 vec3 = hitResult.getLocation();
-            return Collections.singleton(new SharedSuggestionProvider.TextCoordinates(prettyPrint(vec3.x), prettyPrint(vec3.y), prettyPrint(vec3.z)));
+            Vec3 pos = hitResult.getLocation();
+            return Collections.singleton(new SharedSuggestionProvider.TextCoordinates(prettyPrint(pos.x), prettyPrint(pos.y), prettyPrint(pos.z)));
         } else {
             return SharedSuggestionProvider.super.getAbsoluteCoordinates();
         }
@@ -163,25 +163,25 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
         return this.connection.enabledFeatures();
     }
 
-    public void completeCustomSuggestions(int i, Suggestions suggestions) {
-        if (i == this.pendingSuggestionsId) {
-            this.pendingSuggestionsFuture.complete(suggestions);
+    public void completeCustomSuggestions(final int id, final Suggestions result) {
+        if (id == this.pendingSuggestionsId) {
+            this.pendingSuggestionsFuture.complete(result);
             this.pendingSuggestionsFuture = null;
             this.pendingSuggestionsId = -1;
         }
     }
 
-    public void modifyCustomCompletions(ClientboundCustomChatCompletionsPacket.Action action, List<String> list) {
+    public void modifyCustomCompletions(final ClientboundCustomChatCompletionsPacket.Action action, final List<String> entries) {
         switch (action) {
             case ADD:
-                this.customCompletionSuggestions.addAll(list);
+                this.customCompletionSuggestions.addAll(entries);
                 break;
             case REMOVE:
-                list.forEach(this.customCompletionSuggestions::remove);
+                entries.forEach(this.customCompletionSuggestions::remove);
                 break;
             case SET:
                 this.customCompletionSuggestions.clear();
-                this.customCompletionSuggestions.addAll(list);
+                this.customCompletionSuggestions.addAll(entries);
         }
     }
 }

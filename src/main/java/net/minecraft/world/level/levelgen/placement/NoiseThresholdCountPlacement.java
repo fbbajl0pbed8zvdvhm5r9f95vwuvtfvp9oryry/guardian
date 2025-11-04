@@ -9,31 +9,31 @@ import net.minecraft.world.level.biome.Biome;
 
 public class NoiseThresholdCountPlacement extends RepeatingPlacement {
     public static final MapCodec<NoiseThresholdCountPlacement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.DOUBLE.fieldOf("noise_level").forGetter(noiseThresholdCountPlacement -> noiseThresholdCountPlacement.noiseLevel),
-                Codec.INT.fieldOf("below_noise").forGetter(noiseThresholdCountPlacement -> noiseThresholdCountPlacement.belowNoise),
-                Codec.INT.fieldOf("above_noise").forGetter(noiseThresholdCountPlacement -> noiseThresholdCountPlacement.aboveNoise)
+        i -> i.group(
+                Codec.DOUBLE.fieldOf("noise_level").forGetter(c -> c.noiseLevel),
+                Codec.INT.fieldOf("below_noise").forGetter(c -> c.belowNoise),
+                Codec.INT.fieldOf("above_noise").forGetter(c -> c.aboveNoise)
             )
-            .apply(instance, NoiseThresholdCountPlacement::new)
+            .apply(i, NoiseThresholdCountPlacement::new)
     );
     private final double noiseLevel;
     private final int belowNoise;
     private final int aboveNoise;
 
-    private NoiseThresholdCountPlacement(double d, int i, int j) {
-        this.noiseLevel = d;
-        this.belowNoise = i;
-        this.aboveNoise = j;
+    private NoiseThresholdCountPlacement(final double noiseLevel, final int belowNoise, final int aboveNoise) {
+        this.noiseLevel = noiseLevel;
+        this.belowNoise = belowNoise;
+        this.aboveNoise = aboveNoise;
     }
 
-    public static NoiseThresholdCountPlacement of(double d, int i, int j) {
-        return new NoiseThresholdCountPlacement(d, i, j);
+    public static NoiseThresholdCountPlacement of(final double noiseLevel, final int belowNoise, final int aboveNoise) {
+        return new NoiseThresholdCountPlacement(noiseLevel, belowNoise, aboveNoise);
     }
 
     @Override
-    protected int count(RandomSource randomSource, BlockPos blockPos) {
-        double d = Biome.BIOME_INFO_NOISE.getValue(blockPos.getX() / 200.0, blockPos.getZ() / 200.0, false);
-        return d < this.noiseLevel ? this.belowNoise : this.aboveNoise;
+    protected int count(final RandomSource random, final BlockPos origin) {
+        double flowerNoise = Biome.BIOME_INFO_NOISE.getValue(origin.getX() / 200.0, origin.getZ() / 200.0, false);
+        return flowerNoise < this.noiseLevel ? this.belowNoise : this.aboveNoise;
     }
 
     @Override

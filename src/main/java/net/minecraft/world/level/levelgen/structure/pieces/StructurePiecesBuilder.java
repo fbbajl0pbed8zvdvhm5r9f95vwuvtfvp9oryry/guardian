@@ -12,49 +12,49 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
     private final List<StructurePiece> pieces = Lists.newArrayList();
 
     @Override
-    public void addPiece(StructurePiece structurePiece) {
-        this.pieces.add(structurePiece);
+    public void addPiece(final StructurePiece piece) {
+        this.pieces.add(piece);
     }
 
     @Override
-    public @Nullable StructurePiece findCollisionPiece(BoundingBox boundingBox) {
-        return StructurePiece.findCollisionPiece(this.pieces, boundingBox);
+    public @Nullable StructurePiece findCollisionPiece(final BoundingBox box) {
+        return StructurePiece.findCollisionPiece(this.pieces, box);
     }
 
     @Deprecated
-    public void offsetPiecesVertically(int i) {
-        for (StructurePiece structurePiece : this.pieces) {
-            structurePiece.move(0, i, 0);
+    public void offsetPiecesVertically(final int dy) {
+        for (StructurePiece piece : this.pieces) {
+            piece.move(0, dy, 0);
         }
     }
 
     @Deprecated
-    public int moveBelowSeaLevel(int i, int j, RandomSource randomSource, int k) {
-        int l = i - k;
+    public int moveBelowSeaLevel(final int seaLevel, final int minY, final RandomSource random, final int offset) {
+        int maxY = seaLevel - offset;
         BoundingBox boundingBox = this.getBoundingBox();
-        int m = boundingBox.getYSpan() + j + 1;
-        if (m < l) {
-            m += randomSource.nextInt(l - m);
+        int y1Pos = boundingBox.getYSpan() + minY + 1;
+        if (y1Pos < maxY) {
+            y1Pos += random.nextInt(maxY - y1Pos);
         }
 
-        int n = m - boundingBox.maxY();
-        this.offsetPiecesVertically(n);
-        return n;
+        int dy = y1Pos - boundingBox.maxY();
+        this.offsetPiecesVertically(dy);
+        return dy;
     }
 
     /** @deprecated */
-    public void moveInsideHeights(RandomSource randomSource, int i, int j) {
+    public void moveInsideHeights(final RandomSource random, final int lowestAllowed, final int highestAllowed) {
         BoundingBox boundingBox = this.getBoundingBox();
-        int k = j - i + 1 - boundingBox.getYSpan();
-        int l;
-        if (k > 1) {
-            l = i + randomSource.nextInt(k);
+        int heightSpan = highestAllowed - lowestAllowed + 1 - boundingBox.getYSpan();
+        int y0Pos;
+        if (heightSpan > 1) {
+            y0Pos = lowestAllowed + random.nextInt(heightSpan);
         } else {
-            l = i;
+            y0Pos = lowestAllowed;
         }
 
-        int n = l - boundingBox.minY();
-        this.offsetPiecesVertically(n);
+        int dy = y0Pos - boundingBox.minY();
+        this.offsetPiecesVertically(dy);
     }
 
     public PiecesContainer build() {

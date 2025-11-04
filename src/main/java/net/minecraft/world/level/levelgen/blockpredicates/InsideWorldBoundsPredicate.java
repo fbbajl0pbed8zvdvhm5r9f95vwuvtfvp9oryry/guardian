@@ -8,18 +8,15 @@ import net.minecraft.world.level.WorldGenLevel;
 
 public class InsideWorldBoundsPredicate implements BlockPredicate {
     public static final MapCodec<InsideWorldBoundsPredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Vec3i.offsetCodec(16).optionalFieldOf("offset", BlockPos.ZERO).forGetter(insideWorldBoundsPredicate -> insideWorldBoundsPredicate.offset)
-            )
-            .apply(instance, InsideWorldBoundsPredicate::new)
+        i -> i.group(Vec3i.offsetCodec(16).optionalFieldOf("offset", BlockPos.ZERO).forGetter(c -> c.offset)).apply(i, InsideWorldBoundsPredicate::new)
     );
     private final Vec3i offset;
 
-    public InsideWorldBoundsPredicate(Vec3i vec3i) {
-        this.offset = vec3i;
+    public InsideWorldBoundsPredicate(final Vec3i offset) {
+        this.offset = offset;
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
+    public boolean test(final WorldGenLevel worldGenLevel, final BlockPos blockPos) {
         return !worldGenLevel.isOutsideBuildHeight(blockPos.offset(this.offset));
     }
 

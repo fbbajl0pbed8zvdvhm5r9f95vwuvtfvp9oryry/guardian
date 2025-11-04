@@ -34,14 +34,14 @@ public class TelemetryEventWidget extends AbstractTextAreaWidget {
     private TelemetryEventWidget.Content content;
     private @Nullable DoubleConsumer onScrolledListener;
 
-    public TelemetryEventWidget(int i, int j, int k, int l, Font font) {
-        super(i, j, k, l, Component.empty());
+    public TelemetryEventWidget(final int x, final int y, final int width, final int height, final Font font) {
+        super(x, y, width, height, Component.empty());
         this.font = font;
         this.content = this.buildContent(Minecraft.getInstance().telemetryOptInExtra());
     }
 
-    public void onOptInChanged(boolean bl) {
-        this.content = this.buildContent(bl);
+    public void onOptInChanged(final boolean optIn) {
+        this.content = this.buildContent(optIn);
         this.refreshScrollAmount();
     }
 
@@ -50,30 +50,30 @@ public class TelemetryEventWidget extends AbstractTextAreaWidget {
         this.refreshScrollAmount();
     }
 
-    private TelemetryEventWidget.Content buildContent(boolean bl) {
-        TelemetryEventWidget.ContentBuilder contentBuilder = new TelemetryEventWidget.ContentBuilder(this.containerWidth());
-        List<TelemetryEventType> list = new ArrayList<>(TelemetryEventType.values());
-        list.sort(Comparator.comparing(TelemetryEventType::isOptIn));
+    private TelemetryEventWidget.Content buildContent(final boolean hasOptedIn) {
+        TelemetryEventWidget.ContentBuilder content = new TelemetryEventWidget.ContentBuilder(this.containerWidth());
+        List<TelemetryEventType> eventTypes = new ArrayList<>(TelemetryEventType.values());
+        eventTypes.sort(Comparator.comparing(TelemetryEventType::isOptIn));
 
-        for (int i = 0; i < list.size(); i++) {
-            TelemetryEventType telemetryEventType = list.get(i);
-            boolean bl2 = telemetryEventType.isOptIn() && !bl;
-            this.addEventType(contentBuilder, telemetryEventType, bl2);
-            if (i < list.size() - 1) {
-                contentBuilder.addSpacer(9);
+        for (int i = 0; i < eventTypes.size(); i++) {
+            TelemetryEventType eventType = eventTypes.get(i);
+            boolean isDisabled = eventType.isOptIn() && !hasOptedIn;
+            this.addEventType(content, eventType, isDisabled);
+            if (i < eventTypes.size() - 1) {
+                content.addSpacer(9);
             }
         }
 
-        return contentBuilder.build();
+        return content.build();
     }
 
-    public void setOnScrolledListener(@Nullable DoubleConsumer doubleConsumer) {
-        this.onScrolledListener = doubleConsumer;
+    public void setOnScrolledListener(final @Nullable DoubleConsumer listener) {
+        this.onScrolledListener = listener;
     }
 
     @Override
-    public void setScrollAmount(double d) {
-        super.setScrollAmount(d);
+    public void setScrollAmount(final double scrollAmount) {
+        super.setScrollAmount(scrollAmount);
         if (this.onScrolledListener != null) {
             this.onScrolledListener.accept(this.scrollAmount());
         }
@@ -90,36 +90,38 @@ public class TelemetryEventWidget extends AbstractTextAreaWidget {
     }
 
     @Override
-    protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-        int k = this.getInnerTop();
-        int l = this.getInnerLeft();
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(l, k);
-        this.content.container().visitWidgets(abstractWidget -> abstractWidget.render(guiGraphics, i, j, f));
-        guiGraphics.pose().popMatrix();
+    protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        int top = this.getInnerTop();
+        int left = this.getInnerLeft();
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(left, top);
+        this.content.container().visitWidgets(widget -> widget.render(graphics, mouseX, mouseY, a));
+        graphics.pose().popMatrix();
     }
 
     @Override
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.content.narration());
+    protected void updateWidgetNarration(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.content.narration());
     }
 
-    private Component grayOutIfDisabled(Component component, boolean bl) {
-        return bl ? component.copy().withStyle(ChatFormatting.GRAY) : component;
+    private Component grayOutIfDisabled(final Component component, final boolean isDisabled) {
+        return isDisabled ? component.copy().withStyle(ChatFormatting.GRAY) : component;
     }
 
-    private void addEventType(TelemetryEventWidget.ContentBuilder contentBuilder, TelemetryEventType telemetryEventType, boolean bl) {
-        String string = telemetryEventType.isOptIn() ? (bl ? "telemetry.event.optional.disabled" : "telemetry.event.optional") : "telemetry.event.required";
-        contentBuilder.addHeader(this.font, this.grayOutIfDisabled(Component.translatable(string, telemetryEventType.title()), bl));
-        contentBuilder.addHeader(this.font, telemetryEventType.description().withStyle(ChatFormatting.GRAY));
-        contentBuilder.addSpacer(9 / 2);
-        contentBuilder.addLine(this.font, this.grayOutIfDisabled(PROPERTY_TITLE, bl), 2);
-        this.addEventTypeProperties(telemetryEventType, contentBuilder, bl);
+    private void addEventType(final TelemetryEventWidget.ContentBuilder builder, final TelemetryEventType eventType, final boolean isDisabled) {
+        String titleTranslationPattern = eventType.isOptIn()
+            ? (isDisabled ? "telemetry.event.optional.disabled" : "telemetry.event.optional")
+            : "telemetry.event.required";
+        builder.addHeader(this.font, this.grayOutIfDisabled(Component.translatable(titleTranslationPattern, eventType.title()), isDisabled));
+        builder.addHeader(this.font, eventType.description().withStyle(ChatFormatting.GRAY));
+        builder.addSpacer(9 / 2);
+        builder.addLine(this.font, this.grayOutIfDisabled(PROPERTY_TITLE, isDisabled), 2);
+        this.addEventTypeProperties(eventType, builder, isDisabled);
     }
 
-    private void addEventTypeProperties(TelemetryEventType telemetryEventType, TelemetryEventWidget.ContentBuilder contentBuilder, boolean bl) {
-        for (TelemetryProperty<?> telemetryProperty : telemetryEventType.properties()) {
-            contentBuilder.addLine(this.font, this.grayOutIfDisabled(telemetryProperty.title(), bl));
+    private void addEventTypeProperties(final TelemetryEventType eventType, final TelemetryEventWidget.ContentBuilder content, final boolean isDisabled) {
+        for (TelemetryProperty<?> property : eventType.properties()) {
+            content.addLine(this.font, this.grayOutIfDisabled(property.title(), isDisabled));
         }
     }
 
@@ -128,42 +130,41 @@ public class TelemetryEventWidget extends AbstractTextAreaWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    record Content(Layout container, Component narration) {
+    private record Content(Layout container, Component narration) {
     }
 
     @Environment(EnvType.CLIENT)
-    static class ContentBuilder {
+    private static class ContentBuilder {
         private final int width;
         private final LinearLayout layout;
         private final MutableComponent narration = Component.empty();
 
-        public ContentBuilder(int i) {
-            this.width = i;
+        public ContentBuilder(final int width) {
+            this.width = width;
             this.layout = LinearLayout.vertical();
             this.layout.defaultCellSetting().alignHorizontallyLeft();
-            this.layout.addChild(SpacerElement.width(i));
+            this.layout.addChild(SpacerElement.width(width));
         }
 
-        public void addLine(Font font, Component component) {
-            this.addLine(font, component, 0);
+        public void addLine(final Font font, final Component line) {
+            this.addLine(font, line, 0);
         }
 
-        public void addLine(Font font, Component component, int i) {
-            this.layout.addChild(new MultiLineTextWidget(component, font).setMaxWidth(this.width), layoutSettings -> layoutSettings.paddingBottom(i));
-            this.narration.append(component).append("\n");
+        public void addLine(final Font font, final Component line, final int paddingBottom) {
+            this.layout.addChild(new MultiLineTextWidget(line, font).setMaxWidth(this.width), s -> s.paddingBottom(paddingBottom));
+            this.narration.append(line).append("\n");
         }
 
-        public void addHeader(Font font, Component component) {
+        public void addHeader(final Font font, final Component line) {
             this.layout
                 .addChild(
-                    new MultiLineTextWidget(component, font).setMaxWidth(this.width - 64).setCentered(true),
-                    layoutSettings -> layoutSettings.alignHorizontallyCenter().paddingHorizontal(32)
+                    new MultiLineTextWidget(line, font).setMaxWidth(this.width - 64).setCentered(true), s -> s.alignHorizontallyCenter().paddingHorizontal(32)
                 );
-            this.narration.append(component).append("\n");
+            this.narration.append(line).append("\n");
         }
 
-        public void addSpacer(int i) {
-            this.layout.addChild(SpacerElement.height(i));
+        public void addSpacer(final int height) {
+            this.layout.addChild(SpacerElement.height(height));
         }
 
         public TelemetryEventWidget.Content build() {

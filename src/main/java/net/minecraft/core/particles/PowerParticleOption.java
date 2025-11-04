@@ -10,19 +10,17 @@ public class PowerParticleOption implements ParticleOptions {
     private final ParticleType<PowerParticleOption> type;
     private final float power;
 
-    public static MapCodec<PowerParticleOption> codec(ParticleType<PowerParticleOption> particleType) {
-        return Codec.FLOAT
-            .xmap(float_ -> new PowerParticleOption(particleType, float_), powerParticleOption -> powerParticleOption.power)
-            .optionalFieldOf("power", create(particleType, 1.0F));
+    public static MapCodec<PowerParticleOption> codec(final ParticleType<PowerParticleOption> type) {
+        return Codec.FLOAT.xmap(power -> new PowerParticleOption(type, power), o -> o.power).optionalFieldOf("power", create(type, 1.0F));
     }
 
-    public static StreamCodec<? super ByteBuf, PowerParticleOption> streamCodec(ParticleType<PowerParticleOption> particleType) {
-        return ByteBufCodecs.FLOAT.map(float_ -> new PowerParticleOption(particleType, float_), powerParticleOption -> powerParticleOption.power);
+    public static StreamCodec<? super ByteBuf, PowerParticleOption> streamCodec(final ParticleType<PowerParticleOption> type) {
+        return ByteBufCodecs.FLOAT.map(color -> new PowerParticleOption(type, color), o -> o.power);
     }
 
-    private PowerParticleOption(ParticleType<PowerParticleOption> particleType, float f) {
-        this.type = particleType;
-        this.power = f;
+    private PowerParticleOption(final ParticleType<PowerParticleOption> type, final float power) {
+        this.type = type;
+        this.power = power;
     }
 
     @Override
@@ -34,8 +32,8 @@ public class PowerParticleOption implements ParticleOptions {
         return this.power;
     }
 
-    public static PowerParticleOption create(ParticleType<PowerParticleOption> particleType, float f) {
-        return new PowerParticleOption(particleType, f);
+    public static PowerParticleOption create(final ParticleType<PowerParticleOption> type, final float power) {
+        return new PowerParticleOption(type, power);
     }
 }
 

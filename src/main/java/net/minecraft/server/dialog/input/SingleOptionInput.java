@@ -13,17 +13,17 @@ import net.minecraft.util.ExtraCodecs;
 
 public record SingleOptionInput(int width, List<SingleOptionInput.Entry> entries, Component label, boolean labelVisible) implements InputControl {
     public static final MapCodec<SingleOptionInput> MAP_CODEC = RecordCodecBuilder.<SingleOptionInput>mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     Dialog.WIDTH_CODEC.optionalFieldOf("width", 200).forGetter(SingleOptionInput::width),
                     ExtraCodecs.nonEmptyList(SingleOptionInput.Entry.CODEC.listOf()).fieldOf("options").forGetter(SingleOptionInput::entries),
                     ComponentSerialization.CODEC.fieldOf("label").forGetter(SingleOptionInput::label),
                     Codec.BOOL.optionalFieldOf("label_visible", true).forGetter(SingleOptionInput::labelVisible)
                 )
-                .apply(instance, SingleOptionInput::new)
+                .apply(i, SingleOptionInput::new)
         )
-        .validate(singleOptionInput -> {
-            long l = singleOptionInput.entries.stream().filter(SingleOptionInput.Entry::initial).count();
-            return l > 1L ? DataResult.error(() -> "Multiple initial values") : DataResult.success(singleOptionInput);
+        .validate(o -> {
+            long initialCount = o.entries.stream().filter(SingleOptionInput.Entry::initial).count();
+            return initialCount > 1L ? DataResult.error(() -> "Multiple initial values") : DataResult.success(o);
         });
 
     @Override
@@ -37,15 +37,15 @@ public record SingleOptionInput(int width, List<SingleOptionInput.Entry> entries
 
     public record Entry(String id, Optional<Component> display, boolean initial) {
         public static final Codec<SingleOptionInput.Entry> FULL_CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     Codec.STRING.fieldOf("id").forGetter(SingleOptionInput.Entry::id),
                     ComponentSerialization.CODEC.optionalFieldOf("display").forGetter(SingleOptionInput.Entry::display),
                     Codec.BOOL.optionalFieldOf("initial", false).forGetter(SingleOptionInput.Entry::initial)
                 )
-                .apply(instance, SingleOptionInput.Entry::new)
+                .apply(i, SingleOptionInput.Entry::new)
         );
         public static final Codec<SingleOptionInput.Entry> CODEC = Codec.withAlternative(
-            FULL_CODEC, Codec.STRING, string -> new SingleOptionInput.Entry(string, Optional.empty(), false)
+            FULL_CODEC, Codec.STRING, id -> new SingleOptionInput.Entry(id, Optional.empty(), false)
         );
 
         public Component displayOrDefault() {

@@ -6,18 +6,17 @@ import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
 import java.util.stream.IntStream;
 import javax.annotation.concurrent.Immutable;
-import net.minecraft.Util;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import org.joml.Vector3i;
 
 @Immutable
 public class Vec3i implements Comparable<Vec3i> {
     public static final Codec<Vec3i> CODEC = Codec.INT_STREAM
         .comapFlatMap(
-            intStream -> Util.fixedSize(intStream, 3).map(is -> new Vec3i(is[0], is[1], is[2])),
-            vec3i -> IntStream.of(vec3i.getX(), vec3i.getY(), vec3i.getZ())
+            input -> Util.fixedSize(input, 3).map(ints -> new Vec3i(ints[0], ints[1], ints[2])), pos -> IntStream.of(pos.getX(), pos.getY(), pos.getZ())
         );
     public static final StreamCodec<ByteBuf, Vec3i> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.VAR_INT, Vec3i::getX, ByteBufCodecs.VAR_INT, Vec3i::getY, ByteBufCodecs.VAR_INT, Vec3i::getZ, Vec3i::new
@@ -27,25 +26,25 @@ public class Vec3i implements Comparable<Vec3i> {
     private int y;
     private int z;
 
-    public static Codec<Vec3i> offsetCodec(int i) {
+    public static Codec<Vec3i> offsetCodec(final int maxOffsetPerAxis) {
         return CODEC.validate(
-            vec3i -> Math.abs(vec3i.getX()) < i && Math.abs(vec3i.getY()) < i && Math.abs(vec3i.getZ()) < i
-                ? DataResult.success(vec3i)
-                : DataResult.error(() -> "Position out of range, expected at most " + i + ": " + vec3i)
+            value -> Math.abs(value.getX()) < maxOffsetPerAxis && Math.abs(value.getY()) < maxOffsetPerAxis && Math.abs(value.getZ()) < maxOffsetPerAxis
+                ? DataResult.success(value)
+                : DataResult.error(() -> "Position out of range, expected at most " + maxOffsetPerAxis + ": " + value)
         );
     }
 
-    public Vec3i(int i, int j, int k) {
-        this.x = i;
-        this.y = j;
-        this.z = k;
+    public Vec3i(final int x, final int y, final int z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (!(object instanceof Vec3i vec3i)) {
+        } else if (!(o instanceof Vec3i vec3i)) {
             return false;
         } else if (this.getX() != vec3i.getX()) {
             return false;
@@ -59,11 +58,11 @@ public class Vec3i implements Comparable<Vec3i> {
         return (this.getY() + this.getZ() * 31) * 31 + this.getX();
     }
 
-    public int compareTo(Vec3i vec3i) {
-        if (this.getY() == vec3i.getY()) {
-            return this.getZ() == vec3i.getZ() ? this.getX() - vec3i.getX() : this.getZ() - vec3i.getZ();
+    public int compareTo(final Vec3i pos) {
+        if (this.getY() == pos.getY()) {
+            return this.getZ() == pos.getZ() ? this.getX() - pos.getX() : this.getZ() - pos.getZ();
         } else {
-            return this.getY() - vec3i.getY();
+            return this.getY() - pos.getY();
         }
     }
 
@@ -79,167 +78,167 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.z;
     }
 
-    protected Vec3i setX(int i) {
-        this.x = i;
+    protected Vec3i setX(final int x) {
+        this.x = x;
         return this;
     }
 
-    protected Vec3i setY(int i) {
-        this.y = i;
+    protected Vec3i setY(final int y) {
+        this.y = y;
         return this;
     }
 
-    protected Vec3i setZ(int i) {
-        this.z = i;
+    protected Vec3i setZ(final int z) {
+        this.z = z;
         return this;
     }
 
-    public Vec3i offset(int i, int j, int k) {
-        return i == 0 && j == 0 && k == 0 ? this : new Vec3i(this.getX() + i, this.getY() + j, this.getZ() + k);
+    public Vec3i offset(final int x, final int y, final int z) {
+        return x == 0 && y == 0 && z == 0 ? this : new Vec3i(this.getX() + x, this.getY() + y, this.getZ() + z);
     }
 
-    public Vec3i offset(Vec3i vec3i) {
-        return this.offset(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    public Vec3i offset(final Vec3i vec) {
+        return this.offset(vec.getX(), vec.getY(), vec.getZ());
     }
 
-    public Vec3i subtract(Vec3i vec3i) {
-        return this.offset(-vec3i.getX(), -vec3i.getY(), -vec3i.getZ());
+    public Vec3i subtract(final Vec3i vec) {
+        return this.offset(-vec.getX(), -vec.getY(), -vec.getZ());
     }
 
-    public Vec3i multiply(int i) {
-        if (i == 1) {
+    public Vec3i multiply(final int scale) {
+        if (scale == 1) {
             return this;
         } else {
-            return i == 0 ? ZERO : new Vec3i(this.getX() * i, this.getY() * i, this.getZ() * i);
+            return scale == 0 ? ZERO : new Vec3i(this.getX() * scale, this.getY() * scale, this.getZ() * scale);
         }
     }
 
-    public Vec3i multiply(int i, int j, int k) {
-        return new Vec3i(this.getX() * i, this.getY() * j, this.getZ() * k);
+    public Vec3i multiply(final int xScale, final int yScale, final int zScale) {
+        return new Vec3i(this.getX() * xScale, this.getY() * yScale, this.getZ() * zScale);
     }
 
     public Vec3i above() {
         return this.above(1);
     }
 
-    public Vec3i above(int i) {
-        return this.relative(Direction.UP, i);
+    public Vec3i above(final int steps) {
+        return this.relative(Direction.UP, steps);
     }
 
     public Vec3i below() {
         return this.below(1);
     }
 
-    public Vec3i below(int i) {
-        return this.relative(Direction.DOWN, i);
+    public Vec3i below(final int steps) {
+        return this.relative(Direction.DOWN, steps);
     }
 
     public Vec3i north() {
         return this.north(1);
     }
 
-    public Vec3i north(int i) {
-        return this.relative(Direction.NORTH, i);
+    public Vec3i north(final int steps) {
+        return this.relative(Direction.NORTH, steps);
     }
 
     public Vec3i south() {
         return this.south(1);
     }
 
-    public Vec3i south(int i) {
-        return this.relative(Direction.SOUTH, i);
+    public Vec3i south(final int steps) {
+        return this.relative(Direction.SOUTH, steps);
     }
 
     public Vec3i west() {
         return this.west(1);
     }
 
-    public Vec3i west(int i) {
-        return this.relative(Direction.WEST, i);
+    public Vec3i west(final int steps) {
+        return this.relative(Direction.WEST, steps);
     }
 
     public Vec3i east() {
         return this.east(1);
     }
 
-    public Vec3i east(int i) {
-        return this.relative(Direction.EAST, i);
+    public Vec3i east(final int steps) {
+        return this.relative(Direction.EAST, steps);
     }
 
-    public Vec3i relative(Direction direction) {
+    public Vec3i relative(final Direction direction) {
         return this.relative(direction, 1);
     }
 
-    public Vec3i relative(Direction direction, int i) {
-        return i == 0
+    public Vec3i relative(final Direction direction, final int steps) {
+        return steps == 0
             ? this
-            : new Vec3i(this.getX() + direction.getStepX() * i, this.getY() + direction.getStepY() * i, this.getZ() + direction.getStepZ() * i);
+            : new Vec3i(this.getX() + direction.getStepX() * steps, this.getY() + direction.getStepY() * steps, this.getZ() + direction.getStepZ() * steps);
     }
 
-    public Vec3i relative(Direction.Axis axis, int i) {
-        if (i == 0) {
+    public Vec3i relative(final Direction.Axis axis, final int steps) {
+        if (steps == 0) {
             return this;
         }
 
-        int j = axis == Direction.Axis.X ? i : 0;
-        int k = axis == Direction.Axis.Y ? i : 0;
-        int l = axis == Direction.Axis.Z ? i : 0;
-        return new Vec3i(this.getX() + j, this.getY() + k, this.getZ() + l);
+        int xStep = axis == Direction.Axis.X ? steps : 0;
+        int yStep = axis == Direction.Axis.Y ? steps : 0;
+        int zStep = axis == Direction.Axis.Z ? steps : 0;
+        return new Vec3i(this.getX() + xStep, this.getY() + yStep, this.getZ() + zStep);
     }
 
-    public Vec3i cross(Vec3i vec3i) {
+    public Vec3i cross(final Vec3i upVector) {
         return new Vec3i(
-            this.getY() * vec3i.getZ() - this.getZ() * vec3i.getY(),
-            this.getZ() * vec3i.getX() - this.getX() * vec3i.getZ(),
-            this.getX() * vec3i.getY() - this.getY() * vec3i.getX()
+            this.getY() * upVector.getZ() - this.getZ() * upVector.getY(),
+            this.getZ() * upVector.getX() - this.getX() * upVector.getZ(),
+            this.getX() * upVector.getY() - this.getY() * upVector.getX()
         );
     }
 
-    public boolean closerThan(Vec3i vec3i, double d) {
-        return this.distSqr(vec3i) < Mth.square(d);
+    public boolean closerThan(final Vec3i pos, final double distance) {
+        return this.distSqr(pos) < Mth.square(distance);
     }
 
-    public boolean closerToCenterThan(Position position, double d) {
-        return this.distToCenterSqr(position) < Mth.square(d);
+    public boolean closerToCenterThan(final Position pos, final double distance) {
+        return this.distToCenterSqr(pos) < Mth.square(distance);
     }
 
-    public double distSqr(Vec3i vec3i) {
-        return this.distToLowCornerSqr(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+    public double distSqr(final Vec3i pos) {
+        return this.distToLowCornerSqr(pos.getX(), pos.getY(), pos.getZ());
     }
 
-    public double distToCenterSqr(Position position) {
-        return this.distToCenterSqr(position.x(), position.y(), position.z());
+    public double distToCenterSqr(final Position pos) {
+        return this.distToCenterSqr(pos.x(), pos.y(), pos.z());
     }
 
-    public double distToCenterSqr(double d, double e, double f) {
-        double g = this.getX() + 0.5 - d;
-        double h = this.getY() + 0.5 - e;
-        double i = this.getZ() + 0.5 - f;
-        return g * g + h * h + i * i;
+    public double distToCenterSqr(final double x, final double y, final double z) {
+        double dx = this.getX() + 0.5 - x;
+        double dy = this.getY() + 0.5 - y;
+        double dz = this.getZ() + 0.5 - z;
+        return dx * dx + dy * dy + dz * dz;
     }
 
-    public double distToLowCornerSqr(double d, double e, double f) {
-        double g = this.getX() - d;
-        double h = this.getY() - e;
-        double i = this.getZ() - f;
-        return g * g + h * h + i * i;
+    public double distToLowCornerSqr(final double x, final double y, final double z) {
+        double dx = this.getX() - x;
+        double dy = this.getY() - y;
+        double dz = this.getZ() - z;
+        return dx * dx + dy * dy + dz * dz;
     }
 
-    public int distManhattan(Vec3i vec3i) {
-        float f = Math.abs(vec3i.getX() - this.getX());
-        float g = Math.abs(vec3i.getY() - this.getY());
-        float h = Math.abs(vec3i.getZ() - this.getZ());
-        return (int)(f + g + h);
+    public int distManhattan(final Vec3i pos) {
+        float xd = Math.abs(pos.getX() - this.getX());
+        float yd = Math.abs(pos.getY() - this.getY());
+        float zd = Math.abs(pos.getZ() - this.getZ());
+        return (int)(xd + yd + zd);
     }
 
-    public int distChessboard(Vec3i vec3i) {
-        int i = Math.abs(this.getX() - vec3i.getX());
-        int j = Math.abs(this.getY() - vec3i.getY());
-        int k = Math.abs(this.getZ() - vec3i.getZ());
-        return Math.max(Math.max(i, j), k);
+    public int distChessboard(final Vec3i pos) {
+        int xd = Math.abs(this.getX() - pos.getX());
+        int yd = Math.abs(this.getY() - pos.getY());
+        int zd = Math.abs(this.getZ() - pos.getZ());
+        return Math.max(Math.max(xd, yd), zd);
     }
 
-    public int get(Direction.Axis axis) {
+    public int get(final Direction.Axis axis) {
         return axis.choose(this.x, this.y, this.z);
     }
 

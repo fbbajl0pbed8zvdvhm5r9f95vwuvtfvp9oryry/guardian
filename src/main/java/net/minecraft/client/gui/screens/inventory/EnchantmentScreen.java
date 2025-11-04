@@ -17,7 +17,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -28,25 +28,23 @@ import net.minecraft.world.item.enchantment.Enchantment;
 
 @Environment(EnvType.CLIENT)
 public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> {
-    private static final ResourceLocation[] ENABLED_LEVEL_SPRITES = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_1"),
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_2"),
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_3")
+    private static final Identifier[] ENABLED_LEVEL_SPRITES = new Identifier[]{
+        Identifier.withDefaultNamespace("container/enchanting_table/level_1"),
+        Identifier.withDefaultNamespace("container/enchanting_table/level_2"),
+        Identifier.withDefaultNamespace("container/enchanting_table/level_3")
     };
-    private static final ResourceLocation[] DISABLED_LEVEL_SPRITES = new ResourceLocation[]{
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_1_disabled"),
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_2_disabled"),
-        ResourceLocation.withDefaultNamespace("container/enchanting_table/level_3_disabled")
+    private static final Identifier[] DISABLED_LEVEL_SPRITES = new Identifier[]{
+        Identifier.withDefaultNamespace("container/enchanting_table/level_1_disabled"),
+        Identifier.withDefaultNamespace("container/enchanting_table/level_2_disabled"),
+        Identifier.withDefaultNamespace("container/enchanting_table/level_3_disabled")
     };
-    private static final ResourceLocation ENCHANTMENT_SLOT_DISABLED_SPRITE = ResourceLocation.withDefaultNamespace(
-        "container/enchanting_table/enchantment_slot_disabled"
-    );
-    private static final ResourceLocation ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace(
+    private static final Identifier ENCHANTMENT_SLOT_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot_disabled");
+    private static final Identifier ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace(
         "container/enchanting_table/enchantment_slot_highlighted"
     );
-    private static final ResourceLocation ENCHANTMENT_SLOT_SPRITE = ResourceLocation.withDefaultNamespace("container/enchanting_table/enchantment_slot");
-    private static final ResourceLocation ENCHANTING_TABLE_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/enchanting_table.png");
-    private static final ResourceLocation ENCHANTING_BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enchanting_table_book.png");
+    private static final Identifier ENCHANTMENT_SLOT_SPRITE = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot");
+    private static final Identifier ENCHANTING_TABLE_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/enchanting_table.png");
+    private static final Identifier ENCHANTING_BOOK_LOCATION = Identifier.withDefaultNamespace("textures/entity/enchanting_table_book.png");
     private final RandomSource random = RandomSource.create();
     private BookModel bookModel;
     public float flip;
@@ -57,8 +55,8 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     public float oOpen;
     private ItemStack last = ItemStack.EMPTY;
 
-    public EnchantmentScreen(EnchantmentMenu enchantmentMenu, Inventory inventory, Component component) {
-        super(enchantmentMenu, inventory, component);
+    public EnchantmentScreen(final EnchantmentMenu menu, final Inventory inventory, final Component title) {
+        super(menu, inventory, title);
     }
 
     @Override
@@ -75,124 +73,126 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        int i = (this.width - this.imageWidth) / 2;
-        int j = (this.height - this.imageHeight) / 2;
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        int xo = (this.width - this.imageWidth) / 2;
+        int yo = (this.height - this.imageHeight) / 2;
 
-        for (int k = 0; k < 3; k++) {
-            double d = mouseButtonEvent.x() - (i + 60);
-            double e = mouseButtonEvent.y() - (j + 14 + 19 * k);
-            if (d >= 0.0 && e >= 0.0 && d < 108.0 && e < 19.0 && this.menu.clickMenuButton(this.minecraft.player, k)) {
-                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, k);
+        for (int i = 0; i < 3; i++) {
+            double xx = event.x() - (xo + 60);
+            double yy = event.y() - (yo + 14 + 19 * i);
+            if (xx >= 0.0 && yy >= 0.0 && xx < 108.0 && yy < 19.0 && this.menu.clickMenuButton(this.minecraft.player, i)) {
+                this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, i);
                 return true;
             }
         }
 
-        return super.mouseClicked(mouseButtonEvent, bl);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        int k = (this.width - this.imageWidth) / 2;
-        int l = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ENCHANTING_TABLE_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        this.renderBook(guiGraphics, k, l);
+    protected void renderBg(final GuiGraphics graphics, final float ignored, final int xm, final int ym) {
+        int xo = (this.width - this.imageWidth) / 2;
+        int yo = (this.height - this.imageHeight) / 2;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ENCHANTING_TABLE_LOCATION, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        this.renderBook(graphics, xo, yo);
         EnchantmentNames.getInstance().initSeed(this.menu.getEnchantmentSeed());
-        int m = this.menu.getGoldCount();
+        int goldCount = this.menu.getGoldCount();
 
-        for (int n = 0; n < 3; n++) {
-            int o = k + 60;
-            int p = o + 20;
-            int q = this.menu.costs[n];
-            if (q == 0) {
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
+        for (int i = 0; i < 3; i++) {
+            int leftPos = xo + 60;
+            int leftPosText = leftPos + 20;
+            int cost = this.menu.costs[i];
+            if (cost == 0) {
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, leftPos, yo + 14 + 19 * i, 108, 19);
             } else {
-                String string = q + "";
-                int r = 86 - this.font.width(string);
-                FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, r);
-                int s = -9937334;
-                if ((m < n + 1 || this.minecraft.player.experienceLevel < q) && !this.minecraft.player.hasInfiniteMaterials()) {
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
-                    guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, ARGB.opaque((s & 16711422) >> 1), false);
-                    s = -12550384;
+                String costText = cost + "";
+                int textWidth = 86 - this.font.width(costText);
+                FormattedText message = EnchantmentNames.getInstance().getRandomName(this.font, textWidth);
+                int col = -9937334;
+                if ((goldCount < i + 1 || this.minecraft.player.experienceLevel < cost) && !this.minecraft.player.hasInfiniteMaterials()) {
+                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, leftPos, yo + 14 + 19 * i, 108, 19);
+                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_LEVEL_SPRITES[i], leftPos + 1, yo + 15 + 19 * i, 16, 16);
+                    graphics.drawWordWrap(this.font, message, leftPosText, yo + 16 + 19 * i, textWidth, ARGB.opaque((col & 16711422) >> 1), false);
+                    col = -12550384;
                 } else {
-                    int t = i - (k + 60);
-                    int u = j - (l + 14 + 19 * n);
-                    if (t >= 0 && u >= 0 && t < 108 && u < 19) {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, o, l + 14 + 19 * n, 108, 19);
-                        s = -128;
+                    int xx = xm - (xo + 60);
+                    int yy = ym - (yo + 14 + 19 * i);
+                    if (xx >= 0 && yy >= 0 && xx < 108 && yy < 19) {
+                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, leftPos, yo + 14 + 19 * i, 108, 19);
+                        col = -128;
                     } else {
-                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_SPRITE, o, l + 14 + 19 * n, 108, 19);
+                        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_SPRITE, leftPos, yo + 14 + 19 * i, 108, 19);
                     }
 
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
-                    guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, s, false);
-                    s = -8323296;
+                    graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENABLED_LEVEL_SPRITES[i], leftPos + 1, yo + 15 + 19 * i, 16, 16);
+                    graphics.drawWordWrap(this.font, message, leftPosText, yo + 16 + 19 * i, textWidth, col, false);
+                    col = -8323296;
                 }
 
-                guiGraphics.drawString(this.font, string, p + 86 - this.font.width(string), l + 16 + 19 * n + 7, s);
+                graphics.drawString(this.font, costText, leftPosText + 86 - this.font.width(costText), yo + 16 + 19 * i + 7, col);
             }
         }
     }
 
-    private void renderBook(GuiGraphics guiGraphics, int i, int j) {
-        float f = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        float g = Mth.lerp(f, this.oOpen, this.open);
-        float h = Mth.lerp(f, this.oFlip, this.flip);
-        int k = i + 14;
-        int l = j + 14;
-        int m = k + 38;
-        int n = l + 31;
-        guiGraphics.submitBookModelRenderState(this.bookModel, ENCHANTING_BOOK_LOCATION, 40.0F, g, h, k, l, m, n);
+    private void renderBook(final GuiGraphics graphics, final int left, final int top) {
+        float a = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float open = Mth.lerp(a, this.oOpen, this.open);
+        float flip = Mth.lerp(a, this.oFlip, this.flip);
+        int x0 = left + 14;
+        int y0 = top + 14;
+        int x1 = x0 + 38;
+        int y1 = y0 + 31;
+        graphics.submitBookModelRenderState(this.bookModel, ENCHANTING_BOOK_LOCATION, 40.0F, open, flip, x0, y0, x1, y1);
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        float g = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        super.render(guiGraphics, i, j, g);
-        this.renderTooltip(guiGraphics, i, j);
-        boolean bl = this.minecraft.player.hasInfiniteMaterials();
-        int k = this.menu.getGoldCount();
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float ignored) {
+        float a = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        super.render(graphics, mouseX, mouseY, a);
+        this.renderTooltip(graphics, mouseX, mouseY);
+        boolean infiniteMaterials = this.minecraft.player.hasInfiniteMaterials();
+        int gold = this.menu.getGoldCount();
 
-        for (int l = 0; l < 3; l++) {
-            int m = this.menu.costs[l];
-            Optional<Holder.Reference<Enchantment>> optional = this.minecraft
+        for (int i = 0; i < 3; i++) {
+            int minLevel = this.menu.costs[i];
+            Optional<Holder.Reference<Enchantment>> enchant = this.minecraft
                 .level
                 .registryAccess()
                 .lookupOrThrow(Registries.ENCHANTMENT)
-                .get(this.menu.enchantClue[l]);
-            if (!optional.isEmpty()) {
-                int n = this.menu.levelClue[l];
-                int o = l + 1;
-                if (this.isHovering(60, 14 + 19 * l, 108, 17, i, j) && m > 0 && n >= 0 && optional != null) {
-                    List<Component> list = Lists.newArrayList();
-                    list.add(Component.translatable("container.enchant.clue", Enchantment.getFullname(optional.get(), n)).withStyle(ChatFormatting.WHITE));
-                    if (!bl) {
-                        list.add(CommonComponents.EMPTY);
-                        if (this.minecraft.player.experienceLevel < m) {
-                            list.add(Component.translatable("container.enchant.level.requirement", this.menu.costs[l]).withStyle(ChatFormatting.RED));
+                .get(this.menu.enchantClue[i]);
+            if (!enchant.isEmpty()) {
+                int enchantLevel = this.menu.levelClue[i];
+                int cost = i + 1;
+                if (this.isHovering(60, 14 + 19 * i, 108, 17, mouseX, mouseY) && minLevel > 0 && enchantLevel >= 0 && enchant != null) {
+                    List<Component> texts = Lists.newArrayList();
+                    texts.add(
+                        Component.translatable("container.enchant.clue", Enchantment.getFullname(enchant.get(), enchantLevel)).withStyle(ChatFormatting.WHITE)
+                    );
+                    if (!infiniteMaterials) {
+                        texts.add(CommonComponents.EMPTY);
+                        if (this.minecraft.player.experienceLevel < minLevel) {
+                            texts.add(Component.translatable("container.enchant.level.requirement", this.menu.costs[i]).withStyle(ChatFormatting.RED));
                         } else {
-                            MutableComponent mutableComponent;
-                            if (o == 1) {
-                                mutableComponent = Component.translatable("container.enchant.lapis.one");
+                            MutableComponent lapisCost;
+                            if (cost == 1) {
+                                lapisCost = Component.translatable("container.enchant.lapis.one");
                             } else {
-                                mutableComponent = Component.translatable("container.enchant.lapis.many", o);
+                                lapisCost = Component.translatable("container.enchant.lapis.many", cost);
                             }
 
-                            list.add(mutableComponent.withStyle(k >= o ? ChatFormatting.GRAY : ChatFormatting.RED));
-                            MutableComponent mutableComponent3;
-                            if (o == 1) {
-                                mutableComponent3 = Component.translatable("container.enchant.level.one");
+                            texts.add(lapisCost.withStyle(gold >= cost ? ChatFormatting.GRAY : ChatFormatting.RED));
+                            MutableComponent levelCost;
+                            if (cost == 1) {
+                                levelCost = Component.translatable("container.enchant.level.one");
                             } else {
-                                mutableComponent3 = Component.translatable("container.enchant.level.many", o);
+                                levelCost = Component.translatable("container.enchant.level.many", cost);
                             }
 
-                            list.add(mutableComponent3.withStyle(ChatFormatting.GRAY));
+                            texts.add(levelCost.withStyle(ChatFormatting.GRAY));
                         }
                     }
 
-                    guiGraphics.setComponentTooltipForNextFrame(this.font, list, i, j);
+                    graphics.setComponentTooltipForNextFrame(this.font, texts, mouseX, mouseY);
                     break;
                 }
             }
@@ -200,9 +200,9 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     }
 
     public void tickBook() {
-        ItemStack itemStack = this.menu.getSlot(0).getItem();
-        if (!ItemStack.matches(itemStack, this.last)) {
-            this.last = itemStack;
+        ItemStack current = this.menu.getSlot(0).getItem();
+        if (!ItemStack.matches(current, this.last)) {
+            this.last = current;
 
             do {
                 this.flipT = this.flipT + (this.random.nextInt(4) - this.random.nextInt(4));
@@ -211,25 +211,25 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
 
         this.oFlip = this.flip;
         this.oOpen = this.open;
-        boolean bl = false;
+        boolean shouldBeOpen = false;
 
         for (int i = 0; i < 3; i++) {
             if (this.menu.costs[i] != 0) {
-                bl = true;
+                shouldBeOpen = true;
             }
         }
 
-        if (bl) {
+        if (shouldBeOpen) {
             this.open += 0.2F;
         } else {
             this.open -= 0.2F;
         }
 
         this.open = Mth.clamp(this.open, 0.0F, 1.0F);
-        float f = (this.flipT - this.flip) * 0.4F;
-        float g = 0.2F;
-        f = Mth.clamp(f, -0.2F, 0.2F);
-        this.flipA = this.flipA + (f - this.flipA) * 0.9F;
+        float diff = (this.flipT - this.flip) * 0.4F;
+        float max = 0.2F;
+        diff = Mth.clamp(diff, -0.2F, 0.2F);
+        this.flipA = this.flipA + (diff - this.flipA) * 0.9F;
         this.flip = this.flip + this.flipA;
     }
 }

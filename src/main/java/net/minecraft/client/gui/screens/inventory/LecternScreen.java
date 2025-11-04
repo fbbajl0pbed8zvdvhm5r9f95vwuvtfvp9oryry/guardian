@@ -20,20 +20,20 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
     private final LecternMenu menu;
     private final ContainerListener listener = new ContainerListener() {
         @Override
-        public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
+        public void slotChanged(final AbstractContainerMenu container, final int slotIndex, final ItemStack itemStack) {
             LecternScreen.this.bookChanged();
         }
 
         @Override
-        public void dataChanged(AbstractContainerMenu abstractContainerMenu, int i, int j) {
-            if (i == 0) {
+        public void dataChanged(final AbstractContainerMenu container, final int id, final int value) {
+            if (id == 0) {
                 LecternScreen.this.pageChanged();
             }
         }
     };
 
-    public LecternScreen(LecternMenu lecternMenu, Inventory inventory, Component component) {
-        this.menu = lecternMenu;
+    public LecternScreen(final LecternMenu menu, final Inventory inventory, final Component title) {
+        this.menu = menu;
     }
 
     public LecternMenu getMenu() {
@@ -61,10 +61,10 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
     @Override
     protected void createMenuControls() {
         if (this.minecraft.player.mayBuild()) {
-            int i = this.menuControlsTop();
-            int j = this.width / 2;
-            this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).pos(j - 98 - 2, i).width(98).build());
-            this.addRenderableWidget(Button.builder(TAKE_BOOK_LABEL, button -> this.sendButtonClick(3)).pos(j + 2, i).width(98).build());
+            int buttonY = this.menuControlsTop();
+            int middle = this.width / 2;
+            this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).pos(middle - 98 - 2, buttonY).width(98).build());
+            this.addRenderableWidget(Button.builder(TAKE_BOOK_LABEL, button -> this.sendButtonClick(3)).pos(middle + 2, buttonY).width(98).build());
         } else {
             super.createMenuControls();
         }
@@ -81,17 +81,17 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
     }
 
     @Override
-    protected boolean forcePage(int i) {
-        if (i != this.menu.getPage()) {
-            this.sendButtonClick(100 + i);
+    protected boolean forcePage(final int page) {
+        if (page != this.menu.getPage()) {
+            this.sendButtonClick(100 + page);
             return true;
         } else {
             return false;
         }
     }
 
-    private void sendButtonClick(int i) {
-        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, i);
+    private void sendButtonClick(final int button) {
+        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, button);
     }
 
     @Override
@@ -99,12 +99,12 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
         return false;
     }
 
-    void bookChanged() {
-        ItemStack itemStack = this.menu.getBook();
-        this.setBookAccess(Objects.requireNonNullElse(BookViewScreen.BookAccess.fromItem(itemStack), BookViewScreen.EMPTY_ACCESS));
+    private void bookChanged() {
+        ItemStack book = this.menu.getBook();
+        this.setBookAccess(Objects.requireNonNullElse(BookViewScreen.BookAccess.fromItem(book), BookViewScreen.EMPTY_ACCESS));
     }
 
-    void pageChanged() {
+    private void pageChanged() {
         this.setPage(this.menu.getPage());
     }
 

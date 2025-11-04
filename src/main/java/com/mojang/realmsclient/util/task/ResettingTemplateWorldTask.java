@@ -11,14 +11,14 @@ import net.minecraft.network.chat.Component;
 public class ResettingTemplateWorldTask extends ResettingWorldTask {
     private final WorldTemplate template;
 
-    public ResettingTemplateWorldTask(WorldTemplate worldTemplate, long l, Component component, Runnable runnable) {
-        super(l, component, runnable);
-        this.template = worldTemplate;
+    public ResettingTemplateWorldTask(final WorldTemplate template, final long serverId, final Component title, final Runnable callback) {
+        super(serverId, title, callback);
+        this.template = template;
     }
 
     @Override
-    protected void sendResetRequest(RealmsClient realmsClient, long l) throws RealmsServiceException {
-        realmsClient.resetWorldWithTemplate(l, this.template.id());
+    protected void sendResetRequest(final RealmsClient client, final long serverId) throws RealmsServiceException {
+        client.resetWorldWithTemplate(serverId, this.template.id());
     }
 }
 

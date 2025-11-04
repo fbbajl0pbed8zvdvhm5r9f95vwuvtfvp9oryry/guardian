@@ -3,7 +3,6 @@ package net.minecraft.world.entity.animal;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
@@ -15,7 +14,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -27,6 +26,7 @@ import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.Util;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -80,20 +80,20 @@ public class Rabbit extends Animal {
     public static final double ATTACK_SPEED_MOD = 1.4;
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Rabbit.class, EntityDataSerializers.INT);
     private static final int DEFAULT_MORE_CARROT_TICKS = 0;
-    private static final ResourceLocation KILLER_BUNNY = ResourceLocation.withDefaultNamespace("killer_bunny");
+    private static final Identifier KILLER_BUNNY = Identifier.withDefaultNamespace("killer_bunny");
     private static final int DEFAULT_ATTACK_POWER = 3;
     private static final int EVIL_ATTACK_POWER_INCREMENT = 5;
-    private static final ResourceLocation EVIL_ATTACK_POWER_MODIFIER = ResourceLocation.withDefaultNamespace("evil");
+    private static final Identifier EVIL_ATTACK_POWER_MODIFIER = Identifier.withDefaultNamespace("evil");
     private static final int EVIL_ARMOR_VALUE = 8;
     private static final int MORE_CARROTS_DELAY = 40;
     private int jumpTicks;
     private int jumpDuration;
     private boolean wasOnGround;
     private int jumpDelayTicks;
-    int moreCarrotTicks = 0;
+    private int moreCarrotTicks = 0;
 
-    public Rabbit(EntityType<? extends Rabbit> entityType, Level level) {
-        super(entityType, level);
+    public Rabbit(final EntityType<? extends Rabbit> type, final Level level) {
+        super(type, level);
         this.jumpControl = new Rabbit.RabbitJumpControl(this);
         this.moveControl = new Rabbit.RabbitMoveControl(this);
         this.setSpeedModifier(0.0);
@@ -105,7 +105,7 @@ public class Rabbit extends Animal {
         this.goalSelector.addGoal(1, new ClimbOnTopOfPowderSnowGoal(this, this.level()));
         this.goalSelector.addGoal(1, new Rabbit.RabbitPanicGoal(this, 2.2));
         this.goalSelector.addGoal(2, new BreedGoal(this, 0.8));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, itemStack -> itemStack.is(ItemTags.RABBIT_FOOD), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, i -> i.is(ItemTags.RABBIT_FOOD), false));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Player.class, 8.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Wolf.class, 10.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Monster.class, 4.0F, 2.2, 2.2));
@@ -116,33 +116,33 @@ public class Rabbit extends Animal {
 
     @Override
     protected float getJumpPower() {
-        float f = 0.3F;
+        float baseJumpPower = 0.3F;
         if (this.moveControl.getSpeedModifier() <= 0.6) {
-            f = 0.2F;
+            baseJumpPower = 0.2F;
         }
 
         Path path = this.navigation.getPath();
         if (path != null && !path.isDone()) {
-            Vec3 vec3 = path.getNextEntityPos(this);
-            if (vec3.y > this.getY() + 0.5) {
-                f = 0.5F;
+            Vec3 currentPos = path.getNextEntityPos(this);
+            if (currentPos.y > this.getY() + 0.5) {
+                baseJumpPower = 0.5F;
             }
         }
 
         if (this.horizontalCollision || this.jumping && this.moveControl.getWantedY() > this.getY() + 0.5) {
-            f = 0.5F;
+            baseJumpPower = 0.5F;
         }
 
-        return super.getJumpPower(f / 0.42F);
+        return super.getJumpPower(baseJumpPower / 0.42F);
     }
 
     @Override
     public void jumpFromGround() {
         super.jumpFromGround();
-        double d = this.moveControl.getSpeedModifier();
-        if (d > 0.0) {
-            double e = this.getDeltaMovement().horizontalDistanceSqr();
-            if (e < 0.01) {
+        double speedModifier = this.moveControl.getSpeedModifier();
+        if (speedModifier > 0.0) {
+            double current = this.getDeltaMovement().horizontalDistanceSqr();
+            if (current < 0.01) {
                 this.moveRelative(0.1F, new Vec3(0.0, 0.0, 1.0));
             }
         }
@@ -152,19 +152,19 @@ public class Rabbit extends Animal {
         }
     }
 
-    public float getJumpCompletion(float f) {
-        return this.jumpDuration == 0 ? 0.0F : (this.jumpTicks + f) / this.jumpDuration;
+    public float getJumpCompletion(final float a) {
+        return this.jumpDuration == 0 ? 0.0F : (this.jumpTicks + a) / this.jumpDuration;
     }
 
-    public void setSpeedModifier(double d) {
-        this.getNavigation().setSpeedModifier(d);
-        this.moveControl.setWantedPosition(this.moveControl.getWantedX(), this.moveControl.getWantedY(), this.moveControl.getWantedZ(), d);
+    public void setSpeedModifier(final double speed) {
+        this.getNavigation().setSpeedModifier(speed);
+        this.moveControl.setWantedPosition(this.moveControl.getWantedX(), this.moveControl.getWantedY(), this.moveControl.getWantedZ(), speed);
     }
 
     @Override
-    public void setJumping(boolean bl) {
-        super.setJumping(bl);
-        if (bl) {
+    public void setJumping(final boolean jump) {
+        super.setJumping(jump);
+        if (jump) {
             this.playSound(this.getJumpSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
         }
     }
@@ -176,13 +176,13 @@ public class Rabbit extends Animal {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_TYPE_ID, Rabbit.Variant.DEFAULT.id);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_TYPE_ID, Rabbit.Variant.DEFAULT.id);
     }
 
     @Override
-    public void customServerAiStep(ServerLevel serverLevel) {
+    public void customServerAiStep(final ServerLevel level) {
         if (this.jumpDelayTicks > 0) {
             this.jumpDelayTicks--;
         }
@@ -201,28 +201,28 @@ public class Rabbit extends Animal {
             }
 
             if (this.getVariant() == Rabbit.Variant.EVIL && this.jumpDelayTicks == 0) {
-                LivingEntity livingEntity = this.getTarget();
-                if (livingEntity != null && this.distanceToSqr(livingEntity) < 16.0) {
-                    this.facePoint(livingEntity.getX(), livingEntity.getZ());
-                    this.moveControl.setWantedPosition(livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), this.moveControl.getSpeedModifier());
+                LivingEntity target = this.getTarget();
+                if (target != null && this.distanceToSqr(target) < 16.0) {
+                    this.facePoint(target.getX(), target.getZ());
+                    this.moveControl.setWantedPosition(target.getX(), target.getY(), target.getZ(), this.moveControl.getSpeedModifier());
                     this.startJumping();
                     this.wasOnGround = true;
                 }
             }
 
-            Rabbit.RabbitJumpControl rabbitJumpControl = (Rabbit.RabbitJumpControl)this.jumpControl;
-            if (!rabbitJumpControl.wantJump()) {
+            Rabbit.RabbitJumpControl jumpControl = (Rabbit.RabbitJumpControl)this.jumpControl;
+            if (!jumpControl.wantJump()) {
                 if (this.moveControl.hasWanted() && this.jumpDelayTicks == 0) {
                     Path path = this.navigation.getPath();
-                    Vec3 vec3 = new Vec3(this.moveControl.getWantedX(), this.moveControl.getWantedY(), this.moveControl.getWantedZ());
+                    Vec3 pos = new Vec3(this.moveControl.getWantedX(), this.moveControl.getWantedY(), this.moveControl.getWantedZ());
                     if (path != null && !path.isDone()) {
-                        vec3 = path.getNextEntityPos(this);
+                        pos = path.getNextEntityPos(this);
                     }
 
-                    this.facePoint(vec3.x, vec3.z);
+                    this.facePoint(pos.x, pos.z);
                     this.startJumping();
                 }
-            } else if (!rabbitJumpControl.canJump()) {
+            } else if (!jumpControl.canJump()) {
                 this.enableJumpControl();
             }
         }
@@ -235,8 +235,8 @@ public class Rabbit extends Animal {
         return false;
     }
 
-    private void facePoint(double d, double e) {
-        this.setYRot((float)(Mth.atan2(e - this.getZ(), d - this.getX()) * 180.0F / (float)Math.PI) - 90.0F);
+    private void facePoint(final double faceX, final double faceZ) {
+        this.setYRot((float)(Mth.atan2(faceZ - this.getZ(), faceX - this.getX()) * 180.0F / (float)Math.PI) - 90.0F);
     }
 
     private void enableJumpControl() {
@@ -277,17 +277,17 @@ public class Rabbit extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("RabbitType", Rabbit.Variant.LEGACY_CODEC, this.getVariant());
-        valueOutput.putInt("MoreCarrotTicks", this.moreCarrotTicks);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("RabbitType", Rabbit.Variant.LEGACY_CODEC, this.getVariant());
+        output.putInt("MoreCarrotTicks", this.moreCarrotTicks);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setVariant(valueInput.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.DEFAULT));
-        this.moreCarrotTicks = valueInput.getIntOr("MoreCarrotTicks", 0);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setVariant(input.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.DEFAULT));
+        this.moreCarrotTicks = input.getIntOr("MoreCarrotTicks", 0);
     }
 
     protected SoundEvent getJumpSound() {
@@ -300,7 +300,7 @@ public class Rabbit extends Animal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.RABBIT_HURT;
     }
 
@@ -321,26 +321,26 @@ public class Rabbit extends Animal {
         return this.getVariant() == Rabbit.Variant.EVIL ? SoundSource.HOSTILE : SoundSource.NEUTRAL;
     }
 
-    public @Nullable Rabbit getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Rabbit rabbit = EntityType.RABBIT.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (rabbit != null) {
-            Rabbit.Variant variant = getRandomRabbitVariant(serverLevel, this.blockPosition());
+    public @Nullable Rabbit getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Rabbit offspring = EntityType.RABBIT.create(level, EntitySpawnReason.BREEDING);
+        if (offspring != null) {
+            Rabbit.Variant variant = getRandomRabbitVariant(level, this.blockPosition());
             if (this.random.nextInt(20) != 0) {
-                if (ageableMob instanceof Rabbit rabbit2 && this.random.nextBoolean()) {
-                    variant = rabbit2.getVariant();
+                if (partner instanceof Rabbit rabbitPartner && this.random.nextBoolean()) {
+                    variant = rabbitPartner.getVariant();
                 } else {
                     variant = this.getVariant();
                 }
             }
 
-            rabbit.setVariant(variant);
+            offspring.setVariant(variant);
         }
 
-        return rabbit;
+        return offspring;
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.RABBIT_FOOD);
     }
 
@@ -348,7 +348,7 @@ public class Rabbit extends Animal {
         return Rabbit.Variant.byId(this.entityData.get(DATA_TYPE_ID));
     }
 
-    private void setVariant(Rabbit.Variant variant) {
+    private void setVariant(final Rabbit.Variant variant) {
         if (variant == Rabbit.Variant.EVIL) {
             this.getAttribute(Attributes.ARMOR).setBaseValue(8.0);
             this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.4, true));
@@ -368,76 +368,71 @@ public class Rabbit extends Animal {
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        return dataComponentType == DataComponents.RABBIT_VARIANT
-            ? castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant())
-            : super.get(dataComponentType);
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        return type == DataComponents.RABBIT_VARIANT ? castComponentValue((DataComponentType<T>)type, this.getVariant()) : super.get(type);
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.RABBIT_VARIANT);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.RABBIT_VARIANT);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.RABBIT_VARIANT) {
-            this.setVariant(castComponentValue(DataComponents.RABBIT_VARIANT, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.RABBIT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.RABBIT_VARIANT, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        Rabbit.Variant variant = getRandomRabbitVariant(serverLevelAccessor, this.blockPosition());
-        if (spawnGroupData instanceof Rabbit.RabbitGroupData) {
-            variant = ((Rabbit.RabbitGroupData)spawnGroupData).variant;
+        Rabbit.Variant variant = getRandomRabbitVariant(level, this.blockPosition());
+        if (groupData instanceof Rabbit.RabbitGroupData) {
+            variant = ((Rabbit.RabbitGroupData)groupData).variant;
         } else {
-            spawnGroupData = new Rabbit.RabbitGroupData(variant);
+            groupData = new Rabbit.RabbitGroupData(variant);
         }
 
         this.setVariant(variant);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
-    private static Rabbit.Variant getRandomRabbitVariant(LevelAccessor levelAccessor, BlockPos blockPos) {
-        Holder<Biome> holder = levelAccessor.getBiome(blockPos);
-        int i = levelAccessor.getRandom().nextInt(100);
-        if (holder.is(BiomeTags.SPAWNS_WHITE_RABBITS)) {
-            return i < 80 ? Rabbit.Variant.WHITE : Rabbit.Variant.WHITE_SPLOTCHED;
-        } else if (holder.is(BiomeTags.SPAWNS_GOLD_RABBITS)) {
+    private static Rabbit.Variant getRandomRabbitVariant(final LevelAccessor level, final BlockPos pos) {
+        Holder<Biome> biome = level.getBiome(pos);
+        int randomVal = level.getRandom().nextInt(100);
+        if (biome.is(BiomeTags.SPAWNS_WHITE_RABBITS)) {
+            return randomVal < 80 ? Rabbit.Variant.WHITE : Rabbit.Variant.WHITE_SPLOTCHED;
+        } else if (biome.is(BiomeTags.SPAWNS_GOLD_RABBITS)) {
             return Rabbit.Variant.GOLD;
         } else {
-            return i < 50 ? Rabbit.Variant.BROWN : (i < 90 ? Rabbit.Variant.SALT : Rabbit.Variant.BLACK);
+            return randomVal < 50 ? Rabbit.Variant.BROWN : (randomVal < 90 ? Rabbit.Variant.SALT : Rabbit.Variant.BLACK);
         }
     }
 
     public static boolean checkRabbitSpawnRules(
-        EntityType<Rabbit> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Rabbit> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.RABBITS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+        return level.getBlockState(pos.below()).is(BlockTags.RABBITS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
-    boolean wantsMoreFood() {
+    private boolean wantsMoreFood() {
         return this.moreCarrotTicks <= 0;
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 1) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 1) {
             this.spawnSprintParticle();
             this.jumpDuration = 10;
             this.jumpTicks = 0;
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
@@ -446,11 +441,13 @@ public class Rabbit extends Animal {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
-    static class RabbitAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
+    private static class RabbitAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Rabbit rabbit;
 
-        public RabbitAvoidEntityGoal(Rabbit rabbit, Class<T> class_, float f, double d, double e) {
-            super(rabbit, class_, f, d, e);
+        public RabbitAvoidEntityGoal(
+            final Rabbit rabbit, final Class<T> avoidClass, final float maxDist, final double walkSpeedModifier, final double sprintSpeedModifier
+        ) {
+            super(rabbit, avoidClass, maxDist, walkSpeedModifier, sprintSpeedModifier);
             this.rabbit = rabbit;
         }
 
@@ -463,7 +460,7 @@ public class Rabbit extends Animal {
     public static class RabbitGroupData extends AgeableMob.AgeableMobGroupData {
         public final Rabbit.Variant variant;
 
-        public RabbitGroupData(Rabbit.Variant variant) {
+        public RabbitGroupData(final Rabbit.Variant variant) {
             super(1.0F);
             this.variant = variant;
         }
@@ -473,7 +470,7 @@ public class Rabbit extends Animal {
         private final Rabbit rabbit;
         private boolean canJump;
 
-        public RabbitJumpControl(Rabbit rabbit) {
+        public RabbitJumpControl(final Rabbit rabbit) {
             super(rabbit);
             this.rabbit = rabbit;
         }
@@ -486,8 +483,8 @@ public class Rabbit extends Animal {
             return this.canJump;
         }
 
-        public void setCanJump(boolean bl) {
-            this.canJump = bl;
+        public void setCanJump(final boolean canJump) {
+            this.canJump = canJump;
         }
 
         @Override
@@ -499,11 +496,11 @@ public class Rabbit extends Animal {
         }
     }
 
-    static class RabbitMoveControl extends MoveControl {
+    private static class RabbitMoveControl extends MoveControl {
         private final Rabbit rabbit;
         private double nextJumpSpeed;
 
-        public RabbitMoveControl(Rabbit rabbit) {
+        public RabbitMoveControl(final Rabbit rabbit) {
             super(rabbit);
             this.rabbit = rabbit;
         }
@@ -520,23 +517,23 @@ public class Rabbit extends Animal {
         }
 
         @Override
-        public void setWantedPosition(double d, double e, double f, double g) {
+        public void setWantedPosition(final double x, final double y, final double z, double speedModifier) {
             if (this.rabbit.isInWater()) {
-                g = 1.5;
+                speedModifier = 1.5;
             }
 
-            super.setWantedPosition(d, e, f, g);
-            if (g > 0.0) {
-                this.nextJumpSpeed = g;
+            super.setWantedPosition(x, y, z, speedModifier);
+            if (speedModifier > 0.0) {
+                this.nextJumpSpeed = speedModifier;
             }
         }
     }
 
-    static class RabbitPanicGoal extends PanicGoal {
+    private static class RabbitPanicGoal extends PanicGoal {
         private final Rabbit rabbit;
 
-        public RabbitPanicGoal(Rabbit rabbit, double d) {
-            super(rabbit, d);
+        public RabbitPanicGoal(final Rabbit rabbit, final double speedModifier) {
+            super(rabbit, speedModifier);
             this.rabbit = rabbit;
         }
 
@@ -547,12 +544,12 @@ public class Rabbit extends Animal {
         }
     }
 
-    static class RaidGardenGoal extends MoveToBlockGoal {
+    private static class RaidGardenGoal extends MoveToBlockGoal {
         private final Rabbit rabbit;
         private boolean wantsToRaid;
         private boolean canRaid;
 
-        public RaidGardenGoal(Rabbit rabbit) {
+        public RaidGardenGoal(final Rabbit rabbit) {
             super(rabbit, 0.7F, 16);
             this.rabbit = rabbit;
         }
@@ -584,18 +581,18 @@ public class Rabbit extends Animal {
                 .setLookAt(this.blockPos.getX() + 0.5, this.blockPos.getY() + 1, this.blockPos.getZ() + 0.5, 10.0F, this.rabbit.getMaxHeadXRot());
             if (this.isReachedTarget()) {
                 Level level = this.rabbit.level();
-                BlockPos blockPos = this.blockPos.above();
-                BlockState blockState = level.getBlockState(blockPos);
+                BlockPos cropsPos = this.blockPos.above();
+                BlockState blockState = level.getBlockState(cropsPos);
                 Block block = blockState.getBlock();
                 if (this.canRaid && block instanceof CarrotBlock) {
-                    int i = blockState.getValue(CarrotBlock.AGE);
-                    if (i == 0) {
-                        level.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 2);
-                        level.destroyBlock(blockPos, true, this.rabbit);
+                    int carrotAge = blockState.getValue(CarrotBlock.AGE);
+                    if (carrotAge == 0) {
+                        level.setBlock(cropsPos, Blocks.AIR.defaultBlockState(), 2);
+                        level.destroyBlock(cropsPos, true, this.rabbit);
                     } else {
-                        level.setBlock(blockPos, blockState.setValue(CarrotBlock.AGE, i - 1), 2);
-                        level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(this.rabbit));
-                        level.levelEvent(2001, blockPos, Block.getId(blockState));
+                        level.setBlock(cropsPos, blockState.setValue(CarrotBlock.AGE, carrotAge - 1), 2);
+                        level.gameEvent(GameEvent.BLOCK_CHANGE, cropsPos, GameEvent.Context.of(this.rabbit));
+                        level.levelEvent(2001, cropsPos, Block.getId(blockState));
                     }
 
                     this.rabbit.moreCarrotTicks = 40;
@@ -607,11 +604,11 @@ public class Rabbit extends Animal {
         }
 
         @Override
-        protected boolean isValidTarget(LevelReader levelReader, BlockPos blockPos) {
-            BlockState blockState = levelReader.getBlockState(blockPos);
-            if (blockState.is(Blocks.FARMLAND) && this.wantsToRaid && !this.canRaid) {
-                blockState = levelReader.getBlockState(blockPos.above());
-                if (blockState.getBlock() instanceof CarrotBlock && ((CarrotBlock)blockState.getBlock()).isMaxAge(blockState)) {
+        protected boolean isValidTarget(final LevelReader level, final BlockPos pos) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(Blocks.FARMLAND) && this.wantsToRaid && !this.canRaid) {
+                state = level.getBlockState(pos.above());
+                if (state.getBlock() instanceof CarrotBlock && ((CarrotBlock)state.getBlock()).isMaxAge(state)) {
                     this.canRaid = true;
                     return true;
                 }
@@ -636,12 +633,12 @@ public class Rabbit extends Animal {
         @Deprecated
         public static final Codec<Rabbit.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Rabbit.Variant::id);
         public static final StreamCodec<ByteBuf, Rabbit.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Rabbit.Variant::id);
-        final int id;
+        private final int id;
         private final String name;
 
-        Variant(final int i, final String string) {
-            this.id = i;
-            this.name = string;
+        Variant(final int id, final String name) {
+            this.id = id;
+            this.name = name;
         }
 
         @Override
@@ -653,8 +650,8 @@ public class Rabbit extends Animal {
             return this.id;
         }
 
-        public static Rabbit.Variant byId(int i) {
-            return BY_ID.apply(i);
+        public static Rabbit.Variant byId(final int id) {
+            return BY_ID.apply(id);
         }
     }
 }

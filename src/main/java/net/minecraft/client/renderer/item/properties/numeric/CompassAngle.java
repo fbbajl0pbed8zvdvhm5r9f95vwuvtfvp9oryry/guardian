@@ -10,20 +10,20 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CompassAngle implements RangeSelectItemModelProperty {
-    public static final MapCodec<CompassAngle> MAP_CODEC = CompassAngleState.MAP_CODEC.xmap(CompassAngle::new, compassAngle -> compassAngle.state);
+    public static final MapCodec<CompassAngle> MAP_CODEC = CompassAngleState.MAP_CODEC.xmap(CompassAngle::new, c -> c.state);
     private final CompassAngleState state;
 
-    public CompassAngle(boolean bl, CompassAngleState.CompassTarget compassTarget) {
-        this(new CompassAngleState(bl, compassTarget));
+    public CompassAngle(final boolean wobble, final CompassAngleState.CompassTarget compassTarget) {
+        this(new CompassAngleState(wobble, compassTarget));
     }
 
-    private CompassAngle(CompassAngleState compassAngleState) {
-        this.state = compassAngleState;
+    private CompassAngle(final CompassAngleState state) {
+        this.state = state;
     }
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
-        return this.state.get(itemStack, clientLevel, itemOwner, i);
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
+        return this.state.get(itemStack, level, owner, seed);
     }
 
     @Override

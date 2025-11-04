@@ -13,20 +13,25 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntrySectionPosition implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Entity entity = minecraft.getCameraEntity();
         if (entity != null) {
-            BlockPos blockPos = minecraft.getCameraEntity().blockPosition();
-            debugScreenDisplayer.addToGroup(
+            BlockPos feetPos = minecraft.getCameraEntity().blockPosition();
+            displayer.addToGroup(
                 DebugEntryPosition.GROUP,
-                String.format(Locale.ROOT, "Section-relative: %02d %02d %02d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15)
+                String.format(Locale.ROOT, "Section-relative: %02d %02d %02d", feetPos.getX() & 15, feetPos.getY() & 15, feetPos.getZ() & 15)
             );
         }
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

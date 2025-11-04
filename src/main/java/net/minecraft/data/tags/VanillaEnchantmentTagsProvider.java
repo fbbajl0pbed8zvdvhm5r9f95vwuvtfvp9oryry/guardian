@@ -7,14 +7,14 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 public class VanillaEnchantmentTagsProvider extends EnchantmentTagsProvider {
-    public VanillaEnchantmentTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, completableFuture);
+    public VanillaEnchantmentTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider);
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider) {
+    protected void addTags(final HolderLookup.Provider registries) {
         this.tooltipOrder(
-            provider,
+            registries,
             Enchantments.BINDING_CURSE,
             Enchantments.VANISHING_CURSE,
             Enchantments.RIPTIDE,

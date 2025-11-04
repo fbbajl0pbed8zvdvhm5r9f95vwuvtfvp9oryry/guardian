@@ -9,6 +9,6 @@ public interface ServerHandshakePacketListener extends ServerPacketListener {
         return ConnectionProtocol.HANDSHAKING;
     }
 
-    void handleIntention(ClientIntentionPacket clientIntentionPacket);
+    void handleIntention(ClientIntentionPacket packet);
 }
 

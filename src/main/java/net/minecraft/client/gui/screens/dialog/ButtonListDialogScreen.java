@@ -16,31 +16,26 @@ import org.jspecify.annotations.Nullable;
 public abstract class ButtonListDialogScreen<T extends ButtonListDialog> extends DialogScreen<T> {
     public static final int FOOTER_MARGIN = 5;
 
-    public ButtonListDialogScreen(@Nullable Screen screen, T buttonListDialog, DialogConnectionAccess dialogConnectionAccess) {
-        super(screen, buttonListDialog, dialogConnectionAccess);
+    public ButtonListDialogScreen(final @Nullable Screen previousScreen, final T dialog, final DialogConnectionAccess connectionAccess) {
+        super(previousScreen, dialog, connectionAccess);
     }
 
     protected void populateBodyElements(
-        LinearLayout linearLayout, DialogControlSet dialogControlSet, T buttonListDialog, DialogConnectionAccess dialogConnectionAccess
+        final LinearLayout layout, final DialogControlSet controlSet, final T dialog, final DialogConnectionAccess connectionAccess
     ) {
-        super.populateBodyElements(linearLayout, dialogControlSet, buttonListDialog, dialogConnectionAccess);
-        List<Button> list = this.createListActions(buttonListDialog, dialogConnectionAccess)
-            .map(actionButton -> dialogControlSet.createActionButton(actionButton).build())
-            .toList();
-        linearLayout.addChild(packControlsIntoColumns(list, buttonListDialog.columns()));
+        super.populateBodyElements(layout, controlSet, dialog, connectionAccess);
+        List<Button> buttons = this.createListActions(dialog, connectionAccess).map(d -> controlSet.createActionButton(d).build()).toList();
+        layout.addChild(packControlsIntoColumns(buttons, dialog.columns()));
     }
 
-    protected abstract Stream<ActionButton> createListActions(T buttonListDialog, DialogConnectionAccess dialogConnectionAccess);
+    protected abstract Stream<ActionButton> createListActions(T dialog, DialogConnectionAccess connectionAccess);
 
     protected void updateHeaderAndFooter(
-        HeaderAndFooterLayout headerAndFooterLayout, DialogControlSet dialogControlSet, T buttonListDialog, DialogConnectionAccess dialogConnectionAccess
+        final HeaderAndFooterLayout layout, final DialogControlSet controlSet, final T dialog, final DialogConnectionAccess connectionAccess
     ) {
-        super.updateHeaderAndFooter(headerAndFooterLayout, dialogControlSet, buttonListDialog, dialogConnectionAccess);
-        buttonListDialog.exitAction()
-            .ifPresentOrElse(
-                actionButton -> headerAndFooterLayout.addToFooter(dialogControlSet.createActionButton(actionButton).build()),
-                () -> headerAndFooterLayout.setFooterHeight(5)
-            );
+        super.updateHeaderAndFooter(layout, controlSet, dialog, connectionAccess);
+        dialog.exitAction()
+            .ifPresentOrElse(exitButton -> layout.addToFooter(controlSet.createActionButton(exitButton).build()), () -> layout.setFooterHeight(5));
     }
 }
 

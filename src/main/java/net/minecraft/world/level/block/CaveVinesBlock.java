@@ -25,19 +25,19 @@ public class CaveVinesBlock extends GrowingPlantHeadBlock implements CaveVines {
         return CODEC;
     }
 
-    public CaveVinesBlock(BlockBehaviour.Properties properties) {
+    public CaveVinesBlock(final BlockBehaviour.Properties properties) {
         super(properties, Direction.DOWN, SHAPE, false, 0.1);
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0).setValue(BERRIES, false));
     }
 
     @Override
-    protected int getBlocksToGrowWhenBonemealed(RandomSource randomSource) {
+    protected int getBlocksToGrowWhenBonemealed(final RandomSource random) {
         return 1;
     }
 
     @Override
-    protected boolean canGrowInto(BlockState blockState) {
-        return blockState.isAir();
+    protected boolean canGrowInto(final BlockState state) {
+        return state.isAir();
     }
 
     @Override
@@ -46,44 +46,46 @@ public class CaveVinesBlock extends GrowingPlantHeadBlock implements CaveVines {
     }
 
     @Override
-    protected BlockState updateBodyAfterConvertedFromHead(BlockState blockState, BlockState blockState2) {
-        return blockState2.setValue(BERRIES, blockState.getValue(BERRIES));
+    protected BlockState updateBodyAfterConvertedFromHead(final BlockState headState, final BlockState bodyState) {
+        return bodyState.setValue(BERRIES, headState.getValue(BERRIES));
     }
 
     @Override
-    protected BlockState getGrowIntoState(BlockState blockState, RandomSource randomSource) {
-        return super.getGrowIntoState(blockState, randomSource).setValue(BERRIES, randomSource.nextFloat() < 0.11F);
+    protected BlockState getGrowIntoState(final BlockState growFromState, final RandomSource random) {
+        return super.getGrowIntoState(growFromState, random).setValue(BERRIES, random.nextFloat() < 0.11F);
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
         return new ItemStack(Items.GLOW_BERRIES);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        return CaveVines.use(player, blockState, level, blockPos);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        return CaveVines.use(player, state, level, pos);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(BERRIES);
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState) {
-        return !blockState.getValue(BERRIES);
+    public boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state) {
+        return !state.getValue(BERRIES);
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
-        serverLevel.setBlock(blockPos, blockState.setValue(BERRIES, true), 2);
+    public void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state) {
+        level.setBlock(pos, state.setValue(BERRIES, true), 2);
     }
 }
 

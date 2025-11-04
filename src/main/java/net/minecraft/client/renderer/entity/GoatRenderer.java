@@ -5,18 +5,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.GoatModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.GoatRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.goat.Goat;
 
 @Environment(EnvType.CLIENT)
 public class GoatRenderer extends AgeableMobRenderer<Goat, GoatRenderState, GoatModel> {
-    private static final ResourceLocation GOAT_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/goat/goat.png");
+    private static final Identifier GOAT_LOCATION = Identifier.withDefaultNamespace("textures/entity/goat/goat.png");
 
-    public GoatRenderer(EntityRendererProvider.Context context) {
+    public GoatRenderer(final EntityRendererProvider.Context context) {
         super(context, new GoatModel(context.bakeLayer(ModelLayers.GOAT)), new GoatModel(context.bakeLayer(ModelLayers.GOAT_BABY)), 0.7F);
     }
 
-    public ResourceLocation getTextureLocation(GoatRenderState goatRenderState) {
+    public Identifier getTextureLocation(final GoatRenderState state) {
         return GOAT_LOCATION;
     }
 
@@ -24,11 +24,11 @@ public class GoatRenderer extends AgeableMobRenderer<Goat, GoatRenderState, Goat
         return new GoatRenderState();
     }
 
-    public void extractRenderState(Goat goat, GoatRenderState goatRenderState, float f) {
-        super.extractRenderState(goat, goatRenderState, f);
-        goatRenderState.hasLeftHorn = goat.hasLeftHorn();
-        goatRenderState.hasRightHorn = goat.hasRightHorn();
-        goatRenderState.rammingXHeadRot = goat.getRammingXHeadRot();
+    public void extractRenderState(final Goat entity, final GoatRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.hasLeftHorn = entity.hasLeftHorn();
+        state.hasRightHorn = entity.hasRightHorn();
+        state.rammingXHeadRot = entity.getRammingXHeadRot();
     }
 }
 

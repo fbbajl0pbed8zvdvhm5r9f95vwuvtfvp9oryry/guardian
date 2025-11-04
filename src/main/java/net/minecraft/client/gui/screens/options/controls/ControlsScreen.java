@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 public class ControlsScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("controls.title");
 
-    private static OptionInstance<?>[] options(Options options) {
+    private static OptionInstance<?>[] options(final Options options) {
         return new OptionInstance[]{
             options.toggleCrouch(),
             options.toggleSprint(),
@@ -26,8 +26,8 @@ public class ControlsScreen extends OptionsSubScreen {
         };
     }
 
-    public ControlsScreen(Screen screen, Options options) {
-        super(screen, options, TITLE);
+    public ControlsScreen(final Screen lastScreen, final Options options) {
+        super(lastScreen, options, TITLE);
     }
 
     @Override

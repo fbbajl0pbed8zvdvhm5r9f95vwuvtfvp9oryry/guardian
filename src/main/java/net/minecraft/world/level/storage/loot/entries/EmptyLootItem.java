@@ -10,10 +10,10 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class EmptyLootItem extends LootPoolSingletonContainer {
-    public static final MapCodec<EmptyLootItem> CODEC = RecordCodecBuilder.mapCodec(instance -> singletonFields(instance).apply(instance, EmptyLootItem::new));
+    public static final MapCodec<EmptyLootItem> CODEC = RecordCodecBuilder.mapCodec(i -> singletonFields(i).apply(i, EmptyLootItem::new));
 
-    private EmptyLootItem(int i, int j, List<LootItemCondition> list, List<LootItemFunction> list2) {
-        super(i, j, list, list2);
+    private EmptyLootItem(final int weight, final int quality, final List<LootItemCondition> conditions, final List<LootItemFunction> functions) {
+        super(weight, quality, conditions, functions);
     }
 
     @Override
@@ -22,7 +22,7 @@ public class EmptyLootItem extends LootPoolSingletonContainer {
     }
 
     @Override
-    public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
+    public void createItemStack(final Consumer<ItemStack> output, final LootContext context) {
     }
 
     public static LootPoolSingletonContainer.Builder<?> emptyItem() {

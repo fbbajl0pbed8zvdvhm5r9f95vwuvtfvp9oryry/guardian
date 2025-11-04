@@ -16,8 +16,8 @@ public record ClientboundSetCursorItemPacket(ItemStack contents) implements Pack
         return GamePacketTypes.CLIENTBOUND_SET_CURSOR_ITEM;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSetCursorItem(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSetCursorItem(this);
     }
 }
 

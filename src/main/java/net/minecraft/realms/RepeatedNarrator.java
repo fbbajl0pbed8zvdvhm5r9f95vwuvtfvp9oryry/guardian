@@ -14,29 +14,29 @@ public class RepeatedNarrator {
     private final float permitsPerSecond;
     private final AtomicReference<RepeatedNarrator.@Nullable Params> params = new AtomicReference<>();
 
-    public RepeatedNarrator(Duration duration) {
-        this.permitsPerSecond = 1000.0F / (float)duration.toMillis();
+    public RepeatedNarrator(final Duration repeatDelay) {
+        this.permitsPerSecond = 1000.0F / (float)repeatDelay.toMillis();
     }
 
-    public void narrate(GameNarrator gameNarrator, Component component) {
+    public void narrate(final GameNarrator narrator, final Component narration) {
         RepeatedNarrator.Params params = this.params
             .updateAndGet(
-                paramsx -> paramsx != null && component.equals(paramsx.narration)
-                    ? paramsx
-                    : new RepeatedNarrator.Params(component, RateLimiter.create(this.permitsPerSecond))
+                existing -> existing != null && narration.equals(existing.narration)
+                    ? existing
+                    : new RepeatedNarrator.Params(narration, RateLimiter.create(this.permitsPerSecond))
             );
         if (params.rateLimiter.tryAcquire(1)) {
-            gameNarrator.saySystemNow(component);
+            narrator.saySystemNow(narration);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class Params {
-        final Component narration;
-        final RateLimiter rateLimiter;
+    private static class Params {
+        private final Component narration;
+        private final RateLimiter rateLimiter;
 
-        Params(Component component, RateLimiter rateLimiter) {
-            this.narration = component;
+        Params(final Component narration, final RateLimiter rateLimiter) {
+            this.narration = narration;
             this.rateLimiter = rateLimiter;
         }
     }

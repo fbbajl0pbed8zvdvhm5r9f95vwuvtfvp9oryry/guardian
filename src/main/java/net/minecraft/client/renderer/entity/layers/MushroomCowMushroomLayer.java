@@ -19,24 +19,33 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState, CowModel> {
     private final BlockRenderDispatcher blockRenderer;
 
-    public MushroomCowMushroomLayer(RenderLayerParent<MushroomCowRenderState, CowModel> renderLayerParent, BlockRenderDispatcher blockRenderDispatcher) {
-        super(renderLayerParent);
-        this.blockRenderer = blockRenderDispatcher;
+    public MushroomCowMushroomLayer(final RenderLayerParent<MushroomCowRenderState, CowModel> renderer, final BlockRenderDispatcher blockRenderer) {
+        super(renderer);
+        this.blockRenderer = blockRenderer;
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, MushroomCowRenderState mushroomCowRenderState, float f, float g) {
-        if (!mushroomCowRenderState.isBaby) {
-            boolean bl = mushroomCowRenderState.appearsGlowing() && mushroomCowRenderState.isInvisible;
-            if (!mushroomCowRenderState.isInvisible || bl) {
-                BlockState blockState = mushroomCowRenderState.variant.getBlockState();
-                int j = LivingEntityRenderer.getOverlayCoords(mushroomCowRenderState, 0.0F);
-                BlockStateModel blockStateModel = this.blockRenderer.getBlockModel(blockState);
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final MushroomCowRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        if (!state.isBaby) {
+            boolean appearsGlowingWithInvisibility = state.appearsGlowing() && state.isInvisible;
+            if (!state.isInvisible || appearsGlowingWithInvisibility) {
+                BlockState mushroomBlockState = state.variant.getBlockState();
+                int overlayCoords = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
+                BlockStateModel model = this.blockRenderer.getBlockModel(mushroomBlockState);
                 poseStack.pushPose();
                 poseStack.translate(0.2F, -0.35F, 0.5F);
                 poseStack.mulPose(Axis.YP.rotationDegrees(-48.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, mushroomCowRenderState.outlineColor, blockState, j, blockStateModel);
+                this.submitMushroomBlock(
+                    poseStack, submitNodeCollector, lightCoords, appearsGlowingWithInvisibility, state.outlineColor, mushroomBlockState, overlayCoords, model
+                );
                 poseStack.popPose();
                 poseStack.pushPose();
                 poseStack.translate(0.2F, -0.35F, 0.5F);
@@ -45,7 +54,9 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
                 poseStack.mulPose(Axis.YP.rotationDegrees(-48.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, mushroomCowRenderState.outlineColor, blockState, j, blockStateModel);
+                this.submitMushroomBlock(
+                    poseStack, submitNodeCollector, lightCoords, appearsGlowingWithInvisibility, state.outlineColor, mushroomBlockState, overlayCoords, model
+                );
                 poseStack.popPose();
                 poseStack.pushPose();
                 this.getParentModel().getHead().translateAndRotate(poseStack);
@@ -53,19 +64,30 @@ public class MushroomCowMushroomLayer extends RenderLayer<MushroomCowRenderState
                 poseStack.mulPose(Axis.YP.rotationDegrees(-78.0F));
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 poseStack.translate(-0.5F, -0.5F, -0.5F);
-                this.submitMushroomBlock(poseStack, submitNodeCollector, i, bl, mushroomCowRenderState.outlineColor, blockState, j, blockStateModel);
+                this.submitMushroomBlock(
+                    poseStack, submitNodeCollector, lightCoords, appearsGlowingWithInvisibility, state.outlineColor, mushroomBlockState, overlayCoords, model
+                );
                 poseStack.popPose();
             }
         }
     }
 
     private void submitMushroomBlock(
-        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, boolean bl, int j, BlockState blockState, int k, BlockStateModel blockStateModel
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final boolean appearsGlowingWithInvisibility,
+        final int outlineColor,
+        final BlockState mushroomBlockState,
+        final int overlayCoords,
+        final BlockStateModel model
     ) {
-        if (bl) {
-            submitNodeCollector.submitBlockModel(poseStack, RenderTypes.outline(TextureAtlas.LOCATION_BLOCKS), blockStateModel, 0.0F, 0.0F, 0.0F, i, k, j);
+        if (appearsGlowingWithInvisibility) {
+            submitNodeCollector.submitBlockModel(
+                poseStack, RenderTypes.outline(TextureAtlas.LOCATION_BLOCKS), model, 0.0F, 0.0F, 0.0F, lightCoords, overlayCoords, outlineColor
+            );
         } else {
-            submitNodeCollector.submitBlock(poseStack, blockState, i, k, j);
+            submitNodeCollector.submitBlock(poseStack, mushroomBlockState, lightCoords, overlayCoords, outlineColor);
         }
     }
 }

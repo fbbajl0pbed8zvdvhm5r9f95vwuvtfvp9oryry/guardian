@@ -12,9 +12,9 @@ import java.util.stream.Stream;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.packs.repository.KnownPack;
 
@@ -25,72 +25,72 @@ public class RegistrySynchronization {
         .collect(Collectors.toUnmodifiableSet());
 
     public static void packRegistries(
-        DynamicOps<Tag> dynamicOps,
-        RegistryAccess registryAccess,
-        Set<KnownPack> set,
-        BiConsumer<ResourceKey<? extends Registry<?>>, List<RegistrySynchronization.PackedRegistryEntry>> biConsumer
+        final DynamicOps<Tag> ops,
+        final RegistryAccess registries,
+        final Set<KnownPack> clientKnownPacks,
+        final BiConsumer<ResourceKey<? extends Registry<?>>, List<RegistrySynchronization.PackedRegistryEntry>> output
     ) {
         RegistryDataLoader.SYNCHRONIZED_REGISTRIES
-            .forEach(registryData -> packRegistry(dynamicOps, (RegistryDataLoader.RegistryData<?>)registryData, registryAccess, set, biConsumer));
+            .forEach(registryEntry -> packRegistry(ops, (RegistryDataLoader.RegistryData<?>)registryEntry, registries, clientKnownPacks, output));
     }
 
     private static <T> void packRegistry(
-        DynamicOps<Tag> dynamicOps,
-        RegistryDataLoader.RegistryData<T> registryData,
-        RegistryAccess registryAccess,
-        Set<KnownPack> set,
-        BiConsumer<ResourceKey<? extends Registry<?>>, List<RegistrySynchronization.PackedRegistryEntry>> biConsumer
+        final DynamicOps<Tag> ops,
+        final RegistryDataLoader.RegistryData<T> registryData,
+        final RegistryAccess registries,
+        final Set<KnownPack> clientKnownPacks,
+        final BiConsumer<ResourceKey<? extends Registry<?>>, List<RegistrySynchronization.PackedRegistryEntry>> output
     ) {
-        registryAccess.lookup(registryData.key())
+        registries.lookup(registryData.key())
             .ifPresent(
                 registry -> {
-                    List<RegistrySynchronization.PackedRegistryEntry> list = new ArrayList<>(registry.size());
+                    List<RegistrySynchronization.PackedRegistryEntry> packedElements = new ArrayList<>(registry.size());
                     registry.listElements()
                         .forEach(
-                            reference -> {
-                                boolean bl = registry.registrationInfo(reference.key())
+                            element -> {
+                                boolean canSkipContents = registry.registrationInfo(element.key())
                                     .flatMap(RegistrationInfo::knownPackInfo)
-                                    .filter(set::contains)
+                                    .filter(clientKnownPacks::contains)
                                     .isPresent();
-                                Optional<Tag> optional;
-                                if (bl) {
-                                    optional = Optional.empty();
+                                Optional<Tag> contents;
+                                if (canSkipContents) {
+                                    contents = Optional.empty();
                                 } else {
-                                    Tag tag = registryData.elementCodec()
-                                        .encodeStart(dynamicOps, reference.value())
-                                        .getOrThrow(string -> new IllegalArgumentException("Failed to serialize " + reference.key() + ": " + string));
-                                    optional = Optional.of(tag);
+                                    Tag encodedElement = registryData.elementCodec()
+                                        .encodeStart(ops, element.value())
+                                        .getOrThrow(s -> new IllegalArgumentException("Failed to serialize " + element.key() + ": " + s));
+                                    contents = Optional.of(encodedElement);
                                 }
 
-                                list.add(new RegistrySynchronization.PackedRegistryEntry(reference.key().location(), optional));
+                                packedElements.add(new RegistrySynchronization.PackedRegistryEntry(element.key().identifier(), contents));
                             }
                         );
-                    biConsumer.accept(registry.key(), list);
+                    output.accept(registry.key(), packedElements);
                 }
             );
     }
 
-    private static Stream<RegistryAccess.RegistryEntry<?>> ownedNetworkableRegistries(RegistryAccess registryAccess) {
-        return registryAccess.registries().filter(registryEntry -> isNetworkable(registryEntry.key()));
+    private static Stream<RegistryAccess.RegistryEntry<?>> ownedNetworkableRegistries(final RegistryAccess access) {
+        return access.registries().filter(e -> isNetworkable(e.key()));
     }
 
-    public static Stream<RegistryAccess.RegistryEntry<?>> networkedRegistries(LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess) {
-        return ownedNetworkableRegistries(layeredRegistryAccess.getAccessFrom(RegistryLayer.WORLDGEN));
+    public static Stream<RegistryAccess.RegistryEntry<?>> networkedRegistries(final LayeredRegistryAccess<RegistryLayer> registries) {
+        return ownedNetworkableRegistries(registries.getAccessFrom(RegistryLayer.WORLDGEN));
     }
 
-    public static Stream<RegistryAccess.RegistryEntry<?>> networkSafeRegistries(LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess) {
-        Stream<RegistryAccess.RegistryEntry<?>> stream = layeredRegistryAccess.getLayer(RegistryLayer.STATIC).registries();
-        Stream<RegistryAccess.RegistryEntry<?>> stream2 = networkedRegistries(layeredRegistryAccess);
-        return Stream.concat(stream2, stream);
+    public static Stream<RegistryAccess.RegistryEntry<?>> networkSafeRegistries(final LayeredRegistryAccess<RegistryLayer> registries) {
+        Stream<RegistryAccess.RegistryEntry<?>> staticRegistries = registries.getLayer(RegistryLayer.STATIC).registries();
+        Stream<RegistryAccess.RegistryEntry<?>> networkedRegistries = networkedRegistries(registries);
+        return Stream.concat(networkedRegistries, staticRegistries);
     }
 
-    public static boolean isNetworkable(ResourceKey<? extends Registry<?>> resourceKey) {
-        return NETWORKABLE_REGISTRIES.contains(resourceKey);
+    public static boolean isNetworkable(final ResourceKey<? extends Registry<?>> key) {
+        return NETWORKABLE_REGISTRIES.contains(key);
     }
 
-    public record PackedRegistryEntry(ResourceLocation id, Optional<Tag> data) {
+    public record PackedRegistryEntry(Identifier id, Optional<Tag> data) {
         public static final StreamCodec<ByteBuf, RegistrySynchronization.PackedRegistryEntry> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC,
+            Identifier.STREAM_CODEC,
             RegistrySynchronization.PackedRegistryEntry::id,
             ByteBufCodecs.TAG.apply(ByteBufCodecs::optional),
             RegistrySynchronization.PackedRegistryEntry::data,

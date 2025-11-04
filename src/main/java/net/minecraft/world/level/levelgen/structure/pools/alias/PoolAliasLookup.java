@@ -12,21 +12,21 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 @FunctionalInterface
 public interface PoolAliasLookup {
-    PoolAliasLookup EMPTY = resourceKey -> resourceKey;
+    PoolAliasLookup EMPTY = key -> key;
 
-    ResourceKey<StructureTemplatePool> lookup(ResourceKey<StructureTemplatePool> resourceKey);
+    ResourceKey<StructureTemplatePool> lookup(final ResourceKey<StructureTemplatePool> alias);
 
-    static PoolAliasLookup create(List<PoolAliasBinding> list, BlockPos blockPos, long l) {
-        if (list.isEmpty()) {
+    static PoolAliasLookup create(final List<PoolAliasBinding> poolAliasBindings, final BlockPos pos, final long seed) {
+        if (poolAliasBindings.isEmpty()) {
             return EMPTY;
         }
 
-        RandomSource randomSource = RandomSource.create(l).forkPositional().at(blockPos);
+        RandomSource random = RandomSource.create(seed).forkPositional().at(pos);
         Builder<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> builder = ImmutableMap.builder();
-        list.forEach(poolAliasBinding -> poolAliasBinding.forEachResolved(randomSource, builder::put));
-        Map<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> map = builder.build();
+        poolAliasBindings.forEach(binding -> binding.forEachResolved(random, builder::put));
+        Map<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>> aliasMappings = builder.build();
         return resourceKey -> Objects.requireNonNull(
-            map.getOrDefault(resourceKey, resourceKey), () -> "alias " + resourceKey.location() + " was mapped to null value"
+            aliasMappings.getOrDefault(resourceKey, resourceKey), () -> "alias " + resourceKey.identifier() + " was mapped to null value"
         );
     }
 }

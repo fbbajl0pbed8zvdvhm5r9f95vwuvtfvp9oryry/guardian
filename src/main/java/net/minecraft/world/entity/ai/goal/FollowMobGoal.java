@@ -22,13 +22,13 @@ public class FollowMobGoal extends Goal {
     private float oldWaterCost;
     private final float areaSize;
 
-    public FollowMobGoal(Mob mob, double d, float f, float g) {
+    public FollowMobGoal(final Mob mob, final double speedModifier, final float stopDistance, final float areaSize) {
         this.mob = mob;
-        this.followPredicate = mob2 -> mob.getClass() != mob2.getClass();
-        this.speedModifier = d;
+        this.followPredicate = input -> mob.getClass() != input.getClass();
+        this.speedModifier = speedModifier;
         this.navigation = mob.getNavigation();
-        this.stopDistance = f;
-        this.areaSize = g;
+        this.stopDistance = stopDistance;
+        this.areaSize = areaSize;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         if (!(mob.getNavigation() instanceof GroundPathNavigation) && !(mob.getNavigation() instanceof FlyingPathNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for FollowMobGoal");
@@ -37,11 +37,11 @@ public class FollowMobGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        List<Mob> list = this.mob.level().getEntitiesOfClass(Mob.class, this.mob.getBoundingBox().inflate(this.areaSize), this.followPredicate);
-        if (!list.isEmpty()) {
-            for (Mob mob : list) {
-                if (!mob.isInvisible()) {
-                    this.followingMob = mob;
+        List<Mob> mobs = this.mob.level().getEntitiesOfClass(Mob.class, this.mob.getBoundingBox().inflate(this.areaSize), this.followPredicate);
+        if (!mobs.isEmpty()) {
+            for (Mob mobInList : mobs) {
+                if (!mobInList.isInvisible()) {
+                    this.followingMob = mobInList;
                     return true;
                 }
             }
@@ -75,22 +75,22 @@ public class FollowMobGoal extends Goal {
             this.mob.getLookControl().setLookAt(this.followingMob, 10.0F, this.mob.getMaxHeadXRot());
             if (--this.timeToRecalcPath <= 0) {
                 this.timeToRecalcPath = this.adjustedTickDelay(10);
-                double d = this.mob.getX() - this.followingMob.getX();
-                double e = this.mob.getY() - this.followingMob.getY();
-                double f = this.mob.getZ() - this.followingMob.getZ();
-                double g = d * d + e * e + f * f;
-                if (!(g <= this.stopDistance * this.stopDistance)) {
+                double xxd = this.mob.getX() - this.followingMob.getX();
+                double yyd = this.mob.getY() - this.followingMob.getY();
+                double zzd = this.mob.getZ() - this.followingMob.getZ();
+                double distSqr = xxd * xxd + yyd * yyd + zzd * zzd;
+                if (!(distSqr <= this.stopDistance * this.stopDistance)) {
                     this.navigation.moveTo(this.followingMob, this.speedModifier);
                 } else {
                     this.navigation.stop();
                     LookControl lookControl = this.followingMob.getLookControl();
-                    if (g <= this.stopDistance
+                    if (distSqr <= this.stopDistance
                         || lookControl.getWantedX() == this.mob.getX()
                             && lookControl.getWantedY() == this.mob.getY()
                             && lookControl.getWantedZ() == this.mob.getZ()) {
-                        double h = this.followingMob.getX() - this.mob.getX();
-                        double i = this.followingMob.getZ() - this.mob.getZ();
-                        this.navigation.moveTo(this.mob.getX() - h, this.mob.getY(), this.mob.getZ() - i, this.speedModifier);
+                        double deltaX = this.followingMob.getX() - this.mob.getX();
+                        double deltaZ = this.followingMob.getZ() - this.mob.getZ();
+                        this.navigation.moveTo(this.mob.getX() - deltaX, this.mob.getY(), this.mob.getZ() - deltaZ, this.speedModifier);
                     }
                 }
             }

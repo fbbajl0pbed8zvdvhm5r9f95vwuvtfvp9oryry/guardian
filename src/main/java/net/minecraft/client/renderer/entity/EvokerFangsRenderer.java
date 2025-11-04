@@ -10,40 +10,33 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EvokerFangsRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.projectile.EvokerFangs;
 
 @Environment(EnvType.CLIENT)
 public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs, EvokerFangsRenderState> {
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/illager/evoker_fangs.png");
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/illager/evoker_fangs.png");
     private final EvokerFangsModel model;
 
-    public EvokerFangsRenderer(EntityRendererProvider.Context context) {
+    public EvokerFangsRenderer(final EntityRendererProvider.Context context) {
         super(context);
         this.model = new EvokerFangsModel(context.bakeLayer(ModelLayers.EVOKER_FANGS));
     }
 
     public void submit(
-        EvokerFangsRenderState evokerFangsRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState
+        final EvokerFangsRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera
     ) {
-        float f = evokerFangsRenderState.biteProgress;
-        if (f != 0.0F) {
+        float biteProgress = state.biteProgress;
+        if (biteProgress != 0.0F) {
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(90.0F - evokerFangsRenderState.yRot));
+            poseStack.mulPose(Axis.YP.rotationDegrees(90.0F - state.yRot));
             poseStack.scale(-1.0F, -1.0F, 1.0F);
             poseStack.translate(0.0F, -1.501F, 0.0F);
             submitNodeCollector.submitModel(
-                this.model,
-                evokerFangsRenderState,
-                poseStack,
-                this.model.renderType(TEXTURE_LOCATION),
-                evokerFangsRenderState.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                evokerFangsRenderState.outlineColor,
-                null
+                this.model, state, poseStack, this.model.renderType(TEXTURE_LOCATION), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor, null
             );
             poseStack.popPose();
-            super.submit(evokerFangsRenderState, poseStack, submitNodeCollector, cameraRenderState);
+            super.submit(state, poseStack, submitNodeCollector, camera);
         }
     }
 
@@ -51,10 +44,10 @@ public class EvokerFangsRenderer extends EntityRenderer<EvokerFangs, EvokerFangs
         return new EvokerFangsRenderState();
     }
 
-    public void extractRenderState(EvokerFangs evokerFangs, EvokerFangsRenderState evokerFangsRenderState, float f) {
-        super.extractRenderState(evokerFangs, evokerFangsRenderState, f);
-        evokerFangsRenderState.yRot = evokerFangs.getYRot();
-        evokerFangsRenderState.biteProgress = evokerFangs.getAnimationProgress(f);
+    public void extractRenderState(final EvokerFangs entity, final EvokerFangsRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.yRot = entity.getYRot();
+        state.biteProgress = entity.getAnimationProgress(partialTicks);
     }
 }
 

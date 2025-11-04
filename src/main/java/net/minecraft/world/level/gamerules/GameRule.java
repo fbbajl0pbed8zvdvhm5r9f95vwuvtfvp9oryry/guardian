@@ -7,9 +7,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.Objects;
 import java.util.function.ToIntFunction;
-import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.flag.FeatureFlagSet;
 
 public final class GameRule<T> {
@@ -23,23 +23,23 @@ public final class GameRule<T> {
     private final FeatureFlagSet requiredFeatures;
 
     public GameRule(
-        GameRuleCategory gameRuleCategory,
-        GameRuleType gameRuleType,
-        ArgumentType<T> argumentType,
-        GameRules.VisitorCaller<T> visitorCaller,
-        Codec<T> codec,
-        ToIntFunction<T> toIntFunction,
-        T object,
-        FeatureFlagSet featureFlagSet
+        final GameRuleCategory category,
+        final GameRuleType gameRuleType,
+        final ArgumentType<T> argument,
+        final GameRules.VisitorCaller<T> visitorCaller,
+        final Codec<T> valueCodec,
+        final ToIntFunction<T> commandResultFunction,
+        final T defaultValue,
+        final FeatureFlagSet requiredFeatures
     ) {
-        this.category = gameRuleCategory;
+        this.category = category;
         this.gameRuleType = gameRuleType;
-        this.argument = argumentType;
+        this.argument = argument;
         this.visitorCaller = visitorCaller;
-        this.valueCodec = codec;
-        this.commandResultFunction = toIntFunction;
-        this.defaultValue = object;
-        this.requiredFeatures = featureFlagSet;
+        this.valueCodec = valueCodec;
+        this.commandResultFunction = commandResultFunction;
+        this.defaultValue = defaultValue;
+        this.requiredFeatures = requiredFeatures;
     }
 
     @Override
@@ -48,27 +48,27 @@ public final class GameRule<T> {
     }
 
     public String id() {
-        return this.getResourceLocation().toShortString();
+        return this.getIdentifier().toShortString();
     }
 
-    public ResourceLocation getResourceLocation() {
+    public Identifier getIdentifier() {
         return Objects.requireNonNull(BuiltInRegistries.GAME_RULE.getKey(this));
     }
 
     public String getDescriptionId() {
-        return Util.makeDescriptionId("gamerule", this.getResourceLocation());
+        return Util.makeDescriptionId("gamerule", this.getIdentifier());
     }
 
-    public String serialize(T object) {
-        return object.toString();
+    public String serialize(final T value) {
+        return value.toString();
     }
 
-    public DataResult<T> deserialize(String string) {
+    public DataResult<T> deserialize(final String value) {
         try {
-            StringReader stringReader = new StringReader(string);
-            T object = this.argument.parse(stringReader);
-            return stringReader.canRead() ? DataResult.error(() -> "Failed to deserialize; trailing characters", object) : DataResult.success(object);
-        } catch (CommandSyntaxException commandSyntaxException) {
+            StringReader reader = new StringReader(value);
+            T result = this.argument.parse(reader);
+            return reader.canRead() ? DataResult.error(() -> "Failed to deserialize; trailing characters", result) : DataResult.success(result);
+        } catch (CommandSyntaxException ignored) {
             return DataResult.error(() -> "Failed to deserialize");
         }
     }
@@ -77,12 +77,12 @@ public final class GameRule<T> {
         return (Class<T>)this.defaultValue.getClass();
     }
 
-    public void callVisitor(GameRuleTypeVisitor gameRuleTypeVisitor) {
-        this.visitorCaller.call(gameRuleTypeVisitor, this);
+    public void callVisitor(final GameRuleTypeVisitor visitor) {
+        this.visitorCaller.call(visitor, this);
     }
 
-    public int getCommandResult(T object) {
-        return this.commandResultFunction.applyAsInt(object);
+    public int getCommandResult(final T value) {
+        return this.commandResultFunction.applyAsInt(value);
     }
 
     public GameRuleCategory category() {

@@ -151,55 +151,49 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean doLimitedCrafting = false;
 
     public LocalPlayer(
-        Minecraft minecraft,
-        ClientLevel clientLevel,
-        ClientPacketListener clientPacketListener,
-        StatsCounter statsCounter,
-        ClientRecipeBook clientRecipeBook,
-        Input input,
-        boolean bl
+        final Minecraft minecraft,
+        final ClientLevel level,
+        final ClientPacketListener connection,
+        final StatsCounter stats,
+        final ClientRecipeBook recipeBook,
+        final Input lastSentInput,
+        final boolean wasSprinting
     ) {
-        super(clientLevel, clientPacketListener.getLocalGameProfile());
+        super(level, connection.getLocalGameProfile());
         this.minecraft = minecraft;
-        this.connection = clientPacketListener;
-        this.stats = statsCounter;
-        this.recipeBook = clientRecipeBook;
-        this.lastSentInput = input;
-        this.wasSprinting = bl;
+        this.connection = connection;
+        this.stats = stats;
+        this.recipeBook = recipeBook;
+        this.lastSentInput = lastSentInput;
+        this.wasSprinting = wasSprinting;
         this.ambientSoundHandlers.add(new UnderwaterAmbientSoundHandler(this, minecraft.getSoundManager()));
         this.ambientSoundHandlers.add(new BubbleColumnAmbientSoundHandler(this));
         this.ambientSoundHandlers.add(new BiomeAmbientSoundsHandler(this, minecraft.getSoundManager()));
     }
 
     @Override
-    public void heal(float f) {
+    public void heal(final float heal) {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean bl, boolean bl2) {
-        if (!super.startRiding(entity, bl, bl2)) {
+    public boolean startRiding(final Entity entity, final boolean force, final boolean sendEventAndTriggers) {
+        if (!super.startRiding(entity, force, sendEventAndTriggers)) {
             return false;
         }
 
-        if (entity instanceof AbstractMinecart abstractMinecart) {
+        if (entity instanceof AbstractMinecart minecart) {
             this.minecraft
                 .getSoundManager()
-                .play(new RidingMinecartSoundInstance(this, abstractMinecart, true, SoundEvents.MINECART_INSIDE_UNDERWATER, 0.0F, 0.75F, 1.0F));
-            this.minecraft
-                .getSoundManager()
-                .play(new RidingMinecartSoundInstance(this, abstractMinecart, false, SoundEvents.MINECART_INSIDE, 0.0F, 0.75F, 1.0F));
+                .play(new RidingMinecartSoundInstance(this, minecart, true, SoundEvents.MINECART_INSIDE_UNDERWATER, 0.0F, 0.75F, 1.0F));
+            this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, minecart, false, SoundEvents.MINECART_INSIDE, 0.0F, 0.75F, 1.0F));
         } else if (entity instanceof HappyGhast happyGhast) {
             this.minecraft
                 .getSoundManager()
                 .play(new RidingEntitySoundInstance(this, happyGhast, false, SoundEvents.HAPPY_GHAST_RIDING, happyGhast.getSoundSource(), 0.0F, 1.0F, 5.0F));
-        } else if (entity instanceof AbstractNautilus abstractNautilus) {
+        } else if (entity instanceof AbstractNautilus nautilus) {
             this.minecraft
                 .getSoundManager()
-                .play(
-                    new RidingEntitySoundInstance(
-                        this, abstractNautilus, true, SoundEvents.NAUTILUS_RIDING, abstractNautilus.getSoundSource(), 0.0F, 1.0F, 5.0F
-                    )
-                );
+                .play(new RidingEntitySoundInstance(this, nautilus, true, SoundEvents.NAUTILUS_RIDING, nautilus.getSoundSource(), 0.0F, 1.0F, 5.0F));
         }
 
         return true;
@@ -212,13 +206,13 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public float getViewXRot(float f) {
+    public float getViewXRot(final float a) {
         return this.getXRot();
     }
 
     @Override
-    public float getViewYRot(float f) {
-        return this.isPassenger() ? super.getViewYRot(f) : this.getYRot();
+    public float getViewYRot(final float a) {
+        return this.isPassenger() ? super.getViewYRot(a) : this.getYRot();
     }
 
     @Override
@@ -234,17 +228,17 @@ public class LocalPlayer extends AbstractClientPlayer {
 
             if (this.isPassenger()) {
                 this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
-                Entity entity = this.getRootVehicle();
-                if (entity != this && entity.isLocalInstanceAuthoritative()) {
-                    this.connection.send(ServerboundMoveVehiclePacket.fromEntity(entity));
+                Entity vehicle = this.getRootVehicle();
+                if (vehicle != this && vehicle.isLocalInstanceAuthoritative()) {
+                    this.connection.send(ServerboundMoveVehiclePacket.fromEntity(vehicle));
                     this.sendIsSprintingIfNeeded();
                 }
             } else {
                 this.sendPosition();
             }
 
-            for (AmbientSoundHandler ambientSoundHandler : this.ambientSoundHandlers) {
-                ambientSoundHandler.tick();
+            for (AmbientSoundHandler soundHandler : this.ambientSoundHandlers) {
+                soundHandler.tick();
             }
         }
     }
@@ -262,33 +256,33 @@ public class LocalPlayer extends AbstractClientPlayer {
     private void sendPosition() {
         this.sendIsSprintingIfNeeded();
         if (this.isControlledCamera()) {
-            double d = this.getX() - this.xLast;
-            double e = this.getY() - this.yLast;
-            double f = this.getZ() - this.zLast;
-            double g = this.getYRot() - this.yRotLast;
-            double h = this.getXRot() - this.xRotLast;
+            double deltaX = this.getX() - this.xLast;
+            double deltaY = this.getY() - this.yLast;
+            double deltaZ = this.getZ() - this.zLast;
+            double deltaYRot = this.getYRot() - this.yRotLast;
+            double deltaXRot = this.getXRot() - this.xRotLast;
             this.positionReminder++;
-            boolean bl = Mth.lengthSquared(d, e, f) > Mth.square(2.0E-4) || this.positionReminder >= 20;
-            boolean bl2 = g != 0.0 || h != 0.0;
-            if (bl && bl2) {
+            boolean move = Mth.lengthSquared(deltaX, deltaY, deltaZ) > Mth.square(2.0E-4) || this.positionReminder >= 20;
+            boolean rot = deltaYRot != 0.0 || deltaXRot != 0.0;
+            if (move && rot) {
                 this.connection
                     .send(new ServerboundMovePlayerPacket.PosRot(this.position(), this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
-            } else if (bl) {
+            } else if (move) {
                 this.connection.send(new ServerboundMovePlayerPacket.Pos(this.position(), this.onGround(), this.horizontalCollision));
-            } else if (bl2) {
+            } else if (rot) {
                 this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround(), this.horizontalCollision));
             } else if (this.lastOnGround != this.onGround() || this.lastHorizontalCollision != this.horizontalCollision) {
                 this.connection.send(new ServerboundMovePlayerPacket.StatusOnly(this.onGround(), this.horizontalCollision));
             }
 
-            if (bl) {
+            if (move) {
                 this.xLast = this.getX();
                 this.yLast = this.getY();
                 this.zLast = this.getZ();
                 this.positionReminder = 0;
             }
 
-            if (bl2) {
+            if (rot) {
                 this.yRotLast = this.getYRot();
                 this.xRotLast = this.getXRot();
             }
@@ -300,27 +294,29 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private void sendIsSprintingIfNeeded() {
-        boolean bl = this.isSprinting();
-        if (bl != this.wasSprinting) {
-            ServerboundPlayerCommandPacket.Action action = bl
+        boolean isSprinting = this.isSprinting();
+        if (isSprinting != this.wasSprinting) {
+            ServerboundPlayerCommandPacket.Action action = isSprinting
                 ? ServerboundPlayerCommandPacket.Action.START_SPRINTING
                 : ServerboundPlayerCommandPacket.Action.STOP_SPRINTING;
             this.connection.send(new ServerboundPlayerCommandPacket(this, action));
-            this.wasSprinting = bl;
+            this.wasSprinting = isSprinting;
         }
     }
 
-    public boolean drop(boolean bl) {
-        ServerboundPlayerActionPacket.Action action = bl ? ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS : ServerboundPlayerActionPacket.Action.DROP_ITEM;
-        ItemStack itemStack = this.getInventory().removeFromSelected(bl);
+    public boolean drop(final boolean all) {
+        ServerboundPlayerActionPacket.Action action = all
+            ? ServerboundPlayerActionPacket.Action.DROP_ALL_ITEMS
+            : ServerboundPlayerActionPacket.Action.DROP_ITEM;
+        ItemStack prediction = this.getInventory().removeFromSelected(all);
         this.connection.send(new ServerboundPlayerActionPacket(action, BlockPos.ZERO, Direction.DOWN));
-        return !itemStack.isEmpty();
+        return !prediction.isEmpty();
     }
 
     @Override
-    public void swing(InteractionHand interactionHand) {
-        super.swing(interactionHand);
-        this.connection.send(new ServerboundSwingPacket(interactionHand));
+    public void swing(final InteractionHand hand) {
+        super.swing(hand);
+        this.connection.send(new ServerboundSwingPacket(hand));
     }
 
     public void respawn() {
@@ -339,23 +335,23 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.minecraft.setScreen(null);
     }
 
-    public void hurtTo(float f) {
+    public void hurtTo(final float newHealth) {
         if (this.flashOnSetHealth) {
-            float g = this.getHealth() - f;
-            if (g <= 0.0F) {
-                this.setHealth(f);
-                if (g < 0.0F) {
+            float dmg = this.getHealth() - newHealth;
+            if (dmg <= 0.0F) {
+                this.setHealth(newHealth);
+                if (dmg < 0.0F) {
                     this.invulnerableTime = 10;
                 }
             } else {
-                this.lastHurt = g;
+                this.lastHurt = dmg;
                 this.invulnerableTime = 20;
-                this.setHealth(f);
+                this.setHealth(newHealth);
                 this.hurtDuration = 10;
                 this.hurtTime = this.hurtDuration;
             }
         } else {
-            this.setHealth(f);
+            this.setHealth(newHealth);
             this.flashOnSetHealth = true;
         }
     }
@@ -366,8 +362,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void setReducedDebugInfo(boolean bl) {
-        super.setReducedDebugInfo(bl);
+    public void setReducedDebugInfo(final boolean reducedDebugInfo) {
+        super.setReducedDebugInfo(reducedDebugInfo);
         this.minecraft.debugEntries.rebuildCurrentList();
     }
 
@@ -405,10 +401,10 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.recipeBook;
     }
 
-    public void removeRecipeHighlight(RecipeDisplayId recipeDisplayId) {
-        if (this.recipeBook.willHighlight(recipeDisplayId)) {
-            this.recipeBook.removeHighlight(recipeDisplayId);
-            this.connection.send(new ServerboundRecipeBookSeenRecipePacket(recipeDisplayId));
+    public void removeRecipeHighlight(final RecipeDisplayId recipe) {
+        if (this.recipeBook.willHighlight(recipe)) {
+            this.recipeBook.removeHighlight(recipe);
+            this.connection.send(new ServerboundRecipeBookSeenRecipePacket(recipe));
         }
     }
 
@@ -417,61 +413,61 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.permissions;
     }
 
-    public void setPermissions(PermissionSet permissionSet) {
-        this.permissions = permissionSet;
+    public void setPermissions(final PermissionSet permissions) {
+        this.permissions = permissions;
     }
 
     @Override
-    public void displayClientMessage(Component component, boolean bl) {
-        this.minecraft.getChatListener().handleSystemMessage(component, bl);
+    public void displayClientMessage(final Component component, final boolean overlayMessage) {
+        this.minecraft.getChatListener().handleSystemMessage(component, overlayMessage);
     }
 
-    private void moveTowardsClosestSpace(double d, double e) {
-        BlockPos blockPos = BlockPos.containing(d, this.getY(), e);
-        if (this.suffocatesAt(blockPos)) {
-            double f = d - blockPos.getX();
-            double g = e - blockPos.getZ();
-            Direction direction = null;
-            double h = Double.MAX_VALUE;
+    private void moveTowardsClosestSpace(final double x, final double z) {
+        BlockPos pos = BlockPos.containing(x, this.getY(), z);
+        if (this.suffocatesAt(pos)) {
+            double xd = x - pos.getX();
+            double zd = z - pos.getZ();
+            Direction dir = null;
+            double closest = Double.MAX_VALUE;
             Direction[] directions = new Direction[]{Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH};
 
-            for (Direction direction2 : directions) {
-                double i = direction2.getAxis().choose(f, 0.0, g);
-                double j = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 - i : i;
-                if (j < h && !this.suffocatesAt(blockPos.relative(direction2))) {
-                    h = j;
-                    direction = direction2;
+            for (Direction direction : directions) {
+                double axisDistance = direction.getAxis().choose(xd, 0.0, zd);
+                double distanceToEdge = direction.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0 - axisDistance : axisDistance;
+                if (distanceToEdge < closest && !this.suffocatesAt(pos.relative(direction))) {
+                    closest = distanceToEdge;
+                    dir = direction;
                 }
             }
 
-            if (direction != null) {
-                Vec3 vec3 = this.getDeltaMovement();
-                if (direction.getAxis() == Direction.Axis.X) {
-                    this.setDeltaMovement(0.1 * direction.getStepX(), vec3.y, vec3.z);
+            if (dir != null) {
+                Vec3 oldMovement = this.getDeltaMovement();
+                if (dir.getAxis() == Direction.Axis.X) {
+                    this.setDeltaMovement(0.1 * dir.getStepX(), oldMovement.y, oldMovement.z);
                 } else {
-                    this.setDeltaMovement(vec3.x, vec3.y, 0.1 * direction.getStepZ());
+                    this.setDeltaMovement(oldMovement.x, oldMovement.y, 0.1 * dir.getStepZ());
                 }
             }
         }
     }
 
-    private boolean suffocatesAt(BlockPos blockPos) {
-        AABB aABB = this.getBoundingBox();
-        AABB aABB2 = new AABB(blockPos.getX(), aABB.minY, blockPos.getZ(), blockPos.getX() + 1.0, aABB.maxY, blockPos.getZ() + 1.0).deflate(1.0E-7);
-        return this.level().collidesWithSuffocatingBlock(this, aABB2);
+    private boolean suffocatesAt(final BlockPos pos) {
+        AABB boundingBox = this.getBoundingBox();
+        AABB testArea = new AABB(pos.getX(), boundingBox.minY, pos.getZ(), pos.getX() + 1.0, boundingBox.maxY, pos.getZ() + 1.0).deflate(1.0E-7);
+        return this.level().collidesWithSuffocatingBlock(this, testArea);
     }
 
-    public void setExperienceValues(float f, int i, int j) {
-        if (f != this.experienceProgress) {
-            this.setExperienceDisplayStartTickToTickCount(f);
+    public void setExperienceValues(final float experienceProgress, final int totalExp, final int experienceLevel) {
+        if (experienceProgress != this.experienceProgress) {
+            this.setExperienceDisplayStartTickToTickCount(experienceProgress);
         }
 
-        this.experienceProgress = f;
-        this.totalExperience = i;
-        this.experienceLevel = j;
+        this.experienceProgress = experienceProgress;
+        this.totalExperience = totalExp;
+        this.experienceLevel = experienceLevel;
     }
 
-    private void setExperienceDisplayStartTickToTickCount(float f) {
+    private void setExperienceDisplayStartTickToTickCount(final float experienceProgress) {
         if (this.experienceDisplayStartTick == Integer.MIN_VALUE) {
             this.experienceDisplayStartTick = -2147483647;
         } else {
@@ -480,8 +476,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        switch (b) {
+    public void handleEntityEvent(final byte id) {
+        switch (id) {
             case 24:
                 this.setPermissions(PermissionSet.NO_PERMISSIONS);
                 break;
@@ -498,20 +494,20 @@ public class LocalPlayer extends AbstractClientPlayer {
                 this.setPermissions(LevelBasedPermissionSet.OWNER);
                 break;
             default:
-                super.handleEntityEvent(b);
+                super.handleEntityEvent(id);
         }
     }
 
-    public void setShowDeathScreen(boolean bl) {
-        this.showDeathScreen = bl;
+    public void setShowDeathScreen(final boolean show) {
+        this.showDeathScreen = show;
     }
 
     public boolean shouldShowDeathScreen() {
         return this.showDeathScreen;
     }
 
-    public void setDoLimitedCrafting(boolean bl) {
-        this.doLimitedCrafting = bl;
+    public void setDoLimitedCrafting(final boolean value) {
+        this.doLimitedCrafting = value;
     }
 
     public boolean getDoLimitedCrafting() {
@@ -519,22 +515,22 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void playSound(SoundEvent soundEvent, float f, float g) {
-        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundSource(), f, g, false);
+    public void playSound(final SoundEvent sound, final float volume, final float pitch) {
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), sound, this.getSoundSource(), volume, pitch, false);
     }
 
     @Override
-    public void playNotifySound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
-        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), soundEvent, soundSource, f, g, false);
+    public void playNotifySound(final SoundEvent sound, final SoundSource soundSource, final float volume, final float pitch) {
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), sound, soundSource, volume, pitch, false);
     }
 
     @Override
-    public void startUsingItem(InteractionHand interactionHand) {
-        ItemStack itemStack = this.getItemInHand(interactionHand);
+    public void startUsingItem(final InteractionHand hand) {
+        ItemStack itemStack = this.getItemInHand(hand);
         if (!itemStack.isEmpty() && !this.isUsingItem()) {
-            super.startUsingItem(interactionHand);
+            super.startUsingItem(hand);
             this.startedUsingItem = true;
-            this.usingItemHand = interactionHand;
+            this.usingItemHand = hand;
         }
     }
 
@@ -563,19 +559,19 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        super.onSyncedDataUpdated(entityDataAccessor);
-        if (DATA_LIVING_ENTITY_FLAGS.equals(entityDataAccessor)) {
-            boolean bl = (this.entityData.get(DATA_LIVING_ENTITY_FLAGS) & 1) > 0;
-            InteractionHand interactionHand = (this.entityData.get(DATA_LIVING_ENTITY_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-            if (bl && !this.startedUsingItem) {
-                this.startUsingItem(interactionHand);
-            } else if (!bl && this.startedUsingItem) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_LIVING_ENTITY_FLAGS.equals(accessor)) {
+            boolean serverUsingItem = (this.entityData.get(DATA_LIVING_ENTITY_FLAGS) & 1) > 0;
+            InteractionHand serverUsingHand = (this.entityData.get(DATA_LIVING_ENTITY_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+            if (serverUsingItem && !this.startedUsingItem) {
+                this.startUsingItem(serverUsingHand);
+            } else if (!serverUsingItem && this.startedUsingItem) {
                 this.stopUsingItem();
             }
         }
 
-        if (DATA_SHARED_FLAGS_ID.equals(entityDataAccessor) && this.isFallFlying() && !this.wasFallFlying) {
+        if (DATA_SHARED_FLAGS_ID.equals(accessor) && this.isFallFlying() && !this.wasFallFlying) {
             this.minecraft.getSoundManager().play(new ElytraOnPlayerSoundInstance(this));
         }
     }
@@ -596,64 +592,64 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void openTextEdit(SignBlockEntity signBlockEntity, boolean bl) {
-        if (signBlockEntity instanceof HangingSignBlockEntity hangingSignBlockEntity) {
-            this.minecraft.setScreen(new HangingSignEditScreen(hangingSignBlockEntity, bl, this.minecraft.isTextFilteringEnabled()));
+    public void openTextEdit(final SignBlockEntity sign, final boolean isFrontText) {
+        if (sign instanceof HangingSignBlockEntity hangingSign) {
+            this.minecraft.setScreen(new HangingSignEditScreen(hangingSign, isFrontText, this.minecraft.isTextFilteringEnabled()));
         } else {
-            this.minecraft.setScreen(new SignEditScreen(signBlockEntity, bl, this.minecraft.isTextFilteringEnabled()));
+            this.minecraft.setScreen(new SignEditScreen(sign, isFrontText, this.minecraft.isTextFilteringEnabled()));
         }
     }
 
     @Override
-    public void openMinecartCommandBlock(MinecartCommandBlock minecartCommandBlock) {
-        this.minecraft.setScreen(new MinecartCommandBlockEditScreen(minecartCommandBlock));
+    public void openMinecartCommandBlock(final MinecartCommandBlock commandBlock) {
+        this.minecraft.setScreen(new MinecartCommandBlockEditScreen(commandBlock));
     }
 
     @Override
-    public void openCommandBlock(CommandBlockEntity commandBlockEntity) {
-        this.minecraft.setScreen(new CommandBlockEditScreen(commandBlockEntity));
+    public void openCommandBlock(final CommandBlockEntity commandBlock) {
+        this.minecraft.setScreen(new CommandBlockEditScreen(commandBlock));
     }
 
     @Override
-    public void openStructureBlock(StructureBlockEntity structureBlockEntity) {
-        this.minecraft.setScreen(new StructureBlockEditScreen(structureBlockEntity));
+    public void openStructureBlock(final StructureBlockEntity structureBlock) {
+        this.minecraft.setScreen(new StructureBlockEditScreen(structureBlock));
     }
 
     @Override
-    public void openTestBlock(TestBlockEntity testBlockEntity) {
-        this.minecraft.setScreen(new TestBlockEditScreen(testBlockEntity));
+    public void openTestBlock(final TestBlockEntity testBlock) {
+        this.minecraft.setScreen(new TestBlockEditScreen(testBlock));
     }
 
     @Override
-    public void openTestInstanceBlock(TestInstanceBlockEntity testInstanceBlockEntity) {
-        this.minecraft.setScreen(new TestInstanceBlockEditScreen(testInstanceBlockEntity));
+    public void openTestInstanceBlock(final TestInstanceBlockEntity testInstanceBlock) {
+        this.minecraft.setScreen(new TestInstanceBlockEditScreen(testInstanceBlock));
     }
 
     @Override
-    public void openJigsawBlock(JigsawBlockEntity jigsawBlockEntity) {
-        this.minecraft.setScreen(new JigsawBlockEditScreen(jigsawBlockEntity));
+    public void openJigsawBlock(final JigsawBlockEntity jigsawBlock) {
+        this.minecraft.setScreen(new JigsawBlockEditScreen(jigsawBlock));
     }
 
     @Override
-    public void openDialog(Holder<Dialog> holder) {
-        this.connection.showDialog(holder, this.minecraft.screen);
+    public void openDialog(final Holder<Dialog> dialog) {
+        this.connection.showDialog(dialog, this.minecraft.screen);
     }
 
     @Override
-    public void openItemGui(ItemStack itemStack, InteractionHand interactionHand) {
-        WritableBookContent writableBookContent = itemStack.get(DataComponents.WRITABLE_BOOK_CONTENT);
-        if (writableBookContent != null) {
-            this.minecraft.setScreen(new BookEditScreen(this, itemStack, interactionHand, writableBookContent));
+    public void openItemGui(final ItemStack itemStack, final InteractionHand hand) {
+        WritableBookContent content = itemStack.get(DataComponents.WRITABLE_BOOK_CONTENT);
+        if (content != null) {
+            this.minecraft.setScreen(new BookEditScreen(this, itemStack, hand, content));
         }
     }
 
     @Override
-    public void crit(Entity entity) {
+    public void crit(final Entity entity) {
         this.minecraft.particleEngine.createTrackingEmitter(entity, ParticleTypes.CRIT);
     }
 
     @Override
-    public void magicCrit(Entity entity) {
+    public void magicCrit(final Entity entity) {
         this.minecraft.particleEngine.createTrackingEmitter(entity, ParticleTypes.ENCHANTED_HIT);
     }
 
@@ -674,9 +670,9 @@ public class LocalPlayer extends AbstractClientPlayer {
     @Override
     public void applyInput() {
         if (this.isControlledCamera()) {
-            Vec2 vec2 = this.modifyInput(this.input.getMoveVector());
-            this.xxa = vec2.x;
-            this.zza = vec2.y;
+            Vec2 modifiedInput = this.modifyInput(this.input.getMoveVector());
+            this.xxa = modifiedInput.x;
+            this.zza = modifiedInput.y;
             this.jumping = this.input.keyPresses.jump();
             this.yBobO = this.yBob;
             this.xBobO = this.xBob;
@@ -687,41 +683,41 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
-    private Vec2 modifyInput(Vec2 vec2) {
-        if (vec2.lengthSquared() == 0.0F) {
-            return vec2;
+    private Vec2 modifyInput(final Vec2 input) {
+        if (input.lengthSquared() == 0.0F) {
+            return input;
         }
 
-        Vec2 vec22 = vec2.scale(0.98F);
+        Vec2 newInput = input.scale(0.98F);
         if (this.isUsingItem() && !this.isPassenger()) {
-            vec22 = vec22.scale(this.itemUseSpeedMultiplier());
+            newInput = newInput.scale(this.itemUseSpeedMultiplier());
         }
 
         if (this.isMovingSlowly()) {
-            float f = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
-            vec22 = vec22.scale(f);
+            float sneakingMovementFactor = (float)this.getAttributeValue(Attributes.SNEAKING_SPEED);
+            newInput = newInput.scale(sneakingMovementFactor);
         }
 
-        return modifyInputSpeedForSquareMovement(vec22);
+        return modifyInputSpeedForSquareMovement(newInput);
     }
 
-    private static Vec2 modifyInputSpeedForSquareMovement(Vec2 vec2) {
-        float f = vec2.length();
-        if (f <= 0.0F) {
-            return vec2;
+    private static Vec2 modifyInputSpeedForSquareMovement(final Vec2 input) {
+        float length = input.length();
+        if (length <= 0.0F) {
+            return input;
         }
 
-        Vec2 vec22 = vec2.scale(1.0F / f);
-        float g = distanceToUnitSquare(vec22);
-        float h = Math.min(f * g, 1.0F);
-        return vec22.scale(h);
+        Vec2 direction = input.scale(1.0F / length);
+        float distanceToUnitSquare = distanceToUnitSquare(direction);
+        float modifiedLength = Math.min(length * distanceToUnitSquare, 1.0F);
+        return direction.scale(modifiedLength);
     }
 
-    private static float distanceToUnitSquare(Vec2 vec2) {
-        float f = Math.abs(vec2.x);
-        float g = Math.abs(vec2.y);
-        float h = g > f ? f / g : g / f;
-        return Mth.sqrt(1.0F + Mth.square(h));
+    private static float distanceToUnitSquare(final Vec2 direction) {
+        float directionX = Math.abs(direction.x);
+        float directionY = Math.abs(direction.y);
+        float tan = directionY > directionX ? directionX / directionY : directionY / directionX;
+        return Mth.sqrt(1.0F + Mth.square(tan));
     }
 
     protected boolean isControlledCamera() {
@@ -731,8 +727,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     public void resetPos() {
         this.setPose(Pose.STANDING);
         if (this.level() != null) {
-            for (double d = this.getY(); d > this.level().getMinY() && d <= this.level().getMaxY(); d++) {
-                this.setPos(this.getX(), d, this.getZ());
+            for (double testY = this.getY(); testY > this.level().getMinY() && testY <= this.level().getMaxY(); testY++) {
+                this.setPos(this.getX(), testY, this.getZ());
                 if (this.level().noCollision(this)) {
                     break;
                 }
@@ -757,9 +753,9 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.processPortalCooldown();
         }
 
-        boolean bl = this.input.keyPresses.jump();
-        boolean bl2 = this.input.keyPresses.shift();
-        boolean bl3 = this.input.hasForwardImpulse();
+        boolean wasJumping = this.input.keyPresses.jump();
+        boolean wasShiftKeyDown = this.input.keyPresses.shift();
+        boolean hasForwardImpulse = this.input.hasForwardImpulse();
         Abilities abilities = this.getAbilities();
         this.crouching = !abilities.flying
             && !this.isSwimming()
@@ -768,10 +764,10 @@ public class LocalPlayer extends AbstractClientPlayer {
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canPlayerFitWithinBlocksAndEntitiesWhen(Pose.STANDING));
         this.input.tick();
         this.minecraft.getTutorial().onInput(this.input);
-        boolean bl4 = false;
+        boolean wasAutoJump = false;
         if (this.autoJumpTime > 0) {
             this.autoJumpTime--;
-            bl4 = true;
+            wasAutoJump = true;
             this.input.makeJump();
         }
 
@@ -782,12 +778,12 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.moveTowardsClosestSpace(this.getX() + this.getBbWidth() * 0.35, this.getZ() + this.getBbWidth() * 0.35);
         }
 
-        if (bl2 || this.isSlowDueToUsingItem() && !this.isPassenger() || this.input.keyPresses.backward()) {
+        if (wasShiftKeyDown || this.isSlowDueToUsingItem() && !this.isPassenger() || this.input.keyPresses.backward()) {
             this.sprintTriggerTime = 0;
         }
 
         if (this.canStartSprinting()) {
-            if (!bl3) {
+            if (!hasForwardImpulse) {
                 if (this.sprintTriggerTime > 0) {
                     this.setSprinting(true);
                 } else {
@@ -810,15 +806,15 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
         }
 
-        boolean bl5 = false;
+        boolean justToggledCreativeFlight = false;
         if (abilities.mayfly) {
             if (this.minecraft.gameMode.isSpectator()) {
                 if (!abilities.flying) {
                     abilities.flying = true;
-                    bl5 = true;
+                    justToggledCreativeFlight = true;
                     this.onUpdateAbilities();
                 }
-            } else if (!bl && this.input.keyPresses.jump() && !bl4) {
+            } else if (!wasJumping && this.input.keyPresses.jump() && !wasAutoJump) {
                 if (this.jumpTriggerTime == 0) {
                     this.jumpTriggerTime = 7;
                 } else if (!this.isSwimming()) {
@@ -827,14 +823,14 @@ public class LocalPlayer extends AbstractClientPlayer {
                         this.jumpFromGround();
                     }
 
-                    bl5 = true;
+                    justToggledCreativeFlight = true;
                     this.onUpdateAbilities();
                     this.jumpTriggerTime = 0;
                 }
             }
         }
 
-        if (this.input.keyPresses.jump() && !bl5 && !bl && !this.onClimbable() && this.tryToStartFallFlying()) {
+        if (this.input.keyPresses.jump() && !justToggledCreativeFlight && !wasJumping && !this.onClimbable() && this.tryToStartFallFlying()) {
             this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
         }
 
@@ -844,30 +840,30 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
 
         if (this.isEyeInFluid(FluidTags.WATER)) {
-            int i = this.isSpectator() ? 10 : 1;
-            this.waterVisionTime = Mth.clamp(this.waterVisionTime + i, 0, 600);
+            int speed = this.isSpectator() ? 10 : 1;
+            this.waterVisionTime = Mth.clamp(this.waterVisionTime + speed, 0, 600);
         } else if (this.waterVisionTime > 0) {
             this.isEyeInFluid(FluidTags.WATER);
             this.waterVisionTime = Mth.clamp(this.waterVisionTime - 10, 0, 600);
         }
 
         if (abilities.flying && this.isControlledCamera()) {
-            int j = 0;
+            int inputYa = 0;
             if (this.input.keyPresses.shift()) {
-                j--;
+                inputYa--;
             }
 
             if (this.input.keyPresses.jump()) {
-                j++;
+                inputYa++;
             }
 
-            if (j != 0) {
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, j * abilities.getFlyingSpeed() * 3.0F, 0.0));
+            if (inputYa != 0) {
+                this.setDeltaMovement(this.getDeltaMovement().add(0.0, inputYa * abilities.getFlyingSpeed() * 3.0F, 0.0));
             }
         }
 
-        PlayerRideableJumping playerRideableJumping = this.jumpableVehicle();
-        if (playerRideableJumping != null && playerRideableJumping.getJumpCooldown() == 0) {
+        PlayerRideableJumping jumpableVehicle = this.jumpableVehicle();
+        if (jumpableVehicle != null && jumpableVehicle.getJumpCooldown() == 0) {
             if (this.jumpRidingTicks < 0) {
                 this.jumpRidingTicks++;
                 if (this.jumpRidingTicks == 0) {
@@ -875,14 +871,14 @@ public class LocalPlayer extends AbstractClientPlayer {
                 }
             }
 
-            if (bl && !this.input.keyPresses.jump()) {
+            if (wasJumping && !this.input.keyPresses.jump()) {
                 this.jumpRidingTicks = -10;
-                playerRideableJumping.onPlayerJump(Mth.floor(this.getJumpRidingScale() * 100.0F));
+                jumpableVehicle.onPlayerJump(Mth.floor(this.getJumpRidingScale() * 100.0F));
                 this.sendRidingJump();
-            } else if (!bl && this.input.keyPresses.jump()) {
+            } else if (!wasJumping && this.input.keyPresses.jump()) {
                 this.jumpRidingTicks = 0;
                 this.jumpRidingScale = 0.0F;
-            } else if (bl) {
+            } else if (wasJumping) {
                 this.jumpRidingTicks++;
                 if (this.jumpRidingTicks < 10) {
                     this.jumpRidingScale = this.jumpRidingTicks * 0.1F;
@@ -923,10 +919,10 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
-    private void handlePortalTransitionEffect(boolean bl) {
+    private void handlePortalTransitionEffect(final boolean active) {
         this.oPortalEffectIntensity = this.portalEffectIntensity;
-        float f = 0.0F;
-        if (bl && this.portalProcess != null && this.portalProcess.isInsidePortalThisTick()) {
+        float step = 0.0F;
+        if (active && this.portalProcess != null && this.portalProcess.isInsidePortalThisTick()) {
             if (this.minecraft.screen != null && !this.minecraft.screen.isAllowedInPortal()) {
                 if (this.minecraft.screen instanceof AbstractContainerScreen) {
                     this.closeContainer();
@@ -941,23 +937,21 @@ public class LocalPlayer extends AbstractClientPlayer {
                     .play(SimpleSoundInstance.forLocalAmbience(SoundEvents.PORTAL_TRIGGER, this.random.nextFloat() * 0.4F + 0.8F, 0.25F));
             }
 
-            f = 0.0125F;
+            step = 0.0125F;
             this.portalProcess.setAsInsidePortalThisTick(false);
         } else if (this.portalEffectIntensity > 0.0F) {
-            f = -0.05F;
+            step = -0.05F;
         }
 
-        this.portalEffectIntensity = Mth.clamp(this.portalEffectIntensity + f, 0.0F, 1.0F);
+        this.portalEffectIntensity = Mth.clamp(this.portalEffectIntensity + step, 0.0F, 1.0F);
     }
 
     @Override
     public void rideTick() {
         super.rideTick();
         this.handsBusy = false;
-        if (this.getControlledVehicle() instanceof AbstractBoat abstractBoat) {
-            abstractBoat.setInput(
-                this.input.keyPresses.left(), this.input.keyPresses.right(), this.input.keyPresses.forward(), this.input.keyPresses.backward()
-            );
+        if (this.getControlledVehicle() instanceof AbstractBoat boat) {
+            boat.setInput(this.input.keyPresses.left(), this.input.keyPresses.right(), this.input.keyPresses.forward(), this.input.keyPresses.backward());
             this.handsBusy = this.handsBusy
                 | (this.input.keyPresses.left() || this.input.keyPresses.right() || this.input.keyPresses.forward() || this.input.keyPresses.backward());
         }
@@ -968,14 +962,14 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void move(MoverType moverType, Vec3 vec3) {
-        double d = this.getX();
-        double e = this.getZ();
-        super.move(moverType, vec3);
-        float f = (float)(this.getX() - d);
-        float g = (float)(this.getZ() - e);
-        this.updateAutoJump(f, g);
-        this.addWalkedDistance(Mth.length(f, g) * 0.6F);
+    public void move(final MoverType moverType, final Vec3 delta) {
+        double prevX = this.getX();
+        double prevZ = this.getZ();
+        super.move(moverType, delta);
+        float deltaX = (float)(this.getX() - prevX);
+        float deltaZ = (float)(this.getZ() - prevZ);
+        this.updateAutoJump(deltaX, deltaZ);
+        this.addWalkedDistance(Mth.length(deltaX, deltaZ) * 0.6F);
     }
 
     public boolean isAutoJumpEnabled() {
@@ -987,86 +981,84 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.minecraft.options.rotateWithMinecart().get();
     }
 
-    protected void updateAutoJump(float f, float g) {
+    protected void updateAutoJump(final float xa, final float za) {
         if (this.canAutoJump()) {
-            Vec3 vec3 = this.position();
-            Vec3 vec32 = vec3.add(f, 0.0, g);
-            Vec3 vec33 = new Vec3(f, 0.0, g);
-            float h = this.getSpeed();
-            float i = (float)vec33.lengthSqr();
-            if (i <= 0.001F) {
-                Vec2 vec2 = this.input.getMoveVector();
-                float j = h * vec2.x;
-                float k = h * vec2.y;
-                float l = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
-                float m = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
-                vec33 = new Vec3(j * m - k * l, vec33.y, k * m + j * l);
-                i = (float)vec33.lengthSqr();
-                if (i <= 0.001F) {
+            Vec3 moveBegin = this.position();
+            Vec3 moveEnd = moveBegin.add(xa, 0.0, za);
+            Vec3 moveDiff = new Vec3(xa, 0.0, za);
+            float currentSpeed = this.getSpeed();
+            float moveDistSq = (float)moveDiff.lengthSqr();
+            if (moveDistSq <= 0.001F) {
+                Vec2 move = this.input.getMoveVector();
+                float inputXa = currentSpeed * move.x;
+                float inputZa = currentSpeed * move.y;
+                float sin = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
+                float cos = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
+                moveDiff = new Vec3(inputXa * cos - inputZa * sin, moveDiff.y, inputZa * cos + inputXa * sin);
+                moveDistSq = (float)moveDiff.lengthSqr();
+                if (moveDistSq <= 0.001F) {
                     return;
                 }
             }
 
-            float n = Mth.invSqrt(i);
-            Vec3 vec34 = vec33.scale(n);
-            Vec3 vec35 = this.getForward();
-            float o = (float)(vec35.x * vec34.x + vec35.z * vec34.z);
-            if (!(o < -0.15F)) {
-                CollisionContext collisionContext = CollisionContext.of(this);
-                BlockPos blockPos = BlockPos.containing(this.getX(), this.getBoundingBox().maxY, this.getZ());
-                BlockState blockState = this.level().getBlockState(blockPos);
-                if (blockState.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty()) {
-                    blockPos = blockPos.above();
-                    BlockState blockState2 = this.level().getBlockState(blockPos);
-                    if (blockState2.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty()) {
-                        float p = 7.0F;
-                        float q = 1.2F;
+            float moveDistInverted = Mth.invSqrt(moveDistSq);
+            Vec3 moveDir = moveDiff.scale(moveDistInverted);
+            Vec3 facingDir3 = this.getForward();
+            float facingVsMovingDotProduct2 = (float)(facingDir3.x * moveDir.x + facingDir3.z * moveDir.z);
+            if (!(facingVsMovingDotProduct2 < -0.15F)) {
+                CollisionContext context = CollisionContext.of(this);
+                BlockPos ceilingPos = BlockPos.containing(this.getX(), this.getBoundingBox().maxY, this.getZ());
+                BlockState aboveBlock1 = this.level().getBlockState(ceilingPos);
+                if (aboveBlock1.getCollisionShape(this.level(), ceilingPos, context).isEmpty()) {
+                    ceilingPos = ceilingPos.above();
+                    BlockState aboveBlock2 = this.level().getBlockState(ceilingPos);
+                    if (aboveBlock2.getCollisionShape(this.level(), ceilingPos, context).isEmpty()) {
+                        float lookAheadSteps = 7.0F;
+                        float jumpHeight = 1.2F;
                         if (this.hasEffect(MobEffects.JUMP_BOOST)) {
-                            q += (this.getEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1) * 0.75F;
+                            jumpHeight += (this.getEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1) * 0.75F;
                         }
 
-                        float r = Math.max(h * 7.0F, 1.0F / n);
-                        Vec3 vec36 = vec3;
-                        Vec3 vec37 = vec32.add(vec34.scale(r));
-                        float s = this.getBbWidth();
-                        float t = this.getBbHeight();
-                        AABB aABB = new AABB(vec36, vec37.add(0.0, t, 0.0)).inflate(s, 0.0, s);
-                        vec36 = vec36.add(0.0, 0.51F, 0.0);
-                        vec37 = vec37.add(0.0, 0.51F, 0.0);
-                        Vec3 vec38 = vec34.cross(new Vec3(0.0, 1.0, 0.0));
-                        Vec3 vec39 = vec38.scale(s * 0.5F);
-                        Vec3 vec310 = vec36.subtract(vec39);
-                        Vec3 vec311 = vec37.subtract(vec39);
-                        Vec3 vec312 = vec36.add(vec39);
-                        Vec3 vec313 = vec37.add(vec39);
-                        Iterable<VoxelShape> iterable = this.level().getCollisions(this, aABB);
-                        Iterator<AABB> iterator = StreamSupport.stream(iterable.spliterator(), false)
-                            .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
-                            .iterator();
-                        float u = Float.MIN_VALUE;
+                        float lookAheadDist = Math.max(currentSpeed * 7.0F, 1.0F / moveDistInverted);
+                        Vec3 segBegin = moveBegin;
+                        Vec3 segEnd = moveEnd.add(moveDir.scale(lookAheadDist));
+                        float playerWidth = this.getBbWidth();
+                        float playerHeight = this.getBbHeight();
+                        AABB testBox = new AABB(segBegin, segEnd.add(0.0, playerHeight, 0.0)).inflate(playerWidth, 0.0, playerWidth);
+                        segBegin = segBegin.add(0.0, 0.51F, 0.0);
+                        segEnd = segEnd.add(0.0, 0.51F, 0.0);
+                        Vec3 rightDir = moveDir.cross(new Vec3(0.0, 1.0, 0.0));
+                        Vec3 rightOffset = rightDir.scale(playerWidth * 0.5F);
+                        Vec3 leftSegBegin = segBegin.subtract(rightOffset);
+                        Vec3 leftSegEnd = segEnd.subtract(rightOffset);
+                        Vec3 rightSegBegin = segBegin.add(rightOffset);
+                        Vec3 rightSegEnd = segEnd.add(rightOffset);
+                        Iterable<VoxelShape> collisions = this.level().getCollisions(this, testBox);
+                        Iterator<AABB> shape = StreamSupport.stream(collisions.spliterator(), false).flatMap(s -> s.toAabbs().stream()).iterator();
+                        float obstacleHeight = Float.MIN_VALUE;
 
-                        while (iterator.hasNext()) {
-                            AABB aABB2 = iterator.next();
-                            if (aABB2.intersects(vec310, vec311) || aABB2.intersects(vec312, vec313)) {
-                                u = (float)aABB2.maxY;
-                                Vec3 vec314 = aABB2.getCenter();
-                                BlockPos blockPos2 = BlockPos.containing(vec314);
+                        while (shape.hasNext()) {
+                            AABB box = shape.next();
+                            if (box.intersects(leftSegBegin, leftSegEnd) || box.intersects(rightSegBegin, rightSegEnd)) {
+                                obstacleHeight = (float)box.maxY;
+                                Vec3 obstacleShapeCenter = box.getCenter();
+                                BlockPos obstacleBlockPos = BlockPos.containing(obstacleShapeCenter);
 
-                                for (int v = 1; v < q; v++) {
-                                    BlockPos blockPos3 = blockPos2.above(v);
-                                    BlockState blockState3 = this.level().getBlockState(blockPos3);
-                                    VoxelShape voxelShape;
-                                    if (!(voxelShape = blockState3.getCollisionShape(this.level(), blockPos3, collisionContext)).isEmpty()) {
-                                        u = (float)voxelShape.max(Direction.Axis.Y) + blockPos3.getY();
-                                        if (u - this.getY() > q) {
+                                for (int steps = 1; steps < jumpHeight; steps++) {
+                                    BlockPos abovePos1 = obstacleBlockPos.above(steps);
+                                    BlockState aboveBlock = this.level().getBlockState(abovePos1);
+                                    VoxelShape blockShape;
+                                    if (!(blockShape = aboveBlock.getCollisionShape(this.level(), abovePos1, context)).isEmpty()) {
+                                        obstacleHeight = (float)blockShape.max(Direction.Axis.Y) + abovePos1.getY();
+                                        if (obstacleHeight - this.getY() > jumpHeight) {
                                             return;
                                         }
                                     }
 
-                                    if (v > 1) {
-                                        blockPos = blockPos.above();
-                                        BlockState blockState4 = this.level().getBlockState(blockPos);
-                                        if (!blockState4.getCollisionShape(this.level(), blockPos, collisionContext).isEmpty()) {
+                                    if (steps > 1) {
+                                        ceilingPos = ceilingPos.above();
+                                        BlockState aboveBlock3 = this.level().getBlockState(ceilingPos);
+                                        if (!aboveBlock3.getCollisionShape(this.level(), ceilingPos, context).isEmpty()) {
                                             return;
                                         }
                                     }
@@ -1075,9 +1067,9 @@ public class LocalPlayer extends AbstractClientPlayer {
                             }
                         }
 
-                        if (u != Float.MIN_VALUE) {
-                            float w = (float)(u - this.getY());
-                            if (!(w <= 0.5F) && !(w > q)) {
+                        if (obstacleHeight != Float.MIN_VALUE) {
+                            float ydelta = (float)(obstacleHeight - this.getY());
+                            if (!(ydelta <= 0.5F) && !(ydelta > jumpHeight)) {
                                 this.autoJumpTime = 1;
                             }
                         }
@@ -1088,18 +1080,18 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    protected boolean isHorizontalCollisionMinor(Vec3 vec3) {
-        float f = this.getYRot() * (float) (Math.PI / 180.0);
-        double d = Mth.sin(f);
-        double e = Mth.cos(f);
-        double g = this.xxa * e - this.zza * d;
-        double h = this.zza * e + this.xxa * d;
-        double i = Mth.square(g) + Mth.square(h);
-        double j = Mth.square(vec3.x) + Mth.square(vec3.z);
-        if (!(i < 1.0E-5F) && !(j < 1.0E-5F)) {
-            double k = g * vec3.x + h * vec3.z;
-            double l = Math.acos(k / Math.sqrt(i * j));
-            return l < 0.13962634F;
+    protected boolean isHorizontalCollisionMinor(final Vec3 movement) {
+        float yRotInRadians = this.getYRot() * (float) (Math.PI / 180.0);
+        double yRotSin = Mth.sin(yRotInRadians);
+        double yRotCos = Mth.cos(yRotInRadians);
+        double globalXA = this.xxa * yRotCos - this.zza * yRotSin;
+        double globalZA = this.zza * yRotCos + this.xxa * yRotSin;
+        double aLengthSquared = Mth.square(globalXA) + Mth.square(globalZA);
+        double movementLengthSquared = Mth.square(movement.x) + Mth.square(movement.z);
+        if (!(aLengthSquared < 1.0E-5F) && !(movementLengthSquared < 1.0E-5F)) {
+            double dotProduct = globalXA * movement.x + globalZA * movement.z;
+            double angleBetweenDesiredAndActualMovement = Math.acos(dotProduct / Math.sqrt(aLengthSquared * movementLengthSquared));
+            return angleBetweenDesiredAndActualMovement < 0.13962634F;
         } else {
             return false;
         }
@@ -1119,11 +1111,10 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.input.getMoveVector().lengthSquared() > 0.0F;
     }
 
-    private boolean isSprintingPossible(boolean bl) {
+    private boolean isSprintingPossible(final boolean allowedInShallowWater) {
         return !this.isMobilityRestricted()
-            && this.hasEnoughFoodToSprint()
-            && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
-            && (bl || !this.isInShallowWater());
+            && (this.isPassenger() ? this.vehicleCanSprint(this.getVehicle()) : this.hasEnoughFoodToDoExhaustiveManoeuvres())
+            && (allowedInShallowWater || !this.isInShallowWater());
     }
 
     private boolean canStartSprinting() {
@@ -1135,12 +1126,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             && (!this.isMovingSlowly() || this.isUnderWater());
     }
 
-    private boolean vehicleCanSprint(Entity entity) {
-        return entity.canSprint() && entity.isLocalInstanceAuthoritative();
-    }
-
-    private boolean hasEnoughFoodToSprint() {
-        return this.isPassenger() || this.getFoodData().hasEnoughFood() || this.getAbilities().mayfly;
+    private boolean vehicleCanSprint(final Entity vehicle) {
+        return vehicle.canSprint() && vehicle.isLocalInstanceAuthoritative();
     }
 
     public float getWaterVision() {
@@ -1148,18 +1135,18 @@ public class LocalPlayer extends AbstractClientPlayer {
             return 0.0F;
         }
 
-        float f = 600.0F;
-        float g = 100.0F;
+        float max = 600.0F;
+        float mid = 100.0F;
         if (this.waterVisionTime >= 600.0F) {
             return 1.0F;
         }
 
-        float h = Mth.clamp(this.waterVisionTime / 100.0F, 0.0F, 1.0F);
-        float i = this.waterVisionTime < 100.0F ? 0.0F : Mth.clamp((this.waterVisionTime - 100.0F) / 500.0F, 0.0F, 1.0F);
-        return h * 0.6F + i * 0.39999998F;
+        float a = Mth.clamp(this.waterVisionTime / 100.0F, 0.0F, 1.0F);
+        float b = this.waterVisionTime < 100.0F ? 0.0F : Mth.clamp((this.waterVisionTime - 100.0F) / 500.0F, 0.0F, 1.0F);
+        return a * 0.6F + b * 0.39999998F;
     }
 
-    public void onGameModeChanged(GameType gameType) {
+    public void onGameModeChanged(final GameType gameType) {
         if (gameType == GameType.SPECTATOR) {
             this.setDeltaMovement(this.getDeltaMovement().with(Direction.Axis.Y, 0.0));
         }
@@ -1172,18 +1159,18 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Override
     protected boolean updateIsUnderwater() {
-        boolean bl = this.wasUnderwater;
-        boolean bl2 = super.updateIsUnderwater();
+        boolean oldIsUnderwater = this.wasUnderwater;
+        boolean newIsUnderwater = super.updateIsUnderwater();
         if (this.isSpectator()) {
             return this.wasUnderwater;
         }
 
-        if (!bl && bl2) {
+        if (!oldIsUnderwater && newIsUnderwater) {
             this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_ENTER, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             this.minecraft.getSoundManager().play(new UnderwaterAmbientSoundInstances.UnderwaterAmbientSoundInstance(this));
         }
 
-        if (bl && !bl2) {
+        if (oldIsUnderwater && !newIsUnderwater) {
             this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.AMBIENT_UNDERWATER_EXIT, SoundSource.AMBIENT, 1.0F, 1.0F, false);
         }
 
@@ -1191,21 +1178,21 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public Vec3 getRopeHoldPosition(float f) {
+    public Vec3 getRopeHoldPosition(final float partialTickTime) {
         if (this.minecraft.options.getCameraType().isFirstPerson()) {
-            float g = Mth.lerp(f * 0.5F, this.getYRot(), this.yRotO) * (float) (Math.PI / 180.0);
-            float h = Mth.lerp(f * 0.5F, this.getXRot(), this.xRotO) * (float) (Math.PI / 180.0);
-            double d = this.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0;
-            Vec3 vec3 = new Vec3(0.39 * d, -0.6, 0.3);
-            return vec3.xRot(-h).yRot(-g).add(this.getEyePosition(f));
+            float yRot = Mth.lerp(partialTickTime * 0.5F, this.getYRot(), this.yRotO) * (float) (Math.PI / 180.0);
+            float xRot = Mth.lerp(partialTickTime * 0.5F, this.getXRot(), this.xRotO) * (float) (Math.PI / 180.0);
+            double handDir = this.getMainArm() == HumanoidArm.RIGHT ? -1.0 : 1.0;
+            Vec3 offset = new Vec3(0.39 * handDir, -0.6, 0.3);
+            return offset.xRot(-xRot).yRot(-yRot).add(this.getEyePosition(partialTickTime));
         } else {
-            return super.getRopeHoldPosition(f);
+            return super.getRopeHoldPosition(partialTickTime);
         }
     }
 
     @Override
-    public void updateTutorialInventoryAction(ItemStack itemStack, ItemStack itemStack2, ClickAction clickAction) {
-        this.minecraft.getTutorial().onInventoryAction(itemStack, itemStack2, clickAction);
+    public void updateTutorialInventoryAction(final ItemStack itemCarried, final ItemStack itemInSlot, final ClickAction clickAction) {
+        this.minecraft.getTutorial().onInventoryAction(itemCarried, itemInSlot, clickAction);
     }
 
     @Override
@@ -1214,8 +1201,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void handleCreativeModeItemDrop(ItemStack itemStack) {
-        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack);
+    public void handleCreativeModeItemDrop(final ItemStack stack) {
+        this.minecraft.gameMode.handleCreativeModeItemDrop(stack);
     }
 
     @Override

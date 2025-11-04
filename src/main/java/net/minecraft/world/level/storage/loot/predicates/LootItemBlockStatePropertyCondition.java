@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.advancements.criterion.StatePropertiesPredicate;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.context.ContextKey;
@@ -16,19 +16,19 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public record LootItemBlockStatePropertyCondition(Holder<Block> block, Optional<StatePropertiesPredicate> properties) implements LootItemCondition {
     public static final MapCodec<LootItemBlockStatePropertyCondition> CODEC = RecordCodecBuilder.<LootItemBlockStatePropertyCondition>mapCodec(
-            instance -> instance.group(
+            i -> i.group(
                     BuiltInRegistries.BLOCK.holderByNameCodec().fieldOf("block").forGetter(LootItemBlockStatePropertyCondition::block),
                     StatePropertiesPredicate.CODEC.optionalFieldOf("properties").forGetter(LootItemBlockStatePropertyCondition::properties)
                 )
-                .apply(instance, LootItemBlockStatePropertyCondition::new)
+                .apply(i, LootItemBlockStatePropertyCondition::new)
         )
         .validate(LootItemBlockStatePropertyCondition::validate);
 
-    private static DataResult<LootItemBlockStatePropertyCondition> validate(LootItemBlockStatePropertyCondition lootItemBlockStatePropertyCondition) {
-        return lootItemBlockStatePropertyCondition.properties()
-            .flatMap(statePropertiesPredicate -> statePropertiesPredicate.checkState(lootItemBlockStatePropertyCondition.block().value().getStateDefinition()))
-            .map(string -> DataResult.error(() -> "Block " + lootItemBlockStatePropertyCondition.block() + " has no property" + string))
-            .orElse(DataResult.success(lootItemBlockStatePropertyCondition));
+    private static DataResult<LootItemBlockStatePropertyCondition> validate(final LootItemBlockStatePropertyCondition condition) {
+        return condition.properties()
+            .flatMap(properties -> properties.checkState(condition.block().value().getStateDefinition()))
+            .map(name -> DataResult.error(() -> "Block " + condition.block() + " has no property" + name))
+            .orElse(DataResult.success(condition));
     }
 
     @Override
@@ -41,12 +41,12 @@ public record LootItemBlockStatePropertyCondition(Holder<Block> block, Optional<
         return Set.of(LootContextParams.BLOCK_STATE);
     }
 
-    public boolean test(LootContext lootContext) {
-        BlockState blockState = lootContext.getOptionalParameter(LootContextParams.BLOCK_STATE);
-        return blockState != null && blockState.is(this.block) && (this.properties.isEmpty() || this.properties.get().matches(blockState));
+    public boolean test(final LootContext context) {
+        BlockState state = context.getOptionalParameter(LootContextParams.BLOCK_STATE);
+        return state != null && state.is(this.block) && (this.properties.isEmpty() || this.properties.get().matches(state));
     }
 
-    public static LootItemBlockStatePropertyCondition.Builder hasBlockStateProperties(Block block) {
+    public static LootItemBlockStatePropertyCondition.Builder hasBlockStateProperties(final Block block) {
         return new LootItemBlockStatePropertyCondition.Builder(block);
     }
 
@@ -54,12 +54,12 @@ public record LootItemBlockStatePropertyCondition(Holder<Block> block, Optional<
         private final Holder<Block> block;
         private Optional<StatePropertiesPredicate> properties = Optional.empty();
 
-        public Builder(Block block) {
+        public Builder(final Block block) {
             this.block = block.builtInRegistryHolder();
         }
 
-        public LootItemBlockStatePropertyCondition.Builder setProperties(StatePropertiesPredicate.Builder builder) {
-            this.properties = builder.build();
+        public LootItemBlockStatePropertyCondition.Builder setProperties(final StatePropertiesPredicate.Builder properties) {
+            this.properties = properties.build();
             return this;
         }
 

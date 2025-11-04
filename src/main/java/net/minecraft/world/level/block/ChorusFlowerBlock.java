@@ -24,10 +24,7 @@ import org.jspecify.annotations.Nullable;
 
 public class ChorusFlowerBlock extends Block {
     public static final MapCodec<ChorusFlowerBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                BuiltInRegistries.BLOCK.byNameCodec().fieldOf("plant").forGetter(chorusFlowerBlock -> chorusFlowerBlock.plant), propertiesCodec()
-            )
-            .apply(instance, ChorusFlowerBlock::new)
+        i -> i.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("plant").forGetter(b -> b.plant), propertiesCodec()).apply(i, ChorusFlowerBlock::new)
     );
     public static final int DEAD_AGE = 5;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_5;
@@ -39,109 +36,107 @@ public class ChorusFlowerBlock extends Block {
         return CODEC;
     }
 
-    protected ChorusFlowerBlock(Block block, BlockBehaviour.Properties properties) {
+    protected ChorusFlowerBlock(final Block plant, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.plant = block;
+        this.plant = plant;
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!blockState.canSurvive(serverLevel, blockPos)) {
-            serverLevel.destroyBlock(blockPos, true);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (!state.canSurvive(level, pos)) {
+            level.destroyBlock(pos, true);
         }
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.getValue(AGE) < 5;
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return state.getValue(AGE) < 5;
     }
 
     @Override
-    public VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    public VoxelShape getBlockSupportShape(final BlockState state, final BlockGetter level, final BlockPos pos) {
         return SHAPE_BLOCK_SUPPORT;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        BlockPos blockPos2 = blockPos.above();
-        if (serverLevel.isEmptyBlock(blockPos2) && blockPos2.getY() <= serverLevel.getMaxY()) {
-            int i = blockState.getValue(AGE);
-            if (i < 5) {
-                boolean bl = false;
-                boolean bl2 = false;
-                BlockState blockState2 = serverLevel.getBlockState(blockPos.below());
-                if (blockState2.is(Blocks.END_STONE)) {
-                    bl = true;
-                } else if (blockState2.is(this.plant)) {
-                    int j = 1;
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        BlockPos above = pos.above();
+        if (level.isEmptyBlock(above) && above.getY() <= level.getMaxY()) {
+            int currentAge = state.getValue(AGE);
+            if (currentAge < 5) {
+                boolean growUpwards = false;
+                boolean pillarOnEndStone = false;
+                BlockState belowState = level.getBlockState(pos.below());
+                if (belowState.is(Blocks.END_STONE)) {
+                    growUpwards = true;
+                } else if (belowState.is(this.plant)) {
+                    int height = 1;
 
-                    for (int k = 0; k < 4; k++) {
-                        BlockState blockState3 = serverLevel.getBlockState(blockPos.below(j + 1));
-                        if (!blockState3.is(this.plant)) {
-                            if (blockState3.is(Blocks.END_STONE)) {
-                                bl2 = true;
+                    for (int i = 0; i < 4; i++) {
+                        BlockState testState = level.getBlockState(pos.below(height + 1));
+                        if (!testState.is(this.plant)) {
+                            if (testState.is(Blocks.END_STONE)) {
+                                pillarOnEndStone = true;
                             }
                             break;
                         }
 
-                        j++;
+                        height++;
                     }
 
-                    if (j < 2 || j <= randomSource.nextInt(bl2 ? 5 : 4)) {
-                        bl = true;
+                    if (height < 2 || height <= random.nextInt(pillarOnEndStone ? 5 : 4)) {
+                        growUpwards = true;
                     }
-                } else if (blockState2.isAir()) {
-                    bl = true;
+                } else if (belowState.isAir()) {
+                    growUpwards = true;
                 }
 
-                if (bl && allNeighborsEmpty(serverLevel, blockPos2, null) && serverLevel.isEmptyBlock(blockPos.above(2))) {
-                    serverLevel.setBlock(blockPos, ChorusPlantBlock.getStateWithConnections(serverLevel, blockPos, this.plant.defaultBlockState()), 2);
-                    this.placeGrownFlower(serverLevel, blockPos2, i);
-                } else if (i < 4) {
-                    int l = randomSource.nextInt(4);
-                    if (bl2) {
-                        l++;
+                if (growUpwards && allNeighborsEmpty(level, above, null) && level.isEmptyBlock(pos.above(2))) {
+                    level.setBlock(pos, ChorusPlantBlock.getStateWithConnections(level, pos, this.plant.defaultBlockState()), 2);
+                    this.placeGrownFlower(level, above, currentAge);
+                } else if (currentAge < 4) {
+                    int numBranchAttempts = random.nextInt(4);
+                    if (pillarOnEndStone) {
+                        numBranchAttempts++;
                     }
 
-                    boolean bl3 = false;
+                    boolean createdBranch = false;
 
-                    for (int m = 0; m < l; m++) {
-                        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-                        BlockPos blockPos3 = blockPos.relative(direction);
-                        if (serverLevel.isEmptyBlock(blockPos3)
-                            && serverLevel.isEmptyBlock(blockPos3.below())
-                            && allNeighborsEmpty(serverLevel, blockPos3, direction.getOpposite())) {
-                            this.placeGrownFlower(serverLevel, blockPos3, i + 1);
-                            bl3 = true;
+                    for (int i = 0; i < numBranchAttempts; i++) {
+                        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+                        BlockPos target = pos.relative(direction);
+                        if (level.isEmptyBlock(target) && level.isEmptyBlock(target.below()) && allNeighborsEmpty(level, target, direction.getOpposite())) {
+                            this.placeGrownFlower(level, target, currentAge + 1);
+                            createdBranch = true;
                         }
                     }
 
-                    if (bl3) {
-                        serverLevel.setBlock(blockPos, ChorusPlantBlock.getStateWithConnections(serverLevel, blockPos, this.plant.defaultBlockState()), 2);
+                    if (createdBranch) {
+                        level.setBlock(pos, ChorusPlantBlock.getStateWithConnections(level, pos, this.plant.defaultBlockState()), 2);
                     } else {
-                        this.placeDeadFlower(serverLevel, blockPos);
+                        this.placeDeadFlower(level, pos);
                     }
                 } else {
-                    this.placeDeadFlower(serverLevel, blockPos);
+                    this.placeDeadFlower(level, pos);
                 }
             }
         }
     }
 
-    private void placeGrownFlower(Level level, BlockPos blockPos, int i) {
-        level.setBlock(blockPos, this.defaultBlockState().setValue(AGE, i), 2);
-        level.levelEvent(1033, blockPos, 0);
+    private void placeGrownFlower(final Level level, final BlockPos pos, final int age) {
+        level.setBlock(pos, this.defaultBlockState().setValue(AGE, age), 2);
+        level.levelEvent(1033, pos, 0);
     }
 
-    private void placeDeadFlower(Level level, BlockPos blockPos) {
-        level.setBlock(blockPos, this.defaultBlockState().setValue(AGE, 5), 2);
-        level.levelEvent(1034, blockPos, 0);
+    private void placeDeadFlower(final Level level, final BlockPos pos) {
+        level.setBlock(pos, this.defaultBlockState().setValue(AGE, 5), 2);
+        level.levelEvent(1034, pos, 0);
     }
 
-    private static boolean allNeighborsEmpty(LevelReader levelReader, BlockPos blockPos, @Nullable Direction direction) {
-        for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-            if (direction2 != direction && !levelReader.isEmptyBlock(blockPos.relative(direction2))) {
+    private static boolean allNeighborsEmpty(final LevelReader level, final BlockPos pos, final @Nullable Direction ignore) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (direction != ignore && !level.isEmptyBlock(pos.relative(direction))) {
                 return false;
             }
         }
@@ -151,115 +146,117 @@ public class ChorusFlowerBlock extends Block {
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (direction != Direction.UP && !blockState.canSurvive(levelReader, blockPos)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 1);
+        if (directionToNeighbour != Direction.UP && !state.canSurvive(level, pos)) {
+            ticks.scheduleTick(pos, this, 1);
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
     @Override
-    protected boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        BlockState blockState2 = levelReader.getBlockState(blockPos.below());
-        if (!blockState2.is(this.plant) && !blockState2.is(Blocks.END_STONE)) {
-            if (!blockState2.isAir()) {
+    protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
+        BlockState belowState = level.getBlockState(pos.below());
+        if (!belowState.is(this.plant) && !belowState.is(Blocks.END_STONE)) {
+            if (!belowState.isAir()) {
                 return false;
             }
 
-            boolean bl = false;
+            boolean oneNeighbor = false;
 
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                BlockState blockState3 = levelReader.getBlockState(blockPos.relative(direction));
-                if (blockState3.is(this.plant)) {
-                    if (bl) {
+                BlockState neighbor = level.getBlockState(pos.relative(direction));
+                if (neighbor.is(this.plant)) {
+                    if (oneNeighbor) {
                         return false;
                     }
 
-                    bl = true;
-                } else if (!blockState3.isAir()) {
+                    oneNeighbor = true;
+                } else if (!neighbor.isAir()) {
                     return false;
                 }
             }
 
-            return bl;
+            return oneNeighbor;
         } else {
             return true;
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE);
     }
 
-    public static void generatePlant(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, int i) {
-        levelAccessor.setBlock(blockPos, ChorusPlantBlock.getStateWithConnections(levelAccessor, blockPos, Blocks.CHORUS_PLANT.defaultBlockState()), 2);
-        growTreeRecursive(levelAccessor, blockPos, randomSource, blockPos, i, 0);
+    public static void generatePlant(final LevelAccessor level, final BlockPos target, final RandomSource random, final int maxHorizontalSpread) {
+        level.setBlock(target, ChorusPlantBlock.getStateWithConnections(level, target, Blocks.CHORUS_PLANT.defaultBlockState()), 2);
+        growTreeRecursive(level, target, random, target, maxHorizontalSpread, 0);
     }
 
-    private static void growTreeRecursive(LevelAccessor levelAccessor, BlockPos blockPos, RandomSource randomSource, BlockPos blockPos2, int i, int j) {
-        Block block = Blocks.CHORUS_PLANT;
-        int k = randomSource.nextInt(4) + 1;
-        if (j == 0) {
-            k++;
+    private static void growTreeRecursive(
+        final LevelAccessor level, final BlockPos current, final RandomSource random, final BlockPos startPos, final int maxHorizontalSpread, final int depth
+    ) {
+        Block chorus = Blocks.CHORUS_PLANT;
+        int height = random.nextInt(4) + 1;
+        if (depth == 0) {
+            height++;
         }
 
-        for (int l = 0; l < k; l++) {
-            BlockPos blockPos3 = blockPos.above(l + 1);
-            if (!allNeighborsEmpty(levelAccessor, blockPos3, null)) {
+        for (int i = 0; i < height; i++) {
+            BlockPos target = current.above(i + 1);
+            if (!allNeighborsEmpty(level, target, null)) {
                 return;
             }
 
-            levelAccessor.setBlock(blockPos3, ChorusPlantBlock.getStateWithConnections(levelAccessor, blockPos3, block.defaultBlockState()), 2);
-            levelAccessor.setBlock(blockPos3.below(), ChorusPlantBlock.getStateWithConnections(levelAccessor, blockPos3.below(), block.defaultBlockState()), 2);
+            level.setBlock(target, ChorusPlantBlock.getStateWithConnections(level, target, chorus.defaultBlockState()), 2);
+            level.setBlock(target.below(), ChorusPlantBlock.getStateWithConnections(level, target.below(), chorus.defaultBlockState()), 2);
         }
 
-        boolean bl = false;
-        if (j < 4) {
-            int m = randomSource.nextInt(4);
-            if (j == 0) {
-                m++;
+        boolean placedStem = false;
+        if (depth < 4) {
+            int stems = random.nextInt(4);
+            if (depth == 0) {
+                stems++;
             }
 
-            for (int n = 0; n < m; n++) {
-                Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(randomSource);
-                BlockPos blockPos4 = blockPos.above(k).relative(direction);
-                if (Math.abs(blockPos4.getX() - blockPos2.getX()) < i
-                    && Math.abs(blockPos4.getZ() - blockPos2.getZ()) < i
-                    && levelAccessor.isEmptyBlock(blockPos4)
-                    && levelAccessor.isEmptyBlock(blockPos4.below())
-                    && allNeighborsEmpty(levelAccessor, blockPos4, direction.getOpposite())) {
-                    bl = true;
-                    levelAccessor.setBlock(blockPos4, ChorusPlantBlock.getStateWithConnections(levelAccessor, blockPos4, block.defaultBlockState()), 2);
-                    levelAccessor.setBlock(
-                        blockPos4.relative(direction.getOpposite()),
-                        ChorusPlantBlock.getStateWithConnections(levelAccessor, blockPos4.relative(direction.getOpposite()), block.defaultBlockState()),
+            for (int i = 0; i < stems; i++) {
+                Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+                BlockPos target = current.above(height).relative(direction);
+                if (Math.abs(target.getX() - startPos.getX()) < maxHorizontalSpread
+                    && Math.abs(target.getZ() - startPos.getZ()) < maxHorizontalSpread
+                    && level.isEmptyBlock(target)
+                    && level.isEmptyBlock(target.below())
+                    && allNeighborsEmpty(level, target, direction.getOpposite())) {
+                    placedStem = true;
+                    level.setBlock(target, ChorusPlantBlock.getStateWithConnections(level, target, chorus.defaultBlockState()), 2);
+                    level.setBlock(
+                        target.relative(direction.getOpposite()),
+                        ChorusPlantBlock.getStateWithConnections(level, target.relative(direction.getOpposite()), chorus.defaultBlockState()),
                         2
                     );
-                    growTreeRecursive(levelAccessor, blockPos4, randomSource, blockPos2, i, j + 1);
+                    growTreeRecursive(level, target, random, startPos, maxHorizontalSpread, depth + 1);
                 }
             }
         }
 
-        if (!bl) {
-            levelAccessor.setBlock(blockPos.above(k), Blocks.CHORUS_FLOWER.defaultBlockState().setValue(AGE, 5), 2);
+        if (!placedStem) {
+            level.setBlock(current.above(height), Blocks.CHORUS_FLOWER.defaultBlockState().setValue(AGE, 5), 2);
         }
     }
 
     @Override
-    protected void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
-        BlockPos blockPos = blockHitResult.getBlockPos();
-        if (level instanceof ServerLevel serverLevel && projectile.mayInteract(serverLevel, blockPos) && projectile.mayBreak(serverLevel)) {
-            level.destroyBlock(blockPos, true, projectile);
+    protected void onProjectileHit(final Level level, final BlockState state, final BlockHitResult blockHit, final Projectile projectile) {
+        BlockPos pos = blockHit.getBlockPos();
+        if (level instanceof ServerLevel serverLevel && projectile.mayInteract(serverLevel, pos) && projectile.mayBreak(serverLevel)) {
+            level.destroyBlock(pos, true, projectile);
         }
     }
 }

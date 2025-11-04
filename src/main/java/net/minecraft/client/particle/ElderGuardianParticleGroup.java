@@ -19,55 +19,46 @@ import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public class ElderGuardianParticleGroup extends ParticleGroup<ElderGuardianParticle> {
-    public ElderGuardianParticleGroup(ParticleEngine particleEngine) {
-        super(particleEngine);
+    public ElderGuardianParticleGroup(final ParticleEngine engine) {
+        super(engine);
     }
 
     @Override
-    public ParticleGroupRenderState extractRenderState(Frustum frustum, Camera camera, float f) {
+    public ParticleGroupRenderState extractRenderState(final Frustum frustum, final Camera camera, final float partialTickTime) {
         return new ElderGuardianParticleGroup.State(
             this.particles
                 .stream()
-                .map(elderGuardianParticle -> ElderGuardianParticleGroup.ElderGuardianParticleRenderState.fromParticle(elderGuardianParticle, camera, f))
+                .map(particle -> ElderGuardianParticleGroup.ElderGuardianParticleRenderState.fromParticle(particle, camera, partialTickTime))
                 .toList()
         );
     }
 
     @Environment(EnvType.CLIENT)
-    record ElderGuardianParticleRenderState(Model<Unit> model, PoseStack poseStack, RenderType renderType, int color) {
+    private record ElderGuardianParticleRenderState(Model<Unit> model, PoseStack poseStack, RenderType renderType, int color) {
         public static ElderGuardianParticleGroup.ElderGuardianParticleRenderState fromParticle(
-            ElderGuardianParticle elderGuardianParticle, Camera camera, float f
+            final ElderGuardianParticle particle, final Camera camera, final float partialTickTime
         ) {
-            float g = (elderGuardianParticle.age + f) / elderGuardianParticle.lifetime;
-            float h = 0.05F + 0.5F * Mth.sin(g * (float) Math.PI);
-            int i = ARGB.colorFromFloat(h, 1.0F, 1.0F, 1.0F);
+            float ageScale = (particle.age + partialTickTime) / particle.lifetime;
+            float alpha = 0.05F + 0.5F * Mth.sin(ageScale * (float) Math.PI);
+            int color = ARGB.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F);
             PoseStack poseStack = new PoseStack();
             poseStack.pushPose();
             poseStack.mulPose(camera.rotation());
-            poseStack.mulPose(Axis.XP.rotationDegrees(60.0F - 150.0F * g));
-            float j = 0.42553192F;
+            poseStack.mulPose(Axis.XP.rotationDegrees(60.0F - 150.0F * ageScale));
+            float scale = 0.42553192F;
             poseStack.scale(0.42553192F, -0.42553192F, -0.42553192F);
             poseStack.translate(0.0F, -0.56F, 3.5F);
-            return new ElderGuardianParticleGroup.ElderGuardianParticleRenderState(elderGuardianParticle.model, poseStack, elderGuardianParticle.renderType, i);
+            return new ElderGuardianParticleGroup.ElderGuardianParticleRenderState(particle.model, poseStack, particle.renderType, color);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record State(List<ElderGuardianParticleGroup.ElderGuardianParticleRenderState> states) implements ParticleGroupRenderState {
+    private record State(List<ElderGuardianParticleGroup.ElderGuardianParticleRenderState> states) implements ParticleGroupRenderState {
         @Override
-        public void submit(SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-            for (ElderGuardianParticleGroup.ElderGuardianParticleRenderState elderGuardianParticleRenderState : this.states) {
+        public void submit(final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+            for (ElderGuardianParticleGroup.ElderGuardianParticleRenderState state : this.states) {
                 submitNodeCollector.submitModel(
-                    elderGuardianParticleRenderState.model,
-                    Unit.INSTANCE,
-                    elderGuardianParticleRenderState.poseStack,
-                    elderGuardianParticleRenderState.renderType,
-                    15728880,
-                    OverlayTexture.NO_OVERLAY,
-                    elderGuardianParticleRenderState.color,
-                    null,
-                    0,
-                    null
+                    state.model, Unit.INSTANCE, state.poseStack, state.renderType, 15728880, OverlayTexture.NO_OVERLAY, state.color, null, 0, null
                 );
             }
         }

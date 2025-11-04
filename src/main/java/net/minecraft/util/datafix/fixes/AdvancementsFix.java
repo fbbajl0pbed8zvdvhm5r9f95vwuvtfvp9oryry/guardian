@@ -63,8 +63,8 @@ public class AdvancementsFix extends AdvancementsRenameFix {
         .put("minecraft:recipes/transportation/golden_rail", "minecraft:recipes/transportation/powered_rail")
         .build();
 
-    public AdvancementsFix(Schema schema, boolean bl) {
-        super(schema, bl, "AdvancementsFix", string -> RENAMES.getOrDefault(string, string));
+    public AdvancementsFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "AdvancementsFix", name -> RENAMES.getOrDefault(name, name));
     }
 }
 

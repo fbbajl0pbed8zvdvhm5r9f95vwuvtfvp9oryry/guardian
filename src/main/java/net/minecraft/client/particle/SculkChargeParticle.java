@@ -10,17 +10,19 @@ import net.minecraft.util.RandomSource;
 public class SculkChargeParticle extends SingleQuadParticle {
     private final SpriteSet sprites;
 
-    SculkChargeParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, SpriteSet spriteSet) {
-        super(clientLevel, d, e, f, g, h, i, spriteSet.first());
+    private SculkChargeParticle(
+        final ClientLevel level, final double x, final double y, final double z, final double xd, final double yd, final double zd, final SpriteSet sprites
+    ) {
+        super(level, x, y, z, xd, yd, zd, sprites.first());
         this.friction = 0.96F;
-        this.sprites = spriteSet;
+        this.sprites = sprites;
         this.scale(1.5F);
         this.hasPhysics = false;
-        this.setSpriteFromAge(spriteSet);
+        this.setSpriteFromAge(sprites);
     }
 
     @Override
-    public int getLightColor(float f) {
+    public int getLightColor(final float a) {
         return 240;
     }
 
@@ -38,23 +40,23 @@ public class SculkChargeParticle extends SingleQuadParticle {
     @Environment(EnvType.CLIENT)
     public record Provider(SpriteSet sprite) implements ParticleProvider<SculkChargeParticleOptions> {
         public Particle createParticle(
-            SculkChargeParticleOptions sculkChargeParticleOptions,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SculkChargeParticleOptions options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            SculkChargeParticle sculkChargeParticle = new SculkChargeParticle(clientLevel, d, e, f, g, h, i, this.sprite);
-            sculkChargeParticle.setAlpha(1.0F);
-            sculkChargeParticle.setParticleSpeed(g, h, i);
-            sculkChargeParticle.oRoll = sculkChargeParticleOptions.roll();
-            sculkChargeParticle.roll = sculkChargeParticleOptions.roll();
-            sculkChargeParticle.setLifetime(randomSource.nextInt(12) + 8);
-            return sculkChargeParticle;
+            SculkChargeParticle particle = new SculkChargeParticle(level, x, y, z, xAux, yAux, zAux, this.sprite);
+            particle.setAlpha(1.0F);
+            particle.setParticleSpeed(xAux, yAux, zAux);
+            particle.oRoll = options.roll();
+            particle.roll = options.roll();
+            particle.setLifetime(random.nextInt(12) + 8);
+            return particle;
         }
     }
 }

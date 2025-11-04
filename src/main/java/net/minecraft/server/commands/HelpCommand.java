@@ -14,39 +14,36 @@ import net.minecraft.network.chat.Component;
 public class HelpCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.help.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
             Commands.literal("help")
-                .executes(commandContext -> {
-                    Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(commandDispatcher.getRoot(), commandContext.getSource());
+                .executes(s -> {
+                    Map<CommandNode<CommandSourceStack>, String> usage = dispatcher.getSmartUsage(dispatcher.getRoot(), s.getSource());
 
-                    for (String string : map.values()) {
-                        commandContext.getSource().sendSuccess(() -> Component.literal("/" + string), false);
+                    for (String line : usage.values()) {
+                        s.getSource().sendSuccess(() -> Component.literal("/" + line), false);
                     }
 
-                    return map.size();
+                    return usage.size();
                 })
                 .then(
                     Commands.argument("command", StringArgumentType.greedyString())
                         .executes(
-                            commandContext -> {
-                                ParseResults<CommandSourceStack> parseResults = commandDispatcher.parse(
-                                    StringArgumentType.getString(commandContext, "command"), commandContext.getSource()
-                                );
-                                if (parseResults.getContext().getNodes().isEmpty()) {
+                            s -> {
+                                ParseResults<CommandSourceStack> command = dispatcher.parse(StringArgumentType.getString(s, "command"), s.getSource());
+                                if (command.getContext().getNodes().isEmpty()) {
                                     throw ERROR_FAILED.create();
                                 }
 
-                                Map<CommandNode<CommandSourceStack>, String> map = commandDispatcher.getSmartUsage(
-                                    Iterables.getLast(parseResults.getContext().getNodes()).getNode(), commandContext.getSource()
+                                Map<CommandNode<CommandSourceStack>, String> usage = dispatcher.getSmartUsage(
+                                    Iterables.getLast(command.getContext().getNodes()).getNode(), s.getSource()
                                 );
 
-                                for (String string : map.values()) {
-                                    commandContext.getSource()
-                                        .sendSuccess(() -> Component.literal("/" + parseResults.getReader().getString() + " " + string), false);
+                                for (String line : usage.values()) {
+                                    s.getSource().sendSuccess(() -> Component.literal("/" + command.getReader().getString() + " " + line), false);
                                 }
 
-                                return map.size();
+                                return usage.size();
                             }
                         )
                 )

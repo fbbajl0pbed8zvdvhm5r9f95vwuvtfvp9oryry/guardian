@@ -18,22 +18,22 @@ import net.minecraft.util.FormattedCharSequence;
 public class ComponentRenderUtils {
     private static final FormattedCharSequence INDENT = FormattedCharSequence.codepoint(32, Style.EMPTY);
 
-    private static String stripColor(String string) {
-        return Minecraft.getInstance().options.chatColors().get() ? string : ChatFormatting.stripFormatting(string);
+    private static String stripColor(final String input) {
+        return Minecraft.getInstance().options.chatColors().get() ? input : ChatFormatting.stripFormatting(input);
     }
 
-    public static List<FormattedCharSequence> wrapComponents(FormattedText formattedText, int i, Font font) {
-        ComponentCollector componentCollector = new ComponentCollector();
-        formattedText.visit((style, string) -> {
-            componentCollector.append(FormattedText.of(stripColor(string), style));
+    public static List<FormattedCharSequence> wrapComponents(final FormattedText message, final int maxWidth, final Font font) {
+        ComponentCollector collector = new ComponentCollector();
+        message.visit((style, contents) -> {
+            collector.append(FormattedText.of(stripColor(contents), style));
             return Optional.empty();
         }, Style.EMPTY);
-        List<FormattedCharSequence> list = Lists.newArrayList();
-        font.getSplitter().splitLines(componentCollector.getResultOrEmpty(), i, Style.EMPTY, (formattedTextx, boolean_) -> {
-            FormattedCharSequence formattedCharSequence = Language.getInstance().getVisualOrder(formattedTextx);
-            list.add(boolean_ ? FormattedCharSequence.composite(INDENT, formattedCharSequence) : formattedCharSequence);
+        List<FormattedCharSequence> result = Lists.newArrayList();
+        font.getSplitter().splitLines(collector.getResultOrEmpty(), maxWidth, Style.EMPTY, (text, wrapped) -> {
+            FormattedCharSequence reorderedText = Language.getInstance().getVisualOrder(text);
+            result.add(wrapped ? FormattedCharSequence.composite(INDENT, reorderedText) : reorderedText);
         });
-        return list.isEmpty() ? Lists.newArrayList(FormattedCharSequence.EMPTY) : list;
+        return result.isEmpty() ? Lists.newArrayList(FormattedCharSequence.EMPTY) : result;
     }
 }
 

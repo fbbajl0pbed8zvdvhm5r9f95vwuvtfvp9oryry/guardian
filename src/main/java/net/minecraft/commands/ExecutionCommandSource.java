@@ -10,7 +10,7 @@ import net.minecraft.server.permissions.PermissionSetSupplier;
 import org.jspecify.annotations.Nullable;
 
 public interface ExecutionCommandSource<T extends ExecutionCommandSource<T>> extends PermissionSetSupplier {
-    T withCallback(CommandResultCallback commandResultCallback);
+    T withCallback(CommandResultCallback resultCallback);
 
     CommandResultCallback callback();
 
@@ -20,16 +20,16 @@ public interface ExecutionCommandSource<T extends ExecutionCommandSource<T>> ext
 
     CommandDispatcher<T> dispatcher();
 
-    void handleError(CommandExceptionType commandExceptionType, Message message, boolean bl, @Nullable TraceCallbacks traceCallbacks);
+    void handleError(CommandExceptionType type, Message message, boolean forked, @Nullable TraceCallbacks tracer);
 
     boolean isSilent();
 
-    default void handleError(CommandSyntaxException commandSyntaxException, boolean bl, @Nullable TraceCallbacks traceCallbacks) {
-        this.handleError(commandSyntaxException.getType(), commandSyntaxException.getRawMessage(), bl, traceCallbacks);
+    default void handleError(final CommandSyntaxException e, final boolean forked, final @Nullable TraceCallbacks tracer) {
+        this.handleError(e.getType(), e.getRawMessage(), forked, tracer);
     }
 
     static <T extends ExecutionCommandSource<T>> ResultConsumer<T> resultConsumer() {
-        return (commandContext, bl, i) -> commandContext.getSource().callback().onResult(bl, i);
+        return (context, success, result) -> context.getSource().callback().onResult(success, result);
     }
 }
 

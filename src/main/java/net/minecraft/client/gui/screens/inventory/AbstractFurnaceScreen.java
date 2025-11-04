@@ -9,31 +9,31 @@ import net.minecraft.client.gui.screens.recipebook.FurnaceRecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> extends AbstractRecipeBookScreen<T> {
-    private final ResourceLocation texture;
-    private final ResourceLocation litProgressSprite;
-    private final ResourceLocation burnProgressSprite;
+    private final Identifier texture;
+    private final Identifier litProgressSprite;
+    private final Identifier burnProgressSprite;
 
     public AbstractFurnaceScreen(
-        T abstractFurnaceMenu,
-        Inventory inventory,
-        Component component,
-        Component component2,
-        ResourceLocation resourceLocation,
-        ResourceLocation resourceLocation2,
-        ResourceLocation resourceLocation3,
-        List<RecipeBookComponent.TabInfo> list
+        final T menu,
+        final Inventory inventory,
+        final Component title,
+        final Component recipeFilterName,
+        final Identifier texture,
+        final Identifier litProgressSprite,
+        final Identifier burnProgressSprite,
+        final List<RecipeBookComponent.TabInfo> tabInfos
     ) {
-        super(abstractFurnaceMenu, new FurnaceRecipeBookComponent(abstractFurnaceMenu, component2, list), inventory, component);
-        this.texture = resourceLocation;
-        this.litProgressSprite = resourceLocation2;
-        this.burnProgressSprite = resourceLocation3;
+        super(menu, new FurnaceRecipeBookComponent(menu, recipeFilterName, tabInfos), inventory, title);
+        this.texture = texture;
+        this.litProgressSprite = litProgressSprite;
+        this.burnProgressSprite = burnProgressSprite;
     }
 
     @Override
@@ -48,19 +48,30 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
     }
 
     @Override
-    protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
-        int k = this.leftPos;
-        int l = this.topPos;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+    protected void renderBg(final GuiGraphics graphics, final float a, final int xm, final int ym) {
+        int xo = this.leftPos;
+        int yo = this.topPos;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, this.texture, xo, yo, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         if (this.menu.isLit()) {
-            int m = 14;
-            int n = Mth.ceil(this.menu.getLitProgress() * 13.0F) + 1;
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.litProgressSprite, 14, 14, 0, 14 - n, k + 56, l + 36 + 14 - n, 14, n);
+            int litSpriteHeight = 14;
+            int litProgressHeight = Mth.ceil(this.menu.getLitProgress() * 13.0F) + 1;
+            graphics.blitSprite(
+                RenderPipelines.GUI_TEXTURED,
+                this.litProgressSprite,
+                14,
+                14,
+                0,
+                14 - litProgressHeight,
+                xo + 56,
+                yo + 36 + 14 - litProgressHeight,
+                14,
+                litProgressHeight
+            );
         }
 
-        int o = 24;
-        int p = Mth.ceil(this.menu.getBurnProgress() * 24.0F);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.burnProgressSprite, 24, 16, 0, 0, k + 79, l + 34, p, 16);
+        int burnSpriteWidth = 24;
+        int burnProgressWidth = Mth.ceil(this.menu.getBurnProgress() * 24.0F);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.burnProgressSprite, 24, 16, 0, 0, xo + 79, yo + 34, burnProgressWidth, 16);
     }
 }
 

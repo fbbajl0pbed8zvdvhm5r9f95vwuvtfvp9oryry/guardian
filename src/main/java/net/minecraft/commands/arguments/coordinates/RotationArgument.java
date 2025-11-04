@@ -18,23 +18,23 @@ public class RotationArgument implements ArgumentType<Coordinates> {
         return new RotationArgument();
     }
 
-    public static Coordinates getRotation(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Coordinates.class);
+    public static Coordinates getRotation(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Coordinates.class);
     }
 
-    public Coordinates parse(StringReader stringReader) throws CommandSyntaxException {
-        int i = stringReader.getCursor();
-        if (!stringReader.canRead()) {
-            throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+    public Coordinates parse(final StringReader reader) throws CommandSyntaxException {
+        int start = reader.getCursor();
+        if (!reader.canRead()) {
+            throw ERROR_NOT_COMPLETE.createWithContext(reader);
         } else {
-            WorldCoordinate worldCoordinate = WorldCoordinate.parseDouble(stringReader, false);
-            if (stringReader.canRead() && stringReader.peek() == ' ') {
-                stringReader.skip();
-                WorldCoordinate worldCoordinate2 = WorldCoordinate.parseDouble(stringReader, false);
-                return new WorldCoordinates(worldCoordinate2, worldCoordinate, new WorldCoordinate(true, 0.0));
+            WorldCoordinate y = WorldCoordinate.parseDouble(reader, false);
+            if (reader.canRead() && reader.peek() == ' ') {
+                reader.skip();
+                WorldCoordinate x = WorldCoordinate.parseDouble(reader, false);
+                return new WorldCoordinates(x, y, new WorldCoordinate(true, 0.0));
             } else {
-                stringReader.setCursor(i);
-                throw ERROR_NOT_COMPLETE.createWithContext(stringReader);
+                reader.setCursor(start);
+                throw ERROR_NOT_COMPLETE.createWithContext(reader);
             }
         }
     }

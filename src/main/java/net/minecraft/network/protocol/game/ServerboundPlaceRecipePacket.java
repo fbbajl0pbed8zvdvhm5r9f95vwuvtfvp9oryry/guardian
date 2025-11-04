@@ -23,8 +23,8 @@ public record ServerboundPlaceRecipePacket(int containerId, RecipeDisplayId reci
         return GamePacketTypes.SERVERBOUND_PLACE_RECIPE;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handlePlaceRecipe(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handlePlaceRecipe(this);
     }
 }
 

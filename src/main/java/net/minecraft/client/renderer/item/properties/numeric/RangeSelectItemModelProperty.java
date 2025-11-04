@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface RangeSelectItemModelProperty {
-    float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i);
+    float get(ItemStack itemStack, @Nullable ClientLevel level, @Nullable ItemOwner owner, int seed);
 
     MapCodec<? extends RangeSelectItemModelProperty> type();
 }

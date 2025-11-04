@@ -13,17 +13,14 @@ public interface DensityFunction {
     Codec<DensityFunction> DIRECT_CODEC = DensityFunctions.DIRECT_CODEC;
     Codec<Holder<DensityFunction>> CODEC = RegistryFileCodec.create(Registries.DENSITY_FUNCTION, DIRECT_CODEC);
     Codec<DensityFunction> HOLDER_HELPER_CODEC = CODEC.xmap(
-        DensityFunctions.HolderHolder::new,
-        densityFunction -> densityFunction instanceof DensityFunctions.HolderHolder holderHolder
-            ? holderHolder.function()
-            : new Holder.Direct<>(densityFunction)
+        DensityFunctions.HolderHolder::new, value -> value instanceof DensityFunctions.HolderHolder holder ? holder.function() : new Holder.Direct<>(value)
     );
 
-    double compute(DensityFunction.FunctionContext functionContext);
+    double compute(final DensityFunction.FunctionContext context);
 
-    void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider);
+    void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider);
 
-    DensityFunction mapAll(DensityFunction.Visitor visitor);
+    DensityFunction mapAll(final DensityFunction.Visitor visitor);
 
     double minValue();
 
@@ -31,8 +28,8 @@ public interface DensityFunction {
 
     KeyDispatchDataCodec<? extends DensityFunction> codec();
 
-    default DensityFunction clamp(double d, double e) {
-        return new DensityFunctions.Clamp(this, d, e);
+    default DensityFunction clamp(final double min, final double max) {
+        return new DensityFunctions.Clamp(this, min, max);
     }
 
     default DensityFunction abs() {
@@ -64,9 +61,9 @@ public interface DensityFunction {
     }
 
     interface ContextProvider {
-        DensityFunction.FunctionContext forIndex(int i);
+        DensityFunction.FunctionContext forIndex(int index);
 
-        void fillAllDirectly(double[] ds, DensityFunction densityFunction);
+        void fillAllDirectly(double[] output, DensityFunction function);
     }
 
     interface FunctionContext {
@@ -83,14 +80,14 @@ public interface DensityFunction {
 
     record NoiseHolder(Holder<NormalNoise.NoiseParameters> noiseData, @Nullable NormalNoise noise) {
         public static final Codec<DensityFunction.NoiseHolder> CODEC = NormalNoise.NoiseParameters.CODEC
-            .xmap(holder -> new DensityFunction.NoiseHolder((Holder<NormalNoise.NoiseParameters>)holder, null), DensityFunction.NoiseHolder::noiseData);
+            .xmap(data -> new DensityFunction.NoiseHolder((Holder<NormalNoise.NoiseParameters>)data, null), DensityFunction.NoiseHolder::noiseData);
 
-        public NoiseHolder(Holder<NormalNoise.NoiseParameters> holder) {
-            this(holder, null);
+        public NoiseHolder(final Holder<NormalNoise.NoiseParameters> noiseData) {
+            this(noiseData, null);
         }
 
-        public double getValue(double d, double e, double f) {
-            return this.noise == null ? 0.0 : this.noise.getValue(d, e, f);
+        public double getValue(final double x, final double y, final double z) {
+            return this.noise == null ? 0.0 : this.noise.getValue(x, y, z);
         }
 
         public double maxValue() {
@@ -100,12 +97,12 @@ public interface DensityFunction {
 
     interface SimpleFunction extends DensityFunction {
         @Override
-        default void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
-            contextProvider.fillAllDirectly(ds, this);
+        default void fillArray(final double[] output, final DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(output, this);
         }
 
         @Override
-        default DensityFunction mapAll(DensityFunction.Visitor visitor) {
+        default DensityFunction mapAll(final DensityFunction.Visitor visitor) {
             return visitor.apply(this);
         }
     }
@@ -114,10 +111,10 @@ public interface DensityFunction {
     }
 
     interface Visitor {
-        DensityFunction apply(DensityFunction densityFunction);
+        DensityFunction apply(DensityFunction input);
 
-        default DensityFunction.NoiseHolder visitNoise(DensityFunction.NoiseHolder noiseHolder) {
-            return noiseHolder;
+        default DensityFunction.NoiseHolder visitNoise(final DensityFunction.NoiseHolder noise) {
+            return noise;
         }
     }
 }

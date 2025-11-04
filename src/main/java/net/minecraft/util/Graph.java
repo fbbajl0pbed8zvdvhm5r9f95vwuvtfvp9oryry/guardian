@@ -9,26 +9,28 @@ public final class Graph {
     private Graph() {
     }
 
-    public static <T> boolean depthFirstSearch(Map<T, Set<T>> map, Set<T> set, Set<T> set2, Consumer<T> consumer, T object) {
-        if (set.contains(object)) {
+    public static <T> boolean depthFirstSearch(
+        final Map<T, Set<T>> edges, final Set<T> discovered, final Set<T> currentlyVisiting, final Consumer<T> reverseTopologicalOrder, final T current
+    ) {
+        if (discovered.contains(current)) {
             return false;
         }
 
-        if (set2.contains(object)) {
+        if (currentlyVisiting.contains(current)) {
             return true;
         }
 
-        set2.add(object);
+        currentlyVisiting.add(current);
 
-        for (T object2 : map.getOrDefault(object, ImmutableSet.of())) {
-            if (depthFirstSearch(map, set, set2, consumer, object2)) {
+        for (T next : edges.getOrDefault(current, ImmutableSet.of())) {
+            if (depthFirstSearch(edges, discovered, currentlyVisiting, reverseTopologicalOrder, next)) {
                 return true;
             }
         }
 
-        set2.remove(object);
-        set.add(object);
-        consumer.accept(object);
+        currentlyVisiting.remove(current);
+        discovered.add(current);
+        reverseTopologicalOrder.accept(current);
         return false;
     }
 }

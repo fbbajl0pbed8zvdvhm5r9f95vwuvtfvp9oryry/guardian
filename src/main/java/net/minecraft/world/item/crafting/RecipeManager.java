@@ -21,8 +21,8 @@ import java.util.stream.Collectors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -62,34 +62,34 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
     private List<RecipeManager.ServerDisplayInfo> allDisplays = List.of();
     private Map<ResourceKey<Recipe<?>>, List<RecipeManager.ServerDisplayInfo>> recipeToDisplay = Map.of();
 
-    public RecipeManager(HolderLookup.Provider provider) {
-        this.registries = provider;
+    public RecipeManager(final HolderLookup.Provider registries) {
+        this.registries = registries;
     }
 
-    protected RecipeMap prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        SortedMap<ResourceLocation, Recipe<?>> sortedMap = new TreeMap<>();
+    protected RecipeMap prepare(final ResourceManager manager, final ProfilerFiller profiler) {
+        SortedMap<Identifier, Recipe<?>> recipes = new TreeMap<>();
         SimpleJsonResourceReloadListener.scanDirectory(
-            resourceManager, RECIPE_LISTER, this.registries.createSerializationContext(JsonOps.INSTANCE), Recipe.CODEC, sortedMap
+            manager, RECIPE_LISTER, this.registries.createSerializationContext(JsonOps.INSTANCE), Recipe.CODEC, recipes
         );
-        List<RecipeHolder<?>> list = new ArrayList<>(sortedMap.size());
-        sortedMap.forEach((resourceLocation, recipe) -> {
-            ResourceKey<Recipe<?>> resourceKey = ResourceKey.create(Registries.RECIPE, resourceLocation);
-            RecipeHolder<?> recipeHolder = new RecipeHolder<>(resourceKey, recipe);
-            list.add(recipeHolder);
+        List<RecipeHolder<?>> recipeHolders = new ArrayList<>(recipes.size());
+        recipes.forEach((id, recipe) -> {
+            ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, id);
+            RecipeHolder<?> holder = new RecipeHolder<>(key, recipe);
+            recipeHolders.add(holder);
         });
-        return RecipeMap.create(list);
+        return RecipeMap.create(recipeHolders);
     }
 
-    protected void apply(RecipeMap recipeMap, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        this.recipes = recipeMap;
-        LOGGER.info("Loaded {} recipes", recipeMap.values().size());
+    protected void apply(final RecipeMap recipes, final ResourceManager manager, final ProfilerFiller profiler) {
+        this.recipes = recipes;
+        LOGGER.info("Loaded {} recipes", recipes.values().size());
     }
 
-    public void finalizeRecipeLoading(FeatureFlagSet featureFlagSet) {
-        List<SelectableRecipe.SingleInputEntry<StonecutterRecipe>> list = new ArrayList<>();
-        List<RecipeManager.IngredientCollector> list2 = RECIPE_PROPERTY_SETS.entrySet()
+    public void finalizeRecipeLoading(final FeatureFlagSet enabledFlags) {
+        List<SelectableRecipe.SingleInputEntry<StonecutterRecipe>> stonecutterRecipes = new ArrayList<>();
+        List<RecipeManager.IngredientCollector> propertySetCollectors = RECIPE_PROPERTY_SETS.entrySet()
             .stream()
-            .map(entry -> new RecipeManager.IngredientCollector(entry.getKey(), entry.getValue()))
+            .map(e -> new RecipeManager.IngredientCollector(e.getKey(), e.getValue()))
             .toList();
         this.recipes
             .values()
@@ -97,15 +97,15 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
                 recipeHolder -> {
                     Recipe<?> recipe = recipeHolder.value();
                     if (!recipe.isSpecial() && recipe.placementInfo().isImpossibleToPlace()) {
-                        LOGGER.warn("Recipe {} can't be placed due to empty ingredients and will be ignored", recipeHolder.id().location());
+                        LOGGER.warn("Recipe {} can't be placed due to empty ingredients and will be ignored", recipeHolder.id().identifier());
                     } else {
-                        list2.forEach(ingredientCollector -> ingredientCollector.accept(recipe));
+                        propertySetCollectors.forEach(c -> c.accept(recipe));
                         if (recipe instanceof StonecutterRecipe stonecutterRecipe) {
-                            RecipeHolder<StonecutterRecipe> recipeHolder2 = (RecipeHolder<StonecutterRecipe>)recipeHolder;
-                            if (isIngredientEnabled(featureFlagSet, stonecutterRecipe.input()) && stonecutterRecipe.resultDisplay().isEnabled(featureFlagSet)) {
-                                list.add(
+                            RecipeHolder<StonecutterRecipe> castHolder = (RecipeHolder<StonecutterRecipe>)recipeHolder;
+                            if (isIngredientEnabled(enabledFlags, stonecutterRecipe.input()) && stonecutterRecipe.resultDisplay().isEnabled(enabledFlags)) {
+                                stonecutterRecipes.add(
                                     new SelectableRecipe.SingleInputEntry<>(
-                                        stonecutterRecipe.input(), new SelectableRecipe<>(stonecutterRecipe.resultDisplay(), Optional.of(recipeHolder2))
+                                        stonecutterRecipe.input(), new SelectableRecipe<>(stonecutterRecipe.resultDisplay(), Optional.of(castHolder))
                                     )
                                 );
                             }
@@ -113,54 +113,45 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
                     }
                 }
             );
-        this.propertySets = list2.stream()
-            .collect(
-                Collectors.toUnmodifiableMap(
-                    ingredientCollector -> ingredientCollector.key, ingredientCollector -> ingredientCollector.asPropertySet(featureFlagSet)
-                )
-            );
-        this.stonecutterRecipes = new SelectableRecipe.SingleInputSet<>(list);
-        this.allDisplays = unpackRecipeInfo(this.recipes.values(), featureFlagSet);
-        this.recipeToDisplay = this.allDisplays
-            .stream()
-            .collect(Collectors.groupingBy(serverDisplayInfo -> serverDisplayInfo.parent.id(), IdentityHashMap::new, Collectors.toList()));
+        this.propertySets = propertySetCollectors.stream().collect(Collectors.toUnmodifiableMap(c -> c.key, c -> c.asPropertySet(enabledFlags)));
+        this.stonecutterRecipes = new SelectableRecipe.SingleInputSet<>(stonecutterRecipes);
+        this.allDisplays = unpackRecipeInfo(this.recipes.values(), enabledFlags);
+        this.recipeToDisplay = this.allDisplays.stream().collect(Collectors.groupingBy(r -> r.parent.id(), IdentityHashMap::new, Collectors.toList()));
     }
 
-    static List<Ingredient> filterDisabled(FeatureFlagSet featureFlagSet, List<Ingredient> list) {
-        list.removeIf(ingredient -> !isIngredientEnabled(featureFlagSet, ingredient));
-        return list;
+    private static List<Ingredient> filterDisabled(final FeatureFlagSet enabledFlags, final List<Ingredient> ingredients) {
+        ingredients.removeIf(e -> !isIngredientEnabled(enabledFlags, e));
+        return ingredients;
     }
 
-    private static boolean isIngredientEnabled(FeatureFlagSet featureFlagSet, Ingredient ingredient) {
-        return ingredient.items().allMatch(holder -> holder.value().isEnabled(featureFlagSet));
+    private static boolean isIngredientEnabled(final FeatureFlagSet enabledFlags, final Ingredient ingredient) {
+        return ingredient.items().allMatch(i -> i.value().isEnabled(enabledFlags));
     }
 
     public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(
-        RecipeType<T> recipeType, I recipeInput, Level level, @Nullable ResourceKey<Recipe<?>> resourceKey
+        final RecipeType<T> type, final I input, final Level level, final @Nullable ResourceKey<Recipe<?>> recipeHint
     ) {
-        RecipeHolder<T> recipeHolder = resourceKey != null ? this.byKeyTyped(recipeType, resourceKey) : null;
-        return this.getRecipeFor(recipeType, recipeInput, level, recipeHolder);
+        RecipeHolder<T> hintedRecipe = recipeHint != null ? this.byKeyTyped(type, recipeHint) : null;
+        return this.getRecipeFor(type, input, level, hintedRecipe);
     }
 
     public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(
-        RecipeType<T> recipeType, I recipeInput, Level level, @Nullable RecipeHolder<T> recipeHolder
+        final RecipeType<T> type, final I input, final Level level, final @Nullable RecipeHolder<T> recipeHint
     ) {
-        return recipeHolder != null && recipeHolder.value().matches(recipeInput, level)
-            ? Optional.of(recipeHolder)
-            : this.getRecipeFor(recipeType, recipeInput, level);
+        return recipeHint != null && recipeHint.value().matches(input, level) ? Optional.of(recipeHint) : this.getRecipeFor(type, input, level);
     }
 
-    public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(RecipeType<T> recipeType, I recipeInput, Level level) {
-        return this.recipes.getRecipesFor(recipeType, recipeInput, level).findFirst();
+    public <I extends RecipeInput, T extends Recipe<I>> Optional<RecipeHolder<T>> getRecipeFor(final RecipeType<T> type, final I input, final Level level) {
+        return this.recipes.getRecipesFor(type, input, level).findFirst();
     }
 
-    public Optional<RecipeHolder<?>> byKey(ResourceKey<Recipe<?>> resourceKey) {
-        return Optional.ofNullable(this.recipes.byKey(resourceKey));
+    public Optional<RecipeHolder<?>> byKey(final ResourceKey<Recipe<?>> recipeId) {
+        return Optional.ofNullable(this.recipes.byKey(recipeId));
     }
 
-    private <T extends Recipe<?>> @Nullable RecipeHolder<T> byKeyTyped(RecipeType<T> recipeType, ResourceKey<Recipe<?>> resourceKey) {
-        RecipeHolder<?> recipeHolder = this.recipes.byKey(resourceKey);
-        return (RecipeHolder<T>)(recipeHolder != null && recipeHolder.value().getType().equals(recipeType) ? recipeHolder : null);
+    private <T extends Recipe<?>> @Nullable RecipeHolder<T> byKeyTyped(final RecipeType<T> type, final ResourceKey<Recipe<?>> recipeId) {
+        RecipeHolder<?> recipe = this.recipes.byKey(recipeId);
+        return (RecipeHolder<T>)(recipe != null && recipe.value().getType().equals(type) ? recipe : null);
     }
 
     public Map<ResourceKey<RecipePropertySet>, RecipePropertySet> getSynchronizedItemProperties() {
@@ -172,8 +163,8 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
     }
 
     @Override
-    public RecipePropertySet propertySet(ResourceKey<RecipePropertySet> resourceKey) {
-        return this.propertySets.getOrDefault(resourceKey, RecipePropertySet.EMPTY);
+    public RecipePropertySet propertySet(final ResourceKey<RecipePropertySet> id) {
+        return this.propertySets.getOrDefault(id, RecipePropertySet.EMPTY);
     }
 
     @Override
@@ -185,36 +176,36 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         return this.recipes.values();
     }
 
-    public RecipeManager.@Nullable ServerDisplayInfo getRecipeFromDisplay(RecipeDisplayId recipeDisplayId) {
-        int i = recipeDisplayId.index();
-        return i >= 0 && i < this.allDisplays.size() ? this.allDisplays.get(i) : null;
+    public RecipeManager.@Nullable ServerDisplayInfo getRecipeFromDisplay(final RecipeDisplayId id) {
+        int index = id.index();
+        return index >= 0 && index < this.allDisplays.size() ? this.allDisplays.get(index) : null;
     }
 
-    public void listDisplaysForRecipe(ResourceKey<Recipe<?>> resourceKey, Consumer<RecipeDisplayEntry> consumer) {
-        List<RecipeManager.ServerDisplayInfo> list = this.recipeToDisplay.get(resourceKey);
-        if (list != null) {
-            list.forEach(serverDisplayInfo -> consumer.accept(serverDisplayInfo.display));
+    public void listDisplaysForRecipe(final ResourceKey<Recipe<?>> id, final Consumer<RecipeDisplayEntry> output) {
+        List<RecipeManager.ServerDisplayInfo> recipes = this.recipeToDisplay.get(id);
+        if (recipes != null) {
+            recipes.forEach(e -> output.accept(e.display));
         }
     }
 
     @VisibleForTesting
-    protected static RecipeHolder<?> fromJson(ResourceKey<Recipe<?>> resourceKey, JsonObject jsonObject, HolderLookup.Provider provider) {
-        Recipe<?> recipe = Recipe.CODEC.parse(provider.createSerializationContext(JsonOps.INSTANCE), jsonObject).getOrThrow(JsonParseException::new);
-        return new RecipeHolder<>(resourceKey, recipe);
+    protected static RecipeHolder<?> fromJson(final ResourceKey<Recipe<?>> id, final JsonObject object, final HolderLookup.Provider registries) {
+        Recipe<?> recipe = Recipe.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), object).getOrThrow(JsonParseException::new);
+        return new RecipeHolder<>(id, recipe);
     }
 
-    public static <I extends RecipeInput, T extends Recipe<I>> RecipeManager.CachedCheck<I, T> createCheck(final RecipeType<T> recipeType) {
+    public static <I extends RecipeInput, T extends Recipe<I>> RecipeManager.CachedCheck<I, T> createCheck(final RecipeType<T> type) {
         return new RecipeManager.CachedCheck<I, T>() {
             private @Nullable ResourceKey<Recipe<?>> lastRecipe;
 
             @Override
-            public Optional<RecipeHolder<T>> getRecipeFor(I recipeInput, ServerLevel serverLevel) {
-                RecipeManager recipeManager = serverLevel.recipeAccess();
-                Optional<RecipeHolder<T>> optional = recipeManager.getRecipeFor(recipeType, recipeInput, serverLevel, this.lastRecipe);
-                if (optional.isPresent()) {
-                    RecipeHolder<T> recipeHolder = optional.get();
-                    this.lastRecipe = recipeHolder.id();
-                    return Optional.of(recipeHolder);
+            public Optional<RecipeHolder<T>> getRecipeFor(final I input, final ServerLevel level) {
+                RecipeManager recipeManager = level.recipeAccess();
+                Optional<RecipeHolder<T>> result = recipeManager.getRecipeFor(type, input, level, this.lastRecipe);
+                if (result.isPresent()) {
+                    RecipeHolder<T> unpackedResult = result.get();
+                    this.lastRecipe = unpackedResult.id();
+                    return Optional.of(unpackedResult);
                 } else {
                     return Optional.empty();
                 }
@@ -222,67 +213,65 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
         };
     }
 
-    private static List<RecipeManager.ServerDisplayInfo> unpackRecipeInfo(Iterable<RecipeHolder<?>> iterable, FeatureFlagSet featureFlagSet) {
-        List<RecipeManager.ServerDisplayInfo> list = new ArrayList<>();
-        Object2IntMap<String> object2IntMap = new Object2IntOpenHashMap<>();
+    private static List<RecipeManager.ServerDisplayInfo> unpackRecipeInfo(final Iterable<RecipeHolder<?>> recipes, final FeatureFlagSet enabledFeatures) {
+        List<RecipeManager.ServerDisplayInfo> result = new ArrayList<>();
+        Object2IntMap<String> recipeGroups = new Object2IntOpenHashMap<>();
 
-        for (RecipeHolder<?> recipeHolder : iterable) {
+        for (RecipeHolder<?> recipeHolder : recipes) {
             Recipe<?> recipe = recipeHolder.value();
-            OptionalInt optionalInt;
+            OptionalInt groupId;
             if (recipe.group().isEmpty()) {
-                optionalInt = OptionalInt.empty();
+                groupId = OptionalInt.empty();
             } else {
-                optionalInt = OptionalInt.of(object2IntMap.computeIfAbsent(recipe.group(), object -> object2IntMap.size()));
+                groupId = OptionalInt.of(recipeGroups.computeIfAbsent(recipe.group(), idx -> recipeGroups.size()));
             }
 
-            Optional<List<Ingredient>> optional;
+            Optional<List<Ingredient>> placementCheck;
             if (recipe.isSpecial()) {
-                optional = Optional.empty();
+                placementCheck = Optional.empty();
             } else {
-                optional = Optional.of(recipe.placementInfo().ingredients());
+                placementCheck = Optional.of(recipe.placementInfo().ingredients());
             }
 
             for (RecipeDisplay recipeDisplay : recipe.display()) {
-                if (recipeDisplay.isEnabled(featureFlagSet)) {
-                    int i = list.size();
-                    RecipeDisplayId recipeDisplayId = new RecipeDisplayId(i);
-                    RecipeDisplayEntry recipeDisplayEntry = new RecipeDisplayEntry(
-                        recipeDisplayId, recipeDisplay, optionalInt, recipe.recipeBookCategory(), optional
-                    );
-                    list.add(new RecipeManager.ServerDisplayInfo(recipeDisplayEntry, recipeHolder));
+                if (recipeDisplay.isEnabled(enabledFeatures)) {
+                    int nextDisplayId = result.size();
+                    RecipeDisplayId id = new RecipeDisplayId(nextDisplayId);
+                    RecipeDisplayEntry entry = new RecipeDisplayEntry(id, recipeDisplay, groupId, recipe.recipeBookCategory(), placementCheck);
+                    result.add(new RecipeManager.ServerDisplayInfo(entry, recipeHolder));
                 }
             }
         }
 
-        return list;
+        return result;
     }
 
-    private static RecipeManager.IngredientExtractor forSingleInput(RecipeType<? extends SingleItemRecipe> recipeType) {
-        return recipe -> recipe.getType() == recipeType && recipe instanceof SingleItemRecipe singleItemRecipe
+    private static RecipeManager.IngredientExtractor forSingleInput(final RecipeType<? extends SingleItemRecipe> type) {
+        return recipe -> recipe.getType() == type && recipe instanceof SingleItemRecipe singleItemRecipe
             ? Optional.of(singleItemRecipe.input())
             : Optional.empty();
     }
 
     public interface CachedCheck<I extends RecipeInput, T extends Recipe<I>> {
-        Optional<RecipeHolder<T>> getRecipeFor(I recipeInput, ServerLevel serverLevel);
+        Optional<RecipeHolder<T>> getRecipeFor(I input, ServerLevel level);
     }
 
     public static class IngredientCollector implements Consumer<Recipe<?>> {
-        final ResourceKey<RecipePropertySet> key;
+        private final ResourceKey<RecipePropertySet> key;
         private final RecipeManager.IngredientExtractor extractor;
         private final List<Ingredient> ingredients = new ArrayList<>();
 
-        protected IngredientCollector(ResourceKey<RecipePropertySet> resourceKey, RecipeManager.IngredientExtractor ingredientExtractor) {
-            this.key = resourceKey;
-            this.extractor = ingredientExtractor;
+        protected IngredientCollector(final ResourceKey<RecipePropertySet> key, final RecipeManager.IngredientExtractor extractor) {
+            this.key = key;
+            this.extractor = extractor;
         }
 
-        public void accept(Recipe<?> recipe) {
+        public void accept(final Recipe<?> recipe) {
             this.extractor.apply(recipe).ifPresent(this.ingredients::add);
         }
 
-        public RecipePropertySet asPropertySet(FeatureFlagSet featureFlagSet) {
-            return RecipePropertySet.create(RecipeManager.filterDisabled(featureFlagSet, this.ingredients));
+        public RecipePropertySet asPropertySet(final FeatureFlagSet enabledFeatures) {
+            return RecipePropertySet.create(RecipeManager.filterDisabled(enabledFeatures, this.ingredients));
         }
     }
 

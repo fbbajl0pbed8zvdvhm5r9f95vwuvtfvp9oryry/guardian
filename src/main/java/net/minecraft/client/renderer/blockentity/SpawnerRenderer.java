@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity, SpawnerRenderState> {
     private final EntityRenderDispatcher entityRenderer;
 
-    public SpawnerRenderer(BlockEntityRendererProvider.Context context) {
+    public SpawnerRenderer(final BlockEntityRendererProvider.Context context) {
         this.entityRenderer = context.entityRenderer();
     }
 
@@ -29,50 +29,42 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity, 
     }
 
     public void extractRenderState(
-        SpawnerBlockEntity spawnerBlockEntity,
-        SpawnerRenderState spawnerRenderState,
-        float f,
-        Vec3 vec3,
-        ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final SpawnerBlockEntity blockEntity,
+        final SpawnerRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(spawnerBlockEntity, spawnerRenderState, f, vec3, crumblingOverlay);
-        if (spawnerBlockEntity.getLevel() != null) {
-            BaseSpawner baseSpawner = spawnerBlockEntity.getSpawner();
-            Entity entity = baseSpawner.getOrCreateDisplayEntity(spawnerBlockEntity.getLevel(), spawnerBlockEntity.getBlockPos());
-            TrialSpawnerRenderer.extractSpawnerData(spawnerRenderState, f, entity, this.entityRenderer, baseSpawner.getOSpin(), baseSpawner.getSpin());
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        if (blockEntity.getLevel() != null) {
+            BaseSpawner spawner = blockEntity.getSpawner();
+            Entity displayEntity = spawner.getOrCreateDisplayEntity(blockEntity.getLevel(), blockEntity.getBlockPos());
+            TrialSpawnerRenderer.extractSpawnerData(state, partialTicks, displayEntity, this.entityRenderer, spawner.getOSpin(), spawner.getSpin());
         }
     }
 
-    public void submit(SpawnerRenderState spawnerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
-        if (spawnerRenderState.displayEntity != null) {
-            submitEntityInSpawner(
-                poseStack,
-                submitNodeCollector,
-                spawnerRenderState.displayEntity,
-                this.entityRenderer,
-                spawnerRenderState.spin,
-                spawnerRenderState.scale,
-                cameraRenderState
-            );
+    public void submit(final SpawnerRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
+        if (state.displayEntity != null) {
+            submitEntityInSpawner(poseStack, submitNodeCollector, state.displayEntity, this.entityRenderer, state.spin, state.scale, camera);
         }
     }
 
     public static void submitEntityInSpawner(
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        EntityRenderState entityRenderState,
-        EntityRenderDispatcher entityRenderDispatcher,
-        float f,
-        float g,
-        CameraRenderState cameraRenderState
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final EntityRenderState displayEntity,
+        final EntityRenderDispatcher entityRenderer,
+        final float spin,
+        final float scale,
+        final CameraRenderState camera
     ) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.4F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(f));
+        poseStack.mulPose(Axis.YP.rotationDegrees(spin));
         poseStack.translate(0.0F, -0.2F, 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
-        poseStack.scale(g, g, g);
-        entityRenderDispatcher.submit(entityRenderState, cameraRenderState, 0.0, 0.0, 0.0, poseStack, submitNodeCollector);
+        poseStack.scale(scale, scale, scale);
+        entityRenderer.submit(displayEntity, camera, 0.0, 0.0, 0.0, poseStack, submitNodeCollector);
         poseStack.popPose();
     }
 }

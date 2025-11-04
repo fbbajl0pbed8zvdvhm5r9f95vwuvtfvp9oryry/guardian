@@ -34,85 +34,85 @@ public class FrogModel extends EntityModel<FrogRenderState> {
     private final KeyframeAnimation walkAnimation;
     private final KeyframeAnimation idleWaterAnimation;
 
-    public FrogModel(ModelPart modelPart) {
-        super(modelPart.getChild("root"));
-        this.jumpAnimation = FrogAnimation.FROG_JUMP.bake(modelPart);
-        this.croakAnimation = FrogAnimation.FROG_CROAK.bake(modelPart);
-        this.tongueAnimation = FrogAnimation.FROG_TONGUE.bake(modelPart);
-        this.swimAnimation = FrogAnimation.FROG_SWIM.bake(modelPart);
-        this.walkAnimation = FrogAnimation.FROG_WALK.bake(modelPart);
-        this.idleWaterAnimation = FrogAnimation.FROG_IDLE_WATER.bake(modelPart);
+    public FrogModel(final ModelPart root) {
+        super(root.getChild("root"));
+        this.jumpAnimation = FrogAnimation.FROG_JUMP.bake(root);
+        this.croakAnimation = FrogAnimation.FROG_CROAK.bake(root);
+        this.tongueAnimation = FrogAnimation.FROG_TONGUE.bake(root);
+        this.swimAnimation = FrogAnimation.FROG_SWIM.bake(root);
+        this.walkAnimation = FrogAnimation.FROG_WALK.bake(root);
+        this.idleWaterAnimation = FrogAnimation.FROG_IDLE_WATER.bake(root);
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
-        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild(
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition modelRoot = root.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
+        PartDefinition body = modelRoot.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(3, 1).addBox(-3.5F, -2.0F, -8.0F, 7.0F, 3.0F, 9.0F).texOffs(23, 22).addBox(-3.5F, -1.0F, -8.0F, 7.0F, 0.0F, 9.0F),
             PartPose.offset(0.0F, -2.0F, 4.0F)
         );
-        PartDefinition partDefinition4 = partDefinition3.addOrReplaceChild(
+        PartDefinition head = body.addOrReplaceChild(
             "head",
             CubeListBuilder.create().texOffs(23, 13).addBox(-3.5F, -1.0F, -7.0F, 7.0F, 0.0F, 9.0F).texOffs(0, 13).addBox(-3.5F, -2.0F, -7.0F, 7.0F, 3.0F, 9.0F),
             PartPose.offset(0.0F, -2.0F, -1.0F)
         );
-        PartDefinition partDefinition5 = partDefinition4.addOrReplaceChild("eyes", CubeListBuilder.create(), PartPose.offset(-0.5F, 0.0F, 2.0F));
-        partDefinition5.addOrReplaceChild(
+        PartDefinition eyes = head.addOrReplaceChild("eyes", CubeListBuilder.create(), PartPose.offset(-0.5F, 0.0F, 2.0F));
+        eyes.addOrReplaceChild(
             "right_eye", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 2.0F, 3.0F), PartPose.offset(-1.5F, -3.0F, -6.5F)
         );
-        partDefinition5.addOrReplaceChild(
+        eyes.addOrReplaceChild(
             "left_eye", CubeListBuilder.create().texOffs(0, 5).addBox(-1.5F, -1.0F, -1.5F, 3.0F, 2.0F, 3.0F), PartPose.offset(2.5F, -3.0F, -6.5F)
         );
-        partDefinition3.addOrReplaceChild(
+        body.addOrReplaceChild(
             "croaking_body",
             CubeListBuilder.create().texOffs(26, 5).addBox(-3.5F, -0.1F, -2.9F, 7.0F, 2.0F, 3.0F, new CubeDeformation(-0.1F)),
             PartPose.offset(0.0F, -1.0F, -5.0F)
         );
-        PartDefinition partDefinition6 = partDefinition3.addOrReplaceChild(
+        PartDefinition tongue = body.addOrReplaceChild(
             "tongue", CubeListBuilder.create().texOffs(17, 13).addBox(-2.0F, 0.0F, -7.1F, 4.0F, 0.0F, 7.0F), PartPose.offset(0.0F, -1.01F, 1.0F)
         );
-        PartDefinition partDefinition7 = partDefinition3.addOrReplaceChild(
+        PartDefinition leftArm = body.addOrReplaceChild(
             "left_arm", CubeListBuilder.create().texOffs(0, 32).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 3.0F), PartPose.offset(4.0F, -1.0F, -6.5F)
         );
-        partDefinition7.addOrReplaceChild(
+        leftArm.addOrReplaceChild(
             "left_hand", CubeListBuilder.create().texOffs(18, 40).addBox(-4.0F, 0.01F, -4.0F, 8.0F, 0.0F, 8.0F), PartPose.offset(0.0F, 3.0F, -1.0F)
         );
-        PartDefinition partDefinition8 = partDefinition3.addOrReplaceChild(
+        PartDefinition rightArm = body.addOrReplaceChild(
             "right_arm", CubeListBuilder.create().texOffs(0, 38).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 3.0F, 3.0F), PartPose.offset(-4.0F, -1.0F, -6.5F)
         );
-        partDefinition8.addOrReplaceChild(
+        rightArm.addOrReplaceChild(
             "right_hand", CubeListBuilder.create().texOffs(2, 40).addBox(-4.0F, 0.01F, -5.0F, 8.0F, 0.0F, 8.0F), PartPose.offset(0.0F, 3.0F, 0.0F)
         );
-        PartDefinition partDefinition9 = partDefinition2.addOrReplaceChild(
+        PartDefinition leftLeg = modelRoot.addOrReplaceChild(
             "left_leg", CubeListBuilder.create().texOffs(14, 25).addBox(-1.0F, 0.0F, -2.0F, 3.0F, 3.0F, 4.0F), PartPose.offset(3.5F, -3.0F, 4.0F)
         );
-        partDefinition9.addOrReplaceChild(
+        leftLeg.addOrReplaceChild(
             "left_foot", CubeListBuilder.create().texOffs(2, 32).addBox(-4.0F, 0.01F, -4.0F, 8.0F, 0.0F, 8.0F), PartPose.offset(2.0F, 3.0F, 0.0F)
         );
-        PartDefinition partDefinition10 = partDefinition2.addOrReplaceChild(
+        PartDefinition rightLeg = modelRoot.addOrReplaceChild(
             "right_leg", CubeListBuilder.create().texOffs(0, 25).addBox(-2.0F, 0.0F, -2.0F, 3.0F, 3.0F, 4.0F), PartPose.offset(-3.5F, -3.0F, 4.0F)
         );
-        partDefinition10.addOrReplaceChild(
+        rightLeg.addOrReplaceChild(
             "right_foot", CubeListBuilder.create().texOffs(18, 32).addBox(-4.0F, 0.01F, -4.0F, 8.0F, 0.0F, 8.0F), PartPose.offset(-2.0F, 3.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 48, 48);
+        return LayerDefinition.create(mesh, 48, 48);
     }
 
-    public void setupAnim(FrogRenderState frogRenderState) {
-        super.setupAnim(frogRenderState);
-        this.jumpAnimation.apply(frogRenderState.jumpAnimationState, frogRenderState.ageInTicks);
-        this.croakAnimation.apply(frogRenderState.croakAnimationState, frogRenderState.ageInTicks);
-        this.tongueAnimation.apply(frogRenderState.tongueAnimationState, frogRenderState.ageInTicks);
-        if (frogRenderState.isSwimming) {
-            this.swimAnimation.applyWalk(frogRenderState.walkAnimationPos, frogRenderState.walkAnimationSpeed, 1.0F, 2.5F);
+    public void setupAnim(final FrogRenderState state) {
+        super.setupAnim(state);
+        this.jumpAnimation.apply(state.jumpAnimationState, state.ageInTicks);
+        this.croakAnimation.apply(state.croakAnimationState, state.ageInTicks);
+        this.tongueAnimation.apply(state.tongueAnimationState, state.ageInTicks);
+        if (state.isSwimming) {
+            this.swimAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 1.0F, 2.5F);
         } else {
-            this.walkAnimation.applyWalk(frogRenderState.walkAnimationPos, frogRenderState.walkAnimationSpeed, 1.5F, 2.5F);
+            this.walkAnimation.applyWalk(state.walkAnimationPos, state.walkAnimationSpeed, 1.5F, 2.5F);
         }
 
-        this.idleWaterAnimation.apply(frogRenderState.swimIdleAnimationState, frogRenderState.ageInTicks);
-        this.croakingBody.visible = frogRenderState.croakAnimationState.isStarted();
+        this.idleWaterAnimation.apply(state.swimIdleAnimationState, state.ageInTicks);
+        this.croakingBody.visible = state.croakAnimationState.isStarted();
     }
 }
 

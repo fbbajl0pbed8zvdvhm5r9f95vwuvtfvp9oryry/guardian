@@ -11,7 +11,7 @@ public enum ScreenDirection {
     LEFT,
     RIGHT;
 
-    private final IntComparator coordinateValueComparator = (i, j) -> i == j ? 0 : (this.isBefore(i, j) ? -1 : 1);
+    private final IntComparator coordinateValueComparator = (k1, k2) -> k1 == k2 ? 0 : (this.isBefore(k1, k2) ? -1 : 1);
 
     public ScreenAxis getAxis() {
         return switch (this) {
@@ -36,12 +36,12 @@ public enum ScreenDirection {
         };
     }
 
-    public boolean isAfter(int i, int j) {
-        return this.isPositive() ? i > j : j > i;
+    public boolean isAfter(final int a, final int b) {
+        return this.isPositive() ? a > b : b > a;
     }
 
-    public boolean isBefore(int i, int j) {
-        return this.isPositive() ? i < j : j < i;
+    public boolean isBefore(final int a, final int b) {
+        return this.isPositive() ? a < b : b < a;
     }
 
     public IntComparator coordinateValueComparator() {

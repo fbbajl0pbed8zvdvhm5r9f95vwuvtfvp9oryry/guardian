@@ -1,17 +1,17 @@
 package net.minecraft.world;
 
 public record Stopwatch(long creationTime, long accumulatedElapsedTime) {
-    public Stopwatch(long l) {
-        this(l, 0L);
+    public Stopwatch(final long creationTime) {
+        this(creationTime, 0L);
     }
 
-    public long elapsedMilliseconds(long l) {
-        long m = l - this.creationTime;
-        return this.accumulatedElapsedTime + m;
+    public long elapsedMilliseconds(final long currentTime) {
+        long timeSinceInstanceCreation = currentTime - this.creationTime;
+        return this.accumulatedElapsedTime + timeSinceInstanceCreation;
     }
 
-    public double elapsedSeconds(long l) {
-        return this.elapsedMilliseconds(l) / 1000.0;
+    public double elapsedSeconds(final long currentTime) {
+        return this.elapsedMilliseconds(currentTime) / 1000.0;
     }
 }
 

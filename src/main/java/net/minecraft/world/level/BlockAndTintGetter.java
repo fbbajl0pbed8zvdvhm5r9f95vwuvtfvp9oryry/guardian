@@ -5,22 +5,22 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 
 public interface BlockAndTintGetter extends BlockGetter {
-    float getShade(Direction direction, boolean bl);
+    float getShade(Direction direction, final boolean shade);
 
     LevelLightEngine getLightEngine();
 
-    int getBlockTint(BlockPos blockPos, ColorResolver colorResolver);
+    int getBlockTint(final BlockPos pos, final ColorResolver color);
 
-    default int getBrightness(LightLayer lightLayer, BlockPos blockPos) {
-        return this.getLightEngine().getLayerListener(lightLayer).getLightValue(blockPos);
+    default int getBrightness(final LightLayer layer, final BlockPos pos) {
+        return this.getLightEngine().getLayerListener(layer).getLightValue(pos);
     }
 
-    default int getRawBrightness(BlockPos blockPos, int i) {
-        return this.getLightEngine().getRawBrightness(blockPos, i);
+    default int getRawBrightness(final BlockPos pos, final int darkening) {
+        return this.getLightEngine().getRawBrightness(pos, darkening);
     }
 
-    default boolean canSeeSky(BlockPos blockPos) {
-        return this.getBrightness(LightLayer.SKY, blockPos) >= 15;
+    default boolean canSeeSky(final BlockPos pos) {
+        return this.getBrightness(LightLayer.SKY, pos) >= 15;
     }
 }
 

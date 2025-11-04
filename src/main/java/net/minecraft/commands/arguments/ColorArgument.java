@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
 public class ColorArgument implements ArgumentType<ChatFormatting> {
     private static final Collection<String> EXAMPLES = Arrays.asList("red", "green");
     public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("argument.color.invalid", object)
+        value -> Component.translatableEscape("argument.color.invalid", value)
     );
 
     private ColorArgument() {
@@ -28,23 +28,23 @@ public class ColorArgument implements ArgumentType<ChatFormatting> {
         return new ColorArgument();
     }
 
-    public static ChatFormatting getColor(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, ChatFormatting.class);
+    public static ChatFormatting getColor(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, ChatFormatting.class);
     }
 
-    public ChatFormatting parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
-        ChatFormatting chatFormatting = ChatFormatting.getByName(string);
-        if (chatFormatting != null && !chatFormatting.isFormat()) {
-            return chatFormatting;
+    public ChatFormatting parse(final StringReader reader) throws CommandSyntaxException {
+        String id = reader.readUnquotedString();
+        ChatFormatting result = ChatFormatting.getByName(id);
+        if (result != null && !result.isFormat()) {
+            return result;
         } else {
-            throw ERROR_INVALID_VALUE.createWithContext(stringReader, string);
+            throw ERROR_INVALID_VALUE.createWithContext(reader, id);
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(ChatFormatting.getNames(true, false), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> contextBuilder, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(ChatFormatting.getNames(true, false), builder);
     }
 
     @Override

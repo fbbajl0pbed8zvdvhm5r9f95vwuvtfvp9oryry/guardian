@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.TextureSlots;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
@@ -31,7 +31,7 @@ public interface UnbakedModel {
         return null;
     }
 
-    default @Nullable ResourceLocation parent() {
+    default @Nullable Identifier parent() {
         return null;
     }
 
@@ -42,18 +42,18 @@ public interface UnbakedModel {
 
         private final String name;
 
-        GuiLight(final String string) {
-            this.name = string;
+        GuiLight(final String name) {
+            this.name = name;
         }
 
-        public static UnbakedModel.GuiLight getByName(String string) {
-            for (UnbakedModel.GuiLight guiLight : values()) {
-                if (guiLight.name.equals(string)) {
-                    return guiLight;
+        public static UnbakedModel.GuiLight getByName(final String name) {
+            for (UnbakedModel.GuiLight target : values()) {
+                if (target.name.equals(name)) {
+                    return target;
                 }
             }
 
-            throw new IllegalArgumentException("Invalid gui light: " + string);
+            throw new IllegalArgumentException("Invalid gui light: " + name);
         }
 
         public boolean lightLikeBlock() {

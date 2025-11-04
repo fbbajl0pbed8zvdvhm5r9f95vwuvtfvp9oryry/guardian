@@ -6,8 +6,8 @@ public enum FullChunkStatus {
     BLOCK_TICKING,
     ENTITY_TICKING;
 
-    public boolean isOrAfter(FullChunkStatus fullChunkStatus) {
-        return this.ordinal() >= fullChunkStatus.ordinal();
+    public boolean isOrAfter(final FullChunkStatus step) {
+        return this.ordinal() >= step.ordinal();
     }
 }
 

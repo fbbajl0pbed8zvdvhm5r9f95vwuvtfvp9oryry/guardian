@@ -19,37 +19,41 @@ public class TreeNodePosition {
     private float shift;
 
     public TreeNodePosition(
-        AdvancementNode advancementNode, @Nullable TreeNodePosition treeNodePosition, @Nullable TreeNodePosition treeNodePosition2, int i, int j
+        final AdvancementNode node,
+        final @Nullable TreeNodePosition parent,
+        final @Nullable TreeNodePosition previousSibling,
+        final int childIndex,
+        final int depth
     ) {
-        if (advancementNode.advancement().display().isEmpty()) {
+        if (node.advancement().display().isEmpty()) {
             throw new IllegalArgumentException("Can't position an invisible advancement!");
         }
 
-        this.node = advancementNode;
-        this.parent = treeNodePosition;
-        this.previousSibling = treeNodePosition2;
-        this.childIndex = i;
+        this.node = node;
+        this.parent = parent;
+        this.previousSibling = previousSibling;
+        this.childIndex = childIndex;
         this.ancestor = this;
-        this.x = j;
+        this.x = depth;
         this.y = -1.0F;
-        TreeNodePosition treeNodePosition3 = null;
+        TreeNodePosition previous = null;
 
-        for (AdvancementNode advancementNode2 : advancementNode.children()) {
-            treeNodePosition3 = this.addChild(advancementNode2, treeNodePosition3);
+        for (AdvancementNode child : node.children()) {
+            previous = this.addChild(child, previous);
         }
     }
 
-    private @Nullable TreeNodePosition addChild(AdvancementNode advancementNode, @Nullable TreeNodePosition treeNodePosition) {
-        if (advancementNode.advancement().display().isPresent()) {
-            treeNodePosition = new TreeNodePosition(advancementNode, this, treeNodePosition, this.children.size() + 1, this.x + 1);
-            this.children.add(treeNodePosition);
+    private @Nullable TreeNodePosition addChild(final AdvancementNode node, @Nullable TreeNodePosition previous) {
+        if (node.advancement().display().isPresent()) {
+            previous = new TreeNodePosition(node, this, previous, this.children.size() + 1, this.x + 1);
+            this.children.add(previous);
         } else {
-            for (AdvancementNode advancementNode2 : advancementNode.children()) {
-                treeNodePosition = this.addChild(advancementNode2, treeNodePosition);
+            for (AdvancementNode grandchild : node.children()) {
+                previous = this.addChild(grandchild, previous);
             }
         }
 
-        return treeNodePosition;
+        return previous;
     }
 
     private void firstWalk() {
@@ -60,56 +64,56 @@ public class TreeNodePosition {
                 this.y = 0.0F;
             }
         } else {
-            TreeNodePosition treeNodePosition = null;
+            TreeNodePosition defaultAncestor = null;
 
-            for (TreeNodePosition treeNodePosition2 : this.children) {
-                treeNodePosition2.firstWalk();
-                treeNodePosition = treeNodePosition2.apportion(treeNodePosition == null ? treeNodePosition2 : treeNodePosition);
+            for (TreeNodePosition child : this.children) {
+                child.firstWalk();
+                defaultAncestor = child.apportion(defaultAncestor == null ? child : defaultAncestor);
             }
 
             this.executeShifts();
-            float f = (this.children.get(0).y + this.children.get(this.children.size() - 1).y) / 2.0F;
+            float midpoint = (this.children.get(0).y + this.children.get(this.children.size() - 1).y) / 2.0F;
             if (this.previousSibling != null) {
                 this.y = this.previousSibling.y + 1.0F;
-                this.mod = this.y - f;
+                this.mod = this.y - midpoint;
             } else {
-                this.y = f;
+                this.y = midpoint;
             }
         }
     }
 
-    private float secondWalk(float f, int i, float g) {
-        this.y += f;
-        this.x = i;
-        if (this.y < g) {
-            g = this.y;
+    private float secondWalk(final float modSum, final int depth, float min) {
+        this.y += modSum;
+        this.x = depth;
+        if (this.y < min) {
+            min = this.y;
         }
 
-        for (TreeNodePosition treeNodePosition : this.children) {
-            g = treeNodePosition.secondWalk(f + this.mod, i + 1, g);
+        for (TreeNodePosition child : this.children) {
+            min = child.secondWalk(modSum + this.mod, depth + 1, min);
         }
 
-        return g;
+        return min;
     }
 
-    private void thirdWalk(float f) {
-        this.y += f;
+    private void thirdWalk(final float offset) {
+        this.y += offset;
 
-        for (TreeNodePosition treeNodePosition : this.children) {
-            treeNodePosition.thirdWalk(f);
+        for (TreeNodePosition child : this.children) {
+            child.thirdWalk(offset);
         }
     }
 
     private void executeShifts() {
-        float f = 0.0F;
-        float g = 0.0F;
+        float shift = 0.0F;
+        float change = 0.0F;
 
         for (int i = this.children.size() - 1; i >= 0; i--) {
-            TreeNodePosition treeNodePosition = this.children.get(i);
-            treeNodePosition.y += f;
-            treeNodePosition.mod += f;
-            g += treeNodePosition.change;
-            f += treeNodePosition.shift + g;
+            TreeNodePosition child = this.children.get(i);
+            child.y += shift;
+            child.mod += shift;
+            change += child.change;
+            shift += child.shift + change;
         }
     }
 
@@ -129,92 +133,92 @@ public class TreeNodePosition {
         }
     }
 
-    private TreeNodePosition apportion(TreeNodePosition treeNodePosition) {
+    private TreeNodePosition apportion(TreeNodePosition defaultAncestor) {
         if (this.previousSibling == null) {
-            return treeNodePosition;
+            return defaultAncestor;
         }
 
-        TreeNodePosition treeNodePosition2 = this;
-        TreeNodePosition treeNodePosition3 = this;
-        TreeNodePosition treeNodePosition4 = this.previousSibling;
-        TreeNodePosition treeNodePosition5 = this.parent.children.get(0);
-        float f = this.mod;
-        float g = this.mod;
-        float h = treeNodePosition4.mod;
-        float i = treeNodePosition5.mod;
+        TreeNodePosition vir = this;
+        TreeNodePosition vor = this;
+        TreeNodePosition vil = this.previousSibling;
+        TreeNodePosition vol = this.parent.children.get(0);
+        float sir = this.mod;
+        float sor = this.mod;
+        float sil = vil.mod;
+        float sol = vol.mod;
 
-        while (treeNodePosition4.nextOrThread() != null && treeNodePosition2.previousOrThread() != null) {
-            treeNodePosition4 = treeNodePosition4.nextOrThread();
-            treeNodePosition2 = treeNodePosition2.previousOrThread();
-            treeNodePosition5 = treeNodePosition5.previousOrThread();
-            treeNodePosition3 = treeNodePosition3.nextOrThread();
-            treeNodePosition3.ancestor = this;
-            float j = treeNodePosition4.y + h - (treeNodePosition2.y + f) + 1.0F;
-            if (j > 0.0F) {
-                treeNodePosition4.getAncestor(this, treeNodePosition).moveSubtree(this, j);
-                f += j;
-                g += j;
+        while (vil.nextOrThread() != null && vir.previousOrThread() != null) {
+            vil = vil.nextOrThread();
+            vir = vir.previousOrThread();
+            vol = vol.previousOrThread();
+            vor = vor.nextOrThread();
+            vor.ancestor = this;
+            float shift = vil.y + sil - (vir.y + sir) + 1.0F;
+            if (shift > 0.0F) {
+                vil.getAncestor(this, defaultAncestor).moveSubtree(this, shift);
+                sir += shift;
+                sor += shift;
             }
 
-            h += treeNodePosition4.mod;
-            f += treeNodePosition2.mod;
-            i += treeNodePosition5.mod;
-            g += treeNodePosition3.mod;
+            sil += vil.mod;
+            sir += vir.mod;
+            sol += vol.mod;
+            sor += vor.mod;
         }
 
-        if (treeNodePosition4.nextOrThread() != null && treeNodePosition3.nextOrThread() == null) {
-            treeNodePosition3.thread = treeNodePosition4.nextOrThread();
-            treeNodePosition3.mod += h - g;
+        if (vil.nextOrThread() != null && vor.nextOrThread() == null) {
+            vor.thread = vil.nextOrThread();
+            vor.mod += sil - sor;
         } else {
-            if (treeNodePosition2.previousOrThread() != null && treeNodePosition5.previousOrThread() == null) {
-                treeNodePosition5.thread = treeNodePosition2.previousOrThread();
-                treeNodePosition5.mod += f - i;
+            if (vir.previousOrThread() != null && vol.previousOrThread() == null) {
+                vol.thread = vir.previousOrThread();
+                vol.mod += sir - sol;
             }
 
-            treeNodePosition = this;
+            defaultAncestor = this;
         }
 
-        return treeNodePosition;
+        return defaultAncestor;
     }
 
-    private void moveSubtree(TreeNodePosition treeNodePosition, float f) {
-        float g = treeNodePosition.childIndex - this.childIndex;
-        if (g != 0.0F) {
-            treeNodePosition.change -= f / g;
-            this.change += f / g;
+    private void moveSubtree(final TreeNodePosition right, final float shift) {
+        float subtrees = right.childIndex - this.childIndex;
+        if (subtrees != 0.0F) {
+            right.change -= shift / subtrees;
+            this.change += shift / subtrees;
         }
 
-        treeNodePosition.shift += f;
-        treeNodePosition.y += f;
-        treeNodePosition.mod += f;
+        right.shift += shift;
+        right.y += shift;
+        right.mod += shift;
     }
 
-    private TreeNodePosition getAncestor(TreeNodePosition treeNodePosition, TreeNodePosition treeNodePosition2) {
-        return this.ancestor != null && treeNodePosition.parent.children.contains(this.ancestor) ? this.ancestor : treeNodePosition2;
+    private TreeNodePosition getAncestor(final TreeNodePosition other, final TreeNodePosition defaultAncestor) {
+        return this.ancestor != null && other.parent.children.contains(this.ancestor) ? this.ancestor : defaultAncestor;
     }
 
     private void finalizePosition() {
-        this.node.advancement().display().ifPresent(displayInfo -> displayInfo.setLocation(this.x, this.y));
+        this.node.advancement().display().ifPresent(display -> display.setLocation(this.x, this.y));
         if (!this.children.isEmpty()) {
-            for (TreeNodePosition treeNodePosition : this.children) {
-                treeNodePosition.finalizePosition();
+            for (TreeNodePosition child : this.children) {
+                child.finalizePosition();
             }
         }
     }
 
-    public static void run(AdvancementNode advancementNode) {
-        if (advancementNode.advancement().display().isEmpty()) {
+    public static void run(final AdvancementNode node) {
+        if (node.advancement().display().isEmpty()) {
             throw new IllegalArgumentException("Can't position children of an invisible root!");
         }
 
-        TreeNodePosition treeNodePosition = new TreeNodePosition(advancementNode, null, null, 1, 0);
-        treeNodePosition.firstWalk();
-        float f = treeNodePosition.secondWalk(0.0F, 0, treeNodePosition.y);
-        if (f < 0.0F) {
-            treeNodePosition.thirdWalk(-f);
+        TreeNodePosition root = new TreeNodePosition(node, null, null, 1, 0);
+        root.firstWalk();
+        float min = root.secondWalk(0.0F, 0, root.y);
+        if (min < 0.0F) {
+            root.thirdWalk(-min);
         }
 
-        treeNodePosition.finalizePosition();
+        root.finalizePosition();
     }
 }
 

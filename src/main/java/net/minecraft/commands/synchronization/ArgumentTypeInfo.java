@@ -6,16 +6,16 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.network.FriendlyByteBuf;
 
 public interface ArgumentTypeInfo<A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> {
-    void serializeToNetwork(T template, FriendlyByteBuf friendlyByteBuf);
+    void serializeToNetwork(T template, FriendlyByteBuf out);
 
-    T deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf);
+    T deserializeFromNetwork(FriendlyByteBuf in);
 
-    void serializeToJson(T template, JsonObject jsonObject);
+    void serializeToJson(T template, JsonObject out);
 
-    T unpack(A argumentType);
+    T unpack(final A argument);
 
     interface Template<A extends ArgumentType<?>> {
-        A instantiate(CommandBuildContext commandBuildContext);
+        A instantiate(CommandBuildContext context);
 
         ArgumentTypeInfo<A, ?> type();
     }

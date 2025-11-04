@@ -33,53 +33,53 @@ public class CommonComponents {
         return Component.literal(" ");
     }
 
-    public static MutableComponent days(long l) {
-        return Component.translatable("gui.days", l);
+    public static MutableComponent days(final long value) {
+        return Component.translatable("gui.days", value);
     }
 
-    public static MutableComponent hours(long l) {
-        return Component.translatable("gui.hours", l);
+    public static MutableComponent hours(final long value) {
+        return Component.translatable("gui.hours", value);
     }
 
-    public static MutableComponent minutes(long l) {
-        return Component.translatable("gui.minutes", l);
+    public static MutableComponent minutes(final long value) {
+        return Component.translatable("gui.minutes", value);
     }
 
-    public static Component optionStatus(boolean bl) {
-        return bl ? OPTION_ON : OPTION_OFF;
+    public static Component optionStatus(final boolean value) {
+        return value ? OPTION_ON : OPTION_OFF;
     }
 
-    public static Component disconnectButtonLabel(boolean bl) {
-        return bl ? GUI_RETURN_TO_MENU : GUI_DISCONNECT;
+    public static Component disconnectButtonLabel(final boolean isLocalServer) {
+        return isLocalServer ? GUI_RETURN_TO_MENU : GUI_DISCONNECT;
     }
 
-    public static MutableComponent optionStatus(Component component, boolean bl) {
-        return Component.translatable(bl ? "options.on.composed" : "options.off.composed", component);
+    public static MutableComponent optionStatus(final Component name, final boolean value) {
+        return Component.translatable(value ? "options.on.composed" : "options.off.composed", name);
     }
 
-    public static MutableComponent optionNameValue(Component component, Component component2) {
-        return Component.translatable("options.generic_value", component, component2);
+    public static MutableComponent optionNameValue(final Component name, final Component value) {
+        return Component.translatable("options.generic_value", name, value);
     }
 
-    public static MutableComponent joinForNarration(Component... components) {
-        MutableComponent mutableComponent = Component.empty();
+    public static MutableComponent joinForNarration(final Component... components) {
+        MutableComponent result = Component.empty();
 
         for (int i = 0; i < components.length; i++) {
-            mutableComponent.append(components[i]);
+            result.append(components[i]);
             if (i != components.length - 1) {
-                mutableComponent.append(NARRATION_SEPARATOR);
+                result.append(NARRATION_SEPARATOR);
             }
         }
 
-        return mutableComponent;
+        return result;
     }
 
-    public static Component joinLines(Component... components) {
-        return joinLines(Arrays.asList(components));
+    public static Component joinLines(final Component... lines) {
+        return joinLines(Arrays.asList(lines));
     }
 
-    public static Component joinLines(Collection<? extends Component> collection) {
-        return ComponentUtils.formatList(collection, NEW_LINE);
+    public static Component joinLines(final Collection<? extends Component> lines) {
+        return ComponentUtils.formatList(lines, NEW_LINE);
     }
 }
 

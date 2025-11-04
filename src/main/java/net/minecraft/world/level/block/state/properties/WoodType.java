@@ -62,13 +62,13 @@ public record WoodType(
         )
     );
 
-    public WoodType(String string, BlockSetType blockSetType) {
-        this(string, blockSetType, SoundType.WOOD, SoundType.HANGING_SIGN, SoundEvents.FENCE_GATE_CLOSE, SoundEvents.FENCE_GATE_OPEN);
+    public WoodType(final String name, final BlockSetType setType) {
+        this(name, setType, SoundType.WOOD, SoundType.HANGING_SIGN, SoundEvents.FENCE_GATE_CLOSE, SoundEvents.FENCE_GATE_OPEN);
     }
 
-    private static WoodType register(WoodType woodType) {
-        TYPES.put(woodType.name(), woodType);
-        return woodType;
+    private static WoodType register(final WoodType type) {
+        TYPES.put(type.name(), type);
+        return type;
     }
 
     public static Stream<WoodType> values() {

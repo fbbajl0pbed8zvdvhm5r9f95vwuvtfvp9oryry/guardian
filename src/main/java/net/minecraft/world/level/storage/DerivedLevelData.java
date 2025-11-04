@@ -15,9 +15,9 @@ public class DerivedLevelData implements ServerLevelData {
     private final WorldData worldData;
     private final ServerLevelData wrapped;
 
-    public DerivedLevelData(WorldData worldData, ServerLevelData serverLevelData) {
+    public DerivedLevelData(final WorldData worldData, final ServerLevelData wrapped) {
         this.worldData = worldData;
-        this.wrapped = serverLevelData;
+        this.wrapped = wrapped;
     }
 
     @Override
@@ -46,7 +46,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setClearWeatherTime(int i) {
+    public void setClearWeatherTime(final int clearWeatherTime) {
     }
 
     @Override
@@ -75,36 +75,36 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setGameTime(long l) {
+    public void setGameTime(final long time) {
     }
 
     @Override
-    public void setDayTime(long l) {
+    public void setDayTime(final long time) {
     }
 
     @Override
-    public void setSpawn(LevelData.RespawnData respawnData) {
+    public void setSpawn(final LevelData.RespawnData respawnData) {
         this.wrapped.setSpawn(respawnData);
     }
 
     @Override
-    public void setThundering(boolean bl) {
+    public void setThundering(final boolean thundering) {
     }
 
     @Override
-    public void setThunderTime(int i) {
+    public void setThunderTime(final int thunderTime) {
     }
 
     @Override
-    public void setRaining(boolean bl) {
+    public void setRaining(final boolean raining) {
     }
 
     @Override
-    public void setRainTime(int i) {
+    public void setRainTime(final int rainTime) {
     }
 
     @Override
-    public void setGameType(GameType gameType) {
+    public void setGameType(final GameType gameType) {
     }
 
     @Override
@@ -123,7 +123,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setInitialized(boolean bl) {
+    public void setInitialized(final boolean initialized) {
     }
 
     @Override
@@ -137,7 +137,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setLegacyWorldBorderSettings(Optional<WorldBorder.Settings> optional) {
+    public void setLegacyWorldBorderSettings(final Optional<WorldBorder.Settings> settings) {
     }
 
     @Override
@@ -161,7 +161,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setWanderingTraderSpawnDelay(int i) {
+    public void setWanderingTraderSpawnDelay(final int wanderingTraderSpawnDelay) {
     }
 
     @Override
@@ -170,7 +170,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setWanderingTraderSpawnChance(int i) {
+    public void setWanderingTraderSpawnChance(final int wanderingTraderSpawnChance) {
     }
 
     @Override
@@ -179,13 +179,13 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public void setWanderingTraderId(UUID uUID) {
+    public void setWanderingTraderId(final UUID wanderingTraderId) {
     }
 
     @Override
-    public void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor) {
-        crashReportCategory.setDetail("Derived", true);
-        this.wrapped.fillCrashReportCategory(crashReportCategory, levelHeightAccessor);
+    public void fillCrashReportCategory(final CrashReportCategory category, final LevelHeightAccessor levelHeightAccessor) {
+        category.setDetail("Derived", true);
+        this.wrapped.fillCrashReportCategory(category, levelHeightAccessor);
     }
 }
 

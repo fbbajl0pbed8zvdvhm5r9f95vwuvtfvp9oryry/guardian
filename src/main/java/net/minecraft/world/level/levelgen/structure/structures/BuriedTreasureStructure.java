@@ -11,20 +11,18 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class BuriedTreasureStructure extends Structure {
     public static final MapCodec<BuriedTreasureStructure> CODEC = simpleCodec(BuriedTreasureStructure::new);
 
-    public BuriedTreasureStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public BuriedTreasureStructure(final Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        return onTopOfChunkCenter(
-            generationContext, Heightmap.Types.OCEAN_FLOOR_WG, structurePiecesBuilder -> generatePieces(structurePiecesBuilder, generationContext)
-        );
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        return onTopOfChunkCenter(context, Heightmap.Types.OCEAN_FLOOR_WG, builder -> generatePieces(builder, context));
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        BlockPos blockPos = new BlockPos(generationContext.chunkPos().getBlockX(9), 90, generationContext.chunkPos().getBlockZ(9));
-        structurePiecesBuilder.addPiece(new BuriedTreasurePieces.BuriedTreasurePiece(blockPos));
+    private static void generatePieces(final StructurePiecesBuilder builder, final Structure.GenerationContext context) {
+        BlockPos offset = new BlockPos(context.chunkPos().getBlockX(9), 90, context.chunkPos().getBlockZ(9));
+        builder.addPiece(new BuriedTreasurePieces.BuriedTreasurePiece(offset));
     }
 
     @Override

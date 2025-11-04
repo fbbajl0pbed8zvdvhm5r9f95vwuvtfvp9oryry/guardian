@@ -20,39 +20,39 @@ public final class ReportingContext {
     private final ChatLog chatLog;
     private @Nullable Report draftReport;
 
-    public ReportingContext(AbuseReportSender abuseReportSender, ReportEnvironment reportEnvironment, ChatLog chatLog) {
-        this.sender = abuseReportSender;
-        this.environment = reportEnvironment;
+    public ReportingContext(final AbuseReportSender sender, final ReportEnvironment environment, final ChatLog chatLog) {
+        this.sender = sender;
+        this.environment = environment;
         this.chatLog = chatLog;
     }
 
-    public static ReportingContext create(ReportEnvironment reportEnvironment, UserApiService userApiService) {
+    public static ReportingContext create(final ReportEnvironment environment, final UserApiService userApiService) {
         ChatLog chatLog = new ChatLog(1024);
-        AbuseReportSender abuseReportSender = AbuseReportSender.create(reportEnvironment, userApiService);
-        return new ReportingContext(abuseReportSender, reportEnvironment, chatLog);
+        AbuseReportSender sender = AbuseReportSender.create(environment, userApiService);
+        return new ReportingContext(sender, environment, chatLog);
     }
 
-    public void draftReportHandled(Minecraft minecraft, Screen screen, Runnable runnable, boolean bl) {
+    public void draftReportHandled(final Minecraft minecraft, final Screen lastScreen, final Runnable onDiscard, final boolean quitToTitle) {
         if (this.draftReport != null) {
             Report report = this.draftReport.copy();
             minecraft.setScreen(
                 new ConfirmScreen(
-                    blx -> {
+                    response -> {
                         this.setReportDraft(null);
-                        if (blx) {
-                            minecraft.setScreen(report.createScreen(screen, this));
+                        if (response) {
+                            minecraft.setScreen(report.createScreen(lastScreen, this));
                         } else {
-                            runnable.run();
+                            onDiscard.run();
                         }
                     },
-                    Component.translatable(bl ? "gui.abuseReport.draft.quittotitle.title" : "gui.abuseReport.draft.title"),
-                    Component.translatable(bl ? "gui.abuseReport.draft.quittotitle.content" : "gui.abuseReport.draft.content"),
+                    Component.translatable(quitToTitle ? "gui.abuseReport.draft.quittotitle.title" : "gui.abuseReport.draft.title"),
+                    Component.translatable(quitToTitle ? "gui.abuseReport.draft.quittotitle.content" : "gui.abuseReport.draft.content"),
                     Component.translatable("gui.abuseReport.draft.edit"),
                     Component.translatable("gui.abuseReport.draft.discard")
                 )
             );
         } else {
-            runnable.run();
+            onDiscard.run();
         }
     }
 
@@ -64,20 +64,20 @@ public final class ReportingContext {
         return this.chatLog;
     }
 
-    public boolean matches(ReportEnvironment reportEnvironment) {
-        return Objects.equals(this.environment, reportEnvironment);
+    public boolean matches(final ReportEnvironment environment) {
+        return Objects.equals(this.environment, environment);
     }
 
-    public void setReportDraft(@Nullable Report report) {
-        this.draftReport = report;
+    public void setReportDraft(final @Nullable Report draftReport) {
+        this.draftReport = draftReport;
     }
 
     public boolean hasDraftReport() {
         return this.draftReport != null;
     }
 
-    public boolean hasDraftReportFor(UUID uUID) {
-        return this.hasDraftReport() && this.draftReport.isReportedPlayer(uUID);
+    public boolean hasDraftReportFor(final UUID playerId) {
+        return this.hasDraftReport() && this.draftReport.isReportedPlayer(playerId);
     }
 }
 

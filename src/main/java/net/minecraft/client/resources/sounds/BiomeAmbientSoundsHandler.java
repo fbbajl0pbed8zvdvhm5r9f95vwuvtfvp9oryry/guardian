@@ -31,9 +31,9 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
     private float moodiness;
     private @Nullable Holder<SoundEvent> previousLoopSound;
 
-    public BiomeAmbientSoundsHandler(LocalPlayer localPlayer, SoundManager soundManager) {
-        this.random = localPlayer.level().getRandom();
-        this.player = localPlayer;
+    public BiomeAmbientSoundsHandler(final LocalPlayer player, final SoundManager soundManager) {
+        this.random = player.level().getRandom();
+        this.player = player;
         this.soundManager = soundManager;
     }
 
@@ -45,64 +45,66 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
     public void tick() {
         this.loopSounds.values().removeIf(AbstractTickableSoundInstance::isStopped);
         Level level = this.player.level();
-        EnvironmentAttributeSystem environmentAttributeSystem = level.environmentAttributes();
-        AmbientSounds ambientSounds = environmentAttributeSystem.getValue(EnvironmentAttributes.AMBIENT_SOUNDS, this.player.position());
-        Holder<SoundEvent> holder = ambientSounds.loop().orElse(null);
-        if (!Objects.equals(holder, this.previousLoopSound)) {
-            this.previousLoopSound = holder;
+        EnvironmentAttributeSystem environmentAttributes = level.environmentAttributes();
+        AmbientSounds ambientSounds = environmentAttributes.getValue(EnvironmentAttributes.AMBIENT_SOUNDS, this.player.position());
+        Holder<SoundEvent> currentLoopSound = ambientSounds.loop().orElse(null);
+        if (!Objects.equals(currentLoopSound, this.previousLoopSound)) {
+            this.previousLoopSound = currentLoopSound;
             this.loopSounds.values().forEach(BiomeAmbientSoundsHandler.LoopSoundInstance::fadeOut);
-            if (holder != null) {
-                this.loopSounds.compute(holder, (holder2, loopSoundInstance) -> {
-                    if (loopSoundInstance == null) {
-                        loopSoundInstance = new BiomeAmbientSoundsHandler.LoopSoundInstance(holder.value());
-                        this.soundManager.play(loopSoundInstance);
+            if (currentLoopSound != null) {
+                this.loopSounds.compute(currentLoopSound, (biomeKey, soundInstance) -> {
+                    if (soundInstance == null) {
+                        soundInstance = new BiomeAmbientSoundsHandler.LoopSoundInstance(currentLoopSound.value());
+                        this.soundManager.play(soundInstance);
                     }
 
-                    loopSoundInstance.fadeIn();
-                    return (BiomeAmbientSoundsHandler.LoopSoundInstance)loopSoundInstance;
+                    soundInstance.fadeIn();
+                    return (BiomeAmbientSoundsHandler.LoopSoundInstance)soundInstance;
                 });
             }
         }
 
-        for (AmbientAdditionsSettings ambientAdditionsSettings : ambientSounds.additions()) {
-            if (this.random.nextDouble() < ambientAdditionsSettings.tickChance()) {
-                this.soundManager.play(SimpleSoundInstance.forAmbientAddition(ambientAdditionsSettings.soundEvent().value()));
+        for (AmbientAdditionsSettings additions : ambientSounds.additions()) {
+            if (this.random.nextDouble() < additions.tickChance()) {
+                this.soundManager.play(SimpleSoundInstance.forAmbientAddition(additions.soundEvent().value()));
             }
         }
 
         ambientSounds.mood()
             .ifPresent(
-                ambientMoodSettings -> {
-                    int i = ambientMoodSettings.blockSearchExtent() * 2 + 1;
-                    BlockPos blockPos = BlockPos.containing(
-                        this.player.getX() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent(),
-                        this.player.getEyeY() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent(),
-                        this.player.getZ() + this.random.nextInt(i) - ambientMoodSettings.blockSearchExtent()
+                mood -> {
+                    int searchSpan = mood.blockSearchExtent() * 2 + 1;
+                    BlockPos blockSamplingPos = BlockPos.containing(
+                        this.player.getX() + this.random.nextInt(searchSpan) - mood.blockSearchExtent(),
+                        this.player.getEyeY() + this.random.nextInt(searchSpan) - mood.blockSearchExtent(),
+                        this.player.getZ() + this.random.nextInt(searchSpan) - mood.blockSearchExtent()
                     );
-                    int j = level.getBrightness(LightLayer.SKY, blockPos);
-                    if (j > 0) {
-                        this.moodiness -= j / 15.0F * 0.001F;
+                    int skyBrightness = level.getBrightness(LightLayer.SKY, blockSamplingPos);
+                    if (skyBrightness > 0) {
+                        this.moodiness -= skyBrightness / 15.0F * 0.001F;
                     } else {
-                        this.moodiness = this.moodiness - (float)(level.getBrightness(LightLayer.BLOCK, blockPos) - 1) / ambientMoodSettings.tickDelay();
+                        this.moodiness = this.moodiness - (float)(level.getBrightness(LightLayer.BLOCK, blockSamplingPos) - 1) / mood.tickDelay();
                     }
 
                     if (this.moodiness >= 1.0F) {
-                        double d = blockPos.getX() + 0.5;
-                        double e = blockPos.getY() + 0.5;
-                        double f = blockPos.getZ() + 0.5;
-                        double g = d - this.player.getX();
-                        double h = e - this.player.getEyeY();
-                        double k = f - this.player.getZ();
-                        double l = Math.sqrt(g * g + h * h + k * k);
-                        double m = l + ambientMoodSettings.soundPositionOffset();
-                        SimpleSoundInstance simpleSoundInstance = SimpleSoundInstance.forAmbientMood(
-                            ambientMoodSettings.soundEvent().value(),
-                            this.random,
-                            this.player.getX() + g / l * m,
-                            this.player.getEyeY() + h / l * m,
-                            this.player.getZ() + k / l * m
+                        double blockSampleX = blockSamplingPos.getX() + 0.5;
+                        double blockSampleY = blockSamplingPos.getY() + 0.5;
+                        double blockSampleZ = blockSamplingPos.getZ() + 0.5;
+                        double blockDirectionX = blockSampleX - this.player.getX();
+                        double blockDirectionY = blockSampleY - this.player.getEyeY();
+                        double blockDirectionZ = blockSampleZ - this.player.getZ();
+                        double blockDistance = Math.sqrt(
+                            blockDirectionX * blockDirectionX + blockDirectionY * blockDirectionY + blockDirectionZ * blockDirectionZ
                         );
-                        this.soundManager.play(simpleSoundInstance);
+                        double soundSourceDistance = blockDistance + mood.soundPositionOffset();
+                        SimpleSoundInstance moodSoundInstance = SimpleSoundInstance.forAmbientMood(
+                            mood.soundEvent().value(),
+                            this.random,
+                            this.player.getX() + blockDirectionX / blockDistance * soundSourceDistance,
+                            this.player.getEyeY() + blockDirectionY / blockDistance * soundSourceDistance,
+                            this.player.getZ() + blockDirectionZ / blockDistance * soundSourceDistance
+                        );
+                        this.soundManager.play(moodSoundInstance);
                         this.moodiness = 0.0F;
                     } else {
                         this.moodiness = Math.max(this.moodiness, 0.0F);
@@ -116,7 +118,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
         private int fadeDirection;
         private int fade;
 
-        public LoopSoundInstance(SoundEvent soundEvent) {
+        public LoopSoundInstance(final SoundEvent soundEvent) {
             super(soundEvent, SoundSource.AMBIENT, SoundInstance.createUnseededRandom());
             this.looping = true;
             this.delay = 0;

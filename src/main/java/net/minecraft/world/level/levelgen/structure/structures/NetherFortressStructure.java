@@ -23,32 +23,32 @@ public class NetherFortressStructure extends Structure {
         .build();
     public static final MapCodec<NetherFortressStructure> CODEC = simpleCodec(NetherFortressStructure::new);
 
-    public NetherFortressStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public NetherFortressStructure(final Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        ChunkPos chunkPos = generationContext.chunkPos();
-        BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 64, chunkPos.getMinBlockZ());
-        return Optional.of(new Structure.GenerationStub(blockPos, structurePiecesBuilder -> generatePieces(structurePiecesBuilder, generationContext)));
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        ChunkPos chunkPos = context.chunkPos();
+        BlockPos startPos = new BlockPos(chunkPos.getMinBlockX(), 64, chunkPos.getMinBlockZ());
+        return Optional.of(new Structure.GenerationStub(startPos, builder -> generatePieces(builder, context)));
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        NetherFortressPieces.StartPiece startPiece = new NetherFortressPieces.StartPiece(
-            generationContext.random(), generationContext.chunkPos().getBlockX(2), generationContext.chunkPos().getBlockZ(2)
+    private static void generatePieces(final StructurePiecesBuilder builder, final Structure.GenerationContext context) {
+        NetherFortressPieces.StartPiece start = new NetherFortressPieces.StartPiece(
+            context.random(), context.chunkPos().getBlockX(2), context.chunkPos().getBlockZ(2)
         );
-        structurePiecesBuilder.addPiece(startPiece);
-        startPiece.addChildren(startPiece, structurePiecesBuilder, generationContext.random());
-        List<StructurePiece> list = startPiece.pendingChildren;
+        builder.addPiece(start);
+        start.addChildren(start, builder, context.random());
+        List<StructurePiece> pendingChildren = start.pendingChildren;
 
-        while (!list.isEmpty()) {
-            int i = generationContext.random().nextInt(list.size());
-            StructurePiece structurePiece = list.remove(i);
-            structurePiece.addChildren(startPiece, structurePiecesBuilder, generationContext.random());
+        while (!pendingChildren.isEmpty()) {
+            int pos = context.random().nextInt(pendingChildren.size());
+            StructurePiece structurePiece = pendingChildren.remove(pos);
+            structurePiece.addChildren(start, builder, context.random());
         }
 
-        structurePiecesBuilder.moveInsideHeights(generationContext.random(), 48, 70);
+        builder.moveInsideHeights(context.random(), 48, 70);
     }
 
     @Override

@@ -7,28 +7,28 @@ import org.jspecify.annotations.Nullable;
 public interface EnvironmentAttributeReader {
     EnvironmentAttributeReader EMPTY = new EnvironmentAttributeReader() {
         @Override
-        public <Value> Value getDimensionValue(EnvironmentAttribute<Value> environmentAttribute) {
-            return environmentAttribute.defaultValue();
+        public <Value> Value getDimensionValue(final EnvironmentAttribute<Value> attribute) {
+            return attribute.defaultValue();
         }
 
         @Override
         public <Value> Value getValue(
-            EnvironmentAttribute<Value> environmentAttribute, Vec3 vec3, @Nullable SpatialAttributeInterpolator spatialAttributeInterpolator
+            final EnvironmentAttribute<Value> attribute, final Vec3 pos, final @Nullable SpatialAttributeInterpolator biomeInterpolator
         ) {
-            return environmentAttribute.defaultValue();
+            return attribute.defaultValue();
         }
     };
 
-    <Value> Value getDimensionValue(EnvironmentAttribute<Value> environmentAttribute);
+    <Value> Value getDimensionValue(EnvironmentAttribute<Value> attribute);
 
-    default <Value> Value getValue(EnvironmentAttribute<Value> environmentAttribute, BlockPos blockPos) {
-        return this.getValue(environmentAttribute, Vec3.atCenterOf(blockPos));
+    default <Value> Value getValue(final EnvironmentAttribute<Value> attribute, final BlockPos pos) {
+        return this.getValue(attribute, Vec3.atCenterOf(pos));
     }
 
-    default <Value> Value getValue(EnvironmentAttribute<Value> environmentAttribute, Vec3 vec3) {
-        return this.getValue(environmentAttribute, vec3, null);
+    default <Value> Value getValue(final EnvironmentAttribute<Value> attribute, final Vec3 pos) {
+        return this.getValue(attribute, pos, null);
     }
 
-    <Value> Value getValue(EnvironmentAttribute<Value> environmentAttribute, Vec3 vec3, @Nullable SpatialAttributeInterpolator spatialAttributeInterpolator);
+    <Value> Value getValue(EnvironmentAttribute<Value> attribute, Vec3 pos, @Nullable SpatialAttributeInterpolator biomeInterpolator);
 }
 

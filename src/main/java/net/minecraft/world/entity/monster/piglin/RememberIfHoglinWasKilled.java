@@ -9,11 +9,11 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 public class RememberIfHoglinWasKilled {
     public static BehaviorControl<LivingEntity> create() {
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(MemoryModuleType.ATTACK_TARGET), instance.registered(MemoryModuleType.HUNTED_RECENTLY))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                    LivingEntity livingEntity2 = instance.get(memoryAccessor);
-                    if (livingEntity2.getType() == EntityType.HOGLIN && livingEntity2.isDeadOrDying()) {
-                        memoryAccessor2.setWithExpiry(true, PiglinAi.TIME_BETWEEN_HUNTS.sample(livingEntity.level().random));
+            i -> i.group(i.present(MemoryModuleType.ATTACK_TARGET), i.registered(MemoryModuleType.HUNTED_RECENTLY))
+                .apply(i, (attackTarget, huntedRecently) -> (level, body, timestamp) -> {
+                    LivingEntity target = i.get(attackTarget);
+                    if (target.getType() == EntityType.HOGLIN && target.isDeadOrDying()) {
+                        huntedRecently.setWithExpiry(true, PiglinAi.TIME_BETWEEN_HUNTS.sample(body.level().random));
                     }
 
                     return true;

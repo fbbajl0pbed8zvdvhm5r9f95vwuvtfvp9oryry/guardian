@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustColorTransitionOptions;
@@ -11,6 +10,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -49,11 +49,11 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     private static final VoxelShape SHAPE = Block.column(16.0, 0.0, 8.0);
-    private static final float[] RESONANCE_PITCH_BEND = Util.make(new float[16], fs -> {
-        int[] is = new int[]{0, 0, 2, 4, 6, 7, 9, 10, 12, 14, 15, 18, 19, 21, 22, 24};
+    private static final float[] RESONANCE_PITCH_BEND = Util.make(new float[16], arr -> {
+        int[] toneMap = new int[]{0, 0, 2, 4, 6, 7, 9, 10, 12, 14, 15, 18, 19, 21, 22, 24};
 
         for (int i = 0; i < 16; i++) {
-            fs[i] = NoteBlock.getPitchFromNote(is[i]);
+            arr[i] = NoteBlock.getPitchFromNote(toneMap[i]);
         }
     });
 
@@ -62,143 +62,139 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         return CODEC;
     }
 
-    public SculkSensorBlock(BlockBehaviour.Properties properties) {
+    public SculkSensorBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(PHASE, SculkSensorPhase.INACTIVE).setValue(POWER, 0).setValue(WATERLOGGED, false));
     }
 
     @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        BlockPos blockPos = blockPlaceContext.getClickedPos();
-        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPos);
-        return this.defaultBlockState().setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+    public @Nullable BlockState getStateForPlacement(final BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        FluidState replacedFluidState = context.getLevel().getFluidState(pos);
+        return this.defaultBlockState().setValue(WATERLOGGED, replacedFluidState.getType() == Fluids.WATER);
     }
 
     @Override
-    protected FluidState getFluidState(BlockState blockState) {
-        return blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);
+    protected FluidState getFluidState(final BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (getPhase(blockState) != SculkSensorPhase.ACTIVE) {
-            if (getPhase(blockState) == SculkSensorPhase.COOLDOWN) {
-                serverLevel.setBlock(blockPos, blockState.setValue(PHASE, SculkSensorPhase.INACTIVE), 3);
-                if (!blockState.getValue(WATERLOGGED)) {
-                    serverLevel.playSound(
-                        null, blockPos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, serverLevel.random.nextFloat() * 0.2F + 0.8F
-                    );
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (getPhase(state) != SculkSensorPhase.ACTIVE) {
+            if (getPhase(state) == SculkSensorPhase.COOLDOWN) {
+                level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.INACTIVE), 3);
+                if (!state.getValue(WATERLOGGED)) {
+                    level.playSound(null, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.2F + 0.8F);
                 }
             }
         } else {
-            deactivate(serverLevel, blockPos, blockState);
+            deactivate(level, pos, state);
         }
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void stepOn(final Level level, final BlockPos pos, final BlockState onState, final Entity entity) {
         if (!level.isClientSide()
-            && canActivate(blockState)
+            && canActivate(onState)
             && entity.getType() != EntityType.WARDEN
-            && level.getBlockEntity(blockPos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity
+            && level.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculkSensor
             && level instanceof ServerLevel serverLevel
-            && sculkSensorBlockEntity.getVibrationUser().canReceiveVibration(serverLevel, blockPos, GameEvent.STEP, GameEvent.Context.of(blockState))) {
-            sculkSensorBlockEntity.getListener().forceScheduleVibration(serverLevel, GameEvent.STEP, GameEvent.Context.of(entity), entity.position());
+            && sculkSensor.getVibrationUser().canReceiveVibration(serverLevel, pos, GameEvent.STEP, GameEvent.Context.of(onState))) {
+            sculkSensor.getListener().forceScheduleVibration(serverLevel, GameEvent.STEP, GameEvent.Context.of(entity), entity.position());
         }
 
-        super.stepOn(level, blockPos, blockState, entity);
+        super.stepOn(level, pos, onState, entity);
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!level.isClientSide() && !blockState.is(blockState2.getBlock())) {
-            if (blockState.getValue(POWER) > 0 && !level.getBlockTicks().hasScheduledTick(blockPos, this)) {
-                level.setBlock(blockPos, blockState.setValue(POWER, 0), 18);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!level.isClientSide() && !state.is(oldState.getBlock())) {
+            if (state.getValue(POWER) > 0 && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+                level.setBlock(pos, state.setValue(POWER, 0), 18);
             }
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (getPhase(blockState) == SculkSensorPhase.ACTIVE) {
-            updateNeighbours(serverLevel, blockPos, blockState);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (getPhase(state) == SculkSensorPhase.ACTIVE) {
+            updateNeighbours(level, pos, state);
         }
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(WATERLOGGED)) {
-            scheduledTickAccess.scheduleTick(blockPos, Fluids.WATER, Fluids.WATER.getTickDelay(levelReader));
+        if (state.getValue(WATERLOGGED)) {
+            ticks.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
-    private static void updateNeighbours(Level level, BlockPos blockPos, BlockState blockState) {
-        Block block = blockState.getBlock();
-        level.updateNeighborsAt(blockPos, block);
-        level.updateNeighborsAt(blockPos.below(), block);
-    }
-
-    @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new SculkSensorBlockEntity(blockPos, blockState);
+    private static void updateNeighbours(final Level level, final BlockPos pos, final BlockState state) {
+        Block block = state.getBlock();
+        level.updateNeighborsAt(pos, block);
+        level.updateNeighborsAt(pos.below(), block);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
+    public @Nullable BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        return new SculkSensorBlockEntity(worldPosition, blockState);
+    }
+
+    @Override
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
         return !level.isClientSide()
             ? createTickerHelper(
-                blockEntityType,
+                type,
                 BlockEntityType.SCULK_SENSOR,
-                (levelx, blockPos, blockStatex, sculkSensorBlockEntity) -> VibrationSystem.Ticker.tick(
-                    levelx, sculkSensorBlockEntity.getVibrationData(), sculkSensorBlockEntity.getVibrationUser()
-                )
+                (innerLevel, pos, state, entity) -> VibrationSystem.Ticker.tick(innerLevel, entity.getVibrationData(), entity.getVibrationUser())
             )
             : null;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWER);
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWER);
     }
 
     @Override
-    public int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? blockState.getSignal(blockGetter, blockPos, direction) : 0;
+    public int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return direction == Direction.UP ? state.getSignal(level, pos, direction) : 0;
     }
 
-    public static SculkSensorPhase getPhase(BlockState blockState) {
-        return blockState.getValue(PHASE);
+    public static SculkSensorPhase getPhase(final BlockState state) {
+        return state.getValue(PHASE);
     }
 
-    public static boolean canActivate(BlockState blockState) {
-        return getPhase(blockState) == SculkSensorPhase.INACTIVE;
+    public static boolean canActivate(final BlockState state) {
+        return getPhase(state) == SculkSensorPhase.INACTIVE;
     }
 
-    public static void deactivate(Level level, BlockPos blockPos, BlockState blockState) {
-        level.setBlock(blockPos, blockState.setValue(PHASE, SculkSensorPhase.COOLDOWN).setValue(POWER, 0), 3);
-        level.scheduleTick(blockPos, blockState.getBlock(), 10);
-        updateNeighbours(level, blockPos, blockState);
+    public static void deactivate(final Level level, final BlockPos pos, final BlockState state) {
+        level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.COOLDOWN).setValue(POWER, 0), 3);
+        level.scheduleTick(pos, state.getBlock(), 10);
+        updateNeighbours(level, pos, state);
     }
 
     @VisibleForTesting
@@ -206,18 +202,25 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         return 30;
     }
 
-    public void activate(@Nullable Entity entity, Level level, BlockPos blockPos, BlockState blockState, int i, int j) {
-        level.setBlock(blockPos, blockState.setValue(PHASE, SculkSensorPhase.ACTIVE).setValue(POWER, i), 3);
-        level.scheduleTick(blockPos, blockState.getBlock(), this.getActiveTicks());
-        updateNeighbours(level, blockPos, blockState);
-        tryResonateVibration(entity, level, blockPos, j);
-        level.gameEvent(entity, GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, blockPos);
-        if (!blockState.getValue(WATERLOGGED)) {
+    public void activate(
+        final @Nullable Entity sourceEntity,
+        final Level level,
+        final BlockPos pos,
+        final BlockState state,
+        final int calculatedPower,
+        final int vibrationFrequency
+    ) {
+        level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.ACTIVE).setValue(POWER, calculatedPower), 3);
+        level.scheduleTick(pos, state.getBlock(), this.getActiveTicks());
+        updateNeighbours(level, pos, state);
+        tryResonateVibration(sourceEntity, level, pos, vibrationFrequency);
+        level.gameEvent(sourceEntity, GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, pos);
+        if (!state.getValue(WATERLOGGED)) {
             level.playSound(
                 null,
-                blockPos.getX() + 0.5,
-                blockPos.getY() + 0.5,
-                blockPos.getZ() + 0.5,
+                pos.getX() + 0.5,
+                pos.getY() + 0.5,
+                pos.getZ() + 0.5,
                 SoundEvents.SCULK_CLICKING,
                 SoundSource.BLOCKS,
                 1.0F,
@@ -226,66 +229,66 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         }
     }
 
-    public static void tryResonateVibration(@Nullable Entity entity, Level level, BlockPos blockPos, int i) {
+    public static void tryResonateVibration(final @Nullable Entity sourceEntity, final Level level, final BlockPos pos, final int vibrationFrequency) {
         for (Direction direction : Direction.values()) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            BlockState blockState = level.getBlockState(blockPos2);
+            BlockPos relativePos = pos.relative(direction);
+            BlockState blockState = level.getBlockState(relativePos);
             if (blockState.is(BlockTags.VIBRATION_RESONATORS)) {
-                level.gameEvent(VibrationSystem.getResonanceEventByFrequency(i), blockPos2, GameEvent.Context.of(entity, blockState));
-                float f = RESONANCE_PITCH_BEND[i];
-                level.playSound(null, blockPos2, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, f);
+                level.gameEvent(VibrationSystem.getResonanceEventByFrequency(vibrationFrequency), relativePos, GameEvent.Context.of(sourceEntity, blockState));
+                float pitch = RESONANCE_PITCH_BEND[vibrationFrequency];
+                level.playSound(null, relativePos, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.BLOCKS, 1.0F, pitch);
             }
         }
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (getPhase(blockState) == SculkSensorPhase.ACTIVE) {
-            Direction direction = Direction.getRandom(randomSource);
-            if (direction != Direction.UP && direction != Direction.DOWN) {
-                double d = blockPos.getX() + 0.5 + (direction.getStepX() == 0 ? 0.5 - randomSource.nextDouble() : direction.getStepX() * 0.6);
-                double e = blockPos.getY() + 0.25;
-                double f = blockPos.getZ() + 0.5 + (direction.getStepZ() == 0 ? 0.5 - randomSource.nextDouble() : direction.getStepZ() * 0.6);
-                double g = randomSource.nextFloat() * 0.04;
-                level.addParticle(DustColorTransitionOptions.SCULK_TO_REDSTONE, d, e, f, 0.0, g, 0.0);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (getPhase(state) == SculkSensorPhase.ACTIVE) {
+            Direction dir = Direction.getRandom(random);
+            if (dir != Direction.UP && dir != Direction.DOWN) {
+                double x = pos.getX() + 0.5 + (dir.getStepX() == 0 ? 0.5 - random.nextDouble() : dir.getStepX() * 0.6);
+                double y = pos.getY() + 0.25;
+                double z = pos.getZ() + 0.5 + (dir.getStepZ() == 0 ? 0.5 - random.nextDouble() : dir.getStepZ() * 0.6);
+                double ya = random.nextFloat() * 0.04;
+                level.addParticle(DustColorTransitionOptions.SCULK_TO_REDSTONE, x, y, z, 0.0, ya, 0.0);
             }
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PHASE, POWER, WATERLOGGED);
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        if (level.getBlockEntity(blockPos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity) {
-            return getPhase(blockState) == SculkSensorPhase.ACTIVE ? sculkSensorBlockEntity.getLastVibrationFrequency() : 0;
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        if (level.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculk) {
+            return getPhase(state) == SculkSensorPhase.ACTIVE ? sculk.getLastVibrationFrequency() : 0;
         } else {
             return 0;
         }
     }
 
     @Override
-    protected boolean isPathfindable(BlockState blockState, PathComputationType pathComputationType) {
+    protected boolean isPathfindable(final BlockState state, final PathComputationType type) {
         return false;
     }
 
     @Override
-    protected boolean useShapeForLightOcclusion(BlockState blockState) {
+    protected boolean useShapeForLightOcclusion(final BlockState state) {
         return true;
     }
 
     @Override
-    protected void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {
-        super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl);
-        if (bl) {
-            this.tryDropExperience(serverLevel, blockPos, itemStack, ConstantInt.of(5));
+    protected void spawnAfterBreak(final BlockState state, final ServerLevel level, final BlockPos pos, final ItemStack tool, final boolean dropExperience) {
+        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
+        if (dropExperience) {
+            this.tryDropExperience(level, pos, tool, ConstantInt.of(5));
         }
     }
 }

@@ -26,7 +26,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -39,6 +38,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.Util;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
@@ -86,15 +86,15 @@ public abstract class ChunkGenerator {
     private final Supplier<List<FeatureSorter.StepFeatureData>> featuresPerStep;
     private final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter;
 
-    public ChunkGenerator(BiomeSource biomeSource) {
-        this(biomeSource, holder -> holder.value().getGenerationSettings());
+    public ChunkGenerator(final BiomeSource biomeSource) {
+        this(biomeSource, biome -> biome.value().getGenerationSettings());
     }
 
-    public ChunkGenerator(BiomeSource biomeSource, Function<Holder<Biome>, BiomeGenerationSettings> function) {
+    public ChunkGenerator(final BiomeSource biomeSource, final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter) {
         this.biomeSource = biomeSource;
-        this.generationSettingsGetter = function;
+        this.generationSettingsGetter = generationSettingsGetter;
         this.featuresPerStep = Suppliers.memoize(
-            () -> FeatureSorter.buildFeaturesPerStep(List.copyOf(biomeSource.possibleBiomes()), holder -> function.apply(holder).features(), true)
+            () -> FeatureSorter.buildFeaturesPerStep(List.copyOf(biomeSource.possibleBiomes()), b -> generationSettingsGetter.apply(b).features(), true)
         );
     }
 
@@ -104,170 +104,170 @@ public abstract class ChunkGenerator {
 
     protected abstract MapCodec<? extends ChunkGenerator> codec();
 
-    public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> holderLookup, RandomState randomState, long l) {
-        return ChunkGeneratorStructureState.createForNormal(randomState, l, this.biomeSource, holderLookup);
+    public ChunkGeneratorStructureState createState(final HolderLookup<StructureSet> structureSets, final RandomState randomState, final long legacyLevelSeed) {
+        return ChunkGeneratorStructureState.createForNormal(randomState, legacyLevelSeed, this.biomeSource, structureSets);
     }
 
     public Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> getTypeNameForDataFixer() {
         return BuiltInRegistries.CHUNK_GENERATOR.getResourceKey(this.codec());
     }
 
-    public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunkAccess) {
+    public CompletableFuture<ChunkAccess> createBiomes(
+        final RandomState randomState, final Blender blender, final StructureManager structureManager, final ChunkAccess protoChunk
+    ) {
         return CompletableFuture.supplyAsync(() -> {
-            chunkAccess.fillBiomesFromNoise(this.biomeSource, randomState.sampler());
-            return chunkAccess;
+            protoChunk.fillBiomesFromNoise(this.biomeSource, randomState.sampler());
+            return protoChunk;
         }, Util.backgroundExecutor().forName("init_biomes"));
     }
 
     public abstract void applyCarvers(
-        WorldGenRegion worldGenRegion, long l, RandomState randomState, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunkAccess
+        WorldGenRegion region, long seed, final RandomState randomState, BiomeManager biomeManager, StructureManager structureManager, ChunkAccess chunk
     );
 
     public @Nullable Pair<BlockPos, Holder<Structure>> findNearestMapStructure(
-        ServerLevel serverLevel, HolderSet<Structure> holderSet, BlockPos blockPos, int i, boolean bl
+        final ServerLevel level, final HolderSet<Structure> wantedStructures, final BlockPos pos, final int maxSearchRadius, final boolean createReference
     ) {
         if (SharedConstants.DEBUG_DISABLE_FEATURES) {
             return null;
         }
 
-        ChunkGeneratorStructureState chunkGeneratorStructureState = serverLevel.getChunkSource().getGeneratorState();
-        Map<StructurePlacement, Set<Holder<Structure>>> map = new Object2ObjectArrayMap<>();
+        ChunkGeneratorStructureState generatorState = level.getChunkSource().getGeneratorState();
+        Map<StructurePlacement, Set<Holder<Structure>>> placementScans = new Object2ObjectArrayMap<>();
 
-        for (Holder<Structure> holder : holderSet) {
-            for (StructurePlacement structurePlacement : chunkGeneratorStructureState.getPlacementsForStructure(holder)) {
-                map.computeIfAbsent(structurePlacement, structurePlacementx -> new ObjectArraySet<>()).add(holder);
+        for (Holder<Structure> structure : wantedStructures) {
+            for (StructurePlacement placement : generatorState.getPlacementsForStructure(structure)) {
+                placementScans.computeIfAbsent(placement, p -> new ObjectArraySet<>()).add(structure);
             }
         }
 
-        if (map.isEmpty()) {
+        if (placementScans.isEmpty()) {
             return null;
         }
 
-        Pair<BlockPos, Holder<Structure>> pair = null;
-        double d = Double.MAX_VALUE;
-        StructureManager structureManager = serverLevel.structureManager();
-        List<Entry<StructurePlacement, Set<Holder<Structure>>>> list = new ArrayList<>(map.size());
+        Pair<BlockPos, Holder<Structure>> nearest = null;
+        double distanceSqr = Double.MAX_VALUE;
+        StructureManager structureManager = level.structureManager();
+        List<Entry<StructurePlacement, Set<Holder<Structure>>>> randomSpreadEntries = new ArrayList<>(placementScans.size());
 
-        for (Entry<StructurePlacement, Set<Holder<Structure>>> entry : map.entrySet()) {
-            StructurePlacement structurePlacement2 = entry.getKey();
-            if (structurePlacement2 instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
-                Pair<BlockPos, Holder<Structure>> pair2 = this.getNearestGeneratedStructure(
-                    entry.getValue(), serverLevel, structureManager, blockPos, bl, concentricRingsStructurePlacement
+        for (Entry<StructurePlacement, Set<Holder<Structure>>> entry : placementScans.entrySet()) {
+            StructurePlacement placement = entry.getKey();
+            if (placement instanceof ConcentricRingsStructurePlacement rings) {
+                Pair<BlockPos, Holder<Structure>> generating = this.getNearestGeneratedStructure(
+                    entry.getValue(), level, structureManager, pos, createReference, rings
                 );
-                if (pair2 != null) {
-                    BlockPos blockPos2 = pair2.getFirst();
-                    double e = blockPos.distSqr(blockPos2);
-                    if (e < d) {
-                        d = e;
-                        pair = pair2;
+                if (generating != null) {
+                    BlockPos structurePos = generating.getFirst();
+                    double newDistanceSqr = pos.distSqr(structurePos);
+                    if (newDistanceSqr < distanceSqr) {
+                        distanceSqr = newDistanceSqr;
+                        nearest = generating;
                     }
                 }
-            } else if (structurePlacement2 instanceof RandomSpreadStructurePlacement) {
-                list.add(entry);
+            } else if (placement instanceof RandomSpreadStructurePlacement) {
+                randomSpreadEntries.add(entry);
             }
         }
 
-        if (!list.isEmpty()) {
-            int j = SectionPos.blockToSectionCoord(blockPos.getX());
-            int k = SectionPos.blockToSectionCoord(blockPos.getZ());
+        if (!randomSpreadEntries.isEmpty()) {
+            int chunkOriginX = SectionPos.blockToSectionCoord(pos.getX());
+            int chunkOriginZ = SectionPos.blockToSectionCoord(pos.getZ());
 
-            for (int l = 0; l <= i; l++) {
-                boolean bl2 = false;
+            for (int radius = 0; radius <= maxSearchRadius; radius++) {
+                boolean foundSomething = false;
 
-                for (Entry<StructurePlacement, Set<Holder<Structure>>> entry2 : list) {
-                    RandomSpreadStructurePlacement randomSpreadStructurePlacement = (RandomSpreadStructurePlacement)entry2.getKey();
-                    Pair<BlockPos, Holder<Structure>> pair3 = getNearestGeneratedStructure(
-                        entry2.getValue(),
-                        serverLevel,
+                for (Entry<StructurePlacement, Set<Holder<Structure>>> entry : randomSpreadEntries) {
+                    RandomSpreadStructurePlacement randomPlacement = (RandomSpreadStructurePlacement)entry.getKey();
+                    Pair<BlockPos, Holder<Structure>> structurePos = getNearestGeneratedStructure(
+                        entry.getValue(),
+                        level,
                         structureManager,
-                        j,
-                        k,
-                        l,
-                        bl,
-                        chunkGeneratorStructureState.getLevelSeed(),
-                        randomSpreadStructurePlacement
+                        chunkOriginX,
+                        chunkOriginZ,
+                        radius,
+                        createReference,
+                        generatorState.getLevelSeed(),
+                        randomPlacement
                     );
-                    if (pair3 != null) {
-                        bl2 = true;
-                        double f = blockPos.distSqr(pair3.getFirst());
-                        if (f < d) {
-                            d = f;
-                            pair = pair3;
+                    if (structurePos != null) {
+                        foundSomething = true;
+                        double newDistanceSqr = pos.distSqr(structurePos.getFirst());
+                        if (newDistanceSqr < distanceSqr) {
+                            distanceSqr = newDistanceSqr;
+                            nearest = structurePos;
                         }
                     }
                 }
 
-                if (bl2) {
-                    return pair;
+                if (foundSomething) {
+                    return nearest;
                 }
             }
         }
 
-        return pair;
+        return nearest;
     }
 
     private @Nullable Pair<BlockPos, Holder<Structure>> getNearestGeneratedStructure(
-        Set<Holder<Structure>> set,
-        ServerLevel serverLevel,
-        StructureManager structureManager,
-        BlockPos blockPos,
-        boolean bl,
-        ConcentricRingsStructurePlacement concentricRingsStructurePlacement
+        final Set<Holder<Structure>> structures,
+        final ServerLevel level,
+        final StructureManager structureManager,
+        final BlockPos pos,
+        final boolean createReference,
+        final ConcentricRingsStructurePlacement rings
     ) {
-        List<ChunkPos> list = serverLevel.getChunkSource().getGeneratorState().getRingPositionsFor(concentricRingsStructurePlacement);
-        if (list == null) {
+        List<ChunkPos> positions = level.getChunkSource().getGeneratorState().getRingPositionsFor(rings);
+        if (positions == null) {
             throw new IllegalStateException("Somehow tried to find structures for a placement that doesn't exist");
         }
 
-        Pair<BlockPos, Holder<Structure>> pair = null;
-        double d = Double.MAX_VALUE;
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Pair<BlockPos, Holder<Structure>> closestPos = null;
+        double closest = Double.MAX_VALUE;
+        BlockPos.MutableBlockPos structurePos = new BlockPos.MutableBlockPos();
 
-        for (ChunkPos chunkPos : list) {
-            mutableBlockPos.set(SectionPos.sectionToBlockCoord(chunkPos.x, 8), 32, SectionPos.sectionToBlockCoord(chunkPos.z, 8));
-            double e = mutableBlockPos.distSqr(blockPos);
-            boolean bl2 = pair == null || e < d;
-            if (bl2) {
-                Pair<BlockPos, Holder<Structure>> pair2 = getStructureGeneratingAt(
-                    set, serverLevel, structureManager, bl, concentricRingsStructurePlacement, chunkPos
-                );
-                if (pair2 != null) {
-                    pair = pair2;
-                    d = e;
+        for (ChunkPos chunkPos : positions) {
+            structurePos.set(SectionPos.sectionToBlockCoord(chunkPos.x, 8), 32, SectionPos.sectionToBlockCoord(chunkPos.z, 8));
+            double distSqr = structurePos.distSqr(pos);
+            boolean isClosest = closestPos == null || distSqr < closest;
+            if (isClosest) {
+                Pair<BlockPos, Holder<Structure>> generating = getStructureGeneratingAt(structures, level, structureManager, createReference, rings, chunkPos);
+                if (generating != null) {
+                    closestPos = generating;
+                    closest = distSqr;
                 }
             }
         }
 
-        return pair;
+        return closestPos;
     }
 
     private static @Nullable Pair<BlockPos, Holder<Structure>> getNearestGeneratedStructure(
-        Set<Holder<Structure>> set,
-        LevelReader levelReader,
-        StructureManager structureManager,
-        int i,
-        int j,
-        int k,
-        boolean bl,
-        long l,
-        RandomSpreadStructurePlacement randomSpreadStructurePlacement
+        final Set<Holder<Structure>> structures,
+        final LevelReader level,
+        final StructureManager structureManager,
+        final int chunkOriginX,
+        final int chunkOriginZ,
+        final int radius,
+        final boolean createReference,
+        final long seed,
+        final RandomSpreadStructurePlacement config
     ) {
-        int m = randomSpreadStructurePlacement.spacing();
+        int spacing = config.spacing();
 
-        for (int n = -k; n <= k; n++) {
-            boolean bl2 = n == -k || n == k;
+        for (int x = -radius; x <= radius; x++) {
+            boolean xEdge = x == -radius || x == radius;
 
-            for (int o = -k; o <= k; o++) {
-                boolean bl3 = o == -k || o == k;
-                if (bl2 || bl3) {
-                    int p = i + m * n;
-                    int q = j + m * o;
-                    ChunkPos chunkPos = randomSpreadStructurePlacement.getPotentialStructureChunk(l, p, q);
-                    Pair<BlockPos, Holder<Structure>> pair = getStructureGeneratingAt(
-                        set, levelReader, structureManager, bl, randomSpreadStructurePlacement, chunkPos
+            for (int z = -radius; z <= radius; z++) {
+                boolean zEdge = z == -radius || z == radius;
+                if (xEdge || zEdge) {
+                    int sectorX = chunkOriginX + spacing * x;
+                    int sectorZ = chunkOriginZ + spacing * z;
+                    ChunkPos chunkTarget = config.getPotentialStructureChunk(seed, sectorX, sectorZ);
+                    Pair<BlockPos, Holder<Structure>> generating = getStructureGeneratingAt(
+                        structures, level, structureManager, createReference, config, chunkTarget
                     );
-                    if (pair != null) {
-                        return pair;
+                    if (generating != null) {
+                        return generating;
                     }
                 }
             }
@@ -277,24 +277,24 @@ public abstract class ChunkGenerator {
     }
 
     private static @Nullable Pair<BlockPos, Holder<Structure>> getStructureGeneratingAt(
-        Set<Holder<Structure>> set,
-        LevelReader levelReader,
-        StructureManager structureManager,
-        boolean bl,
-        StructurePlacement structurePlacement,
-        ChunkPos chunkPos
+        final Set<Holder<Structure>> structures,
+        final LevelReader level,
+        final StructureManager structureManager,
+        final boolean createReference,
+        final StructurePlacement config,
+        final ChunkPos chunkTarget
     ) {
-        for (Holder<Structure> holder : set) {
-            StructureCheckResult structureCheckResult = structureManager.checkStructurePresence(chunkPos, holder.value(), structurePlacement, bl);
-            if (structureCheckResult != StructureCheckResult.START_NOT_PRESENT) {
-                if (!bl && structureCheckResult == StructureCheckResult.START_PRESENT) {
-                    return Pair.of(structurePlacement.getLocatePos(chunkPos), holder);
+        for (Holder<Structure> structure : structures) {
+            StructureCheckResult fastCheckResult = structureManager.checkStructurePresence(chunkTarget, structure.value(), config, createReference);
+            if (fastCheckResult != StructureCheckResult.START_NOT_PRESENT) {
+                if (!createReference && fastCheckResult == StructureCheckResult.START_PRESENT) {
+                    return Pair.of(config.getLocatePos(chunkTarget), structure);
                 }
 
-                ChunkAccess chunkAccess = levelReader.getChunk(chunkPos.x, chunkPos.z, ChunkStatus.STRUCTURE_STARTS);
-                StructureStart structureStart = structureManager.getStartForStructure(SectionPos.bottomOf(chunkAccess), holder.value(), chunkAccess);
-                if (structureStart != null && structureStart.isValid() && (!bl || tryAddReference(structureManager, structureStart))) {
-                    return Pair.of(structurePlacement.getLocatePos(structureStart.getChunkPos()), holder);
+                ChunkAccess chunk = level.getChunk(chunkTarget.x, chunkTarget.z, ChunkStatus.STRUCTURE_STARTS);
+                StructureStart start = structureManager.getStartForStructure(SectionPos.bottomOf(chunk), structure.value(), chunk);
+                if (start != null && start.isValid() && (!createReference || tryAddReference(structureManager, start))) {
+                    return Pair.of(config.getLocatePos(start.getChunkPos()), structure);
                 }
             }
         }
@@ -302,129 +302,135 @@ public abstract class ChunkGenerator {
         return null;
     }
 
-    private static boolean tryAddReference(StructureManager structureManager, StructureStart structureStart) {
-        if (structureStart.canBeReferenced()) {
-            structureManager.addReference(structureStart);
+    private static boolean tryAddReference(final StructureManager manager, final StructureStart start) {
+        if (start.canBeReferenced()) {
+            manager.addReference(start);
             return true;
         } else {
             return false;
         }
     }
 
-    public void applyBiomeDecoration(WorldGenLevel worldGenLevel, ChunkAccess chunkAccess, StructureManager structureManager) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        if (!SharedConstants.debugVoidTerrain(chunkPos)) {
-            SectionPos sectionPos = SectionPos.of(chunkPos, worldGenLevel.getMinSectionY());
-            BlockPos blockPos = sectionPos.origin();
-            Registry<Structure> registry = worldGenLevel.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-            Map<Integer, List<Structure>> map = registry.stream().collect(Collectors.groupingBy(structure -> structure.step().ordinal()));
-            List<FeatureSorter.StepFeatureData> list = this.featuresPerStep.get();
-            WorldgenRandom worldgenRandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
-            long l = worldgenRandom.setDecorationSeed(worldGenLevel.getSeed(), blockPos.getX(), blockPos.getZ());
-            Set<Holder<Biome>> set = new ObjectArraySet<>();
-            ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach(chunkPosx -> {
-                ChunkAccess chunkAccessx = worldGenLevel.getChunk(chunkPosx.x, chunkPosx.z);
+    public void applyBiomeDecoration(final WorldGenLevel level, final ChunkAccess chunk, final StructureManager structureManager) {
+        ChunkPos centerPos = chunk.getPos();
+        if (!SharedConstants.debugVoidTerrain(centerPos)) {
+            SectionPos sectionPos = SectionPos.of(centerPos, level.getMinSectionY());
+            BlockPos origin = sectionPos.origin();
+            Registry<Structure> structuresRegistry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+            Map<Integer, List<Structure>> structuresByStep = structuresRegistry.stream()
+                .collect(Collectors.groupingBy(structure -> structure.step().ordinal()));
+            List<FeatureSorter.StepFeatureData> featureList = this.featuresPerStep.get();
+            WorldgenRandom random = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
+            long decorationSeed = random.setDecorationSeed(level.getSeed(), origin.getX(), origin.getZ());
+            Set<Holder<Biome>> possibleBiomes = new ObjectArraySet<>();
+            ChunkPos.rangeClosed(sectionPos.chunk(), 1).forEach(chunkPos -> {
+                ChunkAccess chunkInRange = level.getChunk(chunkPos.x, chunkPos.z);
 
-                for (LevelChunkSection levelChunkSection : chunkAccessx.getSections()) {
-                    levelChunkSection.getBiomes().getAll(set::add);
+                for (LevelChunkSection section : chunkInRange.getSections()) {
+                    section.getBiomes().getAll(possibleBiomes::add);
                 }
             });
-            set.retainAll(this.biomeSource.possibleBiomes());
-            int i = list.size();
+            possibleBiomes.retainAll(this.biomeSource.possibleBiomes());
+            int featureStepCount = featureList.size();
 
             try {
-                Registry<PlacedFeature> registry2 = worldGenLevel.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
-                int j = Math.max(GenerationStep.Decoration.values().length, i);
+                Registry<PlacedFeature> featureRegistry = level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
+                int generationSteps = Math.max(GenerationStep.Decoration.values().length, featureStepCount);
 
-                for (int k = 0; k < j; k++) {
-                    int m = 0;
+                for (int stepIndex = 0; stepIndex < generationSteps; stepIndex++) {
+                    int index = 0;
                     if (structureManager.shouldGenerateStructures()) {
-                        for (Structure structure : map.getOrDefault(k, Collections.emptyList())) {
-                            worldgenRandom.setFeatureSeed(l, m, k);
-                            Supplier<String> supplier = () -> registry.getResourceKey(structure).map(Object::toString).orElseGet(structure::toString);
+                        for (Structure structure : structuresByStep.getOrDefault(stepIndex, Collections.emptyList())) {
+                            random.setFeatureSeed(decorationSeed, index, stepIndex);
+                            Supplier<String> currentlyGenerating = () -> structuresRegistry.getResourceKey(structure)
+                                .map(Object::toString)
+                                .orElseGet(structure::toString);
 
                             try {
-                                worldGenLevel.setCurrentlyGenerating(supplier);
+                                level.setCurrentlyGenerating(currentlyGenerating);
                                 structureManager.startsForStructure(sectionPos, structure)
-                                    .forEach(
-                                        structureStart -> structureStart.placeInChunk(
-                                            worldGenLevel, structureManager, this, worldgenRandom, getWritableArea(chunkAccess), chunkPos
-                                        )
-                                    );
-                            } catch (Exception exception) {
-                                CrashReport crashReport = CrashReport.forThrowable(exception, "Feature placement");
-                                crashReport.addCategory("Feature").setDetail("Description", supplier::get);
-                                throw new ReportedException(crashReport);
+                                    .forEach(start -> start.placeInChunk(level, structureManager, this, random, getWritableArea(chunk), centerPos));
+                            } catch (Exception e) {
+                                CrashReport report = CrashReport.forThrowable(e, "Feature placement");
+                                report.addCategory("Feature").setDetail("Description", currentlyGenerating::get);
+                                throw new ReportedException(report);
                             }
 
-                            m++;
+                            index++;
                         }
                     }
 
-                    if (k < i) {
-                        IntSet intSet = new IntArraySet();
+                    if (stepIndex < featureStepCount) {
+                        IntSet possibleFeaturesThisStep = new IntArraySet();
 
-                        for (Holder<Biome> holder : set) {
-                            List<HolderSet<PlacedFeature>> list3 = this.generationSettingsGetter.apply(holder).features();
-                            if (k < list3.size()) {
-                                HolderSet<PlacedFeature> holderSet = list3.get(k);
-                                FeatureSorter.StepFeatureData stepFeatureData = list.get(k);
-                                holderSet.stream()
+                        for (Holder<Biome> biome : possibleBiomes) {
+                            List<HolderSet<PlacedFeature>> featuresInBiome = this.generationSettingsGetter.apply(biome).features();
+                            if (stepIndex < featuresInBiome.size()) {
+                                HolderSet<PlacedFeature> featuresInBiomeThisStep = featuresInBiome.get(stepIndex);
+                                FeatureSorter.StepFeatureData stepFeatureData = featureList.get(stepIndex);
+                                featuresInBiomeThisStep.stream()
                                     .map(Holder::value)
-                                    .forEach(placedFeaturex -> intSet.add(stepFeatureData.indexMapping().applyAsInt(placedFeaturex)));
+                                    .forEach(featurex -> possibleFeaturesThisStep.add(stepFeatureData.indexMapping().applyAsInt(featurex)));
                             }
                         }
 
-                        int n = intSet.size();
-                        int[] is = intSet.toIntArray();
-                        Arrays.sort(is);
-                        FeatureSorter.StepFeatureData stepFeatureData2 = list.get(k);
+                        int numberOfFeaturesInStep = possibleFeaturesThisStep.size();
+                        int[] indexArray = possibleFeaturesThisStep.toIntArray();
+                        Arrays.sort(indexArray);
+                        FeatureSorter.StepFeatureData stepFeatureData = featureList.get(stepIndex);
 
-                        for (int o = 0; o < n; o++) {
-                            int p = is[o];
-                            PlacedFeature placedFeature = stepFeatureData2.features().get(p);
-                            Supplier<String> supplier2 = () -> registry2.getResourceKey(placedFeature).map(Object::toString).orElseGet(placedFeature::toString);
-                            worldgenRandom.setFeatureSeed(l, p, k);
+                        for (int featureIndex = 0; featureIndex < numberOfFeaturesInStep; featureIndex++) {
+                            int globalIndexOfFeature = indexArray[featureIndex];
+                            PlacedFeature feature = stepFeatureData.features().get(globalIndexOfFeature);
+                            Supplier<String> currentlyGenerating = () -> featureRegistry.getResourceKey(feature)
+                                .map(Object::toString)
+                                .orElseGet(feature::toString);
+                            random.setFeatureSeed(decorationSeed, globalIndexOfFeature, stepIndex);
 
                             try {
-                                worldGenLevel.setCurrentlyGenerating(supplier2);
-                                placedFeature.placeWithBiomeCheck(worldGenLevel, this, worldgenRandom, blockPos);
-                            } catch (Exception exception2) {
-                                CrashReport crashReport2 = CrashReport.forThrowable(exception2, "Feature placement");
-                                crashReport2.addCategory("Feature").setDetail("Description", supplier2::get);
-                                throw new ReportedException(crashReport2);
+                                level.setCurrentlyGenerating(currentlyGenerating);
+                                feature.placeWithBiomeCheck(level, this, random, origin);
+                            } catch (Exception e) {
+                                CrashReport report = CrashReport.forThrowable(e, "Feature placement");
+                                report.addCategory("Feature").setDetail("Description", currentlyGenerating::get);
+                                throw new ReportedException(report);
                             }
                         }
                     }
                 }
 
-                worldGenLevel.setCurrentlyGenerating(null);
+                level.setCurrentlyGenerating(null);
                 if (SharedConstants.DEBUG_FEATURE_COUNT) {
-                    FeatureCountTracker.chunkDecorated(worldGenLevel.getLevel());
+                    FeatureCountTracker.chunkDecorated(level.getLevel());
                 }
-            } catch (Exception exception3) {
-                CrashReport crashReport3 = CrashReport.forThrowable(exception3, "Biome decoration");
-                crashReport3.addCategory("Generation").setDetail("CenterX", chunkPos.x).setDetail("CenterZ", chunkPos.z).setDetail("Decoration Seed", l);
-                throw new ReportedException(crashReport3);
+            } catch (Exception e) {
+                CrashReport report = CrashReport.forThrowable(e, "Biome decoration");
+                report.addCategory("Generation")
+                    .setDetail("CenterX", centerPos.x)
+                    .setDetail("CenterZ", centerPos.z)
+                    .setDetail("Decoration Seed", decorationSeed);
+                throw new ReportedException(report);
             }
         }
     }
 
-    private static BoundingBox getWritableArea(ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        int i = chunkPos.getMinBlockX();
-        int j = chunkPos.getMinBlockZ();
-        LevelHeightAccessor levelHeightAccessor = chunkAccess.getHeightAccessorForGeneration();
-        int k = levelHeightAccessor.getMinY() + 1;
-        int l = levelHeightAccessor.getMaxY();
-        return new BoundingBox(i, k, j, i + 15, l, j + 15);
+    private static BoundingBox getWritableArea(final ChunkAccess chunk) {
+        ChunkPos chunkPos = chunk.getPos();
+        int targetBlockX = chunkPos.getMinBlockX();
+        int targetBlockZ = chunkPos.getMinBlockZ();
+        LevelHeightAccessor heightAccessor = chunk.getHeightAccessorForGeneration();
+        int minY = heightAccessor.getMinY() + 1;
+        int maxY = heightAccessor.getMaxY();
+        return new BoundingBox(targetBlockX, minY, targetBlockZ, targetBlockX + 15, maxY, targetBlockZ + 15);
     }
 
-    public abstract void buildSurface(WorldGenRegion worldGenRegion, StructureManager structureManager, RandomState randomState, ChunkAccess chunkAccess);
+    public abstract void buildSurface(
+        final WorldGenRegion level, final StructureManager structureManager, final RandomState randomState, ChunkAccess protoChunk
+    );
 
     public abstract void spawnOriginalMobs(WorldGenRegion worldGenRegion);
 
-    public int getSpawnHeight(LevelHeightAccessor levelHeightAccessor) {
+    public int getSpawnHeight(final LevelHeightAccessor heightAccessor) {
         return 64;
     }
 
@@ -435,115 +441,113 @@ public abstract class ChunkGenerator {
     public abstract int getGenDepth();
 
     public WeightedList<MobSpawnSettings.SpawnerData> getMobsAt(
-        Holder<Biome> holder, StructureManager structureManager, MobCategory mobCategory, BlockPos blockPos
+        final Holder<Biome> biome, final StructureManager structureManager, final MobCategory mobCategory, final BlockPos pos
     ) {
-        Map<Structure, LongSet> map = structureManager.getAllStructuresAt(blockPos);
+        Map<Structure, LongSet> structures = structureManager.getAllStructuresAt(pos);
 
-        for (Entry<Structure, LongSet> entry : map.entrySet()) {
+        for (Entry<Structure, LongSet> entry : structures.entrySet()) {
             Structure structure = entry.getKey();
-            StructureSpawnOverride structureSpawnOverride = structure.spawnOverrides().get(mobCategory);
-            if (structureSpawnOverride != null) {
-                MutableBoolean mutableBoolean = new MutableBoolean(false);
-                Predicate<StructureStart> predicate = structureSpawnOverride.boundingBox() == StructureSpawnOverride.BoundingBoxType.PIECE
-                    ? structureStart -> structureManager.structureHasPieceAt(blockPos, structureStart)
-                    : structureStart -> structureStart.getBoundingBox().isInside(blockPos);
-                structureManager.fillStartsForStructure(structure, entry.getValue(), structureStart -> {
-                    if (mutableBoolean.isFalse() && predicate.test(structureStart)) {
-                        mutableBoolean.setTrue();
+            StructureSpawnOverride override = structure.spawnOverrides().get(mobCategory);
+            if (override != null) {
+                MutableBoolean inOverrideBox = new MutableBoolean(false);
+                Predicate<StructureStart> check = override.boundingBox() == StructureSpawnOverride.BoundingBoxType.PIECE
+                    ? start -> structureManager.structureHasPieceAt(pos, start)
+                    : start -> start.getBoundingBox().isInside(pos);
+                structureManager.fillStartsForStructure(structure, entry.getValue(), start -> {
+                    if (inOverrideBox.isFalse() && check.test(start)) {
+                        inOverrideBox.setTrue();
                     }
                 });
-                if (mutableBoolean.isTrue()) {
-                    return structureSpawnOverride.spawns();
+                if (inOverrideBox.isTrue()) {
+                    return override.spawns();
                 }
             }
         }
 
-        return holder.value().getMobSettings().getMobs(mobCategory);
+        return biome.value().getMobSettings().getMobs(mobCategory);
     }
 
     public void createStructures(
-        RegistryAccess registryAccess,
-        ChunkGeneratorStructureState chunkGeneratorStructureState,
-        StructureManager structureManager,
-        ChunkAccess chunkAccess,
-        StructureTemplateManager structureTemplateManager,
-        ResourceKey<Level> resourceKey
+        final RegistryAccess registryAccess,
+        final ChunkGeneratorStructureState state,
+        final StructureManager structureManager,
+        final ChunkAccess centerChunk,
+        final StructureTemplateManager structureTemplateManager,
+        final ResourceKey<Level> level
     ) {
         if (!SharedConstants.DEBUG_DISABLE_STRUCTURES) {
-            ChunkPos chunkPos = chunkAccess.getPos();
-            SectionPos sectionPos = SectionPos.bottomOf(chunkAccess);
-            RandomState randomState = chunkGeneratorStructureState.randomState();
-            chunkGeneratorStructureState.possibleStructureSets()
+            ChunkPos sourceChunkPos = centerChunk.getPos();
+            SectionPos sectionPos = SectionPos.bottomOf(centerChunk);
+            RandomState randomState = state.randomState();
+            state.possibleStructureSets()
                 .forEach(
-                    holder -> {
-                        StructurePlacement structurePlacement = holder.value().placement();
-                        List<StructureSet.StructureSelectionEntry> list = holder.value().structures();
+                    set -> {
+                        StructurePlacement featurePlacement = set.value().placement();
+                        List<StructureSet.StructureSelectionEntry> structures = set.value().structures();
 
-                        for (StructureSet.StructureSelectionEntry structureSelectionEntry : list) {
-                            StructureStart structureStart = structureManager.getStartForStructure(
-                                sectionPos, structureSelectionEntry.structure().value(), chunkAccess
-                            );
-                            if (structureStart != null && structureStart.isValid()) {
+                        for (StructureSet.StructureSelectionEntry structure : structures) {
+                            StructureStart existingStart = structureManager.getStartForStructure(sectionPos, structure.structure().value(), centerChunk);
+                            if (existingStart != null && existingStart.isValid()) {
                                 return;
                             }
                         }
 
-                        if (structurePlacement.isStructureChunk(chunkGeneratorStructureState, chunkPos.x, chunkPos.z)) {
-                            if (list.size() == 1) {
+                        if (featurePlacement.isStructureChunk(state, sourceChunkPos.x, sourceChunkPos.z)) {
+                            if (structures.size() == 1) {
                                 this.tryGenerateStructure(
-                                    list.get(0),
+                                    structures.get(0),
                                     structureManager,
                                     registryAccess,
                                     randomState,
                                     structureTemplateManager,
-                                    chunkGeneratorStructureState.getLevelSeed(),
-                                    chunkAccess,
-                                    chunkPos,
+                                    state.getLevelSeed(),
+                                    centerChunk,
+                                    sourceChunkPos,
                                     sectionPos,
-                                    resourceKey
+                                    level
                                 );
                             } else {
-                                ArrayList<StructureSet.StructureSelectionEntry> arrayList = new ArrayList<>(list.size());
-                                arrayList.addAll(list);
-                                WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-                                worldgenRandom.setLargeFeatureSeed(chunkGeneratorStructureState.getLevelSeed(), chunkPos.x, chunkPos.z);
-                                int i = 0;
+                                ArrayList<StructureSet.StructureSelectionEntry> options = new ArrayList<>(structures.size());
+                                options.addAll(structures);
+                                WorldgenRandom random = new WorldgenRandom(new LegacyRandomSource(0L));
+                                random.setLargeFeatureSeed(state.getLevelSeed(), sourceChunkPos.x, sourceChunkPos.z);
+                                int total = 0;
 
-                                for (StructureSet.StructureSelectionEntry structureSelectionEntry2 : arrayList) {
-                                    i += structureSelectionEntry2.weight();
+                                for (StructureSet.StructureSelectionEntry option : options) {
+                                    total += option.weight();
                                 }
 
-                                while (!arrayList.isEmpty()) {
-                                    int j = worldgenRandom.nextInt(i);
-                                    int k = 0;
+                                while (!options.isEmpty()) {
+                                    int choice = random.nextInt(total);
+                                    int index = 0;
 
-                                    for (StructureSet.StructureSelectionEntry structureSelectionEntry3 : arrayList) {
-                                        j -= structureSelectionEntry3.weight();
-                                        if (j < 0) {
+                                    for (StructureSet.StructureSelectionEntry option : options) {
+                                        choice -= option.weight();
+                                        if (choice < 0) {
                                             break;
                                         }
 
-                                        k++;
+                                        index++;
                                     }
 
-                                    StructureSet.StructureSelectionEntry structureSelectionEntry4 = arrayList.get(k);
+                                    StructureSet.StructureSelectionEntry selected = options.get(index);
                                     if (this.tryGenerateStructure(
-                                        structureSelectionEntry4,
+                                        selected,
                                         structureManager,
                                         registryAccess,
                                         randomState,
                                         structureTemplateManager,
-                                        chunkGeneratorStructureState.getLevelSeed(),
-                                        chunkAccess,
-                                        chunkPos,
+                                        state.getLevelSeed(),
+                                        centerChunk,
+                                        sourceChunkPos,
                                         sectionPos,
-                                        resourceKey
+                                        level
                                     )) {
                                         return;
                                     }
 
-                                    arrayList.remove(k);
-                                    i -= structureSelectionEntry4.weight();
+                                    options.remove(index);
+                                    total -= selected.weight();
                                 }
                             }
                         }
@@ -553,76 +557,78 @@ public abstract class ChunkGenerator {
     }
 
     private boolean tryGenerateStructure(
-        StructureSet.StructureSelectionEntry structureSelectionEntry,
-        StructureManager structureManager,
-        RegistryAccess registryAccess,
-        RandomState randomState,
-        StructureTemplateManager structureTemplateManager,
-        long l,
-        ChunkAccess chunkAccess,
-        ChunkPos chunkPos,
-        SectionPos sectionPos,
-        ResourceKey<Level> resourceKey
+        final StructureSet.StructureSelectionEntry selected,
+        final StructureManager structureManager,
+        final RegistryAccess registryAccess,
+        final RandomState randomState,
+        final StructureTemplateManager structureTemplateManager,
+        final long seed,
+        final ChunkAccess centerChunk,
+        final ChunkPos sourceChunkPos,
+        final SectionPos sectionPos,
+        final ResourceKey<Level> level
     ) {
-        Structure structure = structureSelectionEntry.structure().value();
-        int i = fetchReferences(structureManager, chunkAccess, sectionPos, structure);
-        HolderSet<Biome> holderSet = structure.biomes();
-        Predicate<Holder<Biome>> predicate = holderSet::contains;
-        StructureStart structureStart = structure.generate(
-            structureSelectionEntry.structure(),
-            resourceKey,
+        Structure structure = selected.structure().value();
+        int references = fetchReferences(structureManager, centerChunk, sectionPos, structure);
+        HolderSet<Biome> biomeAllowedForStructure = structure.biomes();
+        Predicate<Holder<Biome>> biomePredicate = biomeAllowedForStructure::contains;
+        StructureStart start = structure.generate(
+            selected.structure(),
+            level,
             registryAccess,
             this,
             this.biomeSource,
             randomState,
             structureTemplateManager,
-            l,
-            chunkPos,
-            i,
-            chunkAccess,
-            predicate
+            seed,
+            sourceChunkPos,
+            references,
+            centerChunk,
+            biomePredicate
         );
-        if (structureStart.isValid()) {
-            structureManager.setStartForStructure(sectionPos, structure, structureStart, chunkAccess);
+        if (start.isValid()) {
+            structureManager.setStartForStructure(sectionPos, structure, start, centerChunk);
             return true;
         } else {
             return false;
         }
     }
 
-    private static int fetchReferences(StructureManager structureManager, ChunkAccess chunkAccess, SectionPos sectionPos, Structure structure) {
-        StructureStart structureStart = structureManager.getStartForStructure(sectionPos, structure, chunkAccess);
-        return structureStart != null ? structureStart.getReferences() : 0;
+    private static int fetchReferences(
+        final StructureManager structureManager, final ChunkAccess centerChunk, final SectionPos sectionPos, final Structure structure
+    ) {
+        StructureStart prevEntry = structureManager.getStartForStructure(sectionPos, structure, centerChunk);
+        return prevEntry != null ? prevEntry.getReferences() : 0;
     }
 
-    public void createReferences(WorldGenLevel worldGenLevel, StructureManager structureManager, ChunkAccess chunkAccess) {
-        int i = 8;
-        ChunkPos chunkPos = chunkAccess.getPos();
-        int j = chunkPos.x;
-        int k = chunkPos.z;
-        int l = chunkPos.getMinBlockX();
-        int m = chunkPos.getMinBlockZ();
-        SectionPos sectionPos = SectionPos.bottomOf(chunkAccess);
+    public void createReferences(final WorldGenLevel level, final StructureManager structureManager, final ChunkAccess centerChunk) {
+        int range = 8;
+        ChunkPos chunkPos = centerChunk.getPos();
+        int targetX = chunkPos.x;
+        int targetZ = chunkPos.z;
+        int targetBlockX = chunkPos.getMinBlockX();
+        int targetBlockZ = chunkPos.getMinBlockZ();
+        SectionPos pos = SectionPos.bottomOf(centerChunk);
 
-        for (int n = j - 8; n <= j + 8; n++) {
-            for (int o = k - 8; o <= k + 8; o++) {
-                long p = ChunkPos.asLong(n, o);
+        for (int sourceX = targetX - 8; sourceX <= targetX + 8; sourceX++) {
+            for (int sourceZ = targetZ - 8; sourceZ <= targetZ + 8; sourceZ++) {
+                long sourceChunkKey = ChunkPos.asLong(sourceX, sourceZ);
 
-                for (StructureStart structureStart : worldGenLevel.getChunk(n, o).getAllStarts().values()) {
+                for (StructureStart start : level.getChunk(sourceX, sourceZ).getAllStarts().values()) {
                     try {
-                        if (structureStart.isValid() && structureStart.getBoundingBox().intersects(l, m, l + 15, m + 15)) {
-                            structureManager.addReferenceForStructure(sectionPos, structureStart.getStructure(), p, chunkAccess);
+                        if (start.isValid() && start.getBoundingBox().intersects(targetBlockX, targetBlockZ, targetBlockX + 15, targetBlockZ + 15)) {
+                            structureManager.addReferenceForStructure(pos, start.getStructure(), sourceChunkKey, centerChunk);
                         }
-                    } catch (Exception exception) {
-                        CrashReport crashReport = CrashReport.forThrowable(exception, "Generating structure reference");
-                        CrashReportCategory crashReportCategory = crashReport.addCategory("Structure");
-                        Optional<? extends Registry<Structure>> optional = worldGenLevel.registryAccess().lookup(Registries.STRUCTURE);
-                        crashReportCategory.setDetail(
-                            "Id", () -> optional.<String>map(registry -> registry.getKey(structureStart.getStructure()).toString()).orElse("UNKNOWN")
+                    } catch (Exception e) {
+                        CrashReport report = CrashReport.forThrowable(e, "Generating structure reference");
+                        CrashReportCategory structure = report.addCategory("Structure");
+                        Optional<? extends Registry<Structure>> configuredStructuresRegistry = level.registryAccess().lookup(Registries.STRUCTURE);
+                        structure.setDetail(
+                            "Id", () -> configuredStructuresRegistry.<String>map(r -> r.getKey(start.getStructure()).toString()).orElse("UNKNOWN")
                         );
-                        crashReportCategory.setDetail("Name", () -> BuiltInRegistries.STRUCTURE_TYPE.getKey(structureStart.getStructure().type()).toString());
-                        crashReportCategory.setDetail("Class", () -> structureStart.getStructure().getClass().getCanonicalName());
-                        throw new ReportedException(crashReport);
+                        structure.setDetail("Name", () -> BuiltInRegistries.STRUCTURE_TYPE.getKey(start.getStructure().type()).toString());
+                        structure.setDetail("Class", () -> start.getStructure().getClass().getCanonicalName());
+                        throw new ReportedException(report);
                     }
                 }
             }
@@ -630,30 +636,32 @@ public abstract class ChunkGenerator {
     }
 
     public abstract CompletableFuture<ChunkAccess> fillFromNoise(
-        Blender blender, RandomState randomState, StructureManager structureManager, ChunkAccess chunkAccess
+        final Blender blender, final RandomState randomState, final StructureManager structureManager, final ChunkAccess centerChunk
     );
 
     public abstract int getSeaLevel();
 
     public abstract int getMinY();
 
-    public abstract int getBaseHeight(int i, int j, Heightmap.Types types, LevelHeightAccessor levelHeightAccessor, RandomState randomState);
+    public abstract int getBaseHeight(int x, int z, final Heightmap.Types type, final LevelHeightAccessor heightAccessor, final RandomState randomState);
 
-    public abstract NoiseColumn getBaseColumn(int i, int j, LevelHeightAccessor levelHeightAccessor, RandomState randomState);
+    public abstract NoiseColumn getBaseColumn(final int x, final int z, final LevelHeightAccessor heightAccessor, final RandomState randomState);
 
-    public int getFirstFreeHeight(int i, int j, Heightmap.Types types, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
-        return this.getBaseHeight(i, j, types, levelHeightAccessor, randomState);
+    public int getFirstFreeHeight(final int x, final int z, final Heightmap.Types type, final LevelHeightAccessor heightAccessor, final RandomState randomState) {
+        return this.getBaseHeight(x, z, type, heightAccessor, randomState);
     }
 
-    public int getFirstOccupiedHeight(int i, int j, Heightmap.Types types, LevelHeightAccessor levelHeightAccessor, RandomState randomState) {
-        return this.getBaseHeight(i, j, types, levelHeightAccessor, randomState) - 1;
+    public int getFirstOccupiedHeight(
+        final int x, final int z, final Heightmap.Types type, final LevelHeightAccessor heightAccessor, final RandomState randomState
+    ) {
+        return this.getBaseHeight(x, z, type, heightAccessor, randomState) - 1;
     }
 
-    public abstract void addDebugScreenInfo(List<String> list, RandomState randomState, BlockPos blockPos);
+    public abstract void addDebugScreenInfo(final List<String> result, final RandomState randomState, final BlockPos feetPos);
 
     @Deprecated
-    public BiomeGenerationSettings getBiomeGenerationSettings(Holder<Biome> holder) {
-        return this.generationSettingsGetter.apply(holder);
+    public BiomeGenerationSettings getBiomeGenerationSettings(final Holder<Biome> biome) {
+        return this.generationSettingsGetter.apply(biome);
     }
 }
 

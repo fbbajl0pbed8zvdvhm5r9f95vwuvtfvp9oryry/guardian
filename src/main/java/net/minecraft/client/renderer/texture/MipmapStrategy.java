@@ -16,8 +16,8 @@ public enum MipmapStrategy implements StringRepresentable {
     public static final Codec<MipmapStrategy> CODEC = StringRepresentable.fromValues(MipmapStrategy::values);
     private final String name;
 
-    MipmapStrategy(final String string) {
-        this.name = string;
+    MipmapStrategy(final String name) {
+        this.name = name;
     }
 
     @Override

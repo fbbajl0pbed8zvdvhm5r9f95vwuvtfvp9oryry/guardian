@@ -16,39 +16,37 @@ public class RecipeMap {
     private final Multimap<RecipeType<?>, RecipeHolder<?>> byType;
     private final Map<ResourceKey<Recipe<?>>, RecipeHolder<?>> byKey;
 
-    private RecipeMap(Multimap<RecipeType<?>, RecipeHolder<?>> multimap, Map<ResourceKey<Recipe<?>>, RecipeHolder<?>> map) {
-        this.byType = multimap;
-        this.byKey = map;
+    private RecipeMap(final Multimap<RecipeType<?>, RecipeHolder<?>> byType, final Map<ResourceKey<Recipe<?>>, RecipeHolder<?>> byKey) {
+        this.byType = byType;
+        this.byKey = byKey;
     }
 
-    public static RecipeMap create(Iterable<RecipeHolder<?>> iterable) {
-        Builder<RecipeType<?>, RecipeHolder<?>> builder = ImmutableMultimap.builder();
-        com.google.common.collect.ImmutableMap.Builder<ResourceKey<Recipe<?>>, RecipeHolder<?>> builder2 = ImmutableMap.builder();
+    public static RecipeMap create(final Iterable<RecipeHolder<?>> recipes) {
+        Builder<RecipeType<?>, RecipeHolder<?>> byType = ImmutableMultimap.builder();
+        com.google.common.collect.ImmutableMap.Builder<ResourceKey<Recipe<?>>, RecipeHolder<?>> byKey = ImmutableMap.builder();
 
-        for (RecipeHolder<?> recipeHolder : iterable) {
-            builder.put(recipeHolder.value().getType(), recipeHolder);
-            builder2.put(recipeHolder.id(), recipeHolder);
+        for (RecipeHolder<?> recipe : recipes) {
+            byType.put(recipe.value().getType(), recipe);
+            byKey.put(recipe.id(), recipe);
         }
 
-        return new RecipeMap(builder.build(), builder2.build());
+        return new RecipeMap(byType.build(), byKey.build());
     }
 
-    public <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(RecipeType<T> recipeType) {
-        return (Collection<RecipeHolder<T>>)this.byType.get(recipeType);
+    public <I extends RecipeInput, T extends Recipe<I>> Collection<RecipeHolder<T>> byType(final RecipeType<T> type) {
+        return (Collection<RecipeHolder<T>>)this.byType.get(type);
     }
 
     public Collection<RecipeHolder<?>> values() {
         return this.byKey.values();
     }
 
-    public @Nullable RecipeHolder<?> byKey(ResourceKey<Recipe<?>> resourceKey) {
-        return this.byKey.get(resourceKey);
+    public @Nullable RecipeHolder<?> byKey(final ResourceKey<Recipe<?>> recipeId) {
+        return this.byKey.get(recipeId);
     }
 
-    public <I extends RecipeInput, T extends Recipe<I>> Stream<RecipeHolder<T>> getRecipesFor(RecipeType<T> recipeType, I recipeInput, Level level) {
-        return recipeInput.isEmpty()
-            ? Stream.empty()
-            : this.byType(recipeType).stream().filter(recipeHolder -> recipeHolder.value().matches(recipeInput, level));
+    public <I extends RecipeInput, T extends Recipe<I>> Stream<RecipeHolder<T>> getRecipesFor(final RecipeType<T> type, final I container, final Level level) {
+        return container.isEmpty() ? Stream.empty() : this.byType(type).stream().filter(r -> r.value().matches(container, level));
     }
 }
 

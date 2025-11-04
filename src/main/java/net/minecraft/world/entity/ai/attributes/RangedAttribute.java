@@ -6,19 +6,19 @@ public class RangedAttribute extends Attribute {
     private final double minValue;
     private final double maxValue;
 
-    public RangedAttribute(String string, double d, double e, double f) {
-        super(string, d);
-        this.minValue = e;
-        this.maxValue = f;
-        if (e > f) {
+    public RangedAttribute(final String descriptionId, final double defaultValue, final double minValue, final double maxValue) {
+        super(descriptionId, defaultValue);
+        this.minValue = minValue;
+        this.maxValue = maxValue;
+        if (minValue > maxValue) {
             throw new IllegalArgumentException("Minimum value cannot be bigger than maximum value!");
         }
 
-        if (d < e) {
+        if (defaultValue < minValue) {
             throw new IllegalArgumentException("Default value cannot be lower than minimum value!");
         }
 
-        if (d > f) {
+        if (defaultValue > maxValue) {
             throw new IllegalArgumentException("Default value cannot be bigger than maximum value!");
         }
     }
@@ -32,8 +32,8 @@ public class RangedAttribute extends Attribute {
     }
 
     @Override
-    public double sanitizeValue(double d) {
-        return Double.isNaN(d) ? this.minValue : Mth.clamp(d, this.minValue, this.maxValue);
+    public double sanitizeValue(final double value) {
+        return Double.isNaN(value) ? this.minValue : Mth.clamp(value, this.minValue, this.maxValue);
     }
 }
 

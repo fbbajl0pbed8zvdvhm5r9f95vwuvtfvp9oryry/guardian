@@ -14,25 +14,25 @@ public class FutureChain implements TaskChainer, AutoCloseable {
     private final Executor executor;
     private volatile boolean closed;
 
-    public FutureChain(Executor executor) {
+    public FutureChain(final Executor executor) {
         this.executor = executor;
     }
 
     @Override
-    public <T> void append(CompletableFuture<T> completableFuture, Consumer<T> consumer) {
-        this.head = this.head.<T, Object>thenCombine(completableFuture, (object, object2) -> object2).thenAcceptAsync(object -> {
+    public <T> void append(final CompletableFuture<T> preparation, final Consumer<T> chainedTask) {
+        this.head = this.head.<T, Object>thenCombine(preparation, (ignored, value) -> value).thenAcceptAsync(value -> {
             if (!this.closed) {
-                consumer.accept((T)object);
+                chainedTask.accept((T)value);
             }
-        }, this.executor).exceptionally(throwable -> {
-            if (throwable instanceof CompletionException completionException) {
-                throwable = completionException.getCause();
+        }, this.executor).exceptionally(t -> {
+            if (t instanceof CompletionException c) {
+                t = c.getCause();
             }
 
-            if (throwable instanceof CancellationException cancellationException) {
-                throw cancellationException;
+            if (t instanceof CancellationException c) {
+                throw c;
             } else {
-                LOGGER.error("Chain link failed, continuing to next one", throwable);
+                LOGGER.error("Chain link failed, continuing to next one", t);
                 return null;
             }
         });

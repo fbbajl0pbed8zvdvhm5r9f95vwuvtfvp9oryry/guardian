@@ -16,24 +16,24 @@ public class RealmsServerList implements Iterable<RealmsServer> {
     private final Set<RealmsServer> removedServers = new HashSet<>();
     private List<RealmsServer> servers = List.of();
 
-    public RealmsServerList(Minecraft minecraft) {
+    public RealmsServerList(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
-    public void updateServersList(List<RealmsServer> list) {
-        List<RealmsServer> list2 = new ArrayList<>(list);
-        list2.sort(new RealmsServer.McoServerComparator(this.minecraft.getUser().getName()));
-        boolean bl = list2.removeAll(this.removedServers);
-        if (!bl) {
+    public void updateServersList(final List<RealmsServer> fetchedServers) {
+        List<RealmsServer> sortedServers = new ArrayList<>(fetchedServers);
+        sortedServers.sort(new RealmsServer.McoServerComparator(this.minecraft.getUser().getName()));
+        boolean removedAnyServers = sortedServers.removeAll(this.removedServers);
+        if (!removedAnyServers) {
             this.removedServers.clear();
         }
 
-        this.servers = list2;
+        this.servers = sortedServers;
     }
 
-    public void removeItem(RealmsServer realmsServer) {
-        this.servers.remove(realmsServer);
-        this.removedServers.add(realmsServer);
+    public void removeItem(final RealmsServer server) {
+        this.servers.remove(server);
+        this.removedServers.add(server);
     }
 
     @Override

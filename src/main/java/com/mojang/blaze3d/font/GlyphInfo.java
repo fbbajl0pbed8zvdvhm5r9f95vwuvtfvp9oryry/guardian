@@ -7,8 +7,8 @@ import net.fabricmc.api.Environment;
 public interface GlyphInfo {
     float getAdvance();
 
-    default float getAdvance(boolean bl) {
-        return this.getAdvance() + (bl ? this.getBoldOffset() : 0.0F);
+    default float getAdvance(final boolean bold) {
+        return this.getAdvance() + (bold ? this.getBoldOffset() : 0.0F);
     }
 
     default float getBoldOffset() {
@@ -19,8 +19,8 @@ public interface GlyphInfo {
         return 1.0F;
     }
 
-    static GlyphInfo simple(float f) {
-        return () -> f;
+    static GlyphInfo simple(final float advance) {
+        return () -> advance;
     }
 }
 

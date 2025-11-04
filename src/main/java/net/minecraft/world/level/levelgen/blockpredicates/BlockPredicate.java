@@ -23,92 +23,92 @@ public interface BlockPredicate extends BiPredicate<WorldGenLevel, BlockPos> {
 
     BlockPredicateType<?> type();
 
-    static BlockPredicate allOf(List<BlockPredicate> list) {
-        return new AllOfPredicate(list);
+    static BlockPredicate allOf(final List<BlockPredicate> predicates) {
+        return new AllOfPredicate(predicates);
     }
 
-    static BlockPredicate allOf(BlockPredicate... blockPredicates) {
-        return allOf(List.of(blockPredicates));
+    static BlockPredicate allOf(final BlockPredicate... predicates) {
+        return allOf(List.of(predicates));
     }
 
-    static BlockPredicate allOf(BlockPredicate blockPredicate, BlockPredicate blockPredicate2) {
-        return allOf(List.of(blockPredicate, blockPredicate2));
+    static BlockPredicate allOf(final BlockPredicate a, final BlockPredicate b) {
+        return allOf(List.of(a, b));
     }
 
-    static BlockPredicate anyOf(List<BlockPredicate> list) {
-        return new AnyOfPredicate(list);
+    static BlockPredicate anyOf(final List<BlockPredicate> predicates) {
+        return new AnyOfPredicate(predicates);
     }
 
-    static BlockPredicate anyOf(BlockPredicate... blockPredicates) {
-        return anyOf(List.of(blockPredicates));
+    static BlockPredicate anyOf(final BlockPredicate... predicates) {
+        return anyOf(List.of(predicates));
     }
 
-    static BlockPredicate anyOf(BlockPredicate blockPredicate, BlockPredicate blockPredicate2) {
-        return anyOf(List.of(blockPredicate, blockPredicate2));
+    static BlockPredicate anyOf(final BlockPredicate a, final BlockPredicate b) {
+        return anyOf(List.of(a, b));
     }
 
-    static BlockPredicate matchesBlocks(Vec3i vec3i, List<Block> list) {
-        return new MatchingBlocksPredicate(vec3i, HolderSet.direct(Block::builtInRegistryHolder, list));
+    static BlockPredicate matchesBlocks(final Vec3i offset, final List<Block> blocks) {
+        return new MatchingBlocksPredicate(offset, HolderSet.direct(Block::builtInRegistryHolder, blocks));
     }
 
-    static BlockPredicate matchesBlocks(List<Block> list) {
-        return matchesBlocks(Vec3i.ZERO, list);
-    }
-
-    static BlockPredicate matchesBlocks(Vec3i vec3i, Block... blocks) {
-        return matchesBlocks(vec3i, List.of(blocks));
-    }
-
-    static BlockPredicate matchesBlocks(Block... blocks) {
+    static BlockPredicate matchesBlocks(final List<Block> blocks) {
         return matchesBlocks(Vec3i.ZERO, blocks);
     }
 
-    static BlockPredicate matchesTag(Vec3i vec3i, TagKey<Block> tagKey) {
-        return new MatchingBlockTagPredicate(vec3i, tagKey);
+    static BlockPredicate matchesBlocks(final Vec3i offset, final Block... blocks) {
+        return matchesBlocks(offset, List.of(blocks));
     }
 
-    static BlockPredicate matchesTag(TagKey<Block> tagKey) {
-        return matchesTag(Vec3i.ZERO, tagKey);
+    static BlockPredicate matchesBlocks(final Block... blocks) {
+        return matchesBlocks(Vec3i.ZERO, blocks);
     }
 
-    static BlockPredicate matchesFluids(Vec3i vec3i, List<Fluid> list) {
-        return new MatchingFluidsPredicate(vec3i, HolderSet.direct(Fluid::builtInRegistryHolder, list));
+    static BlockPredicate matchesTag(final Vec3i offset, final TagKey<Block> tag) {
+        return new MatchingBlockTagPredicate(offset, tag);
     }
 
-    static BlockPredicate matchesFluids(Vec3i vec3i, Fluid... fluids) {
-        return matchesFluids(vec3i, List.of(fluids));
+    static BlockPredicate matchesTag(final TagKey<Block> tag) {
+        return matchesTag(Vec3i.ZERO, tag);
     }
 
-    static BlockPredicate matchesFluids(Fluid... fluids) {
+    static BlockPredicate matchesFluids(final Vec3i offset, final List<Fluid> fluids) {
+        return new MatchingFluidsPredicate(offset, HolderSet.direct(Fluid::builtInRegistryHolder, fluids));
+    }
+
+    static BlockPredicate matchesFluids(final Vec3i offset, final Fluid... fluids) {
+        return matchesFluids(offset, List.of(fluids));
+    }
+
+    static BlockPredicate matchesFluids(final Fluid... fluids) {
         return matchesFluids(Vec3i.ZERO, fluids);
     }
 
-    static BlockPredicate not(BlockPredicate blockPredicate) {
-        return new NotPredicate(blockPredicate);
+    static BlockPredicate not(final BlockPredicate predicate) {
+        return new NotPredicate(predicate);
     }
 
-    static BlockPredicate replaceable(Vec3i vec3i) {
-        return new ReplaceablePredicate(vec3i);
+    static BlockPredicate replaceable(final Vec3i offset) {
+        return new ReplaceablePredicate(offset);
     }
 
     static BlockPredicate replaceable() {
         return replaceable(Vec3i.ZERO);
     }
 
-    static BlockPredicate wouldSurvive(BlockState blockState, Vec3i vec3i) {
-        return new WouldSurvivePredicate(vec3i, blockState);
+    static BlockPredicate wouldSurvive(final BlockState state, final Vec3i offset) {
+        return new WouldSurvivePredicate(offset, state);
     }
 
-    static BlockPredicate hasSturdyFace(Vec3i vec3i, Direction direction) {
-        return new HasSturdyFacePredicate(vec3i, direction);
+    static BlockPredicate hasSturdyFace(final Vec3i offset, final Direction direction) {
+        return new HasSturdyFacePredicate(offset, direction);
     }
 
-    static BlockPredicate hasSturdyFace(Direction direction) {
+    static BlockPredicate hasSturdyFace(final Direction direction) {
         return hasSturdyFace(Vec3i.ZERO, direction);
     }
 
-    static BlockPredicate solid(Vec3i vec3i) {
-        return new SolidPredicate(vec3i);
+    static BlockPredicate solid(final Vec3i offset) {
+        return new SolidPredicate(offset);
     }
 
     static BlockPredicate solid() {
@@ -119,20 +119,20 @@ public interface BlockPredicate extends BiPredicate<WorldGenLevel, BlockPos> {
         return noFluid(Vec3i.ZERO);
     }
 
-    static BlockPredicate noFluid(Vec3i vec3i) {
-        return matchesFluids(vec3i, Fluids.EMPTY);
+    static BlockPredicate noFluid(final Vec3i offset) {
+        return matchesFluids(offset, Fluids.EMPTY);
     }
 
-    static BlockPredicate insideWorld(Vec3i vec3i) {
-        return new InsideWorldBoundsPredicate(vec3i);
+    static BlockPredicate insideWorld(final Vec3i offset) {
+        return new InsideWorldBoundsPredicate(offset);
     }
 
     static BlockPredicate alwaysTrue() {
         return TrueBlockPredicate.INSTANCE;
     }
 
-    static BlockPredicate unobstructed(Vec3i vec3i) {
-        return new UnobstructedPredicate(vec3i);
+    static BlockPredicate unobstructed(final Vec3i offset) {
+        return new UnobstructedPredicate(offset);
     }
 
     static BlockPredicate unobstructed() {

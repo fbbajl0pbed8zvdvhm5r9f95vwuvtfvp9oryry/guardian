@@ -12,24 +12,24 @@ import net.minecraft.util.datafix.ExtraDataFixUtils;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class BoatSplitFix extends DataFix {
-    public BoatSplitFix(Schema schema) {
-        super(schema, true);
+    public BoatSplitFix(final Schema outputSchema) {
+        super(outputSchema, true);
     }
 
-    private static boolean isNormalBoat(String string) {
-        return string.equals("minecraft:boat");
+    private static boolean isNormalBoat(final String id) {
+        return id.equals("minecraft:boat");
     }
 
-    private static boolean isChestBoat(String string) {
-        return string.equals("minecraft:chest_boat");
+    private static boolean isChestBoat(final String id) {
+        return id.equals("minecraft:chest_boat");
     }
 
-    private static boolean isAnyBoat(String string) {
-        return isNormalBoat(string) || isChestBoat(string);
+    private static boolean isAnyBoat(final String id) {
+        return isNormalBoat(id) || isChestBoat(id);
     }
 
-    private static String mapVariantToNormalBoat(String string) {
-        return switch (string) {
+    private static String mapVariantToNormalBoat(final String id) {
+        return switch (id) {
             case "spruce" -> "minecraft:spruce_boat";
             case "birch" -> "minecraft:birch_boat";
             case "jungle" -> "minecraft:jungle_boat";
@@ -42,8 +42,8 @@ public class BoatSplitFix extends DataFix {
         };
     }
 
-    private static String mapVariantToChestBoat(String string) {
-        return switch (string) {
+    private static String mapVariantToChestBoat(final String id) {
+        return switch (id) {
             case "spruce" -> "minecraft:spruce_chest_boat";
             case "birch" -> "minecraft:birch_chest_boat";
             case "jungle" -> "minecraft:jungle_chest_boat";
@@ -58,24 +58,24 @@ public class BoatSplitFix extends DataFix {
 
     @Override
     public TypeRewriteRule makeRule() {
-        OpticFinder<String> opticFinder = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
-        Type<?> type = this.getInputSchema().getType(References.ENTITY);
-        Type<?> type2 = this.getOutputSchema().getType(References.ENTITY);
-        return this.fixTypeEverywhereTyped("BoatSplitFix", type, type2, typed -> {
-            Optional<String> optional = typed.getOptional(opticFinder);
-            if (optional.isPresent() && isAnyBoat(optional.get())) {
-                Dynamic<?> dynamic = typed.getOrCreate(DSL.remainderFinder());
-                Optional<String> optional2 = dynamic.get("Type").asString().result();
-                String string;
-                if (isChestBoat(optional.get())) {
-                    string = optional2.map(BoatSplitFix::mapVariantToChestBoat).orElse("minecraft:oak_chest_boat");
+        OpticFinder<String> idF = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
+        Type<?> oldType = this.getInputSchema().getType(References.ENTITY);
+        Type<?> newType = this.getOutputSchema().getType(References.ENTITY);
+        return this.fixTypeEverywhereTyped("BoatSplitFix", oldType, newType, input -> {
+            Optional<String> id = input.getOptional(idF);
+            if (id.isPresent() && isAnyBoat(id.get())) {
+                Dynamic<?> tag = input.getOrCreate(DSL.remainderFinder());
+                Optional<String> maybeBoatId = tag.get("Type").asString().result();
+                String newId;
+                if (isChestBoat(id.get())) {
+                    newId = maybeBoatId.map(BoatSplitFix::mapVariantToChestBoat).orElse("minecraft:oak_chest_boat");
                 } else {
-                    string = optional2.map(BoatSplitFix::mapVariantToNormalBoat).orElse("minecraft:oak_boat");
+                    newId = maybeBoatId.map(BoatSplitFix::mapVariantToNormalBoat).orElse("minecraft:oak_boat");
                 }
 
-                return ExtraDataFixUtils.cast(type2, typed).update(DSL.remainderFinder(), dynamicx -> dynamicx.remove("Type")).set(opticFinder, string);
+                return ExtraDataFixUtils.cast(newType, input).update(DSL.remainderFinder(), remainder -> remainder.remove("Type")).set(idF, newId);
             } else {
-                return ExtraDataFixUtils.cast(type2, typed);
+                return ExtraDataFixUtils.cast(newType, input);
             }
         });
     }

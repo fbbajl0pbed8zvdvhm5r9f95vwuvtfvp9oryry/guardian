@@ -11,16 +11,16 @@ public class ServerboundLockDifficultyPacket implements Packet<ServerGamePacketL
     );
     private final boolean locked;
 
-    public ServerboundLockDifficultyPacket(boolean bl) {
-        this.locked = bl;
+    public ServerboundLockDifficultyPacket(final boolean locked) {
+        this.locked = locked;
     }
 
-    private ServerboundLockDifficultyPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.locked = friendlyByteBuf.readBoolean();
+    private ServerboundLockDifficultyPacket(final FriendlyByteBuf input) {
+        this.locked = input.readBoolean();
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeBoolean(this.locked);
+    private void write(final FriendlyByteBuf output) {
+        output.writeBoolean(this.locked);
     }
 
     @Override
@@ -28,8 +28,8 @@ public class ServerboundLockDifficultyPacket implements Packet<ServerGamePacketL
         return GamePacketTypes.SERVERBOUND_LOCK_DIFFICULTY;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleLockDifficulty(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleLockDifficulty(this);
     }
 
     public boolean isLocked() {

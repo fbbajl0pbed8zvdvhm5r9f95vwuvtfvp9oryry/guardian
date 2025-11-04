@@ -24,7 +24,7 @@ public sealed interface Tag permits CompoundTag, CollectionTag, PrimitiveTag, En
     byte TAG_LONG_ARRAY = 12;
     int MAX_DEPTH = 512;
 
-    void write(DataOutput dataOutput) throws IOException;
+    void write(DataOutput output) throws IOException;
 
     @Override
     String toString();
@@ -37,14 +37,14 @@ public sealed interface Tag permits CompoundTag, CollectionTag, PrimitiveTag, En
 
     int sizeInBytes();
 
-    void accept(TagVisitor tagVisitor);
+    void accept(TagVisitor visitor);
 
-    StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor);
+    StreamTagVisitor.ValueResult accept(StreamTagVisitor visitor);
 
-    default void acceptAsRoot(StreamTagVisitor streamTagVisitor) {
-        StreamTagVisitor.ValueResult valueResult = streamTagVisitor.visitRootEntry(this.getType());
-        if (valueResult == StreamTagVisitor.ValueResult.CONTINUE) {
-            this.accept(streamTagVisitor);
+    default void acceptAsRoot(final StreamTagVisitor output) {
+        StreamTagVisitor.ValueResult entryResult = output.visitRootEntry(this.getType());
+        if (entryResult == StreamTagVisitor.ValueResult.CONTINUE) {
+            this.accept(output);
         }
     }
 
@@ -81,7 +81,7 @@ public sealed interface Tag permits CompoundTag, CollectionTag, PrimitiveTag, En
     }
 
     default Optional<Boolean> asBoolean() {
-        return this.asByte().map(byte_ -> byte_ != 0);
+        return this.asByte().map(b -> b != 0);
     }
 
     default Optional<byte[]> asByteArray() {

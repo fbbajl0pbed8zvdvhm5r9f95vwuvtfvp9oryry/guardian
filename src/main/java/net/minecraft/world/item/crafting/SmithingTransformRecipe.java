@@ -15,21 +15,23 @@ import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
 import org.jspecify.annotations.Nullable;
 
 public class SmithingTransformRecipe implements SmithingRecipe {
-    final Optional<Ingredient> template;
-    final Ingredient base;
-    final Optional<Ingredient> addition;
-    final TransmuteResult result;
+    private final Optional<Ingredient> template;
+    private final Ingredient base;
+    private final Optional<Ingredient> addition;
+    private final TransmuteResult result;
     private @Nullable PlacementInfo placementInfo;
 
-    public SmithingTransformRecipe(Optional<Ingredient> optional, Ingredient ingredient, Optional<Ingredient> optional2, TransmuteResult transmuteResult) {
-        this.template = optional;
-        this.base = ingredient;
-        this.addition = optional2;
-        this.result = transmuteResult;
+    public SmithingTransformRecipe(
+        final Optional<Ingredient> template, final Ingredient base, final Optional<Ingredient> addition, final TransmuteResult result
+    ) {
+        this.template = template;
+        this.base = base;
+        this.addition = addition;
+        this.result = result;
     }
 
-    public ItemStack assemble(SmithingRecipeInput smithingRecipeInput, HolderLookup.Provider provider) {
-        return this.result.apply(smithingRecipeInput.base());
+    public ItemStack assemble(final SmithingRecipeInput input, final HolderLookup.Provider registries) {
+        return this.result.apply(input.base());
     }
 
     @Override
@@ -76,23 +78,23 @@ public class SmithingTransformRecipe implements SmithingRecipe {
 
     public static class Serializer implements RecipeSerializer<SmithingTransformRecipe> {
         private static final MapCodec<SmithingTransformRecipe> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Ingredient.CODEC.optionalFieldOf("template").forGetter(smithingTransformRecipe -> smithingTransformRecipe.template),
-                    Ingredient.CODEC.fieldOf("base").forGetter(smithingTransformRecipe -> smithingTransformRecipe.base),
-                    Ingredient.CODEC.optionalFieldOf("addition").forGetter(smithingTransformRecipe -> smithingTransformRecipe.addition),
-                    TransmuteResult.CODEC.fieldOf("result").forGetter(smithingTransformRecipe -> smithingTransformRecipe.result)
+            r -> r.group(
+                    Ingredient.CODEC.optionalFieldOf("template").forGetter(o -> o.template),
+                    Ingredient.CODEC.fieldOf("base").forGetter(o -> o.base),
+                    Ingredient.CODEC.optionalFieldOf("addition").forGetter(o -> o.addition),
+                    TransmuteResult.CODEC.fieldOf("result").forGetter(o -> o.result)
                 )
-                .apply(instance, SmithingTransformRecipe::new)
+                .apply(r, SmithingTransformRecipe::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, SmithingTransformRecipe> STREAM_CODEC = StreamCodec.composite(
             Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
-            smithingTransformRecipe -> smithingTransformRecipe.template,
+            r -> r.template,
             Ingredient.CONTENTS_STREAM_CODEC,
-            smithingTransformRecipe -> smithingTransformRecipe.base,
+            r -> r.base,
             Ingredient.OPTIONAL_CONTENTS_STREAM_CODEC,
-            smithingTransformRecipe -> smithingTransformRecipe.addition,
+            r -> r.addition,
             TransmuteResult.STREAM_CODEC,
-            smithingTransformRecipe -> smithingTransformRecipe.result,
+            r -> r.result,
             SmithingTransformRecipe::new
         );
 

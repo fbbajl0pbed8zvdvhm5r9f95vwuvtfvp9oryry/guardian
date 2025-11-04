@@ -11,26 +11,23 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class RandomFeatureConfiguration implements FeatureConfiguration {
     public static final Codec<RandomFeatureConfiguration> CODEC = RecordCodecBuilder.create(
-        instance -> instance.apply2(
+        i -> i.apply2(
             RandomFeatureConfiguration::new,
-            WeightedPlacedFeature.CODEC.listOf().fieldOf("features").forGetter(randomFeatureConfiguration -> randomFeatureConfiguration.features),
-            PlacedFeature.CODEC.fieldOf("default").forGetter(randomFeatureConfiguration -> randomFeatureConfiguration.defaultFeature)
+            WeightedPlacedFeature.CODEC.listOf().fieldOf("features").forGetter(c -> c.features),
+            PlacedFeature.CODEC.fieldOf("default").forGetter(c -> c.defaultFeature)
         )
     );
     public final List<WeightedPlacedFeature> features;
     public final Holder<PlacedFeature> defaultFeature;
 
-    public RandomFeatureConfiguration(List<WeightedPlacedFeature> list, Holder<PlacedFeature> holder) {
-        this.features = list;
-        this.defaultFeature = holder;
+    public RandomFeatureConfiguration(final List<WeightedPlacedFeature> features, final Holder<PlacedFeature> defaultFeature) {
+        this.features = features;
+        this.defaultFeature = defaultFeature;
     }
 
     @Override
     public Stream<ConfiguredFeature<?, ?>> getFeatures() {
-        return Stream.concat(
-            this.features.stream().flatMap(weightedPlacedFeature -> weightedPlacedFeature.feature.value().getFeatures()),
-            this.defaultFeature.value().getFeatures()
-        );
+        return Stream.concat(this.features.stream().flatMap(weighted -> weighted.feature.value().getFeatures()), this.defaultFeature.value().getFeatures());
     }
 }
 

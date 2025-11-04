@@ -15,11 +15,11 @@ public interface ModelState {
         return Transformation.identity();
     }
 
-    default Matrix4fc faceTransformation(Direction direction) {
+    default Matrix4fc faceTransformation(final Direction face) {
         return NO_TRANSFORM;
     }
 
-    default Matrix4fc inverseFaceTransformation(Direction direction) {
+    default Matrix4fc inverseFaceTransformation(final Direction face) {
         return NO_TRANSFORM;
     }
 }

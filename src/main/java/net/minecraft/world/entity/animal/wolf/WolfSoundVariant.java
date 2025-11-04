@@ -27,7 +27,7 @@ public record WolfSoundVariant(
 
     private static Codec<WolfSoundVariant> getWolfSoundVariantCodec() {
         return RecordCodecBuilder.create(
-            instance -> instance.group(
+            i -> i.group(
                     SoundEvent.CODEC.fieldOf("ambient_sound").forGetter(WolfSoundVariant::ambientSound),
                     SoundEvent.CODEC.fieldOf("death_sound").forGetter(WolfSoundVariant::deathSound),
                     SoundEvent.CODEC.fieldOf("growl_sound").forGetter(WolfSoundVariant::growlSound),
@@ -35,7 +35,7 @@ public record WolfSoundVariant(
                     SoundEvent.CODEC.fieldOf("pant_sound").forGetter(WolfSoundVariant::pantSound),
                     SoundEvent.CODEC.fieldOf("whine_sound").forGetter(WolfSoundVariant::whineSound)
                 )
-                .apply(instance, WolfSoundVariant::new)
+                .apply(i, WolfSoundVariant::new)
         );
     }
 }

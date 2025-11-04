@@ -34,8 +34,8 @@ import org.jspecify.annotations.Nullable;
 public class Silverfish extends Monster {
     private Silverfish.@Nullable SilverfishWakeUpFriendsGoal friendsGoal;
 
-    public Silverfish(EntityType<? extends Silverfish> entityType, Level level) {
-        super(entityType, level);
+    public Silverfish(final EntityType<? extends Silverfish> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -65,7 +65,7 @@ public class Silverfish extends Monster {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.SILVERFISH_HURT;
     }
 
@@ -75,21 +75,21 @@ public class Silverfish extends Monster {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.SILVERFISH_STEP, 0.15F, 1.0F);
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (this.isInvulnerableTo(serverLevel, damageSource)) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (this.isInvulnerableTo(level, source)) {
             return false;
         }
 
-        if ((damageSource.getEntity() != null || damageSource.is(DamageTypeTags.ALWAYS_TRIGGERS_SILVERFISH)) && this.friendsGoal != null) {
+        if ((source.getEntity() != null || source.is(DamageTypeTags.ALWAYS_TRIGGERS_SILVERFISH)) && this.friendsGoal != null) {
             this.friendsGoal.notifyHurt();
         }
 
-        return super.hurtServer(serverLevel, damageSource, f);
+        return super.hurtServer(level, source, damage);
     }
 
     @Override
@@ -99,36 +99,36 @@ public class Silverfish extends Monster {
     }
 
     @Override
-    public void setYBodyRot(float f) {
-        this.setYRot(f);
-        super.setYBodyRot(f);
+    public void setYBodyRot(final float yBodyRot) {
+        this.setYRot(yBodyRot);
+        super.setYBodyRot(yBodyRot);
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos, LevelReader levelReader) {
-        return InfestedBlock.isCompatibleHostBlock(levelReader.getBlockState(blockPos.below())) ? 10.0F : super.getWalkTargetValue(blockPos, levelReader);
+    public float getWalkTargetValue(final BlockPos pos, final LevelReader level) {
+        return InfestedBlock.isCompatibleHostBlock(level.getBlockState(pos.below())) ? 10.0F : super.getWalkTargetValue(pos, level);
     }
 
     public static boolean checkSilverfishSpawnRules(
-        EntityType<Silverfish> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<Silverfish> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        if (!checkAnyLightMonsterSpawnRules(entityType, levelAccessor, entitySpawnReason, blockPos, randomSource)) {
+        if (!checkAnyLightMonsterSpawnRules(type, level, spawnReason, pos, random)) {
             return false;
         }
 
-        if (EntitySpawnReason.isSpawner(entitySpawnReason)) {
+        if (EntitySpawnReason.isSpawner(spawnReason)) {
             return true;
         }
 
-        Player player = levelAccessor.getNearestPlayer(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 5.0, true);
-        return player == null;
+        Player nearestPlayer = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
+        return nearestPlayer == null;
     }
 
-    static class SilverfishMergeWithStoneGoal extends RandomStrollGoal {
+    private static class SilverfishMergeWithStoneGoal extends RandomStrollGoal {
         private @Nullable Direction selectedDirection;
         private boolean doMerge;
 
-        public SilverfishMergeWithStoneGoal(Silverfish silverfish) {
+        public SilverfishMergeWithStoneGoal(final Silverfish silverfish) {
             super(silverfish, 1.0, 10);
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
@@ -143,11 +143,11 @@ public class Silverfish extends Monster {
                 return false;
             }
 
-            RandomSource randomSource = this.mob.getRandom();
-            if (getServerLevel(this.mob).getGameRules().get(GameRules.MOB_GRIEFING) && randomSource.nextInt(reducedTickDelay(10)) == 0) {
-                this.selectedDirection = Direction.getRandom(randomSource);
-                BlockPos blockPos = BlockPos.containing(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).relative(this.selectedDirection);
-                BlockState blockState = this.mob.level().getBlockState(blockPos);
+            RandomSource random = this.mob.getRandom();
+            if (getServerLevel(this.mob).getGameRules().get(GameRules.MOB_GRIEFING) && random.nextInt(reducedTickDelay(10)) == 0) {
+                this.selectedDirection = Direction.getRandom(random);
+                BlockPos pos = BlockPos.containing(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).relative(this.selectedDirection);
+                BlockState blockState = this.mob.level().getBlockState(pos);
                 if (InfestedBlock.isCompatibleHostBlock(blockState)) {
                     this.doMerge = true;
                     return true;
@@ -168,11 +168,11 @@ public class Silverfish extends Monster {
             if (!this.doMerge) {
                 super.start();
             } else {
-                LevelAccessor levelAccessor = this.mob.level();
-                BlockPos blockPos = BlockPos.containing(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).relative(this.selectedDirection);
-                BlockState blockState = levelAccessor.getBlockState(blockPos);
+                LevelAccessor level = this.mob.level();
+                BlockPos pos = BlockPos.containing(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).relative(this.selectedDirection);
+                BlockState blockState = level.getBlockState(pos);
                 if (InfestedBlock.isCompatibleHostBlock(blockState)) {
-                    levelAccessor.setBlock(blockPos, InfestedBlock.infestedStateByHost(blockState), 3);
+                    level.setBlock(pos, InfestedBlock.infestedStateByHost(blockState), 3);
                     this.mob.spawnAnim();
                     this.mob.discard();
                 }
@@ -180,11 +180,11 @@ public class Silverfish extends Monster {
         }
     }
 
-    static class SilverfishWakeUpFriendsGoal extends Goal {
+    private static class SilverfishWakeUpFriendsGoal extends Goal {
         private final Silverfish silverfish;
         private int lookForFriends;
 
-        public SilverfishWakeUpFriendsGoal(Silverfish silverfish) {
+        public SilverfishWakeUpFriendsGoal(final Silverfish silverfish) {
             this.silverfish = silverfish;
         }
 
@@ -204,23 +204,23 @@ public class Silverfish extends Monster {
             this.lookForFriends--;
             if (this.lookForFriends <= 0) {
                 Level level = this.silverfish.level();
-                RandomSource randomSource = this.silverfish.getRandom();
-                BlockPos blockPos = this.silverfish.blockPosition();
+                RandomSource random = this.silverfish.getRandom();
+                BlockPos basePos = this.silverfish.blockPosition();
 
-                for (int i = 0; i <= 5 && i >= -5; i = (i <= 0 ? 1 : 0) - i) {
-                    for (int j = 0; j <= 10 && j >= -10; j = (j <= 0 ? 1 : 0) - j) {
-                        for (int k = 0; k <= 10 && k >= -10; k = (k <= 0 ? 1 : 0) - k) {
-                            BlockPos blockPos2 = blockPos.offset(j, i, k);
-                            BlockState blockState = level.getBlockState(blockPos2);
+                for (int yOff = 0; yOff <= 5 && yOff >= -5; yOff = (yOff <= 0 ? 1 : 0) - yOff) {
+                    for (int xOff = 0; xOff <= 10 && xOff >= -10; xOff = (xOff <= 0 ? 1 : 0) - xOff) {
+                        for (int zOff = 0; zOff <= 10 && zOff >= -10; zOff = (zOff <= 0 ? 1 : 0) - zOff) {
+                            BlockPos testPos = basePos.offset(xOff, yOff, zOff);
+                            BlockState blockState = level.getBlockState(testPos);
                             Block block = blockState.getBlock();
                             if (block instanceof InfestedBlock) {
                                 if (getServerLevel(level).getGameRules().get(GameRules.MOB_GRIEFING)) {
-                                    level.destroyBlock(blockPos2, true, this.silverfish);
+                                    level.destroyBlock(testPos, true, this.silverfish);
                                 } else {
-                                    level.setBlock(blockPos2, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(blockPos2)), 3);
+                                    level.setBlock(testPos, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(testPos)), 3);
                                 }
 
-                                if (randomSource.nextBoolean()) {
+                                if (random.nextBoolean()) {
                                     return;
                                 }
                             }

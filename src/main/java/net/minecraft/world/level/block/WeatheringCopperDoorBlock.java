@@ -12,12 +12,12 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 public class WeatheringCopperDoorBlock extends DoorBlock implements WeatheringCopper {
     public static final MapCodec<WeatheringCopperDoorBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 BlockSetType.CODEC.fieldOf("block_set_type").forGetter(DoorBlock::type),
                 WeatheringCopper.WeatherState.CODEC.fieldOf("weathering_state").forGetter(WeatheringCopperDoorBlock::getAge),
                 propertiesCodec()
             )
-            .apply(instance, WeatheringCopperDoorBlock::new)
+            .apply(i, WeatheringCopperDoorBlock::new)
     );
     private final WeatheringCopper.WeatherState weatherState;
 
@@ -26,21 +26,21 @@ public class WeatheringCopperDoorBlock extends DoorBlock implements WeatheringCo
         return CODEC;
     }
 
-    protected WeatheringCopperDoorBlock(BlockSetType blockSetType, WeatheringCopper.WeatherState weatherState, BlockBehaviour.Properties properties) {
-        super(blockSetType, properties);
+    protected WeatheringCopperDoorBlock(final BlockSetType type, final WeatheringCopper.WeatherState weatherState, final BlockBehaviour.Properties properties) {
+        super(type, properties);
         this.weatherState = weatherState;
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
-            this.changeOverTime(blockState, serverLevel, blockPos, randomSource);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
+            this.changeOverTime(state, level, pos, random);
         }
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return WeatheringCopper.getNext(blockState.getBlock()).isPresent();
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return WeatheringCopper.getNext(state.getBlock()).isPresent();
     }
 
     public WeatheringCopper.WeatherState getAge() {

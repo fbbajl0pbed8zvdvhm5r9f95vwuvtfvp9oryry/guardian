@@ -8,16 +8,16 @@ import java.util.function.Supplier;
 import net.minecraft.util.datafix.fixes.References;
 
 public class V1470 extends NamespacedSchema {
-    public V1470(int i, Schema schema) {
-        super(i, schema);
+    public V1470(final int versionKey, final Schema parent) {
+        super(versionKey, parent);
     }
 
-    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.registerSimple(map, string);
+    protected static void registerMob(final Schema schema, final Map<String, Supplier<TypeTemplate>> map, final String name) {
+        schema.registerSimple(map, name);
     }
 
     @Override
-    public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
+    public Map<String, Supplier<TypeTemplate>> registerEntities(final Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         registerMob(schema, map, "minecraft:turtle");
         registerMob(schema, map, "minecraft:cod_mob");
@@ -30,7 +30,7 @@ public class V1470 extends NamespacedSchema {
         schema.register(
             map,
             "minecraft:trident",
-            string -> DSL.optionalFields("inBlockState", References.BLOCK_STATE.in(schema), "Trident", References.ITEM_STACK.in(schema))
+            name -> DSL.optionalFields("inBlockState", References.BLOCK_STATE.in(schema), "Trident", References.ITEM_STACK.in(schema))
         );
         return map;
     }

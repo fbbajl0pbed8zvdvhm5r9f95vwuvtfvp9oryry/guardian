@@ -13,15 +13,14 @@ import net.minecraft.world.item.ItemStack;
 
 public record Repairable(HolderSet<Item> items) {
     public static final Codec<Repairable> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(RegistryCodecs.homogeneousList(Registries.ITEM).fieldOf("items").forGetter(Repairable::items))
-            .apply(instance, Repairable::new)
+        i -> i.group(RegistryCodecs.homogeneousList(Registries.ITEM).fieldOf("items").forGetter(Repairable::items)).apply(i, Repairable::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, Repairable> STREAM_CODEC = StreamCodec.composite(
         ByteBufCodecs.holderSet(Registries.ITEM), Repairable::items, Repairable::new
     );
 
-    public boolean isValidRepairItem(ItemStack itemStack) {
-        return itemStack.is(this.items);
+    public boolean isValidRepairItem(final ItemStack repairItemStack) {
+        return repairItemStack.is(this.items);
     }
 }
 

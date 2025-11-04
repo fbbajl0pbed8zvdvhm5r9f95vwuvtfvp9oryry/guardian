@@ -6,19 +6,19 @@ public class LocalSampleLogger extends AbstractSampleLogger implements SampleSto
     private int start;
     private int size;
 
-    public LocalSampleLogger(int i) {
-        this(i, new long[i]);
+    public LocalSampleLogger(final int dimensions) {
+        this(dimensions, new long[dimensions]);
     }
 
-    public LocalSampleLogger(int i, long[] ls) {
-        super(i, ls);
-        this.samples = new long[240][i];
+    public LocalSampleLogger(final int dimensions, final long[] defaults) {
+        super(dimensions, defaults);
+        this.samples = new long[240][dimensions];
     }
 
     @Override
     protected void useSample() {
-        int i = this.wrapIndex(this.start + this.size);
-        System.arraycopy(this.sample, 0, this.samples[i], 0, this.sample.length);
+        int nextIndex = this.wrapIndex(this.start + this.size);
+        System.arraycopy(this.sample, 0, this.samples[nextIndex], 0, this.sample.length);
         if (this.size < 240) {
             this.size++;
         } else {
@@ -37,26 +37,26 @@ public class LocalSampleLogger extends AbstractSampleLogger implements SampleSto
     }
 
     @Override
-    public long get(int i) {
-        return this.get(i, 0);
+    public long get(final int index) {
+        return this.get(index, 0);
     }
 
     @Override
-    public long get(int i, int j) {
-        if (i >= 0 && i < this.size) {
-            long[] ls = this.samples[this.wrapIndex(this.start + i)];
-            if (j >= 0 && j < ls.length) {
-                return ls[j];
+    public long get(final int index, final int dimension) {
+        if (index >= 0 && index < this.size) {
+            long[] sampleArray = this.samples[this.wrapIndex(this.start + index)];
+            if (dimension >= 0 && dimension < sampleArray.length) {
+                return sampleArray[dimension];
             } else {
-                throw new IndexOutOfBoundsException(j + " out of bounds for dimensions " + ls.length);
+                throw new IndexOutOfBoundsException(dimension + " out of bounds for dimensions " + sampleArray.length);
             }
         } else {
-            throw new IndexOutOfBoundsException(i + " out of bounds for length " + this.size);
+            throw new IndexOutOfBoundsException(index + " out of bounds for length " + this.size);
         }
     }
 
-    private int wrapIndex(int i) {
-        return i % 240;
+    private int wrapIndex(final int index) {
+        return index % 240;
     }
 
     @Override

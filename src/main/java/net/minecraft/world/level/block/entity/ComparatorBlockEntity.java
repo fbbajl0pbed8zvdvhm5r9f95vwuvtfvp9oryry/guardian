@@ -9,28 +9,28 @@ public class ComparatorBlockEntity extends BlockEntity {
     private static final int DEFAULT_OUTPUT = 0;
     private int output = 0;
 
-    public ComparatorBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.COMPARATOR, blockPos, blockState);
+    public ComparatorBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.COMPARATOR, worldPosition, blockState);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putInt("OutputSignal", this.output);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("OutputSignal", this.output);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.output = valueInput.getIntOr("OutputSignal", 0);
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        this.output = input.getIntOr("OutputSignal", 0);
     }
 
     public int getOutputSignal() {
         return this.output;
     }
 
-    public void setOutputSignal(int i) {
-        this.output = i;
+    public void setOutputSignal(final int value) {
+        this.output = value;
     }
 }
 

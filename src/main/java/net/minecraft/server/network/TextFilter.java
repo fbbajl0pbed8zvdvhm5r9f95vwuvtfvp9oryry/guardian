@@ -7,13 +7,13 @@ import java.util.concurrent.CompletableFuture;
 public interface TextFilter {
     TextFilter DUMMY = new TextFilter() {
         @Override
-        public CompletableFuture<FilteredText> processStreamMessage(String string) {
-            return CompletableFuture.completedFuture(FilteredText.passThrough(string));
+        public CompletableFuture<FilteredText> processStreamMessage(final String message) {
+            return CompletableFuture.completedFuture(FilteredText.passThrough(message));
         }
 
         @Override
-        public CompletableFuture<List<FilteredText>> processMessageBundle(List<String> list) {
-            return CompletableFuture.completedFuture(list.stream().map(FilteredText::passThrough).collect(ImmutableList.toImmutableList()));
+        public CompletableFuture<List<FilteredText>> processMessageBundle(final List<String> messages) {
+            return CompletableFuture.completedFuture(messages.stream().map(FilteredText::passThrough).collect(ImmutableList.toImmutableList()));
         }
     };
 
@@ -23,8 +23,8 @@ public interface TextFilter {
     default void leave() {
     }
 
-    CompletableFuture<FilteredText> processStreamMessage(String string);
+    CompletableFuture<FilteredText> processStreamMessage(String message);
 
-    CompletableFuture<List<FilteredText>> processMessageBundle(List<String> list);
+    CompletableFuture<List<FilteredText>> processMessageBundle(List<String> messages);
 }
 

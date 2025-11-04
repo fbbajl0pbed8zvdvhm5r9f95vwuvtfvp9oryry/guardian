@@ -28,8 +28,8 @@ public class HumanoidRenderState extends ArmedEntityRenderState {
     public ItemStack feetEquipment = ItemStack.EMPTY;
 
     @Override
-    public float ticksUsingItem(HumanoidArm humanoidArm) {
-        return this.isUsingItem && this.useItemHand == InteractionHand.MAIN_HAND == (humanoidArm == this.mainArm) ? this.ticksUsingItem : 0.0F;
+    public float ticksUsingItem(final HumanoidArm arm) {
+        return this.isUsingItem && this.useItemHand == InteractionHand.MAIN_HAND == (arm == this.mainArm) ? this.ticksUsingItem : 0.0F;
     }
 }
 

@@ -70,12 +70,14 @@ public class ServerEntity {
     private boolean wasOnGround;
     private @Nullable List<SynchedEntityData.DataValue<?>> trackedDataValues;
 
-    public ServerEntity(ServerLevel serverLevel, Entity entity, int i, boolean bl, ServerEntity.Synchronizer synchronizer) {
-        this.level = serverLevel;
+    public ServerEntity(
+        final ServerLevel level, final Entity entity, final int updateInterval, final boolean trackDelta, final ServerEntity.Synchronizer synchronizer
+    ) {
+        this.level = level;
         this.synchronizer = synchronizer;
         this.entity = entity;
-        this.updateInterval = i;
-        this.trackDelta = bl;
+        this.updateInterval = updateInterval;
+        this.trackDelta = trackDelta;
         this.positionCodec.setBase(entity.trackingPosition());
         this.lastSentMovement = entity.getDeltaMovement();
         this.lastSentYRot = Mth.packDegrees(entity.getYRot());
@@ -87,26 +89,26 @@ public class ServerEntity {
 
     public void sendChanges() {
         this.entity.updateDataBeforeSync();
-        List<Entity> list = this.entity.getPassengers();
-        if (!list.equals(this.lastPassengers)) {
+        List<Entity> passengers = this.entity.getPassengers();
+        if (!passengers.equals(this.lastPassengers)) {
             this.synchronizer
                 .sendToTrackingPlayersFiltered(
-                    new ClientboundSetPassengersPacket(this.entity), serverPlayer -> list.contains(serverPlayer) == this.lastPassengers.contains(serverPlayer)
+                    new ClientboundSetPassengersPacket(this.entity), player -> passengers.contains(player) == this.lastPassengers.contains(player)
                 );
-            this.lastPassengers = list;
+            this.lastPassengers = passengers;
         }
 
-        if (this.entity instanceof ItemFrame itemFrame && this.tickCount % 10 == 0) {
-            ItemStack itemStack = itemFrame.getItem();
+        if (this.entity instanceof ItemFrame frame && this.tickCount % 10 == 0) {
+            ItemStack itemStack = frame.getItem();
             if (itemStack.getItem() instanceof MapItem) {
-                MapId mapId = itemStack.get(DataComponents.MAP_ID);
-                MapItemSavedData mapItemSavedData = MapItem.getSavedData(mapId, this.level);
-                if (mapItemSavedData != null) {
-                    for (ServerPlayer serverPlayer : this.level.players()) {
-                        mapItemSavedData.tickCarriedBy(serverPlayer, itemStack);
-                        Packet<?> packet = mapItemSavedData.getUpdatePacket(mapId, serverPlayer);
+                MapId id = itemStack.get(DataComponents.MAP_ID);
+                MapItemSavedData data = MapItem.getSavedData(id, this.level);
+                if (data != null) {
+                    for (ServerPlayer player : this.level.players()) {
+                        data.tickCarriedBy(player, itemStack);
+                        Packet<?> packet = data.getUpdatePacket(id, player);
                         if (packet != null) {
-                            serverPlayer.connection.send(packet);
+                            player.connection.send(packet);
                         }
                     }
                 }
@@ -115,69 +117,70 @@ public class ServerEntity {
             this.sendDirtyEntityData();
         }
 
-        if (this.tickCount % this.updateInterval == 0 || this.entity.hasImpulse || this.entity.getEntityData().isDirty()) {
-            byte b = Mth.packDegrees(this.entity.getYRot());
-            byte c = Mth.packDegrees(this.entity.getXRot());
-            boolean bl = Math.abs(b - this.lastSentYRot) >= 1 || Math.abs(c - this.lastSentXRot) >= 1;
+        if (this.tickCount % this.updateInterval == 0 || this.entity.needsSync || this.entity.getEntityData().isDirty()) {
+            byte yRotn = Mth.packDegrees(this.entity.getYRot());
+            byte xRotn = Mth.packDegrees(this.entity.getXRot());
+            boolean shouldSendRotation = Math.abs(yRotn - this.lastSentYRot) >= 1 || Math.abs(xRotn - this.lastSentXRot) >= 1;
             if (this.entity.isPassenger()) {
-                if (bl) {
-                    this.synchronizer.sendToTrackingPlayers(new ClientboundMoveEntityPacket.Rot(this.entity.getId(), b, c, this.entity.onGround()));
-                    this.lastSentYRot = b;
-                    this.lastSentXRot = c;
+                if (shouldSendRotation) {
+                    this.synchronizer.sendToTrackingPlayers(new ClientboundMoveEntityPacket.Rot(this.entity.getId(), yRotn, xRotn, this.entity.onGround()));
+                    this.lastSentYRot = yRotn;
+                    this.lastSentXRot = xRotn;
                 }
 
                 this.positionCodec.setBase(this.entity.trackingPosition());
                 this.sendDirtyEntityData();
                 this.wasRiding = true;
-            } else if (this.entity instanceof AbstractMinecart abstractMinecart
-                && abstractMinecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
-                this.handleMinecartPosRot(newMinecartBehavior, b, c, bl);
+            } else if (this.entity instanceof AbstractMinecart minecart && minecart.getBehavior() instanceof NewMinecartBehavior newMinecartBehavior) {
+                this.handleMinecartPosRot(newMinecartBehavior, yRotn, xRotn, shouldSendRotation);
             } else {
                 this.teleportDelay++;
-                Vec3 vec3 = this.entity.trackingPosition();
-                boolean bl2 = this.positionCodec.delta(vec3).lengthSqr() >= 7.6293945E-6F;
-                Packet<ClientGamePacketListener> packet2 = null;
-                boolean bl3 = bl2 || this.tickCount % 60 == 0;
-                boolean bl4 = false;
-                boolean bl5 = false;
-                long l = this.positionCodec.encodeX(vec3);
-                long m = this.positionCodec.encodeY(vec3);
-                long n = this.positionCodec.encodeZ(vec3);
-                boolean bl6 = l < -32768L || l > 32767L || m < -32768L || m > 32767L || n < -32768L || n > 32767L;
-                if (this.entity.getRequiresPrecisePosition() || bl6 || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.onGround()
-                    )
-                 {
+                Vec3 currentPosition = this.entity.trackingPosition();
+                boolean positionChanged = this.positionCodec.delta(currentPosition).lengthSqr() >= 7.6293945E-6F;
+                Packet<ClientGamePacketListener> packet = null;
+                boolean pos = positionChanged || this.tickCount % 60 == 0;
+                boolean sentPosition = false;
+                boolean sentRotation = false;
+                long xa = this.positionCodec.encodeX(currentPosition);
+                long ya = this.positionCodec.encodeY(currentPosition);
+                long za = this.positionCodec.encodeZ(currentPosition);
+                boolean deltaTooBig = xa < -32768L || xa > 32767L || ya < -32768L || ya > 32767L || za < -32768L || za > 32767L;
+                if (this.entity.getRequiresPrecisePosition()
+                    || deltaTooBig
+                    || this.teleportDelay > 400
+                    || this.wasRiding
+                    || this.wasOnGround != this.entity.onGround()) {
                     this.wasOnGround = this.entity.onGround();
                     this.teleportDelay = 0;
-                    packet2 = ClientboundEntityPositionSyncPacket.of(this.entity);
-                    bl4 = true;
-                    bl5 = true;
-                } else if ((!bl3 || !bl) && !(this.entity instanceof AbstractArrow)) {
-                    if (bl3) {
-                        packet2 = new ClientboundMoveEntityPacket.Pos(this.entity.getId(), (short)l, (short)m, (short)n, this.entity.onGround());
-                        bl4 = true;
-                    } else if (bl) {
-                        packet2 = new ClientboundMoveEntityPacket.Rot(this.entity.getId(), b, c, this.entity.onGround());
-                        bl5 = true;
+                    packet = ClientboundEntityPositionSyncPacket.of(this.entity);
+                    sentPosition = true;
+                    sentRotation = true;
+                } else if ((!pos || !shouldSendRotation) && !(this.entity instanceof AbstractArrow)) {
+                    if (pos) {
+                        packet = new ClientboundMoveEntityPacket.Pos(this.entity.getId(), (short)xa, (short)ya, (short)za, this.entity.onGround());
+                        sentPosition = true;
+                    } else if (shouldSendRotation) {
+                        packet = new ClientboundMoveEntityPacket.Rot(this.entity.getId(), yRotn, xRotn, this.entity.onGround());
+                        sentRotation = true;
                     }
                 } else {
-                    packet2 = new ClientboundMoveEntityPacket.PosRot(this.entity.getId(), (short)l, (short)m, (short)n, b, c, this.entity.onGround());
-                    bl4 = true;
-                    bl5 = true;
+                    packet = new ClientboundMoveEntityPacket.PosRot(this.entity.getId(), (short)xa, (short)ya, (short)za, yRotn, xRotn, this.entity.onGround());
+                    sentPosition = true;
+                    sentRotation = true;
                 }
 
-                if (this.entity.hasImpulse || this.trackDelta || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying()) {
-                    Vec3 vec32 = this.entity.getDeltaMovement();
-                    double d = vec32.distanceToSqr(this.lastSentMovement);
-                    if (d > 1.0E-7 || d > 0.0 && vec32.lengthSqr() == 0.0) {
-                        this.lastSentMovement = vec32;
-                        if (this.entity instanceof AbstractHurtingProjectile abstractHurtingProjectile) {
+                if (this.entity.needsSync || this.trackDelta || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying()) {
+                    Vec3 movement = this.entity.getDeltaMovement();
+                    double diff = movement.distanceToSqr(this.lastSentMovement);
+                    if (diff > 1.0E-7 || diff > 0.0 && movement.lengthSqr() == 0.0) {
+                        this.lastSentMovement = movement;
+                        if (this.entity instanceof AbstractHurtingProjectile projectile) {
                             this.synchronizer
                                 .sendToTrackingPlayers(
                                     new ClientboundBundlePacket(
                                         List.of(
                                             new ClientboundSetEntityMotionPacket(this.entity.getId(), this.lastSentMovement),
-                                            new ClientboundProjectilePowerPacket(abstractHurtingProjectile.getId(), abstractHurtingProjectile.accelerationPower)
+                                            new ClientboundProjectilePowerPacket(projectile.getId(), projectile.accelerationPower)
                                         )
                                     )
                                 );
@@ -187,30 +190,30 @@ public class ServerEntity {
                     }
                 }
 
-                if (packet2 != null) {
-                    this.synchronizer.sendToTrackingPlayers(packet2);
+                if (packet != null) {
+                    this.synchronizer.sendToTrackingPlayers(packet);
                 }
 
                 this.sendDirtyEntityData();
-                if (bl4) {
-                    this.positionCodec.setBase(vec3);
+                if (sentPosition) {
+                    this.positionCodec.setBase(currentPosition);
                 }
 
-                if (bl5) {
-                    this.lastSentYRot = b;
-                    this.lastSentXRot = c;
+                if (sentRotation) {
+                    this.lastSentYRot = yRotn;
+                    this.lastSentXRot = xRotn;
                 }
 
                 this.wasRiding = false;
             }
 
-            byte e = Mth.packDegrees(this.entity.getYHeadRot());
-            if (Math.abs(e - this.lastSentYHeadRot) >= 1) {
-                this.synchronizer.sendToTrackingPlayers(new ClientboundRotateHeadPacket(this.entity, e));
-                this.lastSentYHeadRot = e;
+            byte yHeadRot = Mth.packDegrees(this.entity.getYHeadRot());
+            if (Math.abs(yHeadRot - this.lastSentYHeadRot) >= 1) {
+                this.synchronizer.sendToTrackingPlayers(new ClientboundRotateHeadPacket(this.entity, yHeadRot));
+                this.lastSentYHeadRot = yHeadRot;
             }
 
-            this.entity.hasImpulse = false;
+            this.entity.needsSync = false;
         }
 
         this.tickCount++;
@@ -220,15 +223,15 @@ public class ServerEntity {
         }
     }
 
-    private void handleMinecartPosRot(NewMinecartBehavior newMinecartBehavior, byte b, byte c, boolean bl) {
+    private void handleMinecartPosRot(final NewMinecartBehavior newMinecartBehavior, final byte yRotn, final byte xRotn, final boolean shouldSendRotation) {
         this.sendDirtyEntityData();
         if (newMinecartBehavior.lerpSteps.isEmpty()) {
-            Vec3 vec3 = this.entity.getDeltaMovement();
-            double d = vec3.distanceToSqr(this.lastSentMovement);
-            Vec3 vec32 = this.entity.trackingPosition();
-            boolean bl2 = this.positionCodec.delta(vec32).lengthSqr() >= 7.6293945E-6F;
-            boolean bl3 = bl2 || this.tickCount % 60 == 0;
-            if (bl3 || bl || d > 1.0E-7) {
+            Vec3 movement = this.entity.getDeltaMovement();
+            double diff = movement.distanceToSqr(this.lastSentMovement);
+            Vec3 currentPosition = this.entity.trackingPosition();
+            boolean positionChanged = this.positionCodec.delta(currentPosition).lengthSqr() >= 7.6293945E-6F;
+            boolean shouldSendPosition = positionChanged || this.tickCount % 60 == 0;
+            if (shouldSendPosition || shouldSendRotation || diff > 1.0E-7) {
                 this.synchronizer
                     .sendToTrackingPlayers(
                         new ClientboundMoveMinecartPacket(
@@ -246,67 +249,67 @@ public class ServerEntity {
             newMinecartBehavior.lerpSteps.clear();
         }
 
-        this.lastSentYRot = b;
-        this.lastSentXRot = c;
+        this.lastSentYRot = yRotn;
+        this.lastSentXRot = xRotn;
         this.positionCodec.setBase(this.entity.position());
     }
 
-    public void removePairing(ServerPlayer serverPlayer) {
-        this.entity.stopSeenByPlayer(serverPlayer);
-        serverPlayer.connection.send(new ClientboundRemoveEntitiesPacket(this.entity.getId()));
+    public void removePairing(final ServerPlayer player) {
+        this.entity.stopSeenByPlayer(player);
+        player.connection.send(new ClientboundRemoveEntitiesPacket(this.entity.getId()));
     }
 
-    public void addPairing(ServerPlayer serverPlayer) {
-        List<Packet<? super ClientGamePacketListener>> list = new ArrayList<>();
-        this.sendPairingData(serverPlayer, list::add);
-        serverPlayer.connection.send(new ClientboundBundlePacket(list));
-        this.entity.startSeenByPlayer(serverPlayer);
+    public void addPairing(final ServerPlayer player) {
+        List<Packet<? super ClientGamePacketListener>> packets = new ArrayList<>();
+        this.sendPairingData(player, packets::add);
+        player.connection.send(new ClientboundBundlePacket(packets));
+        this.entity.startSeenByPlayer(player);
     }
 
-    public void sendPairingData(ServerPlayer serverPlayer, Consumer<Packet<ClientGamePacketListener>> consumer) {
+    public void sendPairingData(final ServerPlayer player, final Consumer<Packet<ClientGamePacketListener>> broadcast) {
         this.entity.updateDataBeforeSync();
         if (this.entity.isRemoved()) {
             LOGGER.warn("Fetching packet for removed entity {}", this.entity);
         }
 
         Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket(this);
-        consumer.accept(packet);
+        broadcast.accept(packet);
         if (this.trackedDataValues != null) {
-            consumer.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), this.trackedDataValues));
+            broadcast.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), this.trackedDataValues));
         }
 
         if (this.entity instanceof LivingEntity livingEntity) {
-            Collection<AttributeInstance> collection = livingEntity.getAttributes().getSyncableAttributes();
-            if (!collection.isEmpty()) {
-                consumer.accept(new ClientboundUpdateAttributesPacket(this.entity.getId(), collection));
+            Collection<AttributeInstance> attributes = livingEntity.getAttributes().getSyncableAttributes();
+            if (!attributes.isEmpty()) {
+                broadcast.accept(new ClientboundUpdateAttributesPacket(this.entity.getId(), attributes));
             }
         }
 
-        if (this.entity instanceof LivingEntity livingEntity2) {
-            List<Pair<EquipmentSlot, ItemStack>> list = Lists.newArrayList();
+        if (this.entity instanceof LivingEntity livingEntity) {
+            List<Pair<EquipmentSlot, ItemStack>> slots = Lists.newArrayList();
 
-            for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-                ItemStack itemStack = livingEntity2.getItemBySlot(equipmentSlot);
+            for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+                ItemStack itemStack = livingEntity.getItemBySlot(slot);
                 if (!itemStack.isEmpty()) {
-                    list.add(Pair.of(equipmentSlot, itemStack.copy()));
+                    slots.add(Pair.of(slot, itemStack.copy()));
                 }
             }
 
-            if (!list.isEmpty()) {
-                consumer.accept(new ClientboundSetEquipmentPacket(this.entity.getId(), list));
+            if (!slots.isEmpty()) {
+                broadcast.accept(new ClientboundSetEquipmentPacket(this.entity.getId(), slots));
             }
         }
 
         if (!this.entity.getPassengers().isEmpty()) {
-            consumer.accept(new ClientboundSetPassengersPacket(this.entity));
+            broadcast.accept(new ClientboundSetPassengersPacket(this.entity));
         }
 
         if (this.entity.isPassenger()) {
-            consumer.accept(new ClientboundSetPassengersPacket(this.entity.getVehicle()));
+            broadcast.accept(new ClientboundSetPassengersPacket(this.entity.getVehicle()));
         }
 
         if (this.entity instanceof Leashable leashable && leashable.isLeashed()) {
-            consumer.accept(new ClientboundSetEntityLinkPacket(this.entity, leashable.getLeashHolder()));
+            broadcast.accept(new ClientboundSetEntityLinkPacket(this.entity, leashable.getLeashHolder()));
         }
     }
 
@@ -331,20 +334,20 @@ public class ServerEntity {
     }
 
     private void sendDirtyEntityData() {
-        SynchedEntityData synchedEntityData = this.entity.getEntityData();
-        List<SynchedEntityData.DataValue<?>> list = synchedEntityData.packDirty();
-        if (list != null) {
-            this.trackedDataValues = synchedEntityData.getNonDefaultValues();
-            this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityDataPacket(this.entity.getId(), list));
+        SynchedEntityData entityData = this.entity.getEntityData();
+        List<SynchedEntityData.DataValue<?>> packedValues = entityData.packDirty();
+        if (packedValues != null) {
+            this.trackedDataValues = entityData.getNonDefaultValues();
+            this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityDataPacket(this.entity.getId(), packedValues));
         }
 
         if (this.entity instanceof LivingEntity) {
-            Set<AttributeInstance> set = ((LivingEntity)this.entity).getAttributes().getAttributesToSync();
-            if (!set.isEmpty()) {
-                this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundUpdateAttributesPacket(this.entity.getId(), set));
+            Set<AttributeInstance> attributes = ((LivingEntity)this.entity).getAttributes().getAttributesToSync();
+            if (!attributes.isEmpty()) {
+                this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundUpdateAttributesPacket(this.entity.getId(), attributes));
             }
 
-            set.clear();
+            attributes.clear();
         }
     }
 

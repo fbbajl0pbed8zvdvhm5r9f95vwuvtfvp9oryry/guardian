@@ -12,8 +12,8 @@ public enum ReportType {
 
     private final String backendName;
 
-    ReportType(final String string) {
-        this.backendName = string.toUpperCase(Locale.ROOT);
+    ReportType(final String name) {
+        this.backendName = name.toUpperCase(Locale.ROOT);
     }
 
     public String backendName() {

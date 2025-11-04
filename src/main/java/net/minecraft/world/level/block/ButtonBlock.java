@@ -41,12 +41,12 @@ import org.jspecify.annotations.Nullable;
 
 public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     public static final MapCodec<ButtonBlock> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                BlockSetType.CODEC.fieldOf("block_set_type").forGetter(buttonBlock -> buttonBlock.type),
-                Codec.intRange(1, 1024).fieldOf("ticks_to_stay_pressed").forGetter(buttonBlock -> buttonBlock.ticksToStayPressed),
+        i -> i.group(
+                BlockSetType.CODEC.fieldOf("block_set_type").forGetter(b -> b.type),
+                Codec.intRange(1, 1024).fieldOf("ticks_to_stay_pressed").forGetter(b -> b.ticksToStayPressed),
                 propertiesCodec()
             )
-            .apply(instance, ButtonBlock::new)
+            .apply(i, ButtonBlock::new)
     );
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private final BlockSetType type;
@@ -58,136 +58,143 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
         return CODEC;
     }
 
-    protected ButtonBlock(BlockSetType blockSetType, int i, BlockBehaviour.Properties properties) {
-        super(properties.sound(blockSetType.soundType()));
-        this.type = blockSetType;
+    protected ButtonBlock(final BlockSetType type, final int ticksToStayPressed, final BlockBehaviour.Properties properties) {
+        super(properties.sound(type.soundType()));
+        this.type = type;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(FACE, AttachFace.WALL));
-        this.ticksToStayPressed = i;
+        this.ticksToStayPressed = ticksToStayPressed;
         this.shapes = this.makeShapes();
     }
 
     private Function<BlockState, VoxelShape> makeShapes() {
-        VoxelShape voxelShape = Block.cube(14.0);
-        VoxelShape voxelShape2 = Block.cube(12.0);
-        Map<AttachFace, Map<Direction, VoxelShape>> map = Shapes.rotateAttachFace(Block.boxZ(6.0, 4.0, 8.0, 16.0));
+        VoxelShape pressedShaper = Block.cube(14.0);
+        VoxelShape unpressedShaper = Block.cube(12.0);
+        Map<AttachFace, Map<Direction, VoxelShape>> attachFace = Shapes.rotateAttachFace(Block.boxZ(6.0, 4.0, 8.0, 16.0));
         return this.getShapeForEachState(
-            blockState -> Shapes.join(
-                map.get(blockState.getValue(FACE)).get(blockState.getValue(FACING)),
-                blockState.getValue(POWERED) ? voxelShape : voxelShape2,
+            state -> Shapes.join(
+                attachFace.get(state.getValue(FACE)).get(state.getValue(FACING)),
+                state.getValue(POWERED) ? pressedShaper : unpressedShaper,
                 BooleanOp.ONLY_FIRST
             )
         );
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (blockState.getValue(POWERED)) {
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (state.getValue(POWERED)) {
             return InteractionResult.CONSUME;
         }
 
-        this.press(blockState, level, blockPos, player);
+        this.press(state, level, pos, player);
         return InteractionResult.SUCCESS;
     }
 
     @Override
     protected void onExplosionHit(
-        BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, Explosion explosion, BiConsumer<ItemStack, BlockPos> biConsumer
+        final BlockState state, final ServerLevel level, final BlockPos pos, final Explosion explosion, final BiConsumer<ItemStack, BlockPos> onHit
     ) {
-        if (explosion.canTriggerBlocks() && !blockState.getValue(POWERED)) {
-            this.press(blockState, serverLevel, blockPos, null);
+        if (explosion.canTriggerBlocks() && !state.getValue(POWERED)) {
+            this.press(state, level, pos, null);
         }
 
-        super.onExplosionHit(blockState, serverLevel, blockPos, explosion, biConsumer);
+        super.onExplosionHit(state, level, pos, explosion, onHit);
     }
 
-    public void press(BlockState blockState, Level level, BlockPos blockPos, @Nullable Player player) {
-        level.setBlock(blockPos, blockState.setValue(POWERED, true), 3);
-        this.updateNeighbours(blockState, level, blockPos);
-        level.scheduleTick(blockPos, this, this.ticksToStayPressed);
-        this.playSound(player, level, blockPos, true);
-        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, blockPos);
+    public void press(final BlockState state, final Level level, final BlockPos pos, final @Nullable Player player) {
+        level.setBlock(pos, state.setValue(POWERED, true), 3);
+        this.updateNeighbours(state, level, pos);
+        level.scheduleTick(pos, this, this.ticksToStayPressed);
+        this.playSound(player, level, pos, true);
+        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
     }
 
-    protected void playSound(@Nullable Player player, LevelAccessor levelAccessor, BlockPos blockPos, boolean bl) {
-        levelAccessor.playSound(bl ? player : null, blockPos, this.getSound(bl), SoundSource.BLOCKS);
+    protected void playSound(final @Nullable Player player, final LevelAccessor level, final BlockPos pos, final boolean pressed) {
+        level.playSound(pressed ? player : null, pos, this.getSound(pressed), SoundSource.BLOCKS);
     }
 
-    protected SoundEvent getSound(boolean bl) {
-        return bl ? this.type.buttonClickOn() : this.type.buttonClickOff();
+    protected SoundEvent getSound(final boolean pressed) {
+        return pressed ? this.type.buttonClickOn() : this.type.buttonClickOff();
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (!bl && blockState.getValue(POWERED)) {
-            this.updateNeighbours(blockState, serverLevel, blockPos);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (!movedByPiston && state.getValue(POWERED)) {
+            this.updateNeighbours(state, level, pos);
         }
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWERED) ? 15 : 0;
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWERED) && getConnectedDirection(blockState) == direction ? 15 : 0;
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWERED) && getConnectedDirection(state) == direction ? 15 : 0;
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(POWERED)) {
-            this.checkPressed(blockState, serverLevel, blockPos);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(POWERED)) {
+            this.checkPressed(state, level, pos);
         }
     }
 
     @Override
     protected void entityInside(
-        BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier, boolean bl
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Entity entity,
+        final InsideBlockEffectApplier effectApplier,
+        final boolean isPrecise
     ) {
-        if (!level.isClientSide() && this.type.canButtonBeActivatedByArrows() && !blockState.getValue(POWERED)) {
-            this.checkPressed(blockState, level, blockPos);
+        if (!level.isClientSide() && this.type.canButtonBeActivatedByArrows() && !state.getValue(POWERED)) {
+            this.checkPressed(state, level, pos);
         }
     }
 
-    protected void checkPressed(BlockState blockState, Level level, BlockPos blockPos) {
-        AbstractArrow abstractArrow = this.type.canButtonBeActivatedByArrows()
-            ? level.getEntitiesOfClass(AbstractArrow.class, blockState.getShape(level, blockPos).bounds().move(blockPos)).stream().findFirst().orElse(null)
+    protected void checkPressed(final BlockState state, final Level level, final BlockPos pos) {
+        AbstractArrow firstArrow = this.type.canButtonBeActivatedByArrows()
+            ? level.getEntitiesOfClass(AbstractArrow.class, state.getShape(level, pos).bounds().move(pos)).stream().findFirst().orElse(null)
             : null;
-        boolean bl = abstractArrow != null;
-        boolean bl2 = blockState.getValue(POWERED);
-        if (bl != bl2) {
-            level.setBlock(blockPos, blockState.setValue(POWERED, bl), 3);
-            this.updateNeighbours(blockState, level, blockPos);
-            this.playSound(null, level, blockPos, bl);
-            level.gameEvent(abstractArrow, bl ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, blockPos);
+        boolean shouldBePressed = firstArrow != null;
+        boolean wasPressed = state.getValue(POWERED);
+        if (shouldBePressed != wasPressed) {
+            level.setBlock(pos, state.setValue(POWERED, shouldBePressed), 3);
+            this.updateNeighbours(state, level, pos);
+            this.playSound(null, level, pos, shouldBePressed);
+            level.gameEvent(firstArrow, shouldBePressed ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
         }
 
-        if (bl) {
-            level.scheduleTick(new BlockPos(blockPos), this, this.ticksToStayPressed);
+        if (shouldBePressed) {
+            level.scheduleTick(new BlockPos(pos), this, this.ticksToStayPressed);
         }
     }
 
-    private void updateNeighbours(BlockState blockState, Level level, BlockPos blockPos) {
-        Direction direction = getConnectedDirection(blockState).getOpposite();
+    private void updateNeighbours(final BlockState state, final Level level, final BlockPos pos) {
+        Direction front = getConnectedDirection(state).getOpposite();
         Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(
-            level, direction, direction.getAxis().isHorizontal() ? Direction.UP : blockState.getValue(FACING)
+            level, front, front.getAxis().isHorizontal() ? Direction.UP : state.getValue(FACING)
         );
-        level.updateNeighborsAt(blockPos, this, orientation);
-        level.updateNeighborsAt(blockPos.relative(direction), this, orientation);
+        level.updateNeighborsAt(pos, this, orientation);
+        level.updateNeighborsAt(pos.relative(front), this, orientation);
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, POWERED, FACE);
     }
 }

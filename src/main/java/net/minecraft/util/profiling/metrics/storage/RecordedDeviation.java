@@ -8,10 +8,10 @@ public final class RecordedDeviation {
     public final int tick;
     public final ProfileResults profilerResultAtTick;
 
-    public RecordedDeviation(Instant instant, int i, ProfileResults profileResults) {
-        this.timestamp = instant;
-        this.tick = i;
-        this.profilerResultAtTick = profileResults;
+    public RecordedDeviation(final Instant timestamp, final int tick, final ProfileResults profilerResultAtTick) {
+        this.timestamp = timestamp;
+        this.tick = tick;
+        this.profilerResultAtTick = profilerResultAtTick;
     }
 }
 

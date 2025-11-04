@@ -16,15 +16,17 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface MultiBufferSource {
-    static MultiBufferSource.BufferSource immediate(ByteBufferBuilder byteBufferBuilder) {
-        return immediateWithBuffers(Object2ObjectSortedMaps.emptyMap(), byteBufferBuilder);
+    static MultiBufferSource.BufferSource immediate(final ByteBufferBuilder buffer) {
+        return immediateWithBuffers(Object2ObjectSortedMaps.emptyMap(), buffer);
     }
 
-    static MultiBufferSource.BufferSource immediateWithBuffers(SequencedMap<RenderType, ByteBufferBuilder> sequencedMap, ByteBufferBuilder byteBufferBuilder) {
-        return new MultiBufferSource.BufferSource(byteBufferBuilder, sequencedMap);
+    static MultiBufferSource.BufferSource immediateWithBuffers(
+        final SequencedMap<RenderType, ByteBufferBuilder> fixedBuffers, final ByteBufferBuilder sharedBuffer
+    ) {
+        return new MultiBufferSource.BufferSource(sharedBuffer, fixedBuffers);
     }
 
-    VertexConsumer getBuffer(RenderType renderType);
+    VertexConsumer getBuffer(final RenderType renderType);
 
     @Environment(EnvType.CLIENT)
     class BufferSource implements MultiBufferSource {
@@ -33,37 +35,37 @@ public interface MultiBufferSource {
         protected final Map<RenderType, BufferBuilder> startedBuilders = new HashMap<>();
         protected @Nullable RenderType lastSharedType;
 
-        protected BufferSource(ByteBufferBuilder byteBufferBuilder, SequencedMap<RenderType, ByteBufferBuilder> sequencedMap) {
-            this.sharedBuffer = byteBufferBuilder;
-            this.fixedBuffers = sequencedMap;
+        protected BufferSource(final ByteBufferBuilder sharedBuffer, final SequencedMap<RenderType, ByteBufferBuilder> fixedBuffers) {
+            this.sharedBuffer = sharedBuffer;
+            this.fixedBuffers = fixedBuffers;
         }
 
         @Override
-        public VertexConsumer getBuffer(RenderType renderType) {
-            BufferBuilder bufferBuilder = this.startedBuilders.get(renderType);
-            if (bufferBuilder != null && !renderType.canConsolidateConsecutiveGeometry()) {
-                this.endBatch(renderType, bufferBuilder);
-                bufferBuilder = null;
+        public VertexConsumer getBuffer(final RenderType renderType) {
+            BufferBuilder builder = this.startedBuilders.get(renderType);
+            if (builder != null && !renderType.canConsolidateConsecutiveGeometry()) {
+                this.endBatch(renderType, builder);
+                builder = null;
             }
 
-            if (bufferBuilder != null) {
-                return bufferBuilder;
+            if (builder != null) {
+                return builder;
             }
 
-            ByteBufferBuilder byteBufferBuilder = this.fixedBuffers.get(renderType);
-            if (byteBufferBuilder != null) {
-                bufferBuilder = new BufferBuilder(byteBufferBuilder, renderType.mode(), renderType.format());
+            ByteBufferBuilder fixedBuffer = this.fixedBuffers.get(renderType);
+            if (fixedBuffer != null) {
+                builder = new BufferBuilder(fixedBuffer, renderType.mode(), renderType.format());
             } else {
                 if (this.lastSharedType != null) {
                     this.endBatch(this.lastSharedType);
                 }
 
-                bufferBuilder = new BufferBuilder(this.sharedBuffer, renderType.mode(), renderType.format());
+                builder = new BufferBuilder(this.sharedBuffer, renderType.mode(), renderType.format());
                 this.lastSharedType = renderType;
             }
 
-            this.startedBuilders.put(renderType, bufferBuilder);
-            return bufferBuilder;
+            this.startedBuilders.put(renderType, builder);
+            return builder;
         }
 
         public void endLastBatch() {
@@ -81,25 +83,25 @@ public interface MultiBufferSource {
             }
         }
 
-        public void endBatch(RenderType renderType) {
-            BufferBuilder bufferBuilder = this.startedBuilders.remove(renderType);
-            if (bufferBuilder != null) {
-                this.endBatch(renderType, bufferBuilder);
+        public void endBatch(final RenderType type) {
+            BufferBuilder builder = this.startedBuilders.remove(type);
+            if (builder != null) {
+                this.endBatch(type, builder);
             }
         }
 
-        private void endBatch(RenderType renderType, BufferBuilder bufferBuilder) {
-            MeshData meshData = bufferBuilder.build();
-            if (meshData != null) {
-                if (renderType.sortOnUpload()) {
-                    ByteBufferBuilder byteBufferBuilder = this.fixedBuffers.getOrDefault(renderType, this.sharedBuffer);
-                    meshData.sortQuads(byteBufferBuilder, RenderSystem.getProjectionType().vertexSorting());
+        private void endBatch(final RenderType type, final BufferBuilder builder) {
+            MeshData mesh = builder.build();
+            if (mesh != null) {
+                if (type.sortOnUpload()) {
+                    ByteBufferBuilder buffer = this.fixedBuffers.getOrDefault(type, this.sharedBuffer);
+                    mesh.sortQuads(buffer, RenderSystem.getProjectionType().vertexSorting());
                 }
 
-                renderType.draw(meshData);
+                type.draw(mesh);
             }
 
-            if (renderType.equals(this.lastSharedType)) {
+            if (type.equals(this.lastSharedType)) {
                 this.lastSharedType = null;
             }
         }

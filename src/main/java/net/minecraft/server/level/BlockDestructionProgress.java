@@ -8,9 +8,9 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
     private int progress;
     private int updatedRenderTick;
 
-    public BlockDestructionProgress(int i, BlockPos blockPos) {
-        this.id = i;
-        this.pos = blockPos;
+    public BlockDestructionProgress(final int id, final BlockPos pos) {
+        this.id = id;
+        this.pos = pos;
     }
 
     public int getId() {
@@ -21,20 +21,20 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
         return this.pos;
     }
 
-    public void setProgress(int i) {
-        if (i > 10) {
-            i = 10;
+    public void setProgress(int progress) {
+        if (progress > 10) {
+            progress = 10;
         }
 
-        this.progress = i;
+        this.progress = progress;
     }
 
     public int getProgress() {
         return this.progress;
     }
 
-    public void updateTick(int i) {
-        this.updatedRenderTick = i;
+    public void updateTick(final int tick) {
+        this.updatedRenderTick = tick;
     }
 
     public int getUpdatedRenderTick() {
@@ -42,12 +42,12 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(final Object o) {
+        if (this == o) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            BlockDestructionProgress blockDestructionProgress = (BlockDestructionProgress)object;
-            return this.id == blockDestructionProgress.id;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            BlockDestructionProgress that = (BlockDestructionProgress)o;
+            return this.id == that.id;
         } else {
             return false;
         }
@@ -58,10 +58,8 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
         return Integer.hashCode(this.id);
     }
 
-    public int compareTo(BlockDestructionProgress blockDestructionProgress) {
-        return this.progress != blockDestructionProgress.progress
-            ? Integer.compare(this.progress, blockDestructionProgress.progress)
-            : Integer.compare(this.id, blockDestructionProgress.id);
+    public int compareTo(final BlockDestructionProgress o) {
+        return this.progress != o.progress ? Integer.compare(this.progress, o.progress) : Integer.compare(this.id, o.id);
     }
 }
 

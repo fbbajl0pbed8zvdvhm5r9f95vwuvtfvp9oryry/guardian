@@ -8,19 +8,21 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class SetWalkTargetFromLookTarget {
-    public static OneShot<LivingEntity> create(float f, int i) {
-        return create(livingEntity -> true, livingEntity -> f, i);
+    public static OneShot<LivingEntity> create(final float speedModifier, final int closeEnoughDistance) {
+        return create(mob -> true, mob -> speedModifier, closeEnoughDistance);
     }
 
-    public static OneShot<LivingEntity> create(Predicate<LivingEntity> predicate, Function<LivingEntity, Float> function, int i) {
+    public static OneShot<LivingEntity> create(
+        final Predicate<LivingEntity> canSetWalkTargetPredicate, final Function<LivingEntity, Float> speedModifier, final int closeEnoughDistance
+    ) {
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.absent(MemoryModuleType.WALK_TARGET), instance.present(MemoryModuleType.LOOK_TARGET))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                    if (!predicate.test(livingEntity)) {
+            i -> i.group(i.absent(MemoryModuleType.WALK_TARGET), i.present(MemoryModuleType.LOOK_TARGET))
+                .apply(i, (walkTarget, lookTarget) -> (level, body, timestamp) -> {
+                    if (!canSetWalkTargetPredicate.test(body)) {
                         return false;
                     }
 
-                    memoryAccessor.set(new WalkTarget(instance.get(memoryAccessor2), function.apply(livingEntity), i));
+                    walkTarget.set(new WalkTarget(i.get(lookTarget), speedModifier.apply(body), closeEnoughDistance));
                     return true;
                 })
         );

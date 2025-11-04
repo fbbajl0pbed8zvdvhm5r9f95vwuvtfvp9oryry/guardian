@@ -9,12 +9,12 @@ import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPresets;
 
 public class FlatLevelGeneratorPresetTagsProvider extends KeyTagProvider<FlatLevelGeneratorPreset> {
-    public FlatLevelGeneratorPresetTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.FLAT_LEVEL_GENERATOR_PRESET, completableFuture);
+    public FlatLevelGeneratorPresetTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.FLAT_LEVEL_GENERATOR_PRESET, lookupProvider);
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider) {
+    protected void addTags(final HolderLookup.Provider registries) {
         this.tag(FlatLevelGeneratorPresetTags.VISIBLE)
             .add(FlatLevelGeneratorPresets.CLASSIC_FLAT)
             .add(FlatLevelGeneratorPresets.TUNNELERS_DREAM)

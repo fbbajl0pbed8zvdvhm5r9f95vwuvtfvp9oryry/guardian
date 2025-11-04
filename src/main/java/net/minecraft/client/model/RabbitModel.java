@@ -30,80 +30,80 @@ public class RabbitModel extends EntityModel<RabbitRenderState> {
     private final ModelPart rightFrontLeg;
     private final ModelPart head;
 
-    public RabbitModel(ModelPart modelPart) {
-        super(modelPart);
-        this.leftHaunch = modelPart.getChild("left_haunch");
-        this.rightHaunch = modelPart.getChild("right_haunch");
-        this.leftFrontLeg = modelPart.getChild("left_front_leg");
-        this.rightFrontLeg = modelPart.getChild("right_front_leg");
-        this.head = modelPart.getChild("head");
+    public RabbitModel(final ModelPart root) {
+        super(root);
+        this.leftHaunch = root.getChild("left_haunch");
+        this.rightHaunch = root.getChild("right_haunch");
+        this.leftFrontLeg = root.getChild("left_front_leg");
+        this.rightFrontLeg = root.getChild("right_front_leg");
+        this.head = root.getChild("head");
     }
 
-    public static LayerDefinition createBodyLayer(boolean bl) {
-        MeshDefinition meshDefinition = new MeshDefinition();
-        PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
+    public static LayerDefinition createBodyLayer(final boolean baby) {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition leftHaunch = root.addOrReplaceChild(
             "left_haunch",
             CubeListBuilder.create().texOffs(30, 15).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 4.0F, 5.0F),
             PartPose.offsetAndRotation(3.0F, 17.5F, 3.7F, -0.36651915F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition3 = partDefinition.addOrReplaceChild(
+        PartDefinition rightHaunch = root.addOrReplaceChild(
             "right_haunch",
             CubeListBuilder.create().texOffs(16, 15).addBox(-1.0F, 0.0F, 0.0F, 2.0F, 4.0F, 5.0F),
             PartPose.offsetAndRotation(-3.0F, 17.5F, 3.7F, -0.36651915F, 0.0F, 0.0F)
         );
-        partDefinition2.addOrReplaceChild(
+        leftHaunch.addOrReplaceChild(
             "left_hind_foot", CubeListBuilder.create().texOffs(26, 24).addBox(-1.0F, 5.5F, -3.7F, 2.0F, 1.0F, 7.0F), PartPose.rotation(0.36651915F, 0.0F, 0.0F)
         );
-        partDefinition3.addOrReplaceChild(
+        rightHaunch.addOrReplaceChild(
             "right_hind_foot", CubeListBuilder.create().texOffs(8, 24).addBox(-1.0F, 5.5F, -3.7F, 2.0F, 1.0F, 7.0F), PartPose.rotation(0.36651915F, 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(0, 0).addBox(-3.0F, -2.0F, -10.0F, 6.0F, 5.0F, 10.0F),
             PartPose.offsetAndRotation(0.0F, 19.0F, 8.0F, (float) (-Math.PI / 9), 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "left_front_leg",
             CubeListBuilder.create().texOffs(8, 15).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F),
             PartPose.offsetAndRotation(3.0F, 17.0F, -1.0F, -0.19198622F, 0.0F, 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "right_front_leg",
             CubeListBuilder.create().texOffs(0, 15).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F),
             PartPose.offsetAndRotation(-3.0F, 17.0F, -1.0F, -0.19198622F, 0.0F, 0.0F)
         );
-        PartDefinition partDefinition4 = partDefinition.addOrReplaceChild(
+        PartDefinition head = root.addOrReplaceChild(
             "head", CubeListBuilder.create().texOffs(32, 0).addBox(-2.5F, -4.0F, -5.0F, 5.0F, 4.0F, 5.0F), PartPose.offset(0.0F, 16.0F, -1.0F)
         );
-        partDefinition4.addOrReplaceChild(
+        head.addOrReplaceChild(
             "right_ear",
             CubeListBuilder.create().texOffs(52, 0).addBox(-2.5F, -9.0F, -1.0F, 2.0F, 5.0F, 1.0F),
             PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, (float) (-Math.PI / 12), 0.0F)
         );
-        partDefinition4.addOrReplaceChild(
+        head.addOrReplaceChild(
             "left_ear",
             CubeListBuilder.create().texOffs(58, 0).addBox(0.5F, -9.0F, -1.0F, 2.0F, 5.0F, 1.0F),
             PartPose.offsetAndRotation(0.0F, 0.0F, 0.0F, 0.0F, (float) (Math.PI / 12), 0.0F)
         );
-        partDefinition.addOrReplaceChild(
+        root.addOrReplaceChild(
             "tail",
             CubeListBuilder.create().texOffs(52, 6).addBox(-1.5F, -1.5F, 0.0F, 3.0F, 3.0F, 2.0F),
             PartPose.offsetAndRotation(0.0F, 20.0F, 7.0F, -0.3490659F, 0.0F, 0.0F)
         );
-        partDefinition4.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(32, 9).addBox(-0.5F, -2.5F, -5.5F, 1.0F, 1.0F, 1.0F), PartPose.ZERO);
-        return LayerDefinition.create(meshDefinition, 64, 32).apply(bl ? BABY_TRANSFORMER : ADULT_TRANSFORMER);
+        head.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(32, 9).addBox(-0.5F, -2.5F, -5.5F, 1.0F, 1.0F, 1.0F), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 32).apply(baby ? BABY_TRANSFORMER : ADULT_TRANSFORMER);
     }
 
-    public void setupAnim(RabbitRenderState rabbitRenderState) {
-        super.setupAnim(rabbitRenderState);
-        this.head.xRot = rabbitRenderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = rabbitRenderState.yRot * (float) (Math.PI / 180.0);
-        float f = Mth.sin(rabbitRenderState.jumpCompletion * (float) Math.PI);
-        this.leftHaunch.xRot += f * 50.0F * (float) (Math.PI / 180.0);
-        this.rightHaunch.xRot += f * 50.0F * (float) (Math.PI / 180.0);
-        this.leftFrontLeg.xRot += f * -40.0F * (float) (Math.PI / 180.0);
-        this.rightFrontLeg.xRot += f * -40.0F * (float) (Math.PI / 180.0);
+    public void setupAnim(final RabbitRenderState state) {
+        super.setupAnim(state);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        float jumpRotation = Mth.sin(state.jumpCompletion * (float) Math.PI);
+        this.leftHaunch.xRot += jumpRotation * 50.0F * (float) (Math.PI / 180.0);
+        this.rightHaunch.xRot += jumpRotation * 50.0F * (float) (Math.PI / 180.0);
+        this.leftFrontLeg.xRot += jumpRotation * -40.0F * (float) (Math.PI / 180.0);
+        this.rightFrontLeg.xRot += jumpRotation * -40.0F * (float) (Math.PI / 180.0);
     }
 }
 

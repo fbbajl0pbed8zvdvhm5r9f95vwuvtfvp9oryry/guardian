@@ -24,14 +24,22 @@ public class LevelSummary implements Comparable<LevelSummary> {
     private final Path icon;
     private @Nullable Component info;
 
-    public LevelSummary(LevelSettings levelSettings, LevelVersion levelVersion, String string, boolean bl, boolean bl2, boolean bl3, Path path) {
-        this.settings = levelSettings;
+    public LevelSummary(
+        final LevelSettings settings,
+        final LevelVersion levelVersion,
+        final String levelId,
+        final boolean requiresManualConversion,
+        final boolean locked,
+        final boolean experimental,
+        final Path icon
+    ) {
+        this.settings = settings;
         this.levelVersion = levelVersion;
-        this.levelId = string;
-        this.locked = bl2;
-        this.experimental = bl3;
-        this.icon = path;
-        this.requiresManualConversion = bl;
+        this.levelId = levelId;
+        this.locked = locked;
+        this.experimental = experimental;
+        this.icon = icon;
+        this.requiresManualConversion = requiresManualConversion;
     }
 
     public String getLevelId() {
@@ -58,11 +66,11 @@ public class LevelSummary implements Comparable<LevelSummary> {
         return this.levelVersion.lastPlayed();
     }
 
-    public int compareTo(LevelSummary levelSummary) {
-        if (this.getLastPlayed() < levelSummary.getLastPlayed()) {
+    public int compareTo(final LevelSummary rhs) {
+        if (this.getLastPlayed() < rhs.getLastPlayed()) {
             return 1;
         } else {
-            return this.getLastPlayed() > levelSummary.getLastPlayed() ? -1 : this.levelId.compareTo(levelSummary.levelId);
+            return this.getLastPlayed() > rhs.getLastPlayed() ? -1 : this.levelId.compareTo(rhs.levelId);
         }
     }
 
@@ -101,13 +109,13 @@ public class LevelSummary implements Comparable<LevelSummary> {
     }
 
     public LevelSummary.BackupStatus backupStatus() {
-        WorldVersion worldVersion = SharedConstants.getCurrentVersion();
-        int i = worldVersion.dataVersion().version();
-        int j = this.levelVersion.minecraftVersion().version();
-        if (!worldVersion.stable() && j < i) {
+        WorldVersion currentVersion = SharedConstants.getCurrentVersion();
+        int currentVersionNumber = currentVersion.dataVersion().version();
+        int levelVersionNumber = this.levelVersion.minecraftVersion().version();
+        if (!currentVersion.stable() && levelVersionNumber < currentVersionNumber) {
             return LevelSummary.BackupStatus.UPGRADE_TO_SNAPSHOT;
         } else {
-            return j > i ? LevelSummary.BackupStatus.DOWNGRADE : LevelSummary.BackupStatus.NONE;
+            return levelVersionNumber > currentVersionNumber ? LevelSummary.BackupStatus.DOWNGRADE : LevelSummary.BackupStatus.NONE;
         }
     }
 
@@ -144,27 +152,27 @@ public class LevelSummary implements Comparable<LevelSummary> {
             return Component.translatable("selectWorld.incompatible.info", this.getWorldVersionName()).withStyle(ChatFormatting.RED);
         }
 
-        MutableComponent mutableComponent = this.isHardcore()
+        MutableComponent result = this.isHardcore()
             ? Component.empty().append(Component.translatable("gameMode.hardcore").withColor(-65536))
             : Component.translatable("gameMode." + this.getGameMode().getName());
         if (this.hasCommands()) {
-            mutableComponent.append(", ").append(Component.translatable("selectWorld.commands"));
+            result.append(", ").append(Component.translatable("selectWorld.commands"));
         }
 
         if (this.isExperimental()) {
-            mutableComponent.append(", ").append(Component.translatable("selectWorld.experimental").withStyle(ChatFormatting.YELLOW));
+            result.append(", ").append(Component.translatable("selectWorld.experimental").withStyle(ChatFormatting.YELLOW));
         }
 
-        MutableComponent mutableComponent2 = this.getWorldVersionName();
-        MutableComponent mutableComponent3 = Component.literal(", ").append(Component.translatable("selectWorld.version")).append(CommonComponents.SPACE);
+        MutableComponent worldVersionName = this.getWorldVersionName();
+        MutableComponent decoratedVersionName = Component.literal(", ").append(Component.translatable("selectWorld.version")).append(CommonComponents.SPACE);
         if (this.shouldBackup()) {
-            mutableComponent3.append(mutableComponent2.withStyle(this.isDowngrade() ? ChatFormatting.RED : ChatFormatting.ITALIC));
+            decoratedVersionName.append(worldVersionName.withStyle(this.isDowngrade() ? ChatFormatting.RED : ChatFormatting.ITALIC));
         } else {
-            mutableComponent3.append(mutableComponent2);
+            decoratedVersionName.append(worldVersionName);
         }
 
-        mutableComponent.append(mutableComponent3);
-        return mutableComponent;
+        result.append(decoratedVersionName);
+        return result;
     }
 
     public Component primaryActionMessage() {
@@ -200,10 +208,10 @@ public class LevelSummary implements Comparable<LevelSummary> {
         private final boolean severe;
         private final String translationKey;
 
-        BackupStatus(final boolean bl, final boolean bl2, final String string) {
-            this.shouldBackup = bl;
-            this.severe = bl2;
-            this.translationKey = string;
+        BackupStatus(final boolean shouldBackup, final boolean severe, final String translationKey) {
+            this.shouldBackup = shouldBackup;
+            this.severe = severe;
+            this.translationKey = translationKey;
         }
 
         public boolean shouldBackup() {
@@ -224,9 +232,9 @@ public class LevelSummary implements Comparable<LevelSummary> {
         private static final Component RECOVER = Component.translatable("recover_world.button");
         private final long lastPlayed;
 
-        public CorruptedLevelSummary(String string, Path path, long l) {
-            super(null, null, string, false, false, false, path);
-            this.lastPlayed = l;
+        public CorruptedLevelSummary(final String levelId, final Path icon, final long lastPlayed) {
+            super(null, null, levelId, false, false, false, icon);
+            this.lastPlayed = lastPlayed;
         }
 
         @Override
@@ -279,8 +287,8 @@ public class LevelSummary implements Comparable<LevelSummary> {
         private static final Component MORE_INFO_BUTTON = Component.translatable("symlink_warning.more_info");
         private static final Component INFO = Component.translatable("symlink_warning.title").withColor(-65536);
 
-        public SymlinkLevelSummary(String string, Path path) {
-            super(null, null, string, false, false, false, path);
+        public SymlinkLevelSummary(final String levelId, final Path icon) {
+            super(null, null, levelId, false, false, false, icon);
         }
 
         @Override

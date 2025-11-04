@@ -9,26 +9,26 @@ import org.apache.commons.lang3.mutable.MutableInt;
 public class SetHiddenState {
     private static final int HIDE_TIMEOUT = 300;
 
-    public static BehaviorControl<LivingEntity> create(int i, int j) {
-        int k = i * 20;
-        MutableInt mutableInt = new MutableInt(0);
+    public static BehaviorControl<LivingEntity> create(final int seconds, final int closeEnoughDist) {
+        int stayHiddenTicks = seconds * 20;
+        MutableInt ticksHidden = new MutableInt(0);
         return BehaviorBuilder.create(
-            instance -> instance.group(instance.present(MemoryModuleType.HIDING_PLACE), instance.present(MemoryModuleType.HEARD_BELL_TIME))
-                .apply(instance, (memoryAccessor, memoryAccessor2) -> (serverLevel, livingEntity, l) -> {
-                    long m = instance.<Long>get(memoryAccessor2);
-                    boolean bl = m + 300L <= l;
-                    if (mutableInt.intValue() <= k && !bl) {
-                        BlockPos blockPos = instance.get(memoryAccessor).pos();
-                        if (blockPos.closerThan(livingEntity.blockPosition(), j)) {
-                            mutableInt.increment();
+            i -> i.group(i.present(MemoryModuleType.HIDING_PLACE), i.present(MemoryModuleType.HEARD_BELL_TIME))
+                .apply(i, (hidingPlace, heardBellTime) -> (level, body, timestamp) -> {
+                    long timeTriggered = i.<Long>get(heardBellTime);
+                    boolean timedOutTryingToHide = timeTriggered + 300L <= timestamp;
+                    if (ticksHidden.intValue() <= stayHiddenTicks && !timedOutTryingToHide) {
+                        BlockPos hidePos = i.get(hidingPlace).pos();
+                        if (hidePos.closerThan(body.blockPosition(), closeEnoughDist)) {
+                            ticksHidden.increment();
                         }
 
                         return true;
                     } else {
-                        memoryAccessor2.erase();
-                        memoryAccessor.erase();
-                        livingEntity.getBrain().updateActivityFromSchedule(serverLevel.getDayTime(), serverLevel.getGameTime());
-                        mutableInt.setValue(0);
+                        heardBellTime.erase();
+                        hidingPlace.erase();
+                        body.getBrain().updateActivityFromSchedule(level.environmentAttributes(), level.getGameTime(), body.position());
+                        ticksHidden.setValue(0);
                         return true;
                     }
                 })

@@ -48,7 +48,7 @@ public class TimerQuery {
         private final GpuQuery gpuQuery;
         private long timerResult = 0L;
 
-        FrameProfile(GpuQuery gpuQuery) {
+        private FrameProfile(final GpuQuery gpuQuery) {
             this.gpuQuery = gpuQuery;
         }
 
@@ -65,9 +65,9 @@ public class TimerQuery {
             if (this.timerResult != 0L) {
                 return true;
             } else {
-                OptionalLong optionalLong = this.gpuQuery.getValue();
-                if (optionalLong.isPresent()) {
-                    this.timerResult = optionalLong.getAsLong();
+                OptionalLong value = this.gpuQuery.getValue();
+                if (value.isPresent()) {
+                    this.timerResult = value.getAsLong();
                     this.gpuQuery.close();
                     return true;
                 } else {
@@ -79,9 +79,9 @@ public class TimerQuery {
         public long get() {
             RenderSystem.assertOnRenderThread();
             if (this.timerResult == 0L) {
-                OptionalLong optionalLong = this.gpuQuery.getValue();
-                if (optionalLong.isPresent()) {
-                    this.timerResult = optionalLong.getAsLong();
+                OptionalLong value = this.gpuQuery.getValue();
+                if (value.isPresent()) {
+                    this.timerResult = value.getAsLong();
                     this.gpuQuery.close();
                 }
             }
@@ -91,11 +91,8 @@ public class TimerQuery {
     }
 
     @Environment(EnvType.CLIENT)
-    static class TimerQueryLazyLoader {
-        static final TimerQuery INSTANCE = instantiate();
-
-        private TimerQueryLazyLoader() {
-        }
+    private static class TimerQueryLazyLoader {
+        private static final TimerQuery INSTANCE = instantiate();
 
         private static TimerQuery instantiate() {
             return new TimerQuery();

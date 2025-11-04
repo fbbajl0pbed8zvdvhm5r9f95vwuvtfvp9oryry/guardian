@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.vertex;
 
-import com.mojang.blaze3d.DontObfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -9,7 +8,6 @@ import net.fabricmc.api.Environment;
 import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
-@DontObfuscate
 public record VertexFormatElement(int id, int index, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int count) {
     public static final int MAX_COUNT = 32;
     private static final @Nullable VertexFormatElement[] BY_ID = new VertexFormatElement[32];
@@ -33,19 +31,21 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
         }
     }
 
-    public static VertexFormatElement register(int i, int j, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int k) {
-        VertexFormatElement vertexFormatElement = new VertexFormatElement(i, j, type, usage, k);
-        if (BY_ID[i] != null) {
-            throw new IllegalArgumentException("Duplicate element registration for: " + i);
+    public static VertexFormatElement register(
+        final int id, final int index, final VertexFormatElement.Type type, final VertexFormatElement.Usage usage, final int count
+    ) {
+        VertexFormatElement element = new VertexFormatElement(id, index, type, usage, count);
+        if (BY_ID[id] != null) {
+            throw new IllegalArgumentException("Duplicate element registration for: " + id);
         }
 
-        BY_ID[i] = vertexFormatElement;
-        ELEMENTS.add(vertexFormatElement);
-        return vertexFormatElement;
+        BY_ID[id] = element;
+        ELEMENTS.add(element);
+        return element;
     }
 
-    private boolean supportsUsage(int i, VertexFormatElement.Usage usage) {
-        return i == 0 || usage == VertexFormatElement.Usage.UV;
+    private boolean supportsUsage(final int index, final VertexFormatElement.Usage usage) {
+        return index == 0 || usage == VertexFormatElement.Usage.UV;
     }
 
     @Override
@@ -61,16 +61,15 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
         return this.type.size() * this.count;
     }
 
-    public static @Nullable VertexFormatElement byId(int i) {
-        return BY_ID[i];
+    public static @Nullable VertexFormatElement byId(final int id) {
+        return BY_ID[id];
     }
 
-    public static Stream<VertexFormatElement> elementsFromMask(int i) {
-        return ELEMENTS.stream().filter(vertexFormatElement -> (i & vertexFormatElement.mask()) != 0);
+    public static Stream<VertexFormatElement> elementsFromMask(final int mask) {
+        return ELEMENTS.stream().filter(element -> (mask & element.mask()) != 0);
     }
 
     @Environment(EnvType.CLIENT)
-    @DontObfuscate
     public enum Type {
         FLOAT(4, "Float"),
         UBYTE(1, "Unsigned Byte"),
@@ -83,9 +82,9 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
         private final int size;
         private final String name;
 
-        Type(final int i, final String string) {
-            this.size = i;
-            this.name = string;
+        Type(final int size, final String name) {
+            this.size = size;
+            this.name = name;
         }
 
         public int size() {
@@ -99,7 +98,6 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
     }
 
     @Environment(EnvType.CLIENT)
-    @DontObfuscate
     public enum Usage {
         POSITION("Position"),
         NORMAL("Normal"),
@@ -109,8 +107,8 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
 
         private final String name;
 
-        Usage(final String string) {
-            this.name = string;
+        Usage(final String name) {
+            this.name = name;
         }
 
         @Override

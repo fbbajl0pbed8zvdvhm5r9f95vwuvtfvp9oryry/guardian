@@ -27,24 +27,26 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     private boolean clientSideAttackStarted;
     private @Nullable EntityReference<LivingEntity> owner;
 
-    public EvokerFangs(EntityType<? extends EvokerFangs> entityType, Level level) {
-        super(entityType, level);
+    public EvokerFangs(final EntityType<? extends EvokerFangs> type, final Level level) {
+        super(type, level);
     }
 
-    public EvokerFangs(Level level, double d, double e, double f, float g, int i, LivingEntity livingEntity) {
+    public EvokerFangs(
+        final Level level, final double x, final double y, final double z, final float rotaionRadians, final int warmupDelayTicks, final LivingEntity owner
+    ) {
         this(EntityType.EVOKER_FANGS, level);
-        this.warmupDelayTicks = i;
-        this.setOwner(livingEntity);
-        this.setYRot(g * (180.0F / (float)Math.PI));
-        this.setPos(d, e, f);
+        this.warmupDelayTicks = warmupDelayTicks;
+        this.setOwner(owner);
+        this.setYRot(rotaionRadians * (180.0F / (float)Math.PI));
+        this.setPos(x, y, z);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
     }
 
-    public void setOwner(@Nullable LivingEntity livingEntity) {
-        this.owner = EntityReference.of(livingEntity);
+    public void setOwner(final @Nullable LivingEntity owner) {
+        this.owner = EntityReference.of(owner);
     }
 
     public @Nullable LivingEntity getOwner() {
@@ -52,15 +54,15 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.warmupDelayTicks = valueInput.getIntOr("Warmup", 0);
-        this.owner = EntityReference.read(valueInput, "Owner");
+    protected void readAdditionalSaveData(final ValueInput input) {
+        this.warmupDelayTicks = input.getIntOr("Warmup", 0);
+        this.owner = EntityReference.read(input, "Owner");
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putInt("Warmup", this.warmupDelayTicks);
-        EntityReference.store(this.owner, valueOutput, "Owner");
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        output.putInt("Warmup", this.warmupDelayTicks);
+        EntityReference.store(this.owner, output, "Owner");
     }
 
     @Override
@@ -71,20 +73,20 @@ public class EvokerFangs extends Entity implements TraceableEntity {
                 this.lifeTicks--;
                 if (this.lifeTicks == 14) {
                     for (int i = 0; i < 12; i++) {
-                        double d = this.getX() + (this.random.nextDouble() * 2.0 - 1.0) * this.getBbWidth() * 0.5;
-                        double e = this.getY() + 0.05 + this.random.nextDouble();
-                        double f = this.getZ() + (this.random.nextDouble() * 2.0 - 1.0) * this.getBbWidth() * 0.5;
-                        double g = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
-                        double h = 0.3 + this.random.nextDouble() * 0.3;
-                        double j = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
-                        this.level().addParticle(ParticleTypes.CRIT, d, e + 1.0, f, g, h, j);
+                        double x = this.getX() + (this.random.nextDouble() * 2.0 - 1.0) * this.getBbWidth() * 0.5;
+                        double y = this.getY() + 0.05 + this.random.nextDouble();
+                        double z = this.getZ() + (this.random.nextDouble() * 2.0 - 1.0) * this.getBbWidth() * 0.5;
+                        double xd = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
+                        double yd = 0.3 + this.random.nextDouble() * 0.3;
+                        double zd = (this.random.nextDouble() * 2.0 - 1.0) * 0.3;
+                        this.level().addParticle(ParticleTypes.CRIT, x, y + 1.0, z, xd, yd, zd);
                     }
                 }
             }
         } else if (--this.warmupDelayTicks < 0) {
             if (this.warmupDelayTicks == -8) {
-                for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.2, 0.0, 0.2))) {
-                    this.dealDamageTo(livingEntity);
+                for (LivingEntity entity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.2, 0.0, 0.2))) {
+                    this.dealDamageTo(entity);
                 }
             }
 
@@ -99,28 +101,28 @@ public class EvokerFangs extends Entity implements TraceableEntity {
         }
     }
 
-    private void dealDamageTo(LivingEntity livingEntity) {
-        LivingEntity livingEntity2 = this.getOwner();
-        if (livingEntity.isAlive() && !livingEntity.isInvulnerable() && livingEntity != livingEntity2) {
-            if (livingEntity2 == null) {
-                livingEntity.hurt(this.damageSources().magic(), 6.0F);
+    private void dealDamageTo(final LivingEntity entity) {
+        LivingEntity currentOwner = this.getOwner();
+        if (entity.isAlive() && !entity.isInvulnerable() && entity != currentOwner) {
+            if (currentOwner == null) {
+                entity.hurt(this.damageSources().magic(), 6.0F);
             } else {
-                if (livingEntity2.isAlliedTo(livingEntity)) {
+                if (currentOwner.isAlliedTo(entity)) {
                     return;
                 }
 
-                DamageSource damageSource = this.damageSources().indirectMagic(this, livingEntity2);
-                if (this.level() instanceof ServerLevel serverLevel && livingEntity.hurtServer(serverLevel, damageSource, 6.0F)) {
-                    EnchantmentHelper.doPostAttackEffects(serverLevel, livingEntity, damageSource);
+                DamageSource damageSource = this.damageSources().indirectMagic(this, currentOwner);
+                if (this.level() instanceof ServerLevel serverLevel && entity.hurtServer(serverLevel, damageSource, 6.0F)) {
+                    EnchantmentHelper.doPostAttackEffects(serverLevel, entity, damageSource);
                 }
             }
         }
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        super.handleEntityEvent(b);
-        if (b == 4) {
+    public void handleEntityEvent(final byte id) {
+        super.handleEntityEvent(id);
+        if (id == 4) {
             this.clientSideAttackStarted = true;
             if (!this.isSilent()) {
                 this.level()
@@ -138,17 +140,17 @@ public class EvokerFangs extends Entity implements TraceableEntity {
         }
     }
 
-    public float getAnimationProgress(float f) {
+    public float getAnimationProgress(final float a) {
         if (!this.clientSideAttackStarted) {
             return 0.0F;
         }
 
-        int i = this.lifeTicks - 2;
-        return i <= 0 ? 1.0F : 1.0F - (i - f) / 20.0F;
+        int remainingLife = this.lifeTicks - 2;
+        return remainingLife <= 0 ? 1.0F : 1.0F - (remainingLife - a) / 20.0F;
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         return false;
     }
 }

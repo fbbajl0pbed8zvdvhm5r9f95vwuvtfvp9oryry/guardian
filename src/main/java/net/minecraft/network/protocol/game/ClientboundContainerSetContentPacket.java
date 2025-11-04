@@ -27,8 +27,8 @@ public record ClientboundContainerSetContentPacket(int containerId, int stateId,
         return GamePacketTypes.CLIENTBOUND_CONTAINER_SET_CONTENT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleContainerContent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleContainerContent(this);
     }
 }
 

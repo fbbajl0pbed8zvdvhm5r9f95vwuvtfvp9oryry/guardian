@@ -9,12 +9,12 @@ public record HiddenByteBuf(ByteBuf contents) implements ReferenceCounted {
         this.contents = ByteBufUtil.ensureAccessible(contents);
     }
 
-    public static Object pack(Object object) {
-        return object instanceof ByteBuf byteBuf ? new HiddenByteBuf(byteBuf) : object;
+    public static Object pack(final Object msg) {
+        return msg instanceof ByteBuf buf ? new HiddenByteBuf(buf) : msg;
     }
 
-    public static Object unpack(Object object) {
-        return object instanceof HiddenByteBuf hiddenByteBuf ? ByteBufUtil.ensureAccessible(hiddenByteBuf.contents) : object;
+    public static Object unpack(final Object msg) {
+        return msg instanceof HiddenByteBuf buf ? ByteBufUtil.ensureAccessible(buf.contents) : msg;
     }
 
     @Override
@@ -27,8 +27,8 @@ public record HiddenByteBuf(ByteBuf contents) implements ReferenceCounted {
         return this;
     }
 
-    public HiddenByteBuf retain(int i) {
-        this.contents.retain(i);
+    public HiddenByteBuf retain(final int increment) {
+        this.contents.retain(increment);
         return this;
     }
 
@@ -37,8 +37,8 @@ public record HiddenByteBuf(ByteBuf contents) implements ReferenceCounted {
         return this;
     }
 
-    public HiddenByteBuf touch(Object object) {
-        this.contents.touch(object);
+    public HiddenByteBuf touch(final Object hint) {
+        this.contents.touch(hint);
         return this;
     }
 
@@ -48,8 +48,8 @@ public record HiddenByteBuf(ByteBuf contents) implements ReferenceCounted {
     }
 
     @Override
-    public boolean release(int i) {
-        return this.contents.release(i);
+    public boolean release(final int decrement) {
+        return this.contents.release(decrement);
     }
 }
 

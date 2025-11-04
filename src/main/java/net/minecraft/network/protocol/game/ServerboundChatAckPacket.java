@@ -10,12 +10,12 @@ public record ServerboundChatAckPacket(int offset) implements Packet<ServerGameP
         ServerboundChatAckPacket::write, ServerboundChatAckPacket::new
     );
 
-    private ServerboundChatAckPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readVarInt());
+    private ServerboundChatAckPacket(final FriendlyByteBuf input) {
+        this(input.readVarInt());
     }
 
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeVarInt(this.offset);
+    private void write(final FriendlyByteBuf output) {
+        output.writeVarInt(this.offset);
     }
 
     @Override
@@ -23,8 +23,8 @@ public record ServerboundChatAckPacket(int offset) implements Packet<ServerGameP
         return GamePacketTypes.SERVERBOUND_CHAT_ACK;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleChatAck(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleChatAck(this);
     }
 }
 

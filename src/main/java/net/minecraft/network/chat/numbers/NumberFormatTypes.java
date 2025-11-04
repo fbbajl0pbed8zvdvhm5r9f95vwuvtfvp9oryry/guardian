@@ -19,7 +19,7 @@ public class NumberFormatTypes {
         .dispatch(NumberFormat::type, NumberFormatType::streamCodec);
     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<NumberFormat>> OPTIONAL_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs::optional);
 
-    public static NumberFormatType<?> bootstrap(Registry<NumberFormatType<?>> registry) {
+    public static NumberFormatType<?> bootstrap(final Registry<NumberFormatType<?>> registry) {
         Registry.register(registry, "blank", BlankFormat.TYPE);
         Registry.register(registry, "styled", StyledFormat.TYPE);
         return Registry.register(registry, "fixed", FixedFormat.TYPE);

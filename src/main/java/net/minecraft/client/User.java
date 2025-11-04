@@ -14,12 +14,12 @@ public class User {
     private final Optional<String> xuid;
     private final Optional<String> clientId;
 
-    public User(String string, UUID uUID, String string2, Optional<String> optional, Optional<String> optional2) {
-        this.name = string;
-        this.uuid = uUID;
-        this.accessToken = string2;
-        this.xuid = optional;
-        this.clientId = optional2;
+    public User(final String name, final UUID uuid, final String accessToken, final Optional<String> xuid, final Optional<String> clientId) {
+        this.name = name;
+        this.uuid = uuid;
+        this.accessToken = accessToken;
+        this.xuid = xuid;
+        this.clientId = clientId;
     }
 
     public String getSessionId() {

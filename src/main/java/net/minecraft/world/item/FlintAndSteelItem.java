@@ -18,27 +18,27 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class FlintAndSteelItem extends Item {
-    public FlintAndSteelItem(Item.Properties properties) {
+    public FlintAndSteelItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Player player = useOnContext.getPlayer();
-        Level level = useOnContext.getLevel();
-        BlockPos blockPos = useOnContext.getClickedPos();
-        BlockState blockState = level.getBlockState(blockPos);
-        if (!CampfireBlock.canLight(blockState) && !CandleBlock.canLight(blockState) && !CandleCakeBlock.canLight(blockState)) {
-            BlockPos blockPos2 = blockPos.relative(useOnContext.getClickedFace());
-            if (BaseFireBlock.canBePlacedAt(level, blockPos2, useOnContext.getHorizontalDirection())) {
-                level.playSound(player, blockPos2, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
-                BlockState blockState2 = BaseFireBlock.getState(level, blockPos2);
-                level.setBlock(blockPos2, blockState2, 11);
-                level.gameEvent(player, GameEvent.BLOCK_PLACE, blockPos);
-                ItemStack itemStack = useOnContext.getItemInHand();
+    public InteractionResult useOn(final UseOnContext context) {
+        Player player = context.getPlayer();
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (!CampfireBlock.canLight(state) && !CandleBlock.canLight(state) && !CandleCakeBlock.canLight(state)) {
+            BlockPos relativePos = pos.relative(context.getClickedFace());
+            if (BaseFireBlock.canBePlacedAt(level, relativePos, context.getHorizontalDirection())) {
+                level.playSound(player, relativePos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
+                BlockState fireState = BaseFireBlock.getState(level, relativePos);
+                level.setBlock(relativePos, fireState, 11);
+                level.gameEvent(player, GameEvent.BLOCK_PLACE, pos);
+                ItemStack itemStack = context.getItemInHand();
                 if (player instanceof ServerPlayer) {
-                    CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockPos2, itemStack);
-                    itemStack.hurtAndBreak(1, player, useOnContext.getHand().asEquipmentSlot());
+                    CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, relativePos, itemStack);
+                    itemStack.hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
                 }
 
                 return InteractionResult.SUCCESS;
@@ -46,11 +46,11 @@ public class FlintAndSteelItem extends Item {
                 return InteractionResult.FAIL;
             }
         } else {
-            level.playSound(player, blockPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
-            level.setBlock(blockPos, blockState.setValue(BlockStateProperties.LIT, true), 11);
-            level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+            level.playSound(player, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
+            level.setBlock(pos, state.setValue(BlockStateProperties.LIT, true), 11);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             if (player != null) {
-                useOnContext.getItemInHand().hurtAndBreak(1, player, useOnContext.getHand().asEquipmentSlot());
+                context.getItemInHand().hurtAndBreak(1, player, context.getHand().asEquipmentSlot());
             }
 
             return InteractionResult.SUCCESS;

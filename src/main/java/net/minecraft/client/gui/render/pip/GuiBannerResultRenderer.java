@@ -18,9 +18,9 @@ import net.minecraft.client.resources.model.ModelBakery;
 public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerResultRenderState> {
     private final MaterialSet materials;
 
-    public GuiBannerResultRenderer(MultiBufferSource.BufferSource bufferSource, MaterialSet materialSet) {
+    public GuiBannerResultRenderer(final MultiBufferSource.BufferSource bufferSource, final MaterialSet materials) {
         super(bufferSource);
-        this.materials = materialSet;
+        this.materials = materials;
     }
 
     @Override
@@ -28,7 +28,7 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
         return GuiBannerResultRenderState.class;
     }
 
-    protected void renderToTexture(GuiBannerResultRenderState guiBannerResultRenderState, PoseStack poseStack) {
+    protected void renderToTexture(final GuiBannerResultRenderState renderState, final PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         poseStack.translate(0.0F, 0.25F, 0.0F);
         FeatureRenderDispatcher featureRenderDispatcher = Minecraft.getInstance().gameRenderer.getFeatureRenderDispatcher();
@@ -39,12 +39,12 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
             submitNodeStorage,
             15728880,
             OverlayTexture.NO_OVERLAY,
-            guiBannerResultRenderState.flag(),
+            renderState.flag(),
             0.0F,
             ModelBakery.BANNER_BASE,
             true,
-            guiBannerResultRenderState.baseColor(),
-            guiBannerResultRenderState.resultBannerPatterns(),
+            renderState.baseColor(),
+            renderState.resultBannerPatterns(),
             false,
             null,
             0

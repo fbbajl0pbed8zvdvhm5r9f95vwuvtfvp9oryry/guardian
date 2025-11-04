@@ -12,8 +12,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class BlastFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     private static final Component DEFAULT_NAME = Component.translatable("container.blast_furnace");
 
-    public BlastFurnaceBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.BLAST_FURNACE, blockPos, blockState, RecipeType.BLASTING);
+    public BlastFurnaceBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.BLAST_FURNACE, worldPosition, blockState, RecipeType.BLASTING);
     }
 
     @Override
@@ -22,13 +22,13 @@ public class BlastFurnaceBlockEntity extends AbstractFurnaceBlockEntity {
     }
 
     @Override
-    protected int getBurnDuration(FuelValues fuelValues, ItemStack itemStack) {
+    protected int getBurnDuration(final FuelValues fuelValues, final ItemStack itemStack) {
         return super.getBurnDuration(fuelValues, itemStack) / 2;
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int i, Inventory inventory) {
-        return new BlastFurnaceMenu(i, inventory, this, this.dataAccess);
+    protected AbstractContainerMenu createMenu(final int containerId, final Inventory inventory) {
+        return new BlastFurnaceMenu(containerId, inventory, this, this.dataAccess);
     }
 }
 

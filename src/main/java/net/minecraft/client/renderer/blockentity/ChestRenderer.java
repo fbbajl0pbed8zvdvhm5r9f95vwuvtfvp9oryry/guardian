@@ -41,7 +41,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     private final ChestModel doubleRightModel;
     private final boolean xmasTextures;
 
-    public ChestRenderer(BlockEntityRendererProvider.Context context) {
+    public ChestRenderer(final BlockEntityRendererProvider.Context context) {
         this.materials = context.materials();
         this.xmasTextures = xmasTextures();
         this.singleModel = new ChestModel(context.bakeLayer(ModelLayers.CHEST));
@@ -50,7 +50,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     }
 
     public static boolean xmasTextures() {
-        return SpecialDates.isExtendedChrismas();
+        return SpecialDates.isExtendedChristmas();
     }
 
     public ChestRenderState createRenderState() {
@@ -58,98 +58,75 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
     }
 
     public void extractRenderState(
-        T blockEntity, ChestRenderState chestRenderState, float f, Vec3 vec3, ModelFeatureRenderer.@Nullable CrumblingOverlay crumblingOverlay
+        final T blockEntity,
+        final ChestRenderState state,
+        final float partialTicks,
+        final Vec3 cameraPosition,
+        final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
-        BlockEntityRenderer.super.extractRenderState(blockEntity, chestRenderState, f, vec3, crumblingOverlay);
-        boolean bl = blockEntity.getLevel() != null;
-        BlockState blockState = bl ? blockEntity.getBlockState() : Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
-        chestRenderState.type = blockState.hasProperty(ChestBlock.TYPE) ? blockState.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
-        chestRenderState.angle = blockState.getValue(ChestBlock.FACING).toYRot();
-        chestRenderState.material = this.getChestMaterial(blockEntity, this.xmasTextures);
-        DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> neighborCombineResult;
-        if (bl && blockState.getBlock() instanceof ChestBlock chestBlock) {
-            neighborCombineResult = chestBlock.combine(blockState, blockEntity.getLevel(), blockEntity.getBlockPos(), true);
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTicks, cameraPosition, breakProgress);
+        boolean hasLevel = blockEntity.getLevel() != null;
+        BlockState blockState = hasLevel ? blockEntity.getBlockState() : Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.SOUTH);
+        state.type = blockState.hasProperty(ChestBlock.TYPE) ? blockState.getValue(ChestBlock.TYPE) : ChestType.SINGLE;
+        state.angle = blockState.getValue(ChestBlock.FACING).toYRot();
+        state.material = this.getChestMaterial(blockEntity, this.xmasTextures);
+        DoubleBlockCombiner.NeighborCombineResult<? extends ChestBlockEntity> combineResult;
+        if (hasLevel && blockState.getBlock() instanceof ChestBlock chestBlock) {
+            combineResult = chestBlock.combine(blockState, blockEntity.getLevel(), blockEntity.getBlockPos(), true);
         } else {
-            neighborCombineResult = DoubleBlockCombiner.Combiner::acceptNone;
+            combineResult = DoubleBlockCombiner.Combiner::acceptNone;
         }
 
-        chestRenderState.open = neighborCombineResult.apply(ChestBlock.opennessCombiner(blockEntity)).get(f);
-        if (chestRenderState.type != ChestType.SINGLE) {
-            chestRenderState.lightCoords = neighborCombineResult.apply(new BrightnessCombiner<>()).applyAsInt(chestRenderState.lightCoords);
+        state.open = combineResult.apply(ChestBlock.opennessCombiner(blockEntity)).get(partialTicks);
+        if (state.type != ChestType.SINGLE) {
+            state.lightCoords = combineResult.apply(new BrightnessCombiner<>()).applyAsInt(state.lightCoords);
         }
     }
 
-    public void submit(ChestRenderState chestRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(final ChestRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        poseStack.mulPose(Axis.YP.rotationDegrees(-chestRenderState.angle));
+        poseStack.mulPose(Axis.YP.rotationDegrees(-state.angle));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
-        float f = chestRenderState.open;
-        f = 1.0F - f;
-        f = 1.0F - f * f * f;
-        Material material = Sheets.chooseMaterial(chestRenderState.material, chestRenderState.type);
+        float open = state.open;
+        open = 1.0F - open;
+        open = 1.0F - open * open * open;
+        Material material = Sheets.chooseMaterial(state.material, state.type);
         RenderType renderType = material.renderType(RenderTypes::entityCutout);
-        TextureAtlasSprite textureAtlasSprite = this.materials.get(material);
-        if (chestRenderState.type != ChestType.SINGLE) {
-            if (chestRenderState.type == ChestType.LEFT) {
+        TextureAtlasSprite sprite = this.materials.get(material);
+        if (state.type != ChestType.SINGLE) {
+            if (state.type == ChestType.LEFT) {
                 submitNodeCollector.submitModel(
-                    this.doubleLeftModel,
-                    f,
-                    poseStack,
-                    renderType,
-                    chestRenderState.lightCoords,
-                    OverlayTexture.NO_OVERLAY,
-                    -1,
-                    textureAtlasSprite,
-                    0,
-                    chestRenderState.breakProgress
+                    this.doubleLeftModel, open, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, 0, state.breakProgress
                 );
             } else {
                 submitNodeCollector.submitModel(
-                    this.doubleRightModel,
-                    f,
-                    poseStack,
-                    renderType,
-                    chestRenderState.lightCoords,
-                    OverlayTexture.NO_OVERLAY,
-                    -1,
-                    textureAtlasSprite,
-                    0,
-                    chestRenderState.breakProgress
+                    this.doubleRightModel, open, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, 0, state.breakProgress
                 );
             }
         } else {
             submitNodeCollector.submitModel(
-                this.singleModel,
-                f,
-                poseStack,
-                renderType,
-                chestRenderState.lightCoords,
-                OverlayTexture.NO_OVERLAY,
-                -1,
-                textureAtlasSprite,
-                0,
-                chestRenderState.breakProgress
+                this.singleModel, open, poseStack, renderType, state.lightCoords, OverlayTexture.NO_OVERLAY, -1, sprite, 0, state.breakProgress
             );
         }
 
         poseStack.popPose();
     }
 
-    private ChestRenderState.ChestMaterialType getChestMaterial(BlockEntity blockEntity, boolean bl) {
-        if (blockEntity instanceof EnderChestBlockEntity) {
+    private ChestRenderState.ChestMaterialType getChestMaterial(final BlockEntity entity, final boolean xmasTextures) {
+        if (entity instanceof EnderChestBlockEntity) {
             return ChestRenderState.ChestMaterialType.ENDER_CHEST;
         }
 
-        if (bl) {
+        if (xmasTextures) {
             return ChestRenderState.ChestMaterialType.CHRISTMAS;
         }
 
-        if (blockEntity instanceof TrappedChestBlockEntity) {
+        if (entity instanceof TrappedChestBlockEntity) {
             return ChestRenderState.ChestMaterialType.TRAPPED;
         }
 
-        if (blockEntity.getBlockState().getBlock() instanceof CopperChestBlock copperChestBlock) {
+        if (entity.getBlockState().getBlock() instanceof CopperChestBlock copperChestBlock) {
             return switch (copperChestBlock.getState()) {
                 case UNAFFECTED -> ChestRenderState.ChestMaterialType.COPPER_UNAFFECTED;
                 case EXPOSED -> ChestRenderState.ChestMaterialType.COPPER_EXPOSED;

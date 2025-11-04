@@ -13,44 +13,44 @@ import net.minecraft.util.StrictJsonParser;
 public class LegacyComponentDataFixUtils {
     private static final String EMPTY_CONTENTS = createTextComponentJson("");
 
-    public static <T> Dynamic<T> createPlainTextComponent(DynamicOps<T> dynamicOps, String string) {
-        String string2 = createTextComponentJson(string);
-        return new Dynamic<>(dynamicOps, dynamicOps.createString(string2));
+    public static <T> Dynamic<T> createPlainTextComponent(final DynamicOps<T> ops, final String text) {
+        String stableString = createTextComponentJson(text);
+        return new Dynamic<>(ops, ops.createString(stableString));
     }
 
-    public static <T> Dynamic<T> createEmptyComponent(DynamicOps<T> dynamicOps) {
-        return new Dynamic<>(dynamicOps, dynamicOps.createString(EMPTY_CONTENTS));
+    public static <T> Dynamic<T> createEmptyComponent(final DynamicOps<T> ops) {
+        return new Dynamic<>(ops, ops.createString(EMPTY_CONTENTS));
     }
 
-    public static String createTextComponentJson(String string) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("text", string);
-        return GsonHelper.toStableString(jsonObject);
+    public static String createTextComponentJson(final String text) {
+        JsonObject result = new JsonObject();
+        result.addProperty("text", text);
+        return GsonHelper.toStableString(result);
     }
 
-    public static String createTranslatableComponentJson(String string) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("translate", string);
-        return GsonHelper.toStableString(jsonObject);
+    public static String createTranslatableComponentJson(final String key) {
+        JsonObject result = new JsonObject();
+        result.addProperty("translate", key);
+        return GsonHelper.toStableString(result);
     }
 
-    public static <T> Dynamic<T> createTranslatableComponent(DynamicOps<T> dynamicOps, String string) {
-        String string2 = createTranslatableComponentJson(string);
-        return new Dynamic<>(dynamicOps, dynamicOps.createString(string2));
+    public static <T> Dynamic<T> createTranslatableComponent(final DynamicOps<T> ops, final String key) {
+        String stableString = createTranslatableComponentJson(key);
+        return new Dynamic<>(ops, ops.createString(stableString));
     }
 
-    public static String rewriteFromLenient(String string) {
+    public static String rewriteFromLenient(final String string) {
         if (!string.isEmpty() && !string.equals("null")) {
-            char c = string.charAt(0);
-            char d = string.charAt(string.length() - 1);
-            if (c == '"' && d == '"' || c == '{' && d == '}' || c == '[' && d == ']') {
+            char firstChar = string.charAt(0);
+            char lastChar = string.charAt(string.length() - 1);
+            if (firstChar == '"' && lastChar == '"' || firstChar == '{' && lastChar == '}' || firstChar == '[' && lastChar == ']') {
                 try {
-                    JsonElement jsonElement = LenientJsonParser.parse(string);
-                    if (jsonElement.isJsonPrimitive()) {
-                        return createTextComponentJson(jsonElement.getAsString());
+                    JsonElement json = LenientJsonParser.parse(string);
+                    if (json.isJsonPrimitive()) {
+                        return createTextComponentJson(json.getAsString());
                     }
 
-                    return GsonHelper.toStableString(jsonElement);
+                    return GsonHelper.toStableString(json);
                 } catch (JsonParseException var4) {
                 }
             }
@@ -61,25 +61,25 @@ public class LegacyComponentDataFixUtils {
         }
     }
 
-    public static boolean isStrictlyValidJson(Dynamic<?> dynamic) {
-        return dynamic.asString().result().filter(string -> {
+    public static boolean isStrictlyValidJson(final Dynamic<?> component) {
+        return component.asString().result().filter(string -> {
             try {
                 StrictJsonParser.parse(string);
                 return true;
-            } catch (JsonParseException jsonParseException) {
+            } catch (JsonParseException ignored) {
                 return false;
             }
         }).isPresent();
     }
 
-    public static Optional<String> extractTranslationString(String string) {
+    public static Optional<String> extractTranslationString(final String component) {
         try {
-            JsonElement jsonElement = LenientJsonParser.parse(string);
-            if (jsonElement.isJsonObject()) {
-                JsonObject jsonObject = jsonElement.getAsJsonObject();
-                JsonElement jsonElement2 = jsonObject.get("translate");
-                if (jsonElement2 != null && jsonElement2.isJsonPrimitive()) {
-                    return Optional.of(jsonElement2.getAsString());
+            JsonElement parsed = LenientJsonParser.parse(component);
+            if (parsed.isJsonObject()) {
+                JsonObject parsedObject = parsed.getAsJsonObject();
+                JsonElement key = parsedObject.get("translate");
+                if (key != null && key.isJsonPrimitive()) {
+                    return Optional.of(key.getAsString());
                 }
             }
         } catch (JsonParseException var4) {

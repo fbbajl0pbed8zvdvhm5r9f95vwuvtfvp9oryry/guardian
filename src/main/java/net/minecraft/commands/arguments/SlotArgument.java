@@ -20,35 +20,35 @@ import net.minecraft.world.inventory.SlotRanges;
 public class SlotArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("container.5", "weapon");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_SLOT = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("slot.unknown", object)
+        id -> Component.translatableEscape("slot.unknown", id)
     );
     private static final DynamicCommandExceptionType ERROR_ONLY_SINGLE_SLOT_ALLOWED = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("slot.only_single_allowed", object)
+        id -> Component.translatableEscape("slot.only_single_allowed", id)
     );
 
     public static SlotArgument slot() {
         return new SlotArgument();
     }
 
-    public static int getSlot(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Integer.class);
+    public static int getSlot(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, Integer.class);
     }
 
-    public Integer parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = ParserUtils.readWhile(stringReader, c -> c != ' ');
-        SlotRange slotRange = SlotRanges.nameToIds(string);
-        if (slotRange == null) {
-            throw ERROR_UNKNOWN_SLOT.createWithContext(stringReader, string);
-        } else if (slotRange.size() != 1) {
-            throw ERROR_ONLY_SINGLE_SLOT_ALLOWED.createWithContext(stringReader, string);
+    public Integer parse(final StringReader reader) throws CommandSyntaxException {
+        String name = ParserUtils.readWhile(reader, c -> c != ' ');
+        SlotRange result = SlotRanges.nameToIds(name);
+        if (result == null) {
+            throw ERROR_UNKNOWN_SLOT.createWithContext(reader, name);
+        } else if (result.size() != 1) {
+            throw ERROR_ONLY_SINGLE_SLOT_ALLOWED.createWithContext(reader, name);
         } else {
-            return slotRange.slots().getInt(0);
+            return result.slots().getInt(0);
         }
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(SlotRanges.singleSlotNames(), suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> contextBuilder, final SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(SlotRanges.singleSlotNames(), builder);
     }
 
     @Override

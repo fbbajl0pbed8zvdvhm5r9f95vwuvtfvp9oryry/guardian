@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class NoopRenderer<T extends Entity> extends EntityRenderer<T, EntityRenderState> {
-    public NoopRenderer(EntityRendererProvider.Context context) {
+    public NoopRenderer(final EntityRendererProvider.Context context) {
         super(context);
     }
 

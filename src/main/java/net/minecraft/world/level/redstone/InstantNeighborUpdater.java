@@ -10,24 +10,33 @@ import org.jspecify.annotations.Nullable;
 public class InstantNeighborUpdater implements NeighborUpdater {
     private final Level level;
 
-    public InstantNeighborUpdater(Level level) {
+    public InstantNeighborUpdater(final Level level) {
         this.level = level;
     }
 
     @Override
-    public void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, @Block.UpdateFlags int i, int j) {
-        NeighborUpdater.executeShapeUpdate(this.level, direction, blockPos, blockPos2, blockState, i, j - 1);
+    public void shapeUpdate(
+        final Direction direction,
+        final BlockState neighborState,
+        final BlockPos pos,
+        final BlockPos neighborPos,
+        @Block.UpdateFlags final int updateFlags,
+        final int updateLimit
+    ) {
+        NeighborUpdater.executeShapeUpdate(this.level, direction, pos, neighborPos, neighborState, updateFlags, updateLimit - 1);
     }
 
     @Override
-    public void neighborChanged(BlockPos blockPos, Block block, @Nullable Orientation orientation) {
-        BlockState blockState = this.level.getBlockState(blockPos);
-        this.neighborChanged(blockState, blockPos, block, orientation, false);
+    public void neighborChanged(final BlockPos pos, final Block changedBlock, final @Nullable Orientation orientation) {
+        BlockState state = this.level.getBlockState(pos);
+        this.neighborChanged(state, pos, changedBlock, orientation, false);
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        NeighborUpdater.executeUpdate(this.level, blockState, blockPos, block, orientation, bl);
+    public void neighborChanged(
+        final BlockState state, final BlockPos pos, final Block changedBlock, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        NeighborUpdater.executeUpdate(this.level, state, pos, changedBlock, orientation, movedByPiston);
     }
 }
 

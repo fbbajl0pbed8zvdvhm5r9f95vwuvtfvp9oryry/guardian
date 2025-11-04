@@ -17,14 +17,16 @@ public class UseOnContext {
     private final Level level;
     private final ItemStack itemStack;
 
-    public UseOnContext(Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        this(player.level(), player, interactionHand, player.getItemInHand(interactionHand), blockHitResult);
+    public UseOnContext(final Player player, final InteractionHand hand, final BlockHitResult hitResult) {
+        this(player.level(), player, hand, player.getItemInHand(hand), hitResult);
     }
 
-    protected UseOnContext(Level level, @Nullable Player player, InteractionHand interactionHand, ItemStack itemStack, BlockHitResult blockHitResult) {
+    protected UseOnContext(
+        final Level level, final @Nullable Player player, final InteractionHand hand, final ItemStack itemStack, final BlockHitResult hitResult
+    ) {
         this.player = player;
-        this.hand = interactionHand;
-        this.hitResult = blockHitResult;
+        this.hand = hand;
+        this.hitResult = hitResult;
         this.itemStack = itemStack;
         this.level = level;
     }

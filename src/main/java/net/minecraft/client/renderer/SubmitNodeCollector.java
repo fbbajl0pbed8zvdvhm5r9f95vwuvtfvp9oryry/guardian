@@ -12,23 +12,23 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public interface SubmitNodeCollector extends OrderedSubmitNodeCollector {
-    OrderedSubmitNodeCollector order(int i);
+    OrderedSubmitNodeCollector order(int order);
 
     @Environment(EnvType.CLIENT)
     interface CustomGeometryRenderer {
-        void render(PoseStack.Pose pose, VertexConsumer vertexConsumer);
+        void render(PoseStack.Pose pose, VertexConsumer buffer);
     }
 
     @Environment(EnvType.CLIENT)
     interface ParticleGroupRenderer {
-        QuadParticleRenderState.@Nullable PreparedBuffers prepare(ParticleFeatureRenderer.ParticleBufferCache particleBufferCache);
+        QuadParticleRenderState.@Nullable PreparedBuffers prepare(ParticleFeatureRenderer.ParticleBufferCache buffer);
 
         void render(
-            QuadParticleRenderState.PreparedBuffers preparedBuffers,
-            ParticleFeatureRenderer.ParticleBufferCache particleBufferCache,
+            QuadParticleRenderState.PreparedBuffers buffers,
+            ParticleFeatureRenderer.ParticleBufferCache bufferCache,
             RenderPass renderPass,
             TextureManager textureManager,
-            boolean bl
+            boolean isTranslucent
         );
     }
 }

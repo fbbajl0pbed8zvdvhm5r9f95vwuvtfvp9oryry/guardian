@@ -30,62 +30,64 @@ public class BrushItem extends Item {
     public static final int ANIMATION_DURATION = 10;
     private static final int USE_DURATION = 200;
 
-    public BrushItem(Item.Properties properties) {
+    public BrushItem(final Item.Properties properties) {
         super(properties);
     }
 
     @Override
-    public InteractionResult useOn(UseOnContext useOnContext) {
-        Player player = useOnContext.getPlayer();
+    public InteractionResult useOn(final UseOnContext context) {
+        Player player = context.getPlayer();
         if (player != null && this.calculateHitResult(player).getType() == HitResult.Type.BLOCK) {
-            player.startUsingItem(useOnContext.getHand());
+            player.startUsingItem(context.getHand());
         }
 
         return InteractionResult.CONSUME;
     }
 
     @Override
-    public ItemUseAnimation getUseAnimation(ItemStack itemStack) {
+    public ItemUseAnimation getUseAnimation(final ItemStack itemStack) {
         return ItemUseAnimation.BRUSH;
     }
 
     @Override
-    public int getUseDuration(ItemStack itemStack, LivingEntity livingEntity) {
+    public int getUseDuration(final ItemStack itemStack, final LivingEntity user) {
         return 200;
     }
 
     @Override
-    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack itemStack, int i) {
-        if (i >= 0 && livingEntity instanceof Player player) {
+    public void onUseTick(final Level level, final LivingEntity livingEntity, final ItemStack itemStack, final int ticksRemaining) {
+        if (ticksRemaining >= 0 && livingEntity instanceof Player player) {
             HitResult hitResult = this.calculateHitResult(player);
             if (hitResult instanceof BlockHitResult blockHitResult && hitResult.getType() == HitResult.Type.BLOCK) {
-                int j = this.getUseDuration(itemStack, livingEntity) - i + 1;
-                boolean bl = j % 10 == 5;
-                if (bl) {
-                    BlockPos blockPos = blockHitResult.getBlockPos();
-                    BlockState blockState = level.getBlockState(blockPos);
-                    HumanoidArm humanoidArm = livingEntity.getUsedItemHand() == InteractionHand.MAIN_HAND
+                int timeElapsed = this.getUseDuration(itemStack, livingEntity) - ticksRemaining + 1;
+                boolean isLastTickBeforeBackswing = timeElapsed % 10 == 5;
+                if (isLastTickBeforeBackswing) {
+                    BlockPos pos = blockHitResult.getBlockPos();
+                    BlockState state = level.getBlockState(pos);
+                    HumanoidArm brushingArm = livingEntity.getUsedItemHand() == InteractionHand.MAIN_HAND
                         ? player.getMainArm()
                         : player.getMainArm().getOpposite();
-                    if (blockState.shouldSpawnTerrainParticles() && blockState.getRenderShape() != RenderShape.INVISIBLE) {
-                        this.spawnDustParticles(level, blockHitResult, blockState, livingEntity.getViewVector(0.0F), humanoidArm);
+                    if (state.shouldSpawnTerrainParticles() && state.getRenderShape() != RenderShape.INVISIBLE) {
+                        this.spawnDustParticles(level, blockHitResult, state, livingEntity.getViewVector(0.0F), brushingArm);
                     }
 
-                    SoundEvent soundEvent;
-                    if (blockState.getBlock() instanceof BrushableBlock brushableBlock) {
-                        soundEvent = brushableBlock.getBrushSound();
+                    SoundEvent brushSound;
+                    if (state.getBlock() instanceof BrushableBlock brushableBlock) {
+                        brushSound = brushableBlock.getBrushSound();
                     } else {
-                        soundEvent = SoundEvents.BRUSH_GENERIC;
+                        brushSound = SoundEvents.BRUSH_GENERIC;
                     }
 
-                    level.playSound(player, blockPos, soundEvent, SoundSource.BLOCKS);
-                    if (level instanceof ServerLevel serverLevel && level.getBlockEntity(blockPos) instanceof BrushableBlockEntity brushableBlockEntity) {
-                        boolean bl2 = brushableBlockEntity.brush(level.getGameTime(), serverLevel, player, blockHitResult.getDirection(), itemStack);
-                        if (bl2) {
-                            EquipmentSlot equipmentSlot = itemStack.equals(player.getItemBySlot(EquipmentSlot.OFFHAND))
+                    level.playSound(player, pos, brushSound, SoundSource.BLOCKS);
+                    if (level instanceof ServerLevel serverLevel && level.getBlockEntity(pos) instanceof BrushableBlockEntity brushableBlockEntity) {
+                        boolean brushingUpdatedState = brushableBlockEntity.brush(
+                            level.getGameTime(), serverLevel, player, blockHitResult.getDirection(), itemStack
+                        );
+                        if (brushingUpdatedState) {
+                            EquipmentSlot equippedHand = itemStack.equals(player.getItemBySlot(EquipmentSlot.OFFHAND))
                                 ? EquipmentSlot.OFFHAND
                                 : EquipmentSlot.MAINHAND;
-                            itemStack.hurtAndBreak(1, player, equipmentSlot);
+                            itemStack.hurtAndBreak(1, player, equippedHand);
                         }
                     }
                 }
@@ -97,41 +99,43 @@ public class BrushItem extends Item {
         }
     }
 
-    private HitResult calculateHitResult(Player player) {
+    private HitResult calculateHitResult(final Player player) {
         return ProjectileUtil.getHitResultOnViewVector(player, EntitySelector.CAN_BE_PICKED, player.blockInteractionRange());
     }
 
-    private void spawnDustParticles(Level level, BlockHitResult blockHitResult, BlockState blockState, Vec3 vec3, HumanoidArm humanoidArm) {
-        double d = 3.0;
-        int i = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
-        int j = level.getRandom().nextInt(7, 12);
-        BlockParticleOption blockParticleOption = new BlockParticleOption(ParticleTypes.BLOCK, blockState);
-        Direction direction = blockHitResult.getDirection();
-        BrushItem.DustParticlesDelta dustParticlesDelta = BrushItem.DustParticlesDelta.fromDirection(vec3, direction);
-        Vec3 vec32 = blockHitResult.getLocation();
+    private void spawnDustParticles(
+        final Level level, final BlockHitResult hitResult, final BlockState state, final Vec3 viewVector, final HumanoidArm brushingArm
+    ) {
+        double deltaScale = 3.0;
+        int flip = brushingArm == HumanoidArm.RIGHT ? 1 : -1;
+        int particles = level.getRandom().nextInt(7, 12);
+        BlockParticleOption particle = new BlockParticleOption(ParticleTypes.BLOCK, state);
+        Direction hitDirection = hitResult.getDirection();
+        BrushItem.DustParticlesDelta dustParticlesDelta = BrushItem.DustParticlesDelta.fromDirection(viewVector, hitDirection);
+        Vec3 hitLocation = hitResult.getLocation();
 
-        for (int k = 0; k < j; k++) {
+        for (int i = 0; i < particles; i++) {
             level.addParticle(
-                blockParticleOption,
-                vec32.x - (direction == Direction.WEST ? 1.0E-6F : 0.0F),
-                vec32.y,
-                vec32.z - (direction == Direction.NORTH ? 1.0E-6F : 0.0F),
-                dustParticlesDelta.xd() * i * 3.0 * level.getRandom().nextDouble(),
+                particle,
+                hitLocation.x - (hitDirection == Direction.WEST ? 1.0E-6F : 0.0F),
+                hitLocation.y,
+                hitLocation.z - (hitDirection == Direction.NORTH ? 1.0E-6F : 0.0F),
+                dustParticlesDelta.xd() * flip * 3.0 * level.getRandom().nextDouble(),
                 0.0,
-                dustParticlesDelta.zd() * i * 3.0 * level.getRandom().nextDouble()
+                dustParticlesDelta.zd() * flip * 3.0 * level.getRandom().nextDouble()
             );
         }
     }
 
-    record DustParticlesDelta(double xd, double yd, double zd) {
+    private record DustParticlesDelta(double xd, double yd, double zd) {
         private static final double ALONG_SIDE_DELTA = 1.0;
         private static final double OUT_FROM_SIDE_DELTA = 0.1;
 
-        public static BrushItem.DustParticlesDelta fromDirection(Vec3 vec3, Direction direction) {
-            double d = 0.0;
+        public static BrushItem.DustParticlesDelta fromDirection(final Vec3 viewVector, final Direction hitDirection) {
+            double yd = 0.0;
 
-            return switch (direction) {
-                case DOWN, UP -> new BrushItem.DustParticlesDelta(vec3.z(), 0.0, -vec3.x());
+            return switch (hitDirection) {
+                case DOWN, UP -> new BrushItem.DustParticlesDelta(viewVector.z(), 0.0, -viewVector.x());
                 case NORTH -> new BrushItem.DustParticlesDelta(1.0, 0.0, -0.1);
                 case SOUTH -> new BrushItem.DustParticlesDelta(-1.0, 0.0, 0.1);
                 case WEST -> new BrushItem.DustParticlesDelta(-0.1, 0.0, -1.0);

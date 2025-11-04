@@ -22,7 +22,6 @@ import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.util.Map;
 import java.util.OptionalLong;
-import net.minecraft.FileUtil;
 import org.apache.commons.io.IOUtils;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -34,154 +33,154 @@ public class HttpUtil {
     }
 
     public static Path downloadFile(
-        Path path,
-        URL uRL,
-        Map<String, String> map,
-        HashFunction hashFunction,
-        @Nullable HashCode hashCode,
-        int i,
-        Proxy proxy,
-        HttpUtil.DownloadProgressListener downloadProgressListener
+        final Path targetDir,
+        final URL url,
+        final Map<String, String> headers,
+        final HashFunction hashFunction,
+        final @Nullable HashCode requestedHash,
+        final int maxSize,
+        final Proxy proxy,
+        final HttpUtil.DownloadProgressListener listener
     ) {
-        HttpURLConnection httpURLConnection = null;
-        InputStream inputStream = null;
-        downloadProgressListener.requestStart();
-        Path path2;
-        if (hashCode != null) {
-            path2 = cachedFilePath(path, hashCode);
+        HttpURLConnection connection = null;
+        InputStream input = null;
+        listener.requestStart();
+        Path targetFile;
+        if (requestedHash != null) {
+            targetFile = cachedFilePath(targetDir, requestedHash);
 
             try {
-                if (checkExistingFile(path2, hashFunction, hashCode)) {
+                if (checkExistingFile(targetFile, hashFunction, requestedHash)) {
                     LOGGER.info("Returning cached file since actual hash matches requested");
-                    downloadProgressListener.requestFinished(true);
-                    updateModificationTime(path2);
-                    return path2;
+                    listener.requestFinished(true);
+                    updateModificationTime(targetFile);
+                    return targetFile;
                 }
-            } catch (IOException iOException) {
-                LOGGER.warn("Failed to check cached file {}", path2, iOException);
+            } catch (IOException e) {
+                LOGGER.warn("Failed to check cached file {}", targetFile, e);
             }
 
             try {
-                LOGGER.warn("Existing file {} not found or had mismatched hash", path2);
-                Files.deleteIfExists(path2);
-            } catch (IOException iOException2) {
-                downloadProgressListener.requestFinished(false);
-                throw new UncheckedIOException("Failed to remove existing file " + path2, iOException2);
+                LOGGER.warn("Existing file {} not found or had mismatched hash", targetFile);
+                Files.deleteIfExists(targetFile);
+            } catch (IOException e) {
+                listener.requestFinished(false);
+                throw new UncheckedIOException("Failed to remove existing file " + targetFile, e);
             }
         } else {
-            path2 = null;
+            targetFile = null;
         }
 
         try {
-            httpURLConnection = (HttpURLConnection)uRL.openConnection(proxy);
-            httpURLConnection.setInstanceFollowRedirects(true);
-            map.forEach(httpURLConnection::setRequestProperty);
-            inputStream = httpURLConnection.getInputStream();
-            long l = httpURLConnection.getContentLengthLong();
-            OptionalLong optionalLong = l != -1L ? OptionalLong.of(l) : OptionalLong.empty();
-            FileUtil.createDirectoriesSafe(path);
-            downloadProgressListener.downloadStart(optionalLong);
-            if (optionalLong.isPresent() && optionalLong.getAsLong() > i) {
-                throw new IOException("Filesize is bigger than maximum allowed (file is " + optionalLong + ", limit is " + i + ")");
+            connection = (HttpURLConnection)url.openConnection(proxy);
+            connection.setInstanceFollowRedirects(true);
+            headers.forEach(connection::setRequestProperty);
+            input = connection.getInputStream();
+            long contentLength = connection.getContentLengthLong();
+            OptionalLong size = contentLength != -1L ? OptionalLong.of(contentLength) : OptionalLong.empty();
+            FileUtil.createDirectoriesSafe(targetDir);
+            listener.downloadStart(size);
+            if (size.isPresent() && size.getAsLong() > maxSize) {
+                throw new IOException("Filesize is bigger than maximum allowed (file is " + size + ", limit is " + maxSize + ")");
             }
 
-            if (path2 != null) {
-                HashCode hashCode2 = downloadAndHash(hashFunction, i, downloadProgressListener, inputStream, path2);
-                if (!hashCode2.equals(hashCode)) {
-                    throw new IOException("Hash of downloaded file (" + hashCode2 + ") did not match requested (" + hashCode + ")");
+            if (targetFile != null) {
+                HashCode actualHash = downloadAndHash(hashFunction, maxSize, listener, input, targetFile);
+                if (!actualHash.equals(requestedHash)) {
+                    throw new IOException("Hash of downloaded file (" + actualHash + ") did not match requested (" + requestedHash + ")");
                 }
 
-                downloadProgressListener.requestFinished(true);
-                return path2;
+                listener.requestFinished(true);
+                return targetFile;
             } else {
-                Path path4 = Files.createTempFile(path, "download", ".tmp");
+                Path tmpPath = Files.createTempFile(targetDir, "download", ".tmp");
 
                 try {
-                    HashCode hashCode3 = downloadAndHash(hashFunction, i, downloadProgressListener, inputStream, path4);
-                    Path path5 = cachedFilePath(path, hashCode3);
-                    if (!checkExistingFile(path5, hashFunction, hashCode3)) {
-                        Files.move(path4, path5, StandardCopyOption.REPLACE_EXISTING);
+                    HashCode actualHash = downloadAndHash(hashFunction, maxSize, listener, input, tmpPath);
+                    Path actualPath = cachedFilePath(targetDir, actualHash);
+                    if (!checkExistingFile(actualPath, hashFunction, actualHash)) {
+                        Files.move(tmpPath, actualPath, StandardCopyOption.REPLACE_EXISTING);
                     } else {
-                        updateModificationTime(path5);
+                        updateModificationTime(actualPath);
                     }
 
-                    downloadProgressListener.requestFinished(true);
-                    return path5;
+                    listener.requestFinished(true);
+                    return actualPath;
                 } finally {
-                    Files.deleteIfExists(path4);
+                    Files.deleteIfExists(tmpPath);
                 }
             }
-        } catch (Throwable throwable) {
-            if (httpURLConnection != null) {
-                InputStream inputStream2 = httpURLConnection.getErrorStream();
-                if (inputStream2 != null) {
+        } catch (Throwable t) {
+            if (connection != null) {
+                InputStream error = connection.getErrorStream();
+                if (error != null) {
                     try {
-                        LOGGER.error("HTTP response error: {}", IOUtils.toString(inputStream2, StandardCharsets.UTF_8));
-                    } catch (Exception exception) {
+                        LOGGER.error("HTTP response error: {}", IOUtils.toString(error, StandardCharsets.UTF_8));
+                    } catch (Exception e) {
                         LOGGER.error("Failed to read response from server");
                     }
                 }
             }
 
-            downloadProgressListener.requestFinished(false);
-            throw new IllegalStateException("Failed to download file " + uRL, throwable);
+            listener.requestFinished(false);
+            throw new IllegalStateException("Failed to download file " + url, t);
         } finally {
-            IOUtils.closeQuietly(inputStream);
+            IOUtils.closeQuietly(input);
         }
     }
 
-    private static void updateModificationTime(Path path) {
+    private static void updateModificationTime(final Path targetFile) {
         try {
-            Files.setLastModifiedTime(path, FileTime.from(Instant.now()));
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to update modification time of {}", path, iOException);
+            Files.setLastModifiedTime(targetFile, FileTime.from(Instant.now()));
+        } catch (IOException e) {
+            LOGGER.warn("Failed to update modification time of {}", targetFile, e);
         }
     }
 
-    private static HashCode hashFile(Path path, HashFunction hashFunction) throws IOException {
+    private static HashCode hashFile(final Path file, final HashFunction hashFunction) throws IOException {
         Hasher hasher = hashFunction.newHasher();
 
         try (
             OutputStream outputStream = Funnels.asOutputStream(hasher);
-            InputStream inputStream = Files.newInputStream(path);
+            InputStream fileInput = Files.newInputStream(file);
         ) {
-            inputStream.transferTo(outputStream);
+            fileInput.transferTo(outputStream);
         }
 
         return hasher.hash();
     }
 
-    private static boolean checkExistingFile(Path path, HashFunction hashFunction, HashCode hashCode) throws IOException {
-        if (Files.exists(path)) {
-            HashCode hashCode2 = hashFile(path, hashFunction);
-            if (hashCode2.equals(hashCode)) {
+    private static boolean checkExistingFile(final Path file, final HashFunction hashFunction, final HashCode expectedHash) throws IOException {
+        if (Files.exists(file)) {
+            HashCode actualHash = hashFile(file, hashFunction);
+            if (actualHash.equals(expectedHash)) {
                 return true;
             }
 
-            LOGGER.warn("Mismatched hash of file {}, expected {} but found {}", path, hashCode, hashCode2);
+            LOGGER.warn("Mismatched hash of file {}, expected {} but found {}", file, expectedHash, actualHash);
         }
 
         return false;
     }
 
-    private static Path cachedFilePath(Path path, HashCode hashCode) {
-        return path.resolve(hashCode.toString());
+    private static Path cachedFilePath(final Path targetDir, final HashCode requestedHash) {
+        return targetDir.resolve(requestedHash.toString());
     }
 
     private static HashCode downloadAndHash(
-        HashFunction hashFunction, int i, HttpUtil.DownloadProgressListener downloadProgressListener, InputStream inputStream, Path path
+        final HashFunction hashFunction, final int maxSize, final HttpUtil.DownloadProgressListener listener, final InputStream input, final Path downloadFile
     ) throws IOException {
-        try (OutputStream outputStream = Files.newOutputStream(path, StandardOpenOption.CREATE)) {
+        try (OutputStream output = Files.newOutputStream(downloadFile, StandardOpenOption.CREATE)) {
             Hasher hasher = hashFunction.newHasher();
-            byte[] bs = new byte[8196];
-            long l = 0L;
+            byte[] buffer = new byte[8196];
+            long readSoFar = 0L;
 
-            int j;
-            while ((j = inputStream.read(bs)) >= 0) {
-                l += j;
-                downloadProgressListener.downloadedBytes(l);
-                if (l > i) {
-                    throw new IOException("Filesize was bigger than maximum allowed (got >= " + l + ", limit was " + i + ")");
+            int read;
+            while ((read = input.read(buffer)) >= 0) {
+                readSoFar += read;
+                listener.downloadedBytes(readSoFar);
+                if (readSoFar > maxSize) {
+                    throw new IOException("Filesize was bigger than maximum allowed (got >= " + readSoFar + ", limit was " + maxSize + ")");
                 }
 
                 if (Thread.interrupted()) {
@@ -189,8 +188,8 @@ public class HttpUtil {
                     throw new IOException("Download interrupted");
                 }
 
-                outputStream.write(bs, 0, j);
-                hasher.putBytes(bs, 0, j);
+                output.write(buffer, 0, read);
+                hasher.putBytes(buffer, 0, read);
             }
 
             return hasher.hash();
@@ -198,18 +197,18 @@ public class HttpUtil {
     }
 
     public static int getAvailablePort() {
-        try (ServerSocket serverSocket = new ServerSocket(0)) {
-            return serverSocket.getLocalPort();
-        } catch (IOException iOException) {
+        try (ServerSocket server = new ServerSocket(0)) {
+            return server.getLocalPort();
+        } catch (IOException ignored) {
             return 25564;
         }
     }
 
-    public static boolean isPortAvailable(int i) {
-        if (i >= 0 && i <= 65535) {
-            try (ServerSocket serverSocket = new ServerSocket(i)) {
-                return serverSocket.getLocalPort() == i;
-            } catch (IOException iOException) {
+    public static boolean isPortAvailable(final int port) {
+        if (port >= 0 && port <= 65535) {
+            try (ServerSocket server = new ServerSocket(port)) {
+                return server.getLocalPort() == port;
+            } catch (IOException ignored) {
                 return false;
             }
         } else {
@@ -220,11 +219,11 @@ public class HttpUtil {
     public interface DownloadProgressListener {
         void requestStart();
 
-        void downloadStart(OptionalLong optionalLong);
+        void downloadStart(OptionalLong sizeBytes);
 
-        void downloadedBytes(long l);
+        void downloadedBytes(long bytesSoFar);
 
-        void requestFinished(boolean bl);
+        void requestFinished(boolean success);
     }
 }
 

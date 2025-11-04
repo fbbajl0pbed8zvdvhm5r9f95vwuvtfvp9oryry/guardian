@@ -27,106 +27,106 @@ public class ObserverBlock extends DirectionalBlock {
         return CODEC;
     }
 
-    public ObserverBlock(BlockBehaviour.Properties properties) {
+    public ObserverBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH).setValue(POWERED, false));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, POWERED);
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(FACING, rotation.rotate(blockState.getValue(FACING)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.rotate(mirror.getRotation(blockState.getValue(FACING)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(POWERED)) {
-            serverLevel.setBlock(blockPos, blockState.setValue(POWERED, false), 2);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(POWERED)) {
+            level.setBlock(pos, state.setValue(POWERED, false), 2);
         } else {
-            serverLevel.setBlock(blockPos, blockState.setValue(POWERED, true), 2);
-            serverLevel.scheduleTick(blockPos, this, 2);
+            level.setBlock(pos, state.setValue(POWERED, true), 2);
+            level.scheduleTick(pos, this, 2);
         }
 
-        this.updateNeighborsInFront(serverLevel, blockPos, blockState);
+        this.updateNeighborsInFront(level, pos, state);
     }
 
     @Override
     protected BlockState updateShape(
-        BlockState blockState,
-        LevelReader levelReader,
-        ScheduledTickAccess scheduledTickAccess,
-        BlockPos blockPos,
-        Direction direction,
-        BlockPos blockPos2,
-        BlockState blockState2,
-        RandomSource randomSource
+        final BlockState state,
+        final LevelReader level,
+        final ScheduledTickAccess ticks,
+        final BlockPos pos,
+        final Direction directionToNeighbour,
+        final BlockPos neighbourPos,
+        final BlockState neighbourState,
+        final RandomSource random
     ) {
-        if (blockState.getValue(FACING) == direction && !blockState.getValue(POWERED)) {
-            this.startSignal(levelReader, scheduledTickAccess, blockPos);
+        if (state.getValue(FACING) == directionToNeighbour && !state.getValue(POWERED)) {
+            this.startSignal(level, ticks, pos);
         }
 
-        return super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2, randomSource);
+        return super.updateShape(state, level, ticks, pos, directionToNeighbour, neighbourPos, neighbourState, random);
     }
 
-    private void startSignal(LevelReader levelReader, ScheduledTickAccess scheduledTickAccess, BlockPos blockPos) {
-        if (!levelReader.isClientSide() && !scheduledTickAccess.getBlockTicks().hasScheduledTick(blockPos, this)) {
-            scheduledTickAccess.scheduleTick(blockPos, this, 2);
+    private void startSignal(final LevelReader level, final ScheduledTickAccess ticks, final BlockPos pos) {
+        if (!level.isClientSide() && !ticks.getBlockTicks().hasScheduledTick(pos, this)) {
+            ticks.scheduleTick(pos, this, 2);
         }
     }
 
-    protected void updateNeighborsInFront(Level level, BlockPos blockPos, BlockState blockState) {
-        Direction direction = blockState.getValue(FACING);
-        BlockPos blockPos2 = blockPos.relative(direction.getOpposite());
+    protected void updateNeighborsInFront(final Level level, final BlockPos pos, final BlockState state) {
+        Direction direction = state.getValue(FACING);
+        BlockPos oppositePos = pos.relative(direction.getOpposite());
         Orientation orientation = ExperimentalRedstoneUtils.initialOrientation(level, direction.getOpposite(), null);
-        level.neighborChanged(blockPos2, this, orientation);
-        level.updateNeighborsAtExceptFromFacing(blockPos2, this, direction, orientation);
+        level.neighborChanged(oppositePos, this, orientation);
+        level.updateNeighborsAtExceptFromFacing(oppositePos, this, direction, orientation);
     }
 
     @Override
-    protected boolean isSignalSource(BlockState blockState) {
+    protected boolean isSignalSource(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getDirectSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getSignal(blockGetter, blockPos, direction);
+    protected int getDirectSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getSignal(level, pos, direction);
     }
 
     @Override
-    protected int getSignal(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, Direction direction) {
-        return blockState.getValue(POWERED) && blockState.getValue(FACING) == direction ? 15 : 0;
+    protected int getSignal(final BlockState state, final BlockGetter level, final BlockPos pos, final Direction direction) {
+        return state.getValue(POWERED) && state.getValue(FACING) == direction ? 15 : 0;
     }
 
     @Override
-    protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState.is(blockState2.getBlock())) {
-            if (!level.isClientSide() && blockState.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(blockPos, this)) {
-                BlockState blockState3 = blockState.setValue(POWERED, false);
-                level.setBlock(blockPos, blockState3, 18);
-                this.updateNeighborsInFront(level, blockPos, blockState3);
+    protected void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston) {
+        if (!state.is(oldState.getBlock())) {
+            if (!level.isClientSide() && state.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
+                BlockState newState = state.setValue(POWERED, false);
+                level.setBlock(pos, newState, 18);
+                this.updateNeighborsInFront(level, pos, newState);
             }
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        if (blockState.getValue(POWERED) && serverLevel.getBlockTicks().hasScheduledTick(blockPos, this)) {
-            this.updateNeighborsInFront(serverLevel, blockPos, blockState.setValue(POWERED, false));
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        if (state.getValue(POWERED) && level.getBlockTicks().hasScheduledTick(pos, this)) {
+            this.updateNeighborsInFront(level, pos, state.setValue(POWERED, false));
         }
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return this.defaultBlockState().setValue(FACING, blockPlaceContext.getNearestLookingDirection().getOpposite().getOpposite());
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        return this.defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite().getOpposite());
     }
 }
 

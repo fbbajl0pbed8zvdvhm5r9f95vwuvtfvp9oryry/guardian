@@ -18,22 +18,24 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetContainerContents extends LootItemConditionalFunction {
     public static final MapCodec<SetContainerContents> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    ContainerComponentManipulators.CODEC.fieldOf("component").forGetter(setContainerContents -> setContainerContents.component),
-                    LootPoolEntries.CODEC.listOf().fieldOf("entries").forGetter(setContainerContents -> setContainerContents.entries)
+                i.group(
+                    ContainerComponentManipulators.CODEC.fieldOf("component").forGetter(f -> f.component),
+                    LootPoolEntries.CODEC.listOf().fieldOf("entries").forGetter(f -> f.entries)
                 )
             )
-            .apply(instance, SetContainerContents::new)
+            .apply(i, SetContainerContents::new)
     );
     private final ContainerComponentManipulator<?> component;
     private final List<LootPoolEntryContainer> entries;
 
-    SetContainerContents(List<LootItemCondition> list, ContainerComponentManipulator<?> containerComponentManipulator, List<LootPoolEntryContainer> list2) {
-        super(list);
-        this.component = containerComponentManipulator;
-        this.entries = List.copyOf(list2);
+    private SetContainerContents(
+        final List<LootItemCondition> predicates, final ContainerComponentManipulator<?> component, final List<LootPoolEntryContainer> entries
+    ) {
+        super(predicates);
+        this.component = component;
+        this.entries = List.copyOf(entries);
     }
 
     @Override
@@ -42,50 +44,44 @@ public class SetContainerContents extends LootItemConditionalFunction {
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
         if (itemStack.isEmpty()) {
             return itemStack;
         }
 
-        Stream.Builder<ItemStack> builder = Stream.builder();
-        this.entries
-            .forEach(
-                lootPoolEntryContainer -> lootPoolEntryContainer.expand(
-                    lootContext,
-                    lootPoolEntry -> lootPoolEntry.createItemStack(LootTable.createStackSplitter(lootContext.getLevel(), builder::add), lootContext)
-                )
-            );
-        this.component.setContents(itemStack, builder.build());
+        Stream.Builder<ItemStack> contents = Stream.builder();
+        this.entries.forEach(e -> e.expand(context, entry -> entry.createItemStack(LootTable.createStackSplitter(context.getLevel(), contents::add), context)));
+        this.component.setContents(itemStack, contents.build());
         return itemStack;
     }
 
     @Override
-    public void validate(ValidationContext validationContext) {
-        super.validate(validationContext);
+    public void validate(final ValidationContext context) {
+        super.validate(context);
 
         for (int i = 0; i < this.entries.size(); i++) {
-            this.entries.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("entries", i)));
+            this.entries.get(i).validate(context.forChild(new ProblemReporter.IndexedFieldPathElement("entries", i)));
         }
     }
 
-    public static SetContainerContents.Builder setContents(ContainerComponentManipulator<?> containerComponentManipulator) {
-        return new SetContainerContents.Builder(containerComponentManipulator);
+    public static SetContainerContents.Builder setContents(final ContainerComponentManipulator<?> component) {
+        return new SetContainerContents.Builder(component);
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetContainerContents.Builder> {
         private final ImmutableList.Builder<LootPoolEntryContainer> entries = ImmutableList.builder();
         private final ContainerComponentManipulator<?> component;
 
-        public Builder(ContainerComponentManipulator<?> containerComponentManipulator) {
-            this.component = containerComponentManipulator;
+        public Builder(final ContainerComponentManipulator<?> component) {
+            this.component = component;
         }
 
         protected SetContainerContents.Builder getThis() {
             return this;
         }
 
-        public SetContainerContents.Builder withEntry(LootPoolEntryContainer.Builder<?> builder) {
-            this.entries.add(builder.build());
+        public SetContainerContents.Builder withEntry(final LootPoolEntryContainer.Builder<?> entry) {
+            this.entries.add(entry.build());
             return this;
         }
 

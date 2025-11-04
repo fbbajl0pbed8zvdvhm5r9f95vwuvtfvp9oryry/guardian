@@ -10,16 +10,16 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class ArrowItem extends Item implements ProjectileItem {
-    public ArrowItem(Item.Properties properties) {
+    public ArrowItem(final Item.Properties properties) {
         super(properties);
     }
 
-    public AbstractArrow createArrow(Level level, ItemStack itemStack, LivingEntity livingEntity, @Nullable ItemStack itemStack2) {
-        return new Arrow(level, livingEntity, itemStack.copyWithCount(1), itemStack2);
+    public AbstractArrow createArrow(final Level level, final ItemStack itemStack, final LivingEntity owner, final @Nullable ItemStack firedFromWeapon) {
+        return new Arrow(level, owner, itemStack.copyWithCount(1), firedFromWeapon);
     }
 
     @Override
-    public Projectile asProjectile(Level level, Position position, ItemStack itemStack, Direction direction) {
+    public Projectile asProjectile(final Level level, final Position position, final ItemStack itemStack, final Direction direction) {
         Arrow arrow = new Arrow(level, position.x(), position.y(), position.z(), itemStack.copyWithCount(1), null);
         arrow.pickup = AbstractArrow.Pickup.ALLOWED;
         return arrow;

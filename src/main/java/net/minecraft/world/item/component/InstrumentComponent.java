@@ -27,28 +27,30 @@ public record InstrumentComponent(EitherHolder<Instrument> instrument) implement
         )
         .map(InstrumentComponent::new, InstrumentComponent::instrument);
 
-    public InstrumentComponent(Holder<Instrument> holder) {
-        this(new EitherHolder<>(holder));
+    public InstrumentComponent(final Holder<Instrument> instrument) {
+        this(new EitherHolder<>(instrument));
     }
 
     @Deprecated
-    public InstrumentComponent(ResourceKey<Instrument> resourceKey) {
-        this(new EitherHolder<>(resourceKey));
+    public InstrumentComponent(final ResourceKey<Instrument> instrument) {
+        this(new EitherHolder<>(instrument));
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        HolderLookup.Provider provider = tooltipContext.registries();
-        if (provider != null) {
-            this.unwrap(provider).ifPresent(holder -> {
-                Component component = ComponentUtils.mergeStyles(holder.value().description(), Style.EMPTY.withColor(ChatFormatting.GRAY));
-                consumer.accept(component);
+    public void addToTooltip(
+        final Item.TooltipContext context, final Consumer<Component> consumer, final TooltipFlag flag, final DataComponentGetter components
+    ) {
+        HolderLookup.Provider registries = context.registries();
+        if (registries != null) {
+            this.unwrap(registries).ifPresent(instrument -> {
+                Component description = ComponentUtils.mergeStyles(instrument.value().description(), Style.EMPTY.withColor(ChatFormatting.GRAY));
+                consumer.accept(description);
             });
         }
     }
 
-    public Optional<Holder<Instrument>> unwrap(HolderLookup.Provider provider) {
-        return this.instrument.unwrap(provider);
+    public Optional<Holder<Instrument>> unwrap(final HolderLookup.Provider registries) {
+        return this.instrument.unwrap(registries);
     }
 }
 

@@ -45,12 +45,12 @@ public class Phantom extends Mob implements Enemy {
     public static final float FLAP_DEGREES_PER_TICK = 7.448451F;
     public static final int TICKS_PER_FLAP = Mth.ceil(24.166098F);
     private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(Phantom.class, EntityDataSerializers.INT);
-    Vec3 moveTargetPoint = Vec3.ZERO;
-    @Nullable BlockPos anchorPoint;
-    Phantom.AttackPhase attackPhase = Phantom.AttackPhase.CIRCLE;
+    private Vec3 moveTargetPoint = Vec3.ZERO;
+    private @Nullable BlockPos anchorPoint;
+    private Phantom.AttackPhase attackPhase = Phantom.AttackPhase.CIRCLE;
 
-    public Phantom(EntityType<? extends Phantom> entityType, Level level) {
-        super(entityType, level);
+    public Phantom(final EntityType<? extends Phantom> type, final Level level) {
+        super(type, level);
         this.xpReward = 5;
         this.moveControl = new Phantom.PhantomMoveControl(this);
         this.lookControl = new Phantom.PhantomLookControl(this);
@@ -75,13 +75,13 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(ID_SIZE, 0);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(ID_SIZE, 0);
     }
 
-    public void setPhantomSize(int i) {
-        this.entityData.set(ID_SIZE, Mth.clamp(i, 0, 64));
+    public void setPhantomSize(final int size) {
+        this.entityData.set(ID_SIZE, Mth.clamp(size, 0, 64));
     }
 
     private void updatePhantomSizeInfo() {
@@ -94,12 +94,12 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (ID_SIZE.equals(entityDataAccessor)) {
+    public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+        if (ID_SIZE.equals(accessor)) {
             this.updatePhantomSizeInfo();
         }
 
-        super.onSyncedDataUpdated(entityDataAccessor);
+        super.onSyncedDataUpdated(accessor);
     }
 
     public int getUniqueFlapTickOffset() {
@@ -110,9 +110,9 @@ public class Phantom extends Mob implements Enemy {
     public void tick() {
         super.tick();
         if (this.level().isClientSide()) {
-            float f = Mth.cos((this.getUniqueFlapTickOffset() + this.tickCount) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
-            float g = Mth.cos((this.getUniqueFlapTickOffset() + this.tickCount + 1) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
-            if (f > 0.0F && g <= 0.0F) {
+            float anim = Mth.cos((this.getUniqueFlapTickOffset() + this.tickCount) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
+            float nextAnim = Mth.cos((this.getUniqueFlapTickOffset() + this.tickCount + 1) * 7.448451F * (float) (Math.PI / 180.0) + (float) Math.PI);
+            if (anim > 0.0F && nextAnim <= 0.0F) {
                 this.level()
                     .playLocalSound(
                         this.getX(),
@@ -126,17 +126,17 @@ public class Phantom extends Mob implements Enemy {
                     );
             }
 
-            float h = this.getBbWidth() * 1.48F;
-            float i = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * h;
-            float j = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * h;
-            float k = (0.3F + f * 0.45F) * this.getBbHeight() * 2.5F;
-            this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() + i, this.getY() + k, this.getZ() + j, 0.0, 0.0, 0.0);
-            this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() - i, this.getY() + k, this.getZ() - j, 0.0, 0.0, 0.0);
+            float width = this.getBbWidth() * 1.48F;
+            float c = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0)) * width;
+            float s = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0)) * width;
+            float h = (0.3F + anim * 0.45F) * this.getBbHeight() * 2.5F;
+            this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() + c, this.getY() + h, this.getZ() + s, 0.0, 0.0, 0.0);
+            this.level().addParticle(ParticleTypes.MYCELIUM, this.getX() - c, this.getY() + h, this.getZ() - s, 0.0, 0.0, 0.0);
         }
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+    protected void checkFallDamage(final double ya, final boolean onGround, final BlockState onState, final BlockPos pos) {
     }
 
     @Override
@@ -145,38 +145,35 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    public void travel(Vec3 vec3) {
-        this.travelFlying(vec3, 0.2F);
+    public void travel(final Vec3 input) {
+        this.travelFlying(input, 0.2F);
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
         this.anchorPoint = this.blockPosition().above(5);
         this.setPhantomSize(0);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.anchorPoint = valueInput.read("anchor_pos", BlockPos.CODEC).orElse(null);
-        this.setPhantomSize(valueInput.getIntOr("size", 0));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.anchorPoint = input.read("anchor_pos", BlockPos.CODEC).orElse(null);
+        this.setPhantomSize(input.getIntOr("size", 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.storeNullable("anchor_pos", BlockPos.CODEC, this.anchorPoint);
-        valueOutput.putInt("size", this.getPhantomSize());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("anchor_pos", BlockPos.CODEC, this.anchorPoint);
+        output.putInt("size", this.getPhantomSize());
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
+    public boolean shouldRenderAtSqrDistance(final double distance) {
         return true;
     }
 
@@ -191,7 +188,7 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.PHANTOM_HURT;
     }
 
@@ -206,27 +203,27 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    public boolean canAttackType(EntityType<?> entityType) {
+    public boolean canAttackType(final EntityType<?> targetType) {
         return true;
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
-        int i = this.getPhantomSize();
-        EntityDimensions entityDimensions = super.getDefaultDimensions(pose);
-        return entityDimensions.scale(1.0F + 0.15F * i);
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
+        int size = this.getPhantomSize();
+        EntityDimensions originalDimensions = super.getDefaultDimensions(pose);
+        return originalDimensions.scale(1.0F + 0.15F * size);
     }
 
-    boolean canAttack(ServerLevel serverLevel, LivingEntity livingEntity, TargetingConditions targetingConditions) {
-        return targetingConditions.test(serverLevel, this, livingEntity);
+    private boolean canAttack(final ServerLevel level, final LivingEntity target, final TargetingConditions targetConditions) {
+        return targetConditions.test(level, this, target);
     }
 
-    enum AttackPhase {
+    private enum AttackPhase {
         CIRCLE,
         SWOOP;
     }
 
-    class PhantomAttackPlayerTargetGoal extends Goal {
+    private class PhantomAttackPlayerTargetGoal extends Goal {
         private final TargetingConditions attackTargeting = TargetingConditions.forCombat().range(64.0);
         private int nextScanTick = reducedTickDelay(20);
 
@@ -238,13 +235,13 @@ public class Phantom extends Mob implements Enemy {
             }
 
             this.nextScanTick = reducedTickDelay(60);
-            ServerLevel serverLevel = getServerLevel(Phantom.this.level());
-            List<Player> list = serverLevel.getNearbyPlayers(this.attackTargeting, Phantom.this, Phantom.this.getBoundingBox().inflate(16.0, 64.0, 16.0));
-            if (!list.isEmpty()) {
-                list.sort(Comparator.<Player, Double>comparing(Entity::getY).reversed());
+            ServerLevel level = getServerLevel(Phantom.this.level());
+            List<Player> players = level.getNearbyPlayers(this.attackTargeting, Phantom.this, Phantom.this.getBoundingBox().inflate(16.0, 64.0, 16.0));
+            if (!players.isEmpty()) {
+                players.sort(Comparator.<Player, Double>comparing(Entity::getY).reversed());
 
-                for (Player player : list) {
-                    if (Phantom.this.canAttack(serverLevel, player, TargetingConditions.DEFAULT)) {
+                for (Player player : players) {
+                    if (Phantom.this.canAttack(level, player, TargetingConditions.DEFAULT)) {
                         Phantom.this.setTarget(player);
                         return true;
                     }
@@ -256,18 +253,18 @@ public class Phantom extends Mob implements Enemy {
 
         @Override
         public boolean canContinueToUse() {
-            LivingEntity livingEntity = Phantom.this.getTarget();
-            return livingEntity != null ? Phantom.this.canAttack(getServerLevel(Phantom.this.level()), livingEntity, TargetingConditions.DEFAULT) : false;
+            LivingEntity target = Phantom.this.getTarget();
+            return target != null ? Phantom.this.canAttack(getServerLevel(Phantom.this.level()), target, TargetingConditions.DEFAULT) : false;
         }
     }
 
-    class PhantomAttackStrategyGoal extends Goal {
+    private class PhantomAttackStrategyGoal extends Goal {
         private int nextSweepTick;
 
         @Override
         public boolean canUse() {
-            LivingEntity livingEntity = Phantom.this.getTarget();
-            return livingEntity != null ? Phantom.this.canAttack(getServerLevel(Phantom.this.level()), livingEntity, TargetingConditions.DEFAULT) : false;
+            LivingEntity target = Phantom.this.getTarget();
+            return target != null ? Phantom.this.canAttack(getServerLevel(Phantom.this.level()), target, TargetingConditions.DEFAULT) : false;
         }
 
         @Override
@@ -311,7 +308,7 @@ public class Phantom extends Mob implements Enemy {
         }
     }
 
-    class PhantomBodyRotationControl extends BodyRotationControl {
+    private class PhantomBodyRotationControl extends BodyRotationControl {
         public PhantomBodyRotationControl(final Mob mob) {
             super(mob);
         }
@@ -323,7 +320,7 @@ public class Phantom extends Mob implements Enemy {
         }
     }
 
-    class PhantomCircleAroundAnchorGoal extends Phantom.PhantomMoveTargetGoal {
+    private class PhantomCircleAroundAnchorGoal extends Phantom.PhantomMoveTargetGoal {
         private float angle;
         private float distance;
         private float height;
@@ -387,8 +384,8 @@ public class Phantom extends Mob implements Enemy {
         }
     }
 
-    static class PhantomLookControl extends LookControl {
-        public PhantomLookControl(Mob mob) {
+    private static class PhantomLookControl extends LookControl {
+        public PhantomLookControl(final Mob mob) {
             super(mob);
         }
 
@@ -397,7 +394,7 @@ public class Phantom extends Mob implements Enemy {
         }
     }
 
-    class PhantomMoveControl extends MoveControl {
+    private class PhantomMoveControl extends MoveControl {
         private float speed = 0.1F;
 
         public PhantomMoveControl(final Mob mob) {
@@ -411,41 +408,41 @@ public class Phantom extends Mob implements Enemy {
                 this.speed = 0.1F;
             }
 
-            double d = Phantom.this.moveTargetPoint.x - Phantom.this.getX();
-            double e = Phantom.this.moveTargetPoint.y - Phantom.this.getY();
-            double f = Phantom.this.moveTargetPoint.z - Phantom.this.getZ();
-            double g = Math.sqrt(d * d + f * f);
-            if (Math.abs(g) > 1.0E-5F) {
-                double h = 1.0 - Math.abs(e * 0.7F) / g;
-                d *= h;
-                f *= h;
-                g = Math.sqrt(d * d + f * f);
-                double i = Math.sqrt(d * d + f * f + e * e);
-                float j = Phantom.this.getYRot();
-                float k = (float)Mth.atan2(f, d);
-                float l = Mth.wrapDegrees(Phantom.this.getYRot() + 90.0F);
-                float m = Mth.wrapDegrees(k * (180.0F / (float)Math.PI));
-                Phantom.this.setYRot(Mth.approachDegrees(l, m, 4.0F) - 90.0F);
+            double tdx = Phantom.this.moveTargetPoint.x - Phantom.this.getX();
+            double tdy = Phantom.this.moveTargetPoint.y - Phantom.this.getY();
+            double tdz = Phantom.this.moveTargetPoint.z - Phantom.this.getZ();
+            double sd = Math.sqrt(tdx * tdx + tdz * tdz);
+            if (Math.abs(sd) > 1.0E-5F) {
+                double yRelativeScale = 1.0 - Math.abs(tdy * 0.7F) / sd;
+                tdx *= yRelativeScale;
+                tdz *= yRelativeScale;
+                sd = Math.sqrt(tdx * tdx + tdz * tdz);
+                double sd2 = Math.sqrt(tdx * tdx + tdz * tdz + tdy * tdy);
+                float prev = Phantom.this.getYRot();
+                float angle = (float)Mth.atan2(tdz, tdx);
+                float a = Mth.wrapDegrees(Phantom.this.getYRot() + 90.0F);
+                float b = Mth.wrapDegrees(angle * (180.0F / (float)Math.PI));
+                Phantom.this.setYRot(Mth.approachDegrees(a, b, 4.0F) - 90.0F);
                 Phantom.this.yBodyRot = Phantom.this.getYRot();
-                if (Mth.degreesDifferenceAbs(j, Phantom.this.getYRot()) < 3.0F) {
+                if (Mth.degreesDifferenceAbs(prev, Phantom.this.getYRot()) < 3.0F) {
                     this.speed = Mth.approach(this.speed, 1.8F, 0.005F * (1.8F / this.speed));
                 } else {
                     this.speed = Mth.approach(this.speed, 0.2F, 0.025F);
                 }
 
-                float n = (float)(-(Mth.atan2(-e, g) * 180.0F / (float)Math.PI));
-                Phantom.this.setXRot(n);
-                float o = Phantom.this.getYRot() + 90.0F;
-                double p = this.speed * Mth.cos(o * (float) (Math.PI / 180.0)) * Math.abs(d / i);
-                double q = this.speed * Mth.sin(o * (float) (Math.PI / 180.0)) * Math.abs(f / i);
-                double r = this.speed * Mth.sin(n * (float) (Math.PI / 180.0)) * Math.abs(e / i);
-                Vec3 vec3 = Phantom.this.getDeltaMovement();
-                Phantom.this.setDeltaMovement(vec3.add(new Vec3(p, r, q).subtract(vec3).scale(0.2)));
+                float xRotD = (float)(-(Mth.atan2(-tdy, sd) * 180.0F / (float)Math.PI));
+                Phantom.this.setXRot(xRotD);
+                float moveAngle = Phantom.this.getYRot() + 90.0F;
+                double txd = this.speed * Mth.cos(moveAngle * (float) (Math.PI / 180.0)) * Math.abs(tdx / sd2);
+                double tzd = this.speed * Mth.sin(moveAngle * (float) (Math.PI / 180.0)) * Math.abs(tdz / sd2);
+                double tyd = this.speed * Mth.sin(xRotD * (float) (Math.PI / 180.0)) * Math.abs(tdy / sd2);
+                Vec3 movement = Phantom.this.getDeltaMovement();
+                Phantom.this.setDeltaMovement(movement.add(new Vec3(txd, tyd, tzd).subtract(movement).scale(0.2)));
             }
         }
     }
 
-    abstract class PhantomMoveTargetGoal extends Goal {
+    private abstract class PhantomMoveTargetGoal extends Goal {
         public PhantomMoveTargetGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
@@ -455,7 +452,7 @@ public class Phantom extends Mob implements Enemy {
         }
     }
 
-    class PhantomSweepAttackGoal extends Phantom.PhantomMoveTargetGoal {
+    private class PhantomSweepAttackGoal extends Phantom.PhantomMoveTargetGoal {
         private static final int CAT_SEARCH_TICK_DELAY = 20;
         private boolean isScaredOfCat;
         private int catSearchTick;
@@ -467,12 +464,12 @@ public class Phantom extends Mob implements Enemy {
 
         @Override
         public boolean canContinueToUse() {
-            LivingEntity livingEntity = Phantom.this.getTarget();
-            if (livingEntity == null) {
+            LivingEntity target = Phantom.this.getTarget();
+            if (target == null) {
                 return false;
-            } else if (!livingEntity.isAlive()) {
+            } else if (!target.isAlive()) {
                 return false;
-            } else if (livingEntity instanceof Player player && (livingEntity.isSpectator() || player.isCreative())) {
+            } else if (target instanceof Player player && (target.isSpectator() || player.isCreative())) {
                 return false;
             } else {
                 if (!this.canUse()) {
@@ -481,14 +478,14 @@ public class Phantom extends Mob implements Enemy {
 
                 if (Phantom.this.tickCount > this.catSearchTick) {
                     this.catSearchTick = Phantom.this.tickCount + 20;
-                    List<Cat> list = Phantom.this.level()
+                    List<Cat> cats = Phantom.this.level()
                         .getEntitiesOfClass(Cat.class, Phantom.this.getBoundingBox().inflate(16.0), EntitySelector.ENTITY_STILL_ALIVE);
 
-                    for (Cat cat : list) {
+                    for (Cat cat : cats) {
                         cat.hiss();
                     }
 
-                    this.isScaredOfCat = !list.isEmpty();
+                    this.isScaredOfCat = !cats.isEmpty();
                 }
 
                 return !this.isScaredOfCat;
@@ -507,11 +504,11 @@ public class Phantom extends Mob implements Enemy {
 
         @Override
         public void tick() {
-            LivingEntity livingEntity = Phantom.this.getTarget();
-            if (livingEntity != null) {
-                Phantom.this.moveTargetPoint = new Vec3(livingEntity.getX(), livingEntity.getY(0.5), livingEntity.getZ());
-                if (Phantom.this.getBoundingBox().inflate(0.2F).intersects(livingEntity.getBoundingBox())) {
-                    Phantom.this.doHurtTarget(getServerLevel(Phantom.this.level()), livingEntity);
+            LivingEntity target = Phantom.this.getTarget();
+            if (target != null) {
+                Phantom.this.moveTargetPoint = new Vec3(target.getX(), target.getY(0.5), target.getZ());
+                if (Phantom.this.getBoundingBox().inflate(0.2F).intersects(target.getBoundingBox())) {
+                    Phantom.this.doHurtTarget(getServerLevel(Phantom.this.level()), target);
                     Phantom.this.attackPhase = Phantom.AttackPhase.CIRCLE;
                     if (!Phantom.this.isSilent()) {
                         Phantom.this.level().levelEvent(1039, Phantom.this.blockPosition(), 0);

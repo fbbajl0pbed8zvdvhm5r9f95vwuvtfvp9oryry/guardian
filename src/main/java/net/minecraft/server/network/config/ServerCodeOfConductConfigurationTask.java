@@ -10,13 +10,13 @@ public class ServerCodeOfConductConfigurationTask implements ConfigurationTask {
     public static final ConfigurationTask.Type TYPE = new ConfigurationTask.Type("server_code_of_conduct");
     private final Supplier<String> codeOfConduct;
 
-    public ServerCodeOfConductConfigurationTask(Supplier<String> supplier) {
-        this.codeOfConduct = supplier;
+    public ServerCodeOfConductConfigurationTask(final Supplier<String> codeOfConduct) {
+        this.codeOfConduct = codeOfConduct;
     }
 
     @Override
-    public void start(Consumer<Packet<?>> consumer) {
-        consumer.accept(new ClientboundCodeOfConductPacket(this.codeOfConduct.get()));
+    public void start(final Consumer<Packet<?>> connection) {
+        connection.accept(new ClientboundCodeOfConductPacket(this.codeOfConduct.get()));
     }
 
     @Override

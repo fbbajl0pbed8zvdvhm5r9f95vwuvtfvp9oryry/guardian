@@ -18,31 +18,31 @@ public class StringWidget extends AbstractStringWidget {
     private boolean cachedWidthDirty = true;
     private StringWidget.TextOverflow textOverflow = StringWidget.TextOverflow.CLAMPED;
 
-    public StringWidget(Component component, Font font) {
-        this(0, 0, font.width(component.getVisualOrderText()), 9, component, font);
+    public StringWidget(final Component message, final Font font) {
+        this(0, 0, font.width(message.getVisualOrderText()), 9, message, font);
     }
 
-    public StringWidget(int i, int j, Component component, Font font) {
-        this(0, 0, i, j, component, font);
+    public StringWidget(final int width, final int height, final Component message, final Font font) {
+        this(0, 0, width, height, message, font);
     }
 
-    public StringWidget(int i, int j, int k, int l, Component component, Font font) {
-        super(i, j, k, l, component, font);
+    public StringWidget(final int x, final int y, final int width, final int height, final Component message, final Font font) {
+        super(x, y, width, height, message, font);
         this.active = false;
     }
 
     @Override
-    public void setMessage(Component component) {
-        super.setMessage(component);
+    public void setMessage(final Component message) {
+        super.setMessage(message);
         this.cachedWidthDirty = true;
     }
 
-    public StringWidget setMaxWidth(int i) {
-        return this.setMaxWidth(i, StringWidget.TextOverflow.CLAMPED);
+    public StringWidget setMaxWidth(final int maxWidth) {
+        return this.setMaxWidth(maxWidth, StringWidget.TextOverflow.CLAMPED);
     }
 
-    public StringWidget setMaxWidth(int i, StringWidget.TextOverflow textOverflow) {
-        this.maxWidth = i;
+    public StringWidget setMaxWidth(final int maxWidth, final StringWidget.TextOverflow textOverflow) {
+        this.maxWidth = maxWidth;
         this.textOverflow = textOverflow;
         return this;
     }
@@ -62,30 +62,30 @@ public class StringWidget extends AbstractStringWidget {
     }
 
     @Override
-    public void visitLines(ActiveTextCollector activeTextCollector) {
-        Component component = this.getMessage();
+    public void visitLines(final ActiveTextCollector output) {
+        Component message = this.getMessage();
         Font font = this.getFont();
-        int i = this.maxWidth > 0 ? this.maxWidth : this.getWidth();
-        int j = font.width(component);
-        int k = this.getX();
-        int l = this.getY() + (this.getHeight() - 9) / 2;
-        boolean bl = j > i;
-        if (bl) {
+        int maxWidth = this.maxWidth > 0 ? this.maxWidth : this.getWidth();
+        int textWidth = font.width(message);
+        int x = this.getX();
+        int y = this.getY() + (this.getHeight() - 9) / 2;
+        boolean textOverflow = textWidth > maxWidth;
+        if (textOverflow) {
             switch (this.textOverflow) {
                 case CLAMPED:
-                    activeTextCollector.accept(k, l, clipText(component, font, i));
+                    output.accept(x, y, clipText(message, font, maxWidth));
                     break;
                 case SCROLLING:
-                    this.renderScrollingStringOverContents(activeTextCollector, component, 2);
+                    this.renderScrollingStringOverContents(output, message, 2);
             }
         } else {
-            activeTextCollector.accept(k, l, component.getVisualOrderText());
+            output.accept(x, y, message.getVisualOrderText());
         }
     }
 
-    public static FormattedCharSequence clipText(Component component, Font font, int i) {
-        FormattedText formattedText = font.substrByWidth(component, i - font.width(CommonComponents.ELLIPSIS));
-        return Language.getInstance().getVisualOrder(FormattedText.composite(formattedText, CommonComponents.ELLIPSIS));
+    public static FormattedCharSequence clipText(final Component text, final Font font, final int width) {
+        FormattedText clippedText = font.substrByWidth(text, width - font.width(CommonComponents.ELLIPSIS));
+        return Language.getInstance().getVisualOrder(FormattedText.composite(clippedText, CommonComponents.ELLIPSIS));
     }
 
     @Environment(EnvType.CLIENT)

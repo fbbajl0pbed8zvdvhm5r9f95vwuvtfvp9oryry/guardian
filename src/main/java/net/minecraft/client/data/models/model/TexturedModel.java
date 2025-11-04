@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 
 @Environment(EnvType.CLIENT)
@@ -44,9 +44,9 @@ public class TexturedModel {
     private final TextureMapping mapping;
     private final ModelTemplate template;
 
-    private TexturedModel(TextureMapping textureMapping, ModelTemplate modelTemplate) {
-        this.mapping = textureMapping;
-        this.template = modelTemplate;
+    private TexturedModel(final TextureMapping mapping, final ModelTemplate template) {
+        this.mapping = mapping;
+        this.template = template;
     }
 
     public ModelTemplate getTemplate() {
@@ -57,42 +57,42 @@ public class TexturedModel {
         return this.mapping;
     }
 
-    public TexturedModel updateTextures(Consumer<TextureMapping> consumer) {
-        consumer.accept(this.mapping);
+    public TexturedModel updateTextures(final Consumer<TextureMapping> mutator) {
+        mutator.accept(this.mapping);
         return this;
     }
 
-    public ResourceLocation create(Block block, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
-        return this.template.create(block, this.mapping, biConsumer);
+    public Identifier create(final Block block, final BiConsumer<Identifier, ModelInstance> modelOutput) {
+        return this.template.create(block, this.mapping, modelOutput);
     }
 
-    public ResourceLocation createWithSuffix(Block block, String string, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
-        return this.template.createWithSuffix(block, string, this.mapping, biConsumer);
+    public Identifier createWithSuffix(final Block block, final String extraSuffix, final BiConsumer<Identifier, ModelInstance> modelOutput) {
+        return this.template.createWithSuffix(block, extraSuffix, this.mapping, modelOutput);
     }
 
-    private static TexturedModel.Provider createDefault(Function<Block, TextureMapping> function, ModelTemplate modelTemplate) {
-        return block -> new TexturedModel(function.apply(block), modelTemplate);
+    private static TexturedModel.Provider createDefault(final Function<Block, TextureMapping> mapping, final ModelTemplate template) {
+        return block -> new TexturedModel(mapping.apply(block), template);
     }
 
-    public static TexturedModel createAllSame(ResourceLocation resourceLocation) {
-        return new TexturedModel(TextureMapping.cube(resourceLocation), ModelTemplates.CUBE_ALL);
+    public static TexturedModel createAllSame(final Identifier id) {
+        return new TexturedModel(TextureMapping.cube(id), ModelTemplates.CUBE_ALL);
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Provider {
-        TexturedModel get(Block block);
+        TexturedModel get(final Block block);
 
-        default ResourceLocation create(Block block, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
-            return this.get(block).create(block, biConsumer);
+        default Identifier create(final Block block, final BiConsumer<Identifier, ModelInstance> modelOutput) {
+            return this.get(block).create(block, modelOutput);
         }
 
-        default ResourceLocation createWithSuffix(Block block, String string, BiConsumer<ResourceLocation, ModelInstance> biConsumer) {
-            return this.get(block).createWithSuffix(block, string, biConsumer);
+        default Identifier createWithSuffix(final Block block, final String suffix, final BiConsumer<Identifier, ModelInstance> modelOutput) {
+            return this.get(block).createWithSuffix(block, suffix, modelOutput);
         }
 
-        default TexturedModel.Provider updateTexture(Consumer<TextureMapping> consumer) {
-            return block -> this.get(block).updateTextures(consumer);
+        default TexturedModel.Provider updateTexture(final Consumer<TextureMapping> mutator) {
+            return block -> this.get(block).updateTextures(mutator);
         }
     }
 }

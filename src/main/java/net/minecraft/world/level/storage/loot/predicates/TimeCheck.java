@@ -12,10 +12,8 @@ import net.minecraft.world.level.storage.loot.LootContext;
 
 public record TimeCheck(Optional<Long> period, IntRange value) implements LootItemCondition {
     public static final MapCodec<TimeCheck> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.LONG.optionalFieldOf("period").forGetter(TimeCheck::period), IntRange.CODEC.fieldOf("value").forGetter(TimeCheck::value)
-            )
-            .apply(instance, TimeCheck::new)
+        i -> i.group(Codec.LONG.optionalFieldOf("period").forGetter(TimeCheck::period), IntRange.CODEC.fieldOf("value").forGetter(TimeCheck::value))
+            .apply(i, TimeCheck::new)
     );
 
     @Override
@@ -28,30 +26,30 @@ public record TimeCheck(Optional<Long> period, IntRange value) implements LootIt
         return this.value.getReferencedContextParams();
     }
 
-    public boolean test(LootContext lootContext) {
-        ServerLevel serverLevel = lootContext.getLevel();
-        long l = serverLevel.getDayTime();
+    public boolean test(final LootContext context) {
+        ServerLevel level = context.getLevel();
+        long time = level.getDayTime();
         if (this.period.isPresent()) {
-            l %= this.period.get();
+            time %= this.period.get();
         }
 
-        return this.value.test(lootContext, (int)l);
+        return this.value.test(context, (int)time);
     }
 
-    public static TimeCheck.Builder time(IntRange intRange) {
-        return new TimeCheck.Builder(intRange);
+    public static TimeCheck.Builder time(final IntRange period) {
+        return new TimeCheck.Builder(period);
     }
 
     public static class Builder implements LootItemCondition.Builder {
         private Optional<Long> period = Optional.empty();
         private final IntRange value;
 
-        public Builder(IntRange intRange) {
-            this.value = intRange;
+        public Builder(final IntRange value) {
+            this.value = value;
         }
 
-        public TimeCheck.Builder setPeriod(long l) {
-            this.period = Optional.of(l);
+        public TimeCheck.Builder setPeriod(final long period) {
+            this.period = Optional.of(period);
             return this;
         }
 

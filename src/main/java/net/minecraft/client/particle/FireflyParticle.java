@@ -18,8 +18,17 @@ public class FireflyParticle extends SingleQuadParticle {
     private static final int PARTICLE_MIN_LIFETIME = 200;
     private static final int PARTICLE_MAX_LIFETIME = 300;
 
-    FireflyParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, g, h, i, textureAtlasSprite);
+    private FireflyParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xa,
+        final double ya,
+        final double za,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, xa, ya, za, sprite);
         this.speedUpWhenYMotionIsBlocked = true;
         this.friction = 0.96F;
         this.quadSize *= 0.75F;
@@ -34,8 +43,8 @@ public class FireflyParticle extends SingleQuadParticle {
     }
 
     @Override
-    public int getLightColor(float f) {
-        return (int)(255.0F * getFadeAmount(this.getLifetimeProgress(this.age + f), 0.1F, 0.3F));
+    public int getLightColor(final float a) {
+        return (int)(255.0F * getFadeAmount(this.getLifetimeProgress(this.age + a), 0.1F, 0.3F));
     }
 
     @Override
@@ -51,15 +60,15 @@ public class FireflyParticle extends SingleQuadParticle {
         }
     }
 
-    private float getLifetimeProgress(float f) {
-        return Mth.clamp(f / this.lifetime, 0.0F, 1.0F);
+    private float getLifetimeProgress(final float currentAge) {
+        return Mth.clamp(currentAge / this.lifetime, 0.0F, 1.0F);
     }
 
-    private static float getFadeAmount(float f, float g, float h) {
-        if (f >= 1.0F - g) {
-            return (1.0F - f) / g;
+    private static float getFadeAmount(final float lifetimeProgress, final float fadeInTime, final float fadeOutTime) {
+        if (lifetimeProgress >= 1.0F - fadeInTime) {
+            return (1.0F - lifetimeProgress) / fadeInTime;
         } else {
-            return f <= h ? f / h : 1.0F;
+            return lifetimeProgress <= fadeOutTime ? lifetimeProgress / fadeOutTime : 1.0F;
         }
     }
 
@@ -67,35 +76,28 @@ public class FireflyParticle extends SingleQuadParticle {
     public static class FireflyProvider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public FireflyProvider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public FireflyProvider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            FireflyParticle fireflyParticle = new FireflyParticle(
-                clientLevel,
-                d,
-                e,
-                f,
-                0.5 - randomSource.nextDouble(),
-                randomSource.nextBoolean() ? h : -h,
-                0.5 - randomSource.nextDouble(),
-                this.sprite.get(randomSource)
+            FireflyParticle particle = new FireflyParticle(
+                level, x, y, z, 0.5 - random.nextDouble(), random.nextBoolean() ? yAux : -yAux, 0.5 - random.nextDouble(), this.sprite.get(random)
             );
-            fireflyParticle.setLifetime(randomSource.nextIntBetweenInclusive(200, 300));
-            fireflyParticle.scale(1.5F);
-            fireflyParticle.setAlpha(0.0F);
-            return fireflyParticle;
+            particle.setLifetime(random.nextIntBetweenInclusive(200, 300));
+            particle.scale(1.5F);
+            particle.setAlpha(0.0F);
+            return particle;
         }
     }
 }

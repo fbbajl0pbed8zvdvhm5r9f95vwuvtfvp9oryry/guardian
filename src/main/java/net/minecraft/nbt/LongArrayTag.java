@@ -10,31 +10,31 @@ import org.apache.commons.lang3.ArrayUtils;
 public final class LongArrayTag implements CollectionTag {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<LongArrayTag> TYPE = new TagType.VariableSize<LongArrayTag>() {
-        public LongArrayTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return new LongArrayTag(readAccounted(dataInput, nbtAccounter));
+        public LongArrayTag load(final DataInput input, final NbtAccounter accounter) throws IOException {
+            return new LongArrayTag(readAccounted(input, accounter));
         }
 
         @Override
-        public StreamTagVisitor.ValueResult parse(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
-            return streamTagVisitor.visit(readAccounted(dataInput, nbtAccounter));
+        public StreamTagVisitor.ValueResult parse(final DataInput input, final StreamTagVisitor output, final NbtAccounter accounter) throws IOException {
+            return output.visit(readAccounted(input, accounter));
         }
 
-        private static long[] readAccounted(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBytes(24L);
-            int i = dataInput.readInt();
-            nbtAccounter.accountBytes(8L, i);
-            long[] ls = new long[i];
+        private static long[] readAccounted(final DataInput input, final NbtAccounter accounter) throws IOException {
+            accounter.accountBytes(24L);
+            int length = input.readInt();
+            accounter.accountBytes(8L, length);
+            long[] data = new long[length];
 
-            for (int j = 0; j < i; j++) {
-                ls[j] = dataInput.readLong();
+            for (int i = 0; i < length; i++) {
+                data[i] = input.readLong();
             }
 
-            return ls;
+            return data;
         }
 
         @Override
-        public void skip(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            dataInput.skipBytes(dataInput.readInt() * 8);
+        public void skip(final DataInput input, final NbtAccounter accounter) throws IOException {
+            input.skipBytes(input.readInt() * 8);
         }
 
         @Override
@@ -49,16 +49,16 @@ public final class LongArrayTag implements CollectionTag {
     };
     private long[] data;
 
-    public LongArrayTag(long[] ls) {
-        this.data = ls;
+    public LongArrayTag(final long[] data) {
+        this.data = data;
     }
 
     @Override
-    public void write(DataOutput dataOutput) throws IOException {
-        dataOutput.writeInt(this.data.length);
+    public void write(final DataOutput output) throws IOException {
+        output.writeInt(this.data.length);
 
-        for (long l : this.data) {
-            dataOutput.writeLong(l);
+        for (long i : this.data) {
+            output.writeLong(i);
         }
     }
 
@@ -79,20 +79,20 @@ public final class LongArrayTag implements CollectionTag {
 
     @Override
     public String toString() {
-        StringTagVisitor stringTagVisitor = new StringTagVisitor();
-        stringTagVisitor.visitLongArray(this);
-        return stringTagVisitor.build();
+        StringTagVisitor visitor = new StringTagVisitor();
+        visitor.visitLongArray(this);
+        return visitor.build();
     }
 
     public LongArrayTag copy() {
-        long[] ls = new long[this.data.length];
-        System.arraycopy(this.data, 0, ls, 0, this.data.length);
-        return new LongArrayTag(ls);
+        long[] cp = new long[this.data.length];
+        System.arraycopy(this.data, 0, cp, 0, this.data.length);
+        return new LongArrayTag(cp);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof LongArrayTag && Arrays.equals(this.data, ((LongArrayTag)object).data);
+    public boolean equals(final Object obj) {
+        return this == obj ? true : obj instanceof LongArrayTag && Arrays.equals(this.data, ((LongArrayTag)obj).data);
     }
 
     @Override
@@ -101,8 +101,8 @@ public final class LongArrayTag implements CollectionTag {
     }
 
     @Override
-    public void accept(TagVisitor tagVisitor) {
-        tagVisitor.visitLongArray(this);
+    public void accept(final TagVisitor visitor) {
+        visitor.visitLongArray(this);
     }
 
     public long[] getAsLongArray() {
@@ -114,14 +114,14 @@ public final class LongArrayTag implements CollectionTag {
         return this.data.length;
     }
 
-    public LongTag get(int i) {
-        return LongTag.valueOf(this.data[i]);
+    public LongTag get(final int index) {
+        return LongTag.valueOf(this.data[index]);
     }
 
     @Override
-    public boolean setTag(int i, Tag tag) {
-        if (tag instanceof NumericTag numericTag) {
-            this.data[i] = numericTag.longValue();
+    public boolean setTag(final int index, final Tag tag) {
+        if (tag instanceof NumericTag numeric) {
+            this.data[index] = numeric.longValue();
             return true;
         } else {
             return false;
@@ -129,19 +129,19 @@ public final class LongArrayTag implements CollectionTag {
     }
 
     @Override
-    public boolean addTag(int i, Tag tag) {
-        if (tag instanceof NumericTag numericTag) {
-            this.data = ArrayUtils.add(this.data, i, numericTag.longValue());
+    public boolean addTag(final int index, final Tag tag) {
+        if (tag instanceof NumericTag numeric) {
+            this.data = ArrayUtils.add(this.data, index, numeric.longValue());
             return true;
         } else {
             return false;
         }
     }
 
-    public LongTag remove(int i) {
-        long l = this.data[i];
-        this.data = ArrayUtils.remove(this.data, i);
-        return LongTag.valueOf(l);
+    public LongTag remove(final int index) {
+        long prev = this.data[index];
+        this.data = ArrayUtils.remove(this.data, index);
+        return LongTag.valueOf(prev);
     }
 
     @Override
@@ -155,8 +155,8 @@ public final class LongArrayTag implements CollectionTag {
     }
 
     @Override
-    public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
-        return streamTagVisitor.visit(this.data);
+    public StreamTagVisitor.ValueResult accept(final StreamTagVisitor visitor) {
+        return visitor.visit(this.data);
     }
 }
 

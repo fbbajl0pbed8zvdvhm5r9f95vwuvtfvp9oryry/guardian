@@ -20,8 +20,8 @@ public record DebugPoiInfo(BlockPos pos, Holder<PoiType> poiType, int freeTicket
         DebugPoiInfo::new
     );
 
-    public DebugPoiInfo(PoiRecord poiRecord) {
-        this(poiRecord.getPos(), poiRecord.getPoiType(), poiRecord.getFreeTickets());
+    public DebugPoiInfo(final PoiRecord record) {
+        this(record.getPos(), record.getPoiType(), record.getFreeTickets());
     }
 }
 

@@ -15,50 +15,55 @@ public class PacketDecoder<T extends PacketListener> extends ByteToMessageDecode
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ProtocolInfo<T> protocolInfo;
 
-    public PacketDecoder(ProtocolInfo<T> protocolInfo) {
+    public PacketDecoder(final ProtocolInfo<T> protocolInfo) {
         this.protocolInfo = protocolInfo;
     }
 
     @Override
-    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
-        int i = byteBuf.readableBytes();
+    protected void decode(final ChannelHandlerContext ctx, final ByteBuf input, final List<Object> out) throws Exception {
+        int readableBytes = input.readableBytes();
 
         Packet<? super T> packet;
         try {
-            packet = this.protocolInfo.codec().decode(byteBuf);
-        } catch (Exception exception) {
-            if (exception instanceof SkipPacketException) {
-                byteBuf.skipBytes(byteBuf.readableBytes());
+            packet = this.protocolInfo.codec().decode(input);
+        } catch (Exception e) {
+            if (e instanceof SkipPacketException) {
+                input.skipBytes(input.readableBytes());
             }
 
-            throw exception;
+            throw e;
         }
 
-        PacketType<? extends Packet<? super T>> packetType = packet.type();
-        JvmProfiler.INSTANCE.onPacketReceived(this.protocolInfo.id(), packetType, channelHandlerContext.channel().remoteAddress(), i);
-        if (byteBuf.readableBytes() > 0) {
+        PacketType<? extends Packet<? super T>> packetId = packet.type();
+        JvmProfiler.INSTANCE.onPacketReceived(this.protocolInfo.id(), packetId, ctx.channel().remoteAddress(), readableBytes);
+        if (input.readableBytes() > 0) {
             throw new IOException(
                 "Packet "
                     + this.protocolInfo.id().id()
                     + "/"
-                    + packetType
+                    + packetId
                     + " ("
                     + packet.getClass().getSimpleName()
                     + ") was larger than I expected, found "
-                    + byteBuf.readableBytes()
+                    + input.readableBytes()
                     + " bytes extra whilst reading packet "
-                    + packetType
+                    + packetId
             );
         }
 
-        list.add(packet);
+        out.add(packet);
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug(
-                Connection.PACKET_RECEIVED_MARKER, " IN: [{}:{}] {} -> {} bytes", this.protocolInfo.id().id(), packetType, packet.getClass().getName(), i
+                Connection.PACKET_RECEIVED_MARKER,
+                " IN: [{}:{}] {} -> {} bytes",
+                this.protocolInfo.id().id(),
+                packetId,
+                packet.getClass().getName(),
+                readableBytes
             );
         }
 
-        ProtocolSwapHandler.handleInboundTerminalPacket(channelHandlerContext, packet);
+        ProtocolSwapHandler.handleInboundTerminalPacket(ctx, packet);
     }
 }
 

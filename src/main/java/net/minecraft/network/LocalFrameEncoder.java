@@ -6,8 +6,8 @@ import io.netty.channel.ChannelPromise;
 
 public class LocalFrameEncoder extends ChannelOutboundHandlerAdapter {
     @Override
-    public void write(ChannelHandlerContext channelHandlerContext, Object object, ChannelPromise channelPromise) {
-        channelHandlerContext.write(HiddenByteBuf.pack(object), channelPromise);
+    public void write(final ChannelHandlerContext ctx, final Object msg, final ChannelPromise promise) {
+        ctx.write(HiddenByteBuf.pack(msg), promise);
     }
 }
 

@@ -27,71 +27,71 @@ public class TradeWithVillager extends Behavior<Villager> {
         );
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        return BehaviorUtils.targetIsValid(villager.getBrain(), MemoryModuleType.INTERACTION_TARGET, EntityType.VILLAGER);
+    protected boolean checkExtraStartConditions(final ServerLevel level, final Villager body) {
+        return BehaviorUtils.targetIsValid(body.getBrain(), MemoryModuleType.INTERACTION_TARGET, EntityType.VILLAGER);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, Villager villager, long l) {
-        return this.checkExtraStartConditions(serverLevel, villager);
+    protected boolean canStillUse(final ServerLevel level, final Villager body, final long timestamp) {
+        return this.checkExtraStartConditions(level, body);
     }
 
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
-        Villager villager2 = (Villager)villager.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
-        BehaviorUtils.lockGazeAndWalkToEachOther(villager, villager2, 0.5F, 2);
-        this.trades = figureOutWhatIAmWillingToTrade(villager, villager2);
+    protected void start(final ServerLevel level, final Villager myBody, final long timestamp) {
+        Villager target = (Villager)myBody.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
+        BehaviorUtils.lockGazeAndWalkToEachOther(myBody, target, 0.5F, 2);
+        this.trades = figureOutWhatIAmWillingToTrade(myBody, target);
     }
 
-    protected void tick(ServerLevel serverLevel, Villager villager, long l) {
-        Villager villager2 = (Villager)villager.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
-        if (!(villager.distanceToSqr(villager2) > 5.0)) {
-            BehaviorUtils.lockGazeAndWalkToEachOther(villager, villager2, 0.5F, 2);
-            villager.gossip(serverLevel, villager2, l);
-            boolean bl = villager.getVillagerData().profession().is(VillagerProfession.FARMER);
-            if (villager.hasExcessFood() && (bl || villager2.wantsMoreFood())) {
-                throwHalfStack(villager, Villager.FOOD_POINTS.keySet(), villager2);
+    protected void tick(final ServerLevel level, final Villager body, final long timestamp) {
+        Villager target = (Villager)body.getBrain().getMemory(MemoryModuleType.INTERACTION_TARGET).get();
+        if (!(body.distanceToSqr(target) > 5.0)) {
+            BehaviorUtils.lockGazeAndWalkToEachOther(body, target, 0.5F, 2);
+            body.gossip(level, target, timestamp);
+            boolean isFarmer = body.getVillagerData().profession().is(VillagerProfession.FARMER);
+            if (body.hasExcessFood() && (isFarmer || target.wantsMoreFood())) {
+                throwHalfStack(body, Villager.FOOD_POINTS.keySet(), target);
             }
 
-            if (bl && villager.getInventory().countItem(Items.WHEAT) > Items.WHEAT.getDefaultMaxStackSize() / 2) {
-                throwHalfStack(villager, ImmutableSet.of(Items.WHEAT), villager2);
+            if (isFarmer && body.getInventory().countItem(Items.WHEAT) > Items.WHEAT.getDefaultMaxStackSize() / 2) {
+                throwHalfStack(body, ImmutableSet.of(Items.WHEAT), target);
             }
 
-            if (!this.trades.isEmpty() && villager.getInventory().hasAnyOf(this.trades)) {
-                throwHalfStack(villager, this.trades, villager2);
+            if (!this.trades.isEmpty() && body.getInventory().hasAnyOf(this.trades)) {
+                throwHalfStack(body, this.trades, target);
             }
         }
     }
 
-    protected void stop(ServerLevel serverLevel, Villager villager, long l) {
-        villager.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
+    protected void stop(final ServerLevel level, final Villager body, final long timestamp) {
+        body.getBrain().eraseMemory(MemoryModuleType.INTERACTION_TARGET);
     }
 
-    private static Set<Item> figureOutWhatIAmWillingToTrade(Villager villager, Villager villager2) {
-        ImmutableSet<Item> immutableSet = villager2.getVillagerData().profession().value().requestedItems();
-        ImmutableSet<Item> immutableSet2 = villager.getVillagerData().profession().value().requestedItems();
-        return immutableSet.stream().filter(item -> !immutableSet2.contains(item)).collect(Collectors.toSet());
+    private static Set<Item> figureOutWhatIAmWillingToTrade(final Villager myBody, final Villager target) {
+        ImmutableSet<Item> targetItems = target.getVillagerData().profession().value().requestedItems();
+        ImmutableSet<Item> selfItems = myBody.getVillagerData().profession().value().requestedItems();
+        return targetItems.stream().filter(entry -> !selfItems.contains(entry)).collect(Collectors.toSet());
     }
 
-    private static void throwHalfStack(Villager villager, Set<Item> set, LivingEntity livingEntity) {
-        SimpleContainer simpleContainer = villager.getInventory();
-        ItemStack itemStack = ItemStack.EMPTY;
+    private static void throwHalfStack(final Villager villager, final Set<Item> items, final LivingEntity target) {
+        SimpleContainer inventory = villager.getInventory();
+        ItemStack toThrow = ItemStack.EMPTY;
         int i = 0;
 
-        while (i < simpleContainer.getContainerSize()) {
-            ItemStack itemStack2;
+        while (i < inventory.getContainerSize()) {
+            ItemStack itemStack;
             Item item;
-            int j;
+            int count;
             label28: {
-                itemStack2 = simpleContainer.getItem(i);
-                if (!itemStack2.isEmpty()) {
-                    item = itemStack2.getItem();
-                    if (set.contains(item)) {
-                        if (itemStack2.getCount() > itemStack2.getMaxStackSize() / 2) {
-                            j = itemStack2.getCount() / 2;
+                itemStack = inventory.getItem(i);
+                if (!itemStack.isEmpty()) {
+                    item = itemStack.getItem();
+                    if (items.contains(item)) {
+                        if (itemStack.getCount() > itemStack.getMaxStackSize() / 2) {
+                            count = itemStack.getCount() / 2;
                             break label28;
                         }
 
-                        if (itemStack2.getCount() > 24) {
-                            j = itemStack2.getCount() - 24;
+                        if (itemStack.getCount() > 24) {
+                            count = itemStack.getCount() - 24;
                             break label28;
                         }
                     }
@@ -101,13 +101,13 @@ public class TradeWithVillager extends Behavior<Villager> {
                 continue;
             }
 
-            itemStack2.shrink(j);
-            itemStack = new ItemStack(item, j);
+            itemStack.shrink(count);
+            toThrow = new ItemStack(item, count);
             break;
         }
 
-        if (!itemStack.isEmpty()) {
-            BehaviorUtils.throwItem(villager, itemStack, livingEntity.position());
+        if (!toThrow.isEmpty()) {
+            BehaviorUtils.throwItem(villager, toThrow, target.position());
         }
     }
 }

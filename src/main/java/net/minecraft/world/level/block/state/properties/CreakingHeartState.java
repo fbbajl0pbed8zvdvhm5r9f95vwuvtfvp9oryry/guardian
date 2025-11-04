@@ -9,8 +9,8 @@ public enum CreakingHeartState implements StringRepresentable {
 
     private final String name;
 
-    CreakingHeartState(final String string) {
-        this.name = string;
+    CreakingHeartState(final String name) {
+        this.name = name;
     }
 
     @Override

@@ -25,8 +25,8 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     private ItemStack item = ItemStack.EMPTY;
     private final JukeboxSongPlayer jukeboxSongPlayer = new JukeboxSongPlayer(this::onSongChanged, this.getBlockPos());
 
-    public JukeboxBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.JUKEBOX, blockPos, blockState);
+    public JukeboxBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        super(BlockEntityType.JUKEBOX, worldPosition, blockState);
     }
 
     public JukeboxSongPlayer getSongPlayer() {
@@ -38,31 +38,31 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         this.setChanged();
     }
 
-    private void notifyItemChangedInJukebox(boolean bl) {
+    private void notifyItemChangedInJukebox(final boolean wasInserted) {
         if (this.level != null && this.level.getBlockState(this.getBlockPos()) == this.getBlockState()) {
-            this.level.setBlock(this.getBlockPos(), this.getBlockState().setValue(JukeboxBlock.HAS_RECORD, bl), 2);
+            this.level.setBlock(this.getBlockPos(), this.getBlockState().setValue(JukeboxBlock.HAS_RECORD, wasInserted), 2);
             this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(), GameEvent.Context.of(this.getBlockState()));
         }
     }
 
     public void popOutTheItem() {
         if (this.level != null && !this.level.isClientSide()) {
-            BlockPos blockPos = this.getBlockPos();
-            ItemStack itemStack = this.getTheItem();
-            if (!itemStack.isEmpty()) {
+            BlockPos pos = this.getBlockPos();
+            ItemStack itemBeforePoppingOut = this.getTheItem();
+            if (!itemBeforePoppingOut.isEmpty()) {
                 this.removeTheItem();
-                Vec3 vec3 = Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.01, 0.5).offsetRandomXZ(this.level.random, 0.7F);
-                ItemStack itemStack2 = itemStack.copy();
-                ItemEntity itemEntity = new ItemEntity(this.level, vec3.x(), vec3.y(), vec3.z(), itemStack2);
-                itemEntity.setDefaultPickUpDelay();
-                this.level.addFreshEntity(itemEntity);
+                Vec3 itemPos = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandomXZ(this.level.random, 0.7F);
+                ItemStack itemStack = itemBeforePoppingOut.copy();
+                ItemEntity entity = new ItemEntity(this.level, itemPos.x(), itemPos.y(), itemPos.z(), itemStack);
+                entity.setDefaultPickUpDelay();
+                this.level.addFreshEntity(entity);
                 this.onSongChanged();
             }
         }
     }
 
-    public static void tick(Level level, BlockPos blockPos, BlockState blockState, JukeboxBlockEntity jukeboxBlockEntity) {
-        jukeboxBlockEntity.jukeboxSongPlayer.tick(level, blockState);
+    public static void tick(final Level level, final BlockPos blockPos, final BlockState blockState, final JukeboxBlockEntity jukebox) {
+        jukebox.jukeboxSongPlayer.tick(level, blockState);
     }
 
     public int getComparatorOutput() {
@@ -70,30 +70,30 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        ItemStack itemStack = valueInput.read("RecordItem", ItemStack.CODEC).orElse(ItemStack.EMPTY);
-        if (!this.item.isEmpty() && !ItemStack.isSameItemSameComponents(itemStack, this.item)) {
+    protected void loadAdditional(final ValueInput input) {
+        super.loadAdditional(input);
+        ItemStack newItem = input.read("RecordItem", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        if (!this.item.isEmpty() && !ItemStack.isSameItemSameComponents(newItem, this.item)) {
             this.jukeboxSongPlayer.stop(this.level, this.getBlockState());
         }
 
-        this.item = itemStack;
-        valueInput.getLong("ticks_since_song_started")
+        this.item = newItem;
+        input.getLong("ticks_since_song_started")
             .ifPresent(
-                long_ -> JukeboxSong.fromStack(valueInput.lookup(), this.item)
-                    .ifPresent(holder -> this.jukeboxSongPlayer.setSongWithoutPlaying((Holder<JukeboxSong>)holder, long_))
+                ticksSinceSongStarted -> JukeboxSong.fromStack(input.lookup(), this.item)
+                    .ifPresent(song -> this.jukeboxSongPlayer.setSongWithoutPlaying((Holder<JukeboxSong>)song, ticksSinceSongStarted))
             );
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
+    protected void saveAdditional(final ValueOutput output) {
+        super.saveAdditional(output);
         if (!this.getTheItem().isEmpty()) {
-            valueOutput.store("RecordItem", ItemStack.CODEC, this.getTheItem());
+            output.store("RecordItem", ItemStack.CODEC, this.getTheItem());
         }
 
         if (this.jukeboxSongPlayer.getSong() != null) {
-            valueOutput.putLong("ticks_since_song_started", this.jukeboxSongPlayer.getTicksSinceSongStarted());
+            output.putLong("ticks_since_song_started", this.jukeboxSongPlayer.getTicksSinceSongStarted());
         }
     }
 
@@ -103,20 +103,20 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     }
 
     @Override
-    public ItemStack splitTheItem(int i) {
-        ItemStack itemStack = this.item;
+    public ItemStack splitTheItem(final int count) {
+        ItemStack retrievedItem = this.item;
         this.setTheItem(ItemStack.EMPTY);
-        return itemStack;
+        return retrievedItem;
     }
 
     @Override
-    public void setTheItem(ItemStack itemStack) {
+    public void setTheItem(final ItemStack itemStack) {
         this.item = itemStack;
-        boolean bl = !this.item.isEmpty();
-        Optional<Holder<JukeboxSong>> optional = JukeboxSong.fromStack(this.level.registryAccess(), this.item);
-        this.notifyItemChangedInJukebox(bl);
-        if (bl && optional.isPresent()) {
-            this.jukeboxSongPlayer.play(this.level, optional.get());
+        boolean itemWasInserted = !this.item.isEmpty();
+        Optional<Holder<JukeboxSong>> maybeSong = JukeboxSong.fromStack(this.level.registryAccess(), this.item);
+        this.notifyItemChangedInJukebox(itemWasInserted);
+        if (itemWasInserted && maybeSong.isPresent()) {
+            this.jukeboxSongPlayer.play(this.level, maybeSong.get());
         } else {
             this.jukeboxSongPlayer.stop(this.level, this.getBlockState());
         }
@@ -140,25 +140,25 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     }
 
     @Override
-    public boolean canPlaceItem(int i, ItemStack itemStack) {
-        return itemStack.has(DataComponents.JUKEBOX_PLAYABLE) && this.getItem(i).isEmpty();
+    public boolean canPlaceItem(final int slot, final ItemStack itemStack) {
+        return itemStack.has(DataComponents.JUKEBOX_PLAYABLE) && this.getItem(slot).isEmpty();
     }
 
     @Override
-    public boolean canTakeItem(Container container, int i, ItemStack itemStack) {
-        return container.hasAnyMatching(ItemStack::isEmpty);
+    public boolean canTakeItem(final Container into, final int slot, final ItemStack itemStack) {
+        return into.hasAnyMatching(ItemStack::isEmpty);
     }
 
     @Override
-    public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
         this.popOutTheItem();
     }
 
     @VisibleForTesting
-    public void setSongItemWithoutPlaying(ItemStack itemStack) {
+    public void setSongItemWithoutPlaying(final ItemStack itemStack) {
         this.item = itemStack;
         JukeboxSong.fromStack(this.level.registryAccess(), itemStack)
-            .ifPresent(holder -> this.jukeboxSongPlayer.setSongWithoutPlaying((Holder<JukeboxSong>)holder, 0L));
+            .ifPresent(song -> this.jukeboxSongPlayer.setSongWithoutPlaying((Holder<JukeboxSong>)song, 0L));
         this.level.updateNeighborsAt(this.getBlockPos(), this.getBlockState().getBlock());
         this.setChanged();
     }
@@ -166,7 +166,7 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     @VisibleForTesting
     public void tryForcePlaySong() {
         JukeboxSong.fromStack(this.level.registryAccess(), this.getTheItem())
-            .ifPresent(holder -> this.jukeboxSongPlayer.play(this.level, (Holder<JukeboxSong>)holder));
+            .ifPresent(song -> this.jukeboxSongPlayer.play(this.level, (Holder<JukeboxSong>)song));
     }
 }
 

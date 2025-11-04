@@ -10,114 +10,114 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
         return ConnectionProtocol.PLAY;
     }
 
-    void handleAnimate(ServerboundSwingPacket serverboundSwingPacket);
+    void handleAnimate(ServerboundSwingPacket packet);
 
-    void handleChat(ServerboundChatPacket serverboundChatPacket);
+    void handleChat(ServerboundChatPacket packet);
 
-    void handleChatCommand(ServerboundChatCommandPacket serverboundChatCommandPacket);
+    void handleChatCommand(ServerboundChatCommandPacket packet);
 
-    void handleSignedChatCommand(ServerboundChatCommandSignedPacket serverboundChatCommandSignedPacket);
+    void handleSignedChatCommand(ServerboundChatCommandSignedPacket packet);
 
-    void handleChatAck(ServerboundChatAckPacket serverboundChatAckPacket);
+    void handleChatAck(ServerboundChatAckPacket packet);
 
-    void handleClientCommand(ServerboundClientCommandPacket serverboundClientCommandPacket);
+    void handleClientCommand(ServerboundClientCommandPacket packet);
 
-    void handleContainerButtonClick(ServerboundContainerButtonClickPacket serverboundContainerButtonClickPacket);
+    void handleContainerButtonClick(ServerboundContainerButtonClickPacket packet);
 
-    void handleContainerClick(ServerboundContainerClickPacket serverboundContainerClickPacket);
+    void handleContainerClick(ServerboundContainerClickPacket packet);
 
-    void handlePlaceRecipe(ServerboundPlaceRecipePacket serverboundPlaceRecipePacket);
+    void handlePlaceRecipe(final ServerboundPlaceRecipePacket packet);
 
-    void handleContainerClose(ServerboundContainerClosePacket serverboundContainerClosePacket);
+    void handleContainerClose(ServerboundContainerClosePacket packet);
 
-    void handleInteract(ServerboundInteractPacket serverboundInteractPacket);
+    void handleInteract(ServerboundInteractPacket packet);
 
-    void handleMovePlayer(ServerboundMovePlayerPacket serverboundMovePlayerPacket);
+    void handleMovePlayer(ServerboundMovePlayerPacket packet);
 
-    void handlePlayerAbilities(ServerboundPlayerAbilitiesPacket serverboundPlayerAbilitiesPacket);
+    void handlePlayerAbilities(ServerboundPlayerAbilitiesPacket packet);
 
-    void handlePlayerAction(ServerboundPlayerActionPacket serverboundPlayerActionPacket);
+    void handlePlayerAction(ServerboundPlayerActionPacket packet);
 
-    void handlePlayerCommand(ServerboundPlayerCommandPacket serverboundPlayerCommandPacket);
+    void handlePlayerCommand(ServerboundPlayerCommandPacket packet);
 
-    void handlePlayerInput(ServerboundPlayerInputPacket serverboundPlayerInputPacket);
+    void handlePlayerInput(ServerboundPlayerInputPacket packet);
 
-    void handleSetCarriedItem(ServerboundSetCarriedItemPacket serverboundSetCarriedItemPacket);
+    void handleSetCarriedItem(ServerboundSetCarriedItemPacket packet);
 
-    void handleSetCreativeModeSlot(ServerboundSetCreativeModeSlotPacket serverboundSetCreativeModeSlotPacket);
+    void handleSetCreativeModeSlot(ServerboundSetCreativeModeSlotPacket packet);
 
-    void handleSignUpdate(ServerboundSignUpdatePacket serverboundSignUpdatePacket);
+    void handleSignUpdate(ServerboundSignUpdatePacket packet);
 
-    void handleUseItemOn(ServerboundUseItemOnPacket serverboundUseItemOnPacket);
+    void handleUseItemOn(ServerboundUseItemOnPacket packet);
 
-    void handleUseItem(ServerboundUseItemPacket serverboundUseItemPacket);
+    void handleUseItem(ServerboundUseItemPacket packet);
 
-    void handleTeleportToEntityPacket(ServerboundTeleportToEntityPacket serverboundTeleportToEntityPacket);
+    void handleTeleportToEntityPacket(ServerboundTeleportToEntityPacket packet);
 
-    void handlePaddleBoat(ServerboundPaddleBoatPacket serverboundPaddleBoatPacket);
+    void handlePaddleBoat(ServerboundPaddleBoatPacket packet);
 
-    void handleMoveVehicle(ServerboundMoveVehiclePacket serverboundMoveVehiclePacket);
+    void handleMoveVehicle(ServerboundMoveVehiclePacket packet);
 
-    void handleAcceptTeleportPacket(ServerboundAcceptTeleportationPacket serverboundAcceptTeleportationPacket);
+    void handleAcceptTeleportPacket(ServerboundAcceptTeleportationPacket packet);
 
-    void handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket serverboundPlayerLoadedPacket);
+    void handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket packet);
 
-    void handleRecipeBookSeenRecipePacket(ServerboundRecipeBookSeenRecipePacket serverboundRecipeBookSeenRecipePacket);
+    void handleRecipeBookSeenRecipePacket(ServerboundRecipeBookSeenRecipePacket packet);
 
-    void handleBundleItemSelectedPacket(ServerboundSelectBundleItemPacket serverboundSelectBundleItemPacket);
+    void handleBundleItemSelectedPacket(ServerboundSelectBundleItemPacket packet);
 
-    void handleRecipeBookChangeSettingsPacket(ServerboundRecipeBookChangeSettingsPacket serverboundRecipeBookChangeSettingsPacket);
+    void handleRecipeBookChangeSettingsPacket(ServerboundRecipeBookChangeSettingsPacket packet);
 
-    void handleSeenAdvancements(ServerboundSeenAdvancementsPacket serverboundSeenAdvancementsPacket);
+    void handleSeenAdvancements(ServerboundSeenAdvancementsPacket packet);
 
-    void handleCustomCommandSuggestions(ServerboundCommandSuggestionPacket serverboundCommandSuggestionPacket);
+    void handleCustomCommandSuggestions(ServerboundCommandSuggestionPacket packet);
 
-    void handleSetCommandBlock(ServerboundSetCommandBlockPacket serverboundSetCommandBlockPacket);
+    void handleSetCommandBlock(ServerboundSetCommandBlockPacket packet);
 
-    void handleSetCommandMinecart(ServerboundSetCommandMinecartPacket serverboundSetCommandMinecartPacket);
+    void handleSetCommandMinecart(ServerboundSetCommandMinecartPacket packet);
 
-    void handlePickItemFromBlock(ServerboundPickItemFromBlockPacket serverboundPickItemFromBlockPacket);
+    void handlePickItemFromBlock(ServerboundPickItemFromBlockPacket packet);
 
-    void handlePickItemFromEntity(ServerboundPickItemFromEntityPacket serverboundPickItemFromEntityPacket);
+    void handlePickItemFromEntity(ServerboundPickItemFromEntityPacket packet);
 
-    void handleRenameItem(ServerboundRenameItemPacket serverboundRenameItemPacket);
+    void handleRenameItem(ServerboundRenameItemPacket packet);
 
-    void handleSetBeaconPacket(ServerboundSetBeaconPacket serverboundSetBeaconPacket);
+    void handleSetBeaconPacket(ServerboundSetBeaconPacket packet);
 
-    void handleSetStructureBlock(ServerboundSetStructureBlockPacket serverboundSetStructureBlockPacket);
+    void handleSetStructureBlock(ServerboundSetStructureBlockPacket packet);
 
-    void handleSetTestBlock(ServerboundSetTestBlockPacket serverboundSetTestBlockPacket);
+    void handleSetTestBlock(ServerboundSetTestBlockPacket packet);
 
-    void handleTestInstanceBlockAction(ServerboundTestInstanceBlockActionPacket serverboundTestInstanceBlockActionPacket);
+    void handleTestInstanceBlockAction(ServerboundTestInstanceBlockActionPacket packet);
 
-    void handleSelectTrade(ServerboundSelectTradePacket serverboundSelectTradePacket);
+    void handleSelectTrade(ServerboundSelectTradePacket packet);
 
-    void handleEditBook(ServerboundEditBookPacket serverboundEditBookPacket);
+    void handleEditBook(ServerboundEditBookPacket packet);
 
-    void handleEntityTagQuery(ServerboundEntityTagQueryPacket serverboundEntityTagQueryPacket);
+    void handleEntityTagQuery(ServerboundEntityTagQueryPacket packet);
 
-    void handleContainerSlotStateChanged(ServerboundContainerSlotStateChangedPacket serverboundContainerSlotStateChangedPacket);
+    void handleContainerSlotStateChanged(ServerboundContainerSlotStateChangedPacket packet);
 
-    void handleBlockEntityTagQuery(ServerboundBlockEntityTagQueryPacket serverboundBlockEntityTagQueryPacket);
+    void handleBlockEntityTagQuery(ServerboundBlockEntityTagQueryPacket packet);
 
-    void handleSetJigsawBlock(ServerboundSetJigsawBlockPacket serverboundSetJigsawBlockPacket);
+    void handleSetJigsawBlock(ServerboundSetJigsawBlockPacket packet);
 
-    void handleJigsawGenerate(ServerboundJigsawGeneratePacket serverboundJigsawGeneratePacket);
+    void handleJigsawGenerate(ServerboundJigsawGeneratePacket packet);
 
-    void handleChangeDifficulty(ServerboundChangeDifficultyPacket serverboundChangeDifficultyPacket);
+    void handleChangeDifficulty(ServerboundChangeDifficultyPacket packet);
 
-    void handleChangeGameMode(ServerboundChangeGameModePacket serverboundChangeGameModePacket);
+    void handleChangeGameMode(ServerboundChangeGameModePacket packet);
 
-    void handleLockDifficulty(ServerboundLockDifficultyPacket serverboundLockDifficultyPacket);
+    void handleLockDifficulty(ServerboundLockDifficultyPacket packet);
 
-    void handleChatSessionUpdate(ServerboundChatSessionUpdatePacket serverboundChatSessionUpdatePacket);
+    void handleChatSessionUpdate(ServerboundChatSessionUpdatePacket packet);
 
-    void handleConfigurationAcknowledged(ServerboundConfigurationAcknowledgedPacket serverboundConfigurationAcknowledgedPacket);
+    void handleConfigurationAcknowledged(ServerboundConfigurationAcknowledgedPacket packet);
 
-    void handleChunkBatchReceived(ServerboundChunkBatchReceivedPacket serverboundChunkBatchReceivedPacket);
+    void handleChunkBatchReceived(ServerboundChunkBatchReceivedPacket packet);
 
-    void handleDebugSubscriptionRequest(ServerboundDebugSubscriptionRequestPacket serverboundDebugSubscriptionRequestPacket);
+    void handleDebugSubscriptionRequest(ServerboundDebugSubscriptionRequestPacket packet);
 
-    void handleClientTickEnd(ServerboundClientTickEndPacket serverboundClientTickEndPacket);
+    void handleClientTickEnd(ServerboundClientTickEndPacket packet);
 }
 

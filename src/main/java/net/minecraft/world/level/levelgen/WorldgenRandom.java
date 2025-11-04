@@ -7,7 +7,7 @@ public class WorldgenRandom extends LegacyRandomSource {
     private final RandomSource randomSource;
     private int count;
 
-    public WorldgenRandom(RandomSource randomSource) {
+    public WorldgenRandom(final RandomSource randomSource) {
         super(0L);
         this.randomSource = randomSource;
     }
@@ -27,47 +27,49 @@ public class WorldgenRandom extends LegacyRandomSource {
     }
 
     @Override
-    public int next(int i) {
+    public int next(final int bits) {
         this.count++;
-        return this.randomSource instanceof LegacyRandomSource legacyRandomSource ? legacyRandomSource.next(i) : (int)(this.randomSource.nextLong() >>> 64 - i);
+        return this.randomSource instanceof LegacyRandomSource legacyRandomSource
+            ? legacyRandomSource.next(bits)
+            : (int)(this.randomSource.nextLong() >>> 64 - bits);
     }
 
     @Override
-    public synchronized void setSeed(long l) {
+    public synchronized void setSeed(final long seed) {
         if (this.randomSource != null) {
-            this.randomSource.setSeed(l);
+            this.randomSource.setSeed(seed);
         }
     }
 
-    public long setDecorationSeed(long l, int i, int j) {
-        this.setSeed(l);
-        long m = this.nextLong() | 1L;
-        long n = this.nextLong() | 1L;
-        long o = i * m + j * n ^ l;
-        this.setSeed(o);
-        return o;
+    public long setDecorationSeed(final long seed, final int chunkX, final int chunkZ) {
+        this.setSeed(seed);
+        long xScale = this.nextLong() | 1L;
+        long zScale = this.nextLong() | 1L;
+        long result = chunkX * xScale + chunkZ * zScale ^ seed;
+        this.setSeed(result);
+        return result;
     }
 
-    public void setFeatureSeed(long l, int i, int j) {
-        long m = l + i + 10000 * j;
-        this.setSeed(m);
+    public void setFeatureSeed(final long seed, final int index, final int step) {
+        long result = seed + index + 10000 * step;
+        this.setSeed(result);
     }
 
-    public void setLargeFeatureSeed(long l, int i, int j) {
-        this.setSeed(l);
-        long m = this.nextLong();
-        long n = this.nextLong();
-        long o = i * m ^ j * n ^ l;
-        this.setSeed(o);
+    public void setLargeFeatureSeed(final long seed, final int chunkX, final int chunkZ) {
+        this.setSeed(seed);
+        long xScale = this.nextLong();
+        long zScale = this.nextLong();
+        long result = chunkX * xScale ^ chunkZ * zScale ^ seed;
+        this.setSeed(result);
     }
 
-    public void setLargeFeatureWithSalt(long l, int i, int j, int k) {
-        long m = i * 341873128712L + j * 132897987541L + l + k;
-        this.setSeed(m);
+    public void setLargeFeatureWithSalt(final long seed, final int x, final int z, final int blend) {
+        long result = x * 341873128712L + z * 132897987541L + seed + blend;
+        this.setSeed(result);
     }
 
-    public static RandomSource seedSlimeChunk(int i, int j, long l, long m) {
-        return RandomSource.create(l + i * i * 4987142 + i * 5947611 + j * j * 4392871L + j * 389711 ^ m);
+    public static RandomSource seedSlimeChunk(final int x, final int z, final long seed, final long salt) {
+        return RandomSource.create(seed + x * x * 4987142 + x * 5947611 + z * z * 4392871L + z * 389711 ^ salt);
     }
 
     public enum Algorithm {
@@ -76,12 +78,12 @@ public class WorldgenRandom extends LegacyRandomSource {
 
         private final LongFunction<RandomSource> constructor;
 
-        Algorithm(final LongFunction<RandomSource> longFunction) {
-            this.constructor = longFunction;
+        Algorithm(final LongFunction<RandomSource> constructor) {
+            this.constructor = constructor;
         }
 
-        public RandomSource newInstance(long l) {
-            return this.constructor.apply(l);
+        public RandomSource newInstance(final long seed) {
+            return this.constructor.apply(seed);
         }
     }
 }

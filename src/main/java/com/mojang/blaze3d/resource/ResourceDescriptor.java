@@ -7,13 +7,13 @@ import net.fabricmc.api.Environment;
 public interface ResourceDescriptor<T> {
     T allocate();
 
-    default void prepare(T object) {
+    default void prepare(final T resource) {
     }
 
-    void free(T object);
+    void free(T resource);
 
-    default boolean canUsePhysicalResource(ResourceDescriptor<?> resourceDescriptor) {
-        return this.equals(resourceDescriptor);
+    default boolean canUsePhysicalResource(final ResourceDescriptor<?> other) {
+        return this.equals(other);
     }
 }
 

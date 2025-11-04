@@ -7,15 +7,15 @@ import net.fabricmc.api.Environment;
 @FunctionalInterface
 @Environment(EnvType.CLIENT)
 public interface TelemetryEventSender {
-    TelemetryEventSender DISABLED = (telemetryEventType, consumer) -> {};
+    TelemetryEventSender DISABLED = (type, buildFunction) -> {};
 
-    default TelemetryEventSender decorate(Consumer<TelemetryPropertyMap.Builder> consumer) {
-        return (telemetryEventType, consumer2) -> this.send(telemetryEventType, builder -> {
-            consumer2.accept(builder);
-            consumer.accept(builder);
+    default TelemetryEventSender decorate(final Consumer<TelemetryPropertyMap.Builder> decorator) {
+        return (type, buildFunction) -> this.send(type, properties -> {
+            buildFunction.accept(properties);
+            decorator.accept(properties);
         });
     }
 
-    void send(TelemetryEventType telemetryEventType, Consumer<TelemetryPropertyMap.Builder> consumer);
+    void send(TelemetryEventType type, Consumer<TelemetryPropertyMap.Builder> buildFunction);
 }
 

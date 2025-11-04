@@ -12,16 +12,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block> {
-    public VanillaBlockTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.BLOCK, completableFuture, block -> block.builtInRegistryHolder().key());
+    public VanillaBlockTagsProvider(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.BLOCK, lookupProvider, e -> e.builtInRegistryHolder().key());
     }
 
     @Override
-    protected void addTags(HolderLookup.Provider provider) {
+    protected void addTags(final HolderLookup.Provider registries) {
         (new BlockItemTagsProvider() {
             @Override
-            protected TagAppender<Block, Block> tag(TagKey<Block> tagKey, TagKey<Item> tagKey2) {
-                return VanillaBlockTagsProvider.this.tag(tagKey);
+            protected TagAppender<Block, Block> tag(final TagKey<Block> blockTag, final TagKey<Item> itemTag) {
+                return VanillaBlockTagsProvider.this.tag(blockTag);
             }
         }).run();
         this.tag(BlockTags.MOB_INTERACTABLE_DOORS)
@@ -1225,9 +1225,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             );
         this.tag(BlockTags.SNIFFER_EGG_HATCH_BOOST).add(Blocks.MOSS_BLOCK);
         this.tag(BlockTags.REPLACEABLE)
-            .addAll(
-                provider.lookupOrThrow(Registries.BLOCK).listElements().map(Holder.Reference::value).filter(block -> block.defaultBlockState().canBeReplaced())
-            );
+            .addAll(registries.lookupOrThrow(Registries.BLOCK).listElements().map(Holder.Reference::value).filter(b -> b.defaultBlockState().canBeReplaced()));
         this.tag(BlockTags.ENCHANTMENT_POWER_PROVIDER).add(Blocks.BOOKSHELF);
         this.tag(BlockTags.ENCHANTMENT_POWER_TRANSMITTER).addTag(BlockTags.REPLACEABLE);
         this.tag(BlockTags.MAINTAINS_FARMLAND)

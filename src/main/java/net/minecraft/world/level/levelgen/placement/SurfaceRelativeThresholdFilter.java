@@ -9,37 +9,33 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 public class SurfaceRelativeThresholdFilter extends PlacementFilter {
     public static final MapCodec<SurfaceRelativeThresholdFilter> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Heightmap.Types.CODEC.fieldOf("heightmap").forGetter(surfaceRelativeThresholdFilter -> surfaceRelativeThresholdFilter.heightmap),
-                Codec.INT
-                    .optionalFieldOf("min_inclusive", Integer.MIN_VALUE)
-                    .forGetter(surfaceRelativeThresholdFilter -> surfaceRelativeThresholdFilter.minInclusive),
-                Codec.INT
-                    .optionalFieldOf("max_inclusive", Integer.MAX_VALUE)
-                    .forGetter(surfaceRelativeThresholdFilter -> surfaceRelativeThresholdFilter.maxInclusive)
+        i -> i.group(
+                Heightmap.Types.CODEC.fieldOf("heightmap").forGetter(c -> c.heightmap),
+                Codec.INT.optionalFieldOf("min_inclusive", Integer.MIN_VALUE).forGetter(c -> c.minInclusive),
+                Codec.INT.optionalFieldOf("max_inclusive", Integer.MAX_VALUE).forGetter(c -> c.maxInclusive)
             )
-            .apply(instance, SurfaceRelativeThresholdFilter::new)
+            .apply(i, SurfaceRelativeThresholdFilter::new)
     );
     private final Heightmap.Types heightmap;
     private final int minInclusive;
     private final int maxInclusive;
 
-    private SurfaceRelativeThresholdFilter(Heightmap.Types types, int i, int j) {
-        this.heightmap = types;
-        this.minInclusive = i;
-        this.maxInclusive = j;
+    private SurfaceRelativeThresholdFilter(final Heightmap.Types heightmap, final int minInclusive, final int maxInclusive) {
+        this.heightmap = heightmap;
+        this.minInclusive = minInclusive;
+        this.maxInclusive = maxInclusive;
     }
 
-    public static SurfaceRelativeThresholdFilter of(Heightmap.Types types, int i, int j) {
-        return new SurfaceRelativeThresholdFilter(types, i, j);
+    public static SurfaceRelativeThresholdFilter of(final Heightmap.Types heightmap, final int minInclusive, final int maxInclusive) {
+        return new SurfaceRelativeThresholdFilter(heightmap, minInclusive, maxInclusive);
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext placementContext, RandomSource randomSource, BlockPos blockPos) {
-        long l = placementContext.getHeight(this.heightmap, blockPos.getX(), blockPos.getZ());
-        long m = l + this.minInclusive;
-        long n = l + this.maxInclusive;
-        return m <= blockPos.getY() && blockPos.getY() <= n;
+    protected boolean shouldPlace(final PlacementContext context, final RandomSource random, final BlockPos origin) {
+        long surfaceY = context.getHeight(this.heightmap, origin.getX(), origin.getZ());
+        long minY = surfaceY + this.minInclusive;
+        long maxY = surfaceY + this.maxInclusive;
+        return minY <= origin.getY() && origin.getY() <= maxY;
     }
 
     @Override

@@ -11,47 +11,47 @@ import org.jspecify.annotations.Nullable;
 
 public class GravityProcessor extends StructureProcessor {
     public static final MapCodec<GravityProcessor> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Heightmap.Types.CODEC.fieldOf("heightmap").orElse(Heightmap.Types.WORLD_SURFACE_WG).forGetter(gravityProcessor -> gravityProcessor.heightmap),
-                Codec.INT.fieldOf("offset").orElse(0).forGetter(gravityProcessor -> gravityProcessor.offset)
+        i -> i.group(
+                Heightmap.Types.CODEC.fieldOf("heightmap").orElse(Heightmap.Types.WORLD_SURFACE_WG).forGetter(p -> p.heightmap),
+                Codec.INT.fieldOf("offset").orElse(0).forGetter(p -> p.offset)
             )
-            .apply(instance, GravityProcessor::new)
+            .apply(i, GravityProcessor::new)
     );
     private final Heightmap.Types heightmap;
     private final int offset;
 
-    public GravityProcessor(Heightmap.Types types, int i) {
-        this.heightmap = types;
-        this.offset = i;
+    public GravityProcessor(final Heightmap.Types heightmap, final int offset) {
+        this.heightmap = heightmap;
+        this.offset = offset;
     }
 
     @Override
     public StructureTemplate.@Nullable StructureBlockInfo processBlock(
-        LevelReader levelReader,
-        BlockPos blockPos,
-        BlockPos blockPos2,
-        StructureTemplate.StructureBlockInfo structureBlockInfo,
-        StructureTemplate.StructureBlockInfo structureBlockInfo2,
-        StructurePlaceSettings structurePlaceSettings
+        final LevelReader level,
+        final BlockPos targetPosition,
+        final BlockPos referencePos,
+        final StructureTemplate.StructureBlockInfo originalBlockInfo,
+        final StructureTemplate.StructureBlockInfo processedBlockInfo,
+        final StructurePlaceSettings settings
     ) {
-        Heightmap.Types types;
-        if (levelReader instanceof ServerLevel) {
+        Heightmap.Types heightmap;
+        if (level instanceof ServerLevel) {
             if (this.heightmap == Heightmap.Types.WORLD_SURFACE_WG) {
-                types = Heightmap.Types.WORLD_SURFACE;
+                heightmap = Heightmap.Types.WORLD_SURFACE;
             } else if (this.heightmap == Heightmap.Types.OCEAN_FLOOR_WG) {
-                types = Heightmap.Types.OCEAN_FLOOR;
+                heightmap = Heightmap.Types.OCEAN_FLOOR;
             } else {
-                types = this.heightmap;
+                heightmap = this.heightmap;
             }
         } else {
-            types = this.heightmap;
+            heightmap = this.heightmap;
         }
 
-        BlockPos blockPos3 = structureBlockInfo2.pos();
-        int i = levelReader.getHeight(types, blockPos3.getX(), blockPos3.getZ()) + this.offset;
-        int j = structureBlockInfo.pos().getY();
+        BlockPos pos = processedBlockInfo.pos();
+        int height = level.getHeight(heightmap, pos.getX(), pos.getZ()) + this.offset;
+        int delta = originalBlockInfo.pos().getY();
         return new StructureTemplate.StructureBlockInfo(
-            new BlockPos(blockPos3.getX(), i + j, blockPos3.getZ()), structureBlockInfo2.state(), structureBlockInfo2.nbt()
+            new BlockPos(pos.getX(), height + delta, pos.getZ()), processedBlockInfo.state(), processedBlockInfo.nbt()
         );
     }
 

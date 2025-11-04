@@ -8,20 +8,20 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 
 public class ChunkLightRemoveFix extends DataFix {
-    public ChunkLightRemoveFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkLightRemoveFix(final Schema schema, final boolean changesType) {
+        super(schema, changesType);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Type<?> type = this.getInputSchema().getType(References.CHUNK);
-        Type<?> type2 = type.findFieldType("Level");
-        OpticFinder<?> opticFinder = DSL.fieldFinder("Level", type2);
+        Type<?> chunkType = this.getInputSchema().getType(References.CHUNK);
+        Type<?> levelType = chunkType.findFieldType("Level");
+        OpticFinder<?> levelF = DSL.fieldFinder("Level", levelType);
         return this.fixTypeEverywhereTyped(
             "ChunkLightRemoveFix",
-            type,
+            chunkType,
             this.getOutputSchema().getType(References.CHUNK),
-            typed -> typed.updateTyped(opticFinder, typedx -> typedx.update(DSL.remainderFinder(), dynamic -> dynamic.remove("isLightOn")))
+            input -> input.updateTyped(levelF, level -> level.update(DSL.remainderFinder(), tag -> tag.remove("isLightOn")))
         );
     }
 }

@@ -461,11 +461,11 @@ public class BlockFamilies {
         .cracked(Blocks.CRACKED_DEEPSLATE_TILES)
         .getFamily();
 
-    private static BlockFamily.Builder familyBuilder(Block block) {
-        BlockFamily.Builder builder = new BlockFamily.Builder(block);
-        BlockFamily blockFamily = MAP.put(block, builder.getFamily());
+    private static BlockFamily.Builder familyBuilder(final Block base) {
+        BlockFamily.Builder builder = new BlockFamily.Builder(base);
+        BlockFamily blockFamily = MAP.put(base, builder.getFamily());
         if (blockFamily != null) {
-            throw new IllegalStateException("Duplicate family definition for " + BuiltInRegistries.BLOCK.getKey(block));
+            throw new IllegalStateException("Duplicate family definition for " + BuiltInRegistries.BLOCK.getKey(base));
         } else {
             return builder;
         }

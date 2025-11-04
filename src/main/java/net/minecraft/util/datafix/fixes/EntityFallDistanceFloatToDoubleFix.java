@@ -10,9 +10,9 @@ import com.mojang.datafixers.schemas.Schema;
 public class EntityFallDistanceFloatToDoubleFix extends DataFix {
     private final TypeReference type;
 
-    public EntityFallDistanceFloatToDoubleFix(Schema schema, TypeReference typeReference) {
-        super(schema, false);
-        this.type = typeReference;
+    public EntityFallDistanceFloatToDoubleFix(final Schema outputSchema, final TypeReference type) {
+        super(outputSchema, false);
+        this.type = type;
     }
 
     @Override
@@ -24,10 +24,10 @@ public class EntityFallDistanceFloatToDoubleFix extends DataFix {
         );
     }
 
-    private static Typed<?> fixEntity(Typed<?> typed) {
-        return typed.update(
+    private static Typed<?> fixEntity(final Typed<?> entity) {
+        return entity.update(
             DSL.remainderFinder(),
-            dynamic -> dynamic.renameAndFixField("FallDistance", "fall_distance", dynamicx -> dynamicx.createDouble(dynamicx.asFloat(0.0F)))
+            remainder -> remainder.renameAndFixField("FallDistance", "fall_distance", fallDistance -> fallDistance.createDouble(fallDistance.asFloat(0.0F)))
         );
     }
 }

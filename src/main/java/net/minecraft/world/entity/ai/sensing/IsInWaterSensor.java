@@ -14,11 +14,11 @@ public class IsInWaterSensor extends Sensor<LivingEntity> {
     }
 
     @Override
-    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
-        if (livingEntity.isInWater()) {
-            livingEntity.getBrain().setMemory(MemoryModuleType.IS_IN_WATER, Unit.INSTANCE);
+    protected void doTick(final ServerLevel level, final LivingEntity body) {
+        if (body.isInWater()) {
+            body.getBrain().setMemory(MemoryModuleType.IS_IN_WATER, Unit.INSTANCE);
         } else {
-            livingEntity.getBrain().eraseMemory(MemoryModuleType.IS_IN_WATER);
+            body.getBrain().eraseMemory(MemoryModuleType.IS_IN_WATER);
         }
     }
 }

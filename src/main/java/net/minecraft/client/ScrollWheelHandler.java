@@ -9,42 +9,42 @@ public class ScrollWheelHandler {
     private double accumulatedScrollX;
     private double accumulatedScrollY;
 
-    public Vector2i onMouseScroll(double d, double e) {
-        if (this.accumulatedScrollX != 0.0 && Math.signum(d) != Math.signum(this.accumulatedScrollX)) {
+    public Vector2i onMouseScroll(final double scaledXScrollOffset, final double scaledYScrollOffset) {
+        if (this.accumulatedScrollX != 0.0 && Math.signum(scaledXScrollOffset) != Math.signum(this.accumulatedScrollX)) {
             this.accumulatedScrollX = 0.0;
         }
 
-        if (this.accumulatedScrollY != 0.0 && Math.signum(e) != Math.signum(this.accumulatedScrollY)) {
+        if (this.accumulatedScrollY != 0.0 && Math.signum(scaledYScrollOffset) != Math.signum(this.accumulatedScrollY)) {
             this.accumulatedScrollY = 0.0;
         }
 
-        this.accumulatedScrollX += d;
-        this.accumulatedScrollY += e;
-        int i = (int)this.accumulatedScrollX;
-        int j = (int)this.accumulatedScrollY;
-        if (i == 0 && j == 0) {
+        this.accumulatedScrollX += scaledXScrollOffset;
+        this.accumulatedScrollY += scaledYScrollOffset;
+        int wheelX = (int)this.accumulatedScrollX;
+        int wheelY = (int)this.accumulatedScrollY;
+        if (wheelX == 0 && wheelY == 0) {
             return new Vector2i(0, 0);
         }
 
-        this.accumulatedScrollX -= i;
-        this.accumulatedScrollY -= j;
-        return new Vector2i(i, j);
+        this.accumulatedScrollX -= wheelX;
+        this.accumulatedScrollY -= wheelY;
+        return new Vector2i(wheelX, wheelY);
     }
 
-    public static int getNextScrollWheelSelection(double d, int i, int j) {
-        int k = (int)Math.signum(d);
-        i -= k;
-        i = Math.max(-1, i);
+    public static int getNextScrollWheelSelection(final double wheel, int currentSelected, final int limit) {
+        int step = (int)Math.signum(wheel);
+        currentSelected -= step;
+        currentSelected = Math.max(-1, currentSelected);
 
-        while (i < 0) {
-            i += j;
+        while (currentSelected < 0) {
+            currentSelected += limit;
         }
 
-        while (i >= j) {
-            i -= j;
+        while (currentSelected >= limit) {
+            currentSelected -= limit;
         }
 
-        return i;
+        return currentSelected;
     }
 }
 

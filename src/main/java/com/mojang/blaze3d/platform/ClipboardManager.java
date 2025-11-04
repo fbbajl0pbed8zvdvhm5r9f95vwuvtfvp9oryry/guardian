@@ -16,38 +16,38 @@ public class ClipboardManager {
     public static final int FORMAT_UNAVAILABLE = 65545;
     private final ByteBuffer clipboardScratchBuffer = BufferUtils.createByteBuffer(8192);
 
-    public String getClipboard(Window window, GLFWErrorCallbackI gLFWErrorCallbackI) {
-        GLFWErrorCallback gLFWErrorCallback = GLFW.glfwSetErrorCallback(gLFWErrorCallbackI);
-        String string = GLFW.glfwGetClipboardString(window.handle());
-        string = string != null ? StringDecomposer.filterBrokenSurrogates(string) : "";
-        GLFWErrorCallback gLFWErrorCallback2 = GLFW.glfwSetErrorCallback(gLFWErrorCallback);
-        if (gLFWErrorCallback2 != null) {
-            gLFWErrorCallback2.free();
+    public String getClipboard(final Window window, final GLFWErrorCallbackI errorCallback) {
+        GLFWErrorCallback prevCallback = GLFW.glfwSetErrorCallback(errorCallback);
+        String clipboard = GLFW.glfwGetClipboardString(window.handle());
+        clipboard = clipboard != null ? StringDecomposer.filterBrokenSurrogates(clipboard) : "";
+        GLFWErrorCallback oldCallback = GLFW.glfwSetErrorCallback(prevCallback);
+        if (oldCallback != null) {
+            oldCallback.free();
         }
 
-        return string;
+        return clipboard;
     }
 
-    private static void pushClipboard(Window window, ByteBuffer byteBuffer, byte[] bs) {
-        byteBuffer.clear();
-        byteBuffer.put(bs);
-        byteBuffer.put((byte)0);
-        byteBuffer.flip();
-        GLFW.glfwSetClipboardString(window.handle(), byteBuffer);
+    private static void pushClipboard(final Window window, final ByteBuffer buffer, final byte[] data) {
+        buffer.clear();
+        buffer.put(data);
+        buffer.put((byte)0);
+        buffer.flip();
+        GLFW.glfwSetClipboardString(window.handle(), buffer);
     }
 
-    public void setClipboard(Window window, String string) {
-        byte[] bs = string.getBytes(StandardCharsets.UTF_8);
-        int i = bs.length + 1;
-        if (i < this.clipboardScratchBuffer.capacity()) {
-            pushClipboard(window, this.clipboardScratchBuffer, bs);
+    public void setClipboard(final Window window, final String clipboard) {
+        byte[] encoded = clipboard.getBytes(StandardCharsets.UTF_8);
+        int encodedLength = encoded.length + 1;
+        if (encodedLength < this.clipboardScratchBuffer.capacity()) {
+            pushClipboard(window, this.clipboardScratchBuffer, encoded);
         } else {
-            ByteBuffer byteBuffer = MemoryUtil.memAlloc(i);
+            ByteBuffer buffer = MemoryUtil.memAlloc(encodedLength);
 
             try {
-                pushClipboard(window, byteBuffer, bs);
+                pushClipboard(window, buffer, encoded);
             } finally {
-                MemoryUtil.memFree(byteBuffer);
+                MemoryUtil.memFree(buffer);
             }
         }
     }

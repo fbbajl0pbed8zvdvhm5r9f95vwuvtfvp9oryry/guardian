@@ -25,52 +25,52 @@ public abstract class Request<T extends Request<T>> {
     private static final String IS_SNAPSHOT_KEY = "Is-Prerelease";
     private static final String COOKIE_KEY = "Cookie";
 
-    public Request(String string, int i, int j) {
+    public Request(final String url, final int connectTimeout, final int readTimeout) {
         try {
-            this.url = string;
+            this.url = url;
             Proxy proxy = RealmsClientConfig.getProxy();
             if (proxy != null) {
-                this.connection = (HttpURLConnection)new URL(string).openConnection(proxy);
+                this.connection = (HttpURLConnection)new URL(url).openConnection(proxy);
             } else {
-                this.connection = (HttpURLConnection)new URL(string).openConnection();
+                this.connection = (HttpURLConnection)new URL(url).openConnection();
             }
 
-            this.connection.setConnectTimeout(i);
-            this.connection.setReadTimeout(j);
-        } catch (MalformedURLException malformedURLException) {
-            throw new RealmsHttpException(malformedURLException.getMessage(), malformedURLException);
-        } catch (IOException iOException) {
-            throw new RealmsHttpException(iOException.getMessage(), iOException);
+            this.connection.setConnectTimeout(connectTimeout);
+            this.connection.setReadTimeout(readTimeout);
+        } catch (MalformedURLException e) {
+            throw new RealmsHttpException(e.getMessage(), e);
+        } catch (IOException e) {
+            throw new RealmsHttpException(e.getMessage(), e);
         }
     }
 
-    public void cookie(String string, String string2) {
-        cookie(this.connection, string, string2);
+    public void cookie(final String key, final String value) {
+        cookie(this.connection, key, value);
     }
 
-    public static void cookie(HttpURLConnection httpURLConnection, String string, String string2) {
-        String string3 = httpURLConnection.getRequestProperty("Cookie");
-        if (string3 == null) {
-            httpURLConnection.setRequestProperty("Cookie", string + "=" + string2);
+    public static void cookie(final HttpURLConnection connection, final String key, final String value) {
+        String cookie = connection.getRequestProperty("Cookie");
+        if (cookie == null) {
+            connection.setRequestProperty("Cookie", key + "=" + value);
         } else {
-            httpURLConnection.setRequestProperty("Cookie", string3 + ";" + string + "=" + string2);
+            connection.setRequestProperty("Cookie", cookie + ";" + key + "=" + value);
         }
     }
 
-    public void addSnapshotHeader(boolean bl) {
-        this.connection.addRequestProperty("Is-Prerelease", String.valueOf(bl));
+    public void addSnapshotHeader(final boolean isSnapshot) {
+        this.connection.addRequestProperty("Is-Prerelease", String.valueOf(isSnapshot));
     }
 
     public int getRetryAfterHeader() {
         return getRetryAfterHeader(this.connection);
     }
 
-    public static int getRetryAfterHeader(HttpURLConnection httpURLConnection) {
-        String string = httpURLConnection.getHeaderField("Retry-After");
+    public static int getRetryAfterHeader(final HttpURLConnection connection) {
+        String pauseTime = connection.getHeaderField("Retry-After");
 
         try {
-            return Integer.valueOf(string);
-        } catch (Exception exception) {
+            return Integer.valueOf(pauseTime);
+        } catch (Exception ignored) {
             return 5;
         }
     }
@@ -79,62 +79,62 @@ public abstract class Request<T extends Request<T>> {
         try {
             this.connect();
             return this.connection.getResponseCode();
-        } catch (Exception exception) {
-            throw new RealmsHttpException(exception.getMessage(), exception);
+        } catch (Exception e) {
+            throw new RealmsHttpException(e.getMessage(), e);
         }
     }
 
     public String text() {
         try {
             this.connect();
-            String string;
+            String result;
             if (this.responseCode() >= 400) {
-                string = this.read(this.connection.getErrorStream());
+                result = this.read(this.connection.getErrorStream());
             } else {
-                string = this.read(this.connection.getInputStream());
+                result = this.read(this.connection.getInputStream());
             }
 
             this.dispose();
-            return string;
-        } catch (IOException iOException) {
-            throw new RealmsHttpException(iOException.getMessage(), iOException);
+            return result;
+        } catch (IOException e) {
+            throw new RealmsHttpException(e.getMessage(), e);
         }
     }
 
-    private String read(@Nullable InputStream inputStream) throws IOException {
-        if (inputStream == null) {
+    private String read(final @Nullable InputStream in) throws IOException {
+        if (in == null) {
             return "";
         }
 
-        InputStreamReader inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8);
-        StringBuilder stringBuilder = new StringBuilder();
+        InputStreamReader streamReader = new InputStreamReader(in, StandardCharsets.UTF_8);
+        StringBuilder sb = new StringBuilder();
 
-        for (int i = inputStreamReader.read(); i != -1; i = inputStreamReader.read()) {
-            stringBuilder.append((char)i);
+        for (int x = streamReader.read(); x != -1; x = streamReader.read()) {
+            sb.append((char)x);
         }
 
-        return stringBuilder.toString();
+        return sb.toString();
     }
 
     private void dispose() {
-        byte[] bs = new byte[1024];
+        byte[] bytes = new byte[1024];
 
         try {
-            InputStream inputStream = this.connection.getInputStream();
+            InputStream in = this.connection.getInputStream();
 
-            while (inputStream.read(bs) > 0) {
+            while (in.read(bytes) > 0) {
             }
 
-            inputStream.close();
+            in.close();
             return;
-        } catch (Exception exception) {
+        } catch (Exception ignore) {
             try {
-                InputStream inputStream2 = this.connection.getErrorStream();
-                if (inputStream2 != null) {
-                    while (inputStream2.read(bs) > 0) {
+                InputStream errorStream = this.connection.getErrorStream();
+                if (errorStream != null) {
+                    while (errorStream.read(bytes) > 0) {
                     }
 
-                    inputStream2.close();
+                    errorStream.close();
                     return;
                 }
             } catch (IOException var8) {
@@ -152,57 +152,57 @@ public abstract class Request<T extends Request<T>> {
             return (T)this;
         }
 
-        T request = this.doConnect();
+        T t = this.doConnect();
         this.connected = true;
-        return request;
+        return t;
     }
 
     protected abstract T doConnect();
 
-    public static Request<?> get(String string) {
-        return new Request.Get(string, 5000, 60000);
+    public static Request<?> get(final String url) {
+        return new Request.Get(url, 5000, 60000);
     }
 
-    public static Request<?> get(String string, int i, int j) {
-        return new Request.Get(string, i, j);
+    public static Request<?> get(final String url, final int connectTimeoutMillis, final int readTimeoutMillis) {
+        return new Request.Get(url, connectTimeoutMillis, readTimeoutMillis);
     }
 
-    public static Request<?> post(String string, String string2) {
-        return new Request.Post(string, string2, 5000, 60000);
+    public static Request<?> post(final String uri, final String content) {
+        return new Request.Post(uri, content, 5000, 60000);
     }
 
-    public static Request<?> post(String string, String string2, int i, int j) {
-        return new Request.Post(string, string2, i, j);
+    public static Request<?> post(final String uri, final String content, final int connectTimeoutMillis, final int readTimeoutMillis) {
+        return new Request.Post(uri, content, connectTimeoutMillis, readTimeoutMillis);
     }
 
-    public static Request<?> delete(String string) {
-        return new Request.Delete(string, 5000, 60000);
+    public static Request<?> delete(final String url) {
+        return new Request.Delete(url, 5000, 60000);
     }
 
-    public static Request<?> put(String string, String string2) {
-        return new Request.Put(string, string2, 5000, 60000);
+    public static Request<?> put(final String url, final String content) {
+        return new Request.Put(url, content, 5000, 60000);
     }
 
-    public static Request<?> put(String string, String string2, int i, int j) {
-        return new Request.Put(string, string2, i, j);
+    public static Request<?> put(final String url, final String content, final int connectTimeoutMillis, final int readTimeoutMillis) {
+        return new Request.Put(url, content, connectTimeoutMillis, readTimeoutMillis);
     }
 
-    public String getHeader(String string) {
-        return getHeader(this.connection, string);
+    public String getHeader(final String header) {
+        return getHeader(this.connection, header);
     }
 
-    public static String getHeader(HttpURLConnection httpURLConnection, String string) {
+    public static String getHeader(final HttpURLConnection connection, final String header) {
         try {
-            return httpURLConnection.getHeaderField(string);
-        } catch (Exception exception) {
+            return connection.getHeaderField(header);
+        } catch (Exception ignored) {
             return "";
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Delete extends Request<Request.Delete> {
-        public Delete(String string, int i, int j) {
-            super(string, i, j);
+        public Delete(final String uri, final int connectTimeout, final int readTimeout) {
+            super(uri, connectTimeout, readTimeout);
         }
 
         public Request.Delete doConnect() {
@@ -211,16 +211,16 @@ public abstract class Request<T extends Request<T>> {
                 this.connection.setRequestMethod("DELETE");
                 this.connection.connect();
                 return this;
-            } catch (Exception exception) {
-                throw new RealmsHttpException(exception.getMessage(), exception);
+            } catch (Exception e) {
+                throw new RealmsHttpException(e.getMessage(), e);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static class Get extends Request<Request.Get> {
-        public Get(String string, int i, int j) {
-            super(string, i, j);
+        public Get(final String uri, final int connectTimeout, final int readTimeout) {
+            super(uri, connectTimeout, readTimeout);
         }
 
         public Request.Get doConnect() {
@@ -230,8 +230,8 @@ public abstract class Request<T extends Request<T>> {
                 this.connection.setUseCaches(false);
                 this.connection.setRequestMethod("GET");
                 return this;
-            } catch (Exception exception) {
-                throw new RealmsHttpException(exception.getMessage(), exception);
+            } catch (Exception e) {
+                throw new RealmsHttpException(e.getMessage(), e);
             }
         }
     }
@@ -240,9 +240,9 @@ public abstract class Request<T extends Request<T>> {
     public static class Post extends Request<Request.Post> {
         private final String content;
 
-        public Post(String string, String string2, int i, int j) {
-            super(string, i, j);
-            this.content = string2;
+        public Post(final String uri, final String content, final int connectTimeout, final int readTimeout) {
+            super(uri, connectTimeout, readTimeout);
+            this.content = content;
         }
 
         public Request.Post doConnect() {
@@ -255,14 +255,14 @@ public abstract class Request<T extends Request<T>> {
                 this.connection.setDoOutput(true);
                 this.connection.setUseCaches(false);
                 this.connection.setRequestMethod("POST");
-                OutputStream outputStream = this.connection.getOutputStream();
-                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, "UTF-8");
-                outputStreamWriter.write(this.content);
-                outputStreamWriter.close();
-                outputStream.flush();
+                OutputStream out = this.connection.getOutputStream();
+                OutputStreamWriter writer = new OutputStreamWriter(out, "UTF-8");
+                writer.write(this.content);
+                writer.close();
+                out.flush();
                 return this;
-            } catch (Exception exception) {
-                throw new RealmsHttpException(exception.getMessage(), exception);
+            } catch (Exception e) {
+                throw new RealmsHttpException(e.getMessage(), e);
             }
         }
     }
@@ -271,9 +271,9 @@ public abstract class Request<T extends Request<T>> {
     public static class Put extends Request<Request.Put> {
         private final String content;
 
-        public Put(String string, String string2, int i, int j) {
-            super(string, i, j);
-            this.content = string2;
+        public Put(final String uri, final String content, final int connectTimeout, final int readTimeout) {
+            super(uri, connectTimeout, readTimeout);
+            this.content = content;
         }
 
         public Request.Put doConnect() {
@@ -285,14 +285,14 @@ public abstract class Request<T extends Request<T>> {
                 this.connection.setDoOutput(true);
                 this.connection.setDoInput(true);
                 this.connection.setRequestMethod("PUT");
-                OutputStream outputStream = this.connection.getOutputStream();
-                OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, "UTF-8");
-                outputStreamWriter.write(this.content);
-                outputStreamWriter.close();
-                outputStream.flush();
+                OutputStream out = this.connection.getOutputStream();
+                OutputStreamWriter writer = new OutputStreamWriter(out, "UTF-8");
+                writer.write(this.content);
+                writer.close();
+                out.flush();
                 return this;
-            } catch (Exception exception) {
-                throw new RealmsHttpException(exception.getMessage(), exception);
+            } catch (Exception e) {
+                throw new RealmsHttpException(e.getMessage(), e);
             }
         }
     }

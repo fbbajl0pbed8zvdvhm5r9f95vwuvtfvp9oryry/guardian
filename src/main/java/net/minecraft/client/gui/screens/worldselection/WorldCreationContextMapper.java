@@ -10,9 +10,7 @@ import net.minecraft.server.ReloadableServerResources;
 @Environment(EnvType.CLIENT)
 public interface WorldCreationContextMapper {
     WorldCreationContext apply(
-        ReloadableServerResources reloadableServerResources,
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess,
-        DataPackReloadCookie dataPackReloadCookie
+        final ReloadableServerResources managers, final LayeredRegistryAccess<RegistryLayer> registries, final DataPackReloadCookie cookie
     );
 }
 

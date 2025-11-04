@@ -30,15 +30,13 @@ public class PlayerSkinRenderCache {
         .expireAfterAccess(CACHE_DURATION)
         .build(
             new CacheLoader<ResolvableProfile, CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>>>() {
-                public CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>> load(ResolvableProfile resolvableProfile) {
-                    return resolvableProfile.resolveProfile(PlayerSkinRenderCache.this.profileResolver)
+                public CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>> load(final ResolvableProfile profile) {
+                    return profile.resolveProfile(PlayerSkinRenderCache.this.profileResolver)
                         .thenCompose(
-                            gameProfile -> PlayerSkinRenderCache.this.skinManager
-                                .get(gameProfile)
+                            resolvedProfile -> PlayerSkinRenderCache.this.skinManager
+                                .get(resolvedProfile)
                                 .thenApply(
-                                    optional -> optional.map(
-                                        playerSkin -> PlayerSkinRenderCache.this.new RenderInfo(gameProfile, playerSkin, resolvableProfile.skinPatch())
-                                    )
+                                    playerSkin -> playerSkin.map(skin -> PlayerSkinRenderCache.this.new RenderInfo(resolvedProfile, skin, profile.skinPatch()))
                                 )
                         );
                 }
@@ -47,43 +45,43 @@ public class PlayerSkinRenderCache {
     private final LoadingCache<ResolvableProfile, PlayerSkinRenderCache.RenderInfo> defaultSkinCache = CacheBuilder.newBuilder()
         .expireAfterAccess(CACHE_DURATION)
         .build(new CacheLoader<ResolvableProfile, PlayerSkinRenderCache.RenderInfo>() {
-            public PlayerSkinRenderCache.RenderInfo load(ResolvableProfile resolvableProfile) {
-                GameProfile gameProfile = resolvableProfile.partialProfile();
-                return PlayerSkinRenderCache.this.new RenderInfo(gameProfile, DefaultPlayerSkin.get(gameProfile), resolvableProfile.skinPatch());
+            public PlayerSkinRenderCache.RenderInfo load(final ResolvableProfile profile) {
+                GameProfile temporaryProfile = profile.partialProfile();
+                return PlayerSkinRenderCache.this.new RenderInfo(temporaryProfile, DefaultPlayerSkin.get(temporaryProfile), profile.skinPatch());
             }
         });
-    final TextureManager textureManager;
-    final SkinManager skinManager;
-    final ProfileResolver profileResolver;
+    private final TextureManager textureManager;
+    private final SkinManager skinManager;
+    private final ProfileResolver profileResolver;
 
-    public PlayerSkinRenderCache(TextureManager textureManager, SkinManager skinManager, ProfileResolver profileResolver) {
+    public PlayerSkinRenderCache(final TextureManager textureManager, final SkinManager skinManager, final ProfileResolver profileResolver) {
         this.textureManager = textureManager;
         this.skinManager = skinManager;
         this.profileResolver = profileResolver;
     }
 
-    public PlayerSkinRenderCache.RenderInfo getOrDefault(ResolvableProfile resolvableProfile) {
-        PlayerSkinRenderCache.RenderInfo renderInfo = this.lookup(resolvableProfile).getNow(Optional.empty()).orElse(null);
-        return renderInfo != null ? renderInfo : this.defaultSkinCache.getUnchecked(resolvableProfile);
+    public PlayerSkinRenderCache.RenderInfo getOrDefault(final ResolvableProfile profile) {
+        PlayerSkinRenderCache.RenderInfo result = this.lookup(profile).getNow(Optional.empty()).orElse(null);
+        return result != null ? result : this.defaultSkinCache.getUnchecked(profile);
     }
 
-    public Supplier<PlayerSkinRenderCache.RenderInfo> createLookup(ResolvableProfile resolvableProfile) {
-        PlayerSkinRenderCache.RenderInfo renderInfo = this.defaultSkinCache.getUnchecked(resolvableProfile);
-        CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>> completableFuture = this.renderInfoCache.getUnchecked(resolvableProfile);
-        Optional<PlayerSkinRenderCache.RenderInfo> optional = completableFuture.getNow(null);
-        if (optional != null) {
-            PlayerSkinRenderCache.RenderInfo renderInfo2 = optional.orElse(renderInfo);
-            return () -> renderInfo2;
+    public Supplier<PlayerSkinRenderCache.RenderInfo> createLookup(final ResolvableProfile profile) {
+        PlayerSkinRenderCache.RenderInfo defaultForProfile = this.defaultSkinCache.getUnchecked(profile);
+        CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>> future = this.renderInfoCache.getUnchecked(profile);
+        Optional<PlayerSkinRenderCache.RenderInfo> currentValue = future.getNow(null);
+        if (currentValue != null) {
+            PlayerSkinRenderCache.RenderInfo finalValue = currentValue.orElse(defaultForProfile);
+            return () -> finalValue;
         } else {
-            return () -> completableFuture.getNow(Optional.empty()).orElse(renderInfo);
+            return () -> future.getNow(Optional.empty()).orElse(defaultForProfile);
         }
     }
 
-    public CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>> lookup(ResolvableProfile resolvableProfile) {
-        return this.renderInfoCache.getUnchecked(resolvableProfile);
+    public CompletableFuture<Optional<PlayerSkinRenderCache.RenderInfo>> lookup(final ResolvableProfile profile) {
+        return this.renderInfoCache.getUnchecked(profile);
     }
 
-    static RenderType playerSkinRenderType(PlayerSkin playerSkin) {
+    private static RenderType playerSkinRenderType(final PlayerSkin playerSkin) {
         return SkullBlockRenderer.getPlayerSkinRenderType(playerSkin.body().texturePath());
     }
 
@@ -133,18 +131,16 @@ public class PlayerSkinRenderCache {
         }
 
         @Override
-        public boolean equals(Object object) {
-            return this == object
-                || object instanceof PlayerSkinRenderCache.RenderInfo renderInfo
-                    && this.gameProfile.equals(renderInfo.gameProfile)
-                    && this.playerSkin.equals(renderInfo.playerSkin);
+        public boolean equals(final Object o) {
+            return this == o
+                || o instanceof PlayerSkinRenderCache.RenderInfo that && this.gameProfile.equals(that.gameProfile) && this.playerSkin.equals(that.playerSkin);
         }
 
         @Override
         public int hashCode() {
-            int i = 1;
-            i = 31 * i + this.gameProfile.hashCode();
-            return 31 * i + this.playerSkin.hashCode();
+            int result = 1;
+            result = 31 * result + this.gameProfile.hashCode();
+            return 31 * result + this.playerSkin.hashCode();
         }
     }
 }

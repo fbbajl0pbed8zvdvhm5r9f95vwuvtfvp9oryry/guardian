@@ -39,8 +39,8 @@ public class MinecartTNT extends AbstractMinecart {
     private float explosionPowerBase = 4.0F;
     private float explosionSpeedFactor = 1.0F;
 
-    public MinecartTNT(EntityType<? extends MinecartTNT> entityType, Level level) {
-        super(entityType, level);
+    public MinecartTNT(final EntityType<? extends MinecartTNT> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -59,31 +59,31 @@ public class MinecartTNT extends AbstractMinecart {
         }
 
         if (this.horizontalCollision) {
-            double d = this.getDeltaMovement().horizontalDistanceSqr();
-            if (d >= 0.01F) {
-                this.explode(this.ignitionSource, d);
+            double speedSqr = this.getDeltaMovement().horizontalDistanceSqr();
+            if (speedSqr >= 0.01F) {
+                this.explode(this.ignitionSource, speedSqr);
             }
         }
     }
 
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
-        if (damageSource.getDirectEntity() instanceof AbstractArrow abstractArrow && abstractArrow.isOnFire()) {
-            DamageSource damageSource2 = this.damageSources().explosion(this, damageSource.getEntity());
-            this.explode(damageSource2, abstractArrow.getDeltaMovement().lengthSqr());
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        if (source.getDirectEntity() instanceof AbstractArrow projectile && projectile.isOnFire()) {
+            DamageSource damageSource = this.damageSources().explosion(this, source.getEntity());
+            this.explode(damageSource, projectile.getDeltaMovement().lengthSqr());
         }
 
-        return super.hurtServer(serverLevel, damageSource, f);
+        return super.hurtServer(level, source, damage);
     }
 
     @Override
-    public void destroy(ServerLevel serverLevel, DamageSource damageSource) {
-        double d = this.getDeltaMovement().horizontalDistanceSqr();
-        if (!damageSourceIgnitesTnt(damageSource) && !(d >= 0.01F)) {
-            this.destroy(serverLevel, this.getDropItem());
+    public void destroy(final ServerLevel level, final DamageSource source) {
+        double speedSqr = this.getDeltaMovement().horizontalDistanceSqr();
+        if (!damageSourceIgnitesTnt(source) && !(speedSqr >= 0.01F)) {
+            this.destroy(level, this.getDropItem());
         } else {
             if (this.fuse < 0) {
-                this.primeFuse(damageSource);
+                this.primeFuse(source);
                 this.fuse = this.random.nextInt(20) + this.random.nextInt(20);
             }
         }
@@ -99,18 +99,18 @@ public class MinecartTNT extends AbstractMinecart {
         return new ItemStack(Items.TNT_MINECART);
     }
 
-    protected void explode(@Nullable DamageSource damageSource, double d) {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            if (serverLevel.getGameRules().get(GameRules.TNT_EXPLODES)) {
-                double e = Math.min(Math.sqrt(d), 5.0);
-                serverLevel.explode(
+    protected void explode(final @Nullable DamageSource damageSource, final double speedSqr) {
+        if (this.level() instanceof ServerLevel level) {
+            if (level.getGameRules().get(GameRules.TNT_EXPLODES)) {
+                double speed = Math.min(Math.sqrt(speedSqr), 5.0);
+                level.explode(
                     this,
                     damageSource,
                     null,
                     this.getX(),
                     this.getY(),
                     this.getZ(),
-                    (float)(this.explosionPowerBase + this.explosionSpeedFactor * this.random.nextDouble() * 1.5 * e),
+                    (float)(this.explosionPowerBase + this.explosionSpeedFactor * this.random.nextDouble() * 1.5 * speed),
                     false,
                     Level.ExplosionInteraction.TNT
                 );
@@ -122,37 +122,37 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     @Override
-    public boolean causeFallDamage(double d, float f, DamageSource damageSource) {
-        if (d >= 3.0) {
-            double e = d / 10.0;
-            this.explode(this.ignitionSource, e * e);
+    public boolean causeFallDamage(final double fallDistance, final float damageModifier, final DamageSource damageSource) {
+        if (fallDistance >= 3.0) {
+            double power = fallDistance / 10.0;
+            this.explode(this.ignitionSource, power * power);
         }
 
-        return super.causeFallDamage(d, f, damageSource);
+        return super.causeFallDamage(fallDistance, damageModifier, damageSource);
     }
 
     @Override
-    public void activateMinecart(ServerLevel serverLevel, int i, int j, int k, boolean bl) {
-        if (bl && this.fuse < 0) {
+    public void activateMinecart(final ServerLevel level, final int xt, final int yt, final int zt, final boolean state) {
+        if (state && this.fuse < 0) {
             this.primeFuse(null);
         }
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 10) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 10) {
             this.primeFuse(null);
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
-    public void primeFuse(@Nullable DamageSource damageSource) {
+    public void primeFuse(final @Nullable DamageSource source) {
         if (!(this.level() instanceof ServerLevel serverLevel && !serverLevel.getGameRules().get(GameRules.TNT_EXPLODES))) {
             this.fuse = 80;
             if (!this.level().isClientSide()) {
-                if (damageSource != null && this.ignitionSource == null) {
-                    this.ignitionSource = this.damageSources().explosion(this, damageSource.getEntity());
+                if (source != null && this.ignitionSource == null) {
+                    this.ignitionSource = this.damageSources().explosion(this, source.getEntity());
                 }
 
                 this.level().broadcastEntityEvent(this, (byte)10);
@@ -173,50 +173,50 @@ public class MinecartTNT extends AbstractMinecart {
 
     @Override
     public float getBlockExplosionResistance(
-        Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, FluidState fluidState, float f
+        final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState block, final FluidState fluid, final float resistance
     ) {
-        return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !blockGetter.getBlockState(blockPos.above()).is(BlockTags.RAILS)
-            ? super.getBlockExplosionResistance(explosion, blockGetter, blockPos, blockState, fluidState, f)
+        return !this.isPrimed() || !block.is(BlockTags.RAILS) && !level.getBlockState(pos.above()).is(BlockTags.RAILS)
+            ? super.getBlockExplosionResistance(explosion, level, pos, block, fluid, resistance)
             : 0.0F;
     }
 
     @Override
-    public boolean shouldBlockExplode(Explosion explosion, BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, float f) {
-        return !this.isPrimed() || !blockState.is(BlockTags.RAILS) && !blockGetter.getBlockState(blockPos.above()).is(BlockTags.RAILS)
-            ? super.shouldBlockExplode(explosion, blockGetter, blockPos, blockState, f)
+    public boolean shouldBlockExplode(final Explosion explosion, final BlockGetter level, final BlockPos pos, final BlockState state, final float power) {
+        return !this.isPrimed() || !state.is(BlockTags.RAILS) && !level.getBlockState(pos.above()).is(BlockTags.RAILS)
+            ? super.shouldBlockExplode(explosion, level, pos, state, power)
             : false;
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.fuse = valueInput.getIntOr("fuse", -1);
-        this.explosionPowerBase = Mth.clamp(valueInput.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
-        this.explosionSpeedFactor = Mth.clamp(valueInput.getFloatOr("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.fuse = input.getIntOr("fuse", -1);
+        this.explosionPowerBase = Mth.clamp(input.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.explosionSpeedFactor = Mth.clamp(input.getFloatOr("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("fuse", this.fuse);
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("fuse", this.fuse);
         if (this.explosionPowerBase != 4.0F) {
-            valueOutput.putFloat("explosion_power", this.explosionPowerBase);
+            output.putFloat("explosion_power", this.explosionPowerBase);
         }
 
         if (this.explosionSpeedFactor != 1.0F) {
-            valueOutput.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
+            output.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
         }
     }
 
     @Override
-    boolean shouldSourceDestroy(DamageSource damageSource) {
-        return damageSourceIgnitesTnt(damageSource);
+    boolean shouldSourceDestroy(final DamageSource source) {
+        return damageSourceIgnitesTnt(source);
     }
 
-    private static boolean damageSourceIgnitesTnt(DamageSource damageSource) {
-        return damageSource.getDirectEntity() instanceof Projectile projectile
+    private static boolean damageSourceIgnitesTnt(final DamageSource source) {
+        return source.getDirectEntity() instanceof Projectile projectile
             ? projectile.isOnFire()
-            : damageSource.is(DamageTypeTags.IS_FIRE) || damageSource.is(DamageTypeTags.IS_EXPLOSION);
+            : source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_EXPLOSION);
     }
 }
 

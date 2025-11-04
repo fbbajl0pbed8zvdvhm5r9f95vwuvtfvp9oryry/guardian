@@ -19,18 +19,18 @@ import net.minecraft.network.protocol.status.StatusProtocols;
 public class PacketReport implements DataProvider {
     private final PackOutput output;
 
-    public PacketReport(PackOutput packOutput) {
-        this.output = packOutput;
+    public PacketReport(final PackOutput output) {
+        this.output = output;
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(final CachedOutput cache) {
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("packets.json");
-        return DataProvider.saveStable(cachedOutput, this.serializePackets(), path);
+        return DataProvider.saveStable(cache, this.serializePackets(), path);
     }
 
     private JsonElement serializePackets() {
-        JsonObject jsonObject = new JsonObject();
+        JsonObject protocols = new JsonObject();
         Stream.of(
                 HandshakeProtocols.SERVERBOUND_TEMPLATE,
                 StatusProtocols.CLIENTBOUND_TEMPLATE,
@@ -44,20 +44,20 @@ public class PacketReport implements DataProvider {
             )
             .map(ProtocolInfo.DetailsProvider::details)
             .collect(Collectors.groupingBy(ProtocolInfo.Details::id))
-            .forEach((connectionProtocol, list) -> {
-                JsonObject jsonObject2 = new JsonObject();
-                jsonObject.add(connectionProtocol.id(), jsonObject2);
-                list.forEach(details -> {
-                    JsonObject jsonObject2x = new JsonObject();
-                    jsonObject2.add(details.flow().id(), jsonObject2x);
-                    details.listPackets((packetType, i) -> {
-                        JsonObject jsonObject2xx = new JsonObject();
-                        jsonObject2xx.addProperty("protocol_id", i);
-                        jsonObject2x.add(packetType.id().toString(), jsonObject2xx);
+            .forEach((protocolId, flows) -> {
+                JsonObject protocolData = new JsonObject();
+                protocols.add(protocolId.id(), protocolData);
+                flows.forEach(flow -> {
+                    JsonObject protocolFlowData = new JsonObject();
+                    protocolData.add(flow.flow().id(), protocolFlowData);
+                    flow.listPackets((type, networkId) -> {
+                        JsonObject packetInfo = new JsonObject();
+                        packetInfo.addProperty("protocol_id", networkId);
+                        protocolFlowData.add(type.id().toString(), packetInfo);
                     });
                 });
             });
-        return jsonObject;
+        return protocols;
     }
 
     @Override

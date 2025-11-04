@@ -24,10 +24,10 @@ public class ManageServerScreen extends Screen {
     private EditBox nameEdit;
     private final Screen lastScreen;
 
-    public ManageServerScreen(Screen screen, Component component, BooleanConsumer booleanConsumer, ServerData serverData) {
-        super(component);
-        this.lastScreen = screen;
-        this.callback = booleanConsumer;
+    public ManageServerScreen(final Screen lastScreen, final Component title, final BooleanConsumer callback, final ServerData serverData) {
+        super(title);
+        this.lastScreen = lastScreen;
+        this.callback = callback;
         this.serverData = serverData;
     }
 
@@ -36,12 +36,12 @@ public class ManageServerScreen extends Screen {
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 66, 200, 20, NAME_LABEL);
         this.nameEdit.setValue(this.serverData.name);
         this.nameEdit.setHint(DEFAULT_SERVER_NAME);
-        this.nameEdit.setResponder(string -> this.updateAddButtonStatus());
+        this.nameEdit.setResponder(v -> this.updateAddButtonStatus());
         this.addWidget(this.nameEdit);
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 106, 200, 20, IP_LABEL);
         this.ipEdit.setMaxLength(128);
         this.ipEdit.setValue(this.serverData.ip);
-        this.ipEdit.setResponder(string -> this.updateAddButtonStatus());
+        this.ipEdit.setResponder(v -> this.updateAddButtonStatus());
         this.addWidget(this.ipEdit);
         this.addRenderableWidget(
             CycleButton.builder(ServerData.ServerPackStatus::getName, this.serverData.getResourcePackStatus())
@@ -52,7 +52,7 @@ public class ManageServerScreen extends Screen {
                     200,
                     20,
                     Component.translatable("manageServer.resourcePack"),
-                    (cycleButton, serverPackStatus) -> this.serverData.setResourcePackStatus(serverPackStatus)
+                    (button, value) -> this.serverData.setResourcePackStatus(value)
                 )
         );
         this.addButton = this.addRenderableWidget(
@@ -72,17 +72,17 @@ public class ManageServerScreen extends Screen {
     }
 
     @Override
-    public void resize(int i, int j) {
-        String string = this.ipEdit.getValue();
-        String string2 = this.nameEdit.getValue();
-        this.init(i, j);
-        this.ipEdit.setValue(string);
-        this.nameEdit.setValue(string2);
+    public void resize(final int width, final int height) {
+        String oldIpEdit = this.ipEdit.getValue();
+        String oldNameEdit = this.nameEdit.getValue();
+        this.init(width, height);
+        this.ipEdit.setValue(oldIpEdit);
+        this.nameEdit.setValue(oldNameEdit);
     }
 
     private void onAdd() {
-        String string = this.nameEdit.getValue();
-        this.serverData.name = string.isEmpty() ? DEFAULT_SERVER_NAME.getString() : string;
+        String name = this.nameEdit.getValue();
+        this.serverData.name = name.isEmpty() ? DEFAULT_SERVER_NAME.getString() : name;
         this.serverData.ip = this.ipEdit.getValue();
         this.callback.accept(true);
     }
@@ -97,13 +97,13 @@ public class ManageServerScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
-        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 100 + 1, 53, -6250336);
-        guiGraphics.drawString(this.font, IP_LABEL, this.width / 2 - 100 + 1, 94, -6250336);
-        this.nameEdit.render(guiGraphics, i, j, f);
-        this.ipEdit.render(guiGraphics, i, j, f);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
+        graphics.drawString(this.font, NAME_LABEL, this.width / 2 - 100 + 1, 53, -6250336);
+        graphics.drawString(this.font, IP_LABEL, this.width / 2 - 100 + 1, 94, -6250336);
+        this.nameEdit.render(graphics, mouseX, mouseY, a);
+        this.ipEdit.render(graphics, mouseX, mouseY, a);
     }
 }
 

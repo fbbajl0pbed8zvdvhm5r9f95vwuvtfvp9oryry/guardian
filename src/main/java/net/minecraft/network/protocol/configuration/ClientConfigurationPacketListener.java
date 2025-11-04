@@ -9,16 +9,16 @@ public interface ClientConfigurationPacketListener extends ClientCommonPacketLis
         return ConnectionProtocol.CONFIGURATION;
     }
 
-    void handleCodeOfConduct(ClientboundCodeOfConductPacket clientboundCodeOfConductPacket);
+    void handleCodeOfConduct(ClientboundCodeOfConductPacket packet);
 
-    void handleConfigurationFinished(ClientboundFinishConfigurationPacket clientboundFinishConfigurationPacket);
+    void handleConfigurationFinished(ClientboundFinishConfigurationPacket packet);
 
-    void handleRegistryData(ClientboundRegistryDataPacket clientboundRegistryDataPacket);
+    void handleRegistryData(ClientboundRegistryDataPacket packet);
 
-    void handleEnabledFeatures(ClientboundUpdateEnabledFeaturesPacket clientboundUpdateEnabledFeaturesPacket);
+    void handleEnabledFeatures(ClientboundUpdateEnabledFeaturesPacket packet);
 
-    void handleSelectKnownPacks(ClientboundSelectKnownPacks clientboundSelectKnownPacks);
+    void handleSelectKnownPacks(ClientboundSelectKnownPacks packet);
 
-    void handleResetChat(ClientboundResetChatPacket clientboundResetChatPacket);
+    void handleResetChat(ClientboundResetChatPacket packet);
 }
 

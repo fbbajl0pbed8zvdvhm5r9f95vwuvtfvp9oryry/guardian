@@ -3,16 +3,16 @@ package net.minecraft.gametest.framework;
 public class GlobalTestReporter {
     private static TestReporter DELEGATE = new LogTestReporter();
 
-    public static void replaceWith(TestReporter testReporter) {
+    public static void replaceWith(final TestReporter testReporter) {
         DELEGATE = testReporter;
     }
 
-    public static void onTestFailed(GameTestInfo gameTestInfo) {
-        DELEGATE.onTestFailed(gameTestInfo);
+    public static void onTestFailed(final GameTestInfo testInfo) {
+        DELEGATE.onTestFailed(testInfo);
     }
 
-    public static void onTestSuccess(GameTestInfo gameTestInfo) {
-        DELEGATE.onTestSuccess(gameTestInfo);
+    public static void onTestSuccess(final GameTestInfo testInfo) {
+        DELEGATE.onTestSuccess(testInfo);
     }
 
     public static void finish() {

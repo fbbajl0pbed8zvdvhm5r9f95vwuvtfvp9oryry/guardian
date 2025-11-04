@@ -11,43 +11,45 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.projectile.DragonFireball;
 
 @Environment(EnvType.CLIENT)
 public class DragonFireballRenderer extends EntityRenderer<DragonFireball, EntityRenderState> {
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/enderdragon/dragon_fireball.png");
+    private static final Identifier TEXTURE_LOCATION = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon_fireball.png");
     private static final RenderType RENDER_TYPE = RenderTypes.entityCutoutNoCull(TEXTURE_LOCATION);
 
-    public DragonFireballRenderer(EntityRendererProvider.Context context) {
+    public DragonFireballRenderer(final EntityRendererProvider.Context context) {
         super(context);
     }
 
-    protected int getBlockLightLevel(DragonFireball dragonFireball, BlockPos blockPos) {
+    protected int getBlockLightLevel(final DragonFireball entity, final BlockPos blockPos) {
         return 15;
     }
 
     @Override
-    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(final EntityRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera) {
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
-        poseStack.mulPose(cameraRenderState.orientation);
-        submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
-            vertex(vertexConsumer, pose, entityRenderState.lightCoords, 0.0F, 0, 0, 1);
-            vertex(vertexConsumer, pose, entityRenderState.lightCoords, 1.0F, 0, 1, 1);
-            vertex(vertexConsumer, pose, entityRenderState.lightCoords, 1.0F, 1, 1, 0);
-            vertex(vertexConsumer, pose, entityRenderState.lightCoords, 0.0F, 1, 0, 0);
+        poseStack.mulPose(camera.orientation);
+        submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, buffer) -> {
+            vertex(buffer, pose, state.lightCoords, 0.0F, 0, 0, 1);
+            vertex(buffer, pose, state.lightCoords, 1.0F, 0, 1, 1);
+            vertex(buffer, pose, state.lightCoords, 1.0F, 1, 1, 0);
+            vertex(buffer, pose, state.lightCoords, 0.0F, 1, 0, 0);
         });
         poseStack.popPose();
-        super.submit(entityRenderState, poseStack, submitNodeCollector, cameraRenderState);
+        super.submit(state, poseStack, submitNodeCollector, camera);
     }
 
-    private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, int i, float f, int j, int k, int l) {
-        vertexConsumer.addVertex(pose, f - 0.5F, j - 0.25F, 0.0F)
+    private static void vertex(
+        final VertexConsumer builder, final PoseStack.Pose pose, final int lightCoords, final float x, final int y, final int u, final int v
+    ) {
+        builder.addVertex(pose, x - 0.5F, y - 0.25F, 0.0F)
             .setColor(-1)
-            .setUv(k, l)
+            .setUv(u, v)
             .setOverlay(OverlayTexture.NO_OVERLAY)
-            .setLight(i)
+            .setLight(lightCoords)
             .setNormal(pose, 0.0F, 1.0F, 0.0F);
     }
 

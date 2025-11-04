@@ -22,31 +22,31 @@ public record HashedPatchMap(Map<DataComponentType<?>, Integer> addedComponents,
         HashedPatchMap::new
     );
 
-    public static HashedPatchMap create(DataComponentPatch dataComponentPatch, HashedPatchMap.HashGenerator hashGenerator) {
-        DataComponentPatch.SplitResult splitResult = dataComponentPatch.split();
-        Map<DataComponentType<?>, Integer> map = new IdentityHashMap<>(splitResult.added().size());
-        splitResult.added().forEach(typedDataComponent -> map.put(typedDataComponent.type(), hashGenerator.apply((TypedDataComponent<?>)typedDataComponent)));
-        return new HashedPatchMap(map, splitResult.removed());
+    public static HashedPatchMap create(final DataComponentPatch patch, final HashedPatchMap.HashGenerator hasher) {
+        DataComponentPatch.SplitResult split = patch.split();
+        Map<DataComponentType<?>, Integer> setComponentHashes = new IdentityHashMap<>(split.added().size());
+        split.added().forEach(e -> setComponentHashes.put(e.type(), hasher.apply((TypedDataComponent<?>)e)));
+        return new HashedPatchMap(setComponentHashes, split.removed());
     }
 
-    public boolean matches(DataComponentPatch dataComponentPatch, HashedPatchMap.HashGenerator hashGenerator) {
-        DataComponentPatch.SplitResult splitResult = dataComponentPatch.split();
-        if (!splitResult.removed().equals(this.removedComponents)) {
+    public boolean matches(final DataComponentPatch patch, final HashedPatchMap.HashGenerator hasher) {
+        DataComponentPatch.SplitResult split = patch.split();
+        if (!split.removed().equals(this.removedComponents)) {
             return false;
         }
 
-        if (this.addedComponents.size() != splitResult.added().size()) {
+        if (this.addedComponents.size() != split.added().size()) {
             return false;
         }
 
-        for (TypedDataComponent<?> typedDataComponent : splitResult.added()) {
-            Integer integer = this.addedComponents.get(typedDataComponent.type());
-            if (integer == null) {
+        for (TypedDataComponent<?> typedDataComponent : split.added()) {
+            Integer expectedHash = this.addedComponents.get(typedDataComponent.type());
+            if (expectedHash == null) {
                 return false;
             }
 
-            Integer integer2 = hashGenerator.apply(typedDataComponent);
-            if (!integer2.equals(integer)) {
+            Integer actualHash = hasher.apply(typedDataComponent);
+            if (!actualHash.equals(expectedHash)) {
                 return false;
             }
         }

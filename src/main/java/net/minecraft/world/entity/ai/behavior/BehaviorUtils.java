@@ -28,136 +28,147 @@ public class BehaviorUtils {
     private BehaviorUtils() {
     }
 
-    public static void lockGazeAndWalkToEachOther(LivingEntity livingEntity, LivingEntity livingEntity2, float f, int i) {
-        lookAtEachOther(livingEntity, livingEntity2);
-        setWalkAndLookTargetMemoriesToEachOther(livingEntity, livingEntity2, f, i);
+    public static void lockGazeAndWalkToEachOther(
+        final LivingEntity entity1, final LivingEntity entity2, final float speedModifier, final int closeEnoughDistance
+    ) {
+        lookAtEachOther(entity1, entity2);
+        setWalkAndLookTargetMemoriesToEachOther(entity1, entity2, speedModifier, closeEnoughDistance);
     }
 
-    public static boolean entityIsVisible(Brain<?> brain, LivingEntity livingEntity) {
-        Optional<NearestVisibleLivingEntities> optional = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
-        return optional.isPresent() && optional.get().contains(livingEntity);
+    public static boolean entityIsVisible(final Brain<?> brain, final LivingEntity targetEntity) {
+        Optional<NearestVisibleLivingEntities> visibleEntities = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
+        return visibleEntities.isPresent() && visibleEntities.get().contains(targetEntity);
     }
 
-    public static boolean targetIsValid(Brain<?> brain, MemoryModuleType<? extends LivingEntity> memoryModuleType, EntityType<?> entityType) {
-        return targetIsValid(brain, memoryModuleType, livingEntity -> livingEntity.getType() == entityType);
+    public static boolean targetIsValid(final Brain<?> brain, final MemoryModuleType<? extends LivingEntity> memory, final EntityType<?> targetType) {
+        return targetIsValid(brain, memory, entity -> entity.getType() == targetType);
     }
 
-    private static boolean targetIsValid(Brain<?> brain, MemoryModuleType<? extends LivingEntity> memoryModuleType, Predicate<LivingEntity> predicate) {
-        return brain.getMemory(memoryModuleType)
-            .filter(predicate)
-            .filter(LivingEntity::isAlive)
-            .filter(livingEntity -> entityIsVisible(brain, livingEntity))
-            .isPresent();
+    private static boolean targetIsValid(
+        final Brain<?> brain, final MemoryModuleType<? extends LivingEntity> memory, final Predicate<LivingEntity> targetPredicate
+    ) {
+        return brain.getMemory(memory).filter(targetPredicate).filter(LivingEntity::isAlive).filter(entity -> entityIsVisible(brain, entity)).isPresent();
     }
 
-    private static void lookAtEachOther(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        lookAtEntity(livingEntity, livingEntity2);
-        lookAtEntity(livingEntity2, livingEntity);
+    private static void lookAtEachOther(final LivingEntity entity1, final LivingEntity entity2) {
+        lookAtEntity(entity1, entity2);
+        lookAtEntity(entity2, entity1);
     }
 
-    public static void lookAtEntity(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        livingEntity.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(livingEntity2, true));
+    public static void lookAtEntity(final LivingEntity looker, final LivingEntity targetEntity) {
+        looker.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(targetEntity, true));
     }
 
-    private static void setWalkAndLookTargetMemoriesToEachOther(LivingEntity livingEntity, LivingEntity livingEntity2, float f, int i) {
-        setWalkAndLookTargetMemories(livingEntity, livingEntity2, f, i);
-        setWalkAndLookTargetMemories(livingEntity2, livingEntity, f, i);
+    private static void setWalkAndLookTargetMemoriesToEachOther(
+        final LivingEntity entity1, final LivingEntity entity2, final float speedModifier, final int closeEnoughDistance
+    ) {
+        setWalkAndLookTargetMemories(entity1, entity2, speedModifier, closeEnoughDistance);
+        setWalkAndLookTargetMemories(entity2, entity1, speedModifier, closeEnoughDistance);
     }
 
-    public static void setWalkAndLookTargetMemories(LivingEntity livingEntity, Entity entity, float f, int i) {
-        setWalkAndLookTargetMemories(livingEntity, new EntityTracker(entity, true), f, i);
+    public static void setWalkAndLookTargetMemories(
+        final LivingEntity walker, final Entity targetEntity, final float speedModifier, final int closeEnoughDistance
+    ) {
+        setWalkAndLookTargetMemories(walker, new EntityTracker(targetEntity, true), speedModifier, closeEnoughDistance);
     }
 
-    public static void setWalkAndLookTargetMemories(LivingEntity livingEntity, BlockPos blockPos, float f, int i) {
-        setWalkAndLookTargetMemories(livingEntity, new BlockPosTracker(blockPos), f, i);
+    public static void setWalkAndLookTargetMemories(
+        final LivingEntity walker, final BlockPos targetPos, final float speedModifier, final int closeEnoughDistance
+    ) {
+        setWalkAndLookTargetMemories(walker, new BlockPosTracker(targetPos), speedModifier, closeEnoughDistance);
     }
 
-    public static void setWalkAndLookTargetMemories(LivingEntity livingEntity, PositionTracker positionTracker, float f, int i) {
-        WalkTarget walkTarget = new WalkTarget(positionTracker, f, i);
-        livingEntity.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, positionTracker);
-        livingEntity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, walkTarget);
+    public static void setWalkAndLookTargetMemories(
+        final LivingEntity walker, final PositionTracker target, final float speedModifier, final int closeEnoughDistance
+    ) {
+        WalkTarget walkTarget = new WalkTarget(target, speedModifier, closeEnoughDistance);
+        walker.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, target);
+        walker.getBrain().setMemory(MemoryModuleType.WALK_TARGET, walkTarget);
     }
 
-    public static void throwItem(LivingEntity livingEntity, ItemStack itemStack, Vec3 vec3) {
-        Vec3 vec32 = new Vec3(0.3F, 0.3F, 0.3F);
-        throwItem(livingEntity, itemStack, vec3, vec32, 0.3F);
+    public static void throwItem(final LivingEntity thrower, final ItemStack item, final Vec3 targetPos) {
+        Vec3 throwVelocity = new Vec3(0.3F, 0.3F, 0.3F);
+        throwItem(thrower, item, targetPos, throwVelocity, 0.3F);
     }
 
-    public static void throwItem(LivingEntity livingEntity, ItemStack itemStack, Vec3 vec3, Vec3 vec32, float f) {
-        double d = livingEntity.getEyeY() - f;
-        ItemEntity itemEntity = new ItemEntity(livingEntity.level(), livingEntity.getX(), d, livingEntity.getZ(), itemStack);
-        itemEntity.setThrower(livingEntity);
-        Vec3 vec33 = vec3.subtract(livingEntity.position());
-        vec33 = vec33.normalize().multiply(vec32.x, vec32.y, vec32.z);
-        itemEntity.setDeltaMovement(vec33);
+    public static void throwItem(
+        final LivingEntity thrower, final ItemStack item, final Vec3 targetPos, final Vec3 throwVelocity, final float handYDistanceFromEye
+    ) {
+        double yHandPos = thrower.getEyeY() - handYDistanceFromEye;
+        ItemEntity itemEntity = new ItemEntity(thrower.level(), thrower.getX(), yHandPos, thrower.getZ(), item);
+        itemEntity.setThrower(thrower);
+        Vec3 throwVector = targetPos.subtract(thrower.position());
+        throwVector = throwVector.normalize().multiply(throwVelocity.x, throwVelocity.y, throwVelocity.z);
+        itemEntity.setDeltaMovement(throwVector);
         itemEntity.setDefaultPickUpDelay();
-        livingEntity.level().addFreshEntity(itemEntity);
+        thrower.level().addFreshEntity(itemEntity);
     }
 
-    public static SectionPos findSectionClosestToVillage(ServerLevel serverLevel, SectionPos sectionPos, int i) {
-        int j = serverLevel.sectionsToVillage(sectionPos);
-        return SectionPos.cube(sectionPos, i)
-            .filter(sectionPosx -> serverLevel.sectionsToVillage(sectionPosx) < j)
-            .min(Comparator.comparingInt(serverLevel::sectionsToVillage))
-            .orElse(sectionPos);
+    public static SectionPos findSectionClosestToVillage(final ServerLevel level, final SectionPos center, final int radius) {
+        int distToVillage = level.sectionsToVillage(center);
+        return SectionPos.cube(center, radius)
+            .filter(s -> level.sectionsToVillage(s) < distToVillage)
+            .min(Comparator.comparingInt(level::sectionsToVillage))
+            .orElse(center);
     }
 
-    public static boolean isWithinAttackRange(Mob mob, LivingEntity livingEntity, int i) {
-        if (mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem projectileWeaponItem && mob.canFireProjectileWeapon(projectileWeaponItem)) {
-            int j = projectileWeaponItem.getDefaultProjectileRange() - i;
-            return mob.closerThan(livingEntity, j);
+    public static boolean isWithinAttackRange(final Mob body, final LivingEntity target, final int projectileAttackRangeMargin) {
+        if (body.getMainHandItem().getItem() instanceof ProjectileWeaponItem weapon && body.canFireProjectileWeapon(weapon)) {
+            int maxAllowedDistance = weapon.getDefaultProjectileRange() - projectileAttackRangeMargin;
+            return body.closerThan(target, maxAllowedDistance);
         } else {
-            return mob.isWithinMeleeAttackRange(livingEntity);
+            return body.isWithinMeleeAttackRange(target);
         }
     }
 
-    public static boolean isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(LivingEntity livingEntity, LivingEntity livingEntity2, double d) {
-        Optional<LivingEntity> optional = livingEntity.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
-        if (optional.isEmpty()) {
+    public static boolean isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(
+        final LivingEntity body, final LivingEntity otherTarget, final double howMuchFurtherAway
+    ) {
+        Optional<LivingEntity> currentTarget = body.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
+        if (currentTarget.isEmpty()) {
             return false;
         }
 
-        double e = livingEntity.distanceToSqr(optional.get().position());
-        double f = livingEntity.distanceToSqr(livingEntity2.position());
-        return f > e + d * d;
+        double distSqrToCurrentTarget = body.distanceToSqr(currentTarget.get().position());
+        double distSqrToOtherTarget = body.distanceToSqr(otherTarget.position());
+        return distSqrToOtherTarget > distSqrToCurrentTarget + howMuchFurtherAway * howMuchFurtherAway;
     }
 
-    public static boolean canSee(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        Brain<?> brain = livingEntity.getBrain();
+    public static boolean canSee(final LivingEntity body, final LivingEntity target) {
+        Brain<?> brain = body.getBrain();
         return !brain.hasMemoryValue(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
             ? false
-            : brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get().contains(livingEntity2);
+            : brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get().contains(target);
     }
 
-    public static LivingEntity getNearestTarget(LivingEntity livingEntity, Optional<LivingEntity> optional, LivingEntity livingEntity2) {
-        return optional.isEmpty() ? livingEntity2 : getTargetNearestMe(livingEntity, optional.get(), livingEntity2);
+    public static LivingEntity getNearestTarget(final LivingEntity body, final Optional<LivingEntity> target1, final LivingEntity target2) {
+        return target1.isEmpty() ? target2 : getTargetNearestMe(body, target1.get(), target2);
     }
 
-    public static LivingEntity getTargetNearestMe(LivingEntity livingEntity, LivingEntity livingEntity2, LivingEntity livingEntity3) {
-        Vec3 vec3 = livingEntity2.position();
-        Vec3 vec32 = livingEntity3.position();
-        return livingEntity.distanceToSqr(vec3) < livingEntity.distanceToSqr(vec32) ? livingEntity2 : livingEntity3;
+    public static LivingEntity getTargetNearestMe(final LivingEntity body, final LivingEntity target1, final LivingEntity target2) {
+        Vec3 pos1 = target1.position();
+        Vec3 pos2 = target2.position();
+        return body.distanceToSqr(pos1) < body.distanceToSqr(pos2) ? target1 : target2;
     }
 
-    public static Optional<LivingEntity> getLivingEntityFromUUIDMemory(LivingEntity livingEntity, MemoryModuleType<UUID> memoryModuleType) {
-        Optional<UUID> optional = livingEntity.getBrain().getMemory(memoryModuleType);
-        return optional.<Entity>map(uUID -> livingEntity.level().getEntity(uUID))
-            .map(entity -> entity instanceof LivingEntity livingEntityx ? livingEntityx : null);
+    public static Optional<LivingEntity> getLivingEntityFromUUIDMemory(final LivingEntity body, final MemoryModuleType<UUID> memoryType) {
+        Optional<UUID> uuidMemory = body.getBrain().getMemory(memoryType);
+        return uuidMemory.<Entity>map(uuid -> body.level().getEntity(uuid)).map(entity -> entity instanceof LivingEntity livingEntity ? livingEntity : null);
     }
 
-    public static @Nullable Vec3 getRandomSwimmablePos(PathfinderMob pathfinderMob, int i, int j) {
-        Vec3 vec3 = DefaultRandomPos.getPos(pathfinderMob, i, j);
-        int k = 0;
+    public static @Nullable Vec3 getRandomSwimmablePos(final PathfinderMob body, final int maxHorizontalDistance, final int maxVerticalDistance) {
+        Vec3 targetPos = DefaultRandomPos.getPos(body, maxHorizontalDistance, maxVerticalDistance);
+        int count = 0;
 
-        while (vec3 != null && !pathfinderMob.level().getBlockState(BlockPos.containing(vec3)).isPathfindable(PathComputationType.WATER) && k++ < 10) {
-            vec3 = DefaultRandomPos.getPos(pathfinderMob, i, j);
+        while (targetPos != null && !body.level().getBlockState(BlockPos.containing(targetPos)).isPathfindable(PathComputationType.WATER) && count++ < 10) {
+            targetPos = DefaultRandomPos.getPos(body, maxHorizontalDistance, maxVerticalDistance);
         }
 
-        return vec3;
+        return targetPos;
     }
 
-    public static boolean isBreeding(LivingEntity livingEntity) {
-        return livingEntity.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET);
+    public static boolean isBreeding(final LivingEntity body) {
+        return body.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET);
     }
 }
 

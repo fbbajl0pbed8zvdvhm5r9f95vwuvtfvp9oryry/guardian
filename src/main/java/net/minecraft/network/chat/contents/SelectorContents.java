@@ -18,11 +18,11 @@ import org.jspecify.annotations.Nullable;
 
 public record SelectorContents(SelectorPattern selector, Optional<Component> separator) implements ComponentContents {
     public static final MapCodec<SelectorContents> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 SelectorPattern.CODEC.fieldOf("selector").forGetter(SelectorContents::selector),
                 ComponentSerialization.CODEC.optionalFieldOf("separator").forGetter(SelectorContents::separator)
             )
-            .apply(instance, SelectorContents::new)
+            .apply(i, SelectorContents::new)
     );
 
     @Override
@@ -31,23 +31,23 @@ public record SelectorContents(SelectorPattern selector, Optional<Component> sep
     }
 
     @Override
-    public MutableComponent resolve(@Nullable CommandSourceStack commandSourceStack, @Nullable Entity entity, int i) throws CommandSyntaxException {
-        if (commandSourceStack == null) {
+    public MutableComponent resolve(final @Nullable CommandSourceStack source, final @Nullable Entity entity, final int recursionDepth) throws CommandSyntaxException {
+        if (source == null) {
             return Component.empty();
         }
 
-        Optional<? extends Component> optional = ComponentUtils.updateForEntity(commandSourceStack, this.separator, entity, i);
-        return ComponentUtils.formatList(this.selector.resolved().findEntities(commandSourceStack), optional, Entity::getDisplayName);
+        Optional<? extends Component> resolvedSeparator = ComponentUtils.updateForEntity(source, this.separator, entity, recursionDepth);
+        return ComponentUtils.formatList(this.selector.resolved().findEntities(source), resolvedSeparator, Entity::getDisplayName);
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> styledContentConsumer, Style style) {
-        return styledContentConsumer.accept(style, this.selector.pattern());
+    public <T> Optional<T> visit(final FormattedText.StyledContentConsumer<T> output, final Style currentStyle) {
+        return output.accept(currentStyle, this.selector.pattern());
     }
 
     @Override
-    public <T> Optional<T> visit(FormattedText.ContentConsumer<T> contentConsumer) {
-        return contentConsumer.accept(this.selector.pattern());
+    public <T> Optional<T> visit(final FormattedText.ContentConsumer<T> output) {
+        return output.accept(this.selector.pattern());
     }
 
     @Override

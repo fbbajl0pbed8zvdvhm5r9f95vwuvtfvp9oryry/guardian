@@ -18,9 +18,9 @@ import net.minecraft.client.resources.model.MaterialSet;
 public class GuiSignRenderer extends PictureInPictureRenderer<GuiSignRenderState> {
     private final MaterialSet materials;
 
-    public GuiSignRenderer(MultiBufferSource.BufferSource bufferSource, MaterialSet materialSet) {
+    public GuiSignRenderer(final MultiBufferSource.BufferSource bufferSource, final MaterialSet materials) {
         super(bufferSource);
-        this.materials = materialSet;
+        this.materials = materials;
     }
 
     @Override
@@ -28,13 +28,13 @@ public class GuiSignRenderer extends PictureInPictureRenderer<GuiSignRenderState
         return GuiSignRenderState.class;
     }
 
-    protected void renderToTexture(GuiSignRenderState guiSignRenderState, PoseStack poseStack) {
+    protected void renderToTexture(final GuiSignRenderState renderState, final PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         poseStack.translate(0.0F, -0.75F, 0.0F);
-        Material material = Sheets.getSignMaterial(guiSignRenderState.woodType());
-        Model.Simple simple = guiSignRenderState.signModel();
-        VertexConsumer vertexConsumer = material.buffer(this.materials, this.bufferSource, simple::renderType);
-        simple.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
+        Material material = Sheets.getSignMaterial(renderState.woodType());
+        Model.Simple model = renderState.signModel();
+        VertexConsumer buffer = material.buffer(this.materials, this.bufferSource, model::renderType);
+        model.renderToBuffer(poseStack, buffer, 15728880, OverlayTexture.NO_OVERLAY);
     }
 
     @Override

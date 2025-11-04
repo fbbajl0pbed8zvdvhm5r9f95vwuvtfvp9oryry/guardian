@@ -39,15 +39,15 @@ public class LightningBolt extends Entity {
     private final Set<Entity> hitEntities = Sets.newHashSet();
     private int blocksSetOnFire;
 
-    public LightningBolt(EntityType<? extends LightningBolt> entityType, Level level) {
-        super(entityType, level);
+    public LightningBolt(final EntityType<? extends LightningBolt> type, final Level level) {
+        super(type, level);
         this.life = 2;
         this.seed = this.random.nextLong();
         this.flashes = this.random.nextInt(3) + 1;
     }
 
-    public void setVisualOnly(boolean bl) {
-        this.visualOnly = bl;
+    public void setVisualOnly(final boolean visualOnly) {
+        this.visualOnly = visualOnly;
     }
 
     @Override
@@ -59,15 +59,15 @@ public class LightningBolt extends Entity {
         return this.cause;
     }
 
-    public void setCause(@Nullable ServerPlayer serverPlayer) {
-        this.cause = serverPlayer;
+    public void setCause(final @Nullable ServerPlayer cause) {
+        this.cause = cause;
     }
 
     private void powerLightningRod() {
-        BlockPos blockPos = this.getStrikePosition();
-        BlockState blockState = this.level().getBlockState(blockPos);
-        if (blockState.getBlock() instanceof LightningRodBlock lightningRodBlock) {
-            lightningRodBlock.onLightningStrike(blockState, this.level(), blockPos);
+        BlockPos strikePosition = this.getStrikePosition();
+        BlockState stateBelow = this.level().getBlockState(strikePosition);
+        if (stateBelow.getBlock() instanceof LightningRodBlock lightningRodBlock) {
+            lightningRodBlock.onLightningStrike(stateBelow, this.level(), strikePosition);
         }
     }
 
@@ -114,7 +114,7 @@ public class LightningBolt extends Entity {
         if (this.life < 0) {
             if (this.flashes == 0) {
                 if (this.level() instanceof ServerLevel) {
-                    List<Entity> list = this.level()
+                    List<Entity> viewers = this.level()
                         .getEntities(
                             this,
                             new AABB(
@@ -123,8 +123,8 @@ public class LightningBolt extends Entity {
                             entityx -> entityx.isAlive() && !this.hitEntities.contains(entityx)
                         );
 
-                    for (ServerPlayer serverPlayer : ((ServerLevel)this.level()).getPlayers(serverPlayerx -> serverPlayerx.distanceTo(this) < 256.0F)) {
-                        CriteriaTriggers.LIGHTNING_STRIKE.trigger(serverPlayer, this, list);
+                    for (ServerPlayer player : ((ServerLevel)this.level()).getPlayers(playerx -> playerx.distanceTo(this) < 256.0F)) {
+                        CriteriaTriggers.LIGHTNING_STRIKE.trigger(player, this, viewers);
                     }
                 }
 
@@ -141,45 +141,45 @@ public class LightningBolt extends Entity {
             if (!(this.level() instanceof ServerLevel)) {
                 this.level().setSkyFlashTime(2);
             } else if (!this.visualOnly) {
-                List<Entity> list2 = this.level()
+                List<Entity> entities = this.level()
                     .getEntities(
                         this,
                         new AABB(this.getX() - 3.0, this.getY() - 3.0, this.getZ() - 3.0, this.getX() + 3.0, this.getY() + 6.0 + 3.0, this.getZ() + 3.0),
                         Entity::isAlive
                     );
 
-                for (Entity entity : list2) {
+                for (Entity entity : entities) {
                     entity.thunderHit((ServerLevel)this.level(), this);
                 }
 
-                this.hitEntities.addAll(list2);
+                this.hitEntities.addAll(entities);
                 if (this.cause != null) {
-                    CriteriaTriggers.CHANNELED_LIGHTNING.trigger(this.cause, list2);
+                    CriteriaTriggers.CHANNELED_LIGHTNING.trigger(this.cause, entities);
                 }
             }
         }
     }
 
     private BlockPos getStrikePosition() {
-        Vec3 vec3 = this.position();
-        return BlockPos.containing(vec3.x, vec3.y - 1.0E-6, vec3.z);
+        Vec3 position = this.position();
+        return BlockPos.containing(position.x, position.y - 1.0E-6, position.z);
     }
 
-    private void spawnFire(int i) {
-        if (!this.visualOnly && this.level() instanceof ServerLevel serverLevel) {
-            BlockPos blockPos = this.blockPosition();
-            if (serverLevel.canSpreadFireAround(blockPos)) {
-                BlockState blockState = BaseFireBlock.getState(serverLevel, blockPos);
-                if (serverLevel.getBlockState(blockPos).isAir() && blockState.canSurvive(serverLevel, blockPos)) {
-                    serverLevel.setBlockAndUpdate(blockPos, blockState);
+    private void spawnFire(final int additionalSources) {
+        if (!this.visualOnly && this.level() instanceof ServerLevel level) {
+            BlockPos pos = this.blockPosition();
+            if (level.canSpreadFireAround(pos)) {
+                BlockState fire = BaseFireBlock.getState(level, pos);
+                if (level.getBlockState(pos).isAir() && fire.canSurvive(level, pos)) {
+                    level.setBlockAndUpdate(pos, fire);
                     this.blocksSetOnFire++;
                 }
 
-                for (int j = 0; j < i; j++) {
-                    BlockPos blockPos2 = blockPos.offset(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                    blockState = BaseFireBlock.getState(serverLevel, blockPos2);
-                    if (serverLevel.getBlockState(blockPos2).isAir() && blockState.canSurvive(serverLevel, blockPos2)) {
-                        serverLevel.setBlockAndUpdate(blockPos2, blockState);
+                for (int i = 0; i < additionalSources; i++) {
+                    BlockPos nearbyPos = pos.offset(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
+                    fire = BaseFireBlock.getState(level, nearbyPos);
+                    if (level.getBlockState(nearbyPos).isAir() && fire.canSurvive(level, nearbyPos)) {
+                        level.setBlockAndUpdate(nearbyPos, fire);
                         this.blocksSetOnFire++;
                     }
                 }
@@ -187,45 +187,47 @@ public class LightningBolt extends Entity {
         }
     }
 
-    private static void clearCopperOnLightningStrike(Level level, BlockPos blockPos) {
-        BlockState blockState = level.getBlockState(blockPos);
-        boolean bl = HoneycombItem.WAX_OFF_BY_BLOCK.get().get(blockState.getBlock()) != null;
-        boolean bl2 = blockState.getBlock() instanceof WeatheringCopper;
-        if (bl2 || bl) {
-            if (bl2) {
-                level.setBlockAndUpdate(blockPos, WeatheringCopper.getFirst(level.getBlockState(blockPos)));
+    private static void clearCopperOnLightningStrike(final Level level, final BlockPos struckPos) {
+        BlockState struckState = level.getBlockState(struckPos);
+        boolean isWaxed = HoneycombItem.WAX_OFF_BY_BLOCK.get().get(struckState.getBlock()) != null;
+        boolean isWeatheringCopper = struckState.getBlock() instanceof WeatheringCopper;
+        if (isWeatheringCopper || isWaxed) {
+            if (isWeatheringCopper) {
+                level.setBlockAndUpdate(struckPos, WeatheringCopper.getFirst(level.getBlockState(struckPos)));
             }
 
-            BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-            int i = level.random.nextInt(3) + 3;
+            BlockPos.MutableBlockPos workPos = struckPos.mutable();
+            int strikesCount = level.random.nextInt(3) + 3;
 
-            for (int j = 0; j < i; j++) {
-                int k = level.random.nextInt(8) + 1;
-                randomWalkCleaningCopper(level, blockPos, mutableBlockPos, k);
+            for (int strike = 0; strike < strikesCount; strike++) {
+                int stepCount = level.random.nextInt(8) + 1;
+                randomWalkCleaningCopper(level, struckPos, workPos, stepCount);
             }
         }
     }
 
-    private static void randomWalkCleaningCopper(Level level, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos, int i) {
-        mutableBlockPos.set(blockPos);
+    private static void randomWalkCleaningCopper(
+        final Level level, final BlockPos originalStrikePos, final BlockPos.MutableBlockPos workPos, final int stepCount
+    ) {
+        workPos.set(originalStrikePos);
 
-        for (int j = 0; j < i; j++) {
-            Optional<BlockPos> optional = randomStepCleaningCopper(level, mutableBlockPos);
-            if (optional.isEmpty()) {
+        for (int step = 0; step < stepCount; step++) {
+            Optional<BlockPos> stepPos = randomStepCleaningCopper(level, workPos);
+            if (stepPos.isEmpty()) {
                 break;
             }
 
-            mutableBlockPos.set(optional.get());
+            workPos.set(stepPos.get());
         }
     }
 
-    private static Optional<BlockPos> randomStepCleaningCopper(Level level, BlockPos blockPos) {
-        for (BlockPos blockPos2 : BlockPos.randomInCube(level.random, 10, blockPos, 1)) {
-            BlockState blockState = level.getBlockState(blockPos2);
-            if (blockState.getBlock() instanceof WeatheringCopper) {
-                WeatheringCopper.getPrevious(blockState).ifPresent(blockStatex -> level.setBlockAndUpdate(blockPos2, blockStatex));
-                level.levelEvent(3002, blockPos2, -1);
-                return Optional.of(blockPos2);
+    private static Optional<BlockPos> randomStepCleaningCopper(final Level level, final BlockPos pos) {
+        for (BlockPos candidate : BlockPos.randomInCube(level.random, 10, pos, 1)) {
+            BlockState state = level.getBlockState(candidate);
+            if (state.getBlock() instanceof WeatheringCopper) {
+                WeatheringCopper.getPrevious(state).ifPresent(s -> level.setBlockAndUpdate(candidate, s));
+                level.levelEvent(3002, candidate, -1);
+                return Optional.of(candidate);
             }
         }
 
@@ -233,21 +235,21 @@ public class LightningBolt extends Entity {
     }
 
     @Override
-    public boolean shouldRenderAtSqrDistance(double d) {
-        double e = 64.0 * getViewScale();
-        return d < e * e;
+    public boolean shouldRenderAtSqrDistance(final double distance) {
+        double size = 64.0 * getViewScale();
+        return distance < size * size;
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
+    protected void readAdditionalSaveData(final ValueInput input) {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(final ValueOutput output) {
     }
 
     public int getBlocksSetOnFire() {
@@ -259,7 +261,7 @@ public class LightningBolt extends Entity {
     }
 
     @Override
-    public final boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
+    public final boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
         return false;
     }
 }

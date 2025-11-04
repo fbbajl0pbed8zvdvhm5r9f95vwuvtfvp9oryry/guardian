@@ -12,8 +12,8 @@ public class ThreadSafeLegacyRandomSource implements BitRandomSource {
     private final AtomicLong seed = new AtomicLong();
     private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
-    public ThreadSafeLegacyRandomSource(long l) {
-        this.setSeed(l);
+    public ThreadSafeLegacyRandomSource(final long seed) {
+        this.setSeed(seed);
     }
 
     @Override
@@ -27,20 +27,20 @@ public class ThreadSafeLegacyRandomSource implements BitRandomSource {
     }
 
     @Override
-    public void setSeed(long l) {
-        this.seed.set((l ^ 25214903917L) & 281474976710655L);
+    public void setSeed(final long seed) {
+        this.seed.set((seed ^ 25214903917L) & 281474976710655L);
     }
 
     @Override
-    public int next(int i) {
-        long l;
-        long m;
+    public int next(final int bits) {
+        long oldSeed;
+        long nextSeed;
         do {
-            l = this.seed.get();
-            m = l * 25214903917L + 11L & 281474976710655L;
-        } while (!this.seed.compareAndSet(l, m));
+            oldSeed = this.seed.get();
+            nextSeed = oldSeed * 25214903917L + 11L & 281474976710655L;
+        } while (!this.seed.compareAndSet(oldSeed, nextSeed));
 
-        return (int)(m >>> 48 - i);
+        return (int)(nextSeed >>> 48 - bits);
     }
 
     @Override

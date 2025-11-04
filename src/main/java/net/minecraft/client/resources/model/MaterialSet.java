@@ -6,6 +6,6 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 @Environment(EnvType.CLIENT)
 public interface MaterialSet {
-    TextureAtlasSprite get(Material material);
+    TextureAtlasSprite get(Material id);
 }
 

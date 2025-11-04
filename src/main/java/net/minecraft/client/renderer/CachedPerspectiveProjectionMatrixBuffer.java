@@ -21,33 +21,33 @@ public class CachedPerspectiveProjectionMatrixBuffer implements AutoCloseable {
     private int height;
     private float fov;
 
-    public CachedPerspectiveProjectionMatrixBuffer(String string, float f, float g) {
-        this.zNear = f;
-        this.zFar = g;
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.buffer = gpuDevice.createBuffer(() -> "Projection matrix UBO " + string, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
+    public CachedPerspectiveProjectionMatrixBuffer(final String name, final float zNear, final float zFar) {
+        this.zNear = zNear;
+        this.zFar = zFar;
+        GpuDevice device = RenderSystem.getDevice();
+        this.buffer = device.createBuffer(() -> "Projection matrix UBO " + name, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
         this.bufferSlice = this.buffer.slice(0, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
     }
 
-    public GpuBufferSlice getBuffer(int i, int j, float f) {
-        if (this.width != i || this.height != j || this.fov != f) {
-            Matrix4f matrix4f = this.createProjectionMatrix(i, j, f);
+    public GpuBufferSlice getBuffer(final int width, final int height, final float fov) {
+        if (this.width != width || this.height != height || this.fov != fov) {
+            Matrix4f projectionMatrix = this.createProjectionMatrix(width, height, fov);
 
-            try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(matrix4f).get();
+            try (MemoryStack stack = MemoryStack.stackPush()) {
+                ByteBuffer byteBuffer = Std140Builder.onStack(stack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(projectionMatrix).get();
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), byteBuffer);
             }
 
-            this.width = i;
-            this.height = j;
-            this.fov = f;
+            this.width = width;
+            this.height = height;
+            this.fov = fov;
         }
 
         return this.bufferSlice;
     }
 
-    private Matrix4f createProjectionMatrix(int i, int j, float f) {
-        return new Matrix4f().perspective(f * (float) (Math.PI / 180.0), (float)i / j, this.zNear, this.zFar);
+    private Matrix4f createProjectionMatrix(final int width, final int height, final float fov) {
+        return new Matrix4f().perspective(fov * (float) (Math.PI / 180.0), (float)width / height, this.zNear, this.zFar);
     }
 
     @Override

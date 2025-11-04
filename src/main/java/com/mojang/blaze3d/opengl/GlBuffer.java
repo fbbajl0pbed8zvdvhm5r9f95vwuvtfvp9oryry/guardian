@@ -19,14 +19,19 @@ public class GlBuffer extends GpuBuffer {
     protected @Nullable ByteBuffer persistentBuffer;
 
     protected GlBuffer(
-        @Nullable Supplier<String> supplier, DirectStateAccess directStateAccess, @GpuBuffer.Usage int i, int j, int k, @Nullable ByteBuffer byteBuffer
+        final @Nullable Supplier<String> label,
+        final DirectStateAccess dsa,
+        @GpuBuffer.Usage final int usage,
+        final int size,
+        final int handle,
+        final @Nullable ByteBuffer persistentBuffer
     ) {
-        super(i, j);
-        this.label = supplier;
-        this.dsa = directStateAccess;
-        this.handle = k;
-        this.persistentBuffer = byteBuffer;
-        MEMORY_POOl.malloc(k, j);
+        super(usage, size);
+        this.label = label;
+        this.dsa = dsa;
+        this.handle = handle;
+        this.persistentBuffer = persistentBuffer;
+        MEMORY_POOl.malloc(handle, size);
     }
 
     @Override
@@ -55,10 +60,10 @@ public class GlBuffer extends GpuBuffer {
         private final ByteBuffer data;
         private boolean closed;
 
-        protected GlMappedView(Runnable runnable, GlBuffer glBuffer, ByteBuffer byteBuffer) {
-            this.unmap = runnable;
-            this.buffer = glBuffer;
-            this.data = byteBuffer;
+        protected GlMappedView(final Runnable unmap, final GlBuffer buffer, final ByteBuffer data) {
+            this.unmap = unmap;
+            this.buffer = buffer;
+            this.data = data;
         }
 
         @Override

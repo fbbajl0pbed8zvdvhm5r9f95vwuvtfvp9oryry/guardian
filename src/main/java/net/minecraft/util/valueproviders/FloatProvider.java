@@ -10,21 +10,19 @@ public abstract class FloatProvider implements SampledFloat {
         Codec.FLOAT, BuiltInRegistries.FLOAT_PROVIDER_TYPE.byNameCodec().dispatch(FloatProvider::getType, FloatProviderType::codec)
     );
     public static final Codec<FloatProvider> CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap(
-        either -> either.map(ConstantFloat::of, floatProvider -> (FloatProvider)floatProvider),
-        floatProvider -> floatProvider.getType() == FloatProviderType.CONSTANT
-            ? Either.left(((ConstantFloat)floatProvider).getValue())
-            : Either.right(floatProvider)
+        either -> either.map(ConstantFloat::of, f -> (FloatProvider)f),
+        f -> f.getType() == FloatProviderType.CONSTANT ? Either.left(((ConstantFloat)f).getValue()) : Either.right(f)
     );
 
-    public static Codec<FloatProvider> codec(float f, float g) {
+    public static Codec<FloatProvider> codec(final float minValue, final float maxValue) {
         return CODEC.validate(
-            floatProvider -> {
-                if (floatProvider.getMinValue() < f) {
-                    return DataResult.error(() -> "Value provider too low: " + f + " [" + floatProvider.getMinValue() + "-" + floatProvider.getMaxValue() + "]");
+            value -> {
+                if (value.getMinValue() < minValue) {
+                    return DataResult.error(() -> "Value provider too low: " + minValue + " [" + value.getMinValue() + "-" + value.getMaxValue() + "]");
                 } else {
-                    return floatProvider.getMaxValue() > g
-                        ? DataResult.error(() -> "Value provider too high: " + g + " [" + floatProvider.getMinValue() + "-" + floatProvider.getMaxValue() + "]")
-                        : DataResult.success(floatProvider);
+                    return value.getMaxValue() > maxValue
+                        ? DataResult.error(() -> "Value provider too high: " + maxValue + " [" + value.getMinValue() + "-" + value.getMaxValue() + "]")
+                        : DataResult.success(value);
                 }
             }
         );

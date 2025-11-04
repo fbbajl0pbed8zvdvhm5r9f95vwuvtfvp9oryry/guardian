@@ -16,8 +16,8 @@ public record ServerboundSetCreativeModeSlotPacket(short slotNum, ItemStack item
         ServerboundSetCreativeModeSlotPacket::new
     );
 
-    public ServerboundSetCreativeModeSlotPacket(int i, ItemStack itemStack) {
-        this((short)i, itemStack);
+    public ServerboundSetCreativeModeSlotPacket(final int slotNum, final ItemStack itemStack) {
+        this((short)slotNum, itemStack);
     }
 
     @Override
@@ -25,8 +25,8 @@ public record ServerboundSetCreativeModeSlotPacket(short slotNum, ItemStack item
         return GamePacketTypes.SERVERBOUND_SET_CREATIVE_MODE_SLOT;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSetCreativeModeSlot(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleSetCreativeModeSlot(this);
     }
 }
 

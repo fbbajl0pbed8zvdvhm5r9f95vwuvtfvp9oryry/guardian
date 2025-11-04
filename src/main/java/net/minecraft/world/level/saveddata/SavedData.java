@@ -7,8 +7,8 @@ public abstract class SavedData {
         this.setDirty(true);
     }
 
-    public void setDirty(boolean bl) {
-        this.dirty = bl;
+    public void setDirty(final boolean dirty) {
+        this.dirty = dirty;
     }
 
     public boolean isDirty() {

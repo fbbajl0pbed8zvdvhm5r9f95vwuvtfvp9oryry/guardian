@@ -31,38 +31,38 @@ public abstract class PipeBlock extends Block {
     );
     private final Function<BlockState, VoxelShape> shapes;
 
-    protected PipeBlock(float f, BlockBehaviour.Properties properties) {
+    protected PipeBlock(final float size, final BlockBehaviour.Properties properties) {
         super(properties);
-        this.shapes = this.makeShapes(f);
+        this.shapes = this.makeShapes(size);
     }
 
     @Override
     protected abstract MapCodec<? extends PipeBlock> codec();
 
-    private Function<BlockState, VoxelShape> makeShapes(float f) {
-        VoxelShape voxelShape = Block.cube(f);
-        Map<Direction, VoxelShape> map = Shapes.rotateAll(Block.boxZ(f, 0.0, 8.0));
-        return this.getShapeForEachState(blockState -> {
-            VoxelShape voxelShape2 = voxelShape;
+    private Function<BlockState, VoxelShape> makeShapes(final float size) {
+        VoxelShape core = Block.cube(size);
+        Map<Direction, VoxelShape> shapes = Shapes.rotateAll(Block.boxZ(size, 0.0, 8.0));
+        return this.getShapeForEachState(state -> {
+            VoxelShape shape = core;
 
             for (Entry<Direction, BooleanProperty> entry : PROPERTY_BY_DIRECTION.entrySet()) {
-                if (blockState.getValue(entry.getValue())) {
-                    voxelShape2 = Shapes.or(map.get(entry.getKey()), voxelShape2);
+                if (state.getValue(entry.getValue())) {
+                    shape = Shapes.or(shapes.get(entry.getKey()), shape);
                 }
             }
 
-            return voxelShape2;
+            return shape;
         });
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState blockState) {
+    protected boolean propagatesSkylightDown(final BlockState state) {
         return false;
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return this.shapes.apply(blockState);
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+        return this.shapes.apply(state);
     }
 }
 

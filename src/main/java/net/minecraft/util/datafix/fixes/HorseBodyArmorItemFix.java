@@ -9,35 +9,35 @@ public class HorseBodyArmorItemFix extends NamedEntityWriteReadFix {
     private final String previousBodyArmorTag;
     private final boolean clearArmorItems;
 
-    public HorseBodyArmorItemFix(Schema schema, String string, String string2, boolean bl) {
-        super(schema, true, "Horse armor fix for " + string, References.ENTITY, string);
-        this.previousBodyArmorTag = string2;
-        this.clearArmorItems = bl;
+    public HorseBodyArmorItemFix(final Schema outputSchema, final String entityName, final String previousBodyArmorTag, final boolean clearArmorItems) {
+        super(outputSchema, true, "Horse armor fix for " + entityName, References.ENTITY, entityName);
+        this.previousBodyArmorTag = previousBodyArmorTag;
+        this.clearArmorItems = clearArmorItems;
     }
 
     @Override
-    protected <T> Dynamic<T> fix(Dynamic<T> dynamic) {
-        Optional<? extends Dynamic<?>> optional = dynamic.get(this.previousBodyArmorTag).result();
-        if (optional.isPresent()) {
-            Dynamic<?> dynamic2 = (Dynamic<?>)optional.get();
-            Dynamic<T> dynamic3 = dynamic.remove(this.previousBodyArmorTag);
+    protected <T> Dynamic<T> fix(final Dynamic<T> input) {
+        Optional<? extends Dynamic<?>> previousBodyArmor = input.get(this.previousBodyArmorTag).result();
+        if (previousBodyArmor.isPresent()) {
+            Dynamic<?> bodyArmorItem = (Dynamic<?>)previousBodyArmor.get();
+            Dynamic<T> output = input.remove(this.previousBodyArmorTag);
             if (this.clearArmorItems) {
-                dynamic3 = dynamic3.update(
+                output = output.update(
                     "ArmorItems",
-                    dynamicx -> dynamicx.createList(Streams.mapWithIndex(dynamicx.asStream(), (dynamicxx, l) -> l == 2L ? dynamicxx.emptyMap() : dynamicxx))
+                    armorItems -> armorItems.createList(Streams.mapWithIndex(armorItems.asStream(), (entry, index) -> index == 2L ? entry.emptyMap() : entry))
                 );
-                dynamic3 = dynamic3.update(
+                output = output.update(
                     "ArmorDropChances",
-                    dynamicx -> dynamicx.createList(
-                        Streams.mapWithIndex(dynamicx.asStream(), (dynamicxx, l) -> l == 2L ? dynamicxx.createFloat(0.085F) : dynamicxx)
+                    armorDropChances -> armorDropChances.createList(
+                        Streams.mapWithIndex(armorDropChances.asStream(), (entry, index) -> index == 2L ? entry.createFloat(0.085F) : entry)
                     )
                 );
             }
 
-            dynamic3 = dynamic3.set("body_armor_item", dynamic2);
-            return dynamic3.set("body_armor_drop_chance", dynamic.createFloat(2.0F));
+            output = output.set("body_armor_item", bodyArmorItem);
+            return output.set("body_armor_drop_chance", input.createFloat(2.0F));
         } else {
-            return dynamic;
+            return input;
         }
     }
 }

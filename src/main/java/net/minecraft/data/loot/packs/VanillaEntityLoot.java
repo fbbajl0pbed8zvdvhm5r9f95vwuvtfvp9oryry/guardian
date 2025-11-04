@@ -1,13 +1,13 @@
 package net.minecraft.data.loot.packs;
 
-import net.minecraft.advancements.critereon.DamageSourcePredicate;
-import net.minecraft.advancements.critereon.EntityFlagsPredicate;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntityTypePredicate;
-import net.minecraft.advancements.critereon.MinMaxBounds;
-import net.minecraft.advancements.critereon.RaiderPredicate;
-import net.minecraft.advancements.critereon.SlimePredicate;
-import net.minecraft.advancements.critereon.TagPredicate;
+import net.minecraft.advancements.criterion.DamageSourcePredicate;
+import net.minecraft.advancements.criterion.EntityFlagsPredicate;
+import net.minecraft.advancements.criterion.EntityPredicate;
+import net.minecraft.advancements.criterion.EntityTypePredicate;
+import net.minecraft.advancements.criterion.MinMaxBounds;
+import net.minecraft.advancements.criterion.RaiderPredicate;
+import net.minecraft.advancements.criterion.SlimePredicate;
+import net.minecraft.advancements.criterion.TagPredicate;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
@@ -44,14 +44,14 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class VanillaEntityLoot extends EntityLootSubProvider {
-    public VanillaEntityLoot(HolderLookup.Provider provider) {
-        super(FeatureFlags.REGISTRY.allFlags(), provider);
+    public VanillaEntityLoot(final HolderLookup.Provider registries) {
+        super(FeatureFlags.REGISTRY.allFlags(), registries);
     }
 
     @Override
     public void generate() {
-        HolderGetter<EntityType<?>> holderGetter = this.registries.lookupOrThrow(Registries.ENTITY_TYPE);
-        HolderGetter<FrogVariant> holderGetter2 = this.registries.lookupOrThrow(Registries.FROG_VARIANT);
+        HolderGetter<EntityType<?>> entityTypes = this.registries.lookupOrThrow(Registries.ENTITY_TYPE);
+        HolderGetter<FrogVariant> frogVariants = this.registries.lookupOrThrow(Registries.FROG_VARIANT);
         this.add(EntityType.ALLAY, LootTable.lootTable());
         this.add(EntityType.ARMADILLO, LootTable.lootTable());
         this.add(EntityType.ARMOR_STAND, LootTable.lootTable());
@@ -121,7 +121,11 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                 .withPool(
                     LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
-                        .add(LootItem.lootTableItem(Items.ROTTEN_FLESH).apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F))))
+                        .add(
+                            LootItem.lootTableItem(Items.ROTTEN_FLESH)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(2.0F, 3.0F)))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
+                        )
                 )
         );
         this.add(
@@ -237,7 +241,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         .add(TagEntry.expandTag(ItemTags.CREEPER_DROP_MUSIC_DISCS))
                         .when(
                             LootItemEntityPropertyCondition.hasProperties(
-                                LootContext.EntityTarget.ATTACKER, EntityPredicate.Builder.entity().of(holderGetter, EntityTypeTags.SKELETONS)
+                                LootContext.EntityTarget.ATTACKER, EntityPredicate.Builder.entity().of(entityTypes, EntityTypeTags.SKELETONS)
                             )
                         )
                 )
@@ -366,7 +370,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                             DamageSourceCondition.hasDamageSource(
                                 DamageSourcePredicate.Builder.damageType()
                                     .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
-                                    .direct(EntityPredicate.Builder.entity().of(holderGetter, EntityType.FIREBALL))
+                                    .direct(EntityPredicate.Builder.entity().of(entityTypes, EntityType.FIREBALL))
                             )
                         )
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
@@ -460,7 +464,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                                     LootItemEntityPropertyCondition.hasProperties(
                                         LootContext.EntityTarget.THIS,
                                         EntityPredicate.Builder.entity()
-                                            .vehicle(EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter, EntityType.CAMEL_HUSK)))
+                                            .vehicle(EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityType.CAMEL_HUSK)))
                                             .build()
                                     )
                                 )
@@ -523,7 +527,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                             LootItem.lootTableItem(Items.MAGMA_CREAM)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(-2.0F, 1.0F)))
                                 .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
-                                .when(this.killedByFrog(holderGetter).invert())
+                                .when(this.killedByFrog(entityTypes).invert())
                                 .when(
                                     LootItemEntityPropertyCondition.hasProperties(
                                         LootContext.EntityTarget.THIS,
@@ -534,17 +538,17 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         .add(
                             LootItem.lootTableItem(Items.PEARLESCENT_FROGLIGHT)
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                                .when(this.killedByFrogVariant(holderGetter, holderGetter2, FrogVariants.WARM))
+                                .when(this.killedByFrogVariant(entityTypes, frogVariants, FrogVariants.WARM))
                         )
                         .add(
                             LootItem.lootTableItem(Items.VERDANT_FROGLIGHT)
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                                .when(this.killedByFrogVariant(holderGetter, holderGetter2, FrogVariants.COLD))
+                                .when(this.killedByFrogVariant(entityTypes, frogVariants, FrogVariants.COLD))
                         )
                         .add(
                             LootItem.lootTableItem(Items.OCHRE_FROGLIGHT)
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                                .when(this.killedByFrogVariant(holderGetter, holderGetter2, FrogVariants.TEMPERATE))
+                                .when(this.killedByFrogVariant(entityTypes, frogVariants, FrogVariants.TEMPERATE))
                         )
                 )
         );
@@ -765,10 +769,10 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
         );
         LootData.WOOL_ITEM_BY_DYE
             .forEach(
-                (dyeColor, itemLike) -> this.add(
+                (dye, wool) -> this.add(
                     EntityType.SHEEP,
-                    BuiltInLootTables.SHEEP_BY_DYE.get(dyeColor),
-                    LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(itemLike)))
+                    BuiltInLootTables.SHEEP_BY_DYE.get(dye),
+                    LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(wool)))
                 )
             );
         this.add(
@@ -827,12 +831,12 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                             LootItem.lootTableItem(Items.SLIME_BALL)
                                 .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))
                                 .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
-                                .when(this.killedByFrog(holderGetter).invert())
+                                .when(this.killedByFrog(entityTypes).invert())
                         )
                         .add(
                             LootItem.lootTableItem(Items.SLIME_BALL)
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
-                                .when(this.killedByFrog(holderGetter))
+                                .when(this.killedByFrog(entityTypes))
                         )
                         .when(
                             LootItemEntityPropertyCondition.hasProperties(
@@ -1155,7 +1159,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                                     LootItemEntityPropertyCondition.hasProperties(
                                         LootContext.EntityTarget.THIS,
                                         EntityPredicate.Builder.entity()
-                                            .vehicle(EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(holderGetter, EntityType.ZOMBIE_HORSE)))
+                                            .vehicle(EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, EntityType.ZOMBIE_HORSE)))
                                             .build()
                                     )
                                 )
@@ -1179,7 +1183,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                                 LootContext.EntityTarget.THIS,
                                 EntityPredicate.Builder.entity()
                                     .flags(EntityFlagsPredicate.Builder.flags().setIsBaby(true))
-                                    .vehicle(EntityPredicate.Builder.entity().of(holderGetter, EntityType.CHICKEN))
+                                    .vehicle(EntityPredicate.Builder.entity().of(entityTypes, EntityType.CHICKEN))
                             )
                         )
                 )

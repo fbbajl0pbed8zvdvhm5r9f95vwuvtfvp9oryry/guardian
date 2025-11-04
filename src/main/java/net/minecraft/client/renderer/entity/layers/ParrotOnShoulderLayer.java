@@ -19,50 +19,57 @@ import net.minecraft.world.entity.animal.Parrot;
 public class ParrotOnShoulderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private final ParrotModel model;
 
-    public ParrotOnShoulderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderLayerParent, EntityModelSet entityModelSet) {
-        super(renderLayerParent);
-        this.model = new ParrotModel(entityModelSet.bakeLayer(ModelLayers.PARROT));
+    public ParrotOnShoulderLayer(final RenderLayerParent<AvatarRenderState, PlayerModel> renderer, final EntityModelSet modelSet) {
+        super(renderer);
+        this.model = new ParrotModel(modelSet.bakeLayer(ModelLayers.PARROT));
     }
 
-    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, AvatarRenderState avatarRenderState, float f, float g) {
-        Parrot.Variant variant = avatarRenderState.parrotOnLeftShoulder;
-        if (variant != null) {
-            this.submitOnShoulder(poseStack, submitNodeCollector, i, avatarRenderState, variant, f, g, true);
+    public void submit(
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final AvatarRenderState state,
+        final float yRot,
+        final float xRot
+    ) {
+        Parrot.Variant parrotOnLeftShoulder = state.parrotOnLeftShoulder;
+        if (parrotOnLeftShoulder != null) {
+            this.submitOnShoulder(poseStack, submitNodeCollector, lightCoords, state, parrotOnLeftShoulder, yRot, xRot, true);
         }
 
-        Parrot.Variant variant2 = avatarRenderState.parrotOnRightShoulder;
-        if (variant2 != null) {
-            this.submitOnShoulder(poseStack, submitNodeCollector, i, avatarRenderState, variant2, f, g, false);
+        Parrot.Variant parrotOnRightShoulder = state.parrotOnRightShoulder;
+        if (parrotOnRightShoulder != null) {
+            this.submitOnShoulder(poseStack, submitNodeCollector, lightCoords, state, parrotOnRightShoulder, yRot, xRot, false);
         }
     }
 
     private void submitOnShoulder(
-        PoseStack poseStack,
-        SubmitNodeCollector submitNodeCollector,
-        int i,
-        AvatarRenderState avatarRenderState,
-        Parrot.Variant variant,
-        float f,
-        float g,
-        boolean bl
+        final PoseStack poseStack,
+        final SubmitNodeCollector submitNodeCollector,
+        final int lightCoords,
+        final AvatarRenderState playerState,
+        final Parrot.Variant parrotVariant,
+        final float yRot,
+        final float xRot,
+        final boolean isLeft
     ) {
         poseStack.pushPose();
-        poseStack.translate(bl ? 0.4F : -0.4F, avatarRenderState.isCrouching ? -1.3F : -1.5F, 0.0F);
-        ParrotRenderState parrotRenderState = new ParrotRenderState();
-        parrotRenderState.pose = ParrotModel.Pose.ON_SHOULDER;
-        parrotRenderState.ageInTicks = avatarRenderState.ageInTicks;
-        parrotRenderState.walkAnimationPos = avatarRenderState.walkAnimationPos;
-        parrotRenderState.walkAnimationSpeed = avatarRenderState.walkAnimationSpeed;
-        parrotRenderState.yRot = f;
-        parrotRenderState.xRot = g;
+        poseStack.translate(isLeft ? 0.4F : -0.4F, playerState.isCrouching ? -1.3F : -1.5F, 0.0F);
+        ParrotRenderState parrotState = new ParrotRenderState();
+        parrotState.pose = ParrotModel.Pose.ON_SHOULDER;
+        parrotState.ageInTicks = playerState.ageInTicks;
+        parrotState.walkAnimationPos = playerState.walkAnimationPos;
+        parrotState.walkAnimationSpeed = playerState.walkAnimationSpeed;
+        parrotState.yRot = yRot;
+        parrotState.xRot = xRot;
         submitNodeCollector.submitModel(
             this.model,
-            parrotRenderState,
+            parrotState,
             poseStack,
-            this.model.renderType(ParrotRenderer.getVariantTexture(variant)),
-            i,
+            this.model.renderType(ParrotRenderer.getVariantTexture(parrotVariant)),
+            lightCoords,
             OverlayTexture.NO_OVERLAY,
-            avatarRenderState.outlineColor,
+            playerState.outlineColor,
             null
         );
         poseStack.popPose();

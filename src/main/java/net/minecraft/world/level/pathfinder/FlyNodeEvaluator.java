@@ -19,10 +19,10 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     private static final int MAX_START_NODE_CANDIDATES = 10;
 
     @Override
-    public void prepare(PathNavigationRegion pathNavigationRegion, Mob mob) {
-        super.prepare(pathNavigationRegion, mob);
+    public void prepare(final PathNavigationRegion level, final Mob entity) {
+        super.prepare(level, entity);
         this.pathTypeByPosCache.clear();
-        mob.onPathfindingStart();
+        entity.onPathfindingStart();
     }
 
     @Override
@@ -34,310 +34,310 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
 
     @Override
     public Node getStart() {
-        int i;
+        int startY;
         if (this.canFloat() && this.mob.isInWater()) {
-            i = this.mob.getBlockY();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.mob.getX(), i, this.mob.getZ());
+            startY = this.mob.getBlockY();
+            BlockPos.MutableBlockPos reusableBlockPos = new BlockPos.MutableBlockPos(this.mob.getX(), startY, this.mob.getZ());
 
-            for (BlockState blockState = this.currentContext.getBlockState(mutableBlockPos);
-                blockState.is(Blocks.WATER);
-                blockState = this.currentContext.getBlockState(mutableBlockPos)
+            for (BlockState state = this.currentContext.getBlockState(reusableBlockPos);
+                state.is(Blocks.WATER);
+                state = this.currentContext.getBlockState(reusableBlockPos)
             ) {
-                mutableBlockPos.set(this.mob.getX(), ++i, this.mob.getZ());
+                reusableBlockPos.set(this.mob.getX(), ++startY, this.mob.getZ());
             }
         } else {
-            i = Mth.floor(this.mob.getY() + 0.5);
+            startY = Mth.floor(this.mob.getY() + 0.5);
         }
 
-        BlockPos blockPos = BlockPos.containing(this.mob.getX(), i, this.mob.getZ());
-        if (!this.canStartAt(blockPos)) {
-            for (BlockPos blockPos2 : this.iteratePathfindingStartNodeCandidatePositions(this.mob)) {
-                if (this.canStartAt(blockPos2)) {
-                    return super.getStartNode(blockPos2);
+        BlockPos startPos = BlockPos.containing(this.mob.getX(), startY, this.mob.getZ());
+        if (!this.canStartAt(startPos)) {
+            for (BlockPos testedPosition : this.iteratePathfindingStartNodeCandidatePositions(this.mob)) {
+                if (this.canStartAt(testedPosition)) {
+                    return super.getStartNode(testedPosition);
                 }
             }
         }
 
-        return super.getStartNode(blockPos);
+        return super.getStartNode(startPos);
     }
 
     @Override
-    protected boolean canStartAt(BlockPos blockPos) {
-        PathType pathType = this.getCachedPathType(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        return this.mob.getPathfindingMalus(pathType) >= 0.0F;
+    protected boolean canStartAt(final BlockPos pos) {
+        PathType blockPathType = this.getCachedPathType(pos.getX(), pos.getY(), pos.getZ());
+        return this.mob.getPathfindingMalus(blockPathType) >= 0.0F;
     }
 
     @Override
-    public Target getTarget(double d, double e, double f) {
-        return this.getTargetNodeAt(d, e, f);
+    public Target getTarget(final double x, final double y, final double z) {
+        return this.getTargetNodeAt(x, y, z);
     }
 
     @Override
-    public int getNeighbors(Node[] nodes, Node node) {
-        int i = 0;
-        Node node2 = this.findAcceptedNode(node.x, node.y, node.z + 1);
-        if (this.isOpen(node2)) {
-            nodes[i++] = node2;
+    public int getNeighbors(final Node[] neighbors, final Node pos) {
+        int count = 0;
+        Node south = this.findAcceptedNode(pos.x, pos.y, pos.z + 1);
+        if (this.isOpen(south)) {
+            neighbors[count++] = south;
         }
 
-        Node node3 = this.findAcceptedNode(node.x - 1, node.y, node.z);
-        if (this.isOpen(node3)) {
-            nodes[i++] = node3;
+        Node west = this.findAcceptedNode(pos.x - 1, pos.y, pos.z);
+        if (this.isOpen(west)) {
+            neighbors[count++] = west;
         }
 
-        Node node4 = this.findAcceptedNode(node.x + 1, node.y, node.z);
-        if (this.isOpen(node4)) {
-            nodes[i++] = node4;
+        Node east = this.findAcceptedNode(pos.x + 1, pos.y, pos.z);
+        if (this.isOpen(east)) {
+            neighbors[count++] = east;
         }
 
-        Node node5 = this.findAcceptedNode(node.x, node.y, node.z - 1);
-        if (this.isOpen(node5)) {
-            nodes[i++] = node5;
+        Node north = this.findAcceptedNode(pos.x, pos.y, pos.z - 1);
+        if (this.isOpen(north)) {
+            neighbors[count++] = north;
         }
 
-        Node node6 = this.findAcceptedNode(node.x, node.y + 1, node.z);
-        if (this.isOpen(node6)) {
-            nodes[i++] = node6;
+        Node up = this.findAcceptedNode(pos.x, pos.y + 1, pos.z);
+        if (this.isOpen(up)) {
+            neighbors[count++] = up;
         }
 
-        Node node7 = this.findAcceptedNode(node.x, node.y - 1, node.z);
-        if (this.isOpen(node7)) {
-            nodes[i++] = node7;
+        Node down = this.findAcceptedNode(pos.x, pos.y - 1, pos.z);
+        if (this.isOpen(down)) {
+            neighbors[count++] = down;
         }
 
-        Node node8 = this.findAcceptedNode(node.x, node.y + 1, node.z + 1);
-        if (this.isOpen(node8) && this.hasMalus(node2) && this.hasMalus(node6)) {
-            nodes[i++] = node8;
+        Node southUp = this.findAcceptedNode(pos.x, pos.y + 1, pos.z + 1);
+        if (this.isOpen(southUp) && this.hasMalus(south) && this.hasMalus(up)) {
+            neighbors[count++] = southUp;
         }
 
-        Node node9 = this.findAcceptedNode(node.x - 1, node.y + 1, node.z);
-        if (this.isOpen(node9) && this.hasMalus(node3) && this.hasMalus(node6)) {
-            nodes[i++] = node9;
+        Node westUp = this.findAcceptedNode(pos.x - 1, pos.y + 1, pos.z);
+        if (this.isOpen(westUp) && this.hasMalus(west) && this.hasMalus(up)) {
+            neighbors[count++] = westUp;
         }
 
-        Node node10 = this.findAcceptedNode(node.x + 1, node.y + 1, node.z);
-        if (this.isOpen(node10) && this.hasMalus(node4) && this.hasMalus(node6)) {
-            nodes[i++] = node10;
+        Node eastUp = this.findAcceptedNode(pos.x + 1, pos.y + 1, pos.z);
+        if (this.isOpen(eastUp) && this.hasMalus(east) && this.hasMalus(up)) {
+            neighbors[count++] = eastUp;
         }
 
-        Node node11 = this.findAcceptedNode(node.x, node.y + 1, node.z - 1);
-        if (this.isOpen(node11) && this.hasMalus(node5) && this.hasMalus(node6)) {
-            nodes[i++] = node11;
+        Node northUp = this.findAcceptedNode(pos.x, pos.y + 1, pos.z - 1);
+        if (this.isOpen(northUp) && this.hasMalus(north) && this.hasMalus(up)) {
+            neighbors[count++] = northUp;
         }
 
-        Node node12 = this.findAcceptedNode(node.x, node.y - 1, node.z + 1);
-        if (this.isOpen(node12) && this.hasMalus(node2) && this.hasMalus(node7)) {
-            nodes[i++] = node12;
+        Node southDown = this.findAcceptedNode(pos.x, pos.y - 1, pos.z + 1);
+        if (this.isOpen(southDown) && this.hasMalus(south) && this.hasMalus(down)) {
+            neighbors[count++] = southDown;
         }
 
-        Node node13 = this.findAcceptedNode(node.x - 1, node.y - 1, node.z);
-        if (this.isOpen(node13) && this.hasMalus(node3) && this.hasMalus(node7)) {
-            nodes[i++] = node13;
+        Node westDown = this.findAcceptedNode(pos.x - 1, pos.y - 1, pos.z);
+        if (this.isOpen(westDown) && this.hasMalus(west) && this.hasMalus(down)) {
+            neighbors[count++] = westDown;
         }
 
-        Node node14 = this.findAcceptedNode(node.x + 1, node.y - 1, node.z);
-        if (this.isOpen(node14) && this.hasMalus(node4) && this.hasMalus(node7)) {
-            nodes[i++] = node14;
+        Node eastDown = this.findAcceptedNode(pos.x + 1, pos.y - 1, pos.z);
+        if (this.isOpen(eastDown) && this.hasMalus(east) && this.hasMalus(down)) {
+            neighbors[count++] = eastDown;
         }
 
-        Node node15 = this.findAcceptedNode(node.x, node.y - 1, node.z - 1);
-        if (this.isOpen(node15) && this.hasMalus(node5) && this.hasMalus(node7)) {
-            nodes[i++] = node15;
+        Node northDown = this.findAcceptedNode(pos.x, pos.y - 1, pos.z - 1);
+        if (this.isOpen(northDown) && this.hasMalus(north) && this.hasMalus(down)) {
+            neighbors[count++] = northDown;
         }
 
-        Node node16 = this.findAcceptedNode(node.x + 1, node.y, node.z - 1);
-        if (this.isOpen(node16) && this.hasMalus(node5) && this.hasMalus(node4)) {
-            nodes[i++] = node16;
+        Node northEast = this.findAcceptedNode(pos.x + 1, pos.y, pos.z - 1);
+        if (this.isOpen(northEast) && this.hasMalus(north) && this.hasMalus(east)) {
+            neighbors[count++] = northEast;
         }
 
-        Node node17 = this.findAcceptedNode(node.x + 1, node.y, node.z + 1);
-        if (this.isOpen(node17) && this.hasMalus(node2) && this.hasMalus(node4)) {
-            nodes[i++] = node17;
+        Node southEast = this.findAcceptedNode(pos.x + 1, pos.y, pos.z + 1);
+        if (this.isOpen(southEast) && this.hasMalus(south) && this.hasMalus(east)) {
+            neighbors[count++] = southEast;
         }
 
-        Node node18 = this.findAcceptedNode(node.x - 1, node.y, node.z - 1);
-        if (this.isOpen(node18) && this.hasMalus(node5) && this.hasMalus(node3)) {
-            nodes[i++] = node18;
+        Node northWest = this.findAcceptedNode(pos.x - 1, pos.y, pos.z - 1);
+        if (this.isOpen(northWest) && this.hasMalus(north) && this.hasMalus(west)) {
+            neighbors[count++] = northWest;
         }
 
-        Node node19 = this.findAcceptedNode(node.x - 1, node.y, node.z + 1);
-        if (this.isOpen(node19) && this.hasMalus(node2) && this.hasMalus(node3)) {
-            nodes[i++] = node19;
+        Node southWest = this.findAcceptedNode(pos.x - 1, pos.y, pos.z + 1);
+        if (this.isOpen(southWest) && this.hasMalus(south) && this.hasMalus(west)) {
+            neighbors[count++] = southWest;
         }
 
-        Node node20 = this.findAcceptedNode(node.x + 1, node.y + 1, node.z - 1);
-        if (this.isOpen(node20)
-            && this.hasMalus(node16)
-            && this.hasMalus(node5)
-            && this.hasMalus(node4)
-            && this.hasMalus(node6)
-            && this.hasMalus(node11)
-            && this.hasMalus(node10)) {
-            nodes[i++] = node20;
+        Node northEastUp = this.findAcceptedNode(pos.x + 1, pos.y + 1, pos.z - 1);
+        if (this.isOpen(northEastUp)
+            && this.hasMalus(northEast)
+            && this.hasMalus(north)
+            && this.hasMalus(east)
+            && this.hasMalus(up)
+            && this.hasMalus(northUp)
+            && this.hasMalus(eastUp)) {
+            neighbors[count++] = northEastUp;
         }
 
-        Node node21 = this.findAcceptedNode(node.x + 1, node.y + 1, node.z + 1);
-        if (this.isOpen(node21)
-            && this.hasMalus(node17)
-            && this.hasMalus(node2)
-            && this.hasMalus(node4)
-            && this.hasMalus(node6)
-            && this.hasMalus(node8)
-            && this.hasMalus(node10)) {
-            nodes[i++] = node21;
+        Node southEastUp = this.findAcceptedNode(pos.x + 1, pos.y + 1, pos.z + 1);
+        if (this.isOpen(southEastUp)
+            && this.hasMalus(southEast)
+            && this.hasMalus(south)
+            && this.hasMalus(east)
+            && this.hasMalus(up)
+            && this.hasMalus(southUp)
+            && this.hasMalus(eastUp)) {
+            neighbors[count++] = southEastUp;
         }
 
-        Node node22 = this.findAcceptedNode(node.x - 1, node.y + 1, node.z - 1);
-        if (this.isOpen(node22)
-            && this.hasMalus(node18)
-            && this.hasMalus(node5)
-            && this.hasMalus(node3)
-            && this.hasMalus(node6)
-            && this.hasMalus(node11)
-            && this.hasMalus(node9)) {
-            nodes[i++] = node22;
+        Node northWestUp = this.findAcceptedNode(pos.x - 1, pos.y + 1, pos.z - 1);
+        if (this.isOpen(northWestUp)
+            && this.hasMalus(northWest)
+            && this.hasMalus(north)
+            && this.hasMalus(west)
+            && this.hasMalus(up)
+            && this.hasMalus(northUp)
+            && this.hasMalus(westUp)) {
+            neighbors[count++] = northWestUp;
         }
 
-        Node node23 = this.findAcceptedNode(node.x - 1, node.y + 1, node.z + 1);
-        if (this.isOpen(node23)
-            && this.hasMalus(node19)
-            && this.hasMalus(node2)
-            && this.hasMalus(node3)
-            && this.hasMalus(node6)
-            && this.hasMalus(node8)
-            && this.hasMalus(node9)) {
-            nodes[i++] = node23;
+        Node southWestUp = this.findAcceptedNode(pos.x - 1, pos.y + 1, pos.z + 1);
+        if (this.isOpen(southWestUp)
+            && this.hasMalus(southWest)
+            && this.hasMalus(south)
+            && this.hasMalus(west)
+            && this.hasMalus(up)
+            && this.hasMalus(southUp)
+            && this.hasMalus(westUp)) {
+            neighbors[count++] = southWestUp;
         }
 
-        Node node24 = this.findAcceptedNode(node.x + 1, node.y - 1, node.z - 1);
-        if (this.isOpen(node24)
-            && this.hasMalus(node16)
-            && this.hasMalus(node5)
-            && this.hasMalus(node4)
-            && this.hasMalus(node7)
-            && this.hasMalus(node15)
-            && this.hasMalus(node14)) {
-            nodes[i++] = node24;
+        Node northEastDown = this.findAcceptedNode(pos.x + 1, pos.y - 1, pos.z - 1);
+        if (this.isOpen(northEastDown)
+            && this.hasMalus(northEast)
+            && this.hasMalus(north)
+            && this.hasMalus(east)
+            && this.hasMalus(down)
+            && this.hasMalus(northDown)
+            && this.hasMalus(eastDown)) {
+            neighbors[count++] = northEastDown;
         }
 
-        Node node25 = this.findAcceptedNode(node.x + 1, node.y - 1, node.z + 1);
-        if (this.isOpen(node25)
-            && this.hasMalus(node17)
-            && this.hasMalus(node2)
-            && this.hasMalus(node4)
-            && this.hasMalus(node7)
-            && this.hasMalus(node12)
-            && this.hasMalus(node14)) {
-            nodes[i++] = node25;
+        Node southEastDown = this.findAcceptedNode(pos.x + 1, pos.y - 1, pos.z + 1);
+        if (this.isOpen(southEastDown)
+            && this.hasMalus(southEast)
+            && this.hasMalus(south)
+            && this.hasMalus(east)
+            && this.hasMalus(down)
+            && this.hasMalus(southDown)
+            && this.hasMalus(eastDown)) {
+            neighbors[count++] = southEastDown;
         }
 
-        Node node26 = this.findAcceptedNode(node.x - 1, node.y - 1, node.z - 1);
-        if (this.isOpen(node26)
-            && this.hasMalus(node18)
-            && this.hasMalus(node5)
-            && this.hasMalus(node3)
-            && this.hasMalus(node7)
-            && this.hasMalus(node15)
-            && this.hasMalus(node13)) {
-            nodes[i++] = node26;
+        Node northWestDown = this.findAcceptedNode(pos.x - 1, pos.y - 1, pos.z - 1);
+        if (this.isOpen(northWestDown)
+            && this.hasMalus(northWest)
+            && this.hasMalus(north)
+            && this.hasMalus(west)
+            && this.hasMalus(down)
+            && this.hasMalus(northDown)
+            && this.hasMalus(westDown)) {
+            neighbors[count++] = northWestDown;
         }
 
-        Node node27 = this.findAcceptedNode(node.x - 1, node.y - 1, node.z + 1);
-        if (this.isOpen(node27)
-            && this.hasMalus(node19)
-            && this.hasMalus(node2)
-            && this.hasMalus(node3)
-            && this.hasMalus(node7)
-            && this.hasMalus(node12)
-            && this.hasMalus(node13)) {
-            nodes[i++] = node27;
+        Node southWestDown = this.findAcceptedNode(pos.x - 1, pos.y - 1, pos.z + 1);
+        if (this.isOpen(southWestDown)
+            && this.hasMalus(southWest)
+            && this.hasMalus(south)
+            && this.hasMalus(west)
+            && this.hasMalus(down)
+            && this.hasMalus(southDown)
+            && this.hasMalus(westDown)) {
+            neighbors[count++] = southWestDown;
         }
 
-        return i;
+        return count;
     }
 
-    private boolean hasMalus(@Nullable Node node) {
+    private boolean hasMalus(final @Nullable Node node) {
         return node != null && node.costMalus >= 0.0F;
     }
 
-    private boolean isOpen(@Nullable Node node) {
+    private boolean isOpen(final @Nullable Node node) {
         return node != null && !node.closed;
     }
 
-    protected @Nullable Node findAcceptedNode(int i, int j, int k) {
-        Node node = null;
-        PathType pathType = this.getCachedPathType(i, j, k);
-        float f = this.mob.getPathfindingMalus(pathType);
-        if (f >= 0.0F) {
-            node = this.getNode(i, j, k);
-            node.type = pathType;
-            node.costMalus = Math.max(node.costMalus, f);
+    protected @Nullable Node findAcceptedNode(final int x, final int y, final int z) {
+        Node best = null;
+        PathType pathType = this.getCachedPathType(x, y, z);
+        float pathCost = this.mob.getPathfindingMalus(pathType);
+        if (pathCost >= 0.0F) {
+            best = this.getNode(x, y, z);
+            best.type = pathType;
+            best.costMalus = Math.max(best.costMalus, pathCost);
             if (pathType == PathType.WALKABLE) {
-                node.costMalus++;
+                best.costMalus++;
             }
         }
 
-        return node;
+        return best;
     }
 
     @Override
-    protected PathType getCachedPathType(int i, int j, int k) {
-        return this.pathTypeByPosCache.computeIfAbsent(BlockPos.asLong(i, j, k), l -> this.getPathTypeOfMob(this.currentContext, i, j, k, this.mob));
+    protected PathType getCachedPathType(final int x, final int y, final int z) {
+        return this.pathTypeByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), key -> this.getPathTypeOfMob(this.currentContext, x, y, z, this.mob));
     }
 
     @Override
-    public PathType getPathType(PathfindingContext pathfindingContext, int i, int j, int k) {
-        PathType pathType = pathfindingContext.getPathTypeFromState(i, j, k);
-        if (pathType == PathType.OPEN && j >= pathfindingContext.level().getMinY() + 1) {
-            BlockPos blockPos = new BlockPos(i, j - 1, k);
-            PathType pathType2 = pathfindingContext.getPathTypeFromState(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-            if (pathType2 == PathType.DAMAGE_FIRE || pathType2 == PathType.LAVA) {
-                pathType = PathType.DAMAGE_FIRE;
-            } else if (pathType2 == PathType.DAMAGE_OTHER) {
-                pathType = PathType.DAMAGE_OTHER;
-            } else if (pathType2 == PathType.COCOA) {
-                pathType = PathType.COCOA;
-            } else if (pathType2 == PathType.FENCE) {
-                if (!blockPos.equals(pathfindingContext.mobPosition())) {
-                    pathType = PathType.FENCE;
+    public PathType getPathType(final PathfindingContext context, final int x, final int y, final int z) {
+        PathType blockPathType = context.getPathTypeFromState(x, y, z);
+        if (blockPathType == PathType.OPEN && y >= context.level().getMinY() + 1) {
+            BlockPos belowPos = new BlockPos(x, y - 1, z);
+            PathType belowType = context.getPathTypeFromState(belowPos.getX(), belowPos.getY(), belowPos.getZ());
+            if (belowType == PathType.DAMAGE_FIRE || belowType == PathType.LAVA) {
+                blockPathType = PathType.DAMAGE_FIRE;
+            } else if (belowType == PathType.DAMAGE_OTHER) {
+                blockPathType = PathType.DAMAGE_OTHER;
+            } else if (belowType == PathType.COCOA) {
+                blockPathType = PathType.COCOA;
+            } else if (belowType == PathType.FENCE) {
+                if (!belowPos.equals(context.mobPosition())) {
+                    blockPathType = PathType.FENCE;
                 }
             } else {
-                pathType = pathType2 != PathType.WALKABLE && pathType2 != PathType.OPEN && pathType2 != PathType.WATER ? PathType.WALKABLE : PathType.OPEN;
+                blockPathType = belowType != PathType.WALKABLE && belowType != PathType.OPEN && belowType != PathType.WATER ? PathType.WALKABLE : PathType.OPEN;
             }
         }
 
-        if (pathType == PathType.WALKABLE || pathType == PathType.OPEN) {
-            pathType = checkNeighbourBlocks(pathfindingContext, i, j, k, pathType);
+        if (blockPathType == PathType.WALKABLE || blockPathType == PathType.OPEN) {
+            blockPathType = checkNeighbourBlocks(context, x, y, z, blockPathType);
         }
 
-        return pathType;
+        return blockPathType;
     }
 
-    private Iterable<BlockPos> iteratePathfindingStartNodeCandidatePositions(Mob mob) {
-        AABB aABB = mob.getBoundingBox();
-        boolean bl = aABB.getSize() < 1.0;
-        if (!bl) {
+    private Iterable<BlockPos> iteratePathfindingStartNodeCandidatePositions(final Mob mob) {
+        AABB boundingBox = mob.getBoundingBox();
+        boolean isSmallMob = boundingBox.getSize() < 1.0;
+        if (!isSmallMob) {
             return List.of(
-                BlockPos.containing(aABB.minX, mob.getBlockY(), aABB.minZ),
-                BlockPos.containing(aABB.minX, mob.getBlockY(), aABB.maxZ),
-                BlockPos.containing(aABB.maxX, mob.getBlockY(), aABB.minZ),
-                BlockPos.containing(aABB.maxX, mob.getBlockY(), aABB.maxZ)
+                BlockPos.containing(boundingBox.minX, mob.getBlockY(), boundingBox.minZ),
+                BlockPos.containing(boundingBox.minX, mob.getBlockY(), boundingBox.maxZ),
+                BlockPos.containing(boundingBox.maxX, mob.getBlockY(), boundingBox.minZ),
+                BlockPos.containing(boundingBox.maxX, mob.getBlockY(), boundingBox.maxZ)
             );
         }
 
-        double d = Math.max(0.0, 1.1F - aABB.getZsize());
-        double e = Math.max(0.0, 1.1F - aABB.getXsize());
-        double f = Math.max(0.0, 1.1F - aABB.getYsize());
-        AABB aABB2 = aABB.inflate(e, f, d);
+        double zPadding = Math.max(0.0, 1.1F - boundingBox.getZsize());
+        double xPadding = Math.max(0.0, 1.1F - boundingBox.getXsize());
+        double yPadding = Math.max(0.0, 1.1F - boundingBox.getYsize());
+        AABB inflatedBoundingBox = boundingBox.inflate(xPadding, yPadding, zPadding);
         return BlockPos.randomBetweenClosed(
             mob.getRandom(),
             10,
-            Mth.floor(aABB2.minX),
-            Mth.floor(aABB2.minY),
-            Mth.floor(aABB2.minZ),
-            Mth.floor(aABB2.maxX),
-            Mth.floor(aABB2.maxY),
-            Mth.floor(aABB2.maxZ)
+            Mth.floor(inflatedBoundingBox.minX),
+            Mth.floor(inflatedBoundingBox.minY),
+            Mth.floor(inflatedBoundingBox.minZ),
+            Mth.floor(inflatedBoundingBox.maxX),
+            Mth.floor(inflatedBoundingBox.maxY),
+            Mth.floor(inflatedBoundingBox.maxZ)
         );
     }
 }

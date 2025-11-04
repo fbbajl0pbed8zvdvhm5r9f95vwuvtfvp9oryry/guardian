@@ -19,85 +19,81 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
     private static final int FLAG_FOG = 4;
     private final UUID id;
     private final ClientboundBossEventPacket.Operation operation;
-    static final ClientboundBossEventPacket.Operation REMOVE_OPERATION = new ClientboundBossEventPacket.Operation() {
+    private static final ClientboundBossEventPacket.Operation REMOVE_OPERATION = new ClientboundBossEventPacket.Operation() {
         @Override
         public ClientboundBossEventPacket.OperationType getType() {
             return ClientboundBossEventPacket.OperationType.REMOVE;
         }
 
         @Override
-        public void dispatch(UUID uUID, ClientboundBossEventPacket.Handler handler) {
-            handler.remove(uUID);
+        public void dispatch(final UUID id, final ClientboundBossEventPacket.Handler handler) {
+            handler.remove(id);
         }
 
         @Override
-        public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+        public void write(final RegistryFriendlyByteBuf output) {
         }
     };
 
-    private ClientboundBossEventPacket(UUID uUID, ClientboundBossEventPacket.Operation operation) {
-        this.id = uUID;
+    private ClientboundBossEventPacket(final UUID id, final ClientboundBossEventPacket.Operation operation) {
+        this.id = id;
         this.operation = operation;
     }
 
-    private ClientboundBossEventPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.id = registryFriendlyByteBuf.readUUID();
-        ClientboundBossEventPacket.OperationType operationType = registryFriendlyByteBuf.readEnum(ClientboundBossEventPacket.OperationType.class);
-        this.operation = operationType.reader.decode(registryFriendlyByteBuf);
+    private ClientboundBossEventPacket(final RegistryFriendlyByteBuf input) {
+        this.id = input.readUUID();
+        ClientboundBossEventPacket.OperationType type = input.readEnum(ClientboundBossEventPacket.OperationType.class);
+        this.operation = type.reader.decode(input);
     }
 
-    public static ClientboundBossEventPacket createAddPacket(BossEvent bossEvent) {
-        return new ClientboundBossEventPacket(bossEvent.getId(), new ClientboundBossEventPacket.AddOperation(bossEvent));
+    public static ClientboundBossEventPacket createAddPacket(final BossEvent event) {
+        return new ClientboundBossEventPacket(event.getId(), new ClientboundBossEventPacket.AddOperation(event));
     }
 
-    public static ClientboundBossEventPacket createRemovePacket(UUID uUID) {
-        return new ClientboundBossEventPacket(uUID, REMOVE_OPERATION);
+    public static ClientboundBossEventPacket createRemovePacket(final UUID id) {
+        return new ClientboundBossEventPacket(id, REMOVE_OPERATION);
     }
 
-    public static ClientboundBossEventPacket createUpdateProgressPacket(BossEvent bossEvent) {
-        return new ClientboundBossEventPacket(bossEvent.getId(), new ClientboundBossEventPacket.UpdateProgressOperation(bossEvent.getProgress()));
+    public static ClientboundBossEventPacket createUpdateProgressPacket(final BossEvent event) {
+        return new ClientboundBossEventPacket(event.getId(), new ClientboundBossEventPacket.UpdateProgressOperation(event.getProgress()));
     }
 
-    public static ClientboundBossEventPacket createUpdateNamePacket(BossEvent bossEvent) {
-        return new ClientboundBossEventPacket(bossEvent.getId(), new ClientboundBossEventPacket.UpdateNameOperation(bossEvent.getName()));
+    public static ClientboundBossEventPacket createUpdateNamePacket(final BossEvent event) {
+        return new ClientboundBossEventPacket(event.getId(), new ClientboundBossEventPacket.UpdateNameOperation(event.getName()));
     }
 
-    public static ClientboundBossEventPacket createUpdateStylePacket(BossEvent bossEvent) {
+    public static ClientboundBossEventPacket createUpdateStylePacket(final BossEvent event) {
+        return new ClientboundBossEventPacket(event.getId(), new ClientboundBossEventPacket.UpdateStyleOperation(event.getColor(), event.getOverlay()));
+    }
+
+    public static ClientboundBossEventPacket createUpdatePropertiesPacket(final BossEvent event) {
         return new ClientboundBossEventPacket(
-            bossEvent.getId(), new ClientboundBossEventPacket.UpdateStyleOperation(bossEvent.getColor(), bossEvent.getOverlay())
+            event.getId(),
+            new ClientboundBossEventPacket.UpdatePropertiesOperation(event.shouldDarkenScreen(), event.shouldPlayBossMusic(), event.shouldCreateWorldFog())
         );
     }
 
-    public static ClientboundBossEventPacket createUpdatePropertiesPacket(BossEvent bossEvent) {
-        return new ClientboundBossEventPacket(
-            bossEvent.getId(),
-            new ClientboundBossEventPacket.UpdatePropertiesOperation(
-                bossEvent.shouldDarkenScreen(), bossEvent.shouldPlayBossMusic(), bossEvent.shouldCreateWorldFog()
-            )
-        );
+    private void write(final RegistryFriendlyByteBuf output) {
+        output.writeUUID(this.id);
+        output.writeEnum(this.operation.getType());
+        this.operation.write(output);
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        registryFriendlyByteBuf.writeUUID(this.id);
-        registryFriendlyByteBuf.writeEnum(this.operation.getType());
-        this.operation.write(registryFriendlyByteBuf);
-    }
-
-    static int encodeProperties(boolean bl, boolean bl2, boolean bl3) {
-        int i = 0;
-        if (bl) {
-            i |= 1;
+    private static int encodeProperties(final boolean darkenScreen, final boolean playMusic, final boolean createWorldFog) {
+        int properties = 0;
+        if (darkenScreen) {
+            properties |= 1;
         }
 
-        if (bl2) {
-            i |= 2;
+        if (playMusic) {
+            properties |= 2;
         }
 
-        if (bl3) {
-            i |= 4;
+        if (createWorldFog) {
+            properties |= 4;
         }
 
-        return i;
+        return properties;
     }
 
     @Override
@@ -105,15 +101,15 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         return GamePacketTypes.CLIENTBOUND_BOSS_EVENT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleBossUpdate(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleBossUpdate(this);
     }
 
-    public void dispatch(ClientboundBossEventPacket.Handler handler) {
+    public void dispatch(final ClientboundBossEventPacket.Handler handler) {
         this.operation.dispatch(this.id, handler);
     }
 
-    static class AddOperation implements ClientboundBossEventPacket.Operation {
+    private static class AddOperation implements ClientboundBossEventPacket.Operation {
         private final Component name;
         private final float progress;
         private final BossEvent.BossBarColor color;
@@ -122,25 +118,25 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         private final boolean playMusic;
         private final boolean createWorldFog;
 
-        AddOperation(BossEvent bossEvent) {
-            this.name = bossEvent.getName();
-            this.progress = bossEvent.getProgress();
-            this.color = bossEvent.getColor();
-            this.overlay = bossEvent.getOverlay();
-            this.darkenScreen = bossEvent.shouldDarkenScreen();
-            this.playMusic = bossEvent.shouldPlayBossMusic();
-            this.createWorldFog = bossEvent.shouldCreateWorldFog();
+        private AddOperation(final BossEvent event) {
+            this.name = event.getName();
+            this.progress = event.getProgress();
+            this.color = event.getColor();
+            this.overlay = event.getOverlay();
+            this.darkenScreen = event.shouldDarkenScreen();
+            this.playMusic = event.shouldPlayBossMusic();
+            this.createWorldFog = event.shouldCreateWorldFog();
         }
 
-        private AddOperation(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            this.name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf);
-            this.progress = registryFriendlyByteBuf.readFloat();
-            this.color = registryFriendlyByteBuf.readEnum(BossEvent.BossBarColor.class);
-            this.overlay = registryFriendlyByteBuf.readEnum(BossEvent.BossBarOverlay.class);
-            int i = registryFriendlyByteBuf.readUnsignedByte();
-            this.darkenScreen = (i & 1) > 0;
-            this.playMusic = (i & 2) > 0;
-            this.createWorldFog = (i & 4) > 0;
+        private AddOperation(final RegistryFriendlyByteBuf input) {
+            this.name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(input);
+            this.progress = input.readFloat();
+            this.color = input.readEnum(BossEvent.BossBarColor.class);
+            this.overlay = input.readEnum(BossEvent.BossBarOverlay.class);
+            int flags = input.readUnsignedByte();
+            this.darkenScreen = (flags & 1) > 0;
+            this.playMusic = (flags & 2) > 0;
+            this.createWorldFog = (flags & 4) > 0;
         }
 
         @Override
@@ -149,75 +145,75 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void dispatch(UUID uUID, ClientboundBossEventPacket.Handler handler) {
-            handler.add(uUID, this.name, this.progress, this.color, this.overlay, this.darkenScreen, this.playMusic, this.createWorldFog);
+        public void dispatch(final UUID id, final ClientboundBossEventPacket.Handler handler) {
+            handler.add(id, this.name, this.progress, this.color, this.overlay, this.darkenScreen, this.playMusic, this.createWorldFog);
         }
 
         @Override
-        public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.name);
-            registryFriendlyByteBuf.writeFloat(this.progress);
-            registryFriendlyByteBuf.writeEnum(this.color);
-            registryFriendlyByteBuf.writeEnum(this.overlay);
-            registryFriendlyByteBuf.writeByte(ClientboundBossEventPacket.encodeProperties(this.darkenScreen, this.playMusic, this.createWorldFog));
+        public void write(final RegistryFriendlyByteBuf output) {
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(output, this.name);
+            output.writeFloat(this.progress);
+            output.writeEnum(this.color);
+            output.writeEnum(this.overlay);
+            output.writeByte(ClientboundBossEventPacket.encodeProperties(this.darkenScreen, this.playMusic, this.createWorldFog));
         }
     }
 
     public interface Handler {
         default void add(
-            UUID uUID,
-            Component component,
-            float f,
-            BossEvent.BossBarColor bossBarColor,
-            BossEvent.BossBarOverlay bossBarOverlay,
-            boolean bl,
-            boolean bl2,
-            boolean bl3
+            final UUID id,
+            final Component name,
+            final float progress,
+            final BossEvent.BossBarColor color,
+            final BossEvent.BossBarOverlay overlay,
+            final boolean darkenScreen,
+            final boolean playMusic,
+            final boolean createWorldFog
         ) {
         }
 
-        default void remove(UUID uUID) {
+        default void remove(final UUID id) {
         }
 
-        default void updateProgress(UUID uUID, float f) {
+        default void updateProgress(final UUID id, final float progress) {
         }
 
-        default void updateName(UUID uUID, Component component) {
+        default void updateName(final UUID id, final Component name) {
         }
 
-        default void updateStyle(UUID uUID, BossEvent.BossBarColor bossBarColor, BossEvent.BossBarOverlay bossBarOverlay) {
+        default void updateStyle(final UUID id, final BossEvent.BossBarColor color, final BossEvent.BossBarOverlay overlay) {
         }
 
-        default void updateProperties(UUID uUID, boolean bl, boolean bl2, boolean bl3) {
+        default void updateProperties(final UUID id, final boolean darkenScreen, final boolean playMusic, final boolean createWorldFog) {
         }
     }
 
-    interface Operation {
+    private interface Operation {
         ClientboundBossEventPacket.OperationType getType();
 
-        void dispatch(UUID uUID, ClientboundBossEventPacket.Handler handler);
+        void dispatch(UUID id, ClientboundBossEventPacket.Handler handler);
 
-        void write(RegistryFriendlyByteBuf registryFriendlyByteBuf);
+        void write(RegistryFriendlyByteBuf output);
     }
 
-    enum OperationType {
+    private enum OperationType {
         ADD(ClientboundBossEventPacket.AddOperation::new),
-        REMOVE(registryFriendlyByteBuf -> ClientboundBossEventPacket.REMOVE_OPERATION),
+        REMOVE(input -> ClientboundBossEventPacket.REMOVE_OPERATION),
         UPDATE_PROGRESS(ClientboundBossEventPacket.UpdateProgressOperation::new),
         UPDATE_NAME(ClientboundBossEventPacket.UpdateNameOperation::new),
         UPDATE_STYLE(ClientboundBossEventPacket.UpdateStyleOperation::new),
         UPDATE_PROPERTIES(ClientboundBossEventPacket.UpdatePropertiesOperation::new);
 
-        final StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> reader;
+        private final StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> reader;
 
-        OperationType(final StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> streamDecoder) {
-            this.reader = streamDecoder;
+        OperationType(final StreamDecoder<RegistryFriendlyByteBuf, ClientboundBossEventPacket.Operation> reader) {
+            this.reader = reader;
         }
     }
 
-    record UpdateNameOperation(Component name) implements ClientboundBossEventPacket.Operation {
-        private UpdateNameOperation(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            this(ComponentSerialization.TRUSTED_STREAM_CODEC.decode(registryFriendlyByteBuf));
+    private record UpdateNameOperation(Component name) implements ClientboundBossEventPacket.Operation {
+        private UpdateNameOperation(final RegistryFriendlyByteBuf input) {
+            this(ComponentSerialization.TRUSTED_STREAM_CODEC.decode(input));
         }
 
         @Override
@@ -226,19 +222,19 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void dispatch(UUID uUID, ClientboundBossEventPacket.Handler handler) {
-            handler.updateName(uUID, this.name);
+        public void dispatch(final UUID id, final ClientboundBossEventPacket.Handler handler) {
+            handler.updateName(id, this.name);
         }
 
         @Override
-        public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(registryFriendlyByteBuf, this.name);
+        public void write(final RegistryFriendlyByteBuf output) {
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(output, this.name);
         }
     }
 
-    record UpdateProgressOperation(float progress) implements ClientboundBossEventPacket.Operation {
-        private UpdateProgressOperation(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            this(registryFriendlyByteBuf.readFloat());
+    private record UpdateProgressOperation(float progress) implements ClientboundBossEventPacket.Operation {
+        private UpdateProgressOperation(final RegistryFriendlyByteBuf input) {
+            this(input.readFloat());
         }
 
         @Override
@@ -247,32 +243,32 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void dispatch(UUID uUID, ClientboundBossEventPacket.Handler handler) {
-            handler.updateProgress(uUID, this.progress);
+        public void dispatch(final UUID id, final ClientboundBossEventPacket.Handler handler) {
+            handler.updateProgress(id, this.progress);
         }
 
         @Override
-        public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            registryFriendlyByteBuf.writeFloat(this.progress);
+        public void write(final RegistryFriendlyByteBuf output) {
+            output.writeFloat(this.progress);
         }
     }
 
-    static class UpdatePropertiesOperation implements ClientboundBossEventPacket.Operation {
+    private static class UpdatePropertiesOperation implements ClientboundBossEventPacket.Operation {
         private final boolean darkenScreen;
         private final boolean playMusic;
         private final boolean createWorldFog;
 
-        UpdatePropertiesOperation(boolean bl, boolean bl2, boolean bl3) {
-            this.darkenScreen = bl;
-            this.playMusic = bl2;
-            this.createWorldFog = bl3;
+        private UpdatePropertiesOperation(final boolean darkenScreen, final boolean playMusic, final boolean createWorldFog) {
+            this.darkenScreen = darkenScreen;
+            this.playMusic = playMusic;
+            this.createWorldFog = createWorldFog;
         }
 
-        private UpdatePropertiesOperation(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            int i = registryFriendlyByteBuf.readUnsignedByte();
-            this.darkenScreen = (i & 1) > 0;
-            this.playMusic = (i & 2) > 0;
-            this.createWorldFog = (i & 4) > 0;
+        private UpdatePropertiesOperation(final RegistryFriendlyByteBuf input) {
+            int flags = input.readUnsignedByte();
+            this.darkenScreen = (flags & 1) > 0;
+            this.playMusic = (flags & 2) > 0;
+            this.createWorldFog = (flags & 4) > 0;
         }
 
         @Override
@@ -281,28 +277,28 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void dispatch(UUID uUID, ClientboundBossEventPacket.Handler handler) {
-            handler.updateProperties(uUID, this.darkenScreen, this.playMusic, this.createWorldFog);
+        public void dispatch(final UUID id, final ClientboundBossEventPacket.Handler handler) {
+            handler.updateProperties(id, this.darkenScreen, this.playMusic, this.createWorldFog);
         }
 
         @Override
-        public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            registryFriendlyByteBuf.writeByte(ClientboundBossEventPacket.encodeProperties(this.darkenScreen, this.playMusic, this.createWorldFog));
+        public void write(final RegistryFriendlyByteBuf output) {
+            output.writeByte(ClientboundBossEventPacket.encodeProperties(this.darkenScreen, this.playMusic, this.createWorldFog));
         }
     }
 
-    static class UpdateStyleOperation implements ClientboundBossEventPacket.Operation {
+    private static class UpdateStyleOperation implements ClientboundBossEventPacket.Operation {
         private final BossEvent.BossBarColor color;
         private final BossEvent.BossBarOverlay overlay;
 
-        UpdateStyleOperation(BossEvent.BossBarColor bossBarColor, BossEvent.BossBarOverlay bossBarOverlay) {
-            this.color = bossBarColor;
-            this.overlay = bossBarOverlay;
+        private UpdateStyleOperation(final BossEvent.BossBarColor color, final BossEvent.BossBarOverlay overlay) {
+            this.color = color;
+            this.overlay = overlay;
         }
 
-        private UpdateStyleOperation(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            this.color = registryFriendlyByteBuf.readEnum(BossEvent.BossBarColor.class);
-            this.overlay = registryFriendlyByteBuf.readEnum(BossEvent.BossBarOverlay.class);
+        private UpdateStyleOperation(final RegistryFriendlyByteBuf input) {
+            this.color = input.readEnum(BossEvent.BossBarColor.class);
+            this.overlay = input.readEnum(BossEvent.BossBarOverlay.class);
         }
 
         @Override
@@ -311,14 +307,14 @@ public class ClientboundBossEventPacket implements Packet<ClientGamePacketListen
         }
 
         @Override
-        public void dispatch(UUID uUID, ClientboundBossEventPacket.Handler handler) {
-            handler.updateStyle(uUID, this.color, this.overlay);
+        public void dispatch(final UUID id, final ClientboundBossEventPacket.Handler handler) {
+            handler.updateStyle(id, this.color, this.overlay);
         }
 
         @Override
-        public void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-            registryFriendlyByteBuf.writeEnum(this.color);
-            registryFriendlyByteBuf.writeEnum(this.overlay);
+        public void write(final RegistryFriendlyByteBuf output) {
+            output.writeEnum(this.color);
+            output.writeEnum(this.overlay);
         }
     }
 }

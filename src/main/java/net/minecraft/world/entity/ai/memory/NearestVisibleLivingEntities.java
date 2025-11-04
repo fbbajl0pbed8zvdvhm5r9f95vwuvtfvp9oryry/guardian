@@ -17,45 +17,45 @@ public class NearestVisibleLivingEntities {
 
     private NearestVisibleLivingEntities() {
         this.nearbyEntities = List.of();
-        this.lineOfSightTest = livingEntity -> false;
+        this.lineOfSightTest = ignored -> false;
     }
 
-    public NearestVisibleLivingEntities(ServerLevel serverLevel, LivingEntity livingEntity, List<LivingEntity> list) {
-        this.nearbyEntities = list;
-        Object2BooleanOpenHashMap<LivingEntity> object2BooleanOpenHashMap = new Object2BooleanOpenHashMap<>(list.size());
-        Predicate<LivingEntity> predicate = livingEntity2 -> Sensor.isEntityTargetable(serverLevel, livingEntity, livingEntity2);
-        this.lineOfSightTest = livingEntityx -> object2BooleanOpenHashMap.computeIfAbsent(livingEntityx, predicate);
+    public NearestVisibleLivingEntities(final ServerLevel level, final LivingEntity body, final List<LivingEntity> livingEntities) {
+        this.nearbyEntities = livingEntities;
+        Object2BooleanOpenHashMap<LivingEntity> cache = new Object2BooleanOpenHashMap<>(livingEntities.size());
+        Predicate<LivingEntity> targetTest = targetEntity -> Sensor.isEntityTargetable(level, body, targetEntity);
+        this.lineOfSightTest = otherEntity -> cache.computeIfAbsent(otherEntity, targetTest);
     }
 
     public static NearestVisibleLivingEntities empty() {
         return EMPTY;
     }
 
-    public Optional<LivingEntity> findClosest(Predicate<LivingEntity> predicate) {
-        for (LivingEntity livingEntity : this.nearbyEntities) {
-            if (predicate.test(livingEntity) && this.lineOfSightTest.test(livingEntity)) {
-                return Optional.of(livingEntity);
+    public Optional<LivingEntity> findClosest(final Predicate<LivingEntity> filter) {
+        for (LivingEntity nearbyEntity : this.nearbyEntities) {
+            if (filter.test(nearbyEntity) && this.lineOfSightTest.test(nearbyEntity)) {
+                return Optional.of(nearbyEntity);
             }
         }
 
         return Optional.empty();
     }
 
-    public Iterable<LivingEntity> findAll(Predicate<LivingEntity> predicate) {
-        return Iterables.filter(this.nearbyEntities, livingEntity -> predicate.test(livingEntity) && this.lineOfSightTest.test(livingEntity));
+    public Iterable<LivingEntity> findAll(final Predicate<LivingEntity> filter) {
+        return Iterables.filter(this.nearbyEntities, entity -> filter.test(entity) && this.lineOfSightTest.test(entity));
     }
 
-    public Stream<LivingEntity> find(Predicate<LivingEntity> predicate) {
-        return this.nearbyEntities.stream().filter(livingEntity -> predicate.test(livingEntity) && this.lineOfSightTest.test(livingEntity));
+    public Stream<LivingEntity> find(final Predicate<LivingEntity> filter) {
+        return this.nearbyEntities.stream().filter(entity -> filter.test(entity) && this.lineOfSightTest.test(entity));
     }
 
-    public boolean contains(LivingEntity livingEntity) {
-        return this.nearbyEntities.contains(livingEntity) && this.lineOfSightTest.test(livingEntity);
+    public boolean contains(final LivingEntity targetEntity) {
+        return this.nearbyEntities.contains(targetEntity) && this.lineOfSightTest.test(targetEntity);
     }
 
-    public boolean contains(Predicate<LivingEntity> predicate) {
-        for (LivingEntity livingEntity : this.nearbyEntities) {
-            if (predicate.test(livingEntity) && this.lineOfSightTest.test(livingEntity)) {
+    public boolean contains(final Predicate<LivingEntity> filter) {
+        for (LivingEntity nearbyEntity : this.nearbyEntities) {
+            if (filter.test(nearbyEntity) && this.lineOfSightTest.test(nearbyEntity)) {
                 return true;
             }
         }

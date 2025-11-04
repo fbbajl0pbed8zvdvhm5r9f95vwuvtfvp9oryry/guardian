@@ -14,18 +14,18 @@ import net.minecraft.world.phys.Vec3;
 
 public record DamageEntity(LevelBasedValue minDamage, LevelBasedValue maxDamage, Holder<DamageType> damageType) implements EnchantmentEntityEffect {
     public static final MapCodec<DamageEntity> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 LevelBasedValue.CODEC.fieldOf("min_damage").forGetter(DamageEntity::minDamage),
                 LevelBasedValue.CODEC.fieldOf("max_damage").forGetter(DamageEntity::maxDamage),
                 DamageType.CODEC.fieldOf("damage_type").forGetter(DamageEntity::damageType)
             )
-            .apply(instance, DamageEntity::new)
+            .apply(i, DamageEntity::new)
     );
 
     @Override
-    public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        float f = Mth.randomBetween(entity.getRandom(), this.minDamage.calculate(i), this.maxDamage.calculate(i));
-        entity.hurtServer(serverLevel, new DamageSource(this.damageType, enchantedItemInUse.owner()), f);
+    public void apply(final ServerLevel serverLevel, final int enchantmentLevel, final EnchantedItemInUse item, final Entity entity, final Vec3 position) {
+        float damage = Mth.randomBetween(entity.getRandom(), this.minDamage.calculate(enchantmentLevel), this.maxDamage.calculate(enchantmentLevel));
+        entity.hurtServer(serverLevel, new DamageSource(this.damageType, item.owner()), damage);
     }
 
     @Override

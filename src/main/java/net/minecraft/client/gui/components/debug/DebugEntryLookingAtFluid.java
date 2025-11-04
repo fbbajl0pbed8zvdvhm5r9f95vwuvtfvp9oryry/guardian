@@ -7,11 +7,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -23,43 +23,48 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class DebugEntryLookingAtFluid implements DebugScreenEntry {
-    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("looking_at_fluid");
+    private static final Identifier GROUP = Identifier.withDefaultNamespace("looking_at_fluid");
 
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
-        Entity entity = Minecraft.getInstance().getCameraEntity();
-        Level level2 = SharedConstants.DEBUG_SHOW_SERVER_DEBUG_VALUES ? level : Minecraft.getInstance().level;
-        if (entity != null && level2 != null) {
-            HitResult hitResult = entity.pick(20.0, 0.0F, true);
-            List<String> list = new ArrayList<>();
-            if (hitResult.getType() == HitResult.Type.BLOCK) {
-                BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-                FluidState fluidState = level2.getFluidState(blockPos);
-                list.add(ChatFormatting.UNDERLINE + "Targeted Fluid: " + blockPos.getX() + ", " + blockPos.getY() + ", " + blockPos.getZ());
-                list.add(String.valueOf(BuiltInRegistries.FLUID.getKey(fluidState.getType())));
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
+        Entity cameraEntity = Minecraft.getInstance().getCameraEntity();
+        Level clientOrServerLevel = SharedConstants.DEBUG_SHOW_SERVER_DEBUG_VALUES ? serverOrClientLevel : Minecraft.getInstance().level;
+        if (cameraEntity != null && clientOrServerLevel != null) {
+            HitResult liquid = cameraEntity.pick(20.0, 0.0F, true);
+            List<String> result = new ArrayList<>();
+            if (liquid.getType() == HitResult.Type.BLOCK) {
+                BlockPos pos = ((BlockHitResult)liquid).getBlockPos();
+                FluidState fluidState = clientOrServerLevel.getFluidState(pos);
+                result.add(ChatFormatting.UNDERLINE + "Targeted Fluid: " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ());
+                result.add(String.valueOf(BuiltInRegistries.FLUID.getKey(fluidState.getType())));
 
                 for (Entry<Property<?>, Comparable<?>> entry : fluidState.getValues().entrySet()) {
-                    list.add(this.getPropertyValueString(entry));
+                    result.add(this.getPropertyValueString(entry));
                 }
 
-                fluidState.getTags().map(tagKey -> "#" + tagKey.location()).forEach(list::add);
+                fluidState.getTags().map(e -> "#" + e.location()).forEach(result::add);
             }
 
-            debugScreenDisplayer.addToGroup(GROUP, list);
+            displayer.addToGroup(GROUP, result);
         }
     }
 
-    private String getPropertyValueString(Entry<Property<?>, Comparable<?>> entry) {
+    private String getPropertyValueString(final Entry<Property<?>, Comparable<?>> entry) {
         Property<?> property = entry.getKey();
-        Comparable<?> comparable = entry.getValue();
-        String string = Util.getPropertyName(property, comparable);
-        if (Boolean.TRUE.equals(comparable)) {
-            string = ChatFormatting.GREEN + string;
-        } else if (Boolean.FALSE.equals(comparable)) {
-            string = ChatFormatting.RED + string;
+        Comparable<?> value = entry.getValue();
+        String valueString = Util.getPropertyName(property, value);
+        if (Boolean.TRUE.equals(value)) {
+            valueString = ChatFormatting.GREEN + valueString;
+        } else if (Boolean.FALSE.equals(value)) {
+            valueString = ChatFormatting.RED + valueString;
         }
 
-        return property.getName() + ": " + string;
+        return property.getName() + ": " + valueString;
     }
 }
 

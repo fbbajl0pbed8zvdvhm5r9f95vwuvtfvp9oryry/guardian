@@ -28,28 +28,29 @@ import org.slf4j.Logger;
 public class SetNameFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final MapCodec<SetNameFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(setNameFunction -> setNameFunction.name),
-                    LootContext.EntityTarget.CODEC.optionalFieldOf("entity").forGetter(setNameFunction -> setNameFunction.resolutionContext),
-                    SetNameFunction.Target.CODEC
-                        .optionalFieldOf("target", SetNameFunction.Target.CUSTOM_NAME)
-                        .forGetter(setNameFunction -> setNameFunction.target)
+                i.group(
+                    ComponentSerialization.CODEC.optionalFieldOf("name").forGetter(f -> f.name),
+                    LootContext.EntityTarget.CODEC.optionalFieldOf("entity").forGetter(f -> f.resolutionContext),
+                    SetNameFunction.Target.CODEC.optionalFieldOf("target", SetNameFunction.Target.CUSTOM_NAME).forGetter(f -> f.target)
                 )
             )
-            .apply(instance, SetNameFunction::new)
+            .apply(i, SetNameFunction::new)
     );
     private final Optional<Component> name;
     private final Optional<LootContext.EntityTarget> resolutionContext;
     private final SetNameFunction.Target target;
 
     private SetNameFunction(
-        List<LootItemCondition> list, Optional<Component> optional, Optional<LootContext.EntityTarget> optional2, SetNameFunction.Target target
+        final List<LootItemCondition> predicates,
+        final Optional<Component> name,
+        final Optional<LootContext.EntityTarget> resolutionContext,
+        final SetNameFunction.Target target
     ) {
-        super(list);
-        this.name = optional;
-        this.resolutionContext = optional2;
+        super(predicates);
+        this.name = name;
+        this.resolutionContext = resolutionContext;
         this.target = target;
     }
 
@@ -60,42 +61,43 @@ public class SetNameFunction extends LootItemConditionalFunction {
 
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
-        return this.resolutionContext.<Set<ContextKey<?>>>map(entityTarget -> Set.of(entityTarget.contextParam())).orElse(Set.of());
+        return this.resolutionContext.<Set<ContextKey<?>>>map(target -> Set.of(target.contextParam())).orElse(Set.of());
     }
 
-    public static UnaryOperator<Component> createResolver(LootContext lootContext, LootContext.@Nullable EntityTarget entityTarget) {
+    public static UnaryOperator<Component> createResolver(final LootContext context, final LootContext.@Nullable EntityTarget entityTarget) {
         if (entityTarget != null) {
-            Entity entity = lootContext.getOptionalParameter(entityTarget.contextParam());
+            Entity entity = context.getOptionalParameter(entityTarget.contextParam());
             if (entity != null) {
-                CommandSourceStack commandSourceStack = entity.createCommandSourceStackForNameResolution(lootContext.getLevel())
+                CommandSourceStack commandSourceStack = entity.createCommandSourceStackForNameResolution(context.getLevel())
                     .withPermission(LevelBasedPermissionSet.GAMEMASTER);
-                return component -> {
+                return line -> {
                     try {
-                        return ComponentUtils.updateForEntity(commandSourceStack, component, entity, 0);
-                    } catch (CommandSyntaxException commandSyntaxException) {
-                        LOGGER.warn("Failed to resolve text component", commandSyntaxException);
-                        return component;
+                        return ComponentUtils.updateForEntity(commandSourceStack, line, entity, 0);
+                    } catch (CommandSyntaxException e) {
+                        LOGGER.warn("Failed to resolve text component", e);
+                        return line;
                     }
                 };
             }
         }
 
-        return component -> component;
+        return line -> line;
     }
 
     @Override
-    public ItemStack run(ItemStack itemStack, LootContext lootContext) {
-        this.name
-            .ifPresent(component -> itemStack.set(this.target.component(), createResolver(lootContext, this.resolutionContext.orElse(null)).apply(component)));
+    public ItemStack run(final ItemStack itemStack, final LootContext context) {
+        this.name.ifPresent(name -> itemStack.set(this.target.component(), createResolver(context, this.resolutionContext.orElse(null)).apply(name)));
         return itemStack;
     }
 
-    public static LootItemConditionalFunction.Builder<?> setName(Component component, SetNameFunction.Target target) {
-        return simpleBuilder(list -> new SetNameFunction(list, Optional.of(component), Optional.empty(), target));
+    public static LootItemConditionalFunction.Builder<?> setName(final Component value, final SetNameFunction.Target target) {
+        return simpleBuilder(conditions -> new SetNameFunction(conditions, Optional.of(value), Optional.empty(), target));
     }
 
-    public static LootItemConditionalFunction.Builder<?> setName(Component component, SetNameFunction.Target target, LootContext.EntityTarget entityTarget) {
-        return simpleBuilder(list -> new SetNameFunction(list, Optional.of(component), Optional.of(entityTarget), target));
+    public static LootItemConditionalFunction.Builder<?> setName(
+        final Component value, final SetNameFunction.Target target, final LootContext.EntityTarget resolutionContext
+    ) {
+        return simpleBuilder(conditions -> new SetNameFunction(conditions, Optional.of(value), Optional.of(resolutionContext), target));
     }
 
     public enum Target implements StringRepresentable {
@@ -105,8 +107,8 @@ public class SetNameFunction extends LootItemConditionalFunction {
         public static final Codec<SetNameFunction.Target> CODEC = StringRepresentable.fromEnum(SetNameFunction.Target::values);
         private final String name;
 
-        Target(final String string) {
-            this.name = string;
+        Target(final String name) {
+            this.name = name;
         }
 
         @Override

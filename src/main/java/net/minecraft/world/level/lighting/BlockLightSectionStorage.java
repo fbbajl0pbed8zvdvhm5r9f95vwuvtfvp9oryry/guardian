@@ -8,24 +8,26 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 
 public class BlockLightSectionStorage extends LayerLightSectionStorage<BlockLightSectionStorage.BlockDataLayerStorageMap> {
-    protected BlockLightSectionStorage(LightChunkGetter lightChunkGetter) {
-        super(LightLayer.BLOCK, lightChunkGetter, new BlockLightSectionStorage.BlockDataLayerStorageMap(new Long2ObjectOpenHashMap<>()));
+    protected BlockLightSectionStorage(final LightChunkGetter chunkSource) {
+        super(LightLayer.BLOCK, chunkSource, new BlockLightSectionStorage.BlockDataLayerStorageMap(new Long2ObjectOpenHashMap<>()));
     }
 
     @Override
-    protected int getLightValue(long l) {
-        long m = SectionPos.blockToSection(l);
-        DataLayer dataLayer = this.getDataLayer(m, false);
-        return dataLayer == null
+    protected int getLightValue(final long blockNode) {
+        long sectionNode = SectionPos.blockToSection(blockNode);
+        DataLayer layer = this.getDataLayer(sectionNode, false);
+        return layer == null
             ? 0
-            : dataLayer.get(
-                SectionPos.sectionRelative(BlockPos.getX(l)), SectionPos.sectionRelative(BlockPos.getY(l)), SectionPos.sectionRelative(BlockPos.getZ(l))
+            : layer.get(
+                SectionPos.sectionRelative(BlockPos.getX(blockNode)),
+                SectionPos.sectionRelative(BlockPos.getY(blockNode)),
+                SectionPos.sectionRelative(BlockPos.getZ(blockNode))
             );
     }
 
     protected static final class BlockDataLayerStorageMap extends DataLayerStorageMap<BlockLightSectionStorage.BlockDataLayerStorageMap> {
-        public BlockDataLayerStorageMap(Long2ObjectOpenHashMap<DataLayer> long2ObjectOpenHashMap) {
-            super(long2ObjectOpenHashMap);
+        public BlockDataLayerStorageMap(final Long2ObjectOpenHashMap<DataLayer> map) {
+            super(map);
         }
 
         public BlockLightSectionStorage.BlockDataLayerStorageMap copy() {

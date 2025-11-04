@@ -19,60 +19,60 @@ public class DeltaFeature extends Feature<DeltaFeatureConfiguration> {
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final double RIM_SPAWN_CHANCE = 0.9;
 
-    public DeltaFeature(Codec<DeltaFeatureConfiguration> codec) {
+    public DeltaFeature(final Codec<DeltaFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<DeltaFeatureConfiguration> featurePlaceContext) {
-        boolean bl = false;
-        RandomSource randomSource = featurePlaceContext.random();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        DeltaFeatureConfiguration deltaFeatureConfiguration = featurePlaceContext.config();
-        BlockPos blockPos = featurePlaceContext.origin();
-        boolean bl2 = randomSource.nextDouble() < 0.9;
-        int i = bl2 ? deltaFeatureConfiguration.rimSize().sample(randomSource) : 0;
-        int j = bl2 ? deltaFeatureConfiguration.rimSize().sample(randomSource) : 0;
-        boolean bl3 = bl2 && i != 0 && j != 0;
-        int k = deltaFeatureConfiguration.size().sample(randomSource);
-        int l = deltaFeatureConfiguration.size().sample(randomSource);
-        int m = Math.max(k, l);
+    public boolean place(final FeaturePlaceContext<DeltaFeatureConfiguration> context) {
+        boolean anyPlaced = false;
+        RandomSource random = context.random();
+        WorldGenLevel level = context.level();
+        DeltaFeatureConfiguration config = context.config();
+        BlockPos origin = context.origin();
+        boolean spawnRim = random.nextDouble() < 0.9;
+        int rimX = spawnRim ? config.rimSize().sample(random) : 0;
+        int rimZ = spawnRim ? config.rimSize().sample(random) : 0;
+        boolean hasRim = spawnRim && rimX != 0 && rimZ != 0;
+        int radiusX = config.size().sample(random);
+        int radiusZ = config.size().sample(random);
+        int radiusLimit = Math.max(radiusX, radiusZ);
 
-        for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, k, 0, l)) {
-            if (blockPos2.distManhattan(blockPos) > m) {
+        for (BlockPos pos : BlockPos.withinManhattan(origin, radiusX, 0, radiusZ)) {
+            if (pos.distManhattan(origin) > radiusLimit) {
                 break;
             }
 
-            if (isClear(worldGenLevel, blockPos2, deltaFeatureConfiguration)) {
-                if (bl3) {
-                    bl = true;
-                    this.setBlock(worldGenLevel, blockPos2, deltaFeatureConfiguration.rim());
+            if (isClear(level, pos, config)) {
+                if (hasRim) {
+                    anyPlaced = true;
+                    this.setBlock(level, pos, config.rim());
                 }
 
-                BlockPos blockPos3 = blockPos2.offset(i, 0, j);
-                if (isClear(worldGenLevel, blockPos3, deltaFeatureConfiguration)) {
-                    bl = true;
-                    this.setBlock(worldGenLevel, blockPos3, deltaFeatureConfiguration.contents());
+                BlockPos posOffset = pos.offset(rimX, 0, rimZ);
+                if (isClear(level, posOffset, config)) {
+                    anyPlaced = true;
+                    this.setBlock(level, posOffset, config.contents());
                 }
             }
         }
 
-        return bl;
+        return anyPlaced;
     }
 
-    private static boolean isClear(LevelAccessor levelAccessor, BlockPos blockPos, DeltaFeatureConfiguration deltaFeatureConfiguration) {
-        BlockState blockState = levelAccessor.getBlockState(blockPos);
-        if (blockState.is(deltaFeatureConfiguration.contents().getBlock())) {
+    private static boolean isClear(final LevelAccessor level, final BlockPos pos, final DeltaFeatureConfiguration config) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(config.contents().getBlock())) {
             return false;
         }
 
-        if (CANNOT_REPLACE.contains(blockState.getBlock())) {
+        if (CANNOT_REPLACE.contains(state.getBlock())) {
             return false;
         }
 
-        for (Direction direction : DIRECTIONS) {
-            boolean bl = levelAccessor.getBlockState(blockPos.relative(direction)).isAir();
-            if (bl && direction != Direction.UP || !bl && direction == Direction.UP) {
+        for (Direction d : DIRECTIONS) {
+            boolean isAir = level.getBlockState(pos.relative(d)).isAir();
+            if (isAir && d != Direction.UP || !isAir && d == Direction.UP) {
                 return false;
             }
         }

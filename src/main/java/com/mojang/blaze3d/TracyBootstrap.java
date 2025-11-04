@@ -14,13 +14,13 @@ public class TracyBootstrap {
         if (!setup) {
             TracyClient.load();
             if (TracyClient.isAvailable()) {
-                LogListeners.addListener("Tracy", (string, level) -> TracyClient.message(string, messageColor(level)));
+                LogListeners.addListener("Tracy", (message, level) -> TracyClient.message(message, messageColor(level)));
                 setup = true;
             }
         }
     }
 
-    private static int messageColor(Level level) {
+    private static int messageColor(final Level level) {
         return switch (level) {
             case DEBUG -> 11184810;
             case WARN -> 16777130;

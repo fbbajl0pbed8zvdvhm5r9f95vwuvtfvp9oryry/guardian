@@ -7,22 +7,24 @@ import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.behavior.declarative.Trigger;
 
 public class TriggerGate {
-    public static <E extends LivingEntity> OneShot<E> triggerOneShuffled(List<Pair<? extends Trigger<? super E>, Integer>> list) {
-        return triggerGate(list, GateBehavior.OrderPolicy.SHUFFLED, GateBehavior.RunningPolicy.RUN_ONE);
+    public static <E extends LivingEntity> OneShot<E> triggerOneShuffled(final List<Pair<? extends Trigger<? super E>, Integer>> weightedTriggers) {
+        return triggerGate(weightedTriggers, GateBehavior.OrderPolicy.SHUFFLED, GateBehavior.RunningPolicy.RUN_ONE);
     }
 
     public static <E extends LivingEntity> OneShot<E> triggerGate(
-        List<Pair<? extends Trigger<? super E>, Integer>> list, GateBehavior.OrderPolicy orderPolicy, GateBehavior.RunningPolicy runningPolicy
+        final List<Pair<? extends Trigger<? super E>, Integer>> weightedBehaviors,
+        final GateBehavior.OrderPolicy orderPolicy,
+        final GateBehavior.RunningPolicy runningPolicy
     ) {
-        ShufflingList<Trigger<? super E>> shufflingList = new ShufflingList<>();
-        list.forEach(pair -> shufflingList.add(pair.getFirst(), pair.getSecond()));
-        return BehaviorBuilder.create(instance -> instance.point((serverLevel, livingEntity, l) -> {
+        ShufflingList<Trigger<? super E>> behaviors = new ShufflingList<>();
+        weightedBehaviors.forEach(entry -> behaviors.add(entry.getFirst(), entry.getSecond()));
+        return BehaviorBuilder.create(i -> i.point((level, body, timestamp) -> {
             if (orderPolicy == GateBehavior.OrderPolicy.SHUFFLED) {
-                shufflingList.shuffle();
+                behaviors.shuffle();
             }
 
-            for (Trigger<? super E> trigger : shufflingList) {
-                if (trigger.trigger(serverLevel, livingEntity, l) && runningPolicy == GateBehavior.RunningPolicy.RUN_ONE) {
+            for (Trigger<? super E> behavior : behaviors) {
+                if (behavior.trigger(level, body, timestamp) && runningPolicy == GateBehavior.RunningPolicy.RUN_ONE) {
                     break;
                 }
             }

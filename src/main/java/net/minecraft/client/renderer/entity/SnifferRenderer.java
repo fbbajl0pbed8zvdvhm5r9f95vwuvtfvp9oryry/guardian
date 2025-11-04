@@ -5,19 +5,19 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SnifferModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.state.SnifferRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.phys.AABB;
 
 @Environment(EnvType.CLIENT)
 public class SnifferRenderer extends AgeableMobRenderer<Sniffer, SnifferRenderState, SnifferModel> {
-    private static final ResourceLocation SNIFFER_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/sniffer/sniffer.png");
+    private static final Identifier SNIFFER_LOCATION = Identifier.withDefaultNamespace("textures/entity/sniffer/sniffer.png");
 
-    public SnifferRenderer(EntityRendererProvider.Context context) {
+    public SnifferRenderer(final EntityRendererProvider.Context context) {
         super(context, new SnifferModel(context.bakeLayer(ModelLayers.SNIFFER)), new SnifferModel(context.bakeLayer(ModelLayers.SNIFFER_BABY)), 1.1F);
     }
 
-    public ResourceLocation getTextureLocation(SnifferRenderState snifferRenderState) {
+    public Identifier getTextureLocation(final SnifferRenderState state) {
         return SNIFFER_LOCATION;
     }
 
@@ -25,18 +25,18 @@ public class SnifferRenderer extends AgeableMobRenderer<Sniffer, SnifferRenderSt
         return new SnifferRenderState();
     }
 
-    public void extractRenderState(Sniffer sniffer, SnifferRenderState snifferRenderState, float f) {
-        super.extractRenderState(sniffer, snifferRenderState, f);
-        snifferRenderState.isSearching = sniffer.isSearching();
-        snifferRenderState.diggingAnimationState.copyFrom(sniffer.diggingAnimationState);
-        snifferRenderState.sniffingAnimationState.copyFrom(sniffer.sniffingAnimationState);
-        snifferRenderState.risingAnimationState.copyFrom(sniffer.risingAnimationState);
-        snifferRenderState.feelingHappyAnimationState.copyFrom(sniffer.feelingHappyAnimationState);
-        snifferRenderState.scentingAnimationState.copyFrom(sniffer.scentingAnimationState);
+    public void extractRenderState(final Sniffer entity, final SnifferRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        state.isSearching = entity.isSearching();
+        state.diggingAnimationState.copyFrom(entity.diggingAnimationState);
+        state.sniffingAnimationState.copyFrom(entity.sniffingAnimationState);
+        state.risingAnimationState.copyFrom(entity.risingAnimationState);
+        state.feelingHappyAnimationState.copyFrom(entity.feelingHappyAnimationState);
+        state.scentingAnimationState.copyFrom(entity.scentingAnimationState);
     }
 
-    protected AABB getBoundingBoxForCulling(Sniffer sniffer) {
-        return super.getBoundingBoxForCulling(sniffer).inflate(0.6F);
+    protected AABB getBoundingBoxForCulling(final Sniffer entity) {
+        return super.getBoundingBoxForCulling(entity).inflate(0.6F);
     }
 }
 

@@ -20,39 +20,49 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SolidFaceRenderer implements DebugRenderer.SimpleDebugRenderer {
     private final Minecraft minecraft;
 
-    public SolidFaceRenderer(Minecraft minecraft) {
+    public SolidFaceRenderer(final Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
     @Override
-    public void emitGizmos(double d, double e, double f, DebugValueAccess debugValueAccess, Frustum frustum, float g) {
-        BlockGetter blockGetter = this.minecraft.player.level();
-        BlockPos blockPos = BlockPos.containing(d, e, f);
+    public void emitGizmos(
+        final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks
+    ) {
+        BlockGetter level = this.minecraft.player.level();
+        BlockPos playerPos = BlockPos.containing(camX, camY, camZ);
 
-        for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-6, -6, -6), blockPos.offset(6, 6, 6))) {
-            BlockState blockState = blockGetter.getBlockState(blockPos2);
+        for (BlockPos blockPos : BlockPos.betweenClosed(playerPos.offset(-6, -6, -6), playerPos.offset(6, 6, 6))) {
+            BlockState blockState = level.getBlockState(blockPos);
             if (!blockState.is(Blocks.AIR)) {
-                VoxelShape voxelShape = blockState.getShape(blockGetter, blockPos2);
+                VoxelShape shape = blockState.getShape(level, blockPos);
 
-                for (AABB aABB : voxelShape.toAabbs()) {
-                    AABB aABB2 = aABB.move(blockPos2).inflate(0.002);
-                    int i = -2130771968;
-                    Vec3 vec3 = aABB2.getMinPosition();
-                    Vec3 vec32 = aABB2.getMaxPosition();
-                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.WEST, vec3, vec32, -2130771968);
-                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.SOUTH, vec3, vec32, -2130771968);
-                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.EAST, vec3, vec32, -2130771968);
-                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.NORTH, vec3, vec32, -2130771968);
-                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.DOWN, vec3, vec32, -2130771968);
-                    addFaceIfSturdy(blockPos2, blockState, blockGetter, Direction.UP, vec3, vec32, -2130771968);
+                for (AABB outlineBox : shape.toAabbs()) {
+                    AABB aabb = outlineBox.move(blockPos).inflate(0.002);
+                    int color = -2130771968;
+                    Vec3 min = aabb.getMinPosition();
+                    Vec3 max = aabb.getMaxPosition();
+                    addFaceIfSturdy(blockPos, blockState, level, Direction.WEST, min, max, -2130771968);
+                    addFaceIfSturdy(blockPos, blockState, level, Direction.SOUTH, min, max, -2130771968);
+                    addFaceIfSturdy(blockPos, blockState, level, Direction.EAST, min, max, -2130771968);
+                    addFaceIfSturdy(blockPos, blockState, level, Direction.NORTH, min, max, -2130771968);
+                    addFaceIfSturdy(blockPos, blockState, level, Direction.DOWN, min, max, -2130771968);
+                    addFaceIfSturdy(blockPos, blockState, level, Direction.UP, min, max, -2130771968);
                 }
             }
         }
     }
 
-    private static void addFaceIfSturdy(BlockPos blockPos, BlockState blockState, BlockGetter blockGetter, Direction direction, Vec3 vec3, Vec3 vec32, int i) {
-        if (blockState.isFaceSturdy(blockGetter, blockPos, direction)) {
-            Gizmos.rect(vec3, vec32, direction, GizmoStyle.fill(i));
+    private static void addFaceIfSturdy(
+        final BlockPos blockPos,
+        final BlockState blockState,
+        final BlockGetter level,
+        final Direction direction,
+        final Vec3 cornerA,
+        final Vec3 cornerB,
+        final int color
+    ) {
+        if (blockState.isFaceSturdy(level, blockPos, direction)) {
+            Gizmos.rect(cornerA, cornerB, direction, GizmoStyle.fill(color));
         }
     }
 }

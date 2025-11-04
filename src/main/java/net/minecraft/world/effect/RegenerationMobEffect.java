@@ -4,23 +4,23 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 
 class RegenerationMobEffect extends MobEffect {
-    protected RegenerationMobEffect(MobEffectCategory mobEffectCategory, int i) {
-        super(mobEffectCategory, i);
+    protected RegenerationMobEffect(final MobEffectCategory category, final int color) {
+        super(category, color);
     }
 
     @Override
-    public boolean applyEffectTick(ServerLevel serverLevel, LivingEntity livingEntity, int i) {
-        if (livingEntity.getHealth() < livingEntity.getMaxHealth()) {
-            livingEntity.heal(1.0F);
+    public boolean applyEffectTick(final ServerLevel level, final LivingEntity mob, final int amplification) {
+        if (mob.getHealth() < mob.getMaxHealth()) {
+            mob.heal(1.0F);
         }
 
         return true;
     }
 
     @Override
-    public boolean shouldApplyEffectTickThisTick(int i, int j) {
-        int k = 50 >> j;
-        return k > 0 ? i % k == 0 : true;
+    public boolean shouldApplyEffectTickThisTick(final int tickCount, final int amplification) {
+        int interval = 50 >> amplification;
+        return interval > 0 ? tickCount % interval == 0 : true;
     }
 }
 

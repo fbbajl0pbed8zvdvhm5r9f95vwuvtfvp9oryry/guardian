@@ -34,102 +34,101 @@ public class PoolElementStructurePiece extends StructurePiece {
     private final LiquidSettings liquidSettings;
 
     public PoolElementStructurePiece(
-        StructureTemplateManager structureTemplateManager,
-        StructurePoolElement structurePoolElement,
-        BlockPos blockPos,
-        int i,
-        Rotation rotation,
-        BoundingBox boundingBox,
-        LiquidSettings liquidSettings
+        final StructureTemplateManager structureTemplateManager,
+        final StructurePoolElement element,
+        final BlockPos position,
+        final int groundLevelDelta,
+        final Rotation rotation,
+        final BoundingBox boundingBox,
+        final LiquidSettings liquidSettings
     ) {
         super(StructurePieceType.JIGSAW, 0, boundingBox);
         this.structureTemplateManager = structureTemplateManager;
-        this.element = structurePoolElement;
-        this.position = blockPos;
-        this.groundLevelDelta = i;
+        this.element = element;
+        this.position = position;
+        this.groundLevelDelta = groundLevelDelta;
         this.rotation = rotation;
         this.liquidSettings = liquidSettings;
     }
 
-    public PoolElementStructurePiece(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-        super(StructurePieceType.JIGSAW, compoundTag);
-        this.structureTemplateManager = structurePieceSerializationContext.structureTemplateManager();
-        this.position = new BlockPos(compoundTag.getIntOr("PosX", 0), compoundTag.getIntOr("PosY", 0), compoundTag.getIntOr("PosZ", 0));
-        this.groundLevelDelta = compoundTag.getIntOr("ground_level_delta", 0);
-        DynamicOps<Tag> dynamicOps = structurePieceSerializationContext.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.element = compoundTag.read("pool_element", StructurePoolElement.CODEC, dynamicOps)
-            .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
-        this.rotation = compoundTag.read("rotation", Rotation.LEGACY_CODEC).orElseThrow();
+    public PoolElementStructurePiece(final StructurePieceSerializationContext context, final CompoundTag tag) {
+        super(StructurePieceType.JIGSAW, tag);
+        this.structureTemplateManager = context.structureTemplateManager();
+        this.position = new BlockPos(tag.getIntOr("PosX", 0), tag.getIntOr("PosY", 0), tag.getIntOr("PosZ", 0));
+        this.groundLevelDelta = tag.getIntOr("ground_level_delta", 0);
+        DynamicOps<Tag> ops = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.element = tag.read("pool_element", StructurePoolElement.CODEC, ops).orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
+        this.rotation = tag.read("rotation", Rotation.LEGACY_CODEC).orElseThrow();
         this.boundingBox = this.element.getBoundingBox(this.structureTemplateManager, this.position, this.rotation);
-        ListTag listTag = compoundTag.getListOrEmpty("junctions");
+        ListTag junctionsTag = tag.getListOrEmpty("junctions");
         this.junctions.clear();
-        listTag.forEach(tag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicOps, tag))));
-        this.liquidSettings = compoundTag.read("liquid_settings", LiquidSettings.CODEC).orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);
+        junctionsTag.forEach(junctionTag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(ops, junctionTag))));
+        this.liquidSettings = tag.read("liquid_settings", LiquidSettings.CODEC).orElse(JigsawStructure.DEFAULT_LIQUID_SETTINGS);
     }
 
     @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag) {
-        compoundTag.putInt("PosX", this.position.getX());
-        compoundTag.putInt("PosY", this.position.getY());
-        compoundTag.putInt("PosZ", this.position.getZ());
-        compoundTag.putInt("ground_level_delta", this.groundLevelDelta);
-        DynamicOps<Tag> dynamicOps = structurePieceSerializationContext.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.store("pool_element", StructurePoolElement.CODEC, dynamicOps, this.element);
-        compoundTag.store("rotation", Rotation.LEGACY_CODEC, this.rotation);
-        ListTag listTag = new ListTag();
+    protected void addAdditionalSaveData(final StructurePieceSerializationContext context, final CompoundTag tag) {
+        tag.putInt("PosX", this.position.getX());
+        tag.putInt("PosY", this.position.getY());
+        tag.putInt("PosZ", this.position.getZ());
+        tag.putInt("ground_level_delta", this.groundLevelDelta);
+        DynamicOps<Tag> ops = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        tag.store("pool_element", StructurePoolElement.CODEC, ops, this.element);
+        tag.store("rotation", Rotation.LEGACY_CODEC, this.rotation);
+        ListTag junctionsTag = new ListTag();
 
-        for (JigsawJunction jigsawJunction : this.junctions) {
-            listTag.add(jigsawJunction.serialize(dynamicOps).getValue());
+        for (JigsawJunction junction : this.junctions) {
+            junctionsTag.add(junction.serialize(ops).getValue());
         }
 
-        compoundTag.put("junctions", listTag);
+        tag.put("junctions", junctionsTag);
         if (this.liquidSettings != JigsawStructure.DEFAULT_LIQUID_SETTINGS) {
-            compoundTag.store("liquid_settings", LiquidSettings.CODEC, dynamicOps, this.liquidSettings);
+            tag.store("liquid_settings", LiquidSettings.CODEC, ops, this.liquidSettings);
         }
     }
 
     @Override
     public void postProcess(
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
-        BoundingBox boundingBox,
-        ChunkPos chunkPos,
-        BlockPos blockPos
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final RandomSource random,
+        final BoundingBox chunkBB,
+        final ChunkPos chunkPos,
+        final BlockPos referencePos
     ) {
-        this.place(worldGenLevel, structureManager, chunkGenerator, randomSource, boundingBox, blockPos, false);
+        this.place(level, structureManager, generator, random, chunkBB, referencePos, false);
     }
 
     public void place(
-        WorldGenLevel worldGenLevel,
-        StructureManager structureManager,
-        ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
-        BoundingBox boundingBox,
-        BlockPos blockPos,
-        boolean bl
+        final WorldGenLevel level,
+        final StructureManager structureManager,
+        final ChunkGenerator generator,
+        final RandomSource random,
+        final BoundingBox chunkBB,
+        final BlockPos referencePos,
+        final boolean keepJigsaws
     ) {
         this.element
             .place(
                 this.structureTemplateManager,
-                worldGenLevel,
+                level,
                 structureManager,
-                chunkGenerator,
+                generator,
                 this.position,
-                blockPos,
+                referencePos,
                 this.rotation,
-                boundingBox,
-                randomSource,
+                chunkBB,
+                random,
                 this.liquidSettings,
-                bl
+                keepJigsaws
             );
     }
 
     @Override
-    public void move(int i, int j, int k) {
-        super.move(i, j, k);
-        this.position = this.position.offset(i, j, k);
+    public void move(final int dx, final int dy, final int dz) {
+        super.move(dx, dy, dz);
+        this.position = this.position.offset(dx, dy, dz);
     }
 
     @Override
@@ -154,8 +153,8 @@ public class PoolElementStructurePiece extends StructurePiece {
         return this.groundLevelDelta;
     }
 
-    public void addJunction(JigsawJunction jigsawJunction) {
-        this.junctions.add(jigsawJunction);
+    public void addJunction(final JigsawJunction junction) {
+        this.junctions.add(junction);
     }
 
     public List<JigsawJunction> getJunctions() {

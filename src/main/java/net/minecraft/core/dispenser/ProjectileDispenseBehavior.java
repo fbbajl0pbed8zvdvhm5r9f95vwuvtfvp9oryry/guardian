@@ -13,7 +13,7 @@ public class ProjectileDispenseBehavior extends DefaultDispenseItemBehavior {
     private final ProjectileItem projectileItem;
     private final ProjectileItem.DispenseConfig dispenseConfig;
 
-    public ProjectileDispenseBehavior(Item item) {
+    public ProjectileDispenseBehavior(final Item item) {
         if (item instanceof ProjectileItem projectileItem) {
             this.projectileItem = projectileItem;
             this.dispenseConfig = projectileItem.createDispenseConfig();
@@ -23,27 +23,27 @@ public class ProjectileDispenseBehavior extends DefaultDispenseItemBehavior {
     }
 
     @Override
-    public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-        ServerLevel serverLevel = blockSource.level();
-        Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
-        Position position = this.dispenseConfig.positionFunction().getDispensePosition(blockSource, direction);
+    public ItemStack execute(final BlockSource source, final ItemStack dispensed) {
+        ServerLevel level = source.level();
+        Direction direction = source.state().getValue(DispenserBlock.FACING);
+        Position position = this.dispenseConfig.positionFunction().getDispensePosition(source, direction);
         Projectile.spawnProjectileUsingShoot(
-            this.projectileItem.asProjectile(serverLevel, position, itemStack, direction),
-            serverLevel,
-            itemStack,
+            this.projectileItem.asProjectile(level, position, dispensed, direction),
+            level,
+            dispensed,
             direction.getStepX(),
             direction.getStepY(),
             direction.getStepZ(),
             this.dispenseConfig.power(),
             this.dispenseConfig.uncertainty()
         );
-        itemStack.shrink(1);
-        return itemStack;
+        dispensed.shrink(1);
+        return dispensed;
     }
 
     @Override
-    protected void playSound(BlockSource blockSource) {
-        blockSource.level().levelEvent(this.dispenseConfig.overrideDispenseEvent().orElse(1002), blockSource.pos(), 0);
+    protected void playSound(final BlockSource source) {
+        source.level().levelEvent(this.dispenseConfig.overrideDispenseEvent().orElse(1002), source.pos(), 0);
     }
 }
 

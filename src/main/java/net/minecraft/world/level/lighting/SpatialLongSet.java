@@ -9,19 +9,19 @@ import net.minecraft.util.Mth;
 public class SpatialLongSet extends LongLinkedOpenHashSet {
     private final SpatialLongSet.InternalMap map;
 
-    public SpatialLongSet(int i, float f) {
-        super(i, f);
-        this.map = new SpatialLongSet.InternalMap(i / 64, f);
+    public SpatialLongSet(final int expected, final float f) {
+        super(expected, f);
+        this.map = new SpatialLongSet.InternalMap(expected / 64, f);
     }
 
     @Override
-    public boolean add(long l) {
-        return this.map.addBit(l);
+    public boolean add(final long k) {
+        return this.map.addBit(k);
     }
 
     @Override
-    public boolean rem(long l) {
-        return this.map.removeBit(l);
+    public boolean rem(final long k) {
+        return this.map.removeBit(k);
     }
 
     @Override
@@ -51,68 +51,68 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
         private long lastOuterKey;
         private final int minSize;
 
-        public InternalMap(int i, float f) {
-            super(i, f);
-            this.minSize = i;
+        public InternalMap(final int expected, final float f) {
+            super(expected, f);
+            this.minSize = expected;
         }
 
-        static long getOuterKey(long l) {
-            return l & ~OUTER_MASK;
+        static long getOuterKey(final long key) {
+            return key & ~OUTER_MASK;
         }
 
-        static int getInnerKey(long l) {
-            int i = (int)(l >>> X_OFFSET & 3L);
-            int j = (int)(l >>> 0 & 3L);
-            int k = (int)(l >>> Z_OFFSET & 3L);
-            return i << 4 | k << 2 | j;
+        static int getInnerKey(final long key) {
+            int innerX = (int)(key >>> X_OFFSET & 3L);
+            int innerY = (int)(key >>> 0 & 3L);
+            int innerZ = (int)(key >>> Z_OFFSET & 3L);
+            return innerX << 4 | innerZ << 2 | innerY;
         }
 
-        static long getFullKey(long l, int i) {
-            l |= (long)(i >>> 4 & 3) << X_OFFSET;
-            l |= (long)(i >>> 2 & 3) << Z_OFFSET;
-            return l | (long)(i >>> 0 & 3) << 0;
+        static long getFullKey(long outerKey, final int innerKey) {
+            outerKey |= (long)(innerKey >>> 4 & 3) << X_OFFSET;
+            outerKey |= (long)(innerKey >>> 2 & 3) << Z_OFFSET;
+            return outerKey | (long)(innerKey >>> 0 & 3) << 0;
         }
 
-        public boolean addBit(long l) {
-            long m = getOuterKey(l);
-            int i = getInnerKey(l);
-            long n = 1L << i;
-            int j;
-            if (m == 0L) {
+        public boolean addBit(final long key) {
+            long outerKey = getOuterKey(key);
+            int innerKey = getInnerKey(key);
+            long bitMask = 1L << innerKey;
+            int pos;
+            if (outerKey == 0L) {
                 if (this.containsNullKey) {
-                    return this.replaceBit(this.n, n);
+                    return this.replaceBit(this.n, bitMask);
                 }
 
                 this.containsNullKey = true;
-                j = this.n;
+                pos = this.n;
             } else {
-                if (this.lastPos != -1 && m == this.lastOuterKey) {
-                    return this.replaceBit(this.lastPos, n);
+                if (this.lastPos != -1 && outerKey == this.lastOuterKey) {
+                    return this.replaceBit(this.lastPos, bitMask);
                 }
 
-                long[] ls = this.key;
-                j = (int)HashCommon.mix(m) & this.mask;
+                long[] keys = this.key;
+                pos = (int)HashCommon.mix(outerKey) & this.mask;
 
-                for (long o = ls[j]; o != 0L; o = ls[j]) {
-                    if (o == m) {
-                        this.lastPos = j;
-                        this.lastOuterKey = m;
-                        return this.replaceBit(j, n);
+                for (long curr = keys[pos]; curr != 0L; curr = keys[pos]) {
+                    if (curr == outerKey) {
+                        this.lastPos = pos;
+                        this.lastOuterKey = outerKey;
+                        return this.replaceBit(pos, bitMask);
                     }
 
-                    j = j + 1 & this.mask;
+                    pos = pos + 1 & this.mask;
                 }
             }
 
-            this.key[j] = m;
-            this.value[j] = n;
+            this.key[pos] = outerKey;
+            this.value[pos] = bitMask;
             if (this.size == 0) {
-                this.first = this.last = j;
-                this.link[j] = -1L;
+                this.first = this.last = pos;
+                this.link[pos] = -1L;
             } else {
-                this.link[this.last] = this.link[this.last] ^ (this.link[this.last] ^ j & 4294967295L) & 4294967295L;
-                this.link[j] = (this.last & 4294967295L) << 32 | 4294967295L;
-                this.last = j;
+                this.link[this.last] = this.link[this.last] ^ (this.link[this.last] ^ pos & 4294967295L) & 4294967295L;
+                this.link[pos] = (this.last & 4294967295L) << 32 | 4294967295L;
+                this.last = pos;
             }
 
             if (this.size++ >= this.maxFill) {
@@ -122,46 +122,46 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             return false;
         }
 
-        private boolean replaceBit(int i, long l) {
-            boolean bl = (this.value[i] & l) != 0L;
-            this.value[i] = this.value[i] | l;
-            return bl;
+        private boolean replaceBit(final int pos, final long bitMask) {
+            boolean oldValue = (this.value[pos] & bitMask) != 0L;
+            this.value[pos] = this.value[pos] | bitMask;
+            return oldValue;
         }
 
-        public boolean removeBit(long l) {
-            long m = getOuterKey(l);
-            int i = getInnerKey(l);
-            long n = 1L << i;
-            if (m == 0L) {
-                return this.containsNullKey ? this.removeFromNullEntry(n) : false;
+        public boolean removeBit(final long key) {
+            long outerKey = getOuterKey(key);
+            int innerKey = getInnerKey(key);
+            long bitMask = 1L << innerKey;
+            if (outerKey == 0L) {
+                return this.containsNullKey ? this.removeFromNullEntry(bitMask) : false;
             }
 
-            if (this.lastPos != -1 && m == this.lastOuterKey) {
-                return this.removeFromEntry(this.lastPos, n);
+            if (this.lastPos != -1 && outerKey == this.lastOuterKey) {
+                return this.removeFromEntry(this.lastPos, bitMask);
             }
 
-            long[] ls = this.key;
-            int j = (int)HashCommon.mix(m) & this.mask;
+            long[] keys = this.key;
+            int pos = (int)HashCommon.mix(outerKey) & this.mask;
 
-            for (long o = ls[j]; o != 0L; o = ls[j]) {
-                if (m == o) {
-                    this.lastPos = j;
-                    this.lastOuterKey = m;
-                    return this.removeFromEntry(j, n);
+            for (long curr = keys[pos]; curr != 0L; curr = keys[pos]) {
+                if (outerKey == curr) {
+                    this.lastPos = pos;
+                    this.lastOuterKey = outerKey;
+                    return this.removeFromEntry(pos, bitMask);
                 }
 
-                j = j + 1 & this.mask;
+                pos = pos + 1 & this.mask;
             }
 
             return false;
         }
 
-        private boolean removeFromNullEntry(long l) {
-            if ((this.value[this.n] & l) == 0L) {
+        private boolean removeFromNullEntry(final long bitMask) {
+            if ((this.value[this.n] & bitMask) == 0L) {
                 return false;
             }
 
-            this.value[this.n] = this.value[this.n] & ~l;
+            this.value[this.n] = this.value[this.n] & ~bitMask;
             if (this.value[this.n] != 0L) {
                 return true;
             }
@@ -176,20 +176,20 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
             return true;
         }
 
-        private boolean removeFromEntry(int i, long l) {
-            if ((this.value[i] & l) == 0L) {
+        private boolean removeFromEntry(final int pos, final long bitMask) {
+            if ((this.value[pos] & bitMask) == 0L) {
                 return false;
             }
 
-            this.value[i] = this.value[i] & ~l;
-            if (this.value[i] != 0L) {
+            this.value[pos] = this.value[pos] & ~bitMask;
+            if (this.value[pos] != 0L) {
                 return true;
             }
 
             this.lastPos = -1;
             this.size--;
-            this.fixPointers(i);
-            this.shiftKeys(i);
+            this.fixPointers(pos);
+            this.shiftKeys(pos);
             if (this.size < this.maxFill / 4 && this.n > 16) {
                 this.rehash(this.n / 2);
             }
@@ -202,22 +202,22 @@ public class SpatialLongSet extends LongLinkedOpenHashSet {
                 throw new NoSuchElementException();
             }
 
-            int i = this.first;
-            long l = this.key[i];
-            int j = Long.numberOfTrailingZeros(this.value[i]);
-            this.value[i] = this.value[i] & ~(1L << j);
-            if (this.value[i] == 0L) {
+            int pos = this.first;
+            long outerKey = this.key[pos];
+            int innerKey = Long.numberOfTrailingZeros(this.value[pos]);
+            this.value[pos] = this.value[pos] & ~(1L << innerKey);
+            if (this.value[pos] == 0L) {
                 this.removeFirstLong();
                 this.lastPos = -1;
             }
 
-            return getFullKey(l, j);
+            return getFullKey(outerKey, innerKey);
         }
 
         @Override
-        protected void rehash(int i) {
-            if (i > this.minSize) {
-                super.rehash(i);
+        protected void rehash(final int newN) {
+            if (newN > this.minSize) {
+                super.rehash(newN);
             }
         }
     }

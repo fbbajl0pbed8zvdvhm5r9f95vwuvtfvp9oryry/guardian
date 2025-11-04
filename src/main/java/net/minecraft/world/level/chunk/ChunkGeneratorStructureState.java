@@ -13,13 +13,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -42,34 +42,42 @@ public class ChunkGeneratorStructureState {
     private boolean hasGeneratedPositions;
     private final List<Holder<StructureSet>> possibleStructureSets;
 
-    public static ChunkGeneratorStructureState createForFlat(RandomState randomState, long l, BiomeSource biomeSource, Stream<Holder<StructureSet>> stream) {
-        List<Holder<StructureSet>> list = stream.filter(holder -> hasBiomesForStructureSet(holder.value(), biomeSource)).toList();
-        return new ChunkGeneratorStructureState(randomState, biomeSource, l, 0L, list);
+    public static ChunkGeneratorStructureState createForFlat(
+        final RandomState randomState, final long levelSeed, final BiomeSource biomeSource, final Stream<Holder<StructureSet>> structureOverrides
+    ) {
+        List<Holder<StructureSet>> structures = structureOverrides.filter(structureSet -> hasBiomesForStructureSet(structureSet.value(), biomeSource)).toList();
+        return new ChunkGeneratorStructureState(randomState, biomeSource, levelSeed, 0L, structures);
     }
 
     public static ChunkGeneratorStructureState createForNormal(
-        RandomState randomState, long l, BiomeSource biomeSource, HolderLookup<StructureSet> holderLookup
+        final RandomState randomState, final long levelSeed, final BiomeSource biomeSource, final HolderLookup<StructureSet> allStructures
     ) {
-        List<Holder<StructureSet>> list = holderLookup.listElements()
-            .filter(reference -> hasBiomesForStructureSet(reference.value(), biomeSource))
+        List<Holder<StructureSet>> structures = allStructures.listElements()
+            .filter(structureSet -> hasBiomesForStructureSet(structureSet.value(), biomeSource))
             .collect(Collectors.toUnmodifiableList());
-        return new ChunkGeneratorStructureState(randomState, biomeSource, l, l, list);
+        return new ChunkGeneratorStructureState(randomState, biomeSource, levelSeed, levelSeed, structures);
     }
 
-    private static boolean hasBiomesForStructureSet(StructureSet structureSet, BiomeSource biomeSource) {
-        Stream<Holder<Biome>> stream = structureSet.structures().stream().flatMap(structureSelectionEntry -> {
-            Structure structure = structureSelectionEntry.structure().value();
+    private static boolean hasBiomesForStructureSet(final StructureSet structureSet, final BiomeSource biomeSource) {
+        Stream<Holder<Biome>> structureBiomes = structureSet.structures().stream().flatMap(entry -> {
+            Structure structure = entry.structure().value();
             return structure.biomes().stream();
         });
-        return stream.anyMatch(biomeSource.possibleBiomes()::contains);
+        return structureBiomes.anyMatch(biomeSource.possibleBiomes()::contains);
     }
 
-    private ChunkGeneratorStructureState(RandomState randomState, BiomeSource biomeSource, long l, long m, List<Holder<StructureSet>> list) {
+    private ChunkGeneratorStructureState(
+        final RandomState randomState,
+        final BiomeSource biomeSource,
+        final long levelSeed,
+        final long concentricRingsSeed,
+        final List<Holder<StructureSet>> possibleStructureSets
+    ) {
         this.randomState = randomState;
-        this.levelSeed = l;
+        this.levelSeed = levelSeed;
         this.biomeSource = biomeSource;
-        this.concentricRingsSeed = m;
-        this.possibleStructureSets = list;
+        this.concentricRingsSeed = concentricRingsSeed;
+        this.possibleStructureSets = possibleStructureSets;
     }
 
     public List<Holder<StructureSet>> possibleStructureSets() {
@@ -77,90 +85,84 @@ public class ChunkGeneratorStructureState {
     }
 
     private void generatePositions() {
-        Set<Holder<Biome>> set = this.biomeSource.possibleBiomes();
-        this.possibleStructureSets()
-            .forEach(
-                holder -> {
-                    StructureSet structureSet = holder.value();
-                    boolean bl = false;
+        Set<Holder<Biome>> possibleBiomes = this.biomeSource.possibleBiomes();
+        this.possibleStructureSets().forEach(setHolder -> {
+            StructureSet set = setHolder.value();
+            boolean hasAnyPlaceableStructures = false;
 
-                    for (StructureSet.StructureSelectionEntry structureSelectionEntry : structureSet.structures()) {
-                        Structure structure = structureSelectionEntry.structure().value();
-                        if (structure.biomes().stream().anyMatch(set::contains)) {
-                            this.placementsForStructure.computeIfAbsent(structure, structurex -> new ArrayList<>()).add(structureSet.placement());
-                            bl = true;
-                        }
-                    }
-
-                    if (bl && structureSet.placement() instanceof ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
-                        this.ringPositions
-                            .put(concentricRingsStructurePlacement, this.generateRingPositions((Holder<StructureSet>)holder, concentricRingsStructurePlacement));
-                    }
+            for (StructureSet.StructureSelectionEntry entry : set.structures()) {
+                Structure structure = entry.structure().value();
+                if (structure.biomes().stream().anyMatch(possibleBiomes::contains)) {
+                    this.placementsForStructure.computeIfAbsent(structure, s -> new ArrayList<>()).add(set.placement());
+                    hasAnyPlaceableStructures = true;
                 }
-            );
+            }
+
+            if (hasAnyPlaceableStructures && set.placement() instanceof ConcentricRingsStructurePlacement ringsPlacement) {
+                this.ringPositions.put(ringsPlacement, this.generateRingPositions((Holder<StructureSet>)setHolder, ringsPlacement));
+            }
+        });
     }
 
-    private CompletableFuture<List<ChunkPos>> generateRingPositions(
-        Holder<StructureSet> holder, ConcentricRingsStructurePlacement concentricRingsStructurePlacement
-    ) {
-        if (concentricRingsStructurePlacement.count() == 0) {
+    private CompletableFuture<List<ChunkPos>> generateRingPositions(final Holder<StructureSet> structureSet, final ConcentricRingsStructurePlacement placement) {
+        if (placement.count() == 0) {
             return CompletableFuture.completedFuture(List.of());
         }
 
         Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
-        int i = concentricRingsStructurePlacement.distance();
-        int j = concentricRingsStructurePlacement.count();
-        List<CompletableFuture<ChunkPos>> list = new ArrayList<>(j);
-        int k = concentricRingsStructurePlacement.spread();
-        HolderSet<Biome> holderSet = concentricRingsStructurePlacement.preferredBiomes();
-        RandomSource randomSource = RandomSource.create();
-        randomSource.setSeed(this.concentricRingsSeed);
-        double d = randomSource.nextDouble() * Math.PI * 2.0;
-        int l = 0;
-        int m = 0;
+        int distance = placement.distance();
+        int count = placement.count();
+        List<CompletableFuture<ChunkPos>> tasks = new ArrayList<>(count);
+        int spread = placement.spread();
+        HolderSet<Biome> preferredBiomes = placement.preferredBiomes();
+        RandomSource random = RandomSource.create();
+        random.setSeed(this.concentricRingsSeed);
+        double angle = random.nextDouble() * Math.PI * 2.0;
+        int positionInCircle = 0;
+        int circle = 0;
 
-        for (int n = 0; n < j; n++) {
-            double e = 4 * i + i * m * 6 + (randomSource.nextDouble() - 0.5) * (i * 2.5);
-            int o = (int)Math.round(Math.cos(d) * e);
-            int p = (int)Math.round(Math.sin(d) * e);
-            RandomSource randomSource2 = randomSource.fork();
-            list.add(
+        for (int i = 0; i < count; i++) {
+            double dist = 4 * distance + distance * circle * 6 + (random.nextDouble() - 0.5) * (distance * 2.5);
+            int initialX = (int)Math.round(Math.cos(angle) * dist);
+            int initialZ = (int)Math.round(Math.sin(angle) * dist);
+            RandomSource biomeSearchGenerator = random.fork();
+            tasks.add(
                 CompletableFuture.supplyAsync(
                     () -> {
-                        Pair<BlockPos, Holder<Biome>> pair = this.biomeSource
+                        Pair<BlockPos, Holder<Biome>> closestBiome = this.biomeSource
                             .findBiomeHorizontal(
-                                SectionPos.sectionToBlockCoord(o, 8),
+                                SectionPos.sectionToBlockCoord(initialX, 8),
                                 0,
-                                SectionPos.sectionToBlockCoord(p, 8),
+                                SectionPos.sectionToBlockCoord(initialZ, 8),
                                 112,
-                                holderSet::contains,
-                                randomSource2,
+                                preferredBiomes::contains,
+                                biomeSearchGenerator,
                                 this.randomState.sampler()
                             );
-                        if (pair != null) {
-                            BlockPos blockPos = pair.getFirst();
-                            return new ChunkPos(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
+                        if (closestBiome != null) {
+                            BlockPos position = closestBiome.getFirst();
+                            return new ChunkPos(SectionPos.blockToSectionCoord(position.getX()), SectionPos.blockToSectionCoord(position.getZ()));
                         } else {
-                            return new ChunkPos(o, p);
+                            return new ChunkPos(initialX, initialZ);
                         }
                     },
                     Util.backgroundExecutor().forName("structureRings")
                 )
             );
-            d += (Math.PI * 2) / k;
-            if (++l == k) {
-                m++;
-                l = 0;
-                k += 2 * k / (m + 1);
-                k = Math.min(k, j - n);
-                d += randomSource.nextDouble() * Math.PI * 2.0;
+            angle += (Math.PI * 2) / spread;
+            if (++positionInCircle == spread) {
+                circle++;
+                positionInCircle = 0;
+                spread += 2 * spread / (circle + 1);
+                spread = Math.min(spread, count - i);
+                angle += random.nextDouble() * Math.PI * 2.0;
             }
         }
 
-        return Util.sequence(list).thenApply(listx -> {
-            double dx = stopwatch.stop().elapsed(TimeUnit.MILLISECONDS) / 1000.0;
-            LOGGER.debug("Calculation for {} took {}s", holder, dx);
-            return listx;
+        return Util.sequence(tasks).thenApply(ringPositions -> {
+            double elapsedSeconds = stopwatch.stop().elapsed(TimeUnit.MILLISECONDS) / 1000.0;
+            LOGGER.debug("Calculation for {} took {}s", structureSet, elapsedSeconds);
+            return ringPositions;
         });
     }
 
@@ -171,27 +173,27 @@ public class ChunkGeneratorStructureState {
         }
     }
 
-    public @Nullable List<ChunkPos> getRingPositionsFor(ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
+    public @Nullable List<ChunkPos> getRingPositionsFor(final ConcentricRingsStructurePlacement placement) {
         this.ensureStructuresGenerated();
-        CompletableFuture<List<ChunkPos>> completableFuture = this.ringPositions.get(concentricRingsStructurePlacement);
-        return completableFuture != null ? completableFuture.join() : null;
+        CompletableFuture<List<ChunkPos>> result = this.ringPositions.get(placement);
+        return result != null ? result.join() : null;
     }
 
-    public List<StructurePlacement> getPlacementsForStructure(Holder<Structure> holder) {
+    public List<StructurePlacement> getPlacementsForStructure(final Holder<Structure> structure) {
         this.ensureStructuresGenerated();
-        return this.placementsForStructure.getOrDefault(holder.value(), List.of());
+        return this.placementsForStructure.getOrDefault(structure.value(), List.of());
     }
 
     public RandomState randomState() {
         return this.randomState;
     }
 
-    public boolean hasStructureChunkInRange(Holder<StructureSet> holder, int i, int j, int k) {
-        StructurePlacement structurePlacement = holder.value().placement();
+    public boolean hasStructureChunkInRange(final Holder<StructureSet> structureSet, final int sourceX, final int sourceZ, final int range) {
+        StructurePlacement placement = structureSet.value().placement();
 
-        for (int l = i - k; l <= i + k; l++) {
-            for (int m = j - k; m <= j + k; m++) {
-                if (structurePlacement.isStructureChunk(this, l, m)) {
+        for (int testX = sourceX - range; testX <= sourceX + range; testX++) {
+            for (int testZ = sourceZ - range; testZ <= sourceZ + range; testZ++) {
+                if (placement.isStructureChunk(this, testX, testZ)) {
                     return true;
                 }
             }

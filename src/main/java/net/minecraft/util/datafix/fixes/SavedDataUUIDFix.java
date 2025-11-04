@@ -4,13 +4,14 @@ import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Dynamic;
 import org.slf4j.Logger;
 
 public class SavedDataUUIDFix extends AbstractUUIDFix {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public SavedDataUUIDFix(Schema schema) {
-        super(schema, References.SAVED_DATA_RAIDS);
+    public SavedDataUUIDFix(final Schema outputSchema) {
+        super(outputSchema, References.SAVED_DATA_RAIDS);
     }
 
     @Override
@@ -18,23 +19,22 @@ public class SavedDataUUIDFix extends AbstractUUIDFix {
         return this.fixTypeEverywhereTyped(
             "SavedDataUUIDFix",
             this.getInputSchema().getType(this.typeReference),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> dynamic.update(
+                container -> container.update(
                     "data",
-                    dynamicx -> dynamicx.update(
+                    tag -> tag.update(
                         "Raids",
-                        dynamicxx -> dynamicxx.createList(
-                            dynamicxx.asStream()
+                        raids -> raids.createList(
+                            raids.asStream()
                                 .map(
-                                    dynamicxxx -> dynamicxxx.update(
+                                    raid -> raid.update(
                                         "HeroesOfTheVillage",
-                                        dynamicxxxx -> dynamicxxxx.createList(
-                                            dynamicxxxx.asStream()
-                                                .map(dynamicxxxxx -> createUUIDFromLongs(dynamicxxxxx, "UUIDMost", "UUIDLeast").orElseGet(() -> {
-                                                    LOGGER.warn("HeroesOfTheVillage contained invalid UUIDs.");
-                                                    return dynamicxxxxx;
-                                                }))
+                                        heros -> heros.createList(
+                                            heros.asStream().map(hero -> createUUIDFromLongs((Dynamic<?>)hero, "UUIDMost", "UUIDLeast").orElseGet(() -> {
+                                                LOGGER.warn("HeroesOfTheVillage contained invalid UUIDs.");
+                                                return hero;
+                                            }))
                                         )
                                     )
                                 )

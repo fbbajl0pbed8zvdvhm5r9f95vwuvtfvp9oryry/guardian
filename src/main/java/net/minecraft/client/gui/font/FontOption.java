@@ -17,8 +17,8 @@ public enum FontOption implements StringRepresentable {
     public static final Codec<FontOption> CODEC = StringRepresentable.fromEnum(FontOption::values);
     private final String name;
 
-    FontOption(final String string) {
-        this.name = string;
+    FontOption(final String name) {
+        this.name = name;
     }
 
     @Override
@@ -29,17 +29,16 @@ public enum FontOption implements StringRepresentable {
     @Environment(EnvType.CLIENT)
     public static class Filter {
         private final Map<FontOption, Boolean> values;
-        public static final Codec<FontOption.Filter> CODEC = Codec.unboundedMap(FontOption.CODEC, Codec.BOOL)
-            .xmap(FontOption.Filter::new, filter -> filter.values);
+        public static final Codec<FontOption.Filter> CODEC = Codec.unboundedMap(FontOption.CODEC, Codec.BOOL).xmap(FontOption.Filter::new, p -> p.values);
         public static final FontOption.Filter ALWAYS_PASS = new FontOption.Filter(Map.of());
 
-        public Filter(Map<FontOption, Boolean> map) {
-            this.values = map;
+        public Filter(final Map<FontOption, Boolean> values) {
+            this.values = values;
         }
 
-        public boolean apply(Set<FontOption> set) {
-            for (Entry<FontOption, Boolean> entry : this.values.entrySet()) {
-                if (set.contains(entry.getKey()) != entry.getValue()) {
+        public boolean apply(final Set<FontOption> options) {
+            for (Entry<FontOption, Boolean> e : this.values.entrySet()) {
+                if (options.contains(e.getKey()) != e.getValue()) {
                     return false;
                 }
             }
@@ -47,10 +46,10 @@ public enum FontOption implements StringRepresentable {
             return true;
         }
 
-        public FontOption.Filter merge(FontOption.Filter filter) {
-            Map<FontOption, Boolean> map = new HashMap<>(filter.values);
-            map.putAll(this.values);
-            return new FontOption.Filter(Map.copyOf(map));
+        public FontOption.Filter merge(final FontOption.Filter other) {
+            Map<FontOption, Boolean> options = new HashMap<>(other.values);
+            options.putAll(this.values);
+            return new FontOption.Filter(Map.copyOf(options));
         }
     }
 }

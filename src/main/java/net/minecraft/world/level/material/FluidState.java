@@ -30,8 +30,8 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
     public static final int AMOUNT_MAX = 9;
     public static final int AMOUNT_FULL = 8;
 
-    public FluidState(Fluid fluid, Reference2ObjectArrayMap<Property<?>, Comparable<?>> reference2ObjectArrayMap, MapCodec<FluidState> mapCodec) {
-        super(fluid, reference2ObjectArrayMap, mapCodec);
+    public FluidState(final Fluid owner, final Reference2ObjectArrayMap<Property<?>, Comparable<?>> values, final MapCodec<FluidState> propertiesCodec) {
+        super(owner, values, propertiesCodec);
     }
 
     public Fluid getType() {
@@ -42,16 +42,16 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().isSource(this);
     }
 
-    public boolean isSourceOfType(Fluid fluid) {
-        return this.owner == fluid && this.owner.isSource(this);
+    public boolean isSourceOfType(final Fluid fluidType) {
+        return this.owner == fluidType && this.owner.isSource(this);
     }
 
     public boolean isEmpty() {
         return this.getType().isEmpty();
     }
 
-    public float getHeight(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getType().getHeight(this, blockGetter, blockPos);
+    public float getHeight(final BlockGetter level, final BlockPos pos) {
+        return this.getType().getHeight(this, level, pos);
     }
 
     public float getOwnHeight() {
@@ -62,12 +62,12 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().getAmount(this);
     }
 
-    public boolean shouldRenderBackwardUpFace(BlockGetter blockGetter, BlockPos blockPos) {
-        for (int i = -1; i <= 1; i++) {
-            for (int j = -1; j <= 1; j++) {
-                BlockPos blockPos2 = blockPos.offset(i, 0, j);
-                FluidState fluidState = blockGetter.getFluidState(blockPos2);
-                if (!fluidState.getType().isSame(this.getType()) && !blockGetter.getBlockState(blockPos2).isSolidRender()) {
+    public boolean shouldRenderBackwardUpFace(final BlockGetter level, final BlockPos above) {
+        for (int ox = -1; ox <= 1; ox++) {
+            for (int oz = -1; oz <= 1; oz++) {
+                BlockPos offset = above.offset(ox, 0, oz);
+                FluidState fluidState = level.getFluidState(offset);
+                if (!fluidState.getType().isSame(this.getType()) && !level.getBlockState(offset).isSolidRender()) {
                     return true;
                 }
             }
@@ -76,24 +76,24 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return false;
     }
 
-    public void tick(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState) {
-        this.getType().tick(serverLevel, blockPos, blockState, this);
+    public void tick(final ServerLevel level, final BlockPos pos, final BlockState blockState) {
+        this.getType().tick(level, pos, blockState, this);
     }
 
-    public void animateTick(Level level, BlockPos blockPos, RandomSource randomSource) {
-        this.getType().animateTick(level, blockPos, this, randomSource);
+    public void animateTick(final Level level, final BlockPos pos, final RandomSource random) {
+        this.getType().animateTick(level, pos, this, random);
     }
 
     public boolean isRandomlyTicking() {
         return this.getType().isRandomlyTicking();
     }
 
-    public void randomTick(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.getType().randomTick(serverLevel, blockPos, this, randomSource);
+    public void randomTick(final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        this.getType().randomTick(level, pos, this, random);
     }
 
-    public Vec3 getFlow(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getType().getFlow(blockGetter, blockPos, this);
+    public Vec3 getFlow(final BlockGetter level, final BlockPos pos) {
+        return this.getType().getFlow(level, pos, this);
     }
 
     public BlockState createLegacyBlock() {
@@ -104,15 +104,15 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().getDripParticle();
     }
 
-    public boolean is(TagKey<Fluid> tagKey) {
-        return this.getType().builtInRegistryHolder().is(tagKey);
+    public boolean is(final TagKey<Fluid> tag) {
+        return this.getType().builtInRegistryHolder().is(tag);
     }
 
-    public boolean is(HolderSet<Fluid> holderSet) {
-        return holderSet.contains(this.getType().builtInRegistryHolder());
+    public boolean is(final HolderSet<Fluid> set) {
+        return set.contains(this.getType().builtInRegistryHolder());
     }
 
-    public boolean is(Fluid fluid) {
+    public boolean is(final Fluid fluid) {
         return this.getType() == fluid;
     }
 
@@ -120,16 +120,16 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.getType().getExplosionResistance();
     }
 
-    public boolean canBeReplacedWith(BlockGetter blockGetter, BlockPos blockPos, Fluid fluid, Direction direction) {
-        return this.getType().canBeReplacedWith(this, blockGetter, blockPos, fluid, direction);
+    public boolean canBeReplacedWith(final BlockGetter level, final BlockPos pos, final Fluid other, final Direction direction) {
+        return this.getType().canBeReplacedWith(this, level, pos, other, direction);
     }
 
-    public VoxelShape getShape(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getType().getShape(this, blockGetter, blockPos);
+    public VoxelShape getShape(final BlockGetter level, final BlockPos pos) {
+        return this.getType().getShape(this, level, pos);
     }
 
-    public @Nullable AABB getAABB(BlockGetter blockGetter, BlockPos blockPos) {
-        return this.getType().getAABB(this, blockGetter, blockPos);
+    public @Nullable AABB getAABB(final BlockGetter level, final BlockPos pos) {
+        return this.getType().getAABB(this, level, pos);
     }
 
     public Holder<Fluid> holder() {
@@ -140,8 +140,8 @@ public final class FluidState extends StateHolder<Fluid, FluidState> {
         return this.owner.builtInRegistryHolder().tags();
     }
 
-    public void entityInside(Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
-        this.getType().entityInside(level, blockPos, entity, insideBlockEffectApplier);
+    public void entityInside(final Level level, final BlockPos pos, final Entity entity, final InsideBlockEffectApplier effectApplier) {
+        this.getType().entityInside(level, pos, entity, effectApplier);
     }
 }
 

@@ -14,10 +14,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.UnbakedGeometry;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 import org.jspecify.annotations.Nullable;
 
@@ -28,7 +27,7 @@ public record BlockModel(
     @Nullable Boolean ambientOcclusion,
     @Nullable ItemTransforms transforms,
     TextureSlots.Data textureSlots,
-    @Nullable ResourceLocation parent
+    @Nullable Identifier parent
 ) implements UnbakedModel {
     @VisibleForTesting
     static final Gson GSON = new GsonBuilder()
@@ -39,62 +38,62 @@ public record BlockModel(
         .registerTypeAdapter(ItemTransforms.class, new ItemTransforms.Deserializer())
         .create();
 
-    public static BlockModel fromStream(Reader reader) {
+    public static BlockModel fromStream(final Reader reader) {
         return GsonHelper.fromJson(GSON, reader, BlockModel.class);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<BlockModel> {
-        public BlockModel deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            UnbakedGeometry unbakedGeometry = this.getElements(jsonDeserializationContext, jsonObject);
-            String string = this.getParentName(jsonObject);
-            TextureSlots.Data data = this.getTextureMap(jsonObject);
-            Boolean boolean_ = this.getAmbientOcclusion(jsonObject);
-            ItemTransforms itemTransforms = null;
-            if (jsonObject.has("display")) {
-                JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "display");
-                itemTransforms = jsonDeserializationContext.deserialize(jsonObject2, ItemTransforms.class);
+        public BlockModel deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context) throws JsonParseException {
+            JsonObject object = json.getAsJsonObject();
+            UnbakedGeometry elements = this.getElements(context, object);
+            String parentName = this.getParentName(object);
+            TextureSlots.Data textureMap = this.getTextureMap(object);
+            Boolean hasAmbientOcclusion = this.getAmbientOcclusion(object);
+            ItemTransforms transforms = null;
+            if (object.has("display")) {
+                JsonObject display = GsonHelper.getAsJsonObject(object, "display");
+                transforms = context.deserialize(display, ItemTransforms.class);
             }
 
             UnbakedModel.GuiLight guiLight = null;
-            if (jsonObject.has("gui_light")) {
-                guiLight = UnbakedModel.GuiLight.getByName(GsonHelper.getAsString(jsonObject, "gui_light"));
+            if (object.has("gui_light")) {
+                guiLight = UnbakedModel.GuiLight.getByName(GsonHelper.getAsString(object, "gui_light"));
             }
 
-            ResourceLocation resourceLocation = string.isEmpty() ? null : ResourceLocation.parse(string);
-            return new BlockModel(unbakedGeometry, guiLight, boolean_, itemTransforms, data, resourceLocation);
+            Identifier parentLocation = parentName.isEmpty() ? null : Identifier.parse(parentName);
+            return new BlockModel(elements, guiLight, hasAmbientOcclusion, transforms, textureMap, parentLocation);
         }
 
-        private TextureSlots.Data getTextureMap(JsonObject jsonObject) {
-            if (jsonObject.has("textures")) {
-                JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "textures");
-                return TextureSlots.parseTextureMap(jsonObject2, TextureAtlas.LOCATION_BLOCKS);
+        private TextureSlots.Data getTextureMap(final JsonObject object) {
+            if (object.has("textures")) {
+                JsonObject texturesObject = GsonHelper.getAsJsonObject(object, "textures");
+                return TextureSlots.parseTextureMap(texturesObject);
             } else {
                 return TextureSlots.Data.EMPTY;
             }
         }
 
-        private String getParentName(JsonObject jsonObject) {
-            return GsonHelper.getAsString(jsonObject, "parent", "");
+        private String getParentName(final JsonObject object) {
+            return GsonHelper.getAsString(object, "parent", "");
         }
 
-        protected @Nullable Boolean getAmbientOcclusion(JsonObject jsonObject) {
-            return jsonObject.has("ambientocclusion") ? GsonHelper.getAsBoolean(jsonObject, "ambientocclusion") : null;
+        protected @Nullable Boolean getAmbientOcclusion(final JsonObject object) {
+            return object.has("ambientocclusion") ? GsonHelper.getAsBoolean(object, "ambientocclusion") : null;
         }
 
-        protected @Nullable UnbakedGeometry getElements(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject) {
-            if (!jsonObject.has("elements")) {
+        protected @Nullable UnbakedGeometry getElements(final JsonDeserializationContext context, final JsonObject object) {
+            if (!object.has("elements")) {
                 return null;
             }
 
-            List<BlockElement> list = new ArrayList<>();
+            List<BlockElement> elements = new ArrayList<>();
 
-            for (JsonElement jsonElement : GsonHelper.getAsJsonArray(jsonObject, "elements")) {
-                list.add(jsonDeserializationContext.deserialize(jsonElement, BlockElement.class));
+            for (JsonElement element : GsonHelper.getAsJsonArray(object, "elements")) {
+                elements.add(context.deserialize(element, BlockElement.class));
             }
 
-            return new SimpleUnbakedGeometry(list);
+            return new SimpleUnbakedGeometry(elements);
         }
     }
 }

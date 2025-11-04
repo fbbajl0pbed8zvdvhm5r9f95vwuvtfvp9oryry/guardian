@@ -12,23 +12,23 @@ public class EnderDragonPhaseManager {
     private final @Nullable DragonPhaseInstance[] phases = new DragonPhaseInstance[EnderDragonPhase.getCount()];
     private @Nullable DragonPhaseInstance currentPhase;
 
-    public EnderDragonPhaseManager(EnderDragon enderDragon) {
-        this.dragon = enderDragon;
+    public EnderDragonPhaseManager(final EnderDragon dragon) {
+        this.dragon = dragon;
         this.setPhase(EnderDragonPhase.HOVERING);
     }
 
-    public void setPhase(EnderDragonPhase<?> enderDragonPhase) {
-        if (this.currentPhase == null || enderDragonPhase != this.currentPhase.getPhase()) {
+    public void setPhase(final EnderDragonPhase<?> target) {
+        if (this.currentPhase == null || target != this.currentPhase.getPhase()) {
             if (this.currentPhase != null) {
                 this.currentPhase.end();
             }
 
-            this.currentPhase = this.getPhase((EnderDragonPhase<DragonPhaseInstance>)enderDragonPhase);
+            this.currentPhase = this.getPhase((EnderDragonPhase<DragonPhaseInstance>)target);
             if (!this.dragon.level().isClientSide()) {
-                this.dragon.getEntityData().set(EnderDragon.DATA_PHASE, enderDragonPhase.getId());
+                this.dragon.getEntityData().set(EnderDragon.DATA_PHASE, target.getId());
             }
 
-            LOGGER.debug("Dragon is now in phase {} on the {}", enderDragonPhase, this.dragon.level().isClientSide() ? "client" : "server");
+            LOGGER.debug("Dragon is now in phase {} on the {}", target, this.dragon.level().isClientSide() ? "client" : "server");
             this.currentPhase.begin();
         }
     }
@@ -37,15 +37,15 @@ public class EnderDragonPhaseManager {
         return Objects.requireNonNull(this.currentPhase);
     }
 
-    public <T extends DragonPhaseInstance> T getPhase(EnderDragonPhase<T> enderDragonPhase) {
-        int i = enderDragonPhase.getId();
-        DragonPhaseInstance dragonPhaseInstance = this.phases[i];
-        if (dragonPhaseInstance == null) {
-            dragonPhaseInstance = enderDragonPhase.createInstance(this.dragon);
-            this.phases[i] = dragonPhaseInstance;
+    public <T extends DragonPhaseInstance> T getPhase(final EnderDragonPhase<T> phase) {
+        int id = phase.getId();
+        DragonPhaseInstance phaseInstance = this.phases[id];
+        if (phaseInstance == null) {
+            phaseInstance = phase.createInstance(this.dragon);
+            this.phases[id] = phaseInstance;
         }
 
-        return (T)dragonPhaseInstance;
+        return (T)phaseInstance;
     }
 }
 

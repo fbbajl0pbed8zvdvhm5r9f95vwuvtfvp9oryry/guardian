@@ -26,7 +26,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
 import net.minecraft.util.FormattedCharSequence;
@@ -37,16 +37,16 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class WinScreen extends Screen {
-    private static final ResourceLocation VIGNETTE_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/credits_vignette.png");
+    private static final Identifier VIGNETTE_LOCATION = Identifier.withDefaultNamespace("textures/misc/credits_vignette.png");
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component SECTION_HEADING = Component.literal("============").withStyle(ChatFormatting.WHITE);
     private static final String NAME_PREFIX = "           ";
     private static final String OBFUSCATE_TOKEN = "" + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + ChatFormatting.GREEN + ChatFormatting.AQUA;
     private static final float SPEEDUP_FACTOR = 5.0F;
     private static final float SPEEDUP_FACTOR_FAST = 15.0F;
-    private static final ResourceLocation END_POEM_LOCATION = ResourceLocation.withDefaultNamespace("texts/end.txt");
-    private static final ResourceLocation CREDITS_LOCATION = ResourceLocation.withDefaultNamespace("texts/credits.json");
-    private static final ResourceLocation POSTCREDITS_LOCATION = ResourceLocation.withDefaultNamespace("texts/postcredits.txt");
+    private static final Identifier END_POEM_LOCATION = Identifier.withDefaultNamespace("texts/end.txt");
+    private static final Identifier CREDITS_LOCATION = Identifier.withDefaultNamespace("texts/credits.json");
+    private static final Identifier POSTCREDITS_LOCATION = Identifier.withDefaultNamespace("texts/postcredits.txt");
     private final boolean poem;
     private final Runnable onFinished;
     private float scroll;
@@ -61,11 +61,11 @@ public class WinScreen extends Screen {
     private int direction;
     private final LogoRenderer logoRenderer = new LogoRenderer(false);
 
-    public WinScreen(boolean bl, Runnable runnable) {
+    public WinScreen(final boolean poem, final Runnable onFinished) {
         super(GameNarrator.NO_TITLE);
-        this.poem = bl;
-        this.onFinished = runnable;
-        if (!bl) {
+        this.poem = poem;
+        this.onFinished = onFinished;
+        if (!poem) {
             this.unmodifiedScrollSpeed = 0.75F;
         } else {
             this.unmodifiedScrollSpeed = 0.5F;
@@ -85,40 +85,40 @@ public class WinScreen extends Screen {
     public void tick() {
         this.minecraft.getMusicManager().tick();
         this.minecraft.getSoundManager().tick(false);
-        float f = this.totalScrollLength + this.height + this.height + 24;
-        if (this.scroll > f) {
+        float maxScroll = this.totalScrollLength + this.height + this.height + 24;
+        if (this.scroll > maxScroll) {
             this.respawn();
         }
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.isUp()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.isUp()) {
             this.direction = -1;
-        } else if (keyEvent.key() == 341 || keyEvent.key() == 345) {
-            this.speedupModifiers.add(keyEvent.key());
-        } else if (keyEvent.key() == 32) {
+        } else if (event.key() == 341 || event.key() == 345) {
+            this.speedupModifiers.add(event.key());
+        } else if (event.key() == 32) {
             this.speedupActive = true;
         }
 
         this.scrollSpeed = this.calculateScrollSpeed();
-        return super.keyPressed(keyEvent);
+        return super.keyPressed(event);
     }
 
     @Override
-    public boolean keyReleased(KeyEvent keyEvent) {
-        if (keyEvent.isUp()) {
+    public boolean keyReleased(final KeyEvent event) {
+        if (event.isUp()) {
             this.direction = 1;
         }
 
-        if (keyEvent.key() == 32) {
+        if (event.key() == 32) {
             this.speedupActive = false;
-        } else if (keyEvent.key() == 341 || keyEvent.key() == 345) {
-            this.speedupModifiers.remove(keyEvent.key());
+        } else if (event.key() == 341 || event.key() == 345) {
+            this.speedupModifiers.remove(event.key());
         }
 
         this.scrollSpeed = this.calculateScrollSpeed();
-        return super.keyReleased(keyEvent);
+        return super.keyReleased(event);
     }
 
     @Override
@@ -154,66 +154,66 @@ public class WinScreen extends Screen {
         return CommonComponents.joinForNarration(this.narratorComponents.toArray(Component[]::new));
     }
 
-    private void wrapCreditsIO(ResourceLocation resourceLocation, WinScreen.CreditsReader creditsReader) {
-        try (Reader reader = this.minecraft.getResourceManager().openAsReader(resourceLocation)) {
-            creditsReader.read(reader);
-        } catch (Exception exception) {
-            LOGGER.error("Couldn't load credits from file {}", resourceLocation, exception);
+    private void wrapCreditsIO(final Identifier file, final WinScreen.CreditsReader creditsReader) {
+        try (Reader resource = this.minecraft.getResourceManager().openAsReader(file)) {
+            creditsReader.read(resource);
+        } catch (Exception e) {
+            LOGGER.error("Couldn't load credits from file {}", file, e);
         }
     }
 
-    private void addPoemFile(Reader reader) throws IOException {
-        BufferedReader bufferedReader = new BufferedReader(reader);
-        RandomSource randomSource = RandomSource.create(8124371L);
+    private void addPoemFile(final Reader inputReader) throws IOException {
+        BufferedReader reader = new BufferedReader(inputReader);
+        RandomSource random = RandomSource.create(8124371L);
 
-        String string;
-        while ((string = bufferedReader.readLine()) != null) {
-            string = string.replaceAll("PLAYERNAME", this.minecraft.getUser().getName());
+        String line;
+        while ((line = reader.readLine()) != null) {
+            line = line.replaceAll("PLAYERNAME", this.minecraft.getUser().getName());
 
-            int i;
-            while ((i = string.indexOf(OBFUSCATE_TOKEN)) != -1) {
-                String string2 = string.substring(0, i);
-                String string3 = string.substring(i + OBFUSCATE_TOKEN.length());
-                string = string2 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, randomSource.nextInt(4) + 3) + string3;
+            int pos;
+            while ((pos = line.indexOf(OBFUSCATE_TOKEN)) != -1) {
+                String before = line.substring(0, pos);
+                String after = line.substring(pos + OBFUSCATE_TOKEN.length());
+                line = before + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + after;
             }
 
-            this.addPoemLines(string);
+            this.addPoemLines(line);
             this.addEmptyLine();
         }
 
-        for (int j = 0; j < 8; j++) {
+        for (int i = 0; i < 8; i++) {
             this.addEmptyLine();
         }
     }
 
-    private void addCreditsFile(Reader reader) {
-        for (JsonElement jsonElement : GsonHelper.parseArray(reader)) {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            String string = jsonObject.get("section").getAsString();
+    private void addCreditsFile(final Reader inputReader) {
+        for (JsonElement sectionElement : GsonHelper.parseArray(inputReader)) {
+            JsonObject section = sectionElement.getAsJsonObject();
+            String sectionName = section.get("section").getAsString();
             this.addCreditsLine(SECTION_HEADING, true, false);
-            this.addCreditsLine(Component.literal(string).withStyle(ChatFormatting.YELLOW), true, true);
+            this.addCreditsLine(Component.literal(sectionName).withStyle(ChatFormatting.YELLOW), true, true);
             this.addCreditsLine(SECTION_HEADING, true, false);
             this.addEmptyLine();
             this.addEmptyLine();
 
-            for (JsonElement jsonElement2 : jsonObject.getAsJsonArray("disciplines")) {
-                JsonObject jsonObject2 = jsonElement2.getAsJsonObject();
-                String string2 = jsonObject2.get("discipline").getAsString();
-                if (StringUtils.isNotEmpty(string2)) {
-                    this.addCreditsLine(Component.literal(string2).withStyle(ChatFormatting.YELLOW), true, true);
+            for (JsonElement disciplineElement : section.getAsJsonArray("disciplines")) {
+                JsonObject discipline = disciplineElement.getAsJsonObject();
+                String disciplineName = discipline.get("discipline").getAsString();
+                if (StringUtils.isNotEmpty(disciplineName)) {
+                    this.addCreditsLine(Component.literal(disciplineName).withStyle(ChatFormatting.YELLOW), true, true);
                     this.addEmptyLine();
                     this.addEmptyLine();
                 }
 
-                for (JsonElement jsonElement3 : jsonObject2.getAsJsonArray("titles")) {
-                    JsonObject jsonObject3 = jsonElement3.getAsJsonObject();
-                    String string3 = jsonObject3.get("title").getAsString();
-                    JsonArray jsonArray4 = jsonObject3.getAsJsonArray("names");
-                    this.addCreditsLine(Component.literal(string3).withStyle(ChatFormatting.GRAY), false, true);
+                for (JsonElement titleElement : discipline.getAsJsonArray("titles")) {
+                    JsonObject title = titleElement.getAsJsonObject();
+                    String titleName = title.get("title").getAsString();
+                    JsonArray names = title.getAsJsonArray("names");
+                    this.addCreditsLine(Component.literal(titleName).withStyle(ChatFormatting.GRAY), false, true);
 
-                    for (JsonElement jsonElement4 : jsonArray4) {
-                        String string4 = jsonElement4.getAsString();
-                        this.addCreditsLine(Component.literal("           ").append(string4).withStyle(ChatFormatting.WHITE), false, true);
+                    for (JsonElement nameElement : names) {
+                        String name = nameElement.getAsString();
+                        this.addCreditsLine(Component.literal("           ").append(name).withStyle(ChatFormatting.WHITE), false, true);
                     }
 
                     this.addEmptyLine();
@@ -228,83 +228,83 @@ public class WinScreen extends Screen {
         this.narratorComponents.add(CommonComponents.EMPTY);
     }
 
-    private void addPoemLines(String string) {
-        Component component = Component.literal(string);
+    private void addPoemLines(final String line) {
+        Component component = Component.literal(line);
         this.lines.addAll(this.minecraft.font.split(component, 256));
         this.narratorComponents.add(component);
     }
 
-    private void addCreditsLine(Component component, boolean bl, boolean bl2) {
-        if (bl) {
+    private void addCreditsLine(final Component line, final boolean centered, final boolean narrated) {
+        if (centered) {
             this.centeredLines.add(this.lines.size());
         }
 
-        this.lines.add(component.getVisualOrderText());
-        if (bl2) {
-            this.narratorComponents.add(component);
+        this.lines.add(line.getVisualOrderText());
+        if (narrated) {
+            this.narratorComponents.add(line);
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        this.renderVignette(guiGraphics);
-        this.scroll = Math.max(0.0F, this.scroll + f * this.scrollSpeed);
-        int k = this.width / 2 - 128;
-        int l = this.height + 50;
-        float g = -this.scroll;
-        guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(0.0F, g);
-        guiGraphics.nextStratum();
-        this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F, l);
-        int m = l + 100;
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        this.renderVignette(graphics);
+        this.scroll = Math.max(0.0F, this.scroll + a * this.scrollSpeed);
+        int logoX = this.width / 2 - 128;
+        int logoY = this.height + 50;
+        float yOffs = -this.scroll;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(0.0F, yOffs);
+        graphics.nextStratum();
+        this.logoRenderer.renderLogo(graphics, this.width, 1.0F, logoY);
+        int yPos = logoY + 100;
 
-        for (int n = 0; n < this.lines.size(); n++) {
-            if (n == this.lines.size() - 1) {
-                float h = m + g - (this.height / 2 - 6);
-                if (h < 0.0F) {
-                    guiGraphics.pose().translate(0.0F, -h);
+        for (int i = 0; i < this.lines.size(); i++) {
+            if (i == this.lines.size() - 1) {
+                float diff = yPos + yOffs - (this.height / 2 - 6);
+                if (diff < 0.0F) {
+                    graphics.pose().translate(0.0F, -diff);
                 }
             }
 
-            if (m + g + 12.0F + 8.0F > 0.0F && m + g < this.height) {
-                FormattedCharSequence formattedCharSequence = this.lines.get(n);
-                if (this.centeredLines.contains(n)) {
-                    guiGraphics.drawCenteredString(this.font, formattedCharSequence, k + 128, m, -1);
+            if (yPos + yOffs + 12.0F + 8.0F > 0.0F && yPos + yOffs < this.height) {
+                FormattedCharSequence line = this.lines.get(i);
+                if (this.centeredLines.contains(i)) {
+                    graphics.drawCenteredString(this.font, line, logoX + 128, yPos, -1);
                 } else {
-                    guiGraphics.drawString(this.font, formattedCharSequence, k, m, -1);
+                    graphics.drawString(this.font, line, logoX, yPos, -1);
                 }
             }
 
-            m += 12;
+            yPos += 12;
         }
 
-        guiGraphics.pose().popMatrix();
+        graphics.pose().popMatrix();
     }
 
-    private void renderVignette(GuiGraphics guiGraphics) {
-        guiGraphics.blit(RenderPipelines.VIGNETTE, VIGNETTE_LOCATION, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
+    private void renderVignette(final GuiGraphics graphics) {
+        graphics.blit(RenderPipelines.VIGNETTE, VIGNETTE_LOCATION, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.poem) {
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-            AbstractTexture abstractTexture = textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION);
-            AbstractTexture abstractTexture2 = textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION);
+            AbstractTexture skyTexture = textureManager.getTexture(AbstractEndPortalRenderer.END_SKY_LOCATION);
+            AbstractTexture portalTexture = textureManager.getTexture(AbstractEndPortalRenderer.END_PORTAL_LOCATION);
             TextureSetup textureSetup = TextureSetup.doubleTexture(
-                abstractTexture.getTextureView(), abstractTexture.getSampler(), abstractTexture2.getTextureView(), abstractTexture2.getSampler()
+                skyTexture.getTextureView(), skyTexture.getSampler(), portalTexture.getTextureView(), portalTexture.getSampler()
             );
-            guiGraphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
+            graphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
         } else {
-            super.renderBackground(guiGraphics, i, j, f);
+            super.renderBackground(graphics, mouseX, mouseY, a);
         }
     }
 
     @Override
-    protected void renderMenuBackground(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        float f = this.scroll * 0.5F;
-        Screen.renderMenuBackgroundTexture(guiGraphics, Screen.MENU_BACKGROUND, 0, 0, 0.0F, f, k, l);
+    protected void renderMenuBackground(final GuiGraphics graphics, final int x, final int y, final int width, final int height) {
+        float v = this.scroll * 0.5F;
+        Screen.renderMenuBackgroundTexture(graphics, Screen.MENU_BACKGROUND, 0, 0, 0.0F, v, width, height);
     }
 
     @Override
@@ -329,8 +329,8 @@ public class WinScreen extends Screen {
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    interface CreditsReader {
-        void read(Reader reader) throws IOException;
+    private interface CreditsReader {
+        void read(final Reader reader) throws IOException;
     }
 }
 

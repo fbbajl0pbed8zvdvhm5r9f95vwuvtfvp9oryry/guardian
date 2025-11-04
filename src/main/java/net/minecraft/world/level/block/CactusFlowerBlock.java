@@ -18,21 +18,19 @@ public class CactusFlowerBlock extends VegetationBlock {
         return CODEC;
     }
 
-    public CactusFlowerBlock(BlockBehaviour.Properties properties) {
+    public CactusFlowerBlock(final BlockBehaviour.Properties properties) {
         super(properties);
     }
 
     @Override
-    protected VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    protected boolean mayPlaceOn(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        BlockState blockState2 = blockGetter.getBlockState(blockPos);
-        return blockState2.is(Blocks.CACTUS)
-            || blockState2.is(Blocks.FARMLAND)
-            || blockState2.isFaceSturdy(blockGetter, blockPos, Direction.UP, SupportType.CENTER);
+    protected boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos) {
+        BlockState blockBelow = level.getBlockState(pos);
+        return blockBelow.is(Blocks.CACTUS) || blockBelow.is(Blocks.FARMLAND) || blockBelow.isFaceSturdy(level, pos, Direction.UP, SupportType.CENTER);
     }
 }
 

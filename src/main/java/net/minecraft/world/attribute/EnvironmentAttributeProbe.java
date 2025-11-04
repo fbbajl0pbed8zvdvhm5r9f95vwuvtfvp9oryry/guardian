@@ -9,12 +9,12 @@ import org.jspecify.annotations.Nullable;
 
 public class EnvironmentAttributeProbe {
     private final Map<EnvironmentAttribute<?>, EnvironmentAttributeProbe.ValueProbe<?>> valueProbes = new Reference2ObjectOpenHashMap<>();
-    private final Function<EnvironmentAttribute<?>, EnvironmentAttributeProbe.ValueProbe<?>> valueProbeFactory = environmentAttribute -> new EnvironmentAttributeProbe.ValueProbe<>(
-        environmentAttribute
+    private final Function<EnvironmentAttribute<?>, EnvironmentAttributeProbe.ValueProbe<?>> valueProbeFactory = x$0 -> new EnvironmentAttributeProbe.ValueProbe<>(
+        x$0
     );
-    @Nullable Level level;
-    @Nullable Vec3 position;
-    final SpatialAttributeInterpolator biomeInterpolator = new SpatialAttributeInterpolator();
+    private @Nullable Level level;
+    private @Nullable Vec3 position;
+    private final SpatialAttributeInterpolator biomeInterpolator = new SpatialAttributeInterpolator();
 
     public void reset() {
         this.level = null;
@@ -23,40 +23,40 @@ public class EnvironmentAttributeProbe {
         this.valueProbes.clear();
     }
 
-    public void tick(Level level, Vec3 vec3) {
+    public void tick(final Level level, final Vec3 position) {
         this.level = level;
-        this.position = vec3;
+        this.position = position;
         this.valueProbes.values().removeIf(EnvironmentAttributeProbe.ValueProbe::tick);
         this.biomeInterpolator.clear();
         GaussianSampler.sample(
-            vec3.scale(0.25),
+            position.scale(0.25),
             level.getBiomeManager()::getNoiseBiomeAtQuart,
-            (d, holder) -> this.biomeInterpolator.accumulate(d, holder.value().getAttributes())
+            (weight, biome) -> this.biomeInterpolator.accumulate(weight, biome.value().getAttributes())
         );
     }
 
-    public <Value> Value getValue(EnvironmentAttribute<Value> environmentAttribute, float f) {
+    public <Value> Value getValue(final EnvironmentAttribute<Value> attribute, final float partialTicks) {
         EnvironmentAttributeProbe.ValueProbe<Value> valueProbe = (EnvironmentAttributeProbe.ValueProbe<Value>)this.valueProbes
-            .computeIfAbsent(environmentAttribute, this.valueProbeFactory);
-        return valueProbe.get(environmentAttribute, f);
+            .computeIfAbsent(attribute, this.valueProbeFactory);
+        return valueProbe.get(attribute, partialTicks);
     }
 
-    class ValueProbe<Value> {
+    private class ValueProbe<Value> {
         private Value lastValue;
         private @Nullable Value newValue;
 
-        public ValueProbe(final EnvironmentAttribute<Value> environmentAttribute) {
-            Value object = this.getValueFromLevel(environmentAttribute);
-            this.lastValue = object;
-            this.newValue = object;
+        public ValueProbe(final EnvironmentAttribute<Value> attribute) {
+            Value value = this.getValueFromLevel(attribute);
+            this.lastValue = value;
+            this.newValue = value;
         }
 
-        private Value getValueFromLevel(EnvironmentAttribute<Value> environmentAttribute) {
+        private Value getValueFromLevel(final EnvironmentAttribute<Value> attribute) {
             return EnvironmentAttributeProbe.this.level != null && EnvironmentAttributeProbe.this.position != null
                 ? EnvironmentAttributeProbe.this.level
                     .environmentAttributes()
-                    .getValue(environmentAttribute, EnvironmentAttributeProbe.this.position, EnvironmentAttributeProbe.this.biomeInterpolator)
-                : environmentAttribute.defaultValue();
+                    .getValue(attribute, EnvironmentAttributeProbe.this.position, EnvironmentAttributeProbe.this.biomeInterpolator)
+                : attribute.defaultValue();
         }
 
         public boolean tick() {
@@ -69,12 +69,12 @@ public class EnvironmentAttributeProbe {
             return false;
         }
 
-        public Value get(EnvironmentAttribute<Value> environmentAttribute, float f) {
+        public Value get(final EnvironmentAttribute<Value> attribute, final float partialTicks) {
             if (this.newValue == null) {
-                this.newValue = this.getValueFromLevel(environmentAttribute);
+                this.newValue = this.getValueFromLevel(attribute);
             }
 
-            return environmentAttribute.type().partialTickLerp().apply(f, this.lastValue, this.newValue);
+            return attribute.type().partialTickLerp().apply(partialTicks, this.lastValue, this.newValue);
         }
     }
 }

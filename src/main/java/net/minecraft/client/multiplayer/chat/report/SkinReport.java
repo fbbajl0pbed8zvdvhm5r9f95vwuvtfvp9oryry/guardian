@@ -19,11 +19,11 @@ import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class SkinReport extends Report {
-    final Supplier<PlayerSkin> skinGetter;
+    private final Supplier<PlayerSkin> skinGetter;
 
-    SkinReport(UUID uUID, Instant instant, UUID uUID2, Supplier<PlayerSkin> supplier) {
-        super(uUID, instant, uUID2);
-        this.skinGetter = supplier;
+    private SkinReport(final UUID reportId, final Instant createdAt, final UUID reportedProfileId, final Supplier<PlayerSkin> skinGetter) {
+        super(reportId, createdAt, reportedProfileId);
+        this.skinGetter = skinGetter;
     }
 
     public Supplier<PlayerSkin> getSkinGetter() {
@@ -31,26 +31,26 @@ public class SkinReport extends Report {
     }
 
     public SkinReport copy() {
-        SkinReport skinReport = new SkinReport(this.reportId, this.createdAt, this.reportedProfileId, this.skinGetter);
-        skinReport.comments = this.comments;
-        skinReport.reason = this.reason;
-        skinReport.attested = this.attested;
-        return skinReport;
+        SkinReport result = new SkinReport(this.reportId, this.createdAt, this.reportedProfileId, this.skinGetter);
+        result.comments = this.comments;
+        result.reason = this.reason;
+        result.attested = this.attested;
+        return result;
     }
 
     @Override
-    public Screen createScreen(Screen screen, ReportingContext reportingContext) {
-        return new SkinReportScreen(screen, reportingContext, this);
+    public Screen createScreen(final Screen lastScreen, final ReportingContext context) {
+        return new SkinReportScreen(lastScreen, context, this);
     }
 
     @Environment(EnvType.CLIENT)
     public static class Builder extends Report.Builder<SkinReport> {
-        public Builder(SkinReport skinReport, AbuseReportLimits abuseReportLimits) {
-            super(skinReport, abuseReportLimits);
+        public Builder(final SkinReport report, final AbuseReportLimits limits) {
+            super(report, limits);
         }
 
-        public Builder(UUID uUID, Supplier<PlayerSkin> supplier, AbuseReportLimits abuseReportLimits) {
-            super(new SkinReport(UUID.randomUUID(), Instant.now(), uUID, supplier), abuseReportLimits);
+        public Builder(final UUID reportedProfileId, final Supplier<PlayerSkin> skin, final AbuseReportLimits limits) {
+            super(new SkinReport(UUID.randomUUID(), Instant.now(), reportedProfileId, skin), limits);
         }
 
         @Override
@@ -70,17 +70,17 @@ public class SkinReport extends Report {
         }
 
         @Override
-        public Either<Report.Result, Report.CannotBuildReason> build(ReportingContext reportingContext) {
-            Report.CannotBuildReason cannotBuildReason = this.checkBuildable();
-            if (cannotBuildReason != null) {
-                return Either.right(cannotBuildReason);
+        public Either<Report.Result, Report.CannotBuildReason> build(final ReportingContext reportingContext) {
+            Report.CannotBuildReason error = this.checkBuildable();
+            if (error != null) {
+                return Either.right(error);
             }
 
-            String string = Objects.requireNonNull(this.report.reason).backendName();
+            String reason = Objects.requireNonNull(this.report.reason).backendName();
             ReportedEntity reportedEntity = new ReportedEntity(this.report.reportedProfileId);
-            PlayerSkin playerSkin = this.report.skinGetter.get();
-            String string2 = playerSkin.body() instanceof ClientAsset.DownloadedTexture downloadedTexture ? downloadedTexture.url() : null;
-            AbuseReport abuseReport = AbuseReport.skin(this.report.comments, string, string2, reportedEntity, this.report.createdAt);
+            PlayerSkin skin = this.report.skinGetter.get();
+            String skinUrl = skin.body() instanceof ClientAsset.DownloadedTexture downloadedTexture ? downloadedTexture.url() : null;
+            AbuseReport abuseReport = AbuseReport.skin(this.report.comments, reason, skinUrl, reportedEntity, this.report.createdAt);
             return Either.left(new Report.Result(this.report.reportId, ReportType.SKIN, abuseReport));
         }
     }

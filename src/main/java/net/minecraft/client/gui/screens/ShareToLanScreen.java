@@ -31,57 +31,56 @@ public class ShareToLanScreen extends Screen {
     private int port = HttpUtil.getAvailablePort();
     private @Nullable EditBox portEdit;
 
-    public ShareToLanScreen(Screen screen) {
+    public ShareToLanScreen(final Screen lastScreen) {
         super(Component.translatable("lanServer.title"));
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
     }
 
     @Override
     protected void init() {
-        IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        this.gameMode = integratedServer.getDefaultGameType();
-        this.commands = integratedServer.getWorldData().isAllowCommands();
+        IntegratedServer singleplayerServer = this.minecraft.getSingleplayerServer();
+        this.gameMode = singleplayerServer.getDefaultGameType();
+        this.commands = singleplayerServer.getWorldData().isAllowCommands();
         this.addRenderableWidget(
             CycleButton.builder(GameType::getShortDisplayName, this.gameMode)
                 .withValues(GameType.SURVIVAL, GameType.SPECTATOR, GameType.CREATIVE, GameType.ADVENTURE)
-                .create(this.width / 2 - 155, 100, 150, 20, GAME_MODE_LABEL, (cycleButton, gameType) -> this.gameMode = gameType)
+                .create(this.width / 2 - 155, 100, 150, 20, GAME_MODE_LABEL, (button, value) -> this.gameMode = value)
         );
         this.addRenderableWidget(
-            CycleButton.onOffBuilder(this.commands)
-                .create(this.width / 2 + 5, 100, 150, 20, ALLOW_COMMANDS_LABEL, (cycleButton, boolean_) -> this.commands = boolean_)
+            CycleButton.onOffBuilder(this.commands).create(this.width / 2 + 5, 100, 150, 20, ALLOW_COMMANDS_LABEL, (button, value) -> this.commands = value)
         );
-        Button button = Button.builder(Component.translatable("lanServer.start"), buttonx -> {
+        Button startButton = Button.builder(Component.translatable("lanServer.start"), button -> {
             this.minecraft.setScreen(null);
-            Component component;
-            if (integratedServer.publishServer(this.gameMode, this.commands, this.port)) {
-                component = PublishCommand.getSuccessMessage(this.port);
+            Component message;
+            if (singleplayerServer.publishServer(this.gameMode, this.commands, this.port)) {
+                message = PublishCommand.getSuccessMessage(this.port);
             } else {
-                component = Component.translatable("commands.publish.failed");
+                message = Component.translatable("commands.publish.failed");
             }
 
-            this.minecraft.gui.getChat().addMessage(component);
-            this.minecraft.getNarrator().saySystemQueued(component);
+            this.minecraft.gui.getChat().addMessage(message);
+            this.minecraft.getNarrator().saySystemQueued(message);
             this.minecraft.updateTitle();
         }).bounds(this.width / 2 - 155, this.height - 28, 150, 20).build();
         this.portEdit = new EditBox(this.font, this.width / 2 - 75, 160, 150, 20, Component.translatable("lanServer.port"));
-        this.portEdit.setResponder(string -> {
-            Component component = this.tryParsePort(string);
+        this.portEdit.setResponder(value -> {
+            Component errorMessage = this.tryParsePort(value);
             this.portEdit.setHint(Component.literal(this.port + ""));
-            if (component == null) {
+            if (errorMessage == null) {
                 this.portEdit.setTextColor(-2039584);
                 this.portEdit.setTooltip(null);
-                button.active = true;
+                startButton.active = true;
             } else {
                 this.portEdit.setTextColor(-2142128);
-                this.portEdit.setTooltip(Tooltip.create(component));
-                button.active = false;
+                this.portEdit.setTooltip(Tooltip.create(errorMessage));
+                startButton.active = false;
             }
         });
         this.portEdit.setHint(Component.literal(this.port + ""));
         this.addRenderableWidget(this.portEdit);
-        this.addRenderableWidget(button);
+        this.addRenderableWidget(startButton);
         this.addRenderableWidget(
-            Button.builder(CommonComponents.GUI_CANCEL, buttonx -> this.onClose()).bounds(this.width / 2 + 5, this.height - 28, 150, 20).build()
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(this.width / 2 + 5, this.height - 28, 150, 20).build()
         );
     }
 
@@ -90,31 +89,31 @@ public class ShareToLanScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    private @Nullable Component tryParsePort(String string) {
-        if (string.isBlank()) {
+    private @Nullable Component tryParsePort(final String value) {
+        if (value.isBlank()) {
             this.port = HttpUtil.getAvailablePort();
             return null;
         }
 
         try {
-            this.port = Integer.parseInt(string);
+            this.port = Integer.parseInt(value);
             if (this.port < 1024 || this.port > 65535) {
                 return INVALID_PORT;
             } else {
                 return !HttpUtil.isPortAvailable(this.port) ? PORT_UNAVAILABLE : null;
             }
-        } catch (NumberFormatException numberFormatException) {
+        } catch (NumberFormatException e) {
             this.port = HttpUtil.getAvailablePort();
             return INVALID_PORT;
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 50, -1);
-        guiGraphics.drawCenteredString(this.font, INFO_TEXT, this.width / 2, 82, -1);
-        guiGraphics.drawCenteredString(this.font, PORT_INFO_TEXT, this.width / 2, 142, -1);
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        super.render(graphics, mouseX, mouseY, a);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, 50, -1);
+        graphics.drawCenteredString(this.font, INFO_TEXT, this.width / 2, 82, -1);
+        graphics.drawCenteredString(this.font, PORT_INFO_TEXT, this.width / 2, 142, -1);
     }
 }
 

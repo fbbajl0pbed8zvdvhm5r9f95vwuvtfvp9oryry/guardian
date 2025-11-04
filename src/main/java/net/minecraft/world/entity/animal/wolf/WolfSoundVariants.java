@@ -4,8 +4,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 
@@ -18,28 +18,28 @@ public class WolfSoundVariants {
     public static final ResourceKey<WolfSoundVariant> BIG = createKey(WolfSoundVariants.SoundSet.BIG);
     public static final ResourceKey<WolfSoundVariant> CUTE = createKey(WolfSoundVariants.SoundSet.CUTE);
 
-    private static ResourceKey<WolfSoundVariant> createKey(WolfSoundVariants.SoundSet soundSet) {
-        return ResourceKey.create(Registries.WOLF_SOUND_VARIANT, ResourceLocation.withDefaultNamespace(soundSet.getIdentifier()));
+    private static ResourceKey<WolfSoundVariant> createKey(final WolfSoundVariants.SoundSet wolfSoundVariant) {
+        return ResourceKey.create(Registries.WOLF_SOUND_VARIANT, Identifier.withDefaultNamespace(wolfSoundVariant.getIdentifier()));
     }
 
-    public static void bootstrap(BootstrapContext<WolfSoundVariant> bootstrapContext) {
-        register(bootstrapContext, CLASSIC, WolfSoundVariants.SoundSet.CLASSIC);
-        register(bootstrapContext, PUGLIN, WolfSoundVariants.SoundSet.PUGLIN);
-        register(bootstrapContext, SAD, WolfSoundVariants.SoundSet.SAD);
-        register(bootstrapContext, ANGRY, WolfSoundVariants.SoundSet.ANGRY);
-        register(bootstrapContext, GRUMPY, WolfSoundVariants.SoundSet.GRUMPY);
-        register(bootstrapContext, BIG, WolfSoundVariants.SoundSet.BIG);
-        register(bootstrapContext, CUTE, WolfSoundVariants.SoundSet.CUTE);
+    public static void bootstrap(final BootstrapContext<WolfSoundVariant> context) {
+        register(context, CLASSIC, WolfSoundVariants.SoundSet.CLASSIC);
+        register(context, PUGLIN, WolfSoundVariants.SoundSet.PUGLIN);
+        register(context, SAD, WolfSoundVariants.SoundSet.SAD);
+        register(context, ANGRY, WolfSoundVariants.SoundSet.ANGRY);
+        register(context, GRUMPY, WolfSoundVariants.SoundSet.GRUMPY);
+        register(context, BIG, WolfSoundVariants.SoundSet.BIG);
+        register(context, CUTE, WolfSoundVariants.SoundSet.CUTE);
     }
 
     private static void register(
-        BootstrapContext<WolfSoundVariant> bootstrapContext, ResourceKey<WolfSoundVariant> resourceKey, WolfSoundVariants.SoundSet soundSet
+        final BootstrapContext<WolfSoundVariant> context, final ResourceKey<WolfSoundVariant> key, final WolfSoundVariants.SoundSet wolfSoundVariant
     ) {
-        bootstrapContext.register(resourceKey, SoundEvents.WOLF_SOUNDS.get(soundSet));
+        context.register(key, SoundEvents.WOLF_SOUNDS.get(wolfSoundVariant));
     }
 
-    public static Holder<WolfSoundVariant> pickRandomSoundVariant(RegistryAccess registryAccess, RandomSource randomSource) {
-        return registryAccess.lookupOrThrow(Registries.WOLF_SOUND_VARIANT).getRandom(randomSource).orElseThrow();
+    public static Holder<WolfSoundVariant> pickRandomSoundVariant(final RegistryAccess registryAccess, final RandomSource random) {
+        return registryAccess.lookupOrThrow(Registries.WOLF_SOUND_VARIANT).getRandom(random).orElseThrow();
     }
 
     public enum SoundSet {
@@ -54,9 +54,9 @@ public class WolfSoundVariants {
         private final String identifier;
         private final String soundEventSuffix;
 
-        SoundSet(final String string, final String string2) {
-            this.identifier = string;
-            this.soundEventSuffix = string2;
+        SoundSet(final String identifier, final String suffix) {
+            this.identifier = identifier;
+            this.soundEventSuffix = suffix;
         }
 
         public String getIdentifier() {

@@ -20,15 +20,15 @@ public class RconThread extends GenericThread {
     private final List<RconClient> clients = Lists.newArrayList();
     private final ServerInterface serverInterface;
 
-    private RconThread(ServerInterface serverInterface, ServerSocket serverSocket, String string) {
+    private RconThread(final ServerInterface serverInterface, final ServerSocket socket, final String rconPassword) {
         super("RCON Listener");
         this.serverInterface = serverInterface;
-        this.socket = serverSocket;
-        this.rconPassword = string;
+        this.socket = socket;
+        this.rconPassword = rconPassword;
     }
 
     private void clearClients() {
-        this.clients.removeIf(rconClient -> !rconClient.isRunning());
+        this.clients.removeIf(client -> !client.isRunning());
     }
 
     @Override
@@ -36,16 +36,16 @@ public class RconThread extends GenericThread {
         try {
             while (this.running) {
                 try {
-                    Socket socket = this.socket.accept();
-                    RconClient rconClient = new RconClient(this.serverInterface, this.rconPassword, socket);
+                    Socket client = this.socket.accept();
+                    RconClient rconClient = new RconClient(this.serverInterface, this.rconPassword, client);
                     rconClient.start();
                     this.clients.add(rconClient);
                     this.clearClients();
-                } catch (SocketTimeoutException socketTimeoutException) {
+                } catch (SocketTimeoutException ignored) {
                     this.clearClients();
-                } catch (IOException iOException) {
+                } catch (IOException e) {
                     if (this.running) {
-                        LOGGER.info("IO exception: ", iOException);
+                        LOGGER.info("IO exception: ", e);
                     }
                 }
             }
@@ -54,37 +54,37 @@ public class RconThread extends GenericThread {
         }
     }
 
-    public static @Nullable RconThread create(ServerInterface serverInterface) {
-        DedicatedServerProperties dedicatedServerProperties = serverInterface.getProperties();
-        String string = serverInterface.getServerIp();
-        if (string.isEmpty()) {
-            string = "0.0.0.0";
+    public static @Nullable RconThread create(final ServerInterface serverInterface) {
+        DedicatedServerProperties settings = serverInterface.getProperties();
+        String serverIp = serverInterface.getServerIp();
+        if (serverIp.isEmpty()) {
+            serverIp = "0.0.0.0";
         }
 
-        int i = dedicatedServerProperties.rconPort;
-        if (0 < i && 65535 >= i) {
-            String string2 = dedicatedServerProperties.rconPassword;
-            if (string2.isEmpty()) {
+        int port = settings.rconPort;
+        if (0 < port && 65535 >= port) {
+            String password = settings.rconPassword;
+            if (password.isEmpty()) {
                 LOGGER.warn("No rcon password set in server.properties, rcon disabled!");
                 return null;
             }
 
             try {
-                ServerSocket serverSocket = new ServerSocket(i, 0, InetAddress.getByName(string));
-                serverSocket.setSoTimeout(500);
-                RconThread rconThread = new RconThread(serverInterface, serverSocket, string2);
-                if (!rconThread.start()) {
+                ServerSocket socket = new ServerSocket(port, 0, InetAddress.getByName(serverIp));
+                socket.setSoTimeout(500);
+                RconThread result = new RconThread(serverInterface, socket, password);
+                if (!result.start()) {
                     return null;
                 }
 
-                LOGGER.info("RCON running on {}:{}", string, i);
-                return rconThread;
-            } catch (IOException iOException) {
-                LOGGER.warn("Unable to initialise RCON on {}:{}", string, i, iOException);
+                LOGGER.info("RCON running on {}:{}", serverIp, port);
+                return result;
+            } catch (IOException e) {
+                LOGGER.warn("Unable to initialise RCON on {}:{}", serverIp, port, e);
                 return null;
             }
         } else {
-            LOGGER.warn("Invalid rcon port {} found in server.properties, rcon disabled!", i);
+            LOGGER.warn("Invalid rcon port {} found in server.properties, rcon disabled!", port);
             return null;
         }
     }
@@ -104,13 +104,13 @@ public class RconThread extends GenericThread {
         this.clients.clear();
     }
 
-    private void closeSocket(ServerSocket serverSocket) {
-        LOGGER.debug("closeSocket: {}", serverSocket);
+    private void closeSocket(final ServerSocket socket) {
+        LOGGER.debug("closeSocket: {}", socket);
 
         try {
-            serverSocket.close();
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to close socket", iOException);
+            socket.close();
+        } catch (IOException e) {
+            LOGGER.warn("Failed to close socket", e);
         }
     }
 }

@@ -10,12 +10,12 @@ import net.minecraft.core.BlockPos;
 public class BlockBreakingRenderState extends MovingBlockRenderState {
     public int progress;
 
-    public BlockBreakingRenderState(ClientLevel clientLevel, BlockPos blockPos, int i) {
-        this.level = clientLevel;
-        this.blockPos = blockPos;
-        this.blockState = clientLevel.getBlockState(blockPos);
-        this.progress = i;
-        this.biome = clientLevel.getBiome(blockPos);
+    public BlockBreakingRenderState(final ClientLevel level, final BlockPos pos, final int progress) {
+        this.level = level;
+        this.blockPos = pos;
+        this.blockState = level.getBlockState(pos);
+        this.progress = progress;
+        this.biome = level.getBiome(pos);
     }
 }
 

@@ -15,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.gui.ComponentPath;
@@ -41,8 +40,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.Music;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -53,12 +53,12 @@ import org.slf4j.Logger;
 public abstract class Screen extends AbstractContainerEventHandler implements Renderable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component USAGE_NARRATION = Component.translatable("narrator.screen.usage");
-    public static final ResourceLocation MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_background.png");
-    public static final ResourceLocation HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/header_separator.png");
-    public static final ResourceLocation FOOTER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/footer_separator.png");
-    private static final ResourceLocation INWORLD_MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_background.png");
-    public static final ResourceLocation INWORLD_HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_header_separator.png");
-    public static final ResourceLocation INWORLD_FOOTER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
+    public static final Identifier MENU_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/menu_background.png");
+    public static final Identifier HEADER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/header_separator.png");
+    public static final Identifier FOOTER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/footer_separator.png");
+    private static final Identifier INWORLD_MENU_BACKGROUND = Identifier.withDefaultNamespace("textures/gui/inworld_menu_background.png");
+    public static final Identifier INWORLD_HEADER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_header_separator.png");
+    public static final Identifier INWORLD_FOOTER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
     protected static final float FADE_IN_TIME = 2000.0F;
     protected final Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
@@ -81,14 +81,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     private @Nullable NarratableEntry lastNarratable;
     protected final Executor screenExecutor;
 
-    protected Screen(Component component) {
-        this(Minecraft.getInstance(), Minecraft.getInstance().font, component);
+    protected Screen(final Component title) {
+        this(Minecraft.getInstance(), Minecraft.getInstance().font, title);
     }
 
-    protected Screen(Minecraft minecraft, Font font, Component component) {
+    protected Screen(final Minecraft minecraft, final Font font, final Component title) {
         this.minecraft = minecraft;
         this.font = font;
-        this.title = component;
+        this.title = title;
         this.screenExecutor = runnable -> minecraft.execute(() -> {
             if (minecraft.screen == this) {
                 runnable.run();
@@ -104,77 +104,77 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return this.getTitle();
     }
 
-    public final void renderWithTooltipAndSubtitles(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.nextStratum();
-        this.renderBackground(guiGraphics, i, j, f);
-        guiGraphics.nextStratum();
-        this.render(guiGraphics, i, j, f);
-        guiGraphics.renderDeferredElements();
+    public final void renderWithTooltipAndSubtitles(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        graphics.nextStratum();
+        this.renderBackground(graphics, mouseX, mouseY, a);
+        graphics.nextStratum();
+        this.render(graphics, mouseX, mouseY, a);
+        graphics.renderDeferredElements();
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         for (Renderable renderable : this.renderables) {
-            renderable.render(guiGraphics, i, j, f);
+            renderable.render(graphics, mouseX, mouseY, a);
         }
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (keyEvent.isEscape() && this.shouldCloseOnEsc()) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (event.isEscape() && this.shouldCloseOnEsc()) {
             this.onClose();
             return true;
         }
 
-        if (super.keyPressed(keyEvent)) {
+        if (super.keyPressed(event)) {
             return true;
         }
 
-        FocusNavigationEvent focusNavigationEvent = switch (keyEvent.key()) {
-            case 258 -> this.createTabEvent(!keyEvent.hasShiftDown());
+        FocusNavigationEvent navigationEvent = switch (event.key()) {
+            case 258 -> this.createTabEvent(!event.hasShiftDown());
             default -> null;
             case 262 -> this.createArrowEvent(ScreenDirection.RIGHT);
             case 263 -> this.createArrowEvent(ScreenDirection.LEFT);
             case 264 -> this.createArrowEvent(ScreenDirection.DOWN);
             case 265 -> this.createArrowEvent(ScreenDirection.UP);
         };
-        if (focusNavigationEvent != null) {
-            ComponentPath componentPath = super.nextFocusPath(focusNavigationEvent);
-            if (componentPath == null && focusNavigationEvent instanceof FocusNavigationEvent.TabNavigation) {
+        if (navigationEvent != null) {
+            ComponentPath focusPath = super.nextFocusPath(navigationEvent);
+            if (focusPath == null && navigationEvent instanceof FocusNavigationEvent.TabNavigation) {
                 this.clearFocus();
-                componentPath = super.nextFocusPath(focusNavigationEvent);
+                focusPath = super.nextFocusPath(navigationEvent);
             }
 
-            if (componentPath != null) {
-                this.changeFocus(componentPath);
+            if (focusPath != null) {
+                this.changeFocus(focusPath);
             }
         }
 
         return false;
     }
 
-    private FocusNavigationEvent.TabNavigation createTabEvent(boolean bl) {
-        return new FocusNavigationEvent.TabNavigation(bl);
+    private FocusNavigationEvent.TabNavigation createTabEvent(final boolean forward) {
+        return new FocusNavigationEvent.TabNavigation(forward);
     }
 
-    private FocusNavigationEvent.ArrowNavigation createArrowEvent(ScreenDirection screenDirection) {
-        return new FocusNavigationEvent.ArrowNavigation(screenDirection);
+    private FocusNavigationEvent.ArrowNavigation createArrowEvent(final ScreenDirection direction) {
+        return new FocusNavigationEvent.ArrowNavigation(direction);
     }
 
     protected void setInitialFocus() {
         if (this.minecraft.getLastInputType().isKeyboard()) {
-            FocusNavigationEvent.TabNavigation tabNavigation = new FocusNavigationEvent.TabNavigation(true);
-            ComponentPath componentPath = super.nextFocusPath(tabNavigation);
-            if (componentPath != null) {
-                this.changeFocus(componentPath);
+            FocusNavigationEvent.TabNavigation forwardTabEvent = new FocusNavigationEvent.TabNavigation(true);
+            ComponentPath focusPath = super.nextFocusPath(forwardTabEvent);
+            if (focusPath != null) {
+                this.changeFocus(focusPath);
             }
         }
     }
 
-    protected void setInitialFocus(GuiEventListener guiEventListener) {
-        ComponentPath componentPath = ComponentPath.path(this, guiEventListener.nextFocusPath(new FocusNavigationEvent.InitialFocus()));
-        if (componentPath != null) {
-            this.changeFocus(componentPath);
+    protected void setInitialFocus(final GuiEventListener target) {
+        ComponentPath path = ComponentPath.path(this, target.nextFocusPath(new FocusNavigationEvent.InitialFocus()));
+        if (path != null) {
+            this.changeFocus(path);
         }
     }
 
@@ -186,7 +186,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     @VisibleForTesting
-    protected void changeFocus(ComponentPath componentPath) {
+    protected void changeFocus(final ComponentPath componentPath) {
         this.clearFocus();
         componentPath.applyFocus(true);
     }
@@ -199,36 +199,36 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.minecraft.setScreen(null);
     }
 
-    protected <T extends GuiEventListener & Renderable & NarratableEntry> T addRenderableWidget(T guiEventListener) {
-        this.renderables.add(guiEventListener);
-        return this.addWidget(guiEventListener);
+    protected <T extends GuiEventListener & Renderable & NarratableEntry> T addRenderableWidget(final T widget) {
+        this.renderables.add(widget);
+        return this.addWidget(widget);
     }
 
-    protected <T extends Renderable> T addRenderableOnly(T renderable) {
+    protected <T extends Renderable> T addRenderableOnly(final T renderable) {
         this.renderables.add(renderable);
         return renderable;
     }
 
-    protected <T extends GuiEventListener & NarratableEntry> T addWidget(T guiEventListener) {
-        this.children.add(guiEventListener);
-        this.narratables.add(guiEventListener);
-        return guiEventListener;
+    protected <T extends GuiEventListener & NarratableEntry> T addWidget(final T widget) {
+        this.children.add(widget);
+        this.narratables.add(widget);
+        return widget;
     }
 
-    protected void removeWidget(GuiEventListener guiEventListener) {
-        if (guiEventListener instanceof Renderable) {
-            this.renderables.remove((Renderable)guiEventListener);
+    protected void removeWidget(final GuiEventListener widget) {
+        if (widget instanceof Renderable) {
+            this.renderables.remove((Renderable)widget);
         }
 
-        if (guiEventListener instanceof NarratableEntry) {
-            this.narratables.remove((NarratableEntry)guiEventListener);
+        if (widget instanceof NarratableEntry) {
+            this.narratables.remove((NarratableEntry)widget);
         }
 
-        if (this.getFocused() == guiEventListener) {
+        if (this.getFocused() == widget) {
             this.clearFocus();
         }
 
-        this.children.remove(guiEventListener);
+        this.children.remove(widget);
     }
 
     protected void clearWidgets() {
@@ -237,7 +237,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.narratables.clear();
     }
 
-    public static List<Component> getTooltipFromItem(Minecraft minecraft, ItemStack itemStack) {
+    public static List<Component> getTooltipFromItem(final Minecraft minecraft, final ItemStack itemStack) {
         return itemStack.getTooltipLines(
             Item.TooltipContext.of(minecraft.level),
             minecraft.player,
@@ -245,87 +245,87 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         );
     }
 
-    protected void insertText(String string, boolean bl) {
+    protected void insertText(final String text, final boolean replace) {
     }
 
-    protected static void defaultHandleGameClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
-        LocalPlayer localPlayer = Objects.requireNonNull(minecraft.player, "Player not available");
-        switch (clickEvent) {
-            case ClickEvent.RunCommand(String string):
-                clickCommandAction(localPlayer, string, screen);
+    protected static void defaultHandleGameClickEvent(final ClickEvent event, final Minecraft minecraft, final @Nullable Screen activeScreen) {
+        LocalPlayer player = Objects.requireNonNull(minecraft.player, "Player not available");
+        switch (event) {
+            case ClickEvent.RunCommand(String command):
+                clickCommandAction(player, command, activeScreen);
                 break;
-            case ClickEvent.ShowDialog showDialog:
-                localPlayer.connection.showDialog(showDialog.dialog(), screen);
+            case ClickEvent.ShowDialog dialog:
+                player.connection.showDialog(dialog.dialog(), activeScreen);
                 break;
             case ClickEvent.Custom custom:
-                localPlayer.connection.send(new ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
-                if (minecraft.screen != screen) {
-                    minecraft.setScreen(screen);
+                player.connection.send(new ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
+                if (minecraft.screen != activeScreen) {
+                    minecraft.setScreen(activeScreen);
                 }
                 break;
             default:
-                defaultHandleClickEvent(clickEvent, minecraft, screen);
+                defaultHandleClickEvent(event, minecraft, activeScreen);
         }
     }
 
-    protected static void defaultHandleClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
-        boolean bl = switch (clickEvent) {
-            case ClickEvent.OpenUrl(URI uRI) -> {
-                clickUrlAction(minecraft, screen, uRI);
+    protected static void defaultHandleClickEvent(final ClickEvent event, final Minecraft minecraft, final @Nullable Screen activeScreen) {
+        boolean shouldActivateScreen = switch (event) {
+            case ClickEvent.OpenUrl(URI uri) -> {
+                clickUrlAction(minecraft, activeScreen, uri);
                 yield false;
             }
             case ClickEvent.OpenFile openFile -> {
                 Util.getPlatform().openFile(openFile.file());
                 yield true;
             }
-            case ClickEvent.SuggestCommand(String string) -> {
-                if (screen != null) {
-                    screen.insertText(string, true);
+            case ClickEvent.SuggestCommand(String command) -> {
+                if (activeScreen != null) {
+                    activeScreen.insertText(command, true);
                 }
 
                 yield true;
             }
-            case ClickEvent.CopyToClipboard(String string2) -> {
-                minecraft.keyboardHandler.setClipboard(string2);
+            case ClickEvent.CopyToClipboard(String value) -> {
+                minecraft.keyboardHandler.setClipboard(value);
                 yield true;
             }
             default -> {
-                LOGGER.error("Don't know how to handle {}", clickEvent);
+                LOGGER.error("Don't know how to handle {}", event);
                 yield true;
             }
         };
-        if (bl && minecraft.screen != screen) {
-            minecraft.setScreen(screen);
+        if (shouldActivateScreen && minecraft.screen != activeScreen) {
+            minecraft.setScreen(activeScreen);
         }
     }
 
-    protected static boolean clickUrlAction(Minecraft minecraft, @Nullable Screen screen, URI uRI) {
+    protected static boolean clickUrlAction(final Minecraft minecraft, final @Nullable Screen screen, final URI uri) {
         if (!minecraft.options.chatLinks().get()) {
             return false;
         }
 
         if (minecraft.options.chatLinksPrompt().get()) {
-            minecraft.setScreen(new ConfirmLinkScreen(bl -> {
-                if (bl) {
-                    Util.getPlatform().openUri(uRI);
+            minecraft.setScreen(new ConfirmLinkScreen(result -> {
+                if (result) {
+                    Util.getPlatform().openUri(uri);
                 }
 
                 minecraft.setScreen(screen);
-            }, uRI.toString(), false));
+            }, uri.toString(), false));
         } else {
-            Util.getPlatform().openUri(uRI);
+            Util.getPlatform().openUri(uri);
         }
 
         return true;
     }
 
-    protected static void clickCommandAction(LocalPlayer localPlayer, String string, @Nullable Screen screen) {
-        localPlayer.connection.sendUnattendedCommand(Commands.trimOptionalPrefix(string), screen);
+    protected static void clickCommandAction(final LocalPlayer player, final String command, final @Nullable Screen screenAfterCommand) {
+        player.connection.sendUnattendedCommand(Commands.trimOptionalPrefix(command), screenAfterCommand);
     }
 
-    public final void init(int i, int j) {
-        this.width = i;
-        this.height = j;
+    public final void init(final int width, final int height) {
+        this.width = width;
+        this.height = height;
         if (!this.initialized) {
             this.init();
             this.setInitialFocus();
@@ -349,10 +349,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.setInitialFocus();
     }
 
-    protected void fadeWidgets(float f) {
-        for (GuiEventListener guiEventListener : this.children()) {
-            if (guiEventListener instanceof AbstractWidget abstractWidget) {
-                abstractWidget.setAlpha(f);
+    protected void fadeWidgets(final float widgetFade) {
+        for (GuiEventListener button : this.children()) {
+            if (button instanceof AbstractWidget widget) {
+                widget.setAlpha(widgetFade);
             }
         }
     }
@@ -374,47 +374,49 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     public void added() {
     }
 
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.isInGameUi()) {
-            this.renderTransparentBackground(guiGraphics);
+            this.renderTransparentBackground(graphics);
         } else {
             if (this.minecraft.level == null) {
-                this.renderPanorama(guiGraphics, f);
+                this.renderPanorama(graphics, a);
             }
 
-            this.renderBlurredBackground(guiGraphics);
-            this.renderMenuBackground(guiGraphics);
+            this.renderBlurredBackground(graphics);
+            this.renderMenuBackground(graphics);
         }
 
         this.minecraft.gui.renderDeferredSubtitles();
     }
 
-    protected void renderBlurredBackground(GuiGraphics guiGraphics) {
-        float f = this.minecraft.options.getMenuBackgroundBlurriness();
-        if (f >= 1.0F) {
-            guiGraphics.blurBeforeThisStratum();
+    protected void renderBlurredBackground(final GuiGraphics graphics) {
+        float blurRadius = this.minecraft.options.getMenuBackgroundBlurriness();
+        if (blurRadius >= 1.0F) {
+            graphics.blurBeforeThisStratum();
         }
     }
 
-    protected void renderPanorama(GuiGraphics guiGraphics, float f) {
-        this.minecraft.gameRenderer.getPanorama().render(guiGraphics, this.width, this.height, this.panoramaShouldSpin());
+    protected void renderPanorama(final GuiGraphics graphics, final float a) {
+        this.minecraft.gameRenderer.getPanorama().render(graphics, this.width, this.height, this.panoramaShouldSpin());
     }
 
-    protected void renderMenuBackground(GuiGraphics guiGraphics) {
-        this.renderMenuBackground(guiGraphics, 0, 0, this.width, this.height);
+    protected void renderMenuBackground(final GuiGraphics graphics) {
+        this.renderMenuBackground(graphics, 0, 0, this.width, this.height);
     }
 
-    protected void renderMenuBackground(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        renderMenuBackgroundTexture(guiGraphics, this.minecraft.level == null ? MENU_BACKGROUND : INWORLD_MENU_BACKGROUND, i, j, 0.0F, 0.0F, k, l);
+    protected void renderMenuBackground(final GuiGraphics graphics, final int x, final int y, final int width, final int height) {
+        renderMenuBackgroundTexture(graphics, this.minecraft.level == null ? MENU_BACKGROUND : INWORLD_MENU_BACKGROUND, x, y, 0.0F, 0.0F, width, height);
     }
 
-    public static void renderMenuBackgroundTexture(GuiGraphics guiGraphics, ResourceLocation resourceLocation, int i, int j, float f, float g, int k, int l) {
-        int m = 32;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, f, g, k, l, 32, 32);
+    public static void renderMenuBackgroundTexture(
+        final GuiGraphics graphics, final Identifier menuBackground, final int x, final int y, final float u, final float v, final int width, final int height
+    ) {
+        int size = 32;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, menuBackground, x, y, u, v, width, height, 32, 32);
     }
 
-    public void renderTransparentBackground(GuiGraphics guiGraphics) {
-        guiGraphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
+    public void renderTransparentBackground(final GuiGraphics graphics) {
+        graphics.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
     }
 
     public boolean isPauseScreen() {
@@ -437,48 +439,50 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.rebuildWidgets();
     }
 
-    public void resize(int i, int j) {
-        this.width = i;
-        this.height = j;
+    public void resize(final int width, final int height) {
+        this.width = width;
+        this.height = height;
         this.repositionElements();
     }
 
-    public void fillCrashDetails(CrashReport crashReport) {
-        CrashReportCategory crashReportCategory = crashReport.addCategory("Affected screen", 1);
-        crashReportCategory.setDetail("Screen name", () -> this.getClass().getCanonicalName());
+    public void fillCrashDetails(final CrashReport report) {
+        CrashReportCategory category = report.addCategory("Affected screen", 1);
+        category.setDetail("Screen name", () -> this.getClass().getCanonicalName());
     }
 
-    protected boolean isValidCharacterForName(String string, int i, int j) {
-        int k = string.indexOf(58);
-        int l = string.indexOf(47);
-        if (i == 58) {
-            return (l == -1 || j <= l) && k == -1;
+    protected boolean isValidCharacterForName(final String currentName, final int newChar, final int cursorPos) {
+        int colonPos = currentName.indexOf(58);
+        int slashPos = currentName.indexOf(47);
+        if (newChar == 58) {
+            return (slashPos == -1 || cursorPos <= slashPos) && colonPos == -1;
         } else {
-            return i == 47 ? j > k : i == 95 || i == 45 || i >= 97 && i <= 122 || i >= 48 && i <= 57 || i == 46;
+            return newChar == 47
+                ? cursorPos > colonPos
+                : newChar == 95 || newChar == 45 || newChar >= 97 && newChar <= 122 || newChar >= 48 && newChar <= 57 || newChar == 46;
         }
     }
 
     @Override
-    public boolean isMouseOver(double d, double e) {
+    public boolean isMouseOver(final double mouseX, final double mouseY) {
         return true;
     }
 
-    public void onFilesDrop(List<Path> list) {
+    public void onFilesDrop(final List<Path> files) {
     }
 
-    private void scheduleNarration(long l, boolean bl) {
-        this.nextNarrationTime = Util.getMillis() + l;
-        if (bl) {
+    private void scheduleNarration(final long delay, final boolean ignoreSuppression) {
+        this.nextNarrationTime = Util.getMillis() + delay;
+        if (ignoreSuppression) {
             this.narrationSuppressTime = Long.MIN_VALUE;
         }
     }
 
-    private void suppressNarration(long l) {
-        this.setNarrationSuppressTime(Util.getMillis() + l);
+    private void suppressNarration(final long duration) {
+        this.setNarrationSuppressTime(Util.getMillis() + duration);
     }
 
-    private void setNarrationSuppressTime(long l) {
-        this.narrationSuppressTime = l;
+    private void setNarrationSuppressTime(final long narrationSuppressTime) {
+        this.narrationSuppressTime = narrationSuppressTime;
     }
 
     public void afterMouseMove() {
@@ -499,25 +503,25 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     public void handleDelayedNarration() {
         if (this.shouldRunNarration()) {
-            long l = Util.getMillis();
-            if (l > this.nextNarrationTime && l > this.narrationSuppressTime) {
+            long currentTime = Util.getMillis();
+            if (currentTime > this.nextNarrationTime && currentTime > this.narrationSuppressTime) {
                 this.runNarration(true);
                 this.nextNarrationTime = Long.MAX_VALUE;
             }
         }
     }
 
-    public void triggerImmediateNarration(boolean bl) {
+    public void triggerImmediateNarration(final boolean onlyChanged) {
         if (this.shouldRunNarration()) {
-            this.runNarration(bl);
+            this.runNarration(onlyChanged);
         }
     }
 
-    private void runNarration(boolean bl) {
+    private void runNarration(final boolean onlyChanged) {
         this.narrationState.update(this::updateNarrationState);
-        String string = this.narrationState.collectNarrationText(!bl);
-        if (!string.isEmpty()) {
-            this.minecraft.getNarrator().saySystemNow(string);
+        String narration = this.narrationState.collectNarrationText(!onlyChanged);
+        if (!narration.isEmpty()) {
+            this.minecraft.getNarrator().saySystemNow(narration);
         }
     }
 
@@ -525,38 +529,36 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return true;
     }
 
-    protected void updateNarrationState(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, this.getNarrationMessage());
+    protected void updateNarrationState(final NarrationElementOutput output) {
+        output.add(NarratedElementType.TITLE, this.getNarrationMessage());
         if (this.shouldNarrateNavigation()) {
-            narrationElementOutput.add(NarratedElementType.USAGE, USAGE_NARRATION);
+            output.add(NarratedElementType.USAGE, USAGE_NARRATION);
         }
 
-        this.updateNarratedWidget(narrationElementOutput);
+        this.updateNarratedWidget(output);
     }
 
-    protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
-        List<? extends NarratableEntry> list = this.narratables
+    protected void updateNarratedWidget(final NarrationElementOutput output) {
+        List<? extends NarratableEntry> activeNarratables = this.narratables
             .stream()
             .flatMap(narratableEntry -> narratableEntry.getNarratables().stream())
             .filter(NarratableEntry::isActive)
             .sorted(Comparator.comparingInt(TabOrderedElement::getTabOrderGroup))
             .toList();
-        Screen.NarratableSearchResult narratableSearchResult = findNarratableWidget(list, this.lastNarratable);
-        if (narratableSearchResult != null) {
-            if (narratableSearchResult.priority.isTerminal()) {
-                this.lastNarratable = narratableSearchResult.entry;
+        Screen.NarratableSearchResult result = findNarratableWidget(activeNarratables, this.lastNarratable);
+        if (result != null) {
+            if (result.priority.isTerminal()) {
+                this.lastNarratable = result.entry;
             }
 
-            if (list.size() > 1) {
-                narrationElementOutput.add(
-                    NarratedElementType.POSITION, Component.translatable("narrator.position.screen", narratableSearchResult.index + 1, list.size())
-                );
-                if (narratableSearchResult.priority == NarratableEntry.NarrationPriority.FOCUSED) {
-                    narrationElementOutput.add(NarratedElementType.USAGE, this.getUsageNarration());
+            if (activeNarratables.size() > 1) {
+                output.add(NarratedElementType.POSITION, Component.translatable("narrator.position.screen", result.index + 1, activeNarratables.size()));
+                if (result.priority == NarratableEntry.NarrationPriority.FOCUSED) {
+                    output.add(NarratedElementType.USAGE, this.getUsageNarration());
                 }
             }
 
-            narratableSearchResult.entry.updateNarration(narrationElementOutput.nest());
+            result.entry.updateNarration(output.nest());
         }
     }
 
@@ -564,31 +566,32 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return Component.translatable("narration.component_list.usage");
     }
 
-    public static Screen.@Nullable NarratableSearchResult findNarratableWidget(List<? extends NarratableEntry> list, @Nullable NarratableEntry narratableEntry) {
-        Screen.NarratableSearchResult narratableSearchResult = null;
-        Screen.NarratableSearchResult narratableSearchResult2 = null;
+    public static Screen.@Nullable NarratableSearchResult findNarratableWidget(
+        final List<? extends NarratableEntry> narratableEntries, final @Nullable NarratableEntry lastNarratable
+    ) {
+        Screen.NarratableSearchResult result = null;
+        Screen.NarratableSearchResult lowPrioNarratable = null;
         int i = 0;
 
-        for (int j = list.size(); i < j; i++) {
-            NarratableEntry narratableEntry2 = list.get(i);
-            NarratableEntry.NarrationPriority narrationPriority = narratableEntry2.narrationPriority();
-            if (narrationPriority.isTerminal()) {
-                if (narratableEntry2 != narratableEntry) {
-                    return new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
+        for (int narratablesSize = narratableEntries.size(); i < narratablesSize; i++) {
+            NarratableEntry narratable = narratableEntries.get(i);
+            NarratableEntry.NarrationPriority priority = narratable.narrationPriority();
+            if (priority.isTerminal()) {
+                if (narratable != lastNarratable) {
+                    return new Screen.NarratableSearchResult(narratable, i, priority);
                 }
 
-                narratableSearchResult2 = new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
-            } else if (narrationPriority.compareTo(narratableSearchResult != null ? narratableSearchResult.priority : NarratableEntry.NarrationPriority.NONE)
-                > 0) {
-                narratableSearchResult = new Screen.NarratableSearchResult(narratableEntry2, i, narrationPriority);
+                lowPrioNarratable = new Screen.NarratableSearchResult(narratable, i, priority);
+            } else if (priority.compareTo(result != null ? result.priority : NarratableEntry.NarrationPriority.NONE) > 0) {
+                result = new Screen.NarratableSearchResult(narratable, i, priority);
             }
         }
 
-        return narratableSearchResult != null ? narratableSearchResult : narratableSearchResult2;
+        return result != null ? result : lowPrioNarratable;
     }
 
-    public void updateNarratorStatus(boolean bl) {
-        if (bl) {
+    public void updateNarratorStatus(final boolean wasDisabled) {
+        if (wasDisabled) {
             this.scheduleNarration(NARRATE_DELAY_NARRATOR_ENABLED, false);
         }
 

@@ -9,33 +9,33 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.layers.FoxHeldItemLayer;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.Fox;
 
 @Environment(EnvType.CLIENT)
 public class FoxRenderer extends AgeableMobRenderer<Fox, FoxRenderState, FoxModel> {
-    private static final ResourceLocation RED_FOX_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fox/fox.png");
-    private static final ResourceLocation RED_FOX_SLEEP_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fox/fox_sleep.png");
-    private static final ResourceLocation SNOW_FOX_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fox/snow_fox.png");
-    private static final ResourceLocation SNOW_FOX_SLEEP_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/fox/snow_fox_sleep.png");
+    private static final Identifier RED_FOX_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fox/fox.png");
+    private static final Identifier RED_FOX_SLEEP_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fox/fox_sleep.png");
+    private static final Identifier SNOW_FOX_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fox/snow_fox.png");
+    private static final Identifier SNOW_FOX_SLEEP_TEXTURE = Identifier.withDefaultNamespace("textures/entity/fox/snow_fox_sleep.png");
 
-    public FoxRenderer(EntityRendererProvider.Context context) {
+    public FoxRenderer(final EntityRendererProvider.Context context) {
         super(context, new FoxModel(context.bakeLayer(ModelLayers.FOX)), new FoxModel(context.bakeLayer(ModelLayers.FOX_BABY)), 0.4F);
         this.addLayer(new FoxHeldItemLayer(this));
     }
 
-    protected void setupRotations(FoxRenderState foxRenderState, PoseStack poseStack, float f, float g) {
-        super.setupRotations(foxRenderState, poseStack, f, g);
-        if (foxRenderState.isPouncing || foxRenderState.isFaceplanted) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(-foxRenderState.xRot));
+    protected void setupRotations(final FoxRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
+        super.setupRotations(state, poseStack, bodyRot, entityScale);
+        if (state.isPouncing || state.isFaceplanted) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(-state.xRot));
         }
     }
 
-    public ResourceLocation getTextureLocation(FoxRenderState foxRenderState) {
-        if (foxRenderState.variant == Fox.Variant.RED) {
-            return foxRenderState.isSleeping ? RED_FOX_SLEEP_TEXTURE : RED_FOX_TEXTURE;
+    public Identifier getTextureLocation(final FoxRenderState state) {
+        if (state.variant == Fox.Variant.RED) {
+            return state.isSleeping ? RED_FOX_SLEEP_TEXTURE : RED_FOX_TEXTURE;
         } else {
-            return foxRenderState.isSleeping ? SNOW_FOX_SLEEP_TEXTURE : SNOW_FOX_TEXTURE;
+            return state.isSleeping ? SNOW_FOX_SLEEP_TEXTURE : SNOW_FOX_TEXTURE;
         }
     }
 
@@ -43,17 +43,17 @@ public class FoxRenderer extends AgeableMobRenderer<Fox, FoxRenderState, FoxMode
         return new FoxRenderState();
     }
 
-    public void extractRenderState(Fox fox, FoxRenderState foxRenderState, float f) {
-        super.extractRenderState(fox, foxRenderState, f);
-        HoldingEntityRenderState.extractHoldingEntityRenderState(fox, foxRenderState, this.itemModelResolver);
-        foxRenderState.headRollAngle = fox.getHeadRollAngle(f);
-        foxRenderState.isCrouching = fox.isCrouching();
-        foxRenderState.crouchAmount = fox.getCrouchAmount(f);
-        foxRenderState.isSleeping = fox.isSleeping();
-        foxRenderState.isSitting = fox.isSitting();
-        foxRenderState.isFaceplanted = fox.isFaceplanted();
-        foxRenderState.isPouncing = fox.isPouncing();
-        foxRenderState.variant = fox.getVariant();
+    public void extractRenderState(final Fox entity, final FoxRenderState state, final float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        HoldingEntityRenderState.extractHoldingEntityRenderState(entity, state, this.itemModelResolver);
+        state.headRollAngle = entity.getHeadRollAngle(partialTicks);
+        state.isCrouching = entity.isCrouching();
+        state.crouchAmount = entity.getCrouchAmount(partialTicks);
+        state.isSleeping = entity.isSleeping();
+        state.isSitting = entity.isSitting();
+        state.isFaceplanted = entity.isFaceplanted();
+        state.isPouncing = entity.isPouncing();
+        state.variant = entity.getVariant();
     }
 }
 

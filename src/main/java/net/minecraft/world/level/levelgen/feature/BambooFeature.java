@@ -22,55 +22,55 @@ public class BambooFeature extends Feature<ProbabilityFeatureConfiguration> {
     private static final BlockState BAMBOO_TOP_LARGE = BAMBOO_TRUNK.setValue(BambooStalkBlock.LEAVES, BambooLeaves.LARGE);
     private static final BlockState BAMBOO_TOP_SMALL = BAMBOO_TRUNK.setValue(BambooStalkBlock.LEAVES, BambooLeaves.SMALL);
 
-    public BambooFeature(Codec<ProbabilityFeatureConfiguration> codec) {
+    public BambooFeature(final Codec<ProbabilityFeatureConfiguration> codec) {
         super(codec);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<ProbabilityFeatureConfiguration> featurePlaceContext) {
-        int i = 0;
-        BlockPos blockPos = featurePlaceContext.origin();
-        WorldGenLevel worldGenLevel = featurePlaceContext.level();
-        RandomSource randomSource = featurePlaceContext.random();
-        ProbabilityFeatureConfiguration probabilityFeatureConfiguration = featurePlaceContext.config();
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
-        BlockPos.MutableBlockPos mutableBlockPos2 = blockPos.mutable();
-        if (worldGenLevel.isEmptyBlock(mutableBlockPos)) {
-            if (Blocks.BAMBOO.defaultBlockState().canSurvive(worldGenLevel, mutableBlockPos)) {
-                int j = randomSource.nextInt(12) + 5;
-                if (randomSource.nextFloat() < probabilityFeatureConfiguration.probability) {
-                    int k = randomSource.nextInt(4) + 1;
+    public boolean place(final FeaturePlaceContext<ProbabilityFeatureConfiguration> context) {
+        int placed = 0;
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        RandomSource random = context.random();
+        ProbabilityFeatureConfiguration config = context.config();
+        BlockPos.MutableBlockPos bambooPos = origin.mutable();
+        BlockPos.MutableBlockPos podzolPos = origin.mutable();
+        if (level.isEmptyBlock(bambooPos)) {
+            if (Blocks.BAMBOO.defaultBlockState().canSurvive(level, bambooPos)) {
+                int height = random.nextInt(12) + 5;
+                if (random.nextFloat() < config.probability) {
+                    int r = random.nextInt(4) + 1;
 
-                    for (int l = blockPos.getX() - k; l <= blockPos.getX() + k; l++) {
-                        for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k; m++) {
-                            int n = l - blockPos.getX();
-                            int o = m - blockPos.getZ();
-                            if (n * n + o * o <= k * k) {
-                                mutableBlockPos2.set(l, worldGenLevel.getHeight(Heightmap.Types.WORLD_SURFACE, l, m) - 1, m);
-                                if (isDirt(worldGenLevel.getBlockState(mutableBlockPos2))) {
-                                    worldGenLevel.setBlock(mutableBlockPos2, Blocks.PODZOL.defaultBlockState(), 2);
+                    for (int xx = origin.getX() - r; xx <= origin.getX() + r; xx++) {
+                        for (int zz = origin.getZ() - r; zz <= origin.getZ() + r; zz++) {
+                            int xd = xx - origin.getX();
+                            int zd = zz - origin.getZ();
+                            if (xd * xd + zd * zd <= r * r) {
+                                podzolPos.set(xx, level.getHeight(Heightmap.Types.WORLD_SURFACE, xx, zz) - 1, zz);
+                                if (isDirt(level.getBlockState(podzolPos))) {
+                                    level.setBlock(podzolPos, Blocks.PODZOL.defaultBlockState(), 2);
                                 }
                             }
                         }
                     }
                 }
 
-                for (int p = 0; p < j && worldGenLevel.isEmptyBlock(mutableBlockPos); p++) {
-                    worldGenLevel.setBlock(mutableBlockPos, BAMBOO_TRUNK, 2);
-                    mutableBlockPos.move(Direction.UP, 1);
+                for (int i = 0; i < height && level.isEmptyBlock(bambooPos); i++) {
+                    level.setBlock(bambooPos, BAMBOO_TRUNK, 2);
+                    bambooPos.move(Direction.UP, 1);
                 }
 
-                if (mutableBlockPos.getY() - blockPos.getY() >= 3) {
-                    worldGenLevel.setBlock(mutableBlockPos, BAMBOO_FINAL_LARGE, 2);
-                    worldGenLevel.setBlock(mutableBlockPos.move(Direction.DOWN, 1), BAMBOO_TOP_LARGE, 2);
-                    worldGenLevel.setBlock(mutableBlockPos.move(Direction.DOWN, 1), BAMBOO_TOP_SMALL, 2);
+                if (bambooPos.getY() - origin.getY() >= 3) {
+                    level.setBlock(bambooPos, BAMBOO_FINAL_LARGE, 2);
+                    level.setBlock(bambooPos.move(Direction.DOWN, 1), BAMBOO_TOP_LARGE, 2);
+                    level.setBlock(bambooPos.move(Direction.DOWN, 1), BAMBOO_TOP_SMALL, 2);
                 }
             }
 
-            i++;
+            placed++;
         }
 
-        return i > 0;
+        return placed > 0;
     }
 }
 

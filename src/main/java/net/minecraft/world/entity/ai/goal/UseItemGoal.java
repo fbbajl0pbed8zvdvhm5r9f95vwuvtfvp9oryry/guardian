@@ -14,11 +14,11 @@ public class UseItemGoal<T extends Mob> extends Goal {
     private final Predicate<? super T> canUseSelector;
     private final @Nullable SoundEvent finishUsingSound;
 
-    public UseItemGoal(T mob, ItemStack itemStack, @Nullable SoundEvent soundEvent, Predicate<? super T> predicate) {
+    public UseItemGoal(final T mob, final ItemStack item, final @Nullable SoundEvent finishUsingSound, final Predicate<? super T> canUseSelector) {
         this.mob = mob;
-        this.item = itemStack;
-        this.finishUsingSound = soundEvent;
-        this.canUseSelector = predicate;
+        this.item = item;
+        this.finishUsingSound = finishUsingSound;
+        this.canUseSelector = canUseSelector;
     }
 
     @Override

@@ -14,8 +14,8 @@ public interface PositionSourceType<T extends PositionSource> {
 
     StreamCodec<? super RegistryFriendlyByteBuf, T> streamCodec();
 
-    static <S extends PositionSourceType<T>, T extends PositionSource> S register(String string, S positionSourceType) {
-        return Registry.register(BuiltInRegistries.POSITION_SOURCE_TYPE, string, positionSourceType);
+    static <S extends PositionSourceType<T>, T extends PositionSource> S register(final String name, final S serializer) {
+        return Registry.register(BuiltInRegistries.POSITION_SOURCE_TYPE, name, serializer);
     }
 }
 

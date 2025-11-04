@@ -7,12 +7,12 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -61,7 +61,7 @@ public class PoiTypes {
         )
         .stream()
         .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
-        .filter(blockState -> blockState.getValue(BedBlock.PART) == BedPart.HEAD)
+        .filter(state -> state.getValue(BedBlock.PART) == BedPart.HEAD)
         .collect(ImmutableSet.toImmutableSet());
     private static final Set<BlockState> CAULDRONS = ImmutableList.of(Blocks.CAULDRON, Blocks.LAVA_CAULDRON, Blocks.WATER_CAULDRON, Blocks.POWDER_SNOW_CAULDRON)
         .stream()
@@ -82,26 +82,28 @@ public class PoiTypes {
         .collect(ImmutableSet.toImmutableSet());
     private static final Map<BlockState, Holder<PoiType>> TYPE_BY_STATE = Maps.newHashMap();
 
-    private static Set<BlockState> getBlockStates(Block block) {
+    private static Set<BlockState> getBlockStates(final Block block) {
         return ImmutableSet.copyOf(block.getStateDefinition().getPossibleStates());
     }
 
-    private static ResourceKey<PoiType> createKey(String string) {
-        return ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<PoiType> createKey(final String name) {
+        return ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, Identifier.withDefaultNamespace(name));
     }
 
-    private static PoiType register(Registry<PoiType> registry, ResourceKey<PoiType> resourceKey, Set<BlockState> set, int i, int j) {
-        PoiType poiType = new PoiType(set, i, j);
-        Registry.register(registry, resourceKey, poiType);
-        registerBlockStates(registry.getOrThrow(resourceKey), set);
-        return poiType;
+    private static PoiType register(
+        final Registry<PoiType> registry, final ResourceKey<PoiType> id, final Set<BlockState> matchingStates, final int maxTickets, final int validRange
+    ) {
+        PoiType value = new PoiType(matchingStates, maxTickets, validRange);
+        Registry.register(registry, id, value);
+        registerBlockStates(registry.getOrThrow(id), matchingStates);
+        return value;
     }
 
-    private static void registerBlockStates(Holder<PoiType> holder, Set<BlockState> set) {
-        set.forEach(
+    private static void registerBlockStates(final Holder<PoiType> type, final Set<BlockState> matchingStates) {
+        matchingStates.forEach(
             blockState -> {
-                Holder<PoiType> holder2 = TYPE_BY_STATE.put(blockState, holder);
-                if (holder2 != null) {
+                Holder<PoiType> previous = TYPE_BY_STATE.put(blockState, type);
+                if (previous != null) {
                     throw (IllegalStateException)Util.pauseInIde(
                         new IllegalStateException(String.format(Locale.ROOT, "%s is defined in more than one PoI type", blockState))
                     );
@@ -110,15 +112,15 @@ public class PoiTypes {
         );
     }
 
-    public static Optional<Holder<PoiType>> forState(BlockState blockState) {
-        return Optional.ofNullable(TYPE_BY_STATE.get(blockState));
+    public static Optional<Holder<PoiType>> forState(final BlockState state) {
+        return Optional.ofNullable(TYPE_BY_STATE.get(state));
     }
 
-    public static boolean hasPoi(BlockState blockState) {
-        return TYPE_BY_STATE.containsKey(blockState);
+    public static boolean hasPoi(final BlockState state) {
+        return TYPE_BY_STATE.containsKey(state);
     }
 
-    public static PoiType bootstrap(Registry<PoiType> registry) {
+    public static PoiType bootstrap(final Registry<PoiType> registry) {
         register(registry, ARMORER, getBlockStates(Blocks.BLAST_FURNACE), 1, 1);
         register(registry, BUTCHER, getBlockStates(Blocks.SMOKER), 1, 1);
         register(registry, CARTOGRAPHER, getBlockStates(Blocks.CARTOGRAPHY_TABLE), 1, 1);

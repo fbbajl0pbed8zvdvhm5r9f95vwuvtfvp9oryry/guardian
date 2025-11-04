@@ -5,7 +5,7 @@ import org.jspecify.annotations.Nullable;
 public class ExceptionCollector<T extends Throwable> {
     private @Nullable T result;
 
-    public void add(T throwable) {
+    public void add(final T throwable) {
         if (this.result == null) {
             this.result = throwable;
         } else {

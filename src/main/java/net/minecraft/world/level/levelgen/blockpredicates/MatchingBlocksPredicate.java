@@ -12,19 +12,19 @@ import net.minecraft.world.level.block.state.BlockState;
 class MatchingBlocksPredicate extends StateTestingPredicate {
     private final HolderSet<Block> blocks;
     public static final MapCodec<MatchingBlocksPredicate> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> stateTestingCodec(instance)
-            .and(RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("blocks").forGetter(matchingBlocksPredicate -> matchingBlocksPredicate.blocks))
-            .apply(instance, MatchingBlocksPredicate::new)
+        i -> stateTestingCodec(i)
+            .and(RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("blocks").forGetter(c -> c.blocks))
+            .apply(i, MatchingBlocksPredicate::new)
     );
 
-    public MatchingBlocksPredicate(Vec3i vec3i, HolderSet<Block> holderSet) {
-        super(vec3i);
-        this.blocks = holderSet;
+    public MatchingBlocksPredicate(final Vec3i offset, final HolderSet<Block> blocks) {
+        super(offset);
+        this.blocks = blocks;
     }
 
     @Override
-    protected boolean test(BlockState blockState) {
-        return blockState.is(this.blocks);
+    protected boolean test(final BlockState state) {
+        return state.is(this.blocks);
     }
 
     @Override

@@ -13,13 +13,13 @@ import net.minecraft.util.Mth;
 
 public record NumberRangeInput(int width, Component label, String labelFormat, NumberRangeInput.RangeInfo rangeInfo) implements InputControl {
     public static final MapCodec<NumberRangeInput> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
+        i -> i.group(
                 Dialog.WIDTH_CODEC.optionalFieldOf("width", 200).forGetter(NumberRangeInput::width),
                 ComponentSerialization.CODEC.fieldOf("label").forGetter(NumberRangeInput::label),
                 Codec.STRING.optionalFieldOf("label_format", "options.generic_value").forGetter(NumberRangeInput::labelFormat),
                 NumberRangeInput.RangeInfo.MAP_CODEC.forGetter(NumberRangeInput::rangeInfo)
             )
-            .apply(instance, NumberRangeInput::new)
+            .apply(i, NumberRangeInput::new)
     );
 
     @Override
@@ -27,55 +27,55 @@ public record NumberRangeInput(int width, Component label, String labelFormat, N
         return MAP_CODEC;
     }
 
-    public Component computeLabel(String string) {
-        return Component.translatable(this.labelFormat, this.label, string);
+    public Component computeLabel(final String value) {
+        return Component.translatable(this.labelFormat, this.label, value);
     }
 
     public record RangeInfo(float start, float end, Optional<Float> initial, Optional<Float> step) {
         public static final MapCodec<NumberRangeInput.RangeInfo> MAP_CODEC = RecordCodecBuilder.<NumberRangeInput.RangeInfo>mapCodec(
-                instance -> instance.group(
+                i -> i.group(
                         Codec.FLOAT.fieldOf("start").forGetter(NumberRangeInput.RangeInfo::start),
                         Codec.FLOAT.fieldOf("end").forGetter(NumberRangeInput.RangeInfo::end),
                         Codec.FLOAT.optionalFieldOf("initial").forGetter(NumberRangeInput.RangeInfo::initial),
                         ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("step").forGetter(NumberRangeInput.RangeInfo::step)
                     )
-                    .apply(instance, NumberRangeInput.RangeInfo::new)
+                    .apply(i, NumberRangeInput.RangeInfo::new)
             )
-            .validate(rangeInfo -> {
-                if (rangeInfo.initial.isPresent()) {
-                    double d = rangeInfo.initial.get().floatValue();
-                    double e = Math.min(rangeInfo.start, rangeInfo.end);
-                    double f = Math.max(rangeInfo.start, rangeInfo.end);
-                    if (d < e || d > f) {
-                        return DataResult.error(() -> "Initial value " + d + " is outside of range [" + e + ", " + f + "]");
+            .validate(range -> {
+                if (range.initial.isPresent()) {
+                    double initial = range.initial.get().floatValue();
+                    double min = Math.min(range.start, range.end);
+                    double max = Math.max(range.start, range.end);
+                    if (initial < min || initial > max) {
+                        return DataResult.error(() -> "Initial value " + initial + " is outside of range [" + min + ", " + max + "]");
                     }
                 }
 
-                return DataResult.success(rangeInfo);
+                return DataResult.success(range);
             });
 
-        public float computeScaledValue(float f) {
-            float g = Mth.lerp(f, this.start, this.end);
+        public float computeScaledValue(final float sliderValue) {
+            float valueInRange = Mth.lerp(sliderValue, this.start, this.end);
             if (this.step.isEmpty()) {
-                return g;
+                return valueInRange;
             }
 
-            float h = this.step.get();
-            float i = this.initialScaledValue();
-            float j = g - i;
-            int k = Math.round(j / h);
-            float l = i + k * h;
-            if (!this.isOutOfRange(l)) {
-                return l;
+            float step = this.step.get();
+            float initialValue = this.initialScaledValue();
+            float deltaToInitial = valueInRange - initialValue;
+            int stepsOutsideInitial = Math.round(deltaToInitial / step);
+            float result = initialValue + stepsOutsideInitial * step;
+            if (!this.isOutOfRange(result)) {
+                return result;
             }
 
-            int m = k - Mth.sign(k);
-            return i + m * h;
+            int oneStepLess = stepsOutsideInitial - Mth.sign(stepsOutsideInitial);
+            return initialValue + oneStepLess * step;
         }
 
-        private boolean isOutOfRange(float f) {
-            float g = this.scaledValueToSlider(f);
-            return g < 0.0 || g > 1.0;
+        private boolean isOutOfRange(final float scaledValue) {
+            float sliderPos = this.scaledValueToSlider(scaledValue);
+            return sliderPos < 0.0 || sliderPos > 1.0;
         }
 
         private float initialScaledValue() {
@@ -83,12 +83,12 @@ public record NumberRangeInput(int width, Component label, String labelFormat, N
         }
 
         public float initialSliderValue() {
-            float f = this.initialScaledValue();
-            return this.scaledValueToSlider(f);
+            float value = this.initialScaledValue();
+            return this.scaledValueToSlider(value);
         }
 
-        private float scaledValueToSlider(float f) {
-            return this.start == this.end ? 0.5F : Mth.inverseLerp(f, this.start, this.end);
+        private float scaledValueToSlider(final float value) {
+            return this.start == this.end ? 0.5F : Mth.inverseLerp(value, this.start, this.end);
         }
     }
 }

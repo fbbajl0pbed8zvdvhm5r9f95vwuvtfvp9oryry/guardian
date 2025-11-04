@@ -12,18 +12,18 @@ public class FrogAttackablesSensor extends NearestVisibleLivingEntitySensor {
     public static final float TARGET_DETECTION_DISTANCE = 10.0F;
 
     @Override
-    protected boolean isMatchingEntity(ServerLevel serverLevel, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        return !livingEntity.getBrain().hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)
-                && Sensor.isEntityAttackable(serverLevel, livingEntity, livingEntity2)
-                && Frog.canEat(livingEntity2)
-                && !this.isUnreachableAttackTarget(livingEntity, livingEntity2)
-            ? livingEntity2.closerThan(livingEntity, 10.0)
+    protected boolean isMatchingEntity(final ServerLevel level, final LivingEntity body, final LivingEntity mob) {
+        return !body.getBrain().hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)
+                && Sensor.isEntityAttackable(level, body, mob)
+                && Frog.canEat(mob)
+                && !this.isUnreachableAttackTarget(body, mob)
+            ? mob.closerThan(body, 10.0)
             : false;
     }
 
-    private boolean isUnreachableAttackTarget(LivingEntity livingEntity, LivingEntity livingEntity2) {
-        List<UUID> list = livingEntity.getBrain().getMemory(MemoryModuleType.UNREACHABLE_TONGUE_TARGETS).orElseGet(ArrayList::new);
-        return list.contains(livingEntity2.getUUID());
+    private boolean isUnreachableAttackTarget(final LivingEntity body, final LivingEntity mob) {
+        List<UUID> unreachableAttackTargets = body.getBrain().getMemory(MemoryModuleType.UNREACHABLE_TONGUE_TARGETS).orElseGet(ArrayList::new);
+        return unreachableAttackTargets.contains(mob.getUUID());
     }
 
     @Override

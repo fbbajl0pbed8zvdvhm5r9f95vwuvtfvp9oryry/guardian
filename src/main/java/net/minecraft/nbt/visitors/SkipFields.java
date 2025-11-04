@@ -9,31 +9,31 @@ import net.minecraft.nbt.TagType;
 public class SkipFields extends CollectToTag {
     private final Deque<FieldTree> stack = new ArrayDeque<>();
 
-    public SkipFields(FieldSelector... fieldSelectors) {
-        FieldTree fieldTree = FieldTree.createRoot();
+    public SkipFields(final FieldSelector... wantedFields) {
+        FieldTree rootFrame = FieldTree.createRoot();
 
-        for (FieldSelector fieldSelector : fieldSelectors) {
-            fieldTree.addEntry(fieldSelector);
+        for (FieldSelector wantedField : wantedFields) {
+            rootFrame.addEntry(wantedField);
         }
 
-        this.stack.push(fieldTree);
+        this.stack.push(rootFrame);
     }
 
     @Override
-    public StreamTagVisitor.EntryResult visitEntry(TagType<?> tagType, String string) {
-        FieldTree fieldTree = this.stack.element();
-        if (fieldTree.isSelected(tagType, string)) {
+    public StreamTagVisitor.EntryResult visitEntry(final TagType<?> type, final String id) {
+        FieldTree currentFrame = this.stack.element();
+        if (currentFrame.isSelected(type, id)) {
             return StreamTagVisitor.EntryResult.SKIP;
         }
 
-        if (tagType == CompoundTag.TYPE) {
-            FieldTree fieldTree2 = fieldTree.fieldsToRecurse().get(string);
-            if (fieldTree2 != null) {
-                this.stack.push(fieldTree2);
+        if (type == CompoundTag.TYPE) {
+            FieldTree newFrame = currentFrame.fieldsToRecurse().get(id);
+            if (newFrame != null) {
+                this.stack.push(newFrame);
             }
         }
 
-        return super.visitEntry(tagType, string);
+        return super.visitEntry(type, id);
     }
 
     @Override

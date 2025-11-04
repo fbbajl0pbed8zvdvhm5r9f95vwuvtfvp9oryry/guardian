@@ -38,67 +38,82 @@ import org.slf4j.Logger;
 
 public class ServerConnectionListener {
     private static final Logger LOGGER = LogUtils.getLogger();
-    final MinecraftServer server;
+    private final MinecraftServer server;
     public volatile boolean running;
     private final List<ChannelFuture> channels = Collections.synchronizedList(Lists.newArrayList());
-    final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
+    private final List<Connection> connections = Collections.synchronizedList(Lists.newArrayList());
 
-    public ServerConnectionListener(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public ServerConnectionListener(final MinecraftServer server) {
+        this.server = server;
         this.running = true;
     }
 
-    public void startTcpServerListener(@Nullable InetAddress inetAddress, int i) throws IOException {
+    public void startTcpServerListener(final @Nullable InetAddress address, final int port) throws IOException {
         synchronized (this.channels) {
             EventLoopGroupHolder eventLoopGroupHolder = EventLoopGroupHolder.remote(this.server.useNativeTransport());
-            this.channels.add(new ServerBootstrap().channel(eventLoopGroupHolder.serverChannelCls()).childHandler(new ChannelInitializer<Channel>() {
-                @Override
-                protected void initChannel(Channel channel) {
-                    try {
-                        channel.config().setOption(ChannelOption.TCP_NODELAY, true);
-                    } catch (ChannelException var5) {
-                    }
+            this.channels
+                .add(
+                    new ServerBootstrap()
+                        .channel(eventLoopGroupHolder.serverChannelCls())
+                        .childHandler(
+                            new ChannelInitializer<Channel>() {
+                                @Override
+                                protected void initChannel(final Channel channel) {
+                                    try {
+                                        channel.config().setOption(ChannelOption.TCP_NODELAY, true);
+                                    } catch (ChannelException var5) {
+                                    }
 
-                    ChannelPipeline channelPipeline = channel.pipeline().addLast("timeout", new ReadTimeoutHandler(30));
-                    if (ServerConnectionListener.this.server.repliesToStatus()) {
-                        channelPipeline.addLast("legacy_query", new LegacyQueryHandler(ServerConnectionListener.this.getServer()));
-                    }
+                                    ChannelPipeline pipeline = channel.pipeline().addLast("timeout", new ReadTimeoutHandler(30));
+                                    if (ServerConnectionListener.this.server.repliesToStatus()) {
+                                        pipeline.addLast("legacy_query", new LegacyQueryHandler(ServerConnectionListener.this.getServer()));
+                                    }
 
-                    Connection.configureSerialization(channelPipeline, PacketFlow.SERVERBOUND, false, null);
-                    int ix = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
-                    Connection connection = ix > 0 ? new RateKickingConnection(ix) : new Connection(PacketFlow.SERVERBOUND);
-                    ServerConnectionListener.this.connections.add(connection);
-                    connection.configurePacketHandler(channelPipeline);
-                    connection.setListenerForServerboundHandshake(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection));
-                }
-            }).group(eventLoopGroupHolder.eventLoopGroup()).localAddress(inetAddress, i).bind().syncUninterruptibly());
+                                    Connection.configureSerialization(pipeline, PacketFlow.SERVERBOUND, false, null);
+                                    int rateLimitPacketsPerSecond = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
+                                    Connection connection = rateLimitPacketsPerSecond > 0
+                                        ? new RateKickingConnection(rateLimitPacketsPerSecond)
+                                        : new Connection(PacketFlow.SERVERBOUND);
+                                    ServerConnectionListener.this.connections.add(connection);
+                                    connection.configurePacketHandler(pipeline);
+                                    connection.setListenerForServerboundHandshake(
+                                        new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection)
+                                    );
+                                }
+                            }
+                        )
+                        .group(eventLoopGroupHolder.eventLoopGroup())
+                        .localAddress(address, port)
+                        .bind()
+                        .syncUninterruptibly()
+                );
         }
     }
 
     public SocketAddress startMemoryChannel() {
-        ChannelFuture channelFuture;
+        ChannelFuture newChannel;
         synchronized (this.channels) {
-            channelFuture = new ServerBootstrap()
+            newChannel = new ServerBootstrap()
                 .channel(EventLoopGroupHolder.local().serverChannelCls())
                 .childHandler(
                     new ChannelInitializer<Channel>() {
                         @Override
-                        protected void initChannel(Channel channel) {
+                        protected void initChannel(final Channel channel) {
                             Connection connection = new Connection(PacketFlow.SERVERBOUND);
                             connection.setListenerForServerboundHandshake(
                                 new MemoryServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection)
                             );
                             ServerConnectionListener.this.connections.add(connection);
-                            ChannelPipeline channelPipeline = channel.pipeline();
-                            Connection.configureInMemoryPipeline(channelPipeline, PacketFlow.SERVERBOUND);
+                            ChannelPipeline pipeline = channel.pipeline();
+                            Connection.configureInMemoryPipeline(pipeline, PacketFlow.SERVERBOUND);
                             if (SharedConstants.DEBUG_FAKE_LATENCY_MS > 0) {
-                                channelPipeline.addLast(
+                                pipeline.addLast(
                                     "latency",
                                     new ServerConnectionListener.LatencySimulator(SharedConstants.DEBUG_FAKE_LATENCY_MS, SharedConstants.DEBUG_FAKE_JITTER_MS)
                                 );
                             }
 
-                            connection.configurePacketHandler(channelPipeline);
+                            connection.configurePacketHandler(pipeline);
                         }
                     }
                 )
@@ -106,19 +121,19 @@ public class ServerConnectionListener {
                 .localAddress(LocalAddress.ANY)
                 .bind()
                 .syncUninterruptibly();
-            this.channels.add(channelFuture);
+            this.channels.add(newChannel);
         }
 
-        return channelFuture.channel().localAddress();
+        return newChannel.channel().localAddress();
     }
 
     public void stop() {
         this.running = false;
 
-        for (ChannelFuture channelFuture : this.channels) {
+        for (ChannelFuture channel : this.channels) {
             try {
-                channelFuture.channel().close().sync();
-            } catch (InterruptedException interruptedException) {
+                channel.channel().close().sync();
+            } catch (InterruptedException ignored) {
                 LOGGER.error("Interrupted whilst closing channel");
             }
         }
@@ -134,12 +149,12 @@ public class ServerConnectionListener {
                     if (connection.isConnected()) {
                         try {
                             connection.tick();
-                        } catch (Exception exception) {
+                        } catch (Exception e) {
                             if (connection.isMemoryConnection()) {
-                                throw new ReportedException(CrashReport.forThrowable(exception, "Ticking memory connection"));
+                                throw new ReportedException(CrashReport.forThrowable(e, "Ticking memory connection"));
                             }
 
-                            LOGGER.warn("Failed to handle packet for {}", connection.getLoggableAddress(this.server.logIPs()), exception);
+                            LOGGER.warn("Failed to handle packet for {}", connection.getLoggableAddress(this.server.logIPs()), e);
                             Component component = Component.literal("Internal server error");
                             connection.send(new ClientboundDisconnectPacket(component), PacketSendListener.thenRun(() -> connection.disconnect(component)));
                             connection.setReadOnly();
@@ -161,40 +176,40 @@ public class ServerConnectionListener {
         return this.connections;
     }
 
-    static class LatencySimulator extends ChannelInboundHandlerAdapter {
+    private static class LatencySimulator extends ChannelInboundHandlerAdapter {
         private static final Timer TIMER = new HashedWheelTimer();
         private final int delay;
         private final int jitter;
         private final List<ServerConnectionListener.LatencySimulator.DelayedMessage> queuedMessages = Lists.newArrayList();
 
-        public LatencySimulator(int i, int j) {
-            this.delay = i;
-            this.jitter = j;
+        public LatencySimulator(final int delay, final int jitter) {
+            this.delay = delay;
+            this.jitter = jitter;
         }
 
         @Override
-        public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) {
-            this.delayDownstream(channelHandlerContext, object);
+        public void channelRead(final ChannelHandlerContext ctx, final Object msg) {
+            this.delayDownstream(ctx, msg);
         }
 
-        private void delayDownstream(ChannelHandlerContext channelHandlerContext, Object object) {
-            int i = this.delay + (int)(Math.random() * this.jitter);
-            this.queuedMessages.add(new ServerConnectionListener.LatencySimulator.DelayedMessage(channelHandlerContext, object));
-            TIMER.newTimeout(this::onTimeout, i, TimeUnit.MILLISECONDS);
+        private void delayDownstream(final ChannelHandlerContext ctx, final Object msg) {
+            int sendDelay = this.delay + (int)(Math.random() * this.jitter);
+            this.queuedMessages.add(new ServerConnectionListener.LatencySimulator.DelayedMessage(ctx, msg));
+            TIMER.newTimeout(this::onTimeout, sendDelay, TimeUnit.MILLISECONDS);
         }
 
-        private void onTimeout(Timeout timeout) {
-            ServerConnectionListener.LatencySimulator.DelayedMessage delayedMessage = this.queuedMessages.remove(0);
-            delayedMessage.ctx.fireChannelRead(delayedMessage.msg);
+        private void onTimeout(final Timeout timeout) {
+            ServerConnectionListener.LatencySimulator.DelayedMessage next = this.queuedMessages.remove(0);
+            next.ctx.fireChannelRead(next.msg);
         }
 
-        static class DelayedMessage {
+        private static class DelayedMessage {
             public final ChannelHandlerContext ctx;
             public final Object msg;
 
-            public DelayedMessage(ChannelHandlerContext channelHandlerContext, Object object) {
-                this.ctx = channelHandlerContext;
-                this.msg = object;
+            public DelayedMessage(final ChannelHandlerContext ctx, final Object msg) {
+                this.ctx = ctx;
+                this.msg = msg;
             }
         }
     }

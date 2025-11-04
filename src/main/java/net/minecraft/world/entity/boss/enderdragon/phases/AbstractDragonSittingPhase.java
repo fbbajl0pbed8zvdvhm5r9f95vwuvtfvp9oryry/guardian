@@ -6,8 +6,8 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.windcharge.WindCharge;
 
 public abstract class AbstractDragonSittingPhase extends AbstractDragonPhaseInstance {
-    public AbstractDragonSittingPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public AbstractDragonSittingPhase(final EnderDragon dragon) {
+        super(dragon);
     }
 
     @Override
@@ -16,12 +16,12 @@ public abstract class AbstractDragonSittingPhase extends AbstractDragonPhaseInst
     }
 
     @Override
-    public float onHurt(DamageSource damageSource, float f) {
-        if (!(damageSource.getDirectEntity() instanceof AbstractArrow) && !(damageSource.getDirectEntity() instanceof WindCharge)) {
-            return super.onHurt(damageSource, f);
+    public float onHurt(final DamageSource source, final float damage) {
+        if (!(source.getDirectEntity() instanceof AbstractArrow) && !(source.getDirectEntity() instanceof WindCharge)) {
+            return super.onHurt(source, damage);
         }
 
-        damageSource.getDirectEntity().igniteForSeconds(1.0F);
+        source.getDirectEntity().igniteForSeconds(1.0F);
         return 0.0F;
     }
 }

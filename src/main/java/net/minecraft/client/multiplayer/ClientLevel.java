@@ -19,7 +19,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintCache;
@@ -30,7 +29,6 @@ import net.minecraft.client.particle.TerrainParticle;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.EndFlashState;
 import net.minecraft.client.renderer.LevelEventHandler;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -60,6 +58,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.Zone;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
@@ -67,6 +66,7 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.attribute.AmbientParticle;
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -125,39 +125,25 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private static final double FLUID_PARTICLE_SPAWN_OFFSET = 0.05;
     private static final int NORMAL_LIGHT_UPDATES_PER_FRAME = 10;
     private static final int LIGHT_UPDATE_QUEUE_SIZE_THRESHOLD = 1000;
-    final EntityTickList tickingEntities = new EntityTickList();
+    private final EntityTickList tickingEntities = new EntityTickList();
     private final TransientEntitySectionManager<Entity> entityStorage = new TransientEntitySectionManager<>(Entity.class, new ClientLevel.EntityCallbacks());
     private final ClientPacketListener connection;
     private final LevelRenderer levelRenderer;
     private final LevelEventHandler levelEventHandler;
     private final ClientLevel.ClientLevelData clientLevelData;
-    private final DimensionSpecialEffects effects;
     private final TickRateManager tickRateManager;
     private final @Nullable EndFlashState endFlashState;
     private final Minecraft minecraft = Minecraft.getInstance();
-    final List<AbstractClientPlayer> players = Lists.newArrayList();
-    final List<EnderDragonPart> dragonParts = Lists.newArrayList();
+    private final List<AbstractClientPlayer> players = Lists.newArrayList();
+    private final List<EnderDragonPart> dragonParts = Lists.newArrayList();
     private final Map<MapId, MapItemSavedData> mapData = Maps.newHashMap();
-    private static final int CLOUD_COLOR = -1;
     private int skyFlashTime;
-    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(
-        new Object2ObjectArrayMap<>(3),
-        object2ObjectArrayMap -> {
-            object2ObjectArrayMap.put(
-                BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache(blockPos -> this.calculateBlockTint(blockPos, BiomeColors.GRASS_COLOR_RESOLVER))
-            );
-            object2ObjectArrayMap.put(
-                BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache(blockPos -> this.calculateBlockTint(blockPos, BiomeColors.FOLIAGE_COLOR_RESOLVER))
-            );
-            object2ObjectArrayMap.put(
-                BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER,
-                new BlockTintCache(blockPos -> this.calculateBlockTint(blockPos, BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER))
-            );
-            object2ObjectArrayMap.put(
-                BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache(blockPos -> this.calculateBlockTint(blockPos, BiomeColors.WATER_COLOR_RESOLVER))
-            );
-        }
-    );
+    private final Object2ObjectArrayMap<ColorResolver, BlockTintCache> tintCaches = Util.make(new Object2ObjectArrayMap<>(3), cache -> {
+        cache.put(BiomeColors.GRASS_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.GRASS_COLOR_RESOLVER)));
+        cache.put(BiomeColors.FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.FOLIAGE_COLOR_RESOLVER)));
+        cache.put(BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.DRY_FOLIAGE_COLOR_RESOLVER)));
+        cache.put(BiomeColors.WATER_COLOR_RESOLVER, new BlockTintCache(pos -> this.calculateBlockTint(pos, BiomeColors.WATER_COLOR_RESOLVER)));
+    });
     private final ClientChunkCache chunkSource;
     private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
     private int serverSimulationDistance;
@@ -165,22 +151,23 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final Set<BlockEntity> globallyRenderedBlockEntities = new ReferenceOpenHashSet<>();
     private final ClientExplosionTracker explosionTracker = new ClientExplosionTracker();
     private final WorldBorder worldBorder = new WorldBorder();
+    private final EnvironmentAttributeSystem environmentAttributes;
     private final int seaLevel;
     private boolean tickDayTime;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
-    public void handleBlockChangedAck(int i) {
+    public void handleBlockChangedAck(final int sequence) {
         if (SharedConstants.DEBUG_BLOCK_BREAK) {
-            LOGGER.debug("ACK {}", i);
+            LOGGER.debug("ACK {}", sequence);
         }
 
-        this.blockStatePredictionHandler.endPredictionsUpTo(i, this);
+        this.blockStatePredictionHandler.endPredictionsUpTo(sequence, this);
     }
 
     @Override
-    public void onBlockEntityAdded(BlockEntity blockEntity) {
-        BlockEntityRenderer<BlockEntity, ?> blockEntityRenderer = this.minecraft.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
-        if (blockEntityRenderer != null && blockEntityRenderer.shouldRenderOffScreen()) {
+    public void onBlockEntityAdded(final BlockEntity blockEntity) {
+        BlockEntityRenderer<BlockEntity, ?> renderer = this.minecraft.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
+        if (renderer != null && renderer.shouldRenderOffScreen()) {
             this.globallyRenderedBlockEntities.add(blockEntity);
         }
     }
@@ -189,19 +176,19 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.globallyRenderedBlockEntities;
     }
 
-    public void setServerVerifiedBlockState(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i) {
-        if (!this.blockStatePredictionHandler.updateKnownServerState(blockPos, blockState)) {
-            super.setBlock(blockPos, blockState, i, 512);
+    public void setServerVerifiedBlockState(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlag) {
+        if (!this.blockStatePredictionHandler.updateKnownServerState(pos, blockState)) {
+            super.setBlock(pos, blockState, updateFlag, 512);
         }
     }
 
-    public void syncBlockState(BlockPos blockPos, BlockState blockState, Vec3 vec3) {
-        BlockState blockState2 = this.getBlockState(blockPos);
-        if (blockState2 != blockState) {
-            this.setBlock(blockPos, blockState, 19);
+    public void syncBlockState(final BlockPos pos, final BlockState state, final Vec3 playerPos) {
+        BlockState oldState = this.getBlockState(pos);
+        if (oldState != state) {
+            this.setBlock(pos, state, 19);
             Player player = this.minecraft.player;
-            if (this == player.level() && player.isColliding(blockPos, blockState)) {
-                player.absSnapTo(vec3.x, vec3.y, vec3.z);
+            if (this == player.level() && player.isColliding(pos, state)) {
+                player.absSnapTo(playerPos.x, playerPos.y, playerPos.z);
             }
         }
     }
@@ -211,75 +198,83 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public boolean setBlock(BlockPos blockPos, BlockState blockState, @Block.UpdateFlags int i, int j) {
+    public boolean setBlock(final BlockPos pos, final BlockState blockState, @Block.UpdateFlags final int updateFlags, final int updateLimit) {
         if (this.blockStatePredictionHandler.isPredicting()) {
-            BlockState blockState2 = this.getBlockState(blockPos);
-            boolean bl = super.setBlock(blockPos, blockState, i, j);
-            if (bl) {
-                this.blockStatePredictionHandler.retainKnownServerState(blockPos, blockState2, this.minecraft.player);
+            BlockState oldState = this.getBlockState(pos);
+            boolean success = super.setBlock(pos, blockState, updateFlags, updateLimit);
+            if (success) {
+                this.blockStatePredictionHandler.retainKnownServerState(pos, oldState, this.minecraft.player);
             }
 
-            return bl;
+            return success;
         } else {
-            return super.setBlock(blockPos, blockState, i, j);
+            return super.setBlock(pos, blockState, updateFlags, updateLimit);
         }
     }
 
     public ClientLevel(
-        ClientPacketListener clientPacketListener,
-        ClientLevel.ClientLevelData clientLevelData,
-        ResourceKey<Level> resourceKey,
-        Holder<DimensionType> holder,
-        int i,
-        int j,
-        LevelRenderer levelRenderer,
-        boolean bl,
-        long l,
-        int k
+        final ClientPacketListener connection,
+        final ClientLevel.ClientLevelData levelData,
+        final ResourceKey<Level> dimension,
+        final Holder<DimensionType> dimensionType,
+        final int serverChunkRadius,
+        final int serverSimulationDistance,
+        final LevelRenderer levelRenderer,
+        final boolean isDebug,
+        final long biomeZoomSeed,
+        final int seaLevel
     ) {
-        super(clientLevelData, resourceKey, clientPacketListener.registryAccess(), holder, true, bl, l, 1000000);
-        this.connection = clientPacketListener;
-        this.chunkSource = new ClientChunkCache(this, i);
+        super(levelData, dimension, connection.registryAccess(), dimensionType, true, isDebug, biomeZoomSeed, 1000000);
+        this.connection = connection;
+        this.chunkSource = new ClientChunkCache(this, serverChunkRadius);
         this.tickRateManager = new TickRateManager();
-        this.clientLevelData = clientLevelData;
+        this.clientLevelData = levelData;
         this.levelRenderer = levelRenderer;
-        this.seaLevel = k;
+        this.seaLevel = seaLevel;
         this.levelEventHandler = new LevelEventHandler(this.minecraft, this);
-        this.effects = DimensionSpecialEffects.forType(holder.value());
-        this.endFlashState = this.effects.hasEndFlashes() ? new EndFlashState() : null;
-        this.setRespawnData(LevelData.RespawnData.of(resourceKey, new BlockPos(8, 64, 8), 0.0F, 0.0F));
-        this.serverSimulationDistance = j;
+        this.endFlashState = dimensionType.value().hasEndFlashes() ? new EndFlashState() : null;
+        this.setRespawnData(LevelData.RespawnData.of(dimension, new BlockPos(8, 64, 8), 0.0F, 0.0F));
+        this.serverSimulationDistance = serverSimulationDistance;
+        this.environmentAttributes = this.addEnvironmentAttributeLayers(EnvironmentAttributeSystem.builder()).build();
         this.updateSkyBrightness();
         this.prepareWeather();
     }
 
-    public void queueLightUpdate(Runnable runnable) {
-        this.lightUpdateQueue.add(runnable);
+    private EnvironmentAttributeSystem.Builder addEnvironmentAttributeLayers(final EnvironmentAttributeSystem.Builder environmentAttributes) {
+        environmentAttributes.addDefaultLayers(this);
+        int flashColor = ARGB.color(204, 204, 255);
+        environmentAttributes.addTimeBasedLayer(
+            EnvironmentAttributes.SKY_COLOR, (skyColor, cacheTickId) -> this.getSkyFlashTime() > 0 ? ARGB.srgbLerp(0.22F, skyColor, flashColor) : skyColor
+        );
+        environmentAttributes.addTimeBasedLayer(
+            EnvironmentAttributes.SKY_LIGHT_FACTOR, (skyFactor, cacheTickId) -> this.getSkyFlashTime() > 0 ? 1.0F : skyFactor
+        );
+        return environmentAttributes;
+    }
+
+    public void queueLightUpdate(final Runnable update) {
+        this.lightUpdateQueue.add(update);
     }
 
     public void pollLightUpdates() {
-        int i = this.lightUpdateQueue.size();
-        int j = i < 1000 ? Math.max(10, i / 10) : i;
+        int size = this.lightUpdateQueue.size();
+        int lightUpdatesPerFrame = size < 1000 ? Math.max(10, size / 10) : size;
 
-        for (int k = 0; k < j; k++) {
-            Runnable runnable = this.lightUpdateQueue.poll();
-            if (runnable == null) {
+        for (int i = 0; i < lightUpdatesPerFrame; i++) {
+            Runnable update = this.lightUpdateQueue.poll();
+            if (update == null) {
                 break;
             }
 
-            runnable.run();
+            update.run();
         }
-    }
-
-    public DimensionSpecialEffects effects() {
-        return this.effects;
     }
 
     public @Nullable EndFlashState endFlashState() {
         return this.endFlashState;
     }
 
-    public void tick(BooleanSupplier booleanSupplier) {
+    public void tick(final BooleanSupplier haveTime) {
         this.updateSkyBrightness();
         if (this.tickRateManager().runsNormally()) {
             this.getWorldBorder().tick();
@@ -311,11 +306,12 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
         this.explosionTracker.tick(this);
 
-        try (Zone zone = Profiler.get().zone("blocks")) {
-            this.chunkSource.tick(booleanSupplier, true);
+        try (Zone ignored = Profiler.get().zone("blocks")) {
+            this.chunkSource.tick(haveTime, true);
         }
 
         JvmProfiler.INSTANCE.onClientTick(this.minecraft.getFps());
+        this.environmentAttributes().invalidateTickCache();
     }
 
     private void tickTime() {
@@ -325,10 +321,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
     }
 
-    public void setTimeFromServer(long l, long m, boolean bl) {
-        this.clientLevelData.setGameTime(l);
-        this.clientLevelData.setDayTime(m);
-        this.tickDayTime = bl;
+    public void setTimeFromServer(final long gameTime, final long dayTime, final boolean tickDayTime) {
+        this.clientLevelData.setGameTime(gameTime);
+        this.clientLevelData.setDayTime(dayTime);
+        this.tickDayTime = tickDayTime;
     }
 
     public Iterable<Entity> entitiesForRendering() {
@@ -343,62 +339,62 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         });
     }
 
-    public boolean isTickingEntity(Entity entity) {
+    public boolean isTickingEntity(final Entity entity) {
         return this.tickingEntities.contains(entity);
     }
 
     @Override
-    public boolean shouldTickDeath(Entity entity) {
+    public boolean shouldTickDeath(final Entity entity) {
         return entity.chunkPosition().getChessboardDistance(this.minecraft.player.chunkPosition()) <= this.serverSimulationDistance;
     }
 
-    public void tickNonPassenger(Entity entity) {
+    public void tickNonPassenger(final Entity entity) {
         entity.setOldPosAndRot();
         entity.tickCount++;
         Profiler.get().push(() -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
         entity.tick();
         Profiler.get().pop();
 
-        for (Entity entity2 : entity.getPassengers()) {
-            this.tickPassenger(entity, entity2);
+        for (Entity passenger : entity.getPassengers()) {
+            this.tickPassenger(entity, passenger);
         }
     }
 
-    private void tickPassenger(Entity entity, Entity entity2) {
-        if (entity2.isRemoved() || entity2.getVehicle() != entity) {
-            entity2.stopRiding();
-        } else if (entity2 instanceof Player || this.tickingEntities.contains(entity2)) {
-            entity2.setOldPosAndRot();
-            entity2.tickCount++;
-            entity2.rideTick();
+    private void tickPassenger(final Entity vehicle, final Entity entity) {
+        if (entity.isRemoved() || entity.getVehicle() != vehicle) {
+            entity.stopRiding();
+        } else if (entity instanceof Player || this.tickingEntities.contains(entity)) {
+            entity.setOldPosAndRot();
+            entity.tickCount++;
+            entity.rideTick();
 
-            for (Entity entity3 : entity2.getPassengers()) {
-                this.tickPassenger(entity2, entity3);
+            for (Entity passenger : entity.getPassengers()) {
+                this.tickPassenger(entity, passenger);
             }
         }
     }
 
-    public void unload(LevelChunk levelChunk) {
+    public void unload(final LevelChunk levelChunk) {
         levelChunk.clearAllBlockEntities();
         this.chunkSource.getLightEngine().setLightEnabled(levelChunk.getPos(), false);
         this.entityStorage.stopTicking(levelChunk.getPos());
     }
 
-    public void onChunkLoaded(ChunkPos chunkPos) {
-        this.tintCaches.forEach((colorResolver, blockTintCache) -> blockTintCache.invalidateForChunk(chunkPos.x, chunkPos.z));
-        this.entityStorage.startTicking(chunkPos);
+    public void onChunkLoaded(final ChunkPos pos) {
+        this.tintCaches.forEach((resolver, cache) -> cache.invalidateForChunk(pos.x, pos.z));
+        this.entityStorage.startTicking(pos);
     }
 
-    public void onSectionBecomingNonEmpty(long l) {
-        this.levelRenderer.onSectionBecomingNonEmpty(l);
+    public void onSectionBecomingNonEmpty(final long sectionNode) {
+        this.levelRenderer.onSectionBecomingNonEmpty(sectionNode);
     }
 
     public void clearTintCaches() {
-        this.tintCaches.forEach((colorResolver, blockTintCache) -> blockTintCache.invalidateAll());
+        this.tintCaches.forEach((resolver, cache) -> cache.invalidateAll());
     }
 
     @Override
-    public boolean hasChunk(int i, int j) {
+    public boolean hasChunk(final int chunkX, final int chunkZ) {
         return true;
     }
 
@@ -406,56 +402,53 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.entityStorage.count();
     }
 
-    public void addEntity(Entity entity) {
+    public void addEntity(final Entity entity) {
         this.removeEntity(entity.getId(), Entity.RemovalReason.DISCARDED);
         this.entityStorage.addEntity(entity);
     }
 
-    public void removeEntity(int i, Entity.RemovalReason removalReason) {
-        Entity entity = this.getEntities().get(i);
+    public void removeEntity(final int id, final Entity.RemovalReason reason) {
+        Entity entity = this.getEntities().get(id);
         if (entity != null) {
-            entity.setRemoved(removalReason);
+            entity.setRemoved(reason);
             entity.onClientRemoval();
         }
     }
 
     @Override
-    public List<Entity> getPushableEntities(Entity entity, AABB aABB) {
-        LocalPlayer localPlayer = this.minecraft.player;
-        return localPlayer != null
-                && localPlayer != entity
-                && localPlayer.getBoundingBox().intersects(aABB)
-                && EntitySelector.pushableBy(entity).test(localPlayer)
-            ? List.of(localPlayer)
+    public List<Entity> getPushableEntities(final Entity pusher, final AABB boundingBox) {
+        LocalPlayer player = this.minecraft.player;
+        return player != null && player != pusher && player.getBoundingBox().intersects(boundingBox) && EntitySelector.pushableBy(pusher).test(player)
+            ? List.of(player)
             : List.of();
     }
 
     @Override
-    public @Nullable Entity getEntity(int i) {
-        return this.getEntities().get(i);
+    public @Nullable Entity getEntity(final int id) {
+        return this.getEntities().get(id);
     }
 
-    public void disconnect(Component component) {
-        this.connection.getConnection().disconnect(component);
+    public void disconnect(final Component message) {
+        this.connection.getConnection().disconnect(message);
     }
 
-    public void animateTick(int i, int j, int k) {
-        int l = 32;
-        RandomSource randomSource = RandomSource.create();
-        Block block = this.getMarkerParticleTarget();
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+    public void animateTick(final int xt, final int yt, final int zt) {
+        int r = 32;
+        RandomSource animateRandom = RandomSource.create();
+        Block markerParticleTarget = this.getMarkerParticleTarget();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (int m = 0; m < 667; m++) {
-            this.doAnimateTick(i, j, k, 16, randomSource, block, mutableBlockPos);
-            this.doAnimateTick(i, j, k, 32, randomSource, block, mutableBlockPos);
+        for (int i = 0; i < 667; i++) {
+            this.doAnimateTick(xt, yt, zt, 16, animateRandom, markerParticleTarget, pos);
+            this.doAnimateTick(xt, yt, zt, 32, animateRandom, markerParticleTarget, pos);
         }
     }
 
     private @Nullable Block getMarkerParticleTarget() {
         if (this.minecraft.gameMode.getPlayerMode() == GameType.CREATIVE) {
-            ItemStack itemStack = this.minecraft.player.getMainHandItem();
-            Item item = itemStack.getItem();
-            if (MARKER_PARTICLE_ITEMS.contains(item) && item instanceof BlockItem blockItem) {
+            ItemStack carriedItemStack = this.minecraft.player.getMainHandItem();
+            Item carriedItem = carriedItemStack.getItem();
+            if (MARKER_PARTICLE_ITEMS.contains(carriedItem) && carriedItem instanceof BlockItem blockItem) {
                 return blockItem.getBlock();
             }
         }
@@ -463,36 +456,44 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return null;
     }
 
-    public void doAnimateTick(int i, int j, int k, int l, RandomSource randomSource, @Nullable Block block, BlockPos.MutableBlockPos mutableBlockPos) {
-        int m = i + this.random.nextInt(l) - this.random.nextInt(l);
-        int n = j + this.random.nextInt(l) - this.random.nextInt(l);
-        int o = k + this.random.nextInt(l) - this.random.nextInt(l);
-        mutableBlockPos.set(m, n, o);
-        BlockState blockState = this.getBlockState(mutableBlockPos);
-        blockState.getBlock().animateTick(blockState, this, mutableBlockPos, randomSource);
-        FluidState fluidState = this.getFluidState(mutableBlockPos);
+    public void doAnimateTick(
+        final int xt,
+        final int yt,
+        final int zt,
+        final int r,
+        final RandomSource animateRandom,
+        final @Nullable Block markerParticleTarget,
+        final BlockPos.MutableBlockPos pos
+    ) {
+        int x = xt + this.random.nextInt(r) - this.random.nextInt(r);
+        int y = yt + this.random.nextInt(r) - this.random.nextInt(r);
+        int z = zt + this.random.nextInt(r) - this.random.nextInt(r);
+        pos.set(x, y, z);
+        BlockState state = this.getBlockState(pos);
+        state.getBlock().animateTick(state, this, pos, animateRandom);
+        FluidState fluidState = this.getFluidState(pos);
         if (!fluidState.isEmpty()) {
-            fluidState.animateTick(this, mutableBlockPos, randomSource);
-            ParticleOptions particleOptions = fluidState.getDripParticle();
-            if (particleOptions != null && this.random.nextInt(10) == 0) {
-                boolean bl = blockState.isFaceSturdy(this, mutableBlockPos, Direction.DOWN);
-                BlockPos blockPos = mutableBlockPos.below();
-                this.trySpawnDripParticles(blockPos, this.getBlockState(blockPos), particleOptions, bl);
+            fluidState.animateTick(this, pos, animateRandom);
+            ParticleOptions dripParticle = fluidState.getDripParticle();
+            if (dripParticle != null && this.random.nextInt(10) == 0) {
+                boolean hasWatertightBottom = state.isFaceSturdy(this, pos, Direction.DOWN);
+                BlockPos below = pos.below();
+                this.trySpawnDripParticles(below, this.getBlockState(below), dripParticle, hasWatertightBottom);
             }
         }
 
-        if (block == blockState.getBlock()) {
-            this.addParticle(new BlockParticleOption(ParticleTypes.BLOCK_MARKER, blockState), m + 0.5, n + 0.5, o + 0.5, 0.0, 0.0, 0.0);
+        if (markerParticleTarget == state.getBlock()) {
+            this.addParticle(new BlockParticleOption(ParticleTypes.BLOCK_MARKER, state), x + 0.5, y + 0.5, z + 0.5, 0.0, 0.0, 0.0);
         }
 
-        if (!blockState.isCollisionShapeFullBlock(this, mutableBlockPos)) {
-            for (AmbientParticle ambientParticle : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, mutableBlockPos)) {
-                if (ambientParticle.canSpawn(this.random)) {
+        if (!state.isCollisionShapeFullBlock(this, pos)) {
+            for (AmbientParticle particle : this.environmentAttributes().getValue(EnvironmentAttributes.AMBIENT_PARTICLES, pos)) {
+                if (particle.canSpawn(this.random)) {
                     this.addParticle(
-                        ambientParticle.particle(),
-                        mutableBlockPos.getX() + this.random.nextDouble(),
-                        mutableBlockPos.getY() + this.random.nextDouble(),
-                        mutableBlockPos.getZ() + this.random.nextDouble(),
+                        particle.particle(),
+                        pos.getX() + this.random.nextDouble(),
+                        pos.getY() + this.random.nextDouble(),
+                        pos.getZ() + this.random.nextDouble(),
                         0.0,
                         0.0,
                         0.0
@@ -502,116 +503,151 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
     }
 
-    private void trySpawnDripParticles(BlockPos blockPos, BlockState blockState, ParticleOptions particleOptions, boolean bl) {
-        if (blockState.getFluidState().isEmpty()) {
-            VoxelShape voxelShape = blockState.getCollisionShape(this, blockPos);
-            double d = voxelShape.max(Direction.Axis.Y);
-            if (d < 1.0) {
-                if (bl) {
-                    this.spawnFluidParticle(
-                        blockPos.getX(), blockPos.getX() + 1, blockPos.getZ(), blockPos.getZ() + 1, blockPos.getY() + 1 - 0.05, particleOptions
-                    );
+    private void trySpawnDripParticles(final BlockPos pos, final BlockState state, final ParticleOptions dripParticle, final boolean isTopSolid) {
+        if (state.getFluidState().isEmpty()) {
+            VoxelShape collisionShape = state.getCollisionShape(this, pos);
+            double topSideHeight = collisionShape.max(Direction.Axis.Y);
+            if (topSideHeight < 1.0) {
+                if (isTopSolid) {
+                    this.spawnFluidParticle(pos.getX(), pos.getX() + 1, pos.getZ(), pos.getZ() + 1, pos.getY() + 1 - 0.05, dripParticle);
                 }
-            } else if (!blockState.is(BlockTags.IMPERMEABLE)) {
-                double e = voxelShape.min(Direction.Axis.Y);
-                if (e > 0.0) {
-                    this.spawnParticle(blockPos, particleOptions, voxelShape, blockPos.getY() + e - 0.05);
+            } else if (!state.is(BlockTags.IMPERMEABLE)) {
+                double bottomSideHeight = collisionShape.min(Direction.Axis.Y);
+                if (bottomSideHeight > 0.0) {
+                    this.spawnParticle(pos, dripParticle, collisionShape, pos.getY() + bottomSideHeight - 0.05);
                 } else {
-                    BlockPos blockPos2 = blockPos.below();
-                    BlockState blockState2 = this.getBlockState(blockPos2);
-                    VoxelShape voxelShape2 = blockState2.getCollisionShape(this, blockPos2);
-                    double f = voxelShape2.max(Direction.Axis.Y);
-                    if (f < 1.0 && blockState2.getFluidState().isEmpty()) {
-                        this.spawnParticle(blockPos, particleOptions, voxelShape, blockPos.getY() - 0.05);
+                    BlockPos below = pos.below();
+                    BlockState belowState = this.getBlockState(below);
+                    VoxelShape belowShape = belowState.getCollisionShape(this, below);
+                    double belowTopSideHeight = belowShape.max(Direction.Axis.Y);
+                    if (belowTopSideHeight < 1.0 && belowState.getFluidState().isEmpty()) {
+                        this.spawnParticle(pos, dripParticle, collisionShape, pos.getY() - 0.05);
                     }
                 }
             }
         }
     }
 
-    private void spawnParticle(BlockPos blockPos, ParticleOptions particleOptions, VoxelShape voxelShape, double d) {
+    private void spawnParticle(final BlockPos pos, final ParticleOptions dripParticle, final VoxelShape dripShape, final double height) {
         this.spawnFluidParticle(
-            blockPos.getX() + voxelShape.min(Direction.Axis.X),
-            blockPos.getX() + voxelShape.max(Direction.Axis.X),
-            blockPos.getZ() + voxelShape.min(Direction.Axis.Z),
-            blockPos.getZ() + voxelShape.max(Direction.Axis.Z),
-            d,
-            particleOptions
+            pos.getX() + dripShape.min(Direction.Axis.X),
+            pos.getX() + dripShape.max(Direction.Axis.X),
+            pos.getZ() + dripShape.min(Direction.Axis.Z),
+            pos.getZ() + dripShape.max(Direction.Axis.Z),
+            height,
+            dripParticle
         );
     }
 
-    private void spawnFluidParticle(double d, double e, double f, double g, double h, ParticleOptions particleOptions) {
-        this.addParticle(particleOptions, Mth.lerp(this.random.nextDouble(), d, e), h, Mth.lerp(this.random.nextDouble(), f, g), 0.0, 0.0, 0.0);
+    private void spawnFluidParticle(final double x1, final double x2, final double z1, final double z2, final double y, final ParticleOptions dripParticle) {
+        this.addParticle(dripParticle, Mth.lerp(this.random.nextDouble(), x1, x2), y, Mth.lerp(this.random.nextDouble(), z1, z2), 0.0, 0.0, 0.0);
     }
 
     @Override
-    public CrashReportCategory fillReportDetails(CrashReport crashReport) {
-        CrashReportCategory crashReportCategory = super.fillReportDetails(crashReport);
-        crashReportCategory.setDetail("Server brand", () -> this.minecraft.player.connection.serverBrand());
-        crashReportCategory.setDetail(
+    public CrashReportCategory fillReportDetails(final CrashReport report) {
+        CrashReportCategory category = super.fillReportDetails(report);
+        category.setDetail("Server brand", () -> this.minecraft.player.connection.serverBrand());
+        category.setDetail(
             "Server type", () -> this.minecraft.getSingleplayerServer() == null ? "Non-integrated multiplayer server" : "Integrated singleplayer server"
         );
-        crashReportCategory.setDetail("Tracked entity count", () -> String.valueOf(this.getEntityCount()));
-        return crashReportCategory;
+        category.setDetail("Tracked entity count", () -> String.valueOf(this.getEntityCount()));
+        return category;
     }
 
     @Override
     public void playSeededSound(
-        @Nullable Entity entity, double d, double e, double f, Holder<SoundEvent> holder, SoundSource soundSource, float g, float h, long l
+        final @Nullable Entity except,
+        final double x,
+        final double y,
+        final double z,
+        final Holder<SoundEvent> sound,
+        final SoundSource source,
+        final float volume,
+        final float pitch,
+        final long seed
     ) {
-        if (entity == this.minecraft.player) {
-            this.playSound(d, e, f, holder.value(), soundSource, g, h, false, l);
+        if (except == this.minecraft.player) {
+            this.playSound(x, y, z, sound.value(), source, volume, pitch, false, seed);
         }
     }
 
     @Override
-    public void playSeededSound(@Nullable Entity entity, Entity entity2, Holder<SoundEvent> holder, SoundSource soundSource, float f, float g, long l) {
-        if (entity == this.minecraft.player) {
-            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(holder.value(), soundSource, f, g, entity2, l));
+    public void playSeededSound(
+        final @Nullable Entity except,
+        final Entity sourceEntity,
+        final Holder<SoundEvent> sound,
+        final SoundSource source,
+        final float volume,
+        final float pitch,
+        final long seed
+    ) {
+        if (except == this.minecraft.player) {
+            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(sound.value(), source, volume, pitch, sourceEntity, seed));
         }
     }
 
     @Override
-    public void playLocalSound(Entity entity, SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
-        this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(soundEvent, soundSource, f, g, entity, this.random.nextLong()));
+    public void playLocalSound(final Entity sourceEntity, final SoundEvent sound, final SoundSource source, final float volume, final float pitch) {
+        this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(sound, source, volume, pitch, sourceEntity, this.random.nextLong()));
     }
 
     @Override
-    public void playPlayerSound(SoundEvent soundEvent, SoundSource soundSource, float f, float g) {
+    public void playPlayerSound(final SoundEvent sound, final SoundSource source, final float volume, final float pitch) {
         if (this.minecraft.player != null) {
-            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(soundEvent, soundSource, f, g, this.minecraft.player, this.random.nextLong()));
+            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(sound, source, volume, pitch, this.minecraft.player, this.random.nextLong()));
         }
     }
 
     @Override
-    public void playLocalSound(double d, double e, double f, SoundEvent soundEvent, SoundSource soundSource, float g, float h, boolean bl) {
-        this.playSound(d, e, f, soundEvent, soundSource, g, h, bl, this.random.nextLong());
+    public void playLocalSound(
+        final double x,
+        final double y,
+        final double z,
+        final SoundEvent sound,
+        final SoundSource source,
+        final float volume,
+        final float pitch,
+        final boolean distanceDelay
+    ) {
+        this.playSound(x, y, z, sound, source, volume, pitch, distanceDelay, this.random.nextLong());
     }
 
-    private void playSound(double d, double e, double f, SoundEvent soundEvent, SoundSource soundSource, float g, float h, boolean bl, long l) {
-        double i = this.minecraft.gameRenderer.getMainCamera().position().distanceToSqr(d, e, f);
-        SimpleSoundInstance simpleSoundInstance = new SimpleSoundInstance(soundEvent, soundSource, g, h, RandomSource.create(l), d, e, f);
-        if (bl && i > 100.0) {
-            double j = Math.sqrt(i) / 40.0;
-            this.minecraft.getSoundManager().playDelayed(simpleSoundInstance, (int)(j * 20.0));
+    private void playSound(
+        final double x,
+        final double y,
+        final double z,
+        final SoundEvent sound,
+        final SoundSource source,
+        final float volume,
+        final float pitch,
+        final boolean distanceDelay,
+        final long seed
+    ) {
+        double distanceToSqr = this.minecraft.gameRenderer.getMainCamera().position().distanceToSqr(x, y, z);
+        SimpleSoundInstance instance = new SimpleSoundInstance(sound, source, volume, pitch, RandomSource.create(seed), x, y, z);
+        if (distanceDelay && distanceToSqr > 100.0) {
+            double delayInSeconds = Math.sqrt(distanceToSqr) / 40.0;
+            this.minecraft.getSoundManager().playDelayed(instance, (int)(delayInSeconds * 20.0));
         } else {
-            this.minecraft.getSoundManager().play(simpleSoundInstance);
+            this.minecraft.getSoundManager().play(instance);
         }
     }
 
     @Override
-    public void createFireworks(double d, double e, double f, double g, double h, double i, List<FireworkExplosion> list) {
-        if (list.isEmpty()) {
-            for (int j = 0; j < this.random.nextInt(3) + 2; j++) {
-                this.addParticle(ParticleTypes.POOF, d, e, f, this.random.nextGaussian() * 0.05, 0.005, this.random.nextGaussian() * 0.05);
+    public void createFireworks(
+        final double x, final double y, final double z, final double xd, final double yd, final double zd, final List<FireworkExplosion> explosions
+    ) {
+        if (explosions.isEmpty()) {
+            for (int i = 0; i < this.random.nextInt(3) + 2; i++) {
+                this.addParticle(ParticleTypes.POOF, x, y, z, this.random.nextGaussian() * 0.05, 0.005, this.random.nextGaussian() * 0.05);
             }
         } else {
-            this.minecraft.particleEngine.add(new FireworkParticles.Starter(this, d, e, f, g, h, i, this.minecraft.particleEngine, list));
+            this.minecraft.particleEngine.add(new FireworkParticles.Starter(this, x, y, z, xd, yd, zd, this.minecraft.particleEngine, explosions));
         }
     }
 
     @Override
-    public void sendPacketToServer(Packet<?> packet) {
+    public void sendPacketToServer(final Packet<?> packet) {
         this.connection.send(packet);
     }
 
@@ -631,6 +667,11 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
+    public EnvironmentAttributeSystem environmentAttributes() {
+        return this.environmentAttributes;
+    }
+
+    @Override
     public LevelTickAccess<Block> getBlockTicks() {
         return BlackholeTickAccess.emptyLevelList();
     }
@@ -645,12 +686,12 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public @Nullable MapItemSavedData getMapData(MapId mapId) {
-        return this.mapData.get(mapId);
+    public @Nullable MapItemSavedData getMapData(final MapId id) {
+        return this.mapData.get(id);
     }
 
-    public void overrideMapData(MapId mapId, MapItemSavedData mapItemSavedData) {
-        this.mapData.put(mapId, mapItemSavedData);
+    public void overrideMapData(final MapId id, final MapItemSavedData data) {
+        this.mapData.put(id, data);
     }
 
     @Override
@@ -659,103 +700,135 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
-        this.levelRenderer.blockChanged(this, blockPos, blockState, blockState2, i);
+    public void sendBlockUpdated(final BlockPos pos, final BlockState old, final BlockState current, final int updateFlags) {
+        this.levelRenderer.blockChanged(this, pos, old, current, updateFlags);
     }
 
     @Override
-    public void setBlocksDirty(BlockPos blockPos, BlockState blockState, BlockState blockState2) {
-        this.levelRenderer.setBlockDirty(blockPos, blockState, blockState2);
+    public void setBlocksDirty(final BlockPos pos, final BlockState oldState, final BlockState newState) {
+        this.levelRenderer.setBlockDirty(pos, oldState, newState);
     }
 
-    public void setSectionDirtyWithNeighbors(int i, int j, int k) {
-        this.levelRenderer.setSectionDirtyWithNeighbors(i, j, k);
+    public void setSectionDirtyWithNeighbors(final int chunkX, final int chunkY, final int chunkZ) {
+        this.levelRenderer.setSectionDirtyWithNeighbors(chunkX, chunkY, chunkZ);
     }
 
-    public void setSectionRangeDirty(int i, int j, int k, int l, int m, int n) {
-        this.levelRenderer.setSectionRangeDirty(i, j, k, l, m, n);
-    }
-
-    @Override
-    public void destroyBlockProgress(int i, BlockPos blockPos, int j) {
-        this.levelRenderer.destroyBlockProgress(i, blockPos, j);
+    public void setSectionRangeDirty(
+        final int minSectionX, final int minSectionY, final int minSectionZ, final int maxSectionX, final int maxSectionY, final int maxSectionZ
+    ) {
+        this.levelRenderer.setSectionRangeDirty(minSectionX, minSectionY, minSectionZ, maxSectionX, maxSectionY, maxSectionZ);
     }
 
     @Override
-    public void globalLevelEvent(int i, BlockPos blockPos, int j) {
-        this.levelEventHandler.globalLevelEvent(i, blockPos, j);
+    public void destroyBlockProgress(final int id, final BlockPos blockPos, final int progress) {
+        this.levelRenderer.destroyBlockProgress(id, blockPos, progress);
     }
 
     @Override
-    public void levelEvent(@Nullable Entity entity, int i, BlockPos blockPos, int j) {
+    public void globalLevelEvent(final int type, final BlockPos pos, final int data) {
+        this.levelEventHandler.globalLevelEvent(type, pos, data);
+    }
+
+    @Override
+    public void levelEvent(final @Nullable Entity source, final int type, final BlockPos pos, final int data) {
         try {
-            this.levelEventHandler.levelEvent(i, blockPos, j);
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Playing level event");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Level event being played");
-            crashReportCategory.setDetail("Block coordinates", CrashReportCategory.formatLocation(this, blockPos));
-            crashReportCategory.setDetail("Event source", entity);
-            crashReportCategory.setDetail("Event type", i);
-            crashReportCategory.setDetail("Event data", j);
-            throw new ReportedException(crashReport);
+            this.levelEventHandler.levelEvent(type, pos, data);
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Playing level event");
+            CrashReportCategory category = report.addCategory("Level event being played");
+            category.setDetail("Block coordinates", CrashReportCategory.formatLocation(this, pos));
+            category.setDetail("Event source", source);
+            category.setDetail("Event type", type);
+            category.setDetail("Event data", data);
+            throw new ReportedException(report);
         }
     }
 
     @Override
-    public void addParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-        this.doAddParticle(particleOptions, particleOptions.getType().getOverrideLimiter(), false, d, e, f, g, h, i);
+    public void addParticle(final ParticleOptions particle, final double x, final double y, final double z, final double xd, final double yd, final double zd) {
+        this.doAddParticle(particle, particle.getType().getOverrideLimiter(), false, x, y, z, xd, yd, zd);
     }
 
     @Override
-    public void addParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
-        this.doAddParticle(particleOptions, particleOptions.getType().getOverrideLimiter() || bl, bl2, d, e, f, g, h, i);
+    public void addParticle(
+        final ParticleOptions particle,
+        final boolean overrideLimiter,
+        final boolean alwaysShow,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd
+    ) {
+        this.doAddParticle(particle, particle.getType().getOverrideLimiter() || overrideLimiter, alwaysShow, x, y, z, xd, yd, zd);
     }
 
     @Override
-    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, double d, double e, double f, double g, double h, double i) {
-        this.doAddParticle(particleOptions, false, true, d, e, f, g, h, i);
+    public void addAlwaysVisibleParticle(
+        final ParticleOptions particle, final double x, final double y, final double z, final double xd, final double yd, final double zd
+    ) {
+        this.doAddParticle(particle, false, true, x, y, z, xd, yd, zd);
     }
 
     @Override
-    public void addAlwaysVisibleParticle(ParticleOptions particleOptions, boolean bl, double d, double e, double f, double g, double h, double i) {
-        this.doAddParticle(particleOptions, particleOptions.getType().getOverrideLimiter() || bl, true, d, e, f, g, h, i);
+    public void addAlwaysVisibleParticle(
+        final ParticleOptions particle,
+        final boolean overrideLimiter,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd
+    ) {
+        this.doAddParticle(particle, particle.getType().getOverrideLimiter() || overrideLimiter, true, x, y, z, xd, yd, zd);
     }
 
-    private void doAddParticle(ParticleOptions particleOptions, boolean bl, boolean bl2, double d, double e, double f, double g, double h, double i) {
+    private void doAddParticle(
+        final ParticleOptions particle,
+        final boolean overrideLimiter,
+        final boolean alwaysShowParticles,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd
+    ) {
         try {
             Camera camera = this.minecraft.gameRenderer.getMainCamera();
-            ParticleStatus particleStatus = this.calculateParticleLevel(bl2);
-            if (bl) {
-                this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
-            } else if (!(camera.position().distanceToSqr(d, e, f) > 1024.0)) {
-                if (particleStatus != ParticleStatus.MINIMAL) {
-                    this.minecraft.particleEngine.createParticle(particleOptions, d, e, f, g, h, i);
+            ParticleStatus particleLevel = this.calculateParticleLevel(alwaysShowParticles);
+            if (overrideLimiter) {
+                this.minecraft.particleEngine.createParticle(particle, x, y, z, xd, yd, zd);
+            } else if (!(camera.position().distanceToSqr(x, y, z) > 1024.0)) {
+                if (particleLevel != ParticleStatus.MINIMAL) {
+                    this.minecraft.particleEngine.createParticle(particle, x, y, z, xd, yd, zd);
                 }
             }
-        } catch (Throwable throwable) {
-            CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while adding particle");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
-            crashReportCategory.setDetail("ID", BuiltInRegistries.PARTICLE_TYPE.getKey(particleOptions.getType()));
-            crashReportCategory.setDetail(
-                "Parameters",
-                () -> ParticleTypes.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), particleOptions).toString()
+        } catch (Throwable t) {
+            CrashReport report = CrashReport.forThrowable(t, "Exception while adding particle");
+            CrashReportCategory category = report.addCategory("Particle being added");
+            category.setDetail("ID", BuiltInRegistries.PARTICLE_TYPE.getKey(particle.getType()));
+            category.setDetail(
+                "Parameters", () -> ParticleTypes.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), particle).toString()
             );
-            crashReportCategory.setDetail("Position", () -> CrashReportCategory.formatLocation(this, d, e, f));
-            throw new ReportedException(crashReport);
+            category.setDetail("Position", () -> CrashReportCategory.formatLocation(this, x, y, z));
+            throw new ReportedException(report);
         }
     }
 
-    private ParticleStatus calculateParticleLevel(boolean bl) {
-        ParticleStatus particleStatus = this.minecraft.options.particles().get();
-        if (bl && particleStatus == ParticleStatus.MINIMAL && this.random.nextInt(10) == 0) {
-            particleStatus = ParticleStatus.DECREASED;
+    private ParticleStatus calculateParticleLevel(final boolean alwaysShowParticles) {
+        ParticleStatus particleLevel = this.minecraft.options.particles().get();
+        if (alwaysShowParticles && particleLevel == ParticleStatus.MINIMAL && this.random.nextInt(10) == 0) {
+            particleLevel = ParticleStatus.DECREASED;
         }
 
-        if (particleStatus == ParticleStatus.DECREASED && this.random.nextInt(3) == 0) {
-            particleStatus = ParticleStatus.MINIMAL;
+        if (particleLevel == ParticleStatus.DECREASED && this.random.nextInt(3) == 0) {
+            particleLevel = ParticleStatus.MINIMAL;
         }
 
-        return particleStatus;
+        return particleLevel;
     }
 
     @Override
@@ -768,144 +841,66 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public Holder<Biome> getUncachedNoiseBiome(int i, int j, int k) {
+    public Holder<Biome> getUncachedNoiseBiome(final int quartX, final int quartY, final int quartZ) {
         return this.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
     }
 
-    public float getSkyDarken(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.2F);
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        h = 1.0F - h;
-        h *= 1.0F - this.getRainLevel(f) * 5.0F / 16.0F;
-        h *= 1.0F - this.getThunderLevel(f) * 5.0F / 16.0F;
-        return h * 0.8F + 0.2F;
-    }
-
-    public int getSkyColor(Camera camera, float f) {
-        float g = this.getTimeOfDay(f);
-        int i = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, f);
-        float h = Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        i = ARGB.scaleRGB(i, h);
-        float j = this.getRainLevel(f);
-        if (j > 0.0F) {
-            float k = 0.6F;
-            float l = j * 0.75F;
-            int m = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
-            i = ARGB.srgbLerp(l, i, m);
-        }
-
-        float n = this.getThunderLevel(f);
-        if (n > 0.0F) {
-            float o = 0.2F;
-            float p = n * 0.75F;
-            int q = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
-            i = ARGB.srgbLerp(p, i, q);
-        }
-
-        int r = this.getSkyFlashTime();
-        if (r > 0) {
-            float s = Math.min(r - f, 1.0F);
-            s *= 0.45F;
-            i = ARGB.srgbLerp(s, i, ARGB.color(204, 204, 255));
-        }
-
-        return i;
-    }
-
-    public int getCloudColor(float f, Camera camera) {
-        int i = camera.attributeProbe().getValue(EnvironmentAttributes.CLOUD_COLOR, f);
-        float g = this.getRainLevel(f);
-        if (g > 0.0F) {
-            int j = ARGB.scaleRGB(ARGB.greyscale(i), 0.6F);
-            i = ARGB.srgbLerp(g * 0.95F, i, j);
-        }
-
-        float h = this.getTimeOfDay(f);
-        float k = Mth.cos(h * (float) (Math.PI * 2)) * 2.0F + 0.5F;
-        k = Mth.clamp(k, 0.0F, 1.0F);
-        i = ARGB.multiply(i, ARGB.colorFromFloat(1.0F, k * 0.9F + 0.1F, k * 0.9F + 0.1F, k * 0.85F + 0.15F));
-        float l = this.getThunderLevel(f);
-        if (l > 0.0F) {
-            int m = ARGB.scaleRGB(ARGB.greyscale(i), 0.2F);
-            i = ARGB.srgbLerp(l * 0.95F, i, m);
-        }
-
-        return i;
-    }
-
-    public float getStarBrightness(float f) {
-        float g = this.getTimeOfDay(f);
-        float h = 1.0F - (Mth.cos(g * (float) (Math.PI * 2)) * 2.0F + 0.25F);
-        h = Mth.clamp(h, 0.0F, 1.0F);
-        return h * h * 0.5F;
-    }
-
-    public int getSkyFlashTime() {
+    private int getSkyFlashTime() {
         return this.minecraft.options.hideLightningFlash().get() ? 0 : this.skyFlashTime;
     }
 
     @Override
-    public void setSkyFlashTime(int i) {
-        this.skyFlashTime = i;
+    public void setSkyFlashTime(final int skyFlashTime) {
+        this.skyFlashTime = skyFlashTime;
     }
 
     @Override
-    public float getShade(Direction direction, boolean bl) {
-        boolean bl2 = this.effects().constantAmbientLight();
-        if (!bl) {
-            return bl2 ? 0.9F : 1.0F;
+    public float getShade(final Direction direction, final boolean shade) {
+        DimensionType.CardinalLightType type = this.dimensionType().cardinalLightType();
+        if (!shade) {
+            return type == DimensionType.CardinalLightType.NETHER ? 0.9F : 1.0F;
         }
 
-        switch (direction) {
-            case DOWN:
-                return bl2 ? 0.9F : 0.5F;
-            case UP:
-                return bl2 ? 0.9F : 1.0F;
-            case NORTH:
-            case SOUTH:
-                return 0.8F;
-            case WEST:
-            case EAST:
-                return 0.6F;
-            default:
-                return 1.0F;
-        }
+        return switch (direction) {
+            case DOWN -> type == DimensionType.CardinalLightType.NETHER ? 0.9F : 0.5F;
+            case UP -> type == DimensionType.CardinalLightType.NETHER ? 0.9F : 1.0F;
+            case NORTH, SOUTH -> 0.8F;
+            case WEST, EAST -> 0.6F;
+        };
     }
 
     @Override
-    public int getBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
-        BlockTintCache blockTintCache = this.tintCaches.get(colorResolver);
-        return blockTintCache.getColor(blockPos);
+    public int getBlockTint(final BlockPos pos, final ColorResolver resolver) {
+        BlockTintCache cache = this.tintCaches.get(resolver);
+        return cache.getColor(pos);
     }
 
-    public int calculateBlockTint(BlockPos blockPos, ColorResolver colorResolver) {
-        int i = Minecraft.getInstance().options.biomeBlendRadius().get();
-        if (i == 0) {
-            return colorResolver.getColor(this.getBiome(blockPos).value(), blockPos.getX(), blockPos.getZ());
+    public int calculateBlockTint(final BlockPos pos, final ColorResolver colorResolver) {
+        int dist = Minecraft.getInstance().options.biomeBlendRadius().get();
+        if (dist == 0) {
+            return colorResolver.getColor(this.getBiome(pos).value(), pos.getX(), pos.getZ());
         }
 
-        int j = (i * 2 + 1) * (i * 2 + 1);
-        int k = 0;
-        int l = 0;
-        int m = 0;
-        Cursor3D cursor3D = new Cursor3D(blockPos.getX() - i, blockPos.getY(), blockPos.getZ() - i, blockPos.getX() + i, blockPos.getY(), blockPos.getZ() + i);
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        int count = (dist * 2 + 1) * (dist * 2 + 1);
+        int totalRed = 0;
+        int totalGreen = 0;
+        int totalBlue = 0;
+        Cursor3D cursor = new Cursor3D(pos.getX() - dist, pos.getY(), pos.getZ() - dist, pos.getX() + dist, pos.getY(), pos.getZ() + dist);
+        BlockPos.MutableBlockPos nextPos = new BlockPos.MutableBlockPos();
 
-        while (cursor3D.advance()) {
-            mutableBlockPos.set(cursor3D.nextX(), cursor3D.nextY(), cursor3D.nextZ());
-            int n = colorResolver.getColor(this.getBiome(mutableBlockPos).value(), mutableBlockPos.getX(), mutableBlockPos.getZ());
-            k += (n & 0xFF0000) >> 16;
-            l += (n & 0xFF00) >> 8;
-            m += n & 0xFF;
+        while (cursor.advance()) {
+            nextPos.set(cursor.nextX(), cursor.nextY(), cursor.nextZ());
+            int color = colorResolver.getColor(this.getBiome(nextPos).value(), nextPos.getX(), nextPos.getZ());
+            totalRed += (color & 0xFF0000) >> 16;
+            totalGreen += (color & 0xFF00) >> 8;
+            totalBlue += color & 0xFF;
         }
 
-        return (k / j & 0xFF) << 16 | (l / j & 0xFF) << 8 | m / j & 0xFF;
+        return (totalRed / count & 0xFF) << 16 | (totalGreen / count & 0xFF) << 8 | totalBlue / count & 0xFF;
     }
 
     @Override
-    public void setRespawnData(LevelData.RespawnData respawnData) {
+    public void setRespawnData(final LevelData.RespawnData respawnData) {
         this.levelData.setSpawn(this.getWorldBorderAdjustedRespawnData(respawnData));
     }
 
@@ -924,15 +919,15 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public void gameEvent(Holder<GameEvent> holder, Vec3 vec3, GameEvent.Context context) {
+    public void gameEvent(final Holder<GameEvent> gameEvent, final Vec3 pos, final GameEvent.Context context) {
     }
 
     protected Map<MapId, MapItemSavedData> getAllMapData() {
         return ImmutableMap.copyOf(this.mapData);
     }
 
-    protected void addMapData(Map<MapId, MapItemSavedData> map) {
-        this.mapData.putAll(map);
+    protected void addMapData(final Map<MapId, MapItemSavedData> mapData) {
+        this.mapData.putAll(mapData);
     }
 
     @Override
@@ -946,41 +941,33 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public void addDestroyBlockEffect(BlockPos blockPos, BlockState blockState) {
+    public void addDestroyBlockEffect(final BlockPos pos, final BlockState blockState) {
         if (!blockState.isAir() && blockState.shouldSpawnTerrainParticles()) {
-            VoxelShape voxelShape = blockState.getShape(this, blockPos);
-            double d = 0.25;
-            voxelShape.forAllBoxes(
-                (dx, e, f, g, h, i) -> {
-                    double j = Math.min(1.0, g - dx);
-                    double k = Math.min(1.0, h - e);
-                    double l = Math.min(1.0, i - f);
-                    int m = Math.max(2, Mth.ceil(j / 0.25));
-                    int n = Math.max(2, Mth.ceil(k / 0.25));
-                    int o = Math.max(2, Mth.ceil(l / 0.25));
+            VoxelShape shape = blockState.getShape(this, pos);
+            double density = 0.25;
+            shape.forAllBoxes(
+                (x1, y1, z1, x2, y2, z2) -> {
+                    double widthX = Math.min(1.0, x2 - x1);
+                    double widthY = Math.min(1.0, y2 - y1);
+                    double widthZ = Math.min(1.0, z2 - z1);
+                    int countX = Math.max(2, Mth.ceil(widthX / 0.25));
+                    int countY = Math.max(2, Mth.ceil(widthY / 0.25));
+                    int countZ = Math.max(2, Mth.ceil(widthZ / 0.25));
 
-                    for (int p = 0; p < m; p++) {
-                        for (int q = 0; q < n; q++) {
-                            for (int r = 0; r < o; r++) {
-                                double s = (p + 0.5) / m;
-                                double t = (q + 0.5) / n;
-                                double u = (r + 0.5) / o;
-                                double v = s * j + dx;
-                                double w = t * k + e;
-                                double x = u * l + f;
+                    for (int xx = 0; xx < countX; xx++) {
+                        for (int yy = 0; yy < countY; yy++) {
+                            for (int zz = 0; zz < countZ; zz++) {
+                                double relX = (xx + 0.5) / countX;
+                                double relY = (yy + 0.5) / countY;
+                                double relZ = (zz + 0.5) / countZ;
+                                double x = relX * widthX + x1;
+                                double y = relY * widthY + y1;
+                                double z = relZ * widthZ + z1;
                                 this.minecraft
                                     .particleEngine
                                     .add(
                                         new TerrainParticle(
-                                            this,
-                                            blockPos.getX() + v,
-                                            blockPos.getY() + w,
-                                            blockPos.getZ() + x,
-                                            s - 0.5,
-                                            t - 0.5,
-                                            u - 0.5,
-                                            blockState,
-                                            blockPos
+                                            this, pos.getX() + x, pos.getY() + y, pos.getZ() + z, relX - 0.5, relY - 0.5, relZ - 0.5, blockState, pos
                                         )
                                     );
                             }
@@ -991,47 +978,47 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
     }
 
-    public void addBreakingBlockEffect(BlockPos blockPos, Direction direction) {
-        BlockState blockState = this.getBlockState(blockPos);
+    public void addBreakingBlockEffect(final BlockPos pos, final Direction direction) {
+        BlockState blockState = this.getBlockState(pos);
         if (blockState.getRenderShape() != RenderShape.INVISIBLE && blockState.shouldSpawnTerrainParticles()) {
-            int i = blockPos.getX();
-            int j = blockPos.getY();
-            int k = blockPos.getZ();
-            float f = 0.1F;
-            AABB aABB = blockState.getShape(this, blockPos).bounds();
-            double d = i + this.random.nextDouble() * (aABB.maxX - aABB.minX - 0.2F) + 0.1F + aABB.minX;
-            double e = j + this.random.nextDouble() * (aABB.maxY - aABB.minY - 0.2F) + 0.1F + aABB.minY;
-            double g = k + this.random.nextDouble() * (aABB.maxZ - aABB.minZ - 0.2F) + 0.1F + aABB.minZ;
+            int x = pos.getX();
+            int y = pos.getY();
+            int z = pos.getZ();
+            float r = 0.1F;
+            AABB shape = blockState.getShape(this, pos).bounds();
+            double xp = x + this.random.nextDouble() * (shape.maxX - shape.minX - 0.2F) + 0.1F + shape.minX;
+            double yp = y + this.random.nextDouble() * (shape.maxY - shape.minY - 0.2F) + 0.1F + shape.minY;
+            double zp = z + this.random.nextDouble() * (shape.maxZ - shape.minZ - 0.2F) + 0.1F + shape.minZ;
             if (direction == Direction.DOWN) {
-                e = j + aABB.minY - 0.1F;
+                yp = y + shape.minY - 0.1F;
             }
 
             if (direction == Direction.UP) {
-                e = j + aABB.maxY + 0.1F;
+                yp = y + shape.maxY + 0.1F;
             }
 
             if (direction == Direction.NORTH) {
-                g = k + aABB.minZ - 0.1F;
+                zp = z + shape.minZ - 0.1F;
             }
 
             if (direction == Direction.SOUTH) {
-                g = k + aABB.maxZ + 0.1F;
+                zp = z + shape.maxZ + 0.1F;
             }
 
             if (direction == Direction.WEST) {
-                d = i + aABB.minX - 0.1F;
+                xp = x + shape.minX - 0.1F;
             }
 
             if (direction == Direction.EAST) {
-                d = i + aABB.maxX + 0.1F;
+                xp = x + shape.maxX + 0.1F;
             }
 
-            this.minecraft.particleEngine.add(new TerrainParticle(this, d, e, g, 0.0, 0.0, 0.0, blockState, blockPos).setPower(0.2F).scale(0.6F));
+            this.minecraft.particleEngine.add(new TerrainParticle(this, xp, yp, zp, 0.0, 0.0, 0.0, blockState, pos).setPower(0.2F).scale(0.6F));
         }
     }
 
-    public void setServerSimulationDistance(int i) {
-        this.serverSimulationDistance = i;
+    public void setServerSimulationDistance(final int serverSimulationDistance) {
+        this.serverSimulationDistance = serverSimulationDistance;
     }
 
     public int getServerSimulationDistance() {
@@ -1055,19 +1042,19 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
 
     @Override
     public void explode(
-        @Nullable Entity entity,
-        @Nullable DamageSource damageSource,
-        @Nullable ExplosionDamageCalculator explosionDamageCalculator,
-        double d,
-        double e,
-        double f,
-        float g,
-        boolean bl,
-        Level.ExplosionInteraction explosionInteraction,
-        ParticleOptions particleOptions,
-        ParticleOptions particleOptions2,
-        WeightedList<ExplosionParticleInfo> weightedList,
-        Holder<SoundEvent> holder
+        final @Nullable Entity source,
+        final @Nullable DamageSource damageSource,
+        final @Nullable ExplosionDamageCalculator damageCalculator,
+        final double x,
+        final double y,
+        final double z,
+        final float r,
+        final boolean fire,
+        final Level.ExplosionInteraction interactionType,
+        final ParticleOptions smallExplosionParticles,
+        final ParticleOptions largeExplosionParticles,
+        final WeightedList<ExplosionParticleInfo> secondaryParticles,
+        final Holder<SoundEvent> explosionSound
     ) {
     }
 
@@ -1077,17 +1064,17 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public int getClientLeafTintColor(BlockPos blockPos) {
-        return Minecraft.getInstance().getBlockColors().getColor(this.getBlockState(blockPos), this, blockPos, 0);
+    public int getClientLeafTintColor(final BlockPos pos) {
+        return Minecraft.getInstance().getBlockColors().getColor(this.getBlockState(pos), this, pos, 0);
     }
 
     @Override
-    public void registerForCleaning(CacheSlot<ClientLevel, ?> cacheSlot) {
-        this.connection.registerForCleaning(cacheSlot);
+    public void registerForCleaning(final CacheSlot<ClientLevel, ?> slot) {
+        this.connection.registerForCleaning(slot);
     }
 
-    public void trackExplosionEffects(Vec3 vec3, float f, int i, WeightedList<ExplosionParticleInfo> weightedList) {
-        this.explosionTracker.track(vec3, f, i, weightedList);
+    public void trackExplosionEffects(final Vec3 center, final float radius, final int blockCount, final WeightedList<ExplosionParticleInfo> blockParticles) {
+        this.explosionTracker.track(center, radius, blockCount, blockParticles);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1101,10 +1088,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         private Difficulty difficulty;
         private boolean difficultyLocked;
 
-        public ClientLevelData(Difficulty difficulty, boolean bl, boolean bl2) {
+        public ClientLevelData(final Difficulty difficulty, final boolean hardcore, final boolean isFlat) {
             this.difficulty = difficulty;
-            this.hardcore = bl;
-            this.isFlat = bl2;
+            this.hardcore = hardcore;
+            this.isFlat = isFlat;
         }
 
         @Override
@@ -1122,16 +1109,16 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             return this.dayTime;
         }
 
-        public void setGameTime(long l) {
-            this.gameTime = l;
+        public void setGameTime(final long time) {
+            this.gameTime = time;
         }
 
-        public void setDayTime(long l) {
-            this.dayTime = l;
+        public void setDayTime(final long time) {
+            this.dayTime = time;
         }
 
         @Override
-        public void setSpawn(LevelData.RespawnData respawnData) {
+        public void setSpawn(final LevelData.RespawnData respawnData) {
             this.respawnData = respawnData;
         }
 
@@ -1146,8 +1133,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
 
         @Override
-        public void setRaining(boolean bl) {
-            this.raining = bl;
+        public void setRaining(final boolean raining) {
+            this.raining = raining;
         }
 
         @Override
@@ -1166,20 +1153,20 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         }
 
         @Override
-        public void fillCrashReportCategory(CrashReportCategory crashReportCategory, LevelHeightAccessor levelHeightAccessor) {
-            WritableLevelData.super.fillCrashReportCategory(crashReportCategory, levelHeightAccessor);
+        public void fillCrashReportCategory(final CrashReportCategory category, final LevelHeightAccessor levelHeightAccessor) {
+            WritableLevelData.super.fillCrashReportCategory(category, levelHeightAccessor);
         }
 
-        public void setDifficulty(Difficulty difficulty) {
+        public void setDifficulty(final Difficulty difficulty) {
             this.difficulty = difficulty;
         }
 
-        public void setDifficultyLocked(boolean bl) {
-            this.difficultyLocked = bl;
+        public void setDifficultyLocked(final boolean locked) {
+            this.difficultyLocked = locked;
         }
 
-        public double getHorizonHeight(LevelHeightAccessor levelHeightAccessor) {
-            return this.isFlat ? levelHeightAccessor.getMinY() : 63.0;
+        public double getHorizonHeight(final LevelHeightAccessor level) {
+            return this.isFlat ? level.getMinY() : 63.0;
         }
 
         public float voidDarknessOnsetRange() {
@@ -1188,47 +1175,47 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Environment(EnvType.CLIENT)
-    final class EntityCallbacks implements LevelCallback<Entity> {
-        public void onCreated(Entity entity) {
+    private final class EntityCallbacks implements LevelCallback<Entity> {
+        public void onCreated(final Entity entity) {
         }
 
-        public void onDestroyed(Entity entity) {
+        public void onDestroyed(final Entity entity) {
         }
 
-        public void onTickingStart(Entity entity) {
+        public void onTickingStart(final Entity entity) {
             ClientLevel.this.tickingEntities.add(entity);
         }
 
-        public void onTickingEnd(Entity entity) {
+        public void onTickingEnd(final Entity entity) {
             ClientLevel.this.tickingEntities.remove(entity);
         }
 
-        public void onTrackingStart(Entity entity) {
+        public void onTrackingStart(final Entity entity) {
             switch (entity) {
-                case AbstractClientPlayer abstractClientPlayer:
-                    ClientLevel.this.players.add(abstractClientPlayer);
+                case AbstractClientPlayer player:
+                    ClientLevel.this.players.add(player);
                     break;
-                case EnderDragon enderDragon:
-                    ClientLevel.this.dragonParts.addAll(Arrays.asList(enderDragon.getSubEntities()));
+                case EnderDragon dragon:
+                    ClientLevel.this.dragonParts.addAll(Arrays.asList(dragon.getSubEntities()));
                     break;
                 default:
             }
         }
 
-        public void onTrackingEnd(Entity entity) {
+        public void onTrackingEnd(final Entity entity) {
             entity.unRide();
             switch (entity) {
-                case AbstractClientPlayer abstractClientPlayer:
-                    ClientLevel.this.players.remove(abstractClientPlayer);
+                case AbstractClientPlayer player:
+                    ClientLevel.this.players.remove(player);
                     break;
-                case EnderDragon enderDragon:
-                    ClientLevel.this.dragonParts.removeAll(Arrays.asList(enderDragon.getSubEntities()));
+                case EnderDragon dragon:
+                    ClientLevel.this.dragonParts.removeAll(Arrays.asList(dragon.getSubEntities()));
                     break;
                 default:
             }
         }
 
-        public void onSectionChange(Entity entity) {
+        public void onSectionChange(final Entity entity) {
         }
     }
 }

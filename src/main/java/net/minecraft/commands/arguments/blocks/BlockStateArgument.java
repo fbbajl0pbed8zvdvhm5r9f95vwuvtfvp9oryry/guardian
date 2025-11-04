@@ -19,26 +19,26 @@ public class BlockStateArgument implements ArgumentType<BlockInput> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "foo{bar=baz}");
     private final HolderLookup<Block> blocks;
 
-    public BlockStateArgument(CommandBuildContext commandBuildContext) {
-        this.blocks = commandBuildContext.lookupOrThrow(Registries.BLOCK);
+    public BlockStateArgument(final CommandBuildContext context) {
+        this.blocks = context.lookupOrThrow(Registries.BLOCK);
     }
 
-    public static BlockStateArgument block(CommandBuildContext commandBuildContext) {
-        return new BlockStateArgument(commandBuildContext);
+    public static BlockStateArgument block(final CommandBuildContext context) {
+        return new BlockStateArgument(context);
     }
 
-    public BlockInput parse(StringReader stringReader) throws CommandSyntaxException {
-        BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(this.blocks, stringReader, true);
-        return new BlockInput(blockResult.blockState(), blockResult.properties().keySet(), blockResult.nbt());
+    public BlockInput parse(final StringReader reader) throws CommandSyntaxException {
+        BlockStateParser.BlockResult result = BlockStateParser.parseForBlock(this.blocks, reader, true);
+        return new BlockInput(result.blockState(), result.properties().keySet(), result.nbt());
     }
 
-    public static BlockInput getBlock(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, BlockInput.class);
+    public static BlockInput getBlock(final CommandContext<CommandSourceStack> context, final String name) {
+        return context.getArgument(name, BlockInput.class);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return BlockStateParser.fillSuggestions(this.blocks, suggestionsBuilder, false, true);
+    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> context, final SuggestionsBuilder builder) {
+        return BlockStateParser.fillSuggestions(this.blocks, builder, false, true);
     }
 
     @Override

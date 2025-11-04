@@ -21,7 +21,7 @@ public record ServerboundMoveVehiclePacket(Vec3 position, float yRot, float xRot
         ServerboundMoveVehiclePacket::new
     );
 
-    public static ServerboundMoveVehiclePacket fromEntity(Entity entity) {
+    public static ServerboundMoveVehiclePacket fromEntity(final Entity entity) {
         return entity.isInterpolating()
             ? new ServerboundMoveVehiclePacket(
                 entity.getInterpolation().position(), entity.getInterpolation().yRot(), entity.getInterpolation().xRot(), entity.onGround()
@@ -34,8 +34,8 @@ public record ServerboundMoveVehiclePacket(Vec3 position, float yRot, float xRot
         return GamePacketTypes.SERVERBOUND_MOVE_VEHICLE;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleMoveVehicle(this);
+    public void handle(final ServerGamePacketListener listener) {
+        listener.handleMoveVehicle(this);
     }
 }
 

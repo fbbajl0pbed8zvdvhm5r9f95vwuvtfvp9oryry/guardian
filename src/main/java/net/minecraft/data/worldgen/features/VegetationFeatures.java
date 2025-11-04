@@ -113,78 +113,76 @@ public class VegetationFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> MANGROVE_VEGETATION = FeatureUtils.createKey("mangrove_vegetation");
     private static final float FALLEN_TREE_ONE_IN_CHANCE = 80.0F;
 
-    private static RandomPatchConfiguration grassPatch(BlockStateProvider blockStateProvider, int i) {
-        return FeatureUtils.simpleRandomPatchConfiguration(
-            i, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(blockStateProvider))
-        );
+    private static RandomPatchConfiguration grassPatch(final BlockStateProvider provider, final int tries) {
+        return FeatureUtils.simpleRandomPatchConfiguration(tries, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(provider)));
     }
 
-    public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> bootstrapContext) {
-        HolderGetter<ConfiguredFeature<?, ?>> holderGetter = bootstrapContext.lookup(Registries.CONFIGURED_FEATURE);
-        Holder<ConfiguredFeature<?, ?>> holder = holderGetter.getOrThrow(TreeFeatures.HUGE_BROWN_MUSHROOM);
-        Holder<ConfiguredFeature<?, ?>> holder2 = holderGetter.getOrThrow(TreeFeatures.HUGE_RED_MUSHROOM);
-        Holder<ConfiguredFeature<?, ?>> holder3 = holderGetter.getOrThrow(TreeFeatures.FANCY_OAK_BEES_005);
-        Holder<ConfiguredFeature<?, ?>> holder4 = holderGetter.getOrThrow(TreeFeatures.OAK_BEES_005);
-        Holder<ConfiguredFeature<?, ?>> holder5 = holderGetter.getOrThrow(PATCH_GRASS_JUNGLE);
-        HolderGetter<PlacedFeature> holderGetter2 = bootstrapContext.lookup(Registries.PLACED_FEATURE);
-        Holder<PlacedFeature> holder6 = holderGetter2.getOrThrow(TreePlacements.PALE_OAK_CHECKED);
-        Holder<PlacedFeature> holder7 = holderGetter2.getOrThrow(TreePlacements.PALE_OAK_CREAKING_CHECKED);
-        Holder<PlacedFeature> holder8 = holderGetter2.getOrThrow(TreePlacements.FANCY_OAK_CHECKED);
-        Holder<PlacedFeature> holder9 = holderGetter2.getOrThrow(TreePlacements.BIRCH_BEES_002);
-        Holder<PlacedFeature> holder10 = holderGetter2.getOrThrow(TreePlacements.FANCY_OAK_BEES_002);
-        Holder<PlacedFeature> holder11 = holderGetter2.getOrThrow(TreePlacements.FANCY_OAK_BEES);
-        Holder<PlacedFeature> holder12 = holderGetter2.getOrThrow(TreePlacements.PINE_CHECKED);
-        Holder<PlacedFeature> holder13 = holderGetter2.getOrThrow(TreePlacements.SPRUCE_CHECKED);
-        Holder<PlacedFeature> holder14 = holderGetter2.getOrThrow(TreePlacements.PINE_ON_SNOW);
-        Holder<PlacedFeature> holder15 = holderGetter2.getOrThrow(TreePlacements.ACACIA_CHECKED);
-        Holder<PlacedFeature> holder16 = holderGetter2.getOrThrow(TreePlacements.SUPER_BIRCH_BEES_0002);
-        Holder<PlacedFeature> holder17 = holderGetter2.getOrThrow(TreePlacements.BIRCH_BEES_0002_PLACED);
-        Holder<PlacedFeature> holder18 = holderGetter2.getOrThrow(TreePlacements.BIRCH_BEES_0002_LEAF_LITTER);
-        Holder<PlacedFeature> holder19 = holderGetter2.getOrThrow(TreePlacements.FANCY_OAK_BEES_0002_LEAF_LITTER);
-        Holder<PlacedFeature> holder20 = holderGetter2.getOrThrow(TreePlacements.JUNGLE_BUSH);
-        Holder<PlacedFeature> holder21 = holderGetter2.getOrThrow(TreePlacements.MEGA_SPRUCE_CHECKED);
-        Holder<PlacedFeature> holder22 = holderGetter2.getOrThrow(TreePlacements.MEGA_PINE_CHECKED);
-        Holder<PlacedFeature> holder23 = holderGetter2.getOrThrow(TreePlacements.MEGA_JUNGLE_TREE_CHECKED);
-        Holder<PlacedFeature> holder24 = holderGetter2.getOrThrow(TreePlacements.TALL_MANGROVE_CHECKED);
-        Holder<PlacedFeature> holder25 = holderGetter2.getOrThrow(TreePlacements.OAK_CHECKED);
-        Holder<PlacedFeature> holder26 = holderGetter2.getOrThrow(TreePlacements.OAK_BEES_002);
-        Holder<PlacedFeature> holder27 = holderGetter2.getOrThrow(TreePlacements.SUPER_BIRCH_BEES);
-        Holder<PlacedFeature> holder28 = holderGetter2.getOrThrow(TreePlacements.SPRUCE_ON_SNOW);
-        Holder<PlacedFeature> holder29 = holderGetter2.getOrThrow(TreePlacements.OAK_BEES_0002_LEAF_LITTER);
-        Holder<PlacedFeature> holder30 = holderGetter2.getOrThrow(TreePlacements.JUNGLE_TREE_CHECKED);
-        Holder<PlacedFeature> holder31 = holderGetter2.getOrThrow(TreePlacements.MANGROVE_CHECKED);
-        Holder<PlacedFeature> holder32 = holderGetter2.getOrThrow(TreePlacements.OAK_LEAF_LITTER);
-        Holder<PlacedFeature> holder33 = holderGetter2.getOrThrow(TreePlacements.DARK_OAK_LEAF_LITTER);
-        Holder<PlacedFeature> holder34 = holderGetter2.getOrThrow(TreePlacements.BIRCH_LEAF_LITTER);
-        Holder<PlacedFeature> holder35 = holderGetter2.getOrThrow(TreePlacements.FANCY_OAK_LEAF_LITTER);
-        Holder<PlacedFeature> holder36 = holderGetter2.getOrThrow(TreePlacements.FALLEN_OAK_TREE);
-        Holder<PlacedFeature> holder37 = holderGetter2.getOrThrow(TreePlacements.FALLEN_BIRCH_TREE);
-        Holder<PlacedFeature> holder38 = holderGetter2.getOrThrow(TreePlacements.FALLEN_SUPER_BIRCH_TREE);
-        Holder<PlacedFeature> holder39 = holderGetter2.getOrThrow(TreePlacements.FALLEN_JUNGLE_TREE);
-        Holder<PlacedFeature> holder40 = holderGetter2.getOrThrow(TreePlacements.FALLEN_SPRUCE_TREE);
-        FeatureUtils.register(bootstrapContext, BAMBOO_NO_PODZOL, Feature.BAMBOO, new ProbabilityFeatureConfiguration(0.0F));
-        FeatureUtils.register(bootstrapContext, BAMBOO_SOME_PODZOL, Feature.BAMBOO, new ProbabilityFeatureConfiguration(0.2F));
-        FeatureUtils.register(bootstrapContext, VINES, Feature.VINES);
+    public static void bootstrap(final BootstrapContext<ConfiguredFeature<?, ?>> context) {
+        HolderGetter<ConfiguredFeature<?, ?>> configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE);
+        Holder<ConfiguredFeature<?, ?>> hugeBrownMushroom = configuredFeatures.getOrThrow(TreeFeatures.HUGE_BROWN_MUSHROOM);
+        Holder<ConfiguredFeature<?, ?>> hugeRedMushroom = configuredFeatures.getOrThrow(TreeFeatures.HUGE_RED_MUSHROOM);
+        Holder<ConfiguredFeature<?, ?>> fancyOakBees005 = configuredFeatures.getOrThrow(TreeFeatures.FANCY_OAK_BEES_005);
+        Holder<ConfiguredFeature<?, ?>> oakBees005 = configuredFeatures.getOrThrow(TreeFeatures.OAK_BEES_005);
+        Holder<ConfiguredFeature<?, ?>> patchGrassJungle = configuredFeatures.getOrThrow(PATCH_GRASS_JUNGLE);
+        HolderGetter<PlacedFeature> placedFeatures = context.lookup(Registries.PLACED_FEATURE);
+        Holder<PlacedFeature> paleOakChecked = placedFeatures.getOrThrow(TreePlacements.PALE_OAK_CHECKED);
+        Holder<PlacedFeature> paleOakCreakingChecked = placedFeatures.getOrThrow(TreePlacements.PALE_OAK_CREAKING_CHECKED);
+        Holder<PlacedFeature> fancyOakChecked = placedFeatures.getOrThrow(TreePlacements.FANCY_OAK_CHECKED);
+        Holder<PlacedFeature> birchBees002 = placedFeatures.getOrThrow(TreePlacements.BIRCH_BEES_002);
+        Holder<PlacedFeature> fancyOakBees002 = placedFeatures.getOrThrow(TreePlacements.FANCY_OAK_BEES_002);
+        Holder<PlacedFeature> fancyOakBees = placedFeatures.getOrThrow(TreePlacements.FANCY_OAK_BEES);
+        Holder<PlacedFeature> pineChecked = placedFeatures.getOrThrow(TreePlacements.PINE_CHECKED);
+        Holder<PlacedFeature> spruceChecked = placedFeatures.getOrThrow(TreePlacements.SPRUCE_CHECKED);
+        Holder<PlacedFeature> pineOnSnow = placedFeatures.getOrThrow(TreePlacements.PINE_ON_SNOW);
+        Holder<PlacedFeature> acaciaChecked = placedFeatures.getOrThrow(TreePlacements.ACACIA_CHECKED);
+        Holder<PlacedFeature> superBirchBees0002 = placedFeatures.getOrThrow(TreePlacements.SUPER_BIRCH_BEES_0002);
+        Holder<PlacedFeature> birchBees0002Placed = placedFeatures.getOrThrow(TreePlacements.BIRCH_BEES_0002_PLACED);
+        Holder<PlacedFeature> birchBees0002LeafLitter = placedFeatures.getOrThrow(TreePlacements.BIRCH_BEES_0002_LEAF_LITTER);
+        Holder<PlacedFeature> fancyOakBees0002LeafLitter = placedFeatures.getOrThrow(TreePlacements.FANCY_OAK_BEES_0002_LEAF_LITTER);
+        Holder<PlacedFeature> jungleBush = placedFeatures.getOrThrow(TreePlacements.JUNGLE_BUSH);
+        Holder<PlacedFeature> megaSpruceChecked = placedFeatures.getOrThrow(TreePlacements.MEGA_SPRUCE_CHECKED);
+        Holder<PlacedFeature> megaPineChecked = placedFeatures.getOrThrow(TreePlacements.MEGA_PINE_CHECKED);
+        Holder<PlacedFeature> megaJungleTreeChecked = placedFeatures.getOrThrow(TreePlacements.MEGA_JUNGLE_TREE_CHECKED);
+        Holder<PlacedFeature> tallMangroveChecked = placedFeatures.getOrThrow(TreePlacements.TALL_MANGROVE_CHECKED);
+        Holder<PlacedFeature> oakChecked = placedFeatures.getOrThrow(TreePlacements.OAK_CHECKED);
+        Holder<PlacedFeature> oakBees002 = placedFeatures.getOrThrow(TreePlacements.OAK_BEES_002);
+        Holder<PlacedFeature> superBirchBees = placedFeatures.getOrThrow(TreePlacements.SUPER_BIRCH_BEES);
+        Holder<PlacedFeature> spruceOnSnow = placedFeatures.getOrThrow(TreePlacements.SPRUCE_ON_SNOW);
+        Holder<PlacedFeature> oakBees0002LeafLitter = placedFeatures.getOrThrow(TreePlacements.OAK_BEES_0002_LEAF_LITTER);
+        Holder<PlacedFeature> jungleTreeChecked = placedFeatures.getOrThrow(TreePlacements.JUNGLE_TREE_CHECKED);
+        Holder<PlacedFeature> mangroveChecked = placedFeatures.getOrThrow(TreePlacements.MANGROVE_CHECKED);
+        Holder<PlacedFeature> oakLeafLitter = placedFeatures.getOrThrow(TreePlacements.OAK_LEAF_LITTER);
+        Holder<PlacedFeature> darkOakLeafLitter = placedFeatures.getOrThrow(TreePlacements.DARK_OAK_LEAF_LITTER);
+        Holder<PlacedFeature> birchLeafLitter = placedFeatures.getOrThrow(TreePlacements.BIRCH_LEAF_LITTER);
+        Holder<PlacedFeature> fancyOakLeafLitter = placedFeatures.getOrThrow(TreePlacements.FANCY_OAK_LEAF_LITTER);
+        Holder<PlacedFeature> fallenOak = placedFeatures.getOrThrow(TreePlacements.FALLEN_OAK_TREE);
+        Holder<PlacedFeature> fallenBirch = placedFeatures.getOrThrow(TreePlacements.FALLEN_BIRCH_TREE);
+        Holder<PlacedFeature> fallenSuperBirch = placedFeatures.getOrThrow(TreePlacements.FALLEN_SUPER_BIRCH_TREE);
+        Holder<PlacedFeature> fallenJungle = placedFeatures.getOrThrow(TreePlacements.FALLEN_JUNGLE_TREE);
+        Holder<PlacedFeature> fallenSpruce = placedFeatures.getOrThrow(TreePlacements.FALLEN_SPRUCE_TREE);
+        FeatureUtils.register(context, BAMBOO_NO_PODZOL, Feature.BAMBOO, new ProbabilityFeatureConfiguration(0.0F));
+        FeatureUtils.register(context, BAMBOO_SOME_PODZOL, Feature.BAMBOO, new ProbabilityFeatureConfiguration(0.2F));
+        FeatureUtils.register(context, VINES, Feature.VINES);
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_BROWN_MUSHROOM,
             Feature.RANDOM_PATCH,
             FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.BROWN_MUSHROOM)))
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_RED_MUSHROOM,
             Feature.RANDOM_PATCH,
             FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.RED_MUSHROOM)))
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_SUNFLOWER,
             Feature.RANDOM_PATCH,
             FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.SUNFLOWER)))
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_PUMPKIN,
             Feature.RANDOM_PATCH,
             FeatureUtils.simplePatchConfiguration(
@@ -192,7 +190,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_BERRY_BUSH,
             Feature.RANDOM_PATCH,
             FeatureUtils.simplePatchConfiguration(
@@ -202,7 +200,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_TAIGA_GRASS,
             Feature.RANDOM_PATCH,
             grassPatch(
@@ -212,10 +210,10 @@ public class VegetationFeatures {
                 32
             )
         );
-        FeatureUtils.register(bootstrapContext, PATCH_GRASS, Feature.RANDOM_PATCH, grassPatch(BlockStateProvider.simple(Blocks.SHORT_GRASS), 32));
-        FeatureUtils.register(bootstrapContext, PATCH_GRASS_MEADOW, Feature.RANDOM_PATCH, grassPatch(BlockStateProvider.simple(Blocks.SHORT_GRASS), 16));
+        FeatureUtils.register(context, PATCH_GRASS, Feature.RANDOM_PATCH, grassPatch(BlockStateProvider.simple(Blocks.SHORT_GRASS), 32));
+        FeatureUtils.register(context, PATCH_GRASS_MEADOW, Feature.RANDOM_PATCH, grassPatch(BlockStateProvider.simple(Blocks.SHORT_GRASS), 16));
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_LEAF_LITTER,
             Feature.RANDOM_PATCH,
             FeatureUtils.simpleRandomPatchConfiguration(
@@ -228,7 +226,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_GRASS_JUNGLE,
             Feature.RANDOM_PATCH,
             new RandomPatchConfiguration(
@@ -249,14 +247,14 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             SINGLE_PIECE_OF_GRASS,
             Feature.SIMPLE_BLOCK,
             new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.SHORT_GRASS.defaultBlockState()))
         );
-        FeatureUtils.register(bootstrapContext, PATCH_DEAD_BUSH, Feature.RANDOM_PATCH, grassPatch(BlockStateProvider.simple(Blocks.DEAD_BUSH), 4));
+        FeatureUtils.register(context, PATCH_DEAD_BUSH, Feature.RANDOM_PATCH, grassPatch(BlockStateProvider.simple(Blocks.DEAD_BUSH), 4));
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_DRY_GRASS,
             Feature.RANDOM_PATCH,
             grassPatch(
@@ -267,7 +265,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_MELON,
             Feature.RANDOM_PATCH,
             new RandomPatchConfiguration(
@@ -284,7 +282,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_WATERLILY,
             Feature.RANDOM_PATCH,
             new RandomPatchConfiguration(
@@ -292,19 +290,19 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_TALL_GRASS,
             Feature.RANDOM_PATCH,
             FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.TALL_GRASS)))
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_LARGE_FERN,
             Feature.RANDOM_PATCH,
             FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.LARGE_FERN)))
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_BUSH,
             Feature.RANDOM_PATCH,
             new RandomPatchConfiguration(
@@ -312,7 +310,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_CACTUS,
             Feature.RANDOM_PATCH,
             FeatureUtils.simpleRandomPatchConfiguration(
@@ -340,7 +338,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_SUGAR_CANE,
             Feature.RANDOM_PATCH,
             new RandomPatchConfiguration(
@@ -355,7 +353,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PATCH_FIREFLY_BUSH,
             Feature.RANDOM_PATCH,
             new RandomPatchConfiguration(
@@ -363,7 +361,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FLOWER_DEFAULT,
             Feature.FLOWER,
             grassPatch(
@@ -374,7 +372,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FLOWER_FLOWER_FOREST,
             Feature.FLOWER,
             new RandomPatchConfiguration(
@@ -407,7 +405,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FLOWER_SWAMP,
             Feature.FLOWER,
             new RandomPatchConfiguration(
@@ -415,7 +413,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FLOWER_PLAIN,
             Feature.FLOWER,
             new RandomPatchConfiguration(
@@ -450,7 +448,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FLOWER_MEADOW,
             Feature.FLOWER,
             new RandomPatchConfiguration(
@@ -483,7 +481,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FLOWER_CHERRY,
             Feature.FLOWER,
             new RandomPatchConfiguration(
@@ -496,7 +494,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             WILDFLOWERS_BIRCH_FOREST,
             Feature.FLOWER,
             new RandomPatchConfiguration(
@@ -509,7 +507,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             WILDFLOWERS_MEADOW,
             Feature.FLOWER,
             new RandomPatchConfiguration(
@@ -522,7 +520,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FLOWER_PALE_GARDEN,
             Feature.FLOWER,
             new RandomPatchConfiguration(
@@ -533,7 +531,7 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             FOREST_FLOWERS,
             Feature.SIMPLE_RANDOM_SELECTOR,
             new SimpleRandomFeatureConfiguration(
@@ -560,36 +558,38 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PALE_FOREST_FLOWERS,
             Feature.RANDOM_PATCH,
             FeatureUtils.simplePatchConfiguration(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(BlockStateProvider.simple(Blocks.CLOSED_EYEBLOSSOM), true))
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             DARK_FOREST_VEGETATION,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
                 List.of(
-                    new WeightedPlacedFeature(PlacementUtils.inlinePlaced(holder), 0.025F),
-                    new WeightedPlacedFeature(PlacementUtils.inlinePlaced(holder2), 0.05F),
-                    new WeightedPlacedFeature(holder33, 0.6666667F),
-                    new WeightedPlacedFeature(holder37, 0.0025F),
-                    new WeightedPlacedFeature(holder34, 0.2F),
-                    new WeightedPlacedFeature(holder36, 0.0125F),
-                    new WeightedPlacedFeature(holder35, 0.1F)
+                    new WeightedPlacedFeature(PlacementUtils.inlinePlaced(hugeBrownMushroom), 0.025F),
+                    new WeightedPlacedFeature(PlacementUtils.inlinePlaced(hugeRedMushroom), 0.05F),
+                    new WeightedPlacedFeature(darkOakLeafLitter, 0.6666667F),
+                    new WeightedPlacedFeature(fallenBirch, 0.0025F),
+                    new WeightedPlacedFeature(birchLeafLitter, 0.2F),
+                    new WeightedPlacedFeature(fallenOak, 0.0125F),
+                    new WeightedPlacedFeature(fancyOakLeafLitter, 0.1F)
                 ),
-                holder32
+                oakLeafLitter
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PALE_GARDEN_VEGETATION,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder7, 0.1F), new WeightedPlacedFeature(holder6, 0.9F)), holder6)
+            new RandomFeatureConfiguration(
+                List.of(new WeightedPlacedFeature(paleOakCreakingChecked, 0.1F), new WeightedPlacedFeature(paleOakChecked, 0.9F)), paleOakChecked
+            )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PALE_MOSS_VEGETATION,
             Feature.SIMPLE_BLOCK,
             new SimpleBlockConfiguration(
@@ -602,13 +602,13 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PALE_MOSS_PATCH,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
                 BlockTags.MOSS_REPLACEABLE,
                 BlockStateProvider.simple(Blocks.PALE_MOSS_BLOCK),
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(PALE_MOSS_VEGETATION)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(PALE_MOSS_VEGETATION)),
                 CaveSurface.FLOOR,
                 ConstantInt.of(1),
                 0.0F,
@@ -619,13 +619,13 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             PALE_MOSS_PATCH_BONEMEAL,
             Feature.VEGETATION_PATCH,
             new VegetationPatchConfiguration(
                 BlockTags.MOSS_REPLACEABLE,
                 BlockStateProvider.simple(Blocks.PALE_MOSS_BLOCK),
-                PlacementUtils.inlinePlaced(holderGetter.getOrThrow(PALE_MOSS_VEGETATION)),
+                PlacementUtils.inlinePlaced(configuredFeatures.getOrThrow(PALE_MOSS_VEGETATION)),
                 CaveSurface.FLOOR,
                 ConstantInt.of(1),
                 0.0F,
@@ -636,201 +636,222 @@ public class VegetationFeatures {
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_FLOWER_FOREST,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
-                List.of(new WeightedPlacedFeature(holder37, 0.0025F), new WeightedPlacedFeature(holder9, 0.2F), new WeightedPlacedFeature(holder10, 0.1F)),
-                holder26
+                List.of(
+                    new WeightedPlacedFeature(fallenBirch, 0.0025F),
+                    new WeightedPlacedFeature(birchBees002, 0.2F),
+                    new WeightedPlacedFeature(fancyOakBees002, 0.1F)
+                ),
+                oakBees002
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             MEADOW_TREES,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder11, 0.5F)), holder27)
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(fancyOakBees, 0.5F)), superBirchBees)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_TAIGA,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder12, 0.33333334F), new WeightedPlacedFeature(holder40, 0.0125F)), holder13)
+            new RandomFeatureConfiguration(
+                List.of(new WeightedPlacedFeature(pineChecked, 0.33333334F), new WeightedPlacedFeature(fallenSpruce, 0.0125F)), spruceChecked
+            )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_BADLANDS,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder36, 0.0125F)), holder32)
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(fallenOak, 0.0125F)), oakLeafLitter)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_GROVE,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder14, 0.33333334F)), holder28)
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(pineOnSnow, 0.33333334F)), spruceOnSnow)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_SAVANNA,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder15, 0.8F), new WeightedPlacedFeature(holder36, 0.0125F)), holder25)
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(acaciaChecked, 0.8F), new WeightedPlacedFeature(fallenOak, 0.0125F)), oakChecked)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_SNOWY,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder40, 0.0125F)), holder13)
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(fallenSpruce, 0.0125F)), spruceChecked)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_BIRCH,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder37, 0.0125F)), holder17)
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(fallenBirch, 0.0125F)), birchBees0002Placed)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             BIRCH_TALL,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
-                List.of(new WeightedPlacedFeature(holder38, 0.00625F), new WeightedPlacedFeature(holder16, 0.5F), new WeightedPlacedFeature(holder37, 0.0125F)),
-                holder17
+                List.of(
+                    new WeightedPlacedFeature(fallenSuperBirch, 0.00625F),
+                    new WeightedPlacedFeature(superBirchBees0002, 0.5F),
+                    new WeightedPlacedFeature(fallenBirch, 0.0125F)
+                ),
+                birchBees0002Placed
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_WINDSWEPT_HILLS,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
                 List.of(
-                    new WeightedPlacedFeature(holder40, 0.008325F),
-                    new WeightedPlacedFeature(holder13, 0.666F),
-                    new WeightedPlacedFeature(holder8, 0.1F),
-                    new WeightedPlacedFeature(holder36, 0.0125F)
+                    new WeightedPlacedFeature(fallenSpruce, 0.008325F),
+                    new WeightedPlacedFeature(spruceChecked, 0.666F),
+                    new WeightedPlacedFeature(fancyOakChecked, 0.1F),
+                    new WeightedPlacedFeature(fallenOak, 0.0125F)
                 ),
-                holder25
+                oakChecked
             )
         );
         FeatureUtils.register(
-            bootstrapContext, TREES_WATER, Feature.RANDOM_SELECTOR, new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder8, 0.1F)), holder25)
+            context,
+            TREES_WATER,
+            Feature.RANDOM_SELECTOR,
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(fancyOakChecked, 0.1F)), oakChecked)
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_BIRCH_AND_OAK_LEAF_LITTER,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
                 List.of(
-                    new WeightedPlacedFeature(holder37, 0.0025F),
-                    new WeightedPlacedFeature(holder18, 0.2F),
-                    new WeightedPlacedFeature(holder19, 0.1F),
-                    new WeightedPlacedFeature(holder36, 0.0125F)
+                    new WeightedPlacedFeature(fallenBirch, 0.0025F),
+                    new WeightedPlacedFeature(birchBees0002LeafLitter, 0.2F),
+                    new WeightedPlacedFeature(fancyOakBees0002LeafLitter, 0.1F),
+                    new WeightedPlacedFeature(fallenOak, 0.0125F)
                 ),
-                holder29
+                oakBees0002LeafLitter
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_PLAINS,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
-                List.of(new WeightedPlacedFeature(PlacementUtils.inlinePlaced(holder3), 0.33333334F), new WeightedPlacedFeature(holder36, 0.0125F)),
-                PlacementUtils.inlinePlaced(holder4)
+                List.of(new WeightedPlacedFeature(PlacementUtils.inlinePlaced(fancyOakBees005), 0.33333334F), new WeightedPlacedFeature(fallenOak, 0.0125F)),
+                PlacementUtils.inlinePlaced(oakBees005)
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_SPARSE_JUNGLE,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
-                List.of(new WeightedPlacedFeature(holder8, 0.1F), new WeightedPlacedFeature(holder20, 0.5F), new WeightedPlacedFeature(holder39, 0.0125F)),
-                holder30
+                List.of(
+                    new WeightedPlacedFeature(fancyOakChecked, 0.1F),
+                    new WeightedPlacedFeature(jungleBush, 0.5F),
+                    new WeightedPlacedFeature(fallenJungle, 0.0125F)
+                ),
+                jungleTreeChecked
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_OLD_GROWTH_SPRUCE_TAIGA,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
                 List.of(
-                    new WeightedPlacedFeature(holder21, 0.33333334F),
-                    new WeightedPlacedFeature(holder12, 0.33333334F),
-                    new WeightedPlacedFeature(holder40, 0.0125F)
+                    new WeightedPlacedFeature(megaSpruceChecked, 0.33333334F),
+                    new WeightedPlacedFeature(pineChecked, 0.33333334F),
+                    new WeightedPlacedFeature(fallenSpruce, 0.0125F)
                 ),
-                holder13
+                spruceChecked
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_OLD_GROWTH_PINE_TAIGA,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
                 List.of(
-                    new WeightedPlacedFeature(holder21, 0.025641026F),
-                    new WeightedPlacedFeature(holder22, 0.30769232F),
-                    new WeightedPlacedFeature(holder12, 0.33333334F),
-                    new WeightedPlacedFeature(holder40, 0.0125F)
+                    new WeightedPlacedFeature(megaSpruceChecked, 0.025641026F),
+                    new WeightedPlacedFeature(megaPineChecked, 0.30769232F),
+                    new WeightedPlacedFeature(pineChecked, 0.33333334F),
+                    new WeightedPlacedFeature(fallenSpruce, 0.0125F)
                 ),
-                holder13
+                spruceChecked
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             TREES_JUNGLE,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
                 List.of(
-                    new WeightedPlacedFeature(holder8, 0.1F),
-                    new WeightedPlacedFeature(holder20, 0.5F),
-                    new WeightedPlacedFeature(holder23, 0.33333334F),
-                    new WeightedPlacedFeature(holder39, 0.0125F)
+                    new WeightedPlacedFeature(fancyOakChecked, 0.1F),
+                    new WeightedPlacedFeature(jungleBush, 0.5F),
+                    new WeightedPlacedFeature(megaJungleTreeChecked, 0.33333334F),
+                    new WeightedPlacedFeature(fallenJungle, 0.0125F)
                 ),
-                holder30
+                jungleTreeChecked
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             BAMBOO_VEGETATION,
             Feature.RANDOM_SELECTOR,
             new RandomFeatureConfiguration(
-                List.of(new WeightedPlacedFeature(holder8, 0.05F), new WeightedPlacedFeature(holder20, 0.15F), new WeightedPlacedFeature(holder23, 0.7F)),
-                PlacementUtils.inlinePlaced(holder5)
+                List.of(
+                    new WeightedPlacedFeature(fancyOakChecked, 0.05F),
+                    new WeightedPlacedFeature(jungleBush, 0.15F),
+                    new WeightedPlacedFeature(megaJungleTreeChecked, 0.7F)
+                ),
+                PlacementUtils.inlinePlaced(patchGrassJungle)
             )
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             MUSHROOM_ISLAND_VEGETATION,
             Feature.RANDOM_BOOLEAN_SELECTOR,
-            new RandomBooleanFeatureConfiguration(PlacementUtils.inlinePlaced(holder2), PlacementUtils.inlinePlaced(holder))
+            new RandomBooleanFeatureConfiguration(PlacementUtils.inlinePlaced(hugeRedMushroom), PlacementUtils.inlinePlaced(hugeBrownMushroom))
         );
         FeatureUtils.register(
-            bootstrapContext,
+            context,
             MANGROVE_VEGETATION,
             Feature.RANDOM_SELECTOR,
-            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(holder24, 0.85F)), holder31)
+            new RandomFeatureConfiguration(List.of(new WeightedPlacedFeature(tallMangroveChecked, 0.85F)), mangroveChecked)
         );
     }
 
-    private static WeightedList.Builder<BlockState> flowerBedPatchBuilder(Block block) {
-        return segmentedBlockPatchBuilder(block, 1, 4, FlowerBedBlock.AMOUNT, FlowerBedBlock.FACING);
+    private static WeightedList.Builder<BlockState> flowerBedPatchBuilder(final Block flowerBedBlock) {
+        return segmentedBlockPatchBuilder(flowerBedBlock, 1, 4, FlowerBedBlock.AMOUNT, FlowerBedBlock.FACING);
     }
 
-    public static WeightedList.Builder<BlockState> leafLitterPatchBuilder(int i, int j) {
-        return segmentedBlockPatchBuilder(Blocks.LEAF_LITTER, i, j, LeafLitterBlock.AMOUNT, LeafLitterBlock.FACING);
+    public static WeightedList.Builder<BlockState> leafLitterPatchBuilder(final int minState, final int maxState) {
+        return segmentedBlockPatchBuilder(Blocks.LEAF_LITTER, minState, maxState, LeafLitterBlock.AMOUNT, LeafLitterBlock.FACING);
     }
 
     private static WeightedList.Builder<BlockState> segmentedBlockPatchBuilder(
-        Block block, int i, int j, IntegerProperty integerProperty, EnumProperty<Direction> enumProperty
+        final Block block, final int minState, final int maxState, final IntegerProperty amountProperty, final EnumProperty<Direction> directionProperty
     ) {
-        WeightedList.Builder<BlockState> builder = WeightedList.builder();
+        WeightedList.Builder<BlockState> segmentedBlockBuild = WeightedList.builder();
 
-        for (int k = i; k <= j; k++) {
+        for (int amount = minState; amount <= maxState; amount++) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                builder.add(block.defaultBlockState().setValue(integerProperty, k).setValue(enumProperty, direction), 1);
+                segmentedBlockBuild.add(block.defaultBlockState().setValue(amountProperty, amount).setValue(directionProperty, direction), 1);
             }
         }
 
-        return builder;
+        return segmentedBlockBuild;
     }
 
-    public static BlockPredicateFilter nearWaterPredicate(Block block) {
+    public static BlockPredicateFilter nearWaterPredicate(final Block block) {
         return BlockPredicateFilter.forPredicate(
             BlockPredicate.allOf(
                 BlockPredicate.ONLY_IN_AIR_PREDICATE,

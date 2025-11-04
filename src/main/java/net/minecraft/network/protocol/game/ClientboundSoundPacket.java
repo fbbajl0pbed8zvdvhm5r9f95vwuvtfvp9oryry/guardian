@@ -22,37 +22,46 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
     private final float pitch;
     private final long seed;
 
-    public ClientboundSoundPacket(Holder<SoundEvent> holder, SoundSource soundSource, double d, double e, double f, float g, float h, long l) {
-        this.sound = holder;
-        this.source = soundSource;
-        this.x = (int)(d * 8.0);
-        this.y = (int)(e * 8.0);
-        this.z = (int)(f * 8.0);
-        this.volume = g;
-        this.pitch = h;
-        this.seed = l;
+    public ClientboundSoundPacket(
+        final Holder<SoundEvent> sound,
+        final SoundSource source,
+        final double x,
+        final double y,
+        final double z,
+        final float volume,
+        final float pitch,
+        final long seed
+    ) {
+        this.sound = sound;
+        this.source = source;
+        this.x = (int)(x * 8.0);
+        this.y = (int)(y * 8.0);
+        this.z = (int)(z * 8.0);
+        this.volume = volume;
+        this.pitch = pitch;
+        this.seed = seed;
     }
 
-    private ClientboundSoundPacket(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        this.sound = SoundEvent.STREAM_CODEC.decode(registryFriendlyByteBuf);
-        this.source = registryFriendlyByteBuf.readEnum(SoundSource.class);
-        this.x = registryFriendlyByteBuf.readInt();
-        this.y = registryFriendlyByteBuf.readInt();
-        this.z = registryFriendlyByteBuf.readInt();
-        this.volume = registryFriendlyByteBuf.readFloat();
-        this.pitch = registryFriendlyByteBuf.readFloat();
-        this.seed = registryFriendlyByteBuf.readLong();
+    private ClientboundSoundPacket(final RegistryFriendlyByteBuf input) {
+        this.sound = SoundEvent.STREAM_CODEC.decode(input);
+        this.source = input.readEnum(SoundSource.class);
+        this.x = input.readInt();
+        this.y = input.readInt();
+        this.z = input.readInt();
+        this.volume = input.readFloat();
+        this.pitch = input.readFloat();
+        this.seed = input.readLong();
     }
 
-    private void write(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
-        SoundEvent.STREAM_CODEC.encode(registryFriendlyByteBuf, this.sound);
-        registryFriendlyByteBuf.writeEnum(this.source);
-        registryFriendlyByteBuf.writeInt(this.x);
-        registryFriendlyByteBuf.writeInt(this.y);
-        registryFriendlyByteBuf.writeInt(this.z);
-        registryFriendlyByteBuf.writeFloat(this.volume);
-        registryFriendlyByteBuf.writeFloat(this.pitch);
-        registryFriendlyByteBuf.writeLong(this.seed);
+    private void write(final RegistryFriendlyByteBuf output) {
+        SoundEvent.STREAM_CODEC.encode(output, this.sound);
+        output.writeEnum(this.source);
+        output.writeInt(this.x);
+        output.writeInt(this.y);
+        output.writeInt(this.z);
+        output.writeFloat(this.volume);
+        output.writeFloat(this.pitch);
+        output.writeLong(this.seed);
     }
 
     @Override
@@ -60,8 +69,8 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
         return GamePacketTypes.CLIENTBOUND_SOUND;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleSoundEvent(this);
+    public void handle(final ClientGamePacketListener listener) {
+        listener.handleSoundEvent(this);
     }
 
     public Holder<SoundEvent> getSound() {

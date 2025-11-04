@@ -9,31 +9,31 @@ import net.minecraft.world.level.biome.Biome;
 
 public class NoiseBasedCountPlacement extends RepeatingPlacement {
     public static final MapCodec<NoiseBasedCountPlacement> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                Codec.INT.fieldOf("noise_to_count_ratio").forGetter(noiseBasedCountPlacement -> noiseBasedCountPlacement.noiseToCountRatio),
-                Codec.DOUBLE.fieldOf("noise_factor").forGetter(noiseBasedCountPlacement -> noiseBasedCountPlacement.noiseFactor),
-                Codec.DOUBLE.fieldOf("noise_offset").orElse(0.0).forGetter(noiseBasedCountPlacement -> noiseBasedCountPlacement.noiseOffset)
+        i -> i.group(
+                Codec.INT.fieldOf("noise_to_count_ratio").forGetter(c -> c.noiseToCountRatio),
+                Codec.DOUBLE.fieldOf("noise_factor").forGetter(c -> c.noiseFactor),
+                Codec.DOUBLE.fieldOf("noise_offset").orElse(0.0).forGetter(c -> c.noiseOffset)
             )
-            .apply(instance, NoiseBasedCountPlacement::new)
+            .apply(i, NoiseBasedCountPlacement::new)
     );
     private final int noiseToCountRatio;
     private final double noiseFactor;
     private final double noiseOffset;
 
-    private NoiseBasedCountPlacement(int i, double d, double e) {
-        this.noiseToCountRatio = i;
-        this.noiseFactor = d;
-        this.noiseOffset = e;
+    private NoiseBasedCountPlacement(final int noiseToCountRatio, final double noiseFactor, final double noiseOffset) {
+        this.noiseToCountRatio = noiseToCountRatio;
+        this.noiseFactor = noiseFactor;
+        this.noiseOffset = noiseOffset;
     }
 
-    public static NoiseBasedCountPlacement of(int i, double d, double e) {
-        return new NoiseBasedCountPlacement(i, d, e);
+    public static NoiseBasedCountPlacement of(final int noiseToCountRatio, final double noiseFactor, final double noiseOffset) {
+        return new NoiseBasedCountPlacement(noiseToCountRatio, noiseFactor, noiseOffset);
     }
 
     @Override
-    protected int count(RandomSource randomSource, BlockPos blockPos) {
-        double d = Biome.BIOME_INFO_NOISE.getValue(blockPos.getX() / this.noiseFactor, blockPos.getZ() / this.noiseFactor, false);
-        return (int)Math.ceil((d + this.noiseOffset) * this.noiseToCountRatio);
+    protected int count(final RandomSource random, final BlockPos origin) {
+        double flowerNoise = Biome.BIOME_INFO_NOISE.getValue(origin.getX() / this.noiseFactor, origin.getZ() / this.noiseFactor, false);
+        return (int)Math.ceil((flowerNoise + this.noiseOffset) * this.noiseToCountRatio);
     }
 
     @Override

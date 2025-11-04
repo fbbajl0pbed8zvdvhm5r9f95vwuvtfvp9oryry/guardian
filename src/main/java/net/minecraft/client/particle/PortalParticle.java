@@ -13,22 +13,31 @@ public class PortalParticle extends SingleQuadParticle {
     private final double yStart;
     private final double zStart;
 
-    protected PortalParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i, TextureAtlasSprite textureAtlasSprite) {
-        super(clientLevel, d, e, f, textureAtlasSprite);
-        this.xd = g;
-        this.yd = h;
-        this.zd = i;
-        this.x = d;
-        this.y = e;
-        this.z = f;
+    protected PortalParticle(
+        final ClientLevel level,
+        final double x,
+        final double y,
+        final double z,
+        final double xd,
+        final double yd,
+        final double zd,
+        final TextureAtlasSprite sprite
+    ) {
+        super(level, x, y, z, sprite);
+        this.xd = xd;
+        this.yd = yd;
+        this.zd = zd;
+        this.x = x;
+        this.y = y;
+        this.z = z;
         this.xStart = this.x;
         this.yStart = this.y;
         this.zStart = this.z;
         this.quadSize = 0.1F * (this.random.nextFloat() * 0.2F + 0.5F);
-        float j = this.random.nextFloat() * 0.6F + 0.4F;
-        this.rCol = j * 0.9F;
-        this.gCol = j * 0.3F;
-        this.bCol = j;
+        float br = this.random.nextFloat() * 0.6F + 0.4F;
+        this.rCol = br * 0.9F;
+        this.gCol = br * 0.3F;
+        this.bCol = br;
         this.lifetime = (int)(Math.random() * 10.0) + 40;
     }
 
@@ -38,34 +47,34 @@ public class PortalParticle extends SingleQuadParticle {
     }
 
     @Override
-    public void move(double d, double e, double f) {
-        this.setBoundingBox(this.getBoundingBox().move(d, e, f));
+    public void move(final double xa, final double ya, final double za) {
+        this.setBoundingBox(this.getBoundingBox().move(xa, ya, za));
         this.setLocationFromBoundingbox();
     }
 
     @Override
-    public float getQuadSize(float f) {
-        float g = (this.age + f) / this.lifetime;
-        g = 1.0F - g;
-        g *= g;
-        g = 1.0F - g;
-        return this.quadSize * g;
+    public float getQuadSize(final float a) {
+        float s = (this.age + a) / this.lifetime;
+        s = 1.0F - s;
+        s *= s;
+        s = 1.0F - s;
+        return this.quadSize * s;
     }
 
     @Override
-    public int getLightColor(float f) {
-        int i = super.getLightColor(f);
-        float g = (float)this.age / this.lifetime;
-        g *= g;
-        g *= g;
-        int j = i & 0xFF;
-        int k = i >> 16 & 0xFF;
-        k += (int)(g * 15.0F * 16.0F);
-        if (k > 240) {
-            k = 240;
+    public int getLightColor(final float a) {
+        int br = super.getLightColor(a);
+        float pos = (float)this.age / this.lifetime;
+        pos *= pos;
+        pos *= pos;
+        int br1 = br & 0xFF;
+        int br2 = br >> 16 & 0xFF;
+        br2 += (int)(pos * 15.0F * 16.0F);
+        if (br2 > 240) {
+            br2 = 240;
         }
 
-        return j | k << 16;
+        return br1 | br2 << 16;
     }
 
     @Override
@@ -76,13 +85,13 @@ public class PortalParticle extends SingleQuadParticle {
         if (this.age++ >= this.lifetime) {
             this.remove();
         } else {
-            float f = (float)this.age / this.lifetime;
-            float g = f;
-            f = -f + f * f * 2.0F;
-            f = 1.0F - f;
-            this.x = this.xStart + this.xd * f;
-            this.y = this.yStart + this.yd * f + (1.0F - g);
-            this.z = this.zStart + this.zd * f;
+            float pos = (float)this.age / this.lifetime;
+            float a = pos;
+            pos = -pos + pos * pos * 2.0F;
+            pos = 1.0F - pos;
+            this.x = this.xStart + this.xd * pos;
+            this.y = this.yStart + this.yd * pos + (1.0F - a);
+            this.z = this.zStart + this.zd * pos;
         }
     }
 
@@ -90,22 +99,22 @@ public class PortalParticle extends SingleQuadParticle {
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprite;
 
-        public Provider(SpriteSet spriteSet) {
-            this.sprite = spriteSet;
+        public Provider(final SpriteSet sprite) {
+            this.sprite = sprite;
         }
 
         public Particle createParticle(
-            SimpleParticleType simpleParticleType,
-            ClientLevel clientLevel,
-            double d,
-            double e,
-            double f,
-            double g,
-            double h,
-            double i,
-            RandomSource randomSource
+            final SimpleParticleType options,
+            final ClientLevel level,
+            final double x,
+            final double y,
+            final double z,
+            final double xAux,
+            final double yAux,
+            final double zAux,
+            final RandomSource random
         ) {
-            return new PortalParticle(clientLevel, d, e, f, g, h, i, this.sprite.get(randomSource));
+            return new PortalParticle(level, x, y, z, xAux, yAux, zAux, this.sprite.get(random));
         }
     }
 }

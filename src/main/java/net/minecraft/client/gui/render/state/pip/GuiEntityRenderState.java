@@ -23,29 +23,29 @@ public record GuiEntityRenderState(
     @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
     public GuiEntityRenderState(
-        EntityRenderState entityRenderState,
-        Vector3f vector3f,
-        Quaternionf quaternionf,
-        @Nullable Quaternionf quaternionf2,
-        int i,
-        int j,
-        int k,
-        int l,
-        float f,
-        @Nullable ScreenRectangle screenRectangle
+        final EntityRenderState renderState,
+        final Vector3f translation,
+        final Quaternionf rotation,
+        final @Nullable Quaternionf overrideCameraAngle,
+        final int x0,
+        final int y0,
+        final int x1,
+        final int y1,
+        final float scale,
+        final @Nullable ScreenRectangle scissorArea
     ) {
         this(
-            entityRenderState,
-            vector3f,
-            quaternionf,
-            quaternionf2,
-            i,
-            j,
-            k,
-            l,
-            f,
-            screenRectangle,
-            PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle)
+            renderState,
+            translation,
+            rotation,
+            overrideCameraAngle,
+            x0,
+            y0,
+            x1,
+            y1,
+            scale,
+            scissorArea,
+            PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea)
         );
     }
 }

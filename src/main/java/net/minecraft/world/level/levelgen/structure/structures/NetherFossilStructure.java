@@ -17,50 +17,41 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 
 public class NetherFossilStructure extends Structure {
     public static final MapCodec<NetherFossilStructure> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                settingsCodec(instance), HeightProvider.CODEC.fieldOf("height").forGetter(netherFossilStructure -> netherFossilStructure.height)
-            )
-            .apply(instance, NetherFossilStructure::new)
+        i -> i.group(settingsCodec(i), HeightProvider.CODEC.fieldOf("height").forGetter(c -> c.height)).apply(i, NetherFossilStructure::new)
     );
     public final HeightProvider height;
 
-    public NetherFossilStructure(Structure.StructureSettings structureSettings, HeightProvider heightProvider) {
-        super(structureSettings);
-        this.height = heightProvider;
+    public NetherFossilStructure(final Structure.StructureSettings settings, final HeightProvider height) {
+        super(settings);
+        this.height = height;
     }
 
     @Override
-    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext generationContext) {
-        WorldgenRandom worldgenRandom = generationContext.random();
-        int i = generationContext.chunkPos().getMinBlockX() + worldgenRandom.nextInt(16);
-        int j = generationContext.chunkPos().getMinBlockZ() + worldgenRandom.nextInt(16);
-        int k = generationContext.chunkGenerator().getSeaLevel();
-        WorldGenerationContext worldGenerationContext = new WorldGenerationContext(generationContext.chunkGenerator(), generationContext.heightAccessor());
-        int l = this.height.sample(worldgenRandom, worldGenerationContext);
-        NoiseColumn noiseColumn = generationContext.chunkGenerator().getBaseColumn(i, j, generationContext.heightAccessor(), generationContext.randomState());
-        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(i, l, j);
+    public Optional<Structure.GenerationStub> findGenerationPoint(final Structure.GenerationContext context) {
+        WorldgenRandom random = context.random();
+        int blockX = context.chunkPos().getMinBlockX() + random.nextInt(16);
+        int blockZ = context.chunkPos().getMinBlockZ() + random.nextInt(16);
+        int seaLevel = context.chunkGenerator().getSeaLevel();
+        WorldGenerationContext generationContext = new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor());
+        int y = this.height.sample(random, generationContext);
+        NoiseColumn column = context.chunkGenerator().getBaseColumn(blockX, blockZ, context.heightAccessor(), context.randomState());
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(blockX, y, blockZ);
 
-        while (l > k) {
-            BlockState blockState = noiseColumn.getBlock(l);
-            BlockState blockState2 = noiseColumn.getBlock(--l);
-            if (blockState.isAir()
-                && (blockState2.is(Blocks.SOUL_SAND) || blockState2.isFaceSturdy(EmptyBlockGetter.INSTANCE, mutableBlockPos.setY(l), Direction.UP))) {
+        while (y > seaLevel) {
+            BlockState current = column.getBlock(y);
+            BlockState below = column.getBlock(--y);
+            if (current.isAir() && (below.is(Blocks.SOUL_SAND) || below.isFaceSturdy(EmptyBlockGetter.INSTANCE, pos.setY(y), Direction.UP))) {
                 break;
             }
         }
 
-        if (l <= k) {
+        if (y <= seaLevel) {
             return Optional.empty();
         }
 
-        BlockPos blockPos = new BlockPos(i, l, j);
+        BlockPos position = new BlockPos(blockX, y, blockZ);
         return Optional.of(
-            new Structure.GenerationStub(
-                blockPos,
-                structurePiecesBuilder -> NetherFossilPieces.addPieces(
-                    generationContext.structureTemplateManager(), structurePiecesBuilder, worldgenRandom, blockPos
-                )
-            )
+            new Structure.GenerationStub(position, builder -> NetherFossilPieces.addPieces(context.structureTemplateManager(), builder, random, position))
         );
     }
 

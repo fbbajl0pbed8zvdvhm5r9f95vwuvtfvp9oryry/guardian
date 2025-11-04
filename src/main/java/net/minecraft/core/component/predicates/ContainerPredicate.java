@@ -3,9 +3,9 @@ package net.minecraft.core.component.predicates;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import net.minecraft.advancements.critereon.CollectionPredicate;
-import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.SingleComponentItemPredicate;
+import net.minecraft.advancements.criterion.CollectionPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
+import net.minecraft.advancements.criterion.SingleComponentItemPredicate;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
@@ -13,10 +13,8 @@ import net.minecraft.world.item.component.ItemContainerContents;
 
 public record ContainerPredicate(Optional<CollectionPredicate<ItemStack, ItemPredicate>> items) implements SingleComponentItemPredicate<ItemContainerContents> {
     public static final Codec<ContainerPredicate> CODEC = RecordCodecBuilder.create(
-        instance -> instance.group(
-                CollectionPredicate.<ItemStack, ItemPredicate>codec(ItemPredicate.CODEC).optionalFieldOf("items").forGetter(ContainerPredicate::items)
-            )
-            .apply(instance, ContainerPredicate::new)
+        i -> i.group(CollectionPredicate.<ItemStack, ItemPredicate>codec(ItemPredicate.CODEC).optionalFieldOf("items").forGetter(ContainerPredicate::items))
+            .apply(i, ContainerPredicate::new)
     );
 
     @Override
@@ -24,8 +22,8 @@ public record ContainerPredicate(Optional<CollectionPredicate<ItemStack, ItemPre
         return DataComponents.CONTAINER;
     }
 
-    public boolean matches(ItemContainerContents itemContainerContents) {
-        return !this.items.isPresent() || this.items.get().test(itemContainerContents.nonEmptyItems());
+    public boolean matches(final ItemContainerContents value) {
+        return !this.items.isPresent() || this.items.get().test(value.nonEmptyItems());
     }
 }
 

@@ -11,8 +11,8 @@ public enum DripstoneThickness implements StringRepresentable {
 
     private final String name;
 
-    DripstoneThickness(final String string) {
-        this.name = string;
+    DripstoneThickness(final String name) {
+        this.name = name;
     }
 
     @Override

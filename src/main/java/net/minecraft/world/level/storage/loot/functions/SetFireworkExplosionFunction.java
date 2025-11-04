@@ -14,19 +14,17 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class SetFireworkExplosionFunction extends LootItemConditionalFunction {
     public static final MapCodec<SetFireworkExplosionFunction> CODEC = RecordCodecBuilder.mapCodec(
-        instance -> commonFields(instance)
+        i -> commonFields(i)
             .and(
-                instance.group(
-                    FireworkExplosion.Shape.CODEC.optionalFieldOf("shape").forGetter(setFireworkExplosionFunction -> setFireworkExplosionFunction.shape),
-                    FireworkExplosion.COLOR_LIST_CODEC.optionalFieldOf("colors").forGetter(setFireworkExplosionFunction -> setFireworkExplosionFunction.colors),
-                    FireworkExplosion.COLOR_LIST_CODEC
-                        .optionalFieldOf("fade_colors")
-                        .forGetter(setFireworkExplosionFunction -> setFireworkExplosionFunction.fadeColors),
-                    Codec.BOOL.optionalFieldOf("trail").forGetter(setFireworkExplosionFunction -> setFireworkExplosionFunction.trail),
-                    Codec.BOOL.optionalFieldOf("twinkle").forGetter(setFireworkExplosionFunction -> setFireworkExplosionFunction.twinkle)
+                i.group(
+                    FireworkExplosion.Shape.CODEC.optionalFieldOf("shape").forGetter(f -> f.shape),
+                    FireworkExplosion.COLOR_LIST_CODEC.optionalFieldOf("colors").forGetter(f -> f.colors),
+                    FireworkExplosion.COLOR_LIST_CODEC.optionalFieldOf("fade_colors").forGetter(f -> f.fadeColors),
+                    Codec.BOOL.optionalFieldOf("trail").forGetter(f -> f.trail),
+                    Codec.BOOL.optionalFieldOf("twinkle").forGetter(f -> f.twinkle)
                 )
             )
-            .apply(instance, SetFireworkExplosionFunction::new)
+            .apply(i, SetFireworkExplosionFunction::new)
     );
     public static final FireworkExplosion DEFAULT_VALUE = new FireworkExplosion(FireworkExplosion.Shape.SMALL_BALL, IntList.of(), IntList.of(), false, false);
     final Optional<FireworkExplosion.Shape> shape;
@@ -36,34 +34,34 @@ public class SetFireworkExplosionFunction extends LootItemConditionalFunction {
     final Optional<Boolean> twinkle;
 
     public SetFireworkExplosionFunction(
-        List<LootItemCondition> list,
-        Optional<FireworkExplosion.Shape> optional,
-        Optional<IntList> optional2,
-        Optional<IntList> optional3,
-        Optional<Boolean> optional4,
-        Optional<Boolean> optional5
+        final List<LootItemCondition> predicates,
+        final Optional<FireworkExplosion.Shape> shape,
+        final Optional<IntList> colors,
+        final Optional<IntList> fadeColors,
+        final Optional<Boolean> hasTrail,
+        final Optional<Boolean> hasTwinkle
     ) {
-        super(list);
-        this.shape = optional;
-        this.colors = optional2;
-        this.fadeColors = optional3;
-        this.trail = optional4;
-        this.twinkle = optional5;
+        super(predicates);
+        this.shape = shape;
+        this.colors = colors;
+        this.fadeColors = fadeColors;
+        this.trail = hasTrail;
+        this.twinkle = hasTwinkle;
     }
 
     @Override
-    protected ItemStack run(ItemStack itemStack, LootContext lootContext) {
+    protected ItemStack run(final ItemStack itemStack, final LootContext context) {
         itemStack.update(DataComponents.FIREWORK_EXPLOSION, DEFAULT_VALUE, this::apply);
         return itemStack;
     }
 
-    private FireworkExplosion apply(FireworkExplosion fireworkExplosion) {
+    private FireworkExplosion apply(final FireworkExplosion original) {
         return new FireworkExplosion(
-            this.shape.orElseGet(fireworkExplosion::shape),
-            this.colors.orElseGet(fireworkExplosion::colors),
-            this.fadeColors.orElseGet(fireworkExplosion::fadeColors),
-            this.trail.orElseGet(fireworkExplosion::hasTrail),
-            this.twinkle.orElseGet(fireworkExplosion::hasTwinkle)
+            this.shape.orElseGet(original::shape),
+            this.colors.orElseGet(original::colors),
+            this.fadeColors.orElseGet(original::fadeColors),
+            this.trail.orElseGet(original::hasTrail),
+            this.twinkle.orElseGet(original::hasTwinkle)
         );
     }
 

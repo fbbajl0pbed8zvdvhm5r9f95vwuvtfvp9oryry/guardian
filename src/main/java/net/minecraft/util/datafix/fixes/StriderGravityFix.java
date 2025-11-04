@@ -6,17 +6,17 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class StriderGravityFix extends NamedEntityFix {
-    public StriderGravityFix(Schema schema, boolean bl) {
-        super(schema, bl, "StriderGravityFix", References.ENTITY, "minecraft:strider");
+    public StriderGravityFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType, "StriderGravityFix", References.ENTITY, "minecraft:strider");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.get("NoGravity").asBoolean(false) ? dynamic.set("NoGravity", dynamic.createBoolean(false)) : dynamic;
+    public Dynamic<?> fixTag(final Dynamic<?> input) {
+        return input.get("NoGravity").asBoolean(false) ? input.set("NoGravity", input.createBoolean(false)) : input;
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), this::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), this::fixTag);
     }
 }
 

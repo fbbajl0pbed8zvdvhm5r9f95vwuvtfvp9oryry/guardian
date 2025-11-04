@@ -8,8 +8,8 @@ import com.mojang.serialization.Dynamic;
 import net.minecraft.util.Mth;
 
 public class GameRuleRegistryFix extends DataFix {
-    public GameRuleRegistryFix(Schema schema) {
-        super(schema, false);
+    public GameRuleRegistryFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -17,28 +17,28 @@ public class GameRuleRegistryFix extends DataFix {
         return this.fixTypeEverywhereTyped(
             "GameRuleRegistryFix",
             this.getInputSchema().getType(References.LEVEL),
-            typed -> typed.update(
+            input -> input.update(
                 DSL.remainderFinder(),
-                dynamic -> dynamic.renameAndFixField(
+                tag -> tag.renameAndFixField(
                     "GameRules",
                     "game_rules",
-                    dynamicx -> {
-                        boolean bl = Boolean.parseBoolean(dynamicx.get("doFireTick").asString("true"));
-                        boolean bl2 = Boolean.parseBoolean(dynamicx.get("allowFireTicksAwayFromPlayer").asString("false"));
-                        int i;
-                        if (!bl) {
-                            i = 0;
-                        } else if (!bl2) {
-                            i = 128;
+                    gameRules -> {
+                        boolean doFireTick = Boolean.parseBoolean(gameRules.get("doFireTick").asString("true"));
+                        boolean allowFireTicksAwayFromPlayer = Boolean.parseBoolean(gameRules.get("allowFireTicksAwayFromPlayer").asString("false"));
+                        int fireSpreadRadius;
+                        if (!doFireTick) {
+                            fireSpreadRadius = 0;
+                        } else if (!allowFireTicksAwayFromPlayer) {
+                            fireSpreadRadius = 128;
                         } else {
-                            i = -1;
+                            fireSpreadRadius = -1;
                         }
 
-                        if (i != 128) {
-                            dynamicx = dynamicx.set("minecraft:fire_spread_radius_around_player", dynamicx.createInt(i));
+                        if (fireSpreadRadius != 128) {
+                            gameRules = gameRules.set("minecraft:fire_spread_radius_around_player", gameRules.createInt(fireSpreadRadius));
                         }
 
-                        return dynamicx.remove("spawnChunkRadius")
+                        return gameRules.remove("spawnChunkRadius")
                             .remove("entitiesWithPassengersCanUsePortals")
                             .remove("doFireTick")
                             .remove("allowFireTicksAwayFromPlayer")
@@ -48,8 +48,9 @@ public class GameRuleRegistryFix extends DataFix {
                             .renameAndFixField("announceAdvancements", "minecraft:show_advancement_messages", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("blockExplosionDropDecay", "minecraft:block_explosion_drop_decay", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("commandBlockOutput", "minecraft:command_block_output", GameRuleRegistryFix::convertBoolean)
+                            .renameAndFixField("enableCommandBlocks", "minecraft:command_blocks_work", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("commandBlocksEnabled", "minecraft:command_blocks_work", GameRuleRegistryFix::convertBoolean)
-                            .renameAndFixField("commandModificationBlockLimit", "minecraft:max_block_modifications", dynamicxx -> convertInteger(dynamicxx, 1))
+                            .renameAndFixField("commandModificationBlockLimit", "minecraft:max_block_modifications", oldValue -> convertInteger(oldValue, 1))
                             .renameAndFixField("disableElytraMovementCheck", "minecraft:elytra_movement_check", GameRuleRegistryFix::convertBooleanInverted)
                             .renameAndFixField("disablePlayerMovementCheck", "minecraft:player_movement_check", GameRuleRegistryFix::convertBooleanInverted)
                             .renameAndFixField("disableRaids", "minecraft:raids", GameRuleRegistryFix::convertBooleanInverted)
@@ -77,27 +78,27 @@ public class GameRuleRegistryFix extends DataFix {
                             .renameAndFixField("lavaSourceConversion", "minecraft:lava_source_conversion", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("locatorBar", "minecraft:locator_bar", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("logAdminCommands", "minecraft:log_admin_commands", GameRuleRegistryFix::convertBoolean)
-                            .renameAndFixField("maxCommandChainLength", "minecraft:max_command_sequence_length", dynamicxx -> convertInteger(dynamicxx, 0))
-                            .renameAndFixField("maxCommandForkCount", "minecraft:max_command_forks", dynamicxx -> convertInteger(dynamicxx, 0))
-                            .renameAndFixField("maxEntityCramming", "minecraft:max_entity_cramming", dynamicxx -> convertInteger(dynamicxx, 1))
+                            .renameAndFixField("maxCommandChainLength", "minecraft:max_command_sequence_length", oldValue -> convertInteger(oldValue, 0))
+                            .renameAndFixField("maxCommandForkCount", "minecraft:max_command_forks", oldValue -> convertInteger(oldValue, 0))
+                            .renameAndFixField("maxEntityCramming", "minecraft:max_entity_cramming", oldValue -> convertInteger(oldValue, 0))
                             .renameAndFixField("minecartMaxSpeed", "minecraft:max_minecart_speed", GameRuleRegistryFix::convertInteger)
                             .renameAndFixField("mobExplosionDropDecay", "minecraft:mob_explosion_drop_decay", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("mobGriefing", "minecraft:mob_griefing", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("naturalRegeneration", "minecraft:natural_health_regeneration", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField(
-                                "playersNetherPortalCreativeDelay", "minecraft:players_nether_portal_creative_delay", dynamicxx -> convertInteger(dynamicxx, 0)
+                                "playersNetherPortalCreativeDelay", "minecraft:players_nether_portal_creative_delay", oldValue -> convertInteger(oldValue, 0)
                             )
                             .renameAndFixField(
-                                "playersNetherPortalDefaultDelay", "minecraft:players_nether_portal_default_delay", dynamicxx -> convertInteger(dynamicxx, 0)
+                                "playersNetherPortalDefaultDelay", "minecraft:players_nether_portal_default_delay", oldValue -> convertInteger(oldValue, 0)
                             )
-                            .renameAndFixField("playersSleepingPercentage", "minecraft:players_sleeping_percentage", dynamicxx -> convertInteger(dynamicxx, 0))
+                            .renameAndFixField("playersSleepingPercentage", "minecraft:players_sleeping_percentage", oldValue -> convertInteger(oldValue, 0))
                             .renameAndFixField("projectilesCanBreakBlocks", "minecraft:projectiles_can_break_blocks", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("pvp", "minecraft:pvp", GameRuleRegistryFix::convertBoolean)
-                            .renameAndFixField("randomTickSpeed", "minecraft:random_tick_speed", dynamicxx -> convertInteger(dynamicxx, 0))
+                            .renameAndFixField("randomTickSpeed", "minecraft:random_tick_speed", oldValue -> convertInteger(oldValue, 0))
                             .renameAndFixField("reducedDebugInfo", "minecraft:reduced_debug_info", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("sendCommandFeedback", "minecraft:send_command_feedback", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("showDeathMessages", "minecraft:show_death_messages", GameRuleRegistryFix::convertBoolean)
-                            .renameAndFixField("snowAccumulationHeight", "minecraft:max_snow_accumulation_height", dynamicxx -> convertInteger(dynamicxx, 0, 8))
+                            .renameAndFixField("snowAccumulationHeight", "minecraft:max_snow_accumulation_height", oldValue -> convertInteger(oldValue, 0, 8))
                             .renameAndFixField("spawnMonsters", "minecraft:spawn_monsters", GameRuleRegistryFix::convertBoolean)
                             .renameAndFixField("spawnRadius", "minecraft:respawn_radius", GameRuleRegistryFix::convertInteger)
                             .renameAndFixField("spawnerBlocksEnabled", "minecraft:spawner_blocks_work", GameRuleRegistryFix::convertBoolean)
@@ -112,31 +113,31 @@ public class GameRuleRegistryFix extends DataFix {
         );
     }
 
-    private static Dynamic<?> convertInteger(Dynamic<?> dynamic) {
-        return convertInteger(dynamic, Integer.MIN_VALUE, Integer.MAX_VALUE);
+    private static Dynamic<?> convertInteger(final Dynamic<?> oldValue) {
+        return convertInteger(oldValue, Integer.MIN_VALUE, Integer.MAX_VALUE);
     }
 
-    private static Dynamic<?> convertInteger(Dynamic<?> dynamic, int i) {
-        return convertInteger(dynamic, i, Integer.MAX_VALUE);
+    private static Dynamic<?> convertInteger(final Dynamic<?> oldValue, final int min) {
+        return convertInteger(oldValue, min, Integer.MAX_VALUE);
     }
 
-    private static Dynamic<?> convertInteger(Dynamic<?> dynamic, int i, int j) {
-        String string = dynamic.asString("");
+    private static Dynamic<?> convertInteger(final Dynamic<?> oldValue, final int min, final int max) {
+        String stringValue = oldValue.asString("");
 
         try {
-            int k = Integer.parseInt(string);
-            return dynamic.createInt(Mth.clamp(k, i, j));
-        } catch (NumberFormatException numberFormatException) {
-            return dynamic;
+            int parsedValue = Integer.parseInt(stringValue);
+            return oldValue.createInt(Mth.clamp(parsedValue, min, max));
+        } catch (NumberFormatException ignored) {
+            return oldValue;
         }
     }
 
-    private static Dynamic<?> convertBoolean(Dynamic<?> dynamic) {
-        return dynamic.createBoolean(Boolean.parseBoolean(dynamic.asString("")));
+    private static Dynamic<?> convertBoolean(final Dynamic<?> oldValue) {
+        return oldValue.createBoolean(Boolean.parseBoolean(oldValue.asString("")));
     }
 
-    private static Dynamic<?> convertBooleanInverted(Dynamic<?> dynamic) {
-        return dynamic.createBoolean(!Boolean.parseBoolean(dynamic.asString("")));
+    private static Dynamic<?> convertBooleanInverted(final Dynamic<?> oldValue) {
+        return oldValue.createBoolean(!Boolean.parseBoolean(oldValue.asString("")));
     }
 }
 

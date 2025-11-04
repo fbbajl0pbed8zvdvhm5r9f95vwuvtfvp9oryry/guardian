@@ -16,13 +16,13 @@ public class WeepingVinesBlock extends GrowingPlantHeadBlock {
         return CODEC;
     }
 
-    public WeepingVinesBlock(BlockBehaviour.Properties properties) {
+    public WeepingVinesBlock(final BlockBehaviour.Properties properties) {
         super(properties, Direction.DOWN, SHAPE, false, 0.1);
     }
 
     @Override
-    protected int getBlocksToGrowWhenBonemealed(RandomSource randomSource) {
-        return NetherVines.getBlocksToGrowWhenBonemealed(randomSource);
+    protected int getBlocksToGrowWhenBonemealed(final RandomSource random) {
+        return NetherVines.getBlocksToGrowWhenBonemealed(random);
     }
 
     @Override
@@ -31,8 +31,8 @@ public class WeepingVinesBlock extends GrowingPlantHeadBlock {
     }
 
     @Override
-    protected boolean canGrowInto(BlockState blockState) {
-        return NetherVines.isValidGrowthState(blockState);
+    protected boolean canGrowInto(final BlockState state) {
+        return NetherVines.isValidGrowthState(state);
     }
 }
 

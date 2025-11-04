@@ -54,7 +54,7 @@ public class ZombieNautilusAi {
         return Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
     }
 
-    protected static Brain<?> makeBrain(Brain<ZombieNautilus> brain) {
+    protected static Brain<?> makeBrain(final Brain<ZombieNautilus> brain) {
         initCoreActivity(brain);
         initIdleActivity(brain);
         initFightActivity(brain);
@@ -64,7 +64,7 @@ public class ZombieNautilusAi {
         return brain;
     }
 
-    private static void initCoreActivity(Brain<ZombieNautilus> brain) {
+    private static void initCoreActivity(final Brain<ZombieNautilus> brain) {
         brain.addActivity(
             Activity.CORE,
             0,
@@ -78,11 +78,11 @@ public class ZombieNautilusAi {
         );
     }
 
-    private static void initIdleActivity(Brain<ZombieNautilus> brain) {
+    private static void initIdleActivity(final Brain<ZombieNautilus> brain) {
         brain.addActivity(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of(1, new FollowTemptation(livingEntity -> 0.9F, livingEntity -> livingEntity.isBaby() ? 2.5 : 3.5)),
+                Pair.of(1, new FollowTemptation(mob -> 0.9F, mob -> mob.isBaby() ? 2.5 : 3.5)),
                 Pair.of(2, StartAttacking.create(NautilusAi::findNearestValidAttackTarget)),
                 Pair.of(
                     3,
@@ -98,7 +98,7 @@ public class ZombieNautilusAi {
         );
     }
 
-    private static void initFightActivity(Brain<ZombieNautilus> brain) {
+    private static void initFightActivity(final Brain<ZombieNautilus> brain) {
         brain.addActivityWithConditions(
             Activity.FIGHT,
             ImmutableList.of(Pair.of(0, new ChargeAttack(80, NautilusAi.ATTACK_TARGET_CONDITIONS, 0.5F, 2.0F, 12.0, 11.0))),
@@ -111,8 +111,8 @@ public class ZombieNautilusAi {
         );
     }
 
-    public static void updateActivity(ZombieNautilus zombieNautilus) {
-        zombieNautilus.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
+    public static void updateActivity(final ZombieNautilus body) {
+        body.getBrain().setActiveActivityToFirstValid(ImmutableList.of(Activity.FIGHT, Activity.IDLE));
     }
 }
 

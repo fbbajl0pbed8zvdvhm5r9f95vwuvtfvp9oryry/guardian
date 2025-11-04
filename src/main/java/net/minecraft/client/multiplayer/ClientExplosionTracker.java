@@ -18,47 +18,48 @@ public class ClientExplosionTracker {
     private static final int MAX_PARTICLES_PER_TICK = 512;
     private final List<ClientExplosionTracker.ExplosionInfo> explosions = new ArrayList<>();
 
-    public void track(Vec3 vec3, float f, int i, WeightedList<ExplosionParticleInfo> weightedList) {
-        if (!weightedList.isEmpty()) {
-            this.explosions.add(new ClientExplosionTracker.ExplosionInfo(vec3, f, i, weightedList));
+    public void track(final Vec3 center, final float radius, final int blockCount, final WeightedList<ExplosionParticleInfo> blockParticles) {
+        if (!blockParticles.isEmpty()) {
+            this.explosions.add(new ClientExplosionTracker.ExplosionInfo(center, radius, blockCount, blockParticles));
         }
     }
 
-    public void tick(ClientLevel clientLevel) {
+    public void tick(final ClientLevel level) {
         if (Minecraft.getInstance().options.particles().get() != ParticleStatus.ALL) {
             this.explosions.clear();
         } else {
-            int i = WeightedRandom.getTotalWeight(this.explosions, ClientExplosionTracker.ExplosionInfo::blockCount);
-            int j = Math.min(i, 512);
+            int totalBlocks = WeightedRandom.getTotalWeight(this.explosions, ClientExplosionTracker.ExplosionInfo::blockCount);
+            int totalParticles = Math.min(totalBlocks, 512);
 
-            for (int k = 0; k < j; k++) {
-                WeightedRandom.getRandomItem(clientLevel.getRandom(), this.explosions, i, ClientExplosionTracker.ExplosionInfo::blockCount)
-                    .ifPresent(explosionInfo -> this.addParticle(clientLevel, explosionInfo));
+            for (int i = 0; i < totalParticles; i++) {
+                WeightedRandom.getRandomItem(level.getRandom(), this.explosions, totalBlocks, ClientExplosionTracker.ExplosionInfo::blockCount)
+                    .ifPresent(info -> this.addParticle(level, info));
             }
 
             this.explosions.clear();
         }
     }
 
-    private void addParticle(ClientLevel clientLevel, ClientExplosionTracker.ExplosionInfo explosionInfo) {
-        RandomSource randomSource = clientLevel.getRandom();
-        Vec3 vec3 = explosionInfo.center();
-        Vec3 vec32 = new Vec3(randomSource.nextFloat() * 2.0F - 1.0F, randomSource.nextFloat() * 2.0F - 1.0F, randomSource.nextFloat() * 2.0F - 1.0F)
-            .normalize();
-        float f = (float)Math.cbrt(randomSource.nextFloat()) * explosionInfo.radius();
-        Vec3 vec33 = vec32.scale(f);
-        Vec3 vec34 = vec3.add(vec33);
-        if (clientLevel.getBlockState(BlockPos.containing(vec34)).isAir()) {
-            float g = 0.5F / (f / explosionInfo.radius() + 0.1F) * randomSource.nextFloat() * randomSource.nextFloat() + 0.3F;
-            ExplosionParticleInfo explosionParticleInfo = explosionInfo.blockParticles.getRandomOrThrow(randomSource);
-            Vec3 vec35 = vec3.add(vec33.scale(explosionParticleInfo.scaling()));
-            Vec3 vec36 = vec32.scale(g * explosionParticleInfo.speed());
-            clientLevel.addParticle(explosionParticleInfo.particle(), vec35.x(), vec35.y(), vec35.z(), vec36.x(), vec36.y(), vec36.z());
+    private void addParticle(final ClientLevel level, final ClientExplosionTracker.ExplosionInfo explosion) {
+        RandomSource random = level.getRandom();
+        Vec3 center = explosion.center();
+        Vec3 directionFromCenter = new Vec3(random.nextFloat() * 2.0F - 1.0F, random.nextFloat() * 2.0F - 1.0F, random.nextFloat() * 2.0F - 1.0F).normalize();
+        float radius = (float)Math.cbrt(random.nextFloat()) * explosion.radius();
+        Vec3 localPos = directionFromCenter.scale(radius);
+        Vec3 pos = center.add(localPos);
+        if (level.getBlockState(BlockPos.containing(pos)).isAir()) {
+            float speed = 0.5F / (radius / explosion.radius() + 0.1F) * random.nextFloat() * random.nextFloat() + 0.3F;
+            ExplosionParticleInfo info = explosion.blockParticles.getRandomOrThrow(random);
+            Vec3 particlePos = center.add(localPos.scale(info.scaling()));
+            Vec3 particleVelocity = directionFromCenter.scale(speed * info.speed());
+            level.addParticle(
+                info.particle(), particlePos.x(), particlePos.y(), particlePos.z(), particleVelocity.x(), particleVelocity.y(), particleVelocity.z()
+            );
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record ExplosionInfo(Vec3 center, float radius, int blockCount, WeightedList<ExplosionParticleInfo> blockParticles) {
+    private record ExplosionInfo(Vec3 center, float radius, int blockCount, WeightedList<ExplosionParticleInfo> blockParticles) {
     }
 }
 

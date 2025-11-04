@@ -9,7 +9,6 @@ import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -36,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -58,13 +58,13 @@ public class TitleScreen extends Screen {
         this(false);
     }
 
-    public TitleScreen(boolean bl) {
-        this(bl, null);
+    public TitleScreen(final boolean fading) {
+        this(fading, null);
     }
 
-    public TitleScreen(boolean bl, @Nullable LogoRenderer logoRenderer) {
+    public TitleScreen(final boolean fading, final @Nullable LogoRenderer logoRenderer) {
         super(TITLE);
-        this.fading = bl;
+        this.fading = fading;
         this.logoRenderer = Objects.requireNonNullElseGet(logoRenderer, () -> new LogoRenderer(false));
     }
 
@@ -79,7 +79,7 @@ public class TitleScreen extends Screen {
         }
     }
 
-    public static void registerTextures(TextureManager textureManager) {
+    public static void registerTextures(final TextureManager textureManager) {
         textureManager.registerForNextReload(LogoRenderer.MINECRAFT_LOGO);
         textureManager.registerForNextReload(LogoRenderer.MINECRAFT_EDITION);
         textureManager.registerForNextReload(PanoramaRenderer.PANORAMA_OVERLAY);
@@ -101,40 +101,46 @@ public class TitleScreen extends Screen {
             this.splash = this.minecraft.getSplashManager().getSplash();
         }
 
-        int i = this.font.width(COPYRIGHT_TEXT);
-        int j = this.width - i - 2;
-        int k = 24;
-        int l = this.height / 4 + 48;
+        int copyrightWidth = this.font.width(COPYRIGHT_TEXT);
+        int copyrightX = this.width - copyrightWidth - 2;
+        int spacing = 24;
+        int topPos = this.height / 4 + 48;
         if (this.minecraft.isDemo()) {
-            l = this.createDemoMenuOptions(l, 24);
+            topPos = this.createDemoMenuOptions(topPos, 24);
         } else {
-            l = this.createNormalMenuOptions(l, 24);
+            topPos = this.createNormalMenuOptions(topPos, 24);
         }
 
-        l = this.createTestWorldButton(l, 24);
-        SpriteIconButton spriteIconButton = this.addRenderableWidget(
+        topPos = this.createTestWorldButton(topPos, 24);
+        SpriteIconButton language = this.addRenderableWidget(
             CommonButtons.language(
                 20, button -> this.minecraft.setScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager())), true
             )
         );
         int var10001 = this.width / 2 - 124;
-        l += 36;
-        spriteIconButton.setPosition(var10001, l);
+        topPos += 36;
+        language.setPosition(var10001, topPos);
         this.addRenderableWidget(
             Button.builder(Component.translatable("menu.options"), button -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options)))
-                .bounds(this.width / 2 - 100, l, 98, 20)
+                .bounds(this.width / 2 - 100, topPos, 98, 20)
                 .build()
         );
         this.addRenderableWidget(
-            Button.builder(Component.translatable("menu.quit"), button -> this.minecraft.stop()).bounds(this.width / 2 + 2, l, 98, 20).build()
+            Button.builder(Component.translatable("menu.quit"), button -> this.minecraft.stop()).bounds(this.width / 2 + 2, topPos, 98, 20).build()
         );
-        SpriteIconButton spriteIconButton2 = this.addRenderableWidget(
+        SpriteIconButton accessibility = this.addRenderableWidget(
             CommonButtons.accessibility(20, button -> this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.minecraft.options)), true)
         );
-        spriteIconButton2.setPosition(this.width / 2 + 104, l);
+        accessibility.setPosition(this.width / 2 + 104, topPos);
         this.addRenderableWidget(
             new PlainTextButton(
-                j, this.height - 10, i, 10, COPYRIGHT_TEXT, button -> this.minecraft.setScreen(new CreditsAndAttributionScreen(this)), this.font
+                copyrightX,
+                this.height - 10,
+                copyrightWidth,
+                10,
+                COPYRIGHT_TEXT,
+                button -> this.minecraft.setScreen(new CreditsAndAttributionScreen(this)),
+                this.font
             )
         );
         if (this.realmsNotificationsScreen == null) {
@@ -146,42 +152,42 @@ public class TitleScreen extends Screen {
         }
     }
 
-    private int createTestWorldButton(int i, int j) {
+    private int createTestWorldButton(int topPos, final int spacing) {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             this.addRenderableWidget(
                 Button.builder(
                         Component.literal("Create Test World"), button -> CreateWorldScreen.testWorld(this.minecraft, () -> this.minecraft.setScreen(this))
                     )
-                    .bounds(this.width / 2 - 100, i += j, 200, 20)
+                    .bounds(this.width / 2 - 100, topPos += spacing, 200, 20)
                     .build()
             );
         }
 
-        return i;
+        return topPos;
     }
 
-    private int createNormalMenuOptions(int i, int j) {
+    private int createNormalMenuOptions(int topPos, final int spacing) {
         this.addRenderableWidget(
             Button.builder(Component.translatable("menu.singleplayer"), button -> this.minecraft.setScreen(new SelectWorldScreen(this)))
-                .bounds(this.width / 2 - 100, i, 200, 20)
+                .bounds(this.width / 2 - 100, topPos, 200, 20)
                 .build()
         );
-        Component component = this.getMultiplayerDisabledReason();
-        boolean bl = component == null;
-        Tooltip tooltip = component != null ? Tooltip.create(component) : null;
+        Component multiplayerDisabledReason = this.getMultiplayerDisabledReason();
+        boolean multiplayerAllowed = multiplayerDisabledReason == null;
+        Tooltip tooltip = multiplayerDisabledReason != null ? Tooltip.create(multiplayerDisabledReason) : null;
         int var6;
         this.addRenderableWidget(Button.builder(Component.translatable("menu.multiplayer"), button -> {
             Screen screen = this.minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this);
             this.minecraft.setScreen(screen);
-        }).bounds(this.width / 2 - 100, var6 = i + j, 200, 20).tooltip(tooltip).build()).active = bl;
+        }).bounds(this.width / 2 - 100, var6 = topPos + spacing, 200, 20).tooltip(tooltip).build()).active = multiplayerAllowed;
         this.addRenderableWidget(
                 Button.builder(Component.translatable("menu.online"), button -> this.minecraft.setScreen(new RealmsMainScreen(this)))
-                    .bounds(this.width / 2 - 100, i = var6 + j, 200, 20)
+                    .bounds(this.width / 2 - 100, topPos = var6 + spacing, 200, 20)
                     .tooltip(tooltip)
                     .build()
             )
-            .active = bl;
-        return i;
+            .active = multiplayerAllowed;
+        return topPos;
     }
 
     private @Nullable Component getMultiplayerDisabledReason() {
@@ -190,9 +196,9 @@ public class TitleScreen extends Screen {
         } else if (this.minecraft.isNameBanned()) {
             return Component.translatable("title.multiplayer.disabled.banned.name");
         } else {
-            BanDetails banDetails = this.minecraft.multiplayerBan();
-            if (banDetails != null) {
-                return banDetails.expires() != null
+            BanDetails multiplayerBan = this.minecraft.multiplayerBan();
+            if (multiplayerBan != null) {
+                return multiplayerBan.expires() != null
                     ? Component.translatable("title.multiplayer.disabled.banned.temporary")
                     : Component.translatable("title.multiplayer.disabled.banned.permanent");
             } else {
@@ -201,13 +207,13 @@ public class TitleScreen extends Screen {
         }
     }
 
-    private int createDemoMenuOptions(int i, int j) {
-        boolean bl = this.checkDemoWorldPresence();
+    private int createDemoMenuOptions(int topPos, final int spacing) {
+        boolean demoWorldPresent = this.checkDemoWorldPresence();
         this.addRenderableWidget(
             Button.builder(
                     Component.translatable("menu.playdemo"),
-                    buttonx -> {
-                        if (bl) {
+                    button -> {
+                        if (demoWorldPresent) {
                             this.minecraft.createWorldOpenFlows().openWorld("Demo_World", () -> this.minecraft.setScreen(this));
                         } else {
                             this.minecraft
@@ -218,18 +224,18 @@ public class TitleScreen extends Screen {
                         }
                     }
                 )
-                .bounds(this.width / 2 - 100, i, 200, 20)
+                .bounds(this.width / 2 - 100, topPos, 200, 20)
                 .build()
         );
         int var5;
-        Button button = this.addRenderableWidget(
+        Button resetDemoButton = this.addRenderableWidget(
             Button.builder(
                     Component.translatable("menu.resetdemo"),
-                    buttonx -> {
-                        LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
+                    button -> {
+                        LevelStorageSource levelSource = this.minecraft.getLevelSource();
 
-                        try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess("Demo_World")) {
-                            if (levelStorageAccess.hasWorldData()) {
+                        try (LevelStorageSource.LevelStorageAccess levelAccess = levelSource.createAccess("Demo_World")) {
+                            if (levelAccess.hasWorldData()) {
                                 this.minecraft
                                     .setScreen(
                                         new ConfirmScreen(
@@ -241,81 +247,81 @@ public class TitleScreen extends Screen {
                                         )
                                     );
                             }
-                        } catch (IOException iOException) {
+                        } catch (IOException e) {
                             SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
-                            LOGGER.warn("Failed to access demo world", iOException);
+                            LOGGER.warn("Failed to access demo world", e);
                         }
                     }
                 )
-                .bounds(this.width / 2 - 100, var5 = i + j, 200, 20)
+                .bounds(this.width / 2 - 100, var5 = topPos + spacing, 200, 20)
                 .build()
         );
-        button.active = bl;
+        resetDemoButton.active = demoWorldPresent;
         return var5;
     }
 
     private boolean checkDemoWorldPresence() {
-        try (LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess("Demo_World")) {
-            return levelStorageAccess.hasWorldData();
-        } catch (IOException iOException) {
+        try (LevelStorageSource.LevelStorageAccess levelSource = this.minecraft.getLevelSource().createAccess("Demo_World")) {
+            return levelSource.hasWorldData();
+        } catch (IOException e) {
             SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
-            LOGGER.warn("Failed to read demo world data", iOException);
+            LOGGER.warn("Failed to read demo world data", e);
             return false;
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.fadeInStart == 0L && this.fading) {
             this.fadeInStart = Util.getMillis();
         }
 
-        float g = 1.0F;
+        float widgetFade = 1.0F;
         if (this.fading) {
-            float h = (float)(Util.getMillis() - this.fadeInStart) / 2000.0F;
-            if (h > 1.0F) {
+            float fade = (float)(Util.getMillis() - this.fadeInStart) / 2000.0F;
+            if (fade > 1.0F) {
                 this.fading = false;
             } else {
-                h = Mth.clamp(h, 0.0F, 1.0F);
-                g = Mth.clampedMap(h, 0.5F, 1.0F, 0.0F, 1.0F);
+                fade = Mth.clamp(fade, 0.0F, 1.0F);
+                widgetFade = Mth.clampedMap(fade, 0.5F, 1.0F, 0.0F, 1.0F);
             }
 
-            this.fadeWidgets(g);
+            this.fadeWidgets(widgetFade);
         }
 
-        this.renderPanorama(guiGraphics, f);
-        super.render(guiGraphics, i, j, f);
-        this.logoRenderer.renderLogo(guiGraphics, this.width, this.logoRenderer.keepLogoThroughFade() ? 1.0F : g);
+        this.renderPanorama(graphics, a);
+        super.render(graphics, mouseX, mouseY, a);
+        this.logoRenderer.renderLogo(graphics, this.width, this.logoRenderer.keepLogoThroughFade() ? 1.0F : widgetFade);
         if (this.splash != null && !this.minecraft.options.hideSplashTexts().get()) {
-            this.splash.render(guiGraphics, this.width, this.font, g);
+            this.splash.render(graphics, this.width, this.font, widgetFade);
         }
 
-        String string = "Minecraft " + SharedConstants.getCurrentVersion().name();
+        String versionString = "Minecraft " + SharedConstants.getCurrentVersion().name();
         if (this.minecraft.isDemo()) {
-            string = string + " Demo";
+            versionString = versionString + " Demo";
         } else {
-            string = string + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType());
+            versionString = versionString + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType());
         }
 
         if (Minecraft.checkModStatus().shouldReportAsModified()) {
-            string = string + I18n.get("menu.modded");
+            versionString = versionString + I18n.get("menu.modded");
         }
 
-        guiGraphics.drawString(this.font, string, 2, this.height - 10, ARGB.white(g));
-        if (this.realmsNotificationsEnabled() && g >= 1.0F) {
-            this.realmsNotificationsScreen.render(guiGraphics, i, j, f);
+        graphics.drawString(this.font, versionString, 2, this.height - 10, ARGB.white(widgetFade));
+        if (this.realmsNotificationsEnabled() && widgetFade >= 1.0F) {
+            this.realmsNotificationsScreen.render(graphics, mouseX, mouseY, a);
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        return super.mouseClicked(mouseButtonEvent, bl)
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        return super.mouseClicked(event, doubleClick)
             ? true
-            : this.realmsNotificationsEnabled() && this.realmsNotificationsScreen.mouseClicked(mouseButtonEvent, bl);
+            : this.realmsNotificationsEnabled() && this.realmsNotificationsScreen.mouseClicked(event, doubleClick);
     }
 
     @Override
@@ -333,13 +339,13 @@ public class TitleScreen extends Screen {
         }
     }
 
-    private void confirmDemo(boolean bl) {
-        if (bl) {
-            try (LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess("Demo_World")) {
-                levelStorageAccess.deleteLevel();
-            } catch (IOException iOException) {
+    private void confirmDemo(final boolean result) {
+        if (result) {
+            try (LevelStorageSource.LevelStorageAccess levelSource = this.minecraft.getLevelSource().createAccess("Demo_World")) {
+                levelSource.deleteLevel();
+            } catch (IOException e) {
                 SystemToast.onWorldDeleteFailure(this.minecraft, "Demo_World");
-                LOGGER.warn("Failed to delete demo world", iOException);
+                LOGGER.warn("Failed to delete demo world", e);
             }
         }
 

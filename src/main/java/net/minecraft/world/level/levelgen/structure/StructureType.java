@@ -40,8 +40,8 @@ public interface StructureType<S extends Structure> {
 
     MapCodec<S> codec();
 
-    private static <S extends Structure> StructureType<S> register(String string, MapCodec<S> mapCodec) {
-        return Registry.register(BuiltInRegistries.STRUCTURE_TYPE, string, () -> mapCodec);
+    private static <S extends Structure> StructureType<S> register(final String id, final MapCodec<S> codec) {
+        return Registry.register(BuiltInRegistries.STRUCTURE_TYPE, id, () -> codec);
     }
 }
 

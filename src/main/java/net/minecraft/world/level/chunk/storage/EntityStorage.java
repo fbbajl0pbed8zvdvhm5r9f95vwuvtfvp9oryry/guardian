@@ -36,97 +36,97 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
     private final LongSet emptyChunks = new LongOpenHashSet();
     private final ConsecutiveExecutor entityDeserializerQueue;
 
-    public EntityStorage(SimpleRegionStorage simpleRegionStorage, ServerLevel serverLevel, Executor executor) {
+    public EntityStorage(final SimpleRegionStorage simpleRegionStorage, final ServerLevel level, final Executor mainThreadExecutor) {
         this.simpleRegionStorage = simpleRegionStorage;
-        this.level = serverLevel;
-        this.entityDeserializerQueue = new ConsecutiveExecutor(executor, "entity-deserializer");
+        this.level = level;
+        this.entityDeserializerQueue = new ConsecutiveExecutor(mainThreadExecutor, "entity-deserializer");
     }
 
     @Override
-    public CompletableFuture<ChunkEntities<Entity>> loadEntities(ChunkPos chunkPos) {
-        if (this.emptyChunks.contains(chunkPos.toLong())) {
-            return CompletableFuture.completedFuture(emptyChunk(chunkPos));
+    public CompletableFuture<ChunkEntities<Entity>> loadEntities(final ChunkPos pos) {
+        if (this.emptyChunks.contains(pos.toLong())) {
+            return CompletableFuture.completedFuture(emptyChunk(pos));
         }
 
-        CompletableFuture<Optional<CompoundTag>> completableFuture = this.simpleRegionStorage.read(chunkPos);
-        this.reportLoadFailureIfPresent(completableFuture, chunkPos);
-        return completableFuture.thenApplyAsync(optional -> {
-            if (optional.isEmpty()) {
-                this.emptyChunks.add(chunkPos.toLong());
-                return emptyChunk(chunkPos);
+        CompletableFuture<Optional<CompoundTag>> loadFuture = this.simpleRegionStorage.read(pos);
+        this.reportLoadFailureIfPresent(loadFuture, pos);
+        return loadFuture.thenApplyAsync(tag -> {
+            if (tag.isEmpty()) {
+                this.emptyChunks.add(pos.toLong());
+                return emptyChunk(pos);
             }
 
             try {
-                ChunkPos chunkPos2 = optional.get().read("Position", ChunkPos.CODEC).orElseThrow();
-                if (!Objects.equals(chunkPos, chunkPos2)) {
-                    LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", chunkPos, chunkPos, chunkPos2);
-                    this.level.getServer().reportMisplacedChunk(chunkPos2, chunkPos, this.simpleRegionStorage.storageInfo());
+                ChunkPos storedPos = tag.get().read("Position", ChunkPos.CODEC).orElseThrow();
+                if (!Objects.equals(pos, storedPos)) {
+                    LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", pos, pos, storedPos);
+                    this.level.getServer().reportMisplacedChunk(storedPos, pos, this.simpleRegionStorage.storageInfo());
                 }
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to parse chunk {} position info", chunkPos, exception);
-                this.level.getServer().reportChunkLoadFailure(exception, this.simpleRegionStorage.storageInfo(), chunkPos);
+            } catch (Exception e) {
+                LOGGER.warn("Failed to parse chunk {} position info", pos, e);
+                this.level.getServer().reportChunkLoadFailure(e, this.simpleRegionStorage.storageInfo(), pos);
             }
 
-            CompoundTag compoundTag = this.simpleRegionStorage.upgradeChunkTag(optional.get(), -1);
+            CompoundTag upgradedChunkTag = this.simpleRegionStorage.upgradeChunkTag(tag.get(), -1);
 
-            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(ChunkAccess.problemPath(chunkPos), LOGGER)) {
-                ValueInput valueInput = TagValueInput.create(scopedCollector, this.level.registryAccess(), compoundTag);
-                ValueInput.ValueInputList valueInputList = valueInput.childrenListOrEmpty("Entities");
-                List<Entity> list = EntityType.loadEntitiesRecursive(valueInputList, this.level, EntitySpawnReason.LOAD).toList();
-                return new ChunkEntities<>(chunkPos, list);
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(ChunkAccess.problemPath(pos), LOGGER)) {
+                ValueInput chunkRoot = TagValueInput.create(reporter, this.level.registryAccess(), upgradedChunkTag);
+                ValueInput.ValueInputList entities = chunkRoot.childrenListOrEmpty("Entities");
+                List<Entity> chunkEntities = EntityType.loadEntitiesRecursive(entities, this.level, EntitySpawnReason.LOAD).toList();
+                return new ChunkEntities<>(pos, chunkEntities);
             }
         }, this.entityDeserializerQueue::schedule);
     }
 
-    private static ChunkEntities<Entity> emptyChunk(ChunkPos chunkPos) {
-        return new ChunkEntities<>(chunkPos, List.of());
+    private static ChunkEntities<Entity> emptyChunk(final ChunkPos pos) {
+        return new ChunkEntities<>(pos, List.of());
     }
 
     @Override
-    public void storeEntities(ChunkEntities<Entity> chunkEntities) {
-        ChunkPos chunkPos = chunkEntities.getPos();
-        if (chunkEntities.isEmpty()) {
-            if (this.emptyChunks.add(chunkPos.toLong())) {
-                this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(chunkPos, IOWorker.STORE_EMPTY), chunkPos);
+    public void storeEntities(final ChunkEntities<Entity> chunk) {
+        ChunkPos pos = chunk.getPos();
+        if (chunk.isEmpty()) {
+            if (this.emptyChunks.add(pos.toLong())) {
+                this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(pos, IOWorker.STORE_EMPTY), pos);
             }
         } else {
-            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(ChunkAccess.problemPath(chunkPos), LOGGER)) {
-                ListTag listTag = new ListTag();
-                chunkEntities.getEntities().forEach(entity -> {
-                    TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector.forChild(entity.problemPath()), entity.registryAccess());
-                    if (entity.save(tagValueOutput)) {
-                        CompoundTag compoundTagx = tagValueOutput.buildResult();
-                        listTag.add(compoundTagx);
+            try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(ChunkAccess.problemPath(pos), LOGGER)) {
+                ListTag entities = new ListTag();
+                chunk.getEntities().forEach(e -> {
+                    TagValueOutput output = TagValueOutput.createWithContext(reporter.forChild(e.problemPath()), e.registryAccess());
+                    if (e.save(output)) {
+                        CompoundTag result = output.buildResult();
+                        entities.add(result);
                     }
                 });
-                CompoundTag compoundTag = NbtUtils.addCurrentDataVersion(new CompoundTag());
-                compoundTag.put("Entities", listTag);
-                compoundTag.store("Position", ChunkPos.CODEC, chunkPos);
-                this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(chunkPos, compoundTag), chunkPos);
-                this.emptyChunks.remove(chunkPos.toLong());
+                CompoundTag chunkTag = NbtUtils.addCurrentDataVersion(new CompoundTag());
+                chunkTag.put("Entities", entities);
+                chunkTag.store("Position", ChunkPos.CODEC, pos);
+                this.reportSaveFailureIfPresent(this.simpleRegionStorage.write(pos, chunkTag), pos);
+                this.emptyChunks.remove(pos.toLong());
             }
         }
     }
 
-    private void reportSaveFailureIfPresent(CompletableFuture<?> completableFuture, ChunkPos chunkPos) {
-        completableFuture.exceptionally(throwable -> {
-            LOGGER.error("Failed to store entity chunk {}", chunkPos, throwable);
-            this.level.getServer().reportChunkSaveFailure(throwable, this.simpleRegionStorage.storageInfo(), chunkPos);
+    private void reportSaveFailureIfPresent(final CompletableFuture<?> operation, final ChunkPos pos) {
+        operation.exceptionally(t -> {
+            LOGGER.error("Failed to store entity chunk {}", pos, t);
+            this.level.getServer().reportChunkSaveFailure(t, this.simpleRegionStorage.storageInfo(), pos);
             return null;
         });
     }
 
-    private void reportLoadFailureIfPresent(CompletableFuture<?> completableFuture, ChunkPos chunkPos) {
-        completableFuture.exceptionally(throwable -> {
-            LOGGER.error("Failed to load entity chunk {}", chunkPos, throwable);
-            this.level.getServer().reportChunkLoadFailure(throwable, this.simpleRegionStorage.storageInfo(), chunkPos);
+    private void reportLoadFailureIfPresent(final CompletableFuture<?> operation, final ChunkPos pos) {
+        operation.exceptionally(t -> {
+            LOGGER.error("Failed to load entity chunk {}", pos, t);
+            this.level.getServer().reportChunkLoadFailure(t, this.simpleRegionStorage.storageInfo(), pos);
             return null;
         });
     }
 
     @Override
-    public void flush(boolean bl) {
-        this.simpleRegionStorage.synchronize(bl).join();
+    public void flush(final boolean flushStorage) {
+        this.simpleRegionStorage.synchronize(flushStorage).join();
         this.entityDeserializerQueue.runAll();
     }
 

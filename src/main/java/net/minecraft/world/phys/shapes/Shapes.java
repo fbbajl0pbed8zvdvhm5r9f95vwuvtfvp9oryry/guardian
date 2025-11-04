@@ -11,9 +11,9 @@ import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
-import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -22,9 +22,9 @@ public final class Shapes {
     public static final double EPSILON = 1.0E-7;
     public static final double BIG_EPSILON = 1.0E-6;
     private static final VoxelShape BLOCK = Util.make(() -> {
-        DiscreteVoxelShape discreteVoxelShape = new BitSetDiscreteVoxelShape(1, 1, 1);
-        discreteVoxelShape.fill(0, 0, 0);
-        return new CubeVoxelShape(discreteVoxelShape);
+        DiscreteVoxelShape shape = new BitSetDiscreteVoxelShape(1, 1, 1);
+        shape.fill(0, 0, 0);
+        return new CubeVoxelShape(shape);
     });
     private static final Vec3 BLOCK_CENTER = new Vec3(0.5, 0.5, 0.5);
     public static final VoxelShape INFINITY = box(
@@ -50,64 +50,67 @@ public final class Shapes {
         return BLOCK;
     }
 
-    public static VoxelShape box(double d, double e, double f, double g, double h, double i) {
-        if (!(d > g) && !(e > h) && !(f > i)) {
-            return create(d, e, f, g, h, i);
+    public static VoxelShape box(final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ) {
+        if (!(minX > maxX) && !(minY > maxY) && !(minZ > maxZ)) {
+            return create(minX, minY, minZ, maxX, maxY, maxZ);
         } else {
             throw new IllegalArgumentException("The min values need to be smaller or equals to the max values");
         }
     }
 
-    public static VoxelShape create(double d, double e, double f, double g, double h, double i) {
-        if (!(g - d < 1.0E-7) && !(h - e < 1.0E-7) && !(i - f < 1.0E-7)) {
-            int j = findBits(d, g);
-            int k = findBits(e, h);
-            int l = findBits(f, i);
-            if (j < 0 || k < 0 || l < 0) {
+    public static VoxelShape create(final double minX, final double minY, final double minZ, final double maxX, final double maxY, final double maxZ) {
+        if (!(maxX - minX < 1.0E-7) && !(maxY - minY < 1.0E-7) && !(maxZ - minZ < 1.0E-7)) {
+            int xBits = findBits(minX, maxX);
+            int yBits = findBits(minY, maxY);
+            int zBits = findBits(minZ, maxZ);
+            if (xBits < 0 || yBits < 0 || zBits < 0) {
                 return new ArrayVoxelShape(
-                    BLOCK.shape, DoubleArrayList.wrap(new double[]{d, g}), DoubleArrayList.wrap(new double[]{e, h}), DoubleArrayList.wrap(new double[]{f, i})
+                    BLOCK.shape,
+                    DoubleArrayList.wrap(new double[]{minX, maxX}),
+                    DoubleArrayList.wrap(new double[]{minY, maxY}),
+                    DoubleArrayList.wrap(new double[]{minZ, maxZ})
                 );
             }
 
-            if (j == 0 && k == 0 && l == 0) {
+            if (xBits == 0 && yBits == 0 && zBits == 0) {
                 return block();
             }
 
-            int m = 1 << j;
-            int n = 1 << k;
-            int o = 1 << l;
-            BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = BitSetDiscreteVoxelShape.withFilledBounds(
-                m,
-                n,
-                o,
-                (int)Math.round(d * m),
-                (int)Math.round(e * n),
-                (int)Math.round(f * o),
-                (int)Math.round(g * m),
-                (int)Math.round(h * n),
-                (int)Math.round(i * o)
+            int xSize = 1 << xBits;
+            int ySize = 1 << yBits;
+            int zSize = 1 << zBits;
+            BitSetDiscreteVoxelShape voxelShape = BitSetDiscreteVoxelShape.withFilledBounds(
+                xSize,
+                ySize,
+                zSize,
+                (int)Math.round(minX * xSize),
+                (int)Math.round(minY * ySize),
+                (int)Math.round(minZ * zSize),
+                (int)Math.round(maxX * xSize),
+                (int)Math.round(maxY * ySize),
+                (int)Math.round(maxZ * zSize)
             );
-            return new CubeVoxelShape(bitSetDiscreteVoxelShape);
+            return new CubeVoxelShape(voxelShape);
         } else {
             return empty();
         }
     }
 
-    public static VoxelShape create(AABB aABB) {
-        return create(aABB.minX, aABB.minY, aABB.minZ, aABB.maxX, aABB.maxY, aABB.maxZ);
+    public static VoxelShape create(final AABB aabb) {
+        return create(aabb.minX, aabb.minY, aabb.minZ, aabb.maxX, aabb.maxY, aabb.maxZ);
     }
 
     @VisibleForTesting
-    protected static int findBits(double d, double e) {
-        if (!(d < -1.0E-7) && !(e > 1.0000001)) {
-            for (int i = 0; i <= 3; i++) {
-                int j = 1 << i;
-                double f = d * j;
-                double g = e * j;
-                boolean bl = Math.abs(f - Math.round(f)) < 1.0E-7 * j;
-                boolean bl2 = Math.abs(g - Math.round(g)) < 1.0E-7 * j;
-                if (bl && bl2) {
-                    return i;
+    protected static int findBits(final double min, final double max) {
+        if (!(min < -1.0E-7) && !(max > 1.0000001)) {
+            for (int bits = 0; bits <= 3; bits++) {
+                int intervals = 1 << bits;
+                double shMin = min * intervals;
+                double shMax = max * intervals;
+                boolean foundMin = Math.abs(shMin - Math.round(shMin)) < 1.0E-7 * intervals;
+                boolean foundMax = Math.abs(shMax - Math.round(shMax)) < 1.0E-7 * intervals;
+                if (foundMin && foundMax) {
+                    return bits;
                 }
             }
 
@@ -117,159 +120,165 @@ public final class Shapes {
         }
     }
 
-    protected static long lcm(int i, int j) {
-        return (long)i * (j / IntMath.gcd(i, j));
+    protected static long lcm(final int first, final int second) {
+        return (long)first * (second / IntMath.gcd(first, second));
     }
 
-    public static VoxelShape or(VoxelShape voxelShape, VoxelShape voxelShape2) {
-        return join(voxelShape, voxelShape2, BooleanOp.OR);
+    public static VoxelShape or(final VoxelShape first, final VoxelShape second) {
+        return join(first, second, BooleanOp.OR);
     }
 
-    public static VoxelShape or(VoxelShape voxelShape, VoxelShape... voxelShapes) {
-        return Arrays.stream(voxelShapes).reduce(voxelShape, Shapes::or);
+    public static VoxelShape or(final VoxelShape first, final VoxelShape... tail) {
+        return Arrays.stream(tail).reduce(first, Shapes::or);
     }
 
-    public static VoxelShape join(VoxelShape voxelShape, VoxelShape voxelShape2, BooleanOp booleanOp) {
-        return joinUnoptimized(voxelShape, voxelShape2, booleanOp).optimize();
+    public static VoxelShape join(final VoxelShape first, final VoxelShape second, final BooleanOp op) {
+        return joinUnoptimized(first, second, op).optimize();
     }
 
-    public static VoxelShape joinUnoptimized(VoxelShape voxelShape, VoxelShape voxelShape2, BooleanOp booleanOp) {
-        if (booleanOp.apply(false, false)) {
+    public static VoxelShape joinUnoptimized(final VoxelShape first, final VoxelShape second, final BooleanOp op) {
+        if (op.apply(false, false)) {
             throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException());
         }
 
-        if (voxelShape == voxelShape2) {
-            return booleanOp.apply(true, true) ? voxelShape : empty();
+        if (first == second) {
+            return op.apply(true, true) ? first : empty();
         }
 
-        boolean bl = booleanOp.apply(true, false);
-        boolean bl2 = booleanOp.apply(false, true);
-        if (voxelShape.isEmpty()) {
-            return bl2 ? voxelShape2 : empty();
+        boolean firstOnlyMatters = op.apply(true, false);
+        boolean secondOnlyMatters = op.apply(false, true);
+        if (first.isEmpty()) {
+            return secondOnlyMatters ? second : empty();
         }
 
-        if (voxelShape2.isEmpty()) {
-            return bl ? voxelShape : empty();
+        if (second.isEmpty()) {
+            return firstOnlyMatters ? first : empty();
         }
 
-        IndexMerger indexMerger = createIndexMerger(1, voxelShape.getCoords(Direction.Axis.X), voxelShape2.getCoords(Direction.Axis.X), bl, bl2);
-        IndexMerger indexMerger2 = createIndexMerger(
-            indexMerger.size() - 1, voxelShape.getCoords(Direction.Axis.Y), voxelShape2.getCoords(Direction.Axis.Y), bl, bl2
+        IndexMerger xMerger = createIndexMerger(1, first.getCoords(Direction.Axis.X), second.getCoords(Direction.Axis.X), firstOnlyMatters, secondOnlyMatters);
+        IndexMerger yMerger = createIndexMerger(
+            xMerger.size() - 1, first.getCoords(Direction.Axis.Y), second.getCoords(Direction.Axis.Y), firstOnlyMatters, secondOnlyMatters
         );
-        IndexMerger indexMerger3 = createIndexMerger(
-            (indexMerger.size() - 1) * (indexMerger2.size() - 1), voxelShape.getCoords(Direction.Axis.Z), voxelShape2.getCoords(Direction.Axis.Z), bl, bl2
+        IndexMerger zMerger = createIndexMerger(
+            (xMerger.size() - 1) * (yMerger.size() - 1),
+            first.getCoords(Direction.Axis.Z),
+            second.getCoords(Direction.Axis.Z),
+            firstOnlyMatters,
+            secondOnlyMatters
         );
-        BitSetDiscreteVoxelShape bitSetDiscreteVoxelShape = BitSetDiscreteVoxelShape.join(
-            voxelShape.shape, voxelShape2.shape, indexMerger, indexMerger2, indexMerger3, booleanOp
-        );
-        return indexMerger instanceof DiscreteCubeMerger && indexMerger2 instanceof DiscreteCubeMerger && indexMerger3 instanceof DiscreteCubeMerger
-            ? new CubeVoxelShape(bitSetDiscreteVoxelShape)
-            : new ArrayVoxelShape(bitSetDiscreteVoxelShape, indexMerger.getList(), indexMerger2.getList(), indexMerger3.getList());
+        BitSetDiscreteVoxelShape voxelShape = BitSetDiscreteVoxelShape.join(first.shape, second.shape, xMerger, yMerger, zMerger, op);
+        return xMerger instanceof DiscreteCubeMerger && yMerger instanceof DiscreteCubeMerger && zMerger instanceof DiscreteCubeMerger
+            ? new CubeVoxelShape(voxelShape)
+            : new ArrayVoxelShape(voxelShape, xMerger.getList(), yMerger.getList(), zMerger.getList());
     }
 
-    public static boolean joinIsNotEmpty(VoxelShape voxelShape, VoxelShape voxelShape2, BooleanOp booleanOp) {
-        if (booleanOp.apply(false, false)) {
+    public static boolean joinIsNotEmpty(final VoxelShape first, final VoxelShape second, final BooleanOp op) {
+        if (op.apply(false, false)) {
             throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException());
         }
 
-        boolean bl = voxelShape.isEmpty();
-        boolean bl2 = voxelShape2.isEmpty();
-        if (!bl && !bl2) {
-            if (voxelShape == voxelShape2) {
-                return booleanOp.apply(true, true);
+        boolean firstEmpty = first.isEmpty();
+        boolean secondEmpty = second.isEmpty();
+        if (!firstEmpty && !secondEmpty) {
+            if (first == second) {
+                return op.apply(true, true);
             }
 
-            boolean bl3 = booleanOp.apply(true, false);
-            boolean bl4 = booleanOp.apply(false, true);
+            boolean firstOnlyMatters = op.apply(true, false);
+            boolean secondOnlyMatters = op.apply(false, true);
 
             for (Direction.Axis axis : AxisCycle.AXIS_VALUES) {
-                if (voxelShape.max(axis) < voxelShape2.min(axis) - 1.0E-7) {
-                    return bl3 || bl4;
+                if (first.max(axis) < second.min(axis) - 1.0E-7) {
+                    return firstOnlyMatters || secondOnlyMatters;
                 }
 
-                if (voxelShape2.max(axis) < voxelShape.min(axis) - 1.0E-7) {
-                    return bl3 || bl4;
+                if (second.max(axis) < first.min(axis) - 1.0E-7) {
+                    return firstOnlyMatters || secondOnlyMatters;
                 }
             }
 
-            IndexMerger indexMerger = createIndexMerger(1, voxelShape.getCoords(Direction.Axis.X), voxelShape2.getCoords(Direction.Axis.X), bl3, bl4);
-            IndexMerger indexMerger2 = createIndexMerger(
-                indexMerger.size() - 1, voxelShape.getCoords(Direction.Axis.Y), voxelShape2.getCoords(Direction.Axis.Y), bl3, bl4
+            IndexMerger xMerger = createIndexMerger(
+                1, first.getCoords(Direction.Axis.X), second.getCoords(Direction.Axis.X), firstOnlyMatters, secondOnlyMatters
             );
-            IndexMerger indexMerger3 = createIndexMerger(
-                (indexMerger.size() - 1) * (indexMerger2.size() - 1), voxelShape.getCoords(Direction.Axis.Z), voxelShape2.getCoords(Direction.Axis.Z), bl3, bl4
+            IndexMerger yMerger = createIndexMerger(
+                xMerger.size() - 1, first.getCoords(Direction.Axis.Y), second.getCoords(Direction.Axis.Y), firstOnlyMatters, secondOnlyMatters
             );
-            return joinIsNotEmpty(indexMerger, indexMerger2, indexMerger3, voxelShape.shape, voxelShape2.shape, booleanOp);
+            IndexMerger zMerger = createIndexMerger(
+                (xMerger.size() - 1) * (yMerger.size() - 1),
+                first.getCoords(Direction.Axis.Z),
+                second.getCoords(Direction.Axis.Z),
+                firstOnlyMatters,
+                secondOnlyMatters
+            );
+            return joinIsNotEmpty(xMerger, yMerger, zMerger, first.shape, second.shape, op);
         } else {
-            return booleanOp.apply(!bl, !bl2);
+            return op.apply(!firstEmpty, !secondEmpty);
         }
     }
 
     private static boolean joinIsNotEmpty(
-        IndexMerger indexMerger,
-        IndexMerger indexMerger2,
-        IndexMerger indexMerger3,
-        DiscreteVoxelShape discreteVoxelShape,
-        DiscreteVoxelShape discreteVoxelShape2,
-        BooleanOp booleanOp
+        final IndexMerger xMerger,
+        final IndexMerger yMerger,
+        final IndexMerger zMerger,
+        final DiscreteVoxelShape first,
+        final DiscreteVoxelShape second,
+        final BooleanOp op
     ) {
-        return !indexMerger.forMergedIndexes(
-            (i, j, k) -> indexMerger2.forMergedIndexes(
-                (kx, l, m) -> indexMerger3.forMergedIndexes(
-                    (mx, n, o) -> !booleanOp.apply(discreteVoxelShape.isFullWide(i, kx, mx), discreteVoxelShape2.isFullWide(j, l, n))
-                )
+        return !xMerger.forMergedIndexes(
+            (x1, x2, xr) -> yMerger.forMergedIndexes(
+                (y1, y2, yr) -> zMerger.forMergedIndexes((z1, z2, zr) -> !op.apply(first.isFullWide(x1, y1, z1), second.isFullWide(x2, y2, z2)))
             )
         );
     }
 
-    public static double collide(Direction.Axis axis, AABB aABB, Iterable<VoxelShape> iterable, double d) {
-        for (VoxelShape voxelShape : iterable) {
-            if (Math.abs(d) < 1.0E-7) {
+    public static double collide(final Direction.Axis axis, final AABB moving, final Iterable<VoxelShape> shapes, double distance) {
+        for (VoxelShape shape : shapes) {
+            if (Math.abs(distance) < 1.0E-7) {
                 return 0.0;
             }
 
-            d = voxelShape.collide(axis, aABB, d);
+            distance = shape.collide(axis, moving, distance);
         }
 
-        return d;
+        return distance;
     }
 
-    public static boolean blockOccludes(VoxelShape voxelShape, VoxelShape voxelShape2, Direction direction) {
-        if (voxelShape == block() && voxelShape2 == block()) {
+    public static boolean blockOccludes(final VoxelShape shape, final VoxelShape occluder, final Direction direction) {
+        if (shape == block() && occluder == block()) {
             return true;
         }
 
-        if (voxelShape2.isEmpty()) {
+        if (occluder.isEmpty()) {
             return false;
         }
 
         Direction.Axis axis = direction.getAxis();
-        Direction.AxisDirection axisDirection = direction.getAxisDirection();
-        VoxelShape voxelShape3 = axisDirection == Direction.AxisDirection.POSITIVE ? voxelShape : voxelShape2;
-        VoxelShape voxelShape4 = axisDirection == Direction.AxisDirection.POSITIVE ? voxelShape2 : voxelShape;
-        BooleanOp booleanOp = axisDirection == Direction.AxisDirection.POSITIVE ? BooleanOp.ONLY_FIRST : BooleanOp.ONLY_SECOND;
-        return DoubleMath.fuzzyEquals(voxelShape3.max(axis), 1.0, 1.0E-7)
-            && DoubleMath.fuzzyEquals(voxelShape4.min(axis), 0.0, 1.0E-7)
-            && !joinIsNotEmpty(new SliceShape(voxelShape3, axis, voxelShape3.shape.getSize(axis) - 1), new SliceShape(voxelShape4, axis, 0), booleanOp);
+        Direction.AxisDirection sign = direction.getAxisDirection();
+        VoxelShape first = sign == Direction.AxisDirection.POSITIVE ? shape : occluder;
+        VoxelShape second = sign == Direction.AxisDirection.POSITIVE ? occluder : shape;
+        BooleanOp op = sign == Direction.AxisDirection.POSITIVE ? BooleanOp.ONLY_FIRST : BooleanOp.ONLY_SECOND;
+        return DoubleMath.fuzzyEquals(first.max(axis), 1.0, 1.0E-7)
+            && DoubleMath.fuzzyEquals(second.min(axis), 0.0, 1.0E-7)
+            && !joinIsNotEmpty(new SliceShape(first, axis, first.shape.getSize(axis) - 1), new SliceShape(second, axis, 0), op);
     }
 
-    public static boolean mergedFaceOccludes(VoxelShape voxelShape, VoxelShape voxelShape2, Direction direction) {
-        if (voxelShape != block() && voxelShape2 != block()) {
+    public static boolean mergedFaceOccludes(final VoxelShape shape, final VoxelShape occluder, final Direction direction) {
+        if (shape != block() && occluder != block()) {
             Direction.Axis axis = direction.getAxis();
-            Direction.AxisDirection axisDirection = direction.getAxisDirection();
-            VoxelShape voxelShape3 = axisDirection == Direction.AxisDirection.POSITIVE ? voxelShape : voxelShape2;
-            VoxelShape voxelShape4 = axisDirection == Direction.AxisDirection.POSITIVE ? voxelShape2 : voxelShape;
-            if (!DoubleMath.fuzzyEquals(voxelShape3.max(axis), 1.0, 1.0E-7)) {
-                voxelShape3 = empty();
+            Direction.AxisDirection sign = direction.getAxisDirection();
+            VoxelShape first = sign == Direction.AxisDirection.POSITIVE ? shape : occluder;
+            VoxelShape second = sign == Direction.AxisDirection.POSITIVE ? occluder : shape;
+            if (!DoubleMath.fuzzyEquals(first.max(axis), 1.0, 1.0E-7)) {
+                first = empty();
             }
 
-            if (!DoubleMath.fuzzyEquals(voxelShape4.min(axis), 0.0, 1.0E-7)) {
-                voxelShape4 = empty();
+            if (!DoubleMath.fuzzyEquals(second.min(axis), 0.0, 1.0E-7)) {
+                second = empty();
             }
 
             return !joinIsNotEmpty(
                 block(),
-                joinUnoptimized(new SliceShape(voxelShape3, axis, voxelShape3.shape.getSize(axis) - 1), new SliceShape(voxelShape4, axis, 0), BooleanOp.OR),
+                joinUnoptimized(new SliceShape(first, axis, first.shape.getSize(axis) - 1), new SliceShape(second, axis, 0), BooleanOp.OR),
                 BooleanOp.ONLY_FIRST
             );
         } else {
@@ -277,174 +286,178 @@ public final class Shapes {
         }
     }
 
-    public static boolean faceShapeOccludes(VoxelShape voxelShape, VoxelShape voxelShape2) {
-        if (voxelShape == block() || voxelShape2 == block()) {
+    public static boolean faceShapeOccludes(final VoxelShape shape, final VoxelShape occluder) {
+        if (shape == block() || occluder == block()) {
             return true;
         } else {
-            return voxelShape.isEmpty() && voxelShape2.isEmpty()
+            return shape.isEmpty() && occluder.isEmpty()
                 ? false
-                : !joinIsNotEmpty(block(), joinUnoptimized(voxelShape, voxelShape2, BooleanOp.OR), BooleanOp.ONLY_FIRST);
+                : !joinIsNotEmpty(block(), joinUnoptimized(shape, occluder, BooleanOp.OR), BooleanOp.ONLY_FIRST);
         }
     }
 
     @VisibleForTesting
-    protected static IndexMerger createIndexMerger(int i, DoubleList doubleList, DoubleList doubleList2, boolean bl, boolean bl2) {
-        int j = doubleList.size() - 1;
-        int k = doubleList2.size() - 1;
-        if (doubleList instanceof CubePointRange && doubleList2 instanceof CubePointRange) {
-            long l = lcm(j, k);
-            if (i * l <= 256L) {
-                return new DiscreteCubeMerger(j, k);
+    protected static IndexMerger createIndexMerger(
+        final int cost, final DoubleList first, final DoubleList second, final boolean firstOnlyMatters, final boolean secondOnlyMatters
+    ) {
+        int firstSize = first.size() - 1;
+        int secondSize = second.size() - 1;
+        if (first instanceof CubePointRange && second instanceof CubePointRange) {
+            long size = lcm(firstSize, secondSize);
+            if (cost * size <= 256L) {
+                return new DiscreteCubeMerger(firstSize, secondSize);
             }
         }
 
-        if (doubleList.getDouble(j) < doubleList2.getDouble(0) - 1.0E-7) {
-            return new NonOverlappingMerger(doubleList, doubleList2, false);
-        } else if (doubleList2.getDouble(k) < doubleList.getDouble(0) - 1.0E-7) {
-            return new NonOverlappingMerger(doubleList2, doubleList, true);
+        if (first.getDouble(firstSize) < second.getDouble(0) - 1.0E-7) {
+            return new NonOverlappingMerger(first, second, false);
+        } else if (second.getDouble(secondSize) < first.getDouble(0) - 1.0E-7) {
+            return new NonOverlappingMerger(second, first, true);
         } else {
-            return j == k && Objects.equals(doubleList, doubleList2) ? new IdenticalMerger(doubleList) : new IndirectMerger(doubleList, doubleList2, bl, bl2);
+            return firstSize == secondSize && Objects.equals(first, second)
+                ? new IdenticalMerger(first)
+                : new IndirectMerger(first, second, firstOnlyMatters, secondOnlyMatters);
         }
     }
 
-    public static VoxelShape rotate(VoxelShape voxelShape, OctahedralGroup octahedralGroup) {
-        return rotate(voxelShape, octahedralGroup, BLOCK_CENTER);
+    public static VoxelShape rotate(final VoxelShape shape, final OctahedralGroup rotation) {
+        return rotate(shape, rotation, BLOCK_CENTER);
     }
 
-    public static VoxelShape rotate(VoxelShape voxelShape, OctahedralGroup octahedralGroup, Vec3 vec3) {
-        if (octahedralGroup == OctahedralGroup.IDENTITY) {
-            return voxelShape;
+    public static VoxelShape rotate(final VoxelShape shape, final OctahedralGroup rotation, final Vec3 rotationPoint) {
+        if (rotation == OctahedralGroup.IDENTITY) {
+            return shape;
         }
 
-        DiscreteVoxelShape discreteVoxelShape = voxelShape.shape.rotate(octahedralGroup);
-        if (voxelShape instanceof CubeVoxelShape && BLOCK_CENTER.equals(vec3)) {
-            return new CubeVoxelShape(discreteVoxelShape);
+        DiscreteVoxelShape newDiscreteShape = shape.shape.rotate(rotation);
+        if (shape instanceof CubeVoxelShape && BLOCK_CENTER.equals(rotationPoint)) {
+            return new CubeVoxelShape(newDiscreteShape);
         }
 
-        Direction.Axis axis = octahedralGroup.permutation().permuteAxis(Direction.Axis.X);
-        Direction.Axis axis2 = octahedralGroup.permutation().permuteAxis(Direction.Axis.Y);
-        Direction.Axis axis3 = octahedralGroup.permutation().permuteAxis(Direction.Axis.Z);
-        DoubleList doubleList = voxelShape.getCoords(axis);
-        DoubleList doubleList2 = voxelShape.getCoords(axis2);
-        DoubleList doubleList3 = voxelShape.getCoords(axis3);
-        boolean bl = octahedralGroup.inverts(Direction.Axis.X);
-        boolean bl2 = octahedralGroup.inverts(Direction.Axis.Y);
-        boolean bl3 = octahedralGroup.inverts(Direction.Axis.Z);
+        Direction.Axis newX = rotation.permutation().permuteAxis(Direction.Axis.X);
+        Direction.Axis newY = rotation.permutation().permuteAxis(Direction.Axis.Y);
+        Direction.Axis newZ = rotation.permutation().permuteAxis(Direction.Axis.Z);
+        DoubleList newXs = shape.getCoords(newX);
+        DoubleList newYs = shape.getCoords(newY);
+        DoubleList newZs = shape.getCoords(newZ);
+        boolean flipX = rotation.inverts(Direction.Axis.X);
+        boolean flipY = rotation.inverts(Direction.Axis.Y);
+        boolean flipZ = rotation.inverts(Direction.Axis.Z);
         return new ArrayVoxelShape(
-            discreteVoxelShape,
-            flipAxisIfNeeded(doubleList, bl, vec3.get(axis), vec3.x),
-            flipAxisIfNeeded(doubleList2, bl2, vec3.get(axis2), vec3.y),
-            flipAxisIfNeeded(doubleList3, bl3, vec3.get(axis3), vec3.z)
+            newDiscreteShape,
+            flipAxisIfNeeded(newXs, flipX, rotationPoint.get(newX), rotationPoint.x),
+            flipAxisIfNeeded(newYs, flipY, rotationPoint.get(newY), rotationPoint.y),
+            flipAxisIfNeeded(newZs, flipZ, rotationPoint.get(newZ), rotationPoint.z)
         );
     }
 
     @VisibleForTesting
-    static DoubleList flipAxisIfNeeded(DoubleList doubleList, boolean bl, double d, double e) {
-        if (!bl && d == e) {
-            return doubleList;
+    static DoubleList flipAxisIfNeeded(final DoubleList newAxis, final boolean flip, final double newRelative, final double oldRelative) {
+        if (!flip && newRelative == oldRelative) {
+            return newAxis;
         }
 
-        int i = doubleList.size();
-        DoubleList doubleList2 = new DoubleArrayList(i);
-        if (bl) {
-            for (int j = i - 1; j >= 0; j--) {
-                doubleList2.add(-(doubleList.getDouble(j) - d) + e);
+        int size = newAxis.size();
+        DoubleList newList = new DoubleArrayList(size);
+        if (flip) {
+            for (int i = size - 1; i >= 0; i--) {
+                newList.add(-(newAxis.getDouble(i) - newRelative) + oldRelative);
             }
         } else {
-            for (int k = 0; k >= 0 && k < i; k++) {
-                doubleList2.add(doubleList.getDouble(k) - d + e);
+            for (int i = 0; i >= 0 && i < size; i++) {
+                newList.add(newAxis.getDouble(i) - newRelative + oldRelative);
             }
         }
 
-        return doubleList2;
+        return newList;
     }
 
-    public static boolean equal(VoxelShape voxelShape, VoxelShape voxelShape2) {
-        return !joinIsNotEmpty(voxelShape, voxelShape2, BooleanOp.NOT_SAME);
+    public static boolean equal(final VoxelShape first, final VoxelShape second) {
+        return !joinIsNotEmpty(first, second, BooleanOp.NOT_SAME);
     }
 
-    public static Map<Direction.Axis, VoxelShape> rotateHorizontalAxis(VoxelShape voxelShape) {
-        return rotateHorizontalAxis(voxelShape, BLOCK_CENTER);
+    public static Map<Direction.Axis, VoxelShape> rotateHorizontalAxis(final VoxelShape zAxis) {
+        return rotateHorizontalAxis(zAxis, BLOCK_CENTER);
     }
 
-    public static Map<Direction.Axis, VoxelShape> rotateHorizontalAxis(VoxelShape voxelShape, Vec3 vec3) {
+    public static Map<Direction.Axis, VoxelShape> rotateHorizontalAxis(final VoxelShape zAxis, final Vec3 rotationCenter) {
         return Maps.newEnumMap(
-            Map.of(Direction.Axis.Z, voxelShape, Direction.Axis.X, rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), vec3))
+            Map.of(Direction.Axis.Z, zAxis, Direction.Axis.X, rotate(zAxis, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), rotationCenter))
         );
     }
 
-    public static Map<Direction.Axis, VoxelShape> rotateAllAxis(VoxelShape voxelShape) {
-        return rotateAllAxis(voxelShape, BLOCK_CENTER);
+    public static Map<Direction.Axis, VoxelShape> rotateAllAxis(final VoxelShape north) {
+        return rotateAllAxis(north, BLOCK_CENTER);
     }
 
-    public static Map<Direction.Axis, VoxelShape> rotateAllAxis(VoxelShape voxelShape, Vec3 vec3) {
+    public static Map<Direction.Axis, VoxelShape> rotateAllAxis(final VoxelShape north, final Vec3 rotationCenter) {
         return Maps.newEnumMap(
             Map.of(
                 Direction.Axis.Z,
-                voxelShape,
+                north,
                 Direction.Axis.X,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), vec3),
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), rotationCenter),
                 Direction.Axis.Y,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R0), vec3)
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R0), rotationCenter)
             )
         );
     }
 
-    public static Map<Direction, VoxelShape> rotateHorizontal(VoxelShape voxelShape) {
-        return rotateHorizontal(voxelShape, BLOCK_CENTER);
+    public static Map<Direction, VoxelShape> rotateHorizontal(final VoxelShape north) {
+        return rotateHorizontal(north, BLOCK_CENTER);
     }
 
-    public static Map<Direction, VoxelShape> rotateHorizontal(VoxelShape voxelShape, Vec3 vec3) {
+    public static Map<Direction, VoxelShape> rotateHorizontal(final VoxelShape north, final Vec3 rotationCenter) {
         return Maps.newEnumMap(
             Map.of(
                 Direction.NORTH,
-                voxelShape,
+                north,
                 Direction.EAST,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), vec3),
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), rotationCenter),
                 Direction.SOUTH,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R180), vec3),
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R180), rotationCenter),
                 Direction.WEST,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R270), vec3)
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R270), rotationCenter)
             )
         );
     }
 
-    public static Map<Direction, VoxelShape> rotateAll(VoxelShape voxelShape) {
-        return rotateAll(voxelShape, BLOCK_CENTER);
+    public static Map<Direction, VoxelShape> rotateAll(final VoxelShape north) {
+        return rotateAll(north, BLOCK_CENTER);
     }
 
-    public static Map<Direction, VoxelShape> rotateAll(VoxelShape voxelShape, Vec3 vec3) {
+    public static Map<Direction, VoxelShape> rotateAll(final VoxelShape north, final Vec3 rotationCenter) {
         return Maps.newEnumMap(
             Map.of(
                 Direction.NORTH,
-                voxelShape,
+                north,
                 Direction.EAST,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), vec3),
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), rotationCenter),
                 Direction.SOUTH,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R180), vec3),
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R180), rotationCenter),
                 Direction.WEST,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R270), vec3),
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R270), rotationCenter),
                 Direction.UP,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R270, Quadrant.R0), vec3),
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R270, Quadrant.R0), rotationCenter),
                 Direction.DOWN,
-                rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R0), vec3)
+                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R0), rotationCenter)
             )
         );
     }
 
-    public static Map<AttachFace, Map<Direction, VoxelShape>> rotateAttachFace(VoxelShape voxelShape) {
+    public static Map<AttachFace, Map<Direction, VoxelShape>> rotateAttachFace(final VoxelShape north) {
         return Map.of(
             AttachFace.WALL,
-            rotateHorizontal(voxelShape),
+            rotateHorizontal(north),
             AttachFace.FLOOR,
-            rotateHorizontal(rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R270, Quadrant.R0))),
+            rotateHorizontal(rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R270, Quadrant.R0))),
             AttachFace.CEILING,
-            rotateHorizontal(rotate(voxelShape, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R180)))
+            rotateHorizontal(rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R180)))
         );
     }
 
     public interface DoubleLineConsumer {
-        void consume(double d, double e, double f, double g, double h, double i);
+        void consume(double x1, double y1, double z1, double x2, double y2, double z2);
     }
 }
 

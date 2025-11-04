@@ -11,25 +11,25 @@ import net.minecraft.advancements.DisplayInfo;
 public class AdvancementVisibilityEvaluator {
     private static final int VISIBILITY_DEPTH = 2;
 
-    private static AdvancementVisibilityEvaluator.VisibilityRule evaluateVisibilityRule(Advancement advancement, boolean bl) {
-        Optional<DisplayInfo> optional = advancement.display();
-        if (optional.isEmpty()) {
+    private static AdvancementVisibilityEvaluator.VisibilityRule evaluateVisibilityRule(final Advancement advancement, final boolean isDone) {
+        Optional<DisplayInfo> display = advancement.display();
+        if (display.isEmpty()) {
             return AdvancementVisibilityEvaluator.VisibilityRule.HIDE;
-        } else if (bl) {
+        } else if (isDone) {
             return AdvancementVisibilityEvaluator.VisibilityRule.SHOW;
         } else {
-            return optional.get().isHidden() ? AdvancementVisibilityEvaluator.VisibilityRule.HIDE : AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE;
+            return display.get().isHidden() ? AdvancementVisibilityEvaluator.VisibilityRule.HIDE : AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE;
         }
     }
 
-    private static boolean evaluateVisiblityForUnfinishedNode(Stack<AdvancementVisibilityEvaluator.VisibilityRule> stack) {
+    private static boolean evaluateVisiblityForUnfinishedNode(final Stack<AdvancementVisibilityEvaluator.VisibilityRule> ascendants) {
         for (int i = 0; i <= 2; i++) {
-            AdvancementVisibilityEvaluator.VisibilityRule visibilityRule = stack.peek(i);
-            if (visibilityRule == AdvancementVisibilityEvaluator.VisibilityRule.SHOW) {
+            AdvancementVisibilityEvaluator.VisibilityRule visibility = ascendants.peek(i);
+            if (visibility == AdvancementVisibilityEvaluator.VisibilityRule.SHOW) {
                 return true;
             }
 
-            if (visibilityRule == AdvancementVisibilityEvaluator.VisibilityRule.HIDE) {
+            if (visibility == AdvancementVisibilityEvaluator.VisibilityRule.HIDE) {
                 return false;
             }
         }
@@ -38,43 +38,45 @@ public class AdvancementVisibilityEvaluator {
     }
 
     private static boolean evaluateVisibility(
-        AdvancementNode advancementNode,
-        Stack<AdvancementVisibilityEvaluator.VisibilityRule> stack,
-        Predicate<AdvancementNode> predicate,
-        AdvancementVisibilityEvaluator.Output output
+        final AdvancementNode node,
+        final Stack<AdvancementVisibilityEvaluator.VisibilityRule> ascendants,
+        final Predicate<AdvancementNode> isDoneTest,
+        final AdvancementVisibilityEvaluator.Output output
     ) {
-        boolean bl = predicate.test(advancementNode);
-        AdvancementVisibilityEvaluator.VisibilityRule visibilityRule = evaluateVisibilityRule(advancementNode.advancement(), bl);
-        boolean bl2 = bl;
-        stack.push(visibilityRule);
+        boolean isSelfDone = isDoneTest.test(node);
+        AdvancementVisibilityEvaluator.VisibilityRule descendantVisibility = evaluateVisibilityRule(node.advancement(), isSelfDone);
+        boolean isSelfOrDescendantDone = isSelfDone;
+        ascendants.push(descendantVisibility);
 
-        for (AdvancementNode advancementNode2 : advancementNode.children()) {
-            bl2 |= evaluateVisibility(advancementNode2, stack, predicate, output);
+        for (AdvancementNode child : node.children()) {
+            isSelfOrDescendantDone |= evaluateVisibility(child, ascendants, isDoneTest, output);
         }
 
-        boolean bl3 = bl2 || evaluateVisiblityForUnfinishedNode(stack);
-        stack.pop();
-        output.accept(advancementNode, bl3);
-        return bl2;
+        boolean visiblity = isSelfOrDescendantDone || evaluateVisiblityForUnfinishedNode(ascendants);
+        ascendants.pop();
+        output.accept(node, visiblity);
+        return isSelfOrDescendantDone;
     }
 
-    public static void evaluateVisibility(AdvancementNode advancementNode, Predicate<AdvancementNode> predicate, AdvancementVisibilityEvaluator.Output output) {
-        AdvancementNode advancementNode2 = advancementNode.root();
-        Stack<AdvancementVisibilityEvaluator.VisibilityRule> stack = new ObjectArrayList<>();
+    public static void evaluateVisibility(
+        final AdvancementNode node, final Predicate<AdvancementNode> isDone, final AdvancementVisibilityEvaluator.Output output
+    ) {
+        AdvancementNode root = node.root();
+        Stack<AdvancementVisibilityEvaluator.VisibilityRule> visibilityStack = new ObjectArrayList<>();
 
         for (int i = 0; i <= 2; i++) {
-            stack.push(AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE);
+            visibilityStack.push(AdvancementVisibilityEvaluator.VisibilityRule.NO_CHANGE);
         }
 
-        evaluateVisibility(advancementNode2, stack, predicate, output);
+        evaluateVisibility(root, visibilityStack, isDone, output);
     }
 
     @FunctionalInterface
     public interface Output {
-        void accept(AdvancementNode advancementNode, boolean bl);
+        void accept(AdvancementNode advancement, boolean visible);
     }
 
-    enum VisibilityRule {
+    private enum VisibilityRule {
         SHOW,
         HIDE,
         NO_CHANGE;

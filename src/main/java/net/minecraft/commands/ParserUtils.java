@@ -4,14 +4,14 @@ import com.mojang.brigadier.StringReader;
 import net.minecraft.CharPredicate;
 
 public class ParserUtils {
-    public static String readWhile(StringReader stringReader, CharPredicate charPredicate) {
-        int i = stringReader.getCursor();
+    public static String readWhile(final StringReader reader, final CharPredicate predicate) {
+        int start = reader.getCursor();
 
-        while (stringReader.canRead() && charPredicate.test(stringReader.peek())) {
-            stringReader.skip();
+        while (reader.canRead() && predicate.test(reader.peek())) {
+            reader.skip();
         }
 
-        return stringReader.getString().substring(i, stringReader.getCursor());
+        return reader.getString().substring(start, reader.getCursor());
     }
 }
 

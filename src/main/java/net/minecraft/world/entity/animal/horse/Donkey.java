@@ -12,8 +12,8 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 public class Donkey extends AbstractChestedHorse {
-    public Donkey(EntityType<? extends Donkey> entityType, Level level) {
-        super(entityType, level);
+    public Donkey(final EntityType<? extends Donkey> type, final Level level) {
+        super(type, level);
     }
 
     @Override
@@ -37,16 +37,16 @@ public class Donkey extends AbstractChestedHorse {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.DONKEY_HURT;
     }
 
     @Override
-    public boolean canMate(Animal animal) {
-        if (animal == this) {
+    public boolean canMate(final Animal partner) {
+        if (partner == this) {
             return false;
         } else {
-            return !(animal instanceof Donkey) && !(animal instanceof Horse) ? false : this.canParent() && ((AbstractHorse)animal).canParent();
+            return !(partner instanceof Donkey) && !(partner instanceof Horse) ? false : this.canParent() && ((AbstractHorse)partner).canParent();
         }
     }
 
@@ -56,14 +56,14 @@ public class Donkey extends AbstractChestedHorse {
     }
 
     @Override
-    public @Nullable AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        EntityType<? extends AbstractHorse> entityType = ageableMob instanceof Horse ? EntityType.MULE : EntityType.DONKEY;
-        AbstractHorse abstractHorse = entityType.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (abstractHorse != null) {
-            this.setOffspringAttributes(ageableMob, abstractHorse);
+    public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        EntityType<? extends AbstractHorse> babyType = partner instanceof Horse ? EntityType.MULE : EntityType.DONKEY;
+        AbstractHorse baby = babyType.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null) {
+            this.setOffspringAttributes(partner, baby);
         }
 
-        return abstractHorse;
+        return baby;
     }
 }
 

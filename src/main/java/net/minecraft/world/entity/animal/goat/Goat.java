@@ -96,21 +96,21 @@ public class Goat extends Animal {
     private boolean isLoweringHead;
     private int lowerHeadTick;
 
-    public Goat(EntityType<? extends Goat> entityType, Level level) {
-        super(entityType, level);
+    public Goat(final EntityType<? extends Goat> type, final Level level) {
+        super(type, level);
         this.getNavigation().setCanFloat(true);
         this.setPathfindingMalus(PathType.POWDER_SNOW, -1.0F);
         this.setPathfindingMalus(PathType.DANGER_POWDER_SNOW, -1.0F);
     }
 
     public ItemStack createHorn() {
-        RandomSource randomSource = RandomSource.create(this.getUUID().hashCode());
-        TagKey<Instrument> tagKey = this.isScreamingGoat() ? InstrumentTags.SCREAMING_GOAT_HORNS : InstrumentTags.REGULAR_GOAT_HORNS;
+        RandomSource random = RandomSource.create(this.getUUID().hashCode());
+        TagKey<Instrument> key = this.isScreamingGoat() ? InstrumentTags.SCREAMING_GOAT_HORNS : InstrumentTags.REGULAR_GOAT_HORNS;
         return this.level()
             .registryAccess()
             .lookupOrThrow(Registries.INSTRUMENT)
-            .getRandomElementOf(tagKey, randomSource)
-            .map(holder -> InstrumentItem.create(Items.GOAT_HORN, (Holder<Instrument>)holder))
+            .getRandomElementOf(key, random)
+            .map(instrument -> InstrumentItem.create(Items.GOAT_HORN, (Holder<Instrument>)instrument))
             .orElseGet(() -> new ItemStack(Items.GOAT_HORN));
     }
 
@@ -120,8 +120,8 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return GoatAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    protected Brain<?> makeBrain(final Dynamic<?> input) {
+        return GoatAi.makeBrain(this.brainProvider().makeBrain(input));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -140,8 +140,8 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected int calculateFallDamage(double d, float f) {
-        return super.calculateFallDamage(d, f) - 10;
+    protected int calculateFallDamage(final double fallDistance, final float damageModifier) {
+        return super.calculateFallDamage(fallDistance, damageModifier) - 10;
     }
 
     @Override
@@ -150,7 +150,7 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return this.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_HURT : SoundEvents.GOAT_HURT;
     }
 
@@ -160,7 +160,7 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(final BlockPos pos, final BlockState blockState) {
         this.playSound(SoundEvents.GOAT_STEP, 0.15F, 1.0F);
     }
 
@@ -168,16 +168,16 @@ public class Goat extends Animal {
         return this.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_MILK : SoundEvents.GOAT_MILK;
     }
 
-    public @Nullable Goat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Goat goat = EntityType.GOAT.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (goat != null) {
-            GoatAi.initMemories(goat, serverLevel.getRandom());
-            boolean bl = (serverLevel.getRandom().nextBoolean() ? this : ageableMob) instanceof Goat goat2 && goat2.isScreamingGoat()
-                || serverLevel.getRandom().nextDouble() < 0.02;
-            goat.setScreamingGoat(bl);
+    public @Nullable Goat getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Goat newGoat = EntityType.GOAT.create(level, EntitySpawnReason.BREEDING);
+        if (newGoat != null) {
+            GoatAi.initMemories(newGoat, level.getRandom());
+            boolean babyIsScreaming = (level.getRandom().nextBoolean() ? this : partner) instanceof Goat goat && goat.isScreamingGoat()
+                || level.getRandom().nextDouble() < 0.02;
+            newGoat.setScreamingGoat(babyIsScreaming);
         }
 
-        return goat;
+        return newGoat;
     }
 
     @Override
@@ -186,15 +186,15 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected void customServerAiStep(ServerLevel serverLevel) {
-        ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.push("goatBrain");
-        this.getBrain().tick(serverLevel, this);
-        profilerFiller.pop();
-        profilerFiller.push("goatActivityUpdate");
+    protected void customServerAiStep(final ServerLevel level) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("goatBrain");
+        this.getBrain().tick(level, this);
+        profiler.pop();
+        profiler.push("goatActivityUpdate");
         GoatAi.updateActivity(this);
-        profilerFiller.pop();
-        super.customServerAiStep(serverLevel);
+        profiler.pop();
+        super.customServerAiStep(level);
     }
 
     @Override
@@ -203,11 +203,11 @@ public class Goat extends Animal {
     }
 
     @Override
-    public void setYHeadRot(float f) {
-        int i = this.getMaxHeadYRot();
-        float g = Mth.degreesDifference(this.yBodyRot, f);
-        float h = Mth.clamp(g, -i, i);
-        super.setYHeadRot(this.yBodyRot + h);
+    public void setYHeadRot(final float yHeadRot) {
+        int maxHeadYRot = this.getMaxHeadYRot();
+        float deltaFromBody = Mth.degreesDifference(this.yBodyRot, yHeadRot);
+        float deltaFromBodyClamped = Mth.clamp(deltaFromBody, -maxHeadYRot, maxHeadYRot);
+        super.setYHeadRot(this.yBodyRot + deltaFromBodyClamped);
     }
 
     @Override
@@ -224,22 +224,22 @@ public class Goat extends Animal {
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.GOAT_FOOD);
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (itemStack.is(Items.BUCKET) && !this.isBaby()) {
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack heldItem = player.getItemInHand(hand);
+        if (heldItem.is(Items.BUCKET) && !this.isBaby()) {
             player.playSound(this.getMilkingSound(), 1.0F, 1.0F);
-            ItemStack itemStack2 = ItemUtils.createFilledResult(itemStack, player, Items.MILK_BUCKET.getDefaultInstance());
-            player.setItemInHand(interactionHand, itemStack2);
+            ItemStack bucketOrMilkBucket = ItemUtils.createFilledResult(heldItem, player, Items.MILK_BUCKET.getDefaultInstance());
+            player.setItemInHand(hand, bucketOrMilkBucket);
             return InteractionResult.SUCCESS;
         }
 
-        InteractionResult interactionResult = super.mobInteract(player, interactionHand);
-        if (interactionResult.consumesAction() && this.isFood(itemStack)) {
+        InteractionResult interactionResult = super.mobInteract(player, hand);
+        if (interactionResult.consumesAction() && this.isFood(heldItem)) {
             this.playEatingSound();
         }
 
@@ -248,52 +248,49 @@ public class Goat extends Animal {
 
     @Override
     public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
-        RandomSource randomSource = serverLevelAccessor.getRandom();
-        GoatAi.initMemories(this, randomSource);
-        this.setScreamingGoat(randomSource.nextDouble() < 0.02);
+        RandomSource random = level.getRandom();
+        GoatAi.initMemories(this, random);
+        this.setScreamingGoat(random.nextDouble() < 0.02);
         this.ageBoundaryReached();
-        if (!this.isBaby() && randomSource.nextFloat() < 0.1F) {
-            EntityDataAccessor<Boolean> entityDataAccessor = randomSource.nextBoolean() ? DATA_HAS_LEFT_HORN : DATA_HAS_RIGHT_HORN;
-            this.entityData.set(entityDataAccessor, false);
+        if (!this.isBaby() && random.nextFloat() < 0.1F) {
+            EntityDataAccessor<Boolean> hornToRemove = random.nextBoolean() ? DATA_HAS_LEFT_HORN : DATA_HAS_RIGHT_HORN;
+            this.entityData.set(hornToRemove, false);
         }
 
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+        return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
     }
 
     @Override
-    public EntityDimensions getDefaultDimensions(Pose pose) {
+    public EntityDimensions getDefaultDimensions(final Pose pose) {
         return pose == Pose.LONG_JUMPING ? LONG_JUMPING_DIMENSIONS.scale(this.getAgeScale()) : super.getDefaultDimensions(pose);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsScreamingGoat", this.isScreamingGoat());
-        valueOutput.putBoolean("HasLeftHorn", this.hasLeftHorn());
-        valueOutput.putBoolean("HasRightHorn", this.hasRightHorn());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsScreamingGoat", this.isScreamingGoat());
+        output.putBoolean("HasLeftHorn", this.hasLeftHorn());
+        output.putBoolean("HasRightHorn", this.hasRightHorn());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setScreamingGoat(valueInput.getBooleanOr("IsScreamingGoat", false));
-        this.entityData.set(DATA_HAS_LEFT_HORN, valueInput.getBooleanOr("HasLeftHorn", true));
-        this.entityData.set(DATA_HAS_RIGHT_HORN, valueInput.getBooleanOr("HasRightHorn", true));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setScreamingGoat(input.getBooleanOr("IsScreamingGoat", false));
+        this.entityData.set(DATA_HAS_LEFT_HORN, input.getBooleanOr("HasLeftHorn", true));
+        this.entityData.set(DATA_HAS_RIGHT_HORN, input.getBooleanOr("HasRightHorn", true));
     }
 
     @Override
-    public void handleEntityEvent(byte b) {
-        if (b == 58) {
+    public void handleEntityEvent(final byte id) {
+        if (id == 58) {
             this.isLoweringHead = true;
-        } else if (b == 59) {
+        } else if (id == 59) {
             this.isLoweringHead = false;
         } else {
-            super.handleEntityEvent(b);
+            super.handleEntityEvent(id);
         }
     }
 
@@ -310,11 +307,11 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_IS_SCREAMING_GOAT, false);
-        builder.define(DATA_HAS_LEFT_HORN, true);
-        builder.define(DATA_HAS_RIGHT_HORN, true);
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_IS_SCREAMING_GOAT, false);
+        entityData.define(DATA_HAS_LEFT_HORN, true);
+        entityData.define(DATA_HAS_RIGHT_HORN, true);
     }
 
     public boolean hasLeftHorn() {
@@ -326,28 +323,28 @@ public class Goat extends Animal {
     }
 
     public boolean dropHorn() {
-        boolean bl = this.hasLeftHorn();
-        boolean bl2 = this.hasRightHorn();
-        if (!bl && !bl2) {
+        boolean hasLeft = this.hasLeftHorn();
+        boolean hasRight = this.hasRightHorn();
+        if (!hasLeft && !hasRight) {
             return false;
         }
 
-        EntityDataAccessor<Boolean> entityDataAccessor;
-        if (!bl) {
-            entityDataAccessor = DATA_HAS_RIGHT_HORN;
-        } else if (!bl2) {
-            entityDataAccessor = DATA_HAS_LEFT_HORN;
+        EntityDataAccessor<Boolean> hornToDrop;
+        if (!hasLeft) {
+            hornToDrop = DATA_HAS_RIGHT_HORN;
+        } else if (!hasRight) {
+            hornToDrop = DATA_HAS_LEFT_HORN;
         } else {
-            entityDataAccessor = this.random.nextBoolean() ? DATA_HAS_LEFT_HORN : DATA_HAS_RIGHT_HORN;
+            hornToDrop = this.random.nextBoolean() ? DATA_HAS_LEFT_HORN : DATA_HAS_RIGHT_HORN;
         }
 
-        this.entityData.set(entityDataAccessor, false);
-        Vec3 vec3 = this.position();
-        ItemStack itemStack = this.createHorn();
-        double d = Mth.randomBetween(this.random, -0.2F, 0.2F);
-        double e = Mth.randomBetween(this.random, 0.3F, 0.7F);
-        double f = Mth.randomBetween(this.random, -0.2F, 0.2F);
-        ItemEntity itemEntity = new ItemEntity(this.level(), vec3.x(), vec3.y(), vec3.z(), itemStack, d, e, f);
+        this.entityData.set(hornToDrop, false);
+        Vec3 bodyPosition = this.position();
+        ItemStack item = this.createHorn();
+        double deltaX = Mth.randomBetween(this.random, -0.2F, 0.2F);
+        double deltaY = Mth.randomBetween(this.random, 0.3F, 0.7F);
+        double deltaZ = Mth.randomBetween(this.random, -0.2F, 0.2F);
+        ItemEntity itemEntity = new ItemEntity(this.level(), bodyPosition.x(), bodyPosition.y(), bodyPosition.z(), item, deltaX, deltaY, deltaZ);
         this.level().addFreshEntity(itemEntity);
         return true;
     }
@@ -366,8 +363,8 @@ public class Goat extends Animal {
         return this.entityData.get(DATA_IS_SCREAMING_GOAT);
     }
 
-    public void setScreamingGoat(boolean bl) {
-        this.entityData.set(DATA_IS_SCREAMING_GOAT, bl);
+    public void setScreamingGoat(final boolean isScreamingGoat) {
+        this.entityData.set(DATA_IS_SCREAMING_GOAT, isScreamingGoat);
     }
 
     public float getRammingXHeadRot() {
@@ -375,9 +372,9 @@ public class Goat extends Animal {
     }
 
     public static boolean checkGoatSpawnRules(
-        EntityType<? extends Animal> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+        final EntityType<? extends Animal> type, final LevelAccessor level, final EntitySpawnReason spawnReason, final BlockPos pos, final RandomSource random
     ) {
-        return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.GOATS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
+        return level.getBlockState(pos.below()).is(BlockTags.GOATS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 }
 

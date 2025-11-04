@@ -14,8 +14,8 @@ public record Cooldown() implements RangeSelectItemModelProperty {
     public static final MapCodec<Cooldown> MAP_CODEC = MapCodec.unit(new Cooldown());
 
     @Override
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
-        return itemOwner != null && itemOwner.asLivingEntity() instanceof Player player ? player.getCooldowns().getCooldownPercent(itemStack, 0.0F) : 0.0F;
+    public float get(final ItemStack itemStack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
+        return owner != null && owner.asLivingEntity() instanceof Player player ? player.getCooldowns().getCooldownPercent(itemStack, 0.0F) : 0.0F;
     }
 
     @Override

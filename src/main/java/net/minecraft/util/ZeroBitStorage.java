@@ -8,26 +8,26 @@ public class ZeroBitStorage implements BitStorage {
     public static final long[] RAW = new long[0];
     private final int size;
 
-    public ZeroBitStorage(int i) {
-        this.size = i;
+    public ZeroBitStorage(final int size) {
+        this.size = size;
     }
 
     @Override
-    public int getAndSet(int i, int j) {
-        Validate.inclusiveBetween(0L, this.size - 1, i);
-        Validate.inclusiveBetween(0L, 0L, j);
+    public int getAndSet(final int index, final int value) {
+        Validate.inclusiveBetween(0L, this.size - 1, index);
+        Validate.inclusiveBetween(0L, 0L, value);
         return 0;
     }
 
     @Override
-    public void set(int i, int j) {
-        Validate.inclusiveBetween(0L, this.size - 1, i);
-        Validate.inclusiveBetween(0L, 0L, j);
+    public void set(final int index, final int value) {
+        Validate.inclusiveBetween(0L, this.size - 1, index);
+        Validate.inclusiveBetween(0L, 0L, value);
     }
 
     @Override
-    public int get(int i) {
-        Validate.inclusiveBetween(0L, this.size - 1, i);
+    public int get(final int index) {
+        Validate.inclusiveBetween(0L, this.size - 1, index);
         return 0;
     }
 
@@ -47,15 +47,15 @@ public class ZeroBitStorage implements BitStorage {
     }
 
     @Override
-    public void getAll(IntConsumer intConsumer) {
+    public void getAll(final IntConsumer output) {
         for (int i = 0; i < this.size; i++) {
-            intConsumer.accept(0);
+            output.accept(0);
         }
     }
 
     @Override
-    public void unpack(int[] is) {
-        Arrays.fill(is, 0, this.size, 0);
+    public void unpack(final int[] output) {
+        Arrays.fill(output, 0, this.size, 0);
     }
 
     @Override

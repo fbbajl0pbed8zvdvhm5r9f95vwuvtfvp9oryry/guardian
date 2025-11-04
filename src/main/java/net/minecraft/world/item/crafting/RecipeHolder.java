@@ -11,8 +11,8 @@ public record RecipeHolder<T extends Recipe<?>>(ResourceKey<Recipe<?>> id, T val
     );
 
     @Override
-    public boolean equals(Object object) {
-        return this == object ? true : object instanceof RecipeHolder<?> recipeHolder && this.id == recipeHolder.id;
+    public boolean equals(final Object obj) {
+        return this == obj ? true : obj instanceof RecipeHolder<?> holder && this.id == holder.id;
     }
 
     @Override

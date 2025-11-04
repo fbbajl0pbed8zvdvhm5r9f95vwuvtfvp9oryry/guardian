@@ -119,31 +119,31 @@ public class ChunkStructuresTemplateRenameFix extends DataFix {
         )
         .build();
 
-    public ChunkStructuresTemplateRenameFix(Schema schema, boolean bl) {
-        super(schema, bl);
+    public ChunkStructuresTemplateRenameFix(final Schema outputSchema, final boolean changesType) {
+        super(outputSchema, changesType);
     }
 
     @Override
     public TypeRewriteRule makeRule() {
         Type<?> type = this.getInputSchema().getType(References.STRUCTURE_FEATURE);
-        return this.fixTypeEverywhereTyped("ChunkStructuresTemplateRenameFix", type, typed -> typed.update(DSL.remainderFinder(), this::fixChildren));
+        return this.fixTypeEverywhereTyped("ChunkStructuresTemplateRenameFix", type, input -> input.update(DSL.remainderFinder(), this::fixChildren));
     }
 
-    private Dynamic<?> fixChildren(Dynamic<?> dynamic) {
-        return dynamic.update("Children", dynamic2 -> dynamic.createList(dynamic2.asStream().map(dynamic2x -> this.fixTag(dynamic, dynamic2x))));
+    private Dynamic<?> fixChildren(final Dynamic<?> structure) {
+        return structure.update("Children", children -> structure.createList(children.asStream().map(child -> this.fixTag(structure, (Dynamic<?>)child))));
     }
 
-    private Dynamic<?> fixTag(Dynamic<?> dynamic, Dynamic<?> dynamic2) {
-        String string = dynamic.get("id").asString("");
-        if (RENAMES.containsKey(string)) {
-            Pair<String, ImmutableMap<String, String>> pair = RENAMES.get(string);
-            if (pair.getFirst().equals(dynamic2.get("id").asString(""))) {
-                String string2 = dynamic2.get("Template").asString("");
-                dynamic2 = dynamic2.set("Template", dynamic2.createString(pair.getSecond().getOrDefault(string2, string2)));
+    private Dynamic<?> fixTag(final Dynamic<?> structure, Dynamic<?> child) {
+        String id = structure.get("id").asString("");
+        if (RENAMES.containsKey(id)) {
+            Pair<String, ImmutableMap<String, String>> data = RENAMES.get(id);
+            if (data.getFirst().equals(child.get("id").asString(""))) {
+                String template = child.get("Template").asString("");
+                child = child.set("Template", child.createString(data.getSecond().getOrDefault(template, template)));
             }
         }
 
-        return dynamic2;
+        return child;
     }
 }
 

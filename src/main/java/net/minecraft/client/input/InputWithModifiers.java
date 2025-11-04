@@ -51,8 +51,8 @@ public interface InputWithModifiers {
     }
 
     default int getDigit() {
-        int i = this.input() - 48;
-        return i >= 0 && i <= 9 ? i : -1;
+        int value = this.input() - 48;
+        return value >= 0 && value <= 9 ? value : -1;
     }
 
     default boolean hasAltDown() {

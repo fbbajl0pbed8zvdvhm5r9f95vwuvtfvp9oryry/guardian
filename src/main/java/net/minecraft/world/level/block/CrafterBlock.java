@@ -49,7 +49,7 @@ public class CrafterBlock extends BaseEntityBlock {
     private static final RecipeCache RECIPE_CACHE = new RecipeCache(10);
     private static final int CRAFTER_ADVANCEMENT_DIAMETER = 17;
 
-    public CrafterBlock(BlockBehaviour.Properties properties) {
+    public CrafterBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(ORIENTATION, FrontAndTop.NORTH_UP).setValue(TRIGGERED, false).setValue(CRAFTING, false));
     }
@@ -60,183 +60,187 @@ public class CrafterBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected boolean hasAnalogOutputSignal(BlockState blockState) {
+    protected boolean hasAnalogOutputSignal(final BlockState state) {
         return true;
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
-        return level.getBlockEntity(blockPos) instanceof CrafterBlockEntity crafterBlockEntity ? crafterBlockEntity.getRedstoneSignal() : 0;
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+        return level.getBlockEntity(pos) instanceof CrafterBlockEntity crafterBlockEntity ? crafterBlockEntity.getRedstoneSignal() : 0;
     }
 
     @Override
-    protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        boolean bl2 = level.hasNeighborSignal(blockPos);
-        boolean bl3 = blockState.getValue(TRIGGERED);
-        BlockEntity blockEntity = level.getBlockEntity(blockPos);
-        if (bl2 && !bl3) {
-            level.scheduleTick(blockPos, this, 4);
-            level.setBlock(blockPos, blockState.setValue(TRIGGERED, true), 2);
+    protected void neighborChanged(
+        final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston
+    ) {
+        boolean shouldTrigger = level.hasNeighborSignal(pos);
+        boolean isTriggered = state.getValue(TRIGGERED);
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (shouldTrigger && !isTriggered) {
+            level.scheduleTick(pos, this, 4);
+            level.setBlock(pos, state.setValue(TRIGGERED, true), 2);
             this.setBlockEntityTriggered(blockEntity, true);
-        } else if (!bl2 && bl3) {
-            level.setBlock(blockPos, blockState.setValue(TRIGGERED, false).setValue(CRAFTING, false), 2);
+        } else if (!shouldTrigger && isTriggered) {
+            level.setBlock(pos, state.setValue(TRIGGERED, false).setValue(CRAFTING, false), 2);
             this.setBlockEntityTriggered(blockEntity, false);
         }
     }
 
     @Override
-    protected void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        this.dispenseFrom(blockState, serverLevel, blockPos);
+    protected void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        this.dispenseFrom(state, level, pos);
     }
 
     @Override
-    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide() ? null : createTickerHelper(blockEntityType, BlockEntityType.CRAFTER, CrafterBlockEntity::serverTick);
+    public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState blockState, final BlockEntityType<T> type) {
+        return level.isClientSide() ? null : createTickerHelper(type, BlockEntityType.CRAFTER, CrafterBlockEntity::serverTick);
     }
 
-    private void setBlockEntityTriggered(@Nullable BlockEntity blockEntity, boolean bl) {
+    private void setBlockEntityTriggered(final @Nullable BlockEntity blockEntity, final boolean triggered) {
         if (blockEntity instanceof CrafterBlockEntity crafterBlockEntity) {
-            crafterBlockEntity.setTriggered(bl);
+            crafterBlockEntity.setTriggered(triggered);
         }
     }
 
     @Override
-    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        CrafterBlockEntity crafterBlockEntity = new CrafterBlockEntity(blockPos, blockState);
+    public BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
+        CrafterBlockEntity crafterBlockEntity = new CrafterBlockEntity(worldPosition, blockState);
         crafterBlockEntity.setTriggered(blockState.hasProperty(TRIGGERED) && blockState.getValue(TRIGGERED));
         return crafterBlockEntity;
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        Direction direction = blockPlaceContext.getNearestLookingDirection().getOpposite();
+    public BlockState getStateForPlacement(final BlockPlaceContext context) {
+        Direction nearestLookingDirection = context.getNearestLookingDirection().getOpposite();
 
-        Direction direction2 = switch (direction) {
-            case DOWN -> blockPlaceContext.getHorizontalDirection().getOpposite();
-            case UP -> blockPlaceContext.getHorizontalDirection();
+        Direction verticalDirection = switch (nearestLookingDirection) {
+            case DOWN -> context.getHorizontalDirection().getOpposite();
+            case UP -> context.getHorizontalDirection();
             case NORTH, SOUTH, WEST, EAST -> Direction.UP;
         };
         return this.defaultBlockState()
-            .setValue(ORIENTATION, FrontAndTop.fromFrontAndTop(direction, direction2))
-            .setValue(TRIGGERED, blockPlaceContext.getLevel().hasNeighborSignal(blockPlaceContext.getClickedPos()));
+            .setValue(ORIENTATION, FrontAndTop.fromFrontAndTop(nearestLookingDirection, verticalDirection))
+            .setValue(TRIGGERED, context.getLevel().hasNeighborSignal(context.getClickedPos()));
     }
 
     @Override
-    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        if (blockState.getValue(TRIGGERED)) {
-            level.scheduleTick(blockPos, this, 4);
+    public void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack) {
+        if (state.getValue(TRIGGERED)) {
+            level.scheduleTick(pos, this, 4);
         }
     }
 
     @Override
-    protected void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
-        Containers.updateNeighboursAfterDestroy(blockState, serverLevel, blockPos);
+    protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+        Containers.updateNeighboursAfterDestroy(state, level, pos);
     }
 
     @Override
-    protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!level.isClientSide() && level.getBlockEntity(blockPos) instanceof CrafterBlockEntity crafterBlockEntity) {
-            player.openMenu(crafterBlockEntity);
+    protected InteractionResult useWithoutItem(
+        final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult
+    ) {
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof CrafterBlockEntity crafter) {
+            player.openMenu(crafter);
         }
 
         return InteractionResult.SUCCESS;
     }
 
-    protected void dispenseFrom(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos) {
-        if (serverLevel.getBlockEntity(blockPos) instanceof CrafterBlockEntity crafterBlockEntity) {
-            CraftingInput craftingInput = crafterBlockEntity.asCraftInput();
-            Optional<RecipeHolder<CraftingRecipe>> optional = getPotentialResults(serverLevel, craftingInput);
-            if (optional.isEmpty()) {
-                serverLevel.levelEvent(1050, blockPos, 0);
+    protected void dispenseFrom(final BlockState state, final ServerLevel level, final BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof CrafterBlockEntity blockEntity) {
+            CraftingInput craftInput = blockEntity.asCraftInput();
+            Optional<RecipeHolder<CraftingRecipe>> recipe = getPotentialResults(level, craftInput);
+            if (recipe.isEmpty()) {
+                level.levelEvent(1050, pos, 0);
             } else {
-                RecipeHolder<CraftingRecipe> recipeHolder = optional.get();
-                ItemStack itemStack = recipeHolder.value().assemble(craftingInput, serverLevel.registryAccess());
-                if (itemStack.isEmpty()) {
-                    serverLevel.levelEvent(1050, blockPos, 0);
+                RecipeHolder<CraftingRecipe> pickedRecipe = recipe.get();
+                ItemStack results = pickedRecipe.value().assemble(craftInput, level.registryAccess());
+                if (results.isEmpty()) {
+                    level.levelEvent(1050, pos, 0);
                 } else {
-                    crafterBlockEntity.setCraftingTicksRemaining(6);
-                    serverLevel.setBlock(blockPos, blockState.setValue(CRAFTING, true), 2);
-                    itemStack.onCraftedBySystem(serverLevel);
-                    this.dispenseItem(serverLevel, blockPos, crafterBlockEntity, itemStack, blockState, recipeHolder);
+                    blockEntity.setCraftingTicksRemaining(6);
+                    level.setBlock(pos, state.setValue(CRAFTING, true), 2);
+                    results.onCraftedBySystem(level);
+                    this.dispenseItem(level, pos, blockEntity, results, state, pickedRecipe);
 
-                    for (ItemStack itemStack2 : recipeHolder.value().getRemainingItems(craftingInput)) {
-                        if (!itemStack2.isEmpty()) {
-                            this.dispenseItem(serverLevel, blockPos, crafterBlockEntity, itemStack2, blockState, recipeHolder);
+                    for (ItemStack remainingItem : pickedRecipe.value().getRemainingItems(craftInput)) {
+                        if (!remainingItem.isEmpty()) {
+                            this.dispenseItem(level, pos, blockEntity, remainingItem, state, pickedRecipe);
                         }
                     }
 
-                    crafterBlockEntity.getItems().forEach(itemStackx -> {
-                        if (!itemStackx.isEmpty()) {
-                            itemStackx.shrink(1);
+                    blockEntity.getItems().forEach(it -> {
+                        if (!it.isEmpty()) {
+                            it.shrink(1);
                         }
                     });
-                    crafterBlockEntity.setChanged();
+                    blockEntity.setChanged();
                 }
             }
         }
     }
 
-    public static Optional<RecipeHolder<CraftingRecipe>> getPotentialResults(ServerLevel serverLevel, CraftingInput craftingInput) {
-        return RECIPE_CACHE.get(serverLevel, craftingInput);
+    public static Optional<RecipeHolder<CraftingRecipe>> getPotentialResults(final ServerLevel level, final CraftingInput input) {
+        return RECIPE_CACHE.get(level, input);
     }
 
     private void dispenseItem(
-        ServerLevel serverLevel,
-        BlockPos blockPos,
-        CrafterBlockEntity crafterBlockEntity,
-        ItemStack itemStack,
-        BlockState blockState,
-        RecipeHolder<?> recipeHolder
+        final ServerLevel level,
+        final BlockPos pos,
+        final CrafterBlockEntity blockEntity,
+        final ItemStack results,
+        final BlockState blockState,
+        final RecipeHolder<?> recipe
     ) {
         Direction direction = blockState.getValue(ORIENTATION).front();
-        Container container = HopperBlockEntity.getContainerAt(serverLevel, blockPos.relative(direction));
-        ItemStack itemStack2 = itemStack.copy();
-        if (container != null && (container instanceof CrafterBlockEntity || itemStack.getCount() > container.getMaxStackSize(itemStack))) {
-            while (!itemStack2.isEmpty()) {
-                ItemStack itemStack3 = itemStack2.copyWithCount(1);
-                ItemStack itemStack4 = HopperBlockEntity.addItem(crafterBlockEntity, container, itemStack3, direction.getOpposite());
-                if (!itemStack4.isEmpty()) {
+        Container into = HopperBlockEntity.getContainerAt(level, pos.relative(direction));
+        ItemStack remaining = results.copy();
+        if (into != null && (into instanceof CrafterBlockEntity || results.getCount() > into.getMaxStackSize(results))) {
+            while (!remaining.isEmpty()) {
+                ItemStack copy = remaining.copyWithCount(1);
+                ItemStack itemStack = HopperBlockEntity.addItem(blockEntity, into, copy, direction.getOpposite());
+                if (!itemStack.isEmpty()) {
                     break;
                 }
 
-                itemStack2.shrink(1);
+                remaining.shrink(1);
             }
-        } else if (container != null) {
-            while (!itemStack2.isEmpty()) {
-                int i = itemStack2.getCount();
-                itemStack2 = HopperBlockEntity.addItem(crafterBlockEntity, container, itemStack2, direction.getOpposite());
-                if (i == itemStack2.getCount()) {
+        } else if (into != null) {
+            while (!remaining.isEmpty()) {
+                int oldSize = remaining.getCount();
+                remaining = HopperBlockEntity.addItem(blockEntity, into, remaining, direction.getOpposite());
+                if (oldSize == remaining.getCount()) {
                     break;
                 }
             }
         }
 
-        if (!itemStack2.isEmpty()) {
-            Vec3 vec3 = Vec3.atCenterOf(blockPos);
-            Vec3 vec32 = vec3.relative(direction, 0.7);
-            DefaultDispenseItemBehavior.spawnItem(serverLevel, itemStack2, 6, direction, vec32);
+        if (!remaining.isEmpty()) {
+            Vec3 centerPos = Vec3.atCenterOf(pos);
+            Vec3 itemSpawnOffset = centerPos.relative(direction, 0.7);
+            DefaultDispenseItemBehavior.spawnItem(level, remaining, 6, direction, itemSpawnOffset);
 
-            for (ServerPlayer serverPlayer : serverLevel.getEntitiesOfClass(ServerPlayer.class, AABB.ofSize(vec3, 17.0, 17.0, 17.0))) {
-                CriteriaTriggers.CRAFTER_RECIPE_CRAFTED.trigger(serverPlayer, recipeHolder.id(), crafterBlockEntity.getItems());
+            for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, AABB.ofSize(centerPos, 17.0, 17.0, 17.0))) {
+                CriteriaTriggers.CRAFTER_RECIPE_CRAFTED.trigger(player, recipe.id(), blockEntity.getItems());
             }
 
-            serverLevel.levelEvent(1049, blockPos, 0);
-            serverLevel.levelEvent(2010, blockPos, direction.get3DDataValue());
+            level.levelEvent(1049, pos, 0);
+            level.levelEvent(2010, pos, direction.get3DDataValue());
         }
     }
 
     @Override
-    protected BlockState rotate(BlockState blockState, Rotation rotation) {
-        return blockState.setValue(ORIENTATION, rotation.rotation().rotate(blockState.getValue(ORIENTATION)));
+    protected BlockState rotate(final BlockState state, final Rotation rotation) {
+        return state.setValue(ORIENTATION, rotation.rotation().rotate(state.getValue(ORIENTATION)));
     }
 
     @Override
-    protected BlockState mirror(BlockState blockState, Mirror mirror) {
-        return blockState.setValue(ORIENTATION, mirror.rotation().rotate(blockState.getValue(ORIENTATION)));
+    protected BlockState mirror(final BlockState state, final Mirror mirror) {
+        return state.setValue(ORIENTATION, mirror.rotation().rotate(state.getValue(ORIENTATION)));
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(ORIENTATION, TRIGGERED, CRAFTING);
     }
 }

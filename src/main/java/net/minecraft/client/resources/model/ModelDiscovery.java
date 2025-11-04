@@ -21,64 +21,64 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.block.model.TextureSlots;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelDiscovery {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Object2ObjectMap<ResourceLocation, ModelDiscovery.ModelWrapper> modelWrappers = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectMap<Identifier, ModelDiscovery.ModelWrapper> modelWrappers = new Object2ObjectOpenHashMap<>();
     private final ModelDiscovery.ModelWrapper missingModel;
-    private final Object2ObjectFunction<ResourceLocation, ModelDiscovery.ModelWrapper> uncachedResolver;
+    private final Object2ObjectFunction<Identifier, ModelDiscovery.ModelWrapper> uncachedResolver;
     private final ResolvableModel.Resolver resolver;
     private final Queue<ModelDiscovery.ModelWrapper> parentDiscoveryQueue = new ArrayDeque<>();
 
-    public ModelDiscovery(Map<ResourceLocation, UnbakedModel> map, UnbakedModel unbakedModel) {
-        this.missingModel = new ModelDiscovery.ModelWrapper(MissingBlockModel.LOCATION, unbakedModel, true);
+    public ModelDiscovery(final Map<Identifier, UnbakedModel> unbakedModels, final UnbakedModel missingUnbakedModel) {
+        this.missingModel = new ModelDiscovery.ModelWrapper(MissingBlockModel.LOCATION, missingUnbakedModel, true);
         this.modelWrappers.put(MissingBlockModel.LOCATION, this.missingModel);
-        this.uncachedResolver = object -> {
-            ResourceLocation resourceLocation = (ResourceLocation)object;
-            UnbakedModel unbakedModelx = map.get(resourceLocation);
-            if (unbakedModelx == null) {
-                LOGGER.warn("Missing block model: {}", resourceLocation);
+        this.uncachedResolver = rawId -> {
+            Identifier id = (Identifier)rawId;
+            UnbakedModel rawModel = unbakedModels.get(id);
+            if (rawModel == null) {
+                LOGGER.warn("Missing block model: {}", id);
                 return this.missingModel;
             } else {
-                return this.createAndQueueWrapper(resourceLocation, unbakedModelx);
+                return this.createAndQueueWrapper(id, rawModel);
             }
         };
         this.resolver = this::getOrCreateModel;
     }
 
-    private static boolean isRoot(UnbakedModel unbakedModel) {
-        return unbakedModel.parent() == null;
+    private static boolean isRoot(final UnbakedModel model) {
+        return model.parent() == null;
     }
 
-    private ModelDiscovery.ModelWrapper getOrCreateModel(ResourceLocation resourceLocation) {
-        return this.modelWrappers.computeIfAbsent(resourceLocation, this.uncachedResolver);
+    private ModelDiscovery.ModelWrapper getOrCreateModel(final Identifier id) {
+        return this.modelWrappers.computeIfAbsent(id, this.uncachedResolver);
     }
 
-    private ModelDiscovery.ModelWrapper createAndQueueWrapper(ResourceLocation resourceLocation, UnbakedModel unbakedModel) {
-        boolean bl = isRoot(unbakedModel);
-        ModelDiscovery.ModelWrapper modelWrapper = new ModelDiscovery.ModelWrapper(resourceLocation, unbakedModel, bl);
-        if (!bl) {
-            this.parentDiscoveryQueue.add(modelWrapper);
+    private ModelDiscovery.ModelWrapper createAndQueueWrapper(final Identifier id, final UnbakedModel rawModel) {
+        boolean isRoot = isRoot(rawModel);
+        ModelDiscovery.ModelWrapper result = new ModelDiscovery.ModelWrapper(id, rawModel, isRoot);
+        if (!isRoot) {
+            this.parentDiscoveryQueue.add(result);
         }
 
-        return modelWrapper;
+        return result;
     }
 
-    public void addRoot(ResolvableModel resolvableModel) {
-        resolvableModel.resolveDependencies(this.resolver);
+    public void addRoot(final ResolvableModel model) {
+        model.resolveDependencies(this.resolver);
     }
 
-    public void addSpecialModel(ResourceLocation resourceLocation, UnbakedModel unbakedModel) {
-        if (!isRoot(unbakedModel)) {
-            LOGGER.warn("Trying to add non-root special model {}, ignoring", resourceLocation);
+    public void addSpecialModel(final Identifier id, final UnbakedModel model) {
+        if (!isRoot(model)) {
+            LOGGER.warn("Trying to add non-root special model {}, ignoring", id);
         } else {
-            ModelDiscovery.ModelWrapper modelWrapper = this.modelWrappers.put(resourceLocation, this.createAndQueueWrapper(resourceLocation, unbakedModel));
-            if (modelWrapper != null) {
-                LOGGER.warn("Duplicate special model {}", resourceLocation);
+            ModelDiscovery.ModelWrapper previous = this.modelWrappers.put(id, this.createAndQueueWrapper(id, model));
+            if (previous != null) {
+                LOGGER.warn("Duplicate special model {}", id);
             }
         }
     }
@@ -87,55 +87,55 @@ public class ModelDiscovery {
         return this.missingModel;
     }
 
-    public Map<ResourceLocation, ResolvedModel> resolve() {
-        List<ModelDiscovery.ModelWrapper> list = new ArrayList<>();
-        this.discoverDependencies(list);
-        propagateValidity(list);
-        Builder<ResourceLocation, ResolvedModel> builder = ImmutableMap.builder();
-        this.modelWrappers.forEach((resourceLocation, modelWrapper) -> {
-            if (modelWrapper.valid) {
-                builder.put(resourceLocation, modelWrapper);
+    public Map<Identifier, ResolvedModel> resolve() {
+        List<ModelDiscovery.ModelWrapper> toValidate = new ArrayList<>();
+        this.discoverDependencies(toValidate);
+        propagateValidity(toValidate);
+        Builder<Identifier, ResolvedModel> result = ImmutableMap.builder();
+        this.modelWrappers.forEach((location, model) -> {
+            if (model.valid) {
+                result.put(location, model);
             } else {
-                LOGGER.warn("Model {} ignored due to cyclic dependency", resourceLocation);
+                LOGGER.warn("Model {} ignored due to cyclic dependency", location);
             }
         });
-        return builder.build();
+        return result.build();
     }
 
-    private void discoverDependencies(List<ModelDiscovery.ModelWrapper> list) {
-        ModelDiscovery.ModelWrapper modelWrapper;
-        while ((modelWrapper = this.parentDiscoveryQueue.poll()) != null) {
-            ResourceLocation resourceLocation = Objects.requireNonNull(modelWrapper.wrapped.parent());
-            ModelDiscovery.ModelWrapper modelWrapper2 = this.getOrCreateModel(resourceLocation);
-            modelWrapper.parent = modelWrapper2;
-            if (modelWrapper2.valid) {
-                modelWrapper.valid = true;
+    private void discoverDependencies(final List<ModelDiscovery.ModelWrapper> toValidate) {
+        ModelDiscovery.ModelWrapper current;
+        while ((current = this.parentDiscoveryQueue.poll()) != null) {
+            Identifier parentLocation = Objects.requireNonNull(current.wrapped.parent());
+            ModelDiscovery.ModelWrapper parent = this.getOrCreateModel(parentLocation);
+            current.parent = parent;
+            if (parent.valid) {
+                current.valid = true;
             } else {
-                list.add(modelWrapper);
+                toValidate.add(current);
             }
         }
     }
 
-    private static void propagateValidity(List<ModelDiscovery.ModelWrapper> list) {
-        boolean bl = true;
+    private static void propagateValidity(final List<ModelDiscovery.ModelWrapper> toValidate) {
+        boolean progressed = true;
 
-        while (bl) {
-            bl = false;
-            Iterator<ModelDiscovery.ModelWrapper> iterator = list.iterator();
+        while (progressed) {
+            progressed = false;
+            Iterator<ModelDiscovery.ModelWrapper> iterator = toValidate.iterator();
 
             while (iterator.hasNext()) {
-                ModelDiscovery.ModelWrapper modelWrapper = iterator.next();
-                if (Objects.requireNonNull(modelWrapper.parent).valid) {
-                    modelWrapper.valid = true;
+                ModelDiscovery.ModelWrapper model = iterator.next();
+                if (Objects.requireNonNull(model.parent).valid) {
+                    model.valid = true;
                     iterator.remove();
-                    bl = true;
+                    progressed = true;
                 }
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    static class ModelWrapper implements ResolvedModel {
+    private static class ModelWrapper implements ResolvedModel {
         private static final ModelDiscovery.Slot<Boolean> KEY_AMBIENT_OCCLUSION = slot(0);
         private static final ModelDiscovery.Slot<UnbakedModel.GuiLight> KEY_GUI_LIGHT = slot(1);
         private static final ModelDiscovery.Slot<UnbakedGeometry> KEY_GEOMETRY = slot(2);
@@ -144,22 +144,22 @@ public class ModelDiscovery {
         private static final ModelDiscovery.Slot<TextureAtlasSprite> KEY_PARTICLE_SPRITE = slot(5);
         private static final ModelDiscovery.Slot<QuadCollection> KEY_DEFAULT_GEOMETRY = slot(6);
         private static final int SLOT_COUNT = 7;
-        private final ResourceLocation id;
-        boolean valid;
-        ModelDiscovery.@Nullable ModelWrapper parent;
-        final UnbakedModel wrapped;
+        private final Identifier id;
+        private boolean valid;
+        private ModelDiscovery.@Nullable ModelWrapper parent;
+        private final UnbakedModel wrapped;
         private final AtomicReferenceArray<@Nullable Object> fixedSlots = new AtomicReferenceArray<>(7);
         private final Map<ModelState, QuadCollection> modelBakeCache = new ConcurrentHashMap<>();
 
-        private static <T> ModelDiscovery.Slot<T> slot(int i) {
-            Objects.checkIndex(i, 7);
-            return new ModelDiscovery.Slot<>(i);
+        private static <T> ModelDiscovery.Slot<T> slot(final int index) {
+            Objects.checkIndex(index, 7);
+            return new ModelDiscovery.Slot<>(index);
         }
 
-        ModelWrapper(ResourceLocation resourceLocation, UnbakedModel unbakedModel, boolean bl) {
-            this.id = resourceLocation;
-            this.wrapped = unbakedModel;
-            this.valid = bl;
+        private ModelWrapper(final Identifier id, final UnbakedModel wrapped, final boolean valid) {
+            this.id = id;
+            this.wrapped = wrapped;
+            this.valid = valid;
         }
 
         @Override
@@ -177,18 +177,18 @@ public class ModelDiscovery {
             return this.id.toString();
         }
 
-        private <T> @Nullable T getSlot(ModelDiscovery.Slot<T> slot) {
-            return (T)this.fixedSlots.get(slot.index);
+        private <T> @Nullable T getSlot(final ModelDiscovery.Slot<T> key) {
+            return (T)this.fixedSlots.get(key.index);
         }
 
-        private <T> T updateSlot(ModelDiscovery.Slot<T> slot, T object) {
-            T object2 = (T)this.fixedSlots.compareAndExchange(slot.index, null, object);
-            return object2 == null ? object : object2;
+        private <T> T updateSlot(final ModelDiscovery.Slot<T> key, final T value) {
+            T currentValue = (T)this.fixedSlots.compareAndExchange(key.index, null, value);
+            return currentValue == null ? value : currentValue;
         }
 
-        private <T> T getSimpleProperty(ModelDiscovery.Slot<T> slot, Function<ResolvedModel, T> function) {
-            T object = this.getSlot(slot);
-            return object != null ? object : this.updateSlot(slot, function.apply(this));
+        private <T> T getSimpleProperty(final ModelDiscovery.Slot<T> key, final Function<ResolvedModel, T> getter) {
+            T result = this.getSlot(key);
+            return result != null ? result : this.updateSlot(key, getter.apply(this));
         }
 
         @Override
@@ -217,33 +217,27 @@ public class ModelDiscovery {
         }
 
         @Override
-        public TextureAtlasSprite resolveParticleSprite(TextureSlots textureSlots, ModelBaker modelBaker) {
-            TextureAtlasSprite textureAtlasSprite = this.getSlot(KEY_PARTICLE_SPRITE);
-            return textureAtlasSprite != null
-                ? textureAtlasSprite
-                : this.updateSlot(KEY_PARTICLE_SPRITE, ResolvedModel.resolveParticleSprite(textureSlots, modelBaker, this));
+        public TextureAtlasSprite resolveParticleSprite(final TextureSlots textureSlots, final ModelBaker baker) {
+            TextureAtlasSprite result = this.getSlot(KEY_PARTICLE_SPRITE);
+            return result != null ? result : this.updateSlot(KEY_PARTICLE_SPRITE, ResolvedModel.resolveParticleSprite(textureSlots, baker, this));
         }
 
-        private QuadCollection bakeDefaultState(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState) {
-            QuadCollection quadCollection = this.getSlot(KEY_DEFAULT_GEOMETRY);
-            return quadCollection != null
-                ? quadCollection
-                : this.updateSlot(KEY_DEFAULT_GEOMETRY, this.getTopGeometry().bake(textureSlots, modelBaker, modelState, this));
+        private QuadCollection bakeDefaultState(final TextureSlots textureSlots, final ModelBaker baker, final ModelState state) {
+            QuadCollection result = this.getSlot(KEY_DEFAULT_GEOMETRY);
+            return result != null ? result : this.updateSlot(KEY_DEFAULT_GEOMETRY, this.getTopGeometry().bake(textureSlots, baker, state, this));
         }
 
         @Override
-        public QuadCollection bakeTopGeometry(TextureSlots textureSlots, ModelBaker modelBaker, ModelState modelState) {
-            return modelState == BlockModelRotation.IDENTITY
-                ? this.bakeDefaultState(textureSlots, modelBaker, modelState)
-                : this.modelBakeCache.computeIfAbsent(modelState, modelStatex -> {
-                    UnbakedGeometry unbakedGeometry = this.getTopGeometry();
-                    return unbakedGeometry.bake(textureSlots, modelBaker, modelStatex, this);
-                });
+        public QuadCollection bakeTopGeometry(final TextureSlots textureSlots, final ModelBaker baker, final ModelState state) {
+            return state == BlockModelRotation.IDENTITY ? this.bakeDefaultState(textureSlots, baker, state) : this.modelBakeCache.computeIfAbsent(state, s -> {
+                UnbakedGeometry topGeometry = this.getTopGeometry();
+                return topGeometry.bake(textureSlots, baker, s, this);
+            });
         }
     }
 
     @Environment(EnvType.CLIENT)
-    record Slot<T>(int index) {
+    private record Slot<T>(int index) {
     }
 }
 

@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.GameModeCommand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -26,9 +26,9 @@ import net.minecraft.world.level.block.Blocks;
 
 @Environment(EnvType.CLIENT)
 public class GameModeSwitcherScreen extends Screen {
-    static final ResourceLocation SLOT_SPRITE = ResourceLocation.withDefaultNamespace("gamemode_switcher/slot");
-    static final ResourceLocation SELECTION_SPRITE = ResourceLocation.withDefaultNamespace("gamemode_switcher/selection");
-    private static final ResourceLocation GAMEMODE_SWITCHER_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/container/gamemode_switcher.png");
+    private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("gamemode_switcher/slot");
+    private static final Identifier SELECTION_SPRITE = Identifier.withDefaultNamespace("gamemode_switcher/selection");
+    private static final Identifier GAMEMODE_SWITCHER_LOCATION = Identifier.withDefaultNamespace("textures/gui/container/gamemode_switcher.png");
     private static final int SPRITE_SHEET_WIDTH = 128;
     private static final int SPRITE_SHEET_HEIGHT = 128;
     private static final int SLOT_AREA = 26;
@@ -50,12 +50,12 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     private GameType getDefaultSelected() {
-        MultiPlayerGameMode multiPlayerGameMode = Minecraft.getInstance().gameMode;
-        GameType gameType = multiPlayerGameMode.getPreviousPlayerMode();
-        if (gameType != null) {
-            return gameType;
+        MultiPlayerGameMode gameMode = Minecraft.getInstance().gameMode;
+        GameType previous = gameMode.getPreviousPlayerMode();
+        if (previous != null) {
+            return previous;
         } else {
-            return multiPlayerGameMode.getPlayerMode() == GameType.CREATIVE ? GameType.SURVIVAL : GameType.CREATIVE;
+            return gameMode.getPlayerMode() == GameType.CREATIVE ? GameType.SURVIVAL : GameType.CREATIVE;
         }
     }
 
@@ -66,74 +66,74 @@ public class GameModeSwitcherScreen extends Screen {
         this.currentlyHovered = this.previousHovered;
 
         for (int i = 0; i < GameModeSwitcherScreen.GameModeIcon.VALUES.length; i++) {
-            GameModeSwitcherScreen.GameModeIcon gameModeIcon = GameModeSwitcherScreen.GameModeIcon.VALUES[i];
-            this.slots.add(new GameModeSwitcherScreen.GameModeSlot(gameModeIcon, this.width / 2 - ALL_SLOTS_WIDTH / 2 + i * 31, this.height / 2 - 31));
+            GameModeSwitcherScreen.GameModeIcon icon = GameModeSwitcherScreen.GameModeIcon.VALUES[i];
+            this.slots.add(new GameModeSwitcherScreen.GameModeSlot(icon, this.width / 2 - ALL_SLOTS_WIDTH / 2 + i * 31, this.height / 2 - 31));
         }
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.drawCenteredString(this.font, this.currentlyHovered.name, this.width / 2, this.height / 2 - 31 - 20, -1);
-        MutableComponent mutableComponent = Component.translatable(
+    public void render(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        graphics.drawCenteredString(this.font, this.currentlyHovered.name, this.width / 2, this.height / 2 - 31 - 20, -1);
+        MutableComponent selectKey = Component.translatable(
             "debug.gamemodes.select_next", this.minecraft.options.keyDebugSwitchGameMode.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.AQUA)
         );
-        guiGraphics.drawCenteredString(this.font, mutableComponent, this.width / 2, this.height / 2 + 5, -1);
+        graphics.drawCenteredString(this.font, selectKey, this.width / 2, this.height / 2 + 5, -1);
         if (!this.setFirstMousePos) {
-            this.firstMouseX = i;
-            this.firstMouseY = j;
+            this.firstMouseX = mouseX;
+            this.firstMouseY = mouseY;
             this.setFirstMousePos = true;
         }
 
-        boolean bl = this.firstMouseX == i && this.firstMouseY == j;
+        boolean sameAsFirstMousePos = this.firstMouseX == mouseX && this.firstMouseY == mouseY;
 
-        for (GameModeSwitcherScreen.GameModeSlot gameModeSlot : this.slots) {
-            gameModeSlot.render(guiGraphics, i, j, f);
-            gameModeSlot.setSelected(this.currentlyHovered == gameModeSlot.icon);
-            if (!bl && gameModeSlot.isHoveredOrFocused()) {
-                this.currentlyHovered = gameModeSlot.icon;
+        for (GameModeSwitcherScreen.GameModeSlot slot : this.slots) {
+            slot.render(graphics, mouseX, mouseY, a);
+            slot.setSelected(this.currentlyHovered == slot.icon);
+            if (!sameAsFirstMousePos && slot.isHoveredOrFocused()) {
+                this.currentlyHovered = slot.icon;
             }
         }
     }
 
     @Override
-    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        int k = this.width / 2 - 62;
-        int l = this.height / 2 - 31 - 27;
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, GAMEMODE_SWITCHER_LOCATION, k, l, 0.0F, 0.0F, 125, 75, 128, 128);
+    public void renderBackground(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+        int xo = this.width / 2 - 62;
+        int yo = this.height / 2 - 31 - 27;
+        graphics.blit(RenderPipelines.GUI_TEXTURED, GAMEMODE_SWITCHER_LOCATION, xo, yo, 0.0F, 0.0F, 125, 75, 128, 128);
     }
 
     private void switchToHoveredGameMode() {
         switchToHoveredGameMode(this.minecraft, this.currentlyHovered);
     }
 
-    private static void switchToHoveredGameMode(Minecraft minecraft, GameModeSwitcherScreen.GameModeIcon gameModeIcon) {
+    private static void switchToHoveredGameMode(final Minecraft minecraft, final GameModeSwitcherScreen.GameModeIcon toGameMode) {
         if (minecraft.canSwitchGameMode()) {
-            GameModeSwitcherScreen.GameModeIcon gameModeIcon2 = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
-            if (gameModeIcon != gameModeIcon2 && GameModeCommand.PERMISSION_CHECK.check(minecraft.player.permissions())) {
-                minecraft.player.connection.send(new ServerboundChangeGameModePacket(gameModeIcon.mode));
+            GameModeSwitcherScreen.GameModeIcon currentGameMode = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
+            if (toGameMode != currentGameMode && GameModeCommand.PERMISSION_CHECK.check(minecraft.player.permissions())) {
+                minecraft.player.connection.send(new ServerboundChangeGameModePacket(toGameMode.mode));
             }
         }
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        if (this.minecraft.options.keyDebugSwitchGameMode.matches(keyEvent)) {
+    public boolean keyPressed(final KeyEvent event) {
+        if (this.minecraft.options.keyDebugSwitchGameMode.matches(event)) {
             this.setFirstMousePos = false;
             this.currentlyHovered = this.currentlyHovered.getNext();
             return true;
         } else {
-            return super.keyPressed(keyEvent);
+            return super.keyPressed(event);
         }
     }
 
     @Override
-    public boolean keyReleased(KeyEvent keyEvent) {
-        if (this.minecraft.options.keyDebugModifier.matches(keyEvent)) {
+    public boolean keyReleased(final KeyEvent event) {
+        if (this.minecraft.options.keyDebugModifier.matches(event)) {
             this.switchToHoveredGameMode();
             this.minecraft.setScreen(null);
             return true;
         } else {
-            return super.keyReleased(keyEvent);
+            return super.keyReleased(event);
         }
     }
 
@@ -143,30 +143,30 @@ public class GameModeSwitcherScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    enum GameModeIcon {
+    private enum GameModeIcon {
         CREATIVE(Component.translatable("gameMode.creative"), GameType.CREATIVE, new ItemStack(Blocks.GRASS_BLOCK)),
         SURVIVAL(Component.translatable("gameMode.survival"), GameType.SURVIVAL, new ItemStack(Items.IRON_SWORD)),
         ADVENTURE(Component.translatable("gameMode.adventure"), GameType.ADVENTURE, new ItemStack(Items.MAP)),
         SPECTATOR(Component.translatable("gameMode.spectator"), GameType.SPECTATOR, new ItemStack(Items.ENDER_EYE));
 
-        static final GameModeSwitcherScreen.GameModeIcon[] VALUES = values();
+        private static final GameModeSwitcherScreen.GameModeIcon[] VALUES = values();
         private static final int ICON_AREA = 16;
         private static final int ICON_TOP_LEFT = 5;
-        final Component name;
-        final GameType mode;
+        private final Component name;
+        private final GameType mode;
         private final ItemStack renderStack;
 
-        GameModeIcon(final Component component, final GameType gameType, final ItemStack itemStack) {
-            this.name = component;
-            this.mode = gameType;
-            this.renderStack = itemStack;
+        GameModeIcon(final Component name, final GameType mode, final ItemStack renderStack) {
+            this.name = name;
+            this.mode = mode;
+            this.renderStack = renderStack;
         }
 
-        void drawIcon(GuiGraphics guiGraphics, int i, int j) {
-            guiGraphics.renderItem(this.renderStack, i, j);
+        private void drawIcon(final GuiGraphics graphics, final int x, final int y) {
+            graphics.renderItem(this.renderStack, x, y);
         }
 
-        GameModeSwitcherScreen.GameModeIcon getNext() {
+        private GameModeSwitcherScreen.GameModeIcon getNext() {
             return switch (this) {
                 case CREATIVE -> SURVIVAL;
                 case SURVIVAL -> ADVENTURE;
@@ -175,7 +175,7 @@ public class GameModeSwitcherScreen extends Screen {
             };
         }
 
-        static GameModeSwitcherScreen.GameModeIcon getFromGameType(GameType gameType) {
+        private static GameModeSwitcherScreen.GameModeIcon getFromGameType(final GameType gameType) {
             return switch (gameType) {
                 case SPECTATOR -> SPECTATOR;
                 case SURVIVAL -> SURVIVAL;
@@ -187,27 +187,27 @@ public class GameModeSwitcherScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     public static class GameModeSlot extends AbstractWidget {
-        final GameModeSwitcherScreen.GameModeIcon icon;
+        private final GameModeSwitcherScreen.GameModeIcon icon;
         private boolean isSelected;
 
-        public GameModeSlot(GameModeSwitcherScreen.GameModeIcon gameModeIcon, int i, int j) {
-            super(i, j, 26, 26, gameModeIcon.name);
-            this.icon = gameModeIcon;
+        public GameModeSlot(final GameModeSwitcherScreen.GameModeIcon icon, final int x, final int y) {
+            super(x, y, 26, 26, icon.name);
+            this.icon = icon;
         }
 
         @Override
-        public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-            this.drawSlot(guiGraphics);
+        public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
+            this.drawSlot(graphics);
             if (this.isSelected) {
-                this.drawSelection(guiGraphics);
+                this.drawSelection(graphics);
             }
 
-            this.icon.drawIcon(guiGraphics, this.getX() + 5, this.getY() + 5);
+            this.icon.drawIcon(graphics, this.getX() + 5, this.getY() + 5);
         }
 
         @Override
-        public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-            this.defaultButtonNarrationText(narrationElementOutput);
+        public void updateWidgetNarration(final NarrationElementOutput output) {
+            this.defaultButtonNarrationText(output);
         }
 
         @Override
@@ -215,16 +215,16 @@ public class GameModeSwitcherScreen extends Screen {
             return super.isHoveredOrFocused() || this.isSelected;
         }
 
-        public void setSelected(boolean bl) {
-            this.isSelected = bl;
+        public void setSelected(final boolean isSelected) {
+            this.isSelected = isSelected;
         }
 
-        private void drawSlot(GuiGraphics guiGraphics) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GameModeSwitcherScreen.SLOT_SPRITE, this.getX(), this.getY(), 26, 26);
+        private void drawSlot(final GuiGraphics graphics) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, GameModeSwitcherScreen.SLOT_SPRITE, this.getX(), this.getY(), 26, 26);
         }
 
-        private void drawSelection(GuiGraphics guiGraphics) {
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, GameModeSwitcherScreen.SELECTION_SPRITE, this.getX(), this.getY(), 26, 26);
+        private void drawSelection(final GuiGraphics graphics) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, GameModeSwitcherScreen.SELECTION_SPRITE, this.getX(), this.getY(), 26, 26);
         }
     }
 }

@@ -13,63 +13,63 @@ import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistrySynchronization;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.RegistryLayer;
 
 public class TagNetworkSerialization {
     public static Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> serializeTagsToNetwork(
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess
+        final LayeredRegistryAccess<RegistryLayer> registries
     ) {
-        return RegistrySynchronization.networkSafeRegistries(layeredRegistryAccess)
-            .map(registryEntry -> Pair.of(registryEntry.key(), serializeToNetwork(registryEntry.value())))
-            .filter(pair -> !pair.getSecond().isEmpty())
+        return RegistrySynchronization.networkSafeRegistries(registries)
+            .map(e -> Pair.of(e.key(), serializeToNetwork(e.value())))
+            .filter(e -> !e.getSecond().isEmpty())
             .collect(Collectors.toMap(Pair::getFirst, Pair::getSecond));
     }
 
-    private static <T> TagNetworkSerialization.NetworkPayload serializeToNetwork(Registry<T> registry) {
-        Map<ResourceLocation, IntList> map = new HashMap<>();
-        registry.getTags().forEach(named -> {
-            IntList intList = new IntArrayList(named.size());
+    private static <T> TagNetworkSerialization.NetworkPayload serializeToNetwork(final Registry<T> registry) {
+        Map<Identifier, IntList> result = new HashMap<>();
+        registry.getTags().forEach(tag -> {
+            IntList ids = new IntArrayList(tag.size());
 
-            for (Holder<T> holder : named) {
+            for (Holder<T> holder : tag) {
                 if (holder.kind() != Holder.Kind.REFERENCE) {
                     throw new IllegalStateException("Can't serialize unregistered value " + holder);
                 }
 
-                intList.add(registry.getId(holder.value()));
+                ids.add(registry.getId(holder.value()));
             }
 
-            map.put(named.key().location(), intList);
+            result.put(tag.key().location(), ids);
         });
-        return new TagNetworkSerialization.NetworkPayload(map);
+        return new TagNetworkSerialization.NetworkPayload(result);
     }
 
-    static <T> TagLoader.LoadResult<T> deserializeTagsFromNetwork(Registry<T> registry, TagNetworkSerialization.NetworkPayload networkPayload) {
-        ResourceKey<? extends Registry<T>> resourceKey = registry.key();
-        Map<TagKey<T>, List<Holder<T>>> map = new HashMap<>();
-        networkPayload.tags.forEach((resourceLocation, intList) -> {
-            TagKey<T> tagKey = TagKey.create(resourceKey, resourceLocation);
-            List<Holder<T>> list = intList.intStream().mapToObj(registry::get).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
-            map.put(tagKey, list);
+    private static <T> TagLoader.LoadResult<T> deserializeTagsFromNetwork(final Registry<T> registry, final TagNetworkSerialization.NetworkPayload payload) {
+        ResourceKey<? extends Registry<T>> registryKey = registry.key();
+        Map<TagKey<T>, List<Holder<T>>> tags = new HashMap<>();
+        payload.tags.forEach((key, ids) -> {
+            TagKey<T> tagKey = TagKey.create(registryKey, key);
+            List<Holder<T>> values = ids.intStream().mapToObj(registry::get).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
+            tags.put(tagKey, values);
         });
-        return new TagLoader.LoadResult<>(resourceKey, map);
+        return new TagLoader.LoadResult<>(registryKey, tags);
     }
 
     public static final class NetworkPayload {
         public static final TagNetworkSerialization.NetworkPayload EMPTY = new TagNetworkSerialization.NetworkPayload(Map.of());
-        final Map<ResourceLocation, IntList> tags;
+        private final Map<Identifier, IntList> tags;
 
-        NetworkPayload(Map<ResourceLocation, IntList> map) {
-            this.tags = map;
+        NetworkPayload(final Map<Identifier, IntList> tags) {
+            this.tags = tags;
         }
 
-        public void write(FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeMap(this.tags, FriendlyByteBuf::writeResourceLocation, FriendlyByteBuf::writeIntIdList);
+        public void write(final FriendlyByteBuf buf) {
+            buf.writeMap(this.tags, FriendlyByteBuf::writeIdentifier, FriendlyByteBuf::writeIntIdList);
         }
 
-        public static TagNetworkSerialization.NetworkPayload read(FriendlyByteBuf friendlyByteBuf) {
-            return new TagNetworkSerialization.NetworkPayload(friendlyByteBuf.readMap(FriendlyByteBuf::readResourceLocation, FriendlyByteBuf::readIntIdList));
+        public static TagNetworkSerialization.NetworkPayload read(final FriendlyByteBuf buf) {
+            return new TagNetworkSerialization.NetworkPayload(buf.readMap(FriendlyByteBuf::readIdentifier, FriendlyByteBuf::readIntIdList));
         }
 
         public boolean isEmpty() {
@@ -80,7 +80,7 @@ public class TagNetworkSerialization {
             return this.tags.size();
         }
 
-        public <T> TagLoader.LoadResult<T> resolve(Registry<T> registry) {
+        public <T> TagLoader.LoadResult<T> resolve(final Registry<T> registry) {
             return TagNetworkSerialization.deserializeTagsFromNetwork(registry, this);
         }
     }

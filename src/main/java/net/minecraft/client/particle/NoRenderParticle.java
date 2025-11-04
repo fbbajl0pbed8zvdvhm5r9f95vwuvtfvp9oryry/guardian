@@ -6,12 +6,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 
 @Environment(EnvType.CLIENT)
 public class NoRenderParticle extends Particle {
-    protected NoRenderParticle(ClientLevel clientLevel, double d, double e, double f) {
-        super(clientLevel, d, e, f);
+    protected NoRenderParticle(final ClientLevel level, final double x, final double y, final double z) {
+        super(level, x, y, z);
     }
 
-    protected NoRenderParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
-        super(clientLevel, d, e, f, g, h, i);
+    protected NoRenderParticle(final ClientLevel level, final double x, final double y, final double z, final double xa, final double ya, final double za) {
+        super(level, x, y, z, xa, ya, za);
     }
 
     @Override

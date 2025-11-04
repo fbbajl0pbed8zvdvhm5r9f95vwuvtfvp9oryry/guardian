@@ -13,10 +13,15 @@ import org.jspecify.annotations.Nullable;
 @Environment(EnvType.CLIENT)
 public class DebugEntrySimplePerformanceImpactors implements DebugScreenEntry {
     @Override
-    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+    public void display(
+        final DebugScreenDisplayer displayer,
+        final @Nullable Level serverOrClientLevel,
+        final @Nullable LevelChunk clientChunk,
+        final @Nullable LevelChunk serverChunk
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Options options = minecraft.options;
-        debugScreenDisplayer.addLine(
+        displayer.addLine(
             String.format(
                 Locale.ROOT,
                 "%s%s B: %d",
@@ -25,11 +30,11 @@ public class DebugEntrySimplePerformanceImpactors implements DebugScreenEntry {
                 options.biomeBlendRadius().get()
             )
         );
-        debugScreenDisplayer.addLine(String.format(Locale.ROOT, "Anisotropy: %dx", options.maxAnisotropyValue()));
+        displayer.addLine(String.format(Locale.ROOT, "Anisotropy: %dx", options.maxAnisotropyValue()));
     }
 
     @Override
-    public boolean isAllowed(boolean bl) {
+    public boolean isAllowed(final boolean reducedDebugInfo) {
         return true;
     }
 }

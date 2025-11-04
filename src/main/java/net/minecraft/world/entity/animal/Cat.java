@@ -21,6 +21,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySelector;
@@ -85,14 +86,14 @@ public class Cat extends TamableAnimal {
     private float relaxStateOneAmount;
     private float relaxStateOneAmountO;
 
-    public Cat(EntityType<? extends Cat> entityType, Level level) {
-        super(entityType, level);
+    public Cat(final EntityType<? extends Cat> type, final Level level) {
+        super(type, level);
         this.reassessTameGoals();
     }
 
     @Override
     protected void registerGoals() {
-        this.temptGoal = new Cat.CatTemptGoal(this, 0.6, itemStack -> itemStack.is(ItemTags.CAT_FOOD), true);
+        this.temptGoal = new Cat.CatTemptGoal(this, 0.6, i -> i.is(ItemTags.CAT_FOOD), true);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(1, new TamableAnimal.TamableAnimalPanicGoal(1.5));
         this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
@@ -114,54 +115,52 @@ public class Cat extends TamableAnimal {
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    private void setVariant(Holder<CatVariant> holder) {
-        this.entityData.set(DATA_VARIANT_ID, holder);
+    private void setVariant(final Holder<CatVariant> variant) {
+        this.entityData.set(DATA_VARIANT_ID, variant);
     }
 
     @Override
-    public <T> @Nullable T get(DataComponentType<? extends T> dataComponentType) {
-        if (dataComponentType == DataComponents.CAT_VARIANT) {
-            return castComponentValue((DataComponentType<T>)dataComponentType, this.getVariant());
+    public <T> @Nullable T get(final DataComponentType<? extends T> type) {
+        if (type == DataComponents.CAT_VARIANT) {
+            return castComponentValue((DataComponentType<T>)type, this.getVariant());
         } else {
-            return dataComponentType == DataComponents.CAT_COLLAR
-                ? castComponentValue((DataComponentType<T>)dataComponentType, this.getCollarColor())
-                : super.get(dataComponentType);
+            return type == DataComponents.CAT_COLLAR ? castComponentValue((DataComponentType<T>)type, this.getCollarColor()) : super.get(type);
         }
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter dataComponentGetter) {
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.CAT_VARIANT);
-        this.applyImplicitComponentIfPresent(dataComponentGetter, DataComponents.CAT_COLLAR);
-        super.applyImplicitComponents(dataComponentGetter);
+    protected void applyImplicitComponents(final DataComponentGetter components) {
+        this.applyImplicitComponentIfPresent(components, DataComponents.CAT_VARIANT);
+        this.applyImplicitComponentIfPresent(components, DataComponents.CAT_COLLAR);
+        super.applyImplicitComponents(components);
     }
 
     @Override
-    protected <T> boolean applyImplicitComponent(DataComponentType<T> dataComponentType, T object) {
-        if (dataComponentType == DataComponents.CAT_VARIANT) {
-            this.setVariant(castComponentValue(DataComponents.CAT_VARIANT, object));
+    protected <T> boolean applyImplicitComponent(final DataComponentType<T> type, final T value) {
+        if (type == DataComponents.CAT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.CAT_VARIANT, value));
             return true;
-        } else if (dataComponentType == DataComponents.CAT_COLLAR) {
-            this.setCollarColor(castComponentValue(DataComponents.CAT_COLLAR, object));
+        } else if (type == DataComponents.CAT_COLLAR) {
+            this.setCollarColor(castComponentValue(DataComponents.CAT_COLLAR, value));
             return true;
         } else {
-            return super.applyImplicitComponent(dataComponentType, object);
+            return super.applyImplicitComponent(type, value);
         }
     }
 
-    public void setLying(boolean bl) {
-        this.entityData.set(IS_LYING, bl);
+    public void setLying(final boolean value) {
+        this.entityData.set(IS_LYING, value);
     }
 
     public boolean isLying() {
         return this.entityData.get(IS_LYING);
     }
 
-    void setRelaxStateOne(boolean bl) {
-        this.entityData.set(RELAX_STATE_ONE, bl);
+    private void setRelaxStateOne(final boolean value) {
+        this.entityData.set(RELAX_STATE_ONE, value);
     }
 
-    boolean isRelaxStateOne() {
+    private boolean isRelaxStateOne() {
         return this.entityData.get(RELAX_STATE_ONE);
     }
 
@@ -169,41 +168,41 @@ public class Cat extends TamableAnimal {
         return DyeColor.byId(this.entityData.get(DATA_COLLAR_COLOR));
     }
 
-    private void setCollarColor(DyeColor dyeColor) {
-        this.entityData.set(DATA_COLLAR_COLOR, dyeColor.getId());
+    private void setCollarColor(final DyeColor color) {
+        this.entityData.set(DATA_COLLAR_COLOR, color.getId());
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), DEFAULT_VARIANT));
-        builder.define(IS_LYING, false);
-        builder.define(RELAX_STATE_ONE, false);
-        builder.define(DATA_COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getId());
+    protected void defineSynchedData(final SynchedEntityData.Builder entityData) {
+        super.defineSynchedData(entityData);
+        entityData.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), DEFAULT_VARIANT));
+        entityData.define(IS_LYING, false);
+        entityData.define(RELAX_STATE_ONE, false);
+        entityData.define(DATA_COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getId());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
-        valueOutput.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
+    protected void addAdditionalSaveData(final ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
+        output.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        VariantUtils.readVariant(valueInput, Registries.CAT_VARIANT).ifPresent(this::setVariant);
-        this.setCollarColor(valueInput.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
+    protected void readAdditionalSaveData(final ValueInput input) {
+        super.readAdditionalSaveData(input);
+        VariantUtils.readVariant(input, Registries.CAT_VARIANT).ifPresent(this::setVariant);
+        this.setCollarColor(input.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
     }
 
     @Override
-    public void customServerAiStep(ServerLevel serverLevel) {
+    public void customServerAiStep(final ServerLevel level) {
         if (this.getMoveControl().hasWanted()) {
-            double d = this.getMoveControl().getSpeedModifier();
-            if (d == 0.6) {
+            double speed = this.getMoveControl().getSpeedModifier();
+            if (speed == 0.6) {
                 this.setPose(Pose.CROUCHING);
                 this.setSprinting(false);
-            } else if (d == 1.33) {
+            } else if (speed == 1.33) {
                 this.setPose(Pose.STANDING);
                 this.setSprinting(true);
             } else {
@@ -239,7 +238,7 @@ public class Cat extends TamableAnimal {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(final DamageSource source) {
         return SoundEvents.CAT_HURT;
     }
 
@@ -276,9 +275,9 @@ public class Cat extends TamableAnimal {
         this.updateRelaxStateOneAmount();
         this.isLyingOnTopOfSleepingPlayer = false;
         if (this.isLying()) {
-            BlockPos blockPos = this.blockPosition();
+            BlockPos catPos = this.blockPosition();
 
-            for (Player player : this.level().getEntitiesOfClass(Player.class, new AABB(blockPos).inflate(2.0, 2.0, 2.0))) {
+            for (Player player : this.level().getEntitiesOfClass(Player.class, new AABB(catPos).inflate(2.0, 2.0, 2.0))) {
                 if (player.isSleeping()) {
                     this.isLyingOnTopOfSleepingPlayer = true;
                     break;
@@ -312,71 +311,68 @@ public class Cat extends TamableAnimal {
         }
     }
 
-    public float getLieDownAmount(float f) {
-        return Mth.lerp(f, this.lieDownAmountO, this.lieDownAmount);
+    public float getLieDownAmount(final float a) {
+        return Mth.lerp(a, this.lieDownAmountO, this.lieDownAmount);
     }
 
-    public float getLieDownAmountTail(float f) {
-        return Mth.lerp(f, this.lieDownAmountOTail, this.lieDownAmountTail);
+    public float getLieDownAmountTail(final float a) {
+        return Mth.lerp(a, this.lieDownAmountOTail, this.lieDownAmountTail);
     }
 
-    public float getRelaxStateOneAmount(float f) {
-        return Mth.lerp(f, this.relaxStateOneAmountO, this.relaxStateOneAmount);
+    public float getRelaxStateOneAmount(final float a) {
+        return Mth.lerp(a, this.relaxStateOneAmountO, this.relaxStateOneAmount);
     }
 
-    public @Nullable Cat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Cat cat = EntityType.CAT.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (cat != null && ageableMob instanceof Cat cat2) {
+    public @Nullable Cat getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
+        Cat baby = EntityType.CAT.create(level, EntitySpawnReason.BREEDING);
+        if (baby != null && partner instanceof Cat partnerCat) {
             if (this.random.nextBoolean()) {
-                cat.setVariant(this.getVariant());
+                baby.setVariant(this.getVariant());
             } else {
-                cat.setVariant(cat2.getVariant());
+                baby.setVariant(partnerCat.getVariant());
             }
 
             if (this.isTame()) {
-                cat.setOwnerReference(this.getOwnerReference());
-                cat.setTame(true, true);
-                DyeColor dyeColor = this.getCollarColor();
-                DyeColor dyeColor2 = cat2.getCollarColor();
-                cat.setCollarColor(DyeColor.getMixedColor(serverLevel, dyeColor, dyeColor2));
+                baby.setOwnerReference(this.getOwnerReference());
+                baby.setTame(true, true);
+                DyeColor parent1CollarColor = this.getCollarColor();
+                DyeColor parent2CollarColor = partnerCat.getCollarColor();
+                baby.setCollarColor(DyeColor.getMixedColor(level, parent1CollarColor, parent2CollarColor));
             }
         }
 
-        return cat;
+        return baby;
     }
 
     @Override
-    public boolean canMate(Animal animal) {
+    public boolean canMate(final Animal partner) {
         if (!this.isTame()) {
             return false;
         } else {
-            return !(animal instanceof Cat cat) ? false : cat.isTame() && super.canMate(animal);
+            return !(partner instanceof Cat cat) ? false : cat.isTame() && super.canMate(partner);
         }
     }
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
     ) {
-        spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
-        VariantUtils.selectVariantToSpawn(SpawnContext.create(serverLevelAccessor, this.blockPosition()), Registries.CAT_VARIANT).ifPresent(this::setVariant);
-        return spawnGroupData;
+        groupData = super.finalizeSpawn(level, difficulty, spawnReason, groupData);
+        VariantUtils.selectVariantToSpawn(SpawnContext.create(level, this.blockPosition()), Registries.CAT_VARIANT).ifPresent(this::setVariant);
+        return groupData;
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
-        ItemStack itemStack = player.getItemInHand(interactionHand);
+    public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+        ItemStack itemStack = player.getItemInHand(hand);
         Item item = itemStack.getItem();
         if (this.isTame()) {
             if (this.isOwnedBy(player)) {
                 if (item instanceof DyeItem dyeItem) {
-                    DyeColor dyeColor = dyeItem.getDyeColor();
-                    if (dyeColor != this.getCollarColor()) {
+                    DyeColor color = dyeItem.getDyeColor();
+                    if (color != this.getCollarColor()) {
                         if (!this.level().isClientSide()) {
-                            this.setCollarColor(dyeColor);
+                            this.setCollarColor(color);
                             itemStack.consume(1, player);
                             this.setPersistenceRequired();
                         }
@@ -385,7 +381,7 @@ public class Cat extends TamableAnimal {
                     }
                 } else if (this.isFood(itemStack) && this.getHealth() < this.getMaxHealth()) {
                     if (!this.level().isClientSide()) {
-                        this.usePlayerItem(player, interactionHand, itemStack);
+                        this.usePlayerItem(player, hand, itemStack);
                         FoodProperties foodProperties = itemStack.get(DataComponents.FOOD);
                         this.heal(foodProperties != null ? foodProperties.nutrition() : 1.0F);
                         this.playEatingSound();
@@ -394,17 +390,17 @@ public class Cat extends TamableAnimal {
                     return InteractionResult.SUCCESS;
                 }
 
-                InteractionResult interactionResult = super.mobInteract(player, interactionHand);
-                if (!interactionResult.consumesAction()) {
+                InteractionResult parentInteraction = super.mobInteract(player, hand);
+                if (!parentInteraction.consumesAction()) {
                     this.setOrderedToSit(!this.isOrderedToSit());
                     return InteractionResult.SUCCESS;
                 }
 
-                return interactionResult;
+                return parentInteraction;
             }
         } else if (this.isFood(itemStack)) {
             if (!this.level().isClientSide()) {
-                this.usePlayerItem(player, interactionHand, itemStack);
+                this.usePlayerItem(player, hand, itemStack);
                 this.tryToTame(player);
                 this.setPersistenceRequired();
                 this.playEatingSound();
@@ -413,27 +409,27 @@ public class Cat extends TamableAnimal {
             return InteractionResult.SUCCESS;
         }
 
-        InteractionResult interactionResult2 = super.mobInteract(player, interactionHand);
-        if (interactionResult2.consumesAction()) {
+        InteractionResult interact = super.mobInteract(player, hand);
+        if (interact.consumesAction()) {
             this.setPersistenceRequired();
         }
 
-        return interactionResult2;
+        return interact;
     }
 
     @Override
-    public boolean isFood(ItemStack itemStack) {
+    public boolean isFood(final ItemStack itemStack) {
         return itemStack.is(ItemTags.CAT_FOOD);
     }
 
     @Override
-    public boolean removeWhenFarAway(double d) {
+    public boolean removeWhenFarAway(final double distSqr) {
         return !this.isTame() && this.tickCount > 2400;
     }
 
     @Override
-    public void setTame(boolean bl, boolean bl2) {
-        super.setTame(bl, bl2);
+    public void setTame(final boolean isTame, final boolean includeSideEffects) {
+        super.setTame(isTame, includeSideEffects);
         this.reassessTameGoals();
     }
 
@@ -448,7 +444,7 @@ public class Cat extends TamableAnimal {
         }
     }
 
-    private void tryToTame(Player player) {
+    private void tryToTame(final Player player) {
         if (this.random.nextInt(3) == 0) {
             this.tame(player);
             this.setOrderedToSit(true);
@@ -463,11 +459,13 @@ public class Cat extends TamableAnimal {
         return this.isCrouching() || super.isSteppingCarefully();
     }
 
-    static class CatAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
+    private static class CatAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
         private final Cat cat;
 
-        public CatAvoidEntityGoal(Cat cat, Class<T> class_, float f, double d, double e) {
-            super(cat, class_, f, d, e, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
+        public CatAvoidEntityGoal(
+            final Cat cat, final Class<T> avoidClass, final float maxDist, final double walkSpeedModifier, final double sprintSpeedModifier
+        ) {
+            super(cat, avoidClass, maxDist, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR);
             this.cat = cat;
         }
 
@@ -482,13 +480,13 @@ public class Cat extends TamableAnimal {
         }
     }
 
-    static class CatRelaxOnOwnerGoal extends Goal {
+    private static class CatRelaxOnOwnerGoal extends Goal {
         private final Cat cat;
         private @Nullable Player ownerPlayer;
         private @Nullable BlockPos goalPos;
         private int onBedTicks;
 
-        public CatRelaxOnOwnerGoal(Cat cat) {
+        public CatRelaxOnOwnerGoal(final Cat cat) {
             this.cat = cat;
         }
 
@@ -502,10 +500,10 @@ public class Cat extends TamableAnimal {
                 return false;
             }
 
-            LivingEntity livingEntity = this.cat.getOwner();
-            if (livingEntity instanceof Player player) {
-                this.ownerPlayer = player;
-                if (!livingEntity.isSleeping()) {
+            LivingEntity owner = this.cat.getOwner();
+            if (owner instanceof Player playerOwner) {
+                this.ownerPlayer = playerOwner;
+                if (!owner.isSleeping()) {
                     return false;
                 }
 
@@ -513,12 +511,12 @@ public class Cat extends TamableAnimal {
                     return false;
                 }
 
-                BlockPos blockPos = this.ownerPlayer.blockPosition();
-                BlockState blockState = this.cat.level().getBlockState(blockPos);
-                if (blockState.is(BlockTags.BEDS)) {
-                    this.goalPos = blockState.getOptionalValue(BedBlock.FACING)
-                        .map(direction -> blockPos.relative(direction.getOpposite()))
-                        .orElseGet(() -> new BlockPos(blockPos));
+                BlockPos ownerPos = this.ownerPlayer.blockPosition();
+                BlockState ownerPosState = this.cat.level().getBlockState(ownerPos);
+                if (ownerPosState.is(BlockTags.BEDS)) {
+                    this.goalPos = ownerPosState.getOptionalValue(BedBlock.FACING)
+                        .map(bedDir -> ownerPos.relative(bedDir.getOpposite()))
+                        .orElseGet(() -> new BlockPos(ownerPos));
                     return !this.spaceIsOccupied();
                 }
             }
@@ -527,8 +525,8 @@ public class Cat extends TamableAnimal {
         }
 
         private boolean spaceIsOccupied() {
-            for (Cat cat : this.cat.level().getEntitiesOfClass(Cat.class, new AABB(this.goalPos).inflate(2.0))) {
-                if (cat != this.cat && (cat.isLying() || cat.isRelaxStateOne())) {
+            for (Cat otherCat : this.cat.level().getEntitiesOfClass(Cat.class, new AABB(this.goalPos).inflate(2.0))) {
+                if (otherCat != this.cat && (otherCat.isLying() || otherCat.isRelaxStateOne())) {
                     return true;
                 }
             }
@@ -557,7 +555,9 @@ public class Cat extends TamableAnimal {
         @Override
         public void stop() {
             this.cat.setLying(false);
-            if (this.ownerPlayer.getSleepTimer() >= 100 && this.isMorning() && this.cat.level().getRandom().nextFloat() < 0.7) {
+            if (this.ownerPlayer.getSleepTimer() >= 100
+                && this.cat.level().getRandom().nextFloat()
+                    < this.cat.level().environmentAttributes().getValue(EnvironmentAttributes.CAT_WAKING_UP_GIFT_CHANCE, this.cat.position())) {
                 this.giveMorningGift();
             }
 
@@ -566,33 +566,23 @@ public class Cat extends TamableAnimal {
             this.cat.getNavigation().stop();
         }
 
-        private boolean isMorning() {
-            long l = this.cat.level().getDayTime() % 24000L;
-            return l >= 23667L || l < 362L;
-        }
-
         private void giveMorningGift() {
-            RandomSource randomSource = this.cat.getRandom();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-            mutableBlockPos.set(this.cat.isLeashed() ? this.cat.getLeashHolder().blockPosition() : this.cat.blockPosition());
+            RandomSource random = this.cat.getRandom();
+            BlockPos.MutableBlockPos catPos = new BlockPos.MutableBlockPos();
+            catPos.set(this.cat.isLeashed() ? this.cat.getLeashHolder().blockPosition() : this.cat.blockPosition());
             this.cat
-                .randomTeleport(
-                    mutableBlockPos.getX() + randomSource.nextInt(11) - 5,
-                    mutableBlockPos.getY() + randomSource.nextInt(5) - 2,
-                    mutableBlockPos.getZ() + randomSource.nextInt(11) - 5,
-                    false
-                );
-            mutableBlockPos.set(this.cat.blockPosition());
+                .randomTeleport(catPos.getX() + random.nextInt(11) - 5, catPos.getY() + random.nextInt(5) - 2, catPos.getZ() + random.nextInt(11) - 5, false);
+            catPos.set(this.cat.blockPosition());
             this.cat
                 .dropFromGiftLootTable(
                     getServerLevel(this.cat),
                     BuiltInLootTables.CAT_MORNING_GIFT,
-                    (serverLevel, itemStack) -> serverLevel.addFreshEntity(
+                    (level, itemStack) -> level.addFreshEntity(
                         new ItemEntity(
-                            serverLevel,
-                            (double)mutableBlockPos.getX() - Mth.sin(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
-                            mutableBlockPos.getY(),
-                            (double)mutableBlockPos.getZ() + Mth.cos(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
+                            level,
+                            (double)catPos.getX() - Mth.sin(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
+                            catPos.getY(),
+                            (double)catPos.getZ() + Mth.cos(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
                             itemStack
                         )
                     )
@@ -620,13 +610,13 @@ public class Cat extends TamableAnimal {
         }
     }
 
-    static class CatTemptGoal extends TemptGoal {
+    private static class CatTemptGoal extends TemptGoal {
         private @Nullable Player selectedPlayer;
         private final Cat cat;
 
-        public CatTemptGoal(Cat cat, double d, Predicate<ItemStack> predicate, boolean bl) {
-            super(cat, d, predicate, bl);
-            this.cat = cat;
+        public CatTemptGoal(final Cat mob, final double speedModifier, final Predicate<ItemStack> items, final boolean canScare) {
+            super(mob, speedModifier, items, canScare);
+            this.cat = mob;
         }
 
         @Override

@@ -21,19 +21,19 @@ import net.minecraft.util.profiling.metrics.MetricsRegistry;
 import net.minecraft.util.profiling.metrics.ProfilerMeasured;
 import org.slf4j.Logger;
 
-public abstract class BlockableEventLoop<R extends Runnable> implements ProfilerMeasured, TaskScheduler<R>, Executor {
+public abstract class BlockableEventLoop<R extends Runnable> implements Executor, TaskScheduler<R>, ProfilerMeasured {
     public static final long BLOCK_TIME_NANOS = 100000L;
     private final String name;
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Queue<R> pendingRunnables = Queues.newConcurrentLinkedQueue();
     private int blockingCount;
 
-    protected BlockableEventLoop(String string) {
-        this.name = string;
+    protected BlockableEventLoop(final String name) {
+        this.name = name;
         MetricsRegistry.INSTANCE.add(this);
     }
 
-    protected abstract boolean shouldRun(R runnable);
+    protected abstract boolean shouldRun(final R task);
 
     public boolean isSameThread() {
         return Thread.currentThread() == this.getRunningThread();
@@ -54,11 +54,11 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
         return this.name;
     }
 
-    public <V> CompletableFuture<V> submit(Supplier<V> supplier) {
+    public <V> CompletableFuture<V> submit(final Supplier<V> supplier) {
         return this.scheduleExecutables() ? CompletableFuture.supplyAsync(supplier, this) : CompletableFuture.completedFuture(supplier.get());
     }
 
-    private CompletableFuture<Void> submitAsync(Runnable runnable) {
+    private CompletableFuture<Void> submitAsync(final Runnable runnable) {
         return CompletableFuture.supplyAsync(() -> {
             runnable.run();
             return null;
@@ -66,7 +66,7 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
     }
 
     @CheckReturnValue
-    public CompletableFuture<Void> submit(Runnable runnable) {
+    public CompletableFuture<Void> submit(final Runnable runnable) {
         if (this.scheduleExecutables()) {
             return this.submitAsync(runnable);
         }
@@ -75,7 +75,7 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
         return CompletableFuture.completedFuture(null);
     }
 
-    public void executeBlocking(Runnable runnable) {
+    public void executeBlocking(final Runnable runnable) {
         if (!this.isSameThread()) {
             this.submitAsync(runnable).join();
         } else {
@@ -84,23 +84,23 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
     }
 
     @Override
-    public void schedule(R runnable) {
-        this.pendingRunnables.add(runnable);
+    public void schedule(final R r) {
+        this.pendingRunnables.add(r);
         LockSupport.unpark(this.getRunningThread());
     }
 
     @Override
-    public void execute(Runnable runnable) {
-        R runnable2 = this.wrapRunnable(runnable);
+    public void execute(final Runnable command) {
+        R task = this.wrapRunnable(command);
         if (this.scheduleExecutables()) {
-            this.schedule(runnable2);
+            this.schedule(task);
         } else {
-            this.doRunTask(runnable2);
+            this.doRunTask(task);
         }
     }
 
-    public void executeIfPossible(Runnable runnable) {
-        this.execute(runnable);
+    public void executeIfPossible(final Runnable command) {
+        this.execute(command);
     }
 
     protected void dropAllTasks() {
@@ -116,13 +116,13 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
         return this.blockingCount > 0;
     }
 
-    public boolean pollTask() {
-        R runnable = this.pendingRunnables.peek();
-        if (runnable == null) {
+    protected boolean pollTask() {
+        R task = this.pendingRunnables.peek();
+        if (task == null) {
             return false;
         }
 
-        if (!this.shouldRunAllTasks() && !this.shouldRun(runnable)) {
+        if (!this.shouldRunAllTasks() && !this.shouldRun(task)) {
             return false;
         }
 
@@ -130,11 +130,11 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
         return true;
     }
 
-    public void managedBlock(BooleanSupplier booleanSupplier) {
+    public void managedBlock(final BooleanSupplier condition) {
         this.blockingCount++;
 
         try {
-            while (!booleanSupplier.getAsBoolean()) {
+            while (!condition.getAsBoolean()) {
                 if (!this.pollTask()) {
                     this.waitForTasks();
                 }
@@ -149,12 +149,12 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
         LockSupport.parkNanos("waiting for tasks", 100000L);
     }
 
-    protected void doRunTask(R runnable) {
-        try (Zone zone = TracyClient.beginZone("Task", SharedConstants.IS_RUNNING_IN_IDE)) {
-            runnable.run();
-        } catch (Exception exception) {
-            LOGGER.error(LogUtils.FATAL_MARKER, "Error executing task on {}", this.name(), exception);
-            throw exception;
+    protected void doRunTask(final R task) {
+        try (Zone ignored = TracyClient.beginZone("Task", SharedConstants.IS_RUNNING_IN_IDE)) {
+            task.run();
+        } catch (Exception e) {
+            LOGGER.error(LogUtils.FATAL_MARKER, "Error executing task on {}", this.name(), e);
+            throw e;
         }
     }
 
@@ -163,10 +163,8 @@ public abstract class BlockableEventLoop<R extends Runnable> implements Profiler
         return ImmutableList.of(MetricSampler.create(this.name + "-pending-tasks", MetricCategory.EVENT_LOOPS, this::getPendingTasksCount));
     }
 
-    public static boolean isNonRecoverable(Throwable throwable) {
-        return throwable instanceof ReportedException reportedException
-            ? isNonRecoverable(reportedException.getCause())
-            : throwable instanceof OutOfMemoryError || throwable instanceof StackOverflowError;
+    public static boolean isNonRecoverable(final Throwable t) {
+        return t instanceof ReportedException r ? isNonRecoverable(r.getCause()) : t instanceof OutOfMemoryError || t instanceof StackOverflowError;
     }
 }
 

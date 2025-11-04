@@ -6,17 +6,17 @@ import com.mojang.datafixers.schemas.Schema;
 import com.mojang.serialization.Dynamic;
 
 public class BlockEntityKeepPacked extends NamedEntityFix {
-    public BlockEntityKeepPacked(Schema schema, boolean bl) {
-        super(schema, bl, "BlockEntityKeepPacked", References.BLOCK_ENTITY, "DUMMY");
+    public BlockEntityKeepPacked(final Schema schema, final boolean changesType) {
+        super(schema, changesType, "BlockEntityKeepPacked", References.BLOCK_ENTITY, "DUMMY");
     }
 
-    private static Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.set("keepPacked", dynamic.createBoolean(true));
+    private static Dynamic<?> fixTag(final Dynamic<?> tag) {
+        return tag.set("keepPacked", tag.createBoolean(true));
     }
 
     @Override
-    protected Typed<?> fix(Typed<?> typed) {
-        return typed.update(DSL.remainderFinder(), BlockEntityKeepPacked::fixTag);
+    protected Typed<?> fix(final Typed<?> entity) {
+        return entity.update(DSL.remainderFinder(), BlockEntityKeepPacked::fixTag);
     }
 }
 

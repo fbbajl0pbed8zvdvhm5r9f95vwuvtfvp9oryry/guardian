@@ -6,17 +6,17 @@ import java.util.Objects;
 import net.minecraft.server.notifications.NotificationService;
 
 public class UserBanList extends StoredUserList<NameAndId, UserBanListEntry> {
-    public UserBanList(File file, NotificationService notificationService) {
+    public UserBanList(final File file, final NotificationService notificationService) {
         super(file, notificationService);
     }
 
     @Override
-    protected StoredUserEntry<NameAndId> createEntry(JsonObject jsonObject) {
-        return new UserBanListEntry(jsonObject);
+    protected StoredUserEntry<NameAndId> createEntry(final JsonObject object) {
+        return new UserBanListEntry(object);
     }
 
-    public boolean isBanned(NameAndId nameAndId) {
-        return this.contains(nameAndId);
+    public boolean isBanned(final NameAndId user) {
+        return this.contains(user);
     }
 
     @Override
@@ -24,14 +24,14 @@ public class UserBanList extends StoredUserList<NameAndId, UserBanListEntry> {
         return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
-    protected String getKeyForUser(NameAndId nameAndId) {
-        return nameAndId.id().toString();
+    protected String getKeyForUser(final NameAndId user) {
+        return user.id().toString();
     }
 
-    public boolean add(UserBanListEntry userBanListEntry) {
-        if (super.add(userBanListEntry)) {
-            if (userBanListEntry.getUser() != null) {
-                this.notificationService.playerBanned(userBanListEntry);
+    public boolean add(final UserBanListEntry infos) {
+        if (super.add(infos)) {
+            if (infos.getUser() != null) {
+                this.notificationService.playerBanned(infos);
             }
 
             return true;
@@ -40,9 +40,9 @@ public class UserBanList extends StoredUserList<NameAndId, UserBanListEntry> {
         }
     }
 
-    public boolean remove(NameAndId nameAndId) {
-        if (super.remove(nameAndId)) {
-            this.notificationService.playerUnbanned(nameAndId);
+    public boolean remove(final NameAndId user) {
+        if (super.remove(user)) {
+            this.notificationService.playerUnbanned(user);
             return true;
         } else {
             return false;
@@ -51,9 +51,9 @@ public class UserBanList extends StoredUserList<NameAndId, UserBanListEntry> {
 
     @Override
     public void clear() {
-        for (UserBanListEntry userBanListEntry : this.getEntries()) {
-            if (userBanListEntry.getUser() != null) {
-                this.notificationService.playerUnbanned(userBanListEntry.getUser());
+        for (UserBanListEntry user : this.getEntries()) {
+            if (user.getUser() != null) {
+                this.notificationService.playerUnbanned(user.getUser());
             }
         }
 

@@ -10,35 +10,35 @@ import com.mojang.serialization.Dynamic;
 import java.util.function.Function;
 
 public class AbstractArrowPickupFix extends DataFix {
-    public AbstractArrowPickupFix(Schema schema) {
-        super(schema, false);
+    public AbstractArrowPickupFix(final Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
     protected TypeRewriteRule makeRule() {
-        Schema schema = this.getInputSchema();
-        return this.fixTypeEverywhereTyped("AbstractArrowPickupFix", schema.getType(References.ENTITY), this::updateProjectiles);
+        Schema inputSchema = this.getInputSchema();
+        return this.fixTypeEverywhereTyped("AbstractArrowPickupFix", inputSchema.getType(References.ENTITY), this::updateProjectiles);
     }
 
-    private Typed<?> updateProjectiles(Typed<?> typed) {
-        typed = this.updateEntity(typed, "minecraft:arrow", AbstractArrowPickupFix::updatePickup);
-        typed = this.updateEntity(typed, "minecraft:spectral_arrow", AbstractArrowPickupFix::updatePickup);
-        return this.updateEntity(typed, "minecraft:trident", AbstractArrowPickupFix::updatePickup);
+    private Typed<?> updateProjectiles(Typed<?> input) {
+        input = this.updateEntity(input, "minecraft:arrow", AbstractArrowPickupFix::updatePickup);
+        input = this.updateEntity(input, "minecraft:spectral_arrow", AbstractArrowPickupFix::updatePickup);
+        return this.updateEntity(input, "minecraft:trident", AbstractArrowPickupFix::updatePickup);
     }
 
-    private static Dynamic<?> updatePickup(Dynamic<?> dynamic) {
-        if (dynamic.get("pickup").result().isPresent()) {
-            return dynamic;
+    private static Dynamic<?> updatePickup(final Dynamic<?> tag) {
+        if (tag.get("pickup").result().isPresent()) {
+            return tag;
         }
 
-        boolean bl = dynamic.get("player").asBoolean(true);
-        return dynamic.set("pickup", dynamic.createByte((byte)(bl ? 1 : 0))).remove("player");
+        boolean fromPlayer = tag.get("player").asBoolean(true);
+        return tag.set("pickup", tag.createByte((byte)(fromPlayer ? 1 : 0))).remove("player");
     }
 
-    private Typed<?> updateEntity(Typed<?> typed, String string, Function<Dynamic<?>, Dynamic<?>> function) {
-        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, string);
-        Type<?> type2 = this.getOutputSchema().getChoiceType(References.ENTITY, string);
-        return typed.updateTyped(DSL.namedChoice(string, type), type2, typedx -> typedx.update(DSL.remainderFinder(), function));
+    private Typed<?> updateEntity(final Typed<?> input, final String name, final Function<Dynamic<?>, Dynamic<?>> function) {
+        Type<?> oldType = this.getInputSchema().getChoiceType(References.ENTITY, name);
+        Type<?> newType = this.getOutputSchema().getChoiceType(References.ENTITY, name);
+        return input.updateTyped(DSL.namedChoice(name, oldType), newType, entity -> entity.update(DSL.remainderFinder(), function));
     }
 }
 

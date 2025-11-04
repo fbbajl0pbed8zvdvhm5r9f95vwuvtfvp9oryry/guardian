@@ -8,70 +8,72 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     private static final WidgetSprites BACKGROUND_SPRITES = new WidgetSprites(
-        ResourceLocation.withDefaultNamespace("widget/text_field"), ResourceLocation.withDefaultNamespace("widget/text_field_highlighted")
+        Identifier.withDefaultNamespace("widget/text_field"), Identifier.withDefaultNamespace("widget/text_field_highlighted")
     );
     private static final int INNER_PADDING = 4;
     public static final int DEFAULT_TOTAL_PADDING = 8;
     private boolean showBackground = true;
     private boolean showDecorations = true;
 
-    public AbstractTextAreaWidget(int i, int j, int k, int l, Component component) {
-        super(i, j, k, l, component);
+    public AbstractTextAreaWidget(final int x, final int y, final int width, final int height, final Component narration) {
+        super(x, y, width, height, narration);
     }
 
-    public AbstractTextAreaWidget(int i, int j, int k, int l, Component component, boolean bl, boolean bl2) {
-        this(i, j, k, l, component);
-        this.showBackground = bl;
-        this.showDecorations = bl2;
-    }
-
-    @Override
-    public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
-        boolean bl2 = this.updateScrolling(mouseButtonEvent);
-        return super.mouseClicked(mouseButtonEvent, bl) || bl2;
+    public AbstractTextAreaWidget(
+        final int x, final int y, final int width, final int height, final Component narration, final boolean showBackground, final boolean showDecorations
+    ) {
+        this(x, y, width, height, narration);
+        this.showBackground = showBackground;
+        this.showDecorations = showDecorations;
     }
 
     @Override
-    public boolean keyPressed(KeyEvent keyEvent) {
-        boolean bl = keyEvent.isUp();
-        boolean bl2 = keyEvent.isDown();
-        if (bl || bl2) {
-            double d = this.scrollAmount();
-            this.setScrollAmount(this.scrollAmount() + (bl ? -1 : 1) * this.scrollRate());
-            if (d != this.scrollAmount()) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+        boolean scrolling = this.updateScrolling(event);
+        return super.mouseClicked(event, doubleClick) || scrolling;
+    }
+
+    @Override
+    public boolean keyPressed(final KeyEvent event) {
+        boolean isUp = event.isUp();
+        boolean isDown = event.isDown();
+        if (isUp || isDown) {
+            double previousScrollAmount = this.scrollAmount();
+            this.setScrollAmount(this.scrollAmount() + (isUp ? -1 : 1) * this.scrollRate());
+            if (previousScrollAmount != this.scrollAmount()) {
                 return true;
             }
         }
 
-        return super.keyPressed(keyEvent);
+        return super.keyPressed(event);
     }
 
     @Override
-    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+    public void renderWidget(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
         if (this.visible) {
             if (this.showBackground) {
-                this.renderBackground(guiGraphics);
+                this.renderBackground(graphics);
             }
 
-            guiGraphics.enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(0.0F, (float)(-this.scrollAmount()));
-            this.renderContents(guiGraphics, i, j, f);
-            guiGraphics.pose().popMatrix();
-            guiGraphics.disableScissor();
-            this.renderScrollbar(guiGraphics, i, j);
+            graphics.enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(0.0F, (float)(-this.scrollAmount()));
+            this.renderContents(graphics, mouseX, mouseY, a);
+            graphics.pose().popMatrix();
+            graphics.disableScissor();
+            this.renderScrollbar(graphics, mouseX, mouseY);
             if (this.showDecorations) {
-                this.renderDecorations(guiGraphics);
+                this.renderDecorations(graphics);
             }
         }
     }
 
-    protected void renderDecorations(GuiGraphics guiGraphics) {
+    protected void renderDecorations(final GuiGraphics graphics) {
     }
 
     protected int innerPadding() {
@@ -83,8 +85,8 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     }
 
     @Override
-    public boolean isMouseOver(double d, double e) {
-        return this.active && this.visible && d >= this.getX() && e >= this.getY() && d < this.getRight() + 6 && e < this.getBottom();
+    public boolean isMouseOver(final double mouseX, final double mouseY) {
+        return this.active && this.visible && mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getRight() + 6 && mouseY < this.getBottom();
     }
 
     @Override
@@ -97,22 +99,22 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
         return this.getInnerHeight() + this.totalInnerPadding();
     }
 
-    protected void renderBackground(GuiGraphics guiGraphics) {
-        this.renderBorder(guiGraphics, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+    protected void renderBackground(final GuiGraphics graphics) {
+        this.renderBorder(graphics, this.getX(), this.getY(), this.getWidth(), this.getHeight());
     }
 
-    protected void renderBorder(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        ResourceLocation resourceLocation = BACKGROUND_SPRITES.get(this.isActive(), this.isFocused());
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, k, l);
+    protected void renderBorder(final GuiGraphics graphics, final int x, final int y, final int width, final int height) {
+        Identifier sprite = BACKGROUND_SPRITES.get(this.isActive(), this.isFocused());
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
     }
 
-    protected boolean withinContentAreaTopBottom(int i, int j) {
-        return j - this.scrollAmount() >= this.getY() && i - this.scrollAmount() <= this.getY() + this.height;
+    protected boolean withinContentAreaTopBottom(final int top, final int bottom) {
+        return bottom - this.scrollAmount() >= this.getY() && top - this.scrollAmount() <= this.getY() + this.height;
     }
 
     protected abstract int getInnerHeight();
 
-    protected abstract void renderContents(GuiGraphics guiGraphics, int i, int j, float f);
+    protected abstract void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a);
 
     protected int getInnerLeft() {
         return this.getX() + this.innerPadding();
@@ -123,7 +125,7 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     }
 
     @Override
-    public void playDownSound(SoundManager soundManager) {
+    public void playDownSound(final SoundManager soundManager) {
     }
 }
 

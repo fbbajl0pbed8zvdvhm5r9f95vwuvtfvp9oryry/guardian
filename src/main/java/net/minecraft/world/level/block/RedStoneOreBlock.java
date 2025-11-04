@@ -30,99 +30,99 @@ public class RedStoneOreBlock extends Block {
         return CODEC;
     }
 
-    public RedStoneOreBlock(BlockBehaviour.Properties properties) {
+    public RedStoneOreBlock(final BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.defaultBlockState().setValue(LIT, false));
     }
 
     @Override
-    protected void attack(BlockState blockState, Level level, BlockPos blockPos, Player player) {
-        interact(blockState, level, blockPos);
-        super.attack(blockState, level, blockPos, player);
+    protected void attack(final BlockState state, final Level level, final BlockPos pos, final Player player) {
+        interact(state, level, pos);
+        super.attack(state, level, pos, player);
     }
 
     @Override
-    public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+    public void stepOn(final Level level, final BlockPos pos, final BlockState onState, final Entity entity) {
         if (!entity.isSteppingCarefully()) {
-            interact(blockState, level, blockPos);
+            interact(onState, level, pos);
         }
 
-        super.stepOn(level, blockPos, blockState, entity);
+        super.stepOn(level, pos, onState, entity);
     }
 
     @Override
     protected InteractionResult useItemOn(
-        ItemStack itemStack,
-        BlockState blockState,
-        Level level,
-        BlockPos blockPos,
-        Player player,
-        InteractionHand interactionHand,
-        BlockHitResult blockHitResult
+        final ItemStack itemStack,
+        final BlockState state,
+        final Level level,
+        final BlockPos pos,
+        final Player player,
+        final InteractionHand hand,
+        final BlockHitResult hitResult
     ) {
         if (level.isClientSide()) {
-            spawnParticles(level, blockPos);
+            spawnParticles(level, pos);
         } else {
-            interact(blockState, level, blockPos);
+            interact(state, level, pos);
         }
 
-        return itemStack.getItem() instanceof BlockItem && new BlockPlaceContext(player, interactionHand, itemStack, blockHitResult).canPlace()
+        return itemStack.getItem() instanceof BlockItem && new BlockPlaceContext(player, hand, itemStack, hitResult).canPlace()
             ? InteractionResult.PASS
             : InteractionResult.SUCCESS;
     }
 
-    private static void interact(BlockState blockState, Level level, BlockPos blockPos) {
-        spawnParticles(level, blockPos);
-        if (!blockState.getValue(LIT)) {
-            level.setBlock(blockPos, blockState.setValue(LIT, true), 3);
+    private static void interact(final BlockState state, final Level level, final BlockPos pos) {
+        spawnParticles(level, pos);
+        if (!state.getValue(LIT)) {
+            level.setBlock(pos, state.setValue(LIT, true), 3);
         }
     }
 
     @Override
-    protected boolean isRandomlyTicking(BlockState blockState) {
-        return blockState.getValue(LIT);
+    protected boolean isRandomlyTicking(final BlockState state) {
+        return state.getValue(LIT);
     }
 
     @Override
-    protected void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(LIT)) {
-            serverLevel.setBlock(blockPos, blockState.setValue(LIT, false), 3);
+    protected void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(LIT)) {
+            level.setBlock(pos, state.setValue(LIT, false), 3);
         }
     }
 
     @Override
-    protected void spawnAfterBreak(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, boolean bl) {
-        super.spawnAfterBreak(blockState, serverLevel, blockPos, itemStack, bl);
-        if (bl) {
-            this.tryDropExperience(serverLevel, blockPos, itemStack, UniformInt.of(1, 5));
+    protected void spawnAfterBreak(final BlockState state, final ServerLevel level, final BlockPos pos, final ItemStack tool, final boolean dropExperience) {
+        super.spawnAfterBreak(state, level, pos, tool, dropExperience);
+        if (dropExperience) {
+            this.tryDropExperience(level, pos, tool, UniformInt.of(1, 5));
         }
     }
 
     @Override
-    public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (blockState.getValue(LIT)) {
-            spawnParticles(level, blockPos);
+    public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+        if (state.getValue(LIT)) {
+            spawnParticles(level, pos);
         }
     }
 
-    private static void spawnParticles(Level level, BlockPos blockPos) {
-        double d = 0.5625;
-        RandomSource randomSource = level.random;
+    private static void spawnParticles(final Level level, final BlockPos pos) {
+        double offset = 0.5625;
+        RandomSource random = level.random;
 
         for (Direction direction : Direction.values()) {
-            BlockPos blockPos2 = blockPos.relative(direction);
-            if (!level.getBlockState(blockPos2).isSolidRender()) {
+            BlockPos relative = pos.relative(direction);
+            if (!level.getBlockState(relative).isSolidRender()) {
                 Direction.Axis axis = direction.getAxis();
-                double e = axis == Direction.Axis.X ? 0.5 + 0.5625 * direction.getStepX() : randomSource.nextFloat();
-                double f = axis == Direction.Axis.Y ? 0.5 + 0.5625 * direction.getStepY() : randomSource.nextFloat();
-                double g = axis == Direction.Axis.Z ? 0.5 + 0.5625 * direction.getStepZ() : randomSource.nextFloat();
-                level.addParticle(DustParticleOptions.REDSTONE, blockPos.getX() + e, blockPos.getY() + f, blockPos.getZ() + g, 0.0, 0.0, 0.0);
+                double dx = axis == Direction.Axis.X ? 0.5 + 0.5625 * direction.getStepX() : random.nextFloat();
+                double dy = axis == Direction.Axis.Y ? 0.5 + 0.5625 * direction.getStepY() : random.nextFloat();
+                double dz = axis == Direction.Axis.Z ? 0.5 + 0.5625 * direction.getStepZ() : random.nextFloat();
+                level.addParticle(DustParticleOptions.REDSTONE, pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz, 0.0, 0.0, 0.0);
             }
         }
     }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(LIT);
     }
 }

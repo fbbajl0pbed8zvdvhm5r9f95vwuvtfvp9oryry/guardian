@@ -18,15 +18,15 @@ public class MinecartSoundInstance extends AbstractTickableSoundInstance {
     private final AbstractMinecart minecart;
     private float pitch = 0.0F;
 
-    public MinecartSoundInstance(AbstractMinecart abstractMinecart) {
+    public MinecartSoundInstance(final AbstractMinecart minecart) {
         super(SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
-        this.minecart = abstractMinecart;
+        this.minecart = minecart;
         this.looping = true;
         this.delay = 0;
         this.volume = 0.0F;
-        this.x = (float)abstractMinecart.getX();
-        this.y = (float)abstractMinecart.getY();
-        this.z = (float)abstractMinecart.getZ();
+        this.x = (float)minecart.getX();
+        this.y = (float)minecart.getY();
+        this.z = (float)minecart.getZ();
     }
 
     @Override
@@ -47,11 +47,11 @@ public class MinecartSoundInstance extends AbstractTickableSoundInstance {
             this.x = (float)this.minecart.getX();
             this.y = (float)this.minecart.getY();
             this.z = (float)this.minecart.getZ();
-            float f = (float)this.minecart.getDeltaMovement().horizontalDistance();
-            boolean bl = !this.minecart.isOnRails() && this.minecart.getBehavior() instanceof NewMinecartBehavior;
-            if (f >= 0.01F && this.minecart.level().tickRateManager().runsNormally() && !bl) {
+            float speed = (float)this.minecart.getDeltaMovement().horizontalDistance();
+            boolean offRail = !this.minecart.isOnRails() && this.minecart.getBehavior() instanceof NewMinecartBehavior;
+            if (speed >= 0.01F && this.minecart.level().tickRateManager().runsNormally() && !offRail) {
                 this.pitch = Mth.clamp(this.pitch + 0.0025F, 0.0F, 1.0F);
-                this.volume = Mth.lerp(Mth.clamp(f, 0.0F, 0.5F), 0.0F, 0.7F);
+                this.volume = Mth.lerp(Mth.clamp(speed, 0.0F, 0.5F), 0.0F, 0.7F);
             } else {
                 this.pitch = 0.0F;
                 this.volume = 0.0F;

@@ -24,8 +24,8 @@ public record TicketType(long timeout, @TicketType.Flags int flags) {
     public static final TicketType ENDER_PEARL = register("ender_pearl", 40L, 14);
     public static final TicketType UNKNOWN = register("unknown", 1L, 18);
 
-    private static TicketType register(String string, long l, @TicketType.Flags int i) {
-        return Registry.register(BuiltInRegistries.TICKET_TYPE, string, new TicketType(l, i));
+    private static TicketType register(final String name, final long timeout, @TicketType.Flags final int flags) {
+        return Registry.register(BuiltInRegistries.TICKET_TYPE, name, new TicketType(timeout, flags));
     }
 
     public boolean persist() {
