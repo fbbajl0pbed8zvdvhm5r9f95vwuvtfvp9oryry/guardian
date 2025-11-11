@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
-import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CopperGolemStatueModel;
@@ -18,7 +18,7 @@ import net.minecraft.world.entity.animal.coppergolem.CopperGolemOxidationLevels;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.CopperGolemStatueBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
-import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
 public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRenderer {
@@ -57,10 +57,10 @@ public class CopperGolemStatueSpecialRenderer implements NoDataSpecialModelRende
     }
 
     @Override
-    public void getExtents(final Set<Vector3f> result) {
+    public void getExtents(final Consumer<Vector3fc> output) {
         PoseStack poseStack = new PoseStack();
         this.positionModel(poseStack);
-        this.model.root().getExtentsForGui(poseStack, result);
+        this.model.root().getExtentsForGui(poseStack, output);
     }
 
     private void positionModel(final PoseStack poseStack) {

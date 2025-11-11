@@ -10,6 +10,7 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -127,7 +128,7 @@ public final class ModelPart {
         this.setRotation(newAngles.x, newAngles.y, newAngles.z);
     }
 
-    public void getExtentsForGui(final PoseStack poseStack, final Set<Vector3f> output) {
+    public void getExtentsForGui(final PoseStack poseStack, final Consumer<Vector3fc> output) {
         this.visit(poseStack, (pose, partPath, cubeIndex, cube) -> {
             for (ModelPart.Polygon polygon : cube.polygons) {
                 for (ModelPart.Vertex vertex : polygon.vertices()) {
@@ -135,7 +136,7 @@ public final class ModelPart {
                     float y = vertex.worldY();
                     float z = vertex.worldZ();
                     Vector3f pos = pose.pose().transformPosition(x, y, z, new Vector3f());
-                    output.add(pos);
+                    output.accept(pos);
                 }
             }
         });

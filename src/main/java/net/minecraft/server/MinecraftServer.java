@@ -12,6 +12,7 @@ import com.mojang.jtracy.TracyClient;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
+import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
 import java.lang.management.ManagementFactory;
@@ -772,15 +773,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
                 this.nextTickTimeNanos += thisTickNanos;
 
                 try (Profiler.Scope ignored = Profiler.use(this.createProfiler())) {
+                    this.processPacketsAndTick(sprinting);
                     ProfilerFiller profiler = Profiler.get();
-                    profiler.push("tick");
-                    this.tickFrame.start();
-                    profiler.push("scheduledPacketProcessing");
-                    this.packetProcessor.processQueuedPackets();
-                    profiler.pop();
-                    this.tickServer(sprinting ? () -> false : this::haveTime);
-                    this.tickFrame.end();
-                    profiler.popPush("nextTickWait");
+                    profiler.push("nextTickWait");
                     this.mayHaveDelayedTasks = true;
                     this.delayedTasksMaxNextTickTimeNanos = Math.max(Util.getNanos() + thisTickNanos, this.nextTickTimeNanos);
                     this.startMeasuringTaskExecutionTime();
@@ -1041,6 +1036,18 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         profiler.pop();
     }
 
+    protected void processPacketsAndTick(final boolean sprinting) {
+        ProfilerFiller profiler = Profiler.get();
+        profiler.push("tick");
+        this.tickFrame.start();
+        profiler.push("scheduledPacketProcessing");
+        this.packetProcessor.processQueuedPackets();
+        profiler.pop();
+        this.tickServer(sprinting ? () -> false : this::haveTime);
+        this.tickFrame.end();
+        profiler.pop();
+    }
+
     private void autoSave() {
         this.ticksUntilAutosave = this.computeNextAutosaveInterval();
         LOGGER.debug("Autosave started");
@@ -1155,8 +1162,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
         profiler.popPush("server gui refresh");
 
-        for (int i = 0; i < this.tickables.size(); i++) {
-            this.tickables.get(i).run();
+        for (Runnable tickable : this.tickables) {
+            tickable.run();
         }
 
         profiler.popPush("send chunks");
@@ -1284,7 +1291,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public KeyPair getKeyPair() {
-        return this.keyPair;
+        return Objects.requireNonNull(this.keyPair);
     }
 
     public int getPort() {
@@ -1440,10 +1447,6 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
 
     public boolean isReady() {
         return this.isReady;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public boolean publishServer(final @Nullable GameType gameMode, final boolean allowCommands, final int port) {
@@ -1896,7 +1899,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     private void dumpClasspath(final Path path) throws IOException {
         try (Writer output = Files.newBufferedWriter(path)) {
             String classpath = System.getProperty("java.class.path");
-            String separator = System.getProperty("path.separator");
+            String separator = File.pathSeparator;
 
             for (String s : Splitter.on(separator).split(classpath)) {
                 output.write(s);
@@ -2178,7 +2181,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     }
 
     public void reportPacketHandlingException(final Throwable throwable, final PacketType<?> packetType) {
-        this.suppressedExceptions.addEntry("packet/" + packetType.toString(), throwable);
+        this.suppressedExceptions.addEntry("packet/" + packetType, throwable);
     }
 
     public PotionBrewing potionBrewing() {

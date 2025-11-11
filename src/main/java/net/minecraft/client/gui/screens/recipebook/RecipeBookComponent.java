@@ -13,9 +13,10 @@ import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
-import net.minecraft.client.gui.components.StateSwitchingButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -31,6 +32,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket;
 import net.minecraft.resources.Identifier;
@@ -74,7 +76,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements G
     private final GhostSlots ghostSlots;
     private final List<RecipeBookTabButton> tabButtons = Lists.newArrayList();
     private @Nullable RecipeBookTabButton selectedTab;
-    protected StateSwitchingButton filterButton;
+    protected CycleButton<Boolean> filterButton;
     protected final T menu;
     protected Minecraft minecraft;
     private @Nullable EditBox searchBox;
@@ -131,13 +133,19 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements G
             ScreenAxis.HORIZONTAL, xo + 8, this.searchBox.getY(), this.searchBox.getX() - this.getXOrigin(), this.searchBox.getHeight()
         );
         this.recipeBookPage.init(this.minecraft, xo, yo);
-        this.filterButton = new StateSwitchingButton(xo + 110, yo + 12, 26, 16, isFiltering);
-        this.updateFilterButtonTooltip();
-        this.initFilterButtonTextures();
+        this.filterButton = CycleButton.booleanBuilder(this.getRecipeFilterName(), ALL_RECIPES_TOOLTIP, isFiltering)
+            .withTooltip(filtering -> filtering ? Tooltip.create(this.getRecipeFilterName()) : Tooltip.create(ALL_RECIPES_TOOLTIP))
+            .withSprite((cycleButton, filtering) -> this.getFilterButtonTextures().get(filtering, cycleButton.isHoveredOrFocused()))
+            .displayState(CycleButton.DisplayState.HIDE)
+            .create(xo + 110, yo + 12, 26, 16, CommonComponents.EMPTY, (button, value) -> {
+                this.toggleFiltering();
+                this.sendUpdateSettings();
+                this.updateCollections(false, value);
+            });
         this.tabButtons.clear();
 
         for (RecipeBookComponent.TabInfo tabInfo : this.tabInfos) {
-            this.tabButtons.add(new RecipeBookTabButton(tabInfo));
+            this.tabButtons.add(new RecipeBookTabButton(0, 0, tabInfo, this::onTabButtonPress));
         }
 
         if (this.selectedTab != null) {
@@ -148,7 +156,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements G
             this.selectedTab = this.tabButtons.get(0);
         }
 
-        this.selectedTab.setStateTriggered(true);
+        this.selectedTab.select();
         this.selectMatchingRecipes();
         this.updateTabs(isFiltering);
         this.updateCollections(false, isFiltering);
@@ -162,11 +170,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements G
         return (this.width - 147) / 2 - this.xOffset;
     }
 
-    private void updateFilterButtonTooltip() {
-        this.filterButton.setTooltip(this.filterButton.isStateTriggered() ? Tooltip.create(this.getRecipeFilterName()) : Tooltip.create(ALL_RECIPES_TOOLTIP));
-    }
-
-    protected abstract void initFilterButtonTextures();
+    protected abstract WidgetSprites getFilterButtonTextures();
 
     public int updateScreenPosition(final int width, final int imageWidth) {
         int leftPos;
@@ -359,26 +363,11 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements G
                 }
 
                 if (this.filterButton.mouseClicked(event, doubleClick)) {
-                    boolean newSetting = this.toggleFiltering();
-                    this.filterButton.setStateTriggered(newSetting);
-                    this.updateFilterButtonTooltip();
-                    this.sendUpdateSettings();
-                    this.updateCollections(false, newSetting);
                     return true;
                 }
 
                 for (RecipeBookTabButton tabButton : this.tabButtons) {
                     if (tabButton.mouseClicked(event, doubleClick)) {
-                        if (this.selectedTab != tabButton) {
-                            if (this.selectedTab != null) {
-                                this.selectedTab.setStateTriggered(false);
-                            }
-
-                            this.selectedTab = tabButton;
-                            this.selectedTab.setStateTriggered(true);
-                            this.updateCollections(true, this.isFiltering());
-                        }
-
                         return true;
                     }
                 }
@@ -406,11 +395,26 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements G
         return true;
     }
 
-    private boolean toggleFiltering() {
+    private void onTabButtonPress(final Button button) {
+        if (this.selectedTab != button && button instanceof RecipeBookTabButton recipeBookTabButton) {
+            this.replaceSelected(recipeBookTabButton);
+            this.updateCollections(true, this.isFiltering());
+        }
+    }
+
+    private void replaceSelected(final RecipeBookTabButton tabButton) {
+        if (this.selectedTab != null) {
+            this.selectedTab.unselect();
+        }
+
+        tabButton.select();
+        this.selectedTab = tabButton;
+    }
+
+    private void toggleFiltering() {
         RecipeBookType type = this.menu.getRecipeBookType();
         boolean newSetting = !this.book.isFiltering(type);
         this.book.setFiltering(type, newSetting);
-        return newSetting;
     }
 
     public boolean hasClickedOutside(final double mx, final double my, final int leftPos, final int topPos, final int imageWidth, final int imageHeight) {

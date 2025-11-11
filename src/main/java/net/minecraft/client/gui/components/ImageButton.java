@@ -16,15 +16,15 @@ public class ImageButton extends Button {
         this(x, y, width, height, sprites, onPress, CommonComponents.EMPTY);
     }
 
+    public ImageButton(final int width, final int height, final WidgetSprites sprites, final Button.OnPress onPress, final Component message) {
+        this(0, 0, width, height, sprites, onPress, message);
+    }
+
     public ImageButton(
         final int x, final int y, final int width, final int height, final WidgetSprites sprites, final Button.OnPress onPress, final Component message
     ) {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
         this.sprites = sprites;
-    }
-
-    public ImageButton(final int width, final int height, final WidgetSprites sprites, final Button.OnPress onPress, final Component message) {
-        this(0, 0, width, height, sprites, onPress, message);
     }
 
     @Override

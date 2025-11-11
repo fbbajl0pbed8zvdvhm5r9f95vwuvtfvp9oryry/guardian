@@ -2,10 +2,12 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.Containers;
@@ -28,6 +30,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -42,6 +46,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     );
     public static final Map<Direction, VoxelShape> SHAPES_OPEN_SUPPORT = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
+    public static final Identifier CONTENTS = Identifier.withDefaultNamespace("contents");
     private final @Nullable DyeColor color;
 
     @Override
@@ -115,6 +120,20 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
         }
 
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(final BlockState state, LootParams.Builder params) {
+        BlockEntity blockEntity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+        if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
+            params = params.withDynamicDrop(CONTENTS, output -> {
+                for (int i = 0; i < shulkerBoxBlockEntity.getContainerSize(); i++) {
+                    output.accept(shulkerBoxBlockEntity.getItem(i));
+                }
+            });
+        }
+
+        return super.getDrops(state, params);
     }
 
     @Override

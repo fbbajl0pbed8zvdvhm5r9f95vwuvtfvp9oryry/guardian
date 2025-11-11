@@ -47,7 +47,7 @@ public interface StringReaderTerms {
 
         public TerminalCharacters(final CharList values) {
             String joinedValues = values.intStream().mapToObj(Character::toString).collect(Collectors.joining("|"));
-            this.error = DelayedException.create(CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect(), String.valueOf(joinedValues));
+            this.error = DelayedException.create(CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect(), joinedValues);
             this.suggestions = s -> values.intStream().mapToObj(Character::toString);
         }
 

@@ -71,8 +71,8 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
-    protected void renderSlots(final GuiGraphics graphics) {
-        super.renderSlots(graphics);
+    protected void renderSlots(final GuiGraphics graphics, final int mouseX, final int mouseY) {
+        super.renderSlots(graphics, mouseX, mouseY);
         this.recipeBookComponent.renderGhostRecipe(graphics, this.isBiggerResultSlot());
     }
 

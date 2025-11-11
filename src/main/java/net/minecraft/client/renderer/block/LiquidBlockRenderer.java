@@ -14,7 +14,6 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,15 +26,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 @Environment(EnvType.CLIENT)
 public class LiquidBlockRenderer {
     private static final float MAX_FLUID_HEIGHT = 0.8888889F;
-    private final TextureAtlasSprite[] lavaIcons = new TextureAtlasSprite[2];
-    private final TextureAtlasSprite[] waterIcons = new TextureAtlasSprite[2];
-    private TextureAtlasSprite waterOverlay;
+    private final TextureAtlasSprite lavaStill;
+    private final TextureAtlasSprite lavaFlowing;
+    private final TextureAtlasSprite waterStill;
+    private final TextureAtlasSprite waterFlowing;
+    private final TextureAtlasSprite waterOverlay;
 
-    protected void setupSprites(final BlockModelShaper blockModelShaper, final MaterialSet materials) {
-        this.lavaIcons[0] = blockModelShaper.getBlockModel(Blocks.LAVA.defaultBlockState()).particleIcon();
-        this.lavaIcons[1] = materials.get(ModelBakery.LAVA_FLOW);
-        this.waterIcons[0] = blockModelShaper.getBlockModel(Blocks.WATER.defaultBlockState()).particleIcon();
-        this.waterIcons[1] = materials.get(ModelBakery.WATER_FLOW);
+    public LiquidBlockRenderer(final MaterialSet materials) {
+        this.lavaStill = materials.get(ModelBakery.LAVA_STILL);
+        this.lavaFlowing = materials.get(ModelBakery.LAVA_FLOW);
+        this.waterStill = materials.get(ModelBakery.WATER_STILL);
+        this.waterFlowing = materials.get(ModelBakery.WATER_FLOW);
         this.waterOverlay = materials.get(ModelBakery.WATER_OVERLAY);
     }
 
@@ -74,7 +75,8 @@ public class LiquidBlockRenderer {
         final BlockAndTintGetter level, final BlockPos pos, final VertexConsumer builder, final BlockState blockState, final FluidState fluidState
     ) {
         boolean isLava = fluidState.is(FluidTags.LAVA);
-        TextureAtlasSprite[] sprites = isLava ? this.lavaIcons : this.waterIcons;
+        TextureAtlasSprite stillSprite = isLava ? this.lavaStill : this.waterStill;
+        TextureAtlasSprite flowingSprite = isLava ? this.lavaFlowing : this.waterFlowing;
         int col = isLava ? 16777215 : BiomeColors.getAverageWaterColor(level, pos);
         float r = (col >> 16 & 0xFF) / 255.0F;
         float g = (col >> 8 & 0xFF) / 255.0F;
@@ -156,29 +158,27 @@ public class LiquidBlockRenderer {
                 float v10;
                 float v11;
                 if (flow.x == 0.0 && flow.z == 0.0) {
-                    TextureAtlasSprite sprite = sprites[0];
-                    u00 = sprite.getU(0.0F);
-                    v00 = sprite.getV(0.0F);
+                    u00 = stillSprite.getU(0.0F);
+                    v00 = stillSprite.getV(0.0F);
                     u01 = u00;
-                    v01 = sprite.getV(1.0F);
-                    u10 = sprite.getU(1.0F);
+                    v01 = stillSprite.getV(1.0F);
+                    u10 = stillSprite.getU(1.0F);
                     v10 = v01;
                     u11 = u10;
                     v11 = v00;
                 } else {
-                    TextureAtlasSprite sprite = sprites[1];
                     float angle = (float)Mth.atan2(flow.z, flow.x) - (float) (Math.PI / 2);
                     float s = Mth.sin(angle) * 0.25F;
                     float c = Mth.cos(angle) * 0.25F;
                     float cc = 0.5F;
-                    u00 = sprite.getU(0.5F + (-c - s));
-                    v00 = sprite.getV(0.5F + (-c + s));
-                    u01 = sprite.getU(0.5F + (-c + s));
-                    v01 = sprite.getV(0.5F + (c + s));
-                    u10 = sprite.getU(0.5F + (c + s));
-                    v10 = sprite.getV(0.5F + (c - s));
-                    u11 = sprite.getU(0.5F + (c - s));
-                    v11 = sprite.getV(0.5F + (-c - s));
+                    u00 = flowingSprite.getU(0.5F + (-c - s));
+                    v00 = flowingSprite.getV(0.5F + (-c + s));
+                    u01 = flowingSprite.getU(0.5F + (-c + s));
+                    v01 = flowingSprite.getV(0.5F + (c + s));
+                    u10 = flowingSprite.getU(0.5F + (c + s));
+                    v10 = flowingSprite.getV(0.5F + (c - s));
+                    u11 = flowingSprite.getU(0.5F + (c - s));
+                    v11 = flowingSprite.getV(0.5F + (-c - s));
                 }
 
                 int topColor = this.getLightColor(level, pos);
@@ -198,10 +198,10 @@ public class LiquidBlockRenderer {
             }
 
             if (renderDown) {
-                float u0 = sprites[0].getU0();
-                float u1 = sprites[0].getU1();
-                float v0 = sprites[0].getV0();
-                float v1 = sprites[0].getV1();
+                float u0 = stillSprite.getU0();
+                float u1 = stillSprite.getU1();
+                float v0 = stillSprite.getV0();
+                float v1 = stillSprite.getV1();
                 int belowColor = this.getLightColor(level, pos.below());
                 float belowRed = c10 * r;
                 float belowGreen = c10 * g;
@@ -262,7 +262,7 @@ public class LiquidBlockRenderer {
 
                 if (renderCondition && !isFaceOccludedByNeighbor(faceDir, Math.max(hh0, hh1), level.getBlockState(pos.relative(faceDir)))) {
                     BlockPos tPos = pos.relative(faceDir);
-                    TextureAtlasSprite sprite = sprites[1];
+                    TextureAtlasSprite sprite = flowingSprite;
                     if (!isLava) {
                         Block relativeBlock = level.getBlockState(tPos).getBlock();
                         if (relativeBlock instanceof HalfTransparentBlock || relativeBlock instanceof LeavesBlock) {

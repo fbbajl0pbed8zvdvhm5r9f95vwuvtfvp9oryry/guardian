@@ -25,6 +25,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 public class ShelfBlockEntity extends BlockEntity implements ListBackedContainer, ItemOwner {
@@ -86,10 +87,13 @@ public class ShelfBlockEntity extends BlockEntity implements ListBackedContainer
         return retrievedItem;
     }
 
-    public void setChanged(final Holder.Reference<GameEvent> event) {
+    public void setChanged(final Holder.@Nullable Reference<GameEvent> event) {
         super.setChanged();
         if (this.level != null) {
-            this.level.gameEvent(event, this.worldPosition, GameEvent.Context.of(this.getBlockState()));
+            if (event != null) {
+                this.level.gameEvent(event, this.worldPosition, GameEvent.Context.of(this.getBlockState()));
+            }
+
             this.getLevel().sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
         }
     }

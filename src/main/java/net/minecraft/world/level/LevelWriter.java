@@ -13,7 +13,7 @@ public interface LevelWriter {
         return this.setBlock(pos, blockState, updateFlags, 512);
     }
 
-    boolean removeBlock(final BlockPos pos, final boolean movedByPiston);
+    boolean removeBlock(BlockPos pos, boolean movedByPiston);
 
     default boolean destroyBlock(final BlockPos pos, final boolean dropResources) {
         return this.destroyBlock(pos, dropResources, null);

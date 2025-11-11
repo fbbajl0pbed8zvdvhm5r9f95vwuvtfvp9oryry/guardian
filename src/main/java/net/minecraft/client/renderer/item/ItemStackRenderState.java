@@ -96,9 +96,9 @@ public class ItemStackRenderState {
             ItemStackRenderState.LayerRenderState layer = this.layers[i];
             layer.transform.apply(this.displayContext.leftHand(), pose);
             Matrix4f poseTransform = pose.pose();
-            Vector3f[] layerExtents = layer.extents.get();
+            Vector3fc[] layerExtents = layer.extents.get();
 
-            for (Vector3f extent : layerExtents) {
+            for (Vector3fc extent : layerExtents) {
                 output.accept(scratch.set(extent).mulPosition(poseTransform));
             }
 
@@ -143,8 +143,8 @@ public class ItemStackRenderState {
 
     @Environment(EnvType.CLIENT)
     public class LayerRenderState {
-        private static final Vector3f[] NO_EXTENTS = new Vector3f[0];
-        public static final Supplier<Vector3f[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
+        private static final Vector3fc[] NO_EXTENTS = new Vector3fc[0];
+        public static final Supplier<Vector3fc[]> NO_EXTENTS_SUPPLIER = () -> NO_EXTENTS;
         private final List<BakedQuad> quads = new ArrayList<>();
         private boolean usesBlockLight;
         private @Nullable TextureAtlasSprite particleIcon;
@@ -154,7 +154,7 @@ public class ItemStackRenderState {
         private int[] tintLayers = new int[0];
         private @Nullable SpecialModelRenderer<Object> specialRenderer;
         private @Nullable Object argumentForSpecialRendering;
-        private Supplier<Vector3f[]> extents = NO_EXTENTS_SUPPLIER;
+        private Supplier<Vector3fc[]> extents = NO_EXTENTS_SUPPLIER;
 
         public void clear() {
             this.quads.clear();
@@ -181,7 +181,7 @@ public class ItemStackRenderState {
             this.usesBlockLight = usesBlockLight;
         }
 
-        public void setExtents(final Supplier<Vector3f[]> extents) {
+        public void setExtents(final Supplier<Vector3fc[]> extents) {
             this.extents = extents;
         }
 

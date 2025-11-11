@@ -12,7 +12,6 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.QuadCollection;
-import net.minecraft.client.resources.model.SpriteGetter;
 import net.minecraft.client.resources.model.UnbakedGeometry;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
@@ -47,10 +46,6 @@ public class ItemModelGenerator implements UnbakedModel {
     }
 
     private static QuadCollection bake(final TextureSlots textureSlots, final ModelBaker modelBaker, final ModelState modelState, final ModelDebugName name) {
-        return bake(textureSlots, modelBaker.sprites(), modelState, name);
-    }
-
-    private static QuadCollection bake(final TextureSlots textureSlots, final SpriteGetter sprites, final ModelState modelState, final ModelDebugName name) {
         List<BlockElement> elements = new ArrayList<>();
 
         for (int layerIndex = 0; layerIndex < LAYERS.size(); layerIndex++) {
@@ -60,11 +55,11 @@ public class ItemModelGenerator implements UnbakedModel {
                 break;
             }
 
-            SpriteContents sprite = sprites.get(material, name).contents();
+            SpriteContents sprite = modelBaker.sprites().get(material, name).contents();
             elements.addAll(processFrames(layerIndex, textureReference, sprite));
         }
 
-        return SimpleUnbakedGeometry.bake(elements, textureSlots, sprites, modelState, name);
+        return SimpleUnbakedGeometry.bake(elements, textureSlots, modelBaker, modelState, name);
     }
 
     private static List<BlockElement> processFrames(final int tintIndex, final String textureName, final SpriteContents sprite) {

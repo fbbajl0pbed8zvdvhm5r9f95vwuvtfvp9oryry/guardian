@@ -68,7 +68,7 @@ public class BlockListReport implements DataProvider {
                                         properties.addProperty(property.getName(), Util.getPropertyName(property, state.getValue(property)));
                                     }
 
-                                    if (properties.size() > 0) {
+                                    if (!properties.isEmpty()) {
                                         stateEntry.add("properties", properties);
                                     }
 

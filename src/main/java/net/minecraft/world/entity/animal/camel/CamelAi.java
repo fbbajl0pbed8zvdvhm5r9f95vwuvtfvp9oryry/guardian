@@ -131,6 +131,10 @@ public class CamelAi {
             super(speedMultiplier);
         }
 
+        protected boolean checkExtraStartConditions(final ServerLevel level, final Camel body) {
+            return super.checkExtraStartConditions(level, body) && !body.isMobControlled();
+        }
+
         protected void start(final ServerLevel level, final Camel camel, final long timestamp) {
             camel.standUpInstantly();
             super.start(level, camel, timestamp);

@@ -137,7 +137,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         graphics.nextStratum();
         this.renderInside(graphics, xo, yo);
         graphics.nextStratum();
-        this.renderWindow(graphics, xo, yo);
+        this.renderWindow(graphics, xo, yo, mouseX, mouseY);
         if (this.isScrolling && this.selectedTab != null) {
             if (this.selectedTab.canScrollHorizontally() && this.selectedTab.canScrollVertically()) {
                 graphics.requestCursor(CursorTypes.RESIZE_ALL);
@@ -195,11 +195,11 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
-    public void renderWindow(final GuiGraphics graphics, final int xo, final int yo) {
+    public void renderWindow(final GuiGraphics graphics, final int xo, final int yo, final int mouseX, final int mouseY) {
         graphics.blit(RenderPipelines.GUI_TEXTURED, WINDOW_LOCATION, xo, yo, 0.0F, 0.0F, 252, 140, 256, 256);
         if (this.tabs.size() > 1) {
             for (AdvancementTab tab : this.tabs.values()) {
-                tab.drawTab(graphics, xo, yo, tab == this.selectedTab);
+                tab.drawTab(graphics, xo, yo, mouseX, mouseY, tab == this.selectedTab);
             }
 
             for (AdvancementTab tab : this.tabs.values()) {

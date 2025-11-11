@@ -39,7 +39,7 @@ public class OldUsersConverter {
 
         for (String line : lines) {
             line = line.trim();
-            if (!line.startsWith("#") && line.length() >= 1) {
+            if (!line.startsWith("#") && !line.isEmpty()) {
                 String[] parts = line.split("\\|");
                 userMap.put(parts[0].toLowerCase(Locale.ROOT), parts);
             }

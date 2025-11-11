@@ -7,7 +7,7 @@ public interface PermissionSet {
     boolean hasPermission(Permission permission);
 
     default PermissionSet union(final PermissionSet other) {
-        return permission -> this.hasPermission(permission) || other.hasPermission(permission);
+        return other instanceof PermissionSetUnion ? other.union(this) : new PermissionSetUnion(this, other);
     }
 }
 

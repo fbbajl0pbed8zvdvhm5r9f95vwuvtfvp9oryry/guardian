@@ -17,7 +17,7 @@ public class EntityCatSplitFix extends SimpleEntityRenameFix {
             if (type == 0) {
                 String ownerName = tag.get("Owner").asString("");
                 String ownerUUID = tag.get("OwnerUUID").asString("");
-                if (ownerName.length() > 0 || ownerUUID.length() > 0) {
+                if (!ownerName.isEmpty() || !ownerUUID.isEmpty()) {
                     tag.set("Trusting", tag.createBoolean(true));
                 }
             } else if (type > 0 && type < 4) {

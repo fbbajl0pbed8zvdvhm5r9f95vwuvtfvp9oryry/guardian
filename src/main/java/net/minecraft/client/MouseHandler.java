@@ -42,6 +42,7 @@ public class MouseHandler {
     private double xpos;
     private double ypos;
     private MouseHandler.@Nullable LastClick lastClick;
+    @MouseButtonInfo.MouseButton
     protected int lastClickButton;
     private int fakeRightMouse;
     private @Nullable MouseButtonInfo activeButton = null;

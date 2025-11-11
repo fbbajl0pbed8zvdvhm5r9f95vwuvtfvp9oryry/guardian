@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import com.google.common.math.DoubleMath;
 import com.google.common.math.IntMath;
 import com.mojang.math.OctahedralGroup;
-import com.mojang.math.Quadrant;
 import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
 import java.util.Arrays;
@@ -381,9 +380,7 @@ public final class Shapes {
     }
 
     public static Map<Direction.Axis, VoxelShape> rotateHorizontalAxis(final VoxelShape zAxis, final Vec3 rotationCenter) {
-        return Maps.newEnumMap(
-            Map.of(Direction.Axis.Z, zAxis, Direction.Axis.X, rotate(zAxis, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), rotationCenter))
-        );
+        return Maps.newEnumMap(Map.of(Direction.Axis.Z, zAxis, Direction.Axis.X, rotate(zAxis, OctahedralGroup.BLOCK_ROT_Y_90, rotationCenter)));
     }
 
     public static Map<Direction.Axis, VoxelShape> rotateAllAxis(final VoxelShape north) {
@@ -396,63 +393,75 @@ public final class Shapes {
                 Direction.Axis.Z,
                 north,
                 Direction.Axis.X,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), rotationCenter),
+                rotate(north, OctahedralGroup.BLOCK_ROT_Y_90, rotationCenter),
                 Direction.Axis.Y,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R0), rotationCenter)
+                rotate(north, OctahedralGroup.BLOCK_ROT_X_90, rotationCenter)
             )
         );
     }
 
     public static Map<Direction, VoxelShape> rotateHorizontal(final VoxelShape north) {
-        return rotateHorizontal(north, BLOCK_CENTER);
+        return rotateHorizontal(north, OctahedralGroup.IDENTITY, BLOCK_CENTER);
     }
 
-    public static Map<Direction, VoxelShape> rotateHorizontal(final VoxelShape north, final Vec3 rotationCenter) {
+    public static Map<Direction, VoxelShape> rotateHorizontal(final VoxelShape north, final OctahedralGroup initial) {
+        return rotateHorizontal(north, initial, BLOCK_CENTER);
+    }
+
+    public static Map<Direction, VoxelShape> rotateHorizontal(final VoxelShape north, final OctahedralGroup initial, final Vec3 rotationCenter) {
         return Maps.newEnumMap(
             Map.of(
                 Direction.NORTH,
-                north,
+                rotate(north, initial),
                 Direction.EAST,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), rotationCenter),
+                rotate(north, OctahedralGroup.BLOCK_ROT_Y_90.compose(initial), rotationCenter),
                 Direction.SOUTH,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R180), rotationCenter),
+                rotate(north, OctahedralGroup.BLOCK_ROT_Y_180.compose(initial), rotationCenter),
                 Direction.WEST,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R270), rotationCenter)
+                rotate(north, OctahedralGroup.BLOCK_ROT_Y_270.compose(initial), rotationCenter)
             )
         );
     }
 
     public static Map<Direction, VoxelShape> rotateAll(final VoxelShape north) {
-        return rotateAll(north, BLOCK_CENTER);
+        return rotateAll(north, OctahedralGroup.IDENTITY, BLOCK_CENTER);
     }
 
     public static Map<Direction, VoxelShape> rotateAll(final VoxelShape north, final Vec3 rotationCenter) {
+        return rotateAll(north, OctahedralGroup.IDENTITY, rotationCenter);
+    }
+
+    public static Map<Direction, VoxelShape> rotateAll(final VoxelShape north, final OctahedralGroup initial, final Vec3 rotationCenter) {
         return Maps.newEnumMap(
             Map.of(
                 Direction.NORTH,
-                north,
+                rotate(north, initial),
                 Direction.EAST,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R90), rotationCenter),
+                rotate(north, OctahedralGroup.BLOCK_ROT_Y_90.compose(initial), rotationCenter),
                 Direction.SOUTH,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R180), rotationCenter),
+                rotate(north, OctahedralGroup.BLOCK_ROT_Y_180.compose(initial), rotationCenter),
                 Direction.WEST,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R0, Quadrant.R270), rotationCenter),
+                rotate(north, OctahedralGroup.BLOCK_ROT_Y_270.compose(initial), rotationCenter),
                 Direction.UP,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R270, Quadrant.R0), rotationCenter),
+                rotate(north, OctahedralGroup.BLOCK_ROT_X_270.compose(initial), rotationCenter),
                 Direction.DOWN,
-                rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R0), rotationCenter)
+                rotate(north, OctahedralGroup.BLOCK_ROT_X_90.compose(initial), rotationCenter)
             )
         );
     }
 
     public static Map<AttachFace, Map<Direction, VoxelShape>> rotateAttachFace(final VoxelShape north) {
+        return rotateAttachFace(north, OctahedralGroup.IDENTITY);
+    }
+
+    public static Map<AttachFace, Map<Direction, VoxelShape>> rotateAttachFace(final VoxelShape north, final OctahedralGroup initial) {
         return Map.of(
             AttachFace.WALL,
-            rotateHorizontal(north),
+            rotateHorizontal(north, initial),
             AttachFace.FLOOR,
-            rotateHorizontal(rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R270, Quadrant.R0))),
+            rotateHorizontal(north, OctahedralGroup.BLOCK_ROT_X_270.compose(initial)),
             AttachFace.CEILING,
-            rotateHorizontal(rotate(north, OctahedralGroup.fromXYAngles(Quadrant.R90, Quadrant.R180)))
+            rotateHorizontal(north, OctahedralGroup.BLOCK_ROT_Y_180.compose(OctahedralGroup.BLOCK_ROT_X_90).compose(initial))
         );
     }
 

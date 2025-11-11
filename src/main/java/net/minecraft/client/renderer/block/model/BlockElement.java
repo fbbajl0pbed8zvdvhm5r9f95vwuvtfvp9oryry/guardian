@@ -15,7 +15,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -36,15 +35,28 @@ public record BlockElement(
     protected static class Deserializer implements JsonDeserializer<BlockElement> {
         private static final boolean DEFAULT_SHADE = true;
         private static final int DEFAULT_LIGHT_EMISSION = 0;
+        private static final String FIELD_SHADE = "shade";
+        private static final String FIELD_LIGHT_EMISSION = "light_emission";
+        private static final String FIELD_ROTATION = "rotation";
+        private static final String FIELD_ORIGIN = "origin";
+        private static final String FIELD_ANGLE = "angle";
+        private static final String FIELD_X = "x";
+        private static final String FIELD_Y = "y";
+        private static final String FIELD_Z = "z";
+        private static final String FIELD_AXIS = "axis";
+        private static final String FIELD_RESCALE = "rescale";
+        private static final String FIELD_FACES = "faces";
+        private static final String FIELD_TO = "to";
+        private static final String FIELD_FROM = "from";
 
         public BlockElement deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context) throws JsonParseException {
             JsonObject object = json.getAsJsonObject();
-            Vector3f from = this.getFrom(object);
-            Vector3f to = this.getTo(object);
+            Vector3f from = getPosition(object, "from");
+            Vector3f to = getPosition(object, "to");
             BlockElementRotation rotation = this.getRotation(object);
             Map<Direction, BlockElementFace> faces = this.getFaces(context, object);
             if (object.has("shade") && !GsonHelper.isBooleanValue(object, "shade")) {
-                throw new JsonParseException("Expected shade to be a Boolean");
+                throw new JsonParseException("Expected 'shade' to be a Boolean");
             }
 
             boolean shade = GsonHelper.getAsBoolean(object, "shade", true);
@@ -56,7 +68,7 @@ public record BlockElement(
                 }
 
                 if (!isNumber || lightEmission < 0 || lightEmission > 15) {
-                    throw new JsonParseException("Expected light_emission to be an Integer between (inclusive) 0 and 15");
+                    throw new JsonParseException("Expected 'light_emission' to be an Integer between (inclusive) 0 and 15");
                 }
             }
 
@@ -64,27 +76,31 @@ public record BlockElement(
         }
 
         private @Nullable BlockElementRotation getRotation(final JsonObject object) {
-            BlockElementRotation rotation = null;
-            if (object.has("rotation")) {
-                JsonObject rotationObject = GsonHelper.getAsJsonObject(object, "rotation");
-                Vector3f origin = this.getVector3f(rotationObject, "origin");
-                origin.mul(0.0625F);
-                Direction.Axis axis = this.getAxis(rotationObject);
-                float angle = this.getAngle(rotationObject);
-                boolean rescale = GsonHelper.getAsBoolean(rotationObject, "rescale", false);
-                rotation = new BlockElementRotation(origin, axis, angle, rescale);
+            if (!object.has("rotation")) {
+                return null;
             }
 
-            return rotation;
-        }
+            JsonObject rotationObject = GsonHelper.getAsJsonObject(object, "rotation");
+            Vector3f origin = getVector3f(rotationObject, "origin");
+            origin.mul(0.0625F);
+            BlockElementRotation.RotationValue rotationValue;
+            if (!rotationObject.has("axis") && !rotationObject.has("angle")) {
+                if (!rotationObject.has("x") && !rotationObject.has("y") && !rotationObject.has("z")) {
+                    throw new JsonParseException("Missing rotation value, expected either 'axis' and 'angle' or 'x', 'y' and 'z'");
+                }
 
-        private float getAngle(final JsonObject object) {
-            float angle = GsonHelper.getAsFloat(object, "angle");
-            if (Mth.abs(angle) > 45.0F) {
-                throw new JsonParseException("Invalid rotation " + angle + " found, only values in [-45,45] range allowed");
+                float x = GsonHelper.getAsFloat(rotationObject, "x", 0.0F);
+                float y = GsonHelper.getAsFloat(rotationObject, "y", 0.0F);
+                float z = GsonHelper.getAsFloat(rotationObject, "z", 0.0F);
+                rotationValue = new BlockElementRotation.EulerXYZRotation(x, y, z);
             } else {
-                return angle;
+                Direction.Axis axis = this.getAxis(rotationObject);
+                float angle = GsonHelper.getAsFloat(rotationObject, "angle");
+                rotationValue = new BlockElementRotation.SingleAxisRotation(axis, angle);
             }
+
+            boolean rescale = GsonHelper.getAsBoolean(rotationObject, "rescale", false);
+            return new BlockElementRotation(origin, rotationValue, rescale);
         }
 
         private Direction.Axis getAxis(final JsonObject object) {
@@ -127,25 +143,16 @@ public record BlockElement(
             }
         }
 
-        private Vector3f getTo(final JsonObject object) {
-            Vector3f to = this.getVector3f(object, "to");
-            if (!(to.x() < -16.0F) && !(to.y() < -16.0F) && !(to.z() < -16.0F) && !(to.x() > 32.0F) && !(to.y() > 32.0F) && !(to.z() > 32.0F)) {
-                return to;
-            } else {
-                throw new JsonParseException("'to' specifier exceeds the allowed boundaries: " + to);
-            }
-        }
-
-        private Vector3f getFrom(final JsonObject object) {
-            Vector3f from = this.getVector3f(object, "from");
+        private static Vector3f getPosition(final JsonObject object, final String key) {
+            Vector3f from = getVector3f(object, key);
             if (!(from.x() < -16.0F) && !(from.y() < -16.0F) && !(from.z() < -16.0F) && !(from.x() > 32.0F) && !(from.y() > 32.0F) && !(from.z() > 32.0F)) {
                 return from;
             } else {
-                throw new JsonParseException("'from' specifier exceeds the allowed boundaries: " + from);
+                throw new JsonParseException("'" + key + "' specifier exceeds the allowed boundaries: " + from);
             }
         }
 
-        private Vector3f getVector3f(final JsonObject object, final String key) {
+        private static Vector3f getVector3f(final JsonObject object, final String key) {
             JsonArray vecArray = GsonHelper.getAsJsonArray(object, key);
             if (vecArray.size() != 3) {
                 throw new JsonParseException("Expected 3 " + key + " values, found: " + vecArray.size());

@@ -14,10 +14,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 @Environment(EnvType.CLIENT)
 public class CycleButton<T> extends AbstractButton implements ResettableOptionWidget {
@@ -31,8 +34,9 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     private final Function<T, Component> valueStringifier;
     private final Function<CycleButton<T>, MutableComponent> narrationProvider;
     private final CycleButton.OnValueChange<T> onValueChange;
-    private final boolean displayOnlyValue;
+    private final CycleButton.DisplayState displayState;
     private final OptionInstance.TooltipSupplier<T> tooltipSupplier;
+    private final CycleButton.SpriteSupplier<T> spriteSupplier;
 
     private CycleButton(
         final int x,
@@ -49,7 +53,8 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
         final Function<CycleButton<T>, MutableComponent> narrationProvider,
         final CycleButton.OnValueChange<T> onValueChange,
         final OptionInstance.TooltipSupplier<T> tooltipSupplier,
-        final boolean displayOnlyValue
+        final CycleButton.DisplayState displayState,
+        final CycleButton.SpriteSupplier<T> spriteSupplier
     ) {
         super(x, y, width, height, message);
         this.name = name;
@@ -60,15 +65,24 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
         this.valueStringifier = valueStringifier;
         this.narrationProvider = narrationProvider;
         this.onValueChange = onValueChange;
-        this.displayOnlyValue = displayOnlyValue;
+        this.displayState = displayState;
         this.tooltipSupplier = tooltipSupplier;
+        this.spriteSupplier = spriteSupplier;
         this.updateTooltip();
     }
 
     @Override
     protected void renderContents(final GuiGraphics graphics, final int mouseX, final int mouseY, final float a) {
-        this.renderDefaultSprite(graphics);
-        this.renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+        Identifier sprite = this.spriteSupplier.apply(this, this.getValue());
+        if (sprite != null) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+        } else {
+            this.renderDefaultSprite(graphics);
+        }
+
+        if (this.displayState != CycleButton.DisplayState.HIDE) {
+            this.renderDefaultLabel(graphics.textRendererForWidget(this, GuiGraphics.HoveredTextEffects.NONE));
+        }
     }
 
     private void updateTooltip() {
@@ -131,7 +145,7 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     }
 
     private Component createLabelForValue(final T newValue) {
-        return this.displayOnlyValue ? this.valueStringifier.apply(newValue) : this.createFullName(newValue);
+        return this.displayState == CycleButton.DisplayState.VALUE ? this.valueStringifier.apply(newValue) : this.createFullName(newValue);
     }
 
     private MutableComponent createFullName(final T newValue) {
@@ -162,7 +176,7 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
     }
 
     public MutableComponent createDefaultNarrationMessage() {
-        return wrapDefaultNarrationMessage(this.displayOnlyValue ? this.createFullName(this.value) : this.getMessage());
+        return wrapDefaultNarrationMessage(this.displayState == CycleButton.DisplayState.VALUE ? this.createFullName(this.value) : this.getMessage());
     }
 
     public static <T> CycleButton.Builder<T> builder(final Function<T, Component> valueStringifier, final Supplier<T> defaultValueSupplier) {
@@ -187,9 +201,10 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
         private final Supplier<T> defaultValueSupplier;
         private final Function<T, Component> valueStringifier;
         private OptionInstance.TooltipSupplier<T> tooltipSupplier = value -> null;
+        private CycleButton.SpriteSupplier<T> spriteSupplier = (button, value) -> null;
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private CycleButton.ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());
-        private boolean displayOnlyValue;
+        private CycleButton.DisplayState displayState = CycleButton.DisplayState.NAME_AND_VALUE;
 
         public Builder(final Function<T, Component> valueStringifier, final Supplier<T> defaultValueSupplier) {
             this.valueStringifier = valueStringifier;
@@ -228,13 +243,18 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
             return this;
         }
 
-        public CycleButton.Builder<T> displayOnlyValue(final boolean flag) {
-            this.displayOnlyValue = flag;
+        public CycleButton.Builder<T> withSprite(final CycleButton.SpriteSupplier<T> spriteSupplier) {
+            this.spriteSupplier = spriteSupplier;
+            return this;
+        }
+
+        public CycleButton.Builder<T> displayState(final CycleButton.DisplayState state) {
+            this.displayState = state;
             return this;
         }
 
         public CycleButton.Builder<T> displayOnlyValue() {
-            return this.displayOnlyValue(true);
+            return this.displayState(CycleButton.DisplayState.VALUE);
         }
 
         public CycleButton<T> create(final Component name, final CycleButton.OnValueChange<T> valueChangeListener) {
@@ -256,7 +276,7 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
             T initialValue = this.defaultValueSupplier.get();
             int initialIndex = values.indexOf(initialValue);
             Component valueText = this.valueStringifier.apply(initialValue);
-            Component initialTitle = this.displayOnlyValue ? valueText : CommonComponents.optionNameValue(name, valueText);
+            Component initialTitle = this.displayState == CycleButton.DisplayState.VALUE ? valueText : CommonComponents.optionNameValue(name, valueText);
             return new CycleButton<>(
                 x,
                 y,
@@ -272,15 +292,29 @@ public class CycleButton<T> extends AbstractButton implements ResettableOptionWi
                 this.narrationProvider,
                 valueChangeListener,
                 this.tooltipSupplier,
-                this.displayOnlyValue
+                this.displayState,
+                this.spriteSupplier
             );
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum DisplayState {
+        NAME_AND_VALUE,
+        VALUE,
+        HIDE;
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface OnValueChange<T> {
         void onValueChange(CycleButton<T> button, T value);
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface SpriteSupplier<T> {
+        @Nullable Identifier apply(CycleButton<T> button, T value);
     }
 
     @Environment(EnvType.CLIENT)

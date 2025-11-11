@@ -107,8 +107,18 @@ public class ZombieHorse extends AbstractHorse {
     }
 
     @Override
+    protected SoundEvent getEatingSound() {
+        return SoundEvents.ZOMBIE_HORSE_EAT;
+    }
+
+    @Override
     public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob partner) {
-        return EntityType.ZOMBIE_HORSE.create(level, EntitySpawnReason.BREEDING);
+        return null;
+    }
+
+    @Override
+    public boolean canFallInLove() {
+        return false;
     }
 
     @Override
@@ -119,7 +129,7 @@ public class ZombieHorse extends AbstractHorse {
 
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(
-        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, @Nullable SpawnGroupData groupData
+        final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData
     ) {
         if (spawnReason == EntitySpawnReason.NATURAL) {
             Zombie zombie = EntityType.ZOMBIE.create(this.level(), EntitySpawnReason.JOCKEY);

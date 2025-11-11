@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -111,7 +112,13 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
         int sy = (int)(41.0F * this.scrollOffs);
         Identifier sprite = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xo + 119, yo + 13 + sy, 12, 15);
+        int scrollerX = xo + 119;
+        int scrollerY = yo + 13 + sy;
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, scrollerX, scrollerY, 12, 15);
+        if (xm >= scrollerX && xm < scrollerX + 12 && ym >= scrollerY && ym < scrollerY + 15) {
+            graphics.requestCursor(this.scrolling ? CursorTypes.RESIZE_NS : CursorTypes.POINTING_HAND);
+        }
+
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             DyeColor baseColor = ((BannerItem)resultSlot.getItem().getItem()).getColor();
             int x0 = xo + 141;
@@ -126,13 +133,13 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             int y = yo + 13;
             List<Holder<BannerPattern>> selectablePatterns = this.menu.getSelectablePatterns();
 
-            label64:
+            label79:
             for (int row = 0; row < 4; row++) {
                 for (int column = 0; column < 4; column++) {
                     int actualRow = row + this.startRow;
                     int index = actualRow * 4 + column;
                     if (index >= selectablePatterns.size()) {
-                        break label64;
+                        break label79;
                     }
 
                     int posX = x + column * 14;
@@ -146,6 +153,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                         buttonSprite = PATTERN_HIGHLIGHTED_SPRITE;
                         DyeColor patternColor = ((DyeItem)this.dyeStack.getItem()).getDyeColor();
                         graphics.setTooltipForNextFrame(Component.translatable(pattern.value().translationKey() + "." + patternColor.getName()), xm, ym);
+                        graphics.requestCursor(CursorTypes.POINTING_HAND);
                     } else {
                         buttonSprite = PATTERN_SPRITE;
                     }
@@ -177,7 +185,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
 
     @Override
     public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-        this.scrolling = false;
         if (this.displayPatterns) {
             int xo = this.leftPos + 60;
             int yo = this.topPos + 13;
@@ -219,6 +226,12 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         } else {
             return super.mouseDragged(event, dx, dy);
         }
+    }
+
+    @Override
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        this.scrolling = false;
+        return super.mouseReleased(event);
     }
 
     @Override

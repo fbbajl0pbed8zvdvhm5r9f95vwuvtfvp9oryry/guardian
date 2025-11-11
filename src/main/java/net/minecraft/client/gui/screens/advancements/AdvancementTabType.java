@@ -86,11 +86,19 @@ enum AdvancementTabType {
         this.max = max;
     }
 
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
     public int getMax() {
         return this.max;
     }
 
-    public void draw(final GuiGraphics graphics, final int xo, final int yo, final boolean selected, final int index) {
+    public void draw(final GuiGraphics graphics, final int tabX, final int tabY, final boolean selected, final int index) {
         AdvancementTabType.Sprites sprites = selected ? this.selectedSprites : this.unselectedSprites;
         Identifier sprite;
         if (index == 0) {
@@ -101,7 +109,7 @@ enum AdvancementTabType {
             sprite = sprites.middle();
         }
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, xo + this.getX(index), yo + this.getY(index), this.width, this.height);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, tabX, tabY, this.width, this.height);
     }
 
     public void drawIcon(final GuiGraphics graphics, final int xo, final int yo, final int index, final ItemStack icon) {

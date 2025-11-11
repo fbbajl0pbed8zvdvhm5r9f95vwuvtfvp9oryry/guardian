@@ -159,7 +159,6 @@ public class SubmitNodeCollection implements OrderedSubmitNodeCollector {
         Minecraft.getInstance()
             .getModelManager()
             .specialBlockModelRenderer()
-            .get()
             .renderByBlock(state.getBlock(), ItemDisplayContext.NONE, poseStack, this.submitNodeStorage, lightCoords, overlayCoords, outlineColor);
     }
 

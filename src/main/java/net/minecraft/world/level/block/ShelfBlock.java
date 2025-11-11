@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -209,7 +210,11 @@ public class ShelfBlock extends BaseEntityBlock implements SelectableSlotContain
         ItemStack newInventoryItem = player.hasInfiniteMaterials() && removedItem.isEmpty() ? itemStack.copy() : removedItem;
         inventory.setItem(inventory.getSelectedSlot(), newInventoryItem);
         inventory.setChanged();
-        shelfBlockEntity.setChanged(GameEvent.ITEM_INTERACT_FINISH);
+        shelfBlockEntity.setChanged(
+            newInventoryItem.has(DataComponents.USE_EFFECTS) && !newInventoryItem.get(DataComponents.USE_EFFECTS).interactVibrations()
+                ? null
+                : GameEvent.ITEM_INTERACT_FINISH
+        );
         return !removedItem.isEmpty();
     }
 

@@ -1,6 +1,7 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
@@ -119,6 +120,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                     int yy = ym - (yo + 14 + 19 * i);
                     if (xx >= 0 && yy >= 0 && xx < 108 && yy < 19) {
                         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, leftPos, yo + 14 + 19 * i, 108, 19);
+                        graphics.requestCursor(CursorTypes.POINTING_HAND);
                         col = -128;
                     } else {
                         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_SPRITE, leftPos, yo + 14 + 19 * i, 108, 19);
@@ -163,7 +165,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             if (!enchant.isEmpty()) {
                 int enchantLevel = this.menu.levelClue[i];
                 int cost = i + 1;
-                if (this.isHovering(60, 14 + 19 * i, 108, 17, mouseX, mouseY) && minLevel > 0 && enchantLevel >= 0 && enchant != null) {
+                if (this.isHovering(60, 14 + 19 * i, 108, 17, mouseX, mouseY) && minLevel > 0 && enchantLevel >= 0) {
                     List<Component> texts = Lists.newArrayList();
                     texts.add(
                         Component.translatable("container.enchant.clue", Enchantment.getFullname(enchant.get(), enchantLevel)).withStyle(ChatFormatting.WHITE)
@@ -216,6 +218,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         for (int i = 0; i < 3; i++) {
             if (this.menu.costs[i] != 0) {
                 shouldBeOpen = true;
+                break;
             }
         }
 
